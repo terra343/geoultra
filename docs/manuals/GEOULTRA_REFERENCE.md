@@ -1,0 +1,351 @@
+---
+title: GeoUltra reference manual
+subtitle: Version 0.9.2 (Beta 3), Ultimate 64 family
+---
+
+<!-- toc -->
+<ul>
+<li><a href="#about-this-manual">About this manual</a>
+</li>
+<li><a href="#gush-the-shell">gush, the shell</a>
+<ul>
+<li><a href="#starting-and-leaving">Starting and leaving</a></li>
+<li><a href="#the-screen-and-keys">The screen and keys</a></li>
+<li><a href="#paths">Paths</a></li>
+<li><a href="#command-lines">Command lines</a></li>
+<li><a href="#control-flow-and-scripts">Control flow and scripts</a></li>
+<li><a href="#commands">Commands</a></li>
+<li><a href="#validate-checking-a-disk">validate: checking a disk</a></li>
+</ul></li>
+<li><a href="#files-on-the-stick">Files on the stick</a>
+</li>
+<li><a href="#appendix-error-numbers">Appendix: error numbers</a>
+<ul>
+<li><a href="#geos-disk-errors">GEOS disk errors</a></li>
+<li><a href="#geoultras-own-errors">GeoUltra&#x27;s own errors</a></li>
+</ul></li>
+</ul>
+<!-- /toc -->
+
+# About this manual
+
+The user manual (GEOULTRA_MANUAL) describes GeoUltra as you use it every
+day. This one has the parts you look up: gush, GeoUltra's shell, with
+all its commands; the files GeoUltra keeps on the stick and the keys of
+SETTINGS.INI; and what error numbers mean.
+
+# gush, the shell
+
+![A gush session.](../images/gush.png)
+
+*A gush session.*
+
+gush is GeoUltra's shell: a text console with commands for files and
+folders on the GEOS drives and on the Ultimate, scripts with variables
+and control flow, pipes, and network commands. Programs started from it
+run as they would from the desktop.
+
+## Starting and leaving
+
+- From the desktop: geos > GeoUltra > gush (C=G), or the toolbar's last button.
+- From any application: GU Folder's gush button.
+- At the start instead of the desktop: `start=gush` in the `[system]`
+  section of `SETTINGS.INI`.
+- `exit`, or a click on the "x" at the right of its status line,
+  returns to the desktop.
+
+At its start gush runs `GEOULTRA/gushrc` if it exists (a script: set
+variables, `PATH`), and reads the history of earlier sessions from
+`GEOULTRA/gush_history`.
+
+## The screen and keys
+
+53 columns by 24 rows of text, with a status line on top showing the
+current folder, the time and a close button.
+
+| Key | |
+| --- | --- |
+| RETURN | run the line |
+| DEL | delete the character before the cursor |
+| INST | delete the character under the cursor |
+| cursor left / right | move along the line |
+| cursor up / down | the history: older / newer lines (128 kept, the newest 100 saved) |
+| HOME | the cursor to the line's start |
+| CLR | clear the screen |
+| `<-` | complete the name before the cursor |
+| `↑` (the key left of RESTORE) | types `\|` (elsewhere `^`) |
+| C= + `:` `;` `↑` `-` `/` `*` `@` | type `{` `}` `\|` `_` `\` `~` `` ` `` (in every program, as in GEOS 2.0) |
+| CTRL+A / CTRL+E | the line's start / end |
+| CTRL+K / CTRL+U | cut the line after / before the cursor |
+| CTRL+C, RUN/STOP | drop the line; stop `ls`, `more`, a copy |
+
+A mouse click on the input line puts the cursor there.
+
+**Character set:** gush always works with the English character set and
+keyboard, also when Settings > System > Language > Programs is set to German: the
+keys are the English (US) ones (Z and Y as printed, `:` `;` `@` as
+printed) and the keys in the table above type the characters given
+there. A German file name with umlauts shows in gush as `{ | } ~ [ \ ]`
+(the same bytes German GEOS stores; copying and opening such files work
+as usual). A program or desk accessory started from gush gets the German
+keyboard again, and so does the desktop when gush ends.
+
+**Completion:** `<-` completes the word before the cursor from the names
+in its folder; a line's first word also from gush's commands. Pressing
+`<-` again when nothing more can be added lists the names that fit.
+
+## Paths
+
+| Path | |
+| --- | --- |
+| `/a` ... `/d` | GEOS drives A-D (their folders and 1581 partitions) |
+| `/e` | the system drive, read-only (`/e/bin`: external commands) |
+| `/usb0`, `/usb1`, `/usb2`, `/sd` | the Ultimate's file system |
+| `/` | the list of the above |
+
+Relative paths, `.` and `..` work as usual. A drive's name and a colon
+switches drives as on DOS: `b:` goes back to the folder you were last in
+on drive B. On GEOS drives names are exact and case-sensitive; on the
+Ultimate case-insensitive. GEOS allows "/" in a file's name (such as a
+photo album named `MONTH/YEAR`); in a path type it as `\/`:
+`cp /c/MONTH\/YEAR /b`. Completion with the <- key and patterns such as
+`MON*` write it so for you. GEOS files copied onto the Ultimate become
+`name.cvt` and come back as GEOS files; `-R` copies raw.
+
+## Command lines
+
+- **Words** are separated by spaces. `"..."` and `'...'` keep spaces;
+  `\` takes the next character as it is.
+- **Wildcards** `*` and `?` in a word's last part are replaced by the
+  matching names.
+- **Variables:** `NAME=value` sets one; `$NAME` or `${NAME}` uses it,
+  also inside `"..."` but not inside `'...'`. `set` lists them, `unset
+  NAME` removes one. `$?` is the last status: 0 when the line worked.
+- `;` separates statements; `#` at a word's start begins a comment.
+- **Redirection:** `> file` (new), `>> file` (appended), `< file`
+  (input).
+- **Pipes:** `a | b | c`, each command's output the next one's input
+  (at most 32 KB per stage).
+
+## Control flow and scripts
+
+```
+if test -f letter; then echo file; else echo none; fi
+while read LINE; do echo "> $LINE"; done < list
+for F in *.cvt; do cp $F /a; done
+```
+
+`elif` works as in sh. Blocks nest (16 open at most). Conditions are
+commands: their status decides (0 is true). `test EXPR`
+and `[ EXPR ]` take `-e`, `-f`, `-d path` (exists, file, folder), `-z`,
+`-n word` (empty, not empty), `a = b`, `a != b`, numbers with `-eq -ne
+-lt -le -gt -ge`, and `! EXPR`. `read NAME...` reads a line into
+variables.
+
+A plain text file whose name is typed runs as a script; so does `source
+file [words]`. A program file (PRG) on a GEOS drive typed by its name
+runs in BASIC, after a question (see the user manual, "BASIC programs"; `-f` does not
+ask). In a script `$0` is its path, `$1`-`$9` its words, `$#`
+their number; `exit N` ends it with status N.
+
+## Commands
+
+| Command | |
+| --- | --- |
+| `ls [-l] [path...]` | list; `-l` with type, size, date and the short name |
+| `cd [path]`, `pwd` | change / show the current folder |
+| `cp [-frR] source... target` | copy; asks before overwriting unless `-f`; `-r` folders; `-R` raw (no CVT) |
+| `mv [-fR] source... target` | move or rename |
+| `rm [-f] path...` | delete (asks unless `-f`) |
+| `mkdir [-t tracks] path...`, `rmdir path...` | folders (`-t`: a 1581 partition's size) |
+| `cat [path...]`, `more [path...]` | show files; `more` a page at a time |
+| `df [path]` | free and total space |
+| `validate [path]` | check the disk of a drive and make its BAM anew (below) |
+| `mount`, `mount image /drive`, `umount /drive` | the drives' images; mount or unmount one |
+| `mkimg [-t tracks] type path [name]` | a new empty `d64`, `d71`, `d81` or `dnp` image |
+| `free` | the REU's use |
+| `turbo [-s] [step]` | the speed (0-15); `-s` saves it |
+| `date [YYYY-MM-DD HH:MM[:SS]]` | show or set the clock |
+| `ntp [server]` | set the clock from a time server |
+| `reboot` | write the drives back and restart GeoUltra |
+| `ifconfig` | the Ultimate's network interfaces (net0, net1, ... as the Ultimate names them): address, netmask, gateway and MAC address, or "link down" or "disabled" |
+| `wget [-O name] http://host[:port]/path` | download a file over HTTP (no HTTPS) |
+| `echo`, `clear`, `help [command]`, `exit [N]` | |
+| `set`, `unset`, `source`, `test`, `[`, `read`, `true`, `false` | variables, scripts, conditions |
+
+A word that is no command is looked for as a program: by its path, in
+the current folder, the root of each drive A-D, and the folders in
+`PATH` (`/e/bin:/USB0/GEOULTRA/bin`). A GEOS application is started (a
+document after its name is passed to it: `geoWrite letter`); a desk
+accessory runs and returns to gush; an external command (a GEOS file
+of class `gush cmd`) runs inside gush; a text file runs as a script.
+Your own external commands go into `GEOULTRA/bin`
+(docs/reference/GUSH_COMMANDS.md explains how to write them).
+
+Two external commands come with GeoUltra in `/e/bin`: `wc [files]`
+(lines, words and bytes) and `gufetch`, the system at a glance: a small
+GU logo beside GeoUltra's version and build, the machine (the
+Ultimate's name for it), the speed, the REU, drives a-e with their
+images and free blocks, the tasks, the print queue, the desktop's
+theme, the network address, the date and time and the NTP server.
+`gufetch -s` gives the same lines without the logo, for scripts and
+files (`gufetch -s > info.txt`). The Ultimate's firmware version is not
+shown: the C64 cannot ask the Ultimate for it.
+
+## validate: checking a disk
+
+`validate /c` checks the disk in drive C (`validate` alone: the current
+drive; an image you went into with `cd` is checked too, drive E and the
+system fonts are not). It follows every block the disk uses: the
+directory header and BAM, the GEOS border block, the directory pages,
+and per file its header block, its chain or its VLIR index and each
+record; on a native drive each folder in turn. A link outside the disk,
+a block that cannot be read and a block used twice are errors.
+
+All well: the files and blocks it found, and the BAM is written anew
+from them, so blocks the BAM wrongly had in use are freed and blocks it
+wrongly had free are taken:
+
+    $ validate /c
+    3 files, 107 blocks in use
+    the BAM written anew: 1 block freed, 0 taken
+
+An error stops the check and leaves the disk as it was. Three lines say
+which part is bad, what is wrong with which block, and the block before
+it, where the chain can be cut (with a block editor) to repair it:
+
+    $ validate /c
+    notes: the file is bad
+    a link to 99/0, outside the disk
+    the block before it: 17/1
+
+The checks and reports follow **Super Validate 64/128** by Paul B.
+Murdaugh (ReRUN, 1992), with his kind permission; GeoUltra's code is
+its own. A 1571's second BAM track (53) is left as it is, and a 1581's
+partitions are counted as a whole, not checked inside. On the desktop:
+see "Checking a disk".
+
+# Files on the stick
+
+GeoUltra's home folder `GEOULTRA` (on `/USB0`, `/USB1`, `/USB2` or `/SD`, the
+first found):
+
+| File or folder | |
+| ------- | ------------------------------- |
+| `MOUNTS.INI` | the images mounted at the start (`[drives]`, `A=` ... `D=`) |
+| `SETTINGS.INI` | the settings (below) |
+| `RECENT.INI` | the recent documents |
+| `HIBERNAT.BIN` | a hibernated session |
+| `FONTS.DNP` | the system fonts |
+| `THEMES/` | the themes |
+| `BACKUP/` | a copy of each image (up to 2 MB, or all with `backup=all`) before its first write after mounting |
+| `print/` | PDF and PostScript files |
+| `fonts/` | font CVTs to install (the top) and a library (subfolders) |
+| `bin/` | your own gush commands |
+| `gushrc`, `gush_history` | gush's start script and history |
+
+The main keys of `SETTINGS.INI` (Settings writes them; you can edit
+them on a PC while GeoUltra is not running):
+
+```
+[system]
+start=gush           (gush instead of the desktop)
+serial=12AB          (none: the boot disk's; 4755: GeoUltra's own)
+protection=bypass    (the bypass; leave out for off)
+y2k=off              (no year-2000 correction, see the user manual, "Limits"; on without it)
+backup=off           (no backup copy in BACKUP/ before an image's first write;
+                      without the key: images up to 2 MB; backup=all: every image)
+diskfonts=hide       (programs' font lists: only the system fonts)
+autoexec=/a/CONFIGURE (one line per auto-exec program, in order)
+reu=6                (the area for programs' REU and the print queue, MB: 4-8; default 6)
+legacy=1024          (each task's own REU, KB: 512-4096; default 512)
+reumax=2048          (a program's REU at most with what it borrows, KB: 512-4096; default 2048)
+tasks=4              (task slots, 1-8; default 4)
+spool=512            (the print queue's part never lent, KB: 128-2048; default 1024)
+
+[desktop]
+theme=GeoUltra
+view=list            (list, icons, detailed)
+sort=name            (name, date, size; "-" in front: reversed)
+clock=24             (24, 12, off)
+toolbar=16           (16: two lines, 8: one line, off)
+panes=1              (1: one list, 2: two panes)
+printer=GU Epson FX-80
+
+[print]
+fastbus=on           (the GU Epson and MPS drivers send faster)
+paper=letter         (GU PostScript; A4 without it)
+pslook=c64           (GU PostScript; real text without it)
+
+[serials]
+geoWrite=58B5        (an application's own serial, by its class)
+
+[favourites]
+/usb0/geoultra
+```
+
+# Appendix: error numbers
+
+Error numbers come from three places, each with its own way of writing
+them:
+
+- **A program's own message box**, such as geoWrite's "Error I:05
+  opening file" (German geoWrite: "Fehler I:05"). The program shows it,
+  not GeoUltra; the number after "I:" (for I/O) is the GEOS disk error
+  in hexadecimal, from the first table.
+- **The desktop**: the common errors in words ("Not found.", "The
+  drive cannot be written to."), any other as "failed: error $XX"
+  (hexadecimal, first or second table).
+- **gush**: errors in words ("no such file or folder"), any other as
+  "error N" (decimal: N = 5 is $05). `$?` holds the last line's number.
+
+## GEOS disk errors
+
+The numbers every GEOS program can get back from the system (HG2G
+chapter 20; the same on GeoUltra). "Usually" says what the number most
+often means on GeoUltra.
+
+| Number | Name | Meaning | Usually on GeoUltra |
+|---|---|---|---|
+| $01 | NO_BLOCKS | not enough free blocks | the disk image is full |
+| $02 | INV_TRACK | a track or sector that is not on the disk | a damaged file; check the disk with validate |
+| $03 | INSUFF_SPACE | not enough room for the file | the disk image is full: delete files, or use a larger image (a DNP) |
+| $04 | FULL_DIRECTORY | no free directory entry | a D64 holds 144 files, a D81 296: use a folder on a DNP |
+| $05 | FILE_NOT_FOUND | the file is not there | another drive or folder than the program looks in; a program's own file or font missing; before Beta 3: a document in another folder than its program on the same drive (issue #47) |
+| $06 | BAD_BAM | the disk's block map does not agree | check the disk with validate |
+| $07 | UNOPENED_VLIR | a VLIR file used before it was opened | an error in the program |
+| $08 | INV_RECORD | a VLIR record that does not exist | a damaged or incomplete file |
+| $09 | OUT_OF_RECORDS | a VLIR file has no free record left (127) | the document is too large for the program |
+| $0A | STRUCT_MISMAT | the file has another structure than expected | not the kind of file the program expects |
+| $0B | BFR_OVERFLOW | the file is larger than the program's buffer | the file is too large for the program |
+| $0C | CANCEL_ERR | the operation was cancelled | you cancelled it |
+| $0D | DEV_NOT_FOUND | the drive is not there | no disk image on that drive letter |
+| $0E | INCOMPATIBLE | (GEOS 128) a program for the other mode | a 40- or 80-column program in the wrong mode |
+| $20-$25, $27-$2E | HDR_NOT_THERE ... BYTE_DEC_ERR | read and write errors of a real disk drive | not expected from GeoUltra's drives, which are disk images in the REU |
+| $26 | WR_PR_ON | the disk is write protected | drive E (GeoUltra's system drive), or an image the Ultimate cannot write |
+| $73 | DOS_MISMATCH | a disk of another DOS version | a disk that is not a GEOS or CBM disk |
+
+## GeoUltra's own errors
+
+From the file engine (the desktop, gush, GU Folder and the other tools
+use it).
+
+| Number | Meaning |
+|---|---|
+| $40 | a file or folder of that name is there already |
+| $41 | the folder is not empty |
+| $47 | cancelled |
+| $48 | no more entries in a listing (not an error to see) |
+| $49 | a bad path: too long, a name too long, or nothing named |
+| $4A | not a folder |
+| $4B | a folder, where a file was expected |
+| $4C, $4D | an open file's handle unknown, or all handles in use |
+| $4E | not supported on this kind of path (for example a program started from inside a disk image that is not mounted: mount it first) |
+| $4F | the Ultimate refused (its own file system said no) |
+| $50 | drive E or a disk image needs an empty drive letter A-D |
+| $51 | the disk image is mounted on a drive: use that drive |
+| $52 | the file is open in another task |
+| $53 | no room for another task |
+
+gush's own messages ("wrong words (see help)", "no answer in time" and
+the others) always show in words.

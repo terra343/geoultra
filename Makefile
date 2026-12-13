@@ -481,7 +481,8 @@ RELEASE_NAME = geoultra-$(VERSION_MAJOR).$(VERSION_MINOR).$(VERSION_PATCH)$(if $
 release: build/geoultra64.crt build/geoultra64.cfg docs samples
 	rm -rf build/release && mkdir -p build/release/$(RELEASE_NAME)/samples
 	cp build/geoultra64.crt build/geoultra64.cfg LICENSE README.pdf \
-	   docs/manuals/GEOULTRA_MANUAL.pdf docs/manuals/TOOLS_MANUAL.pdf build/release/$(RELEASE_NAME)/
+	   docs/manuals/GEOULTRA_MANUAL.pdf docs/manuals/GEOULTRA_REFERENCE.pdf docs/manuals/TOOLS_MANUAL.pdf \
+	   build/release/$(RELEASE_NAME)/
 	sed 's/$$/\r/' docs/release/READ_ME_FIRST.txt > build/release/$(RELEASE_NAME)/READ_ME_FIRST.txt
 	cp build/samples/geoultra-samples.d81 build/samples/brochure.pdf build/samples/quickstart.pdf \
 	   build/release/$(RELEASE_NAME)/samples/
@@ -493,7 +494,8 @@ release: build/geoultra64.crt build/geoultra64.cfg docs samples
 
 # The PDFs of the README and the user documents (pandoc with XeLaTeX;
 # ~/.claude/makefile_conventions.md); committed, so they ship in releases.
-DOCPDFS = README.pdf docs/manuals/GEOULTRA_MANUAL.pdf docs/manuals/TOOLS_MANUAL.pdf
+DOCPDFS = README.pdf docs/manuals/GEOULTRA_MANUAL.pdf docs/manuals/GEOULTRA_REFERENCE.pdf \
+          docs/manuals/TOOLS_MANUAL.pdf
 docs: doctoc $(DOCPDFS)
 
 # doctoc: the contents lists in the Markdown files (tools/dev/mdtoc.py: raw
