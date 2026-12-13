@@ -46,6 +46,8 @@ OvlFail:
         Stub ThemeAsk, 5
         Stub ReuDraw, 6         ; overlay 6: preu.s
         Stub ReuPress, 6
+        Stub TasksDraw, 6       ; (preu.s, the Tasks page)
+        Stub TasksPress, 6
         Stub DriveDraw, 7       ; overlay 7: pdrives.s
         Stub DrivePress, 7
         Stub StartDraw, 8       ; overlay 8: pstart.s

@@ -65,7 +65,7 @@ HibResume:
         lda #DOS_LOAD_REU       ; (module 115)
         jsr Parts
         txa
-        bne @close
+        bne @fail
         lda #DOS_CLOSE
         jsr Begin
         jsr Simple
@@ -73,7 +73,8 @@ HibResume:
         ldx #0
         jsr NameCmd
         jmp Resume
-@close: lda #DOS_CLOSE
+@fail:  sta oldBuild             ; ($80 from Parts: another split, as
+@close: lda #DOS_CLOSE          ; another build's; an error below $80 not)
         jsr Begin
         jsr Simple
         jsr SetAside
@@ -118,15 +119,18 @@ Build:  lda BUF+$306
         sta oldBuild
 @r:     rts
 
-OldName:
+OldName:                        ; (hibName with "OLD" for "BIN")
         ldx #0
-@c:     lda oldTxt,x
+@c:     lda hibName,x
         beq @r
-        jsr Put
+        cpx #9
+        bcc :+
+        lda oldExt - 9,x
+:       jsr Put
         inx
         bne @c
 @r:     rts
-oldTxt: .byte "HIBERNAT.OLD", 0
+oldExt: .byte "OLD"
 oldBuild:       .byte 0         ; CheckFile: $80 the file is GeoUltra's, of
                                 ; another build
 

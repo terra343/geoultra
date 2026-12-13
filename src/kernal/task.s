@@ -18,7 +18,7 @@
         .include "hw.inc"
 
         .import OvlCall, HibTick, RtcCheck, SysRAMOp, EnterDeskTop, DoDlgBox
-        .import legacyBase, taskSlots, SysFindFile, indexTS, progColours
+        .import LendFree, legacyBase, legacyFirst, taskSlots, SysFindFile, indexTS, progColours
         .include "kcalls.inc"
         .include "engine.inc"
 UpdateRecordFile = $C295        ; (jump table)
@@ -30,7 +30,6 @@ UpdateRecordFile = $C295        ; (jump table)
 TASK_BANK       = 19            ; slot n's RAM: REU bank 19 + n (ARCHITECTURE.md "REU map")
 TASKS_MAX       = 8
         .include "reumap.inc"
-LEGACY_FIRST    = REU_LEGACY    ; (reu.s: task n's legacy area + n * size)
 TABLE           = $1E00         ; REU bank 1: per slot TBL_LEN bytes: used,
 TBL_LEN         = 16            ; the name (NAME_LEN, zero-ended)
 NAME_LEN        = 13
@@ -719,7 +718,7 @@ Away:   pla                     ; (our return address: kept across)
 NewTask:
         jsr PalLeave            ; (first: see Switch; back on @none)
         ldx #0
-        lda #LEGACY_FIRST
+        lda legacyFirst
         sta base                 ; (slot X's legacy area: + X * size)
 @f:     cpx taskSlots           ; (tasks=, and while the areas fit below
         bcs @none               ; bank 256)
@@ -882,14 +881,21 @@ Close:  sta target
         cpx #TASKS_MAX
         bcc @o
         rts                     ; (the last one: stays)
-@got:   stx target
+@got:   txa                     ; (on the stack: Free's nested overlay
+        pha                     ; call, lend.s, fetches this module anew)
         lda taskCur
         jsr Free
-        lda target
+        pla
         jmp FetchTo
 
-; Free: slot A's used byte 0 in the table.
-Free:   jsr EntryReu
+; Free: slot A's used byte 0 in the table; what its program borrowed
+; back to the pool (lend.s, a nested overlay call: module variables set
+; before Free are lost after it).
+Free:   pha
+        tax
+        jsr LendFree
+        pla
+        jsr EntryReu
         lda #0
         sta TBLBUF
         lda #1
@@ -1183,7 +1189,7 @@ Count:  lda #0
 ; Usable: A = the slots that can be used: up to taskSlots, while their
 ; legacy areas fit below bank 256 (as module 96's NewTask).
 Usable: ldx #0
-        lda #LEGACY_FIRST
+        lda legacyFirst
 @u:     cpx taskSlots
         bcs @end
         clc

@@ -32,7 +32,7 @@ hibBank         = ramBank + 1   ; RamSetup's bank: 19 + the current task
         .import KGlass
         .import OvlCall, uciPresent, WriteBackNow, TodMode, WbCheck, turboNow
         .import Begin, Put, Simple, cmdLen, dmaCmd, DmaGo
-        .import imgFlags, spoolBase, spoolExtra, SysRAMOp
+        .import imgFlags, spoolBase, spoolExtra, SysRAMOp, legacyFirst, LendTop
 
 WR_VER_ERR      = $25           ; (as the disk driver: write failed)
 
@@ -257,12 +257,12 @@ Suspend:
         ldy #HP_LEN
         jsr DmaGo
         lda GU_VERSION          ; the release (major, minor, patch) at
-        sta r2L                 ; header + 13 to + 15 (issue #24: an old
+        sta r2L                 ; header + 14 to + 16 (issue #24: an old
         lda GU_VERSION+1        ; session's version for a note; the
         sta r2H                 ; build ID decides the resume)
         lda GU_PATCH
         sta r3L
-        lda #<(HEADER + 13)
+        lda #<(HEADER + 14)
         sta reuAddr
         lda #<r2
         ldx #>r2
@@ -351,7 +351,9 @@ coldKeys:       .res 2          ; (Resumed: COLD_KEYS read; no nested call
 ; the highest used one and their legacy REU areas (task.s, reu.s).
 Parts:  jsr TaskMany
         sta HP + 1
-        stx HP + 2
+        txa                     ; (and what the programs borrowed: lend.s)
+        jsr LendTop
+        sta HP + 2
         jsr SpoolPlan
         lda taskCur
         sta HP
@@ -531,6 +533,15 @@ Q_HEAD          = 4
 ; sizes from HP), each at its place in the file (the offsets follow
 ; from the sizes). X = 0, or WR_VER_ERR when one failed.
 Parts:  sta cmd
+        cmp #DOS_LOAD_REU       ; a resume: the session's split must be
+        bne :+                  ; this one (reu=), else X = $80: another
+        lda HP + 5              ; build's, set aside (hibresume.s)
+        cmp legacyFirst
+        beq :+
+        ldx #$80
+        rts
+:       lda legacyFirst         ; (reu=: the area's first bank)
+        sta partBank + 4
         lda HP + 1
         sta partCount + 2
         lda HP + 2
@@ -594,6 +605,8 @@ Plan:   lda #<qPos
 @set:   sta HP + 3
         lda spoolBase
         sta HP + 4
+        lda legacyFirst         ; (the split: hibresume.s, Parts)
+        sta HP + 5
         rts
 
 ; PartCmd: A = DOS_SAVE_REU / DOS_LOAD_REU for part partIdx: SEEK to its

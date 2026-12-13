@@ -602,6 +602,7 @@ test-engine: all
 	$(PYTHON) tests/engine/dst.py
 	$(PYTHON) tests/engine/validate.py
 	$(PYTHON) tests/engine/rdloads.py
+	$(PYTHON) tests/tools/resize.py
 
 # gush, the GeoUltra shell (tests/gush/g*.py, docs/design/GUSH.md): started from a
 # test D81 in VICE, keys through keyVector and GEOS's key queue, its screen
@@ -820,6 +821,7 @@ test-desktop: all
 	$(PYTHON) tests/desktop/d53.py
 	$(PYTHON) tests/desktop/d54.py
 	$(PYTHON) tests/spool/sp1.py
+	$(PYTHON) tests/kernal/lend.py
 	$(PYTHON) tests/spool/sp2.py
 	$(PYTHON) tests/spool/sp3.py
 	$(PYTHON) tests/spool/sp4.py

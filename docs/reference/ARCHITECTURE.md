@@ -384,7 +384,7 @@ applications call `$9030-$904D` directly.
   | Address | Use |
   |---|---|
   | `$0100-$03FF` | mount table, image paths (`$0200`), home path (`$0300`) |
-  | `$0400-$040F` | hibernation header (signature, build ID; the parts: the current task, task slots, legacy banks, the print queue's extra banks and the first of them; at + 13 the release: major, minor, patch, issue #24) |
+  | `$0400-$0410` | hibernation header (signature, build ID; the parts: the current task, task slots, legacy banks, the print queue's extra banks and the first of them, the legacy area's first bank; at + 14 the release: major, minor, patch, issue #24; GUHIB4 since 2026-12-13) |
   | `$0500-$0532` | hibernation: VIC and CIA 2 registers |
   | `$1000` | the jump table's copy (`RepairJumpTab`) |
   | `$1800` | `curDirHead` kept meanwhile (drive E) |
@@ -400,7 +400,8 @@ applications call `$9030-$904D` directly.
   | `$E600-$E63F` | the path a new task opens (`FE_TASK`) |
   | `$E700-$E712` | print queue: its header (spool.s `Q_*`) |
   | `$E800-$E97F` | per task slot its palette, 48 bytes (palette.s `PAL_SLOTS`, `FE_PALETTE`) |
-  | `$E980-$F9FF` | free (until 2026-11-16 the printer driver slots, which did not fit: now in bank 27 at `$2000`) |
+  | `$E980-$E98F` | REU lent to programs: per task slot the first bank lent, then the number (lend.s, 2026-12-13) |
+  | `$E990-$F9FF` | free (until 2026-11-16 the printer driver slots, which did not fit: now in bank 27 at `$2000`) |
 
   Not in bank 1 (it comes back from HIBERNAT.BIN on a resume, after the cold start): the cold start's `fontsOn` and `guPrnFast` for a resumed session are in bank 17 at `$FF00` (the ROM mirror's unused last bank; sysdrive.inc `COLD_KEYS`). The `[serials]` table is there too, at `$F000` (serials.s: a count, 32 entries of a class and a serial).
   | `$FA00-$FAFF` | print queue: the job table, 16 of 16 bytes (`JOBTAB`) |
@@ -1196,12 +1197,12 @@ CPU Speed=64
 | 2-17 | ROM mirror (1 MB): kernal, all disk drivers resident, desktop, and a read-only system drive with tools, fonts and drivers as GEOS files |
 | 18 | Desk accessory swap |
 | 19-26 | Task slots, one bank each: the whole 64 KB RAM of a suspended task (its chip registers in bank 1); count configurable |
-| 27-28 | Print spooler; the rest of the queue from bank 255 down, in the legacy area the task slots leave (all of it by default since 2026-12-13; `spool=` limits it) |
+| 27-28 | Print spooler; the rest of the queue from bank 255 down, in the part of the legacy area the slots leave and no program has borrowed (lend.s; `spool=` its part never lent, 1 MB by default) |
 | 29-30 | Clipboard (text scrap, photo scrap) |
-| 31-147 | Drives, handed out in 64 KB units through the allocation table (31-179 until 2026-12-13, 31-187 until 2026-11-18) |
-| 148-155 | System fonts: GEOULTRA/FONTS.DNP, 8 tracks, read as tracks 238-245 of every drive (docs/design/DESIGN.md "System font folder"; 180-187 until 2026-12-13) |
-| 156-159 | File engine: one Ultimate listing per handle (docs/design/FILE_ENGINE.md; 188-191 until 2026-12-13) |
-| 160-255 | The legacy area (6 MB; 192-255, 4 MB, until 2026-12-13): the task slots' own areas from 160 (task n: banks 160 + n x size; 512 KB each by default, their banks 0-7 as `ramExpSize` = 8 shows them; bank 0 is also MoveData's DMA scratch), then the pool: the print queue from the top. `DoRAMOp` translates bank n to the current task's area, so applications never reach system banks, drives, task slots or each other's data. Planned: a program borrows up to 2 MB from the pool at its start |
+| 31-38 | System fonts: GEOULTRA/FONTS.DNP, 8 tracks, read as tracks 238-245 of every drive (docs/design/DESIGN.md "System font folder"; 180-187 until 2026-12-13) |
+| 39-42 | File engine: one Ultimate listing per handle (docs/design/FILE_ENGINE.md; 188-191 until 2026-12-13) |
+| 43 to legacyFirst - 1 | Drives, handed out in 64 KB units (43-159 with the default area: 117 banks, 7.3 MB; 31-179 until 2026-12-13) |
+| legacyFirst-255 | The legacy area, 4-8 MB (`reu=`, 6 MB by default: from bank 160; 192-255 until 2026-12-13; src/inc/reumap.inc): the task slots' own areas from legacyFirst (task n: + n x `legacy=`, 512 KB each by default; their banks 0-7 as `ramExpSize` shows them; bank 0 is also MoveData's DMA scratch), then the pool: programs borrow from its bottom at their start up to `reumax=` in all (lend.s, the table in bank 1 at `$E980`), the print queue takes the rest from bank 255 down. `DoRAMOp` maps a program's banks to its own area and then its borrowed run, so applications never reach system banks, drives, other tasks' data or the queue |
 
 **New defaults (the user, 2026-11-27; in the fix batch before Beta 1):**
 tasks=4, legacy=512 (KB per task, as a 1750); spool=1024 was the plan,
@@ -1223,10 +1224,13 @@ plus the areas of free task slots (2 MB when alone), lent and given back
 through a file-engine call; "new task" refuses a lent slot (asks to
 close the program first); bank 0 of every task's area stays its own
 (MoveData's scratch). No separate network pool.
-Fixed system part: 31 banks at the bottom and 108 at the top (since
-2026-12-13, src/inc/reumap.inc: the legacy area grew to 6 MB for the
-print queue and, planned, programs borrowing up to 2 MB); 117 banks
-(about 7.3 MB) remain for drives (149, 9.3 MB, before). Fewer task slots or a smaller legacy size
+Since 2026-12-13 (the user's decisions; src/inc/reumap.inc): the
+system (0-30), its fonts (31-38) and the engine's listings (39-42) at
+fixed banks, the drives from 43, the legacy area at the top, 4-8 MB
+(`reu=`; 6 MB by default: 117 banks, 7.3 MB, for the drives; 149 before).
+Its first bank, legacyFirst (reu.s), is set at the cold start (mount.s)
+and gives driveLimit (spool.s); a session hibernated with another one
+is set aside (the header's sixth byte, signature GUHIB4). Fewer task slots or a smaller legacy size
 per task (settings) give the rest back to the drives.
 
 ## Native RAM drive and DNP

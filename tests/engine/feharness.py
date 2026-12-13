@@ -21,7 +21,7 @@ from vicemon import Vice, RESP_CHECKPOINT  # noqa: E402
 OUT = os.path.join(ROOT, "build", "harness", "engine")
 PATH, PATH2, FOLDER, INFO, NAMEBUF, PWDBUF, RES = 0x4C00, 0x4D00, 0x4E00, 0x5000, 0x5020, 0x5100, 0x02F0
 SET_CUR_DIR, DIR_ROOT, FILE_ENGINE = 1, 3, 6
-D81_BANK, D81_SIZE = 40, 819200             # drive B in the REU (apprun)
+D81_BANK, D81_SIZE = harness.DRIVE_BANK + 9, 819200  # drive B in the REU (apprun)
 
 (FE_VERSION, FE_STAT, FE_OPENDIR, FE_READDIR, FE_CLOSE, FE_COPY, FE_MOVE, FE_DELETE,
  FE_MKDIR, FE_RMDIR, FE_RENAME, FE_CD, FE_PWD, FE_OPEN, FE_READ, FE_WRITE, FE_DF) = range(17)

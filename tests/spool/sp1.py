@@ -3,12 +3,12 @@
 src/kernal/spool.s): SpoolInit as module 92 calls it with
 spool='s first and fourth characters (since 0.9.1 the extra banks come
 from bank 255 down, in the legacy area the task slots leave; the drives
-keep theirs): none (all the slots leave, the default since 2026-12-13:
-4 MB with 4 slots of 512 KB), "128" (banks 27-28 only), "1024",
-"2048" with a drive in the drives' area (all 30, 226-255), 8 slots of
-512 KB (30 still fit), 8 slots of 768 KB (the legacy area full: 27-28
-only), "5000" (as none). The banks from tools/dev/harness/reumap.py.
-Reads spoolExtra, spoolBase, driveLimit.
+keep theirs): the ring always takes all the slots leave (4 MB with 4
+slots of 512 KB); spool= (128, 1024, 2048; none or "5000": 1 MB) is its
+part never lent to programs, spoolMin (since 2026-12-13, lend.s); 8
+slots of 512 KB leave 2 MB, 8 of 768 KB fill the area (27-28 only).
+The banks from tools/dev/harness/reumap.py. Reads spoolExtra,
+spoolBase, driveLimit, spoolMin.
 Usage: tests/spool/sp1.py
 """
 import os
@@ -55,31 +55,25 @@ def main():
             v.ping()
             return tuple(v.mem_get(kern[n], kern[n])[0] for n in ("spoolExtra", "spoolBase", "driveLimit"))
 
-        limit = reumap.DRIVES_LAST + 2
+        limit = reumap.LEGACY + 1                           # (driveLimit: legacyFirst + 1)
         free = reumap.LEGACY_BANKS - 4 * 8                  # (4 slots of 512 KB)
-        check("none: all the slots leave (%d more from bank 255 down; the drives keep theirs)" % free,
-              init(0, 0), (free, 256 - free, limit))
-        check("128 KB: banks 27-28 only", init(ord("1"), 0), (0, 0, limit))
-        check("1024 KB: 14 more, 242-255", init(ord("1"), ord("0")), (14, 242, limit))
-        types = bytes(v.mem_get(DRIVE_TYPE, DRIVE_TYPE + 3))
-        bases = bytes(v.mem_get(RAM_BASE, RAM_BASE + 3))
-        v.mem_set(DRIVE_TYPE + 3, bytes([0x82]))            # drive D: an REU 1571
-        v.mem_set(RAM_BASE + 3, bytes([reumap.DRIVES_LAST - 5]))   # its last 6 banks
-        check("2048 KB with a drive at the drives' end: all 30 (226-255), the drives' area not touched",
-              init(ord("2"), ord("4")), (30, 226, limit))
-        v.mem_set(DRIVE_TYPE, types)
-        v.mem_set(RAM_BASE, bases)
+        smin = lambda: v.mem_get(kern["spoolMin"], kern["spoolMin"])[0]
+        check("none: all the slots leave (%d from bank 255 down), 1 MB of it never lent" % free,
+              init(0, 0) + (smin(),), (free, 256 - free, limit, 14))
+        check("128 KB: the same ring, none of it kept from programs", init(ord("1"), 0) + (smin(),),
+              (free, 256 - free, limit, 0))
+        check("1024 KB: 14 banks never lent", init(ord("1"), ord("0")) + (smin(),), (free, 256 - free, limit, 14))
+        check("2048 KB: 30 banks never lent", init(ord("2"), ord("4")) + (smin(),), (free, 256 - free, limit, 30))
         slots = kern["taskSlots"]
         keep = v.mem_get(slots, slots)[0]
         v.mem_set(slots, b"\x08")                         # 8 slots of 512 KB
-        check("8 slots of 512 KB: 2 MB still fits (30, 226-255)", init(ord("2"), ord("4")),
-              (30, 226, limit))
+        check("8 slots of 512 KB: the last 2 MB to the queue", init(ord("1"), ord("0")), (32, 224, limit))
         size = v.mem_get(RAM_EXP_SIZE, RAM_EXP_SIZE)[0]
         v.mem_set(RAM_EXP_SIZE, bytes([reumap.LEGACY_BANKS // 8]))   # 8 slots fill it
-        check("8 slots filling the legacy area: banks 27-28 only", init(ord("1"), ord("0")), (0, 0, limit))
+        check("8 slots filling the area: banks 27-28 only", init(ord("1"), ord("0")), (0, 0, limit))
         v.mem_set(RAM_EXP_SIZE, bytes([size]))
         v.mem_set(slots, bytes([keep]))
-        check("5000: not a size, as none", init(ord("5"), ord("0")), (free, 256 - free, limit))
+        check("5000: not a size, as none", init(ord("5"), ord("0")) + (smin(),), (free, 256 - free, limit, 14))
     finally:
         g.stop()
     sys.exit(0 if g.ok else 1)

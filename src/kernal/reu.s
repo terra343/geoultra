@@ -12,7 +12,8 @@
         .include "hw.inc"
 
         .export DoRAMOp, StashRAM, FetchRAM, SwapRAM, VerifyRAM
-        .export MoveData, i_MoveData, legacyBase, SysRAMOp, taskSlots
+        .export MoveData, i_MoveData, legacyBase, SysRAMOp, taskSlots, legacyFirst
+        .export ownBanks, maxBanks, lentBase, spoolMin
         .import DoInlineReturn
 
         .include "reumap.inc"
@@ -25,6 +26,16 @@ port:   .byte 0
 bank:   .byte 0
 legacyBase:                     ; the current task's legacy REU area
         .byte LEGACY_FIRST      ; (task.s sets it for a new task)
+ownBanks:       .byte 8         ; each slot's own REU (legacy=, mount.s)
+maxBanks:       .byte 32        ; a program's REU at most with what it
+                                ; borrows (reumax=, mount.s; lend.s)
+spoolMin:       .byte 14        ; the print queue's banks never lent, beyond
+                                ; its own two (spool=, spool.s; 1 MB in all)
+lentBase:       .byte 0         ; this task's borrowed banks: the first
+                                ; (its banks ownBanks.. map there; lend.s)
+legacyFirst:                    ; the area's first bank: task slot 0's own
+        .byte LEGACY_FIRST      ; REU, the drives end below ([system] reu=,
+                                ; mount.s; reumap.inc)
 taskSlots:                      ; the task slots: [system] tasks= (mount.s),
         .byte 4                 ; within the legacy area (task.s); the
                                 ; default 4 since 2026-11-27 (DESIGN.md
@@ -55,8 +66,13 @@ DoRAMOp:
         ldx #DEV_NOT_FOUND
         lda #0
         rts
-@bank:  clc
-        adc legacyBase
+@bank:  cmp ownBanks              ; its own area, then what it borrowed
+        bcs @lent               ; (lend.s)
+        adc legacyBase          ; (C clear)
+        jmp Xfer
+@lent:  sbc ownBanks            ; (C set)
+        clc
+        adc lentBase
         jmp Xfer
 
 ; SysRAMOp: as DoRAMOp, but r3L is a physical REU bank (the kernal's own
