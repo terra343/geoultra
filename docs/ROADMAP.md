@@ -121,6 +121,7 @@ After 1.0:
 - Two panes: the left pane can take up to 10 seconds to appear after a program ends; halved in the main branch (see above), to be measured again on the hardware ([#28](https://github.com/xahmol/geoultra/issues/28))
 - Tests: three VICE tests fail now and then in the long full run and pass on their own: the Settings time page ([#37](https://github.com/xahmol/geoultra/issues/37)) and GetString's comparison with GEOS 2.0 ([#38](https://github.com/xahmol/geoultra/issues/38)); gush's wc test stalled once ([#40](https://github.com/xahmol/geoultra/issues/40); it now waits for the prompt)
 - Copying a file from the stick into a disk image gone into like a folder, without mounting it, fails (`cp /usb0/x/doc.cvt /usb0/x/disk.d64`); onto a mounted drive it works ([#49](https://github.com/xahmol/geoultra/issues/49))
+- The C= sign in menus touches the back arrow of geoWrite's and geoPublish's previous-page shortcut, where GEOS 2.0 leaves a gap ([#29](https://github.com/xahmol/geoultra/issues/29))
 - Text styles: italic and outline are drawn plain, e.g. the outlined titles in geoBASIC's and geoSpell's start screens ([#52](https://github.com/xahmol/geoultra/issues/52))
 - PC tools: `geosdisk.py` takes a "/" in a file name as a folder, also on D64, D71 and D81 images, and renames "MONTH/YEAR" to "YEAR" without a word ([#48](https://github.com/xahmol/geoultra/issues/48))
 
