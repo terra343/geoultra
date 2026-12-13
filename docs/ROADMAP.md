@@ -85,8 +85,11 @@ basics follow in a Beta 4 or 1.0.
 
 First after Beta 3 (decided 2026-12-10), in this order: the speed at
 1 MHz for the Ultimate II+ ([#12](https://github.com/xahmol/geoultra/issues/12)),
-the REU's use reorganised so that 2 MB stay free for programs that use
-the REU themselves and the print queue gets a useful size, and resizing
+the REU's use reorganised (decided 2026-12-13: the area for programs'
+own REU and the print queue grows from 4 MB to 6 MB; each task keeps its
+own 512 KB, a program may borrow free task slots' areas up to 2 MB, and
+the print queue uses whatever is not lent, at least 1 MB; the drives keep
+about 7.3 MB), and resizing
 DNP images: from the desktop and gush, growing by itself when full,
 shrinking to what is used, and in geosdisk.py on the PC (scope decided
 2026-12-13). Then:
