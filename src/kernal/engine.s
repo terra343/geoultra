@@ -196,7 +196,7 @@ OvFileEngine:
         bpl @back
         lda saveDrive
         jsr SetDevice
-        jsr OpenDisk            ; (an error is dropped: the caller's drive
+        jsr Reopen              ; (an error is dropped: the caller's drive
 @out:   ldx #9                  ; is as the caller left it)
 @res:   lda argR,x
         sta r0L,x
@@ -207,6 +207,20 @@ OvFileEngine:
         rts
 @bad:   ldx #FE_NOT_SUPPORTED
         bne @done
+
+; Reopen (the way out, module 22 being full): OpenDisk for the caller's
+; drive, unless the function changed only the drive and its folder, not
+; curDirHead (FE_TOUCH_DRIVE: FE_READDIR on a plain drive, enginedir.s;
+; issue #28: at 1 MHz an OpenDisk per entry of the desktop's lists).
+; Resident, in the low kernal area.
+        .segment "KCODE"
+Reopen: lda feTouched
+        cmp #FE_TOUCH_DRIVE
+        beq :+
+        jmp OpenDisk
+:       ldx #0
+        rts
+        .segment "OVL22"
 
 ; Call: the stub through which the function is called; its two bytes are
 ; written just before (OvlCall reads them before it fetches the other

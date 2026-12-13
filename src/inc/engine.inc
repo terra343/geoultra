@@ -220,6 +220,10 @@ feY             = FE_WORK + 1   ; Y at the call (a handle)
 feA             = FE_WORK + 2   ; A and X of the function, for the way out
 feErr           = FE_WORK + 3
 feTouched       = FE_WORK + 4   ; nonzero: a drive was used (restore it)
+FE_TOUCH_DRIVE  = $40           ; feTouched: only the drive and its folder
+                                ; changed, not curDirHead (FE_READDIR on a
+                                ; plain drive): no OpenDisk on the way out
+                                ; (engine.s; issue #28)
 saveDrive       = FE_WORK + 5   ; the caller's curDrive
 saveFT          = FE_WORK + 6   ; the caller's folderT[4], folderS[4]
 saveFS          = FE_WORK + 10

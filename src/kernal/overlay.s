@@ -25,7 +25,7 @@
         .include "geos.inc"
         .include "hw.inc"
 
-        .export OvlCall
+        .export OvlCall, ovCur
 
 OVL_SLOT        = $9D80
 OVL_SIZE        = $01F0         ; a module; $9F70-$9FFF: scratch for

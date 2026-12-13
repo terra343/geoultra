@@ -26,7 +26,7 @@ JT_SIZE         = $01D7
 JT_COPY         = $1000         ; its copy in REU bank 1
         .import FindFile, ReadFile, GetFHdrInfo, CopyFString
         .import SysRAMOp, SaveState, RestoreState, InitGEOEnv, JtRamOp
-        .import UseSystemFont, MainLoopCall, KeyReset, DoDlgBox, SetDevice
+        .import UseSystemFont, MainLoopCall, KeyReset, DoDlgBox, SetDevice, ovCur
         .import IrqEntry, NmiEntry, SetPattern, Rectangle, TodMode, OvlCall
         .import OvInitGEOEnv
         .export OvInitMachine, OvInitEnv
@@ -207,9 +207,15 @@ StartAppl:
         jsr InitMachine
         jsr UseSystemFont
         jsr LoadArgs
+        ldx #NO_MODULE          ; the slot as empty: with the stack reset no
+        stx ovCur               ; module runs any more (else the last one,
+                                ; InitMachine's 100, was fetched back after
+                                ; each of the program's overlay calls: two
+                                ; loads per file engine call; issue #28)
         lda loadAddr
         ldx loadAddr+1
         jmp MainLoopCall
+NO_MODULE       = $FF           ; (overlay.s)
 
 ; Jump table repair: SaveJumpTab (cold start) keeps the jump table in REU
 ; bank 1; RepairJumpTab (StartAppl, EnterDeskTop) puts it back, so that a

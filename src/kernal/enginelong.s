@@ -642,7 +642,13 @@ OvLongOf:
         lda feShort,x
         sta feTmp,x
         bne @rest
-        jmp LnGet
+        lda feTouched           ; FE_READDIR on a plain drive (module 28)
+        cmp #FE_TOUCH_DRIVE     ; left the folder's header unread: read now
+        bne :+                  ; for GU.LONGNAMES, and so OpenDisk on the
+        jsr GetDirHead          ; way out (engine.s)
+        lda #$80
+        sta feTouched
+:       jmp LnGet
 @end:   rts
 
 ; OvDrop: after the file feShort (its key in lnKey*) was deleted: its

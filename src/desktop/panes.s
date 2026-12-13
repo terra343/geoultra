@@ -82,13 +82,15 @@ PaneSwitch:
 @end:   rts
 
 ; DrawPanes (desktop.s, Draw): both panes read and drawn: the active
-; one's folder taken from the file engine first (ListRead: FE_PWD; a
-; desk accessory such as GU Folder may have chosen another; the user's
-; test 2026-11-13), then the other one (read, sorted, drawn plainly),
-; then the active one (read; list.s sorts and draws it from MainLoop,
-; SortNow).
+; one's folder taken from the file engine first (Pwd; a desk accessory
+; such as GU Folder may have chosen another; the user's test
+; 2026-11-13), then the other one (read, sorted, drawn plainly), then
+; the active one (read; list.s sorts and draws it from MainLoop,
+; SortNow). Until 2026-12-13 the first step read the active folder
+; whole (ListRead) only for its path, and read it again at the end: at
+; 1 MHz 1.3 s more with 43 entries (issue #28).
 DrawPanes:
-        jsr ListRead
+        jsr Pwd
         jsr Other
         jsr CdPath
         jsr ListRead
@@ -135,12 +137,15 @@ Other:  jsr SwapPane
         sta active
         jmp SetGeom
 
-; CdPath: the file engine's current folder = path (the pane's).
-CdPath: lda #<path
-        sta r0L
-        lda #>path
-        sta r0H
-        lda #FE_CD
+; Pwd: path = the file engine's current folder; CdPath: the file
+; engine's current folder = path (the pane's).
+Pwd:    lda #FE_PWD
+        .byte $2C               ; (bit abs: skips CdPath's lda)
+CdPath: lda #FE_CD
+        ldx #<path
+        stx r0L
+        ldx #>path
+        stx r0H
         jmp FileEngine
 
 ; SetGeom (theme.s, Derive; Other): with two panes, the list's edges

@@ -297,16 +297,23 @@ OvReadDir:
         beq @dir
 @bad:   ldx #FE_BAD_HANDLE
         rts
-@dir:   sta feTouched           ; the drive and its folder of the listing
-        lda feH + H_DRIVE       ; (drive E: shown again in its slot)
+@dir:   lda feH + H_DRIVE       ; the drive and its folder of the listing
+        bmi @show               ; (drive E or an image: shown again in its
+        jsr SetDevice           ; slot); a plain drive only made current,
+        lda #FE_TOUCH_DRIVE     ; its header read only for a long name
+        sta feTouched           ; (module 51), no OpenDisk on the way out:
+        bne @fold               ; at 1 MHz about a second per 40 entries
+@show:  sta feTouched           ; for the desktop's lists (issue #28)
         jsr HDrive
         txa
         bne @end
-        ldx curDrive
+@fold:  ldx curDrive
         lda feH + H_FOLDT
         sta folderT-8,x
         lda feH + H_FOLDS
         sta folderS-8,x
+        bit feTouched
+        bvs @block              ; (FE_TOUCH_DRIVE: no header yet)
         jsr GetDirHead          ; (its header: GU.LONGNAMES is found from it)
         txa
         bne @end
