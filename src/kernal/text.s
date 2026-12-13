@@ -27,6 +27,10 @@ fMaskH:         .byte 0             ; the cell's columns as screen bits, in the
 fMaskL:         .byte 0             ; first card and the next (FastSetup)
 fInvH:          .byte 0             ; their complements (the bits the glyph
 fInvL:          .byte 0             ; leaves alone)
+fG:             .res 3              ; WideGlyph: the glyph's columns as 24
+                                    ; screen bits from x & $FFF8 (WideSetup)
+fC:             .res 3              ; and the cell's (bold: one more)
+fBold:          .byte 0             ; SET_BOLD when bold (WideSetup)
 digits:         .res 5
 digitCount:     .byte 0
 decFormat:      .byte 0
@@ -273,38 +277,51 @@ DrawCell:
 ; several times slower than GEOS 2.0) ---------------------------------------
 
 ; FastSetup (DrawChar, r9 = the glyph's bit offset): fastOn = $80 when the
-; glyph can be drawn 8 pixels at a time: no underline, bold or reverse
-; (italic and outline are drawn plain anyway), at most 8 columns, inside
-; the margins (ClipCols: clipLo 0, clipEnd past it) and the screen (x 0 to
-; x + width <= 320). Then fMaskH/L = its columns as screen bits, fShift =
-; the font bits' shift to the screen bit (x & 7) - (r9 & 7), r9 = the
-; glyph's first font byte (r9 / 8), r8 = x & $FFF8. Destroys A, X, r1L.
+; glyph can be drawn 8 pixels at a time: no underline or reverse
+; (italic and outline are drawn plain anyway), its cell at most 16
+; columns, inside the margins (ClipCols: clipLo 0, clipEnd past the cell)
+; and the screen (x 0 to x + cell <= 320). A plain glyph of at most 8
+; columns: fMaskH/L = its columns as screen bits (FastGlyph's two bytes);
+; a bold one or a wider one (the C= sign in menus, issue #12): fastOn bit
+; 6 too and fG/fC (WideSetup, three bytes). Then fShift = the font bits'
+; shift to the screen bit (x & 7) - (r9 & 7), r9 = the glyph's first font
+; byte (r9 / 8), r8 = x & $FFF8. Destroys A, X, Y, r1L.
 FastSetup:
         lda #0
         sta fastOn
         beq @test
 @out:   rts                     ; (the branches' near exit)
 @test:  lda currentMode
-        and #SET_UNDERLINE | SET_BOLD | SET_REVERSE
+        and #SET_UNDERLINE | SET_REVERSE
         bne @out
-        lda glyphWidth
-        cmp #9
+        lda cellWidth
+        cmp #WIDE_MAX + 1
         bcs @out
         lda clipLo
         bne @out
         lda clipEnd
-        cmp glyphWidth
+        cmp cellWidth
         bcc @out
         lda r11H
         beq @in
         cmp #1
         bne @out
-        lda r11L                ; (x 256-319: x + width <= 320)
+        lda r11L                ; (x 256-319: x + cell <= 320)
         clc
-        adc glyphWidth
+        adc cellWidth
+        bcs @out
         cmp #<320 + 1
         bcs @out
-@in:    ldx glyphWidth          ; the mask: glyphWidth bits from the left
+@in:    lda currentMode         ; bold, or wider than 8: three bytes
+        and #SET_BOLD
+        bne @wide
+        lda glyphWidth
+        cmp #9
+        bcc @narrow
+@wide:  jsr WideSetup
+        jmp @common
+@narrow:
+        ldx glyphWidth          ; the mask: glyphWidth bits from the left
         lda #0
         beq @mtest
 @m:     sec
@@ -328,6 +345,7 @@ FastSetup:
         lda fMaskL
         eor #$FF
         sta fInvL
+@common:
         lda r9L                 ; fShift = (x & 7) - (r9 & 7)
         and #7
         sta r1L
@@ -351,7 +369,8 @@ FastSetup:
         sta r8L
         lda r11H
         sta r8H
-        lda #$80
+        lda fastOn              ; ($40 from WideSetup, else 0)
+        ora #$80
         sta fastOn
 @no:    rts
 
@@ -423,6 +442,9 @@ FastGlyph:
         lda r6H
         adc r8H
         sta r6H
+        bit fastOn              ; bold or wide: three bytes a row
+        bvc @row
+        jmp WideRows
 @row:   ldy #1
         lda (r2),y
         sta r3L
@@ -501,6 +523,176 @@ FastGlyph:
         sta r6H
         jmp @row
 @end:   rts
+
+        .segment "KCODE"        ; (the low kernal area: room since DrawLine
+                                ; went to module 135)
+
+; WideSetup (FastSetup): a bold glyph, or one wider than 8 columns (the C=
+; sign that Berkeley's programs and the desktop put in their menus is 11):
+; fG = the glyph's columns, fC = the cell's (bold: each column one more
+; to the right, GEOS's bold), both as 24 screen bits from x & $FFF8;
+; fBold = SET_BOLD or 0; fastOn = $40. At most 16 columns plus x & 7 fit
+; in the three bytes. Destroys A, X.
+WIDE_MAX        = 16            ; the widest cell drawn by bytes
+WideSetup:
+        lda #0
+        sta fG
+        sta fG+1
+        sta fG+2
+        ldx glyphWidth
+        beq @shift
+@ones:  sec                     ; glyphWidth bits from the left
+        ror fG
+        ror fG+1
+        ror fG+2
+        dex
+        bne @ones
+@shift: lda r11L                ; shifted to x & 7
+        and #7
+        tax
+        beq @cell
+@sh:    lsr fG
+        ror fG+1
+        ror fG+2
+        dex
+        bne @sh
+@cell:  lda fG                  ; fC = fG, bold: fG | fG >> 1
+        sta fC
+        lda fG+1
+        sta fC+1
+        lda fG+2
+        sta fC+2
+        lda currentMode
+        and #SET_BOLD
+        sta fBold
+        beq @end
+        lda fG
+        lsr
+        ora fC
+        sta fC
+        lda fG+1
+        ror
+        ora fC+1
+        sta fC+1
+        lda fG+2
+        ror
+        ora fC+2
+        sta fC+2
+@end:   lda #$40
+        sta fastOn
+        rts
+
+; WideRows (FastGlyph, bit 6 of fastOn): the rows as FastGlyph draws them
+; (r2 the font row, r5/r6 the screen at x & $FFF8 on line r10H, rowNo the
+; end), but three font bytes shifted into r3L, r3H, r4L; bold: the glyph's
+; columns kept and each set bit also set one to the right; then the cell's
+; columns (fC) written into up to three cards of both buffers: set where
+; the row has a bit, cleared elsewhere in the cell, the rest kept.
+; Destroys A, X, Y, r2-r6, r10H.
+WideRows:
+@row:   ldy #0
+        lda (r2),y
+        sta r3L
+        iny
+        lda (r2),y
+        sta r3H
+        iny
+        lda (r2),y
+        sta r4L
+        lda fShift
+        beq @bold
+        bmi @left
+        tax
+@r:     lsr r3L
+        ror r3H
+        ror r4L
+        dex
+        bne @r
+        beq @bold
+@left:  and #$7F
+        tax
+@l:     asl r4L
+        rol r3H
+        rol r3L
+        dex
+        bne @l
+@bold:  lda fBold
+        beq @put
+        lda r3L                 ; (each byte's lowest bit carries into the
+        and fG                  ; next byte's highest)
+        sta r3L
+        lsr
+        ora r3L
+        sta r3L
+        lda r3H
+        and fG+1
+        sta r3H
+        ror
+        ora r3H
+        sta r3H
+        lda r4L
+        and fG+2
+        sta r4L
+        ror
+        ora r4L
+        sta r4L
+@put:   ldx #0
+        ldy #0
+@card:  lda fC,x
+        beq @step               ; (the cell ends before this card)
+        lda (r5),y              ; screen ^ ((screen ^ row) & cell)
+        eor r3L,x
+        and fC,x
+        eor (r5),y
+        sta (r5),y
+        lda (r6),y
+        eor r3L,x
+        and fC,x
+        eor (r6),y
+        sta (r6),y
+        tya
+        clc
+        adc #8
+        tay
+        inx
+        cpx #3
+        bne @card
+@step:  inc r10H
+        lda r10H
+        cmp rowNo
+        bcs @end
+        clc                     ; the font's next row
+        lda r2L
+        adc curSetWidth
+        sta r2L
+        lda r2H
+        adc curSetWidth+1
+        sta r2H
+        lda r10H                ; the screen's next line
+        and #7
+        beq @next
+        inc r5L                 ; (in the card: its low 3 bits, no carry)
+        inc r6L
+        jmp @row
+@next:  clc                     ; into the next card row: + 320 - 7
+        lda r5L
+        adc #<313
+        sta r5L
+        lda r5H
+        adc #>313
+        sta r5H
+        clc
+        lda r6L
+        adc #<313
+        sta r6L
+        lda r6H
+        adc #>313
+        sta r6H
+        jmp @row
+@end:   rts
+        .assert r4L = r3H + 1 && r3H = r3L + 1, error, "WideRows: r3L, r3H, r4L in a row"
+
+        .segment "CODE"
 
 ; One pixel row of the character: font row at r4, glyph at bit r9.
 SC_BYTE_LEN     = 8000          ; a bitmap's bytes (its end: base | $1F40)

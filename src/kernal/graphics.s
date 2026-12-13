@@ -620,6 +620,7 @@ BitOtherClip:
 
         jmp OvBitmapClip
         jmp OvBitOtherClip
+        jmp OvDrawLine          ; entry 6 (DrawLine, issue #12: room)
 
 OvBitmapClip:
         lda #0
@@ -935,8 +936,18 @@ TestPoint:
 ; the smaller x, the steep case y from the one with the smaller y; error
 ; 2 * minor - major, a negative error adds 2 * minor, otherwise the minor
 ; coordinate steps towards the other end and 2 * (minor - major) is added.
-        .segment "CODE"                 ; (the low kernal area is full)
+; In module 135 since 2026-12-13 (issue #12: room in the resident kernal
+; for the text's fast path): only applications (the jump table) and
+; GraphicsString call it, with registers only, so nothing it reads can
+; lie in the overlay slot; a call costs two module loads, little against
+; a line's points.
+        .segment "CODE"
 DrawLine:
+        jsr OvlCall
+        .byte 135, 6
+
+        .segment "OVL135"
+OvDrawLine:
         php
         bmi @any
         lda r11L
@@ -961,7 +972,6 @@ DrawLine:
         bcs @hl
         lda #0
 @hl:    jmp HorizontalLine
-        .segment "KCODE"
 
 LineAny:                        ; (php done by DrawLine)
         lda r11H                ; r7 = |dy|

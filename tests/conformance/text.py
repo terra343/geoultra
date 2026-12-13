@@ -159,3 +159,23 @@ CASES += [
          mem=margins(0, 104, mode=0x40), r={"r11": 100, "r1H": 70},
          compare=SCREENS + ["r11"]),
 ]
+
+# Bold glyphs and glyphs wider than 8 columns drawn by bytes (text.s
+# WideSetup/WideRows, issue #12: the C= sign in menus, 11 columns, and
+# the bold shortcut letter after it): every offset within a card, on a
+# pattern, across x 256, and at the screen's right edge.
+for x in (8, 10, 13, 15, 100, 251, 303, 308):
+    CASES.append(dict(name="PutChar C= sign at x %d" % x, routine="PutChar", a=0x80,
+                      fill=0x55, mem=font_vars(), r={"r11": x, "r1H": 60},
+                      compare=SCREENS + ["r11"]))
+for x in (32, 33, 37, 39, 250, 309):
+    CASES.append(dict(name="PutChar 'M' bold at x %d" % x, routine="PutChar", a=ord("M"),
+                      fill=0xAA, mem=font_vars(0x40), r={"r11": x, "r1H": 80},
+                      compare=SCREENS + ["r11"]))
+for ch, x in ((0x80, 12), (0x80, 307), (ord("W"), 45), (ord("i"), 46)):
+    CASES.append(dict(name="PutChar %r bold at x %d" % (chr(ch) if ch < 128 else "C=", x),
+                      routine="PutChar", a=ch, mem=font_vars(0x40),
+                      r={"r11": x, "r1H": 100}, compare=SCREENS + ["r11"]))
+CASES.append(dict(name="PutString C= sign and a bold letter (a menu shortcut)",
+                  routine="PutString", mem=text([0x80, 0x18, "N", 0x1B], mem={}),
+                  r={"r0": STRING_AT, "r11": 141, "r1H": 120}, compare=SCREENS + ["r11"]))
