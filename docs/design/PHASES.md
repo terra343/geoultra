@@ -202,6 +202,23 @@ that calls a resident routine with a plain jsr, which then calls another
 module, returns into the wrong module; safe only with the whole stack
 checked. Better candidates: fewer engine calls per list (a batch
 call), or the busiest pairs of modules merged.
+**Speed sweep, step 3** (2026-12-13, after Beta 3; issue #12, #28):
+the file menu had gone back to 56 frames with the C= sign and the bold
+shortcut letter (#29), both on the pixel path: FastSetup takes bold and
+cells up to 16 columns (WideSetup/WideRows, three bytes, in the low
+kernal area after DrawLine moved to module 135): 39 frames. Two panes
+after a program (43 entries on the left): 4.15 -> 2.07 s, timed by the
+clock (the interrupt is off while lists are read, frameCount stands
+still): DrawPanes read the active folder twice (now FE_PWD first);
+FE_READDIR on a plain drive ran OpenDisk on the way out after every
+entry and went through modules 81 and 125 for SetDevice (now
+FE_TOUCH_DRIVE, the header only for a long name); StartAppl left
+InitMachine's module 100 as ovCur, fetched back after every overlay
+call of the program (now NO_MODULE before the program starts, the stack
+being reset). A list read: 564 -> 194 module loads, 4 per entry
+(tests/engine/rdloads.py). Measuring note: the profiler's drive scenario
+varies 80-240 frames from the release's host timing, while its busy
+samples stay the same; compare busy samples, or time by checkpoints.
 **A sample GeoUltra leaflet in geoPublish** (the user, 2026-11-28: only
 after all other work for 1.0 is done): generated on the PC, not laid out
 by hand. The geoPublish document format is not described publicly; plan:

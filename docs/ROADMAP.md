@@ -12,7 +12,8 @@ record, [docs/design/DESIGN.md](design/DESIGN.md).
 
 ## Fixed for the next release
 
-Nothing yet; the GitHub issues say where each one stands.
+- Two panes at 1 MHz: after a program ends both panes appear in about half the time (a pane of 43 entries: 4.2 s -> 2.1 s in VICE at the real speed); a folder is read with far fewer overlay loads ([#28](https://github.com/xahmol/geoultra/issues/28), [#12](https://github.com/xahmol/geoultra/issues/12))
+- Menus with shortcuts at 1 MHz: the C= sign and the bold shortcut letter are drawn by bytes, also in Berkeley's programs and for bold text in general (the desktop's file menu: 56 -> 39 frames) ([#12](https://github.com/xahmol/geoultra/issues/12))
 
 ## Fixed in 0.9.2 Beta 3 (released 2026-12-12)
 
@@ -84,8 +85,11 @@ basics follow in a Beta 4 or 1.0.
 
 First after Beta 3 (decided 2026-12-10), in this order: the speed at
 1 MHz for the Ultimate II+ ([#12](https://github.com/xahmol/geoultra/issues/12)),
-the REU's use reorganised, and resizing DNP images (both to be worked
-out in detail first). Then:
+the REU's use reorganised so that 2 MB stay free for programs that use
+the REU themselves and the print queue gets a useful size, and resizing
+DNP images: from the desktop and gush, growing by itself when full,
+shrinking to what is used, and in geosdisk.py on the PC (scope decided
+2026-12-13). Then:
 
 
 - The Ultimate II+ and II+L on a C64: most of the work is done (the speed at 1 MHz, [#12](https://github.com/xahmol/geoultra/issues/12)); still to do: the start and the settings without the U64's turbo and palette, the cartridge and the REU as the II+ offers them, and tests on a real II+ and II+L
@@ -114,7 +118,7 @@ After 1.0:
 
 - BlackJack from DeskPack Plus: no cards drawn ([#9](https://github.com/xahmol/geoultra/issues/9))
 - Programs patched for MegaPatch 3 that use its kernal extensions ([#13](https://github.com/xahmol/geoultra/issues/13))
-- Two panes: the left pane can take up to 10 seconds to appear after a program ends ([#28](https://github.com/xahmol/geoultra/issues/28))
+- Two panes: the left pane can take up to 10 seconds to appear after a program ends; halved in the main branch (see above), to be measured again on the hardware ([#28](https://github.com/xahmol/geoultra/issues/28))
 - Tests: three VICE tests fail now and then in the long full run and pass on their own: the Settings time page ([#37](https://github.com/xahmol/geoultra/issues/37)) and GetString's comparison with GEOS 2.0 ([#38](https://github.com/xahmol/geoultra/issues/38)); gush's wc test stalled once ([#40](https://github.com/xahmol/geoultra/issues/40); it now waits for the prompt)
 - Copying a file from the stick into a disk image gone into like a folder, without mounting it, fails (`cp /usb0/x/doc.cvt /usb0/x/disk.d64`); onto a mounted drive it works ([#49](https://github.com/xahmol/geoultra/issues/49))
 - Text styles: italic and outline are drawn plain, e.g. the outlined titles in geoBASIC's and geoSpell's start screens ([#52](https://github.com/xahmol/geoultra/issues/52))
