@@ -3,10 +3,10 @@
 2026-11-14; preu.s): the 16 x 16 grid of banks (system dark grey, the
 engine orange, the legacy area yellow, the part not in use hatched:
 dark grey on yellow, free white), the steppers from the defaults (4
-slots, 512 KB, the print queue in all the legacy area the slots leave,
-since 2026-12-13): Legacy [+] to 1 MB (legacy=1024) and back (legacy=
-out), Tasks [+] to 8 (the queue in the last 2 MB), back to 4, the queue
-to 2 MB and back to all free (spool= out). The banks from
+slots, 512 KB, the print queue in all the area the slots leave), the
+area's and the queue's steppers (reu=, spool=: never lent), then the
+Tasks page (tasks=, legacy=, reumax=), with what does not fit refused
+(the user's decisions of 2026-12-13). The banks from
 tools/dev/harness/reumap.py.
 VICE's drives are no REU drives: none on the map. Screens:
 build/harness/gush/settings-s6*.png.
@@ -23,7 +23,7 @@ from gushvice import Gush, OUT, harness, KEY_STUB  # noqa: E402
 from vicemon import RESP_CHECKPOINT  # noqa: E402
 import reumap  # noqa: E402  (tools/dev/harness: src/inc/reumap.inc)
 
-PAGE_THEME, PAGE_REU = 0, 5
+PAGE_THEME, PAGE_REU, PAGE_TASKS = 0, 5, 12
 GRID_ROW, GRID_CARD = 2, 12
 STEP_Y = 156
 SIZE_DN, SIZE_UP = (140 + 7, STEP_Y - 3), (200 + 7, STEP_Y - 3)
@@ -130,36 +130,70 @@ def main():
         def bank(n):
             return cell(GRID_ROW + n // 16, GRID_CARD + n % 16)
         check("the REU page", sbyte("page"), PAGE_REU)
-        L, E, D = reumap.LEGACY, reumap.LISTINGS, reumap.DRIVES_LAST
-        check("banks: system, free, engine, 4 slots of 512 KB, then the queue in all the rest",
-              (bank(0), bank(100), bank(E), bank(L + 31), bank(L + 32), bank(255)),
-              (0xBB, 0x11, 0x88, 0x77, 0xEE, 0xEE))
+        L, E = reumap.LEGACY, reumap.LISTINGS
+
+        def btn(name):
+            """A stepper's button (preu.s: .word x, .byte y, width)."""
+            d = v.mem_get(s[name], s[name] + 3)
+            press((d[0] | d[1] << 8) + 7, d[2] + 5, t=3)
+
+        def keys():
+            lines = settings_text().split(b"\r\n")
+            return sorted(l.decode() for l in lines if b"=" in l)
+
+        def drives():
+            return bytes(v.mem_get(s["drvText"], s["drvText"] + 12)).decode()
+
+        check("banks: the system, its fonts and the engine's, drives free, 4 slots of 512 KB, the queue",
+              (bank(0), bank(reumap.FONTS), bank(E), bank(100), bank(L + 31), bank(L + 32), bank(255)),
+              (0xBB, 0xBB, 0xBB, 0x11, 0x77, 0xEE, 0xEE))
+        check("the drives' share beside the area", drives(), "drives 7.3 MB")
         g.png("settings-s6")
-        press(*SIZE_UP, t=4)
-        check("Legacy [+]: 1 MB, still 4 slots (legacy=1024; tasks= the default, out)", settings_text(),
-              b"[system]\r\nlegacy=1024\r\n")
-        check("1 MB x 4: the slots to %d, the queue in the rest" % (L + 63),
-              (bank(L + 63), bank(L + 64)), (0x77, 0xEE))
-        press(*SIZE_DN, t=4)
-        check("Legacy [-]: 512 KB again (legacy= out)", (settings_text(), bank(L + 31), bank(L + 32)),
-              (b"[system]\r\n", 0x77, 0xEE))
+        btn("BAreaDn")
+        check("Area [-]: 5 MB (reu=5), the drives 8.3 MB, bank %d now the drives'" % L,
+              (keys(), drives(), bank(L)), (["reu=5"], "drives 8.3 MB", 0x11))
+        btn("BAreaDn")
+        btn("BAreaDn")
+        check("Area at 4 MB stays there (reu=4)", (keys(), drives()), (["reu=4"], "drives 9.3 MB"))
+        btn("BAreaUp")
+        btn("BAreaUp")
+        check("Area back to 6 MB: reu= out", keys(), [])
+        btn("BSpoolUp")
+        btn("BSpoolUp")
+        check("Queue [+]: 2 MB never lent, at most (spool=2048)", keys(), ["spool=2048"])
+        for _ in range(3):
+            btn("BSpoolDn")
+        check("Queue [-] x 3: 256 KB (spool=256)", keys(), ["spool=256"])
+        btn("BSpoolUp")
+        btn("BSpoolUp")
+        check("Queue back to 1 MB: spool= out", keys(), [])
+        goto(press, lambda a: v.mem_get(a, a)[0], s, PAGE_TASKS, t=6)
+        check("the Tasks page", sbyte("page"), PAGE_TASKS)
+        g.png("settings-s6-tasks")
         for _ in range(4):
-            press(*TASKS_UP, t=3)
-        check("Tasks [+] to 8: tasks=8, 4 MB of slots, the queue in the last 2 MB; %d a drive's" % D,
-              (settings_text(), bank(L + 63), bank(L + 64), bank(255), bank(D)),
-              (b"[system]\r\ntasks=8\r\n", 0x77, 0xEE, 0xEE, 0x11))
-        for _ in range(4):                                          # back to 4 tasks
-            press(*TASKS_DN, t=3)
-        check("4 tasks: the default queue, all the slots leave",
-              (settings_text(), bank(L + 31), bank(L + 32), bank(255)),
-              (b"[system]\r\n", 0x77, 0xEE, 0xEE))
-        press(*SPOOL_DN, t=3)
-        check("Spooler [-]: 2 MB (spool=2048), banks 226-255, the rest of the pool not in use (hatched)",
-              (settings_text(), bank(L + 32), bank(225), bank(226), bank(D)),
-              (b"[system]\r\nspool=2048\r\n", 0xB7, 0xB7, 0xEE, 0x11))
-        g.png("settings-s6-spool")
-        press(*SPOOL_UP, t=3)
-        check("Spooler [+]: all free, the default (spool= out)", settings_text(), b"[system]\r\n")
+            btn("BTasksUp")
+        check("Tasks [+] to 8 (8 x 512 KB and the queue's 1 MB fit 6 MB)", keys(), ["tasks=8"])
+        btn("BSizeUp")
+        check("Own REU [+] with 8 tasks: 1 MB each would not fit, refused", keys(), ["tasks=8"])
+        goto(press, lambda a: v.mem_get(a, a)[0], s, PAGE_REU, t=6)
+        btn("BAreaDn")
+        btn("BAreaDn")
+        check("8 tasks: Area 5 MB fits, 4 MB is refused", keys(), ["reu=5", "tasks=8"])
+        btn("BAreaUp")
+        goto(press, lambda a: v.mem_get(a, a)[0], s, PAGE_TASKS, t=6)
+        for _ in range(4):
+            btn("BTasksDn")
+        btn("BSizeUp")
+        check("4 tasks, Own REU [+]: 1 MB (legacy=1024)", keys(), ["legacy=1024"])
+        btn("BSizeUp")
+        check("Own REU 2 MB x 4 would not fit 6 MB: refused", keys(), ["legacy=1024"])
+        btn("BMaxDn")
+        check("At most [-]: 1 MB (reumax=1024)", keys(), ["legacy=1024", "reumax=1024"])
+        btn("BMaxDn")
+        check("At most below the own REU: refused", keys(), ["legacy=1024", "reumax=1024"])
+        btn("BSizeDn")
+        btn("BMaxUp")
+        check("Own REU 512 KB, At most 2 MB again: no keys", keys(), [])
     finally:
         g.stop()
     sys.exit(0 if g.ok else 1)

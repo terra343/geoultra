@@ -78,7 +78,8 @@ DISK_SETS = {
     "d81": dict(oracle=localcfg.disk("GEOS_ORACLE81", "GEOS64.D81"),
                 type=3, size=3200 * 256, drive=["-drive8type", "1581"], suffix="-d81"),
 }
-DRIVE_BANK = 31
+import reumap  # noqa: E402  (src/inc/reumap.inc)
+DRIVE_BANK = reumap.DRIVES_FIRST            # the drives' first bank
 
 
 def use_disk_set(name):

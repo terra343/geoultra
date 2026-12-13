@@ -41,7 +41,8 @@
         .include "engine.inc"
         .include "hw.inc"
 
-        .import OvlCall, drvTracks, SysRAMOp, ReadFile, taskReq, taskName, taskSlots
+        .import OvlCall, drvTracks, SysRAMOp, ReadFile, taskReq, taskName, taskSlots, legacyFirst
+        .import spoolMin
         .export SpoolInit, spoolExtra, spoolBase, driveLimit, SpoolLd, spOn, spDrv
 
 PRINTER         = 9             ; GEOS file type
@@ -129,7 +130,6 @@ AREA_LEN        = STRB + 256 - AREA
         .assert ST_AREA + AREA_LEN <= RING0 * 256, error, "spool.s: the playback's state runs into the ring"
 
 SPOOL_FIXED     = 2             ; banks 27-28
-LEGACY_BANKS    = REU_LEGACY_BANKS ; the legacy area (reumap.inc, reu.s)
 RING0           = $40           ; the ring's first page (spoolring.inc)
 ST_BUFS         = $3A00         ; GEOS's buffers during a driver call
 BUFS            = fileHeader    ; (Keep: fileHeader, curDirHead, fileTrScTab
@@ -167,7 +167,7 @@ PCT_ROWS        = 94            ; a page's rows for the progress (GEOS's
                                 ; Epson drivers'; the MPS's 90 end at 96%,
                                 ; StopPrint makes it whole)
         .assert hdr + Q_LEN <= entry, error, "spool.s: hdr runs into entry"
-SPOOL_MAX       = 2 + REU_LEGACY_BANKS ; all the pool can give (reumap.inc)
+SPOOL_MAX       = 2 + REU_AREA_MAX * 16 ; all the area can give (reumap.inc)
 
         .segment "KEXT"
 
@@ -200,8 +200,9 @@ spOn:           .byte $80       ; $80: drivers caught (0: printing as in
                                 ; (module 110; FE_SPOOL 5 asks)
 
 spoolExtra:     .byte 0                 ; banks beyond 27-28
-spoolBase:      .byte FE_LAST_BANK + 1  ; the first of them
-driveLimit:     .byte FE_LAST_BANK + 2  ; a drive's banks end below this - 1
+spoolBase:      .byte 0                 ; the first of them
+driveLimit:     .byte REU_LEGACY + 1    ; a drive's banks end below this - 1
+                                        ; (Init: legacyFirst + 1, reu=)
 
 ; ======================================================================
 
@@ -209,6 +210,8 @@ driveLimit:     .byte FE_LAST_BANK + 2  ; a drive's banks end below this - 1
         .scope Mod105
 
         jmp Init                ; entry 0
+        jmp IsEmpty             ; entry 3 (lend.s QEmpty)
+        jmp Fit                 ; entry 6 (lend.s SpoolFit)
 
         .include "banksof.inc"
 
@@ -247,12 +250,8 @@ Init:   stx tmp
         beq @dig
         dex
         bpl @d
-@none:  lda #SPOOL_MAX           ; (none or another value: all the pool
-                                ; the task slots leave, 4 MB by default,
-                                ; about 80 pages: the user, 2026-12-13;
-                                ; 1 MB from 0.9.1, which spool= still
-                                ; sets as a limit)
-        bne @want
+@none:  lda #16                 ; (none or another value: 1 MB never
+        bne @want               ; lent; the user, 2026-12-13)
 @dig:   lda tmp                 ; a fourth digit: 1024, 2048
         cmp #'0'
         bcc :+
@@ -271,37 +270,103 @@ Init:   stx tmp
         bcc :+
         lda #SPOOL_MAX - SPOOL_FIXED
 :       sta want
-        lda #0                  ; the room: the legacy area (64 banks)
-        ldx taskSlots           ; less the task slots' areas (the
-@slot:  clc                     ; user's 0.9.1 plan, 2026-11-27: the
-        adc ramExpSize          ; queue no longer takes the drives' banks)
+        sta spoolMin            ; (spool=: never lent, lend.s)
+        lda #0                  ; the room: the legacy area (256 -
+        sec                     ; legacyFirst banks, reu=)
+        sbc legacyFirst
+        sta room
+        lda #0                  ; less the task slots' areas (the
+        ldx taskSlots           ; user's 0.9.1 plan, 2026-11-27: the
+@slot:  clc                     ; queue no longer takes the drives' banks)
+        adc ramExpSize
         bcs @none2              ; (more slots than fit: no room)
-        cmp #LEGACY_BANKS + 1
+        cmp room
+        beq :+
         bcs @none2
-        dex
+:       dex
         bne @slot
-        eor #$FF                ; LEGACY_BANKS - in use
+        eor #$FF                ; room - in use
         sec
-        adc #LEGACY_BANKS
-        cmp want                ; at most what was asked for
-        bcc :+
-        lda want
-:       .byte $2C               ; (bit abs: skips the lda)
-@none2: lda #0
+        adc room
+        .byte $2C               ; (all of it: programs borrow from it
+@none2: lda #0                  ; later, lend.s; bit abs skips the lda)
         sta spoolExtra          ; from bank 255 down: spoolBase = 256 -
         eor #$FF                ; extra (0 when none; the ring maps its
         clc                     ; logical banks 2 and up from there)
         adc #1
         sta spoolBase
-        lda #FE_LAST_BANK + 2   ; the drives keep their whole area
-        sta driveLimit
+        ldx legacyFirst         ; the drives keep their whole area, up to
+        inx                     ; the legacy area (reu=)
+        stx driveLimit
         rts
 
+; IsEmpty (lend.s QEmpty): C set when the queue holds nothing, no job is
+; being recorded and no page is open. Its header in qh.
+IsEmpty:
+        ldy #REU_FETCH
+        jsr QOp
+        ldx #2
+@c:     lda qh + Q_HEAD,x
+        cmp qh + Q_TAIL,x
+        bne @no
+        dex
+        bpl @c
+        lda qh + Q_OPEN
+        ora qh + Q_INPAGE
+        bmi @no
+        sec
+        rts
+@no:    clc
+        rts
+
+; Fit (lend.s SpoolFit): A = the lowest bank the ring may take. While the
+; queue is empty, its ring takes A to bank 255 (spoolExtra, spoolBase),
+; head and tail at its start (as an empty queue has them: the ring's
+; first page, in bank 27, which no size changes). Else as it is.
+Fit:    sta want
+        jsr IsEmpty
+        bcc @end
+        lda #0
+        sec
+        sbc want
+        sta spoolExtra
+        lda want
+        sta spoolBase
+        ldx #2
+@pos:   lda Start,x
+        sta qh + Q_HEAD,x
+        sta qh + Q_TAIL,x
+        dex
+        bpl @pos
+        ldy #REU_STASH
+        jmp QOp
+@end:   rts
+
+; QOp: the queue's header bytes 0 to Q_INPAGE <-> qh (Y: REU command).
+QOp:    lda #<qh
+        sta r0L
+        lda #>qh
+        sta r0H
+        lda #<QHEAD
+        sta r1L
+        lda #>QHEAD
+        sta r1H
+        lda #Q_INPAGE + 1
+        sta r2L
+        lda #0
+        sta r2H
+        lda #SYS_BANK
+        sta r3L
+        jmp SysRAMOp
+
+Start:          .byte 0, RING0, 0
+qh:             .res ::Q_INPAGE + 1
 NoMark:         .byte 0, 0, 0, 0    ; (Mark's place cleared)
 Digit:          .byte "125"         ; 128, 256, 512; a fourth digit: x + 3
 Banks:          .byte 2, 4, 8, 16, 32, 0
 tmp:            .byte 0
 want:           .byte 0
+room:           .byte 0         ; (Init: the legacy area's banks)
 
         .endscope
 

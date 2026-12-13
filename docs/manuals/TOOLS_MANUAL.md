@@ -75,6 +75,7 @@ Common to all of them:
     tools/geosdisk.py delete IMAGE NAME [NAME ...]
     tools/geosdisk.py rename IMAGE OLD NEW
     tools/geosdisk.py mkdir IMAGE PATH
+    tools/geosdisk.py resize IMAGE.dnp --tracks=N [--out=NEW.dnp]
     tools/geosdisk.py build RECIPE.toml
     tools/geosdisk.py pack ARCHIVE.lnx SOURCE [SOURCE ...]
 
@@ -94,6 +95,13 @@ Common to all of them:
   `.seq` (all files when no name is given) into `--out=DIR` (the
   current folder by default).
 - **delete**, **rename**, **mkdir** (a folder on a DNP).
+- **resize** gives a DNP another number of tracks (2-255, 64 KB each),
+  as GeoUltra does when it mounts one with `,tracks=N`: larger, the new
+  tracks are free; smaller only when no file lies after the new last
+  track (it says up to which track files lie). `--out` writes a new
+  image and leaves the old one as it was. Deleting files frees blocks
+  where they lie, so a disk may still be refused after a clean-up; copy
+  its files onto a new, smaller DNP then.
 - **build** makes a whole DNP from a recipe (the format of mkappsdnp,
   below).
 - **pack** writes files into a Lynx archive (GEOS files as CVTs inside
@@ -110,6 +118,7 @@ Examples:
     tools/geosdisk.py add FONTS.DNP "fonts/English/Roma.cvt" "fonts/English/Mykonos.cvt"
     tools/geosdisk.py add work.d81 "GeoCalc.d64:GEOCALC" geowrite.cvt
     tools/geosdisk.py extract archive.zip:apps.d64 --out=apps
+    tools/geosdisk.py resize apps.dnp --tracks=80 --out=apps-80.dnp
 
 The first two make GeoUltra's system font image (docs/manuals/GEOULTRA_MANUAL.md,
 "System fonts"): copy `FONTS.DNP` into `GEOULTRA` on the stick.

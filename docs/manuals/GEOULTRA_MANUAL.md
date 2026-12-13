@@ -908,7 +908,8 @@ so on their page.
 | **System** (System) | the turbo (full speed, off, or a step chosen with - and +, shown in MHz; it changes at once); the programs that must run at 1 MHz (add, remove); how long the system waits without input before it hibernates (off, 15 s, 30 s, 1 min, 5 min); **defaults**: every setting back to its default (the serial numbers, the favourites and the version stay; the old file is kept as `SETTINGS.OLD`; start GeoUltra again for all of them to apply) |
 | **Time** (System) | the time server (click the box to type it); "now" sets the clock from it; the time zone in quarter hours; summer time by the EU's rule or off; the date and time by hand. The server also sets the clock at every start |
 | **Drives** (Storage) | drives A-D with their images: "choose" browses the Ultimate for an image and mounts it, "none" unmounts it; long names on or off per drive; a DNP's size with "resize"; "new image" makes an empty D64, D71, D81 or DNP |
-| **REU** (Storage) | how the 16 MB are used (a cell per 64 KB: the system, each drive, the tasks, free); the REU older applications see (512 KB to 4 MB per task) and the number of task slots; the print queue's size. Taken at the next start |
+| **REU** (Storage) | how the 16 MB are used (a cell per 64 KB: the system, each drive, the tasks' own REU, the print queue, free); **Area**: the part of the REU for programs' own REU and the print queue, 4 to 8 MB (6 by default; the drives get the rest, shown beside it); **Queue**: the print queue's part that programs never borrow, 128 KB to 2 MB (1 MB by default). Taken at the next start (see "The REU and your programs") |
+| **Tasks** (Storage) | **Tasks**: how many programs can run at once, 1 to 8 (4); **Own REU**: the REU each task's programs see as their own, 512 KB to 4 MB (512 KB); **At most**: the REU a program may use in all, borrowing free REU while it runs, 512 KB to 4 MB (2 MB). The tasks' own REU and the queue's part must fit the area. Taken at the next start |
 | **Pointer** (Look) | the mouse pointer: a classic arrow, a large arrow, a hand or a crosshair, and its colour. A pointer drawn in GEOS 2.0's Preference Manager, or a program's own pointer, shows instead while it is set (until the next start, or the next choice here) |
 | **Start** (System) | the auto-exec programs the cold start runs before the desktop, in order (add from the drives, remove, up, down). Holding SHIFT at power-on skips them |
 | **Printing** (Printing) | the printer (see "Printing"); the serial bus timing (standard, fast); the fonts in programs' lists (all, or system only); GU PostScript's paper and look |
@@ -1038,13 +1039,37 @@ a switch only happens between a program's steps, never in the middle of
 a printer call. The queue holds about 20 pages of geoWrite's print per
 MB, so most documents are handed over in seconds and the program and
 the task switch are free again while the queue prints on. The queue's
-room beyond its first 128 KB comes from the 6 MB area of the REU that
-older applications see, as far as the task slots leave it free: by
-default 4 MB (4 slots of 512 KB use 2 MB of the 6), about 80 pages; it
-never takes room from the disk images. `spool=` in SETTINGS.INI limits
-it (Settings > Storage > REU). When the task slots fill that area (6
-slots of 1 MB, for example) the queue keeps 128 KB, about 2.5 pages: a
-longer document then keeps its program busy until near the end.
+room beyond its first 128 KB is the part of the area for programs (see
+"The REU and your programs") that the tasks' own REU leaves and no
+program has borrowed: by default 4 MB (4 tasks of 512 KB use 2 MB of
+the 6), about 80 pages; at least 1 MB of it is never lent (Settings >
+Storage > REU: Queue). It never takes room from the disk images. When
+the tasks' own REU fills that area the queue keeps 128 KB, about 2.5
+pages: a longer document then keeps its program busy until near the
+end.
+
+## The REU and your programs
+
+Some GEOS programs use the REU themselves, as GEOS 2.0 lets them
+(RAM disk tools, programs that keep data there). GeoUltra gives each
+task its own REU, 512 KB by
+default, as a 1750 REU: a program never sees the system's banks, the
+disk images or another task's data. The part of the 16 MB set aside
+for this and for the print queue is 6 MB by default (Settings >
+Storage > REU: Area, 4 to 8 MB); the drives get the rest.
+
+What the tasks do not use themselves is shared: a program that starts
+may borrow from it, up to 2 MB of REU in all by default (Settings >
+Storage > Tasks: At most), so it sees a larger REU, as on a C64 with a
+larger expansion. It gives the borrowed part back when it ends or its
+task is closed. GeoUltra's own programs (the desktop, Settings, gush)
+borrow nothing. The print queue uses what is not borrowed, but keeps
+its own part (Queue, 1 MB by default), and while it holds jobs a
+program borrows only below it.
+
+All of this is taken at the next fresh start. A session hibernated
+with other settings for this is kept as HIBERNAT.OLD, as one of
+another version.
 
 ## PostScript
 
@@ -1490,9 +1515,11 @@ backup=off           (no backup copy in BACKUP/ before an image's first write;
                       without the key: images up to 2 MB; backup=all: every image)
 diskfonts=hide       (programs' font lists: only the system fonts)
 autoexec=/a/CONFIGURE (one line per auto-exec program, in order)
-legacy=1024          (the REU older applications see per task, KB: 512-4096; default 512)
+reu=6                (the area for programs' REU and the print queue, MB: 4-8; default 6)
+legacy=1024          (each task's own REU, KB: 512-4096; default 512)
+reumax=2048          (a program's REU at most with what it borrows, KB: 512-4096; default 2048)
 tasks=4              (task slots, 1-8; default 4)
-spool=512            (the print queue at most, KB: 128-2048; default: all the task slots leave)
+spool=512            (the print queue's part never lent, KB: 128-2048; default 1024)
 
 [desktop]
 theme=GeoUltra
@@ -1544,8 +1571,9 @@ geoWrite=58B5        (an application's own serial, by its class)
   the first 376 entries' icons in the REU.
 - `wget` speaks plain HTTP only (no HTTPS, no redirects).
 - The REU holds about 7.3 MB of disk images for all mounted drives
-  together (117 banks of 64 KB; 9.3 MB up to 0.9.2, before the area for
-  older applications and the print queue grew to 6 MB).
+  together with the default area for programs (117 banks of 64 KB;
+  from 5.3 MB with an area of 8 MB to 9.3 MB with 4 MB, Settings >
+  Storage > REU). An image that does not fit is not mounted.
 - A program that is still printing cannot be switched away from; with
   the task slots filling the older applications' REU, the print queue is
   small (see "The print queue").

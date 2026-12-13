@@ -250,7 +250,8 @@ def main():
         proc.wait(timeout=30)
     after = os.path.join(OUT, "after.d81")
     reu = open(apprun.REU_IMAGE, "rb").read()
-    open(after, "wb").write(reu[40 << 16:(40 << 16) + 819200])
+    b = harness.DRIVE_BANK + 9                  # drive B (apprun.py)
+    open(after, "wb").write(reu[b << 16:(b << 16) + 819200])
     basic_on(after, CHECK, "check")
     # its status after each step (02 selected, 00 ok) and the first four
     # bytes of the GEOS file (i * 7 + 3)

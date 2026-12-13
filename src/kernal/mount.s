@@ -27,12 +27,14 @@
         .include "sysdrive.inc"
 
         .export MountAll, SerialFromDisk, TurboInit, PointerInit
+        .export serialSet, sdWalk, sdDrive
         .export startGush, turboOff, turboStep
         .import turboWant, turboNow, OvlCall
 .ifdef BYPASS
         .import bypassOn        ; (the serial bypass module: BYPASS=1 only)
 .endif
-        .import y2kOff, nationality, backupOff, backupAll
+        .import y2kOff, nationality, backupOff, backupAll, legacyFirst, legacyBase
+        .import ownBanks, maxBanks
         .import uciPresent, wbPending, serialNumber, hibLimit, SetDevice, FindFile
         .import GetFHdrInfo, fontsOn, guPrnFast
 
@@ -54,8 +56,7 @@ SCRATCH         = $4C00         ; data replies we do not need
 TABLE           = $4D00         ; the mount table being built ($A0 bytes)
 LOG             = $4E00
         .include "reumap.inc"
-FIRST_BANK      = REU_DRIVES_FIRST ; drives (reumap.inc; then the system
-LAST_BANK       = REU_DRIVES_LAST  ; fonts and the engine's listings)
+FIRST_BANK      = REU_DRIVES_FIRST ; drives (reumap.inc), to legacyFirst - 1
 SYS_BANK        = 1
 
         .segment "INIT"
@@ -79,7 +80,7 @@ banks:          .byte 0
 tracks:         .byte 0
 textEnd:        .word 0
 serialSet:      .byte 0         ; SETTINGS.INI gave serial=
-walk:           .byte 0
+sdWalk:         .byte 0         ; (SerialFromDisk, module 139)
 sdDrive:        .byte 0
 
 ; MountAll (cold start, I/O on). Destroys A, X, Y, r0-r3.
@@ -196,7 +197,7 @@ KeepDirty:
         lda TABLE+$21,x         ; first bank
         cmp #FIRST_BANK
         bcc @no
-        cmp #LAST_BANK + 1
+        cmp legacyFirst         ; (reu=: the drives end below it)
         bcs @no
         lda TABLE+$23,x
         and #F_DIRTY
@@ -554,6 +555,7 @@ ReadSettings:
 @legSet:
         lda LegacyBanks,x
         sta ramExpSize
+        sta ownBanks            ; (lend.s: each slot's own)
         jmp @skip
 @serial4:
         cmp #'Y'                ; "2K=OFF": no century correction (y2k.s,
@@ -590,6 +592,46 @@ ReadSettings:
         sta nationality
         jmp @skip
 @serial6:
+        cmp #'R'                ; "EU=n": the area for programs' own REU and
+        bne @serial8            ; the print queue, n MB (reumap.inc: 4-8;
+        ldx #reuKey - keys      ; the user, 2026-12-13), the drives below it
+        jsr Match
+        bne @reuMax
+        ldy #0
+        lda (r1),y
+        sec
+        sbc #'0'
+        cmp #REU_AREA_MIN
+        bcc @skip2
+        cmp #REU_AREA_MAX + 1
+        bcs @skip2
+        asl                     ; n * 16 banks, from bank 256 down
+        asl
+        asl
+        asl
+        eor #$FF
+        clc
+        adc #1
+        sta legacyFirst
+        sta legacyBase          ; (task 0's own area: the first)
+        jmp @skip
+@reuMax:                        ; "EUMAX=" a program's REU at most with
+        jsr KeyBack             ; what it borrows (lend.s): KB 512, 1024,
+        ldx #reuMaxKey - keys   ; 2048, 4096 by the first digit
+        jsr Match
+        bne @skip2
+        ldy #0
+        lda (r1),y
+        ldx #3
+@rm:    cmp LegacyDigit,x
+        beq @rmSet
+        dex
+        bpl @rm
+        bmi @skip2
+@rmSet: lda LegacyBanks,x
+        sta maxBanks
+        jmp @skip
+@serial8:
         cmp #'S'
         bne @skip2
         ldx #serialKey - keys   ; "ERIAL="
@@ -670,6 +712,8 @@ startKey:       .byte "TART=GUSH", 0
 charKey:        .byte "HARSET=DE", 0
 backupKey:      .byte "ACKUP=OFF", 0
 backupAllKey:   .byte "ACKUP=ALL", 0
+reuKey:         .byte "EU=", 0
+reuMaxKey:      .byte "EUMAX=", 0
 .ifdef BYPASS
 protKey:        .byte "ROTECTION=BYPASS", 0
 .endif
@@ -974,8 +1018,10 @@ Mount:  lda drive
         clc
         adc banks
         bcs @close
-        cmp #LAST_BANK + 2
+        cmp legacyFirst         ; (one past its last bank: at most the
+        beq :+                  ; area's first, reu=)
         bcs @close
+:
         jsr LoadReu
         php
         ldy #3
@@ -1647,84 +1693,13 @@ UCI_STAT_MAX    = 31            ; (statBuf: 32 bytes)
 
 ; --- Serial number from the user's own GEOS boot disk -------------------------
 
-; SerialFromDisk (cold start, after DiskInit, $01 = $30): when SETTINGS.INI
-; gave no serial, the first mounted drive with GEOS 2.0's GEOBOOT
-; (permanent name "GeoBoot     V1.0") gives it: file block 82, offset
-; 183, as found on the user's GEOS 2.0 disks (D64 and D81). Drive A is
-; current and open again afterwards.
+; SerialFromDisk (cold start, after DiskInit, $01 = $30): the serial
+; from the user's own GEOBOOT, in module 139 (safe.s) since 2026-12-13
+; for room here; its variables stay in INIT (a module's own bytes are
+; fetched anew after every nested overlay call).
 SerialFromDisk:
-        lda serialSet
-        beq @start
-        rts
-@start:
-        ldx #8
-@drive: stx sdDrive
-        lda driveType-8,x
-        beq @skip
-        txa
-        jsr SetDevice
-        jsr OpenDisk
-        txa
-        bne @skip
-        lda #<bootName
-        sta r6L
-        lda #>bootName
-        sta r6H
-        jsr FindFile
-        txa
-        bne @skip
-        lda #<dirEntryBuf       ; the header: GEOS 2.0's GEOBOOT?
-        sta r9L
-        lda #>dirEntryBuf
-        sta r9H
-        jsr GetFHdrInfo
-        txa
-        bne @skip
-        ldx #15
-@perm:  lda fileHeader + O_GHFNAME,x
-        cmp bootPerm,x
-        bne @skip
-        dex
-        bpl @perm
-        lda #82                 ; r1 = the first data block (GetFHdrInfo)
-        sta walk
-@block: lda #<diskBlkBuf
-        sta r4L
-        lda #>diskBlkBuf
-        sta r4H
-        jsr GetBlock
-        txa
-        bne @skip
-        lda walk
-        beq @found
-        dec walk
-        lda diskBlkBuf
-        beq @skip               ; shorter than expected: not this one
-        sta r1L
-        lda diskBlkBuf+1
-        sta r1H
-        jmp @block
-@found: lda diskBlkBuf+183
-        ora diskBlkBuf+184
-        beq @skip
-        lda diskBlkBuf+183
-        sta serialNumber
-        lda diskBlkBuf+184
-        sta serialNumber+1
-        jmp @back
-@skip:
-@next:  ldx sdDrive
-        inx
-        cpx #12
-        beq @back
-        jmp @drive
-@back:  lda #8
-        jsr SetDevice
-        jmp OpenDisk
-@end:   rts
-
-bootName:       .byte "GEOBOOT", 0
-bootPerm:       .byte "GeoBoot     V1.0"
+        jsr OvlCall
+        .byte 139, 3
 
 ; ======================================================================
 ; The system fonts at the cold start (docs/design/DESIGN.md "System font

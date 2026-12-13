@@ -1,17 +1,19 @@
 ; The REU map: GeoUltra's banks of 64 KB in the 16 MB REU, in one place
-; (docs/reference/ARCHITECTURE.md "REU map"). The layout of 2026-12-13
-; (the user's decisions for 1.0): the area for programs' own REU and the
-; print queue grew from 4 MB (banks 192-255) to 6 MB (160-255), taken
-; from the drives (31-179 before, 31-147 now); the system fonts and the
-; file engine's listings moved down with them.
-.ifndef REU_DRIVES_FIRST
-REU_DRIVES_FIRST = 31           ; disk images (mount.s, enginemount.s)
-REU_DRIVES_LAST  = 147
-REU_FONTS        = 148          ; 148-155: GEOULTRA/FONTS.DNP (8 tracks)
-REU_LISTINGS     = 156          ; 156-159: one Ultimate listing per handle
-REU_LEGACY       = 160          ; 160-255: the task slots' own areas from
-REU_LEGACY_BANKS = 96           ; here (taskSlots x ramExpSize), then the
-                                ; pool: the print queue from the top down
-        .assert REU_FONTS = REU_DRIVES_LAST + 1 && REU_LISTINGS = REU_FONTS + 8 && REU_LEGACY = REU_LISTINGS + 4, error, "reumap.inc: the areas in a row"
-        .assert REU_LEGACY + REU_LEGACY_BANKS = 256, error, "reumap.inc: the legacy area to the end"
+; (docs/reference/ARCHITECTURE.md "REU map"). Since 2026-12-13 (the user's
+; decisions for 1.0): banks 0-30 the system, then the system fonts and
+; the file engine's listings at fixed banks, then the drives, then the
+; area for programs' own REU and the print queue at the top. The area's
+; size is a setting ([system] reu=, 4-8 MB, 6 by default): its first bank
+; is legacyFirst (reu.s), set at the cold start (mount.s); the drives end
+; just below it (driveLimit, spool.s).
+.ifndef REU_FONTS
+REU_FONTS        = 31           ; 31-38: GEOULTRA/FONTS.DNP (8 tracks)
+REU_LISTINGS     = 39           ; 39-42: one Ultimate listing per handle
+REU_DRIVES_FIRST = 43           ; the drives: from here to legacyFirst - 1
+REU_AREA_MB      = 6            ; reu=: the area by default, in MB
+REU_AREA_MIN     = 4            ; reu=: the smallest and the largest
+REU_AREA_MAX     = 8
+REU_LEGACY       = 256 - REU_AREA_MB * 16  ; legacyFirst by default (160)
+        .assert REU_LISTINGS = REU_FONTS + 8 && REU_DRIVES_FIRST = REU_LISTINGS + 4, error, "reumap.inc: the fixed areas in a row"
+        .assert 256 - REU_AREA_MAX * 16 - REU_DRIVES_FIRST >= 64, error, "reumap.inc: the drives keep 4 MB at the largest area"
 .endif

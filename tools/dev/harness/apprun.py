@@ -52,8 +52,9 @@ PALETTE = [(0, 0, 0), (255, 255, 255), (136, 57, 50), (103, 182, 189), (139, 63,
 
 
 def reu_image():
-    """Drive A: the oracle disk at bank 31 (APPRUN_DRIVE_A: another image,
-    e.g. a D81); drive B: the apps disk at 40, or after a larger A."""
+    """Drive A: the oracle disk at the drives' first bank (APPRUN_DRIVE_A:
+    another image, e.g. a D81); drive B: the apps disk 9 banks on, or
+    after a larger A (reumap.inc: 43 and 52 since 2026-12-13)."""
     drive_a = os.environ.get("APPRUN_DRIVE_A", harness.ORACLE_DISK)
     drive_c = os.environ.get("APPRUN_DRIVE_C", "")
     drive_d = os.environ.get("APPRUN_DRIVE_D", "")
@@ -66,8 +67,9 @@ def reu_image():
     open(REU_IMAGE + ".src", "w").write(src)
     reu = bytearray(16 << 20)
     reu[0x010100:0x010105] = b"GUMT\x01"
-    bank_b = max(40, 31 + (os.path.getsize(drive_a) + 0xFFFF) // 0x10000)
-    drives = [(drive_a, 31), (APPS_DISK, bank_b)]
+    first = harness.DRIVE_BANK
+    bank_b = max(first + 9, first + (os.path.getsize(drive_a) + 0xFFFF) // 0x10000)
+    drives = [(drive_a, first), (APPS_DISK, bank_b)]
     for extra in (drive_c, drive_d):            # C, D after the banks before
         if extra:
             last, lbank = drives[-1]

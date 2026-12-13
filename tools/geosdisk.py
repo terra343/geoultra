@@ -8,6 +8,7 @@
     geosdisk.py delete IMAGE NAME [NAME ...]
     geosdisk.py rename IMAGE OLD NEW
     geosdisk.py mkdir IMAGE PATH
+    geosdisk.py resize IMAGE.dnp --tracks=N [--out=NEW.dnp]
     geosdisk.py build RECIPE.toml
     geosdisk.py pack ARCHIVE.lnx SOURCE [SOURCE ...]
 
@@ -25,6 +26,12 @@ date and size, the border block's files too. `add` takes a CVT file
 named after the file; --replace replaces a file of the same name.
 `extract` writes GEOS files as CVT files and plain ones as .prg/.seq
 (all files when no NAME is given) into DIR (the current one by default).
+`resize` gives a DNP another number of tracks (2-255, 64 KB each), as
+GeoUltra does when it mounts one with ",tracks=N": larger, the new
+tracks' blocks free; smaller only when no block after the new last track
+is in use (else it says from which track on files lie there); the BAM's
+last track (1/2 $08) set. --out writes the result to a new file and
+leaves IMAGE as it was.
 
 Formats (CBM DOS, as documented for the 1541/1571/1581; GEOS: HG2G):
 D64 35 tracks, BAM 18/0, directory from 18/1; D71 70 tracks, side 2's
@@ -572,6 +579,47 @@ def describe(e):
     return name, kind, blocks, geos, date
 
 
+def resize(path, opts):
+    """`resize`: a DNP to --tracks=N (as src/kernal/enginesize.s Resize)."""
+    d = Disk(path)
+    if d.kind != "dnp":
+        die("%s: resize takes a DNP (CMD native) image" % path)
+    try:
+        want = int(opts.get("tracks", ""))
+    except ValueError:
+        die("resize needs --tracks=N")
+    if not 2 <= want <= 255:
+        die("--tracks: 2-255")
+    used = [t for t in range(1, d.tracks + 1)
+            if any(not d.free[(t, s)] for s in range(256))]
+    last_used = max(used) if used else 1
+    if want < last_used:
+        die("%s: files lie up to track %d, it cannot be smaller than %d tracks"
+            % (path, last_used, last_used))
+    before = d.tracks
+    if want > before:
+        d.data += bytes((want - before) * 65536)
+        d.tracks = want
+        for t in range(before + 1, want + 1):
+            for s in range(256):
+                d.free[(t, s)] = True
+    else:
+        del d.data[want * 65536:]
+        d.tracks = want
+        for t in list(d.free):
+            if t[0] > want:
+                del d.free[t]
+    d.write_bam()
+    bam = d.get((1, 2))
+    bam[8] = want                          # the BAM's last track
+    d.put((1, 2), bam)
+    d.path = opts.get("out", path)
+    open(d.path, "wb").write(d.data)
+    print("%s: %d -> %d tracks (%d KB), %d blocks in use, %d free"
+          % (d.path, before, want, want * 64, sum(1 for v in d.free.values() if not v),
+             sum(1 for v in d.free.values() if v)))
+
+
 def main(argv):
     args = [a for a in argv[1:] if not a.startswith("--")]
     opts = dict(a[2:].split("=", 1) if "=" in a else (a[2:], True) for a in argv[1:] if a.startswith("--"))
@@ -584,6 +632,9 @@ def main(argv):
         d = Disk.new(path, opts.get("name", "GEOS disk"), opts.get("id", "GU"), opts.get("tracks"))
         d.save()
         print("%s: empty GEOS disk, %d blocks free" % (path, d.blocks_free()))
+        return
+    if cmd == "resize":
+        resize(path, opts)
         return
     if cmd == "pack":
         files = []

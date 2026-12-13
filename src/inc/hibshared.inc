@@ -3,16 +3,18 @@
 ; cannot call the other's code.
 
 hibName:        .byte "HIBERNAT.BIN", 0
-signature:      .byte "GUHIB3"
+signature:      .byte "GUHIB4"
 ; The file's parts (REU banks: bank 1, the scrap store, the task banks,
 ; the desk accessory swap, the legacy REU, the print queue): module 115
 ; (hibernate.s), from the header bytes at HP (scratch, kept across the
 ; nested calls): HP + 0 the current task, + 1 the task slots saved, + 2
 ; the legacy banks saved, + 3 the print queue's extra banks saved, + 4
 ; the first of them (spoolBase: at the resume the cold start has not set
-; it yet) (header + 8 to + 12 in the file).
+; it yet), + 5 the legacy area's first bank (legacyFirst, reu=: a
+; session of another split is set aside as one of another build; since
+; 2026-12-13, signature GUHIB4) (header + 8 to + 13 in the file).
 HP              = $9FA0
-HP_LEN          = 5
+HP_LEN          = 6
 
 ; PutLong: the 32-bit value 0, X, A, 0 (low byte first).
 PutLong:

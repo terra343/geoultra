@@ -51,12 +51,13 @@ BUTTON_LINE     = 176           ; the line above the buttons (the buttons'
 BUTTON_Y        = 180           ; the buttons' top
 SCREEN_RIGHT    = 319
 PAGE_CARD       = PAGE_LEFT / 8 ; the page's first card (11: x 88)
-PAGES_N         = 12            ; Theme, Desktop, System, Time, Drives,
+PAGES_N         = 13            ; Theme, Desktop, System, Time, Drives,
                                 ; REU, Pointer, Start, Printing, Serials,
-                                ; Compatibility, Language (PAGE_*; the
-                                ; user, 2026-11-12: Time its own page;
+                                ; Compatibility, Language, Tasks (PAGE_*;
+                                ; the user, 2026-11-12: Time its own page;
                                 ; 2026-11-19: Serials; 2026-12-10:
-                                ; Compatibility and Language)
+                                ; Compatibility and Language; 2026-12-13:
+                                ; Tasks)
 GROUPS_N        = 5             ; the side list: groups of pages, each
                                 ; page a tab in the title bar (the user,
                                 ; 2026-12-10: Look, System, Storage,
@@ -80,6 +81,8 @@ PAGE_COMPAT     = 10            ; old programs: year 2000, backup, bypass
                                 ; (pcompat.s)
 PAGE_LANG       = 11            ; the programs' character set, later the
                                 ; screens' language (#33; pcompat.s)
+PAGE_TASKS      = 12            ; task slots, their own REU, a program's
+                                ; REU at most (preu.s)
 
 ; The INI text (src/inc/ini.inc): SETTINGS.INI whole, at most 2048 bytes
 ; as the desktop and gush read it

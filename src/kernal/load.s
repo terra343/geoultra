@@ -26,7 +26,7 @@ JT_SIZE         = $01D7
 JT_COPY         = $1000         ; its copy in REU bank 1
         .import FindFile, ReadFile, GetFHdrInfo, CopyFString
         .import SysRAMOp, SaveState, RestoreState, InitGEOEnv, JtRamOp
-        .import UseSystemFont, MainLoopCall, KeyReset, DoDlgBox, SetDevice, ovCur
+        .import UseSystemFont, MainLoopCall, KeyReset, DoDlgBox, SetDevice, ovCur, Lend
         .import IrqEntry, NmiEntry, SetPattern, Rectangle, TodMode, OvlCall
         .import OvInitGEOEnv
         .export OvInitMachine, OvInitEnv
@@ -206,7 +206,8 @@ StartAppl:
         jsr RepairJumpTab       ; (destroys r0-r3: LoadArgs sets them)
         jsr InitMachine
         jsr UseSystemFont
-        jsr LoadArgs
+        jsr Lend                ; its REU from the pool (lend.s; before
+        jsr LoadArgs            ; LoadArgs: it destroys r0-r3)
         ldx #NO_MODULE          ; the slot as empty: with the stack reset no
         stx ovCur               ; module runs any more (else the last one,
                                 ; InitMachine's 100, was fetched back after

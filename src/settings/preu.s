@@ -1,15 +1,19 @@
-; GeoUltra Settings: the REU page (overlay 6, ovl.s; docs/design/SETTINGS.md,
-; the user's decisions of 2026-11-14): a map of the 16 MB REU as a
-; 16 x 16 grid, one 8 x 8 cell per 64 KB bank coloured by its use
-; (system, drives A-D, the file engine, the applications' legacy REU,
-; free; the legacy banks not in use hatched), a legend beside it, and
-; steppers below: the legacy REU each task's applications see
-; (SETTINGS.INI [system] legacy=512, 1024, 2048 or 4096 KB; the kernal's
-; mount.s reads it at the next start) and the task slots (tasks=1-8),
-; kept within today's 4 MB legacy area (banks 192-255): size x slots at
-; most 64 banks; and the print spooler's queue (spool=128, 256, 512,
-; 1024 or 2048 KB: banks 27-28 and the rest at the top of the drives'
-; area, the kernal's spool.s; the user, 2026-11-15). Own design and code.
+; GeoUltra Settings: the REU and Tasks pages (overlay 6, ovl.s;
+; docs/design/SETTINGS.md; the user's decisions of 2026-11-14 and
+; 2026-12-13). The REU page: a map of the 16 MB REU as a 16 x 16 grid,
+; one 8 x 8 cell per 64 KB bank coloured by its use (the system and its
+; fonts, drives A-D, the file engine, the tasks' own REU, the print
+; queue, free; banks not in use hatched), a legend beside it, and two
+; steppers: the area for programs' REU and the print queue at the top
+; ([system] reu=4-8 MB, 6 by default; the drives get the rest, said
+; beside it) and the print queue's part of it that is never lent (spool=
+; 128 KB-2 MB, 1 MB by default). The Tasks page: the task slots (tasks=
+; 1-8), each slot's own REU (legacy= 512 KB-4 MB) and a program's REU at
+; most with what it borrows from the area while it runs (reumax=
+; 512 KB-4 MB, 2 MB by default; the kernal's lend.s). The slots' own REU
+; and the queue's part must fit the area; everything from the next
+; fresh start (the kernal's mount.s and spool.s read it). Own design and
+; code.
 
         .include "geos.inc"
         .include "engine.inc"
@@ -18,37 +22,37 @@
         .import ButtonDraw, OnButton, IniFind, IniSet, IniDel, dirty, NoRoom
         .import FileEngine, UseSettings
         .importzp vp
-        .export Ov_ReuDraw, Ov_ReuPress
+        .export Ov_ReuDraw, Ov_ReuPress, Ov_TasksDraw, Ov_TasksPress
 
 GRID_CARD       = PAGE_CARD + 1 ; the grid: cards 12-27, rows 2-17
 GRID_ROW        = 2
 LEG_CARD        = GRID_CARD + 17 ; the legend: a colour cell, its text
 LEG_X           = (LEG_CARD + 1) * 8 + 3
-SYS_END         = 31            ; banks 0-30: the system (ARCHITECTURE.md "REU map")
-ENG_FIRST       = FE_UBANK      ; the file engine's listings (reumap.inc)
-LEG_FIRST       = REU_LEGACY    ; the legacy area: the task slots' areas,
-LEG_AREA        = REU_LEGACY_BANKS ; then the pool (6 MB since 2026-12-13)
-STEP_Y          = 156           ; the steppers' baselines: legacy (the
-STEP2_Y         = 170           ; legend's last kind right of it), then
-                                ; the spooler and the tasks (the page's
-                                ; presses end at y 171, its line at 176)
-SPOOL_BANK      = 27            ; the spooler: banks 27-28, then the top
-DRIVE_TOP       = FE_LAST_BANK  ; of the drives' area (spool.s)
+STEP_Y          = 156           ; the REU page's steppers' baselines: the
+STEP2_Y         = 170           ; area, then the queue (the page's presses
+                                ; end at y 171, its line at 176)
+SPOOL_BANK      = 27            ; the queue: banks 27-28, then the top
 COL_SPOOL       = 14            ; light blue
-LEG_BANKS       = REU_LEGACY_BANKS ; the legacy area (reumap.inc)
-SPOOL_N         = 6             ; sizes: 128 KB to 2 MB, then all free
+SPOOL_N         = 5             ; its part never lent: 128 KB to 2 MB
 COL_SYS         = 11            ; dark grey
-COL_ENGINE      = 8             ; orange
 COL_LEGACY      = 7             ; yellow
 COL_FREE        = 1             ; white
-HATCH           = $80           ; (in a bank's use: legacy, not in use)
+HATCH           = $80           ; (in a bank's use: not in use)
 TASKS_MAX       = 8
-DEF_TASKS       = 4             ; tasks= and spool= left out: 4 slots,
-DEF_SPOOL       = 5             ; all the pool leaves free (the kernal's
-                                ; defaults: reu.s, spool.s; 1 MB from
-                                ; 0.9.1, all free since 2026-12-13)
-DEF_SIZE        = 0             ; 512 KB (sizes: 0-3, 8 << n banks)
+AREA_N          = REU_AREA_MAX - REU_AREA_MIN + 1
+DEF_AREA        = REU_AREA_MB - REU_AREA_MIN ; (areas: 0-4, 4-8 MB)
+DEF_TASKS       = 4             ; the keys left out: 4 slots of 512 KB,
+DEF_SIZE        = 0             ; a program up to 2 MB, the queue's 1 MB
+DEF_MAX         = 2             ; (the kernal's defaults: reu.s,
+DEF_SPOOL       = 3             ; spool.s; sizes 0-3: 8 << n banks)
 PATTERN_HALF    = 2             ; GEOS's 50% pattern
+V_AREA          = 0             ; the values: vals + V_* (area, tasks,
+V_TASKS         = 1             ; size, maxi, spool)
+V_SIZE          = 2
+V_MAX           = 3
+V_SPOOL         = 4
+V_N             = 5
+DRV_MB          = 7             ; (the MB digit's place in drvText)
 
         .segment "OV6"
 
@@ -58,105 +62,160 @@ Ov_ReuDraw:
         jsr Map
         jsr Grid
         jsr Legend
-        ldx #BUTTONS - 1        ; the buttons
-@b:     stx at
-        lda BtnLo,x
-        pha
-        lda BtnHi,x
-        tax
-        pla
-        jsr ButtonDraw
-        ldx at
-        dex
-        bpl @b
-        lda #<LLegacy
-        ldx #>LLegacy
-        ldy #X_LLEG
-        jsr Text
-        lda #<LTasks
-        ldx #>LTasks
-        ldy #X_LTASKS
-        jsr Text2
-        lda #<LSpool
-        ldx #>LSpool
-        ldy #X_LSPOOL
-        jsr Text2
-        jmp Values
+        lda #<ReuBtns
+        ldx #>ReuBtns
+        ldy #REU_BTNS
+        jsr Buttons
+        lda #<LArea
+        ldx #>LArea
+        ldy #STEP_Y
+        jsr AtLabel
+        lda #<LQueue
+        ldx #>LQueue
+        ldy #STEP2_Y
+        jsr AtLabel
+        lda #<LLeast
+        ldx #>LLeast
+        ldy #STEP2_Y
+        jsr AtRight
+        jmp ReuValues
 
-; Ov_ReuPress: a click on a stepper's [-] or [+]: the value changed
-; (the other kept within the legacy area), written, all drawn again.
+; Ov_ReuPress: the area's or the queue's [-] or [+]: changed when the
+; slots' own REU and the queue's part still fit, written, drawn again.
 Ov_ReuPress:
-        ldx #BUTTONS - 1
-@b:     stx at
-        lda BtnLo,x
+        lda #<ReuBtns
+        ldx #>ReuBtns
+        ldy #REU_BTNS
+        jsr Pressed
+        bcs @end
+        tax                     ; 0 area -, 1 area +, 2 queue -, 3 +
+        lda AreaOps,x           ; (the variable and the step)
+        jsr Step
+        bcs @end
+        jsr WriteVals
+        jmp Ov_ReuDraw
+@end:   rts
+
+; Ov_TasksDraw: the three steppers and the notes.
+Ov_TasksDraw:
+        jsr ReadVals
+        lda #<TaskBtns
+        ldx #>TaskBtns
+        ldy #TASK_BTNS
+        jsr Buttons
+        ldx #2
+@l:     stx at
+        lda TLabelLo,x
         pha
-        lda BtnHi,x
+        lda TLabelHi,x
         tax
         pla
-        jsr OnButton
-        bcc @hit
+        jsr TaskLabel
         ldx at
         dex
-        bpl @b
-        rts
-@hit:   lda at
-        cmp #4                  ; the spooler's [-], [+]
-        bcc :+
-        bne @spoolUp
-        ldx spool
-        beq @end
-        dec spool
-        jmp @new
-@spoolUp:
-        ldx spool
-        cpx #SPOOL_N - 1
+        bpl @l
+        ldx #NOTES_N - 1
+@n:     stx at
+        lda NoteLo,x
+        sta r0L
+        lda NoteHi,x
+        sta r0H
+        lda #<(PAGE_LEFT + 4)
+        sta r11L
+        lda #>(PAGE_LEFT + 4)
+        sta r11H
+        lda NoteY,x
+        sta r1H
+        jsr PutString
+        ldx at
+        dex
+        bpl @n
+        jmp TaskValues
+
+; Ov_TasksPress: a stepper's [-] or [+].
+Ov_TasksPress:
+        lda #<TaskBtns
+        ldx #>TaskBtns
+        ldy #TASK_BTNS
+        jsr Pressed
         bcs @end
-        inc spool
-        jmp @new
-:       lda at
-        beq @sizeDn
-        cmp #1
-        beq @sizeUp
-        cmp #2
-        beq @tasksDn
-        ldx tasks               ; tasks [+], while they fit
-        cpx #TASKS_MAX
+        tax                     ; 0/1 tasks, 2/3 own REU, 4/5 at most
+        lda TaskOps,x
+        jsr Step
         bcs @end
-        inx
-        stx tasks
-        jsr Fits
-        bcc @new
-        dec tasks
+        jsr WriteVals
+        jmp Ov_TasksDraw
 @end:   rts
-@tasksDn:
-        ldx tasks
-        cpx #2
-        bcc @end
-        dec tasks
-        jmp @new
-@sizeDn:
-        ldx size
-        beq @end
-        dec size
-        jmp @new
-@sizeUp:
-        ldx size
-        cpx #3
-        bcs @end
-        inc size
-@fewer: jsr Fits                ; a larger size: fewer slots if needed
-        bcc @new
-        dec tasks
-        bne @fewer
-@new:   jsr WriteVals
-        jmp Ov_ReuDraw
 
-; Fits: C clear when size x tasks is within the legacy area.
-Fits:   jsr Used
-        cmp #LEG_AREA + 1
+; Step: A = a stepper's operation: bits 0-2 the variable (vals + n),
+; bit 7 up (else down). The value moved by one within its range (VMin,
+; VMax per variable); C set when it stayed (at its end, or the slots'
+; own REU and the queue's part would no longer fit the area). An own REU
+; above "at most" lifts that too; "at most" below the own REU stays.
+Step:   pha
+        and #7
+        tax
+        stx which
+        pla
+        bmi @up
+        lda vals,x
+        cmp VMin,x
+        beq @no
+        dec vals,x
+        jmp @check
+@up:    lda vals,x
+        cmp VMax,x
+        beq @no
+        inc vals,x
+@check: jsr Fits
+        bcs @undo
+        lda size                ; at most >= own
+        cmp maxi
+        bcc @ok
+        beq @ok
+        ldx which
+        cpx #V_MAX
+        beq @undo
+        sta maxi                ; (an own REU above it lifts it)
+@ok:    clc
+        rts
+@undo:  jsr ReadVals            ; (as it was)
+@no:    sec
         rts
 
-; Used: A = the legacy banks in use: (8 << size) * tasks.
+; Fits: C clear when the slots' own REU (size x tasks) and the queue's
+; part that is never lent (spool) fit the area (areaBanks).
+Fits:   jsr Areas
+        jsr Used
+        bcs @no                 ; (more than 255 banks)
+        ldx spool
+        clc
+        adc SpoolBanks,x
+        bcs @no
+        sec
+        sbc #2                  ; (its own two banks are outside the area)
+        clc                     ; (C clear: used <= the area's banks)
+        sbc areaBanks
+        rts
+@no:    sec
+        rts
+
+; Areas: legFirst and areaBanks from area (0-4: 4-8 MB).
+Areas:  lda area
+        clc
+        adc #REU_AREA_MIN
+        asl a
+        asl a
+        asl a
+        asl a
+        sta areaBanks
+        eor #$FF
+        clc
+        adc #1
+        sta legFirst
+        rts
+
+; Used: A = the slots' own banks: (8 << size) * tasks; C set over 255.
 Used:   ldx size
         lda #8
 @s:     dex
@@ -168,44 +227,59 @@ Used:   ldx size
         ldx tasks
 @t:     clc
         adc tmp
+        bcs @end
         dex
         bne @t
-        rts
+@end:   rts
 
-; ReadVals: size (0-3) and tasks (1-8) from SETTINGS.INI [system]
-; legacy= and tasks= (missing or other: 512 KB, 4; spool=: 1 MB).
+; ReadVals: area, tasks, size, maxi and spool from SETTINGS.INI [system]
+; (missing or other: the defaults); a hand-made file beyond the area:
+; fewer slots until it fits.
 ReadVals:
         jsr UseSettings
-        lda #DEF_SIZE
-        sta size
-        lda #DEF_TASKS
-        sta tasks
-        jsr LegacyKey
+        ldx #V_N - 1
+@d:     lda VDef,x
+        sta vals,x
+        dex
+        bpl @d
+        lda #<KReu              ; reu=4-8 (MB, one digit)
+        ldx #>KReu
+        jsr Key
         jsr IniFind
         bcs @tasks
         ldy #0
         lda (r2),y
-        ldx #3
-@d:     cmp SizeDigit,x
-        beq @size
-        dex
-        bpl @d
-        bmi @tasks
-@size:  stx size
-@tasks: jsr TasksKey
+        sec
+        sbc #'0' + REU_AREA_MIN
+        cmp #AREA_N
+        bcs @tasks
+        sta area
+@tasks: lda #<KTasks
+        ldx #>KTasks
+        jsr Key
         jsr IniFind
-        bcs @end
+        bcs @size
         ldy #0
         lda (r2),y
         sec
         sbc #'1'
         cmp #TASKS_MAX
-        bcs @end
+        bcs @size
         adc #1
         sta tasks
-@end:   lda #DEF_SPOOL          ; spool=: 128, 256, 512, 1024, (none: all),
-        sta spool               ; 2048 KB: by its first and fourth
-        jsr SpoolKey            ; characters, as the kernal (spool.s)
+@size:  lda #<KLegacy           ; legacy=, reumax=: 512, 1024, 2048, 4096
+        ldx #>KLegacy           ; by the first digit
+        jsr Key
+        ldy #V_SIZE
+        jsr SizeVal
+        lda #<KReuMax
+        ldx #>KReuMax
+        jsr Key
+        ldy #V_MAX
+        jsr SizeVal
+        lda #<KSpool            ; spool=: 128, 256, 512, 1024, 2048 KB by
+        ldx #>KSpool            ; its first and fourth characters, as the
+        jsr Key                 ; kernal (spool.s)
         jsr IniFind
         bcs @fit
         ldy #0
@@ -228,74 +302,94 @@ ReadVals:
 :       cpx #SPOOL_N
         bcs @fit
         stx spool
-@fit:   jsr Fits                ; (a hand-made file beyond the area:
-        bcc :+                  ; the slots made to fit)
+@fit:   jsr Fits
+        bcc @end
         dec tasks
-        bne @end
+        bne @fit
         inc tasks
-:       rts
+@end:   jmp Areas
 
-; WriteVals: legacy= and tasks= in the text (the defaults: the keys
-; out); dirty.
+; SizeVal: the key in r0/r1 found: vals + Y = its size (0-3) by the
+; first digit (512, 1024, 2048, 4096); else as it was.
+SizeVal:
+        sty which
+        jsr IniFind
+        bcs @end
+        ldy #0
+        lda (r2),y
+        ldx #3
+@d:     cmp SizeDigit,x
+        beq @got
+        dex
+        bpl @d
+        rts
+@got:   txa
+        ldx which
+        sta vals,x
+@end:   rts
+
+; WriteVals: every key in the text, a default as no key; dirty.
 WriteVals:
-        jsr LegacyKey
-        ldx size
-        beq @legDel
-        lda SizeLo,x
-        sta r2L
-        lda SizeHi,x
-        sta r2H
+        ldx #V_N - 1
+@k:     stx at
+        lda KeyLo,x
+        pha
+        lda KeyHi,x
+        tax
+        pla
+        jsr Key
+        ldx at
+        lda vals,x
+        cmp VDef,x
+        beq @del
+        jsr ValText             ; r2 = the value's text
         jsr IniSet
         bcs @room
-        jmp @tasks
-@legDel:
-        jsr IniDel
-@tasks: jsr TasksKey
-        lda tasks
-        cmp #DEF_TASKS
-        beq @tasksDel
-        clc
-        adc #'0'
-        sta digit
-        lda #<digit
-        sta r2L
-        lda #>digit
-        sta r2H
-        jsr IniSet
-        bcs @room
-        jmp @spool
-@tasksDel:
-        jsr IniDel
-@spool: jsr SpoolKey            ; spool= (all free, the default: the key out)
-        ldx spool
-        cpx #DEF_SPOOL
-        beq @spoolDel
-        lda SpoolKbLo,x
-        sta r2L
-        lda SpoolKbHi,x
-        sta r2H
-        jsr IniSet
-        bcs @room
-        jmp @done
-@spoolDel:
-        jsr IniDel
-@done:  lda #1
+        jmp @next
+@del:   jsr IniDel
+@next:  ldx at
+        dex
+        bpl @k
+        lda #1
         sta dirty
         rts
 @room:  jmp NoRoom
 
-; LegacyKey, TasksKey: r0 = "system", r1 = the key.
-LegacyKey:
-        lda #<KLegacy
-        ldx #>KLegacy
-        bne Key                 ; (always)
-TasksKey:
-        lda #<KTasks
-        ldx #>KTasks
-        bne Key                 ; (always)
-SpoolKey:
-        lda #<KSpool
-        ldx #>KSpool
+; ValText: r2 = variable X's value as SETTINGS.INI has it.
+ValText:
+        lda vals,x
+        cpx #V_AREA
+        bne :+
+        clc                     ; reu=: one digit
+        adc #'0' + REU_AREA_MIN
+        bne @digit
+:       cpx #V_TASKS
+        bne :+
+        clc
+        adc #'0'
+@digit: sta digit
+        lda #<digit
+        ldy #>digit
+        bne @r
+:       tay
+        cpx #V_SPOOL
+        beq @spool
+        lda SizeLo,y            ; legacy=, reumax=
+        pha
+        lda SizeHi,y
+        tay
+        pla
+        jmp @r
+@spool: lda SpoolKbLo,y
+        pha
+        lda SpoolKbHi,y
+        tay
+        pla
+@r:     sta r2L
+        sty r2H
+        rts
+
+; Key: r0 = "system", r1 = the key at A/X.
 Key:    sta r1L
         stx r1H
         lda #<SSystem
@@ -304,27 +398,69 @@ Key:    sta r1L
         sta r0H
         rts
 
-; Map: use = each bank's colour (HATCH: legacy not in use): the system,
-; the engine, the legacy area by size x tasks, free, then the drives
+; Buttons: the Y buttons of the table at A/X drawn.
+Buttons:
+        sta vp
+        stx vp+1
+        dey
+@b:     sty at
+        tya
+        asl a
+        tay
+        lda (vp),y
+        pha
+        iny
+        lda (vp),y
+        tax
+        pla
+        jsr ButtonDraw
+        ldy at
+        dey
+        bpl @b
+        rts
+
+; Pressed: C clear and A = the index of the button of the table at A/X
+; (Y of them) under the pointer; else C set.
+Pressed:
+        sta vp
+        stx vp+1
+        dey
+@b:     sty at
+        tya
+        asl a
+        tay
+        lda (vp),y
+        pha
+        iny
+        lda (vp),y
+        tax
+        pla
+        jsr OnButton
+        bcc @hit
+        ldy at
+        dey
+        bpl @b
+        sec
+        rts
+@hit:   lda at
+        rts
+
+; Map: use = each bank's colour (HATCH: not in use): the system and its
+; fonts, the engine, the tasks' own REU by size x tasks, the queue in the
+; rest of the area, the drives' area free, then the drives
 ; A-D over it (ramBase; a native drive's tracks from FE_MOUNTINFO).
 Map:    jsr Used
         sta tmp                 ; (the legacy banks in use)
         ldx #0
-@bank:  lda #COL_SYS
-        cpx #SYS_END
-        bcc @set
-        lda #COL_FREE
-        cpx #FE_LAST_BANK + 1
-        bcc @set
-        lda #COL_SYS            ; (the system fonts, reumap.inc)
-        cpx #ENG_FIRST
-        bcc @set
-        lda #COL_ENGINE
-        cpx #LEG_FIRST
+@bank:  lda #COL_SYS            ; the system, its fonts and the engine's
+        cpx #REU_DRIVES_FIRST   ; listings (one colour: the legend's last
+        bcc @set                ; entry kept above the steppers)
+        lda #COL_FREE           ; the drives' area
+        cpx legFirst
         bcc @set
         txa                     ; (its place in the legacy area)
         sec
-        sbc #LEG_FIRST
+        sbc legFirst
         cmp tmp
         lda #COL_LEGACY
         bcc @set
@@ -335,19 +471,11 @@ Map:    jsr Used
         lda #COL_SPOOL          ; the spooler: 27-28 and the rest from
         sta use + SPOOL_BANK    ; bank 255 down, in the legacy area the
         sta use + SPOOL_BANK + 1 ; task slots leave free (tmp: the banks
-        ldx spool               ; they use), as the kernal places them
-        lda SpoolBanks,x        ; (spool.s Init, since 0.9.1)
-        sec
-        sbc #2
-        sta drv                 ; (borrowed: the drives' loop sets it)
-        lda #LEG_BANKS
-        sec
-        sbc tmp
+        lda areaBanks           ; they use), as the kernal places it at
+        sec                     ; the start: all of the pool (programs
+        sbc tmp                 ; borrow from it while they run: lend.s)
         bcc @drives             ; (no room)
-        cmp drv
-        bcc :+
-        lda drv
-:       tay
+        tay
         beq @drives
         ldx #255
         lda #COL_SPOOL
@@ -541,162 +669,267 @@ Legend: ldx #LEGEND_N - 1
         bpl @l
         rts
 
-; Values: the size and the slots between their buttons.
-Values: lda #0                  ; their places cleared
-        jsr SetPattern
-        lda #STEP_Y - 9
-        sta r2L
-        lda #STEP_Y + 2
-        sta r2H
-        lda #<SIZE_X
-        sta r3L
-        lda #>SIZE_X
-        sta r3H
-        lda #<(SIZE_PLUS_X - 2)
-        sta r4L
-        lda #>(SIZE_PLUS_X - 2)
-        sta r4H
-        jsr Rectangle
-        lda #STEP2_Y - 9        ; (the tasks: the second row)
-        sta r2L
-        lda #STEP2_Y + 2
-        sta r2H
-        lda #<TASKS_X
-        sta r3L
-        lda #>TASKS_X
-        sta r3H
-        lda #<(TASKS_PLUS_X - 2)
-        sta r4L
-        lda #>(TASKS_PLUS_X - 2)
-        sta r4H
-        jsr Rectangle
-        ldx size
-        lda SizeTextLo,x
+
+; ReuValues: the area (and the drives' share beside it) and the queue's
+; part between their buttons.
+ReuValues:
+        lda #STEP_Y
+        jsr ClearVal
+        ldx area
+        lda AreaTxtLo,x
         pha
-        lda SizeTextHi,x
+        lda AreaTxtHi,x
         tax
         pla
-        ldy #X_SIZE
-        jsr Text
-        lda tasks
-        clc
-        adc #'0'
-        sta digit
-        lda #<digit
-        ldx #>digit
-        ldy #X_TASKS
-        jsr Text2
-        lda #0                  ; the spooler's value
-        jsr SetPattern
-        lda #STEP2_Y - 9
-        sta r2L
-        lda #STEP2_Y + 2
-        sta r2H
-        lda #<SIZE_X
-        sta r3L
-        lda #>SIZE_X
-        sta r3H
-        lda #<(SIZE_PLUS_X - 2)
-        sta r4L
-        lda #>(SIZE_PLUS_X - 2)
-        sta r4H
-        jsr Rectangle
+        ldy #STEP_Y
+        jsr AtValue
+        jsr DrivesText          ; "drives 7.3 MB"
+        lda #<drvText
+        ldx #>drvText
+        ldy #STEP_Y
+        jsr AtRight
+        lda #STEP2_Y
+        jsr ClearVal
         ldx spool
         lda SpoolTxtLo,x
         pha
         lda SpoolTxtHi,x
         tax
         pla
-        ldy #X_SIZE
-        ; (falls into Text2)
+        ldy #STEP2_Y
+        jmp AtValue
 
-; Text2: as Text, on the second row (STEP2_Y).
-Text2:  sta r0L
+; DrivesText: drvText = "drives N.N MB", the banks below the area less
+; the fixed ones (reumap.inc), 16 banks a MB, tenths cut.
+DrivesText:
+        lda legFirst
+        sec
+        sbc #REU_DRIVES_FIRST
+        pha
+        lsr a
+        lsr a
+        lsr a
+        lsr a
+        clc
+        adc #'0'
+        sta drvText + DRV_MB
+        pla
+        and #$0F                ; (tenths: n * 10 / 16)
+        sta tmp
+        asl a
+        asl a
+        adc tmp                 ; (n * 5; C clear: at most 75)
+        lsr a
+        lsr a
+        lsr a
+        clc
+        adc #'0'
+        sta drvText + DRV_MB + 2
+        rts
+
+; TaskValues: the three values on the Tasks page.
+TaskValues:
+        ldx #2
+@v:     stx at
+        lda TRowY,x
+        jsr ClearValT
+        ldx at
+        lda vals + V_TASKS,x
+        cpx #0
+        bne @size
+        clc                     ; tasks: a digit
+        adc #'0'
+        sta digit
+        lda #<digit
+        ldx #>digit
+        bne @put
+@size:  tay
+        lda SizeTextLo,y
+        pha
+        lda SizeTextHi,y
+        tax
+        pla
+@put:   sta r0L
         stx r0H
-        lda TextXLo,y
+        lda #<(T_VAL_X + 2)
         sta r11L
-        lda TextXHi,y
+        lda #>(T_VAL_X + 2)
         sta r11H
-        lda #STEP2_Y
+        ldx at
+        lda TRowY,x
         sta r1H
-        jmp PutString
+        jsr PutString
+        ldx at
+        dex
+        bpl @v
+        rts
 
-; Text: the text at A/X at x TextX[Y], baseline STEP_Y.
-Text:   sta r0L
-        stx r0H
-        lda TextXLo,y
-        sta r11L
-        lda TextXHi,y
+; ClearVal (REU page, baseline A), ClearValT (Tasks page): a value's
+; place cleared.
+ClearVal:
+        ldx #<VAL_X
+        ldy #<(PLUS_X - 2)
+        bne Clear               ; (always)
+ClearValT:
+        ldx #<T_VAL_X
+        ldy #<(T_PLUS_X - 2)
+Clear:  stx r3L
+        sty r4L
+        sec
+        sbc #9
+        sta r2L
+        clc
+        adc #11
+        sta r2H
+        lda #0
+        sta r3H
+        sta r4H
+        jsr SetPattern          ; (A = 0)
+        jmp Rectangle
+        .assert PLUS_X < 256 && T_PLUS_X < 256, error, "preu.s: the values in the first 256 pixels"
+
+; AtLabel / AtValue / AtRight: the text at A/X on baseline Y, at the
+; REU page's label, value or right-hand place.
+AtLabel:
+        sta r0L
+        lda #<LABEL_X
+        bne At                  ; (always)
+AtValue:
+        sta r0L
+        lda #<(VAL_X + 2)
+        bne At
+AtRight:
+        sta r0L
+        lda #<RIGHT_X
+At:     sta r11L
+        lda #0
         sta r11H
-        lda #STEP_Y
+        stx r0H
+        sty r1H
+        jmp PutString
+        .assert RIGHT_X < 256, error, "preu.s: the right-hand texts in the first 256 pixels"
+
+; TaskLabel: the Tasks page's label at A/X on row at.
+TaskLabel:
+        sta r0L
+        stx r0H
+        lda #<T_LABEL_X
+        sta r11L
+        lda #>T_LABEL_X
+        sta r11H
+        ldx at
+        lda TRowY,x
         sta r1H
         jmp PutString
 
 ; --- data
 
 LABEL_X         = GRID_CARD * 8
-SIZE_MINUS_X    = LABEL_X + 44   ; ("Spooler", the widest label)
-SIZE_X          = SIZE_MINUS_X + 16
-SIZE_PLUS_X     = SIZE_X + 44
-TASKS_LABEL_X   = SIZE_PLUS_X + 24
-TASKS_MINUS_X   = TASKS_LABEL_X + 32
-TASKS_X         = TASKS_MINUS_X + 16
-TASKS_PLUS_X    = TASKS_X + 14
-        .assert TASKS_PLUS_X + 14 < 318, error, "the steppers fit the page"
+MINUS_X         = LABEL_X + 40   ; ("Queue", the widest label)
+VAL_X           = MINUS_X + 16
+PLUS_X          = VAL_X + 44
+RIGHT_X         = PLUS_X + 20
+T_LABEL_X       = PAGE_LEFT + 6
+T_MINUS_X       = T_LABEL_X + 60 ; ("At most", the widest label)
+T_VAL_X         = T_MINUS_X + 16
+T_PLUS_X        = T_VAL_X + 48
+T_ROW           = PAGE_TOP + 22  ; the Tasks page's rows' baselines
+T_DY            = 20
+TRowY:          .byte T_ROW, T_ROW + T_DY, T_ROW + 2 * T_DY
+        .assert T_PLUS_X + 14 < 318 && RIGHT_X + 64 < 318, error, "the steppers fit the page"
 
-X_LLEG          = 0             ; (TextXLo, TextXHi)
-X_LTASKS        = 1
-X_SIZE          = 2
-X_TASKS         = 3
-X_LSPOOL        = 0             ; (the second row: the legacy one's places)
-TextXLo:        .byte <LABEL_X, <TASKS_LABEL_X, <(SIZE_X + 2), <(TASKS_X + 3)
-TextXHi:        .byte >LABEL_X, >TASKS_LABEL_X, >(SIZE_X + 2), >(TASKS_X + 3)
+; The values: vals + V_*; their range, default and key.
+vals:
+area:           .byte 0         ; 0-4: 4-8 MB (reu=)
+tasks:          .byte 4         ; 1-8 (tasks=)
+size:           .byte 0         ; 0-3: 512 KB, 1, 2, 4 MB (legacy=)
+maxi:           .byte 2         ; 0-3: as size (reumax=)
+spool:          .byte 3         ; 0-4: 128, 256, 512 KB, 1, 2 MB (spool=)
+VMin:           .byte 0, 1, 0, 0, 0
+VMax:           .byte AREA_N - 1, TASKS_MAX, 3, 3, SPOOL_N - 1
+VDef:           .byte DEF_AREA, DEF_TASKS, DEF_SIZE, DEF_MAX, DEF_SPOOL
+KeyLo:          .byte <KReu, <KTasks, <KLegacy, <KReuMax, <KSpool
+KeyHi:          .byte >KReu, >KTasks, >KLegacy, >KReuMax, >KSpool
+UP              = $80
+AreaOps:        .byte V_AREA, V_AREA | UP, V_SPOOL, V_SPOOL | UP
+TaskOps:        .byte V_TASKS, V_TASKS | UP, V_SIZE, V_SIZE | UP, V_MAX, V_MAX | UP
 
-BUTTONS         = 6
-BtnLo:  .byte <BSizeDn, <BSizeUp, <BTasksDn, <BTasksUp, <BSpoolDn, <BSpoolUp
-BtnHi:  .byte >BSizeDn, >BSizeUp, >BTasksDn, >BTasksUp, >BSpoolDn, >BSpoolUp
-BSizeDn:        .word SIZE_MINUS_X
+REU_BTNS        = 4
+ReuBtns:        .word BAreaDn, BAreaUp, BSpoolDn, BSpoolUp
+BAreaDn:        .word MINUS_X
                 .byte STEP_Y - 9, 14
                 .word TMinus
-BSizeUp:        .word SIZE_PLUS_X
+BAreaUp:        .word PLUS_X
                 .byte STEP_Y - 9, 14
                 .word TPlus
-BTasksDn:       .word TASKS_MINUS_X
+BSpoolDn:       .word MINUS_X
                 .byte STEP2_Y - 9, 14
                 .word TMinus
-BTasksUp:       .word TASKS_PLUS_X
+BSpoolUp:       .word PLUS_X
                 .byte STEP2_Y - 9, 14
                 .word TPlus
-BSpoolDn:       .word SIZE_MINUS_X
-                .byte STEP2_Y - 9, 14
+TASK_BTNS       = 6
+TaskBtns:       .word BTasksDn, BTasksUp, BSizeDn, BSizeUp, BMaxDn, BMaxUp
+BTasksDn:       .word T_MINUS_X
+                .byte T_ROW - 9, 14
                 .word TMinus
-BSpoolUp:       .word SIZE_PLUS_X
-                .byte STEP2_Y - 9, 14
+BTasksUp:       .word T_PLUS_X
+                .byte T_ROW - 9, 14
+                .word TPlus
+BSizeDn:        .word T_MINUS_X
+                .byte T_ROW + T_DY - 9, 14
+                .word TMinus
+BSizeUp:        .word T_PLUS_X
+                .byte T_ROW + T_DY - 9, 14
+                .word TPlus
+BMaxDn:         .word T_MINUS_X
+                .byte T_ROW + 2 * T_DY - 9, 14
+                .word TMinus
+BMaxUp:         .word T_PLUS_X
+                .byte T_ROW + 2 * T_DY - 9, 14
                 .word TPlus
 TMinus:         .byte "-", 0
 TPlus:          .byte "+", 0
-LLegacy:        .byte "Legacy", 0
+LArea:          .byte "Area", 0
+LQueue:         .byte "Queue", 0
+LLeast:         .byte "never lent", 0
+TLabelLo:       .byte <LTasks, <LOwn, <LMax
+TLabelHi:       .byte >LTasks, >LOwn, >LMax
 LTasks:         .byte "Tasks", 0
-LSpool:         .byte "Spooler", 0
+LOwn:           .byte "Own REU", 0
+LMax:           .byte "At most", 0
+NOTES_N         = 4
+NOTE_Y0         = T_ROW + 3 * T_DY + 6
+NoteY:          .byte NOTE_Y0, NOTE_Y0 + 11, NOTE_Y0 + 22, NOTE_Y0 + 33
+NoteLo:         .byte <Note1, <Note2, <Note3, <Note4
+NoteHi:         .byte >Note1, >Note2, >Note3, >Note4
+Note1:          .byte "Each task has its own REU; a program", 0
+Note2:          .byte "may borrow free REU while it runs, up", 0
+Note3:          .byte "to 'at most' in all (REU page: Area).", 0
+Note4:          .byte "From the next fresh start.", 0
+drvText:        .byte "drives 0.0 MB", 0
+KReu:           .byte "reu", 0
+KReuMax:        .byte "reumax", 0
 KSpool:         .byte "spool", 0
+KLegacy:        .byte "legacy", 0
+KTasks:         .byte "tasks", 0
+SSystem:        .byte "system", 0
 SpoolDigit:     .byte "125"                     ; (as the kernal's spool.s)
-SpoolBanks:     .byte 2, 4, 8, 16, 32, 2 + REU_LEGACY_BANKS ; (all: the kernal's SPOOL_MAX)
-SpoolKbLo:      .byte <V128, <V256, <V512, <V1024, <V2048, 0 ; (all: no key)
-SpoolKbHi:      .byte >V128, >V256, >V512, >V1024, >V2048, 0
+SpoolBanks:     .byte 2, 4, 8, 16, 32
+SpoolKbLo:      .byte <V128, <V256, <V512, <V1024, <V2048
+SpoolKbHi:      .byte >V128, >V256, >V512, >V1024, >V2048
+SpoolTxtLo:     .byte <T128, <T256, <T512, <T1M, <T2M
+SpoolTxtHi:     .byte >T128, >T256, >T512, >T1M, >T2M
+AreaTxtLo:      .byte <T4M, <T5M, <T6M, <T7M, <T8M
+AreaTxtHi:      .byte >T4M, >T5M, >T6M, >T7M, >T8M
 V128:           .byte "128", 0
 V256:           .byte "256", 0
 V512:           .byte "512", 0
-SpoolTxtLo:     .byte <T128, <T256, <T512, <T1M, <T2M, <TAllFree
-SpoolTxtHi:     .byte >T128, >T256, >T512, >T1M, >T2M, >TAllFree
-TAllFree:       .byte "all free", 0
 T128:           .byte "128 KB", 0
 T256:           .byte "256 KB", 0
-SSystem:        .byte "system", 0
-KLegacy:        .byte "legacy", 0
-KTasks:         .byte "tasks", 0
 SizeDigit:      .byte "5124"
-SizeLo:         .byte 0, <V1024, <V2048, <V4096
-SizeHi:         .byte 0, >V1024, >V2048, >V4096
+SizeLo:         .byte <V512, <V1024, <V2048, <V4096
+SizeHi:         .byte >V512, >V1024, >V2048, >V4096
 V1024:          .byte "1024", 0
 V2048:          .byte "2048", 0
 V4096:          .byte "4096", 0
@@ -706,22 +939,25 @@ T512:           .byte "512 KB", 0
 T1M:            .byte "1 MB", 0
 T2M:            .byte "2 MB", 0
 T4M:            .byte "4 MB", 0
+T5M:            .byte "5 MB", 0
+T6M:            .byte "6 MB", 0
+T7M:            .byte "7 MB", 0
+T8M:            .byte "8 MB", 0
 TypeBanks:      .byte 0, 3, 6, 13       ; none, 1541, 1571, 1581 (mount.s)
 DriveCol:       .byte 2, 5, 6, 4        ; A red, B green, C blue, D purple
-LEGEND_N        = 9
+LEGEND_N        = 8             ; (rows 2-16: above the steppers' row)
 LegCol:         .byte COL_SYS << 4 | COL_SYS, $22, $55, $66, $44
-                .byte COL_ENGINE << 4 | COL_ENGINE, COL_LEGACY << 4 | COL_LEGACY
+                .byte COL_LEGACY << 4 | COL_LEGACY
                 .byte COL_SPOOL << 4 | COL_SPOOL, COL_FREE << 4 | COL_FREE
-LegLo:          .byte <LSys, <LA, <LB, <LC, <LD, <LEng, <LLeg, <LSpl, <LFree
-LegHi:          .byte >LSys, >LA, >LB, >LC, >LD, >LEng, >LLeg, >LSpl, >LFree
-LSpl:           .byte "spooler", 0
+LegLo:          .byte <LSys, <LA, <LB, <LC, <LD, <LLeg, <LSpl, <LFree
+LegHi:          .byte >LSys, >LA, >LB, >LC, >LD, >LLeg, >LSpl, >LFree
+LSpl:           .byte "queue", 0
 LSys:           .byte "system", 0
 LA:             .byte "drive A", 0
 LB:             .byte "drive B", 0
 LC:             .byte "drive C", 0
 LD:             .byte "drive D", 0
-LEng:           .byte "engine", 0
-LLeg:           .byte "legacy", 0
+LLeg:           .byte "tasks", 0
 LFree:          .byte "free", 0
 RowLo:          .repeat 25, i
                 .byte <(COLOR_MATRIX + i * 40)
@@ -732,11 +968,11 @@ RowHi:          .repeat 25, i
 drvPath:        .byte "/a", 0
 digit:          .byte "8", 0
 
-size:           .byte 0         ; 0-3: 512 KB, 1, 2, 4 MB
-tasks:          .byte 8
-spool:          .byte 0         ; 0-4: 128, 256, 512 KB, 1, 2 MB
 at:             .byte 0
+which:          .byte 0
 drv:            .byte 0
 tmp:            .byte 0
+legFirst:       .byte REU_LEGACY    ; the area's first bank (Areas)
+areaBanks:      .byte 256 - REU_LEGACY ; and its banks
 info:           .res 64         ; FE_MOUNTINFO's path (not used)
 use:            .res 256        ; each bank's colour (HATCH: not in use)

@@ -306,8 +306,8 @@ mIdx            = feInfo + 6    ; FE_MKIMG: a track or block being made
 mWant           = feInfo + 7    ; FE_MOUNT ",tracks=N": the size wanted (0)
 mFile           = feInfo + 8    ; a native image's own tracks
 mResz           = feInfo + 9    ; F_RESIZED | F_DIRTY when mounted at another size
-FE_FIRST_BANK   = REU_DRIVES_FIRST ; drives (reumap.inc; mount.s the same)
-FE_LAST_BANK    = REU_DRIVES_LAST
+FE_FIRST_BANK   = REU_DRIVES_FIRST ; drives (reumap.inc; mount.s the same),
+                                ; to driveLimit - 2 (spool.s)
 FE_WSAVE        = $C700         ; REU bank 1: the work area while the
                                 ; write-back runs (it uses $9F70-$9FFF)
 FE_WORK_LEN     = $A000 - FE_WORK
