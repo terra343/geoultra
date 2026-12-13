@@ -2,7 +2,7 @@
 """GeoUltra's desktop in VICE: the system fonts (docs/design/DESIGN.md "System
 font folder", step F; the user's choice of 2026-11-19): a FONTS.DNP with
 "F Roma" (Roma from GEOS_APPS_DISK, the user's own, renamed) relocated
-with tools/dev/sysreloc.py and put into REU banks 180-187, fontsOn set, the
+with tools/dev/sysreloc.py and put into the system fonts' REU banks (reumap.inc), fontsOn set, the
 desktop started in /e. Checks: the list of /e starts "..", "installed
 fonts" (list.s FontsEntry, kept there by the sort); opening that entry
 goes to /f, which lists F Roma (open.s); go > system fonts (Fonts) does
@@ -19,6 +19,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, os.path.join(ROOT, "tests", "gush"))
 from gushvice import Gush, OUT, harness, KEY_STUB  # noqa: E402
 from vicemon import RESP_CHECKPOINT  # noqa: E402
+import reumap  # noqa: E402  (tools/dev/harness: src/inc/reumap.inc)
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "tools"))
 import localcfg  # noqa: E402
 
@@ -100,10 +101,10 @@ def main():
         v.wait_event(RESP_CHECKPOINT)
         v.delete_checkpoint(cid)
         sysop = kern["SysRAMOp"]
-        for n in range(len(fonts) // 4096):                 # the fonts into banks 180 on
+        for n in range(len(fonts) // 4096):                 # the fonts into their banks (reumap.inc)
             v.mem_set(0x5000, fonts[n * 4096:(n + 1) * 4096])
             run([0xA9, 0, 0x85, 0x02, 0xA9, 0x50, 0x85, 0x03, 0xA9, 0, 0x85, 0x04, 0xA9, (n % 16) * 16, 0x85, 0x05,
-                 0xA9, 0, 0x85, 0x06, 0xA9, 0x10, 0x85, 0x07, 0xA9, 180 + n // 16, 0x85, 0x08, 0xA0, 0x90,
+                 0xA9, 0, 0x85, 0x06, 0xA9, 0x10, 0x85, 0x07, 0xA9, reumap.FONTS + n // 16, 0x85, 0x08, 0xA0, 0x90,
                  0x20, sysop & 0xFF, sysop >> 8])
         v.mem_set(kern["fontsOn"], b"\x80")
         fe = kern["ExtTable"] + 30                          # FE_CD /e, the desktop

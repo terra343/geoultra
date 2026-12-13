@@ -21,6 +21,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, os.path.join(ROOT, "tests", "gush"))
 from gushvice import Gush, OUT, harness, KEY_STUB  # noqa: E402
 from vicemon import RESP_CHECKPOINT  # noqa: E402
+import reumap  # noqa: E402  (tools/dev/harness: src/inc/reumap.inc)
 
 KEY_UP, KEY_DOWN, CR, KEY_STOP = 16, 17, 13, 22
 P_COUNT, P_ITEMS = 0x9FF0, 0x9FF5
@@ -174,7 +175,7 @@ def main():
         key(CR, s=12)                                       # new task
         check("new task: slot 1, a fresh desktop", kbyte("taskCur"), 1)
         size = v.mem_get(0x88C3, 0x88C3)[0]
-        check("its own legacy REU area: 192 + size", kbyte("legacyBase"), 192 + size)
+        check("its own legacy REU area: the first + size", kbyte("legacyBase"), reumap.LEGACY + size)
         check("task 1: the file open in task 0: delete refused", run(delete_v), 0x52)
         check("rename refused", run(rename_v), 0x52)
         check("OpenRecordFile refused", run(open_v), 0x52)
@@ -192,7 +193,7 @@ def main():
         key(KEY_UP)
         key(CR, s=8)                                        # to task 0
         g.png("desktop-d23-task0")
-        check("back in task 0: still /b, legacy area 192", (kbyte("taskCur"), here(), kbyte("legacyBase")), (0, "/b", 192))
+        check("back in task 0: still /b, the first legacy area", (kbyte("taskCur"), here(), kbyte("legacyBase")), (0, "/b", reumap.LEGACY))
         check("task 0's file still open; closed", (kbyte("indexTS") != 0, run(close_v)), (True, 0))
         popup()
         key(KEY_DOWN)

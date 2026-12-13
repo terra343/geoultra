@@ -19,6 +19,8 @@ import time
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "tests", "engine"))
 from feu64 import U64  # noqa: E402
+sys.path.insert(0, os.path.join(ROOT, "tools", "dev", "harness"))
+import reumap  # noqa: E402  (src/inc/reumap.inc)
 
 KEY_UP, KEY_DOWN, CR, KEY_STOP = 16, 17, 13, 22
 P_COUNT = 0x9FF0
@@ -85,13 +87,13 @@ def main():
         key(CR, t=12)
         check("new task: slot 1", kbyte("taskCur"), 1)
         size = u.read(0x88C3, 1)[0]
-        check("its own legacy REU area: 192 + size", kbyte("legacyBase"), 192 + size)
+        check("its own legacy REU area: the first + size", kbyte("legacyBase"), reumap.LEGACY + size)
         u.write(MARK, b"\xBB")
         popup()
         check("the popup: two tasks", u.read(P_COUNT, 1)[0], 4)
         key(KEY_UP)
         key(CR, t=6)
-        check("back to task 0: its own RAM and legacy area", (kbyte("taskCur"), u.read(MARK, 1)[0], kbyte("legacyBase")), (0, 0xAA, 192))
+        check("back to task 0: its own RAM and legacy area", (kbyte("taskCur"), u.read(MARK, 1)[0], kbyte("legacyBase")), (0, 0xAA, reumap.LEGACY))
         popup()
         key(KEY_DOWN)
         key(CR, t=6)
