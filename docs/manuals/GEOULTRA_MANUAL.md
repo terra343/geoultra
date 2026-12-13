@@ -1035,15 +1035,16 @@ When a document is larger than the queue, the program waits for the
 printer, page by page, and stays busy until near the end. While a
 program is still printing, C= + RUN/STOP does not switch away from it:
 a switch only happens between a program's steps, never in the middle of
-a printer call. The default queue (1 MB) holds about 20 pages of
-geoWrite's print, so most documents are handed over in seconds and the
-program and the task switch are free again while the queue prints on.
-The queue's room beyond its first 128 KB comes from the REU that older
-applications see per task and that the task slots leave free (4 slots
-of 512 KB leave room for 2 MB); it never takes room from the disk
-images. With 8 task slots at 512 KB (or fewer, larger ones) that area is
-full and the queue keeps 128 KB, about 2.5 pages: a longer document then
-keeps its program busy until near the end.
+a printer call. The queue holds about 20 pages of geoWrite's print per
+MB, so most documents are handed over in seconds and the program and
+the task switch are free again while the queue prints on. The queue's
+room beyond its first 128 KB comes from the 6 MB area of the REU that
+older applications see, as far as the task slots leave it free: by
+default 4 MB (4 slots of 512 KB use 2 MB of the 6), about 80 pages; it
+never takes room from the disk images. `spool=` in SETTINGS.INI limits
+it (Settings > Storage > REU). When the task slots fill that area (6
+slots of 1 MB, for example) the queue keeps 128 KB, about 2.5 pages: a
+longer document then keeps its program busy until near the end.
 
 ## PostScript
 
@@ -1491,7 +1492,7 @@ diskfonts=hide       (programs' font lists: only the system fonts)
 autoexec=/a/CONFIGURE (one line per auto-exec program, in order)
 legacy=1024          (the REU older applications see per task, KB: 512-4096; default 512)
 tasks=4              (task slots, 1-8; default 4)
-spool=512            (the print queue, KB: 128-2048; default 1024)
+spool=512            (the print queue at most, KB: 128-2048; default: all the task slots leave)
 
 [desktop]
 theme=GeoUltra
@@ -1542,8 +1543,9 @@ geoWrite=58B5        (an application's own serial, by its class)
   folder holds at most 2048 entries in the list. The icon view keeps
   the first 376 entries' icons in the REU.
 - `wget` speaks plain HTTP only (no HTTPS, no redirects).
-- The REU holds about 9.3 MB of disk images for all mounted drives
-  together (149 banks of 64 KB).
+- The REU holds about 7.3 MB of disk images for all mounted drives
+  together (117 banks of 64 KB; 9.3 MB up to 0.9.2, before the area for
+  older applications and the print queue grew to 6 MB).
 - A program that is still printing cannot be switched away from; with
   the task slots filling the older applications' REU, the print queue is
   small (see "The print queue").

@@ -53,9 +53,9 @@ TEXT_MAX        = $0C00
 SCRATCH         = $4C00         ; data replies we do not need
 TABLE           = $4D00         ; the mount table being built ($A0 bytes)
 LOG             = $4E00
-FIRST_BANK      = 31            ; drives: REU banks 31-179
-LAST_BANK       = 179           ; (180-187: the system fonts; 188-191:
-                                ; the file engine's listings, engine.inc)
+        .include "reumap.inc"
+FIRST_BANK      = REU_DRIVES_FIRST ; drives (reumap.inc; then the system
+LAST_BANK       = REU_DRIVES_LAST  ; fonts and the engine's listings)
 SYS_BANK        = 1
 
         .segment "INIT"
@@ -541,7 +541,7 @@ ReadSettings:
         cmp #'L'                ; "EGACY=" the REU applications see (KB:
         bne @serial4            ; 512, 1024, 2048, 4096 by the first digit;
         ldx #legacyKey - keys   ; the user, 2026-11-14: Settings' REU page,
-        jsr Match               ; within the 4 MB legacy area)
+        jsr Match               ; within the legacy area, reumap.inc)
         bne @skip0
         ldy #0
         lda (r1),y

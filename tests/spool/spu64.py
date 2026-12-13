@@ -76,7 +76,7 @@ def main():
         time.sleep(22)
         extra, base, limit = (u.read(kern[n], 1)[0] for n in ("spoolExtra", "spoolBase", "driveLimit"))
         print("  (spool: %d more banks from %d, drives below %d)" % (extra, base, limit - 1))
-        check("spool=2048: banks above 27-28 taken", extra > 0 and base + extra == 188, True)
+        check("spool=2048: banks above 27-28 taken, from bank 255 down", extra > 0 and base + extra == 256, True)
         types = u.read(DRIVE_TYPE, 4)
         bases = u.read(RAM_BASE, 4)
         overlap = []

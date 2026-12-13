@@ -3,7 +3,7 @@
 folder"; src/kernal/mount.s overlay modules 121-122): a FONTS.DNP of 8
 tracks made with tools/geosdisk.py holding fonts from an applications
 disk (GEOS_APPS_DISK, the user's own; VLIR) and a sequential file, put
-into REU banks 180-187 as the cold start loads it, relocated by module
+into the system fonts' REU banks (reumap.inc) as the cold start loads it, relocated by module
 121 (entry 3, Reloc): the banks then hold, byte for byte, what
 tools/dev/sysreloc.py makes of the same image with offset 237 (the proven
 relocation of drive E). Module 121's Reloc returns C clear.
@@ -14,12 +14,14 @@ import subprocess
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "tools"))
 import localcfg  # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "tools", "dev", "harness"))
+import reumap  # noqa: E402  (src/inc/reumap.inc)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, "build", "harness", "fonts")
 APPS = localcfg.disk("GEOS_APPS_DISK", "neos-mouse-driver-for-geos.d64")
 GD = [sys.executable, os.path.join(ROOT, "tools", "geosdisk.py")]
-FONT_BANK, FONT_TRACK = 180, 237
+FONT_BANK, FONT_TRACK = reumap.FONTS, 237
 
 HOOK = r'''
 from vicemon import RESP_CHECKPOINT

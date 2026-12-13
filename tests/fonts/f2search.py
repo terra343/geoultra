@@ -4,7 +4,7 @@ font folder"; sysdrive.s modules 15 and 123): a FONTS.DNP holding a font
 named "F Roma" (Roma from an applications disk, GEOS_APPS_DISK, the
 user's own, renamed so no drive has it), relocated with
 tools/dev/sysreloc.py as the cold start does (tests/fonts/f1reloc.py checks
-that the two agree) and put into REU banks 180-187, fontsOn set. Checks:
+that the two agree) and put into the system fonts' REU banks (reumap.inc), fontsOn set. Checks:
 FindFTypes for fonts lists it after the drive's and E's; FindFile finds
 it on tracks 238-245 (X = 0); an unknown name stays FILE_NOT_FOUND;
 module 81 shows E's bank again after (sysShow); with fontsOn 0 the font
@@ -16,6 +16,8 @@ import subprocess
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "tools"))
 import localcfg  # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "tools", "dev", "harness"))
+import reumap  # noqa: E402  (src/inc/reumap.inc)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, "build", "harness", "fonts")
@@ -49,7 +51,7 @@ v.events.clear(); v.resume(); v.wait_event(RESP_CHECKPOINT, 30); v.delete_checkp
 img = open(%(img)r, "rb").read()
 for k in range(len(img) // 4096):
     v.mem_set(0x5000, img[k * 4096:(k + 1) * 4096])
-    run(stash(0x5000, 180 + k // 16, (k %% 16) * 16, 4096))
+    run(stash(0x5000, %(fonts)d + k // 16, (k %% 16) * 16, 4096))
 v.mem_set(lbl["fontsOn"], b"\x80")
 def ftypes():
     v.mem_set(0x6000, bytes(17 * 21))
@@ -86,7 +88,7 @@ def main():
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "dev", "sysreloc.py"), img, rel, "237", "8"],
                    check=True, capture_output=True)
     hook = os.path.join(OUT, "hook-f2.py")
-    open(hook, "w").write(HOOK % {"lbl": os.path.join(ROOT, "build", "kernal64.lbl"), "img": rel})
+    open(hook, "w").write(HOOK % {"lbl": os.path.join(ROOT, "build", "kernal64.lbl"), "img": rel, "fonts": reumap.FONTS})
     sys.path.insert(0, os.path.join(ROOT, "tools", "dev", "harness"))
     import apprun
     for p in (apprun.REU_IMAGE, apprun.REU_IMAGE + ".src"):

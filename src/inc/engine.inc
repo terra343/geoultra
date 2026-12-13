@@ -1,6 +1,7 @@
 ; File engine (docs/design/FILE_ENGINE.md): constants, the work area and the REU
 ; layout shared by its overlay modules (src/kernal/engine*.s). Included by
 ; each engine source; defines symbols only, no code.
+        .include "reumap.inc"
 
 ; Jump table entries the engine modules call. Not FindFile: the jump
 ; table's (SysFindFile, sysdrive.s) goes on to the root folder and drive E
@@ -181,8 +182,7 @@ H_UNEXT         = 4             ; the next one to look at (word)
 ; The Ultimate (DOS target 2; write-back and hibernation use target 1).
 ; A listing: one slot of FE_USLOT bytes per entry (the FAT attribute byte,
 ; the name, zero-ended, at most FE_USLOT - 2 characters).
-FE_UBANK        = 188           ; banks 188-191: one per handle (the drives
-                                ; end before, mount.s LAST_BANK)
+FE_UBANK        = REU_LISTINGS  ; one bank per handle (reumap.inc)
 FE_USLOT        = 64
 FE_USLOTS       = $10000 / FE_USLOT
 UA_READONLY     = $01           ; FAT attributes
@@ -306,9 +306,8 @@ mIdx            = feInfo + 6    ; FE_MKIMG: a track or block being made
 mWant           = feInfo + 7    ; FE_MOUNT ",tracks=N": the size wanted (0)
 mFile           = feInfo + 8    ; a native image's own tracks
 mResz           = feInfo + 9    ; F_RESIZED | F_DIRTY when mounted at another size
-FE_FIRST_BANK   = 31            ; drives: REU banks 31-179 (mount.s)
-FE_LAST_BANK    = 179           ; (180-187: the system fonts, sysdrive.inc FONT_BANK;
-                                ; mount.s LAST_BANK the same)
+FE_FIRST_BANK   = REU_DRIVES_FIRST ; drives (reumap.inc; mount.s the same)
+FE_LAST_BANK    = REU_DRIVES_LAST
 FE_WSAVE        = $C700         ; REU bank 1: the work area while the
                                 ; write-back runs (it uses $9F70-$9FFF)
 FE_WORK_LEN     = $A000 - FE_WORK

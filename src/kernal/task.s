@@ -29,7 +29,8 @@ UpdateRecordFile = $C295        ; (jump table)
 
 TASK_BANK       = 19            ; slot n's RAM: REU bank 19 + n (ARCHITECTURE.md "REU map")
 TASKS_MAX       = 8
-LEGACY_FIRST    = 192           ; (reu.s: task n's legacy area 192 + n * size)
+        .include "reumap.inc"
+LEGACY_FIRST    = REU_LEGACY    ; (reu.s: task n's legacy area + n * size)
 TABLE           = $1E00         ; REU bank 1: per slot TBL_LEN bytes: used,
 TBL_LEN         = 16            ; the name (NAME_LEN, zero-ended)
 NAME_LEN        = 13
@@ -719,7 +720,7 @@ NewTask:
         jsr PalLeave            ; (first: see Switch; back on @none)
         ldx #0
         lda #LEGACY_FIRST
-        sta base                 ; (slot X's legacy area: 192 + X * size)
+        sta base                 ; (slot X's legacy area: + X * size)
 @f:     cpx taskSlots           ; (tasks=, and while the areas fit below
         bcs @none               ; bank 256)
         lda base

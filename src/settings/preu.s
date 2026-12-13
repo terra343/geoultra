@@ -25,9 +25,9 @@ GRID_ROW        = 2
 LEG_CARD        = GRID_CARD + 17 ; the legend: a colour cell, its text
 LEG_X           = (LEG_CARD + 1) * 8 + 3
 SYS_END         = 31            ; banks 0-30: the system (ARCHITECTURE.md "REU map")
-ENG_FIRST       = FE_UBANK      ; 188-191: the file engine's listings
-LEG_FIRST       = 192           ; 192-255: the legacy area (4 MB)
-LEG_AREA        = 64
+ENG_FIRST       = FE_UBANK      ; the file engine's listings (reumap.inc)
+LEG_FIRST       = REU_LEGACY    ; the legacy area: the task slots' areas,
+LEG_AREA        = REU_LEGACY_BANKS ; then the pool (6 MB since 2026-12-13)
 STEP_Y          = 156           ; the steppers' baselines: legacy (the
 STEP2_Y         = 170           ; legend's last kind right of it), then
                                 ; the spooler and the tasks (the page's
@@ -35,8 +35,8 @@ STEP2_Y         = 170           ; legend's last kind right of it), then
 SPOOL_BANK      = 27            ; the spooler: banks 27-28, then the top
 DRIVE_TOP       = FE_LAST_BANK  ; of the drives' area (spool.s)
 COL_SPOOL       = 14            ; light blue
-LEG_BANKS       = 64            ; the legacy area (banks 192-255)
-SPOOL_N         = 5             ; sizes: 128 KB to 2 MB
+LEG_BANKS       = REU_LEGACY_BANKS ; the legacy area (reumap.inc)
+SPOOL_N         = 6             ; sizes: 128 KB to 2 MB, then all free
 COL_SYS         = 11            ; dark grey
 COL_ENGINE      = 8             ; orange
 COL_LEGACY      = 7             ; yellow
@@ -44,8 +44,9 @@ COL_FREE        = 1             ; white
 HATCH           = $80           ; (in a bank's use: legacy, not in use)
 TASKS_MAX       = 8
 DEF_TASKS       = 4             ; tasks= and spool= left out: 4 slots,
-DEF_SPOOL       = 3             ; 1 MB (the kernal's defaults:
-                                ; reu.s, spool.s; since 0.9.1)
+DEF_SPOOL       = 5             ; all the pool leaves free (the kernal's
+                                ; defaults: reu.s, spool.s; 1 MB from
+                                ; 0.9.1, all free since 2026-12-13)
 DEF_SIZE        = 0             ; 512 KB (sizes: 0-3, 8 << n banks)
 PATTERN_HALF    = 2             ; GEOS's 50% pattern
 
@@ -202,7 +203,7 @@ ReadVals:
         bcs @end
         adc #1
         sta tasks
-@end:   lda #DEF_SPOOL          ; spool=: 128, 256, 512, 1024 (or none),
+@end:   lda #DEF_SPOOL          ; spool=: 128, 256, 512, 1024, (none: all),
         sta spool               ; 2048 KB: by its first and fourth
         jsr SpoolKey            ; characters, as the kernal (spool.s)
         jsr IniFind
@@ -265,7 +266,7 @@ WriteVals:
         jmp @spool
 @tasksDel:
         jsr IniDel
-@spool: jsr SpoolKey            ; spool= (1 MB, the default: the key out)
+@spool: jsr SpoolKey            ; spool= (all free, the default: the key out)
         ldx spool
         cpx #DEF_SPOOL
         beq @spoolDel
@@ -315,7 +316,7 @@ Map:    jsr Used
         lda #COL_FREE
         cpx #FE_LAST_BANK + 1
         bcc @set
-        lda #COL_SYS            ; (180-187: the system fonts)
+        lda #COL_SYS            ; (the system fonts, reumap.inc)
         cpx #ENG_FIRST
         bcc @set
         lda #COL_ENGINE
@@ -679,14 +680,15 @@ LTasks:         .byte "Tasks", 0
 LSpool:         .byte "Spooler", 0
 KSpool:         .byte "spool", 0
 SpoolDigit:     .byte "125"                     ; (as the kernal's spool.s)
-SpoolBanks:     .byte 2, 4, 8, 16, 32
-SpoolKbLo:      .byte <V128, <V256, <V512, <V1024, <V2048
-SpoolKbHi:      .byte >V128, >V256, >V512, >V1024, >V2048
+SpoolBanks:     .byte 2, 4, 8, 16, 32, 2 + REU_LEGACY_BANKS ; (all: the kernal's SPOOL_MAX)
+SpoolKbLo:      .byte <V128, <V256, <V512, <V1024, <V2048, 0 ; (all: no key)
+SpoolKbHi:      .byte >V128, >V256, >V512, >V1024, >V2048, 0
 V128:           .byte "128", 0
 V256:           .byte "256", 0
 V512:           .byte "512", 0
-SpoolTxtLo:     .byte <T128, <T256, <T512, <T1M, <T2M
-SpoolTxtHi:     .byte >T128, >T256, >T512, >T1M, >T2M
+SpoolTxtLo:     .byte <T128, <T256, <T512, <T1M, <T2M, <TAllFree
+SpoolTxtHi:     .byte >T128, >T256, >T512, >T1M, >T2M, >TAllFree
+TAllFree:       .byte "all free", 0
 T128:           .byte "128 KB", 0
 T256:           .byte "256 KB", 0
 SSystem:        .byte "system", 0

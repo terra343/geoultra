@@ -15,7 +15,8 @@
         .export MoveData, i_MoveData, legacyBase, SysRAMOp, taskSlots
         .import DoInlineReturn
 
-LEGACY_FIRST    = 192           ; task 0's area; task n at 192 + n * ramExpSize
+        .include "reumap.inc"
+LEGACY_FIRST    = REU_LEGACY    ; task 0's area; task n at + n * ramExpSize
 returnAddress   = $3D
 
         .segment "DATA"

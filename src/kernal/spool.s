@@ -129,7 +129,7 @@ AREA_LEN        = STRB + 256 - AREA
         .assert ST_AREA + AREA_LEN <= RING0 * 256, error, "spool.s: the playback's state runs into the ring"
 
 SPOOL_FIXED     = 2             ; banks 27-28
-LEGACY_BANKS    = 64            ; the legacy area, banks 192-255 (reu.s)
+LEGACY_BANKS    = REU_LEGACY_BANKS ; the legacy area (reumap.inc, reu.s)
 RING0           = $40           ; the ring's first page (spoolring.inc)
 ST_BUFS         = $3A00         ; GEOS's buffers during a driver call
 BUFS            = fileHeader    ; (Keep: fileHeader, curDirHead, fileTrScTab
@@ -167,7 +167,7 @@ PCT_ROWS        = 94            ; a page's rows for the progress (GEOS's
                                 ; Epson drivers'; the MPS's 90 end at 96%,
                                 ; StopPrint makes it whole)
         .assert hdr + Q_LEN <= entry, error, "spool.s: hdr runs into entry"
-SPOOL_MAX       = 32            ; 2 MB
+SPOOL_MAX       = 2 + REU_LEGACY_BANKS ; all the pool can give (reumap.inc)
 
         .segment "KEXT"
 
@@ -213,9 +213,9 @@ driveLimit:     .byte FE_LAST_BANK + 2  ; a drive's banks end below this - 1
         .include "banksof.inc"
 
 ; Init: A, X = spool='s first and fourth character: the banks wanted
-; (128, 256, 512: 2, 4, 8; 1024, 2048: 16, 32; else 16); up to that - 2
-; more from bank 255 down, in the legacy area the task slots leave free
-; (taskSlots x ramExpSize of its 64 banks in use; since 0.9.1: until
+; (128, 256, 512: 2, 4, 8; 1024, 2048: 16, 32; else SPOOL_MAX); up to
+; that - 2 more from bank 255 down, in the legacy area the task slots
+; leave free (taskSlots x ramExpSize of its banks in use; since 0.9.1: until
 ; then they came from the drives' area, which shrank with them);
 ; spoolExtra, spoolBase, driveLimit set. The queue of an
 ; earlier session forgotten: its mark cleared (the REU keeps its contents
@@ -247,10 +247,11 @@ Init:   stx tmp
         beq @dig
         dex
         bpl @d
-@none:  lda #16                 ; (none or another value: 1 MB, the
-                                ; default since 0.9.1: about 20 pages,
-                                ; in the legacy area free task slots
-                                ; leave, so the drives keep theirs)
+@none:  lda #SPOOL_MAX           ; (none or another value: all the pool
+                                ; the task slots leave, 4 MB by default,
+                                ; about 80 pages: the user, 2026-12-13;
+                                ; 1 MB from 0.9.1, which spool= still
+                                ; sets as a limit)
         bne @want
 @dig:   lda tmp                 ; a fourth digit: 1024, 2048
         cmp #'0'

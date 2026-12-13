@@ -20,7 +20,8 @@ SCRAP_TRACKS    = 2
 ; FONTS.DNP, 8 tracks, loaded at the cold start into REU banks FONT_BANK
 ; on and relocated there to tracks FONT_TRACK+1 to SCRAP_TRACK, read-only
 ; for programs as E is (reudrv.s Locate).
-FONT_BANK       = 180           ; banks 180-187 (the drives' area ends below)
+        .include "reumap.inc"
+FONT_BANK       = REU_FONTS     ; 8 banks (reumap.inc)
 COLD_BANK       = 17            ; fontsOn and guPrnFast as the cold start
 COLD_KEYS       = $FF00         ; set them (mount.s module 122), for a
                                 ; resumed session (hibernate.s Resumed: its

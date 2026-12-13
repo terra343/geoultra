@@ -1196,12 +1196,12 @@ CPU Speed=64
 | 2-17 | ROM mirror (1 MB): kernal, all disk drivers resident, desktop, and a read-only system drive with tools, fonts and drivers as GEOS files |
 | 18 | Desk accessory swap |
 | 19-26 | Task slots, one bank each: the whole 64 KB RAM of a suspended task (its chip registers in bank 1); count configurable |
-| 27-28 | Print spooler (and with `spool=` up to 30 more at the top of the drives' area, spool.s) |
+| 27-28 | Print spooler; the rest of the queue from bank 255 down, in the legacy area the task slots leave (all of it by default since 2026-12-13; `spool=` limits it) |
 | 29-30 | Clipboard (text scrap, photo scrap) |
-| 31-179 | Drives, handed out in 64 KB units through the allocation table (until 2026-11-18: 31-187) |
-| 180-187 | System fonts: GEOULTRA/FONTS.DNP, 8 tracks, read as tracks 238-245 of every drive (docs/design/DESIGN.md "System font folder") |
-| 188-191 | File engine: one Ultimate listing per handle (docs/design/FILE_ENGINE.md; until the allocation table hands out scratch banks at run time) |
-| 192-255 | Applications' legacy REU, one area of 8 banks per task slot (task n: banks 192 + 8n to 199 + 8n; their banks 0-7 as `ramExpSize` = 8 shows them; bank 0 is also MoveData's DMA scratch). `DoRAMOp` translates bank n to the current task's area, so applications never reach system banks, drives, task slots or each other's data |
+| 31-147 | Drives, handed out in 64 KB units through the allocation table (31-179 until 2026-12-13, 31-187 until 2026-11-18) |
+| 148-155 | System fonts: GEOULTRA/FONTS.DNP, 8 tracks, read as tracks 238-245 of every drive (docs/design/DESIGN.md "System font folder"; 180-187 until 2026-12-13) |
+| 156-159 | File engine: one Ultimate listing per handle (docs/design/FILE_ENGINE.md; 188-191 until 2026-12-13) |
+| 160-255 | The legacy area (6 MB; 192-255, 4 MB, until 2026-12-13): the task slots' own areas from 160 (task n: banks 160 + n x size; 512 KB each by default, their banks 0-7 as `ramExpSize` = 8 shows them; bank 0 is also MoveData's DMA scratch), then the pool: the print queue from the top. `DoRAMOp` translates bank n to the current task's area, so applications never reach system banks, drives, task slots or each other's data. Planned: a program borrows up to 2 MB from the pool at its start |
 
 **New defaults (the user, 2026-11-27; in the fix batch before Beta 1):**
 tasks=4, legacy=512 (KB per task, as a 1750); spool=1024 was the plan,
@@ -1223,8 +1223,10 @@ plus the areas of free task slots (2 MB when alone), lent and given back
 through a file-engine call; "new task" refuses a lent slot (asks to
 close the program first); bank 0 of every task's area stays its own
 (MoveData's scratch). No separate network pool.
-Fixed system part: 31 banks at the bottom and 76 at the top; 149 banks
-(about 9.3 MB) remain for drives. Fewer task slots or a smaller legacy size
+Fixed system part: 31 banks at the bottom and 108 at the top (since
+2026-12-13, src/inc/reumap.inc: the legacy area grew to 6 MB for the
+print queue and, planned, programs borrowing up to 2 MB); 117 banks
+(about 7.3 MB) remain for drives (149, 9.3 MB, before). Fewer task slots or a smaller legacy size
 per task (settings) give the rest back to the drives.
 
 ## Native RAM drive and DNP

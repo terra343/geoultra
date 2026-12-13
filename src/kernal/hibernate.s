@@ -625,7 +625,7 @@ PartCmd:
 
 ; REU bank, number of banks (the task banks, the legacy REU and the
 ; queue's extra banks set from HP), file offset (in 64 KB units: Parts).
-partBank:       .byte SYS_BANK, 29, HIB_RAM, 18, 192, SPOOL_BANK, 0
+partBank:       .byte SYS_BANK, 29, HIB_RAM, 18, REU_LEGACY, SPOOL_BANK, 0
 partCount:      .byte 1, 2, 1, 1, 8, 2, 0
 partAt:         .byte 0, 0, 0, 0, 0, 0, 0
 PARTS           = 7

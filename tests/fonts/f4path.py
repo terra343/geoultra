@@ -2,7 +2,7 @@
 """The file engine's /f (the system fonts) in VICE (docs/design/DESIGN.md
 "System font folder", docs/design/FILE_ENGINE.md; enginepath.s, sysenter.s
 modules 81 and 125): FONTS.DNP with "F Roma" (Roma from GEOS_APPS_DISK,
-the user's own, renamed) relocated and put into REU banks 180-187 as in
+the user's own, renamed) relocated and put into the system fonts' REU banks (reumap.inc) as in
 f2search.py, fontsOn set. Checks: FE_OPENDIR /f and FE_READDIR in
 separate calls (the handle shows /f again: HDrive) give "F Roma", then
 the end; FE_STAT /f/F Roma: a font; FE_DF /f and /e each their own
@@ -16,6 +16,8 @@ import subprocess
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "tools"))
 import localcfg  # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "tools", "dev", "harness"))
+import reumap  # noqa: E402  (src/inc/reumap.inc)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, "build", "harness", "fonts")
@@ -49,7 +51,7 @@ v.events.clear(); v.resume(); v.wait_event(RESP_CHECKPOINT, 30); v.delete_checkp
 img = open(%(img)r, "rb").read()
 for k in range(len(img) // 4096):
     v.mem_set(0x5000, img[k * 4096:(k + 1) * 4096])
-    run(stash(0x5000, 180 + k // 16, (k %% 16) * 16, 4096))
+    run(stash(0x5000, %(fonts)d + k // 16, (k %% 16) * 16, 4096))
 v.mem_set(lbl["fontsOn"], b"\x80")
 def ftypes():
     v.mem_set(0x6000, bytes(17 * 21))
@@ -109,7 +111,7 @@ def main():
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "dev", "sysreloc.py"), img, rel, "237", "8"],
                    check=True, capture_output=True)
     hook = os.path.join(OUT, "hook-f4.py")
-    open(hook, "w").write(HOOK % {"lbl": os.path.join(ROOT, "build", "kernal64.lbl"), "img": rel})
+    open(hook, "w").write(HOOK % {"lbl": os.path.join(ROOT, "build", "kernal64.lbl"), "img": rel, "fonts": reumap.FONTS})
     sys.path.insert(0, os.path.join(ROOT, "tools", "dev", "harness"))
     import apprun
     for p in (apprun.REU_IMAGE, apprun.REU_IMAGE + ".src"):
