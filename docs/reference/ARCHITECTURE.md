@@ -1103,11 +1103,18 @@ trunk r46306 (2026-10-27) still only has `megabyter.c`.
 **C128, Ultimate type 1 subtype 2** (firmware `c64_crt.cc`,
 `all_carts_v5.vhd`): external function ROM in 32 KB banks at `$8000-$FFFF`,
 bank select at `$DF7F` (7 bits), a register at `$DF7E` (`ram_bank`, 3 bits),
-REU and UCI allowed, Ultimate Audio blocked. According to Bart (in a chat
-with the user, 2026-12-16) the type was made for DM and offers, besides
-the 32 KB ROM banks, a little cartridge RAM outside the C128's own RAM,
-most likely what `ram_bank` selects; still to be checked on the C128 with
-a U2+. Size estimate for GeoUltra 128 (2026-12-16): the C64 cartridge
+REU and UCI allowed, Ultimate Audio blocked. From Bart (in a chat with
+the user, 2026-12-16; the type was made for DM):
+- `$DF7E` selects the cartridge RAM bank: banks of 128 bytes, seen at
+  `$DF80-$DFFF` (3 bits: 8 banks, 1 KB), outside the C128's own RAM.
+- In bank 15 (I/O visible) the cartridge ROM also shows at `$DE10-$DEFF`
+  and `$DF10-$DF7F` (`$DE00-$DE0F` stays free for the ACIA, `$DF00-$DF0F`
+  for the REU).
+- `$DF7E` and `$DF7F` are write-only: a read returns the cartridge ROM's
+  byte at that place.
+To check on the C128 with a U2+: how UCI's registers (`$DF1C-$DF1F`)
+fit with the ROM shown at `$DF10-$DF7F`, and which 32 KB bank's bytes
+appear in the I/O window. Size estimate for GeoUltra 128 (2026-12-16): the C64 cartridge
 holds about 370 KB (57 Megabyter banks of 8 KB), so 12 banks of 32 KB;
 with the 128's larger kernal and desktop about 16 banks (512 KB), at
 most 32 (1 MB, as on the C64). The ROM is only copied into the REU at a
