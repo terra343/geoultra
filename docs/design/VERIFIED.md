@@ -68,6 +68,18 @@ made hibernation save 6.4 MB) and hibsplitu64.py (a session saved with
 reu=6 set aside as HIBERNAT.OLD after reu=5; the same split resumes).
 Both in `make test-desktop-u64`.
 
+**Programs' file boxes with the list in the REU (2026-12-16, Ultimate
+64-II, firmware 3.15a; #62 stage 1):** tests/drives/fileboxu64.py, 14
+checks: the generation byte in REU bank 17 is 0 after the cold start; a
+DBGETFILES box on drive C (the apps DNP test copy) lists its 11 root
+folders first (rows from 1-5 shown, all 11 in fileTrScTab); the four
+arrow parts move the window with the selection in view; the down part
+held for a second repeats in real time to the end; a folder row clicked
+gives the caller an empty name; the box's generation is set in bank 17;
+Cancel closes. The box's variables are in IODATA, under the I/O chips:
+the test reads them through an appMain probe with $01 = $30 (a REST read
+shows the chips). In `make test-desktop-u64`.
+
 **The backup copy's settings (2026-12-11, Ultimate 64-II, firmware
 3.15a; #17, the user's decision of the same day):** backupu64.py with the
 user's MOUNTS.INI, SETTINGS.INI and HIBERNAT.BIN set aside and put back:

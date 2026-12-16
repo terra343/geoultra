@@ -850,6 +850,7 @@ test-desktop-u64: check-deploy all
 	$(PYTHON) tests/desktop/hibtasku64.py build/geoultra64.crt
 	$(PYTHON) tests/desktop/hibsplitu64.py build/geoultra64.crt
 	$(PYTHON) tests/kernal/lendu64.py build/geoultra64.crt
+	$(PYTHON) tests/drives/fileboxu64.py build/geoultra64.crt
 	$(PYTHON) tests/spool/hibspoolu64.py build/geoultra64.crt
 	$(PYTHON) tests/apps/geoludou64.py build/geoultra64.crt
 	$(PYTHON) tests/apps/themeu64.py build/geoultra64.crt
