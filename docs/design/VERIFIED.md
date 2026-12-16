@@ -44,6 +44,19 @@ What was checked in VICE and on the Ultimate, and the applications tried (moved 
 
 ## Verified on hardware
 
+**The REU reorganisation (2026-12-16, Ultimate 64-II, firmware 3.15a;
+the user's decisions of 2026-12-13):** tests/kernal/lendu64.py: DeskPack's
+Icon Editor started from a test copy on drive C (FE_SELECT, GetFile)
+borrows at its start: ramExpSize 32 (2 MB), lentBase 192 (legacyFirst
+160 + 4 x 8), the lending table in REU bank 1 slot 0 = 192, 24 banks, the
+other slots empty; its bank 8 lands on physical bank 192, its bank 7 on
+167 (its own area's last), bank 32 refused (error $0D); LendTop 56 (13
+checks). tests/desktop/hibtasku64.py (9 checks, after the lending table
+was cleared at the cold start: a stale table from an earlier session
+made hibernation save 6.4 MB) and hibsplitu64.py (a session saved with
+reu=6 set aside as HIBERNAT.OLD after reu=5; the same split resumes).
+Not yet in `make test-desktop-u64`: lendu64.py, hibsplitu64.py.
+
 **The backup copy's settings (2026-12-11, Ultimate 64-II, firmware
 3.15a; #17, the user's decision of the same day):** backupu64.py with the
 user's MOUNTS.INI, SETTINGS.INI and HIBERNAT.BIN set aside and put back:
