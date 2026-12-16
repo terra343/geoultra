@@ -582,6 +582,7 @@ test-folders: all
 test-filedialog: all
 	$(PYTHON) tests/drives/filedialog.py
 	$(PYTHON) tests/drives/mpdialog.py
+	$(PYTHON) tests/drives/filebox.py
 
 # ToBASIC with programs on a GeoUltra drive (tests/drives/tobasic.py, a D64
 # made by geosdisk): LOAD "name",9 loaded from the drive, boot files of

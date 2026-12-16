@@ -25,6 +25,7 @@
         .include "drvflags.inc"
         .include "kcalls.inc"
         .include "sysdrive.inc"
+        .include "filebox.inc"
 
         .export MountAll, SerialFromDisk, TurboInit, PointerInit
         .export serialSet, sdWalk, sdDrive
@@ -1940,13 +1941,13 @@ Keep:   lda fontsOn
         sta reuC64              ; after a power-on the REU holds random bytes,
         lda #>Zero              ; and the desktop's first tick asked about a
         sta reuC64+1            ; garbled class; VICE's REU starts zeroed)
-        lda #<SERIALS_REFUSED
-        sta reuAddr
-        lda #>SERIALS_REFUSED
+        lda #<GF_GEN            ; and the file box's generation 0, which
+        sta reuAddr             ; no box uses: a resumed session's box
+        lda #>GF_GEN            ; reads its folder again (filebox.inc)
         sta reuAddr+1
         lda #SERIALS_BANK
         sta reuAddr+2
-        lda #1
+        lda #2
         sta reuLen
         lda #0
         sta reuLen+1
@@ -1963,7 +1964,8 @@ Keep:   lda fontsOn
         sta r3H
         jsr OvlCall
         .byte 126, 0
-Zero:   .byte 0
+Zero:   .byte 0, 0
+        .assert GF_GEN + 1 = SERIALS_REFUSED && GF_BANK = SERIALS_BANK, error, "mount.s Keep: the generation byte just below SERIALS_REFUSED"
 
 ; Entries: the 8 entries of DBUF: each file's chains moved, then its
 ; entry's start and header addresses. C set: a reference out of range.

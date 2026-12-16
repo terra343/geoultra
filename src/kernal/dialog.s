@@ -15,11 +15,20 @@
 
         .include "geos.inc"
         .include "hw.inc"
+        .include "filebox.inc"
 
         .export DoDlgBox, RstrFrmDialogue, SaveState, RestoreState, InitGEOEnv
         .export gfLeft, gfTop, dbIndex, gfDrvOn                  ; (module 87,
                                                                  ; drvlist.s)
-        .export gfDrvPick
+        .export gfDrvPick, gfName, DlgRect, IconAt, arrowPic
+        .export gfFound, gfFirst, gfSel, gfDirs, gfUp, gfType, gfCls
+        .export gfRows, gfGen, gfEnt, gfN, gfRow, gfHold
+        .export GfRead, GfDraw, GfInvert, GfCopy, GfFindSel, GfLetters
+        .export GfLetterPress, GfPress, GfArrow, GfKeys
+        .export GfFetch, GfStash, GfBoxRect, GfRowRect, GenRegs, Fresh
+        .export GfCount, NewGen
+        .import PutDecimal
+        .import SysRAMOp
         .import OvTextPrompt, OvInitMachine, OvInitEnv
         .export OvInitGEOEnv
         .import OvlCall
@@ -59,9 +68,6 @@ dbIconTab:      .res 4 + MAX_DB_ICONS * OFF_I_NEXT
 gfLeft:         .word 0         ; DBGETFILES: the box's left edge
 gfTop:          .byte 0         ; and top
 gfName:         .word 0         ; the caller's name buffer (r5)
-gfFound:        .byte 0         ; files in the list
-gfFirst:        .byte 0         ; file in the first row
-gfSel:          .byte 0         ; selected file
 
         .segment "RODATA"
 
@@ -352,7 +358,7 @@ DbCommand:                      ; (GfPress: a double click, A = OPEN)
 DbKey:  lda keyData
         cmp #KEY_DELETE         ; file list: DEL to the folder above
         bne @cr
-        jmp GfUpKey
+        jmp GfKeys              ; (module 152: only with a file list)
 @cr:    cmp #CR
         bne @end
         jsr GfOpen              ; file list: RETURN on a folder row enters it
@@ -445,186 +451,98 @@ DbGrphStr:
         inc dbIndex
         inc dbIndex
         jmp GraphicsString
-; DBGETFILES: .byte x, y; r7L = GEOS file type, r10 = permanent name
-; prefix (0: any), r5 = name buffer (a name in it starts selected). The
-; selected name is always in the buffer.
-GF_ROW          = 14
-GF_ROWS         = 5
-GF_MAX          = 15
-        .segment "IOCODE"               ; (needs $01 = $30 like GEOS 2.0's,
-                                        ; which calls FindFTypes from there)
+; DBGETFILES (issue #62; filebox.s, modules 152-155; docs/design/
+; FILEBOX.md): the box is set up, read and drawn by the modules; what
+; stays resident: the entry, the vectors' stubs (a vector never points
+; into a module), the helpers all four modules use, and the variables.
+        .segment "IOCODE"               ; (runs with $01 = $30, as the
+                                        ; dialog's commands)
 DbGetFiles:
+        jsr OvlCall
+        .byte 152, 0
+GfOpen:                         ; DbCommand, A = OPEN: C set when a
+        jsr OvlCall             ; folder was entered (A kept)
+        .byte 152, 3
+GfKeys:                         ; keyVector: RETURN, DEL
+        jsr OvlCall
+        .byte 152, 6
+GfRead:                         ; the folder into the REU (gfType, gfCls)
+        jsr OvlCall
+        .byte 153, 0
+GfDraw:                         ; the rows, the bar, fileTrScTab
+        jsr OvlCall
+        .byte 154, 0
+GfInvert:                       ; the selected row inverted
+        jsr OvlCall
+        .byte 154, 3
+GfCopy:                         ; the selected name to the caller's buffer
+        jsr OvlCall
+        .byte 154, 6
+GfFindSel:                      ; the buffer's name selected, in view
+        jsr OvlCall
+        .byte 154, 9
+
+; GfFetch, GfStash: entry A/X (low, high) from/to gfEnt (REU bank 17).
+; Destroys A, X, Y, r0-r3L.
+GfFetch:
+        jsr GfAddr
+        ldy #$91
+        jmp SysRAMOp
+GfStash:
+        jsr GfAddr
+        ldy #$90
+        jmp SysRAMOp
+GfAddr: sta r1L                 ; r1 = n * 32
+        stx r1H
+        ldx #5
+@mul:   asl r1L
+        rol r1H
+        dex
+        bne @mul
+        lda #<gfEnt
+        sta r0L
+        lda #>gfEnt
+        sta r0H
+        lda #GF_ELEN
+        bne GfRegs              ; (always)
+; GenRegs: r0-r3L for the generation byte (gfGen <-> bank 17's).
+GenRegs:
+        lda #<GF_GEN
+        sta r1L
+        lda #>GF_GEN
+        sta r1H
+        lda #<gfGen
+        sta r0L
+        lda #>gfGen
+        sta r0H
+        lda #1
+GfRegs: sta r2L
         lda #0
-        jsr DlgRect
-        ldy dbIndex
-        clc
-        lda (DBoxDesc),y
-        adc r3L
-        sta gfLeft
-        lda #0
-        adc r3H
-        sta gfLeft+1
-        iny
-        clc
-        lda (DBoxDesc),y
-        adc r2L
-        sta gfTop
-        inc dbIndex
-        inc dbIndex
-        lda r5L
-        sta gfName
-        lda r5H
-        sta gfName+1
-        lda r7L                 ; FindFTypes needs r7, r10: keep them
+        sta r2H
+        lda #GF_BANK
+        sta r3L
+        rts
+
+; Fresh (a press, an arrow, a key): when another box (another task's)
+; read into bank 17 meanwhile, this one reads its folder again and keeps
+; the selected name. Destroys A, X, Y, r0-r11.
+Fresh:  lda gfGen
         pha
-        lda r10L
-        pha
-        lda r10H
-        pha
-        jsr GfBox
-        lda #$FF
-        jsr FrameRectangle
-        sec                     ; the line above the arrows
-        lda r2H
-        sbc #16
-        sta r11L
-        lda #$FF
-        jsr HorizontalLine
-        jsr GfLetters           ; (module 87: the drive letters)
+        jsr GenRegs
+        ldy #$91
+        jsr SysRAMOp            ; (into gfGen)
         pla
-        sta r10H
-        sta gfCls+1
-        pla
-        sta r10L
-        sta gfCls
-        pla
-        sta r7L
-        sta gfType
-        jsr GfFind
-        lda gfFound
-        bne :+
-        lda gfDrvOn             ; nothing listed: with drive letters the
-        beq @none               ; press routine still, for them (no row to
-        lda #<GfPress           ; select or draw; GfPress ignores presses
-        sta otherPressVec       ; below gfFound). Without it the letters
-        lda #>GfPress           ; were drawn but dead, and Cancel the only
-        sta otherPressVec+1     ; way out (issue #3)
-@none:  rts
-:       cmp #GF_ROWS + 1
-        bcs @arrows
-        lda gfDirs              ; with folders the list can grow: arrows
-        beq @press
-@arrows:
-        jsr GfBox               ; arrows: x card left / 8 + 7, y bottom - 14
-        lda r3H
-        lsr
-        lda r3L
-        ror
-        lsr
-        lsr
-        clc
-        adc #7
-        sta r8L
-        sec
-        lda r2H
-        sbc #14
-        sta r8H
-        lda #<arrowPic
-        sta r5L
-        lda #>arrowPic
-        sta r5H
-        lda #3
-        sta r6L
-        lda #12
-        sta r6H
-        lda #<GfArrow
-        sta r7L
-        lda #>GfArrow
-        sta r7H
-        jsr IconAt
-@press: lda #<GfPress
-        sta otherPressVec
-        lda #>GfPress
-        sta otherPressVec+1
-        lda gfDirs              ; folders listed and no key routine of the
-        beq @keys               ; dialog's own: RETURN and DEL for them
-        lda keyVector
-        ora keyVector+1
-        bne @keys
-        lda #<GfKeys
-        sta keyVector
-        lda #>GfKeys
-        sta keyVector+1
-@keys:
-        ldx gfFound             ; select the name in the buffer, else the first
-@find:  dex
-        beq @sel
-        txa
-        jsr GfEntry
-        ldx #r0
-        ldy #r1
-        jsr CmpString
-        php
-        lda r0L                 ; X back: the entry number
-        sec
-        sbc #<fileTrScTab
-        ldx #$FF
-@div:   inx
-        sec
-        sbc #17
-        bcs @div
-        plp
-        bne @find
-@sel:   stx gfSel
-        txa
-        sec
-        sbc #GF_ROWS - 1
-        bcs @first
-        lda #0
-@first: sta gfFirst
-        jsr GfCopy
-        jmp GfDraw
+        cmp gfGen
+        sta gfGen
+        beq @end
+        jsr GfRead
+        jsr GfFindSel
+        jsr GfDraw
 @end:   rts
 
-; GfEntry: A = file number -> r0 = its name, r1 = the caller's buffer.
-GfEntry:
-        tax
-        lda #<fileTrScTab
-        sta r0L
-        lda #>fileTrScTab
-        sta r0H
-@add:   dex
-        bmi @buf
-        clc
-        lda r0L
-        adc #17
-        sta r0L
-        bcc @add
-        inc r0H
-        bne @add
-@buf:   lda gfName
-        sta r1L
-        lda gfName+1
-        sta r1H
-        rts
-
-; GfCopy: the selected name to the caller's buffer (a folder row: no name,
-; so that an application never gets one back).
-GfCopy: lda gfSel
-        jsr GfEntry
-        lda gfSel
-        cmp gfDirs
-        bcs @file
-        lda #0
-        tay
-        sta (r1),y
-        rts
-@file:  ldx #r0
-        ldy #r1
-        jmp CopyString
-
-; GfBox: r2L/r2H = top/bottom, r3/r4 = left/right of the box.
-GfBox:  lda gfLeft
+; GfBoxRect: r2L/r2H = top/bottom, r3/r4 = left/right of the box.
+GfBoxRect:
+        lda gfLeft
         sta r3L
         clc
         adc #124
@@ -640,9 +558,10 @@ GfBox:  lda gfLeft
         sta r2H
         rts
 
-; GfRow: A = row -> r2-r4 = the row inside the frame.
-GfRow:  pha
-        jsr GfBox
+; GfRowRect: A = row -> r2-r4 = the row inside the frame.
+GfRowRect:
+        pha
+        jsr GfBoxRect
         pla
         tax
         lda r2L
@@ -666,304 +585,86 @@ GfRow:  pha
 @dec:   dec r4L
         rts
 
-; GfDraw: the five rows (bold names), the selection inverted.
-GfDraw: lda rightMargin
+; Count: "reading... n" in the first row (n = gfFound). Keeps r5
+; (Rectangle destroys r5-r8, as GEOS 2.0's).
+GfCount:
+        lda r5L
         pha
-        lda rightMargin+1
+        lda r5H
         pha
-        lda #0
-        jsr GfRow
-        lda r4L
-        sta rightMargin
-        lda r4H
-        sta rightMargin+1
-        lda #0
+        jsr @show
+        pla
+        sta r5H
+        pla
+        sta r5L
+        rts
+@show:  lda #0
         jsr SetPattern
-        lda #SET_BOLD
-        sta currentMode
         lda #0
-        sta dbPort              ; row counter
-@row:   lda dbPort
-        jsr GfRow
+        jsr GfRowRect
         jsr Rectangle
-        lda dbPort              ; r0 = the name (GfEntry also sets r1)
-        clc
-        adc gfFirst
-        jsr GfEntry
         lda r3L
         sta r11L
         lda r3H
         sta r11H
-        lda r2L                 ; baseline 9 below the row's top
+        lda r2L
         clc
         adc #9
         sta r1H
+        lda #<reading
+        sta r0L
+        lda #>reading
+        sta r0H
         jsr PutString
-        inc dbPort
-        lda dbPort
-        cmp #GF_ROWS
-        bne @row
-        jsr GfInvert
-        lda #0
-        sta currentMode
-        pla
-        sta rightMargin+1
-        pla
-        sta rightMargin
-GfNone: rts
+        lda gfFound
+        sta r0L
+        lda gfFound+1
+        sta r0H
+        lda #SET_LEFTJUST | SET_SUPRESS
+        jmp PutDecimal
 
-; GfInvert: invert the selected row.
-GfInvert:
-        lda gfFound             ; (an empty list: no bar; a drive letter,
-        beq GfNone              ; module 87, can show one)
-        lda gfSel
-        sec
-        sbc gfFirst
-        jsr GfRow
-        jmp InvertRectangle
+; NewGen: bank 17's generation byte + 1 (skipping 0), this box's copy
+; (gfGen).
+NewGen: jsr GenRegs
+        ldy #$91
+        jsr SysRAMOp
+        inc gfGen
+        bne @set                ; (never 0: the cold start's, mount.s Keep)
+        inc gfGen
+@set:   jsr GenRegs
+        ldy #$90
+        jmp SysRAMOp
 
-; --- Folders in the file list (native drives; docs/design/DESIGN.md "Directories")
-
-GetDirHead      = $C247         ; jump table
-OFF_FNAME       = 3             ; the name in a directory entry
-
-; GfFind: FindFTypes (r7L, r10 as set) into fileTrScTab, up to 15 names
-; of 17 bytes; gfFound = their number; then the folders (GfFolders).
-GfFind: lda #<fileTrScTab
-        sta r6L
-        lda #>fileTrScTab
-        sta r6H
-        lda #GF_MAX
-        sta r7H
-        jsr FindFTypes
-        lda #GF_MAX
-        sec
-        sbc r7H
-        sta gfFound
-        ; (falls into GfFolders)
-
-; GfFolders (after FindFTypes, gfFound files in fileTrScTab): on a native
-; drive ".." (not at the root) and the folders as "/name" are put before
-; the files, within GF_MAX places. gfDirs = those rows, gfUp = 1 with "..".
-GfFolders:
-        lda #$FF
-        sta gfTarget
-        lda #0
-        sta gfDirs
-        sta gfUp
-        ldx curDrive
-        lda driveType-8,x
-        and #$0F
-        cmp #DRV_1581           ; native folders, 1581 partitions
-        bcc @end
-        lda folderT-8,x
-        cmp #1
-        bne @up
-        lda folderS-8,x
-        cmp #1
-        beq @count
-@up:    inc gfUp
-@count: lda gfUp
-        sta gfDirs
-        lda #$FF                ; count only
-        sta gfWrite
-        jsr GfScan
-        lda gfDirs
-        beq @end
-        lda #GF_MAX             ; files kept: GF_MAX - gfDirs at most
-        sec
-        sbc gfDirs
-        cmp gfFound
-        bcs @move
-        sta gfFound
-@move:  lda gfDirs              ; r0 = the files' new place
-        jsr GfEntry
-        ldx gfFound             ; bytes to move: gfFound * 17
-        lda #0
-@bytes: dex
-        bmi @copy
-        clc
-        adc #17
-        bne @bytes
-@copy:  tay
-@back:  dey
-        cpy #$FF
-        beq @names
-        lda fileTrScTab,y
-        sta (r0),y
-        jmp @back
-@names: lda gfFound
-        clc
-        adc gfDirs
-        sta gfFound
-        lda gfUp
-        beq @dirs
-        lda #'.'
-        sta fileTrScTab
-        sta fileTrScTab+1
-        lda #0
-        sta fileTrScTab+2
-@dirs:  lda gfUp                ; write "/name" from row gfUp on
-        sta gfWrite
-        jsr GfScan
-@end:   rts
-
-; GfScan: the directory's folders. gfWrite = $FF: count them into gfDirs
-; (at most GF_MAX); else write them as "/name" from row gfWrite on, as
-; many as gfDirs allows. With gfTarget < $FF: stop at that folder (0 the
-; first) with r5 at its entry, C clear; else C set.
-GfScan: jsr Get1stDirEntry
-        txa
-        bne @none
-@entry: ldy #0
-        lda (r5),y
-        beq @next
-        and #$07
-        cmp #6                  ; DIR (native), CBM (1581 partition: one
-        beq @dir                ; that is no sub-directory is refused by
-        cmp #5                  ; SetCurDir)
-        bne @next
-@dir:   lda gfTarget
-        cmp #$FF
-        beq @list
-        dec gfTarget
-        bpl @next
-        clc                     ; (the folder sought: r5 at it)
-        rts
-@list:  lda gfWrite
-        cmp #$FF
-        bne @write
-        lda gfDirs
-        cmp #GF_MAX
-        bcs @next
-        inc gfDirs
-        bne @next
-@write: cmp gfDirs
-        bcs @next
-        jsr GfEntry             ; r0 = the row
-        inc gfWrite
-        ldy #0
-        lda #'/'
-        sta (r0),y
-@char:  iny                     ; the name: entry bytes 3-17, up to $A0
-        cpy #16
-        beq @zero
-        tya
-        clc
-        adc #OFF_FNAME - 1
-        sty gfTmp
-        tay
-        lda (r5),y
-        ldy gfTmp
-        cmp #$A0
-        beq @zero
-        sta (r0),y
-        bne @char
-@zero:  lda #0
-        sta (r0),y
-@next:  jsr GetNxtDirEntry
-        txa
-        bne @none
-        tya
-        beq @entry
-@none:  sec
-        rts
-
-; GfUpKey: DEL in a file list: to the folder above.
-GfUpKey:
-        lda gfUp
-        beq GfRts
-        lda #0
-        sta gfSel
-        beq GfOpen              ; (always)
-GfRts:  rts
-
-; GfKeys (keyVector of a file list without a key routine of its own):
-; RETURN on a folder row enters it (into GfOpen), DEL goes up; other keys
-; do nothing.
-GfKeys: lda keyData
-        cmp #KEY_DELETE
-        beq GfUpKey
-        cmp #CR
-        bne GfRts
-
-; GfOpen: with a file list on the screen and a folder row selected, into
-; that folder (".." up) and the list built anew. C set when done, else C
-; clear (A kept).
-GfOpen: pha
-        lda otherPressVec       ; a file list: its press routine is set
-        cmp #<GfPress
-        bne @not
-        lda otherPressVec+1
-        cmp #>GfPress
-        bne @not
-        lda gfSel
-        cmp gfDirs
-        bcc @row
-@not:   pla
-        clc
-        rts
-@row:
-        ldx gfUp                ; ".."
-        beq @into
-        cmp #0
-        bne @into
-        lda curDirHead+$22      ; the parent header
-        ldy curDirHead+$23
-        jmp @set
-@into:  sec
-        sbc gfUp
-        sta gfTarget
-        jsr GfScan
-        bcs @no
-        ldy #1                  ; the folder's header
-        lda (r5),y
-        pha
-        iny
-        lda (r5),y
-        tay
-        pla
-@set:   ldx curDrive
-        sta folderT-8,x
-        tya
-        sta folderS-8,x
-        jsr GetDirHead
-        lda #$FF
-        sta gfTarget
-        lda gfType              ; the list anew
-        sta r7L
-        lda gfCls
-        sta r10L
-        lda gfCls+1
-        sta r10H
-        jsr GfFind
-        lda #0
-        sta gfSel
-        sta gfFirst
-        jsr GfCopy
-        jsr GfDraw
-        pla
-        sec
-        rts
-@no:    pla
-        clc
-        rts
+reading:
+        .byte "reading... ", 0
 
         .segment "IODATA"
 
-gfDirs:         .byte 0         ; rows of ".." and folders at the top
+gfFound:        .word 0         ; entries in the list
+gfFirst:        .word 0         ; the entry in the first row
+gfSel:          .word 0         ; the selected entry
+gfDirs:         .word 0         ; rows of ".." and folders at the top
+gfN:            .word 0         ; the modules' work
 gfUp:           .byte 0         ; 1: ".." is row 0
-gfWrite:        .byte 0
-gfTarget:       .byte $FF       ; GfScan: folder sought, $FF: none
-gfTmp:          .byte 0
 gfType:         .byte 0         ; the dialog's FindFTypes arguments
 gfCls:          .word 0
+gfRows:         .byte 0         ; the rows shown
+gfRow:          .byte 0         ; the modules' work
+gfHold:         .byte 0
 
-        .segment "IOCODE"
+; The arrows (own design): the top, up, down, the end; 48 x 12, compacted.
+arrowPic:
+        .byte $C8
+        .byte $FF, $FF, $FF, $FF, $FF, $FF, $80, $08, $00, $80, $08, $01
+        .byte $BF, $C8, $00, $80, $08, $01, $80, $08, $60, $86, $08, $01
+        .byte $86, $08, $F0, $86, $0B, $FD, $8F, $09, $F8, $BF, $C9, $F9
+        .byte $9F, $8B, $FC, $9F, $88, $F1, $BF, $C8, $60, $8F, $08, $61
+        .byte $80, $08, $60, $86, $08, $01, $80, $08, $00, $80, $0B, $FD
+        .byte $80, $08, $00, $80, $08, $01, $FF, $FF, $FF, $FF, $FF, $FF
 
         .segment "KEXT"                 ; space: see ARCHITECTURE.md
 
-; GfPress (otherPressVec): the file box's press, in module 100 (OvGfPress);
+; GfPress (otherPressVec): the file box's press, in module 155 (OvGfPress);
 ; its answer ends the dialog here, outside the overlay (DbCommand and
 ; RstrFrmDialogue leave through the dialog's stack, which an overlay's
 ; frame must not be on).
@@ -977,7 +678,7 @@ GfPress:
 @end:   rts
 GfPressOv:
         jsr OvlCall
-        .byte 100, 0
+        .byte 155, 0
 
 ; GfLetters, GfLetterPress: the file box's drive letters (module 87,
 ; drvlist.s; the user, 2026-11-13).
@@ -991,20 +692,17 @@ GfLetterPress:
         jsr OvlCall
         .byte 87, 3
 
-; GfArrow (icon): the arrows; in module 11 (KEXT is full).
+; GfArrow (icon): the arrows; in module 155 (KEXT is full).
 GfArrow:
         jsr OvlCall
-        .byte 11, 12
+        .byte 155, 3
 
         .segment "CODE"
 
-; The arrows icon (own design): up and down, 24 x 12, compacted.
-arrowPic:
-        .byte $A4, $FF, $FF, $FF, $80, $18, $01, $86, $18, $61, $8F, $18, $61
-        .byte $9F, $98, $61, $BF, $D8, $61, $86, $1B, $FD, $86, $19, $F9, $86
-        .byte $18, $F1, $86, $18, $61, $80, $18, $01, $FF, $FF, $FF
-
-        .segment "CODE"
+; The file box's REU buffers: not at $D000-$DFFF (IODATA), where the
+; REU's DMA meets the I/O chips (SysRAMOp banks I/O in).
+gfEnt:          .res GF_ELEN    ; an entry (GfFetch, GfStash)
+gfGen:          .byte 0         ; the generation this box read
 
 ; DBSYSOPV: a press outside the icons ends the dialog with DBSYSOPV.
 DbSysOpv:
@@ -1091,64 +789,10 @@ InitGEOEnv:
         jmp OvRestoreState      ; entry 3
         jmp OvDrawDlgBox        ; entry 6
         jmp OvRestoreBox        ; entry 9
-        jmp OvGfArrow           ; entry 12
+        jmp OvGone              ; entry 12 (unused)
 
-; OvGfArrow (GfArrow, the icon): the left half scrolls up, the right half down; the
-; selection stays in view.
-OvGfArrow:
-        jsr GfInvert
-        jsr GfBox
-        lda r3H
-        lsr
-        lda r3L
-        ror
-        lsr
-        lsr
-        clc
-        adc #7                  ; arrow x card
-        sta r0L
-        lda #0
-        asl r0L
-        rol
-        asl r0L
-        rol
-        asl r0L
-        rol
-        sta r0H
-        clc
-        lda r0L
-        adc #12                 ; the middle of the icon
-        sta r0L
-        bcc @cmp
-        inc r0H
-@cmp:   ldx gfFirst
-        lda mouseXPos+1
-        cmp r0H
-        bne @half
-        lda mouseXPos
-        cmp r0L
-@half:  bcs @down
-        dex
-        bmi @keep
-        bpl @set
-@down:  inx
-        lda gfFound
-        sec
-        sbc gfFirst
-        cmp #GF_ROWS + 1
-        bcc @keep
-@set:   stx gfFirst
-@keep:  lda gfFirst
-        cmp gfSel
-        bcc @low
-        sta gfSel
-@low:   clc
-        adc #GF_ROWS - 1
-        cmp gfSel
-        bcs @copy
-        sta gfSel
-@copy:  jsr GfCopy
-        jmp GfDraw
+; (entry 12 was the file box's arrows: module 155 since 2026-12-16, #62)
+OvGone: rts
 
 ; The box on the foreground screen: shadow (one card right and down) in
 ; the pattern of the position byte, white area, frame.
@@ -1328,7 +972,7 @@ OvRestoreState:
 
         .segment "OVL100"
 
-        jmp OvGfPress           ; entry 0
+        jmp OvGone100           ; entry 0 (unused)
         jmp OvTextPrompt        ; entry 3 (InitTextPrompt, getstring.s: its
                                 ; code follows this module's, as getstring.o
                                 ; links after dialog.o)
@@ -1337,59 +981,8 @@ OvRestoreState:
         jmp OvInitEnv           ; entry 12  module's code, as load.o links
                                 ; after dialog.o; InitEnv, load.s)
 
-; OvGfPress (module 100, from GfPress): a press on a row selects its file
-; (below the last row: nothing); a second press on the same row in time
-; is OPEN (a folder entered, a file opened; as GEOS 2.0's file box, the
-; user's question 2026-11-13). A = 0 (Z set), OPEN, or a drive letter's
-; answer ($88-$8B, N set): GfPress ends the dialog with it.
-OvGfPress:
-        lda mouseData
-        bmi @end
-        jsr GfBox
-        clc
-        lda r2L
-        adc #GF_ROWS * GF_ROW - 1
-        sta r2H
-        jsr IsMseInRegion
-        beq @strip
-        sec
-        lda mouseYPos
-        sbc gfTop
-        ldx #$FF
-@div:   inx
-        sec
-        sbc #GF_ROW
-        bcs @div
-        txa
-        clc
-        adc gfFirst
-        cmp gfFound
-        bcs @end
-        ldx dblClickCount       ; the same row again in time: OPEN
-        beq @sel
-        cmp gfSel
-        beq @open
-@sel:   pha
-        jsr GfInvert
-        pla
-        sta gfSel
-        jsr GfInvert
-        lda #CLICK_COUNT
-        sta dblClickCount
-        jsr GfCopy
-        lda #0
-        rts
-@open:  lda #0
-        sta dblClickCount
-        lda #OPEN
-        rts
-@strip: jsr GfLetterPress       ; (below the rows: a drive letter? Its
-        lda gfDrvPick           ; answer, MegaPatch's $88-$8B, or 0)
-        rts
-@end:   lda #0
-        rts
-
-
+; (entry 0 was the file box's press: module 155 since 2026-12-16, #62)
+OvGone100: rts
 
 ; OvInitGEOEnv (module 100, entry 6: InitGEOEnv): the default environment of a dialog box (HG2G2022 chapter 14, "Dialog
 ; Box and Auto Exec Configuration"): plain text, both buffers, mouse

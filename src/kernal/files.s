@@ -16,7 +16,7 @@
         .import SysFTypes
         .import Y2kScan, y2kOn, y2kFrom
         .export FindFile, ReadFile, ReadByte, FollowChain, GetFHdrInfo
-        .export FindFTypes, DirName
+        .export FindFTypes, DirName, ClassMatch
 
 OFF_FNAME       = 3
 

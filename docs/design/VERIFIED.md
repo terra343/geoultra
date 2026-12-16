@@ -41,6 +41,17 @@ What was checked in VICE and on the Ultimate, and the applications tried (moved 
   D71 formatted by the test: save, read back, delete, BAM changes dropped
   without `PutDirHead`, directory growth, and `SetNextFree` sequences
   across both sides matching a model of GEOS 2.0's 1571 driver.
+- 2026-12-16: programs' file boxes with the list in the REU (#62, stage
+  1; docs/design/FILEBOX.md): `tests/drives/filebox.py` (40 files all
+  listed, fileTrScTab, the four arrow parts, held repeat, a row clicked,
+  Cancel, an application box from FindFTypes' list), the existing
+  filedialog/mpdialog tests, a full regression (16 of 18 suites at once;
+  the settings failure was a bug in the application box, fixed) and the
+  affected suites again (7 of 7, 744 checks). Intermittent: a GetString
+  conformance case (prompt or shortcut keys) failed in 2 of 9 full
+  conformance runs with this change, never in 3 runs of getstring.py
+  alone, 0 of 2 on the commit before; not explained yet (GetString's
+  code is in module 100, whose file box entry was emptied).
 
 ## Verified on hardware
 

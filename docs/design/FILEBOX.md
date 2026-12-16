@@ -43,13 +43,23 @@ the user's `~/geos-dev/german/apps/4_Lfw_fuer_Geos/4_Lfw_fuer_Geos.d64`).
   choice through the program's Disk icon), but shows drive icons only on
   request (area6510 e.GetFiles*.txt, -_G3_NewDlgBox; behaviour reference
   only).
-- **Weicht's "4 Laufwerke für GEOS"** (1996, shareware since 2001; the
+- **Weicht's "4 Laufwerke für GEOS"** (1996, free for many years, as
+  Werner wrote on #62, 2026-12-16; the
   geoWrite 64 part from Falk Rehwagen's patch): changes the German
   programs' own code (Patch System), for GEOS 64 and 128: the Drive
   button steps through A-D, the box shows the drive letter where the
   disk name was, "create new" shows drive and disk name. geoPublish
-  could not be adapted (his notes). Starting with a document only from
-  A/B.
+  could not be adapted in 1996 (his notes), but he later adapted it for
+  four drives for MegaPatch 3 (#62, 2026-12-16): the MP3 geoPublish
+  asks for drive buttons too. Starting with a document only from A/B.
+- **GDOS64** (darkvision; Werner's pointer, #62, 2026-12-16): the box
+  reads about 85 names at a time, with next/previous to read the next
+  or the earlier group, so the number of files is limited only by the
+  drive's directory (296 on a D81). GeoUltra keeps the whole folder in
+  the REU instead (1920 entries, more than any CBM directory holds: a
+  D81 296, a native partition's directory as many as the user makes),
+  so no paging; to be compared with GDOS64's behaviour (area6510
+  sources, behaviour reference only).
 - **Wheels** keeps GEOS 2.0's box size, holds the names in expansion RAM
   and shows a window of them, four arrow parts (top, up, down, end), a
   double click (mist64/geos dlgbox1h/1j, `wheels_dlgbox_features`;
@@ -145,7 +155,9 @@ under a second at 1 MHz (the II+), measured in VICE.
   and left alone (their own Drive button does it); MegaPatch 3 versions
   ask anyway.
 - Not for geoPublish at first (its publication stays open while it
-  places text or pictures; to be checked).
+  places text or pictures; to be checked). Werner's MegaPatch 3
+  geoPublish asks for drive buttons itself, so it gets the letters
+  anyway.
 
 ### Settings
 
@@ -206,10 +218,42 @@ Notes for stage 1, from today's code:
 - **Staging:** a 32-byte entry is built in the overlay scratch
   ($9F70-$9FFF) while the list is read (MainLoop does not run then, so
   write-back and hibernation do not use it), then stashed with SysRAMOp.
-- **Owner:** a generation byte in REU bank 17 at $EFF0 (the cap becomes
-  1919 entries), the box's own copy resident (task-local, as the task
+- **Owner:** a generation byte in REU bank 17 (first planned at $EFF0;
+  built at $F1EF, just below SERIALS_REFUSED, so the cold start zeroes
+  both in one stash and the list keeps $0000-$EFFF: 1920 entries; 0 is
+  never used, so a resumed session's box reads its folder again), the box's own copy resident (task-local, as the task
   switcher keeps each task's RAM). Checked at every press, arrow and key:
   another task's box read meanwhile, so this one reads its folder again
   and keeps the selected name.
 - **Reading count** after each 8 entries from the 33rd on, with
   PutDecimal, in the list's first row.
+
+Stage 1 as built (2026-12-16; src/kernal/filebox.s, src/inc/filebox.inc,
+the resident part in dialog.s):
+- Modules 152 (set-up, a folder entered, RETURN/DEL), 153 (the reader),
+  154 (rows, the bar, fileTrScTab, the name selected) and 155 (presses,
+  the arrows); module 100 entry 0 and module 11 entry 12 (the old press
+  and arrows) are empty now. Resident in IOCODE: the stubs, GfFetch/
+  GfStash, the generation check (Fresh), the box and row rectangles and
+  the reading count (module 153 was 32 bytes too big with it).
+- **Not staged in the overlay scratch** after all: the entry buffer
+  (gfEnt, 32 bytes) and the generation byte are resident in CODE, not in
+  IODATA: at $D000-$DFFF the REU's DMA would meet the I/O chips
+  (SysRAMOp banks I/O in). The first try had them in IODATA and every
+  name came back wrong.
+- **Guards** (after the user's question on room in the REU): the list
+  is in the fixed system banks (not the lent or legacy area), so no
+  setting or program takes its room; tools/dev/mkimage.py stops the
+  build if the cartridge image would reach bank 17 (a full 1 MB
+  Megabyter would end at bank 17 $DFFF; today 448 KB, bank 8).
+- Module-shared work bytes (gfN, gfRow, gfHold) are resident; a nested
+  call must not reuse one its caller still holds (OvGfArrow keeps the
+  arrow part in gfHold across GfDraw, so GfDraw's fileTrScTab copy uses
+  r4L).
+- Arrow repeat: after 20 frames, then every 3 (frameCount), until the
+  button is up.
+- Test: tests/drives/filebox.py (in `make test-filedialog`): 40 files,
+  all listed, fileTrScTab, the four arrow parts, the selection kept in
+  view, held repeat, a row clicked, Cancel. VICE runs in warp, so a
+  click on the arrows is released when the arrow routine starts (a
+  checkpoint), not after a real-time pause.
