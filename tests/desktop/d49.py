@@ -6,7 +6,9 @@ VER_MAX = 15 characters, so upBuf is filled to its end; the
 kernal's guHibOld $C0FD bit 7, as hibresume.s sets it for HIBERNAT.OLD),
 then StartNote runs through appMain: a dialog opens with "GeoUltra was
 updated", "from 0.9.0-build1234 to <this version>." and the HIBERNAT.OLD lines;
-both flags are cleared, so it shows once.
+both flags are cleared, so it shows once. The pointer: the hourglass set
+first, as ListRead's IdleKeep leaves it until SortNow at the start; the
+dialog shows the arrow (issue #63: OK was clicked with the hourglass).
 Screen: build/harness/gush/desktop-d49.png.
 Usage: tests/desktop/d49.py
 """
@@ -19,6 +21,7 @@ sys.path.insert(0, os.path.join(ROOT, "tests", "gush"))
 from gushvice import Gush, KEY_STUB  # noqa: E402
 
 GU_HIB_OLD = 0xC0FD
+MSE_PIC_PTR, MOUSE_PIC_DATA = 0x31, 0x84C1
 APP_MAIN = 0x849B
 OLD = b"0.9.0-build1234"                 # (VER_MAX: desktop.inc)
 
@@ -46,7 +49,11 @@ def main():
         v.mem_set(k["verNew"], b"\x80")
         v.mem_set(k["oldVer"], OLD + b"\0")
         v.mem_set(GU_HIB_OLD, b"\x80")
+        hg = k["Hourglass"]
+        v.mem_set(MSE_PIC_PTR, bytes([hg & 0xFF, hg >> 8]))  # (IdleKeep's hourglass)
         call(k["StartNote"])
+        pic = v.mem_get(MSE_PIC_PTR, MSE_PIC_PTR + 1)
+        check("the dialog with the arrow, not the hourglass (#63)", pic[0] | pic[1] << 8, MOUSE_PIC_DATA)
         g.png("desktop-d49")
         box = bytes(v.mem_get(0xA000 + 6 * 320, 0xA000 + 13 * 320 - 1))
         check("a dialog drawn (its text rows not blank)", any(box), True)

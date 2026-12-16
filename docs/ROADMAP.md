@@ -14,6 +14,7 @@ record, [docs/design/DESIGN.md](design/DESIGN.md).
 
 - Two panes at 1 MHz: after a program ends both panes appear in about half the time (a pane of 43 entries: 4.2 s -> 2.1 s in VICE at the real speed); a folder is read with far fewer overlay loads ([#28](https://github.com/xahmol/geoultra/issues/28), [#12](https://github.com/xahmol/geoultra/issues/12))
 - A "printing 4/169" or "print paused" note beside the clock after a program ended, with nothing printed: the desktop drew the print queue's indicator from memory the program had left behind, before asking the queue (reported by Werner and Bruce Thomas; [#57](https://github.com/xahmol/geoultra/issues/57))
+- The "GeoUltra was updated" box (and the safe start's) came up with the hourglass, so OK had to be clicked with it showing; it now shows the arrow (reported by stagemanbob; [#63](https://github.com/xahmol/geoultra/issues/63))
 - GeoUltra info's splash showed v0.9.1 in Beta 3 (built before the version change); it is now rebuilt with every version (reported by Bruce Thomas)
 - Menus with shortcuts at 1 MHz: the C= sign and the bold shortcut letter are drawn by bytes, also in Berkeley's programs and for bold text in general (the desktop's file menu: 56 -> 39 frames) ([#12](https://github.com/xahmol/geoultra/issues/12))
 
@@ -135,7 +136,6 @@ After 1.0:
 - A freeze at the start after saving settings, on a C128 in C64 mode with an Ultimate II+ (the session resumed is the first suspect) ([#55](https://github.com/xahmol/geoultra/issues/55))
 - Files whose names start with a period (`.hidden`, a Mac's `.DS_Store`) on the stick are not shown, and a folder holding them cannot be deleted ([#53](https://github.com/xahmol/geoultra/issues/53))
 - Text styles: italic and outline are drawn plain, e.g. the outlined titles in geoBASIC's and geoSpell's start screens ([#52](https://github.com/xahmol/geoultra/issues/52))
-- The "been updated" box after an upgrade keeps the hourglass on screen, so OK has to be clicked with it still showing, and then the pointer may not come back (also seen on the U64) ([#63](https://github.com/xahmol/geoultra/issues/63))
 - Ultimate II+L on a C64: after a long session with Shift Lock down the mouse stopped moving, then the keyboard ([#63](https://github.com/xahmol/geoultra/issues/63))
 - PC tools: `geosdisk.py` takes a "/" in a file name as a folder, also on D64, D71 and D81 images, and renames "MONTH/YEAR" to "YEAR" without a word ([#48](https://github.com/xahmol/geoultra/issues/48))
 

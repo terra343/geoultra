@@ -11,7 +11,7 @@
         .include "geos.inc"
         .include "desktop.inc"
 
-        .import Dialog, verNew, oldVer
+        .import Dialog, verNew, oldVer, Arrow
         .export Ov_StartNote
 Ov_StartNote = StartNote
 
@@ -26,12 +26,19 @@ StartNote:
         and #$C0
         cmp #$80
         bne :+
+        jsr Arrow
         jmp SafeNote
 :       lda verNew
         ora GU_HIB_OLD
         bmi :+
         rts
-:       ldx #3 * LINE_STEP      ; the lines: all empty first
+:       jsr Arrow               ; (icons.s: the folder's list is still to be
+                                ; sorted, SortNow; IdleKeep left the
+                                ; hourglass, and Dialog's BusyPause, with
+                                ; busyDepth 0, kept it: OK was clicked with
+                                ; the hourglass, issue #63. SortNow's
+                                ; Busy/Idle draw it again and take it away)
+        ldx #3 * LINE_STEP      ; the lines: all empty first
 @e:     lda #<Empty
         sta line1,x
         lda #>Empty

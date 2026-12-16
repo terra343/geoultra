@@ -9,7 +9,7 @@
         .include "desktop.inc"
 
         .import entryInfo, IsImage
-        .export IconUp, IconFor, Busy, Idle, IdleKeep, BusyPause, BusyResume, Icons
+        .export IconUp, IconFor, Busy, Idle, IdleKeep, BusyPause, BusyResume, Icons, Arrow
 
 FONT            = 8             ; GEOS file type
 ICON_BYTES      = 9             ; the packet's count byte and 8 rows
