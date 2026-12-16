@@ -1195,7 +1195,7 @@ CPU Speed=64
 | 0 | GEOS 2.0-compatible kernal bank (reboot copy, `MoveData` scratch) |
 | 1 | System: bank allocation table, mount table, dirty bitmaps, config, boot signature |
 | 2-17 | ROM mirror (1 MB): kernal, all disk drivers resident, desktop, and a read-only system drive with tools, fonts and drivers as GEOS files |
-| 17 (low part) | Inside the mirror's last bank, below `[serials]` at `$F000`: programs' file box lists, 32 bytes an entry from `$0000`, at most 1920; the generation byte at `$F1EF`, zeroed at the cold start with `SERIALS_REFUSED` (filebox.s, #62, 2026-12-16). tools/dev/mkimage.py refuses a cartridge image that would reach this bank |
+| 17 (low part) | Inside the mirror's last bank, below `[serials]` at `$F000`: programs' file box lists, 32 bytes an entry from `$0000`, at most 1800, then their sort index from `$E100` (2 bytes a place); the generation byte at `$F1EF`, zeroed at the cold start with `SERIALS_REFUSED` (filebox.s, #62, 2026-12-16). tools/dev/mkimage.py refuses a cartridge image that would reach this bank |
 | 18 | Desk accessory swap |
 | 19-26 | Task slots, one bank each: the whole 64 KB RAM of a suspended task (its chip registers in bank 1); count configurable |
 | 27-28 | Print spooler; the rest of the queue from bank 255 down, in the part of the legacy area the slots leave and no program has borrowed (lend.s; `spool=` its part never lent, 1 MB by default) |

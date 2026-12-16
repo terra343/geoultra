@@ -52,6 +52,14 @@ What was checked in VICE and on the Ultimate, and the applications tried (moved 
   conformance runs with this change, never in 3 runs of getstring.py
   alone, 0 of 2 on the commit before; not explained yet (GetString's
   code is in module 100, whose file box entry was emptied).
+- 2026-12-16: the sorted file box (#62, stage 2): filebox.py 15 checks
+  (40 files written in reverse order listed F01-F40; boxsort=off: the
+  directory's order), the affected suites (8 of 9 at once; conformance's
+  three DBGETFILES cases now run with boxsort=off on GeoUltra's side,
+  harness `ours_mem`, as GEOS 2.0 shows the directory's order), then
+  conformance again: 336 of 337, the one a DBGETSTRING case, the same
+  intermittent GetString family (passed in 6 further runs of
+  dialog.py and getstring.py).
 
 ## Verified on hardware
 

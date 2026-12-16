@@ -257,3 +257,27 @@ the resident part in dialog.s):
   view, held repeat, a row clicked, Cancel. VICE runs in warp, so a
   click on the arrows is released when the arrow routine starts (a
   checkpoint), not after a real-time pause.
+
+Stage 2 as built (2026-12-16): the sorting.
+- An index in bank 17 from GF_IDX ($E100), 2 bytes a place (the
+  entry's number); the cap becomes 1800 (entries $0000-$E0FF, the index
+  up to $EFFF). The entries are stashed in read order; GfFetch reads
+  through the index.
+- Module 156 (GfInsert, from Add): the key (rank: ".." 0, folder 1, file
+  2; then the name with a-z folded) compared in a binary search over the
+  index, the index above the place moved up one place from its end
+  (through fileTrScTab, 120 places a step, or gfEnt, 16, while
+  FindFTypes' names are in fileTrScTab), the new number put in.
+  `boxsort=off`: the end (read order).
+- Module 157 (BoxKeys, from module 121's Keys at the start, through its
+  new entry 6, InText): `[system] boxsort=off` -> boxSortOff $80
+  (resident, CODE).
+- Measured in VICE at 1 MHz, 290 files on a D81 (shuffled): read
+  unsorted 173 frames (3.5 s, the directory and the count), sorted about
+  277 frames (5.5 s): sorting adds about 2.1 s, over the 1 s aimed at.
+  Per name about 8 search steps of two REU transfers (the index word,
+  the entry), the overlay change to module 156 and back (about 1,200
+  cycles) and the shift. Possible later: sort once after the read (no
+  overlay change per name, about 15 % less).
+- The Settings switch is not there yet: the Desktop and Compatibility
+  pages are full; to be asked with stage 3's (the taller box).

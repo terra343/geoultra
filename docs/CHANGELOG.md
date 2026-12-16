@@ -36,6 +36,16 @@ detail, the upgrade steps and the known problems. What is planned is in
   ([#29](https://github.com/xahmol/geoultra/issues/29)).
 - GeoUltra info shows the right version (Beta 3 showed v0.9.1).
 
+**File boxes**
+
+- Programs' file boxes (their Open dialogue) list every matching file
+  of the folder instead of the first 15 (up to 1800, with a count while
+  a large folder is read), folders first, then the files sorted by name
+  (`boxsort=off` keeps the disk's order). The arrows have four parts:
+  the top, a row up, a row down, the end; up and down keep moving while
+  the button is held
+  ([#62](https://github.com/xahmol/geoultra/issues/62)).
+
 **PC tools**
 
 - `geosdisk.py resize` gives a DNP image another number of tracks.

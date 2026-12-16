@@ -1714,6 +1714,7 @@ SerialFromDisk:
 
         jmp Load                        ; entry 0 (LoadFonts)
         jmp Reloc                       ; entry 3 (tests/fonts/f1reloc.py)
+        jmp InText                      ; entry 6 (module 157, filebox.s)
 
         .include "fontblk.inc"
 
@@ -1774,6 +1775,7 @@ fontsName:      .byte "FONTS.DNP", 0
 ; fontsOn = $40, programs' font lists leave the drives' fonts out
 ; (sysdrive.s module 124), else 0; "fastbus=on" ([print]): guPrnFast =
 ; $80, GeoUltra's printer drivers send at the faster bus timing, else 0.
+; Then module 157's (boxsort=, filebox.s), through InText (entry 6).
 Keys:   lda #0
         sta fontsOn
         sta guPrnFast
@@ -1789,7 +1791,9 @@ Keys:   lda #0
         bcc :+
         lda #$80
         sta guPrnFast
-:       rts
+:       jsr OvlCall             ; the file boxes' keys (filebox.s)
+        .byte 157, 0
+        rts
 
 ; InText: C set when the zero-ended key at X/Y (upper case) is in TEXT
 ; before textEnd. Destroys A, X, Y, r1, r2.

@@ -5,6 +5,8 @@
 # RESULT. Screens are comparable because the harness gives GEOS 2.0
 # GeoUltra's system font and system icons.
 
+import os
+
 DLG_AT = 0x4000
 TEXT_AT = 0x4100
 ROUTINE_AT = 0x4200
@@ -114,6 +116,19 @@ FILES_AFTER = ["fore", "mem:$4500-$4510", "mem:$4380-$4380"]
 LETTERS = (68 + 3, 36 + 74, 68 + 3 + 3 * 13 + 10, 36 + 74 + 10)
 
 
+# GeoUltra sorts the list (folders, then names; #62), GEOS 2.0 shows the
+# directory's order: compared with boxsort=off (boxSortOff $80, set on
+# GeoUltra's side only).
+def kernal_label(name):
+    path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+                        "build", "kernal64.lbl")
+    for line in open(path):
+        p = line.split()
+        if p[2].lstrip(".") == name:
+            return int(p[1], 16)
+    raise KeyError(name)
+
+
 def files(name, ftype, events, buf="", cls=None, compare=FILES_AFTER):
     extra = {NAMEBUF: text(buf) + [0] * (16 - len(buf))}
     r = {"r5": NAMEBUF, "r7L": ftype, "r10": 0}
@@ -122,6 +137,7 @@ def files(name, ftype, events, buf="", cls=None, compare=FILES_AFTER):
         r["r10"] = TEXT_AT + 0x60
     c = dlg(name, FILES_DLG, events, extra=extra, r=r, compare=compare)
     c["mask"] = [LETTERS]
+    c["ours_mem"] = {kernal_label("boxSortOff"): [0x80]}
     return c
 
 

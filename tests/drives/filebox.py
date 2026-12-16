@@ -2,14 +2,16 @@
 """Programs' file boxes with more than 15 names, in VICE (issue #62;
 docs/design/FILEBOX.md, stage 1; src/kernal/filebox.s).
 
-Drive B: a D81 with gush and 40 plain SEQ files (GEOS type 0, F01-F40).
+Drive B: a D81 with gush and 40 plain SEQ files (GEOS type 0, written
+F40 first down to F01: the box sorts them, F01 on top).
 A DBGETFILES box for type 0 is opened from appMain (DoDlgBox runs
 MainLoop until the box closes). Checked: all 40 names in the list
 (GEOS 2.0 stopped at 15), the first five rows and fileTrScTab's 15
 names; the arrows' four parts (top, up, down, the end) move the window,
 the selection kept in view; held down, the down part repeats; a click
 on a row selects its name into the caller's buffer; Cancel closes. Then
-a box for applications (FindFTypes' list copied in): gush.
+a box for applications (FindFTypes' list copied in): gush; with
+boxSortOff set (boxsort=off), the directory's order: F40 on top.
 Screens: build/harness/gush/filebox-N.png.
 Usage: tests/drives/filebox.py
 """
@@ -43,7 +45,7 @@ def main():
     for n in names:                                 # (lower case on the PC:
         with open(os.path.join(src, n.lower()), "w") as f:     # c1541 makes it
             f.write(n + "\n")                       # upper-case PETSCII)
-    g = Gush("filebox", 6731, files=[os.path.join(src, n.lower()) + ",s" for n in names])
+    g = Gush("filebox", 6731, files=[os.path.join(src, n.lower()) + ",s" for n in reversed(names)])
     v = g.v
     check = g.check
 
@@ -143,6 +145,16 @@ def main():
         g.png("filebox-4")
         check("applications (FindFTypes' list copied): gush, selected",
               (word("gfFound"), tab()[0], name()), (1, "gush", "gush"))
+        press(8 * (8 + 0x11) + 8, 32 + 0x4C + 6)        # Cancel
+        v.mem_set(STUB + 9, b"\x00")                    # type 0 again, with
+        v.mem_set(kern["boxSortOff"], b"\x80")          # boxsort=off: the
+        v.mem_set(BUF, bytes(17))                       # directory's order
+        v.mem_set(DONE, b"\x00")
+        v.mem_set(APP_MAIN, bytes([STUB & 0xFF, STUB >> 8]))
+        v.resume()
+        time.sleep(4)
+        v.ping()
+        check("boxsort=off: the directory's order (written F40 first)", tab()[:3], ["F40", "F39", "F38"])
         press(8 * (8 + 0x11) + 8, 32 + 0x4C + 6)        # Cancel
     finally:
         g.stop()

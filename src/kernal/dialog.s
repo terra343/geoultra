@@ -26,7 +26,8 @@
         .export GfRead, GfDraw, GfInvert, GfCopy, GfFindSel, GfLetters
         .export GfLetterPress, GfPress, GfArrow, GfKeys
         .export GfFetch, GfStash, GfBoxRect, GfRowRect, GenRegs, Fresh
-        .export GfCount, NewGen
+        .export GfCount, NewGen, GfInsert, gfKey, gfLo, gfHi, gfC, gfSmall
+        .export boxSortOff
         .import PutDecimal
         .import SysRAMOp
         .import OvTextPrompt, OvInitMachine, OvInitEnv
@@ -481,10 +482,33 @@ GfCopy:                         ; the selected name to the caller's buffer
 GfFindSel:                      ; the buffer's name selected, in view
         jsr OvlCall
         .byte 154, 9
+GfInsert:                       ; gfEnt as entry gfFound, into the index
+        jsr OvlCall
+        .byte 156, 0
 
-; GfFetch, GfStash: entry A/X (low, high) from/to gfEnt (REU bank 17).
-; Destroys A, X, Y, r0-r3L.
+; GfFetch: the entry at place A/X (low, high) of the list into gfEnt,
+; through the index (GF_IDX: an entry's number per place; module 156
+; keeps it sorted). GfStash: gfEnt to entry number A/X (its place in
+; bank 17, not through the index). Destroys A, X, Y, r0-r3L.
 GfFetch:
+        sta r1L                 ; r1 = GF_IDX + 2 * place
+        stx r1H
+        asl r1L
+        rol r1H
+        clc
+        lda r1L
+        adc #<GF_IDX
+        sta r1L
+        lda r1H
+        adc #>GF_IDX
+        sta r1H
+        jsr EntBuf
+        lda #2
+        jsr GfRegs
+        ldy #$91
+        jsr SysRAMOp            ; (the number into gfEnt's first bytes)
+        lda gfEnt
+        ldx gfEnt+1
         jsr GfAddr
         ldy #$91
         jmp SysRAMOp
@@ -499,12 +523,14 @@ GfAddr: sta r1L                 ; r1 = n * 32
         rol r1H
         dex
         bne @mul
-        lda #<gfEnt
+        jsr EntBuf
+        lda #GF_ELEN
+        bne GfRegs              ; (always)
+EntBuf: lda #<gfEnt             ; r0 = gfEnt
         sta r0L
         lda #>gfEnt
         sta r0H
-        lda #GF_ELEN
-        bne GfRegs              ; (always)
+        rts
 ; GenRegs: r0-r3L for the generation byte (gfGen <-> bank 17's).
 GenRegs:
         lda #<GF_GEN
@@ -651,6 +677,12 @@ gfCls:          .word 0
 gfRows:         .byte 0         ; the rows shown
 gfRow:          .byte 0         ; the modules' work
 gfHold:         .byte 0
+gfKey:          .res 17         ; module 156: the new entry's sort key
+gfLo:           .word 0         ; module 156: the search, the shift
+gfHi:           .word 0
+gfC:            .byte 0
+gfSmall:        .byte 0         ; 1: the shift through gfEnt (FindFTypes'
+                                ; names are in fileTrScTab), else fileTrScTab
 
 ; The arrows (own design): the top, up, down, the end; 48 x 12, compacted.
 arrowPic:
@@ -703,6 +735,7 @@ GfArrow:
 ; REU's DMA meets the I/O chips (SysRAMOp banks I/O in).
 gfEnt:          .res GF_ELEN    ; an entry (GfFetch, GfStash)
 gfGen:          .byte 0         ; the generation this box read
+boxSortOff:     .byte 0         ; $80: [system] boxsort=off (module 157)
 
 ; DBSYSOPV: a press outside the icons ends the dialog with DBSYSOPV.
 DbSysOpv:

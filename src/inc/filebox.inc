@@ -2,9 +2,11 @@
 ; docs/design/FILEBOX.md). Shared by dialog.s (the resident part) and
 ; filebox.s (modules 152-155).
 .ifndef GF_BANK
-GF_BANK         = 17            ; REU bank 17, $0000-$EFFF: the entries
+GF_BANK         = 17            ; REU bank 17, from $0000: the entries
 GF_ELEN         = 32            ; an entry
-GF_CAP          = 1920          ; entries at most (below [serials], $F000)
+GF_CAP          = 1800          ; entries at most
+GF_IDX          = GF_CAP * GF_ELEN ; $E100: the index, 2 bytes a place (an
+                                ; entry's number), up to [serials] at $F000
 GF_GEN          = $F1EF         ; the generation byte (bank 17): between
                                 ; [serials]' table and SERIALS_REFUSED, so
                                 ; the cold start zeroes both in one stash
@@ -21,6 +23,6 @@ E_HDR           = 26            ; a folder's header block (track, sector)
 K_FILE          = 0
 K_DIR           = 1
 K_UP            = 2
-        .assert GF_CAP * GF_ELEN <= $F000, error, "filebox.inc: entries over [serials]"
+        .assert GF_IDX + 2 * GF_CAP <= $F000, error, "filebox.inc: the index over [serials]"
         .assert E_HDR + 2 <= GF_ELEN, error, "filebox.inc: an entry's fields"
 .endif

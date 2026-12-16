@@ -786,7 +786,15 @@ started with on drive A or B. For a document on C or D, the desktop
 therefore swaps drive B and the document's drive while the program
 runs and swaps them back when the program ends.
 
-In a program's own file box (its Open dialogue), small drive letters
+A program's own file box (its Open dialogue) lists every matching file
+of the folder, not only the first 15 as in GEOS 2.0 (up to 1800; a
+large folder shows a count while it is read). Folders come first, then
+the files sorted by name, upper and lower case alike; `boxsort=off` in
+`[system]` of SETTINGS.INI keeps the disk's order. The arrows under the
+list have four parts: the top, a row up, a row down, the end; up and
+down keep moving while you hold the button.
+
+In a program's own file box, small drive letters
 A-D appear in the bottom strip only when the program asks for drive
 buttons, as versions made for MegaPatch 3 do; a click on a letter
 switches to that drive. Programs made for GEOS 2.0, such as the
@@ -810,15 +818,17 @@ a double click, or mount its image as A or B.
 
 German versions of geoWrite 2.1, geoPaint 2.0, geoCalc 1.0, geoFile
 1.4, geoChart 1.0/1.1 and geoMerge 2.0/2.1 can be patched for four
-drives with Werner Weicht's "4 Laufwerke für GEOS" (1996, shareware
-since 2001; applied with Falk Rehwagen's Patch System to an installed
+drives with Werner Weicht's "4 Laufwerke für GEOS" (1996, free for
+many years; applied with Falk Rehwagen's Patch System to an installed
 copy). The patched programs' Drive button steps through the drives
 that have an image (A, B, C, D; an empty drive is skipped), and their
 file box shows the current drive's letter ("Lf-wrk C:"); GeoUltra's
 own drive letters do not appear in these boxes. Tested with geoWrite
 in VICE and on an Ultimate 64. Weicht's notes say that starting a
 program with a document still works only from A or B; GeoUltra's swap
-covers C and D there. geoPublish has no such patch.
+covers C and D there. geoPublish could not be patched this way;
+Werner later adapted it for four drives in its MegaPatch 3 version,
+which asks for drive buttons and so gets GeoUltra's drive letters.
 
 ## BASIC programs
 

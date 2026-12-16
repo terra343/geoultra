@@ -358,6 +358,9 @@ class System:
             v.mem_set(CUR_PATTERN, bytes([PATTERN_BUF & 0xFF, PATTERN_BUF >> 8]))
         for a, data in case.get("mem", {}).items():
             v.mem_set(a, bytes(data))
+        if self.name == "geoultra":             # (GeoUltra's own settings, e.g.
+            for a, data in case.get("ours_mem", {}).items():    # boxsort=off
+                v.mem_set(a, bytes(data))       # for GEOS 2.0's order)
         v.regs_set({"PC": TRAMPOLINE})
         cid = v.checkpoint(end)
         v.resume()

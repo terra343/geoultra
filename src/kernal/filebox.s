@@ -32,7 +32,8 @@
         .import GfRead, GfDraw, GfInvert, GfCopy, GfFindSel, GfLetters
         .import GfLetterPress, GfPress, GfArrow, GfKeys, DlgRect, arrowPic
         .import GfFetch, GfStash, GfBoxRect, GfRowRect, GenRegs, Fresh
-        .import GfCount, NewGen
+        .import GfCount, NewGen, GfInsert, gfKey, gfLo, gfHi, gfC, gfSmall
+        .import boxSortOff
 
         .include "filebox.inc"
 
@@ -251,6 +252,7 @@ OvGfOpen:
 OvGfRead:
         jsr KGlass
         lda #0
+        sta gfSmall
         sta gfFound
         sta gfFound+1
         sta gfDirs
@@ -362,7 +364,8 @@ OvGfRead:
 
 ; Merged: DESK_ACC, APPLICATION, FONT: FindFTypes' 15 names (with the
 ; parent folders' and drive E's) after the folders.
-Merged: lda #<fileTrScTab
+Merged: inc gfSmall             ; (the index shifted through gfEnt:
+        lda #<fileTrScTab       ; the names are in fileTrScTab)
         sta r6L
         lda #>fileTrScTab
         sta r6H
@@ -442,10 +445,8 @@ Add:    lda gfFound+1
         bcc @room
 @full:  sec
         rts
-@room:  lda gfFound
-        ldx gfFound+1
-        jsr GfStash
-        inc gfFound
+@room:  jsr GfInsert            ; (module 156: stashed, its place in
+        inc gfFound             ; the index)
         bne @shown
         inc gfFound+1
 @shown: lda gfFound+1
@@ -904,3 +905,245 @@ Last:   sec
         sta gfFirst+1
 @end:   rts
 
+
+; --- Module 156: the index kept sorted (GfInsert) -------------------------
+
+        .segment "OVL156"
+
+        jmp OvGfInsert          ; entry 0
+
+; OvGfInsert (Add, module 153): gfEnt stashed as entry number gfFound,
+; and that number put into the index at its place: folders first (".."
+; on top), then the names with case ignored, an equal name after the
+; ones before it (read order); with [system] boxsort=off at the end
+; (read order). The place by a binary search over the index; the index
+; above it moved up by one place, from its end, through fileTrScTab (240
+; bytes a step) or gfEnt (32, gfSmall: FindFTypes' names are in
+; fileTrScTab). Destroys A, X, Y, r0-r3, gfEnt, gfN; keeps r5.
+OvGfInsert:
+        sec                     ; the key: the rank (".." 0, a folder 1, a
+        lda #K_UP               ; file 2), then the name folded
+        sbc gfEnt + E_KIND
+        sta gfKey
+        ldx #0
+@key:   lda gfEnt,x
+        jsr Fold
+        sta gfKey+1,x
+        inx
+        cpx #16
+        bne @key
+        lda gfFound
+        ldx gfFound+1
+        jsr GfStash
+        lda #0                  ; the search in [lo, hi): 0, gfFound
+        sta gfLo
+        sta gfLo+1
+        lda gfFound
+        sta gfHi
+        lda gfFound+1
+        sta gfHi+1
+        bit boxSortOff
+        bpl @search
+        lda gfHi                ; (not sorted: the end)
+        sta gfLo
+        lda gfHi+1
+        sta gfLo+1
+@search:
+        lda gfLo                ; lo < hi: the middle compared
+        cmp gfHi
+        lda gfLo+1
+        sbc gfHi+1
+        bcs Shift
+        clc                     ; gfN = (lo + hi) / 2
+        lda gfLo
+        adc gfHi
+        sta gfN
+        lda gfLo+1
+        adc gfHi+1
+        ror
+        sta gfN+1
+        ror gfN
+        lda gfN
+        ldx gfN+1
+        jsr GfFetch
+        jsr Compare
+        bcc @lower
+        clc                     ; the key after it: lo = middle + 1
+        lda gfN
+        adc #1
+        sta gfLo
+        lda gfN+1
+        adc #0
+        sta gfLo+1
+        jmp @search
+@lower: lda gfN                 ; before it: hi = middle
+        sta gfHi
+        lda gfN+1
+        sta gfHi+1
+        jmp @search
+
+; Shift: places gfLo ... gfFound - 1 of the index one place up, from the
+; end down, then the new number at place gfLo.
+Shift:  sec                     ; gfHi = the places to move
+        lda gfFound
+        sbc gfLo
+        sta gfHi
+        lda gfFound+1
+        sbc gfLo+1
+        sta gfHi+1
+        lda gfFound             ; gfN = the end of what is still to move
+        sta gfN
+        lda gfFound+1
+        sta gfN+1
+@step:  lda gfHi
+        ora gfHi+1
+        beq @place
+        ldx #SHIFT_BIG          ; a step: as many places as the buffer
+        lda gfSmall             ; holds, at most what is left
+        beq @big
+        ldx #SHIFT_SMALL
+@big:   lda gfHi+1
+        bne @n
+        cpx gfHi
+        bcc @n
+        ldx gfHi
+@n:     stx gfC
+        sec                     ; gfN -= the step, gfHi too
+        lda gfN
+        sbc gfC
+        sta gfN
+        bcs :+
+        dec gfN+1
+:       sec
+        lda gfHi
+        sbc gfC
+        sta gfHi
+        bcs :+
+        dec gfHi+1
+:       jsr IdxRegs
+        ldy #$91
+        jsr SysRAMOp
+        jsr IdxRegs             ; (back one place higher)
+        clc
+        lda r1L
+        adc #2
+        sta r1L
+        bcc :+
+        inc r1H
+:       ldy #$90
+        jsr SysRAMOp
+        jmp @step
+@place: lda gfFound             ; place gfLo: the new entry's number
+        sta gfEnt
+        lda gfFound+1
+        sta gfEnt+1
+        lda gfLo
+        sta gfN
+        lda gfLo+1
+        sta gfN+1
+        lda #1
+        sta gfC
+        lda gfSmall             ; (through gfEnt)
+        pha
+        lda #1
+        sta gfSmall
+        jsr IdxRegs
+        pla
+        sta gfSmall
+        ldy #$90
+        jmp SysRAMOp
+
+SHIFT_BIG       = 120           ; places a step through fileTrScTab (240)
+SHIFT_SMALL     = 16            ; through gfEnt (32)
+
+; IdxRegs: r0 = the buffer (gfEnt with gfSmall, else fileTrScTab), r1 =
+; GF_IDX + 2 * gfN, r2 = 2 * gfC, r3L = GF_BANK.
+IdxRegs:
+        lda gfSmall
+        beq @tab
+        lda #<gfEnt
+        ldx #>gfEnt
+        bne @buf                ; (always)
+@tab:   lda #<fileTrScTab
+        ldx #>fileTrScTab
+@buf:   sta r0L
+        stx r0H
+        lda gfN
+        asl
+        sta r1L
+        lda gfN+1
+        rol
+        sta r1H
+        clc
+        lda r1L
+        adc #<GF_IDX
+        sta r1L
+        lda r1H
+        adc #>GF_IDX
+        sta r1H
+        lda gfC
+        asl
+        sta r2L
+        lda #0
+        rol
+        sta r2H
+        lda #GF_BANK
+        sta r3L
+        rts
+
+; Compare: gfKey with the entry in gfEnt (rank, then the name folded). C
+; set when the key goes after it (the key >= the entry).
+Compare:
+        sec
+        lda #K_UP
+        sbc gfEnt + E_KIND
+        sta gfC
+        lda gfKey
+        cmp gfC
+        bne @end
+        ldx #0
+@name:  lda gfEnt,x
+        jsr Fold
+        sta gfC
+        lda gfKey+1,x
+        cmp gfC
+        bne @end
+        inx
+        cpx #16
+        bne @name
+        sec                     ; (equal: after it)
+@end:   rts
+
+; Fold: A in upper case when a lower case letter.
+Fold:   cmp #'a'
+        bcc @end
+        cmp #'z' + 1
+        bcs @end
+        and #$DF
+@end:   rts
+
+; --- Module 157: the file boxes' settings at the start --------------------
+
+        .segment "OVL157"
+
+        jmp BoxKeys             ; entry 0 (module 121's Keys)
+
+; BoxKeys: SETTINGS.INI's file box keys (the text in TEXT, as module 121
+; reads its own: InText, letters in any case): "boxsort=off" ([system]):
+; boxSortOff = $80, the lists in read order; else sorted.
+BoxKeys:
+        lda #0
+        sta boxSortOff
+        ldx #<sortKey
+        ldy #>sortKey
+        jsr InText
+        bcc @end
+        lda #$80
+        sta boxSortOff
+@end:   rts
+
+InText:                         ; (module 121, mount.s: C set when the key
+        jsr OvlCall             ; at X/Y is in the INI text)
+        .byte 121, 6
+
+sortKey:        .byte "BOXSORT=OFF", 0
