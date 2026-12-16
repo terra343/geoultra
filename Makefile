@@ -146,7 +146,9 @@ build/psw/psw.cvt: build/psw/psw.bin src/psw/psw.toml $(APPICONS) build/gen/pswp
 # The boot splash as a data file on drive E (bitmap, then colours), which
 # the desktop's GeoUltra info shows (ctxmenu.s).
 # Its status line says how to leave it (mksplash.py's own mode).
-build/tools/splash.bin: tools/dev/splash/mksplash.py tools/dev/splash/idi8b-logo.png tools/fonts/system9.py
+# Its version comes from VERSION_* here, so it depends on the Makefile (0.9.2
+# Beta 3 shipped a v0.9.1 info splash built before the version bump).
+build/tools/splash.bin: tools/dev/splash/mksplash.py tools/dev/splash/idi8b-logo.png tools/fonts/system9.py Makefile
 	@mkdir -p build/tools build/gen
 	GU_VERSION=v$(VERSION_MAJOR).$(VERSION_MINOR).$(VERSION_PATCH) $(PYTHON) tools/dev/splash/mksplash.py build/gen/splashinfo.bin build/gen/splashinfo_col.bin \
 		build/gen/splashinfo.png "A key or a click: back to the desktop"
