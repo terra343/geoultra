@@ -38,6 +38,10 @@ detail, the upgrade steps and the known problems. What is planned is in
 - Go to BASIC no longer types a stray line in BASIC (under JiffyDOS a
   SAVE of the empty program under a garbled name) when drives had to be
   written back first ([#66](https://github.com/xahmol/geoultra/issues/66)).
+- While a large folder is read the status line counts the entries read
+  ("reading... 340", every 32 entries; small folders show nothing), and
+  shows "sorting..." while it is sorted, so it is clear the desktop is
+  working ([#65](https://github.com/xahmol/geoultra/issues/65)).
 
 **File boxes**
 

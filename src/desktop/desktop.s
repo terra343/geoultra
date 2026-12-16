@@ -988,19 +988,6 @@ Shortcuts:
         bpl @item
         rts
 
-; MenuBottom: A = MENU_BOTTOM + 14 * A (a menu of A items).
-MenuBottom:
-        asl a
-        sta tmp
-        asl a
-        asl a
-        asl a
-        sec
-        sbc tmp                 ; (* 14)
-        clc
-        adc #MENU_BOTTOM
-        rts
-
 ; FileMenu, ViewMenu, ClipMenu: r0 = their tables, the menu bar's
 ; colours under them. ViewMenu marks the theme in use with "*".
 FileMenu:
@@ -1123,27 +1110,6 @@ ThemeAt:
         bne @add
 @end:   rts
 @built: jmp ThemeName
-
-; IsCurrent: A = "*" when the name at r1 is curName (any case), else
-; " ". Keeps X.
-IsCurrent:
-        ldy #0
-@ch:    lda (r1),y
-        beq @end
-        ora #$20
-        sta tmp
-        lda curName,y
-        ora #$20
-        cmp tmp
-        bne @no
-        iny
-        bne @ch
-@end:   lda curName,y           ; (both end here)
-        bne @no
-        lda #'*'
-        rts
-@no:    lda #' '
-        rts
 
 ; View (view > view > list, icons, detailed; A = the item): the list
 ; drawn that way (the icon view: iconview.s), saved.
@@ -1607,6 +1573,44 @@ themeItems:     .res THEMES_MAX * THEME_ITEM
         .export Ov_GeosMenu, Ov_ThemeMenu, Ov_MHibernate, Ov_MReboot, Ov_MFresh, Ov_MBasic
         .export Ov_RunPrg
         .import shortName, InImage, entryInfo, entryName, EntryR0
+
+; (MenuBottom and IsCurrent: here since 2026-12-16, for room in the core
+; for the folder count, list.s ReadList; overlay 9 is their only user.)
+
+; MenuBottom: A = MENU_BOTTOM + 14 * A (a menu of A items).
+MenuBottom:
+        asl a
+        sta tmp
+        asl a
+        asl a
+        asl a
+        sec
+        sbc tmp                 ; (* 14)
+        clc
+        adc #MENU_BOTTOM
+        rts
+
+; IsCurrent: A = "*" when the name at r1 is curName (any case), else
+; " ". Keeps X.
+IsCurrent:
+        ldy #0
+@ch:    lda (r1),y
+        beq @end
+        ora #$20
+        sta tmp
+        lda curName,y
+        ora #$20
+        cmp tmp
+        bne @no
+        iny
+        bne @ch
+@end:   lda curName,y           ; (both end here)
+        bne @no
+        lda #'*'
+        rts
+@no:    lda #' '
+        rts
+
 
 ; Ov_GeosMenu (overlay 9: the core is full): "GeoUltra" and the desk accessories (FindFTypes; drive
 ; E's added by the kernal) into geosMenu. r0 = it.

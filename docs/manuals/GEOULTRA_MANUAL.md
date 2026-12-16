@@ -339,7 +339,9 @@ From top to bottom:
   right go back or forward through the folders visited.
 - **The hourglass**: while the desktop reads, sorts and draws a folder,
   copies or mounts, the pointer is an hourglass; the arrow comes back
-  when it is done.
+  when it is done. While a folder of 32 entries or more is read, the
+  status line counts them ("reading... 340"), and shows "sorting..."
+  while a large one is sorted.
 - **The go menu**: back, forward, up, root (all drives), home
   (GeoUltra's folder on the Ultimate), system fonts, top and end.
 - **Sidebar**: a click on a drive or an Ultimate root goes there; a

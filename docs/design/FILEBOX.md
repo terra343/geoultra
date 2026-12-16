@@ -378,3 +378,20 @@ Stage 3 as built (2026-12-16): the taller box.
   apprun: 8 names, "33 blocks / 21 Oct 26", its Open, Drive and Cancel
   in place; after Cancel the screen pixel for pixel as with the 5-row
   box; s9.py (the page's keys); restartu64.py (the keys after a resume).
+
+Stage 6 as built (2026-12-16, #65):
+- list.s ReadList: after each entry stored, every COUNT_EVERY (32)
+  entries "reading... n" (n as the table counts, ".." included) into
+  stBuf and StatusShow (the active pane's half with two panes); not
+  drawn when the theme has no status line (tStatus). Inline in the loop,
+  not an overlay: ReadList is core code that overlays call (ListRead),
+  and such code may not call an overlay (ovlcore.inc). Every 32 instead
+  of 16, and no "entries" word: the core had 5 bytes free; MenuBottom
+  and IsCurrent (only overlay 9 calls them) moved to overlay 9 to make
+  room, 6 bytes left.
+- sort.s Sorting: "sorting..." from 64 entries on (overlay 6, at
+  SortList's start). Overlay 6 was full: prnult.s (called only from the
+  core, SideLoad and Open) moved to overlay 9.
+- The status line is drawn anew afterwards as before (ListDraw).
+- tests/desktop/d59.py: 100 files on drive C: "reading... 32/64/96",
+  "sorting...", then the normal status line; /b (2 entries): no count.

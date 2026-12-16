@@ -67,6 +67,7 @@ ENTRY_SIZE      = 128           ; info (16), long name (61), spare
 ENTRY_BANK      = 1             ; pane 1: banks 1-2 of the application's REU,
 ENTRY_BANK2     = 3             ; pane 2: banks 3-4 (two panes, DESKTOP.md)
 ENTRY_LEN       = INFO_LEN + NAME_LEN
+COUNT_EVERY     = 32            ; ReadList: the count's step (a power of 2)
 
 ; CIA 1 for SHIFT and C= at a click (the keyboard matrix, as gush reads
 ; CTRL)
@@ -219,9 +220,23 @@ ReadList:
         jsr Place
         jsr StashRAM
         inc count
-        bne @entry
+        bne :+
         inc count+1
-        bne @entry
+:       lda count               ; every 32 entries: "reading... 340" on
+        and #COUNT_EVERY - 1    ; the status line (#65; a small folder
+        bne @entry              ; shows nothing; the file boxes' wording,
+        lda tStatus             ; kernal dialog.s); the status line
+        bne @entry              ; switched off: not drawn
+        ldy #0
+        ldx #ReadingWord
+        jsr Words
+        lda count
+        ldx count+1
+        jsr Dec16
+        lda #0
+        sta stBuf,y
+        jsr StatusShow          ; (r0-r4 and A, X, Y: set again above)
+        jmp @entry
 @close: ldy handle
         lda #FE_CLOSE
         jsr FileEngine
@@ -1849,6 +1864,8 @@ FreeRead:
 PowLo:  .byte <10000, <1000, <100, <10
 PowHi:  .byte >10000, >1000, >100, >10
 StatusWords:                    ; (sentence case: the user, 2026-11-11)
+ReadingWord = * - StatusWords
+        .byte "reading... ", 0
 EntryWord = * - StatusWords
         .byte " entry", 0
 EntriesWord = * - StatusWords

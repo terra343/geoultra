@@ -8,7 +8,9 @@
 ; sorting the list (sort.s), 7 the context menu, Info and validate disk
 ; (ctxmenu.s), 8
 ; the list's mouse and key handling (listin.s), 9 the system fonts'
-; install, uninstall and import (fontact.s)
+; install, uninstall and import (fontact.s), the geos menu's parts
+; (desktop.s) and the Ultimate's printer set up (prnult.s, from overlay
+; 6 since 2026-12-16: room for the sort's "sorting...")
 ; (sort.s). The loader and OvlGo are ovlcore.inc (shared with gush);
 ; this file names the bank and the stubs. Own code.
 
@@ -72,7 +74,7 @@ OvlFail:
         Stub SpoolDraw, 5       ; (spool.s: the print queue)
         Stub QueueWin, 5
         Stub SortList, 6        ; overlay 6: sort.s
-        Stub PrnUlt, 6          ; (prnult.s: the Ultimate's printer set up)
+        Stub PrnUlt, 9          ; (prnult.s: the Ultimate's printer set up)
         Stub AppFind, 6         ; (appfind.s: a document's application)
         Stub AppGo, 6
         Stub ImgPath, 6         ; (imgpath.s: paths through disk images)

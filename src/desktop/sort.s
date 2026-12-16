@@ -17,6 +17,7 @@
         .include "desktop.inc"
 
         .import count, Fetch, Place, entryInfo, entryName, text, IsDotDot, sortMode, path
+        .import stBuf, StatusShow, tStatus
         .export Ov_SortList
 Ov_SortList = SortList
 
@@ -49,10 +50,34 @@ SortList:
         lda count
         cmp #2
         bcc @end
-:       jsr Keys
+:       jsr Sorting
+        jsr Keys
         jsr Shell
         jmp Permute
 @end:   rts
+
+; Sorting: "sorting..." on the status line while a folder of
+; SORTING_FROM entries or more is sorted (#65; after ReadList's count,
+; list.s), unless the theme has no status line. Destroys A, X, Y, r0-r4.
+Sorting:
+        lda count+1
+        bne :+
+        lda count
+        cmp #SORTING_FROM
+        bcc @end
+:       lda tStatus
+        bne @end
+        ldx #SORTING_LEN
+@copy:  lda SortingText,x
+        sta stBuf,x
+        dex
+        bpl @copy
+        jmp StatusShow
+@end:   rts
+
+SortingText:    .byte "sorting...", 0
+SORTING_LEN     = * - SortingText - 1
+SORTING_FROM    = 64            ; (fewer: sorted in a moment)
 
 ; Keys: a key per entry in text, ptrs[i] = its address.
 Keys:   lda #<text
