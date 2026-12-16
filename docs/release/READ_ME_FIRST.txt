@@ -21,8 +21,12 @@ geoultra64.crt, geoultra64.cfg
 
 GEOULTRA_MANUAL.pdf
     The user manual: installing, the desktop, disk images, Settings,
-    printing, fonts, serial numbers, gush, limits, what was tested.
+    the REU, printing, fonts, serial numbers, limits, what was tested.
     Start with "Getting started".
+
+GEOULTRA_REFERENCE.pdf
+    gush (the shell) and its commands, the files on the stick and
+    SETTINGS.INI's keys, what error numbers mean.
 
 TOOLS_MANUAL.pdf
     PC tools for GEOS disk images, geoWrite documents and geoPaint

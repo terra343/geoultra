@@ -77,7 +77,8 @@ The documents are in three groups: `docs/manuals/` for users,
 
 | File | Contents |
 | --- | --- |
-| [`GEOULTRA_MANUAL.md`](docs/manuals/GEOULTRA_MANUAL.md) ([PDF](docs/manuals/GEOULTRA_MANUAL.pdf)) | **The user manual**: installing and starting, the desktop, drives and disk images, programs and tasks, Settings, themes, printing (with GU PostScript), fonts, serial numbers, gush, the files on the stick, limits, what was tested |
+| [`GEOULTRA_MANUAL.md`](docs/manuals/GEOULTRA_MANUAL.md) ([PDF](docs/manuals/GEOULTRA_MANUAL.pdf)) | **The user manual**: installing and starting, the desktop, drives and disk images, programs and tasks, Settings, themes, the REU's layout and settings, printing (with GU PostScript), fonts, serial numbers, limits, what was tested |
+| [`GEOULTRA_REFERENCE.md`](docs/manuals/GEOULTRA_REFERENCE.md) ([PDF](docs/manuals/GEOULTRA_REFERENCE.pdf)) | **The reference manual**: gush, the shell, with all its commands; the files on the stick and SETTINGS.INI's keys; error numbers |
 | [`ROADMAP.md`](docs/ROADMAP.md) | **What is fixed for the next release, planned, being looked into, and known limitations**: please check it before opening an issue |
 | [`CHANGELOG.md`](docs/CHANGELOG.md) | **What changed in each release**, newest first, with links to the issues |
 | [`TOOLS_MANUAL.md`](docs/manuals/TOOLS_MANUAL.md) ([PDF](docs/manuals/TOOLS_MANUAL.pdf)) | **The PC tools**: geosdisk (disk images), gwtool (geoWrite documents: convert, merge, Word, Markdown, PostScript), gwgen (geoWrite documents from a description), gptool (geoPaint pictures), mkappsdnp (an applications image), mkgeosfont (GEOS fonts) |
@@ -238,7 +239,8 @@ Some steps are done unattended: on Xander's instruction the AI works
 through steps he decided on, testing, committing and pushing each one,
 and he reviews the result afterwards (the commits and docs/design/GUSH.md say
 what was done and tested).
-The manuals (docs/manuals/GEOULTRA_MANUAL.md, docs/manuals/TOOLS_MANUAL.md) are written
+The manuals (docs/manuals/GEOULTRA_MANUAL.md, docs/manuals/GEOULTRA_REFERENCE.md,
+docs/manuals/TOOLS_MANUAL.md) are written
 by the AI from the code, its tests and Xander's design decisions, and
 checked against the code where it states a fact (keys, settings, file
 names); Xander reviews them. The sample documents (`samples/`: the

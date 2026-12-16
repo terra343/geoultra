@@ -199,7 +199,8 @@ current phase step, or after about ten feature commits.
 
 ## Layout of docs/ and tools/ (user, 2026-11-19)
 
-- `docs/manuals/`: the user manuals (GEOULTRA_MANUAL, TOOLS_MANUAL), each
+- `docs/manuals/`: the user manuals (GEOULTRA_MANUAL, GEOULTRA_REFERENCE:
+  gush, the files on the stick, error numbers, since 2026-12-13; TOOLS_MANUAL), each
   with its PDF (`make docs`); everything a user needs goes here.
 - `docs/reference/`: technical and developer reference (ARCHITECTURE,
   GUSH_COMMANDS, PSW inside, and the copied GEOS and Oscar64 references:
