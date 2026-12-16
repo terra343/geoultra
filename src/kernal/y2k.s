@@ -311,14 +311,19 @@ DrvClasses:
 
         jmp OvLoadScan          ; entry 0
 
-; OvLoadScan: y2kFrom..r7 in one pass: with y2kOn bit 7 every lda year /
+; OvLoadScan: y2kFrom..r7 scanned: with y2kOn bit 7 every lda year /
 ; clc / adc #$6C followed by lda #$07 (9 bytes on) gets adc #$D0 (the
-; year 2000 + year; the century, issue #10); with bit 6 the drive switch
-; (inx / cpx #9 / beq +2 / ldx #8 after ldx zp or ldx abs) becomes
-; jsr GuNext and four nop, its address kept in drvTog, and a cmp #answer /
-; bne / jsr drvTog gives drvAnswer. Destroys A, Y, r4, r5.
+; year 2000 + year; the century, issue #10); with bit 6 the program's
+; "next drive" code (Switch: Berkeley's and Weicht's forms) becomes jsr
+; GuNext, Weicht's drive count before it is skipped (Count), the routine's
+; address is kept in drvTog, and a cmp #answer / bne / jsr drvTog gives
+; drvAnswer. A second pass when the routine was found but its caller
+; came before it (Weicht's geoWrite V2.2); what is patched does not match
+; again. Destroys A, X, Y, r4, r5.
 OvLoadScan:
-        lda y2kFrom
+        lda #1                  ; (a second pass at most)
+        sta scans
+@scan:  lda y2kFrom
         sta r4L
         lda y2kFrom+1
         sta r4H
@@ -335,22 +340,35 @@ OvLoadScan:
         bpl @next
         jsr Year
         jmp @next
-:       cmp #$E8
-        bne :+
-        bit y2kOn
+:       bit y2kOn               ; (the rest: drives only)
         bvc @next
+        cmp #$E8
+        bne :+
         jsr Switch
+        jmp @next
+:       cmp #$A9
+        bne :+
+        jsr Count
         jmp @next
 :       cmp #$C9
         bne @next
-        bit y2kOn
-        bvc @next
         jsr Caller
 @next:  inc r4L
         bne @loop
         inc r4H
         bne @loop
-@end:   rts
+@end:   lda drvTog+1            ; a routine without its answer: once more
+        beq @done
+        lda drvAnswer
+        bne @done
+        dec scans
+        bmi @done
+        jmp @scan
+@done:  rts
+
+scans:  .byte 0
+form:   .byte 0
+base:   .byte 0
 
 ; Year: at r4 lda year / clc / adc #$6C, lda #$07 9 bytes on: adc #$D0.
 Year:   ldy #5
@@ -370,14 +388,36 @@ Year:   ldy #5
 
 YearPat: .byte $AD, <year, >year, $18, $69, $6C
 
-; Switch: at r4 inx / cpx #9 / beq +2 / ldx #8 after ldx zp (r4 - 2:
-; $A6) or ldx abs (r4 - 3: $AE): jsr GuNext, nop x 4; drvTog = the ldx.
-Switch: ldy #6
-@cmp:   lda (r4),y
-        cmp SwitchPat,y
-        bne @no
+; Switch: at r4 one of three forms of "the next drive after X", replaced
+; by jsr GuNext and nops (SwPats; a 0 there matches any byte):
+; 0. Berkeley's: inx / cpx #9 / beq +2 / ldx #8;
+; 1. Weicht's geoWrite V2.2 (4 Lfw fuer GEOS): inx / cpx #12 / bne +2 /
+;    ldx #8 / lda driveType - 8,x / beq back (drives without an image
+;    skipped);
+; 2. Weicht's other programs: inx / cpx #n / beq +4 / bcc +2 / ldx #8,
+;    n the last drive + 1, written there by their drive count (Count).
+; Forms 0 and 1 after ldx zp (r4 - 2: $A6) or ldx abs (r4 - 3: $AE):
+; drvTog = the ldx. Form 2 only 18 to 27 bytes after the count that
+; Count found (drvTog, the routine's start).
+Switch: ldx #SW_FORMS - 1
+@form:  stx form
+        lda SwOff,x
+        sta base
+        ldy SwLen,x
         dey
+@cmp:   tya
+        clc
+        adc base
+        tax
+        lda SwPats,x
+        beq @any
+        cmp (r4),y
+        bne @other
+@any:   dey
         bpl @cmp
+        ldx form                ; found: which form
+        cpx #2
+        beq @count
         sec                     ; r5 = r4 - 3
         lda r4L
         sbc #3
@@ -401,7 +441,21 @@ Switch: ldy #6
         sta drvTog
         lda r5H
         sta drvTog+1
-        ldy #0
+        jmp @patch
+@count: lda drvTog+1            ; 18-27 bytes after Count's routine start
+        beq @no
+        sec
+        lda r4L
+        sbc drvTog
+        tay
+        lda r4H
+        sbc drvTog+1
+        bne @no
+        cpy #COUNT_LEN
+        bcc @no
+        cpy #COUNT_LEN + 10
+        bcs @no
+@patch: ldy #0
         lda #$20                ; jsr GuNext
         sta (r4),y
         iny
@@ -410,14 +464,63 @@ Switch: ldy #6
         iny
         lda #>GuNext
         sta (r4),y
+        ldx form
+        lda SwLen,x
+        sta base                ; (the form's length)
         lda #$EA
 @nop:   iny
+        cpy base
+        bcs @no
         sta (r4),y
-        cpy #6
-        bne @nop
+        bcc @nop
+@other: ldx form
+        dex
+        bmi @no
+        jmp @form
 @no:    rts
 
-SwitchPat: .byte $E8, $E0, $09, $F0, $02, $A2, $08
+SwPats: .byte $E8, $E0, $09, $F0, $02, $A2, $08
+        .byte $E8, $E0, $0C, $D0, $02, $A2, $08, $BD, <(driveType - 8)
+        .byte >(driveType - 8), $F0, $F4
+        .byte $E8, $E0, 0, $F0, $04, $90, $02, $A2, $08
+SwOff:  .byte 0, 7, 19
+SwLen:  .byte 7, 12, 9
+SW_FORMS = 3
+
+; Count: at r4 Weicht's drive count before his "next drive" (form 2):
+; lda #11 / sta n / ldx #3 / lda driveType,x / bne +6 / dec n / dex /
+; bne back, n the cpx operand there (CountPat; 0: any byte). Becomes a
+; jmp past it (n stays: GuNext steps instead); drvTog = r4, the
+; routine's start, which the program's Drive answer calls.
+Count:  ldy #COUNT_LEN - 1
+@cmp:   lda CountPat,y
+        beq @any
+        cmp (r4),y
+        bne @no
+@any:   dey
+        bpl @cmp
+        lda r4L                 ; (n not compared: the pattern with
+        sta drvTog              ; driveType in it is specific enough)
+        clc
+        adc #COUNT_LEN
+        tax
+        lda r4H
+        sta drvTog+1
+        adc #0
+        ldy #2                  ; jmp r4 + COUNT_LEN
+        sta (r4),y
+        dey
+        txa
+        sta (r4),y
+        dey
+        lda #$4C
+        sta (r4),y
+@no:    rts
+
+CountPat: .byte $A9, $0B, $8D, 0, 0, $A2, $03, $BD, <driveType, >driveType
+        .byte $D0, $06, $CE, 0, 0, $CA, $D0, $F5
+COUNT_LEN = * - CountPat
+
 NamePat: .byte $C9, $08, $F0, $08, $A9, >DrBCurDkNm, $85, r0H
          .byte $A9, <DrBCurDkNm, $85, r0L
 

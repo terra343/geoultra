@@ -59,7 +59,9 @@ detail, the upgrade steps and the known problems. What is planned is in
   geoMerge (English and German) get drive letters A-D in their file box
   too, and their Drive button steps through all four drives instead of
   only A and B (changed in memory as they load; the files on disk stay
-  as they are)
+  as they are). The same for the German versions patched with Werner
+  Weicht's "4 Laufwerke für GEOS": the letters appear beside their
+  Lf-werk button, which keeps working
   ([#62](https://github.com/xahmol/geoultra/issues/62)).
 
 **PC tools**

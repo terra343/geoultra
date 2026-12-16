@@ -838,9 +838,13 @@ drives with Werner Weicht's "4 Laufwerke für GEOS" (1996, free for
 many years; applied with Falk Rehwagen's Patch System to an installed
 copy). The patched programs' Drive button steps through the drives
 that have an image (A, B, C, D; an empty drive is skipped), and their
-file box shows the current drive's letter ("Lf-wrk C:"); GeoUltra's
-own drive letters do not appear in these boxes. Tested with geoWrite
-in VICE and on an Ultimate 64. Weicht's notes say that starting a
+file box shows the current drive's letter ("Lf-wrk C:"). GeoUltra
+adds its drive letters to these boxes too: a letter does what the
+Lf-werk button would do, straight to that drive, and the Lf-werk
+button keeps working (changed in memory as the program loads). Tested
+in VICE: geoWrite V2.2 and geoPaint (letters, Lf-werk, a document from
+drive C), geoMerge, geoCalc, geoFile and geoChart (recognised at the
+start); geoWrite's Lf-werk button also on an Ultimate 64. Weicht's notes say that starting a
 program with a document still works only from A or B; GeoUltra's swap
 covers C and D there. geoPublish could not be patched this way;
 Werner later adapted it for four drives in its MegaPatch 3 version,

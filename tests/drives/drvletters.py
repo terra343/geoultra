@@ -5,12 +5,18 @@ y2k.s module 163, drvlist.s module 87).
 Berkeley's geoWrite 2.1 and geoPaint 2.0 from the user's GEOS 2.0 disk
 (GEOS_ORACLE81, GEOS64.D81; skipped when missing) and the
 German geoWrite (installed under serial 4755: GEOS_DE_WRITE_DISK,
-the user's German D1B disk; skipped when missing), each started with apprun.py, drive C a test disk with a geoWrite
+the user's German D1B disk; skipped when missing), and Weicht's
+4-drive versions ("4 Lfw fuer GEOS": geoWrite V2.2, geoPaint, geoMerge,
+geoCalc, geoFile, geoChart; GEOS_DE_4LFW_DISK, default
+private/geoultra-apps-de.dnp; skipped when missing), each started with
+apprun.py, drive C a test disk with a geoWrite
 document made here. Checks: the drive switch found and changed (drvTog,
 drvAnswer = the program's own Drive answer: geoWrite 21, geoPaint $FF),
 the letters in its Open box (gfDrvOn 1), a click on C: the box again on
 drive C with drive C's disk name, and in geoWrite the document opened
-from C; the Drive button steps B, C, A, B (D has no image). Screens:
+from C; the Drive button steps B, C, A, B (D has no image); Weicht's
+geoWrite and geoPaint the same with their Lf-werk button, the other
+four their routine and answer (23) found at the start. Screens:
 build/harness/drvletters-*.png.
 Usage: tests/drives/drvletters.py
 """
@@ -26,6 +32,7 @@ import localcfg  # noqa: E402
 OUT = os.path.join(ROOT, "build", "harness")
 ORACLE = localcfg.disk("GEOS_ORACLE81", "GEOS64.D81")
 GERMAN = localcfg.disk("GEOS_DE_WRITE_DISK", "d1b-installiert-4755.d64")
+WEICHT = os.environ.get("GEOS_DE_4LFW_DISK", os.path.join(ROOT, "private", "geoultra-apps-de.dnp"))
 PORT = "6533"
 STATE = os.path.join(OUT, "drvletters-state.json")
 HOOK = os.path.join(OUT, "drvletters-hook.py")
@@ -84,6 +91,44 @@ def run(apps, name, events, shot, serial=None):
     subprocess.run(cmd + [name] + [e.replace("HOOK", "h:" + HOOK) for e in events], env=env,
                    capture_output=True, timeout=900)
     return json.load(open(STATE)) if os.path.exists(STATE) else []
+
+
+def weicht(letter_c, open_doc, drive):
+    """Weicht's 4-drive programs (y2k.s Switch forms 1 and 2, Count):
+    each on a disk of its own (drive B), German start boxes."""
+    extract = os.path.join(OUT, "drvletters-ww")
+    progs = [("Schreiben/GEOWRITE", "GEOWRITE"), ("Grafik/GEOPAINT", "GEOPAINT"),
+             ("Schreiben/GEOMERGE", "GEOMERGE"), ("Buero/GEOCALC", "GEOCALC"),
+             ("Buero/GEOFILE", "GEOFILE"), ("Buero/GEOCHART", "GEOCHART")]
+    subprocess.run([sys.executable, os.path.join(ROOT, "tools", "geosdisk.py"), "extract", WEICHT]
+                   + [p for p, _ in progs] + ["--out=" + extract], check=True, capture_output=True)
+    disks = {}
+    for path, name in progs:
+        disks[name] = os.path.join(OUT, "drvletters-ww-%s.d64" % name.lower())
+        disk(disks[name], "ww" + name.lower(), "WW", [os.path.join(extract, path.replace("/", "_") + ".cvt")])
+    start_open = ["215,87,p", "215,87,r", "w:5", "HOOK"]       # the German start box's Open
+    r = run(disks["GEOWRITE"], "GEOWRITE", start_open + letter_c + open_doc, "ww-geowrite", serial="4755")
+    if len(r) == 3:
+        check("Weicht's geoWrite V2.2: its routine found (a second pass), answer 21, letters",
+              (r[0]["tog"] != 0, r[0]["answer"], r[0]["on"]), (True, 21, 1))
+        check("Weicht's geoWrite: letter C, then the document from drive C",
+              (r[1]["drive"], r[2]["entry"]), (10, DOC))
+    else:
+        check("Weicht's geoWrite ran to the end", len(r), 3)
+    r = run(disks["GEOWRITE"], "GEOWRITE", start_open + drive * 3, "ww-drive", serial="4755")
+    check("Weicht's geoWrite, its Lf-werk button: B, C, A, B", [x["drive"] for x in r], [9, 10, 8, 9])
+    r = run(disks["GEOPAINT"], "GEOPAINT", start_open + letter_c, "ww-geopaint", serial="4755")
+    if len(r) == 2:
+        check("Weicht's geoPaint: its drive count skipped, answer $FF, letters; letter C",
+              (r[0]["tog"] != 0, r[0]["answer"], r[0]["on"], r[1]["drive"]), (True, 0xFF, 1, 10))
+    else:
+        check("Weicht's geoPaint ran to the end", len(r), 2)
+    r = run(disks["GEOPAINT"], "GEOPAINT", start_open + drive * 3, "ww-pdrive", serial="4755")
+    check("Weicht's geoPaint, its Lf-werk button: B, C, A, B", [x["drive"] for x in r], [9, 10, 8, 9])
+    for name in ("GEOMERGE", "GEOCALC", "GEOFILE", "GEOCHART"):
+        r = run(disks[name], name, ["w:4", "HOOK"], "ww-" + name.lower(), serial="4755")
+        check("Weicht's %s: its routine and answer 23 found" % name,
+              [(x["tog"] != 0, x["answer"]) for x in r], [(True, 23)])
 
 
 def main():
@@ -145,6 +190,10 @@ def main():
             check("German geoWrite ran to the end", len(r), 3)
     else:
         print("skip: no German geoWrite (%s)" % GERMAN)
+    if os.path.exists(WEICHT):
+        weicht(letter_c, open_doc, drive)
+    else:
+        print("skip: no Weicht 4-drive programs (%s)" % WEICHT)
     print("drvletters: %s" % ("all passed" if ok else "FAILED"))
     sys.exit(0 if ok else 1)
 

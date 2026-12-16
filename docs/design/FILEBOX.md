@@ -379,6 +379,28 @@ Stage 3 as built (2026-12-16): the taller box.
   in place; after Cancel the screen pixel for pixel as with the 5-row
   box; s9.py (the page's keys); restartu64.py (the keys after a resume).
 
+Stage 5b as built (2026-12-16, the user's request that day: letters also
+for Werner Weicht's 4-drive German programs, their Lf-werk button kept):
+- Weicht's "next drive" comes in two forms (y2k.s Switch, a table of
+  three forms with Berkeley's): geoWrite V2.2 ldx $D8 / inx / cpx #12 /
+  bne +2 / ldx #8 / lda driveType-8,x / beq back (gaps skipped);
+  geoPaint, geoMerge, geoCalc, geoFile and geoChart inx / cpx #n / beq
+  +4 / bcc +2 / ldx #8, n written into the cpx by a drive count before
+  it (lda #11 / sta n / ldx #3 / lda driveType,x / bne / dec n / dex /
+  bne: 18 bytes, the routine's start). Both become jsr GuNext; the count
+  (y2k.s Count) becomes a jmp past it, drvTog = the routine's start,
+  which is what the Drive answer calls.
+- Their callers: cmp #21 (geoWrite), #$FF (geoPaint), #23 (the other
+  four) / bne / jsr routine, as Berkeley's. In geoWrite V2.2 the caller
+  comes before the routine: OvLoadScan scans once more when it found a
+  routine but no answer (the patches made do not match again).
+- No disk-name patch: Weicht's boxes show the drive's letter and name
+  themselves ("Lf-wrk C:", "drivec").
+- Module 163 is full ($1F0 of $1F0); the count's two operands are not
+  compared (the pattern with driveType in it is specific enough).
+- tests/drives/drvletters.py: the six from private/geoultra-apps-de.dnp
+  (GEOS_DE_4LFW_DISK), 17 checks with Berkeley's.
+
 Stage 6 as built (2026-12-16, #65):
 - list.s ReadList: after each entry stored, every COUNT_EVERY (32)
   entries "reading... n" (n as the table counts, ".." included) into
