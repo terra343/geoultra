@@ -127,7 +127,7 @@ After 1.0:
 
 ## Being looked into
 
-- BlackJack from DeskPack Plus: no cards drawn ([#9](https://github.com/xahmol/geoultra/issues/9))
+- BlackJack from DeskPack Plus: no cards drawn; it fails under Wheels as well, so it may stay a known issue ([#9](https://github.com/xahmol/geoultra/issues/9))
 - Two panes: the left pane can take up to 10 seconds to appear after a program ends; halved in the main branch (see above), to be measured again on the hardware ([#28](https://github.com/xahmol/geoultra/issues/28))
 - Tests: three VICE tests fail now and then in the long full run and pass on their own: the Settings time page ([#37](https://github.com/xahmol/geoultra/issues/37)) and GetString's comparison with GEOS 2.0 ([#38](https://github.com/xahmol/geoultra/issues/38)); gush's wc test stalled once ([#40](https://github.com/xahmol/geoultra/issues/40); it now waits for the prompt)
 - Copying a file from the stick into a disk image gone into like a folder, without mounting it, fails (`cp /usb0/x/doc.cvt /usb0/x/disk.d64`); onto a mounted drive it works ([#49](https://github.com/xahmol/geoultra/issues/49))

@@ -168,3 +168,48 @@ On the Desktop or Files page: "File boxes: 9 rows" (on/off), "Sorted"
 
 1. Which programs' boxes besides geoWrite's and geoPaint's to adapt for
    letters first (geoCalc, geoFile, geoChart, geoMerge follow).
+
+## Build stages and implementation notes (2026-12-16)
+
+Order (the user, 2026-12-16: #62 first, #65 alongside):
+1. The list in the REU, the same 5-row box: own directory reader, folders
+   first, arrows that repeat while held, top/end parts, fileTrScTab kept,
+   the reading count, a task switch handled.
+2. Sorting (setting `boxsort=`, on by default).
+3. The taller box (8 rows + info line, setting `boxrows=`), the strip
+   saved/restored.
+4. Typing to jump, cursor keys.
+5. Drive letters for known programs.
+6. #65, the desktop's count.
+
+Notes for stage 1, from today's code:
+- **Sources of the list.** FindFTypes (files.s) ends in SysFTypes:
+  for DESK_ACC, FONT and APPLICATION it adds the parent folders' files
+  (rootmerge.s, module 17), the program's own folder (docfold.s) and
+  drive E's (sysdrive.s OvFTypes, module 15). An own reader would lose
+  that. So: for those three types the box keeps calling FindFTypes (15
+  names, all sources) and copies the result into the REU list; for all
+  other types (documents, printer drivers ...: what programs' Open
+  boxes ask for) the box reads the current folder itself, without a
+  limit but the cap. Two passes on native drives and 1581 partitions:
+  ".." and the folders first, then the files (directory order; sorting
+  is stage 2).
+- **Filter** as FindFTypes: a used entry, GEOS type = r7L, and with r10
+  set the permanent name compared up to r10's end (the header block
+  read into fileHeader, as ClassMatch does).
+- **Resident room:** IOCODE/IODATA, KCODE and KEXT are full, CODE has 28
+  bytes. The box's code moves out of IOCODE into new modules (from 152
+  on); what stays resident: DbGetFiles' entry, the vectors' stubs
+  (GfPress, GfArrow, GfKeys: overlay code never installs a vector into
+  the slot) and the variables (overlay modules lose theirs on every
+  nested call). The freed IOCODE holds the new variables.
+- **Staging:** a 32-byte entry is built in the overlay scratch
+  ($9F70-$9FFF) while the list is read (MainLoop does not run then, so
+  write-back and hibernation do not use it), then stashed with SysRAMOp.
+- **Owner:** a generation byte in REU bank 17 at $EFF0 (the cap becomes
+  1919 entries), the box's own copy resident (task-local, as the task
+  switcher keeps each task's RAM). Checked at every press, arrow and key:
+  another task's box read meanwhile, so this one reads its folder again
+  and keeps the selected name.
+- **Reading count** after each 8 entries from the 33rd on, with
+  PutDecimal, in the list's first row.
