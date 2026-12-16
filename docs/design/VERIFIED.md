@@ -55,7 +55,7 @@ checks). tests/desktop/hibtasku64.py (9 checks, after the lending table
 was cleared at the cold start: a stale table from an earlier session
 made hibernation save 6.4 MB) and hibsplitu64.py (a session saved with
 reu=6 set aside as HIBERNAT.OLD after reu=5; the same split resumes).
-Not yet in `make test-desktop-u64`: lendu64.py, hibsplitu64.py.
+Both in `make test-desktop-u64`.
 
 **The backup copy's settings (2026-12-11, Ultimate 64-II, firmware
 3.15a; #17, the user's decision of the same day):** backupu64.py with the
