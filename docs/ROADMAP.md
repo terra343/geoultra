@@ -12,6 +12,7 @@ record, [docs/design/DESIGN.md](design/DESIGN.md).
 
 ## Fixed for the next release
 
+- The REU reorganised: 6 MB (4-8 MB, Settings > Storage > REU) for programs' own REU and the print queue; a program borrows free room up to 2 MB while it runs; the print queue uses what is not lent, at least 1 MB; a new Tasks page in Settings. `geosdisk.py resize` for DNP images
 - Two panes at 1 MHz: after a program ends both panes appear in about half the time (a pane of 43 entries: 4.2 s -> 2.1 s in VICE at the real speed); a folder is read with far fewer overlay loads ([#28](https://github.com/xahmol/geoultra/issues/28), [#12](https://github.com/xahmol/geoultra/issues/12))
 - A "printing 4/169" or "print paused" note beside the clock after a program ended, with nothing printed: the desktop drew the print queue's indicator from memory the program had left behind, before asking the queue (reported by Werner and Bruce Thomas; [#57](https://github.com/xahmol/geoultra/issues/57))
 - The "GeoUltra was updated" box (and the safe start's) came up with the hourglass, so OK had to be clicked with it showing; it now shows the arrow (reported by stagemanbob; [#63](https://github.com/xahmol/geoultra/issues/63))
@@ -89,14 +90,10 @@ basics follow in a Beta 4 or 1.0.
 
 First after Beta 3 (decided 2026-12-10), in this order: the speed at
 1 MHz for the Ultimate II+ ([#12](https://github.com/xahmol/geoultra/issues/12)),
-the REU's use reorganised (decided 2026-12-13: the area for programs'
-own REU and the print queue grows from 4 MB to 6 MB; each task keeps its
-own 512 KB, a program may borrow free task slots' areas up to 2 MB, and
-the print queue uses whatever is not lent, at least 1 MB; the drives keep
-about 7.3 MB), and resizing
-DNP images: from the desktop and gush, growing by itself when full,
-shrinking to what is used, and in geosdisk.py on the PC (scope decided
-2026-12-13). Then:
+the REU's use reorganised (done in the main branch, see above), and
+resizing DNP images: from the desktop and gush, growing by itself when
+full, shrinking to what is used (scope decided 2026-12-13; geosdisk.py on
+the PC is done). Then:
 
 
 - The Ultimate II+ and II+L on a C64: most of the work is done (the speed at 1 MHz, [#12](https://github.com/xahmol/geoultra/issues/12)); still to do: the start and the settings without the U64's turbo and palette, the cartridge and the REU as the II+ offers them, and tests on a real II+ and II+L

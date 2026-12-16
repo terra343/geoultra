@@ -5,6 +5,47 @@ The changes in each release, newest first. Each release's notes on
 detail, the upgrade steps and the known problems. What is planned is in
 [ROADMAP.md](ROADMAP.md).
 
+## Next release (not yet released)
+
+**REU**
+
+- The area for programs' own REU and the print queue grows from 4 MB to
+  6 MB by default (Settings > Storage > REU: 4-8 MB, taken at the next
+  fresh start); the drives keep the rest, 7.3 MB with the defaults.
+- A program that uses the REU itself borrows free room up to 2 MB at its
+  start and gives it back when it ends; each task keeps its own 512 KB.
+  The new Tasks page in Settings sets the task slots, each task's own REU
+  and a program's most.
+- The print queue uses whatever is not lent, at least 1 MB.
+- A session saved with another REU split is set aside as HIBERNAT.OLD
+  and GeoUltra starts fresh.
+
+**Desktop**
+
+- Two panes at 1 MHz: after a program ends both panes appear in about
+  half the time ([#28](https://github.com/xahmol/geoultra/issues/28),
+  [#12](https://github.com/xahmol/geoultra/issues/12)); menus with
+  shortcuts open faster ([#12](https://github.com/xahmol/geoultra/issues/12)).
+- No more "printing 4/169" or "print paused" beside the clock after a
+  program ended, with nothing printed
+  ([#57](https://github.com/xahmol/geoultra/issues/57)).
+- The "GeoUltra was updated" box shows the arrow, not the hourglass
+  ([#63](https://github.com/xahmol/geoultra/issues/63)).
+- The C= sign no longer runs into the back arrow of geoWrite's and
+  geoPublish's previous-page item
+  ([#29](https://github.com/xahmol/geoultra/issues/29)).
+- GeoUltra info shows the right version (Beta 3 showed v0.9.1).
+
+**PC tools**
+
+- `geosdisk.py resize` gives a DNP image another number of tracks.
+
+**Documentation**
+
+- The user manual is split: gush, the files on the stick and the error
+  numbers are in the new GeoUltra reference; a new chapter explains the
+  REU's use.
+
 ## 0.9.2 Beta 3 (2026-12-12)
 
 Fixes the problems reported on Beta 2, makes upgrades safe, adds German
