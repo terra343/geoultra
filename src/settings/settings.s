@@ -730,7 +730,13 @@ PressHi:        .byte >ThemePress, >DeskPress, >SysPress, >TimePress, >DrivePres
 GroupLo:        .byte <G0, <G1, <G2, <G3, <G4
 GroupHi:        .byte >G0, >G1, >G2, >G3, >G4
 GroupFirst:     .byte 0, 3, 7, 10, 11           ; (into TabPages)
-GroupCount:     .byte 3, 4, 3, 1, 3
+; (Counts: each group's tabs, checked against TABS_MAX: tabX holds no
+; more; the twenty-first sweep's open point, 2026-12-16.)
+.macro Counts c0, c1, c2, c3, c4
+        .assert c0 <= TABS_MAX && c1 <= TABS_MAX && c2 <= TABS_MAX && c3 <= TABS_MAX && c4 <= TABS_MAX, error, "settings.s: a group with more tabs than TABS_MAX"
+        .byte c0, c1, c2, c3, c4
+.endmacro
+GroupCount:     Counts 3, 4, 3, 1, 3
 TabPages:       .byte PAGE_THEME, PAGE_DESKTOP, PAGE_POINTER
                 .byte PAGE_SYSTEM, PAGE_START, PAGE_TIME, PAGE_LANG
                 .byte PAGE_DRIVES, PAGE_REU, PAGE_TASKS

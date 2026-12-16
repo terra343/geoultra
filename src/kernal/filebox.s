@@ -1,6 +1,7 @@
 ; Programs' file boxes (DBGETFILES), the list in the REU (issue #62;
 ; docs/design/FILEBOX.md, the user's decisions of 2026-12-16): overlay
-; modules 152-155. The box's frame, rows and selection rules stay as
+; modules 152-162 (the set-up, the reading, the rows, presses, the sorted
+; index, the settings, the taller box, the arrows, the keys). The box's frame, rows and selection rules stay as
 ; GEOS 2.0's (dialog.s's notes; mist64/geos dlgbox1h/1j read as behaviour
 ; reference only), but the names no longer stop at 15: the current
 ; folder is read into REU bank 17 (32 bytes an entry, up to GF_CAP), the
@@ -9,8 +10,8 @@
 ; Folders (native drives, 1581 partitions) come first: ".." and "/name"
 ; rows. For DESK_ACC, FONT and APPLICATION the kernal's FindFTypes is
 ; still used (15 names), as it adds the parent folders' and drive E's
-; (rootmerge.s, sysdrive.s). The arrows: four parts (top, up, down, the
-; end), up and down repeat while the button is held. A generation byte
+; (rootmerge.s, sysdrive.s). The arrows: six parts (top, page up, up,
+; down, page down, the end), the moves repeat while the button is held. A generation byte
 ; in bank 17 tells a box that another task's box read meanwhile. Own
 ; code; Wheels' file box (mist64/geos dlgbox1h/1j, the names in
 ; expansion RAM, four arrow parts) read as behaviour reference only.
@@ -161,9 +162,6 @@ OvGetFiles:
         lda keyVector           ; no key routine of the dialog's own: the
         ora keyVector+1         ; list's keys (module 162; with an OK icon
         bne @sel                ; DbKey calls them first)
-        lda keyVector
-        ora keyVector+1
-        bne @sel
         lda #<GfKeys
         sta keyVector
         lda #>GfKeys
@@ -1562,7 +1560,6 @@ Date:   ldx gfEnt + E_DATE + 1
         lda #>infoBuf
         sta r0H
         jmp PutString
-@end:   rts
 
 ; Digits: A (0-99) as one or two digits into infoBuf from Y on.
 Digits: ldx #0
@@ -1660,9 +1657,11 @@ Hold:   jsr Step
         sta gfRow               ; (the next step's frame)
 @wait:  lda mouseData           ; released: done
         bmi @end
-        lda frameCount
-        cmp gfRow
-        bne @wait
+        lda frameCount          ; frameCount - the frame < 0: not yet (a
+        sec                     ; step that took longer than the wait
+        sbc gfRow               ; would otherwise miss its frame and wait
+        bmi @wait               ; for the counter to wrap, 5 s; sweep
+                                ; 2026-12-17)
         jsr Step
         lda frameCount
         clc
@@ -1894,7 +1893,7 @@ Prev:   lda gfSel
         bne :+
         sec                     ; (at the top: taken, nothing moves)
         rts
-:        lda gfSel
+:       lda gfSel
         bne :+
         dec gfSel+1
 :       dec gfSel

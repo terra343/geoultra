@@ -122,7 +122,6 @@ OvSerialFromDisk:
 @back:  lda #8
         jsr SetDevice
         jmp OpenDisk
-@end:   rts
 
 bootName:       .byte "GEOBOOT", 0
 bootPerm:       .byte "GeoBoot     V1.0"

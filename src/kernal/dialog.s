@@ -449,10 +449,10 @@ DbGrphStr:
         inc dbIndex
         inc dbIndex
         jmp GraphicsString
-; DBGETFILES (issue #62; filebox.s, modules 152-155; docs/design/
+; DBGETFILES (issue #62; filebox.s, modules 152-162; docs/design/
 ; FILEBOX.md): the box is set up, read and drawn by the modules; what
 ; stays resident: the entry, the vectors' stubs (a vector never points
-; into a module), the helpers all four modules use, and the variables.
+; into a module), the helpers the modules share, and the variables.
         .segment "IOCODE"               ; (runs with $01 = $30, as the
                                         ; dialog's commands)
 DbGetFiles:
@@ -467,7 +467,7 @@ GfKeys:                         ; keyVector, DbKey: the list's keys, C set
 GfRead:                         ; the folder into the REU (gfType, gfCls)
         jsr OvlCall
         .byte 153, 0
-GfDraw:                         ; the rows, the bar, fileTrScTab
+GfDraw:                         ; the rows, the selection, fileTrScTab
         jsr OvlCall
         .byte 154, 0
 GfInvert:                       ; the selected row inverted
@@ -721,9 +721,10 @@ GfPress:
         jsr GfPressOv
         beq @end                ; (nothing)
         bmi @drive
-        jmp DbCommand           ; (A = OPEN)
-@drive: sta sysDBData           ; (a drive letter, $88-$8B)
-        jmp RstrFrmDialogue
+        jmp DbCommand           ; (A = OPEN, or a changed program's Drive
+                                ; answer, drvlist.s: it ends the dialog)
+@drive: sta sysDBData           ; (a drive letter, $88-$8B; geoPaint's
+        jmp RstrFrmDialogue     ; Drive answer $FF)
 @end:   rts
 GfPressOv:
         jsr OvlCall
@@ -741,7 +742,7 @@ GfLetterPress:
         jsr OvlCall
         .byte 87, 3
 
-; GfArrow (icon): the arrows; in module 155 (KEXT is full).
+; GfArrow: the arrows (a picture, module 161; KEXT is full).
 GfArrow:                        ; (module 155's press in the strip: the
         jsr OvlCall             ; arrows, C set when they took it)
         .byte 161, 0
