@@ -1102,8 +1102,16 @@ trunk r46306 (2026-10-27) still only has `megabyter.c`.
 
 **C128, Ultimate type 1 subtype 2** (firmware `c64_crt.cc`,
 `all_carts_v5.vhd`): external function ROM in 32 KB banks at `$8000-$FFFF`,
-bank select at `$DF7F` (7 bits), a register at `$DF7E` (`ram_bank`, 3 bits,
-purpose to be checked), REU and UCI allowed, Ultimate Audio blocked. It does
+bank select at `$DF7F` (7 bits), a register at `$DF7E` (`ram_bank`, 3 bits),
+REU and UCI allowed, Ultimate Audio blocked. According to Bart (in a chat
+with the user, 2026-12-16) the type was made for DM and offers, besides
+the 32 KB ROM banks, a little cartridge RAM outside the C128's own RAM,
+most likely what `ram_bank` selects; still to be checked on the C128 with
+a U2+. Size estimate for GeoUltra 128 (2026-12-16): the C64 cartridge
+holds about 370 KB (57 Megabyter banks of 8 KB), so 12 banks of 32 KB;
+with the 128's larger kernal and desktop about 16 banks (512 KB), at
+most 32 (1 MB, as on the C64). The ROM is only copied into the REU at a
+cold start, so more banks cost only that copy's time. It does
 not pull EXROM/GAME, so the C128 stays in 128 mode and autostarts through the
 function ROM's `CBM` signature; the MMU only maps it on request, so it never
 overlaps GEOS 128's RAM. U2/U2+ only. Not in VICE (VICE has generic

@@ -8,7 +8,8 @@ A DBGETFILES box for type 0 is opened from appMain (DoDlgBox runs
 MainLoop until the box closes). Checked: all 40 names in the list
 (GEOS 2.0 stopped at 15), the first five rows and fileTrScTab's 15
 names; the arrows' six parts (top, page up, up, down, page down, the
-end) move the window,
+end) move the window; typed letters select the first name that starts
+with them, cursor up and down a row,
 the selection kept in view; held down, the down part repeats; a click
 on a row selects its name into the caller's buffer; Cancel closes. Then
 a box for applications (FindFTypes' list copied in): gush; with
@@ -32,6 +33,7 @@ from vicemon import RESP_CHECKPOINT  # noqa: E402
 
 FILES = 40
 TABLE, BUF, DONE, STUB = 0x03A0, 0x03C0, 0x03FF, 0x0340
+KEYS = 0x0200                                           # keys(): the stub
 FILE_TAB = 0x8300
 APP_MAIN = 0x849B
 BOX_LEFT, BOX_TOP = 64 + 4, 32 + 4                   # DEF_DB_POS + the offsets
@@ -85,6 +87,28 @@ def main():
 
     def name():
         return bytes(v.mem_get(BUF, BUF + 16)).split(b"\0")[0].decode("latin1")
+
+    def keys(*codes, new=True):
+        """Keys through keyVector, all in one MainLoop pass (appMain: a
+        one-shot stub at KEYS), so they count as typed within a second.
+        NEW: no letters typed before (gfTypeN = 0): how many frames pass
+        between two calls depends on VICE's speed, so the test never
+        relies on that (the second's end has its own check)."""
+        if new:
+            v.mem_set(kern["gfTypeN"], b"\x00")
+        old = v.mem_get(APP_MAIN, APP_MAIN + 1)
+        code = []
+        for c in codes:
+            code += [0xA9, c, 0x8D, 0x04, 0x85, 0x20, (KEYS + 0x3D) & 0xFF, (KEYS + 0x3D) >> 8]
+        code += [0xA9, old[0], 0x8D, APP_MAIN & 0xFF, APP_MAIN >> 8,
+                 0xA9, old[1], 0x8D, (APP_MAIN + 1) & 0xFF, APP_MAIN >> 8, 0x60]
+        assert len(code) <= 0x3D
+        v.mem_set(KEYS, bytes(code))
+        v.mem_set(KEYS + 0x3D, bytes([0x6C, 0xA3, 0x84]))     # jmp (keyVector)
+        v.mem_set(APP_MAIN, bytes([KEYS & 0xFF, KEYS >> 8]))
+        v.resume()
+        time.sleep(1.0)
+        v.ping()
 
     def press(x, y, hold=0.0, arrow=False):
         """A press and a release. VICE runs in warp: a press held for real
@@ -174,6 +198,35 @@ def main():
         want = names[held + 2]
         check("a row clicked: its name in the caller's buffer",
               name(), want)
+        keys(ord("f"), ord("3"))                        # typed: F3 (case ignored)
+        first = word("gfFirst")
+        check("typing f3: the first name that starts with it, in view",
+              (name(), first <= 29 < first + ROWS), ("F30", True))
+        keys(ord("F"), ord("1"), ord("5"))              # three letters: F15
+        check("typing F15 (three letters)", name(), "F15")
+        fc = v.mem_get(kern["frameCount"], kern["frameCount"])[0]
+        v.mem_set(kern["gfTyped"], b"F1\x00")           # "F1" typed, just now:
+        v.mem_set(kern["gfTypeN"], b"\x02")             # "3" adds to it
+        v.mem_set(kern["gfTypeT"], bytes([fc]))
+        keys(ord("3"), new=False)
+        check("a letter within a second adds to the ones before (F13)", name(), "F13")
+        fc = v.mem_get(kern["frameCount"], kern["frameCount"])[0]
+        v.mem_set(kern["gfTyped"], b"F1\x00")           # "F1" typed 60 frames
+        v.mem_set(kern["gfTypeN"], b"\x02")             # ago: "3" starts anew,
+        v.mem_set(kern["gfTypeT"], bytes([(fc - 60) & 0xFF]))   # no name starts
+        keys(ord("3"), new=False)                       # with 3
+        check("a letter after a second starts anew (no name starts with 3)", name(), "F13")
+        keys(ord("f"), ord("1"), ord("5"))
+        keys(17)                                        # cursor down
+        check("cursor down: a row on", name(), "F16")
+        keys(16, 16)                                    # cursor up twice
+        check("cursor up: a row back", name(), "F14")
+        keys(ord("4"))                                  # no name starts with 4
+        check("a letter no name starts with: the selection stays", name(), "F14")
+        keys(ord("f"), ord("4"), ord("0"))              # the last name
+        first = word("gfFirst")
+        check("typing f40: the last name, the window at the end",
+              (name(), first), ("F40", FILES - ROWS))
         press(8 * (8 + 0x11) + 8, 32 + 0x4C + 6)        # Cancel
         check("Cancel closes the box", v.mem_get(DONE, DONE)[0], 2)
         after = screen()

@@ -798,6 +798,13 @@ under the list have six parts: the top, a page up, a row up, a row
 down, a page down, the end (a page is the names the box shows); all but
 the top and the end keep moving while you hold the button.
 
+With the keyboard: type a name's first letters (up to three, each
+within a second of the one before; upper or lower case alike) and the
+first name that starts with them is selected; cursor up and down move
+one name; RETURN opens a folder (or presses OK when the box has one),
+DEL goes up a folder. A program with its own keys in the box keeps
+them.
+
 Both are set on the File boxes page of Settings (in the Programs group):
 "Size: 8 names / 5 names" and "Order: by name / as on disk"
 (`boxrows=5` and `boxsort=off` in `[system]` of SETTINGS.INI), from the

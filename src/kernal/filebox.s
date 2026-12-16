@@ -34,7 +34,7 @@
         .import GfFetch, GfStash, GfBoxRect, GfRowRect, GenRegs, Fresh
         .import GfCount, NewGen, GfInsert, gfKey, gfLo, gfHi, gfC, gfSmall
         .import boxOpts, dbGrow, sStamp, DlgRect, GetCharWidth, infoBuf
-        .import BitmapUp, gfArrows
+        .import BitmapUp, gfArrows, gfTyped, gfTypeN, gfTypeT, GfOpen
 
         .include "filebox.inc"
 
@@ -49,8 +49,7 @@ ARROW_PART      = 10            ; a part's width in pixels
         .segment "OVL152"
 
         jmp OvGetFiles          ; entry 0
-        jmp OvGfOpen            ; entry 3 (also from GfKeys)
-        jmp OvGfKeys            ; entry 6
+        jmp OvGfOpen            ; entry 3 (also from module 162's keys)
 
 ; OvGetFiles (DbGetFiles; DBGETFILES: .byte x, y; r7L = GEOS file type,
 ; r10 = permanent name prefix (0: any), r5 = the name buffer, a name in it
@@ -159,9 +158,9 @@ OvGetFiles:
         sta otherPressVec
         lda #>GfPress
         sta otherPressVec+1
-        lda gfDirs              ; folders listed and no key routine of the
-        ora gfDirs+1            ; dialog's own: RETURN and DEL for them
-        beq @sel
+        lda keyVector           ; no key routine of the dialog's own: the
+        ora keyVector+1         ; list's keys (module 162; with an OK icon
+        bne @sel                ; DbKey calls them first)
         lda keyVector
         ora keyVector+1
         bne @sel
@@ -172,29 +171,6 @@ OvGetFiles:
 @sel:   jsr GfFindSel
         jsr GfCopy
         jmp GfDraw
-
-; OvGfKeys (keyVector of a file list without a key routine of its own):
-; RETURN on a folder row enters it, DEL goes up a folder.
-OvGfKeys:
-        lda otherPressVec       ; only with a file list on the screen
-        cmp #<GfPress
-        bne @end
-        lda otherPressVec+1
-        cmp #>GfPress
-        bne @end
-        jsr Fresh
-        lda keyData
-        cmp #CR
-        beq OvGfOpen
-        cmp #KEY_DELETE
-        bne @end
-        lda gfUp                ; DEL: ".." is row 0
-        beq @end
-        lda #0
-        sta gfSel
-        sta gfSel+1
-        beq OvGfOpen            ; (always)
-@end:   rts
 
 ; OvGfOpen (DbCommand on OPEN, RETURN, DEL): with a file list on the
 ; screen and a folder row selected, into that folder (".." up) and the
@@ -1859,5 +1835,192 @@ Last:   sec
         sta gfFirst+1
 @end:   rts
 
+
+.endscope
+
+; --- Module 162: the list's keys (OvGfKeys) --------------------------------
+
+        .segment "OVL162"
+.scope M162
+
+TYPE_MAX        = 3             ; letters typed that count together
+TYPE_FRAMES     = 50            ; within a second (frames: turbo-proof)
+
+        jmp OvGfKeys            ; entry 0 (GfKeys)
+
+; OvGfKeys (keyVector of a file list without a key routine of its own, and
+; DbKey's first call): with a file list on the screen, keyData taken:
+; RETURN on a folder row enters it, DEL goes up a folder (".." row 0),
+; cursor up and down move the selection a row, a letter or digit selects
+; the first name that starts with the letters typed so far (up to three,
+; each within a second of the one before; case ignored; a folder by its
+; name after the "/"). The window follows the selection. C set when the
+; key was taken (RETURN: when it entered a folder), else C clear.
+OvGfKeys:
+        lda otherPressVec       ; only with a file list on the screen
+        cmp #<GfPress
+        bne @no
+        lda otherPressVec+1
+        cmp #>GfPress
+        bne @no
+        jsr Fresh
+        lda keyData
+        cmp #CR
+        beq @open
+        cmp #KEY_DELETE
+        beq @up
+        cmp #KEY_UP
+        beq Prev
+        cmp #KEY_DOWN
+        beq Next
+        cmp #'0'
+        bcc @no
+        cmp #'z' + 1
+        bcs @no
+        jmp Typed
+@up:    lda gfUp                ; DEL: ".." is row 0
+        beq @no
+        lda #0
+        sta gfSel
+        sta gfSel+1
+@open:  jsr GfOpen              ; (C set when a folder was entered)
+        rts
+@no:    clc
+        rts
+
+; Prev, Next: the selection a row back or on, within the list.
+Prev:   lda gfSel
+        ora gfSel+1
+        bne :+
+        sec                     ; (at the top: taken, nothing moves)
+        rts
+:        lda gfSel
+        bne :+
+        dec gfSel+1
+:       dec gfSel
+        jmp Show
+Next:   clc                     ; gfSel + 1 < gfFound
+        lda gfSel
+        adc #1
+        tax
+        lda gfSel+1
+        adc #0
+        cmp gfFound+1
+        bne :+
+        cpx gfFound
+:       bcs Done
+        stx gfSel
+        sta gfSel+1
+        ; (on into Show)
+
+; Show: the window moved so that the selection shows (gfFirst = gfSel
+; when above it, gfSel - rows + 1 when below), the name to the caller's
+; buffer, the rows drawn. C set.
+Show:   lda gfSel+1             ; above the window: it starts there
+        cmp gfFirst+1
+        bne :+
+        lda gfSel
+        cmp gfFirst
+:       bcs @below
+        lda gfSel
+        sta gfFirst
+        lda gfSel+1
+        sta gfFirst+1
+        jmp @draw
+@below: clc                     ; gfN = gfFirst + rows (the first row under)
+        lda gfFirst
+        adc gfRows
+        sta gfN
+        lda gfFirst+1
+        adc #0
+        sta gfN+1
+        lda gfSel+1
+        cmp gfN+1
+        bne :+
+        lda gfSel
+        cmp gfN
+:       bcc @draw
+        sec                     ; gfFirst = gfSel - rows + 1
+        lda gfSel
+        sbc gfRows
+        tax
+        lda gfSel+1
+        sbc #0
+        tay
+        inx
+        bne :+
+        iny
+:       stx gfFirst
+        sty gfFirst+1
+@draw:  jsr GfCopy
+        jsr GfDraw
+Done:   sec
+        rts
+
+; Typed: A (a letter or digit) added to the letters typed (a new start
+; after a second or after TYPE_MAX), then the first name in the list's
+; order that starts with them selected; none: nothing changes. C set.
+Typed:  jsr Upper
+        tax
+        lda frameCount          ; a second since the last letter: anew
+        sec
+        sbc gfTypeT
+        cmp #TYPE_FRAMES
+        bcs @new
+        ldy gfTypeN
+        cpy #TYPE_MAX
+        bcc @add
+@new:   ldy #0
+@add:   txa
+        sta gfTyped,y
+        iny
+        sty gfTypeN
+        lda frameCount
+        sta gfTypeT
+        lda #0                  ; gfN: the place looked at, from 0
+        sta gfN
+        sta gfN+1
+@look:  lda gfN+1               ; past the end: not found
+        cmp gfFound+1
+        bne :+
+        lda gfN
+        cmp gfFound
+:       bcs Done
+        lda gfN
+        ldx gfN+1
+        jsr GfFetch
+        ldx #0                  ; X: the name's first letter in gfEnt
+        lda gfEnt + E_KIND
+        cmp #K_UP
+        beq @next
+        cmp #K_DIR
+        bne :+
+        inx                     ; (after a folder's "/")
+:       ldy #0
+@cmp:   lda gfEnt,x
+        jsr Upper
+        cmp gfTyped,y
+        bne @next
+        inx
+        iny
+        cpy gfTypeN
+        bcc @cmp
+        lda gfN                 ; found
+        sta gfSel
+        lda gfN+1
+        sta gfSel+1
+        jmp Show
+@next:  inc gfN
+        bne @look
+        inc gfN+1
+        bne @look               ; (always)
+
+; Upper: A in upper case when it is a lower case letter (else as it is).
+Upper:  cmp #'a'
+        bcc :+
+        cmp #'z' + 1
+        bcs :+
+        and #$DF
+:       rts
 
 .endscope

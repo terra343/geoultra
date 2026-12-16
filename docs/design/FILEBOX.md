@@ -144,6 +144,21 @@ under a second at 1 MHz (the II+), measured in VICE.
   now): up to three letters typed within a second select the first
   name that starts with them; cursor up/down move one row; RETURN opens
   (on a folder: enters it), DEL goes up a folder.
+
+Stage 4 as built (2026-12-16): module 162 (OvGfKeys, through the
+resident GfKeys stub) takes the list's keys: RETURN and DEL as before
+(moved from module 152), cursor up/down, and '0'-'z' typed: the letters
+in gfTyped (3, upper case), gfTypeN, gfTypeT (frameCount, so 50 frames
+is a second whatever the turbo) in IODATA; a new start after a second
+or after three letters; the first entry in the list's order whose name
+(a folder's after its "/", ".." never) starts with them, case ignored;
+none: the selection stays. The window follows the selection (Show).
+Module 152 now installs GfKeys whenever the dialog has no key routine
+(before: only with folders listed); with an OK icon DbKey calls GfKeys
+first and presses OK on RETURN when GfKeys did not take it. A program's
+own keyVector (and a DBGETSTRING's) is left alone. Test: filebox.py
+(typing f3, F15 a second later, cursor keys, a letter no name starts
+with, f40 to the end).
 - **Info line** (the user, 2026-12-16): the taller box shows 8 rows
   and, below them, the selected file's size (blocks, as the desktop
   shows it) and date; the 5-row box has none (no room).

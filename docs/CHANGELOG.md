@@ -49,7 +49,8 @@ detail, the upgrade steps and the known problems. What is planned is in
   Both are on the new File boxes page of Settings. The arrows have six
   parts: the top, a page up, a row up, a row down, a page down, the end
   (page keys as in Spike Dethman's geoPack); they keep moving while the
-  button is held, and only the part pressed is inverted
+  button is held, and only the part pressed is inverted. Typing a
+  name's first letters selects it, cursor up and down move one name
   ([#62](https://github.com/xahmol/geoultra/issues/62)).
 
 **PC tools**

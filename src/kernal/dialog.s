@@ -24,10 +24,10 @@
         .export gfFound, gfFirst, gfSel, gfDirs, gfUp, gfType, gfCls
         .export gfRows, gfGen, gfEnt, gfN, gfRow, gfHold
         .export GfRead, GfDraw, GfInvert, GfCopy, GfFindSel, GfLetters
-        .export GfLetterPress, GfPress, GfArrow, GfKeys
+        .export GfLetterPress, GfPress, GfArrow, GfKeys, GfOpen
         .export GfFetch, GfStash, GfBoxRect, GfRowRect, GenRegs, Fresh
         .export GfCount, NewGen, GfInsert, gfKey, gfLo, gfHi, gfC, gfSmall
-        .export boxOpts, dbGrow, sStamp, infoBuf, gfArrows
+        .export boxOpts, dbGrow, sStamp, infoBuf, gfArrows, gfTyped, gfTypeN, gfTypeT
         .import PutDecimal
         .import SysRAMOp
         .import OvTextPrompt, OvInitMachine, OvInitEnv
@@ -356,14 +356,11 @@ DbCommand:                      ; (GfPress: a double click, A = OPEN)
         jmp RstrFrmDialogue
 
 ; RETURN presses OK.
-DbKey:  lda keyData
-        cmp #KEY_DELETE         ; file list: DEL to the folder above
-        bne @cr
-        jmp GfKeys              ; (module 152: only with a file list)
-@cr:    cmp #CR
+DbKey:  jsr GfKeys               ; a file list's keys first (module 162:
+        bcs @end                ; C set when taken; RETURN on a folder row)
+        lda keyData
+        cmp #CR
         bne @end
-        jsr GfOpen              ; file list: RETURN on a folder row enters it
-        bcs @end
         lda #OK
         sta sysDBData
         jmp RstrFrmDialogue
@@ -464,9 +461,9 @@ DbGetFiles:
 GfOpen:                         ; DbCommand, A = OPEN: C set when a
         jsr OvlCall             ; folder was entered (A kept)
         .byte 152, 3
-GfKeys:                         ; keyVector: RETURN, DEL
-        jsr OvlCall
-        .byte 152, 6
+GfKeys:                         ; keyVector, DbKey: the list's keys, C set
+        jsr OvlCall             ; when taken
+        .byte 162, 0
 GfRead:                         ; the folder into the REU (gfType, gfCls)
         jsr OvlCall
         .byte 153, 0
@@ -695,6 +692,9 @@ gfSmall:        .byte 0         ; 1: the shift through gfEnt (FindFTypes'
 infoBuf:        .res 12         ; module 160: the taller box's date text
 gfArrows:       .byte 0         ; 1: the list's arrows drawn (module 152;
                                 ; module 161 takes presses on them)
+gfTyped:        .res 3          ; module 162: the letters typed (upper case)
+gfTypeN:        .byte 0         ; how many
+gfTypeT:        .byte 0         ; frameCount at the last one
 
 ; The arrows (own design): the top, a page up, up, down, a page down, the
 ; end; six parts of 10 px in 64 x 12 (the user, 2026-12-16: page keys as
