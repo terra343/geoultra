@@ -46,6 +46,8 @@ history moved to its own files on 2026-12-09:
 - [HANDTESTS.md](HANDTESTS.md): the hand-test lists per release;
 - [NETWORK.md](NETWORK.md): the network and Ultimate applications
   roadmap in detail (public summary: docs/ROADMAP.md);
+- [FILEBOX.md](FILEBOX.md): programs' file boxes (DBGETFILES), the
+  user's decisions of 2026-12-16 for 1.0 and the design (#62);
 - the cartridges, the `.cfg` settings, the REU map and the native RAM
   drive, which describe the system as built, are in
   [ARCHITECTURE.md](../reference/ARCHITECTURE.md).

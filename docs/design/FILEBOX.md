@@ -1,0 +1,170 @@
+# Programs' file boxes (DBGETFILES), the new design (#62)
+
+Status: design, 2026-12-16; nothing built yet. Issue
+[#62](https://github.com/xahmol/geoultra/issues/62) (Bruce Thomas).
+
+## The user's decisions (2026-12-16), all before 1.0
+
+1. **Longer list:** the whole list in the REU instead of GEOS 2.0's 15
+   names; arrows that repeat while the button is held; buttons for the
+   top and the end.
+2. **Taller box:** grown downward only, 9 rows instead of 5; the
+   program's own text and buttons stay where the program put them. Back
+   to 5 rows when it does not fit or the program has items below the
+   list. A setting, on by default.
+3. **Sorted:** folders first, then names A-Z (case ignored). A setting,
+   on by default.
+4. **Extras:** typing a name's first letters jumps to it; a double click
+   opens (already there: OvGfPress, as GEOS 2.0); the selected file's
+   size and date.
+5. **Drive letters for programs that do not ask for them:** known
+   programs adapted in memory when they load, as the year-2000 fix does
+   (y2k.s): geoWrite, geoPaint, geoCalc, geoFile, geoChart, geoMerge,
+   English and German, byte-checked. Other programs keep a box without
+   letters. A generic drive remap was rejected: a program's own drive
+   (its overlays) and files it keeps open would move with it.
+
+Tested with the original programs, the MegaPatch 3 versions and Werner
+Weicht's four-drive versions (his patch texts and notes:
+the user's `~/geos-dev/german/apps/4_Lfw_fuer_Geos/4_Lfw_fuer_Geos.d64`).
+
+## Background: who switches the drive
+
+- **GEOS 2.0 programs** keep their own drives. geoWrite 2.1 (mist64/geowrite,
+  `appDrive`, `docDrive`, `setDocDrive`) switches back to its document
+  drive after the box and opens the name there; its Disk button toggles
+  A and B. A drive chosen inside the box is lost (error 1:05, the user's
+  test 2026-11-13).
+- **MegaPatch 3 versions** set DBSETDRVICON (bit 6 of the DBGETFILES
+  byte) and take the answer $88-$8B (drive with bit 7): they switch their
+  own drive and open the box again. GeoUltra draws letters for them
+  (module 87, drvlist.s). MegaPatch 3 itself replaces the box for every
+  program by a larger one (up to 255 files, sorted, typing, partition
+  choice through the program's Disk icon), but shows drive icons only on
+  request (area6510 e.GetFiles*.txt, -_G3_NewDlgBox; behaviour reference
+  only).
+- **Weicht's "4 Laufwerke für GEOS"** (1996, shareware since 2001; the
+  geoWrite 64 part from Falk Rehwagen's patch): changes the German
+  programs' own code (Patch System), for GEOS 64 and 128: the Drive
+  button steps through A-D, the box shows the drive letter where the
+  disk name was, "create new" shows drive and disk name. geoPublish
+  could not be adapted (his notes). Starting with a document only from
+  A/B.
+- **Wheels** keeps GEOS 2.0's box size, holds the names in expansion RAM
+  and shows a window of them, four arrow parts (top, up, down, end), a
+  double click (mist64/geos dlgbox1h/1j, `wheels_dlgbox_features`;
+  behaviour reference only).
+
+## Today's code
+
+`src/kernal/dialog.s` DbGetFiles (IOCODE): FindFTypes into `fileTrScTab`
+(15 x 17 bytes), folders on native drives taking places of the same 15
+(GfFolders, GfScan), 5 rows of 14 pixels, the arrows icon (module 11),
+presses in module 100 (OvGfPress, double click), letters in module 87.
+KEXT and the resident kernal are full: new code goes into modules
+(152 of about 254 module numbers are used).
+
+## Design
+
+### The list in the REU
+
+- **Place:** REU bank 17, `$0000-$EFFF` (the ROM mirror's last bank,
+  unused below `[serials]` at `$F000`; check mkimage's layout before
+  taking it). 60 KB: 32 bytes an entry gives 1920 entries; the cap is
+  1920 (the user, 2026-12-16: all that fits; more: the first 1920, a
+  note in the info line).
+- **Entry (32 bytes):** name (16, padded with $A0 as in the directory),
+  kind (0 file, 1 folder, 2 ".."), GEOS type, size in blocks (2), date
+  (year, month, day, hour, minute), the directory entry's track/sector
+  and index (folders: entering; the info line), spare.
+- **Owner:** the task number and a generation count in bank 17 beside
+  the list. A task switch while a box is open, and another box in the
+  other task, overwrite it: a box whose owner no longer matches reads
+  its directory again (its position by name).
+- **Reading:** the box's own scan (Get1stDirEntry/GetNextDirEntry), with
+  FindFTypes' rules: the GEOS type in r7L, the permanent name prefix in
+  r10 (the file's header block, as FindFTypes reads it). While it reads
+  (the user, 2026-12-16): the hourglass and a running count in the empty
+  list ("reading... 340 files"), drawn after each directory block; a
+  count, not a bar, as the total is not known before the directory has
+  been read.
+- **fileTrScTab:** after every move the 15 names around the window are
+  copied there as GEOS 2.0 would have them (programs that look there
+  after the box find names); r5's buffer holds the selected name as now.
+
+### Sorting
+
+Folders first (".." on top), then names, case ignored, when the setting
+is on (`[system] boxsort=on`, default on); directory order when off. An
+index of 2 bytes an entry, sorted in the REU in chunks through a page
+buffer (diskBlkBuf is free while the box reads). Target: 300 files in
+under a second at 1 MHz (the II+), measured in VICE.
+
+### The taller box
+
+- **Rows:** 9 rows' height instead of 5 (`[system] boxrows=9`, a
+  setting, default 9; 5 is GEOS 2.0's box): 8 names and the info line.
+- **Grown downward:** the box's bottom goes 56 pixels lower (4 rows of
+  14). At GEOS 2.0's default position (lines 32-127) it ends at 183, the
+  shadow at 191. The program's items keep their offsets from the box's
+  top left; the list's bottom strip (letters, arrows) moves down with
+  the bottom.
+- **Fallback to 5 rows:** the box at its own position and the new bottom
+  (with shadow) below line 199; or any item of the dialog table
+  (icons, texts, GETSTRING, a second list) placed below the list's top
+  plus 5 rows. Not detectable: a program's own routine (DB_USR_ROUT,
+  DBOPVEC, otherPressVec) drawing there; the setting is the way out.
+- **The extra strip:** saved to the REU before the box is drawn and put
+  back by RstrFrmDialogue, after the program's own recovery, so
+  programs that recover only their declared box leave nothing behind.
+
+### Moving through the list
+
+- **Arrows:** one icon of four parts (top, up, down, end) in the bottom
+  strip beside the letters (letters 4 x 13 pixels from x 3, the icon
+  48 pixels wide: within the 124-pixel box). Held: after 0.4 s a row
+  every 0.05 s (jiffies, so turbo does not change it) until released.
+- **Typing:** without a key routine of the program's own (as GfKeys
+  now): up to three letters typed within a second select the first
+  name that starts with them; cursor up/down move one row; RETURN opens
+  (on a folder: enters it), DEL goes up a folder.
+- **Info line** (the user, 2026-12-16): the taller box shows 8 rows
+  and, below them, the selected file's size (blocks, as the desktop
+  shows it) and date; the 5-row box has none (no room).
+
+### Drive letters for known programs
+
+- A table per program version: its class name (as y2k.s recognises
+  them at LdApplic), bytes that must match, and where it keeps its
+  document drive (geoWrite 2.1: `docDrive`; the place per version to be
+  found from mist64/geowrite and in tests).
+- A letter click in such a program: the program's document drive set to
+  the chosen one, SetDevice/OpenDisk, the list read again, the box's
+  disk-name text drawn anew (to check per program: what the text
+  points at). Werner's versions are recognised by their changed bytes
+  and left alone (their own Drive button does it); MegaPatch 3 versions
+  ask anyway.
+- Not for geoPublish at first (its publication stays open while it
+  places text or pictures; to be checked).
+
+### Settings
+
+On the Desktop or Files page: "File boxes: 9 rows" (on/off), "Sorted"
+(on/off). SETTINGS.INI `[system] boxrows=`, `boxsort=`; read at the start
+(mount.s) into kernal variables the box reads.
+
+## Tests
+
+- VICE: a new suite case with a 100-file D81 and a native folder of 500:
+  rows, scrolling (held arrow by holding mouseData), top/end, typing,
+  sorting on/off, fileTrScTab contents, r5's name, a task switch in
+  between, the 5-row fallback (a box at a low position).
+- Programs: geoWrite 2.1 and geoPaint 2.0 (English, German), the
+  MegaPatch 3 versions (mpdialog.py), Weicht's versions; geoPublish's
+  boxes; programs with their own key routine.
+- U64 and II+: speed at 1 MHz (300 files), hibernation with a box open.
+
+## Open questions
+
+1. Which programs' boxes besides geoWrite's and geoPaint's to adapt for
+   letters first (geoCalc, geoFile, geoChart, geoMerge follow).
