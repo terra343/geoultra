@@ -118,11 +118,20 @@ class Session:
         time.sleep(wait)
         v.ping()
 
-    def refused(self):
-        """The refusal dialog's text in fileHeader, and GEOS still on."""
-        text = bytes(self.v.mem_get(FILE_HEADER, FILE_HEADER + 0xFF))
-        port = self.v.mem_get(0x01, 0x01)[0] & 7
-        return b"another GEOS system" in text and port != 7, port
+    def refused(self, timeout=15):
+        """The refusal dialog's text in fileHeader, and GEOS still on;
+        asked again for up to timeout seconds (the full regression run's
+        load made a fixed wait too short once: CPU port 7, 2026-12-13)."""
+        end = time.time() + timeout
+        while True:
+            self.v.ping()
+            text = bytes(self.v.mem_get(FILE_HEADER, FILE_HEADER + 0xFF))
+            port = self.v.mem_get(0x01, 0x01)[0] & 7
+            good = b"another GEOS system" in text and port != 7
+            if good or time.time() > end:
+                return good, port
+            self.v.resume()
+            time.sleep(1)
 
     def close(self):
         try:
