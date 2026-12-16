@@ -13,6 +13,8 @@ record, [docs/design/DESIGN.md](design/DESIGN.md).
 ## Fixed for the next release
 
 - Two panes at 1 MHz: after a program ends both panes appear in about half the time (a pane of 43 entries: 4.2 s -> 2.1 s in VICE at the real speed); a folder is read with far fewer overlay loads ([#28](https://github.com/xahmol/geoultra/issues/28), [#12](https://github.com/xahmol/geoultra/issues/12))
+- A "printing 4/169" or "print paused" note beside the clock after a program ended, with nothing printed: the desktop drew the print queue's indicator from memory the program had left behind, before asking the queue (reported by Werner and Bruce Thomas; [#57](https://github.com/xahmol/geoultra/issues/57))
+- GeoUltra info's splash showed v0.9.1 in Beta 3 (built before the version change); it is now rebuilt with every version (reported by Bruce Thomas)
 - Menus with shortcuts at 1 MHz: the C= sign and the bold shortcut letter are drawn by bytes, also in Berkeley's programs and for bold text in general (the desktop's file menu: 56 -> 39 frames) ([#12](https://github.com/xahmol/geoultra/issues/12))
 
 ## Fixed in 0.9.2 Beta 3 (released 2026-12-12)
@@ -101,6 +103,9 @@ shrinking to what is used, and in geosdisk.py on the PC (scope decided
 - All of the Ultimate's devices from its root listing instead of a fixed list (usb0-usb2, sd): any device name in paths, the desktop's sidebar and gush showing what the Ultimate lists (also network links), the home folder searched in a fixed order (USB sticks, SD, then others; never Temp)
 - The technical reference and the developer guide completed: GeoUltra's extension calls and file engine functions, with examples
 - Sort by: an "unsorted" choice, the files in their order on the disk ([#54](https://github.com/xahmol/geoultra/issues/54))
+- Settings: the serial number list scrolls when it holds more than five ([#58](https://github.com/xahmol/geoultra/issues/58)); a new disk image saved into a folder of your choice ([#64](https://github.com/xahmol/geoultra/issues/64))
+- Desktop: the disk name beside the drive letter in two panes ([#59](https://github.com/xahmol/geoultra/issues/59)); the full file info box with icon and comment ([#60](https://github.com/xahmol/geoultra/issues/60))
+- To investigate (enhancement): a file selector for programs that shows more than 15 files and scrolls while the button is held, within what GEOS 2.0 programs expect of DBGETFILES ([#62](https://github.com/xahmol/geoultra/issues/62))
 - Pointers of your own: pointer files in GEOULTRA/POINTERS (text, also editable on a PC), chosen on Settings > Look > Pointer and read at the start; a PC tool that turns a PNG into one ([#43](https://github.com/xahmol/geoultra/issues/43))
 
 After 1.0:
@@ -111,6 +116,8 @@ After 1.0:
 - Epson printing: a choice between true proportions (80 dpi) and the page height GEOS 2.0 prints
 - GU PDF colour options: as on screen (default), ink on white paper, or black and white
 - Wheels compatibility: programs that need Wheels' own extensions (Todd Elliott's geoPublish upgrade, DotView, Maurice Randall's PostPrint and Wave64; [#30](https://github.com/xahmol/geoultra/issues/30)). Programs that ask for a SuperCPU or SuperRAM (PostPrint III) are not a target: the Ultimate's turbo and REU do the same job through different hardware, so such a program either works or it does not, with no promise either way
+- Programs patched for MegaPatch 3: what of MegaPatch's kernal they use and what GeoUltra could offer, investigated together with the Wheels proof of concept code received ([#13](https://github.com/xahmol/geoultra/issues/13), [#30](https://github.com/xahmol/geoultra/issues/30))
+- Real drives on the serial bus (SD2IEC, 1541/1571/1581, CMD HD) beside the disk images ([#56](https://github.com/xahmol/geoultra/issues/56))
 - PostScript printing from geoPublish
 - Text and PostScript files that keep a GEOS header link (Wrong Is Write's output) copied to the Ultimate as plain files, and a way to make such a file plain on its drive
 - An upgrade tool on the PC that copies a new version to the stick
@@ -121,7 +128,6 @@ After 1.0:
 ## Being looked into
 
 - BlackJack from DeskPack Plus: no cards drawn ([#9](https://github.com/xahmol/geoultra/issues/9))
-- Programs patched for MegaPatch 3 that use its kernal extensions ([#13](https://github.com/xahmol/geoultra/issues/13))
 - Two panes: the left pane can take up to 10 seconds to appear after a program ends; halved in the main branch (see above), to be measured again on the hardware ([#28](https://github.com/xahmol/geoultra/issues/28))
 - Tests: three VICE tests fail now and then in the long full run and pass on their own: the Settings time page ([#37](https://github.com/xahmol/geoultra/issues/37)) and GetString's comparison with GEOS 2.0 ([#38](https://github.com/xahmol/geoultra/issues/38)); gush's wc test stalled once ([#40](https://github.com/xahmol/geoultra/issues/40); it now waits for the prompt)
 - Copying a file from the stick into a disk image gone into like a folder, without mounting it, fails (`cp /usb0/x/doc.cvt /usb0/x/disk.d64`); onto a mounted drive it works ([#49](https://github.com/xahmol/geoultra/issues/49))
@@ -129,6 +135,8 @@ After 1.0:
 - A freeze at the start after saving settings, on a C128 in C64 mode with an Ultimate II+ (the session resumed is the first suspect) ([#55](https://github.com/xahmol/geoultra/issues/55))
 - Files whose names start with a period (`.hidden`, a Mac's `.DS_Store`) on the stick are not shown, and a folder holding them cannot be deleted ([#53](https://github.com/xahmol/geoultra/issues/53))
 - Text styles: italic and outline are drawn plain, e.g. the outlined titles in geoBASIC's and geoSpell's start screens ([#52](https://github.com/xahmol/geoultra/issues/52))
+- The "been updated" box after an upgrade keeps the hourglass on screen, so OK has to be clicked with it still showing, and then the pointer may not come back (also seen on the U64) ([#63](https://github.com/xahmol/geoultra/issues/63))
+- Ultimate II+L on a C64: after a long session with Shift Lock down the mouse stopped moving, then the keyboard ([#63](https://github.com/xahmol/geoultra/issues/63))
 - PC tools: `geosdisk.py` takes a "/" in a file name as a folder, also on D64, D71 and D81 images, and renames "MONTH/YEAR" to "YEAR" without a word ([#48](https://github.com/xahmol/geoultra/issues/48))
 
 ## Known limitations
