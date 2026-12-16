@@ -12,7 +12,7 @@
         .include "settings.inc"
 
         .import ChoiceDraw, ChoicePress
-        .export Ov_DeskDraw, Ov_DeskPress
+        .export Ov_DeskDraw, Ov_DeskPress, Ov_BoxDraw, Ov_BoxPress
 
         .segment "OV1"
 
@@ -85,6 +85,77 @@ Rows:   .byte 8
         .byte 2, 0                              ; optional, whatever the
         .word COL1, TByType, VOn                ; theme says)
         .word COL2, TOff, VOff
+
+; The File boxes page (the Programs group; the user, 2026-12-16, #62):
+; programs' boxes to open a file, the taller box and the sorting, both
+; on by default ([system] boxrows=5, boxsort=off; the kernal reads them
+; at the start: filebox.s module 157). Own design and code.
+
+BOX_COL1        = 130           ; as the Desktop page's first column
+BOX_COL2        = 200
+BOX_NOTE_Y      = Y0 + 2 * DY + 6
+BOX_NOTE_X      = PAGE_LEFT + 2
+
+; Ov_BoxDraw: the rows, then the notes. Ov_BoxPress: a click on them.
+Ov_BoxDraw:
+        lda #<BoxRows
+        ldx #>BoxRows
+        jsr ChoiceDraw
+        ldx #0
+@note:  stx boxAt
+        lda BoxNoteLo,x
+        sta r0L
+        lda BoxNoteHi,x
+        sta r0H
+        lda #<BOX_NOTE_X
+        sta r11L
+        lda #>BOX_NOTE_X
+        sta r11H
+        lda BoxNoteY,x
+        sta r1H
+        jsr PutString
+        ldx boxAt
+        inx
+        cpx #BOX_NOTES_N
+        bcc @note
+        rts
+Ov_BoxPress:
+        lda #<BoxRows
+        ldx #>BoxRows
+        jmp ChoicePress
+
+BoxRows:
+        .byte 2
+        .byte Y0                                ; 8 names and the info line
+        .word LBoxSize, SSystem, KBoxRows       ; (none: the default), or
+        .byte 2, 0                              ; GEOS 2.0's 5
+        .word BOX_COL1, T8Names, 0
+        .word BOX_COL2, T5Names, V5
+        .byte Y0 + DY                           ; sorted (the default) or
+        .word LBoxOrder, SSystem, KBoxSort      ; as on the disk
+        .byte 2, 0
+        .word BOX_COL1, TByName, 0
+        .word BOX_COL2, TOnDisk, VOff
+
+BOX_NOTES_N     = 4
+BoxNoteLo:      .byte <BoxNote1, <BoxNote2, <BoxNote3, <BoxNote4
+BoxNoteHi:      .byte >BoxNote1, >BoxNote2, >BoxNote3, >BoxNote4
+BoxNoteY:       .byte BOX_NOTE_Y, BOX_NOTE_Y + 11, BOX_NOTE_Y + 25, BOX_NOTE_Y + 36
+BoxNote1:       .byte "8 names: with the selected file's size", 0
+BoxNote2:       .byte "and date; 5 when the box has no room.", 0
+BoxNote3:       .byte "Folders always come first. From the", 0
+BoxNote4:       .byte "next fresh start.", 0
+SSystem:        .byte "system", 0
+KBoxRows:       .byte "boxrows", 0
+KBoxSort:       .byte "boxsort", 0
+LBoxSize:       .byte "Size", 0
+LBoxOrder:      .byte "Order", 0
+T8Names:        .byte "8 names", 0
+T5Names:        .byte "5 names", 0
+TByName:        .byte "by name", 0
+TOnDisk:        .byte "as on disk", 0
+V5:             .byte "5", 0
+boxAt:          .byte 0
 
 SDesktop:       .byte "desktop", 0
 KView:          .byte "view", 0

@@ -27,7 +27,7 @@
         .export GfLetterPress, GfPress, GfArrow, GfKeys
         .export GfFetch, GfStash, GfBoxRect, GfRowRect, GenRegs, Fresh
         .export GfCount, NewGen, GfInsert, gfKey, gfLo, gfHi, gfC, gfSmall
-        .export boxSortOff
+        .export boxOpts, dbGrow, sStamp, infoBuf, gfArrows
         .import PutDecimal
         .import SysRAMOp
         .import OvTextPrompt, OvInitMachine, OvInitEnv
@@ -476,9 +476,16 @@ GfDraw:                         ; the rows, the bar, fileTrScTab
 GfInvert:                       ; the selected row inverted
         jsr OvlCall
         .byte 154, 3
-GfCopy:                         ; the selected name to the caller's buffer
-        jsr OvlCall
+GfCopy:                         ; the selected name to the caller's buffer,
+        jsr @copy               ; then the taller box's info line
+        lda gfRows
+        cmp #GF_TALL_ROWS
+        bne @end
+        jsr OvlCall             ; (the last step: OvlCall returns from
+        .byte 160, 0            ; GfCopy)
+@copy:  jsr OvlCall
         .byte 154, 6
+@end:   rts
 GfFindSel:                      ; the buffer's name selected, in view
         jsr OvlCall
         .byte 154, 9
@@ -580,7 +587,9 @@ GfBoxRect:
         lda gfTop
         sta r2L
         clc
-        adc #88
+        adc #GF_BOX_H
+        clc
+        adc dbGrow              ; (the taller box: 56 lower)
         sta r2H
         rts
 
@@ -683,16 +692,24 @@ gfHi:           .word 0
 gfC:            .byte 0
 gfSmall:        .byte 0         ; 1: the shift through gfEnt (FindFTypes'
                                 ; names are in fileTrScTab), else fileTrScTab
+infoBuf:        .res 12         ; module 160: the taller box's date text
+gfArrows:       .byte 0         ; 1: the list's arrows drawn (module 152;
+                                ; module 161 takes presses on them)
 
-; The arrows (own design): the top, up, down, the end; 48 x 12, compacted.
+; The arrows (own design): the top, a page up, up, down, a page down, the
+; end; six parts of 10 px in 64 x 12 (the user, 2026-12-16: page keys as
+; in Spike Dethman's geoPack), compacted: two runs of 48 bytes.
 arrowPic:
-        .byte $C8
-        .byte $FF, $FF, $FF, $FF, $FF, $FF, $80, $08, $00, $80, $08, $01
-        .byte $BF, $C8, $00, $80, $08, $01, $80, $08, $60, $86, $08, $01
-        .byte $86, $08, $F0, $86, $0B, $FD, $8F, $09, $F8, $BF, $C9, $F9
-        .byte $9F, $8B, $FC, $9F, $88, $F1, $BF, $C8, $60, $8F, $08, $61
-        .byte $80, $08, $60, $86, $08, $01, $80, $08, $00, $80, $0B, $FD
-        .byte $80, $08, $00, $80, $08, $01, $FF, $FF, $FF, $FF, $FF, $FF
+        .byte $B0
+        .byte $FF, $FF, $FF, $FF, $FF, $FF, $FF, $F8, $80, $20, $08, $02
+        .byte $00, $80, $20, $08, $BF, $A1, $08, $02, $38, $BF, $A3, $88
+        .byte $80, $23, $88, $42, $38, $9F, $23, $88, $84, $27, $C8, $E2
+        .byte $38, $8E, $2F, $E8, $8E, $2F, $E9, $F2, $FE, $84, $27, $C8
+        .byte $B0
+        .byte $9F, $21, $0B, $FA, $7C, $BF, $A3, $88, $BF, $A3, $88, $E2
+        .byte $38, $9F, $21, $08, $8E, $27, $C8, $E2, $10, $8E, $20, $08
+        .byte $8E, $2F, $E8, $E2, $00, $84, $2F, $E8, $80, $20, $08, $02
+        .byte $00, $80, $20, $08, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $F8
 
         .segment "KEXT"                 ; space: see ARCHITECTURE.md
 
@@ -725,9 +742,9 @@ GfLetterPress:
         .byte 87, 3
 
 ; GfArrow (icon): the arrows; in module 155 (KEXT is full).
-GfArrow:
-        jsr OvlCall
-        .byte 155, 3
+GfArrow:                        ; (module 155's press in the strip: the
+        jsr OvlCall             ; arrows, C set when they took it)
+        .byte 161, 0
 
         .segment "CODE"
 
@@ -735,7 +752,27 @@ GfArrow:
 ; REU's DMA meets the I/O chips (SysRAMOp banks I/O in).
 gfEnt:          .res GF_ELEN    ; an entry (GfFetch, GfStash)
 gfGen:          .byte 0         ; the generation this box read
-boxSortOff:     .byte 0         ; $80: [system] boxsort=off (module 157)
+boxOpts:        .byte 0         ; the file boxes' settings (module 157):
+                                ; bit 7 [system] boxsort=off, bit 6
+                                ; boxrows=5 (GEOS 2.0's 5-row box)
+dbGrow:         .byte 0         ; the dialog grown for a taller list: 0 or
+                                ; GF_GROW (module 158's Plan, at DoDlgBox;
+                                ; module 11 draws it, GfBoxRect, module 87)
+sStamp:         .byte 0         ; the stamp of the strip this dialog saved
+                                ; (module 158; bank 17's GF_SGEN)
+
+; The taller box (modules 158, 159), from module 11: Plan and Save at
+; the dialog's drawing (dbGrow, the strip saved), Strip after its
+; recovery.
+TallPlan:
+        jsr OvlCall
+        .byte 158, 0
+TallSave:
+        jsr OvlCall
+        .byte 159, 0
+TallStrip:
+        jsr OvlCall
+        .byte 159, 3
 
 ; DBSYSOPV: a press outside the icons ends the dialog with DBSYSOPV.
 DbSysOpv:
@@ -830,6 +867,8 @@ OvGone: rts
 ; The box on the foreground screen: shadow (one card right and down) in
 ; the pattern of the position byte, white area, frame.
 OvDrawDlgBox:
+        jsr TallPlan            ; (module 158: dbGrow, the strip measured)
+        jsr TallSave            ; (module 159: the strip saved)
         lda #ST_WR_FORE
         sta dispBufferOn
         ldy #0
@@ -838,19 +877,19 @@ OvDrawDlgBox:
         beq @box
         jsr SetPattern
         lda #8
-        jsr DlgRect
+        jsr GrowRect
         jsr Rectangle
 @box:   lda #0
         jsr SetPattern
         lda #0
-        jsr DlgRect
+        jsr GrowRect
         lda r4L
         sta rightMargin
         lda r4H
         sta rightMargin+1
         jsr Rectangle
         lda #0
-        jsr DlgRect
+        jsr GrowRect
         lda #$FF
         jsr FrameRectangle
         lda #0
@@ -873,6 +912,20 @@ OvRestoreBox:
 @box:   lda #0
         jsr DlgRect
         jsr Recover
+        lda dbGrow              ; the taller box: the strip below the
+        beq @end                ; dialog's own area put back (module 158)
+        jsr TallStrip
+        lda #0
+        sta dbGrow
+@end:   rts
+
+; GrowRect: DlgRect (A added), the bottom dbGrow lower (the taller box).
+GrowRect:
+        jsr DlgRect
+        clc
+        lda r2H
+        adc dbGrow
+        sta r2H
         rts
 
 Recover:

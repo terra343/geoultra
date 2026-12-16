@@ -27,7 +27,7 @@
         .import taskCur, taskReq
 hibBank         = ramBank + 1   ; RamSetup's bank: 19 + the current task
         .import guClockFresh, guPrnFast    ; (info.s, $C0FB, $C0FC)
-        .import fontsOn
+        .import fontsOn, boxOpts       ; (boxOpts: dialog.s, the file boxes)
         .import WbTick, wbPending
         .import KGlass
         .import OvlCall, uciPresent, WriteBackNow, TodMode, WbCheck, turboNow
@@ -301,27 +301,27 @@ Resumed:
         lda #REU_FETCH
         sta dmaCmd
         jsr ChipDma
-        lda #<coldKeys          ; the cold start's fontsOn and guPrnFast
-        sta reuC64              ; (this boot's FONTS.DNP and SETTINGS.INI,
-        lda #>coldKeys          ; not the saved session's: mount.s module
-        sta reuC64+1            ; 122 Keep; bank COLD_BANK, as bank 1
-        lda #<COLD_KEYS         ; comes from the file)
-        sta reuAddr
-        lda #>COLD_KEYS
-        sta reuAddr+1
+        lda #<COLD_KEYS         ; the cold start's fontsOn, guPrnFast and
+        sta reuAddr             ; boxOpts (this boot's FONTS.DNP and
+        lda #>COLD_KEYS         ; SETTINGS.INI, not the saved session's:
+        sta reuAddr+1           ; mount.s module 122 Keep; bank COLD_BANK,
+        lda #0                  ; as bank 1 comes from the file). DmaGo
+        sta dmaCmd              ; with command 0 only sets the registers
+        lda #<coldKeys          ; (its bank is SYS_BANK): the bank set
+        ldx #>coldKeys          ; after it, then the fetch started
+        ldy #COLD_N
+        jsr DmaGo
         lda #COLD_BANK
         sta reuAddr+2
-        lda #2
-        sta reuLen
-        lda #0
-        sta reuLen+1
-        sta reuCtrl
         lda #REU_FETCH
+        sta dmaCmd
         sta reuCmd
         lda coldKeys
         sta fontsOn
         lda coldKeys+1
         sta guPrnFast
+        lda coldKeys+2
+        sta boxOpts
         lda #$0F
         sta $D019               ; no pending VIC interrupt
         jsr TodMode             ; the TOD on again: the Ultimate's time
@@ -343,7 +343,7 @@ Resumed:
         stx imgFlags            ; (a disk image's copy in the REU: not
         rts                     ; in the file, gone)
 
-coldKeys:       .res 2          ; (Resumed: COLD_KEYS read; no nested call
+coldKeys:       .res COLD_N     ; (Resumed: COLD_KEYS read; no nested call
                                 ; before they are used)
 
 ; Parts: the tasks in use (module 98): the snapshot into the current

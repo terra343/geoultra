@@ -193,7 +193,8 @@ have moved all ten). Groups: **Look** (Theme, Desktop, Pointer),
 **System** (System, Start, Time, Language: the user, 2026-12-10, so the
 programs' character set and later the screens' language and language
 packs, #33, have their place), **Storage** (Drives, REU),
-**Printing**, **Programs** (Compatibility, Serials); room for ten
+**Printing**, **Programs** (Compatibility, Serials, File boxes: the
+user, 2026-12-16, #62; pdesk.s); room for ten
 groups of up to four tabs. A group opens on its first page; a tab shows its
 page (settings.s Groups, DrawTabs, PressTab, SetPage; tabX/tabXH the
 tabs' edges, which tests/settings/pages.py reads). The **Compatibility**

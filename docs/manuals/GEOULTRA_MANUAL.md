@@ -787,12 +787,21 @@ therefore swaps drive B and the document's drive while the program
 runs and swaps them back when the program ends.
 
 A program's own file box (its Open dialogue) lists every matching file
-of the folder, not only the first 15 as in GEOS 2.0 (up to 1800; a
+of the folder, not only the first 15 as in GEOS 2.0 (up to 1700; a
 large folder shows a count while it is read). Folders come first, then
-the files sorted by name, upper and lower case alike; `boxsort=off` in
-`[system]` of SETTINGS.INI keeps the disk's order. The arrows under the
-list have four parts: the top, a row up, a row down, the end; up and
-down keep moving while you hold the button.
+the files sorted by name, upper and lower case alike. The box is taller
+than GEOS 2.0's: 8 names instead of 5, and below them the selected
+file's size and date. The program's own buttons stay where they were;
+the box keeps GEOS 2.0's 5 names when the program has placed something
+under the list or the dialogue sits too low on the screen. The arrows
+under the list have six parts: the top, a page up, a row up, a row
+down, a page down, the end (a page is the names the box shows); all but
+the top and the end keep moving while you hold the button.
+
+Both are set on the File boxes page of Settings (in the Programs group):
+"Size: 8 names / 5 names" and "Order: by name / as on disk"
+(`boxrows=5` and `boxsort=off` in `[system]` of SETTINGS.INI), from the
+next fresh start.
 
 In a program's own file box, small drive letters
 A-D appear in the bottom strip only when the program asks for drive

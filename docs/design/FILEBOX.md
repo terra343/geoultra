@@ -130,10 +130,16 @@ under a second at 1 MHz (the II+), measured in VICE.
 
 ### Moving through the list
 
-- **Arrows:** one icon of four parts (top, up, down, end) in the bottom
-  strip beside the letters (letters 4 x 13 pixels from x 3, the icon
-  48 pixels wide: within the 124-pixel box). Held: after 0.4 s a row
-  every 0.05 s (jiffies, so turbo does not change it) until released.
+- **Arrows:** a picture of six parts of 10 pixels (top, page up, up,
+  down, page down, end; page keys from Spike Dethman's geoPack, the
+  user 2026-12-16) in the bottom strip beside the letters (letters
+  4 x 13 pixels from x 3, the arrows from x 56 to 116: within the
+  124-pixel box). Not an icon since 2026-12-16: the kernal flashed the
+  whole icon on a click (the user's U64); module 155's strip press goes
+  to module 161 (GfArrow), which inverts only the inside of the part
+  pressed while it works, and leaves the dialog's icon slots to the
+  program. Held: after 0.4 s a row (or a page) every 0.05 s (jiffies,
+  so turbo does not change it) until released.
 - **Typing:** without a key routine of the program's own (as GfKeys
   now): up to three letters typed within a second select the first
   name that starts with them; cursor up/down move one row; RETURN opens
@@ -279,5 +285,45 @@ Stage 2 as built (2026-12-16): the sorting.
   the entry), the overlay change to module 156 and back (about 1,200
   cycles) and the shift. Possible later: sort once after the read (no
   overlay change per name, about 15 % less).
-- The Settings switch is not there yet: the Desktop and Compatibility
-  pages are full; to be asked with stage 3's (the taller box).
+- The Settings switch: on the File boxes page (stage 3).
+
+Stage 3 as built (2026-12-16): the taller box.
+- The user's decision (2026-12-16): the switches on a new tab "File
+  boxes" in Settings' Programs group (pdesk.s, overlay 1): "Size:
+  8 names / 5 names" (`boxrows=5`), "Order: by name / as on disk"
+  (`boxsort=off`), from the next fresh start.
+- boxOpts (CODE, was boxSortOff): bit 7 boxsort=off, bit 6 boxrows=5;
+  module 157 reads both. **Found:** module 157 handed InText (module
+  121) a pointer to its key in its own bytes, which module 121 replaces
+  in the slot during the call: boxsort= was never found on the U64
+  (VICE has no SETTINGS.INI; the tests set the byte). Now the key is
+  copied to the overlay scratch ($9F70) first.
+- **Found:** a resumed session brought its own boxOpts back (RAM from
+  HIBERNAT.BIN). COLD_KEYS holds it as a third byte (mount.s Keep,
+  hibernate.s Resumed; Resumed's transfer now through DmaGo with
+  command 0 and the bank set after it, to fit module 8).
+- Module 158 (Plan, at DoDlgBox before the box is drawn, from module
+  11): the table walked (command lengths per HG2G chapter 8; unused
+  commands 7-10 take no bytes), one DBGETFILES, no item left of the
+  list's right edge and at or below its fifth row, the grown box and
+  shadow above line 200, boxrows=5 not set: dbGrow = 56 (CODE). The
+  strip's card rows and cards (the box's bottom + 1 to + 64, its left
+  to its right + 8) and a new stamp to bank 17 ($EFFB-$EFFF).
+- Module 159: the strip's rows to bank 17 $E200 before the box is drawn;
+  after RstrFrmDialogue's recovery of the declared box, back from
+  there (another box's stamp in between, a task switch: the strip's
+  area recovered as the dialog's, RecoverVector or pattern 0).
+- Module 160 (from GfCopy, 8 rows only): the info line: "n blocks" /
+  "1 block", the date right-aligned by measured width ("12 Nov 26", as
+  the desktop's list); "folder" for a folder; nothing for "..", empty
+  lists and FindFTypes' names (no directory entry).
+- Module 11 draws the dialog with dbGrow added to its bottom
+  (GrowRect); GfBoxRect and module 87's letters move with it; module
+  152 sets gfRows 8 and draws the line above the info line.
+- The list's cap 1800 -> 1700 (the strip's room in bank 17).
+- Checked: filebox.py (VICE, 20 checks: 8 rows, the info line, the
+  end, the strip as before after Cancel, boxrows=5, a text below the
+  fifth row: 5 rows); Paul Murdaugh's geoWrite' (Bruce's disk) in
+  apprun: 8 names, "33 blocks / 21 Oct 26", its Open, Drive and Cancel
+  in place; after Cancel the screen pixel for pixel as with the 5-row
+  box; s9.py (the page's keys); restartu64.py (the keys after a resume).

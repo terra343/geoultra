@@ -7,8 +7,12 @@ GEOS_APPS_DISK, the user's own, renamed) put into GEOULTRA and FE_REBOOT
 called with Y = 1 from appMain. Checks: after the reboot the session is
 back (the marker, the call returned X = 0 into the same routine),
 fontsOn is this boot's ($80: the new FONTS.DNP, not the saved
-session's 0), and FindFile finds "F Roma". The user's SETTINGS.INI,
-HIBERNAT.BIN and FONTS.DNP are put back.
+session's 0), and FindFile finds "F Roma". Likewise the file boxes'
+settings (#62): SETTINGS.INI without boxsort=/boxrows= at the start
+(boxOpts 0), with boxsort=off and boxrows=5 before the restart: after it
+boxOpts is this boot's $C0 (COLD_KEYS' third byte), not the saved
+session's 0. The user's SETTINGS.INI, HIBERNAT.BIN and FONTS.DNP are
+put back.
 Usage: tests/fonts/restartu64.py [build/geoultra64.crt]
 """
 import ftplib
@@ -104,14 +108,21 @@ def main():
     subprocess.run(gd + ["add", img, APPS + ":Roma"], check=True, capture_output=True)
     subprocess.run(gd + ["rename", img, "Roma", "F Roma"], check=True, capture_output=True)
     keep = {n: get(HOME + n) for n in ("SETTINGS.INI", "HIBERNAT.BIN", "FONTS.DNP")}
+    ini = keep["SETTINGS.INI"] or b"[system]\n"
+    ini = b"\n".join(l for l in ini.split(b"\n")
+                     if not l.strip().lower().startswith((b"boxsort=", b"boxrows=")))
     try:
         put(HOME + "HIBERNAT.BIN", None)
         put(HOME + "FONTS.DNP", None)
+        put(HOME + "SETTINGS.INI", ini)
         u.boot(crt)
         time.sleep(20)
         check("started without FONTS.DNP: fontsOn 0", u.read(kern["fontsOn"], 1)[0] & 0x80 == 0)
+        check("started without the file box keys: boxOpts 0", u.read(kern["boxOpts"], 1)[0] == 0,
+              hex(u.read(kern["boxOpts"], 1)[0]))
         u.write(MARK, b"SESSION MARK")
         put(HOME + "FONTS.DNP", open(img, "rb").read())
+        put(HOME + "SETTINGS.INI", ini.rstrip(b"\n") + b"\nboxsort=off\nboxrows=5\n")
         start([0xA9, 28, 0xA0, 1, 0x20, fe & 0xFF, fe >> 8])     # FE_REBOOT, Y = 1
         x = wait_done(120)
         time.sleep(10)
@@ -119,6 +130,8 @@ def main():
         check("the session resumed (the marker in RAM)", bytes(u.read(MARK, 12)) == b"SESSION MARK")
         check("fontsOn: this boot's ($80, the new FONTS.DNP)", u.read(kern["fontsOn"], 1)[0] & 0x80 == 0x80,
               hex(u.read(kern["fontsOn"], 1)[0]))
+        check("boxOpts: this boot's ($C0: boxsort=off, boxrows=5)", u.read(kern["boxOpts"], 1)[0] == 0xC0,
+              hex(u.read(kern["boxOpts"], 1)[0]))
         u.write(NAME, b"F Roma\0")
         jtn = [l.split("#")[0].split("=")[0].strip() for l in open(os.path.join(ROOT, "src", "kernal", "jumptab.txt"))]
         ff = 0xC100 + 3 * [n for n in jtn if n].index("FindFile")

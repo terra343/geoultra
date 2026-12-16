@@ -9,7 +9,9 @@ geoWrite and geoPaint hung at Open). geoWrite is started in the folder
 Writing (SetCurDir), "Open" clicked: the list must show "..". Letter A:
 the dialog ends, geoWrite opens it again on drive A, where it finds no
 documents; letter B in that empty list must still work (issue #3: with
-no files the letters were drawn but did not react). Screens:
+no files the letters were drawn but did not react). The letters sit in
+the list's bottom strip, 56 lower in the taller box (dbGrow, #62).
+Screens:
 build/harness/mpdialog-N.png.
 Usage: tests/drives/mpdialog.py
 """
@@ -120,14 +122,15 @@ def main():
         r = rows()
         check(1, "Open: the file list (DBGETFILES with MegaPatch's drive flag), \"..\" first",
               r[0] == "..", "rows %r" % r)
-        click(75, 116)                          # letter A (module 87): the answer $88
+        grow = v.mem_get(label("dbGrow"), label("dbGrow"))[0]   # the taller box
+        click(75, 116 + grow)                   # letter A (module 87): the answer $88
         wait(8)
         check(2, "letter A: the dialog ends with $88, geoWrite switches to drive A itself and "
               "opens its box again", v.mem_get(0x8489, 0x8489)[0] == 8,
               "curDrive %d" % v.mem_get(0x8489, 0x8489)[0])
         found = v.mem_get(label("gfFound"), label("gfFound"))[0]
         check(3, "drive A: no geoWrite documents (an empty list)", found == 0, "gfFound %d" % found)
-        click(88, 116)                          # letter B in the empty list
+        click(88, 116 + grow)                   # letter B in the empty list
         wait(8)
         check(4, "letter B with an empty list: the dialog ends, drive B (#3)",
               v.mem_get(0x8489, 0x8489)[0] == 9, "curDrive %d" % v.mem_get(0x8489, 0x8489)[0])

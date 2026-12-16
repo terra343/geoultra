@@ -39,11 +39,14 @@ detail, the upgrade steps and the known problems. What is planned is in
 **File boxes**
 
 - Programs' file boxes (their Open dialogue) list every matching file
-  of the folder instead of the first 15 (up to 1800, with a count while
+  of the folder instead of the first 15 (up to 1700, with a count while
   a large folder is read), folders first, then the files sorted by name
-  (`boxsort=off` keeps the disk's order). The arrows have four parts:
-  the top, a row up, a row down, the end; up and down keep moving while
-  the button is held
+  (`boxsort=off` keeps the disk's order). The box is taller: 8 names and
+  the selected file's size and date (`boxrows=5`: GEOS 2.0's 5 names).
+  Both are on the new File boxes page of Settings. The arrows have six
+  parts: the top, a page up, a row up, a row down, a page down, the end
+  (page keys as in Spike Dethman's geoPack); they keep moving while the
+  button is held, and only the part pressed is inverted
   ([#62](https://github.com/xahmol/geoultra/issues/62)).
 
 **PC tools**

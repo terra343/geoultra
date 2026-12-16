@@ -33,14 +33,16 @@
         .import GfLetterPress, GfPress, GfArrow, GfKeys, DlgRect, arrowPic
         .import GfFetch, GfStash, GfBoxRect, GfRowRect, GenRegs, Fresh
         .import GfCount, NewGen, GfInsert, gfKey, gfLo, gfHi, gfC, gfSmall
-        .import boxSortOff
+        .import boxOpts, dbGrow, sStamp, DlgRect, GetCharWidth, infoBuf
+        .import BitmapUp, gfArrows
 
         .include "filebox.inc"
 
 OFF_FNAME       = 3             ; the name in a directory entry
 OFF_DATE        = 23            ; year, month, day, hour, minute
-ARROW_CARD      = 9             ; the arrows' card from the box's left card
-ARROW_PART      = 12            ; a part's width in pixels
+ARROW_CARD      = 7             ; the arrows' card from the box's left card
+ARROW_PARTS     = 6             ; top, page up, up, down, page down, end
+ARROW_PART      = 10            ; a part's width in pixels
 
 ; --- Module 152: the box set up (DbGetFiles) ------------------------------
 
@@ -82,8 +84,13 @@ OvGetFiles:
         sta gfCls
         lda r10H
         sta gfCls+1
-        lda #GF_ROWS
-        sta gfRows
+        lda #0                  ; (no arrows until they are drawn)
+        sta gfArrows
+        ldx #GF_ROWS            ; the rows: 8 in the taller box (the
+        lda dbGrow              ; dialog grown for it, module 158)
+        beq :+
+        ldx #GF_TALL_ROWS
+:       stx gfRows
         jsr GfBoxRect
         lda #$FF
         jsr FrameRectangle
@@ -93,6 +100,16 @@ OvGetFiles:
         sta r11L
         lda #$FF
         jsr HorizontalLine
+        lda dbGrow              ; the taller box: the line above the info
+        beq :+                  ; line
+        jsr GfBoxRect
+        lda gfTop
+        clc
+        adc #GF_TALL_ROWS * GF_ROW
+        sta r11L
+        lda #$FF
+        jsr HorizontalLine
+:
         jsr GfLetters           ; (module 87: the drive letters)
         jsr GfRead
         lda gfFound
@@ -115,32 +132,29 @@ OvGetFiles:
         beq @press
 @arrows:
         jsr GfBoxRect           ; x card: left / 8 + ARROW_CARD; y bottom - 14
-        lda r3H
-        lsr
-        lda r3L
+        lda r3H                 ; (a picture, not an icon: an icon flashes
+        lsr                     ; whole, the user's U64 2026-12-16; the
+        lda r3L                 ; press routine finds the part, module 161)
         ror
         lsr
         lsr
         clc
         adc #ARROW_CARD
-        sta r8L
+        sta r1L
         sec
         lda r2H
         sbc #14
-        sta r8H
+        sta r1H
         lda #<arrowPic
-        sta r5L
+        sta r0L
         lda #>arrowPic
-        sta r5H
-        lda #ARROW_PART * 4 / 8
-        sta r6L
+        sta r0H
+        lda #8                  ; (64 pixels: six parts and 4 blank)
+        sta r2L
         lda #12
-        sta r6H
-        lda #<GfArrow
-        sta r7L
-        lda #>GfArrow
-        sta r7H
-        jsr IconAt
+        sta r2H
+        jsr BitmapUp
+        inc gfArrows
 @press: lda #<GfPress
         sta otherPressVec
         lda #>GfPress
@@ -688,7 +702,6 @@ OvGfFindSel:
         .segment "OVL155"
 
         jmp OvGfPress           ; entry 0
-        jmp OvGfArrow           ; entry 3
 
 ; OvGfPress (otherPressVec, through GfPress): a press on a row selects its
 ; file; a second press on the same row in time is OPEN (a folder entered,
@@ -755,156 +768,13 @@ OvGfPress:
         sta dblClickCount
         lda #OPEN
         rts
-@strip: jsr GfLetterPress       ; (below the rows: a drive letter? Its
+@strip: jsr GfArrow             ; (below the rows: the arrows? module
+        bcs @end                ; 161, C set when it took the press)
+        jsr GfLetterPress       ; (a drive letter? Its
         lda gfDrvPick           ; answer, MegaPatch's $88-$8B, or 0)
         rts
 @end:   lda #0
         rts
-
-; OvGfArrow (the arrows icon): the part under the pointer: the top, a row
-; up, a row down, the end; up and down again while the button is held
-; (after 20 frames, then every 3: frames, so turbo does not change it).
-; The selection stays in view.
-OvGfArrow:
-        jsr Fresh
-        jsr GfBoxRect           ; the icon's left: (left / 8 + ARROW_CARD) * 8
-        lda r3H
-        lsr
-        lda r3L
-        ror
-        lsr
-        lsr
-        clc
-        adc #ARROW_CARD
-        sta r0L
-        lda #0
-        asl r0L
-        rol
-        asl r0L
-        rol
-        asl r0L
-        rol
-        sta r0H
-        sec                     ; the pointer's x in the icon
-        lda mouseXPos
-        sbc r0L
-        ldx #$FF
-@part:  inx
-        sec
-        sbc #ARROW_PART
-        bcs @part
-        cpx #4
-        bcc @ok
-        ldx #3
-@ok:    stx gfHold
-        jsr Step
-        lda gfHold              ; top and end: once
-        beq @end
-        cmp #3
-        beq @end
-        lda frameCount
-        clc
-        adc #20
-        sta gfRow               ; (the next step's frame)
-@wait:  lda mouseData           ; released: done
-        bmi @end
-        lda frameCount
-        cmp gfRow
-        bne @wait
-        jsr Step
-        lda frameCount
-        clc
-        adc #3
-        sta gfRow
-        jmp @wait
-@end:   rts
-
-; Step: the move of part gfHold (0 top, 1 up, 2 down, 3 end), the rows
-; drawn again when the window moved.
-Step:   lda gfHold
-        beq @top
-        cmp #1
-        beq @up
-        cmp #2
-        beq @down
-        jsr Last                ; the end: gfFirst = found - rows, at least 0
-        jmp @keep
-@top:   lda #0
-        sta gfFirst
-        sta gfFirst+1
-        beq @keep
-@up:    lda gfFirst
-        ora gfFirst+1
-        beq @keep
-        lda gfFirst
-        bne @dec
-        dec gfFirst+1
-@dec:   dec gfFirst
-        jmp @keep
-@down:  jsr Last                ; gfN = the last first row possible
-        lda gfFirst+1
-        cmp gfN+1
-        bne @cmp
-        lda gfFirst
-        cmp gfN
-@cmp:   bcs @keep
-        inc gfFirst
-        bne @keep
-        inc gfFirst+1
-@keep:  lda gfSel+1             ; the selection into the window
-        cmp gfFirst+1
-        bne @lo
-        lda gfSel
-        cmp gfFirst
-@lo:    bcs @hi
-        lda gfFirst
-        sta gfSel
-        lda gfFirst+1
-        sta gfSel+1
-@hi:    clc                     ; gfN = gfFirst + rows - 1
-        lda gfRows
-        adc #$FF
-        clc
-        adc gfFirst
-        sta gfN
-        lda gfFirst+1
-        adc #0
-        sta gfN+1
-        cmp gfSel+1
-        bne @hc
-        lda gfN
-        cmp gfSel
-@hc:    bcs @draw
-        lda gfN
-        sta gfSel
-        lda gfN+1
-        sta gfSel+1
-@draw:  jsr GfCopy
-        jmp GfDraw
-
-; Last: gfN = gfFound - gfRows (the first row that shows the end), at
-; least 0; also into gfFirst when called for the end (Step's caller sets
-; it from gfN).
-Last:   sec
-        lda gfFound
-        sbc gfRows
-        sta gfN
-        lda gfFound+1
-        sbc #0
-        sta gfN+1
-        bcs @ok
-        lda #0
-        sta gfN
-        sta gfN+1
-@ok:    lda gfHold
-        cmp #3
-        bne @end
-        lda gfN
-        sta gfFirst
-        lda gfN+1
-        sta gfFirst+1
-@end:   rts
-
 
 ; --- Module 156: the index kept sorted (GfInsert) -------------------------
 
@@ -942,7 +812,7 @@ OvGfInsert:
         sta gfHi
         lda gfFound+1
         sta gfHi+1
-        bit boxSortOff
+        bit boxOpts             ; (bit 7: boxsort=off)
         bpl @search
         lda gfHi                ; (not sorted: the end)
         sta gfLo
@@ -1129,21 +999,865 @@ Fold:   cmp #'a'
         jmp BoxKeys             ; entry 0 (module 121's Keys)
 
 ; BoxKeys: SETTINGS.INI's file box keys (the text in TEXT, as module 121
-; reads its own: InText, letters in any case): "boxsort=off" ([system]):
-; boxSortOff = $80, the lists in read order; else sorted.
+; reads its own: InText, letters in any case), into boxOpts:
+; "boxsort=off" ([system]) bit 7, the lists in read order (else sorted);
+; "boxrows=5" bit 6, GEOS 2.0's 5-row box (else the taller one).
 BoxKeys:
         lda #0
-        sta boxSortOff
-        ldx #<sortKey
-        ldy #>sortKey
-        jsr InText
-        bcc @end
+        sta boxOpts
+        ldx #sortKey - sortKey
+        jsr Has
+        bcc @rows
         lda #$80
-        sta boxSortOff
+        sta boxOpts
+@rows:  ldx #rowsKey - sortKey
+        jsr Has
+        bcc @end
+        lda boxOpts
+        ora #$40
+        sta boxOpts
 @end:   rts
 
+; Has: C set when the key at sortKey + X is in the INI text. The key is
+; copied to the overlay scratch first: InText runs in module 121, which
+; then fills the slot, so a pointer into this module would find module
+; 121's bytes there (boxsort= was never found on the U64 until
+; 2026-12-16). Destroys A, X, Y, r1, r2.
+Has:    ldy #0
+@copy:  lda sortKey,x
+        sta KEY_AT,y
+        beq @call
+        inx
+        iny
+        bne @copy
+@call:  ldx #<KEY_AT
+        ldy #>KEY_AT
+        ; (falls into InText)
 InText:                         ; (module 121, mount.s: C set when the key
         jsr OvlCall             ; at X/Y is in the INI text)
         .byte 121, 6
 
+KEY_AT          = $9F70         ; the overlay scratch (overlay.s: loads
+                                ; leave it alone; nothing else uses it
+                                ; during the cold start's key reading)
 sortKey:        .byte "BOXSORT=OFF", 0
+rowsKey:        .byte "BOXROWS=5", 0
+
+; --- Modules 158-160: the taller box ------------------------------------
+
+; The taller box (#62, the user's decision 2026-12-16; FILEBOX.md "The
+; taller box"): a dialog with a file list is drawn 56 pixels taller, the
+; list 8 names and an info line (the selected file's size and date)
+; instead of GEOS 2.0's 5 names. The program's items keep their places;
+; the list's bottom strip (the drive letters, the arrows) moves down with
+; the box's bottom. The screen under the grown part is saved to REU bank
+; 17 first and put back after the program's own recovery, which covers
+; only the dialog it declared. Module 158 decides and measures, 159
+; saves and restores the strip, 160 draws the info line; the strip's
+; block (rows, cards, stamp) passes from 158 to 159 through bank 17
+; (tallblk.inc). Own design and code.
+
+        .segment "OVL158"
+.scope M158
+
+        jmp Plan                ; entry 0 (module 11, at the dialog's drawing)
+
+; Plan (DoDlgBox, before the box is drawn; DBoxDesc is the dialog's
+; table): dbGrow = GF_GROW and the strip saved when the table has one
+; file list, nothing of the program's lies left of the list's right edge
+; and below its fifth row (it would be covered), the grown box with its
+; shadow ends above line 200, and boxrows=5 is not set. Else dbGrow = 0
+; (GEOS 2.0's box). Destroys A, X, Y, r0-r4.
+Plan:   lda #0
+        sta dbGrow
+        bit boxOpts             ; (bit 6: boxrows=5)
+        bvs @end
+        lda #0
+        sta pPass
+        sta pFound
+        jsr Walk                ; pass 0: the list's place
+        lda pFound
+        cmp #1
+        bne @end                ; (none, or two)
+        clc                     ; the limits: x < list x + 124, y >= list
+        lda pX                  ; y + 5 rows
+        adc #124
+        sta pXL
+        lda #0
+        adc #0
+        sta pXH
+        clc
+        lda pY
+        adc #GF_ROWS * GF_ROW
+        bcs @fits               ; (nothing can be below)
+        sta pYL
+        inc pPass
+        jsr Walk                ; pass 1: an item in the way?
+        bcs @end
+@fits:  lda #0
+        jsr DlgRect
+        lda r2H                 ; the bottom + 56 + the shadow's 8 < 200
+        cmp #200 - GF_GROW - 8
+        bcs @end
+        lda #GF_GROW
+        sta dbGrow
+        jmp Save
+@end:   rts
+
+; Walk: through the dialog's commands (as DoDlgBox: from byte 1 or 7,
+; MegaPatch 3's flagged DBGETFILES taken as one). Pass 0: pFound counts
+; the lists, pX/pY the last one's place. Pass 1: C set when an item with
+; a place (an icon, a text, a string input, a list) starts left of pXL/
+; pXH and at or below pYL.
+Walk:   ldy #0
+        lda (DBoxDesc),y
+        asl a
+        ldy #7
+        bcc @next
+        ldy #1
+@next:  lda (DBoxDesc),y
+        beq @done
+        cmp #DB_USR_ROUT + 1
+        bcc @cmd
+        and #$3F
+        cmp #DBGETFILES
+        bne @done
+@cmd:   tax
+        iny                     ; Y = its first data byte
+        lda pPass
+        bne @check
+        cpx #DBGETFILES
+        bne @skip
+        inc pFound
+        lda (DBoxDesc),y
+        sta pX
+        iny
+        lda (DBoxDesc),y
+        sta pY
+        dey
+        jmp @skip
+@check: lda posKind-1,x         ; 0: no place, 1: x in cards, 2: pixels
+        beq @skip
+        sty pIdx
+        lsr a                   ; (C set: cards)
+        lda #0
+        sta pTH
+        lda (DBoxDesc),y
+        bcc @pix
+        asl a                   ; cards * 8
+        rol pTH
+        asl a
+        rol pTH
+        asl a
+        rol pTH
+@pix:   sta pTL
+        iny
+        lda (DBoxDesc),y        ; its y
+        ldy pIdx
+        cmp pYL
+        bcc @skip               ; (above the limit)
+        lda pTL                 ; x < the limit: in the way
+        cmp pXL
+        lda pTH
+        sbc pXH
+        bcs @skip
+        sec                     ; (in the way)
+        rts
+@skip:  tya
+        clc
+        adc cmdLen-1,x
+        tay
+        jmp @next
+@done:  clc
+        rts
+
+; Save: the strip's card rows and cards (the box's bottom + 1 to the
+; grown shadow's bottom, its left to the shadow's right) and a new stamp
+; into the block, the block to bank 17 (GF_SGEN - 4); module 159 then
+; copies the rows (TallSave). Destroys A, X, Y, r0-r4.
+Save:   jsr Block
+        ldy #$91                ; (the old stamp)
+        jsr SysRAMOp
+        lda #0
+        jsr DlgRect
+        lda r2H                 ; rows: (bottom + 1) / 8 ...
+        clc
+        adc #1
+        lsr a
+        lsr a
+        lsr a
+        sta gRow0
+        lda r2H                 ; ... to (bottom + 64) / 8
+        clc
+        adc #GF_GROW + 8
+        lsr a
+        lsr a
+        lsr a
+        sec
+        sbc gRow0
+        sta gRows
+        inc gRows
+        lda r3H                 ; cards: left / 8 ...
+        lsr a
+        lda r3L
+        ror a
+        lsr a
+        lsr a
+        sta gCard0
+        clc                     ; ... to (right + 8) / 8, at most 39
+        lda r4L
+        adc #8
+        sta pTL
+        lda r4H
+        adc #0
+        lsr a
+        lda pTL
+        ror a
+        lsr a
+        lsr a
+        cmp #40
+        bcc :+
+        lda #39
+:       sec
+        sbc gCard0
+        sta gCards
+        inc gCards
+        inc gStamp              ; a new stamp, never 0
+        bne :+
+        inc gStamp
+:       lda gStamp
+        sta sStamp
+        jsr Block
+        ldy #$90
+        jmp SysRAMOp
+
+        .include "tallblk.inc"
+
+posKind:                        ; commands 1-19: 0 no place, 1 x in cards,
+        .byte 1, 1, 1, 1, 1, 1  ; 2 x in pixels (HG2G chapter 8)
+        .byte 0, 0, 0, 0
+        .byte 2, 2, 2, 0, 0
+        .byte 2, 0, 1, 0
+cmdLen:                         ; commands 1-19: their data bytes
+        .byte 2, 2, 2, 2, 2, 2
+        .byte 0, 0, 0, 0
+        .byte 4, 3, 4, 0, 2
+        .byte 2, 2, 4, 2
+        .assert * - cmdLen = DB_USR_ROUT, error, "module 158: a length per command"
+; The strip's block (with bank 17's, one transfer: tallblk.inc's order)
+gRow0:  .byte 0
+gRows:  .byte 0
+gCard0: .byte 0
+gCards: .byte 0
+gStamp: .byte 0
+pPass:  .byte 0                 ; Plan, Walk, Save: their work
+pFound: .byte 0
+pX:     .byte 0
+pY:     .byte 0
+pXL:    .byte 0
+pXH:    .byte 0
+pYL:    .byte 0
+pIdx:   .byte 0
+pTL:    .byte 0
+pTH:    .byte 0
+
+.endscope
+
+        .segment "OVL159"
+.scope M159
+
+        jmp SaveRows            ; entry 0 (module 11, after Plan)
+        jmp Strip               ; entry 3 (module 11, after the recovery)
+
+; SaveRows (after module 158's Plan, before the box is drawn): when the
+; dialog grows, the strip's rows (the block from bank 17) to GF_STRIP.
+; Destroys A, X, Y, r0-r3L.
+SaveRows:
+        lda dbGrow
+        beq @end
+        jsr Block
+        ldy #$91
+        jsr SysRAMOp
+        ldy #$90
+        jmp Rows
+@end:   rts
+
+; Strip (RstrFrmDialogue, after the dialog's own area is recovered; only
+; when dbGrow): the strip back from bank 17; when another dialog (another task's) saved
+; its own there meanwhile, the strip's area recovered as the dialog's
+; (RecoverVector, or pattern 0). Destroys A, X, Y, r0-r4.
+Strip:  jsr Block
+        ldy #$91
+        jsr SysRAMOp
+        lda gStamp
+        cmp sStamp
+        bne @other
+        ldy #$91
+        jmp Rows
+@other: lda gRow0               ; r2: the card rows' lines
+        asl a
+        asl a
+        asl a
+        sta r2L
+        clc
+        lda gRow0
+        adc gRows
+        asl a
+        asl a
+        asl a
+        sec
+        sbc #1
+        sta r2H
+        lda gCard0              ; r3/r4: the cards' columns
+        jsr Card8
+        sta r3L
+        stx r3H
+        clc
+        lda gCard0
+        adc gCards
+        jsr Card8
+        sec
+        sbc #1
+        sta r4L
+        txa
+        sbc #0
+        sta r4H
+        lda RecoverVector
+        ora RecoverVector+1
+        bne @vector
+        lda #0
+        jsr SetPattern
+        jmp Rectangle
+@vector:
+        jmp (RecoverVector)
+
+; Card8: A = a card -> A/X = its x (A * 8).
+Card8:  ldx #0
+        stx pTH
+        asl a
+        rol pTH
+        asl a
+        rol pTH
+        asl a
+        rol pTH
+        ldx pTH
+        rts
+
+; Rows: Y = the REU command ($90 stash, $91 fetch): each card row of the
+; strip ($A000 + row * 320 + card * 8, cards * 8 bytes) to or from
+; GF_STRIP on. Destroys A, X, Y, r0-r3L.
+Rows:   sty pOp
+        lda #<GF_STRIP
+        sta pXL                 ; (the REU address)
+        lda #>GF_STRIP
+        sta pXH
+        lda gCards              ; the length: cards * 8
+        jsr Card8
+        sta pLenL
+        stx pLenH
+        lda #0
+        sta pIdx
+@row:   lda pIdx
+        cmp gRows
+        beq @end
+        clc
+        adc gRow0               ; r0 = row * 64 + row * 256 + $A000
+        sta r0L
+        sta pTL
+        lda #0
+        sta r0H
+        ldx #6
+@x64:   asl r0L
+        rol r0H
+        dex
+        bne @x64
+        clc
+        lda r0H
+        adc pTL
+        adc #>SCREEN_BASE
+        sta r0H
+        lda gCard0              ; + card * 8
+        jsr Card8
+        clc
+        adc r0L
+        sta r0L
+        txa
+        adc r0H
+        sta r0H
+        lda pXL
+        sta r1L
+        lda pXH
+        sta r1H
+        lda pLenL
+        sta r2L
+        lda pLenH
+        sta r2H
+        lda #GF_BANK
+        sta r3L
+        ldy pOp
+        jsr SysRAMOp
+        clc                     ; the next row's REU address
+        lda pXL
+        adc pLenL
+        sta pXL
+        lda pXH
+        adc pLenH
+        sta pXH
+        inc pIdx
+        bne @row
+@end:   rts
+
+        .include "tallblk.inc"
+
+; The strip's block (with bank 17's, one transfer: tallblk.inc's order)
+gRow0:  .byte 0
+gRows:  .byte 0
+gCard0: .byte 0
+gCards: .byte 0
+gStamp: .byte 0
+pXL:    .byte 0                 ; Rows: the REU address, the length
+pXH:    .byte 0
+pIdx:   .byte 0
+pTL:    .byte 0
+pTH:    .byte 0
+pOp:    .byte 0
+pLenL:  .byte 0
+pLenH:  .byte 0
+.endscope
+
+        .segment "OVL160"
+.scope M160
+
+        jmp Info                ; entry 0 (GfCopy, the taller box only)
+
+; Info (GfCopy, the taller box): the info line below the 8 names: a
+; file's size ("n blocks") on the left and its date ("12 Nov 26") on the
+; right edge, measured; "folder" for a folder; nothing for "..", for an
+; empty list and for names without a directory entry (FindFTypes').
+; Destroys A, X, Y, r0-r11.
+Info:   lda #0
+        jsr SetPattern
+        lda #GF_TALL_ROWS
+        jsr GfRowRect
+        jsr Rectangle
+        lda gfFound
+        ora gfFound+1
+        beq @end
+        lda gfSel
+        ldx gfSel+1
+        jsr GfFetch
+        lda gfEnt + E_KIND
+        beq @file
+        cmp #K_DIR
+        bne @end
+        lda #<wFolder
+        ldx #>wFolder
+        jmp Left
+@file:  lda gfEnt + E_SIZE
+        ora gfEnt + E_SIZE + 1
+        beq Date
+        jsr Pos
+        lda gfEnt + E_SIZE
+        sta r0L
+        lda gfEnt + E_SIZE + 1
+        sta r0H
+        lda #SET_LEFTJUST | SET_SUPRESS
+        jsr PutDecimal
+        lda gfEnt + E_SIZE + 1  ; " block" for 1, else " blocks"
+        bne @pl
+        lda gfEnt + E_SIZE
+        cmp #1
+        bne @pl
+        lda #<wBlock
+        ldx #>wBlock
+        bne @put
+@pl:    lda #<wBlocks
+        ldx #>wBlocks
+@put:   sta r0L
+        stx r0H
+        jsr PutString
+        jmp Date
+@end:   rts
+
+; Left: the text at A/X at the info line's left.
+Left:   sta r0L
+        stx r0H
+        jsr Pos
+        jmp PutString
+
+; Pos: r11 = the info line's left + 2, r1H = its baseline. Keeps r0.
+Pos:    lda r0L
+        pha
+        lda r0H
+        pha
+        lda #GF_TALL_ROWS
+        jsr GfRowRect
+        clc
+        lda r3L
+        adc #2
+        sta r11L
+        lda r3H
+        adc #0
+        sta r11H
+        lda r2L
+        clc
+        adc #9
+        sta r1H
+        pla
+        sta r0H
+        pla
+        sta r0L
+        rts
+
+; Date: "12 Nov 26" (day, month, year; as the desktop's list) in
+; infoBuf, drawn with its right end 2 pixels inside the row. Only for a
+; month 1-12.
+Date:   ldx gfEnt + E_DATE + 1
+        dex
+        cpx #12
+        bcc :+
+        rts
+:       stx pTL                 ; (month - 1)
+        ldy #0
+        lda gfEnt + E_DATE + 2  ; the day, without a leading zero
+        jsr Digits
+        lda #' '
+        sta infoBuf,y
+        iny
+        lda pTL                 ; the month's 3 letters
+        asl a
+        adc pTL
+        tax
+        lda #3
+        sta pTH
+@mon:   lda months,x
+        sta infoBuf,y
+        inx
+        iny
+        dec pTH
+        bne @mon
+        lda #' '
+        sta infoBuf,y
+        iny
+        lda gfEnt + E_DATE      ; the year, two digits
+@y100:  cmp #100
+        bcc :+
+        sbc #100
+        bcs @y100
+:       cmp #10
+        bcs :+
+        pha
+        lda #'0'
+        sta infoBuf,y
+        iny
+        pla
+:       jsr Digits
+        lda #0
+        sta infoBuf,y
+        lda #0                  ; its width
+        sta pTH
+        tay
+@w:     lda infoBuf,y
+        beq @x
+        sty pIdx
+        jsr GetCharWidth
+        ldy pIdx
+        clc
+        adc pTH
+        sta pTH
+        iny
+        bne @w
+@x:     jsr Pos                 ; r11 = the row's right - 2 - width
+        sec
+        lda r4L
+        sbc #2
+        sta r11L
+        lda r4H
+        sbc #0
+        sta r11H
+        sec
+        lda r11L
+        sbc pTH
+        sta r11L
+        bcs :+
+        dec r11H
+:       lda #<infoBuf
+        sta r0L
+        lda #>infoBuf
+        sta r0H
+        jmp PutString
+@end:   rts
+
+; Digits: A (0-99) as one or two digits into infoBuf from Y on.
+Digits: ldx #0
+@tens:  cmp #10
+        bcc @one
+        sbc #10
+        inx
+        bne @tens
+@one:   pha
+        txa
+        beq :+
+        ora #'0'
+        sta infoBuf,y
+        iny
+:       pla
+        ora #'0'
+        sta infoBuf,y
+        iny
+        rts
+
+months: .byte "JanFebMarAprMayJunJulAugSepOctNovDec"
+wFolder:        .byte "folder", 0
+wBlock:         .byte " block", 0
+wBlocks:        .byte " blocks", 0
+
+pIdx:   .byte 0                 ; Date: its work
+pTL:    .byte 0
+pTH:    .byte 0
+.endscope
+
+; --- Module 161: the list's arrows (OvGfArrow, Step, Last) ---------------
+
+        .segment "OVL161"
+.scope M161
+
+        jmp OvGfArrow           ; entry 0 (GfArrow, from module 155's press)
+
+; OvGfArrow (a press in the list's bottom strip, from module 155): C clear
+; when it is not on the arrows (none drawn, or beside them). Else the
+; part under the pointer (the top, a page up, a row up, a row down, a
+; page down, the end; a page is the rows shown) is
+; inverted while it works, only that part (the arrows were one icon
+; until 2026-12-16, which the kernal flashed whole); up and down again
+; while the button is held (after 20 frames, then every 3: frames, so
+; turbo does not change it). The selection stays in view. C set.
+OvGfArrow:
+        lda gfArrows
+        beq @no
+        jsr Left                ; r0 = the arrows' left, r2H = the box's bottom
+        sec                     ; y: bottom - 14 to bottom - 3
+        lda r2H
+        sbc #14
+        cmp mouseYPos
+        beq :+
+        bcs @no
+:       lda r2H
+        sbc #3                  ; (C set: no borrow above)
+        cmp mouseYPos
+        bcc @no
+        sec                     ; x: the left to + 59
+        lda mouseXPos
+        sbc r0L
+        tax
+        lda mouseXPos+1
+        sbc r0H
+        bne @no
+        txa
+        cmp #ARROW_PART * ARROW_PARTS
+        bcs @no
+        ldx #$FF
+@part:  inx
+        sec
+        sbc #ARROW_PART
+        bcs @part
+        stx gfHold
+        jsr Fresh
+        jsr Invert
+        jsr Hold
+        jsr Invert
+        sec
+        rts
+@no:    clc
+        rts
+
+; Hold: the part's move, repeated while the button is held (all but the
+; top and the end).
+Hold:   jsr Step
+        lda gfHold              ; top and end: once
+        beq @end
+        cmp #ARROW_PARTS - 1
+        beq @end
+        lda frameCount
+        clc
+        adc #20
+        sta gfRow               ; (the next step's frame)
+@wait:  lda mouseData           ; released: done
+        bmi @end
+        lda frameCount
+        cmp gfRow
+        bne @wait
+        jsr Step
+        lda frameCount
+        clc
+        adc #3
+        sta gfRow
+        jmp @wait
+@end:   rts
+
+; Left: r0 = the arrows' left x ((the box's left / 8 + ARROW_CARD) * 8),
+; r2-r4 the box (GfBoxRect).
+Left:   jsr GfBoxRect
+        lda r3H
+        lsr
+        lda r3L
+        ror
+        lsr
+        lsr
+        clc
+        adc #ARROW_CARD
+        sta r0L
+        lda #0
+        asl r0L
+        rol
+        asl r0L
+        rol
+        asl r0L
+        rol
+        sta r0H
+        rts
+
+; Invert: the inside of part gfHold of the arrows inverted (9 x 10, its
+; frame left as it is).
+Invert: jsr Left
+        sec
+        lda r2H
+        sbc #13
+        sta r2L
+        sec
+        lda r2H
+        sbc #4
+        sta r2H
+        ldx gfHold
+        lda #0
+@m:     dex
+        bmi @x
+        clc
+        adc #ARROW_PART
+        bne @m                  ; (always)
+@x:     sec                     ; (+ 1: inside the part's left line)
+        adc r0L
+        sta r3L
+        lda r0H
+        adc #0
+        sta r3H
+        clc
+        lda r3L
+        adc #ARROW_PART - 2
+        sta r4L
+        lda r3H
+        adc #0
+        sta r4H
+        jmp InvertRectangle
+
+; Step: the move of part gfHold (0 top, 1 page up, 2 up, 3 down, 4 page
+; down, 5 end), the rows drawn again when the window moved.
+Step:   lda gfHold
+        beq @top
+        cmp #2
+        beq @up
+        cmp #3
+        beq @down
+        cmp #ARROW_PARTS - 1
+        bne @page
+        jsr Last                ; the end: gfFirst = found - rows, at least 0
+        jmp @keep
+@top:   lda #0
+        sta gfFirst
+        sta gfFirst+1
+        beq @keep
+@up:    jsr Up
+        jmp @keep
+@down:  jsr Down
+        jmp @keep
+@page:  lda gfRows              ; a page: as many rows as are shown
+@row:   pha
+        lda gfHold
+        cmp #1
+        bne @pd
+        jsr Up
+        jmp @next
+@pd:    jsr Down
+@next:  pla
+        sec
+        sbc #1
+        bne @row
+@keep:  lda gfSel+1             ; the selection into the window
+        cmp gfFirst+1
+        bne @lo
+        lda gfSel
+        cmp gfFirst
+@lo:    bcs @hi
+        lda gfFirst
+        sta gfSel
+        lda gfFirst+1
+        sta gfSel+1
+@hi:    clc                     ; gfN = gfFirst + rows - 1
+        lda gfRows
+        adc #$FF
+        clc
+        adc gfFirst
+        sta gfN
+        lda gfFirst+1
+        adc #0
+        sta gfN+1
+        cmp gfSel+1
+        bne @hc
+        lda gfN
+        cmp gfSel
+@hc:    bcs @draw
+        lda gfN
+        sta gfSel
+        lda gfN+1
+        sta gfSel+1
+@draw:  jsr GfCopy
+        jmp GfDraw
+
+; Up: gfFirst one row back, not below 0.
+Up:     lda gfFirst
+        ora gfFirst+1
+        beq @end
+        lda gfFirst
+        bne @dec
+        dec gfFirst+1
+@dec:   dec gfFirst
+@end:   rts
+
+; Down: gfFirst one row on, not past the row that shows the end (Last).
+Down:   jsr Last
+        lda gfFirst+1
+        cmp gfN+1
+        bne @cmp
+        lda gfFirst
+        cmp gfN
+@cmp:   bcs @end
+        inc gfFirst
+        bne @end
+        inc gfFirst+1
+@end:   rts
+
+; Last: gfN = gfFound - gfRows (the first row that shows the end), at
+; least 0; also into gfFirst when called for the end (Step's caller sets
+; it from gfN).
+Last:   sec
+        lda gfFound
+        sbc gfRows
+        sta gfN
+        lda gfFound+1
+        sbc #0
+        sta gfN+1
+        bcs @ok
+        lda #0
+        sta gfN
+        sta gfN+1
+@ok:    lda gfHold
+        cmp #ARROW_PARTS - 1
+        bne @end
+        lda gfN
+        sta gfFirst
+        lda gfN+1
+        sta gfFirst+1
+@end:   rts
+
+
+.endscope

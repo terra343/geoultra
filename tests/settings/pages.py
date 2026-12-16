@@ -7,8 +7,8 @@ SIDE_TOP, SIDE_ROW = 16, 16                 # (settings.inc)
 TAB_Y = 8                                   # (the title bar: y 1-14)
 # PAGE_* (settings.inc): 0 Theme, 1 Desktop, 2 System, 3 Time, 4 Drives,
 # 5 REU, 6 Pointer, 7 Start, 8 Printing, 9 Serials, 10 Compatibility,
-# 11 Language, 12 Tasks
-TABS = [[0, 1, 6], [2, 7, 3, 11], [4, 5, 12], [8], [10, 9]]   # per group, its pages
+# 11 Language, 12 Tasks, 13 File boxes
+TABS = [[0, 1, 6], [2, 7, 3, 11], [4, 5, 12], [8], [10, 9, 13]]   # per group, its pages
 
 
 def group_of(page):

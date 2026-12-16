@@ -30,7 +30,7 @@
         .export MountAll, SerialFromDisk, TurboInit, PointerInit
         .export serialSet, sdWalk, sdDrive
         .export startGush, turboOff, turboStep
-        .import turboWant, turboNow, OvlCall
+        .import turboWant, turboNow, OvlCall, boxOpts
 .ifdef BYPASS
         .import bypassOn        ; (the serial bypass module: BYPASS=1 only)
 .endif
@@ -1916,14 +1916,17 @@ hdrFields:      .byte 0, $20, $22, $24, $AB
 
         .include "fontblk.inc"
 
-; Keep (Load's end, the keys read and the fonts loaded or not): fontsOn
-; and guPrnFast to REU bank COLD_BANK at COLD_KEYS, where a resumed session finds
-; them (hibernate.s Resumed: its RAM brings the saved session's values;
-; a font installed before a restart would not be seen).
+; Keep (Load's end, the keys read and the fonts loaded or not): fontsOn,
+; guPrnFast and boxOpts to REU bank COLD_BANK at COLD_KEYS, where a resumed
+; session finds them (hibernate.s Resumed: its RAM brings the saved
+; session's values; a font installed before a restart would not be seen,
+; a file box setting changed before it not used).
 Keep:   lda fontsOn
         sta FV + 20
         lda guPrnFast
         sta FV + 21
+        lda boxOpts
+        sta FV + 22
         lda #<(FV + 20)
         sta reuC64
         lda #>(FV + 20)
@@ -1934,7 +1937,7 @@ Keep:   lda fontsOn
         sta reuAddr+1
         lda #COLD_BANK
         sta reuAddr+2
-        lda #2
+        lda #COLD_N
         sta reuLen
         lda #0
         sta reuLen+1

@@ -15,7 +15,7 @@
         .import PutChar, FrameRectangle, InvertRectangle, Rectangle
         .import SetPattern, IsMseInRegion
         .import gfLeft, gfTop, dbIndex, gfDrvOn
-        .import gfDrvPick
+        .import gfDrvPick, dbGrow
 
 LET_W           = 11            ; a letter's button
 LET_H           = 11
@@ -123,6 +123,8 @@ OvLetterPress:
 Box:    lda gfTop
         clc
         adc #LET_Y0
+        clc
+        adc dbGrow              ; (the taller box's strip: 56 lower)
         sta r2L
         clc
         adc #LET_H - 1

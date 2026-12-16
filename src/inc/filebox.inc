@@ -4,15 +4,24 @@
 .ifndef GF_BANK
 GF_BANK         = 17            ; REU bank 17, from $0000: the entries
 GF_ELEN         = 32            ; an entry
-GF_CAP          = 1800          ; entries at most
-GF_IDX          = GF_CAP * GF_ELEN ; $E100: the index, 2 bytes a place (an
-                                ; entry's number), up to [serials] at $F000
+GF_CAP          = 1700          ; entries at most (1800 until the taller
+                                ; box's strip took room, 2026-12-16)
+GF_IDX          = GF_CAP * GF_ELEN ; $D480: the index, 2 bytes a place (an
+                                ; entry's number)
+GF_STRIP        = $E200         ; the taller box's strip: the screen below
+                                ; a dialog grown for its list, card rows of
+                                ; up to 40 cards (module 158)
+GF_STRIP_MAX    = 40 * 8 * 9    ; 9 card rows at most (64 lines)
+GF_SGEN         = $EFFF         ; the strip's stamp: whose strip it is
 GF_GEN          = $F1EF         ; the generation byte (bank 17): between
                                 ; [serials]' table and SERIALS_REFUSED, so
                                 ; the cold start zeroes both in one stash
                                 ; (mount.s Keep); never 0 in use (NewGen)
 GF_ROW          = 14            ; a row's height
 GF_ROWS         = 5             ; rows (GEOS 2.0's box)
+GF_TALL_ROWS    = 8             ; the taller box's names (and the info line)
+GF_GROW         = 56            ; the taller box: 4 rows of 14 lower
+GF_BOX_H        = 88            ; the list's frame: 5 rows and the strip
 ; An entry: the row's text (17 bytes: "/" and 15 letters for a folder,
 ; ".." for the folder above, else the name; zero-ended), then:
 E_KIND          = 17            ; K_FILE, K_DIR, K_UP
@@ -23,6 +32,9 @@ E_HDR           = 26            ; a folder's header block (track, sector)
 K_FILE          = 0
 K_DIR           = 1
 K_UP            = 2
-        .assert GF_IDX + 2 * GF_CAP <= $F000, error, "filebox.inc: the index over [serials]"
+        .assert GF_IDX + 2 * GF_CAP <= GF_STRIP, error, "filebox.inc: the index over the strip"
+        .assert GF_STRIP + GF_STRIP_MAX <= GF_SGEN, error, "filebox.inc: the strip over its stamp"
+        .assert GF_SGEN < $F000, error, "filebox.inc: the stamp over [serials]"
+        .assert (GF_TALL_ROWS + 1) * GF_ROW = (GF_ROWS * GF_ROW) + GF_GROW, error, "filebox.inc: the taller box's rows"
         .assert E_HDR + 2 <= GF_ELEN, error, "filebox.inc: an entry's fields"
 .endif

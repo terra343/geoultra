@@ -22,7 +22,8 @@ SCRAP_TRACKS    = 2
 ; for programs as E is (reudrv.s Locate).
         .include "reumap.inc"
 FONT_BANK       = REU_FONTS     ; 8 banks (reumap.inc)
-COLD_BANK       = 17            ; fontsOn and guPrnFast as the cold start
+COLD_BANK       = 17            ; fontsOn, guPrnFast and boxOpts as the cold start
+COLD_N          = 3             ; (fontsOn, guPrnFast, boxOpts: in that order)
 COLD_KEYS       = $FF00         ; set them (mount.s module 122), for a
                                 ; resumed session (hibernate.s Resumed: its
                                 ; RAM holds the saved session's, older

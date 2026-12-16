@@ -257,6 +257,7 @@ backup=off           (no backup copy in BACKUP/ before an image's first write;
                       without the key: images up to 2 MB; backup=all: every image)
 diskfonts=hide       (programs' font lists: only the system fonts)
 boxsort=off          (programs' file boxes in the disk's order; sorted without it)
+boxrows=5            (programs' file boxes with GEOS 2.0's 5 names; 8 and an info line without it)
 autoexec=/a/CONFIGURE (one line per auto-exec program, in order)
 reu=6                (the area for programs' REU and the print queue, MB: 4-8; default 6)
 legacy=1024          (each task's own REU, KB: 512-4096; default 512)

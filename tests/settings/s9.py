@@ -7,7 +7,9 @@ bypass switched on: the disclaimer (OK), protection=bypass; add: the
 class and the number asked (geoWrite, 4321): [serials] geoWrite=4321
 and its line in the list; the line selected and removed: gone; from
 disk: drive A's GEOS 2.0 boot disk (GEOS_ORACLE: GEOBOOT, serial 58B5)
-found, the class asked (geoCalc): geoCalc=58B5. Screens:
+found, the class asked (geoCalc): geoCalc=58B5. The File boxes page
+(#62): 5 names: boxrows=5, as on disk: boxsort=off, the first options
+again: neither key. Screens:
 build/harness/gush/settings-s9*.png.
 Usage: tests/settings/s9.py
 """
@@ -24,6 +26,7 @@ from vicemon import RESP_CHECKPOINT  # noqa: E402
 PAGE_PRINT = 8
 PAGE_SERIALS = 9
 PAGE_COMPAT = 10                        # (the bypass row since 2026-12-10)
+PAGE_BOXES = 13                         # (pdesk.s, #62: 2026-12-16)
 Y0, DY = 16 + 20, 14            # (pser.s: the rows' baselines)
 COL2, COL3 = 196, 240
 LIST_X, LIST_TOP = 92, 16 + 20 + 3 * 14 + 4 + 3
@@ -139,6 +142,20 @@ def main():
         check("install mode: not in SETTINGS.INI", settings_text(), before)
         press(172 + 3, 16 + 20 + 3 * 20 - 3, t=3)           # off again
         check("install mode off", v.mem_get(inst, inst)[0], 0)
+        goto(press, lambda a: v.mem_get(a, a)[0], s, PAGE_BOXES, t=4)    # File boxes
+        check("the File boxes page (Programs' third tab)", v.mem_get(s["page"], s["page"])[0], PAGE_BOXES)
+        g.png("settings-s9-boxes")
+        box_y = 16 + 20                                     # (pdesk.s: Y0, DY 18)
+        press(200 + 3, box_y - 3, t=3)                      # 5 names
+        check("file boxes: 5 names (boxrows=5)", b"boxrows=5\r\n" in settings_text(), True)
+        press(200 + 3, box_y + 18 - 3, t=3)                 # as on disk
+        check("file boxes: as on disk (boxsort=off)", b"boxsort=off\r\n" in settings_text(), True)
+        g.png("settings-s9-boxes-set")
+        press(130 + 3, box_y - 3, t=3)                      # the defaults: no keys
+        press(130 + 3, box_y + 18 - 3, t=3)
+        txt = settings_text()
+        check("file boxes: 8 names, by name (no keys)", (b"boxrows=" in txt, b"boxsort=" in txt),
+              (False, False))
         goto(press, lambda a: v.mem_get(a, a)[0], s, PAGE_SERIALS, t=6)  # (Serials again)
         press(BTN_X + 10, LIST_TOP + 9, t=3)                # add: the class, the number
         g.png("settings-s9-add1")

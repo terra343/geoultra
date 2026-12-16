@@ -14,7 +14,7 @@
         .import OvlInit, DeskDraw, DeskPress, PtrDraw, PtrPress, SysDraw, SysPress
         .import TimeDraw, TimePress, ThemeDraw, ThemePress, ThemeAsk, ReuDraw, ReuPress
         .import DriveDraw, DrivePress, StartDraw, StartPress, PrintDraw, PrintPress
-        .import SerDraw, SerPress, SerFor, CompatDraw, CompatPress, LangDraw, LangPress
+        .import SerDraw, SerPress, SerFor, CompatDraw, CompatPress, LangDraw, LangPress, BoxDraw, BoxPress
         .import TasksDraw, TasksPress
         .import TextWidth
         .export FileEngine, dirty, NoRoom, Write, UseSettings, UseTheme, themeDirty
@@ -713,31 +713,31 @@ SIDE_BASE       = 11            ; a page name's baseline below its row top
 ; Each page's drawing and click routines (stubs into its overlay, ovl.s),
 ; in PAGE_* order.
 DrawLo:         .byte <ThemeDraw, <DeskDraw, <SysDraw, <TimeDraw, <DriveDraw, <ReuDraw
-                .byte <PtrDraw, <StartDraw, <PrintDraw, <SerDraw, <CompatDraw, <LangDraw, <TasksDraw
+                .byte <PtrDraw, <StartDraw, <PrintDraw, <SerDraw, <CompatDraw, <LangDraw, <TasksDraw, <BoxDraw
 DrawHi:         .byte >ThemeDraw, >DeskDraw, >SysDraw, >TimeDraw, >DriveDraw, >ReuDraw
-                .byte >PtrDraw, >StartDraw, >PrintDraw, >SerDraw, >CompatDraw, >LangDraw, >TasksDraw
+                .byte >PtrDraw, >StartDraw, >PrintDraw, >SerDraw, >CompatDraw, >LangDraw, >TasksDraw, >BoxDraw
 PressLo:        .byte <ThemePress, <DeskPress, <SysPress, <TimePress, <DrivePress, <ReuPress
-                .byte <PtrPress, <StartPress, <PrintPress, <SerPress, <CompatPress, <LangPress, <TasksPress
+                .byte <PtrPress, <StartPress, <PrintPress, <SerPress, <CompatPress, <LangPress, <TasksPress, <BoxPress
 PressHi:        .byte >ThemePress, >DeskPress, >SysPress, >TimePress, >DrivePress, >ReuPress
-                .byte >PtrPress, >StartPress, >PrintPress, >SerPress, >CompatPress, >LangPress, >TasksPress
+                .byte >PtrPress, >StartPress, >PrintPress, >SerPress, >CompatPress, >LangPress, >TasksPress, >BoxPress
         .assert * - PressHi = PAGES_N, error, "a press routine per page"
 
 ; The groups (the side list) and their pages (the tabs), the user's
 ; grouping of 2026-12-10: Look (Theme, Desktop, Pointer), System (System,
 ; Start, Time, Language), Storage (Drives, REU, Tasks: 2026-12-13),
 ; Printing, Programs
-; (Compatibility, Serials).
+; (Compatibility, Serials, File boxes: 2026-12-16).
 GroupLo:        .byte <G0, <G1, <G2, <G3, <G4
 GroupHi:        .byte >G0, >G1, >G2, >G3, >G4
 GroupFirst:     .byte 0, 3, 7, 10, 11           ; (into TabPages)
-GroupCount:     .byte 3, 4, 3, 1, 2
+GroupCount:     .byte 3, 4, 3, 1, 3
 TabPages:       .byte PAGE_THEME, PAGE_DESKTOP, PAGE_POINTER
                 .byte PAGE_SYSTEM, PAGE_START, PAGE_TIME, PAGE_LANG
                 .byte PAGE_DRIVES, PAGE_REU, PAGE_TASKS
                 .byte PAGE_PRINT
-                .byte PAGE_COMPAT, PAGE_SERIALS
+                .byte PAGE_COMPAT, PAGE_SERIALS, PAGE_BOXES
         .assert * - TabPages = PAGES_N, error, "every page in a group"
-PageGroup:      .byte 0, 0, 1, 1, 2, 2, 0, 1, 3, 4, 4, 1, 2 ; (PAGE_* order)
+PageGroup:      .byte 0, 0, 1, 1, 2, 2, 0, 1, 3, 4, 4, 1, 2, 4 ; (PAGE_* order)
         .assert * - PageGroup = PAGES_N, error, "a group per page"
         .assert GroupLo + GROUPS_N = GroupHi, error, "a name per group"
 G0:             .byte "Look", 0
@@ -746,8 +746,8 @@ G2:             .byte "Storage", 0
 G3:             .byte "Printing", 0
 G4:             .byte "Programs", 0
 
-NameLo:         .byte <N0, <N1, <N2, <N3, <N4, <N5, <N6, <N7, <N8, <N9, <N10, <N11, <N12
-NameHi:         .byte >N0, >N1, >N2, >N3, >N4, >N5, >N6, >N7, >N8, >N9, >N10, >N11, >N12
+NameLo:         .byte <N0, <N1, <N2, <N3, <N4, <N5, <N6, <N7, <N8, <N9, <N10, <N11, <N12, <N13
+NameHi:         .byte >N0, >N1, >N2, >N3, >N4, >N5, >N6, >N7, >N8, >N9, >N10, >N11, >N12, >N13
 N0:             .byte "Theme", 0
 N1:             .byte "Desktop", 0
 N2:             .byte "System", 0
@@ -761,6 +761,7 @@ N9:             .byte "Serials", 0
 N10:            .byte "Compatibility", 0
 N11:            .byte "Language", 0
 N12:            .byte "Tasks", 0
+N13:            .byte "File boxes", 0
 IniName:        .byte "SETTINGS.INI", 0
 TmpName:        .byte "SETTINGS.TMP", 0
 

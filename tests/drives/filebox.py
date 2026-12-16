@@ -1,17 +1,22 @@
 #!/usr/bin/env python3
 """Programs' file boxes with more than 15 names, in VICE (issue #62;
-docs/design/FILEBOX.md, stage 1; src/kernal/filebox.s).
+docs/design/FILEBOX.md, stages 1-3; src/kernal/filebox.s).
 
 Drive B: a D81 with gush and 40 plain SEQ files (GEOS type 0, written
 F40 first down to F01: the box sorts them, F01 on top).
 A DBGETFILES box for type 0 is opened from appMain (DoDlgBox runs
 MainLoop until the box closes). Checked: all 40 names in the list
 (GEOS 2.0 stopped at 15), the first five rows and fileTrScTab's 15
-names; the arrows' four parts (top, up, down, the end) move the window,
+names; the arrows' six parts (top, page up, up, down, page down, the
+end) move the window,
 the selection kept in view; held down, the down part repeats; a click
 on a row selects its name into the caller's buffer; Cancel closes. Then
 a box for applications (FindFTypes' list copied in): gush; with
-boxSortOff set (boxsort=off), the directory's order: F40 on top.
+boxOpts bit 7 (boxsort=off), the directory's order: F40 on top.
+The taller box (stage 3): 8 rows and the info line ("1 block": the
+files have no date), the screen under the dialog the same after Cancel
+as before it; with boxOpts bit 6 (boxrows=5) and with a text below the
+list's fifth row, GEOS 2.0's 5 rows.
 Screens: build/harness/gush/filebox-N.png.
 Usage: tests/drives/filebox.py
 """
@@ -30,8 +35,11 @@ TABLE, BUF, DONE, STUB = 0x03A0, 0x03C0, 0x03FF, 0x0340
 FILE_TAB = 0x8300
 APP_MAIN = 0x849B
 BOX_LEFT, BOX_TOP = 64 + 4, 32 + 4                   # DEF_DB_POS + the offsets
-ICON_X = (BOX_LEFT // 8 + 9) * 8                      # filebox.s ARROW_CARD
-ICON_Y = BOX_TOP + 88 - 14 + 5
+ICON_X = (BOX_LEFT // 8 + 7) * 8                      # filebox.s ARROW_CARD
+PART = lambda i: ICON_X + 10 * i + 5                  # the middle of part i (10 px)
+GROW = 56                                             # filebox.inc GF_GROW
+ICON_Y = BOX_TOP + 88 + GROW - 14 + 5                 # the taller box's strip
+ROWS = 8
 
 
 def main():
@@ -56,6 +64,24 @@ def main():
     def tab():
         data = v.mem_get(FILE_TAB, FILE_TAB + 15 * 17 - 1)
         return [bytes(data[i * 17:(i + 1) * 17]).split(b"\0")[0].decode("latin1") for i in range(15)]
+
+    def screen():
+        """The bitmap under the default dialog and its grown shadow:
+        lines 32-199, cards 8-33."""
+        out = []
+        for row in range(4, 25):
+            a = 0xA000 + row * 320 + 8 * 8
+            out.append(bytes(v.mem_get(a, a + 26 * 8 - 1)))
+        return out
+
+    def info_ink():
+        """Ink in the info line's left part (lines BOX_TOP + 113-125)."""
+        ink = 0
+        for y in range(BOX_TOP + 113, BOX_TOP + 126):
+            for cx in range(BOX_LEFT // 8, BOX_LEFT // 8 + 7):
+                ink |= v.mem_get(0xA000 + (y // 8) * 320 + cx * 8 + (y & 7),
+                                 0xA000 + (y // 8) * 320 + cx * 8 + (y & 7))[0]
+        return ink != 0
 
     def name():
         return bytes(v.mem_get(BUF, BUF + 16)).split(b"\0")[0].decode("latin1")
@@ -104,28 +130,43 @@ def main():
         v.mem_set(BUF, bytes(17))
         v.mem_set(DONE, b"\x00")
         v.mem_set(STUB, bytes(code))
+        v.ping()
+        before = screen()
         v.mem_set(APP_MAIN, bytes([STUB & 0xFF, STUB >> 8]))
         v.resume()
         time.sleep(4)
         v.ping()
         g.png("filebox-1")
+        check("the taller box: 8 rows, the dialog 56 lower",
+              (v.mem_get(kern["gfRows"], kern["gfRows"])[0],
+               v.mem_get(kern["dbGrow"], kern["dbGrow"])[0]), (ROWS, GROW))
+        check("the info line drawn (the selected file's size)", info_ink(), True)
         check("all %d names listed (GEOS 2.0: 15)" % FILES, word("gfFound"), FILES)
         check("fileTrScTab: the 15 names from the first row", tab(), names[:15])
         check("the first name selected, in the caller's buffer",
               (word("gfSel"), name()), (0, "F01"))
-        press(ICON_X + 18 + 12, ICON_Y, arrow=True)                 # down
+        press(PART(3), ICON_Y, arrow=True)                          # down
         check("down: one row on", word("gfFirst"), 1)
         check("the selection kept in view", word("gfSel"), 1)
         check("fileTrScTab follows the window", tab()[:3], names[1:4])
-        press(ICON_X + 42, ICON_Y, arrow=True)                      # the end
+        press(PART(5), ICON_Y, arrow=True)                          # the end
         g.png("filebox-2")
-        check("the end: the last five names", (word("gfFirst"), tab()[:5]), (FILES - 5, names[-5:]))
-        check("the selection in the last rows' window", word("gfSel"), FILES - 5)
-        press(ICON_X + 18, ICON_Y, arrow=True)                      # up
-        check("up: one row back", word("gfFirst"), FILES - 6)
-        press(ICON_X + 6, ICON_Y, arrow=True)                       # top
+        check("the end: the last eight names", (word("gfFirst"), tab()[:ROWS]),
+              (FILES - ROWS, names[-ROWS:]))
+        check("the selection in the last rows' window", word("gfSel"), FILES - ROWS)
+        press(PART(2), ICON_Y, arrow=True)                          # up
+        check("up: one row back", word("gfFirst"), FILES - ROWS - 1)
+        press(PART(4), ICON_Y, arrow=True)                          # page down
+        check("page down at the end: no further", word("gfFirst"), FILES - ROWS)
+        press(PART(0), ICON_Y, arrow=True)                          # top
         check("top: the first row", word("gfFirst"), 0)
-        press(ICON_X + 30, ICON_Y, hold=3.0, arrow=True)            # down, held
+        press(PART(4), ICON_Y, arrow=True)                          # page down
+        check("page down: one page (the rows shown) on", word("gfFirst"), ROWS)
+        press(PART(1), ICON_Y, arrow=True)                          # page up
+        check("page up: one page back", word("gfFirst"), 0)
+        press(PART(1), ICON_Y, arrow=True)                          # page up
+        check("page up at the top: stays", word("gfFirst"), 0)
+        press(PART(3), ICON_Y, hold=3.0, arrow=True)                # down, held
         held = word("gfFirst")
         check("down held: it repeats (more than one row)", held > 1, True)
         press(BOX_LEFT + 20, BOX_TOP + 2 * 14 + 5)      # the third row
@@ -135,6 +176,10 @@ def main():
               name(), want)
         press(8 * (8 + 0x11) + 8, 32 + 0x4C + 6)        # Cancel
         check("Cancel closes the box", v.mem_get(DONE, DONE)[0], 2)
+        after = screen()
+        diff = [r for r in range(12, len(before)) if before[r] != after[r]]
+        check("the screen under the grown part as before it (lines 128-199;"
+              " the dialog's own area is the program's recovery)", diff, [])
         v.mem_set(STUB + 9, b"\x06")                    # APPLICATION: FindFTypes'
         v.mem_set(BUF, bytes(17))                       # list (drive B: gush)
         v.mem_set(DONE, b"\x00")
@@ -147,7 +192,7 @@ def main():
               (word("gfFound"), tab()[0], name()), (1, "gush", "gush"))
         press(8 * (8 + 0x11) + 8, 32 + 0x4C + 6)        # Cancel
         v.mem_set(STUB + 9, b"\x00")                    # type 0 again, with
-        v.mem_set(kern["boxSortOff"], b"\x80")          # boxsort=off: the
+        v.mem_set(kern["boxOpts"], b"\x80")             # boxsort=off: the
         v.mem_set(BUF, bytes(17))                       # directory's order
         v.mem_set(DONE, b"\x00")
         v.mem_set(APP_MAIN, bytes([STUB & 0xFF, STUB >> 8]))
@@ -155,6 +200,31 @@ def main():
         time.sleep(4)
         v.ping()
         check("boxsort=off: the directory's order (written F40 first)", tab()[:3], ["F40", "F39", "F38"])
+        press(8 * (8 + 0x11) + 8, 32 + 0x4C + 6)        # Cancel
+        v.mem_set(kern["boxOpts"], b"\xC0")            # and boxrows=5
+        v.mem_set(BUF, bytes(17))
+        v.mem_set(DONE, b"\x00")
+        v.mem_set(APP_MAIN, bytes([STUB & 0xFF, STUB >> 8]))
+        v.resume()
+        time.sleep(4)
+        v.ping()
+        check("boxrows=5: GEOS 2.0's 5 rows, the dialog not grown",
+              (v.mem_get(kern["gfRows"], kern["gfRows"])[0],
+               v.mem_get(kern["dbGrow"], kern["dbGrow"])[0]), (5, 0))
+        press(8 * (8 + 0x11) + 8, 32 + 0x4C + 6)        # Cancel
+        v.mem_set(kern["boxOpts"], b"\x00")
+        v.mem_set(TABLE, table[:-1] + bytes([11, 4, 80, 0x00, 0x03, 0]))  # + DBTXTSTR
+        v.mem_set(0x0300, b"x\x00")                    # at 4, 80: below row 5
+        v.mem_set(BUF, bytes(17))
+        v.mem_set(DONE, b"\x00")
+        v.mem_set(APP_MAIN, bytes([STUB & 0xFF, STUB >> 8]))
+        v.resume()
+        time.sleep(4)
+        v.ping()
+        g.png("filebox-5")
+        check("a text below the list's fifth row: 5 rows, the dialog not grown",
+              (v.mem_get(kern["gfRows"], kern["gfRows"])[0],
+               v.mem_get(kern["dbGrow"], kern["dbGrow"])[0]), (5, 0))
         press(8 * (8 + 0x11) + 8, 32 + 0x4C + 6)        # Cancel
     finally:
         g.stop()
