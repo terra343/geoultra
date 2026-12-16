@@ -138,7 +138,10 @@ GLYPHS = {
     # 128: the Commodore sign (CBM_LOGO), which Berkeley's programs put
     # before a menu item's shortcut letter (issue #29). GEOS 2.0's font
     # has a character there; its width (11) was measured, the drawing is
-    # our own.
-    '\x80': rows("..###.....", ".##..####.", "##...####.", "##........",
-                  "##...###..", ".##..###..", "..###....."),
+    # our own. Its ink stays in the first 7 of the 10 columns: geoWrite's
+    # and geoPublish's previous-page item draws its back arrow with a
+    # graphics string right after it, from x 193 after GOTOX 184 (C= ink
+    # at 185 on), so ink past 191 ran into the arrow (#29, reopened).
+    '\x80': rows(".###......", "##.####...", "#..###....", "#.........",
+                  "#..###....", "##.####...", ".###......"),
 }
