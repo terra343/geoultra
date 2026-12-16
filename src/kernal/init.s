@@ -14,6 +14,8 @@
         .import MountAll, SerialFromDisk, TurboInit, SaveJumpTab, HibResumeOvl, RtcClockOvl
         .import autoIdx, OvlCall, nationality
         .import PointerInit
+        .import SysRAMOp, LEND_TABLE
+        .importzp LEND_LEN
         .export ColdStart
         .import startGush, FileEngine
 
@@ -173,6 +175,7 @@ ColdStart:                      ; $4E80: the boot ROM jumps here
         jsr MountAll            ; images from MOUNTS.INI (Ultimate only)
         jsr SafeStart           ; CTRL held: the defaults (module 139)
         jsr TurboInit           ; the U64 at full speed
+        jsr LendClear           ; (before a resume, which brings its own)
         jsr HibResumeOvl        ; a hibernated session: resumed (no return)
         jsr RtcClockOvl         ; the date and time from the Ultimate
         jsr PointerInit         ; SETTINGS.INI's pointer design (mount.s)
@@ -230,3 +233,32 @@ LocaleGerman:                   ; (locale.s, module 140: the German keyboard)
         .byte 140, 0
 FE_RUNSYS       = 22            ; (engine.inc)
 FE_NTP          = 29
+
+
+        .segment "INIT"
+
+; LendClear: the lending table in REU bank 1 (lend.s) emptied: no task
+; has borrowed anything at a cold start. The REU keeps its contents over
+; a reboot on the Ultimate (VICE starts with it empty), so an earlier
+; session's entries looked lent: hibernation saved almost the whole
+; area, 6.4 MB instead of 1.5 (hibtasku64 on the U64, 2026-12-16), and
+; Lend found that room taken. Destroys A, Y, r0-r3.
+LendClear:
+        lda #<lendZero
+        sta r0L
+        lda #>lendZero
+        sta r0H
+        lda #<LEND_TABLE
+        sta r1L
+        lda #>LEND_TABLE
+        sta r1H
+        lda #<LEND_LEN
+        sta r2L
+        lda #0
+        sta r2H
+        lda #1                  ; (the system bank)
+        sta r3L
+        ldy #REU_STASH
+        jmp SysRAMOp
+lendZero:       .res 16, 0
+        .assert LEND_LEN = 16, lderror, "init.s: lendZero is not lend.s's table length"

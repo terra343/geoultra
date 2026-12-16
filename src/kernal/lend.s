@@ -19,13 +19,14 @@
         .include "hw.inc"
         .include "reumap.inc"
 
-        .export Lend, LendFree, LendTop
+        .export Lend, LendFree, LendTop, LEND_TABLE, LEND_LEN
         .import OvlCall, SysRAMOp, taskCur, taskSlots, legacyFirst
         .import ownBanks, maxBanks, lentBase, spoolExtra, spoolBase, spoolMin
 
 LEND_TABLE      = $E980         ; REU bank 1 (ARCHITECTURE.md, bank 1's map)
 SYS_BANK        = 1
 TASKS_MAX       = 8
+LEND_LEN        = TASKS_MAX * 2 ; (init.s clears it at the cold start)
 
 
         .segment "KCODE"

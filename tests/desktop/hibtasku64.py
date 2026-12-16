@@ -3,7 +3,8 @@
 src/kernal/hibernate.s, hibresume.s, task.s): task 0 marks a RAM
 byte ($0334) $AA, a new task (1) marks it $BB and suspends (HibSuspend):
 the file holds the system bank, both task banks, the swap bank and both
-legacy REU areas, the print queue's banks 27-28 (its queue empty: not its
+legacy REU areas (from legacyFirst, reu=; nothing lent: the desktop
+borrows none), the print queue's banks 27-28 (its queue empty: not its
 extra banks). After a reboot the session resumes in task 1 ($BB,
 two tasks in the popup); a switch to task 0 finds $AA. Then task 1
 closed and the same with the one task left. The user's
@@ -137,7 +138,7 @@ def main():
         key(KEY_UP)
         key(CR, t=6)
         check("task 0 back from the file: its RAM, its legacy area",
-              (kbyte("taskCur"), u.read(MARK, 1)[0], kbyte("legacyBase")), (0, 0xAA, 192))
+              (kbyte("taskCur"), u.read(MARK, 1)[0], kbyte("legacyBase")), (0, 0xAA, kbyte("legacyFirst")))
         popup()
         key(KEY_DOWN)
         key(CR, t=6)
@@ -155,7 +156,8 @@ def main():
         time.sleep(25)
         check("resumed: task 0, its RAM", (kbyte("taskCur"), u.read(MARK, 1)[0]), (0, 0xCC))
     finally:
-        put("HIBERNAT.BIN", keep)
+        u.stop()                                    # (first: a running GeoUltra
+        put("HIBERNAT.BIN", keep)                   # would save over it)
     print("hibtasku64: %s" % ("all passed" if ok else "FAILED"))
     sys.exit(0 if ok else 1)
 

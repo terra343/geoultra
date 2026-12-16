@@ -827,6 +827,7 @@ test-desktop: all
 	$(PYTHON) tests/desktop/d54.py
 	$(PYTHON) tests/spool/sp1.py
 	$(PYTHON) tests/kernal/lend.py
+	$(PYTHON) tests/kernal/lendcold.py
 	$(PYTHON) tests/spool/sp2.py
 	$(PYTHON) tests/spool/sp3.py
 	$(PYTHON) tests/spool/sp4.py
