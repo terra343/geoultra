@@ -35,6 +35,9 @@ detail, the upgrade steps and the known problems. What is planned is in
   geoPublish's previous-page item
   ([#29](https://github.com/xahmol/geoultra/issues/29)).
 - GeoUltra info shows the right version (Beta 3 showed v0.9.1).
+- Go to BASIC no longer types a stray line in BASIC (under JiffyDOS a
+  SAVE of the empty program under a garbled name) when drives had to be
+  written back first ([#66](https://github.com/xahmol/geoultra/issues/66)).
 
 **File boxes**
 

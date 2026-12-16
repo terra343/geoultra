@@ -50,8 +50,8 @@ ToBASIC:
         bcc @go                 ; boot file refused (module 55, below)
         jsr DoDlgBox
         jmp EnterDeskTop
-@go:    jsr HibSuspend          ; drives written back, the session saved
-        lda hibResumed          ; that session resumed: back to the deskTop
+@go:    lda hibResumed          ; (the session saved by BasicLoad) that
+                                ; session resumed: back to the deskTop
         beq @toBasic            ; rather than into BASIC
         jmp EnterDeskTop
 @toBasic:
@@ -272,6 +272,9 @@ bAbs            = basicBuf + 46 ; ",1": load at the file's own address
 bRest           = basicBuf + 47 ; what follows ":" in the command (word)
 bCount          = basicBuf + 49 ; a block's bytes
 bDev            = basicBuf + 50 ; the command's device (not yet SetDevice)
+bKeep           = basicBuf + 46 ; OvBasicLoad: r0, r5, r7 while HibSuspend
+                                ; runs (bAbs-bDev and byte 51: their use
+                                ; is over by then)
 NAME_MAX        = 16
 
         .segment "OVL128"               ; overlay module 128: ToBASIC's
@@ -281,8 +284,39 @@ NAME_MAX        = 16
 ; OvBasicLoad (ToBASIC's start): r0 = command, r5 = entry or 0, r7.
 ; Returns C set when refused: r0 = a dialog (in fileHeader) to show;
 ; C clear: r0, r5, r7 for ToBASIC, and basicLen non-zero when a file is
-; staged for basicAddr. Destroys A, X, Y, r1-r4, r6.
+; staged for basicAddr; then the drives are written back and the session
+; saved (HibSuspend), r0, r5 and r7 kept in basicBuf meanwhile: the
+; write-back uses them, and ToBASIC read a stray command after it (the
+; user's U64, 2026-12-16: JiffyDOS took it as a SAVE). Destroys A, X, Y,
+; r1-r4, r6 and what HibSuspend destroys.
 OvBasicLoad:
+        jsr Load
+        bcs @end                ; (refused)
+        ldx #1
+@keep:  lda r0L,x
+        sta bKeep,x
+        lda r5L,x
+        sta bKeep+2,x
+        lda r7L,x
+        sta bKeep+4,x
+        dex
+        bpl @keep
+        jsr HibSuspend          ; drives written back, the session saved
+        ldx #1
+@back:  lda bKeep,x
+        sta r0L,x
+        lda bKeep+2,x
+        sta r5L,x
+        lda bKeep+4,x
+        sta r7L,x
+        dex
+        bpl @back
+        clc
+@end:   rts
+
+; Load: the command read, the file staged or the boot file refused (as
+; OvBasicLoad without the session saved).
+Load:
         lda #0
         sta basicLen
         sta basicLen+1
