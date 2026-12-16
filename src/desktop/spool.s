@@ -97,14 +97,22 @@ SpoolPress:
 @no:    sec
         rts
 
+; spState and spShown in DATA (0 at each start, as the file loads): the
+; clock's first drawing (tooldraw.s) draws the indicator from spState
+; before SpoolTick has asked; in BSS, which is not cleared, it held what
+; the program before had left there ("printing 4/169" with nothing
+; printed, until both panes were drawn; issue #57).
+        .segment "DATA"
+
+spState:        .byte 0, 0, 0, 0 ; the one drawn (0: none)
+spSec:          .byte 0         ; the second last asked
+spShown:        .byte 0         ; nonzero: it is there
+
         .segment "BSS"
 
 spNew:          .res 4          ; FE_SPOOL 0: A, r0L, r0H, r1H
-spState:        .res 4          ; the one drawn
-spSec:          .res 1          ; the second last asked
 spX:            .res 2          ; the indicator's left and right edges
 spR:            .res 2
-spShown:        .res 1          ; nonzero: it is there
 
 ; ======================================================================
 ; Overlay 5: the indicator
