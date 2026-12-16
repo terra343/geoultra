@@ -810,27 +810,25 @@ Both are set on the File boxes page of Settings (in the Programs group):
 (`boxrows=5` and `boxsort=off` in `[system]` of SETTINGS.INI), from the
 next fresh start.
 
-In a program's own file box, small drive letters
-A-D appear in the bottom strip only when the program asks for drive
-buttons, as versions made for MegaPatch 3 do; a click on a letter
-switches to that drive. Programs made for GEOS 2.0, such as the
-original geoWrite 2.1 (English or German), keep their own document
-drive and would set it back after the box, so they get no letters.
+In a program's own file box, small drive letters A-D appear in the
+bottom strip for the drives that have an image; a click on a letter
+switches to that drive. They appear when the program asks for drive
+buttons, as versions made for MegaPatch 3 do, and in the original
+programs GeoUltra knows: geoWrite 2.x, geoPaint 2.0, geoCalc, geoFile,
+geoChart and geoMerge, English and German. For these GeoUltra changes
+the program's own drive switch in memory when it loads (the file on
+disk stays as it is), so a letter does what the program's own **Drive**
+button (German: **Lf-werk**) does, and that button now steps through
+all drives with an image, A, B, C, D and round, instead of only A and
+B. The "On disk" name follows the drive. Tested in VICE with geoWrite
+2.1 (English and German) and geoPaint 2.0. Other programs keep their
+box without letters: they open the chosen name on the drive they think
+is theirs, and a letter could make them open, or later save over, a
+file of the same name on another drive.
 
-Their own **Drive** button (German: **Lf-werk**) knows only two
-drives: it switches between drive A and whatever drive is in drive B's
-place. Which drives you see therefore depends on how the program was
-started (geoWrite 2.1 as an example):
-
-| Started | The box first shows | The Drive button then switches between |
-|---|---|---|
-| from drive A or B | the program's drive | A and B |
-| from drive C or D, without a document | the program's drive (C or D) | A and B: once left, C or D cannot be reached again from the box |
-| with a document on C or D (double click) | that drive, in B's place | A and that drive; the real drive B is out of reach |
-
-The swap in the last row (see above) lasts until you return to the
-desktop. For a document on another drive, open it from the desktop with
-a double click, or mount its image as A or B.
+When a program is started with a document on C or D (a double click on
+the desktop), that drive takes B's place until you return to the
+desktop (see above).
 
 German versions of geoWrite 2.1, geoPaint 2.0, geoCalc 1.0, geoFile
 1.4, geoChart 1.0/1.1 and geoMerge 2.0/2.1 can be patched for four

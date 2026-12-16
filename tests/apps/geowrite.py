@@ -30,7 +30,7 @@ def events():
     menu = lambda y: ["30,6,p", "w:2", "45,%d,p" % y, "w:1", "45,%d,r" % y, "w:8"]
     close, quit_ = menu(21), menu(105)
     open_ = ["102,87,p", "w:1", "102,87,r", "w:6",          # Open existing
-             "100,57,p", "w:1", "100,57,r", "w:1",          # its second row
+             "100,43,p", "w:1", "100,43,r", "w:1",          # sorted: "GU test" first
              "222,62,p", "w:1", "222,62,r", "w:10"]         # Open
     return (["102,63,p", "102,63,r", "w:3", "k:" + DOC, "k:#13", "w:8",   # Create
              "k:Hello GeoUltra.", "k:#13", "k:Second line of text.", "w:3", shot("typed")]

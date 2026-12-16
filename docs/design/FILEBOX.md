@@ -180,6 +180,42 @@ with, f40 to the end).
   geoPublish asks for drive buttons itself, so it gets the letters
   anyway.
 
+Stage 5 as built (2026-12-16; the user's decisions that day: a letter
+works as the program's own Drive button, and that button steps through
+A-D):
+- Berkeley's programs switch their document drive with one idiom:
+  ldx var / inx / cpx #9 / beq +2 / ldx #8 / stx var (geoWrite 2.1's
+  swapDrive, mist64/geowrite; var in zero page, e.g. geoWrite $D8, or
+  absolute, geoPaint 2.0 $5FDF), called after cmp #answer / bne / jsr
+  (geoWrite's DRIVE 21, geoPaint's $FF), and choose the disk name with
+  cmp #8 / beq +8 / r0 = DrBCurDkNm (B's name for any drive but A).
+  Found by scanning the user's disks and memory dumps (apprun): the same
+  bytes in geoWrite, geoPaint, geoCalc, geoFile, geoChart and geoMerge,
+  English and German; readable on disk (only geoWrite's main record is
+  encrypted), but changed in memory as loaded, like the century.
+- y2k.s: DrvClasses (the six class names) set y2kOn bit 6 at LdApplic
+  (module 134; not switched off by y2k=off); ReadFile then calls
+  LoadScan (module 163, which also took over the century scan, freeing
+  CODE): inx .. ldx #8 becomes jsr GuNext + 4 nop (drvTog = the routine),
+  the name choice jsr GuName + 9 nop, and cmp #answer / bne / jsr drvTog
+  gives drvAnswer. GuNext (resident): drvPick when a letter picked one,
+  else the next drive with a type, 8-11 and round; GuName: r0 = the
+  drive's DrA-DrDCurDkNm.
+- Module 87 draws the letters when drvAnswer is set (gfDrvOn 1; MegaPatch
+  boxes keep $40); a letter sets drvPick and ends the box with
+  drvAnswer, through DbCommand (geoWrite) or the negative path ($FF,
+  geoPaint). The program switches itself and reopens the box.
+- A desk accessory's boxes get no letters of the program's: LdDeskAcc
+  puts drvAnswer aside (drvKeep), RstrAppl restores it.
+- Paul Murdaugh's four-drive geoWrite' (same class): its old swapDrive
+  is still in memory and gets changed, but nothing calls it (his own
+  four-drive code replaced the callers), so no answer, no letters; his
+  Drive button with arrows works as he wrote it.
+- MegaPatch versions have no such switch (asked-for letters as before).
+- Test: tests/drives/drvletters.py (geoWrite 2.1 EN and DE, geoPaint
+  2.0: answer, letters, letter C with drive C's name, a document opened
+  from C, the Drive button B, C, A, B).
+
 ### Settings
 
 On the Desktop or Files page: "File boxes: 9 rows" (on/off), "Sorted"

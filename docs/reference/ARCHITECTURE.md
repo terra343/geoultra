@@ -1108,13 +1108,12 @@ the user, 2026-12-16; the type was made for DM):
 - `$DF7E` selects the cartridge RAM bank: banks of 128 bytes, seen at
   `$DF80-$DFFF` (3 bits: 8 banks, 1 KB), outside the C128's own RAM.
 - In bank 15 (I/O visible) the cartridge ROM also shows at `$DE10-$DEFF`
-  and `$DF10-$DF7F` (`$DE00-$DE0F` stays free for the ACIA, `$DF00-$DF0F`
-  for the REU).
+  and `$DF20-$DF7F`, from the ROM bank selected at the time
+  (`$DE00-$DE0F` stays free for the ACIA, `$DF00-$DF1F` for the REU and
+  UCI; Bart first wrote `$DF10`, corrected to `$DF20` on our question).
 - `$DF7E` and `$DF7F` are write-only: a read returns the cartridge ROM's
   byte at that place.
-To check on the C128 with a U2+: how UCI's registers (`$DF1C-$DF1F`)
-fit with the ROM shown at `$DF10-$DF7F`, and which 32 KB bank's bytes
-appear in the I/O window. Size estimate for GeoUltra 128 (2026-12-16): the C64 cartridge
+Still to be seen working on the C128 with a U2+. Size estimate for GeoUltra 128 (2026-12-16): the C64 cartridge
 holds about 370 KB (57 Megabyter banks of 8 KB), so 12 banks of 32 KB;
 with the 128's larger kernal and desktop about 16 banks (512 KB), at
 most 32 (1 MB, as on the C64). The ROM is only copied into the REU at a

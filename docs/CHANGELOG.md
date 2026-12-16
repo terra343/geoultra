@@ -50,7 +50,12 @@ detail, the upgrade steps and the known problems. What is planned is in
   parts: the top, a page up, a row up, a row down, a page down, the end
   (page keys as in Spike Dethman's geoPack); they keep moving while the
   button is held, and only the part pressed is inverted. Typing a
-  name's first letters selects it, cursor up and down move one name
+  name's first letters selects it, cursor up and down move one name.
+  The original geoWrite, geoPaint, geoCalc, geoFile, geoChart and
+  geoMerge (English and German) get drive letters A-D in their file box
+  too, and their Drive button steps through all four drives instead of
+  only A and B (changed in memory as they load; the files on disk stay
+  as they are)
   ([#62](https://github.com/xahmol/geoultra/issues/62)).
 
 **PC tools**

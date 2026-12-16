@@ -14,7 +14,7 @@
         .include "kcalls.inc"
 
         .import SysFTypes
-        .import Y2kScan, y2kOn, y2kFrom
+        .import LoadScan, y2kOn, y2kFrom
         .export FindFile, ReadFile, ReadByte, FollowChain, GetFHdrInfo
         .export FindFTypes, DirName, ClassMatch
 
@@ -158,9 +158,9 @@ ReadFile:
         sta r1L
         sta fileTrScTab,y
         bne @block
-        bit y2kOn               ; a listed program runs: its century
-        bpl :+                  ; (y2k.s, issue #10)
-        jsr Y2kScan
+        lda y2kOn               ; a listed program runs: its century and
+        beq :+                  ; drive switch (y2k.s, issues #10, #62)
+        jsr LoadScan
 :       ldx #0
 @end:   rts
 

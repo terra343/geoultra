@@ -15,7 +15,7 @@
         .import PutChar, FrameRectangle, InvertRectangle, Rectangle
         .import SetPattern, IsMseInRegion
         .import gfLeft, gfTop, dbIndex, gfDrvOn
-        .import gfDrvPick, dbGrow
+        .import gfDrvPick, dbGrow, drvAnswer, drvPick
 
 LET_W           = 11            ; a letter's button
 LET_H           = 11
@@ -41,9 +41,12 @@ OvLetters:
         tay
         lda (DBoxDesc),y
         and #$40
-        bne :+
-        rts                     ; (GEOS 2.0's box: none)
-:       sta gfDrvOn
+        bne @on
+        lda drvAnswer           ; GEOS 2.0's box: only for a program whose
+        bne @mine               ; drive switch GeoUltra changed (y2k.s,
+        rts                     ; module 163: gfDrvOn 1)
+@mine:  lda #$01
+@on:    sta gfDrvOn
         ; (falls into Draw)
 Draw:   ldx #0
 @one:   stx at
@@ -91,7 +94,10 @@ Draw:   ldx #0
 ; 7: MegaPatch's answer for its drive icons, DB_Icon_DrvA-D in its
 ; -_G3_NewDlgBox, read as behaviour reference); the resident GfStrip then
 ; ends the dialog with it and the application switches its own document
-; drive (as MegaPatch's patched geoWrite does). Else gfDrvPick = 0.
+; drive (as MegaPatch's patched geoWrite does). In a program whose drive
+; switch GeoUltra changed (gfDrvOn 1): drvPick = the drive, gfDrvPick =
+; the program's own Drive answer, and its switch takes drvPick. Else
+; gfDrvPick = 0.
 OvLetterPress:
         lda #0
         sta gfDrvPick
@@ -115,9 +121,15 @@ OvLetterPress:
         adc #8
         cmp curDrive
         beq @end
+        bit gfDrvOn             ; MegaPatch's box ($40): $88 + the index
+        bvc @own
         ora #$80
         sta gfDrvPick
 @end:   rts
+@own:   sta drvPick             ; a changed program's: its own Drive answer;
+        lda drvAnswer           ; its switch routine takes drvPick (GuNext)
+        sta gfDrvPick
+        rts
 
 ; Box: r2-r4 = letter at's button.
 Box:    lda gfTop
