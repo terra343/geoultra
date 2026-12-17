@@ -9,8 +9,10 @@ in the user's MOUNTS.INI) is the one used:
 - "long names on" clicked: off (MOUNTS.INI's D line ",longnames=off");
 - "none", Yes: D empty again;
 - "new image": the form, type [-] to D71, the name written into the
-  form (typing into the text dialog is not driven here), make: gunew.d71
-  in test/s5, "Mount it on drive D?" Yes: mounted;
+  form (typing into the text dialog is not driven here); "choose
+  folder" (#64): folders only, ".." to test, cancel: s5 kept; again,
+  "..", "use this folder": test; make: gunew.d71 in test, "Mount it on
+  drive D?" Yes: mounted;
 - gus5.dnp on D (FE_MOUNT), its tracks [+] four times, "resize": 12.
 The user's MOUNTS.INI and HIBERNAT.BIN are set aside first and put back
 at the end; D is emptied. Screens: build/harness/gush/settings-s5-*.png.
@@ -38,6 +40,9 @@ ROW0_Y, ROW_DY, LINE2 = 30, 34, 14
 CHOOSE_X, NONE_X, NAME_X = 232, 276, 110
 TUP_X, RESIZE_X = 262, 278
 NEW_Y = 157
+FOLDER_XY = (110 + 20, 30 + 8 + 4 * 18 - 5)      # the form's "choose folder"
+HERE_XY = (110 + 100 + 20, 157 + 5)              # "use this folder"
+CANCEL_XY = (110 + 48 + 10, 157 + 5)
 LIST_TOP, ROW_H = 42, 11
 YES_XY = (90, 110)
 FE_MOUNT, FE_UMOUNT, FE_MOUNTINFO = 17, 18, 23
@@ -187,12 +192,33 @@ def main():
         check("the form", obyte("mode"), 2)
         press(148 + 7, ROW0_Y + 8 - 3, t=4)                 # type [-]: D71
         u.write(o["fName"], b"gunew\0")
+
+        def bpath():
+            return bytes(u.read(s["bpath"], 40)).split(b"\0")[0].lower()
+        press(*FOLDER_XY, t=8)                              # choose folder
+        check("choose folder: the browser on folders only, in s5", (obyte("mode"), entries()),
+              (3, [".."]))
+        shot("folder")
+        open_entry("..")
+        check("..: in test, s5 among its folders, no images",
+              (bpath(), "s5" in [e.lower() for e in entries()],
+               any(e.lower().endswith((".d64", ".d81", ".dnp", ".d71")) for e in entries())),
+              (b"/usb0/geoultra/test", True, False))
+        press(*CANCEL_XY, t=6)
+        check("cancel: the form, the folder s5 again", (obyte("mode"), bpath()), (2, UDIR.encode()))
+        press(*FOLDER_XY, t=8)
+        open_entry("..")
+        press(*HERE_XY, t=6)
+        check("again, .., use this folder: the form in test", (obyte("mode"), bpath()),
+              (2, b"/usb0/geoultra/test"))
+        shot("form")
         press(NAME_X + 10, NEW_Y + 5, t=12)                 # make
         shot("made")
         press(*YES_XY, t=15)                                # mount it on D? Yes
         x, path, _, _ = info()
-        check("gunew.d71 made in test/s5 and mounted on D",
-              (get(DIR + "/gunew.d71") is not None, x, path.lower()), (True, 0, UDIR + "/gunew.d71"))
+        check("gunew.d71 made in test and mounted on D",
+              (get(HOME + "/test/gunew.d71") is not None, x, path.lower()),
+              (True, 0, "/usb0/geoultra/test/gunew.d71"))
         u.fe(FE_UMOUNT, s0="/d", timeout=120)
         u.write(s["curOvl"], b"\xff")
         check("FE_MOUNT gus5.dnp on D (8 tracks)",
@@ -214,7 +240,7 @@ def main():
             put(HOME + "/HIBERNAT.BIN", hib)
         f = ftp()
         for n in ("gus5.d64", "gus5.dnp", "gunew.d71"):
-            for p in (DIR + "/" + n, HOME + "/BACKUP/" + n):
+            for p in (DIR + "/" + n, HOME + "/BACKUP/" + n, HOME + "/test/" + n):
                 try:
                     f.delete(p)
                 except ftplib.error_perm:

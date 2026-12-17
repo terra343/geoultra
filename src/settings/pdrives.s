@@ -12,7 +12,9 @@
 ;   MOUNTS.INI written by the engine);
 ; - a form for a new, empty image (FE_MKIMG): Type [-] [+], a DNP's
 ;   Tracks [-] [+], the name (a box that opens the text dialog), made in
-;   the browser's last folder, then offered for the first empty drive.
+;   the browser's last folder (or one chosen with "choose folder": the
+;   browser again, folders only, "use this folder"; #64), then offered
+;   for the first empty drive.
 ;
 ; Changes take effect at once through the file engine; nothing waits for
 ; Save. Own design and code.
@@ -36,8 +38,10 @@ dp:             .res 2          ; a name in the list being walked
 Ov_DriveDraw:
         lda mode
         cmp #M_BROWSE
-        bne :+
-        jmp BrowseDraw
+        beq :+
+        cmp #M_PICK
+        bne :++
+:       jmp BrowseDraw
 :       cmp #M_FORM
         bne RowsDraw
         jmp FormDraw
@@ -46,8 +50,10 @@ Ov_DriveDraw:
 Ov_DrivePress:
         lda mode
         cmp #M_BROWSE
-        bne :+
-        jmp BrowsePress
+        beq :+
+        cmp #M_PICK
+        bne :++
+:       jmp BrowsePress
 :       cmp #M_FORM
         beq :+
         jmp RowsPress
@@ -488,6 +494,9 @@ ReadDir:
         beq @add
         cmp #K_UFILE
         bne @read
+        ldx mode                ; (a folder chosen: folders only)
+        cpx #M_PICK
+        beq @read
         jsr IsImage
         bcs @read
         lda #K_UFILE
@@ -605,16 +614,21 @@ BrowseDraw:
         sta chooseDrive
         lda #<ChooseT
         ldx #>ChooseT
-        ldy #HEAD_Y
+        ldy mode
+        cpy #M_PICK
+        bne :+
+        lda #<PickT
+        ldx #>PickT
+:       ldy #HEAD_Y
         jsr Line
         jsr PathShown
         lda #<shown
         ldx #>shown
         ldy #PATH_Y
         jsr Line
-        lda #$FF                ; the list's frame
-        jsr ListBox
-        jsr FrameRectangle
+        jsr ListBox             ; the list's frame (solid: the pattern
+        lda #$FF                ; after ListBox, which ends with A = 1;
+        jsr FrameRectangle      ; it was dotted until 2026-12-17)
         ldx #0
 @r:     stx at
         txa
@@ -667,7 +681,12 @@ BrowseDraw:
         jsr BtnDraw
         lda #B_CANCEL
         jsr BtnDraw
-        lda #B_UP
+        lda mode
+        cmp #M_PICK
+        bne :+
+        lda #B_HERE
+        jsr BtnDraw
+:       lda #B_UP
         jsr BtnDraw
         lda #B_DOWN
         jmp BtnDraw
@@ -677,9 +696,20 @@ BrowseDraw:
 BrowsePress:
         lda #B_CANCEL
         jsr BtnOn
-        bcs :+
+        bcs @here
+        lda mode
+        cmp #M_PICK
+        beq @undo
         jmp Back
-:       lda #B_OPEN
+@undo:  jmp PickCancel
+@here:  lda mode                ; ("use this folder" when choosing one)
+        cmp #M_PICK
+        bne @open
+        lda #B_HERE
+        jsr BtnOn
+        bcs @open
+        jmp ToForm
+@open:  lda #B_OPEN
         jsr BtnOn
         bcs :+
         jmp Act
@@ -822,6 +852,31 @@ Join:   ldx #$FF
 Back:   lda #M_ROWS
         sta mode
         jmp Redraw
+
+; PickStart: "choose folder" in the form: bpath kept in tpath (for
+; cancel; Make builds tpath only later), the browser on folders only.
+PickStart:
+        ldx #$FF
+@c:     inx
+        lda bpath,x
+        sta tpath,x
+        bne @c
+        lda #M_PICK
+        sta mode
+        jsr ReadDir
+        jmp DrawPage
+
+; PickCancel: the folder as it was, the form again.
+PickCancel:
+        ldx #$FF
+@c:     inx
+        lda tpath,x
+        sta bpath,x
+        bne @c
+; ToForm: the form again (in bpath: "use this folder").
+ToForm: lda #M_FORM
+        sta mode
+        jmp DrawPage
 
 ; PathShown: shown = bpath's last PATH_CHARS characters ("..." before).
 PathShown:
@@ -983,12 +1038,16 @@ FormDraw:
         ldx #>shown
         ldy #<(LETTER_X + 14)
         jsr TextAt
+        lda #ROW0_Y + 8 + 4 * FORM_DY
+        sta rowY
+        lda #B_FOLDER
+        jsr BtnDraw
         lda #B_MAKE
         jsr BtnDraw
         lda #B_CANCEL
         jmp BtnDraw
 
-; FormPress: the steppers, the name's box, make, cancel.
+; FormPress: the steppers, the name's box, choose folder, make, cancel.
 FormPress:
         lda #B_CANCEL
         jsr BtnOn
@@ -1041,6 +1100,12 @@ FormPress:
         jsr BtnOn
         bcs :+
         jmp AskName
+:       lda #ROW0_Y + 8 + 4 * FORM_DY
+        sta rowY
+        lda #B_FOLDER
+        jsr BtnOn
+        bcs :+
+        jmp PickStart
 :       lda #B_MAKE
         jsr BtnOn
         bcs @end
@@ -1288,6 +1353,7 @@ Line:   sty r1H
 M_ROWS          = 0
 M_BROWSE        = 1
 M_FORM          = 2
+M_PICK          = 3             ; the browser for the form's folder (#64)
 ROW0_Y          = 30            ; the first drive's line 1 (34 a drive)
 LINE2           = 14            ; a drive's second line below its first
 LETTER_X        = PAGE_LEFT + 6
@@ -1345,6 +1411,8 @@ B_FTDN          = 14
 B_FTUP          = 15
 B_NAME          = 16
 B_MAKE          = 17
+B_FOLDER        = 18
+B_HERE          = 19
 BtnDefs:
         .word CHOOSE_X
         .byte <-9, 40
@@ -1400,7 +1468,13 @@ BtnDefs:
         .word NAME_X
         .byte NEW_Y, 40
         .word MakeB, 1
-        .assert * - BtnDefs = 8 * 18, error, "BtnDefs: 8 bytes a button"
+        .word LETTER_X + 14
+        .byte <-9, 76
+        .word FolderB, 0
+        .word NAME_X + 100
+        .byte NEW_Y, 84
+        .word HereB, 1
+        .assert * - BtnDefs = 8 * 20, error, "BtnDefs: 8 bytes a button"
         .assert RESIZE_X + 36 < 318 && FORM_PLUS_X + 14 < 318, error, "the buttons fit the page"
 
 ChooseB:        .byte "choose", 0
@@ -1414,6 +1488,8 @@ NewB:           .byte "new image", 0
 OpenB:          .byte "open", 0
 CancelB:        .byte "cancel", 0
 MakeB:          .byte "make", 0
+FolderB:        .byte "choose folder", 0
+HereB:          .byte "use this folder", 0
 Empty:          .byte 0
 LetterT:        .byte BOLDON
 letter:         .byte "A", PLAINTEXT, 0
@@ -1422,6 +1498,7 @@ TracksT:        .byte "tracks", 0
 ChooseT:        .byte BOLDON, "Drive "
 chooseDrive:    .byte "A: an image", PLAINTEXT, 0
 NewT:           .byte BOLDON, "A new disk image", PLAINTEXT, 0
+PickT:          .byte BOLDON, "The new image's folder", PLAINTEXT, 0
 TypeT:          .byte "Type", 0
 NameT:          .byte "Name", 0
 InT:            .byte "In", 0

@@ -350,7 +350,10 @@ SETTINGS.INI's text first.
   the user: the new image as a form on the page, not in a dialog box:
   Type [-] [+], a DNP's Tracks [-] [+], the name in a box that opens the
   text dialog, make and cancel; a drive's tracks stepper only changes
-  the number, a "resize" button beside it remounts once.)
+  the number, a "resize" button beside it remounts once.) 2026-12-17
+  (#64, Bruce Thomas): "choose folder" below the form's folder line
+  opens the browser on folders only (mode M_PICK), with "use this
+  folder"; cancel gives back the folder it started in.
   **Kernal part done (2026-11-14):** long names off per drive: drvFlags
   F_NOLONG ($10), MOUNTS.INI ",longnames=off" (read at the cold start,
   written by module 70), set by FE_MOUNTINFO with r1 = 0 (module 69);
