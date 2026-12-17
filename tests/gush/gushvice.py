@@ -146,7 +146,7 @@ class Gush:
                 old = v.mem_get(0x849B, 0x849C)
             else:
                 print("gushvice: a key not taken in a minute (appMain still the stub)", flush=True)
-                old = self.app_main_before_stub
+                old = getattr(self, "app_main_before_stub", old)
             stub = [0xA9, c, 0x8D, 0x04, 0x85,            # keyData
                     0xA9, old[0], 0x8D, 0x9B, 0x84,       # appMain back
                     0xA9, old[1], 0x8D, 0x9C, 0x84,
