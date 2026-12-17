@@ -27,6 +27,10 @@ CMD_REGS_AVAILABLE = 0x83
 CMD_EXIT = 0xAA
 CMD_QUIT = 0xBB
 CMD_PING = 0x81
+CMD_DISPLAY = 0x84
+VICE_PALETTE = bytes([0, 0, 0, 255, 255, 255, 136, 57, 50, 103, 182, 189, 139, 63, 150, 85, 160, 73,
+                      64, 49, 141, 191, 206, 114, 139, 84, 41, 87, 66, 0, 184, 105, 98, 80, 80, 80,
+                      120, 120, 120, 148, 224, 137, 120, 105, 196, 159, 159, 159])  # (pepto, approx.)
 
 RESP_CHECKPOINT = 0x11
 RESP_STOPPED = 0x62
@@ -181,6 +185,22 @@ class Vice:
     def undump(self, path):
         name = path.encode()
         self.request(CMD_UNDUMP, bytes([len(name)]) + name)
+
+    def display(self, path):
+        """What the VIC-II shows (its visible screen, without the border)
+        as a PNG at path, scaled 2x, in VICE's own colours (the palette the
+        emulation uses: the default one). VICE 3.10 sends the buffer 4
+        bytes shorter than its length field says (the last pixels, in the
+        lower border): padded; the stream stays in step."""
+        from PIL import Image
+        _, d = self.request(CMD_DISPLAY, bytes([1, 0]))    # VIC-II, 8 bits indexed
+        fields = struct.unpack_from("<I", d, 0)[0]
+        dw, dh, xo, yo, iw, ih = struct.unpack_from("<6H", d, 4)
+        pixels = d[4 + fields + 4:]
+        pixels += bytes(max(0, dw * dh - len(pixels)))
+        img = Image.frombytes("P", (dw, dh), bytes(pixels[:dw * dh]))
+        img.putpalette(list(VICE_PALETTE) + [0] * (768 - len(VICE_PALETTE)))
+        img.crop((xo, yo, xo + iw, yo + ih)).convert("RGB").resize((iw * 2, ih * 2)).save(path)
 
     def joyport_set(self, port, value):
         """Joystick port `port` (0: port 1) set to `value`: the lines'

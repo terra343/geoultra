@@ -1040,6 +1040,17 @@ what HG2G says a routine returns or leaves unchanged is compared; the
 registers it destroys may differ. GeoUltra's snapshot is rebuilt
 automatically when the cartridge is newer; `CONF_REBUILD=1` rebuilds both.
 
+- **Wheels reference** (the user's suggestion of 2026-12-17):
+  `harness.py --oracle wheels` compares with Wheels 64 instead of GEOS
+  2.0: Wheels from its master disk (`GEOS_WHEELS`, default `WHEELS1.D64`
+  in `GEOS_DEV`; the user's own), a 16 MB REU, booted afresh in each
+  VICE (a snapshot restored in another VICE hangs its drives: their turbo
+  code is not saved). No font or icon swap, and the cases' disk contents
+  are GEOS 2.0's: compare registers and memory. First run (misc.py): 34
+  of 37 the same; StashRAM/FetchRAM, VerifyRAM and DoRAMOp return other
+  status values on Wheels. `tools/dev/harness/wheelsrun.py` runs programs
+  on Wheels (drive B an image of choice; clicks, double clicks, keys;
+  VICE's own display grabbed, `vicemon.display`).
 - **Font swap:** BSW 9 in GEOS 2.0 has the same layout as GeoUltra's
   system font (widths, set width 60, height 9), so the harness writes our
   bitstream over BSW 9's (`$D2DC`) before every case: GEOS 2.0 then draws

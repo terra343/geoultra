@@ -2,7 +2,16 @@
 """Conformance harness: run kernal routines on GEOS 2.0 and on GeoUltra in
 VICE and compare the results (docs/reference/ARCHITECTURE.md, DESIGN.md).
 
-Usage: harness.py [--rebuild] [--keep] CASEFILE.py [CASEFILE.py ...]
+Usage: harness.py [--rebuild] [--keep] [--oracle wheels] CASEFILE.py ...
+
+--oracle wheels compares with Wheels 64 instead of GEOS 2.0 (the user's
+suggestion of 2026-12-17: a Wheels reference): Wheels from the master
+disk (GEOS_WHEELS, default WHEELS1.D64 in GEOS_DEV; the user's own, never
+committed) on drive 8, a 16 MB REU (its RAM drives C and D made at the
+boot), booted afresh in each VICE (a snapshot restored in another VICE
+leaves the drives' turbo code behind and hangs). The case files' disk
+contents are GEOS 2.0's: compare registers and memory, not the disk.
+--show NAME --systems wheels shows Wheels alone.
 
 For each system the harness boots VICE once, stops at the top of
 MainLoop and saves a snapshot (build/harness/<system>.vsf, reused unless
@@ -96,13 +105,24 @@ def use_disk_set(name):
         "geos": ["-drive8truedrive"] + DISK_SET["drive"]
                 + ["+autostart-delay-random", "-autostart-delay", "3",
                    "-reu", "-reusize", "512", "-autostart", ORACLE_COPY],
+        "wheels": ["-drive8truedrive", "+autostart-delay-random", "-autostart-delay", "3",
+                   "-reu", "-reusize", "16384", "-autostart", WHEELS_COPY],
         "geoultra": ["-cartcrt", os.path.join(ROOT, "build", "geoultra64.crt"),
                      "-reu", "-reusize", "16384", "-reuimage", REU_IMAGE, "+reuimagerw"],
     }
 
 
+WHEELS_DISK = localcfg.disk("GEOS_WHEELS", "WHEELS1.D64")
+WHEELS_COPY = os.path.join(OUT, "wheels.d64")
 use_disk_set("d64")
-PORTS = {"geos": 6502, "geoultra": 6503}
+PORTS = {"geos": 6502, "geoultra": 6503, "wheels": 6504}
+ORACLES = ("geos", "wheels")            # the reference systems (--oracle)
+REF_NAME = "geos"                       # (describe's label; main sets it)
+
+
+def disk_of(name):
+    """A reference system's boot disk and the copy it runs from."""
+    return (WHEELS_DISK, WHEELS_COPY) if name == "wheels" else (ORACLE_DISK, ORACLE_COPY)
 
 TRAMPOLINE = 0x0340
 # Event tests let MainLoop run; this routine first stops the application
@@ -227,7 +247,10 @@ class System:
                  > os.path.getmtime(self.snapshot))
         # GEOS 2.0's emulated 1581 only works reliably in the VICE that
         # booted it: with the d81 set it always boots afresh.
-        self.boot_always = name == "geos" and DISK_SET["drive"] != []
+        # Wheels likewise (its drives' turbo code is not in a snapshot).
+        self.boot_always = (name == "geos" and DISK_SET["drive"] != []) or name == "wheels"
+        if name == "wheels":
+            shutil.copyfile(WHEELS_DISK, WHEELS_COPY)
         try:
             if rebuild or stale or self.boot_always or not os.path.exists(self.snapshot):
                 self.launch(boot=True)
@@ -279,12 +302,12 @@ class System:
                 out = self.run_once(case, table)
             return out
         except CaseHang as hang:
-            if self.name != "geos":
+            if self.name not in ORACLES:
                 raise SystemExit(str(hang))
             print("%s, retried in a new VICE" % hang, flush=True)
             self.close()
             if case.get("writes"):              # the hung attempt may have
-                shutil.copyfile(ORACLE_DISK, ORACLE_COPY)  # written half
+                shutil.copyfile(*disk_of(self.name))  # written half
             self.launch()
             if self.boot_always:
                 self.make_snapshot()
@@ -488,9 +511,9 @@ class System:
         """GEOS 2.0 keeps disk writes: a write case after another one gets
         a new VICE with a new copy of the oracle disk (the snapshot then
         restores the booted system)."""
-        if self.name == "geos" and self.disk_written:
+        if self.name in ORACLES and self.disk_written:
             self.close()
-            shutil.copyfile(ORACLE_DISK, ORACLE_COPY)
+            shutil.copyfile(*disk_of(self.name))
             self.launch()
             if self.boot_always:
                 self.make_snapshot()
@@ -508,10 +531,10 @@ def describe(item, ours, ref):
     if isinstance(ref, bytes) and len(ref) > 2:
         diffs = [i for i in range(len(ref)) if ref[i] != ours[i]]
         base = FORE[0] if item == "fore" else BACK[0]
-        shown = ", ".join("$%04X geos %02X ours %02X" % (base + i, ref[i], ours[i])
+        shown = ", ".join(("$%04X " + REF_NAME + " %02X ours %02X") % (base + i, ref[i], ours[i])
                           for i in diffs[:4])
         return "%s: %d bytes differ (%s)" % (item, len(diffs), shown)
-    return "%s: geos %s ours %s" % (item, ref.hex() if isinstance(ref, bytes) else ref,
+    return ("%s: " + REF_NAME + " %s ours %s") % (item, ref.hex() if isinstance(ref, bytes) else ref,
                                      ours.hex() if isinstance(ours, bytes) else ours)
 
 
@@ -560,6 +583,8 @@ def main():
     ap.add_argument("--area", default="0,0,63,15", help="x0,y0,x1,y1 for --show")
     ap.add_argument("--systems", default="geos,geoultra",
                     help="systems to run (--show only), e.g. geos")
+    ap.add_argument("--oracle", default="geos", choices=ORACLES,
+                    help="the reference: geos (GEOS 2.0) or wheels (Wheels 64)")
     ap.add_argument("--set", default="d64", choices=sorted(DISK_SETS),
                     help="disk set: d64 (1541) or d81 (1581, tests/conformance81)")
     ap.add_argument("casefiles", nargs="+")
@@ -575,7 +600,10 @@ def main():
                 c["compare"] = c["compare"] + ["fore"]
     table = jumptab()
     results = {}
-    for name in (args.systems.split(",") if args.show else ("geos", "geoultra")):
+    oracle = args.oracle
+    global REF_NAME
+    REF_NAME = oracle
+    for name in (args.systems.split(",") if args.show else (oracle, "geoultra")):
         system = System(name, args.rebuild)
         try:
             results[name] = [system.run(c, table) for c in cases]
@@ -585,10 +613,11 @@ def main():
         area = [int(n) for n in args.area.split(",")]
         for i, case in enumerate(cases):
             print("%s   (x %d-%d, y %d-%d)" % (case["name"], area[0], area[2], area[1], area[3]))
-            g = pixels(results["geos"][i]["fore"], *area) if "geos" in results else None
+            ref_name = next((n for n in ORACLES if n in results), None)
+            g = pixels(results[ref_name][i]["fore"], *area) if ref_name else None
             o = pixels(results["geoultra"][i]["fore"], *area) if "geoultra" in results else None
             if g and o:
-                print("%-*s   %s" % (len(g[0]), "GEOS 2.0", "GeoUltra"))
+                print("%-*s   %s" % (len(g[0]), "Wheels" if ref_name == "wheels" else "GEOS 2.0", "GeoUltra"))
                 for a, b in zip(g, o):
                     print("%s   %s%s" % (a, b, "   <" if a != b else ""))
             else:
@@ -596,7 +625,7 @@ def main():
         return
     failed = 0
     for i, case in enumerate(cases):
-        ref, ours = results["geos"][i], results["geoultra"][i]
+        ref, ours = results[oracle][i], results["geoultra"][i]
         if case.get("mask") and "fore" in ref:
             ref["fore"] = masked(ref["fore"], case["mask"])
             ours["fore"] = masked(ours["fore"], case["mask"])
