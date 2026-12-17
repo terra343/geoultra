@@ -531,8 +531,8 @@ OpenTask:
         txa
         beq :+
         jmp Error
-:       lda #$80                ; (back here: the tasks' count again)
-        sta taskRedraw
+:       lda #$80                ; (back here: the tasks' count again;
+        sta taskRedraw          ; only $80: ClockTick clears it with lsr)
 @end:   rts
 
 ; TaskTake (side.s TaskOpen): the path left for this new task (FE_TASK

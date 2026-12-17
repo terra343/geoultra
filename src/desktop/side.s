@@ -575,7 +575,8 @@ deskPrefs:      .res 1          ; copy= and delete= (PREF_*, desktop.inc)
 sortMode:       .res 1          ; sort= (sort.s Lead): 0 name, 1 date, 2
                                 ; size, 3 type
 sortPrev:       .res 1          ; the order before the disk's own (listin.s
-                                ; SortFlip, #54; 0 name at the start)
+                                ; SortFlip, #54; not set at the start: read
+                                ; masked to 0-3)
 favs:           .res LIST_MAX * (PATH_LEN + 1)
 recents:        .res LIST_MAX * (PATH_LEN + 1)
 work:           .res PATH_LEN + 1

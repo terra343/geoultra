@@ -1579,7 +1579,7 @@ TaskPress:
         ldy #1                  ; (the popup at MainLoop's end, task.s; a
         lda #FE_TASK            ; switch gives each task its own palette:
         jsr FileEngine          ; palette.s, issue #19)
-        lda #$80
+        lda #$80                ; (only $80: ClockTick clears it with lsr)
         sta taskRedraw
         clc
         rts

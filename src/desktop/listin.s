@@ -135,7 +135,7 @@ Ov_PaneLetters:
 
 ; BuildSet: lset = the letters to show (0-3 the drives with an image, 4
 ; E, 5 U when the Ultimate has roots: rootsSeen, counted once), ln their
-; number.
+; number. pnames.s Clip counts them the same way (keep the two alike).
 BuildSet:
         lda #LET_SORT
         sta lset
@@ -412,8 +412,9 @@ SortFlip:
         sta sortPrev
         lda #SORT_OFF
         bne NewSort             ; (always)
-@back:  lda sortPrev
-        jmp NewSort
+@back:  lda sortPrev             ; (0-3: the BSS is not cleared at the
+        and #3                  ; start, and sort=off read from the INI
+        jmp NewSort             ; leaves it as it was; the sweep 2026-12-17)
 @rev:   eor #SORT_REV
 ; NewSort: sortMode = A, the selection cleared (the entries move), the
 ; list sorted again, sort= written: ClockTick, as the sort and the
@@ -421,7 +422,7 @@ SortFlip:
 NewSort:
         sta sortMode
         jsr ClearSel
-        lda #1
+        lda #1                  ; (only 1: ClockTick clears it with lsr)
         sta sortDue
         clc
         rts

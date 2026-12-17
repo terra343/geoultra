@@ -8,8 +8,9 @@
 ;   "new image" below;
 ; - a browser of the Ultimate's folders for "choose": the folder's
 ;   subfolders and disk images, ".." up, starting in the drive's image's
-;   folder (else GEOULTRA); an image chosen is mounted at once (FE_MOUNT,
-;   MOUNTS.INI written by the engine);
+;   folder (else GEOULTRA), with a scroll bar (sbar.s, #68); an image
+;   chosen is mounted at once (FE_MOUNT, MOUNTS.INI written by the
+;   engine);
 ; - a form for a new, empty image (FE_MKIMG): Type [-] [+], a DNP's
 ;   Tracks [-] [+], the name (a box that opens the text dialog), made in
 ;   the browser's last folder (or one chosen with "choose folder": the
@@ -737,8 +738,8 @@ BrowsePress:
         sta top
         jmp DrawPage
 :       jsr ListBox             ; a row?
-        lda mouseYPos           ; (the list's width: the scroll buttons
-        cmp r2L                 ; right of it were asked first)
+        lda mouseYPos           ; (the list's width: the scroll bar
+        cmp r2L                 ; right of it was asked first)
         bcc @end
         cmp r2H
         bcs @end
