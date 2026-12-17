@@ -78,7 +78,13 @@ def main():
         v.resume()
         time.sleep(0.5)                             # (released, as a real
         v.ping()                                    # click: Drag waits
-        v.mem_set(0x8505, b"\x80")                # for it)
+        for _ in range(60):                         # for it; the press taken
+            if not v.mem_get(0x39, 0x39)[0] & 0x20:  # first: a release set
+                break                               # before it lost the
+            v.resume()                              # click in long runs, #37)
+            time.sleep(0.25)
+            v.ping()
+        v.mem_set(0x8505, b"\x80")
         v.resume()
         settle(s)
 

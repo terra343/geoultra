@@ -55,6 +55,9 @@ def main():
     check = g.check
     v = g.v
 
+    def ck(title, fn, want):                # (read until it matches, #37)
+        check(title, g.until(fn, want), want)
+
     def sbyte(name, off=0):
         return v.mem_get(s[name] + off, s[name] + off)[0]
 
@@ -78,7 +81,8 @@ def main():
         v.resume()
         time.sleep(0.5)                             # (released, as a real
         v.ping()                                    # click: Drag waits
-        v.mem_set(0x8505, b"\x80")                # for it)
+        g.taken()                                   # for it; the press taken
+        v.mem_set(0x8505, b"\x80")                # first, #37)
         v.resume()
         settle(t)
 
@@ -127,40 +131,41 @@ def main():
         g.png("settings-s3b")
         for _ in range(4):
             press(*PLUS_XY, t=2)
-        check("the zone 4 quarters up: offset=3600, the clock an hour on (adjust=60)", ini(),
-              b"[time]\r\nadjust=60\r\noffset=3600\r\n")
+        ck("the zone 4 quarters up: offset=3600, the clock an hour on (adjust=60)", ini,
+           b"[time]\r\nadjust=60\r\noffset=3600\r\n")
         setclock("2026-12-31 23:55")                        # a year's end (set..., as by hand)
         press(*PLUS_XY, t=2)                                # (one step: VICE's warp moves the
-        check("a step on: the clock 15 minutes on, into 2027-01-01",  # minutes on meanwhile)
-              list(v.mem_get(0x8516, 0x8518)), [27, 1, 1])
+        ck("a step on: the clock 15 minutes on, into 2027-01-01",  # minutes on meanwhile)
+           lambda: list(v.mem_get(0x8516, 0x8518)), [27, 1, 1])
         press(*MINUS_XY, t=2)
         for _ in range(5):
             press(*MINUS_XY, t=2)
-        check("5 down: below UTC, offset=-900", noadj(), b"[time]\r\noffset=-900\r\n")
+        ck("5 down: below UTC, offset=-900", noadj, b"[time]\r\noffset=-900\r\n")
         setclock("2027-01-01 00:02")
         press(*PLUS_XY, t=2)
         press(*MINUS_XY, t=2)                               # (on and back: the INI as before)
         check("on and back over midnight: 2027-01-01 again (the step back crossed into 2026 "
-              "and the step on back)", list(v.mem_get(0x8516, 0x8518)), [27, 1, 1])
+              "and the step on back)", g.until(lambda: list(v.mem_get(0x8516, 0x8518)), [27, 1, 1]),
+              [27, 1, 1])
         setclock("2027-01-01 00:00")
         press(*MINUS_XY, t=2)
-        check("a step back from 00:00: 2026-12-31", list(v.mem_get(0x8516, 0x8518)), [26, 12, 31])
+        ck("a step back from 00:00: 2026-12-31", lambda: list(v.mem_get(0x8516, 0x8518)), [26, 12, 31])
         press(*PLUS_XY, t=2)
         g.png("settings-s3b-zone")
         press(150 + 3, SUMMER_Y - 3)
-        check("summer time EU: summer=eu", noadj(), b"[time]\r\noffset=-900\r\nsummer=eu\r\n")
+        ck("summer time EU: summer=eu", noadj, b"[time]\r\noffset=-900\r\nsummer=eu\r\n")
         press(200, SERVER_Y - 3, t=3)                       # the server's box: the list
         g.png("settings-s3b-list")
         press(200, LIST_Y + 1 * 12 + 6, t=4)                # time.google.com
-        check("the list: time.google.com picked: ntp=time.google.com", noadj(),
-              b"[time]\r\noffset=-900\r\nsummer=eu\r\nntp=time.google.com\r\n")
+        ck("the list: time.google.com picked: ntp=time.google.com", noadj,
+           b"[time]\r\noffset=-900\r\nsummer=eu\r\nntp=time.google.com\r\n")
         press(200, SERVER_Y - 3, t=3)
         press(200, LIST_Y + 4 * 12 + 6, t=4)                # custom...: typed
         g.keys([KEY_DELETE] * 20, settle=0.1)
         g.keys("pool.ntp.org\r", settle=0.3)
         settle(3)
-        check("custom: the server typed: ntp=pool.ntp.org", noadj(),
-              b"[time]\r\noffset=-900\r\nsummer=eu\r\nntp=pool.ntp.org\r\n")
+        ck("custom: the server typed: ntp=pool.ntp.org", noadj,
+           b"[time]\r\noffset=-900\r\nsummer=eu\r\nntp=pool.ntp.org\r\n")
         g.png("settings-s3b-server")
         press(270, DATE_Y - 3, t=4)                         # set...
         g.png("settings-s3b-ask")
@@ -169,10 +174,10 @@ def main():
         settle(3)
         g.png("settings-s3b-off")
         press(64 + 8 + 24, 32 + 72 + 8, t=4)                # "Use this time?": Yes
-        check("a server on: Yes switches it off (ntp= out, adjust= kept)",
-              (b"ntp=" in ini(), b"adjust=" in ini()), (False, True))
-        check("the date typed: GEOS's clock 27-01-02 03:04",
-              bytes(v.mem_get(0x8516, 0x851A)), bytes([27, 1, 2, 3, 4]))
+        ck("a server on: Yes switches it off (ntp= out, adjust= kept)",
+           lambda: (b"ntp=" in ini(), b"adjust=" in ini()), (False, True))
+        ck("the date typed: GEOS's clock 27-01-02 03:04",
+           lambda: bytes(v.mem_get(0x8516, 0x851A)), bytes([27, 1, 2, 3, 4]))
         g.png("settings-s3b-date")
         press(270, DATE_Y - 3, t=4)
         g.keys([KEY_DELETE] * 20, settle=0.1)

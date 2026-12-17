@@ -137,22 +137,49 @@ class Gush:
         codes = [ord(c) for c in text] if isinstance(text, str) else text
         for c in codes:
             old = v.mem_get(0x849B, 0x849C)
-            for _ in range(40):             # the previous key taken first
-                if (old[0] | old[1] << 8) != KEY_STUB:
-                    break
-                v.resume()
+            for _ in range(240):            # the previous key taken first (up
+                if (old[0] | old[1] << 8) != KEY_STUB:   # to a minute: a long
+                    break                   # run is slow, #37; 10 s until
+                v.resume()                  # 2026-12-17, then typed over)
                 time.sleep(0.25)
                 v.ping()
                 old = v.mem_get(0x849B, 0x849C)
+            else:
+                print("gushvice: a key not taken in a minute (appMain still the stub)", flush=True)
+                old = self.app_main_before_stub
             stub = [0xA9, c, 0x8D, 0x04, 0x85,            # keyData
                     0xA9, old[0], 0x8D, 0x9B, 0x84,       # appMain back
                     0xA9, old[1], 0x8D, 0x9C, 0x84,
                     0x6C, 0xA3, 0x84]                     # jmp (keyVector)
+            self.app_main_before_stub = old
             v.mem_set(KEY_STUB, bytes(stub))
             v.mem_set(0x849B, bytes([KEY_STUB & 0xFF, KEY_STUB >> 8]))
             v.resume()
             time.sleep(settle)
             v.ping()
+
+    def taken(self, timeout=15.0):
+        """Until MainLoop has taken a press or release (pressFlag's bit 5
+        cleared): a release set before it took the press turned the click
+        into a lone release, and the click was lost in long runs (#37)."""
+        end = time.time() + timeout
+        while self.v.mem_get(0x39, 0x39)[0] & 0x20 and time.time() < end:
+            self.v.resume()
+            time.sleep(0.25)
+            self.v.ping()
+
+    def until(self, fn, want, timeout=20.0):
+        """fn() read again (VICE running in between) until it gives want or
+        TIMEOUT seconds have passed; its last value. For checks after typed
+        input or a click: a long run is slower than a fixed pause (#37)."""
+        end = time.time() + timeout
+        while True:
+            got = fn()
+            if got == want or time.time() > end:
+                return got
+            self.v.resume()
+            time.sleep(0.5)
+            self.v.ping()
 
     def queue(self, text, settle=1.0):
         """Keys into GEOS's key queue (a command's question reads them with
@@ -192,6 +219,7 @@ class Gush:
             v.resume()
             time.sleep(0.5)
             v.ping()
+            self.taken()
         v.resume()
         time.sleep(settle)
         v.ping()

@@ -112,6 +112,7 @@ TRAMPOLINE = 0x0340
 # frozen dummy.
 CLEAN_AT = 0x4F00
 KEY_STUB = 0x4FA0
+KEY_DONE = KEY_STUB + 0x24      # key_event: $A5 once keyVector's routine returned
 CLEAN_CODE = [0xA9, 0x00]                                    # lda #0
 for a in (0x849B, 0x849C, 0x849F, 0x84A0, 0x84A3, 0x84A4, 0x84A5, 0x84A6,
           0x84A9, 0x84AA, 0x84AB, 0x84AC, 0x84AD, 0x84AE):
@@ -417,25 +418,41 @@ class System:
 
     def key_event(self, ev):
         """Deliver one key through keyVector from MainLoop: appMain is set
-        to a one-shot routine that clears appMain, sets keyData and calls
-        keyVector (both systems call appMain on every pass)."""
+        to a one-shot routine that clears appMain, sets keyData, calls
+        keyVector and then sets KEY_DONE (both systems call appMain on every
+        pass). The key counts as handled when KEY_DONE is set; a keyVector
+        routine that never returns (RETURN ending a dialog) gets a second
+        after the stub started. Until 2026-12-17 the harness went on as soon
+        as the stub had started, and under load it could stop VICE inside
+        the key's routine: GetString's RETURN not finished, its result
+        never written (issue #38)."""
         v = self.vice
         v.ping()                                    # stopped
         stub = KEY_STUB
+        jmpi = stub + 0x20                          # jmp (keyVector)
         code = [0xA9, 0x00, 0x8D, 0x9B, 0x84, 0x8D, 0x9C, 0x84,   # appMain = 0
                 0xAD, 0xA3, 0x84, 0x0D, 0xA4, 0x84, 0xF0, 0x08,   # keyVector set?
                 0xA9, ev["key"], 0x8D, 0x04, 0x85,               # keyData = key
-                0x6C, 0xA3, 0x84,                                # jmp (keyVector)
+                0x20, jmpi & 0xFF, jmpi >> 8,                    # jsr (keyVector)
+                0xA9, 0xA5, 0x8D, KEY_DONE & 0xFF, KEY_DONE >> 8,  # KEY_DONE = $A5
                 0x60]                                            # rts
+        assert len(code) <= 0x20
         v.mem_set(stub, bytes(code))
+        v.mem_set(jmpi, bytes([0x6C, 0xA3, 0x84]))
+        v.mem_set(KEY_DONE, b"\0")
         v.mem_set(0x849B, bytes([stub & 0xFF, stub >> 8]))
         kv = v.mem_get(0x84A3, 0x84A4)
-        for _ in range(20):                         # until the stub has run
-            v.resume()                              # (it clears appMain)
+        started = None
+        for i in range(40):                         # until the key is handled
+            v.resume()
             time.sleep(ev.get("wait", 0.2))
             v.ping()
-            if v.mem_get(0x849B, 0x849C) != bytes([stub & 0xFF, stub >> 8]):
+            if v.mem_get(KEY_DONE, KEY_DONE) == b"\xa5":
                 break
+            if started is None and v.mem_get(0x849B, 0x849C) != bytes([stub & 0xFF, stub >> 8]):
+                started = i                         # (the stub cleared appMain)
+            if started is not None and i - started >= 5:
+                break                               # (its routine did not return)
         else:
             print("%s: key $%02X not delivered (appMain never called, PC $%04X)"
                   % (self.name, ev["key"], v.regs_get()["PC"]), flush=True)

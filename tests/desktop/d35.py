@@ -49,6 +49,13 @@ def main():
         pf = v.mem_get(0x39, 0x39)[0]
         v.mem_set(0x39, bytes([pf | 0x20]))
         v.resume()
+        for _ in range(60):                     # (the press taken before
+            time.sleep(0.25)                    # the pause: a slow long
+            v.ping()                            # run, #37)
+            if not v.mem_get(0x39, 0x39)[0] & 0x20:
+                break
+            v.resume()
+        v.resume()
         settle(0.5)
         v.mem_set(0x8505, b"\x80")
         v.resume()
