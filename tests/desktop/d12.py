@@ -25,6 +25,9 @@ JOY_IDLE, JOY_UP = 0xFF, 0xFE   # port 1's lines (active low): "up" is the
 ITEM_H, OK_XY = 14, (220, 112)   # ctxmenu.s; the dialog's OK (DBI_X_2, DBI_Y_2)
 
 
+FULL_OK_XY = (32 + 24 * 8 + 20, 24 + 129 + 8)   # the full Info box's OK (ctxmenu.s, #60)
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     files = []
@@ -141,8 +144,13 @@ def main():
         left(x, y, s=5)
         check("info: the kind line", text("line2").startswith("Kind: "), True)
         check("info: the size in blocks", text("line3").endswith(" blocks"), True)
+        c1 = word("com1")                                       # (a pointer into fileHeader)
+        comment = bytes(v.mem_get(c1, c1 + 60)).split(b"\0")[0]
+        check("info, a GEOS file: the full box (#60): an author line, the comment's first line",
+              (text("line6").startswith("Author: ") and len(text("line6")) > 8,
+               0x81A0 <= c1 < 0x8200 and len(comment) > 10), (True, True))
         g.png("desktop-d12-info")
-        left(*OK_XY, s=3)
+        left(*FULL_OK_XY, s=3)
         right(150, row)
         in_menu()
         right(150, row)                                         # again: closed

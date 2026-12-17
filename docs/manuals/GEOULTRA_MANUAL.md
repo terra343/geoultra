@@ -458,7 +458,7 @@ All in the file menu, with their keys:
 | --- | --- | --- |
 | open | C=O | as a double click |
 | open in new task | C=W | opens the entry in a new task (see "Tasks") |
-| info | C=I | name, kind, size, date and GEOS class |
+| info | C=I | name, kind, size, date and GEOS class; for a GEOS file also its icon, author (or the program that made a document) and comment |
 | copy | C=C | the selected entries (or the one under the cursor) onto the clipboard |
 | cut | C=X | the same, to be moved |
 | paste | C=V | copies (or moves) them into the current folder; asks before replacing a file (Yes, Yes to all, No) |

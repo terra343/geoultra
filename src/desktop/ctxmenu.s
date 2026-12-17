@@ -14,7 +14,8 @@
         .include "desktop.inc"
 
         .import MenuNeutral, Recover, Dialog, FileEngine, entryInfo, entryName
-        .import EntryR0
+        .import EntryR0, MenuCells, ShadowCells, BusyPause, BusyResume
+        .import px0, px1, py0, py1
         .import cur, count, Fetch, IsDotDot, IsImage, path
         .import RunE, appName, docShort, docDrive, Busy, Idle, Refresh
         .export Ov_Popup, Ov_Info, Ov_MakePS, Ov_Validate
@@ -30,6 +31,17 @@ TEXT_DY         = 10            ; its baseline below the item's top
 KEY_ESC         = 27
 NONE            = $FF
 LINE_LEN        = 40            ; an Info line, at most
+FULL_T          = 24
+FULL_B          = 175
+FULL_L          = 32
+FULL_R          = 287
+COM_TOP         = 90
+COM_DY          = 11
+COM_LINES       = 3
+COM_W           = FULL_R - FULL_L - 24 ; a comment line's pixels
+HDR_ICON        = 4             ; the header: its icon (a $BF packet),
+HDR_AUTHOR      = $61           ; an application's author, a document's
+HDR_PARENT      = $75           ; program (20 bytes each)
 VR_WHAT         = 0             ; FE_VALIDATE's report (engine.inc)
 VR_WHY          = 1
 VR_T            = 2
@@ -431,8 +443,10 @@ Invert: cmp #NONE
 
 ; Info (the context menu, the toolbar's info button): the entry under
 ; the cursor in a dialog: its name, kind, size, date and GEOS class
-; (FE_STAT: the size an Ultimate listing leaves out too). Nothing for
-; ".." or an empty folder.
+; (FE_STAT: the size an Ultimate listing leaves out too). A GEOS file:
+; the full box (#60) with its icon, author or program and comment, from
+; the header FE_STAT left in fileHeader. Nothing for ".." or an empty
+; folder.
 Info:   lda count
         ora count+1
         beq @end
@@ -465,6 +479,7 @@ Info:   lda count
         lda #FE_STAT
         jsr FileEngine
         txa
+        sta vErr                ; (Validate's: free here; Full needs 0)
         beq :+
         ldx #INFO_LEN - 1       ; (it failed: what the listing said)
 @copy:  lda entryInfo,x
@@ -475,12 +490,201 @@ Info:   lda count
         jsr SizeLine
         jsr DateLine
         jsr ClassLine
-        lda #<infoDlg
+        lda info + FI_KIND
+        cmp #K_GEOS
+        bne :+
+        lda vErr                ; (FE_STAT failed: fileHeader is another
+        beq Full                ; file's, the small box)
+:       lda #<infoDlg
         sta r0L
         lda #>infoDlg
         sta r0H
         jmp Dialog
 @end:   rts
+
+; Full: a GEOS file's full Info box (#60): the lines above, line6 its
+; author (an application's, header $61) or its program (a document's,
+; $75), the comment wrapped (Wrap); the box larger than DEF_DB_POS, its
+; colour cells as theme.s Dialog sets them for that one.
+Full:   jsr ByLine
+        jsr Wrap
+        lda #FULL_L / 8
+        sta px0
+        lda #(FULL_R + 8) / 8
+        sta px1
+        lda #FULL_T / 8
+        sta py0
+        lda #(FULL_B + 8) / 8
+        sta py1
+        jsr MenuCells
+        jsr BusyPause
+        lda #<fullDlg
+        sta r0L
+        lda #>fullDlg
+        sta r0H
+        jsr DoDlgBox
+        jsr BusyResume
+        lda #FULL_L / 8
+        sta px0
+        lda #(FULL_R + 8) / 8
+        sta px1
+        lda #FULL_T / 8
+        sta py0
+        lda #(FULL_B + 8) / 8
+        sta py1
+        jmp ShadowCells
+
+; ByLine: line6 = "Author: " and header $61 (an application's author),
+; for a document (APPL_DATA) "Program: " and $75 (the program that made
+; it); empty when the field is.
+ByLine: ldy #0
+        sty line6
+        ldx #HDR_AUTHOR
+        lda #<AuthorWord
+        sta r0L
+        lda #>AuthorWord
+        sta r0H
+        lda info + FI_GTYPE
+        cmp #APPL_DATA
+        bne :+
+        ldx #HDR_PARENT
+        lda #<ProgWord
+        sta r0L
+        lda #>ProgWord
+        sta r0H
+:       lda fileHeader,x        ; (empty: no line)
+        cmp #' ' + 1
+        bcc @end
+@w:     lda (r0),y
+        beq @name
+        sta line6,y
+        iny
+        bne @w
+@name:  lda #20                 ; (the field: 20 bytes)
+        sta tmpY
+@ch:    lda fileHeader,x
+        cmp #' '                ; (a control character or 0: its end)
+        bcc @zero
+        sta line6,y
+        iny
+        inx
+        dec tmpY
+        bne @ch
+@zero:  lda #0
+        sta line6,y
+@end:   rts
+
+; Wrap: the comment (header $A0-$FF, its last byte made 0) in COM_LINES
+; lines of COM_W pixels at most, broken at a space (in a long word at a
+; character, which is lost): the break becomes 0 in fileHeader itself
+; (FE_STAT's copy, not written back), each line's start goes into
+; fullDlg. Control characters become spaces.
+Wrap:   ldx #COM_LINES - 1      ; no lines yet
+@none:  stx wl
+        lda #<Nothing
+        ldy #>Nothing
+        jsr Store
+        ldx wl
+        dex
+        bpl @none
+        lda #0
+        sta fileHeader + $FF
+        sta wl
+        ldx #O_GHINFO_TXT
+@line:  lda fileHeader,x
+        beq @end
+        stx ls
+        lda #0
+        sta ww
+        lda #$FF                ; (no space yet; $FF holds the end)
+        sta sp
+@ch:    lda fileHeader,x
+        beq @last
+        cmp #' '
+        bcs :+
+        lda #' '
+        sta fileHeader,x
+:       cmp #' '
+        bne :+
+        stx sp
+:       stx tmpX
+        jsr GetCharWidth
+        ldx tmpX
+        clc
+        adc ww
+        bcs @break
+        cmp #COM_W
+        bcs @break
+        sta ww
+        inx
+        bne @ch
+@last:  jsr StoreLs
+@end:   rts
+@break: ldy sp                  ; at the line's last space, else here
+        cpy #$FF
+        beq :+
+        tya
+        tax
+:       lda #0
+        sta fileHeader,x
+        jsr StoreLs
+        inx
+        inc wl
+        lda wl
+        cmp #COM_LINES
+        bcc @line
+        rts
+
+; StoreLs: line wl starts at fileHeader + ls. Store: at A/Y. Keeps X.
+StoreLs:
+        lda ls
+        ldy #>fileHeader
+Store:  stx tmpX                ; (X kept: through tmpX)
+        ldx wl
+        pha
+        lda ComOff,x
+        tax
+        pla
+        sta fullDlg,x
+        tya
+        sta fullDlg + 1,x
+        ldx tmpX
+        rts
+
+; InfoArt (fullDlg's DB_USR_ROUT): the file's icon at the box's top left
+; (when the header has one: a $BF packet, as iconview.s checks) and the
+; comment's frame.
+InfoArt:
+        lda fileHeader + HDR_ICON
+        cmp #$BF
+        bne @frame
+        lda #<(fileHeader + HDR_ICON)
+        sta r0L
+        lda #>(fileHeader + HDR_ICON)
+        sta r0H
+        lda #(FULL_L + 8) / 8
+        sta r1L
+        lda #FULL_T + 6
+        sta r1H
+        lda #3
+        sta r2L
+        lda #21
+        sta r2H
+        jsr BitmapUp
+@frame: lda #FULL_T + COM_TOP
+        sta r2L
+        lda #FULL_T + COM_TOP + COM_LINES * COM_DY + 4
+        sta r2H
+        lda #<(FULL_L + 6)
+        sta r3L
+        lda #>(FULL_L + 6)
+        sta r3H
+        lda #<(FULL_R - 6)
+        sta r4L
+        lda #>(FULL_R - 6)
+        sta r4H
+        lda #$FF
+        jmp FrameRectangle
 
 ; KindLine: line2 = "Kind: " and the entry's kind (GEOS files: by their
 ; GEOS type).
@@ -1169,6 +1373,41 @@ infoDlg:
         .byte OK, DBI_X_2, DBI_Y_2
         .byte 0
 
+; The full Info box (#60): FULL_T-FULL_B x FULL_L-FULL_R; the icon at
+; the top left, the name and kind beside it, the other lines below, the
+; comment in a frame (COM_TOP below the box's top), OK under it.
+fullDlg:
+        .byte 1                 ; (its shadow's pattern; bit 7 clear: the
+        .byte FULL_T, FULL_B    ; box's place follows)
+        .word FULL_L, FULL_R
+        .byte DB_USR_ROUT
+        .word InfoArt
+        .byte DBTXTSTR, 40, 14
+        .word line1
+        .byte DBTXTSTR, 40, 26
+        .word line2
+        .byte DBTXTSTR, 8, 46
+        .word line3
+        .byte DBTXTSTR, 8, 58
+        .word line4
+        .byte DBTXTSTR, 8, 70
+        .word line5
+        .byte DBTXTSTR, 8, 82
+        .word line6
+        .byte DBTXTSTR, 12, COM_TOP + COM_DY - 1
+com1:   .word Nothing
+        .byte DBTXTSTR, 12, COM_TOP + 2 * COM_DY - 1
+com2:   .word Nothing
+        .byte DBTXTSTR, 12, COM_TOP + 3 * COM_DY - 1
+com3:   .word Nothing
+        .byte OK, (FULL_R - FULL_L) / 8 - 7, FULL_B - FULL_T - 22
+        .byte 0
+ComOff: .byte com1 - fullDlg, com2 - fullDlg, com3 - fullDlg
+        .assert * - ComOff = COM_LINES, error, "ctxmenu.s: a place per comment line"
+Nothing:        .byte 0
+AuthorWord:     .byte "Author: ", 0
+ProgWord:       .byte "Program: ", 0
+
 ; Scratch (overlay data: fetched anew with the overlay; Info's dialog
 ; runs while it is in)
 hdr:    .res 6
@@ -1205,3 +1444,8 @@ line2:  .res LINE_LEN
 line3:  .res LINE_LEN
 line4:  .res LINE_LEN
 line5:  .res LINE_LEN
+line6:  .res LINE_LEN
+wl:     .res 1                  ; Wrap: the line, its start, its width,
+ls:     .res 1                  ; its last space
+ww:     .res 1
+sp:     .res 1

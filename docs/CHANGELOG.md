@@ -22,6 +22,10 @@ detail, the upgrade steps and the known problems. What is planned is in
 
 **Desktop**
 
+- Info on a GEOS file shows the full box: the file's icon, name, kind,
+  size, date, class, its author (for a document: the program that
+  made it) and its comment
+  ([#60](https://github.com/xahmol/geoultra/issues/60)).
 - Sort by the disk's own order: the files as they are on the disk,
   unsorted (Settings > Look > Desktop: "disk"; `sort=off`). The order
   arrow at the path line's end steps through the order, reversed and
