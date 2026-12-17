@@ -6,7 +6,9 @@ drive B with three files of different sizes: a click on the Size
 heading sorts by size (largest first), a second click reverses it, a
 third goes back to names; the arrow at the path line's right end turns
 the order round. Folders and ".." stay first throughout. Two panes:
-the arrow is the first of the letters and turns the order round too.
+the arrow is the first of the letters and turns the order round too;
+after reversed it gives the disk's own order (#54), then the order
+from before.
 The order is read back with the desktop's own Fetch. Screens:
 build/harness/gush/desktop-d18*.png.
 Usage: tests/desktop/d18.py
@@ -23,6 +25,7 @@ from vicemon import RESP_CHECKPOINT  # noqa: E402
 VIEW_DETAILED = 2
 COL_SIZE, COL_DATE, ARROW_ROOM, LET_PITCH, PANE_W = 246, 254, 10, 9, 160
 SORT_REV = 0x80
+SORT_OFF = 4                                        # the disk's own order (#54)
 SIZES = {"a": 1, "bb": 5, "ccc": 3}                 # blocks (254 bytes each)
 ORDER_NAME, ORDER_SIZE = ["A", "BB", "CCC"], ["BB", "CCC", "A"]   # (c1541 writes capitals)
 
@@ -160,6 +163,17 @@ def main():
         check("two panes: the arrow (first of the letters) turns the order round",
               byte("sortMode"), before ^ SORT_REV)
         g.png("desktop-d18-panes-arrow")
+        # the arrow's third state (#54): reversed -> the disk's own order
+        # ("=", sort=off, nothing sorted) -> the order before it again
+        if not byte("sortMode") & SORT_REV:
+            press(PANE_W - 2 - letters * LET_PITCH + 3, y, s=10)
+        key = byte("sortMode") & 0x7F
+        press(PANE_W - 2 - letters * LET_PITCH + 3, y, s=10)
+        check("the arrow after reversed: the disk's own order (SORT_OFF), as written: A BB CCC",
+              (byte("sortMode"), mine()), (SORT_OFF, ["A", "BB", "CCC"]))
+        g.png("desktop-d18-panes-disk")
+        press(PANE_W - 2 - letters * LET_PITCH + 3, y, s=10)
+        check("once more: the order from before, not reversed", byte("sortMode"), key)
     finally:
         g.stop()
     sys.exit(0 if g.ok else 1)

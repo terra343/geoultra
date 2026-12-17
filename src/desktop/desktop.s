@@ -13,6 +13,7 @@
         .include "desktop.inc"
 
         .import About, GeosMenu, ThemeMenu, MHibernate, MReboot, MFresh, MBasic, Dialog
+        .import PutWhole, FullSpan
         .import ListRead, ListDraw, ListPress, ListKey, Drive, Open, Back
         .import OvlInit, clipCount
         .import Copy, Cut, Paste, Delete, Rename, NewFolder, path
@@ -24,6 +25,7 @@
         .import PaneInit, DrawPanes, PaneSwitch, TwoPanes, PaneAt, panes, active
         .import CopyOther, MoveOther, CdPath
         .export dropReq, dropPath, sideCount, sideTops, sideLetters
+        .export dname
         .import text
 dropPath = text + 1024           ; a drop's target folder (listin.s; text's
                                 ; start is Paste's "full"; 256 bytes)
@@ -353,11 +355,11 @@ Draw:   jsr PaintAll
         sta r2L
         lda #199
         sta r2H
-        jsr Across
+        jsr FullSpan           ; (r3-r4: x 0 to 319, list.s)
         jsr Rectangle
         lda #MENU_BOTTOM
         sta r11L
-        jsr Across
+        jsr FullSpan
         lda #$FF
         jsr HorizontalLine
         jsr ClockDraw
@@ -369,15 +371,7 @@ Draw:   jsr PaintAll
         jsr Sidebar
         jmp ListDraw
 
-; Across: r3-r4 = x 0 to 319.
-Across: lda #0
-        sta r3L
-        sta r3H
-        lda #<SCREEN_RIGHT
-        sta r4L
-        lda #>SCREEN_RIGHT
-        sta r4H
-        rts
+
 
 ; Sidebar: its colours and its line (x sideW - 1), "DRIVES" with a line
 ; per drive (A-D that are there, then E, the system drive), the
@@ -903,12 +897,7 @@ SideText:
         sta rightMargin+1
         lda clip
         sta rightMargin
-        jsr PutString
-        lda #<SCREEN_RIGHT      ; (the whole width again)
-        sta rightMargin
-        lda #>SCREEN_RIGHT
-        sta rightMargin+1
-        rts
+        jmp PutWhole            ; (list.s: and the whole width again)
 
 ; DiskName: dname = drive drv's disk name (OpenDisk gives r5 = it,
 ; padded with $A0); empty when the disk cannot be opened. Sidebar puts
@@ -1562,7 +1551,7 @@ verNew:         .byte 0         ; inifile.s VerCheck: $80 GeoUltra updated
         .segment "BSS"
 
 oldVer:         .res VER_MAX + 1 ; (note.s StartNote; the old version)
-dname:          .res 64
+dname:          .res 64         ; (also inifile.s SortSave's value)
 uInfo:          .res 16
 daNames:        .res DA_MAX * DA_NAME_LEN
 themeItems:     .res THEMES_MAX * THEME_ITEM

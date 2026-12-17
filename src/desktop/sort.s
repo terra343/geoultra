@@ -38,6 +38,10 @@ kb      = r8
 ; SortList (list.s, SortNow): the entry table sorted (nothing for fewer
 ; than 2 entries or more than SORT_MAX).
 SortList:
+        lda sortMode            ; the disk's own order (sort=off, #54):
+        and #SORT_KEYS          ; as read
+        cmp #SORT_OFF
+        beq @end
         lda count+1
         cmp #>SORT_MAX
         bcc @size

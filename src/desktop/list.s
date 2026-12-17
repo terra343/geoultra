@@ -32,7 +32,7 @@
         .import panes, paneDim
 PANE_DIV        = 159           ; two panes: the line between them
         .export Frame, Place, SortNow, sortPending, RightPress, SwapPane
-        .export PaneInit, FreeRead
+        .export PaneInit, FreeRead, PutWhole, FullSpan
         .export EntryUnder, pick, last, Modifiers, mods, ClearSel, Select
         .export DrawRow, Status
         .export TaskOrMount, ListRCard
@@ -411,13 +411,7 @@ Edge2:  sta r4L
 
 ; Across: a line across the screen at y A.
 Across: sta r11L
-        lda #0
-        sta r3L
-        sta r3H
-        lda #<SCREEN_RIGHT
-        sta r4L
-        lda #>SCREEN_RIGHT
-        sta r4H
+        jsr FullSpan
         lda #$FF
         jmp HorizontalLine
 
@@ -715,8 +709,9 @@ HeadBold:
 
 ; SortArrow: the sort order's arrow at x r11 (7 pixels wide), on the
 ; path line: pointing down as sort= says (names A-Z, the newest, the
-; largest first), up when reversed (SORT_REV). Destroys A, X, Y, r3,
-; r4, r11L and what HorizontalLine destroys.
+; largest first), up when reversed (SORT_REV); the disk's own order
+; (SORT_OFF, #54): "=", rows 1 and 3 whole. Destroys A, X, Y, r3, r4,
+; r11L and what HorizontalLine destroys.
 SortArrow:
         lda r11L
         sta arX
@@ -724,7 +719,17 @@ SortArrow:
         sta arX+1
         lda #0
         sta arI
-@line:  lda arI                 ; its row: 0-3 down, 3-0 up
+@line:  ldx arI                 ; arW: the row's inset (arI; 0 for "=",
+        lda sortMode            ; its even rows left out)
+        and #SORT_KEYS
+        cmp #SORT_OFF
+        bne :+
+        txa
+        lsr a
+        bcc @next
+        ldx #0
+:       stx arW
+        lda arI                 ; its row: 0-3 down, 3-0 up
         bit sortMode
         bpl :+
         eor #3
@@ -735,14 +740,14 @@ SortArrow:
         sta r11L
         lda arX                 ; x + i to x + 6 - i
         clc
-        adc arI
+        adc arW
         sta r3L
         lda arX+1
         adc #0
         sta r3H
         lda #6
         sec
-        sbc arI
+        sbc arW
         clc
         adc arX
         sta r4L
@@ -751,7 +756,7 @@ SortArrow:
         sta r4H
         lda #$FF
         jsr HorizontalLine
-        inc arI
+@next:  inc arI
         lda arI
         cmp #4
         bcc @line
@@ -983,6 +988,8 @@ RowY:   tax
 
 ; Text: the text at A/X at x textX, baseline Y, clipped at textClip
 ; (the list's right edge, or before the detailed view's columns).
+; PutWhole: PutString, then rightMargin the whole width again (also
+; desktop.s and iconview.s, for room).
 Text:   sta r0L
         stx r0H
         sty r1H
@@ -1712,7 +1719,7 @@ StatusText:
         sta r1H
         jmp PutString
 
-; FullSpan: r3-r4 = x 0 to 319.
+; FullSpan: r3-r4 = x 0 to 319 (also desktop.s, for room).
 FullSpan:
         lda #0
         sta r3L
@@ -2272,6 +2279,7 @@ sortPending:    .byte 0         ; 1: read, not yet sorted (SortNow)
 tmpB:           .byte 0         ; HeadBold: the column
 arX:            .word 0         ; SortArrow: its x
 arI:            .byte 0         ; and its row
+arW:            .byte 0         ; (SortArrow: a row's inset)
 
 count:          .word 0         ; entries in the table
 top:            .word 0         ; the first shown

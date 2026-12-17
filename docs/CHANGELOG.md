@@ -22,6 +22,11 @@ detail, the upgrade steps and the known problems. What is planned is in
 
 **Desktop**
 
+- Sort by the disk's own order: the files as they are on the disk,
+  unsorted (Settings > Look > Desktop: "disk"; `sort=off`). The order
+  arrow at the path line's end steps through the order, reversed and
+  the disk's own order (shown as "=")
+  ([#54](https://github.com/xahmol/geoultra/issues/54)).
 - Two panes: a pane on a drive shows the disk's name after the path,
   before the drive letters
   ([#59](https://github.com/xahmol/geoultra/issues/59)).

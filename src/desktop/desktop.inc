@@ -199,6 +199,7 @@ SORT_REV        = $80           ; sortMode: the order reversed (sort=-date;
 SORT_KEYS       = $7F           ; the user, 2026-11-13), the rest the key
 SORT_DATE       = 1             ; (0 name, 3 type)
 SORT_SIZE       = 2
+SORT_OFF        = 4             ; the disk's own order (sort=off, #54)
 COL_SIZE        = 246           ; the detailed view (list.s): sizes end
 COL_DATE        = 254           ; here, dates start here (their headings
                                 ; on the path line: a click sorts, listin.s)

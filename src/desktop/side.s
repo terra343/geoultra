@@ -34,7 +34,7 @@
         .import Open, TaskTake
         .export text            ; (themefile.s reads and writes a theme in it)
         .export Setup, Slot, counts, which, at, wantTheme, wantView
-        .export wantToolbar, wantPanes, sortMode, deskPrefs
+        .export wantToolbar, wantPanes, sortMode, deskPrefs, sortPrev
         .import PanesOn
         .import tbMode, Derive
         .exportzp sp            ; (inifile.s, overlay 4, uses it)
@@ -574,6 +574,8 @@ wantPanes:      .res 1          ; panes= (0 one, 1 two, $FF: none)
 deskPrefs:      .res 1          ; copy= and delete= (PREF_*, desktop.inc)
 sortMode:       .res 1          ; sort= (sort.s Lead): 0 name, 1 date, 2
                                 ; size, 3 type
+sortPrev:       .res 1          ; the order before the disk's own (listin.s
+                                ; SortFlip, #54; 0 name at the start)
 favs:           .res LIST_MAX * (PATH_LEN + 1)
 recents:        .res LIST_MAX * (PATH_LEN + 1)
 work:           .res PATH_LEN + 1

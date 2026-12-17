@@ -15,6 +15,7 @@
         .include "desktop.inc"
 
         .import FileEngine, Setup, Slot, text, counts, which, at
+        .import dname
         .import panes, wantPanes, sortMode, deskPrefs
         .import wantTheme, wantView, wantToolbar, curName, clockMode, viewMode, tbMode
         .importzp sp
@@ -1081,7 +1082,7 @@ ViewFirst:      .byte "lid", 0          ; list, icons, detailed
 ClockFirst:     .byte "21o", 0          ; 24, 12, off
 ToolbarFirst:   .byte "18o", 0          ; 16, 8, off (its height in pixels)
 PanesFirst:     .byte "12", 0           ; one list, two panes
-SortFirst:      .byte "ndst", 0         ; name, date, size, type
+SortFirst:      .byte "ndsto", 0        ; name, date, size, type, off
 CopyFirst:      .byte "arsn", 0         ; ask, replace, skip, newer
 DelFirst:       .byte "an", 0           ; ask, now
 Words:
@@ -1089,8 +1090,10 @@ ViewWords:      .byte "list", 0, "icons", 0, "detailed", 0
 ClockWords:     .byte "24", 0, "12", 0, "off", 0
 ToolbarWords:   .byte "16", 0, "8", 0, "off", 0
 PanesWords:     .byte "1", 0, "2", 0
-SortWords:      .byte "namedatesizetype" ; (sort=, SortSave: four each)
-sortVal:        .res 6          ; SortSave: "-" and the word
+SortWords:      .byte "namedatesizetypeoff", 0 ; (sort=, SortSave: four each)
+sortVal = dname                 ; SortSave: "-" and the word (the sidebar's
+                                ; disk name buffer, desktop.s, free while
+                                ; ClockTick runs SortSave; overlay 4's room)
 
 NameLo:         .byte <IniName, <RecName, <IniName
 NameHi:         .byte >IniName, >RecName, >IniName

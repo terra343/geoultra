@@ -34,6 +34,11 @@ COL4            = 280           ; labels to 124, each column's longest
                                 ; 26) and 11 for its box, 4-6 pixels
                                 ; between (2026-11-15: they touched);
                                 ; "newer" to 317
+SORT1           = COL1          ; the sort row's five (#54): a box, its
+SORT2           = 169           ; text at + 11 (choice.s TEXT_DX), 7 or
+SORT3           = 206           ; more pixels to the next box; "disk"
+SORT4           = 244           ; ends at 312
+SORT5           = 281
 Y0              = PAGE_TOP + 20 ; the rows' baselines, 18 apart
 DY              = 18
 
@@ -63,11 +68,12 @@ Rows:   .byte 8
         .word COL2, TTwoPanes, V2
         .byte Y0 + 4 * DY                       ; the sort order
         .word LSort, SDesktop, KSort
-        .byte 4, 0
-        .word COL1, TName, VName
-        .word COL2, TDate, VDate
-        .word COL3, TSize, VSize
-        .word COL4, TType, VType
+        .byte 5, 0                              ; (five: closer than the
+        .word SORT1, TName, VName               ; columns, by the measured
+        .word SORT2, TDate, VDate               ; widths; "disk": the disk's
+        .word SORT3, TSize, VSize               ; own order, sort=off, #54;
+        .word SORT4, TType, VType               ; the user, 2026-12-17)
+        .word SORT5, TDisk, VOff
         .byte Y0 + 5 * DY                       ; a file at the target
         .word LCopy, SDesktop, KCopy
         .byte 4, 0
@@ -188,6 +194,7 @@ TName:          .byte "name", 0
 TDate:          .byte "date", 0
 TSize:          .byte "size", 0
 TType:          .byte "type", 0
+TDisk:          .byte "disk", 0
 VName:          .byte "name", 0
 VDate:          .byte "date", 0
 VSize:          .byte "size", 0

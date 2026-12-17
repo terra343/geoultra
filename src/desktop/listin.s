@@ -27,7 +27,7 @@
         .import RowY, RowBox, ry, row, viewMode, ListRCard, IsImage
         .export Ov_ListPress, Ov_ListKey, Ov_ListEnd, Ov_SelAll, Ov_PaneLetters
         .import lettersDue, Drive, FileEngine, rootsSeen
-        .import sortMode, sortDue, SortArrow, listR
+        .import sortMode, sortDue, SortArrow, listR, sortPrev
 Ov_ListEnd = ListEnd
 Ov_SelAll = SelAll
 DrawSprite      = $C1C6         ; GEOS jump table
@@ -399,10 +399,22 @@ SortCol:
 @name:  lda #0
         beq NewSort             ; (always)
 
-; SortFlip: the sort arrow: the order turned round.
+; SortFlip: the sort arrow: the order turned round; reversed: the disk's
+; own order (SORT_OFF, #54); from that: the order before it (sortPrev).
 SortFlip:
         lda sortMode
-        eor #SORT_REV
+        and #SORT_KEYS
+        cmp #SORT_OFF
+        beq @back
+        lda sortMode
+        bpl @rev
+        and #SORT_KEYS          ; (without SORT_REV next time)
+        sta sortPrev
+        lda #SORT_OFF
+        bne NewSort             ; (always)
+@back:  lda sortPrev
+        jmp NewSort
+@rev:   eor #SORT_REV
 ; NewSort: sortMode = A, the selection cleared (the entries move), the
 ; list sorted again, sort= written: ClockTick, as the sort and the
 ; settings are other overlays (sortDue). C clear.

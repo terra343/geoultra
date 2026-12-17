@@ -15,6 +15,7 @@
         .include "desktop.inc"
 
         .import listL, listTop, bottom, rows, cur, row, RowEntry
+        .import PutWhole
         .import IsSelected, entryInfo, entryName, IconFor, Icons, TextWidth
         .import EntryR0, EntryBack
         .import FileEngine, text, IsDotDot, stripL
@@ -276,12 +277,7 @@ Name:   lda #<entryName
         sta r0L
         lda #>entryName
         sta r0H
-        jsr PutString
-        lda #<SCREEN_RIGHT
-        sta rightMargin
-        lda #>SCREEN_RIGHT
-        sta rightMargin+1
-        rts
+        jmp PutWhole            ; (list.s: and the whole width again)
 
 ; Box: r2-r4 = the cell's rectangle.
 Box:    lda cellY

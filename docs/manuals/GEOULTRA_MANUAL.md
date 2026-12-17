@@ -386,16 +386,19 @@ The list is sorted: ".." (the folder above) first, then folders and
 drives, then files, each group in the chosen order; upper and lower
 case count the same. There are three orders: by **name** (A to Z, the
 default), by **date** (newest first) and by **size** (largest first),
-each also reversed.
+each also reversed. A fourth choice, the **disk's own order**, leaves
+the list unsorted: the files as they are on the disk.
 
 - In the detailed view, the **Size** and **Date** headings on the path
   line are buttons. Each click takes one step: sorted by that column,
   then reversed, then back to names. The heading the list is sorted by
   is **bold**; when neither is bold, the list is sorted by name.
-- The small **arrow** at the right end of the path line turns the
-  current order round in every view (pointing up: reversed). Folders
-  and ".." stay first.
-- Settings' Desktop page chooses the order too.
+- The small **arrow** at the right end of the path line steps through
+  the current order, reversed (pointing up) and the disk's own order
+  (an "=" sign), then back, in every view. Folders and ".." stay first
+  in a sorted list.
+- Settings' Desktop page chooses the order too ("disk": the disk's own
+  order).
 
 Folders with more than 384 entries keep the order they have on disk.
 
@@ -928,7 +931,7 @@ so on their page.
 
 | Page (group) | What it sets |
 | ------- | ------------------------------- |
-| **Desktop** (Look) | the view, toolbar, clock and two panes; the sort order (name, date, size, type); what happens when a copied file is already there (ask, replace, skip, or replace only an older one); whether deleting asks first; icon colours by type |
+| **Desktop** (Look) | the view, toolbar, clock and two panes; the sort order (name, date, size, type, or disk: the disk's own order); what happens when a copied file is already there (ask, replace, skip, or replace only an older one); whether deleting asks first; icon colours by type |
 | **Theme** (Look) | edits the themes (see "Themes"): choose one with - and +, "use" makes it the desktop's, "copy" starts a new one from it; each part of the screen's style, ink and paper, with a preview; on the Ultimate 64 the palette (the 16 colours themselves) |
 | **System** (System) | the turbo (full speed, off, or a step chosen with - and +, shown in MHz; it changes at once); the programs that must run at 1 MHz (add, remove); how long the system waits without input before it hibernates (off, 15 s, 30 s, 1 min, 5 min); **defaults**: every setting back to its default (the serial numbers, the favourites and the version stay; the old file is kept as `SETTINGS.OLD`; start GeoUltra again for all of them to apply) |
 | **Time** (System) | the time server (click the box to type it); "now" sets the clock from it; the time zone in quarter hours; summer time by the EU's rule or off; the date and time by hand. The server also sets the clock at every start |

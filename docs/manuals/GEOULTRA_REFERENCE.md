@@ -270,7 +270,8 @@ spool=512            (the print queue's part never lent, KB: 128-2048; default 1
 [desktop]
 theme=GeoUltra
 view=list            (list, icons, detailed)
-sort=name            (name, date, size; "-" in front: reversed)
+sort=name            (name, date, size, type, off: the disk's own order;
+                      "-" in front: reversed)
 clock=24             (24, 12, off)
 toolbar=16           (16: two lines, 8: one line, off)
 panes=1              (1: one list, 2: two panes)

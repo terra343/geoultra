@@ -25,6 +25,7 @@ SIDE_TOP, SIDE_ROW = 16, 16           # (settings.inc; from 16 since 2026-11-19)
 Y0, DY, X1, X2 = 16 + 20, 18, 130, 186         # pdesk.s COL1, COL2
 CANCEL_XY = (27 * 8 + 24, 188)
 YES_XY = (90, 110)
+SORT_SIZE, SORT_DISK = 206, 281      # (pdesk.s SORT3, SORT5: the sort row's five, #54)
 
 
 def labels(path):
@@ -120,7 +121,11 @@ def main():
         check("a click on the option in force: no change", ini(), b"[desktop]\r\nview=icons\r\n")
         press(X1 + 3, Y0 - 3)                               # view: list again
         check("view: list again (replaced)", ini(), b"[desktop]\r\nview=list\r\n")
-        press(247 + 3, Y0 + 4 * DY - 3)                     # sort by: size
+        press(SORT_DISK + 3, Y0 + 4 * DY - 3)               # sort by: disk (#54)
+        check("sort by: disk, the disk's own order: [desktop] sort=off", ini(),
+              b"[desktop]\r\nview=list\r\nsort=off\r\n")
+        g.png("settings-s1-sortdisk")
+        press(SORT_SIZE + 3, Y0 + 4 * DY - 3)               # sort by: size
         check("sort by size: [desktop] sort=size", ini(), b"[desktop]\r\nview=list\r\nsort=size\r\n")
         press(247 + 3, Y0 + 5 * DY - 3)                     # existing: skip
         press(X2 + 3, Y0 + 6 * DY - 3)                      # delete: at once
