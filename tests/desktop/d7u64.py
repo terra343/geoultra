@@ -24,7 +24,7 @@ sys.path.insert(0, os.path.join(ROOT, "tests", "engine"))
 from feu64 import U64  # noqa: E402
 
 HOME = "/USB0/GEOULTRA/"
-THEMES = ["Custom", "Detailed", "Flat", "GEOS classic", "GeoUltra", "Mono", "Night"]
+THEMES = ["Custom", "Detailed", "Flat", "GEOS classic", "GeoUltra", "Mono", "Night", "Wheels"]
 NIGHT = ("desk=light grey on dark grey", "headings=band, black on cyan", "rows=8",
          "selection=bar, black on yellow", "status=on, cyan on black")
 NIGHT_PAL = ("12151A E8ECF2 8D2F34 4FC7C2 9835A4 4CB442 2C29B1 F2C94C "

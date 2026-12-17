@@ -977,9 +977,12 @@ keys).
 *The Theme page: a theme, its parts and colours, with a preview.*
 
 view > theme chooses the look: **GeoUltra** (the default), **GEOS
-classic**, **Flat**, **Detailed**, **Night**, **Mono**, and **Custom**
-(to edit). Each is a text file in `GEOULTRA/THEMES` on the stick, one
-line per part of the screen, in words, for example:
+classic**, **Flat**, **Detailed**, **Night**, **Mono**, **Wheels**
+(the colours of Wheels 64's Dashboard), and **Custom** (to edit). Each
+is a text file in `GEOULTRA/THEMES` on the stick (a built-in theme
+whose file is missing is written again at the start, so an update's new
+theme appears by itself), one line per part of the screen, in words,
+for example:
 
 ```
 [theme]

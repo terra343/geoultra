@@ -8,7 +8,8 @@ flag cleared (a retry that worked), the usual status line is back.
 Then part 3 (home.s): with guNoHome set (a device without a GEOULTRA
 folder, mount.s FindHome) HomeNote asks "No GEOULTRA folder found";
 No: the flag cleared, the desktop carries on; without the flag,
-nothing is asked.
+nothing is asked. The Wheels theme (view > theme's seventh item): its
+colours.
 VICE has no Ultimate, so the flag is set by hand as the kernal's
 write-back sets it (busy.s DrivePrep) and clears it (writeback.s).
 Screens: build/harness/gush/desktop-d60*.png.
@@ -98,6 +99,20 @@ def main():
         g.png("desktop-d60-home-no")
         check("No: the desktop carries on (the box gone)", bytes(v.mem_get(0xA000 + 4 * 320, 0xA000 + 17 * 320 - 1))
               == screen[4 * 320:17 * 320], True)
+
+        # The Wheels theme (the user, 2026-12-17; themefile.s, the seventh
+        # built-in): view > theme's seventh item (no THEMES folder in VICE:
+        # the built-in list); Wheels's colours: the menu bar blue on white,
+        # the black border, the theme's name in use.
+        tick = k["ClockTick"]
+        v.mem_set(KEY_STUB, bytes([0xA9, tick & 0xFF, 0x8D, 0x9B, 0x84, 0xA9, tick >> 8, 0x8D, 0x9C,
+                                   0x84, 0xA9, 6, 0x4C, k["Theme"] & 0xFF, k["Theme"] >> 8]))
+        v.mem_set(0x849B, bytes([KEY_STUB & 0xFF, KEY_STUB >> 8]))
+        run(6)
+        g.png("desktop-d60-wheels")
+        check("Wheels: its name in use", bytes(v.mem_get(k["curName"], k["curName"] + 6)), b"Wheels\0")
+        check("Wheels: the menu bar blue on white", v.mem_get(0x8C00 + 2, 0x8C00 + 2)[0], 0x61)
+        check("Wheels: the black border", v.mem_get(0xD020, 0xD020, bank="io")[0] & 15, 0)
     finally:
         g.stop()
     print("d60: all passed" if g.ok else "d60: FAILED")

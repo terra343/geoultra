@@ -56,9 +56,10 @@ tp:             .res 2          ; the text being read or written
         .segment "OV1"
 
 ; ThemeFiles: THEMES made with the built-in themes and Custom when it is
-; not there; themeNames = the files' names (themeCount, at most
-; THEMES_MAX); none without a home folder. Destroys the theme record
-; while writing (ThemeSet afterwards).
+; not there; there: a built-in theme without its file added (AddNew);
+; themeNames = the files' names (themeCount, at most THEMES_MAX); none
+; without a home folder. Destroys the theme record while writing
+; (ThemeSet afterwards).
 ThemeFiles:
         lda #0
         sta themeCount
@@ -66,10 +67,64 @@ ThemeFiles:
         bcs @end
         jsr List                ; (a missing folder on the Ultimate opens
         lda themeCount          ; and lists nothing: FE_OPENDIR fails only
-        bne @end                ; at the first read)
+        bne AddNew              ; at the first read)
         jsr Make
         jsr List
 @end:   rts
+
+; AddNew (ThemeFiles, THEMES listed): each built-in theme whose name is
+; not among the files written (one added in a later version, as Wheels
+; on 2026-12-17; one deleted comes back too), then the list read again.
+; Not with a full list (THEMES_MAX: a file not listed is not missing).
+AddNew: cmp #THEMES_MAX
+        bcs @end
+        lda #0
+        sta added
+        sta custom
+        sta bi
+@t:     lda bi
+        jsr ThemeName           ; r1
+        jsr Listed
+        bcs @next
+        lda bi
+        jsr WriteOne
+        inc added
+@next:  inc bi
+        lda bi
+        cmp #THEMES_N
+        bcc @t
+        lda added
+        beq @end
+        lda #0
+        sta themeCount
+        jmp List
+@end:   rts
+
+; Listed: C set when the name at r1 is one of themeNames (any case).
+Listed: ldx #0
+@n:     cpx themeCount
+        bcs @no
+        stx li
+        txa
+        jsr NameSlot            ; tp
+        ldy #$FF
+@c:     iny
+        lda (r1),y
+        jsr Lower
+        sta tmp
+        lda (tp),y
+        jsr Lower
+        cmp tmp
+        bne @diff
+        lda tmp
+        bne @c
+        sec
+        rts
+@diff:  ldx li
+        inx
+        bne @n
+@no:    clc
+        rts
 
 ; Make: THEMES made, each built-in theme written, then Custom (GeoUltra's
 ; record under its own name).
@@ -87,22 +142,7 @@ Make:   lda #0                  ; (not Custom until its turn)
         lda #0                  ; a write that fails then fails alone)
         sta at
 @theme: lda at
-        jsr ThemeSet
-        lda #0                  ; its palette, when it has one (theme.s)
-        sta hasPal
-        lda at
-        jsr ThemePal
-        bcs :+
-        ldy #PAL_LEN - 1
-@pal:   lda (r1),y
-        sta palCmd + 2,y
-        dey
-        bpl @pal
-        inc hasPal
-:       lda at
-        jsr ThemeName           ; r1
-        jsr NameFrom
-        jsr Write
+        jsr WriteOne
         inc at
         lda at
         cmp #THEMES_N
@@ -119,6 +159,27 @@ Make:   lda #0                  ; (not Custom until its turn)
         jsr Write
         dec custom
         rts
+
+; WriteOne: built-in theme A's file written (its record, its palette
+; when it has one, its name). Destroys the theme record, A, X, Y.
+WriteOne:
+        sta one
+        jsr ThemeSet
+        lda #0                  ; its palette, when it has one (theme.s)
+        sta hasPal
+        lda one
+        jsr ThemePal
+        bcs :+
+        ldy #PAL_LEN - 1
+@pal:   lda (r1),y
+        sta palCmd + 2,y
+        dey
+        bpl @pal
+        inc hasPal
+:       lda one
+        jsr ThemeName           ; r1
+        jsr NameFrom
+        jmp Write
 
 ; NameFrom: curName = the name at r1 (cut at NAME_MAX - 1).
 NameFrom:
@@ -1108,13 +1169,20 @@ Themes:
         ; Mono
         .byte 0, 0, 3, 2, 9, 0, 1, 2, 2, 1, 1
         .byte 1, $01, $01, $01, $01, $01, 0, $01, 0, $01, $01, $BF
+        ; Wheels (the user, 2026-12-17: Wheels 64's Dashboard colours,
+        ; read in VICE from its colour matrix): its black border; the
+        ; list as its windows' contents (blue on white) under their dark
+        ; grey on cyan title bars; the sidebar its cyan desk with the
+        ; drives; the menu bar with the clock, solid title bars
+        .byte 1, 0, 1, 1, 9, 0, 0, 0, 0, 0, 0
+        .byte 0, $61, $61, $63, $B3, $B3, 6, $16, 4, $B3, $61, $BF
 
 ; The built-in themes' palettes (user, 2026-11-11: GeoUltra keeps the
 ; C64's own, the others tuned freely in RGB): 16 RRGGBB triplets in
 ; the C64 colours' order; each colour keeps its character (a C= +
 ; RUN/STOP task switch from the desktop still shows a program in it).
-PalLo:  .byte 0, <Pal1, <Pal2, <Pal3, <Pal4, <Pal5
-PalHi:  .byte 0, >Pal1, >Pal2, >Pal3, >Pal4, >Pal5
+PalLo:  .byte 0, <Pal1, <Pal2, <Pal3, <Pal4, <Pal5, 0 ; (Wheels: the C64's own)
+PalHi:  .byte 0, >Pal1, >Pal2, >Pal3, >Pal4, >Pal5, 0
 Pal1:   ; GEOS classic
         .byte $00, $00, $00, $FF, $FF, $FF, $8D, $2F, $34, $A6, $DC, $E8
         .byte $98, $35, $A4, $4C, $B4, $42, $2A, $3A, $9E, $EF, $EF, $5D
@@ -1197,6 +1265,10 @@ kind:           .res 1         ; the line kind being read or written
 idx:            .res 1
 tmp:            .res 1
 tmpY:           .res 1
+one:            .res 1          ; WriteOne's theme
+bi:             .res 1          ; AddNew's: the built-in theme,
+added:          .res 1          ; the files it wrote
+li:             .res 1          ; Listed's name
 pathEnd:        .res 1
 lineAt:         .res 2
 tmpX:           .res 1

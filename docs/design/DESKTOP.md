@@ -126,7 +126,9 @@ colour is a property of an element, by name:
   per colour. Combinations the cell grid cannot draw are corrected
   when loading (a colour bar forces 8-pixel rows).
 - Built-in themes: **GeoUltra (the default)**, GEOS classic, Flat,
-  Detailed, Night, Mono. GeoUltra: clock, wide sidebar, inverted
+  Detailed, Night, Mono (Wheels added 2026-12-17: Wheels 64's
+  Dashboard colours, its black border; themefile.s AddNew writes a
+  built-in theme whose file is missing). GeoUltra: clock, wide sidebar, inverted
   headings (white on light blue), striped title bar, 9-pixel rows,
   icons (blue), inverted selection, dotted cursor, scroll strip with
   arrows, status line (white on grey), dark grey on light grey,

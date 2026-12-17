@@ -94,6 +94,10 @@ detail, the upgrade steps and the known problems. What is planned is in
   new one ("No GEOULTRA folder found. Make a new one?"). Before, it made
   an empty one at once, so with the stick not yet in, the settings
   seemed lost (asked by Bruce Thomas).
+- A seventh built-in theme, **Wheels**, in the colours of Wheels 64's
+  Dashboard. A built-in theme whose file is missing from
+  `GEOULTRA/THEMES` is written at the start, so it appears after the
+  update by itself.
 - A home device: Settings, Start page, **Home** (`[system] home=`):
   with GEOULTRA folders on two devices, which one is the home folder.
 

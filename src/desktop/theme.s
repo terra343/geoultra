@@ -1,7 +1,7 @@
 ; GeoUltra Desktop: themes (docs/design/DESKTOP.md, "Look and themes"). A theme
 ; is a style byte per design element and a colour byte per
 ; colour (THM_LEN bytes); the six built-in themes are from the approved
-; mock-up (2026-11-06). ThemeSet copies one into the record and derives
+; mock-up (2026-11-06), the seventh Wheels's (2026-12-17). ThemeSet copies one into the record and derives
 ; the layout the drawing routines use (sidebar width, title bar, row
 ; height, list top, rows, status line, scroll track). Colours: every
 ; cell the desktop paints goes to the colour matrix and to a shadow copy
@@ -655,8 +655,10 @@ Name2:  .byte "Flat", 0
 Name3:  .byte "Detailed", 0
 Name4:  .byte "Night", 0
 Name5:  .byte "Mono", 0
-NameLo: .byte <Name0, <Name1, <Name2, <Name3, <Name4, <Name5
-NameHi: .byte >Name0, >Name1, >Name2, >Name3, >Name4, >Name5
+Name6:  .byte "Wheels", 0
+NameLo: .byte <Name0, <Name1, <Name2, <Name3, <Name4, <Name5, <Name6
+NameHi: .byte >Name0, >Name1, >Name2, >Name3, >Name4, >Name5, >Name6
+        .assert * - NameHi = THEMES_N, error, "theme.s: a name per built-in theme"
 
         .segment "DATA"
 

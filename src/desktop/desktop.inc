@@ -141,7 +141,7 @@ DrawPoint       = $C133
 VerticalLine    = $C121
 
 ; Theme styles (theme.s; the mock-up's buttons in order, 0 the first)
-THEMES_N        = 6             ; built-in themes
+THEMES_N        = 7             ; built-in themes
 ST_CLOCK        = 1             ; menubar: 0 plain
 ST_NARROW       = 1             ; sidebar: 0 wide
 ST_UNDERLINED   = 2             ; headings: 0 inverted, 1 band
