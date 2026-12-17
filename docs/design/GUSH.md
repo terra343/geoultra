@@ -136,15 +136,16 @@ through `DoRAMOp`), so gush's own memory stays free.
 | Command | What it does |
 | --- | --- |
 | `ls [-l] [path...]` | listing; `-l` with type, size, date, and the short name when it differs |
-| `cd [path]` | the current directory (none: the drive the system started from) |
+| `cd [path]` | the current directory (none: the drive the system started from; `-`: the one before, kept in `OLDPWD`, and said; issue #67) |
 | `pwd` | the current directory |
 | `cp [-f] [-r] source... target` | copy (several sources: the target is a folder); asks before overwriting unless `-f`; raw between GEOS drives and the Ultimate (CVT in step 2); `-r` copies folders, made by gush from listings |
 | `mv [-f] source... target` | move or rename |
-| `rm [-f] path...` | delete; asks unless `-f` (decision: every delete asks) |
-| `mkdir path...`, `rmdir [-f] path...` | folders (on a 1581 the partition's size: `mkdir -t N`; `rmdir` asks before it deletes the hidden files of a folder on the Ultimate, `-f` without asking: FE_HIDDEN, FE_RMHIDDEN, issue #53) |
+| `rm [-f] [-r] path...` | delete; asks unless `-f` (decision: every delete asks); `-r` a folder with everything in it, asked once (tree.s through treewalk.inc, as `cp -r`; a folder on the Ultimate with hidden files: FE_RMHIDDEN; issue #67) |
+| `mkdir path...`, `rmdir [-f] path...` | folders (`mkdir -p`: each folder above made first, errors left to the path's own; one there already no error; issue #67; on a 1581 the partition's size: `mkdir -t N`; `rmdir` asks before it deletes the hidden files of a folder on the Ultimate, `-f` without asking: FE_HIDDEN, FE_RMHIDDEN, issue #53) |
 | `cat path...`, `more path...` | a sequential file's bytes as text (ASCII as GEOS shows it); `more` a page at a time; VLIR files (GEOS documents) refused for now |
 | `df [path]` | free and total blocks (GEOS drives) |
-| `echo words...` | the words |
+| `echo [-n] words...` | the words (`-n`: no new line; the prompt then starts a line of its own; issue #67) |
+| `history` | the history lines, numbered from the oldest (edit.s; issue #67) |
 | `clear` | the screen |
 | `help [command]` | the commands, or one command's use |
 | `exit` | back to the desktop |

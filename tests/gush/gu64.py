@@ -147,6 +147,25 @@ class GushU64:
         print("%s %s: %s" % ("pass" if good else "FAIL", title, got if good else "%s, expected %s" % (got, want)))
 
 
+def options67(g):
+    """mkdir -p, rm -r of a folder with hidden files in it, cd - (#67), on
+    the Ultimate in HOME: TREE3/A/B made by mkdir -p, hidden files put
+    into A and B by FTP (no listing shows them), then rm -rf TREE3."""
+    check, out = g.check, g.out
+    g.run("mkdir -p TREE3/A/B", settle=3)
+    check("mkdir -p on the Ultimate", (out("ls TREE3"), out("ls TREE3/A")), ("A", "B"))
+    ftp = ftplib.FTP(g.u.ip, timeout=60)
+    ftp.login()
+    base = HOME.replace("/usb0/geoultra", "/USB0/GEOULTRA") + "/TREE3"
+    for path in ("/A/.hidden", "/A/B/.DS_Store", "/A/B/visible.txt"):
+        ftp.storbinary("STOR " + base + path, io.BytesIO(b"#67\r\n"))
+    ftp.quit()
+    g.run("rm -rf TREE3", settle=6)
+    check("rm -rf with hidden files: gone", out("ls TREE3").endswith("no such file or folder"), True)
+    g.run("cd /a")
+    check("cd -: back", out("cd -"), HOME)
+
+
 def mounts(g):
     """mount, umount (gush): MOUNTS.INI saved first and put back."""
     check, out = g.check, g.out
@@ -462,6 +481,7 @@ def run(crt):
     g.run("rm -f /a/TREE/* /a/TREE2/* TREE/*")
     g.run("rmdir /a/TREE /a/TREE2 TREE")
     g.run("rm -f '/a/A long name for the copy on the stick' /a/INI")
+    options67(g)
     g.run("mv ini.txt moved")
     check("mv on the Ultimate", out("ls m*"), "moved")
     g.run("rm -f *")

@@ -26,10 +26,10 @@ def main():
     try:
         g.start()
         g.run("help")
-        check("help", g.lines()[-8:-1], ["commands: [ cd clear cp date df echo exit false free",
-                                          "help ifconfig ls mkdir mkimg more mount mv ntp pwd",
-                                          "read reboot rm rmdir set source test true",
-                                          "turbo umount unset validate wget;",
+        check("help", g.lines()[-8:-1], ["commands: [ cat cd clear cp date df echo exit false",
+                                          "free help history ifconfig ls mkdir mkimg more",
+                                          "mount mv ntp pwd read reboot rm rmdir set source",
+                                          "test true turbo umount unset validate wget;",
                                           "if/while/for; NAME=value, $NAME;",
                                           "a program's or a script's name starts it.",
                                           "help NAME: a command's use."])

@@ -14,7 +14,8 @@
         .import ExecLine
         .export EdKey, EdPress, Prompt, lineBuf, lineLen, testCtrl
         .export histTop, histCount, histSlot, histBuf, Fetch, Keep
-        .export linePos, prevKey, Show, InsCh
+        .export linePos, prevKey, Show, InsCh, CmdHistory
+        .import Print, Decimal, num
         .import Complete, HistSave, KeysSetting
 
 StashRAM        = $C2C8         ; GEOS jump table
@@ -315,7 +316,10 @@ Enter:  jsr End                 ; the whole line shown
         sta lineBuf,x
         jsr Keep
         jsr ExecLine            ; (its statements: flow.s)
-        jmp Prompt
+        lda conCol              ; (output left mid-line, echo -n: the
+        beq :+                  ; prompt on a line of its own)
+        jsr ConNewLine
+:       jmp Prompt
 
 ; Tail: the cursor column after the visible line's end; A (not 0)
 ; written there.
@@ -408,6 +412,44 @@ Recall: lda histTop
         sta viewAt
         jmp Show
 
+; history: the lines kept, the oldest first, numbered from 1 (the last
+; is this command itself, as in other shells).
+CmdHistory:
+        lda histCount
+        sta histLeft
+        lda #0
+        sta histNo
+@line:  lda histLeft
+        beq @end
+        lda histTop             ; the slot histLeft - 1 before the newest
+        sec
+        sbc histLeft
+        clc
+        adc #1
+        and #HIST_N - 1
+        sta histSlot
+        jsr Fetch
+        inc histNo
+        lda histNo
+        sta num
+        lda #0
+        sta num+1
+        sta num+2
+        sta num+3
+        lda #4
+        jsr Decimal
+        lda #' '
+        jsr ConPut
+        lda #' '
+        jsr ConPut
+        lda #<histBuf
+        ldy #>histBuf
+        jsr Print
+        jsr ConNewLine
+        dec histLeft
+        jmp @line
+@end:   rts
+
 ; Newest: histSlot = histTop.
 Newest: lda histTop
         sta histSlot
@@ -482,6 +524,8 @@ histTop:        .byte HIST_N - 1        ; (the first line goes to slot 0)
 histCount:      .byte 0
 histAt:         .byte 0
 histSlot:       .byte 0
+histLeft:       .byte 0         ; history: lines still to show
+histNo:         .byte 0         ; history: the number shown
 ctrlBit:        .byte 0
 testCtrl:       .byte 0                 ; (tests: nonzero = CTRL held)
 

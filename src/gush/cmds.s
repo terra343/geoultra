@@ -19,6 +19,7 @@
         .import RunScript, CmdSource, depth, exitReq, exitStatus, prog
         .import CmdTest, CmdBracket, CmdRead, CmdTrue, CmdFalse, HistSave
         .import RunModule, CmdIfconfig, CmdWget, DriveSwitch, Remember
+        .import CmdHistory, VarFind
 
 EnterDeskTop    = $C22C         ; GEOS jump table
 
@@ -159,6 +160,8 @@ Commands:
         .word CmdRmdir
         .byte "cat", 0
         .word CmdCat
+        .byte "history", 0
+        .word CmdHistory
         .byte "more", 0
         .word CmdMore
         .byte "df", 0
@@ -289,26 +292,28 @@ CmdHelp:
         jmp ConNewLine
 
 HelpAll:                        ; (lines of 52 at most: 53 wraps)
-        .byte "commands: [ cd clear cp date df echo exit false free", CR
-        .byte "help ifconfig ls mkdir mkimg more mount mv ntp pwd", CR
-        .byte "read reboot rm rmdir set source test true", CR
-        .byte "turbo umount unset validate wget;", CR
+        .byte "commands: [ cat cd clear cp date df echo exit false", CR
+        .byte "free help history ifconfig ls mkdir mkimg more", CR
+        .byte "mount mv ntp pwd read reboot rm rmdir set source", CR
+        .byte "test true turbo umount unset validate wget;", CR
         .byte "if/while/for; NAME=value, $NAME;", CR
         .byte "a program's or a script's name starts it.", CR
         .byte "help NAME: a command's use.", 0
-Usage:  .byte "cd [path]", 0
+Usage:  .byte "cat [path...]", 0
+        .byte "cd [path | -]", 0
         .byte "date [YYYY-MM-DD HH:MM[:SS]]", 0
         .byte "clear", 0
         .byte "cp [-frR] source... target", 0
         .byte "df [path]", 0
-        .byte "echo words...", 0
+        .byte "echo [-n] words...", 0
         .byte "exit [N]", 0
         .byte "false", 0
         .byte "free", 0
         .byte "help [command]", 0
+        .byte "history", 0
         .byte "ifconfig", 0
         .byte "ls [-l] [path...]", 0
-        .byte "mkdir [-t tracks] path...", 0
+        .byte "mkdir [-p] [-t tracks] path...", 0
         .byte "mkimg [-t tracks] type path [name]", 0
         .byte "more path...", 0
         .byte "mount [image /drive]", 0
@@ -317,7 +322,7 @@ Usage:  .byte "cd [path]", 0
         .byte "pwd", 0
         .byte "read name...", 0
         .byte "reboot", 0
-        .byte "rm [-f] path...", 0
+        .byte "rm [-fr] path...", 0
         .byte "rmdir [-f] path...", 0
         .byte "set", 0
         .byte "source file [words]", 0
@@ -331,12 +336,32 @@ Usage:  .byte "cd [path]", 0
         .byte 0
 NoHelp: .byte "no help for ", 0
 
-; echo: the words, one space between.
+; echo [-n] words...: the words, one space between; then a new line,
+; not with -n.
 CmdEcho:
+        lda #0
+        sta noNl
         ldx #1
+        cpx argc
+        bcs @first
+        jsr ArgStr              ; "-n" exactly
+        ldy #0
+        lda (str),y
+        cmp #'-'
+        bne @first
+        iny
+        lda (str),y
+        cmp #'n'
+        bne @first
+        iny
+        lda (str),y
+        bne @first
+        inc noNl
+        inx
+@first: stx firstWord
 @word:  cpx argc
         bcs @nl
-        cpx #1
+        cpx firstWord
         beq :+
         lda #' '
         stx wordAt
@@ -347,15 +372,28 @@ CmdEcho:
         ldx wordAt
         inx
         bne @word
-@nl:    jmp ConNewLine
+@nl:    lda noNl
+        bne :+
+        jmp ConNewLine
+:       rts
 
 CmdPwd: jsr Status
         lda #<pwdBuf
         ldy #>pwdBuf
         jmp Say
 
-; cd [path]: the current directory (none: the start drive's root).
-CmdCd:  lda argc
+; cd [path | -]: the current directory (none: the start drive's root;
+; "-": the one before, OLDPWD, then said). The folder left goes to
+; OLDPWD.
+CmdCd:  jsr Status              ; the folder now, kept for OLDPWD
+        ldx #$FF
+@keep:  inx
+        lda pwdBuf,x
+        sta prevBuf,x
+        bne @keep
+        lda #0
+        sta cdBack
+        lda argc
         cmp #2
         bcs @path
         lda startDrive          ; "/a" .. "/d"
@@ -369,13 +407,51 @@ CmdCd:  lda argc
         jmp @go
 @path:  ldx #1
         jsr ArgR0
+        ldy #0                  ; "-": OLDPWD's value
+        lda (r0),y
+        cmp #'-'
+        bne @go
+        iny
+        lda (r0),y
+        bne @go
+        jsr OldPwd
+        jsr VarFind
+        ldx #FILE_NOT_FOUND     ; (none yet)
+        bcs @fail
+        inc cdBack
+        lda r1L
+        sta r0L
+        lda r1H
+        sta r0H
 @go:    lda #FE_CD
         jsr FileEngine
         txa
         beq @ok
-        ldy #1
+@fail:  ldy #1
         jmp Fail
-@ok:    jmp Remember            ; (drives.s: kept for "b:"; the status line)
+@ok:    jsr OldPwd              ; OLDPWD = the folder left
+        lda #<prevBuf
+        sta r0L
+        lda #>prevBuf
+        sta r0H
+        jsr VarSet
+        jsr Remember            ; (drives.s: kept for "b:"; the status
+        lda cdBack              ; line; pwdBuf up to date)
+        beq @end
+        lda #<pwdBuf            ; (cd -: the folder said)
+        ldy #>pwdBuf
+        jmp Say
+@end:   rts
+
+; OldPwd: varName = "OLDPWD".
+OldPwd: ldx #OldPwdLen
+@ch:    lda OldPwdName,x
+        sta varName,x
+        dex
+        bpl @ch
+        rts
+OldPwdName:     .byte "OLDPWD", 0
+OldPwdLen       = * - OldPwdName - 1
 
 ; ls [-l] [path...]: each folder listed (its names, or with -l one line
 ; each: kind, type, size, date, name); a file: its own line.
@@ -921,6 +997,9 @@ failed:         .byte 0         ; Run: the line failed
 status:         .byte 0         ; $?: the last line's
 done:           .byte 0         ; Assign: words taken
 wordAt:         .byte 0
+firstWord:      .byte 0
+noNl:           .byte 0
+cdBack:         .byte 0
 argAt:          .byte 0
 long:           .byte 0
 handle:         .byte 0
@@ -937,3 +1016,7 @@ digits:         .res 10
 info:           .res 16
 nameBuf:        .res 64
 shortBuf:       .res 17
+
+        .segment "HIGHBSS"
+
+prevBuf:        .res 256        ; cd: the folder left, for OLDPWD

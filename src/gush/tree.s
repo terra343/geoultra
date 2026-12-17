@@ -1,10 +1,10 @@
-; gush: cp -r, a folder copied with everything in it (docs/design/GUSH.md,
-; "Commands"). The walk is src/inc/treewalk.inc, shared with the
+; gush: cp -r, a folder copied with everything in it, and rm -r, one
+; deleted with everything in it (docs/design/GUSH.md, "Commands"). The walk is src/inc/treewalk.inc, shared with the
 ; desktop's folders (each folder's listing read whole into the
 ; application's REU, bank TREE_BANK, before anything in it is copied, so
 ; no listing stays open and the copy can go TREE_DEPTH deep). Here: the
 ; paths, and the walk's hooks: each file through Copy1 (asked before an
-; overwrite), errors said as they come (a path too long or a folder too
+; overwrite) or deleted, errors said as they come (a path too long or a folder too
 ; deep is said and left out; a folder that cannot be listed or made
 ; stops the copy). Own code.
 
@@ -12,7 +12,7 @@
         .include "gush.inc"
 
         .import FileEngine, FailPath, Copy1
-        .export CopyTree
+        .export CopyTree, DeleteTree
 
 StashRAM        = $C2C8         ; GEOS jump table
 FetchRAM        = $C2CB
@@ -68,10 +68,37 @@ CopyTree:
         lda #OP_COPY
         jmp WalkTop
 
+; DeleteTree: the folder at r0 deleted with everything in it, hidden
+; files on the Ultimate too (rm -r, asked before). Errors are said as
+; they come; a file that cannot be deleted is left, and so its folder.
+DeleteTree:
+        ldy #$FF
+@src:   iny
+        lda (r0),y
+        sta tSrc,y
+        bne @src
+        sty srcLen
+        lda #OP_DELETE
+        jmp WalkTop
+
 ; The walk's hooks (treewalk.inc). WalkFile: the file copied (Copy1
-; asks before an overwrite and says its errors; the walk goes on).
+; asks before an overwrite and says its errors) or deleted (an error
+; said); the walk goes on.
 WalkFile:
+        lda op
+        beq @copy
         lda #<tSrc
+        sta r0L
+        lda #>tSrc
+        sta r0H
+        lda #FE_DELETE
+        jsr FileEngine
+        txa
+        beq :+
+        jsr SayErr
+:       clc
+        rts
+@copy:  lda #<tSrc
         sta r0L
         lda #>tSrc
         sta r0H
@@ -98,11 +125,21 @@ WalkFailDst:
         jsr FailPath
         sec
         rts
-; WalkRmDir: (cp -r deletes nothing; the walk's delete half is the
-; desktop's)
+; WalkRmDir: the emptied folder at r0 (tSrc) removed; one on the
+; Ultimate that still holds hidden files with them (rm -r asked once
+; for everything; FE_HIDDEN, FE_RMHIDDEN, issue #53). X = 0 or the error.
 WalkRmDir:
         lda #FE_RMDIR
+        jsr FileEngine
+        cpx #FE_HIDDEN
+        bne @end
+        lda #<tSrc
+        sta r0L
+        lda #>tSrc
+        sta r0H
+        lda #FE_RMHIDDEN
         jmp FileEngine
+@end:   rts
 
         .include "treewalk.inc"
 

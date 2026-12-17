@@ -153,11 +153,11 @@ their number; `exit N` ends it with status N.
 | Command | |
 | --- | --- |
 | `ls [-l] [path...]` | list; `-l` with type, size, date and the short name |
-| `cd [path]`, `pwd` | change / show the current folder |
+| `cd [path]`, `cd -`, `pwd` | change / show the current folder; `cd -` goes back to the previous one (kept in `OLDPWD`) |
 | `cp [-frR] source... target` | copy; asks before overwriting unless `-f`; `-r` folders; `-R` raw (no CVT) |
 | `mv [-fR] source... target` | move or rename |
-| `rm [-f] path...` | delete (asks unless `-f`) |
-| `mkdir [-t tracks] path...`, `rmdir [-f] path...` | folders (`-t`: a 1581 partition's size; `rmdir` asks before it deletes a folder's hidden files on the Ultimate, `-f` without asking) |
+| `rm [-fr] path...` | delete (asks unless `-f`); `-r` a folder with everything in it, hidden files on the stick included |
+| `mkdir [-p] [-t tracks] path...`, `rmdir [-f] path...` | folders (`-p`: the folders above made too, and no error when it is there already; `-t`: a 1581 partition's size; `rmdir` asks before it deletes a folder's hidden files on the Ultimate, `-f` without asking) |
 | `cat [path...]`, `more [path...]` | show files; `more` a page at a time |
 | `df [path]` | free and total space |
 | `validate [path]` | check the disk of a drive and make its BAM anew (below) |
@@ -170,7 +170,9 @@ their number; `exit N` ends it with status N.
 | `reboot` | write the drives back and restart GeoUltra |
 | `ifconfig` | the Ultimate's network interfaces (net0, net1, ... as the Ultimate names them): address, netmask, gateway and MAC address, or "link down" or "disabled" |
 | `wget [-O name] http://host[:port]/path` | download a file over HTTP (no HTTPS) |
-| `echo`, `clear`, `help [command]`, `exit [N]` | |
+| `echo [-n] words...` | the words (`-n`: no new line after them) |
+| `history` | the lines typed before, numbered, the oldest first |
+| `clear`, `help [command]`, `exit [N]` | |
 | `set`, `unset`, `source`, `test`, `[`, `read`, `true`, `false` | variables, scripts, conditions |
 
 A word that is no command is looked for as a program: by its path, in

@@ -11,7 +11,7 @@
         .import ConPut, ConNewLine, conCol
         .import FileEngine, argc, argLo, argHi
         .import ArgR0, PutArg, Print, Say, Fail, FailPath, Decimal, num
-        .import CopyTree, sinkOn, inHandle, ReadIn
+        .import CopyTree, DeleteTree, sinkOn, inHandle, ReadIn
         .export Ov_CmdCp := CmdCp
         .export Ov_CmdMv := CmdMv
         .export Ov_CmdRm := CmdRm
@@ -41,14 +41,15 @@ text:           .res 2          ; cat: the bytes being shown
 ; --- Options -----------------------------------------------------------------
 
 ; Options: the words after the command that start with "-": their letters
-; set flagF (f), flagR (r), flagRaw (R: no CVT), flagT (t: the next
-; word a number, tracks);
+; set flagF (f), flagR (r), flagRaw (R: no CVT), flagP (p: parents),
+; tracks (t: the next word a number);
 ; X = the first other word. C set: an unknown option (said).
 Options:
         lda #0
         sta flagF
         sta flagR
         sta flagRaw
+        sta flagP
         sta tracks
         ldx #1
 @word:  cpx argc
@@ -72,6 +73,10 @@ Options:
 :       cmp #'R'
         bne :+
         sta flagRaw
+        jmp @ch
+:       cmp #'p'
+        bne :+
+        sta flagP
         jmp @ch
 :       cmp #'t'
         bne @bad
@@ -355,7 +360,8 @@ EndProgress:
 
 ; --- rm, mkdir, rmdir --------------------------------------------------------
 
-; rm [-f] path...: each deleted, asked first.
+; rm [-f] [-r] path...: each deleted, asked first; with -r a folder
+; with everything in it (tree.s).
 CmdRm:  jsr Options
         bcs @end
         ldx firstArg
@@ -370,7 +376,15 @@ CmdRm:  jsr Options
         jsr ArgR0
         lda #FE_DELETE
         jsr FileEngine
-        txa
+        cpx #FE_IS_FOLDER       ; a folder: with -r, everything in it
+        bne @said
+        lda flagR
+        beq @said
+        ldx srcAt
+        jsr ArgR0
+        jsr DeleteTree          ; (its errors said as they come)
+        jmp @next
+@said:  txa
         beq @next
         ldy srcAt
         jsr Fail
@@ -379,7 +393,9 @@ CmdRm:  jsr Options
         bne @each
 @end:   rts
 
-; mkdir [-t N] path...: folders (on a 1581: partitions of N tracks).
+; mkdir [-p] [-t N] path...: folders (on a 1581: partitions of N
+; tracks); with -p the missing folders above each made too, and one
+; there already is no error.
 CmdMkdir:
         lda #FE_MKDIR
         bne Each
@@ -397,11 +413,22 @@ Each:   sta func
         bcs @end
         stx srcAt
         jsr ArgR0
-        lda tracks
+        lda flagP               ; mkdir -p: the folders above first
+        beq @one
+        lda func
+        cmp #FE_MKDIR
+        bne @one
+        jsr Parents
+@one:   lda tracks
         sta r2L
         lda func
         jsr FileEngine
-        cpx #FE_HIDDEN
+        lda flagP               ; (-p: there already is no error)
+        beq :+
+        cpx #FILE_EXISTS
+        bne :+
+        ldx #0
+:       cpx #FE_HIDDEN
         bne @said
         ldx srcAt               ; "delete the hidden files in path?"
         lda #<Hidden
@@ -421,6 +448,42 @@ Each:   sta func
         inx
         bne @each
 @end:   rts
+
+; Parents: mkdir -p: for the path at r0, each folder above it made
+; (each "/" after the first character cut there for a moment; errors
+; are left to the whole path's own FE_MKDIR, a drive or one there
+; already among them). r0 kept.
+Parents:
+        lda r0L
+        sta str2
+        lda r0H
+        sta str2+1
+        ldy #0
+@ch:    iny
+        lda (str2),y
+        beq @end
+        cmp #'/'
+        bne @ch
+        sty partEnd
+        lda #0
+        sta (str2),y
+        lda str2
+        sta r0L
+        lda str2+1
+        sta r0H
+        lda tracks
+        sta r2L
+        lda #FE_MKDIR
+        jsr FileEngine          ; (errors: ignored, above)
+        ldy partEnd
+        lda #'/'
+        sta (str2),y
+        bne @ch
+@end:   lda str2
+        sta r0L
+        lda str2+1
+        sta r0H
+        rts
 
 ; --- cat, more ---------------------------------------------------------------
 
@@ -643,6 +706,8 @@ Dot:            .byte ".", 0
 flagF:          .byte 0
 flagR:          .byte 0
 flagRaw:        .byte 0
+flagP:          .byte 0
+partEnd:        .byte 0
 tracks:         .byte 0
 optAt:          .byte 0
 firstArg:       .byte 0

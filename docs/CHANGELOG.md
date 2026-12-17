@@ -70,8 +70,23 @@ detail, the upgrade steps and the known problems. What is planned is in
   Lf-werk button, which keeps working
   ([#62](https://github.com/xahmol/geoultra/issues/62)).
 
+**gush**
+
+- New options as on Linux: `rm -r` deletes a folder with everything in
+  it, hidden files on the stick included (asked once; `-rf` without
+  asking); `mkdir -p` makes the folders above too and is quiet when
+  the folder is there already; `cd -` goes back to the previous folder
+  (`$OLDPWD`); `echo -n` leaves out the new line; `history` lists the
+  lines typed before. `help` now also lists `cat`
+  ([#67](https://github.com/xahmol/geoultra/issues/67)).
+
 **PC tools**
 
+- `geosdisk.py` takes a name with "/" in it (allowed by GEOS, such as
+  MONTH/YEAR) as it is on D64, D71 and D81 images; on a DNP it is typed
+  `\/`, as in gush. Before, it took the "/" as a folder and renamed
+  "MONTH/YEAR" to "YEAR" without a word
+  ([#48](https://github.com/xahmol/geoultra/issues/48)).
 - `geosdisk.py resize` gives a DNP image another number of tracks.
 
 **Documentation**

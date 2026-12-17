@@ -76,6 +76,9 @@ record, [docs/design/DESIGN.md](design/DESIGN.md).
 - Two panes: a file dropped on a folder in the other pane goes into that folder (it went into the other pane's own folder)
 
 
+- PC tools: `geosdisk.py` took a "/" in a file name as a folder, also on D64, D71 and D81 images; now a name is taken whole there, and typed `\/` on a DNP ([#48](https://github.com/xahmol/geoultra/issues/48))
+- gush: `rm -r`, `mkdir -p`, `cd -`, `echo -n` and `history`, and `cat` in `help` ([#67](https://github.com/xahmol/geoultra/issues/67))
+
 ## In progress
 
 - Speed at 1 MHz: the rest of the desktop and the kernal measured action by action, and every unnecessary redraw removed ([#12](https://github.com/xahmol/geoultra/issues/12), [#20](https://github.com/xahmol/geoultra/issues/20))
@@ -135,7 +138,6 @@ After 1.0:
 - Files whose names start with a period (`.hidden`, a Mac's `.DS_Store`) on the stick are not shown (the Ultimate's listings leave them out); a folder holding them can be deleted in the main branch, after a question ([#53](https://github.com/xahmol/geoultra/issues/53))
 - Text styles: italic and outline are drawn plain, e.g. the outlined titles in geoBASIC's and geoSpell's start screens ([#52](https://github.com/xahmol/geoultra/issues/52))
 - Ultimate II+L on a C64: after a long session with Shift Lock down the mouse stopped moving, then the keyboard ([#63](https://github.com/xahmol/geoultra/issues/63))
-- PC tools: `geosdisk.py` takes a "/" in a file name as a folder, also on D64, D71 and D81 images, and renames "MONTH/YEAR" to "YEAR" without a word ([#48](https://github.com/xahmol/geoultra/issues/48))
 
 ## Known limitations
 
