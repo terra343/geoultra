@@ -5,7 +5,8 @@ tenth page in the side list (from y 16): "fixed" asks for a number
 (typed: 12ab): [system] serial=12AB; "GeoUltra": serial=4755 (GeoUltra's own number); the
 bypass switched on: the disclaimer (OK), protection=bypass; add: the
 class and the number asked (geoWrite, 4321): [serials] geoWrite=4321
-and its line in the list; the line selected and removed: gone; from
+and its line in the list; the line selected and removed: gone; eight
+lines (#58): [+] shows lines 6-8, the first row removed is app5; from
 disk: drive A's GEOS 2.0 boot disk (GEOS_ORACLE: GEOBOOT, serial 58B5)
 found, the class asked (geoCalc): geoCalc=58B5. The File boxes page
 (#62): 5 names: boxrows=5, as on disk: boxsort=off, the first options
@@ -31,6 +32,9 @@ Y0, DY = 16 + 20, 14            # (pser.s: the rows' baselines)
 COL2, COL3 = 196, 240
 LIST_X, LIST_TOP = 92, 16 + 20 + 3 * 14 + 4 + 3
 BTN_X = 252 + 6
+LIST_R, ROW_H, LIST_ROWS = 236, 11, 5   # (pser.s since #58: the scroll buttons right)
+UP_XY = (LIST_R + 2 + 7, LIST_TOP + 1 + 5)
+DOWN_XY = (LIST_R + 2 + 7, LIST_TOP + LIST_ROWS * ROW_H - 11 + 5)
 DLG_X, DLG_Y = 64, 32
 SIDE_TOP, SIDE_ROW = 16, 16           # (settings.inc; from 16 since 2026-11-19)
 ROW_Y = 16 + 20                 # the row's baseline (PAGE_TOP + 20)
@@ -184,6 +188,27 @@ def main():
         txt = settings_text()
         check("LF text: geoWrite's line removed, the others kept",
               (b"geoWrite=" in txt, b"geoPaint=1234" in txt, b"note" in txt), (False, True, True))
+        # more lines than the list's 5 rows (#58): [+] a page on, the
+        # first row shown is the sixth line; selected and removed
+        many = b"[serials]\r\n" + b"".join(b"app%d=%04d\r\n" % (i, 1000 + i) for i in range(8))
+        v.mem_set(s["iniText"], many)
+        v.mem_set(s["iniLen"], bytes([len(many) & 0xFF, len(many) >> 8]))
+        press(*UP_XY, t=3)                                  # [-] at the top: drawn anew
+        g.png("settings-s9-many")
+        press(*DOWN_XY, t=3)                                # [+]: lines 6-8
+        g.png("settings-s9-many-down")
+        press(LIST_X + 20, LIST_TOP + 6, t=3)               # its first row: app5
+        press(BTN_X + 10, LIST_TOP + 25, t=3)
+        txt = settings_text()
+        check("8 lines, [+], the first row removed: app5 gone, app4 and app6 kept",
+              (b"app5=" in txt, b"app4=1004" in txt, b"app6=1006" in txt), (False, True, True))
+        press(*DOWN_XY, t=3)                                # [+] at the end: stays
+        press(*UP_XY, t=3)                                  # [-]: lines 1-5 again
+        press(LIST_X + 20, LIST_TOP + 6, t=3)               # the first row: app0
+        press(BTN_X + 10, LIST_TOP + 25, t=3)
+        g.png("settings-s9-many-up")
+        check("[+] at the end, [-]: the first row is app0 again (removed)",
+              (b"app0=" in settings_text(), b"app1=1001" in settings_text()), (False, True))
     finally:
         g.stop()
     sys.exit(0 if g.ok else 1)

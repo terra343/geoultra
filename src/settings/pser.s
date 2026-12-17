@@ -87,6 +87,9 @@ Ov_SerPress:
         jsr BtnOn
         bcs :+
         jmp FromDisk
+:       jsr Scroll
+        bcs :+
+        rts
 :       jsr OnList
         bcs :+
         rts
@@ -242,21 +245,49 @@ KeySerial:
 
 ; --- The serials per application ----------------------------------------
 
-; ListDraw: the box and [serials]' lines ("class  hex"), the selected
-; one inverted; count = the lines (LIST_ROWS shown at most).
+; ListDraw: the box and [serials]' lines ("class  hex") from line top
+; on (LIST_ROWS of them), the selected one inverted, the scroll buttons;
+; count = all the lines (#58: more than LIST_ROWS scroll). A top at or
+; past the end (a line removed) goes a page back.
 ListDraw:
         jsr ListBox
         lda #$FF
         jsr FrameRectangle
-        lda #0
+        lda #B_UP
+        jsr BtnDraw
+        lda #B_DOWN
+        jsr BtnDraw
+        lda #0                  ; count: all the lines
         sta count
+        jsr Section
+        bcs @top
+:       jsr NextLine
+        bcs @top
+        inc count
+        bne :-
+@top:   lda top                 ; (top past the end: a page back)
+        beq @draw
+        cmp count
+        bcc @draw
+        sbc #LIST_ROWS
+        bcs :+
+        lda #0
+:       sta top
+        jmp @top
+@draw:  lda #0
+        sta at
         jsr Section
         bcs @end
 @line:  jsr NextLine        ; (C set: no more)
         bcs @end
-        lda count
+        lda at
+        inc at
+        sec
+        sbc top
+        bcc @line               ; (above the shown part)
         cmp #LIST_ROWS
         bcs @end
+        sta row
         jsr RowBase
         sta r1H
         lda #<shown
@@ -268,13 +299,38 @@ ListDraw:
         lda #>TEXT_X
         sta r11H
         jsr PutString
-        lda count
+        lda row
+        clc
+        adc top
         cmp sel
-        bne :+
-        jsr RowInvert
-:       inc count
         bne @line
+        lda row
+        jsr RowInvert
+        jmp @line
 @end:   rts
+
+; Scroll: the list's [-] and [+]: a page up or down. C set: neither.
+Scroll: lda #B_UP
+        jsr BtnOn
+        bcs @down
+        lda top
+        sec
+        sbc #LIST_ROWS
+        bcs @set
+        lda #0
+        beq @set
+@down:  lda #B_DOWN
+        jsr BtnOn
+        bcs @no
+        lda top
+        clc
+        adc #LIST_ROWS
+        cmp count
+        bcs @same
+@set:   sta top
+@same:  jsr DrawPage
+        clc
+@no:    rts
 
 ; Section: tp at the line after "[serials]" in the INI text. C set: none.
 Section:
@@ -692,7 +748,11 @@ OnList: jsr ListBox
         sbc #ROW_H
         inx
         bne @div
-:       cpx count
+:       txa                     ; (the line: row + top)
+        clc
+        adc top
+        tax
+        cpx count
         bcs @end
         cpx sel
         bne :+
@@ -888,7 +948,7 @@ COL3            = 240
 NOTE_X          = PAGE_LEFT + 2
 LIST_HEAD       = Y0 + 3 * DY + 4
 LIST_X          = PAGE_LEFT + 2
-LIST_R          = 252
+LIST_R          = 236            ; (252 until #58: the scroll buttons right of it)
 LIST_TOP        = LIST_HEAD + 3
 ROW_H           = 11
 LIST_ROWS       = 5
@@ -896,10 +956,12 @@ TEXT_X          = LIST_X + 4
 SHOWN_COL       = 14            ; the value's column in a row
 SHOWN_MAX       = 24
 KEY_MAX         = 16
-BTN_X           = LIST_R + 6
+BTN_X           = LIST_R + 22    ; (258, where it was before #58)
 B_ADD           = 0
 B_REMOVE        = 1
 B_DISK          = 2
+B_UP            = 3
+B_DOWN          = 4
 DISC_Y          = LIST_TOP + LIST_ROWS * ROW_H + 12
 DISC_N          = 2
         .assert DISC_Y + 10 <= PAGE_BOTTOM, error, "pser.s: the disclaimer below the page"
@@ -921,6 +983,12 @@ BtnDefs:
         .word BTN_X
         .byte LIST_TOP + 33, 56
         .word DiskB
+        .word LIST_R + 2
+        .byte LIST_TOP + 1, 14
+        .word UpB
+        .word LIST_R + 2
+        .byte LIST_TOP + LIST_ROWS * ROW_H - 11, 14
+        .word DownB
 
 DiscLo: .byte <Disc1, <Disc2
 DiscHi: .byte >Disc1, >Disc2
@@ -966,6 +1034,8 @@ KSerial:        .byte "serial", 0
 KProt:          .byte "protection", 0
 AddB:           .byte "add", 0
 DiskB:          .byte "from disk", 0
+UpB:            .byte "-", 0
+DownB:          .byte "+", 0
 BootName:       .byte "GEOBOOT", 0
 BootPerm:       .byte "GeoBoot     V1.0"
 AskDiskT:       .byte BOLDON, "Serial "
@@ -991,6 +1061,8 @@ useT:           .byte "In use: XXXX (the rows: at the next start)", 0
 
 sel:            .byte $FF
 count:          .byte 0
+top:            .byte 0         ; the list's first line shown
+row:            .byte 0         ; (ListDraw: the row drawn)
 at:             .byte 0
 tmp:            .res 2
 rest:           .byte 0         ; NextLine: bytes left in the text
