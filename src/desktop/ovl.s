@@ -71,6 +71,8 @@ OvlFail:
         Stub UsePrinter, 4      ; (a printer driver opened: the printer)
         Stub ToolDraw, 5        ; overlay 5: tooldraw.s
         Stub BigInit, 5
+        Stub Boot, 5            ; (desktop.s: Start's steps that need no
+                                ; other overlay)
         Stub ClockDraw, 5
         Stub SpoolDraw, 5       ; (spool.s: the print queue)
         Stub QueueWin, 5

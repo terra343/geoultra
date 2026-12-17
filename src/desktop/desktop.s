@@ -12,6 +12,7 @@
         .include "geos.inc"
         .include "desktop.inc"
 
+        .import Boot
         .import About, GeosMenu, ThemeMenu, MHibernate, MReboot, MFresh, MBasic, Dialog
         .import PutWhole, FullSpan
         .import ListRead, ListDraw, ListPress, ListKey, Drive, Open, Back
@@ -67,31 +68,13 @@ MENU_ITEMS      = 7             ; a menu table's first item (after its frame)
 
 ; Start: the theme (the built-in default, or SETTINGS.INI's, side.s),
 ; the screen drawn, the menu installed, the clock ticking (appMain);
-; back to MainLoop.
+; back to MainLoop. What needs no other overlay is Boot's (overlay 5);
+; the steps that load overlays stay here, in turn.
 Start:  jsr OvlInit             ; (ovl.s: the overlays into the REU, while
         jsr BigInit             ; dirEntryBuf still holds our entry; the
-        jsr PaneInit            ; (list.s: the other pane's state)
-        lda guMouse2            ; icon view's icons, tooldraw.s; a right
-        and #$FF - $40          ; press from before the desktop: not ours)
-        sta guMouse2
-        lda #0
-        sta clipCount           ; (actions.s: an empty clipboard)
-        sta clipCount+1
-        lda guExtTable          ; FileEngine: the extension table + 30
-        clc
-        adc #FE_ENTRY
-        sta feVec
-        lda guExtTable+1
-        adc #0
-        sta feVec+1
-        jsr UseSystemFont
-        jsr Shortcuts           ; (the menus' keys right-aligned)
-        lda #ST_WR_FORE | ST_WR_BACK ; both screens: the background holds
-        sta dispBufferOn        ; what menus and accessories give back
-        lda #<Recover           ; menus and dialogs give back what was
-        sta RecoverVector       ; under them, colours too (theme.s)
-        lda #>Recover
-        sta RecoverVector+1
+                                ; icon view's icons, tooldraw.s)
+        jsr Boot                ; (overlay 5: vectors, variables, the
+                                ; menus' keys)
         jsr Derive              ; the default theme (theme.s's record starts
                                 ; as GeoUltra's), then SETTINGS.INI's
         jsr SideLoad            ; favourites, recent documents, the theme
@@ -106,18 +89,6 @@ Start:  jsr OvlInit             ; (ovl.s: the overlays into the REU, while
         sta r0L
         lda #>mainMenu
         sta r0H
-        lda #<Press             ; mouse presses outside menus and keys
-        sta otherPressVec
-        lda #>Press
-        sta otherPressVec+1
-        lda #<Key
-        sta keyVector
-        lda #>Key
-        sta keyVector+1
-        lda #<ClockTick
-        sta appMain
-        lda #>ClockTick
-        sta appMain+1
         lda #0
         jmp DoMenu
 
@@ -938,45 +909,6 @@ FILE_R          = 163
 VIEW_R          = 129
 SYS_R           = GEOS_R + 92     ; geos > GeoUltra
 SC_MARGIN       = 4             ; the key's room before the frame
-Shortcuts:
-        ldx #SC_N - 1
-@item:  stx at
-        txa
-        asl a
-        tay
-        lda ScItems,y
-        sta r1L
-        lda ScItems+1,y
-        sta r1H
-        ldy #$FF                ; its GOTOX
-@find:  iny
-        lda (r1),y
-        cmp #GOTOX
-        bne @find
-        iny                     ; (Y: the x's low byte)
-        sty tmp
-        tya
-        clc
-        adc #2
-        adc r1L
-        sta r0L
-        lda r1H
-        adc #0
-        sta r0H
-        jsr TextWidth           ; (r2: the key's width)
-        ldx at
-        lda ScRight,x
-        clc                     ; (one more: the bold letter; TextWidth
-        sbc r2L                 ; skips BOLDON. "DEL" ends a pixel left)
-        ldy tmp
-        sta (r1),y
-        iny
-        lda #0
-        sta (r1),y
-        dex
-        bpl @item
-        rts
-
 ; FileMenu, ViewMenu, ClipMenu: r0 = their tables, the menu bar's
 ; colours under them. ViewMenu marks the theme in use with "*".
 FileMenu:
@@ -1557,6 +1489,94 @@ daNames:        .res DA_MAX * DA_NAME_LEN
 themeItems:     .res THEMES_MAX * THEME_ITEM
 
 ; --- Overlay 9: the geos menu's parts (the core is full) ---------------
+
+        .segment "OV5"
+        .export Ov_Boot
+
+; Ov_Boot (Start, once; overlay 5 beside BigInit: start-up only, and no
+; other overlay called): the other pane's state, the clipboard empty,
+; FileEngine's vector, the system font, the menus' keys right-aligned
+; (Shortcuts), both screens written (the background holds what menus
+; and accessories give back), Recover, and the vectors for presses,
+; keys and the clock (only MainLoop calls them, after Start).
+Ov_Boot:
+        jsr PaneInit            ; (list.s: the other pane's state)
+        lda guMouse2            ; (a right press from before the desktop:
+        and #$FF - $40          ; not ours)
+        sta guMouse2
+        lda #0
+        sta clipCount           ; (actions.s: an empty clipboard)
+        sta clipCount+1
+        lda guExtTable          ; FileEngine: the extension table + 30
+        clc
+        adc #FE_ENTRY
+        sta feVec
+        lda guExtTable+1
+        adc #0
+        sta feVec+1
+        jsr UseSystemFont
+        jsr Shortcuts
+        lda #ST_WR_FORE | ST_WR_BACK
+        sta dispBufferOn
+        lda #<Recover           ; menus and dialogs give back what was
+        sta RecoverVector       ; under them, colours too (theme.s)
+        lda #>Recover
+        sta RecoverVector+1
+        lda #<Press             ; mouse presses outside menus and keys
+        sta otherPressVec
+        lda #>Press
+        sta otherPressVec+1
+        lda #<Key
+        sta keyVector
+        lda #>Key
+        sta keyVector+1
+        lda #<ClockTick
+        sta appMain
+        lda #>ClockTick
+        sta appMain+1
+        rts
+
+; Shortcuts: each menu item with a key (ScItems) gets its GOTOX x so
+; the key ends at the menu's right edge (ScRight) less SC_MARGIN.
+Shortcuts:
+        ldx #SC_N - 1
+@item:  stx at
+        txa
+        asl a
+        tay
+        lda ScItems,y
+        sta r1L
+        lda ScItems+1,y
+        sta r1H
+        ldy #$FF                ; its GOTOX
+@find:  iny
+        lda (r1),y
+        cmp #GOTOX
+        bne @find
+        iny                     ; (Y: the x's low byte)
+        sty tmp
+        tya
+        clc
+        adc #2
+        adc r1L
+        sta r0L
+        lda r1H
+        adc #0
+        sta r0H
+        jsr TextWidth           ; (r2: the key's width)
+        ldx at
+        lda ScRight,x
+        clc                     ; (one more: the bold letter; TextWidth
+        sbc r2L                 ; skips BOLDON. "DEL" ends a pixel left)
+        ldy tmp
+        sta (r1),y
+        iny
+        lda #0
+        sta (r1),y
+        dex
+        bpl @item
+        rts
+
 
         .segment "OV9"
         .export Ov_GeosMenu, Ov_ThemeMenu, Ov_MHibernate, Ov_MReboot, Ov_MFresh, Ov_MBasic
