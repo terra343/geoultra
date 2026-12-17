@@ -146,6 +146,13 @@ def main():
             settle(1)
             n += 1
         g.png("desktop-d18-panes")
+        py = byte("pathY")                               # the disk name (#59): after
+        bitmap = bytes(v.mem_get(0xA000, 0xA000 + 25 * 320 - 1))   # "/b" on the active
+        def px(x, y):                                    # (left) pane's inverted line:
+            return bitmap[(y // 8) * 320 + (x // 8) * 8 + y % 8] >> (7 - x % 8) & 1
+        clear = sum(1 - px(x, yy) for x in range(28, 80) for yy in range(py - 6, py + 1))
+        check("two panes: the disk name after the path, in white on the active line (#59)",
+              clear > 40, True)
         before = byte("sortMode")
         y = byte("pathY") - 3                            # (two panes: no title bars)
         letters = 4                                      # arrow, A, B, E (VICE: drives A and B)

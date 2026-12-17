@@ -28,7 +28,7 @@
         .export lettersDue, rootsSeen, sortDue, cIconT, cDesk, tByType, cIconP
         .import Status, taskRedraw, FontImport
         .export fontDue
-        .import PaneLetters
+        .import PaneLetters, PaneNames
         .export lastMin, clockX, MonLo, MonHi, stripL, listR, paneR
         .import ClockDraw       ; (ovl.s: overlay 5, tooldraw.s)
         .import SpoolTick       ; (spool.s: the print queue's indicator)
@@ -570,14 +570,12 @@ ClockTick:
         lsr fontDue             ; the drawn desktop)
         jsr FontImport
 :       bit taskRedraw          ; (back from the task popup: the tasks'
-        bpl :+                  ; count again, list.s TaskInd)
-        lda #0
-        sta taskRedraw
-        jsr Status
+        bpl :+                  ; count again, list.s TaskInd; only
+        lsr taskRedraw          ; ever $80: lsr clears bit 7, 2 bytes
+        jsr Status              ; less, room for PaneNames, #59)
 :       lda sortDue
         beq @sort
-        lda #0
-        sta sortDue
+        lsr sortDue             ; (only ever 1, listin.s: lsr clears it)
         jsr SortSave            ; (overlay 4: sort=)
         lda panes
         beq :+
@@ -600,7 +598,8 @@ ClockTick:
         jmp RightPress
 :       lda lettersDue          ; two panes drawn: their drive letters
         beq :+                  ; (here, as ListDraw also runs inside
-        jmp PaneLetters         ; overlays; listin.s, overlay 8)
+        jsr PaneLetters         ; overlays; listin.s, overlay 8) and
+        jmp PaneNames           ; their disk names (pnames.s, overlay 6)
 :       lda minutes
         cmp lastMin
         beq :+

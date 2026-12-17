@@ -22,6 +22,9 @@ detail, the upgrade steps and the known problems. What is planned is in
 
 **Desktop**
 
+- Two panes: a pane on a drive shows the disk's name after the path,
+  before the drive letters
+  ([#59](https://github.com/xahmol/geoultra/issues/59)).
 - Two panes at 1 MHz: after a program ends both panes appear in about
   half the time ([#28](https://github.com/xahmol/geoultra/issues/28),
   [#12](https://github.com/xahmol/geoultra/issues/12)); menus with
@@ -90,8 +93,13 @@ detail, the upgrade steps and the known problems. What is planned is in
 **Settings**
 
 - Serials: the list of serial numbers per application showed only its
-  first five lines; "-" and "+" beside it now page through all of them
+  first five lines; it now scrolls through all of them
   ([#58](https://github.com/xahmol/geoultra/issues/58)).
+- Scroll bars as on the desktop for Settings' lists (the serial numbers,
+  the Drives page's folder browser): the arrows move a line, a click
+  above or below the thumb a page; the thumb shows where you are
+  ([#68](https://github.com/xahmol/geoultra/issues/68)). The folder
+  browser's frame is a solid line now; it was drawn dotted by mistake.
 - Drives, new image: "choose folder" picks the folder the image is made
   in (folders only, ".." up, "use this folder"); it starts in the
   folder last used, the home folder at first

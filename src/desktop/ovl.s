@@ -5,7 +5,8 @@
 ; (actions.s, tree.s), 3 mounting (mount.s), the clipboard (clip.s), the version note and
 ; About (note.s, about.s), 4 the INI files
 ; (inifile.s), 5 the toolbar's drawing and the clock (tooldraw.s), 6
-; sorting the list (sort.s), 7 the context menu, Info and validate disk
+; sorting the list (sort.s) and the panes' disk names (pnames.s), 7 the
+; context menu, Info and validate disk
 ; (ctxmenu.s), 8
 ; the list's mouse and key handling (listin.s), 9 the system fonts'
 ; install, uninstall and import (fontact.s), the geos menu's parts
@@ -96,6 +97,7 @@ OvlFail:
         Stub FontImport, 9      ; or out; GEOULTRA/fonts' CVT files)
         Stub ListPress, 8       ; overlay 8: listin.s
         Stub PaneLetters, 8     ; (two panes: the drive letters)
+        Stub PaneNames, 6       ; (two panes: the disk names, pnames.s, #59)
         Stub ListKey, 8
         Stub ListEnd, 8
         Stub SelAll, 8

@@ -644,6 +644,10 @@ colour is a property of an element, by name:
   button deletes the selection, asked first as the button asks (the
   user's hand test 2026-11-21, "drag to trash: where?"; listin.s Drag,
   DROP_TRASH, desktop.s DropDo; tests/desktop/d39.py).
+  2026-12-17 (#59, Bruce Thomas): a pane on drive A-D shows the disk's
+  name after its path, before the drive letters (pnames.s in overlay 6,
+  called from ClockTick right after the letters; the resident core had
+  no room, ClockTick's two flag clears became lsr for the stub).
 - **Settings tool (the user, 2026-11-12):** its own application
   "GeoUltra Settings" on drive E in assembler, started from the geos
   menu, a toolbar button (the user, 2026-11-12: both; the button takes
