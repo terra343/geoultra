@@ -20,10 +20,18 @@ record, [docs/design/DESIGN.md](design/DESIGN.md).
 - GeoUltra info's splash showed v0.9.1 in Beta 3 (built before the version change); it is now rebuilt with every version (reported by Bruce Thomas)
 - Settings > Serials: the list of serial numbers per application showed only its first five lines; it now scrolls through all of them (reported by Bruce Thomas; [#58](https://github.com/xahmol/geoultra/issues/58))
 - Settings: scroll bars as on the desktop for its lists (the serial numbers, the Drives page's folder browser) ([#68](https://github.com/xahmol/geoultra/issues/68))
+- Desktop: a count in the status line while a folder is read, "sorting..." while it is sorted ([#65](https://github.com/xahmol/geoultra/issues/65))
 - Info on a GEOS file: the full box with its icon, author or program and comment (requested by Bruce Thomas; [#60](https://github.com/xahmol/geoultra/issues/60))
 - Sort by the disk's own order (unsorted): Settings > Look > Desktop "disk", and the order arrow on the desktop steps through order, reversed and disk order (requested by Werner on forum64; [#54](https://github.com/xahmol/geoultra/issues/54))
 - Two panes: a pane on a drive shows the disk's name after the path, before the drive letters (suggested by Bruce Thomas; [#59](https://github.com/xahmol/geoultra/issues/59))
 - Settings > Storage > Drives, new image: "choose folder" picks the folder it is made in; before, it was the folder last used for "choose", the home folder at first (suggested by Bruce Thomas; [#64](https://github.com/xahmol/geoultra/issues/64))
+- Programs' file boxes list every matching file (no limit of 15), in a taller box where there is room, sorted, with typing to jump to a name, the selected file's size and date, and drive letters also for geoWrite, geoPaint and the other Berkeley programs (English, German, Werner Weicht's four-drive versions), adapted in memory as they load (requested by Bruce Thomas; [#62](https://github.com/xahmol/geoultra/issues/62))
+- Folders on the stick that hold hidden files (a Mac's .DS_Store, .Trashes) can be deleted, after a question; gush's rmdir asks the same ([#53](https://github.com/xahmol/geoultra/issues/53))
+- A file copied from the stick into a disk image entered as a folder (not mounted) no longer fails ([#49](https://github.com/xahmol/geoultra/issues/49))
+- Italic and outline text drawn as GEOS 2.0 draws them ([#52](https://github.com/xahmol/geoultra/issues/52))
+- Go to BASIC no longer types a stray line after the drives are written back ([#66](https://github.com/xahmol/geoultra/issues/66))
+- gush: `rm -r`, `mkdir -p`, `cd -`, `echo -n` and `history` ([#67](https://github.com/xahmol/geoultra/issues/67))
+- `geosdisk.py` takes a "/" in a GEOS file name ([#48](https://github.com/xahmol/geoultra/issues/48))
 - Menus with shortcuts at 1 MHz: the C= sign and the bold shortcut letter are drawn by bytes, also in Berkeley's programs and for bold text in general (the desktop's file menu: 56 -> 39 frames) ([#12](https://github.com/xahmol/geoultra/issues/12))
 
 ## Fixed in 0.9.2 Beta 3 (released 2026-12-12)
@@ -112,8 +120,6 @@ the PC is done). Then:
 - USB sticks: removing one safely from GeoUltra, a retry when writing back to a removed stick fails, a choice of the home device
 - All of the Ultimate's devices from its root listing instead of a fixed list (usb0-usb2, sd): any device name in paths, the desktop's sidebar and gush showing what the Ultimate lists (also network links), the home folder searched in a fixed order (USB sticks, SD, then others; never Temp)
 - The technical reference and the developer guide completed: GeoUltra's extension calls and file engine functions, with examples
-- Programs' file boxes, for every program (original, MegaPatch 3 or Weicht versions; [#62](https://github.com/xahmol/geoultra/issues/62)): the whole list in the REU instead of 15 names, arrows that repeat while held and top/bottom buttons; a taller box (9 rows instead of 5, grown downward only, the program's own text and buttons where they were; 5 rows where it does not fit or the program has items below the list; on by default, a setting); names sorted (folders first, A-Z; on by default, a setting); typing jumps to a name; a double click opens; the selected file's size and date. Drive letters also for known programs that do not ask for them (geoWrite, geoPaint, geoCalc, geoFile, geoChart, geoMerge; English and German, also Weicht's 4-drive versions), adapted in memory when they load, as the year-2000 fix does
-- Desktop: a running count in the status line while a folder is read ("reading... 340", the file boxes' wording) and "sorting..." while it is sorted, beside the hourglass ([#65](https://github.com/xahmol/geoultra/issues/65))
 - Pointers of your own: pointer files in GEOULTRA/POINTERS (text, also editable on a PC), chosen on Settings > Look > Pointer and read at the start; a PC tool that turns a PNG into one ([#43](https://github.com/xahmol/geoultra/issues/43))
 
 After 1.0:
