@@ -108,8 +108,19 @@ is gone keeps the changes in the REU, warns, and retries when it is back
 after success?); (3) no silent new home folder: when none is found, ask
 before creating one (now FindHome makes an empty one on the next device,
 and the settings seem lost); (4) a setting for the home folder's device.
-The manual's "Sticks, the SD card and removing a stick" describes the
-current behaviour.
+Built 2026-12-17 (the user's design that day): (1) geos > GeoUltra >
+remove stick (desktop remove.s: FE_REBOOT Y = 2, then a box until
+FE_STAT finds the home folder again); (2) F_WBFAIL in the drive flags
+(busy.s sets it before each try, writeback.s clears it on success;
+guDrvFlags $C0E7), the desktop's status line names the drive (spool.s
+WbCheck); (3) FindHome sets guNoHome ($C0E9) instead of making a folder,
+the desktop asks (home.s); (4) [system] home= (mount.s HomeDev, module
+166: the first device's INI names another with a GEOULTRA folder, whose
+INI is read instead; home=first there goes back), Settings' Start page.
+Tests: d60 (VICE: the warning, the question), s7 (the row), d36u64
+(remove stick), homeu64 (home= without a folder there: unchanged). The
+switch between two folders: a hand test (only one device with a
+GEOULTRA folder on the test U64).
 **Year 2000 for Berkeley's programs** (issue #10; the user, 2026-11-29:
 auto-fix in memory; built 2026-12-02): GEOS's year is two digits;
 Berkeley's programs add a fixed 1900 (`lda year / clc / adc #$6C / sta zp

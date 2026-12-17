@@ -122,6 +122,8 @@ MountAll:
         jsr FindHome            ; always: the write-back needs the home path
         bcs @end
         jsr ReadSettings        ; (in the home folder)
+        jsr OvlCall             ; (home= another device: its folder;
+        .byte 166, 0            ; module 166, HomeSwitch)
         jsr LoadFonts           ; (there too; TEXT free until ReadList)
         jsr KeepDirty
         bcs @kept
@@ -345,6 +347,33 @@ FindHome:
         clc
         rts
 
+; HomeDev ([system] home=, r1 at its value): homeWant = 0-2 for
+; usb0-usb2, 3 for sd (the devices' order, DEV_N), HOME_FIRST for
+; "first"; anything else: as without the key. The user's decision of
+; 2026-12-17 (Bruce Thomas's two sticks; module 166 acts on it).
+HomeDev:
+        ldy #0
+        lda (r1),y
+        and #$DF
+        cmp #'F'
+        bne :+
+        lda #HOME_FIRST
+        bne @set
+:       cmp #'S'
+        beq @sd
+        ldy #3                  ; "usb" and its digit
+        lda (r1),y
+        sec
+        sbc #'0'
+        cmp #3
+        bcs @end
+        .byte $2C               ; (bit abs: skips the lda)
+@sd:    lda #3
+@set:   sta homeWant
+@end:   rts
+HOME_FIRST      = $FE
+homeWant:       .byte $FF       ; HomeDev: [system] home=, $FF none
+
 ; HomePath / DevicePath: X = 0 to DEV_N - 1 -> path = "/USB0/GEOULTRA"
 ; or "/USB0/".
 HomePath:
@@ -471,6 +500,11 @@ ReadSettings:
         ldx #hibKey - keys      ; "IBERNATE=" seconds after a change (0:
         jsr Match               ; off), in steps of 256 frames (about 5 s)
         beq :+
+        jsr KeyBack
+        ldx #homeKey - keys     ; "OME=" the home folder's device (HomeDev)
+        jsr Match
+        bne @skip0
+        jsr HomeDev
         jmp @skip
 :
         jsr Decimal
@@ -673,6 +707,7 @@ keys:
 systemKey:      .byte "SYSTEM]", 0
 serialKey:      .byte "ERIAL=", 0
 hibKey:         .byte "IBERNATE=", 0
+homeKey:        .byte "OME=", 0
 turboKey:       .byte "URBO=", 0
 slowKey:        .byte "LOW=", 0
 startKey:       .byte "TART=GUSH", 0
@@ -2064,3 +2099,56 @@ Chain:  sta ct
 
         .endscope
         .segment "INIT"
+
+; ======================================================================
+; HomeSwitch (overlay module 166, MountAll after ReadSettings; INIT is
+; full; it calls back into INIT, still there then): [system] home= in
+; the SETTINGS.INI of the device FindHome took (drive: the first with a
+; GEOULTRA folder) names another device whose GEOULTRA folder then is
+; the home folder: its SETTINGS.INI read instead (slow= names started
+; afresh; other keys as it sets them). That one decides too: home=first
+; there (Settings' "first", chosen while the home is the other device)
+; goes back to FindHome's device, read again. Without a folder on the
+; named device (the stick not in) the first stays: nothing lost. One
+; switch at most, no loop. The user's decision of 2026-12-17.
+
+        .segment "OVL166"
+        .scope Mod166
+
+        jmp Switch                      ; entry 0
+
+Switch: ldx homeWant
+        bmi @end                        ; (none, or first: as found)
+        cpx drive
+        beq @end
+        lda drive
+        sta first
+        jsr Read                        ; (X: the named device)
+        bne @back
+        lda homeWant                    ; the new home's own key: first?
+        cmp #HOME_FIRST
+        bne @end
+@back:  ldx first
+        jmp Read
+@end:   rts
+
+; Read: device X the home folder (its GEOULTRA folder current, its path
+; stashed) and its SETTINGS.INI read; Z clear when it has no folder
+; (then nothing changed but the current folder, which is none).
+Read:   stx drive
+        jsr HomePath
+        jsr ChangeDir
+        bne @end
+        jsr StashHome
+        lda #0
+        sta slowCount
+        lda #$FF
+        sta homeWant
+        jsr ReadSettings
+        lda #0                          ; (Z set: read)
+@end:   rts
+
+first:  .byte 0
+
+        .endscope
+

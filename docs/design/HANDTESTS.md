@@ -15,6 +15,23 @@ The user's hand-test lists per release (moved out of DESIGN.md on 2026-12-09).
 
 ## For the user, at the computer
 
+**Beta 4 (0.9.3) hand tests: sticks** (recorded 2026-12-17; what the
+automatic tests cannot do: pull a stick, or a second GEOULTRA folder):
+1. geos > GeoUltra > remove stick: pull the stick at the box, click OK
+   with it out ("The stick is not back yet"), put it back in the same
+   port, OK: the desktop carries on, the mounted drives still work.
+2. A drive changed (a file copied to it), then the stick with its image
+   pulled without remove stick: the status line says "Drive A not
+   written back: stick missing?"; the stick back: the warning goes and
+   the change is in the image (open it on the PC).
+3. The stick with the GEOULTRA folder out at power-on, the SD card in:
+   "No GEOULTRA folder found. Make a new one?" No: the desktop without
+   settings; the stick in, reboot: everything back. (Yes: a new folder
+   on the SD card; delete it afterwards.)
+4. With a GEOULTRA folder on /USB0 and on /SD (or a second stick):
+   Settings > System > Start, Home: sd, OK, reboot fresh: the SD card's
+   settings and mounts; there Home: first, OK, reboot: /USB0's again.
+
 **Beta 3 (0.9.2) hand tests** (recorded 2026-12-10; the user at the
 office that day). The cartridge from `/SD/idi8b/geoultra/` (deployed
 2026-12-10, still labelled 0.9.1 until the release round). Done by

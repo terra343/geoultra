@@ -261,6 +261,8 @@ diskfonts=hide       (programs' font lists: only the system fonts)
 boxsort=off          (programs' file boxes in the disk's order; sorted without it)
 boxrows=5            (programs' file boxes with GEOS 2.0's 5 names; 8 and an info line without it)
 autoexec=/a/CONFIGURE (one line per auto-exec program, in order)
+home=usb1            (the home folder on that device: usb0-usb2, sd; first or
+                      without the key: the first device that has one)
 reu=6                (the area for programs' REU and the print queue, MB: 4-8; default 6)
 legacy=1024          (each task's own REU, KB: 512-4096; default 512)
 reumax=2048          (a program's REU at most with what it borrows, KB: 512-4096; default 2048)

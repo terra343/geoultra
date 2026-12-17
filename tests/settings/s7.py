@@ -6,7 +6,9 @@ AUTO_EXEC files (GUAUTO1, GUAUTO2, tests/engine/autou64.py's) on drive
 B. add: the browser at "/" (the drives), into b, GUAUTO2 chosen twice:
 autoexec=/b/GUAUTO2 in SETTINGS.INI; add GUAUTO1 the same way: a second
 line; the second selected, up: the order swapped (the selection follows it); removed: one line
-left. Screens: build/harness/gush/settings-s7*.png.
+left. The home row below the list (home=, the kernal's HomeDev): sd
+clicked: home=sd; first: home=first (written: it sends the start back
+when this INI is the other device's, module 166). Screens: build/harness/gush/settings-s7*.png.
 Usage: tests/settings/s7.py
 """
 import os
@@ -21,6 +23,8 @@ from vicemon import RESP_CHECKPOINT  # noqa: E402
 
 PAGE_THEME, PAGE_REU, PAGE_START = 0, 5, 7
 LIST_TOP, ROW_H, BTN_Y = 42, 11, 157
+HOME_Y = LIST_TOP + 8 * ROW_H + 15                # (pstart.s: below the 8 rows)
+HOME_SD, HOME_FIRST = (90 + 192 + 3, HOME_Y - 3), (90 + 48 + 3, HOME_Y - 3)
 ADD_XY, REMOVE_XY, UP_XY = (106, BTN_Y + 5), (142, BTN_Y + 5), (192, BTN_Y + 5)
 GRID_ROW, GRID_CARD = 3, 12
 STEP_Y = 156
@@ -179,6 +183,11 @@ def main():
               b"[system]\r\nautoexec=/b/GUAUTO1\r\nautoexec=/b/GUAUTO2\r\n")
         press(*REMOVE_XY, t=5)                              # (the selection followed it)
         check("remove: one line left", settings_text(), b"[system]\r\nautoexec=/b/GUAUTO2\r\n")
+        press(*HOME_SD, t=4)
+        g.png("settings-s7-home")
+        check("home: sd", settings_text(), b"[system]\r\nautoexec=/b/GUAUTO2\r\nhome=sd\r\n")
+        press(*HOME_FIRST, t=4)
+        check("home: first", settings_text(), b"[system]\r\nautoexec=/b/GUAUTO2\r\nhome=first\r\n")
     finally:
         g.stop()
     sys.exit(0 if g.ok else 1)

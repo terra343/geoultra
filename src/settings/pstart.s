@@ -4,14 +4,17 @@
 ; lines (a path with its drive and folder; the kernal's autoexec.s reads
 ; them). A list (AUTO_MAX at most) with add, remove, up and down; add
 ; opens a browser of the GEOS drives (/a ... /e, their folders and their
-; AUTO_EXEC files), a file chosen added at the list's end. Written with
+; AUTO_EXEC files), a file chosen added at the list's end. Below the
+; list: the device whose GEOULTRA folder is the home folder ([system]
+; home=usb0 ... sd, or first: the first that has one, as without the
+; key; the kernal's mount.s HomeDev, module 166; the user's decision of 2026-12-17). Written with
 ; OK or Save, as the other pages. Own design and code.
 
         .include "geos.inc"
         .include "engine.inc"
         .include "settings.inc"
 
-        .import ButtonDraw, OnButton, FileEngine, DrawPage
+        .import ButtonDraw, OnButton, FileEngine, DrawPage, ChoiceDraw, ChoicePress
         .import IniFind, IniSet, IniDel, iniSkip, dirty, NoRoom
         .import bpath, tpath, kinds, names ; (settings.s: the core's buffers)
         .export Ov_StartDraw, Ov_StartPress
@@ -25,14 +28,22 @@ sp:             .res 2          ; a name in the browser's list
 ; Ov_StartDraw: the list, or the browser while one is chosen.
 Ov_StartDraw:
         lda mode
-        beq ListDraw
+        beq :+
         jmp BrowseDraw
+:       lda #<HomeRows          ; (the list's view: the home row below it)
+        ldx #>HomeRows
+        jsr ChoiceDraw
+        jmp ListDraw
 
 ; Ov_StartPress: a click in the view in use.
 Ov_StartPress:
         lda mode
-        beq ListPress
+        beq :+
         jmp BrowsePress
+:       lda #<HomeRows          ; (its band, HOME_Y - 9 to + 2, is clear
+        ldx #>HomeRows          ; of the list's box and the buttons)
+        jsr ChoicePress
+        jmp ListPress
 
 ; ======================================================================
 ; The list
@@ -708,7 +719,9 @@ LIST_X          = PAGE_LEFT + 6
 LIST_R          = 300
 LIST_TOP        = 42
 ROW_H           = 11
-LIST_ROWS       = 10
+LIST_ROWS       = 8             ; (AUTO_MAX; the home row below the box)
+HOME_Y          = LIST_TOP + LIST_ROWS * ROW_H + 15
+        .assert HOME_Y - 9 > LIST_TOP + LIST_ROWS * ROW_H + 2 && HOME_Y + 2 < BTN_Y, error, "pstart.s: the home row between the list and the buttons"
 LIST_CHARS      = 30
 TEXT_X          = LIST_X + 4
 AUTO_MAX        = 8             ; (the kernal's autoexec.s)
@@ -748,6 +761,23 @@ BtnDefs:
         .byte LIST_TOP + LIST_ROWS * ROW_H - 11, 14
         .word PlusB
 
+HomeRows:       .byte 1
+        .byte HOME_Y
+        .word HomeL, SSystem, KHome
+        .byte 5, 0
+        .word PAGE_LEFT + 48, AutoT, AutoT ; (written: home=first in the other
+                                        ; device's INI sends the start back)
+        .word PAGE_LEFT + 84, Usb0T, Usb0T
+        .word PAGE_LEFT + 120, Usb1T, Usb1T
+        .word PAGE_LEFT + 156, Usb2T, Usb2T
+        .word PAGE_LEFT + 192, SdT, SdT
+HomeL:          .byte "Home", 0
+AutoT:          .byte "first", 0
+Usb0T:          .byte "usb0", 0
+Usb1T:          .byte "usb1", 0
+Usb2T:          .byte "usb2", 0
+SdT:            .byte "sd", 0
+KHome:          .byte "home", 0
 TitleT:         .byte BOLDON, "Run at the start", PLAINTEXT, 0
 NoteT:          .byte "Auto-exec files, in order; SHIFT skips", 0
 ChooseT:        .byte BOLDON, "An auto-exec file", PLAINTEXT, 0

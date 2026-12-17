@@ -713,9 +713,16 @@ folder.
 
 **With two sticks**, check where the home folder is: with both sticks
 in at the first start it is on `/USB0`. To keep it on the stick that
-stays in, switch off, move the whole `GEOULTRA` folder there on a PC,
-and leave no `GEOULTRA` folder on a device searched earlier (`/USB0`
-is searched first).
+stays in, either move the whole `GEOULTRA` folder there on a PC and
+leave no `GEOULTRA` folder on a device searched earlier (`/USB0` is
+searched first), or, when both have one, choose that device under
+**Home** on Settings' Start page (System group). From the next fresh
+start GeoUltra then takes the folder on that device, with its own
+settings, mount list and session. The choice is kept in the first
+device's `SETTINGS.INI`, so set it there; choosing **first** later,
+on the other device, goes back. If the chosen device has no
+`GEOULTRA` folder at the start (the stick not in), GeoUltra stays
+with the first one.
 
 **If the stick with the home folder is missing at the start**,
 GeoUltra finds no home folder and asks before it makes one (above):
@@ -953,7 +960,7 @@ so on their page.
 | **REU** (Storage) | how the 16 MB are used (a cell per 64 KB: the system, each drive, the tasks' own REU, the print queue, free); **Area**: the part of the REU for programs' own REU and the print queue, 4 to 8 MB (6 by default; the drives get the rest, shown beside it); **Queue**: the print queue's part that programs never borrow, 128 KB to 2 MB (1 MB by default). Taken at the next start (see "The REU and your programs") |
 | **Tasks** (Storage) | **Tasks**: how many programs can run at once, 1 to 8 (4); **Own REU**: the REU each task's programs see as their own, 512 KB to 4 MB (512 KB); **At most**: the REU a program may use in all, borrowing free REU while it runs, 512 KB to 4 MB (2 MB). The tasks' own REU and the queue's part must fit the area. Taken at the next start |
 | **Pointer** (Look) | the mouse pointer: a classic arrow, a large arrow, a hand or a crosshair, and its colour. A pointer drawn in GEOS 2.0's Preference Manager, or a program's own pointer, shows instead while it is set (until the next start, or the next choice here) |
-| **Start** (System) | the auto-exec programs the cold start runs before the desktop, in order (add from the drives, remove, up, down). Holding SHIFT at power-on skips them |
+| **Start** (System) | the auto-exec programs the cold start runs before the desktop, in order (add from the drives, remove, up, down). Holding SHIFT at power-on skips them. Below the list, **Home**: the device whose `GEOULTRA` folder is the home folder (see "Sticks, the SD card and removing a stick") |
 | **Printing** (Printing) | the printer (see "Printing"); the serial bus timing (standard, fast); the fonts in programs' lists (all, or system only); GU PostScript's paper and look |
 | **Language** (System) | the character set of programs, **English** or **German** (German GEOS programs: the German keyboard, and the system font with ä ö ü ß Ä Ö Ü § where German GEOS has them), from the next fresh start; GeoUltra's own screens in other languages come here later |
 | **Compatibility** (Programs) | what helps old programs run, from the next fresh start: the year-2000 correction (on, off); the backup copy of an image at its first write-back (none, small images up to 2 MB: the default, all); the protection bypass for licensed copies (off, on: see "Serial numbers"); install mode, at once and until the next start, for installing programs from their original disks (off, on: see "Installing programs from their original disks") |

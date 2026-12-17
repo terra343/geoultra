@@ -94,6 +94,8 @@ detail, the upgrade steps and the known problems. What is planned is in
   new one ("No GEOULTRA folder found. Make a new one?"). Before, it made
   an empty one at once, so with the stick not yet in, the settings
   seemed lost (asked by Bruce Thomas).
+- A home device: Settings, Start page, **Home** (`[system] home=`):
+  with GEOULTRA folders on two devices, which one is the home folder.
 
 **Files**
 
