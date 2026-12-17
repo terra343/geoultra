@@ -272,10 +272,19 @@ OvUFrom:
         beq @copy               ; (module 83)
         jsr UMove
         bcc @end                ; (done, or its error)
-        jsr Resolve             ; else the source again (a copy)
+@copy:  lda argR1               ; the target first: a disk image on its
+        sta r0L                 ; way is loaded now, while no file is open
+        lda argR1+1             ; (its load and the open source share the
+        sta r0H                 ; Ultimate's DOS target: the copy failed
+        jsr Resolve             ; with FE_ULTIMATE, issue #49; errors:
+        lda argR0               ; Target says them)
+        sta r0L
+        lda argR0+1
+        sta r0H
+        jsr Resolve             ; the source again
         txa
         bne @end
-@copy:  jsr UCd
+        jsr UCd
         txa
         bne @end
         lda #U_OPEN

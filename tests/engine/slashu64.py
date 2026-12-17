@@ -15,7 +15,8 @@ MONTH%2FYEAR.cvt; gusl2.d64 mounted as B, FE_COPY of the CVT onto /b: a
 GEOS file named MONTH/YEAR again; FE_RENAME there to A/B; unmounted
 (written back): the image holds A/B with the original's records; mounted
 again, FE_DELETE of A/B. (A copy from the stick into an image gone into
-like a folder, not mounted, fails for any name: issue #49.) MOUNTS.INI
+like a folder, not mounted, failed until issue #49 was fixed: tests/engine/
+imgcopyu64.py.) MOUNTS.INI
 and HIBERNAT.BIN are set aside and put back (no other drives mounted:
 only the test images change); the test images and the CVT are deleted.
 Usage: tests/engine/slashu64.py [build/geoultra64.crt]

@@ -149,7 +149,7 @@ class Test:
         top = self.listing(UDNP)
         sub = self.listing(UDNP + "/bin")
         check("a native image (8 tracks) listed, and a folder in it",
-              (isinstance(top, list) and "bin" in top, sub), (True, ["wc"]))
+              (isinstance(top, list) and "bin" in top, sub), (True, ["gufetch", "wc"]))
         check("the image mounted on A refused", self.listing("/usb0/geoultra/test/GEOS64.D81"), FE_MOUNTED)
         f = self.ftp()
         backup = "gutest.d64" in [n.split("/")[-1] for n in f.nlst(HOME + "/BACKUP")]
