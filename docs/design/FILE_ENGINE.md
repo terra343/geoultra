@@ -240,6 +240,17 @@ power-on).
   174848 bytes onto drive A in about 2 s. The REU route (`LOAD_REU` into
   scratch banks, `SAVE_REU` back) stays the plan for when that is too
   slow; it needs the allocation table at run time.
+- **Ultimate to Ultimate** (modules 83-85, engineuu.s): a move on one
+  volume is a RENAME; a copy uses the firmware's own COPY. COPY writes
+  the name up to its last "." and then the extension as the file system
+  keeps it, at most 3 characters and in lower case (firmware 3.15a,
+  `FileManager::fcopy`, `set_extension`): "MANDEL01.UPIC" would become
+  "MANDEL01.upi", "LETTER.TXT" "LETTER.txt". Names it keeps (no ".", or
+  an extension of 1-3 characters without capitals) are copied directly;
+  every other name, and every copy under another name, goes through the
+  folder GU.TMP at the volume's top and a RENAME from the name COPY gave
+  there to the target's (module 85; issue #22, until then such names
+  were refused). Test: tests/engine/e3u64.py (U64).
 - **CVT:** GEOS files become `name.cvt` on the Ultimate (the format in
   docs/reference/GEOS_REFERENCE.md, "CVT"; the same one as mkappsdnp.py reads),
   and `.cvt` files become GEOS files again on a GEOS drive. Plain CBM

@@ -172,8 +172,6 @@ OvUCopy:
         txa
         bne @end
         jsr SaveSrc
-        jsr Short               ; (a long name refused before anything
-        bcs @long               ; is deleted)
         lda argR1
         sta r0L
         lda argR1+1
@@ -216,9 +214,11 @@ OvUCopy:
 @end:   rts
 @long:  ldx #FE_BAD_PATH
         rts
-@copy:  jsr SameName            ; another name (so also any copy in its
-        bcs :+                  ; own folder): through a temporary folder
-        jmp Via                 ; (module 85)
+@copy:  jsr Exact               ; a name COPY would change, or another
+        bcs @via                ; name (so also any copy in its own
+        jsr SameName            ; folder): through a temporary folder
+        bcs :+                  ; (module 85)
+@via:   jmp Via
 :       jsr CdSrc               ; the same name: COPY name, the target's
         txa                     ; folder "/"
         bne @end
@@ -245,36 +245,34 @@ OvUCopy:
         jsr UNoData
         jmp UExec
 
-; Short: C clear when the source's last part (diskBlkBuf after cSrcFT)
-; is an 8.3 name: at most 8 characters, at most one ".", at most 3
-; after it. The Ultimate's COPY (firmware 3.15a) writes other names
-; shortened ("MANDEL01.UPIC" as "MANDEL01.upi"): an overwrite deleted
-; the target and then found the short name there (the user's test,
-; 2026-12-04), so such copies are refused (FE_BAD_PATH) until the
-; engine copies them itself. Destroys A, X, Y, r4L.
-Short:  ldx cSrcFT
-        ldy #0                  ; characters in this part
-        lda #8
-        sta r4L                 ; its limit: 8, after the "." 3
+; Exact: C clear when the Ultimate's COPY keeps the source's name (its
+; last part, diskBlkBuf after cSrcFT) as it is: a name without a ".",
+; or one whose extension has 1 to 3 characters and no capital. COPY
+; (firmware 3.15a, FileManager::fcopy) writes the name up to its last
+; "." and then the extension as the file system keeps it, at most 3
+; characters, in lower case (set_extension): "MANDEL01.UPIC" became
+; "MANDEL01.upi" (the user's test, 2026-12-04), "LETTER.TXT"
+; "LETTER.txt"; a long name before the "." stays (issue #22). Other
+; names go through module 85, which renames the copy. Destroys A, X,
+; Y, r4L.
+Exact:  jsr LastDot
+        ldx r4L
+        beq @ok                 ; (no ".": kept)
+        ldy #0                  ; characters after it
 @ch:    inx
         lda diskBlkBuf,x
-        beq @ok
-        cmp #'.'
-        beq @dot
-        iny
-        cpy r4L
+        beq @end
+        cmp #'A'
+        bcc :+
+        cmp #'Z' + 1
+        bcc @no                 ; (a capital: made small)
+:       iny
+        cpy #4
         bcc @ch
-        beq @ch
-        rts                     ; (C set: too long)
-@dot:   lda r4L
-        cmp #3
-        beq @no                 ; (a second ".")
-        lda #3
-        sta r4L
-        ldy #0
-        beq @ch                 ; (always)
-@no:    sec
+@no:    sec                     ; (more than 3: cut)
         rts
+@end:   tya
+        beq @no                 ; (none: the "." dropped)
 @ok:    clc
         rts
 
@@ -404,7 +402,10 @@ Exec:   jsr UNoData
         jmp UExec
 
 ; PutTmp: TMP_DIR to uCmd. PutName: the source's name. PutTmpName:
-; TMP_DIR "/" and the source's name. C set: no room.
+; TMP_DIR "/" and the name COPY gave the copy there: the source's up to
+; its last ".", then "." and at most 3 characters after it in lower
+; case, no "." when nothing follows it (module 84 Exact). C set: no
+; room. Destroys A, X, Y, r4.
 PutTmp: ldx #0
 @ch:    lda TmpDir,x
         beq @end
@@ -420,6 +421,34 @@ PutTmpName:
         lda #'/'
         jsr PutChk
         bcs PutEnd
+        jsr LastDot
+        ldx cSrcFT
+@ch:    inx
+        lda diskBlkBuf,x
+        beq PutOk
+        cpx r4L
+        beq @ext
+        jsr PutChk
+        bcc @ch
+        rts
+@ext:   lda diskBlkBuf + 1,x
+        beq PutOk               ; (nothing after the ".")
+        lda #4                  ; the "." and 3 characters, at most
+        sta r4H
+        lda #'.'
+@e:     jsr PutChk
+        bcs PutEnd
+        dec r4H
+        beq PutOk
+        inx
+        lda diskBlkBuf,x
+        beq PutOk
+        cmp #'A'
+        bcc @e
+        cmp #'Z' + 1
+        bcs @e
+        ora #$20                ; (small)
+        bne @e
 PutName:
         ldx cSrcFT
 @ch:    inx
@@ -433,6 +462,7 @@ PutOk:  clc
 
 TmpDir: .byte "GU.TMP", 0
 
+FEUU_VIA        = 1             ; (feuu.inc: its helpers for this module)
         .include "feuu.inc"
 
         .endscope

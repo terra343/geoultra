@@ -2,8 +2,11 @@
 ; (engineuu.s), assembled into each (feult.inc and fecd.inc first). The
 ; source's path is kept in diskBlkBuf (cSrcFT: the "/" before its last
 ; part), the target's in fePath (fePos: the "/" before its last part).
-; (Volume: module 83's own.) Own code.
+; (Volume: module 83's own.) Module 85, which only copies through the
+; temporary folder, sets FEUU_VIA first and gets PutChk, CdSrc and
+; LastDot alone (its room). Own code.
 
+.ifndef FEUU_VIA
 ; SaveSrc: fePath (the source, resolved) to diskBlkBuf; cSrcFT = fePos.
 SaveSrc:
         ldx #0
@@ -52,6 +55,7 @@ Same:   ldx #$FF
         cmp #0
         bne @ch
 @end:   rts
+.endif
 
 ; PutChk: A to uCmd (UPut) when there is room; C set when not. Keeps A,
 ; X.
@@ -63,12 +67,14 @@ PutChk: ldy uLen
         clc
 @end:   rts
 
+.ifndef FEUU_VIA
 ; EndOf: Y = fePath's length.
 EndOf:  ldy #$FF
 @ch:    iny
         lda fePath,y
         bne @ch
         rts
+.endif
 
 ; CdSrc: into the source's folder (diskBlkBuf's first cSrcFT
 ; characters). X = 0 or the error.
@@ -85,3 +91,18 @@ CdSrc:  lda #U_CD
         rts
 @send:  jsr UNoData
         jmp UExec
+
+; LastDot: r4L = the position in diskBlkBuf of the source name's last
+; "." (its last part, after cSrcFT), 0 when it has none. Destroys A, X.
+LastDot:
+        ldx cSrcFT
+        lda #0
+        sta r4L
+@ch:    inx
+        lda diskBlkBuf,x
+        beq @end
+        cmp #'.'
+        bne @ch
+        stx r4L
+        beq @ch                 ; (always: Z from the cmp)
+@end:   rts

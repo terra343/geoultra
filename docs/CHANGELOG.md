@@ -84,6 +84,13 @@ detail, the upgrade steps and the known problems. What is planned is in
 
 **Files**
 
+- Copying or moving a file between two folders on the Ultimate now
+  works for every name. Names whose extension the Ultimate's own copy
+  would change (longer than 3 characters, such as `MANDEL01.UPIC`, or
+  in capitals, such as `LETTER.TXT`) were refused; GeoUltra now copies
+  them through a temporary folder and renames them, so the name stays
+  exactly as it was
+  ([#22](https://github.com/xahmol/geoultra/issues/22)).
 - A file copied from the stick into a disk image that is not mounted,
   reached through its path like a folder (`cp /usb0/x/doc.cvt
   /usb0/x/disk.d64/` in gush), is copied; it failed with "the Ultimate

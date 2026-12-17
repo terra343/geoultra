@@ -13,6 +13,7 @@ Usage: tests/engine/e3u64.py [build/geoultra64.crt]
 import os
 import sys
 import time
+import urllib.parse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from feu64 import U64  # noqa: E402
@@ -212,6 +213,7 @@ class Test:
         check("FE_COPY the Ultimate -> the Ultimate, in one folder (through GU.TMP)",
               (fe(FE_COPY, s0=HOME + "/XFER1", s1=HOME + "/x")[0], stat(HOME + "/XFER1")[0],
                stat(HOME + "/x")[0]), (0, 0, 0))
+        self.long_names()
         geos = [n for n in listing("/a") if stat("/a/" + n)[1:2] == (K_GEOS,)]
         check("FE_COPY a GEOS file without FC_RAW: as CVT (e4u64.py)", fe(FE_COPY, s0="/a/" + geos[0],
                                                                          s1=HOME)[0], 0)
@@ -234,6 +236,39 @@ class Test:
         for n in listing(HOME):
             fe(FE_DELETE, s0=HOME + "/" + n)
         check("all cleaned up", (listing(HOME), stat("/a/XFER1")[0]), ([], FILE_NOT_FOUND))
+
+
+    def long_names(self):
+        """Ultimate -> Ultimate copies keep every name (issue #22): the
+        firmware's COPY writes the extension in lower case and cuts it to
+        3 characters ("MANDEL01.UPIC" became "MANDEL01.upi"), so such names
+        go through GU.TMP and a rename; names COPY keeps go straight."""
+        fe, stat, check = self.fe, self.stat, self.check
+        sub = HOME + "/long"
+        names = ["MANDEL01.UPIC", "LETTER.TXT", "A long name for the test.Text",
+                 "a long name without extension", "small.txt"]    # (not one ending in
+        # ".": FAT drops a trailing dot, so the stick cannot hold such a name)
+        src = os.path.join(OUT, "long.bin")
+        data = b"long names, issue #22\n" * 20
+        open(src, "wb").write(data)
+        for n in names:
+            self.u.ftp_put(src, HOME.replace("/usb0", "/USB0", 1) + "/" + urllib.parse.quote(n))
+        fe(FE_MKDIR, s0=sub)
+        check("long names: each copied into a folder on the stick",
+              [fe(FE_COPY, s0=HOME + "/" + n, s1=sub)[0] for n in names], [0] * len(names))
+        check("long names: each name kept exactly", self.listing(sub), sorted(names))
+        check("long names: the bytes", self.ftp(sub + "/MANDEL01.UPIC") == data, True)
+        check("long names: again refused, with overwrite replaced",
+              (fe(FE_COPY, s0=HOME + "/MANDEL01.UPIC", s1=sub)[0],
+               fe(FE_COPY, s0=HOME + "/MANDEL01.UPIC", s1=sub, r2=FC_OVERWRITE)[0],
+               self.listing(sub) == sorted(names)), (FILE_EXISTS, 0, True))
+        check("long names: a copy in its own folder under another long name",
+              (fe(FE_COPY, s0=sub + "/LETTER.TXT", s1=sub + "/Copy of LETTER.TEXT")[0],
+               "Copy of LETTER.TEXT" in self.listing(sub)), (0, True))
+        check("long names: GU.TMP removed again", stat("/usb0/GU.TMP")[0], FILE_NOT_FOUND)
+        for n in self.listing(sub):
+            fe(FE_DELETE, s0=sub + "/" + n)
+        check("long names: cleaned up", fe(FE_RMDIR, s0=sub)[0], 0)
 
 
 def main():
