@@ -931,6 +931,7 @@ the stack resident, before the overlay call) and `CRC`.
 | 152-162 | the file box (issue #62): set up, a folder entered, its keys; the list read into the REU; the rows, the selection, fileTrScTab; presses and arrows; the index kept sorted; the settings at the start (boxsort=, boxrows=); the taller box (how far it grows, the screen strip under it, the info line); the arrows' parts; typing to a name, cursor keys | filebox.s |
 | 163 | a listed program's load: its century patch, its drive switch pointed at all drives (Berkeley's and Werner Weicht's programs) | y2k.s |
 | 164 | `FE_RMDIR`, `FE_RMHIDDEN` on the Ultimate: a folder's hidden entries found (FILE_STAT on "*") and deleted (issue #53) | engineult.s |
+| 165 | italic and outline text: each styled row built and drawn through DrawRow (issue #52) | text.s |
 
 The scratch `$9F70-$9FFF` after the slot is shared by write-back and
 hibernation (from MainLoop) and the file engine (its work area during a

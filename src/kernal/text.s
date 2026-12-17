@@ -2,7 +2,8 @@
 ; SmallPutChar, PutString, i_PutString, PutDecimal. Written from the
 ; HG2G2022 descriptions; checked against GEOS 2.0 with the conformance
 ; harness (tests/conformance/text.py). Styles: bold, underline and
-; reverse so far; italic and outline are drawn plain for now.
+; reverse here; italic and outline in overlay module 165 (issue #52),
+; which builds each styled row and draws it through DrawRow.
 
         .include "geos.inc"
 
@@ -205,7 +206,15 @@ SmallPutChar:
 
 ; Draw character A (32 or above) at r11/r1H in currentMode, clipped to
 ; leftMargin..rightMargin, windowTop..windowBottom and the screen.
+; Italic or outline: module 165 (Styled), which returns to our caller.
 DrawChar:
+        tax
+        lda currentMode
+        and #SET_ITALIC | SET_OUTLINE
+        beq :+
+        txa
+        jmp Styled
+:       txa
         pha
         jsr GetCharWidth
         sta glyphWidth
@@ -782,25 +791,17 @@ DrawRow:
         stx prevBit
         tax
 @nobold:
-        lda currentMode         ; underline row: only the line, over the
-        and #SET_UNDERLINE      ; cell minus its last column (the whole
-        beq @noul               ; cell when bold), as GEOS 2.0
-        lda baselineOffset
+        lda currentMode         ; underline: the row under the baseline
+        and #SET_UNDERLINE      ; inverted over the cell, after bold (and
+        beq @noul               ; outline), as GEOS 2.0 (measured, #52: a
+        lda baselineOffset      ; descender there leaves a gap)
         clc
         adc #1
         cmp rowNo
         bne @noul
-        ldy column              ; Y = column + 1, + 2 when not bold
-        iny
-        lda currentMode
-        and #SET_BOLD
-        bne @bold
-        iny
-@bold:  ldx #0
-        cpy cellWidth
-        beq @line
-        bcs @noul
-@line:  ldx #1
+        txa
+        eor #1
+        tax
 @noul:  lda currentMode
         and #SET_REVERSE
         beq @put
@@ -904,6 +905,10 @@ ClipCols:
         ldx #$FF
 :       rts
         .segment "CODE"
+
+; Italic and outline (DrawChar, A = the character): module 165.
+Styled: jsr OvlCall
+        .byte 165, 0
 
 ; Escape codes below 32 and StringWidth: overlay module 132 (room in
 ; the resident kernal for the fast path). Stubs entered like the routines.
@@ -1235,3 +1240,303 @@ EraseLastOv:
         rts
         .endscope
         .segment "CODE"
+
+; --- Italic and outline (issue #52) -------------------------------------------
+
+        .segment "OVL165"
+        .scope Mod165
+
+        jmp StyledOv            ; entry 0 (text.s Styled)
+
+; As GEOS 2.0 draws them (measured with the conformance harness in VICE,
+; tests/conformance/text.py; clean-room, no code looked at):
+; - outline: the cell 2 columns wider and 2 rows higher (its top 2 rows
+;   above the plain cell's, GetRealSize); in it the glyph (bold applied
+;   first) one column right and one row down, widened by one pixel all
+;   round, without the glyph's own pixels;
+; - italic: row r of a cell of H rows moved (H - 1 - r) / 2 pixels to the
+;   right, the cell's bytes with it (the last two rows stay);
+; - underline and reverse after that, over the cell (DrawRow).
+; Each row is built (SB_LEN bytes, bit 7 of the first the cell's first
+; column) and drawn by DrawRow as a plain glyph of cellWidth columns,
+; r11 moved by the row's slant. Only core routines are called. Values
+; kept across DrawRow: r1L, r8, r10L (PutChar may destroy them) and the
+; scratch at $9F70; Build's and GRow's own: r5-r7 (DrawRow sets those
+; afresh).
+
+SB_LEN          = 9             ; a row's bytes: 72 columns at most
+sMode           = r1L           ; currentMode as called
+sBase           = r8L           ; baselineOffset as called
+sOut            = r8H           ; 2 for outline, else 0
+sHeight         = r10L          ; the cell's rows
+sK              = r5L           ; Build: the font row read
+sEnd            = r5H           ; Build: the row after the last one
+sOutB           = r7L           ; GRow: the byte and bit written
+sOutM           = r7H
+sW              = $9F70         ; the glyph's columns in the font
+sG              = $9F71         ; (2) the glyph's bit offset
+sX              = $9F73         ; (2) r11 as called
+glyphBuf        = $9F80         ; a font row, bold applied ($9F7F: 0)
+dilBuf          = glyphBuf + SB_LEN     ; outline: the widened rows
+rowBuf          = dilBuf + SB_LEN       ; outline: the row drawn
+        .assert rowBuf + SB_LEN <= $A000, error, "Mod165: the scratch"
+
+; StyledOv: A = the character, drawn at r11/r1H in currentMode (italic
+; or outline, with any other styles). Destroys A, X, Y, r1L, r2-r10, r12,
+; r13 (as PutChar).
+StyledOv:
+        pha
+        jsr GetCharWidth
+        sta sW
+        pla
+        sec
+        sbc #32
+        asl
+        tay
+        lda (curIndexTable),y
+        sta sG
+        iny
+        lda (curIndexTable),y
+        sta sG+1
+        lda r11L
+        sta sX
+        lda r11H
+        sta sX+1
+        lda baselineOffset
+        sta sBase
+        lda currentMode
+        sta sMode
+        ldx #0
+        and #SET_OUTLINE
+        beq :+
+        ldx #2
+:       stx sOut
+        txa
+        clc
+        adc curHeight
+        sta sHeight
+        txa                     ; the cell sOut rows higher (also DrawRow's
+        clc                     ; underline row: baselineOffset + 1)
+        adc sBase
+        sta baselineOffset
+        lda sW                  ; cellWidth = w (+ 1 bold) (+ 2 outline)
+        clc
+        adc sOut
+        tax
+        lda sMode
+        and #SET_BOLD
+        beq :+
+        inx
+:       stx cellWidth
+        stx glyphWidth          ; (DrawRow: every column from the row)
+        lda sMode               ; DrawRow: underline and reverse only
+        and #SET_UNDERLINE | SET_REVERSE
+        sta currentMode
+        lda r1H                 ; top above the screen: nothing (DrawCell)
+        cmp baselineOffset
+        bcc @done
+        lda #0
+        sta rowNo
+@row:   lda rowNo
+        cmp sHeight
+        bcs @done
+        sec                     ; r10H = the screen line
+        lda r1H
+        sbc baselineOffset
+        clc
+        adc rowNo
+        sta r10H
+        cmp windowTop
+        bcc @next
+        lda windowBottom
+        cmp r10H
+        bcc @next
+        lda r10H
+        cmp #SC_PIX_HEIGHT
+        bcs @next
+        jsr Build               ; (r4: the row)
+        lda sMode
+        and #SET_ITALIC
+        beq :+
+        lda sHeight             ; r11 += (H - 1 - row) / 2
+        clc
+        sbc rowNo
+        lsr a
+        clc
+        adc sX
+        sta r11L
+        lda sX+1
+        adc #0
+        sta r11H
+:       jsr ClipCols
+        lda #0
+        sta r9L
+        sta r9H
+        jsr DrawRow
+        lda sX
+        sta r11L
+        lda sX+1
+        sta r11H
+@next:  inc rowNo
+        jmp @row
+@done:  lda sMode
+        sta currentMode
+        lda sBase
+        sta baselineOffset
+        rts
+
+; Build: r4 = cell row rowNo: the font row (glyphBuf); outline (rowBuf):
+; rows rowNo - 2 to rowNo widened (g | g >> 1 | g >> 2) without row
+; rowNo - 1 moved one column (g >> 1).
+Build:  lda #<glyphBuf
+        sta r4L
+        lda #>glyphBuf
+        sta r4H
+        lda sOut
+        bne @outline
+        lda rowNo
+        jmp GRow
+@outline:
+        lda #<rowBuf
+        sta r4L
+        ldx #SB_LEN - 1
+        lda #0
+@clr:   sta dilBuf,x
+        sta rowBuf,x
+        dex
+        bpl @clr
+        ldx rowNo
+        inx
+        stx sEnd
+        dex
+        dex
+        dex
+        stx sK                  ; (above the font: $FE, $FF, skipped)
+@k:     lda sK
+        cmp curHeight
+        bcs @skip
+        jsr GRow
+        jsr OrShr
+        ldx sK                  ; row rowNo - 1, moved: the glyph itself
+        inx
+        cpx rowNo
+        bne @dil
+        ldx #SB_LEN - 1
+@own:   lda glyphBuf,x
+        sta rowBuf,x
+        dex
+        bpl @own
+@dil:   jsr OrShr
+        jsr OrShr
+@skip:  inc sK
+        lda sK
+        cmp sEnd
+        bne @k
+        ldx #SB_LEN - 1         ; the widened rows without the glyph
+@out:   lda rowBuf,x
+        eor #$FF
+        and dilBuf,x
+        sta rowBuf,x
+        dex
+        bpl @out
+        rts
+
+; OrShr: dilBuf |= glyphBuf, then glyphBuf >>= 1 (a column to the right).
+OrShr:  ldx #SB_LEN - 1
+@o:     lda glyphBuf,x
+        ora dilBuf,x
+        sta dilBuf,x
+        dex
+        bpl @o
+        inx
+        ldy #SB_LEN
+        clc
+@s:     ror glyphBuf,x
+        inx
+        dey
+        bne @s
+        rts
+
+; GRow: glyphBuf = font row A of the glyph (sW columns from bit sG of
+; cardDataPntr + A * curSetWidth), bold: g | g >> 1. Keeps r4.
+GRow:   tax
+        lda cardDataPntr
+        sta r2L
+        lda cardDataPntr+1
+        sta r2H
+@mul:   dex
+        bmi @at
+        lda r2L
+        clc
+        adc curSetWidth
+        sta r2L
+        lda r2H
+        adc curSetWidth+1
+        sta r2H
+        jmp @mul
+@at:    lda sG+1                ; r2 += sG / 8
+        sta r3H
+        lda sG
+        lsr r3H
+        ror a
+        lsr r3H
+        ror a
+        lsr r3H
+        ror a
+        clc
+        adc r2L
+        sta r2L
+        lda r3H
+        adc r2H
+        sta r2H
+        lda sG
+        and #7
+        tax
+        lda bitMask,x
+        sta r3L
+        ldx #SB_LEN             ; (and the byte before it: bold's left)
+        lda #0
+@clr:   sta glyphBuf - 1,x
+        dex
+        bpl @clr
+        sta sOutB
+        lda #$80
+        sta sOutM
+        ldx sW                  ; (scratch past rowBuf: a glyph to 255
+                                ; columns writes at most to $9FA0)
+        beq @bold
+@col:   ldy #0
+        lda (r2),y
+        and r3L
+        beq @zero
+        ldy sOutB
+        lda glyphBuf,y
+        ora sOutM
+        sta glyphBuf,y
+@zero:  lsr r3L
+        bcc :+
+        ror r3L
+        inc r2L
+        bne :+
+        inc r2H
+:       lsr sOutM
+        bcc :+
+        ror sOutM
+        inc sOutB               ; (past SB_LEN, a glyph over 72 columns:
+:       dex                     ; into the scratch after it, cut there)
+        bne @col
+@bold:  lda sMode
+        and #SET_BOLD
+        beq @end
+        ldx #SB_LEN - 1         ; from the right: each byte | itself >> 1,
+@b:     lda glyphBuf - 1,x      ; the last bit of the byte before it (not
+        lsr a                   ; yet changed; before the first: 0) in
+        lda glyphBuf,x          ; front
+        ror a
+        ora glyphBuf,x
+        sta glyphBuf,x
+        dex
+        bpl @b
+@end:   rts
+
+        .endscope
