@@ -157,7 +157,7 @@ their number; `exit N` ends it with status N.
 | `cp [-frR] source... target` | copy; asks before overwriting unless `-f`; `-r` folders; `-R` raw (no CVT) |
 | `mv [-fR] source... target` | move or rename |
 | `rm [-f] path...` | delete (asks unless `-f`) |
-| `mkdir [-t tracks] path...`, `rmdir path...` | folders (`-t`: a 1581 partition's size) |
+| `mkdir [-t tracks] path...`, `rmdir [-f] path...` | folders (`-t`: a 1581 partition's size; `rmdir` asks before it deletes a folder's hidden files on the Ultimate, `-f` without asking) |
 | `cat [path...]`, `more [path...]` | show files; `more` a page at a time |
 | `df [path]` | free and total space |
 | `validate [path]` | check the disk of a drive and make its BAM anew (below) |
@@ -348,6 +348,7 @@ use it).
 | $51 | the disk image is mounted on a drive: use that drive |
 | $52 | the file is open in another task |
 | $53 | no room for another task |
+| $54 | the folder holds hidden files (names starting with "."; gush's `rmdir` asks before it deletes them) |
 
 gush's own messages ("wrong words (see help)", "no answer in time" and
 the others) always show in words.

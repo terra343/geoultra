@@ -483,6 +483,8 @@ OvUFile:
         beq MkDir
         cmp #FE_RMDIR
         beq RmDir
+        cmp #FE_RMHIDDEN
+        beq RmDir
         jmp Rename
 @end:   rts
 
@@ -506,6 +508,9 @@ MkDir:  lda #U_MKDIR
         jmp UExec
 
 ; RmDir: an empty folder (a file: FE_NOT_FOLDER; entries: DIR_NOT_EMPTY).
+; Empty in the listing, it may still hold hidden files, which the
+; firmware's listings leave out (module 164, issue #53): FE_RMDIR gives
+; FE_HIDDEN then, FE_RMHIDDEN removes them first.
 RmDir:  jsr IsDir
         bcc @dir
         txa
@@ -521,8 +526,13 @@ RmDir:  jsr IsDir
         lda uStat+1
         cmp #'1'
         bne @end
+        jsr Hidden              ; (inside it)
+        txa
+        bne @end
         jsr UCd                 ; (back)
         jmp Del
+Hidden: jsr OvlCall
+        .byte 164, 0
 
 ; Rename: to the name at the caller's r1 (no "/", at least 1 character;
 ; the old and the new name together within one command, U_CMD_MAX; an
@@ -678,5 +688,121 @@ Slot:   lda feH + H_UCOUNT+1
         inc feH + H_UCOUNT+1
 @full:  rts
         .assert FE_USLOT = 64, error, "Slot: 64 bytes a slot"
+
+        .endscope
+
+; ======================================================================
+
+        .segment "OVL164"
+        .scope Mod164
+
+        jmp OvHidden            ; entry 0
+
+        .include "feult.inc"
+
+hDepth          = feInfo        ; (FE_WORK: kept over the calls to module
+hUp             = feInfo + 1    ; 36; RmDir does not use feInfo)
+HID_DEPTH       = 16            ; hidden folders inside each other, at most
+INFO_ATTR       = 11            ; FILE_STAT's reply: the attributes, then
+INFO_NAME       = 12            ; the name (not zero-ended)
+INFO_NAME_MAX   = 63            ; (the firmware's longest)
+
+; OvHidden (module 41 RmDir, in the Ultimate's current folder, entered and
+; found empty in the listing): the hidden entries the firmware's listings
+; leave out, names starting with "." (a Mac's .DS_Store, ._name,
+; .Trashes) and FAT-hidden ones (issue #53). FILE_STAT matches its name
+; as a pattern on the raw directory and answers the first match's real
+; name, so "*" finds them one at a time (GideonZ/1541ultimate,
+; FileSystem::walk_path; dot entries are not in that directory).
+; FE_RMDIR: X = FE_HIDDEN when there is one. FE_RMHIDDEN: each deleted;
+; a folder entered and emptied the same way first (at most HID_DEPTH
+; deep), then deleted when its parent's first match again (hUp). Ends in
+; the folder it started in, or anywhere on an error (the next engine call
+; starts with an absolute CD). X = 0 or the error. Destroys A, X, Y,
+; r0, diskBlkBuf, feInfo.
+OvHidden:
+        lda #0
+        sta hDepth
+        sta hUp
+@next:  jsr Stat
+        txa
+        beq @found
+        cpx #FILE_NOT_FOUND
+        bne @end
+        lda hDepth              ; none (left) here: done, or one up
+        beq @done
+        dec hDepth
+        sta hUp                 ; (A not 0)
+        lda #U_CD
+        jsr UBegin
+        lda #'.'
+        jsr UPut
+        jsr UPut
+        jsr UNoData
+        jsr UExec
+        txa
+        beq @next
+        rts
+@done:  ldx #0
+@end:   rts
+@found: ldx #FE_HIDDEN
+        lda feFunc
+        cmp #FE_RMHIDDEN
+        bne @end
+        lda diskBlkBuf + INFO_ATTR
+        and #UA_DIR
+        beq @del
+        lda hUp                 ; (back from it: emptied)
+        bne @del
+        ldx #FE_BAD_PATH
+        lda hDepth
+        cmp #HID_DEPTH
+        bcs @end
+        inc hDepth
+        lda #U_CD
+        bne @cmd
+@del:   lda #U_DELETE
+@cmd:   jsr Named
+        txa
+        bne @end
+        stx hUp
+        beq @next
+
+; Stat: FILE_STAT on "*" with a 0 after it (the firmware ends only some
+; commands' names itself, not this one's): the first entry's reply to
+; diskBlkBuf, its name zero-ended. X = 0 or the error. Destroys A, Y, r0.
+Stat:   lda #U_STAT
+        jsr UBegin
+        lda #'*'
+        jsr UPut
+        lda #0
+        jsr UPut
+        lda #<diskBlkBuf
+        sta r0L
+        lda #>diskBlkBuf
+        sta r0H
+        lda #<(diskBlkBuf + INFO_NAME + INFO_NAME_MAX)
+        sta uEnd
+        lda #>(diskBlkBuf + INFO_NAME + INFO_NAME_MAX)
+        sta uEnd+1
+        jsr UExec
+        txa
+        bne @end
+        tay
+        sta (r0),y              ; (r0: past the reply)
+@end:   rts
+
+; Named: DOS command A (CD or DELETE) with the name Stat found. X = 0 or
+; the error. Destroys A, X, Y.
+Named:  jsr UBegin
+        ldx #0
+@ch:    lda diskBlkBuf + INFO_NAME,x
+        beq @go
+        jsr UPut
+        inx
+        cpx #INFO_NAME_MAX
+        bcc @ch
+@go:    jsr UNoData
+        jmp UExec
 
         .endscope

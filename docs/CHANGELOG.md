@@ -42,6 +42,12 @@ detail, the upgrade steps and the known problems. What is planned is in
   ("reading... 340", every 32 entries; small folders show nothing), and
   shows "sorting..." while it is sorted, so it is clear the desktop is
   working ([#65](https://github.com/xahmol/geoultra/issues/65)).
+- A folder on the stick that holds hidden files (names starting with a
+  period, such as a Mac's `.DS_Store` and `.Trashes`, which the
+  Ultimate never lists) can be deleted: the desktop asks "Delete hidden
+  files too?" and with Yes deletes them with the folder; gush's `rmdir`
+  asks the same (`-f`: without asking)
+  ([#53](https://github.com/xahmol/geoultra/issues/53)).
 
 **File boxes**
 

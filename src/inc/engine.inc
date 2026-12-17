@@ -59,7 +59,8 @@ FE_VALIDATE     = 39            ; a disk checked, its BAM made anew (enginevalid
 FE_PALETTE      = 40            ; this task's palette, or the Ultimate's own (palette.s, #19)
 FE_INSTALL      = 41            ; install mode: on, off, asked (bypass.s)
 FE_DOCFOLD      = 42            ; the document's folder for the next start (docfold.s)
-FE_COUNT        = 43
+FE_RMHIDDEN     = 43            ; FE_RMDIR, the Ultimate's hidden files in it too (#53)
+FE_COUNT        = 44
 FE_VER          = $0003         ; FE_VERSION's answer (the engine's version)
 
 ; FE_COPY, FE_MOVE: flags (r2L)
@@ -91,6 +92,8 @@ FE_NO_SLOT      = $50           ; drive E needs an empty drive letter (A-D)
 FE_MOUNTED      = $51           ; a disk image gone into is mounted on A-D
 FE_IN_TASK      = $52           ; the file is open in another task (task.s)
 FE_NO_TASK      = $53           ; FE_TASK: no task slot free
+FE_HIDDEN       = $54           ; FE_RMDIR: the folder on the Ultimate holds
+                                ; only hidden files (FE_RMHIDDEN removes them)
 
 ; What a resolved path names (feKind, set by the walk in module 24)
 FE_P_ROOT       = 0             ; "/"
@@ -194,6 +197,7 @@ U_SEEK          = $06
 U_READ          = $04
 U_WRITE         = $05
 U_INFO          = $07
+U_STAT          = $08           ; FILE_STAT: a name (a pattern) in the folder
 U_DELETE        = $09
 U_RENAME        = $0A
 U_CD            = $11

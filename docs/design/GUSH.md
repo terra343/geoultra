@@ -141,7 +141,7 @@ through `DoRAMOp`), so gush's own memory stays free.
 | `cp [-f] [-r] source... target` | copy (several sources: the target is a folder); asks before overwriting unless `-f`; raw between GEOS drives and the Ultimate (CVT in step 2); `-r` copies folders, made by gush from listings |
 | `mv [-f] source... target` | move or rename |
 | `rm [-f] path...` | delete; asks unless `-f` (decision: every delete asks) |
-| `mkdir path...`, `rmdir path...` | folders (on a 1581 the partition's size: `mkdir -t N`) |
+| `mkdir path...`, `rmdir [-f] path...` | folders (on a 1581 the partition's size: `mkdir -t N`; `rmdir` asks before it deletes the hidden files of a folder on the Ultimate, `-f` without asking: FE_HIDDEN, FE_RMHIDDEN, issue #53) |
 | `cat path...`, `more path...` | a sequential file's bytes as text (ASCII as GEOS shows it); `more` a page at a time; VLIR files (GEOS documents) refused for now |
 | `df [path]` | free and total blocks (GEOS drives) |
 | `echo words...` | the words |

@@ -25,7 +25,10 @@
 ; - WalkFail: error X about tSrc said; the walk stops (C set);
 ; - WalkFailDst: the same about tDst (a target folder not made);
 ; - WalkSkip: error X about the entry at tSrc said (a path too long, a
-;   folder too deep); C set: the walk stops, C clear: it goes on.
+;   folder too deep); C set: the walk stops, C clear: it goes on;
+; - WalkRmDir: the emptied folder at r0 removed (FE_RMDIR, or the
+;   desktop's question about hidden files first, issue #53); X = 0 or
+;   the error.
 ;
 ; WalkTop: op = A, tSrc (and tDst) set, mkTracks set (OP_COPY): the
 ; walk from there down. C set when it stopped.
@@ -122,8 +125,7 @@ Walk:   lda op
         sta r0L
         lda #>tSrc
         sta r0H
-        lda #FE_RMDIR
-        jsr FileEngine
+        jsr WalkRmDir
         txa
         beq @ok
         jmp WalkFail

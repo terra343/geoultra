@@ -68,6 +68,7 @@
 ;   83 engineuu.s    FE_MOVE on one Ultimate volume: a rename from its top
 ;   84 engineuu.s    FE_COPY from the Ultimate onto it: its own COPY
 ;   85 engineuu.s    such a copy under another name: through GU.TMP
+;  164 engineult.s   FE_RMDIR on the Ultimate: the hidden files (#53)
 ; Shared: engine.inc (constants, work area, REU layout), feblock.inc,
 ; fecd.inc, fecvtout.inc, fecvtread.inc, fecvtwrite.inc, fedrive.inc,
 ; fefat.inc, fefmt.inc, fehome.inc, felong.inc, femount.inc, fepath.inc,
@@ -145,6 +146,7 @@ Funcs:  .byte 22, 3             ; FE_VERSION
         .byte 149, 0            ; FE_PALETTE (palette.s)
         .byte 4, 6              ; FE_INSTALL (bypass.s; misc.s without it)
         .byte 150, 0            ; FE_DOCFOLD (docfold.s)
+        .byte 27, 9             ; FE_RMHIDDEN (as FE_RMDIR; module 41)
         .assert * - Funcs = 2 * FE_COUNT, error, "engine.s: Funcs and FE_COUNT differ"
 
 ; OvFileEngine: save the caller's state, call the function (Call),
@@ -243,7 +245,7 @@ Setup:  jsr Magic
         bne @make
         lda diskBlkBuf+2
         cmp #FE_LAYOUT
-        beq @end
+        beq SetupEnd            ; (Magic's rts: module 22 is full)
 @make:  lda #0
         tay
 @zero:  sta diskBlkBuf,y
@@ -270,7 +272,6 @@ Setup:  jsr Magic
         jsr Magic
         ldy #REU_STASH
         jmp ReuOp
-@end:   rts
         .assert FE_HANDLES + FE_HANDLES_N * FE_HSIZE - FE_CWD <= $200, error, "Setup: more than diskBlkBuf and fileHeader"
 
 ; Magic: r0-r2 for the three bytes at FE_MAGIC <-> diskBlkBuf.
@@ -284,6 +285,7 @@ Magic:  lda #<diskBlkBuf         ; (0: r0L, r1L and r2H at once)
         sta r1H
         lda #3
         sta r2L
+SetupEnd:
         rts
         .assert <diskBlkBuf = 0 && <FE_MAGIC = 0, error, "Magic: the low bytes 0"
         .assert <FE_CWD = 0, error, "Setup: r1L from Magic is FE_CWD's low byte"

@@ -152,7 +152,7 @@ image on the Ultimate can be entered like a folder
 | 6 | `FE_MOVE` | as `FE_COPY` | |
 | 7 | `FE_DELETE` | r0 = path | |
 | 8 | `FE_MKDIR` | r0 = path, r2L = tracks (1581 partitions; 0: default) | |
-| 9 | `FE_RMDIR` | r0 = path of an empty folder | |
+| 9 | `FE_RMDIR` | r0 = path of an empty folder | on the Ultimate, `FE_HIDDEN` ($54) when it holds only hidden entries (names starting with ".", which no listing shows; issue #53) |
 | 10 | `FE_RENAME` | r0 = path, r1 = new name | |
 | 11 | `FE_CD` | r0 = path | |
 | 12 | `FE_PWD` | r0 = 256-byte buffer | |
@@ -186,6 +186,7 @@ image on the Ultimate can be entered like a folder
 | 40 | `FE_PALETTE` | r0 = 48 bytes (16 colours of red, green and blue), or 0 | this task's palette, kept per task across task switches; 0: the Ultimate's own (U64 palette control) |
 | 41 | `FE_INSTALL` | r0L = 1 on, 0 off, $FF asked | install mode until the next fresh start: 1541 and 1571 images shown as disk drives to a program's install check, the bypass on; r0L = $80 on, 0 off (not in builds without the bypass module) |
 | 42 | `FE_DOCFOLD` | r0L = 1, or 0 | the current folder made current again after the next program is loaded from another folder of the same drive (a document's folder); its own folder is searched after the folders above for the files it looks for (0: nothing waits) |
+| 43 | `FE_RMHIDDEN` | r0 = path of a folder | as `FE_RMDIR`; on the Ultimate its hidden entries (names starting with ".", hidden folders with everything in them) deleted first; ask the user before calling it |
 
 Flags for `FE_COPY` and `FE_MOVE`: overwrite (else `FILE_EXISTS`), raw
 (no CVT conversion), and a progress routine in r3, called after every
@@ -204,7 +205,8 @@ Errors: GEOS's codes where they fit (`FILE_NOT_FOUND`, `DEV_NOT_FOUND`,
 `FE_END_OF_DIR` `$48`, `FE_BAD_PATH` `$49`, `FE_NOT_FOLDER` `$4A`,
 `FE_IS_FOLDER` `$4B`, `FE_BAD_HANDLE` `$4C`, `FE_NO_HANDLE` `$4D`,
 `FE_NOT_SUPPORTED` `$4E`, `FE_ULTIMATE` `$4F` (the Ultimate said no),
-`FE_MOUNTED` `$51`, `FE_NO_TASK` `$53`.
+`FE_MOUNTED` `$51`, `FE_NO_TASK` `$53`, `FE_HIDDEN` `$54` (a folder on
+the Ultimate holds hidden files: `FE_RMHIDDEN` removes them).
 
 At most four handles (folders and files) are open at a time.
 

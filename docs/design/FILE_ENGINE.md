@@ -163,7 +163,7 @@ C callers (geos-oscar64) get a thin wrapper per function later.
 | 6 | `FE_MOVE` | as `FE_COPY` | (same drive and kind: a rename or a moved entry, else copy then delete) |
 | 7 | `FE_DELETE` | r0 = path | |
 | 8 | `FE_MKDIR` | r0 = path, r2L = tracks (1581; 0: default) | |
-| 9 | `FE_RMDIR` | r0 = path of an empty folder | |
+| 9 | `FE_RMDIR` | r0 = path of an empty folder | on the Ultimate, `FE_HIDDEN` ($54) when it holds only hidden entries (names starting with ".", which no listing shows; issue #53) |
 | 10 | `FE_RENAME` | r0 = path, r1 = new name | (on a GEOS drive the new name may hold "/", as GEOS allows: issue #26, 2026-12-10) |
 | 11 | `FE_CD` | r0 = path | |
 | 12 | `FE_PWD` | r0 = buffer (256 bytes) | |
@@ -197,6 +197,7 @@ C callers (geos-oscar64) get a thin wrapper per function later.
 | 40 | `FE_PALETTE` | r0 = 16 colours of red, green and blue (48 bytes), or 0 | this task's palette: sent to the Ultimate (its control target's `SET_PALETTE`) and kept in REU bank 1 for this task's slot; 0: the Ultimate's own (`RESET_PALETTE`). A switch to another task takes it away and gives the arriving task its own (palette.s, module 149; task.s; issue #19). X = 0, or `DEV_NOT_FOUND` without a Command Interface; an Ultimate without palette control changes nothing. The desktop's themes call it, never the Ultimate's palette commands directly. 2026-12-10 |
 | 41 | `FE_INSTALL` | r0L = 1 on, 0 off, $FF asked | install mode (bypass.s, module 4, entries 3 and 6; the user's decision of 2026-12-11): while on, the driver's NewDisk shows the current 1541 or 1571 image as a disk drive (`driveType` and `curType` without the RAM bit), so that a program's first-run check for its original disk (German geoWrite 2.1 masks only bit 6 and refuses a RAM drive) goes on to the driver's answer; the bypass is on with it (its earlier state given back at off, which also sets the RAM bit again on every 1541 and 1571 image). Never in SETTINGS.INI: until the next fresh start. Returns r0L = $80 on, 0 off; X = 0, or `DEV_NOT_FOUND` in a build without the bypass module (`BYPASS=0`). Settings' Compatibility page; tests/apps/installde.py, s9. 2026-12-11 |
 | 42 | `FE_DOCFOLD` | r0L = 1, or 0 | a document's folder for the next program start (docfold.s, module 150; issue #47, the user's decision of 2026-12-11): with 1 the current drive's current folder waits (`appDrv` bit 7, `appT`/`appS`), with 0 nothing waits. The desktop calls it in AppGo just before it leaves the document's folder for its program's folder on the same drive. AppGate arms it for the next start (bit 6) and drops anything older; after the load (Y2kApp, module 134) the document's folder is current again, the drive opened, its name in `dataDiskName`, and the program's folder kept: a search the folders above the document's do not answer tries it once (rootmerge.s `Up`). X = 0. tests/desktop/d56.py. 2026-12-11 |
+| 43 | `FE_RMHIDDEN` | r0 = path of a folder | as `FE_RMDIR`; on the Ultimate the hidden entries are deleted first: the firmware's listings (READ_DIR, FTP) leave out names starting with "." and FAT-hidden ones, but its FILE_STAT matches a name as a pattern on the raw directory and answers the first match's real name, so "*" finds them one at a time; a hidden folder is entered and emptied the same way (at most 16 deep), then deleted (module 164, engineult.s; issue #53, the user's decision of 2026-12-16: ask once, then delete). The desktop and gush's `rmdir` call it after asking. X = 0 or the error. tests/engine/hiddenu64.py. 2026-12-16 |
 
 Flags for `FE_COPY` and `FE_MOVE`: overwrite (else `FILE_EXISTS`),
 raw (no CVT conversion), and a progress vector in r3 (called after every
@@ -304,6 +305,7 @@ enginefile.s, enginecopy.s, enginestream.s):
 | 39 | `FE_READDIR` on an Ultimate listing |
 | 40 | `FE_READDIR` on `/`: drives A-D, then `usb0`, `usb1`, `sd` that can be entered |
 | 41 | `FE_DELETE`, `FE_MKDIR`, `FE_RMDIR`, `FE_RENAME`, `FE_CD` on the Ultimate |
+| 164 | `FE_RMDIR`, `FE_RMHIDDEN` on the Ultimate: a folder's hidden entries found (FILE_STAT on "*") and deleted (issue #53) |
 | 42 | `FE_COPY`/`FE_MOVE` onto the Ultimate: checks, the name (`%XX`, extension), open, close |
 | 43 | `FE_COPY`/`FE_MOVE` from the Ultimate: the source, the target (module 30), the room, close, delete |
 | 44 | its blocks onto the GEOS drive, the entry |

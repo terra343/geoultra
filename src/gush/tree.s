@@ -98,6 +98,11 @@ WalkFailDst:
         jsr FailPath
         sec
         rts
+; WalkRmDir: (cp -r deletes nothing; the walk's delete half is the
+; desktop's)
+WalkRmDir:
+        lda #FE_RMDIR
+        jmp FileEngine
 
         .include "treewalk.inc"
 

@@ -318,7 +318,7 @@ Usage:  .byte "cd [path]", 0
         .byte "read name...", 0
         .byte "reboot", 0
         .byte "rm [-f] path...", 0
-        .byte "rmdir path...", 0
+        .byte "rmdir [-f] path...", 0
         .byte "set", 0
         .byte "source file [words]", 0
         .byte "test expr (also [ expr ]: -e -f -d -z -n = != -eq...)", 0
@@ -857,7 +857,7 @@ ErrText:
         jmp ConNewLine
 
 ErrCodes:
-        .byte 3, 5, 13, $26, $40, $41, $47, $49, $4A, $4B, $4E, $4F, $50, $F3, $F4
+        .byte 3, 5, 13, $26, $40, $41, $47, $49, $4A, $4B, $4E, $4F, $50, $54, $F3, $F4
         .byte $F5, $F6, $F7
         .byte $F8
         .byte $F9, $FA
@@ -866,7 +866,7 @@ ErrCodes:
 ErrTexts:
         .word ErrSpace, ErrNotFound, ErrDrive, ErrProtect, ErrExists
         .word ErrNotEmpty, ErrCancelled, ErrBadPath, ErrNotFolder
-        .word ErrIsFolder, ErrNotSupp, ErrUltimate, ErrNoSlot, ErrDeep, ErrOneRedir
+        .word ErrIsFolder, ErrNotSupp, ErrUltimate, ErrNoSlot, ErrHidden, ErrDeep, ErrOneRedir
         .word ErrLong, ErrNoServer, ErrClock
         .word ErrNoTurbo
         .word ErrWords, ErrOwnDrive
@@ -886,6 +886,7 @@ ErrIsFolder:    .byte "is a folder", 0
 ErrNotSupp:     .byte "not supported", 0
 ErrUltimate:    .byte "the Ultimate refused", 0
 ErrNoSlot:      .byte "no free drive letter for E", 0
+ErrHidden:      .byte "folder holds hidden files", 0
 ErrDeep:        .byte "scripts nested too deep (4 at most)", 0
 ErrOneRedir:    .byte "one output redirection at a time", 0
 ErrLong:        .byte "script too long (16 KB at most)", 0

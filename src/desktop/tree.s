@@ -104,6 +104,7 @@ TreeStart:
         lda #0
         sta repAll
         sta delAll
+        sta hidAll
         sta fileNo
         sta fileNo+1
         rts
@@ -184,11 +185,12 @@ DeleteItem:
         rts
 @folder:
         jsr EntryR0             ; empty: in one step (#26: a "/")
-        lda #FE_RMDIR
-        jsr FileEngine
+        jsr RmDir
         txa
-        bne :+
-        clc
+        beq :+
+        cpx #FE_CANCELLED       ; (No: left as it is, the next one)
+        bne :++
+:       clc
         rts
 :       cpx #DIR_NOT_EMPTY
         bne Fail
@@ -226,9 +228,46 @@ TreeCopy:
         lda #OP_COPY
         jmp WalkTop
 
+; RmDir: the empty folder at r0 (its name in entryName) removed
+; (FE_RMDIR). One on the Ultimate that holds hidden files (names
+; starting with ".", which no listing shows; issue #53) after "Delete
+; hidden files too?" (Yes to all: for the rest of this delete, hidAll)
+; with them (FE_RMHIDDEN); No: X = FE_CANCELLED, the folder left.
+; WalkRmDir: the walk's, at tSrc (entryName from it). X = 0 or the error.
+WalkRmDir:
+        jsr LastToEntry
+RmDir:  lda #FE_RMDIR
+        jsr FileEngine
+        cpx #FE_HIDDEN
+        bne @end
+        lda hidAll
+        bne @all
+        lda r0L                 ; (Dialog takes r0)
+        pha
+        lda r0H
+        pha
+        lda #<HiddenText
+        ldx #>HiddenText
+        jsr Ask3
+        tay
+        pla
+        sta r0H
+        pla
+        sta r0L
+        ldx #FE_CANCELLED
+        cpy #NO
+        beq @end
+        cpy #ANS_ALL
+        bne @all
+        sty hidAll
+@all:   lda #FE_RMHIDDEN
+        jmp FileEngine
+@end:   rts
+
 ; The walk (src/inc/treewalk.inc, shared with gush's cp -r) and its
 ; hooks: WalkFile does a file (OneFile); WalkFail and WalkSkip show the
-; error about the entry (entryName: tSrc's last part) and stop the walk.
+; error about the entry (entryName: tSrc's last part) and stop the walk;
+; WalkRmDir removes an emptied folder (above).
 WalkFile = OneFile
 WalkFailDst:
 WalkFail:
@@ -636,6 +675,7 @@ yesAllRec:
 
 ReplaceText:    .byte BOLDON, "Replace it?", PLAINTEXT, 0
 EverythingText: .byte BOLDON, "Delete everything in it?", PLAINTEXT, 0
+HiddenText:     .byte BOLDON, "Delete hidden files too?", PLAINTEXT, 0
 
         .include "yesall.inc"
 
@@ -669,4 +709,5 @@ tDst:           .res 256
 
 repAll:         .res 1          ; "Yes to all" for replacing (this paste)
 delAll:         .res 1          ; and for deleting folders (this delete)
+hidAll:         .res 1          ; and for their hidden files (RmDir)
 fileNo:         .res 2          ; the files done (the progress line)

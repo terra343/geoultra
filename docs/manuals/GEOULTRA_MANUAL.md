@@ -466,7 +466,13 @@ All in the file menu, with their keys:
 | favourite | C=F | the current (or selected) folder into the sidebar's favourites (up to 4; the oldest goes) |
 
 Folders are copied, moved and deleted with everything in them. A long
-copy shows its progress on the status line; RUN/STOP stops it.
+copy shows its progress on the status line; RUN/STOP stops it. A folder
+on the stick may hold hidden files, whose names start with a period
+(a Mac leaves `.DS_Store`, `._name` and `.Trashes` on a stick): the
+Ultimate never lists them, so the desktop does not show them either.
+Deleting such a folder asks "Delete hidden files too?": Yes deletes them
+with the folder ("Yes to all": for the rest of this delete), No leaves
+the folder as it is.
 
 **The right mouse button** opens a context menu at the pointer with
 open, copy, cut, paste, rename, delete, info, favourite, new folder,

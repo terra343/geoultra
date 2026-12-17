@@ -383,7 +383,9 @@ CmdRm:  jsr Options
 CmdMkdir:
         lda #FE_MKDIR
         bne Each
-; rmdir path...: empty folders removed.
+; rmdir [-f] path...: empty folders removed; one on the Ultimate that
+; holds only hidden files (names starting with ".", which no listing
+; shows; issue #53) with them after a question (-f: without asking).
 CmdRmdir:
         lda #FE_RMDIR
 ; Each: function A for every path word (r2L = tracks).
@@ -399,7 +401,19 @@ Each:   sta func
         sta r2L
         lda func
         jsr FileEngine
-        txa
+        cpx #FE_HIDDEN
+        bne @said
+        ldx srcAt               ; "delete the hidden files in path?"
+        lda #<Hidden
+        ldy #>Hidden
+        jsr Ask
+        ldx #FE_HIDDEN
+        bcs @said
+        ldx srcAt
+        jsr ArgR0
+        lda #FE_RMHIDDEN
+        jsr FileEngine
+@said:  txa
         beq @next
         ldy srcAt
         jsr Fail
@@ -615,6 +629,7 @@ Colon:          .byte ": ", 0
 YesNo:          .byte "? (y/n/a) ", 0
 Overwrite:      .byte "overwrite ", 0
 Remove:         .byte "remove ", 0
+Hidden:         .byte "delete the hidden files in ", 0
 Usage2:         .byte "gush: a source and a target, please", 0
 Blocks:         .byte " blocks", 0
 MoreText:       .byte "-- more (space, return, q) --", 0
