@@ -36,6 +36,7 @@
 .endif
         .import y2kOff, nationality, backupOff, backupAll, legacyFirst, legacyBase
         .import ownBanks, maxBanks
+        .import guNoHome
         .import uciPresent, wbPending, serialNumber, hibLimit, SetDevice, FindFile
         .import GetFHdrInfo, fontsOn, guPrnFast
 
@@ -289,8 +290,11 @@ homeTries:      .byte 0
 ; FindHome: the current directory becomes the GEOULTRA folder on /USB0,
 ; /USB1, /USB2 or /SD (the first found; the Ultimate names a USB drive
 ; by its port, so a stick in the U64's third port is /USB2: a tester
-; on Discord, 2026-12-03); without one it is created, with an
-; empty MOUNTS.INI, on the first of them present. C set when neither.
+; on Discord, 2026-12-03). C set when there is none: GeoUltra starts
+; without one, and when one of the devices is there guNoHome = 1, so
+; the desktop asks before it makes one (note.s; until 2026-12-17 an
+; empty one was made here at once, and with the stick not yet in, the
+; settings seemed lost: Bruce Thomas, 2026-11-29).
 ; At power-on the Ultimate's USB stick appears seconds after the C64
 ; starts (tested on the U64: the SD card was there, /USB0 not yet, and a
 ; second, empty home was made on SD), so the search is repeated for up to
@@ -322,34 +326,23 @@ FindHome:
         dey
         bne @frame
         beq @round
-@none:  ldx #0                  ; none: create on the first device present
-@make:  stx drive
+@none:  ldx #0                  ; none: is any device there?
+@dev:   stx drive
         jsr DevicePath          ; "/USB0/" etc.
         jsr ChangeDir
-        beq @create
+        beq @ask
         ldx drive
         inx
         cpx #DEV_N
-        bne @make
+        bne @dev
         sec
         rts
-@create:
-        ldy #0
-@name:  lda homeName,y
-        sta path,y
-        beq @named
-        iny
-        bne @name
-@named: sty pathLen
-        lda #DOS_MKDIR
-        jsr PathCmd
-        jsr ChangeDirName
-        bne @fail
-        jsr NewList
+@ask:   lda #1                  ; (the desktop asks, note.s)
+        sta guNoHome
+        sec
+        rts
 @found: jsr StashHome
         clc
-        rts
-@fail:  sec
         rts
 
 ; HomePath / DevicePath: X = 0 to DEV_N - 1 -> path = "/USB0/GEOULTRA"
@@ -384,8 +377,6 @@ DEV_N           = 4             ; the devices searched, in this order
 devOffset:      .byte 0, 7, 14, 21
 devices:        .byte "/USB0/", 0, "/USB1/", 0, "/USB2/", 0, "/SD/", 0
 listName:       .byte "MOUNTS.INI", 0
-newList:        .byte "[drives]", 13, 10
-NEW_LIST_LEN    = * - newList
 
 LogHome:
         lda statBuf
@@ -399,31 +390,6 @@ ChangeDirName:
 ChangeDir:
         lda #DOS_CD
         jmp PathCmd
-
-; NewList: an empty MOUNTS.INI in the current directory.
-NewList:
-        jsr ListName
-        lda #$06                ; create new, write
-        jsr OpenFile
-        bne @end
-        lda #TARGET_DOS
-        sta cmdBuf
-        lda #DOS_WRITE
-        sta cmdBuf+1
-        lda #0
-        sta cmdBuf+2
-        sta cmdBuf+3
-        ldx #0
-@copy:  lda newList,x
-        sta cmdBuf+4,x
-        inx
-        cpx #NEW_LIST_LEN
-        bne @copy
-        lda #NEW_LIST_LEN + 4
-        sta cmdLen
-        jsr Simple
-        jsr CloseFile
-@end:   rts
 
 ListName:
         ldy #0
@@ -573,7 +539,7 @@ ReadSettings:
         ldx #backupKey - keys   ; on without the key, for images up to
         jsr Match               ; BACKUP_TRACKS; "ACKUP=ALL": all)
         bne @ball
-        lda #F_BACKUP
+        lda #F_BACKUP | F_WBFAIL ; (busy.s: F_WBFAIL always)
         sta backupOff
         jmp @skip
 @ball:  jsr KeyBack

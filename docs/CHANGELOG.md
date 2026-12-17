@@ -82,6 +82,19 @@ detail, the upgrade steps and the known problems. What is planned is in
   Lf-werk button, which keeps working
   ([#62](https://github.com/xahmol/geoultra/issues/62)).
 
+**Sticks**
+
+- geos > GeoUltra > **remove stick**: writes back all drives and saves
+  the session, then waits in a box until the stick is back in the same
+  port; OK checks that the home folder is there again.
+- A stick pulled without it: the changes stay in the REU and are
+  retried as before, and the desktop's status line now says "Drive A
+  not written back: stick missing?" until they are written.
+- No home folder found at the start: GeoUltra asks before it makes a
+  new one ("No GEOULTRA folder found. Make a new one?"). Before, it made
+  an empty one at once, so with the stick not yet in, the settings
+  seemed lost (asked by Bruce Thomas).
+
 **Files**
 
 - Copying or moving a file between two folders on the Ultimate now

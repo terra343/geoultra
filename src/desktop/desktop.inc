@@ -4,6 +4,8 @@
 ; GEOS jump table (and GeoUltra's extension table)
 guExtTable      = $C0E4         ; GeoUltra: the extension table
 guMouse2        = $C0E6         ; GeoUltra: the right mouse button (info.s)
+guDrvFlags      = $C0E7         ; GeoUltra: drives A-D's flags (info.s)
+F_WBFAIL        = $20           ; their "write-back did not finish" (drvflags.inc)
 Rectangle       = $C124
 FrameRectangle  = $C127
 InvertRectangle = $C12A

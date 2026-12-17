@@ -4,10 +4,11 @@
         .include "geos.inc"
         .include "hw.inc"
 
-        .import ExtTable
+        .import ExtTable, drvFlags
         .export Trap, sysFlgCopy, BootGEOS, basicBuf, guMouse2, ptrColour
         .export progColours, guClockFresh, guPrnFast, guHibOld, guSafe
         .export nationality             ; (mount.s: charset=de, #32)
+        .export guNoHome
 
         .segment "INFO"
         .org $C000                      ; fixed addresses in this block
@@ -42,6 +43,11 @@ guExtTable:     .word ExtTable          ; $C0E4: extension jump table (folders.s
 guMouse2:       .byte $80               ; $C0E6: the right mouse button (the 1351
                                         ; driver): bit 7 clear while held, bit 6
                                         ; set at each press (the reader clears it)
+guDrvFlags:     .word drvFlags          ; $C0E7: drives A-D's flags (drvflags.inc;
+                                        ; the desktop's write-back warning)
+guNoHome:       .byte 0                 ; $C0E9: 1 when a device was there but no
+                                        ; GEOULTRA folder (mount.s FindHome): the
+                                        ; desktop asks to make one (note.s)
                 .res $C0F1 - *, 0
 trapAddress:    .word 0                 ; $C0F1: entry hit by Trap
 ptrColour:      .byte 6                 ; $C0F3: the pointer's colour (blue;

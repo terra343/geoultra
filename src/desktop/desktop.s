@@ -13,6 +13,7 @@
         .include "desktop.inc"
 
         .import Boot
+        .import MRemove, HomeNote
         .import About, GeosMenu, ThemeMenu, MHibernate, MReboot, MFresh, MBasic, Dialog
         .import PutWhole, FullSpan
         .import ListRead, ListDraw, ListPress, ListKey, Drive, Open, Back
@@ -80,6 +81,7 @@ Start:  jsr OvlInit             ; (ovl.s: the overlays into the REU, while
         jsr SideLoad            ; favourites, recent documents, the theme
         jsr Draw
         jsr HistAdd             ; (the first place in the history)
+        jsr HomeNote            ; (home.s: no GEOULTRA folder found)
         jsr StartNote           ; (note.s: updated, a session set aside)
         jsr TaskOpen            ; (a new task's path: opened, side.s)
         lda #$80                ; (theme.s ClockTick: CVT files dropped
@@ -1153,9 +1155,9 @@ geosItems:
         .res DA_MAX * 5         ; (the accessories, GeosMenu)
 
 ; geos > GeoUltra: info, settings, gush, validate disk (ctxmenu.s, issue
-; #11), the print queue, hibernate now,
+; #11), the print queue, hibernate now, remove stick,
 ; reboot (the session kept), reboot fresh, BASIC.
-SYS_N           = 9
+SYS_N           = 10
 sysMenu:
         .byte MENU_BOTTOM, MENU_BOTTOM + SYS_N * 14
         .word GEOS_R - 4, SYS_R
@@ -1178,6 +1180,9 @@ sysMenu:
         .word HibItem
         .byte MENU_ACTION
         .word MHibernate
+        .word RemoveItem
+        .byte MENU_ACTION
+        .word MRemove
         .word RebootItem
         .byte MENU_ACTION
         .word MReboot
@@ -1398,6 +1403,7 @@ GoText:         .byte "go", 0
 InfoText:       .byte "GeoUltra info", 0
 GeoUltraItem:   .byte "GeoUltra", 0
 HibItem:        .byte "hibernate now", 0
+RemoveItem:     .byte "remove stick", 0
 RebootItem:     .byte "reboot", 0
 FreshItem:      .byte "reboot fresh", 0
 BasicItem:      .byte "BASIC", 0

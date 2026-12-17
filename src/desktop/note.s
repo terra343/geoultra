@@ -6,7 +6,8 @@
 ; inifile.s VerCheck from SETTINGS.INI's [system] version=, the old
 ; version in oldVer) and/or a hibernated session of another build was
 ; set aside as HIBERNAT.OLD (the kernal's guHibOld, hibresume.s); both
-; flags cleared, so it shows once. Nothing otherwise.
+; flags cleared, so it shows once. Nothing otherwise. (Before it,
+; Start asks when no GEOULTRA folder was found: home.s, overlay 9.)
 
         .include "geos.inc"
         .include "desktop.inc"

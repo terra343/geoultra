@@ -2,7 +2,7 @@
 ; desktop is a VLIR file: record 0 the core at $0400-$4FFF, records 1
 ; to 9 overlays at TRANS ($5000-$5FFF): 1 the theme files
 ; (themefile.s), 2 the actions with the recursion into folders
-; (actions.s, tree.s), 3 mounting (mount.s), the clipboard (clip.s), the version note and
+; (actions.s, tree.s; remove.s: remove stick), 3 mounting (mount.s), the clipboard (clip.s), the version note and
 ; About (note.s, about.s), 4 the INI files
 ; (inifile.s), 5 the toolbar's drawing and the clock (tooldraw.s), 6
 ; sorting the list (sort.s) and the panes' disk names (pnames.s), 7 the
@@ -76,6 +76,7 @@ OvlFail:
         Stub ClockDraw, 5
         Stub SpoolDraw, 5       ; (spool.s: the print queue)
         Stub QueueWin, 5
+        Stub WbWarn, 5          ; (spool.s: a write-back that failed)
         Stub SortList, 6        ; overlay 6: sort.s
         Stub PrnUlt, 9          ; (prnult.s: the Ultimate's printer set up)
         Stub AppFind, 6         ; (appfind.s: a document's application)
@@ -90,6 +91,8 @@ OvlFail:
         Stub GeosMenu, 9        ; (the geos menu, view > theme, geos >
         Stub ThemeMenu, 9       ; GeoUltra's actions: desktop.s)
         Stub MHibernate, 9
+        Stub MRemove, 2         ; (remove.s: remove stick)
+        Stub HomeNote, 9        ; (home.s: no home folder at the start)
         Stub MReboot, 9
         Stub MFresh, 9
         Stub MBasic, 9

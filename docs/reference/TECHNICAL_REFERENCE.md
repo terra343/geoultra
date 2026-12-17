@@ -85,6 +85,8 @@ Test the signature before using anything else in this document. GEOS
 | `$C028`-`$C062` | | ToBASIC's buffers (do not use) |
 | `$C0E4` | `guExtTable` | address of the extension jump table (below) |
 | `$C0E6` | `guMouse2` | the right mouse button: bit 7 clear while it is held, bit 6 set at each press (the reader clears it) |
+| `$C0E7` | `guDrvFlags` | a pointer to drives A-D's flag bytes (as `FE_MOUNTINFO`'s r3H); bit 5 ($20): the drive's last write-back did not finish (a stick taken out), cleared when a retry works |
+| `$C0E9` | `guNoHome` | 1 when a stick or the SD card was there at the start but no `GEOULTRA` folder (the desktop asks to make one) |
 | `$C0F1` | `trapAddress` | the jump table entry a program called that ended in the trap (a word; should not happen: all entries exist) |
 | `$C0F3` | `ptrColour` | the pointer's colour (0-15) |
 | `$C0F4` | `progColours` | programs' colours: ink in the high nibble, paper in the low one (the desktop's theme sets it) |
@@ -166,7 +168,7 @@ image on the Ultimate can be entered like a folder
 | 20 | `FE_SETLONG` | as `FE_RENAME` | |
 | 21 | `FE_SELECT` | r0 = a file on a GEOS drive, r1 = 17-byte buffer | its drive and folder made current; its short name in r1's buffer (for `GetFile`) |
 | 22 | `FE_RUNSYS` | r0 = an application's name on drive E | started; back only with an error |
-| 23 | `FE_MOUNTINFO` | r0 = drive path, r1 = 64-byte buffer | r2L = its drive type, r3L = a native drive's tracks, r3H = its flags, the image's path in the buffer |
+| 23 | `FE_MOUNTINFO` | r0 = drive path, r1 = 64-byte buffer | r2L = its drive type, r3L = a native drive's tracks, r3H = its flags ($01 changed, $02 read-only, $04 backed up, $08 resized, $10 long names off, $20 last write-back failed), the image's path in the buffer |
 | 24 | `FE_MKIMG` | r0 = a new image's path, r1 = disk name (or 0), r2L = a DNP's tracks (0: 16) | an empty image made and saved |
 | 25 | `FE_TURBO` | r2L = `$FF`: ask; 0-15: set | r1L = the Ultimate 64's speed step |
 | 26 | `FE_HOME` | r1 = 32-byte buffer | the home folder's path |

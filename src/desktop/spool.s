@@ -14,6 +14,8 @@
         .import FileEngine, TextWidth, tMenu, clockMode, clockX
         .import MenuCells, ShadowCells, px0, px1, py0, py1, BusyPause, BusyResume
         .import SpoolDraw, QueueWin     ; (ovl.s: overlay 5, below)
+        .import WbWarn, Status, StatusShow, stBuf, tStatus
+        .export Ov_WbWarn, wbShown
         .export SpoolTick, SpoolPress, spShown, spX, QPut, QDraw0
         .export Ov_SpoolDraw, Ov_QueueWin
 Ov_SpoolDraw = QDraw
@@ -57,6 +59,7 @@ SpoolTick:
         cmp spSec
         beq @end
         sta spSec
+        jsr WbCheck
         lda #FE_SPOOL
         ldy #0
         jsr FileEngine
@@ -77,6 +80,39 @@ SpoolTick:
         bpl @c
 @end:   rts
 @draw:  jmp SpoolDraw
+
+; WbCheck (SpoolTick, once a second): a drive whose last write-back did
+; not finish (F_WBFAIL, the kernal's drive flags through guDrvFlags; a
+; stick taken out without "remove stick": the kernal keeps the changes
+; and tries again) is named on the status line (WbWarn, overlay 5);
+; when none is left, the status line is drawn as usual again. Only on a
+; change (wbShown: the drive shown + 1, 0 none; Status clears it, so the
+; warning comes back a second after any other status text).
+WbCheck:
+        lda tStatus             ; (a copy's progress line: not now)
+        bne @end
+        lda guDrvFlags
+        sta r0L
+        lda guDrvFlags+1
+        sta r0H
+        ldx #0
+        ldy #3
+@drive: lda (r0),y
+        and #F_WBFAIL
+        beq :+
+        tya                     ; (going down: the first drive wins)
+        tax
+        inx
+:       dey
+        bpl @drive
+        cpx wbShown
+        beq @end
+        txa
+        beq @clear
+        stx wbShown
+        jmp WbWarn
+@clear: jmp Status              ; (clears wbShown)
+@end:   rts
 
 ; SpoolPress (desktop.s, Press): C clear when the press was on the
 ; indicator (the menu bar from spX): the queue window opened.
@@ -107,6 +143,7 @@ SpoolPress:
 spState:        .byte 0, 0, 0, 0 ; the one drawn (0: none)
 spSec:          .byte 0         ; the second last asked
 spShown:        .byte 0         ; nonzero: it is there
+wbShown:        .byte 0         ; WbCheck: the drive warned about + 1
 
         .segment "BSS"
 
@@ -118,6 +155,25 @@ spR:            .res 2
 ; Overlay 5: the indicator
 
         .segment "OV5"
+
+WB_LETTER       = 6             ; (WbText's "A")
+
+; Ov_WbWarn (WbCheck: drive wbShown - 1 not written back): "Drive A not
+; written back: stick missing?" on the status line.
+Ov_WbWarn:
+        ldx #WB_LEN
+@copy:  lda WbText,x
+        sta stBuf,x
+        dex
+        bpl @copy
+        lda wbShown
+        clc
+        adc #'A' - 1
+        sta stBuf + WB_LETTER
+        jmp StatusShow
+
+WbText:         .byte "Drive A not written back: stick missing?", 0
+WB_LEN          = * - WbText - 1
 
 ; QDraw (SpoolTick: the state changed): spNew taken; the indicator
 ; drawn anew (QDraw0: as it is; tooldraw.s's ClockDraw without the

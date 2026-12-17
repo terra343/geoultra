@@ -34,7 +34,7 @@ KEEP = ("SETTINGS.INI", "MOUNTS.INI", "RECENT.INI", "HIBERNAT.BIN", "HIBERNAT.OL
 OUT = os.path.join(ROOT, "build", "harness", "desktop")
 CART = "/v1/configs/C64%20and%20Cartridge%20Settings/Cartridge"
 FE_MOUNTINFO, FE_MOUNT = 23, 17
-MENU_BOTTOM, ROW, HIBERNATE = 14, 14, 4             # (d37u64: geos > GeoUltra's items)
+MENU_BOTTOM, ROW, HIBERNATE = 14, 14, 5             # (d37u64: geos > GeoUltra's items)
 OK_XY = (64 + 17 * 8 + 20, 32 + 72 + 8)
 KEY_DOWN = 17
 SETTINGS = ("[desktop]\r\ntheme=GeoUltra\r\nview=list\r\n[system]\r\nversion=0.9.1\r\npointer=0\r\n"

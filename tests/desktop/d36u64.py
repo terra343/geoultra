@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """geos > GeoUltra on the U64 (the user's decisions of 2026-11-20): the
-submenu's hibernate now, reboot and BASIC.
+submenu's hibernate now, remove stick, reboot and BASIC.
+- remove stick (2026-12-17): the session saved (HIBERNAT.BIN), "You can
+  remove the stick."; OK with the stick in: the box goes, the
+  desktop carries on (the "not back yet" path is a hand test).
 - hibernate now: "GeoUltra is saved. You can switch off now." and
   HIBERNAT.BIN on the stick; OK; a reboot (as a power cycle) resumes the
   session: the desktop again, no message this time.
@@ -29,7 +32,8 @@ MENU_BOTTOM, ROW = 14, 14
 GEOS_XY = (12, 5)
 GEOULTRA_XY = (30, MENU_BOTTOM + 7)
 SUB_X = 120
-HIBERNATE, REBOOT, BASIC = 4, 5, 7               # the submenu's items
+HIBERNATE, REMOVE, REBOOT, BASIC = 5, 6, 7, 9     # the submenu's items (info, settings,
+                                                # gush, validate disk, print queue first)
 DLG_X, DLG_Y = 64, 32
 OK_XY = (DLG_X + 17 * 8 + 20, DLG_Y + 72 + 8)
 YES_XY = (DLG_X + 1 * 8 + 20, DLG_Y + 72 + 8)
@@ -117,6 +121,18 @@ def main():
         item(REBOOT, 45)
         shot("rebooted")
         check("reboot: the session back (the desktop)", running(), True)
+        store("HIBERNAT.BIN", None)
+        before = bytes(u.read(0xA000 + 4 * 320, 13 * 320))   # (the box's rows)
+        item(REMOVE, 30)
+        shot("remove")
+        check("remove stick: HIBERNAT.BIN written", (fetch("HIBERNAT.BIN") or b"") != b"", True)
+        check("remove stick: its box (overlay 2 with its text in)",
+              b"remove the stick." in bytes(u.read(0x5000, 0x1000)), True)
+        press(*OK_XY, 4)
+        shot("remove-ok")
+        check("remove stick: OK with the stick in: the box gone",
+              bytes(u.read(0xA000 + 4 * 320, 13 * 320)) == before, True)
+        check("remove stick: the desktop carries on", running(), True)
         item(BASIC, 3)
         shot("basic-ask")
         press(*YES_XY, 15)

@@ -525,6 +525,7 @@ A-D).
 | validate disk | checks the disk of the folder shown and writes its BAM anew (see "Checking a disk") |
 | print queue | the print queue's window (see "The print queue") |
 | hibernate now | drives written back, the session saved: "You can switch off now"; OK carries on |
+| remove stick | drives written back, the session saved, then a box until the stick is back (see "Sticks, the SD card and removing a stick") |
 | reboot | GeoUltra starts again and comes back where you were |
 | reboot fresh | starts afresh, as with C= held; other tasks and the saved session go (asked first) |
 | BASIC | drives written back, then BASIC as after a power-on (asked first); a reset brings GeoUltra back |
@@ -701,9 +702,12 @@ drivers. It cannot be written to.
 mount list, hibernated session, the backup copies of images, the PDF
 and PostScript prints in `GEOULTRA/print`; see the reference manual, "Files on the stick")
 is on the first of `/USB0`, `/USB1`, `/USB2` and `/SD` (the SD card: Ultimate 64
-and C64 Ultimate) that **already has one**. Only when none has one does
-GeoUltra create it, on the first of the three that is present. Disk
-images can be on any of them; a mounted image's changes are written
+and C64 Ultimate) that **already has one**. When none has one, the
+desktop asks "No GEOULTRA folder found. Make a new one?": **Yes**
+makes it on the first of them that is present and starts GeoUltra
+again; **No** carries on without one (no settings, no mounted images),
+so you can put the right stick in and reboot. Disk images can be on any
+of them; a mounted image's changes are written
 back to the device the image is on, its backup copy goes to the home
 folder.
 
@@ -714,23 +718,33 @@ and leave no `GEOULTRA` folder on a device searched earlier (`/USB0`
 is searched first).
 
 **If the stick with the home folder is missing at the start**,
-GeoUltra finds no home folder and creates a new, empty one on another
-device: the settings, mount list and session then seem gone (they are
-still on the other stick). Delete the extra folder and start again with
-the right stick in.
+GeoUltra finds no home folder and asks before it makes one (above):
+answer **No**, put the stick in and choose **geos > GeoUltra >
+reboot**. (Up to 0.9.2 it made a new, empty one without asking, so the
+settings seemed gone; if such an extra folder is left from then,
+delete it.)
 
 **Removing a stick while GeoUltra runs.** The mounted drives keep
 working (each image is held whole in the REU), but a stick pulled while
 GeoUltra writes to it (a write-back, a session save, a print) can leave
 a file half written. To remove one safely:
 
-1. choose **geos > GeoUltra > hibernate now** (all drives written back,
-   the session saved), or wait until the drive activity has stopped;
-2. pull the stick, change it on the PC, put it back;
-3. mount new images from the desktop or Settings' Drives page.
+1. choose **geos > GeoUltra > remove stick**: all drives are written
+   back and the session saved, then a box says "You can remove the
+   stick". GeoUltra waits there;
+2. pull the stick, change it on the PC, put it back **in the same
+   port** (the Ultimate names a stick by its port);
+3. click **OK**: GeoUltra checks that its home folder is there again
+   (if not, it says "The stick is not back yet" and waits again), then
+   carries on;
+4. mount new images from the desktop or Settings' Drives page.
 
-Never pull the stick that holds the home folder, or one with mounted
-images, while GeoUltra writes to it.
+**A stick pulled without "remove stick"**: changes to a drive whose
+image is on it stay in the REU, and GeoUltra tries again every few
+seconds. Meanwhile the desktop's status line says "Drive A not written
+back: stick missing?"; put the stick back in the same port and the
+warning goes once the changes are written. Never switch off while that
+warning shows: the changes are only in the REU.
 
 **Adding images without removing anything:** with FTP switched on in
 the Ultimate's network settings, copy new images onto the stick or SD

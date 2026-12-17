@@ -436,7 +436,7 @@ WriteDrive2:
         jsr ClearMap
         ldx slot
         lda drvFlags,x
-        and #<~(F_DIRTY | F_RESIZED)
+        and #<~(F_DIRTY | F_RESIZED | F_WBFAIL)
         sta drvFlags,x
         jsr StoreFlags
 @end:   rts

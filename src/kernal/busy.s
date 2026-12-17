@@ -16,8 +16,10 @@
         .segment "DRVEXT"
 
 ; DrivePrep (writeback.s, before a changed drive X is written): the
-; hourglass; with SETTINGS.INI [system] backup=off, the drive counts as
-; backed up (F_BACKUP), so no backup copy is made. Keeps X, Y.
+; hourglass; F_WBFAIL set (cleared again when the write works); with
+; SETTINGS.INI [system] backup=off, the drive counts as backed up
+; (F_BACKUP), so no backup copy is made. Both through backupOff (KDRV
+; is full). Keeps X, Y.
 DrivePrep:
         lda drvFlags,x
         ora backupOff
@@ -39,7 +41,7 @@ KGlass: txa
         tax
         rts
 
-backupOff:      .byte 0         ; F_BACKUP: backup=off (mount.s)
+backupOff:      .byte F_WBFAIL  ; | F_BACKUP: backup=off (mount.s)
 backupAll:      .byte 0         ; $80: backup=all, large images too (the
                                 ; user, 2026-12-11; mount.s, enginesize.s)
 

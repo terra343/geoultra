@@ -35,6 +35,7 @@ PANE_DIV        = 159           ; two panes: the line between them
         .export PaneInit, FreeRead, PutWhole, FullSpan
         .export EntryUnder, pick, last, Modifiers, mods, ClearSel, Select
         .export DrawRow, Status
+        .import wbShown
         .export TaskOrMount, ListRCard
         .export ThumbRows, SortArrow
         .import sortMode, boldOn
@@ -1403,6 +1404,7 @@ Status: lda tStatus
         beq :+
         rts
 :       lda #0
+        sta wbShown             ; (spool.s WbCheck: its warning again)
         jsr SetPattern
         lda #STATUS_Y
         sta r2L

@@ -32,7 +32,7 @@ OUT = os.path.join(ROOT, "build", "harness", "desktop")
 CART = "/v1/configs/C64%20and%20Cartridge%20Settings/Cartridge"
 FE_TASK = 32
 MENU_BOTTOM, ROW = 14, 14
-HIBERNATE, REBOOT = 4, 5
+HIBERNATE, REBOOT = 5, 7                        # (geos > GeoUltra: d36u64)
 OK_XY = (64 + 17 * 8 + 20, 32 + 72 + 8)
 
 

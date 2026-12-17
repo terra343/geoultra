@@ -31,6 +31,7 @@ record, [docs/design/DESIGN.md](design/DESIGN.md).
 - Italic and outline text drawn as GEOS 2.0 draws them ([#52](https://github.com/xahmol/geoultra/issues/52))
 - Go to BASIC no longer types a stray line after the drives are written back ([#66](https://github.com/xahmol/geoultra/issues/66))
 - gush: `rm -r`, `mkdir -p`, `cd -`, `echo -n` and `history` ([#67](https://github.com/xahmol/geoultra/issues/67))
+- Sticks: geos > GeoUltra > remove stick (drives written back, the session saved, a box until the stick is back); a status-line warning while a drive cannot be written back; a question before a new, empty home folder is made (asked by Bruce Thomas)
 - Copies between two places on the Ultimate keep every name: names whose extension the Ultimate's own copy would change (longer than 3 characters or in capitals, such as "MANDEL01.UPIC") were refused; they now go through a temporary folder and a rename ([#22](https://github.com/xahmol/geoultra/issues/22))
 - `geosdisk.py` takes a "/" in a GEOS file name ([#48](https://github.com/xahmol/geoultra/issues/48))
 - Menus with shortcuts at 1 MHz: the C= sign and the bold shortcut letter are drawn by bytes, also in Berkeley's programs and for bold text in general (the desktop's file menu: 56 -> 39 frames) ([#12](https://github.com/xahmol/geoultra/issues/12))
@@ -117,7 +118,7 @@ the PC is done). Then:
 
 
 - The Ultimate II+ and II+L on a C64: most of the work is done (the speed at 1 MHz, [#12](https://github.com/xahmol/geoultra/issues/12)); still to do: the start and the settings without the U64's turbo and palette, the cartridge and the REU as the II+ offers them, and tests on a real II+ and II+L
-- USB sticks: removing one safely from GeoUltra, a retry when writing back to a removed stick fails, a choice of the home device
+- USB sticks: a choice of the home device (removing a stick safely, the warning when a write-back fails and the question before a new home folder are done, see above)
 - All of the Ultimate's devices from its root listing instead of a fixed list (usb0-usb2, sd): any device name in paths, the desktop's sidebar and gush showing what the Ultimate lists (also network links), the home folder searched in a fixed order (USB sticks, SD, then others; never Temp)
 - The technical reference and the developer guide completed: GeoUltra's extension calls and file engine functions, with examples
 - Pointers of your own: pointer files in GEOULTRA/POINTERS (text, also editable on a PC), chosen on Settings > Look > Pointer and read at the start; a PC tool that turns a PNG into one ([#43](https://github.com/xahmol/geoultra/issues/43))

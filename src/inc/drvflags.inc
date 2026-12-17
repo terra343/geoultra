@@ -10,7 +10,12 @@ F_RESIZED       = $08           ; a native drive of another size than its file
 F_NOLONG        = $10           ; long names off: no new GU.LONGNAMES records
                                 ; (MOUNTS.INI ",longnames=off"; the user,
                                 ; 2026-11-14, Settings' Drives page)
-F_KNOWN         = F_DIRTY | F_READONLY | F_BACKUP | F_RESIZED | F_NOLONG
+F_WBFAIL        = $20           ; the last write-back did not finish (a
+                                ; stick taken out): set before each try
+                                ; (busy.s DrivePrep), cleared with F_DIRTY
+                                ; when it worked (writeback.s); the
+                                ; desktop's status line warns (spool.s)
+F_KNOWN         = F_DIRTY | F_READONLY | F_BACKUP | F_RESIZED | F_NOLONG | F_WBFAIL
 
 ; REU bank 3, $FF00: the list of applications that run at 1 MHz
 ; (SETTINGS.INI [system] slow=; mount.s writes it, speed.s reads it).
