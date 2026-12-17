@@ -353,7 +353,10 @@ SETTINGS.INI's text first.
   the number, a "resize" button beside it remounts once.) 2026-12-17
   (#64, Bruce Thomas): "choose folder" below the form's folder line
   opens the browser on folders only (mode M_PICK), with "use this
-  folder"; cancel gives back the folder it started in.
+  folder"; cancel gives back the folder it started in. 2026-12-17 (#68):
+  the lists' "-" and "+" replaced by a scroll bar as the desktop's
+  (sbar.s in the core: arrows a line, the track a page, no dragging),
+  used by the serial list (pser.s) and this browser.
   **Kernal part done (2026-11-14):** long names off per drive: drvFlags
   F_NOLONG ($10), MOUNTS.INI ",longnames=off" (read at the cold start,
   written by module 70), set by FE_MOUNTINFO with r1 = 0 (module 69);

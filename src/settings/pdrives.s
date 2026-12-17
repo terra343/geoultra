@@ -25,6 +25,7 @@
 
         .import ButtonDraw, OnButton, FileEngine, Ask2, DrawPage
         .import bpath, tpath, kinds, names ; (settings.s: in the core, for room)
+        .import SbarDraw, SbarPress, sbX, sbY0, sbY1, sbTop, sbCount, sbRows
         .export Ov_DriveDraw, Ov_DrivePress
 
         .segment "ZEROPAGE"
@@ -686,13 +687,29 @@ BrowseDraw:
         bne :+
         lda #B_HERE
         jsr BtnDraw
-:       lda #B_UP
-        jsr BtnDraw
-        lda #B_DOWN
-        jmp BtnDraw
+:       jsr Bar                 ; the scroll bar (sbar.s, #68)
+        jmp SbarDraw
 
-; BrowsePress: open, cancel, the list's [-] [+], a row (selected; again
-; or open: entered or mounted).
+; Bar: the scroll bar's place (right of the list) and the list's state
+; for sbar.s.
+Bar:    lda #<LIST_R
+        sta sbX
+        lda #>LIST_R
+        sta sbX + 1
+        lda #LIST_TOP
+        sta sbY0
+        lda #LIST_TOP + LIST_ROWS * ROW_H + 2
+        sta sbY1
+        lda top
+        sta sbTop
+        lda count
+        sta sbCount
+        lda #LIST_ROWS
+        sta sbRows
+        rts
+
+; BrowsePress: open, cancel, the scroll bar, a row (selected; again or
+; open: entered or mounted).
 BrowsePress:
         lda #B_CANCEL
         jsr BtnOn
@@ -713,24 +730,10 @@ BrowsePress:
         jsr BtnOn
         bcs :+
         jmp Act
-:       lda #B_UP
-        jsr BtnOn
+:       jsr Bar
+        jsr SbarPress
         bcs :+
-        lda top
-        sec
-        sbc #LIST_ROWS
-        bcs @top
-        lda #0
-@top:   sta top
-        jmp DrawPage
-:       lda #B_DOWN
-        jsr BtnOn
-        bcs :+
-        lda top
-        clc
-        adc #LIST_ROWS
-        cmp count
-        bcs @end
+        lda sbTop
         sta top
         jmp DrawPage
 :       jsr ListBox             ; a row?
@@ -1403,16 +1406,14 @@ B_RESIZE        = 6
 B_NEW           = 7
 B_OPEN          = 8
 B_CANCEL        = 9
-B_UP            = 10
-B_DOWN          = 11
-B_TYDN          = 12
-B_TYUP          = 13
-B_FTDN          = 14
-B_FTUP          = 15
-B_NAME          = 16
-B_MAKE          = 17
-B_FOLDER        = 18
-B_HERE          = 19
+B_TYDN          = 10
+B_TYUP          = 11
+B_FTDN          = 12
+B_FTUP          = 13
+B_NAME          = 14
+B_MAKE          = 15
+B_FOLDER        = 16
+B_HERE          = 17
 BtnDefs:
         .word CHOOSE_X
         .byte <-9, 40
@@ -1444,12 +1445,6 @@ BtnDefs:
         .word NAME_X + 48
         .byte NEW_Y, 44
         .word CancelB, 1
-        .word LIST_R + 4
-        .byte LIST_TOP + 1, 14
-        .word MinusB, 1
-        .word LIST_R + 4
-        .byte LIST_TOP + LIST_ROWS * ROW_H - 11, 14
-        .word PlusB, 1
         .word FORM_BTN_X
         .byte <-9, 14
         .word MinusB, 0
@@ -1474,7 +1469,8 @@ BtnDefs:
         .word NAME_X + 100
         .byte NEW_Y, 84
         .word HereB, 1
-        .assert * - BtnDefs = 8 * 20, error, "BtnDefs: 8 bytes a button"
+        .assert * - BtnDefs = 8 * 18, error, "BtnDefs: 8 bytes a button"
+        .assert LIST_R + 9 < 318, error, "the scroll bar fits the page"
         .assert RESIZE_X + 36 < 318 && FORM_PLUS_X + 14 < 318, error, "the buttons fit the page"
 
 ChooseB:        .byte "choose", 0

@@ -19,6 +19,7 @@
         .import ChoiceDraw, ChoicePress, ButtonDraw, OnButton, DrawPage
         .import IniFind, IniSet, IniDel, iniSkip, dirty, NoRoom, Dialog, Plain
         .import iniBase, iniLen
+        .import SbarDraw, SbarPress, sbX, sbY0, sbY1, sbTop, sbCount, sbRows
         .export Ov_SerDraw, Ov_SerPress, Ov_SerFor
 
 GetSerialNumber = $C196         ; GEOS jump table
@@ -246,17 +247,13 @@ KeySerial:
 ; --- The serials per application ----------------------------------------
 
 ; ListDraw: the box and [serials]' lines ("class  hex") from line top
-; on (LIST_ROWS of them), the selected one inverted, the scroll buttons;
-; count = all the lines (#58: more than LIST_ROWS scroll). A top at or
-; past the end (a line removed) goes a page back.
+; on (LIST_ROWS of them), the selected one inverted, the scroll bar
+; (sbar.s, #68); count = all the lines (#58: more than LIST_ROWS
+; scroll). A top at or past the end (a line removed) goes a page back.
 ListDraw:
         jsr ListBox
         lda #$FF
         jsr FrameRectangle
-        lda #B_UP
-        jsr BtnDraw
-        lda #B_DOWN
-        jsr BtnDraw
         lda #0                  ; count: all the lines
         sta count
         jsr Section
@@ -274,7 +271,9 @@ ListDraw:
         lda #0
 :       sta top
         jmp @top
-@draw:  lda #0
+@draw:  jsr Bar
+        jsr SbarDraw
+        lda #0
         sta at
         jsr Section
         bcs @end
@@ -309,28 +308,33 @@ ListDraw:
         jmp @line
 @end:   rts
 
-; Scroll: the list's [-] and [+]: a page up or down. C set: neither.
-Scroll: lda #B_UP
-        jsr BtnOn
-        bcs @down
-        lda top
-        sec
-        sbc #LIST_ROWS
-        bcs @set
-        lda #0
-        beq @set
-@down:  lda #B_DOWN
-        jsr BtnOn
+; Scroll: a click on the scroll bar: top moved (sbar.s), the page drawn
+; again. C set: not on it.
+Scroll: jsr Bar
+        jsr SbarPress
         bcs @no
-        lda top
-        clc
-        adc #LIST_ROWS
-        cmp count
-        bcs @same
-@set:   sta top
-@same:  jsr DrawPage
+        lda sbTop
+        sta top
+        jsr DrawPage
         clc
 @no:    rts
+
+; Bar: the scroll bar's place and the list's state for sbar.s.
+Bar:    lda #<LIST_R
+        sta sbX
+        lda #>LIST_R
+        sta sbX + 1
+        lda #LIST_TOP
+        sta sbY0
+        lda #LIST_TOP + LIST_ROWS * ROW_H + 2
+        sta sbY1
+        lda top
+        sta sbTop
+        lda count
+        sta sbCount
+        lda #LIST_ROWS
+        sta sbRows
+        rts
 
 ; Section: tp at the line after "[serials]" in the INI text. C set: none.
 Section:
@@ -948,7 +952,7 @@ COL3            = 240
 NOTE_X          = PAGE_LEFT + 2
 LIST_HEAD       = Y0 + 3 * DY + 4
 LIST_X          = PAGE_LEFT + 2
-LIST_R          = 236            ; (252 until #58: the scroll buttons right of it)
+LIST_R          = 244            ; (252 until #58; the scroll bar from here, #68)
 LIST_TOP        = LIST_HEAD + 3
 ROW_H           = 11
 LIST_ROWS       = 5
@@ -956,14 +960,13 @@ TEXT_X          = LIST_X + 4
 SHOWN_COL       = 14            ; the value's column in a row
 SHOWN_MAX       = 24
 KEY_MAX         = 16
-BTN_X           = LIST_R + 22    ; (258, where it was before #58)
+BTN_X           = 258            ; (where it was before #58)
 B_ADD           = 0
 B_REMOVE        = 1
 B_DISK          = 2
-B_UP            = 3
-B_DOWN          = 4
 DISC_Y          = LIST_TOP + LIST_ROWS * ROW_H + 12
 DISC_N          = 2
+        .assert LIST_R + 9 < BTN_X, error, "pser.s: the scroll bar runs into the buttons"
         .assert DISC_Y + 10 <= PAGE_BOTTOM, error, "pser.s: the disclaimer below the page"
 
 Rows:   .byte 1                         ; (the bypass: the Compatibility
@@ -983,12 +986,6 @@ BtnDefs:
         .word BTN_X
         .byte LIST_TOP + 33, 56
         .word DiskB
-        .word LIST_R + 2
-        .byte LIST_TOP + 1, 14
-        .word UpB
-        .word LIST_R + 2
-        .byte LIST_TOP + LIST_ROWS * ROW_H - 11, 14
-        .word DownB
 
 DiscLo: .byte <Disc1, <Disc2
 DiscHi: .byte >Disc1, >Disc2
@@ -1034,8 +1031,6 @@ KSerial:        .byte "serial", 0
 KProt:          .byte "protection", 0
 AddB:           .byte "add", 0
 DiskB:          .byte "from disk", 0
-UpB:            .byte "-", 0
-DownB:          .byte "+", 0
 BootName:       .byte "GEOBOOT", 0
 BootPerm:       .byte "GeoBoot     V1.0"
 AskDiskT:       .byte BOLDON, "Serial "

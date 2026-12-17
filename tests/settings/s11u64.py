@@ -6,7 +6,8 @@ one-byte files gu000.d64 ... gu139.d64 (the Ultimate's FTP makes no
 file of 0 bytes) (made and removed here; the chooser lists
 them by name, nothing is mounted). "choose" on D: the browser in
 GEOULTRA, into test, into many: NAMES_MAX entries, ".." first, the note
-"(more here, not shown)" last; [+] to the end: the note on screen;
+"(more here, not shown)" last; paged to the end with the scroll bar's
+track (#68): the note on screen;
 the note clicked twice: still the browser, D not changed. Then ".." and
 /USB0/GEOULTRA/test/exact with 127 images: with ".." exactly NAMES_MAX
 entries, all shown, no note (the nineteenth sweep). The user's
@@ -39,7 +40,8 @@ PAGE_DRIVES, SIDE_TOP, SIDE_ROW = 4, 16, 16
 ROW0_Y, ROW_DY = 30, 34
 CHOOSE_X, NAME_X = 232, 110
 LIST_TOP, ROW_H, LIST_ROWS, LIST_R = 42, 11, 10, 296
-DOWN_XY = (LIST_R + 4 + 7, LIST_TOP + LIST_ROWS * ROW_H - 11 + 5)
+DOWN_XY = (LIST_R + 4, LIST_TOP + LIST_ROWS * ROW_H + 2 - 11)   # the scroll bar's track
+                                # below the thumb: a page (#68; the [+] button before)
 OUT = os.path.join(ROOT, "build", "harness", "gush")
 
 
@@ -158,7 +160,7 @@ def main():
         for _ in range(NAMES_MAX // LIST_ROWS + 1):
             press(*DOWN_XY, t=2)
         top = obyte("top")
-        check("[+] to the end: the note in view", top <= NAMES_MAX - 1 < top + LIST_ROWS, True)
+        check("paged to the end: the note in view", top <= NAMES_MAX - 1 < top + LIST_ROWS, True)
         shot("end")
         mounts = get(HOME + "/MOUNTS.INI")
         click_row(NAMES_MAX - 1, t=6)
