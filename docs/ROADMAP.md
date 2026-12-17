@@ -18,6 +18,8 @@ record, [docs/design/DESIGN.md](design/DESIGN.md).
 - The "GeoUltra was updated" box (and the safe start's) came up with the hourglass, so OK had to be clicked with it showing; it now shows the arrow (reported by stagemanbob; [#63](https://github.com/xahmol/geoultra/issues/63))
 - The C= sign in menus no longer runs into the back arrow of geoWrite's and geoPublish's previous-page item: those programs draw the arrow at a fixed place right after the sign, so our C= drawing now keeps to its first 7 columns (reported by Bruce Thomas; [#29](https://github.com/xahmol/geoultra/issues/29))
 - GeoUltra info's splash showed v0.9.1 in Beta 3 (built before the version change); it is now rebuilt with every version (reported by Bruce Thomas)
+- Settings > Serials: the list of serial numbers per application showed only its first five lines; "-" and "+" beside it now page through all of them (reported by Bruce Thomas; [#58](https://github.com/xahmol/geoultra/issues/58))
+- Settings > Storage > Drives, new image: "choose folder" picks the folder it is made in; before, it was the folder last used for "choose", the home folder at first (suggested by Bruce Thomas; [#64](https://github.com/xahmol/geoultra/issues/64))
 - Menus with shortcuts at 1 MHz: the C= sign and the bold shortcut letter are drawn by bytes, also in Berkeley's programs and for bold text in general (the desktop's file menu: 56 -> 39 frames) ([#12](https://github.com/xahmol/geoultra/issues/12))
 
 ## Fixed in 0.9.2 Beta 3 (released 2026-12-12)
@@ -77,6 +79,8 @@ record, [docs/design/DESIGN.md](design/DESIGN.md).
 
 
 - PC tools: `geosdisk.py` took a "/" in a file name as a folder, also on D64, D71 and D81 images; now a name is taken whole there, and typed `\/` on a DNP ([#48](https://github.com/xahmol/geoultra/issues/48))
+- Copying a file from the stick into a disk image gone into like a folder, without mounting it, failed with "the Ultimate refused" unless the image had been opened just before; now it works (`cp /usb0/x/doc.cvt /usb0/x/disk.d64/`) ([#49](https://github.com/xahmol/geoultra/issues/49))
+- Text styles: italic and outline are drawn as in GEOS 2.0 (the outlined titles in geoBASIC's and geoSpell's start screens), and the underline follows GEOS 2.0 exactly ([#52](https://github.com/xahmol/geoultra/issues/52))
 - gush: `rm -r`, `mkdir -p`, `cd -`, `echo -n` and `history`, and `cat` in `help` ([#67](https://github.com/xahmol/geoultra/issues/67))
 
 ## In progress
@@ -105,7 +109,7 @@ the PC is done). Then:
 - All of the Ultimate's devices from its root listing instead of a fixed list (usb0-usb2, sd): any device name in paths, the desktop's sidebar and gush showing what the Ultimate lists (also network links), the home folder searched in a fixed order (USB sticks, SD, then others; never Temp)
 - The technical reference and the developer guide completed: GeoUltra's extension calls and file engine functions, with examples
 - Sort by: an "unsorted" choice, the files in their order on the disk, in Settings and with a click on the desktop (the order arrow at the path line's end: up, reversed, disk order) ([#54](https://github.com/xahmol/geoultra/issues/54))
-- Settings: the serial number list scrolls when it holds more than five ([#58](https://github.com/xahmol/geoultra/issues/58)); a new disk image saved into a folder of your choice ([#64](https://github.com/xahmol/geoultra/issues/64))
+- Settings: a real scroll bar for its lists (the serial numbers, the Drives page's folder browser), as on the desktop, instead of "-" and "+" ([#68](https://github.com/xahmol/geoultra/issues/68))
 - Desktop: the disk name beside the drive letter in two panes ([#59](https://github.com/xahmol/geoultra/issues/59)); the full file info box with icon and comment ([#60](https://github.com/xahmol/geoultra/issues/60))
 - Programs' file boxes, for every program (original, MegaPatch 3 or Weicht versions; [#62](https://github.com/xahmol/geoultra/issues/62)): the whole list in the REU instead of 15 names, arrows that repeat while held and top/bottom buttons; a taller box (9 rows instead of 5, grown downward only, the program's own text and buttons where they were; 5 rows where it does not fit or the program has items below the list; on by default, a setting); names sorted (folders first, A-Z; on by default, a setting); typing jumps to a name; a double click opens; the selected file's size and date. Drive letters also for known programs that do not ask for them (geoWrite, geoPaint, geoCalc, geoFile, geoChart, geoMerge; English and German, also Weicht's 4-drive versions), adapted in memory when they load, as the year-2000 fix does
 - Desktop: a running count in the status line while a folder is read ("reading... 340", the file boxes' wording) and "sorting..." while it is sorted, beside the hourglass ([#65](https://github.com/xahmol/geoultra/issues/65))
@@ -133,10 +137,8 @@ After 1.0:
 - BlackJack from DeskPack Plus: no cards drawn; it fails under Wheels as well, so it may stay a known issue ([#9](https://github.com/xahmol/geoultra/issues/9))
 - Two panes: the left pane can take up to 10 seconds to appear after a program ends; halved in the main branch (see above), to be measured again on the hardware ([#28](https://github.com/xahmol/geoultra/issues/28))
 - Tests: three VICE tests fail now and then in the long full run and pass on their own: the Settings time page ([#37](https://github.com/xahmol/geoultra/issues/37)) and GetString's comparison with GEOS 2.0 ([#38](https://github.com/xahmol/geoultra/issues/38)); gush's wc test stalled once ([#40](https://github.com/xahmol/geoultra/issues/40); it now waits for the prompt)
-- Copying a file from the stick into a disk image gone into like a folder, without mounting it, fails (`cp /usb0/x/doc.cvt /usb0/x/disk.d64`); onto a mounted drive it works ([#49](https://github.com/xahmol/geoultra/issues/49))
 - A freeze at the start after saving settings, on a C128 in C64 mode with an Ultimate II+ (the session resumed is the first suspect) ([#55](https://github.com/xahmol/geoultra/issues/55))
 - Files whose names start with a period (`.hidden`, a Mac's `.DS_Store`) on the stick are not shown (the Ultimate's listings leave them out); a folder holding them can be deleted in the main branch, after a question ([#53](https://github.com/xahmol/geoultra/issues/53))
-- Text styles: italic and outline are drawn plain, e.g. the outlined titles in geoBASIC's and geoSpell's start screens ([#52](https://github.com/xahmol/geoultra/issues/52))
 - Ultimate II+L on a C64: after a long session with Shift Lock down the mouse stopped moving, then the keyboard ([#63](https://github.com/xahmol/geoultra/issues/63))
 
 ## Known limitations

@@ -70,6 +70,33 @@ detail, the upgrade steps and the known problems. What is planned is in
   Lf-werk button, which keeps working
   ([#62](https://github.com/xahmol/geoultra/issues/62)).
 
+**Files**
+
+- A file copied from the stick into a disk image that is not mounted,
+  reached through its path like a folder (`cp /usb0/x/doc.cvt
+  /usb0/x/disk.d64/` in gush), is copied; it failed with "the Ultimate
+  refused" unless the image had been opened just before
+  ([#49](https://github.com/xahmol/geoultra/issues/49)).
+
+**Programs**
+
+- Italic and outline text are drawn as GEOS 2.0 draws them, e.g. the
+  outlined titles on geoBASIC's and geoSpell's start screens; before,
+  both came out plain. The underline now matches GEOS 2.0 too: it runs
+  under the whole character, with a gap where a descender crosses it
+  (it was a pixel short)
+  ([#52](https://github.com/xahmol/geoultra/issues/52)).
+
+**Settings**
+
+- Serials: the list of serial numbers per application showed only its
+  first five lines; "-" and "+" beside it now page through all of them
+  ([#58](https://github.com/xahmol/geoultra/issues/58)).
+- Drives, new image: "choose folder" picks the folder the image is made
+  in (folders only, ".." up, "use this folder"); it starts in the
+  folder last used, the home folder at first
+  ([#64](https://github.com/xahmol/geoultra/issues/64)).
+
 **gush**
 
 - New options as on Linux: `rm -r` deletes a folder with everything in
