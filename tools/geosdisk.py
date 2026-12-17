@@ -13,9 +13,11 @@
     geosdisk.py pack ARCHIVE.lnx SOURCE [SOURCE ...]
 
 IMAGE: a .d64, .d71, .d81 or .dnp (CMD native, with folders: a name may
-carry its folder, "Writing/Letter"; --folder= for `add`, `mkdir` for new
-ones; `new` takes --tracks=N, 2-255, 8 by default). `build` makes a whole
-DNP from a recipe (the format of tools/mkappsdnp.py). `new` makes an
+carry its folder, "Writing/Letter", and a "/" inside a name is written
+"\\/" as in gush, "Photos/MONTH\\/YEAR"; on a D64, D71 or D81 a name is
+taken whole, "/" and all; --folder= for `add`, `mkdir` for new ones;
+`new` takes --tracks=N, 2-255, 8 by default). `build` makes a whole DNP
+from a recipe (the format of tools/mkappsdnp.py). `new` makes an
 empty GEOS disk: BAM, directory, a border block (the off-page directory)
 and the "GEOS format V1.0" signature, so GEOS and GeoUltra take it as a
 GEOS disk without converting it first (VICE's c1541 formats plain CBM
@@ -66,6 +68,29 @@ def die(msg):
 
 def pad(name, n=16):
     return name.encode("latin1")[:n].ljust(n, b"\xa0")
+
+
+def split_name(spec, kind):
+    """(folder, name) of a name given on the command line (issue #48). On a
+    DNP "/" goes between folders and "\\/" stands for a "/" inside a name
+    (as in gush, #26); images without folders take the whole text as the
+    name, "/" and all ("\\/" there a "/" too)."""
+    if kind != "dnp":
+        return "", spec.replace("\\/", "/")
+    parts, cur, i = [], "", 0
+    while i < len(spec):
+        if spec.startswith("\\/", i):
+            cur += "/"
+            i += 2
+        elif spec[i] == "/":
+            parts.append(cur)
+            cur = ""
+            i += 1
+        else:
+            cur += spec[i]
+            i += 1
+    folders = [p for p in parts if p]
+    return "/".join(folders), cur
 
 
 class Disk:
@@ -351,13 +376,14 @@ class Disk:
                 if e[0] & 0x07]
 
     def find(self, name):
-        """name with its folder ("Writing/Letter"); a name with "/" in it
-        itself is found as a whole first (GEOS allows "1/8 NOTES")."""
-        hit = self.find_in("", name)
-        if hit or "/" not in name or self.kind != "dnp":
+        """name with its folder ("Writing/Letter", split_name); on a DNP a
+        name with a plain "/" in it is also found whole in the root
+        (GEOS allows "1/8 NOTES")."""
+        folder, base = split_name(name, self.kind)
+        hit = self.find_in(folder, base)
+        if hit or self.kind != "dnp" or "\\/" in name:
             return hit
-        folder, _, base = name.rpartition("/")
-        return self.find_in(folder, base)
+        return self.find_in("", name)
 
     def find_in(self, folder, base):
         for ts, o, e in self.files(folder):
@@ -688,7 +714,7 @@ def main(argv):
         def walk(start, prefix):
             for en in img.entries(start):
                 nm = en[3:19].split(b"\xa0")[0].decode("latin1")
-                entries.append((prefix + nm, en))
+                entries.append((prefix + nm.replace("/", "\\/"), en))     # (as typed, #48)
                 if en[0] & 7 == 6:
                     walk(tuple(img.block(en[1], en[2])[0:2]), prefix + nm + "/")
         walk(None, "")
@@ -711,13 +737,19 @@ def main(argv):
     if cmd == "extract":
         out = opts.get("out", ".")
         os.makedirs(out, exist_ok=True)
-        want = set(args[2:])
+        if img.kind == "dnp":                           # ("\\/" in a name, as listed)
+            want = set(args[2:])
+        else:
+            want = {split_name(n, img.kind)[1] for n in args[2:]}
         chosen = set(want)
         for name, e in entries:
-            if (chosen and name not in chosen) or e[0] & 7 == 6:
+            names = {name}
+            if "/" not in name.replace("\\/", ""):    # (in the root: "1/8 NOTES"
+                names.add(name.replace("\\/", "/"))   # found typed plainly too)
+            if (chosen and not names & chosen) or e[0] & 7 == 6:
                 continue
             gf = img.gfile(e)
-            safe = name.replace("/", "_")
+            safe = name.replace("\\/", "_").replace("/", "_")
             if e[0x16] or e[0x13]:
                 p = os.path.join(out, safe + ".cvt")
                 write_cvt(gf, p)
@@ -725,7 +757,7 @@ def main(argv):
                 p = os.path.join(out, safe + "." + TYPES.get(e[0] & 7, "bin").lower())
                 open(p, "wb").write(gf.data or b"")
             print(p)
-            want.discard(name)
+            want -= names
         if want:
             die("not found: %s" % ", ".join(sorted(want)))
         return
@@ -758,9 +790,13 @@ def main(argv):
         hit = d.find(args[2])
         if not hit:
             die("%s: no file %r" % (path, args[2]))
-        folder = args[2].rpartition("/")[0]
-        new = args[3].rpartition("/")[2]                # (in the same folder)
-        if d.find((folder + "/" if folder else "") + new):
+        folder = split_name(args[2], d.kind)[0]
+        newfolder, new = split_name(args[3], d.kind)
+        if newfolder and newfolder != folder:          # (in the same folder)
+            die("%s: rename keeps a file in its folder (%r, not %r)" % (path, folder, newfolder))
+        if not new or len(new.encode("latin1")) > 16:
+            die("%s: %r: a name of 1 to 16 characters, please" % (path, new))
+        if d.find_in(folder, new):
             die("%s: %r is there already" % (path, new))
         ts, o, e = hit
         b = d.get(ts)

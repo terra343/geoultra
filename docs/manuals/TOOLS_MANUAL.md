@@ -59,7 +59,10 @@ Run them from the repository's folder:
 Common to all of them:
 
 - **Disk images**: D64, D71, D81 and DNP (CMD native, with folders: a
-  name may carry its folder, `Writing/Letter`).
+  name may carry its folder, `Writing/Letter`). GEOS allows a "/" in a
+  file name: on a D64, D71 or D81 a name is taken as it is
+  (`MONTH/YEAR`); on a DNP, where "/" separates folders, type it as
+  `\/`, as in gush (`Photos/MONTH\/YEAR`).
 - **CVT**: GEOS Convert's format, one file holding a whole GEOS file.
   The Ultimate keeps GEOS files in this form, and GeoUltra converts
   them when you copy them to a drive.
@@ -94,7 +97,8 @@ Common to all of them:
 - **extract** writes GEOS files as CVT files and plain ones as `.prg` or
   `.seq` (all files when no name is given) into `--out=DIR` (the
   current folder by default).
-- **delete**, **rename**, **mkdir** (a folder on a DNP).
+- **delete**, **rename** (the file stays in its folder), **mkdir** (a
+  folder on a DNP).
 - **resize** gives a DNP another number of tracks (2-255, 64 KB each),
   as GeoUltra does when it mounts one with `,tracks=N`: larger, the new
   tracks are free; smaller only when no file lies after the new last

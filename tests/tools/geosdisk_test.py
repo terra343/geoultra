@@ -178,6 +178,32 @@ def main():
     back, missing = cbmarc.g64_to_d64(g64)
     check("g64: every sector read back (marks $07 and $09, bytes after the checksum, wrap round)",
           (missing, back == d64), (0, True))
+    # A "/" inside a name (#48): on a D64 the name taken whole; on a DNP
+    # "\\/" inside a name, "/" between folders; a rename stays in its folder
+    seq = os.path.join(OUT, "K")
+    open(seq, "wb").write(b"photos\r")
+    d64 = os.path.join(OUT, "slash.d64")
+    for f in (d64, os.path.join(OUT, "slash.dnp")):
+        if os.path.exists(f):
+            os.remove(f)
+    run("new", d64)
+    run("add", d64, seq, "--seq")
+    run("rename", d64, "K", "MONTH/YEAR")
+    check("d64: rename to MONTH/YEAR keeps the whole name", "MONTH/YEAR " in run("list", d64))
+    out = run("extract", d64, "MONTH/YEAR", "--out=" + os.path.join(OUT, "x-slash"))
+    check("d64: extract MONTH/YEAR", out.strip().endswith("MONTH_YEAR.seq"), out)
+    dnp = os.path.join(OUT, "slash.dnp")
+    run("new", dnp, "--tracks=2")
+    run("mkdir", dnp, "Photos")
+    run("add", dnp, seq, "--seq", "--folder=Photos")
+    run("rename", dnp, "Photos/K", "Photos/MONTH\\/YEAR")
+    check("dnp: rename to MONTH\\/YEAR in a folder", "Photos/MONTH\\/YEAR " in run("list", dnp))
+    r = subprocess.run(TOOL + ["rename", dnp, "Photos/MONTH\\/YEAR", "Other/X"],
+                       capture_output=True, text=True)
+    check("dnp: a rename into another folder refused", r.returncode == 1 and "keeps a file" in r.stderr,
+          r.stderr)
+    run("delete", dnp, "Photos/MONTH\\/YEAR")
+    check("dnp: delete by the escaped name", "MONTH" not in run("list", dnp))
     print("geosdisk_test: %s" % ("all passed" if ok else "FAILED"))
     sys.exit(0 if ok else 1)
 
