@@ -27,7 +27,7 @@
         .import path, entryInfo, entryName, cur, count
         .import EscCh
         .import LoadAll, Save   ; (ovl.s: overlay 4, inifile.s)
-        .import PrnUlt          ; (ovl.s: overlay 6, prnult.s)
+        .import PrnUlt          ; (ovl.s: overlay 9, prnult.s)
         .export SideLoad, SideLists, SidePress, FavAdd, RecentAdd
         .export TaskOpen, Here, Join, work, docName, workLen, OpenHere
         .import ImgPath, ImgLocal, NameImg, AfterMount, Mount

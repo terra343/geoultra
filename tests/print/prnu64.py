@@ -308,6 +308,10 @@ def main():
         bus(True)
         u.boot(crt)
         time.sleep(15)
+        # Again after the boot: the desktop's start sets them up for the
+        # printer= of SETTINGS.INI (prnult.s), and the page went there.
+        setting("Emulation", "Epson FX-80/JX-80")
+        setting("Output file", OUTDIR + "prn-epson")
         if os.environ.get("PRNU64_ONLY") == "pdf":        # (GU PDF's two pages only)
             pdf_job()
             pdf_job(True)
