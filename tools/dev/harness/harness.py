@@ -220,6 +220,7 @@ class System:
         self.snapshot = os.path.join(OUT, name + DISK_SET["suffix"] + ".vsf")
         self.log = open(os.path.join(OUT, name + DISK_SET["suffix"] + ".log"), "w")
         self.disk_written = False
+        self.may_not_return = False             # (key_event; run_once sets it)
         crt = os.path.join(ROOT, "build", "geoultra64.crt")
         stale = (name == "geoultra" and os.path.exists(self.snapshot)
                  and max(os.path.getmtime(crt), os.path.getmtime(REU_IMAGE))
@@ -377,6 +378,7 @@ class System:
                 r = v.regs_get()
                 raise CaseHang("%s: case %r did not return (PC $%04X, SP $%02X)" % (
                     self.name, case["name"], r["PC"], r["SP"]))
+        self.may_not_return = bool(case.get("noreturn"))
         for ev in case.get("events", []):
             if "key" in ev:
                 self.key_event(ev)
@@ -420,12 +422,16 @@ class System:
         """Deliver one key through keyVector from MainLoop: appMain is set
         to a one-shot routine that clears appMain, sets keyData, calls
         keyVector and then sets KEY_DONE (both systems call appMain on every
-        pass). The key counts as handled when KEY_DONE is set; a keyVector
-        routine that never returns (RETURN ending a dialog) gets a second
-        after the stub started. Until 2026-12-17 the harness went on as soon
-        as the stub had started, and under load it could stop VICE inside
-        the key's routine: GetString's RETURN not finished, its result
-        never written (issue #38)."""
+        pass). The key counts as handled when KEY_DONE is set. Only in a
+        noreturn case (a dialog) can a keyVector routine never return
+        (RETURN ending the dialog): there it gets a second after the stub
+        started; in every other case the harness waits for KEY_DONE (8 s at
+        most). Until 2026-12-17 the harness went on as soon as the stub had
+        started, and under load it could stop VICE inside the key's
+        routine: GetString's RETURN not finished, its result never written
+        (issue #38); until 2026-12-18 the one second applied to every case,
+        which a loaded full regression outran once on GEOS 2.0's side
+        ("GetString ignores shortcuts", issue #37)."""
         v = self.vice
         v.ping()                                    # stopped
         stub = KEY_STUB
@@ -451,11 +457,12 @@ class System:
                 break
             if started is None and v.mem_get(0x849B, 0x849C) != bytes([stub & 0xFF, stub >> 8]):
                 started = i                         # (the stub cleared appMain)
-            if started is not None and i - started >= 5:
+            if self.may_not_return and started is not None and i - started >= 5:
                 break                               # (its routine did not return)
         else:
-            print("%s: key $%02X not delivered (appMain never called, PC $%04X)"
-                  % (self.name, ev["key"], v.regs_get()["PC"]), flush=True)
+            print("%s: key $%02X not handled (%s, PC $%04X)"
+                  % (self.name, ev["key"], "appMain never called" if started is None
+                     else "its routine did not return", v.regs_get()["PC"]), flush=True)
         if kv == b"\0\0":
             self.key_lost = True
 
