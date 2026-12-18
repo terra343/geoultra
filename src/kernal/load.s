@@ -71,15 +71,22 @@ GetFile:
         lda #>dirEntryBuf
         sta r9H
         lda dirEntryBuf + OFF_GFILE_TYPE
-        cmp #DESK_ACC
-        bne @app
-        jmp LdDeskAcc
-@app:   cmp #APPLICATION
-        beq @start
-        cmp #AUTO_EXEC
-        bne LdFile
-@start: jmp LdApplic
+        ldx #GF_KINDS - 1       ; the type in GfType: its routine through
+@kind:  cmp GfType,x            ; the stack (address - 1, rts); none of
+        beq @go                 ; them: data, LdFile. (Own form, after
+        dex                     ; Beta 4: docs/reference/CLEAN_ROOM.md)
+        bpl @kind
+        bmi LdFile
+@go:    lda GfHi,x
+        pha
+        lda GfLo,x
+        pha
 @end:   rts
+
+GfType: .byte AUTO_EXEC, APPLICATION, DESK_ACC
+GF_KINDS = * - GfType
+GfLo:   .byte <(LdApplic - 1), <(LdApplic - 1), <(LdDeskAcc - 1)
+GfHi:   .byte >(LdApplic - 1), >(LdApplic - 1), >(LdDeskAcc - 1)
 
 ; LdFile: r9 = directory entry. Loads the file (record 0 of a VLIR file)
 ; at its header's load address, or at r7 when bit 0 of the last load

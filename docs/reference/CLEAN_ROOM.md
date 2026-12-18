@@ -193,12 +193,15 @@ windows):
   - **KeyPost's C= table** (19 bytes): the nine C= keys and the
     characters GEOS 2.0 gives them (#34): data fixed by the keyboard
     behaviour programs expect.
-  - **GetFile's dispatch** (26 bytes): the file type sends a desk
-    accessory to LdDeskAcc, an application or auto-exec file to
-    LdApplic, anything else to LdFile, as HG2G describes it; in the same
-    order as GEOS 2.0. Not forced in its order: to be written in an own
-    form after Beta 4 (the I/O segment it is in has no room to spare
-    now).
+  - **GetFile's dispatch**: the file type sends a desk accessory to
+    LdDeskAcc, an application or auto-exec file to LdApplic, anything
+    else to LdFile, as HG2G describes it. Until Beta 4 26 bytes were the
+    same as GEOS 2.0's (the same compare chain in the same order);
+    rewritten in an own form on 2026-12-18 (load.s: a table of the
+    types searched from its end, the routine reached through the stack).
+    Found by reading, not by the tool: it lies under both thresholds
+    (12 instructions, 16 bytes), so the figures above are the same
+    before and after the rewrite.
 
 ## Repeating it
 
