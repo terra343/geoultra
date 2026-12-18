@@ -1956,8 +1956,10 @@ RowRedraw:
         lda #0
         jsr SetPattern
         jsr RowBox              ; (its lines; x as ListDraw clears)
-        lda listL
-        sta r3L
+        lda listL               ; (the left pane starts at 0: the frame's
+        bne :+                  ; line there stays, ListDraw draws it again
+        lda #1                  ; after its clear, a row has no Frame)
+:       sta r3L
         lda #0
         sta r3H
         lda stripL

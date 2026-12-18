@@ -41,6 +41,12 @@ ColdStart:                      ; $4E80: the boot ROM jumps here
         lda cia1Icr
         lda cia2Icr
 
+        lda #0                  ; the ROM's RS-232 flags (ENABL) cleared: the
+        sta ROM_ENABL           ; boot loader's code lies there, and the
+                                ; ROM's LISTEN waits in $F0A4 until they are
+                                ; 0 (Weicht's geoWrite 2.2 sends LISTEN to
+                                ; the printer itself and hung)
+
         lda #0                  ; clear r0-r15, kernal zero page, a2-a9
         ldx #$7D
 @zp:    sta $02,x

@@ -8,7 +8,9 @@ autoexec=/b/GUAUTO2 in SETTINGS.INI; add GUAUTO1 the same way: a second
 line; the second selected, up: the order swapped (the selection follows it); removed: one line
 left. The home row below the list (home=, the kernal's HomeDev): sd
 clicked: home=sd; first: home=first (written: it sends the start back
-when this INI is the other device's, module 166). Screens: build/harness/gush/settings-s7*.png.
+when this INI is the other device's, module 166), also when no home= is
+there yet and "first" shows already (the user's hand test, 2026-12-18:
+on the SD card "first" changed nothing). Screens: build/harness/gush/settings-s7*.png.
 Usage: tests/settings/s7.py
 """
 import os
@@ -183,6 +185,10 @@ def main():
               b"[system]\r\nautoexec=/b/GUAUTO1\r\nautoexec=/b/GUAUTO2\r\n")
         press(*REMOVE_XY, t=5)                              # (the selection followed it)
         check("remove: one line left", settings_text(), b"[system]\r\nautoexec=/b/GUAUTO2\r\n")
+        press(*HOME_FIRST, t=4)                             # no home= yet: "first" shows,
+        check("home: first with no key yet (shown, but written all the same: on "
+              "the other device it sends the start back)", settings_text(),
+              b"[system]\r\nautoexec=/b/GUAUTO2\r\nhome=first\r\n")
         press(*HOME_SD, t=4)
         g.png("settings-s7-home")
         check("home: sd", settings_text(), b"[system]\r\nautoexec=/b/GUAUTO2\r\nhome=sd\r\n")

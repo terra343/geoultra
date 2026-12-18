@@ -174,6 +174,13 @@ def main():
         g.png("desktop-d18-panes-disk")
         press(PANE_W - 2 - letters * LET_PITCH + 3, y, s=10)
         check("once more: the order from before, not reversed", byte("sortMode"), key)
+        top, rh = byte("listTop"), byte("rowH")          # a row selected, then the
+        press(60, top + rh + 3)                          # selection gone (a click on
+        press(60, top + 6 * rh + 3)                      # an empty row): the screen's
+        bitmap = bytes(v.mem_get(0xA000, 0xA000 + 25 * 320 - 1))   # left line (the left
+        gaps = [yy for yy in range(top, byte("bottom")) if not px(0, yy)]   # pane's edge)
+        check("two panes: the left edge's line stays when a row is selected and "
+              "deselected", gaps, [])
     finally:
         g.stop()
     sys.exit(0 if g.ok else 1)

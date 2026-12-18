@@ -36,6 +36,10 @@ dNew:   .byte 0
 dir:    .byte 0                         ; the direction's index: 4 + 3 * x + y
 lastBtn:.byte $80                       ; last button state read from the port
 lastBtn2:.byte $80                      ; the right button's (bit 7 clear: held)
+relWait:.byte 0                         ; interrupts a release has waited
+
+RELEASE_WAIT = 60                       ; (about a second: a busy program
+                                        ; still gets its click)
 
 PORT1_POTS = $7F                        ; CIA1 port A bits 7/6 = 0/1
 
@@ -143,10 +147,16 @@ DrvUpdate:
         and #MOUSE_BIT                  ; taken the press (MOUSE_BIT set,
         beq @take                       ; mouseData held) waits: lastBtn
         lda mouseData                   ; unchanged, so the next interrupt
-        bpl @end                        ; tries again. Else a click made while
-@take:  txa                             ; the application is busy (press and
-        sta lastBtn                     ; release in between) is lost (#7)
-        sta mouseData
+        bmi @take                       ; tries again. Else a click made while
+        inc relWait                     ; the application is busy (press and
+        lda relWait                     ; release in between) is lost (#7).
+        cmp #RELEASE_WAIT               ; But at most RELEASE_WAIT interrupts:
+        bcc @end                        ; a program's own loop waiting for the
+@take:  lda #0                          ; release inside its press routine
+        sta relWait                     ; (the desktop's drag) never let
+        txa                             ; MainLoop take the press, and waited
+        sta lastBtn                     ; for ever (the user's hand test at
+        sta mouseData                   ; 1 MHz, 2026-12-18)
         lda pressFlag
         ora #MOUSE_BIT
         sta pressFlag

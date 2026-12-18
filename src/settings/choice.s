@@ -139,7 +139,11 @@ ChoicePress:
         bmi @end                ; (left of the first option)
         ldx row
         cmp sel,x
-        beq @end                ; (in force already)
+        bne @choose
+        jsr Keys                ; shown already: in force only when its key
+        jsr IniFind             ; is in the text (none shows the default,
+        bcc @end                ; and Start's Home "first" on the other
+@choose:lda hit                 ; device must still be written)
         jmp Choose
 @next:  inc row
         bne @row

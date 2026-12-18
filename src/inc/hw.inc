@@ -3,6 +3,8 @@
 CPU_PORT        = $01
 RAM_ALL         = $30     ; all RAM
 RAM_IO          = $35     ; RAM with I/O at $D000
+ROM_ENABL       = $02A1   ; the C64 ROM's RS-232 flags: its LISTEN waits
+                          ; in $F0A4 until bits 0-1 are 0 (init.s)
 ROM_ALL         = $37     ; BASIC, I/O, Kernal
 
 ; VIC-II
