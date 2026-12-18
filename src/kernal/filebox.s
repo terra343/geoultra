@@ -35,7 +35,7 @@
         .import GfFetch, GfStash, GfBoxRect, GfRowRect, GenRegs, Fresh
         .import GfCount, NewGen, GfInsert, gfKey, gfLo, gfHi, gfC, gfSmall
         .import boxOpts, dbGrow, sStamp, DlgRect, GetCharWidth, infoBuf
-        .import BitmapUp, gfArrows, gfTyped, gfTypeN, gfTypeT, GfOpen
+        .import BitmapUp, gfArrows, gfTyped, gfTypeN, gfTypeT, GfOpen, DbKey
 
         .include "filebox.inc"
 
@@ -159,12 +159,12 @@ OvGetFiles:
         sta otherPressVec
         lda #>GfPress
         sta otherPressVec+1
-        lda keyVector           ; no key routine of the dialog's own: the
-        ora keyVector+1         ; list's keys (module 162; with an OK icon
-        bne @sel                ; DbKey calls them first)
-        lda #<GfKeys
+        lda keyVector           ; no key routine of the dialog's own:
+        ora keyVector+1         ; DbKey (dialog.s: the list's keys, module
+        bne @sel                ; 162, then RETURN presses OK, else OPEN)
+        lda #<DbKey
         sta keyVector
-        lda #>GfKeys
+        lda #>DbKey
         sta keyVector+1
 @sel:   jsr GfFindSel
         jsr GfCopy
@@ -1757,7 +1757,9 @@ Step:   lda gfHold
         sec
         sbc #1
         bne @row
-@keep:  lda gfSel+1             ; the selection into the window
+@keep:  lda gfSel+1             ; the selection into the window (module
+                                ; 162's Show relies on it: it inverts the
+                                ; old selected row back, unchecked)
         cmp gfFirst+1
         bne @lo
         lda gfSel
@@ -1847,8 +1849,8 @@ TYPE_FRAMES     = 50            ; within a second (frames: turbo-proof)
 
         jmp OvGfKeys            ; entry 0 (GfKeys)
 
-; OvGfKeys (keyVector of a file list without a key routine of its own, and
-; DbKey's first call): with a file list on the screen, keyData taken:
+; OvGfKeys (DbKey's first call, the keyVector of a dialog with OK or a
+; file list): with a file list on the screen, keyData taken:
 ; RETURN on a folder row enters it, DEL goes up a folder (".." row 0),
 ; cursor up and down move the selection a row, a letter or digit selects
 ; the first name that starts with the letters typed so far (up to three,
@@ -1893,10 +1895,12 @@ Prev:   lda gfSel
         bne :+
         sec                     ; (at the top: taken, nothing moves)
         rts
-:       lda gfSel
+:       ldx gfSel               ; X/Y = gfSel - 1
+        ldy gfSel+1
+        txa
         bne :+
-        dec gfSel+1
-:       dec gfSel
+        dey
+:       dex
         jmp Show
 Next:   clc                     ; gfSel + 1 < gfFound
         lda gfSel
@@ -1908,15 +1912,27 @@ Next:   clc                     ; gfSel + 1 < gfFound
         bne :+
         cpx gfFound
 :       bcs Done
-        stx gfSel
-        sta gfSel+1
+        tay
         ; (on into Show)
 
-; Show: the window moved so that the selection shows (gfFirst = gfSel
-; when above it, gfSel - rows + 1 when below), the name to the caller's
-; buffer, the rows drawn. C set.
-Show:   lda gfSel+1             ; above the window: it starts there
-        cmp gfFirst+1
+; Show (X/Y: the new selection, low/high): the old selected row inverted
+; back, then the window moved so that the new one shows (gfFirst = the
+; selection when above it, selection - rows + 1 when below), the name to
+; the caller's buffer (and the info line). The window unmoved: only the
+; new row inverted (no rows drawn again: quicker at 1 MHz, the user's
+; hand test of 2026-12-18); moved: the rows drawn. The selection is
+; always in view (the arrows keep it there), so the old row is on the
+; screen. C set.
+Show:   tya
+        pha
+        txa
+        pha
+        jsr GfInvert            ; (the old row back)
+        pla
+        sta gfSel
+        pla
+        sta gfSel+1
+        cmp gfFirst+1           ; above the window: it starts there
         bne :+
         lda gfSel
         cmp gfFirst
@@ -1938,7 +1954,7 @@ Show:   lda gfSel+1             ; above the window: it starts there
         bne :+
         lda gfSel
         cmp gfN
-:       bcc @draw
+:       bcc Same
         sec                     ; gfFirst = gfSel - rows + 1
         lda gfSel
         sbc gfRows
@@ -1954,6 +1970,10 @@ Show:   lda gfSel+1             ; above the window: it starts there
 @draw:  jsr GfCopy
         jsr GfDraw
 Done:   sec
+        rts
+Same:   jsr GfInvert            ; (the new row)
+        jsr GfCopy
+        sec
         rts
 
 ; Typed: A (a letter or digit) added to the letters typed (a new start
@@ -2004,10 +2024,8 @@ Typed:  jsr Upper
         iny
         cpy gfTypeN
         bcc @cmp
-        lda gfN                 ; found
-        sta gfSel
-        lda gfN+1
-        sta gfSel+1
+        ldx gfN                 ; found
+        ldy gfN+1
         jmp Show
 @next:  inc gfN
         bne @look

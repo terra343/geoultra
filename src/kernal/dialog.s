@@ -24,7 +24,7 @@
         .export gfFound, gfFirst, gfSel, gfDirs, gfUp, gfType, gfCls
         .export gfRows, gfGen, gfEnt, gfN, gfRow, gfHold
         .export GfRead, GfDraw, GfInvert, GfCopy, GfFindSel, GfLetters
-        .export GfLetterPress, GfPress, GfArrow, GfKeys, GfOpen
+        .export GfLetterPress, GfPress, GfArrow, GfKeys, GfOpen, DbKey
         .export GfFetch, GfStash, GfBoxRect, GfRowRect, GenRegs, Fresh
         .export GfCount, NewGen, GfInsert, gfKey, gfLo, gfHi, gfC, gfSmall
         .export boxOpts, dbGrow, sStamp, infoBuf, gfArrows, gfTyped, gfTypeN, gfTypeT
@@ -355,15 +355,27 @@ DbCommand:                      ; (GfPress: a double click, A = OPEN)
 @close: sta sysDBData
         jmp RstrFrmDialogue
 
-; RETURN presses OK.
+; RETURN presses OK; a box without OK (a file box with OPEN, as
+; geoWrite's) its OPEN (the user's hand test of 2026-12-18: RETURN did
+; nothing there). keyVector of a dialog with OK or a file list
+; (filebox.s, OvGetFiles).
 DbKey:  jsr GfKeys               ; a file list's keys first (module 162:
         bcs @end                ; C set when taken; RETURN on a folder row)
         lda keyData
         cmp #CR
         bne @end
         lda #OK
-        sta sysDBData
-        jmp RstrFrmDialogue
+        jsr @has
+        beq @press
+        lda #OPEN
+        jsr @has
+        bne @end
+@press: jmp DbCommand
+@has:   ldx dbIconTab           ; Z set when a system icon A is in the box
+@icon:  dex
+        bmi @end                ; (X = $FF: Z clear)
+        cmp dbIconCmd,x
+        bne @icon
 @end:   rts
 
 ; DBTXTSTR: .byte x, y, .word text.

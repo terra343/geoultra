@@ -10,14 +10,16 @@ MainLoop until the box closes). Checked: all 40 names in the list
 names; the arrows' six parts (top, page up, up, down, page down, the
 end) move the window; typed letters select the first name that starts
 with them, cursor up and down a row,
-the selection kept in view; held down, the down part repeats; a click
+the selection kept in view (moves inside the window invert only the
+old and the new row); held down, the down part repeats; a click
 on a row selects its name into the caller's buffer; Cancel closes. Then
 a box for applications (FindFTypes' list copied in): gush; with
 boxOpts bit 7 (boxsort=off), the directory's order: F40 on top.
 The taller box (stage 3): 8 rows and the info line ("1 block": the
 files have no date), the screen under the dialog the same after Cancel
 as before it; with boxOpts bit 6 (boxrows=5) and with a text below the
-list's fifth row, GEOS 2.0's 5 rows.
+list's fifth row, GEOS 2.0's 5 rows. RETURN in a box with OPEN and no
+OK (geoWrite's) presses OPEN.
 Screens: build/harness/gush/filebox-N.png.
 Usage: tests/drives/filebox.py
 """
@@ -75,6 +77,17 @@ def main():
             a = 0xA000 + row * 320 + 8 * 8
             out.append(bytes(v.mem_get(a, a + 26 * 8 - 1)))
         return out
+
+    def inverted():
+        """The rows shown inverted: a byte at a row's second line, in
+        a card right of the names, is $FF (the rows are 14 lines)."""
+        rows = []
+        for r in range(ROWS):
+            y = BOX_TOP + r * 14 + 1
+            a = 0xA000 + (y // 8) * 320 + (BOX_LEFT // 8 + 6) * 8 + (y & 7)
+            if v.mem_get(a, a)[0] == 0xFF:
+                rows.append(r)
+        return rows
 
     def info_ink():
         """Ink in the info line's left part (lines BOX_TOP + 113-125)."""
@@ -219,8 +232,13 @@ def main():
         keys(ord("f"), ord("1"), ord("5"))
         keys(17)                                        # cursor down
         check("cursor down: a row on", name(), "F16")
+        first = word("gfFirst")
+        check("cursor down in the window: only the new row inverted, none"
+              " drawn again (2026-12-18)", inverted(), [15 - first])
         keys(16, 16)                                    # cursor up twice
         check("cursor up: a row back", name(), "F14")
+        check("cursor up: the old rows inverted back, the new one inverted",
+              inverted(), [13 - word("gfFirst")])
         keys(ord("4"))                                  # no name starts with 4
         check("a letter no name starts with: the selection stays", name(), "F14")
         keys(ord("f"), ord("4"), ord("0"))              # the last name
@@ -279,6 +297,17 @@ def main():
               (v.mem_get(kern["gfRows"], kern["gfRows"])[0],
                v.mem_get(kern["dbGrow"], kern["dbGrow"])[0]), (5, 0))
         press(8 * (8 + 0x11) + 8, 32 + 0x4C + 6)        # Cancel
+        v.mem_set(TABLE, bytes([0x81, 16, 4, 4, 5, 0x11, 0x10, 2, 0x11, 0x4C, 0]))  # OPEN, no OK
+        v.mem_set(BUF, bytes(17))                       # (as geoWrite's box)
+        v.mem_set(DONE, b"\x00")
+        v.mem_set(APP_MAIN, bytes([STUB & 0xFF, STUB >> 8]))
+        v.resume()
+        time.sleep(4)
+        v.ping()
+        keys(17)                                        # F02, then RETURN
+        keys(13)
+        check("RETURN in a box with OPEN and no OK: OPEN, the name in the buffer"
+              " (2026-12-18)", (v.mem_get(DONE, DONE)[0], name()), (5, "F02"))
     finally:
         g.stop()
     print("filebox: %s" % ("all passed" if g.ok else "FAILED"))

@@ -294,7 +294,9 @@ Classes:
 
 ; The programs whose drive switch module 163 changes (issue #62), by the
 ; first CLASS_LEN characters of their class name: geoWrite 2.x, geoPaint
-; 2.x, geoCalc, geoFile, geoChart, geoMerge (English and German).
+; 2.x, geoCalc, geoFile, geoChart, geoMerge, geoSpell 1.1 (English and
+; German; geoSpell added after the user's hand test of 2026-12-18: the
+; same switch in both its parts, Drive answer 23).
 DrvClasses:
         .byte "geoWrite"
         .byte "geoPaint"
@@ -302,6 +304,7 @@ DrvClasses:
         .byte "GEOFILE "
         .byte "GEOCHART"
         .byte "GEOMERGE"
+        .byte "GEOSPELL"
         .byte 0
 
 ; --- Module 163: what a listed program loaded, scanned (LoadScan) ---------
@@ -362,8 +365,7 @@ OvLoadScan:
         lda drvAnswer
         bne @done
         dec scans
-        bmi @done
-        jmp @scan
+        bpl @scan
 @done:  rts
 
 scans:  .byte 0
@@ -526,7 +528,8 @@ NamePat: .byte $C9, $08, $F0, $08, $A9, >DrBCurDkNm, $85, r0H
 
 ; Caller: at r4 cmp #8 / beq +8 / r0 = DrBCurDkNm (the disk name of A or
 ; B): jsr GuName, nop x 9. Else cmp #answer / bne / jsr drvTog (a switch
-; found before): drvAnswer = answer.
+; found before; the jsr may go up to 8 bytes before it, to code that picks
+; the drive variable first): drvAnswer = answer.
 Caller: ldy #11
 @name:  lda (r4),y
         cmp NamePat,y
@@ -559,10 +562,11 @@ Caller: ldy #11
         lda (r4),y
         cmp #$20
         bne @no
-        iny
-        lda (r4),y
-        cmp drvTog
-        bne @no
+        iny                     ; the jsr to drvTog or up to 8 bytes before
+        lda drvTog              ; it in its page (geoMerge 2.1: ldx doc /
+        sbc (r4),y              ; lda $DA / bne +2 / ldx $9B first; the
+        cmp #9                  ; user's hand test of 2026-12-18; C set
+        bcs @no                 ; by the cmp #$20 above)
         iny
         lda (r4),y
         cmp drvTog+1

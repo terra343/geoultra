@@ -159,6 +159,17 @@ first and presses OK on RETURN when GfKeys did not take it. A program's
 own keyVector (and a DBGETSTRING's) is left alone. Test: filebox.py
 (typing f3, F15 a second later, cursor keys, a letter no name starts
 with, f40 to the end).
+
+After the user's hand test of 2026-12-18 (#62, list 1, test 1): RETURN
+did nothing in geoWrite's box, which has OPEN but no OK (GfKeys was the
+keyVector, and took RETURN only on a folder). Module 152 now installs
+DbKey (resident, dialog.s) instead of GfKeys: the list's keys first, then
+RETURN presses OK, or OPEN when the box has no OK. And cursor up/down
+redrew every row; Show (module 162) now inverts the old row back and the
+new one when the window does not move, and draws the rows only when it
+does (quicker at 1 MHz). Test: filebox.py (the inverted rows after the
+cursor keys; RETURN in a box with OPEN and no OK). DbKey's 16 bytes
+leave the resident CODE segment 2 bytes.
 - **Info line** (the user, 2026-12-16): the taller box shows 8 rows
   and, below them, the selected file's size (blocks, as the desktop
   shows it) and date; the 5-row box has none (no room).

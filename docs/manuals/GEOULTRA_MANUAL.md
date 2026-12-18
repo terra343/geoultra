@@ -833,8 +833,8 @@ the top and the end keep moving while you hold the button.
 With the keyboard: type a name's first letters (up to three, each
 within a second of the one before; upper or lower case alike) and the
 first name that starts with them is selected; cursor up and down move
-one name; RETURN opens a folder (or presses OK when the box has one),
-DEL goes up a folder. A program with its own keys in the box keeps
+one name; RETURN opens a folder, or on a file presses the box's OK (or
+its Open when it has no OK), DEL goes up a folder. A program with its own keys in the box keeps
 them.
 
 Both are set on the File boxes page of Settings (in the Programs group):
@@ -847,13 +847,16 @@ bottom strip for the drives that have an image; a click on a letter
 switches to that drive. They appear when the program asks for drive
 buttons, as versions made for MegaPatch 3 do, and in the original
 programs GeoUltra knows: geoWrite 2.x, geoPaint 2.0, geoCalc, geoFile,
-geoChart and geoMerge, English and German. For these GeoUltra changes
+geoChart, geoMerge and geoSpell, English and German. For these GeoUltra changes
 the program's own drive switch in memory when it loads (the file on
 disk stays as it is), so a letter does what the program's own **Drive**
 button (German: **Lf-werk**) does, and that button now steps through
 all drives with an image, A, B, C, D and round, instead of only A and
 B. The "On disk" name follows the drive. Tested in VICE with geoWrite
-2.1 (English and German) and geoPaint 2.0. Other programs keep their
+2.1 (English and German) and geoPaint 2.0. A version made for MegaPatch
+3 has no drive switch of its own: its button is **Disk**, which reads
+the current drive again, and you change drives with the letters (found
+on the U64 with a MegaPatch geoWrite 2.1). Other programs keep their
 box without letters: they open the chosen name on the drive they think
 is theirs, and a letter could make them open, or later save over, a
 file of the same name on another drive.

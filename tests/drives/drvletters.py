@@ -16,7 +16,10 @@ the letters in its Open box (gfDrvOn 1), a click on C: the box again on
 drive C with drive C's disk name, and in geoWrite the document opened
 from C; the Drive button steps B, C, A, B (D has no image); Weicht's
 geoWrite and geoPaint the same with their Lf-werk button, the other
-four their routine and answer (23) found at the start. Screens:
+four their routine and answer (23) found at the start; geoMerge and
+geoSpell (English, and the unpatched German ones: GEOS_DE_APPS_ORIG,
+default private/geoultra-apps-de.dnp.before-install) their routine and
+answer 23 (geoMerge calls 6 bytes before the switch). Screens:
 build/harness/drvletters-*.png.
 Usage: tests/drives/drvletters.py
 """
@@ -33,6 +36,7 @@ OUT = os.path.join(ROOT, "build", "harness")
 ORACLE = localcfg.disk("GEOS_ORACLE81", "GEOS64.D81")
 GERMAN = localcfg.disk("GEOS_DE_WRITE_DISK", "d1b-installiert-4755.d64")
 WEICHT = os.environ.get("GEOS_DE_4LFW_DISK", os.path.join(ROOT, "private", "geoultra-apps-de.dnp"))
+DE_ORIG = os.environ.get("GEOS_DE_APPS_ORIG", os.path.join(ROOT, "private", "geoultra-apps-de.dnp.before-install"))
 PORT = "6533"
 STATE = os.path.join(OUT, "drvletters-state.json")
 HOOK = os.path.join(OUT, "drvletters-hook.py")
@@ -173,6 +177,26 @@ def main():
     else:
         check("geoPaint 2.0 ran to the end", len(r), 2)
 
+    for name in ("GEOMERGE", "GEOSPELL"):                       # (the jsr 6 bytes before the
+        r = run(ORACLE, name, ["w:4", "HOOK"], name.lower())   # switch; geoSpell added:
+        check("%s (English): its drive routine and answer 23 found" % name,  # 2026-12-18)
+              [(x["tog"] != 0, x["answer"]) for x in r], [(True, 23)])
+    if os.path.exists(DE_ORIG):
+        extract = os.path.join(OUT, "drvletters-deorig")
+        subprocess.run([sys.executable, os.path.join(ROOT, "tools", "geosdisk.py"), "extract", DE_ORIG,
+                        "Schreiben/GEOMERGE", "Schreiben/GEOSPELL", "--out=" + extract],
+                       check=True, capture_output=True)
+        for name in ("GEOMERGE", "GEOSPELL"):
+            d = os.path.join(OUT, "drvletters-deorig-%s.d64" % name.lower())
+            disk(d, "de" + name.lower(), "DO", [os.path.join(extract, "Schreiben_%s.cvt" % name)])
+            ev = ["w:4", "HOOK"]
+            if name == "GEOSPELL":              # (it asks first: "Benutzen Sie ein
+                ev = ["w:4", "215,110,p", "215,110,r", "w:8", "HOOK"]   # englisches
+            r = run(d, name, ev, "deorig-" + name.lower(), serial="4755")   # Woerterbuch?": No)
+            check("German %s (unpatched): its drive routine and answer 23 found" % name,
+                  [(x["tog"] != 0, x["answer"]) for x in r], [(True, 23)])
+    else:
+        print("skip: no unpatched German programs (%s)" % DE_ORIG)
     if os.path.exists(GERMAN):
         extract = os.path.join(OUT, "drvletters-de")
         subprocess.run([sys.executable, os.path.join(ROOT, "tools", "geosdisk.py"), "extract", GERMAN,
