@@ -172,6 +172,34 @@ leaves behind (which the conformance cases demand):
 These are judgements; the measurement and this list are here so that
 anyone can check them.
 
+## Measured again before Beta 4 (2026-12-18)
+
+After Beta 2, 3 and 4 (the kernal grew from 22,458 to 27,313 instruction
+windows):
+
+- **Source:** 23 of 27,313 windows (0.1%) also occur in GEOS 2.0. The
+  longest shared runs are 14 instructions (LoadCharSet's header copy, as
+  before, and BitmapLine, below); the rest are 12 or 13. The desktop,
+  for calibration: two shared runs of 12.
+- **Binary:** 42 runs of 16 bytes or more, 1,090 of 20,480 bytes (was
+  39 runs, 1,016 bytes). The known kinds as above (the font's width
+  table, patterns, keyboard and screen-row tables, the jump table,
+  ToBASIC's reset part, the short pieces in the table). New since the
+  last measurement:
+  - **BitmapLine** (22 and 21 bytes): its two stores are written as
+    GEOS 2.0 writes them on purpose, because geoBASIC finds and patches
+    them at run time (graphics.s says so); a different form breaks
+    geoBASIC.
+  - **KeyPost's C= table** (19 bytes): the nine C= keys and the
+    characters GEOS 2.0 gives them (#34): data fixed by the keyboard
+    behaviour programs expect.
+  - **GetFile's dispatch** (26 bytes): the file type sends a desk
+    accessory to LdDeskAcc, an application or auto-exec file to
+    LdApplic, anything else to LdFile, as HG2G describes it; in the same
+    order as GEOS 2.0. Not forced in its order: to be written in an own
+    form after Beta 4 (the I/O segment it is in has no room to spare
+    now).
+
 ## Repeating it
 
     tools/dev/cleanroom.py PATH/TO/mist64/geos            # the source
