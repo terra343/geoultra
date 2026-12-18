@@ -31,6 +31,10 @@ record, [docs/design/DESIGN.md](design/DESIGN.md).
 - Italic and outline text drawn as GEOS 2.0 draws them ([#52](https://github.com/xahmol/geoultra/issues/52))
 - Go to BASIC no longer types a stray line after the drives are written back ([#66](https://github.com/xahmol/geoultra/issues/66))
 - gush: `rm -r`, `mkdir -p`, `cd -`, `echo -n` and `history` ([#67](https://github.com/xahmol/geoultra/issues/67))
+- Printing from Werner Weicht's German geoWrite 2.2 no longer hangs at "Drucke...": the C64 ROM's serial routines it calls waited for ever on a byte the boot loader left behind ([#71](https://github.com/xahmol/geoultra/issues/71))
+- The desktop no longer stops reacting to clicks after a while at 1 MHz (a release held back while the desktop waited for it) ([#72](https://github.com/xahmol/geoultra/issues/72))
+- Two panes: the screen's left line stays whole when files are selected in the left pane ([#73](https://github.com/xahmol/geoultra/issues/73))
+- Home device: "first" chosen while the other device is home is written, so the next start goes back ([#74](https://github.com/xahmol/geoultra/issues/74))
 - Sticks: geos > GeoUltra > remove stick (drives written back, the session saved, a box until the stick is back); a status-line warning while a drive cannot be written back; a question before a new, empty home folder is made; a choice of the home device (Settings, Start page; asked by Bruce Thomas)
 - Copies between two places on the Ultimate keep every name: names whose extension the Ultimate's own copy would change (longer than 3 characters or in capitals, such as "MANDEL01.UPIC") were refused; they now go through a temporary folder and a rename ([#22](https://github.com/xahmol/geoultra/issues/22))
 - `geosdisk.py` takes a "/" in a GEOS file name ([#48](https://github.com/xahmol/geoultra/issues/48))
@@ -135,6 +139,7 @@ After 1.0:
 - PostScript printing from geoPublish
 - Text and PostScript files that keep a GEOS header link (Wrong Is Write's output) copied to the Ultimate as plain files, and a way to make such a file plain on its drive
 - An upgrade tool on the PC that copies a new version to the stick
+- A new document on another drive or folder: the name box of a program's "Create" (geoWrite, geoPaint ...) with drive letters and a folder choice, as the file boxes have them ([#70](https://github.com/xahmol/geoultra/issues/70))
 - The mouse wheel: the Ultimate's "Mouse + Wheel" mode (MicroMys pulses on control port 1, firmware 3.15a) read by the 1351 driver; GeoUltra's own lists scroll with it, other programs perhaps through cursor keys ([#69](https://github.com/xahmol/geoultra/issues/69))
 - More programs tested: geoProgrammer 2.1 (assembler, linker, debugger), Wrong Is Write, programs built with Bo Zimmerman's geoModules, Bruce Thomas's GEOS games collection (104 games on five D81s), the Ultimate GEOS boot set's M64DBL (right button double-clicks)
 - Network programs, smallest first: fetching a file from a web address, a plain text editor for the Ultimate's files, a calendar desk accessory, a music desk accessory (Ultimate 64), GUlliver (Gopher first, later simple web sites such as FrogFind), a BBS terminal (PETSCII and ANSI; X-Modem behaviour from Bo Zimmerman's geoModules as a reference, read only)

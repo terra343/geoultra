@@ -194,7 +194,7 @@ all of `src/` and `tools/`. Checklist for this code:
   the routine so a change can be checked.
 Findings are fixed in their own commits; the sweep is logged in
 docs/design/SWEEPS.md (date, scope, findings, what was fixed,
-what stays open). Last sweep: 2026-12-17 (twenty-third, before Beta 4, scoped to the new code since the twenty-second); next at the end of the
+what stays open). Last sweep: 2026-12-18 (twenty-fourth, before Beta 4, scoped to the hand-test fixes since the twenty-third); next at the end of the
 current phase step, or after about ten feature commits.
 
 ## Layout of docs/ and tools/ (user, 2026-11-19)

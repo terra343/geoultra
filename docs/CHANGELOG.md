@@ -60,6 +60,17 @@ detail, the upgrade steps and the known problems. What is planned is in
   files too?" and with Yes deletes them with the folder; gush's `rmdir`
   asks the same (`-f`: without asking)
   ([#53](https://github.com/xahmol/geoultra/issues/53)).
+- A second click while the desktop was busy (most likely at 1 MHz with
+  two panes) could leave it dragging for ever: the pointer moved, clicks
+  did nothing, and only a restart helped. The mouse driver now lets a
+  release through after a second at most.
+- Printing from a program that talks to the printer through the C64's
+  own ROM (Werner Weicht's German geoWrite 2.2) hung at "Drucke..." with
+  every printer driver: the boot loader's code left a value in the ROM's
+  RS-232 flags, and the ROM waited for them for ever. The kernal clears
+  them at the start.
+- With two panes, selecting or deselecting a file in the left pane took
+  pieces out of the screen's left line (in every theme).
 
 **File boxes**
 
@@ -72,14 +83,17 @@ detail, the upgrade steps and the known problems. What is planned is in
   parts: the top, a page up, a row up, a row down, a page down, the end
   (page keys as in Spike Dethman's geoPack); they keep moving while the
   button is held, and only the part pressed is inverted. Typing a
-  name's first letters selects it, cursor up and down move one name.
+  name's first letters selects it, cursor up and down move one name
+  (only the two rows change, quick at 1 MHz), RETURN opens the selected
+  file (the box's OK, or its Open, as in geoWrite).
   The original geoWrite, geoPaint, geoCalc, geoFile, geoChart and
   geoMerge (English and German) get drive letters A-D in their file box
   too, and their Drive button steps through all four drives instead of
   only A and B (changed in memory as they load; the files on disk stay
   as they are). The same for the German versions patched with Werner
   Weicht's "4 Laufwerke für GEOS": the letters appear beside their
-  Lf-werk button, which keeps working
+  Lf-werk button, which keeps working. geoMerge (its own drive code
+  goes a few steps before the switch) and geoSpell get the letters too
   ([#62](https://github.com/xahmol/geoultra/issues/62)).
 
 **Sticks**
