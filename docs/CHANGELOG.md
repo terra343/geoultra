@@ -17,6 +17,10 @@ detail, the upgrade steps and the known problems. What is planned is in
 - Settings, Serials: a click on "boot disk" stores the boot disk's
   number, so the serial no longer changes with what is mounted at a
   start ([#78](https://github.com/xahmol/geoultra/issues/78)).
+- PostScript picked up from geoLaser or geoPubLaser: the note says
+  "PostScript printed" instead of naming geoLaser; the manual explains
+  that the `PS.` file stays in the list until the note
+  ([#79](https://github.com/xahmol/geoultra/issues/79)).
 
 ## 0.9.3 Beta 4 (2026-12-18)
 

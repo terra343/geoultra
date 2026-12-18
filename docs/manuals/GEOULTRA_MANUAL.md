@@ -1209,7 +1209,11 @@ prints it.
 If you have **geoLaser** or **geoPubLaser** (Berkeley's PostScript
 programs), the file they write onto drive A or B (`PS.<name>`) is picked
 up when the desktop starts: it is moved to `GEOULTRA/print/<name>.ps` on
-the stick and deleted from the disk image, and a note says so.
+the stick and deleted from the disk image, and a note says so ("PostScript
+printed": the desktop cannot tell which of the two wrote the file). The
+move takes a moment after the desktop has started: until the note
+appears, the `PS.` file is still in the list; leave it alone until
+then.
 
 # Fonts
 
