@@ -177,6 +177,12 @@ all of `src/` and `tools/`. Checklist for this code:
   banks allocated and not freed, overlay modules or stack frames not
   unwound, interrupt state (`sei`/`cli`, `php`/`plp`), the CPU port (`$01`),
   VIC/CIA/sprite state, turbo speed not restored.
+- **Memory reused (the user, 2026-12-18):** a buffer or variable shared
+  by two pages, overlays or modules (Settings' bpath, #76), or state
+  computed once for a whole screen and used per pane (the icon grid,
+  #77), or BSS assumed to be zero at the start (it is not cleared): who
+  writes it, who may find another's leftovers, and whether it is wiped
+  or marked (an owner flag) before reuse.
 - **Errors:** every UCI status and every `X` error checked or deliberately
   ignored (with a comment); no path that continues with stale data.
 - **Contract:** registers, zero page and "Destroys" as HG2G; overlay
@@ -196,6 +202,45 @@ Findings are fixed in their own commits; the sweep is logged in
 docs/design/SWEEPS.md (date, scope, findings, what was fixed,
 what stays open). Last sweep: 2026-12-18 (twenty-fourth, before Beta 4, scoped to the hand-test fixes since the twenty-third); next at the end of the
 current phase step, or after about ten feature commits.
+
+## Agents, skills and models (user, 2026-12-18)
+
+Recurring heavy work runs in sub-agents (`.claude/agents/`), so the main
+conversation stays small; they report, they never commit, push, post,
+deploy or use the U64, and their findings are verified here first.
+- `regression` (smallest tier): `make regression` in its own worktree; only the
+  table and FAIL lines come back. Use it instead of running the suites
+  here.
+- `code-sweep` (middle tier): the first pass of a sweep over a commit range,
+  report in `build/sweep/`; then the 3-5 most serious findings get a
+  second look (top tier, with only their code) before fixing.
+- `handtest-ingest` (middle tier): the user's hand-test txt into a table and
+  a HANDTESTS.md draft.
+- `release-prep` (middle tier): the facts for a release (changes, reporters,
+  upgrade risks, version strings) in `build/release-facts.md`; the
+  release notes and posts are written here (strong default tier), approved by the user.
+- The top tier only on small prepared dossiers: a bug that resists two
+  attempts, a sweep's top findings, flagged clean-room runs, long-term
+  design choices.
+Tiers are relative to the models of the day (global CLAUDE.md, "Agents,
+skills and model choice"); on 2026-12-18: smallest Haiku, middle
+Sonnet, strong default Opus, top Fable. The agents' `model:` lines name
+the current one: update them when the spectrum changes.
+Gotcha skills (`.claude/skills/geoultra-*`): this project's recurring
+bug patterns, each with symptom, cause, rule, how to check, source. A
+fix whose cause fits a skill gets a line there in the same commit.
+Planned next: geoultra-overlays, geoultra-vice-tests,
+geoultra-rom-and-hardware.
+Also planned (the user, 2026-12-18, after Bart van Leeuwen's
+suggestions): a `doc-sync` agent (middle tier; written 2026-12-18): for a commit range, every
+place that refers to the changed files and routines (build/xref.txt,
+grep of docs/ and the module CLAUDE.md files for names, INI keys, error
+numbers) checked against the code; stale statements reported in
+`build/docsync/`; run with every sweep and before every release. And a
+tree of module CLAUDE.md files (src/kernal, src/desktop, src/settings,
+src/gush, src/printer, tests: 50-100 lines each, loaded only when
+working there), written after doc-sync's first run and kept current by
+it; the root CLAUDE.md then gets shorter.
 
 ## Layout of docs/ and tools/ (user, 2026-11-19)
 

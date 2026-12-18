@@ -21,6 +21,7 @@
         .import FileEngine, text, IsDotDot, stripL
         .import Paint, px0, px1, py0, py1, pcol, cIconT, cDesk, tByType, deskPrefs
         .export IconLayout, DrawCell, CellAt, IconsForget, step, bigOk
+        .export gridCard, gridMargin
 
 CELL_CARDS      = 5             ; a cell: 5 cards wide (the icon on 1-3)
 CELL_W          = CELL_CARDS * 8
@@ -68,7 +69,8 @@ IconLayout:
 :       stx gridCols
         stx step
         lsr a                   ; the cards left over: half on each side
-        clc
+        sta gridMargin          ; (kept: panes.s SetGeom puts the grid in
+        clc                     ; the active pane, #77)
         adc first
         sta gridCard
         lda listTop             ; the grid's top on a cell row (the icons'
@@ -595,6 +597,8 @@ bigOk:          .byte 0         ; 1: the generic icons are in the REU
 gridCols:       .res 1
 gridRows:       .res 1
 gridCard:       .res 1          ; the grid's first card
+gridMargin:     .res 1          ; its cards from the list's left edge
+                                ; (IconLayout; panes.s SetGeom, #77)
 gridTop:        .res 1          ; its top (listTop on a cell row)
 first:          .res 1
 col:            .res 1

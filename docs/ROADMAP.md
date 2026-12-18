@@ -10,6 +10,11 @@ This is a plan, not a promise: there are no dates, and the order can
 change. The details and the reasons behind each item are in the design
 record, [docs/design/DESIGN.md](design/DESIGN.md).
 
+## Fixed for the next release
+
+- Settings > Storage > Drives, new image: the folder no longer shows the Start page's leftovers, and Cancel in the name box puts back the name from before (reported by Bruce Thomas; [#76](https://github.com/xahmol/geoultra/issues/76))
+- Two panes: the icon view in either pane draws its icons in that pane, and a change of view redraws both panes (reported by Bruce Thomas; [#77](https://github.com/xahmol/geoultra/issues/77))
+
 ## Fixed in 0.9.3 Beta 4 (released 2026-12-18)
 
 [Release notes and download](https://github.com/xahmol/geoultra/releases/tag/v0.9.3-beta4).
@@ -153,8 +158,7 @@ After 1.0:
 - A freeze at the start after saving settings, on a C128 in C64 mode with an Ultimate II+ (the session resumed is the first suspect) ([#55](https://github.com/xahmol/geoultra/issues/55))
 - Files whose names start with a period (`.hidden`, a Mac's `.DS_Store`) on the stick are not shown (the Ultimate's listings leave them out); a folder holding them can be deleted since Beta 4, after a question ([#53](https://github.com/xahmol/geoultra/issues/53))
 - Ultimate II+L on a C64: after a long session with Shift Lock down the mouse stopped moving, then the keyboard ([#63](https://github.com/xahmol/geoultra/issues/63))
-- Settings > Storage > Drives, new image: the folder can show garbage (since Beta 4: the Start page's lists use the same buffer), and Cancel in the name box keeps the name typed (reported by Bruce Thomas; [#76](https://github.com/xahmol/geoultra/issues/76))
-- Two panes: the icon view chosen in the second pane draws over the first and leaves itself blank (reported by Bruce Thomas; [#77](https://github.com/xahmol/geoultra/issues/77))
+- geoPublish refused once ("restart with the same system") with its serial number already in Settings; entering the same number again let it run (reported by Bruce Thomas on Beta 4; [#78](https://github.com/xahmol/geoultra/issues/78))
 
 ## Known limitations
 

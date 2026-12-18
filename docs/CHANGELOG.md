@@ -5,6 +5,16 @@ The changes in each release, newest first. Each release's notes on
 detail, the upgrade steps and the known problems. What is planned is in
 [ROADMAP.md](ROADMAP.md).
 
+## Next release (not yet released)
+
+- Settings > Storage > Drives, new image: the folder no longer shows
+  what the Start page left behind, and Cancel in the name box puts back
+  the name from before
+  ([#76](https://github.com/xahmol/geoultra/issues/76)).
+- Two panes: the icon view draws its icons in the pane it is chosen in,
+  and a change of view redraws both panes
+  ([#77](https://github.com/xahmol/geoultra/issues/77)).
+
 ## 0.9.3 Beta 4 (2026-12-18)
 
 Brings full file boxes with drive letters to existing programs, shares

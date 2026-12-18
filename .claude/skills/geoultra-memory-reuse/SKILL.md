@@ -1,0 +1,68 @@
+---
+name: geoultra-memory-reuse
+description: GeoUltra's known bugs from memory reuse - buffers shared by pages or overlays, state computed once but used per pane, BSS assumed zero. Load before changing or adding buffers, BSS or overlay variables, pane or page state in the desktop, Settings or the kernal, and in every code sweep.
+---
+
+# Memory reuse: known patterns
+
+Rule (the user, 2026-12-18): for every buffer or variable, know who
+writes it, who else may find another's leftovers in it, and wipe it or
+mark it (an owner flag) before reuse.
+
+## BSS is not cleared at a program's start
+- Symptom: wrong values on the first use only; differs between VICE
+  and the U64.
+- Cases: Settings Load, iniSkip (2026-11-13: the first row read was
+  wrong on the U64); Settings bpath (#76: the new-image form showed
+  garbage).
+- Rule: every BSS variable read before it is written gets set in the
+  start routine (Load, init), with a comment naming why.
+- Check: for a new `.res` in BSS, grep its first read and its first
+  write; the write must come first on every path.
+
+## A buffer shared by two pages or overlays
+- Symptom: one page shows another page's text (a path, an INI value).
+- Case: #76, Settings' bpath, the Drives page's browser buffer, kept
+  in the core for room, also used by the Start page (pstart.s Down,
+  BrowseStart). Fix: bOwner (settings.s), set by the owner, cleared by
+  the borrower; the owner checks it before trusting the contents.
+- Rule: a buffer imported by more than one page or module gets an
+  owner flag or is rebuilt before each use; comment at both ends
+  ("hidden coupling", CLAUDE.md).
+- Check: `grep -n "\.import.*<buffer>" src/` - more than one
+  importer: who writes it, who assumes it?
+
+## State computed once for the screen, used per pane
+- Symptom: with two panes, one pane draws in the other's place.
+- Case: #77, the icon view's gridCard computed by Derive (IconLayout,
+  overlay 1) for the pane active then; Other/SetGeom swaps panes
+  without it. Fix: IconLayout keeps gridMargin, SetGeom sets gridCard
+  = listL/8 + gridMargin.
+- Rule: every geometry or layout value used while drawing a pane is
+  either in the swapped pane block (list.s PANE_VARS, SwapPane) or set
+  by SetGeom.
+- Check: for a variable used in ListDraw's paths, is it in PANE_VARS,
+  set by SetGeom, or truly the same for both panes?
+
+## One setting for both panes, redrawn for one
+- Symptom: the other pane keeps showing the old view.
+- Case: #77, viewMode is one for both panes; View redrew only the
+  active pane. Fix: panes.s DrawOther.
+- Rule: a change to a shared setting redraws both panes (Other, Plain,
+  Other) or both from memory.
+
+## Leftovers in the C64's own areas
+- Symptom: a ROM routine waits for ever, or behaves as if a device
+  were busy.
+- Case: #71, the boot loader's code in page 2 left the ROM's RS-232
+  flags ($02A1, ENABL) set; LISTEN waited in $F0A4. Fix: init.s clears
+  ROM_ENABL. Clearing all of pages 2-3 broke the test harness (it uses
+  page 3): clear only what the ROM reads.
+
+## Text left from a dialog after Cancel
+- Symptom: a cancelled text dialog still changed the value.
+- Case: #76, DBGETSTRING edits its buffer in place (fName); Cancel
+  kept the typed name. Fix: AskName copies it first and puts it back
+  on CANCEL.
+- Rule: every DBGETSTRING on a live value works on a copy, or restores
+  it on CANCEL.

@@ -25,7 +25,7 @@
         .import Refresh, TaskPress, TaskOpen, OpenTask, ClipShow, ClipSave, ClipClear, fontDue, StartNote
         .import SpoolPress, QueueWin
         .import PaneInit, DrawPanes, PaneSwitch, TwoPanes, PaneAt, panes, active
-        .import CopyOther, MoveOther, CdPath
+        .import CopyOther, MoveOther, CdPath, DrawOther
         .export dropReq, dropPath, sideCount, sideTops, sideLetters
         .export dname
         .import text
@@ -1047,7 +1047,10 @@ View:   sta tmp
 :       sta viewMode
         jsr Derive              ; (the icon view: its grid)
         jsr ViewSave
-        jmp ListDraw
+        lda panes               ; two panes: one view for both, the other
+        beq :+                  ; drawn too (#77)
+        jsr DrawOther
+:       jmp ListDraw
 
 ; Toolbar (view > toolbar > two lines, one line, off; A = the item):
 ; the layout derived anew, saved, the screen and the menu drawn again

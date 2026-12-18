@@ -8,7 +8,7 @@ third goes back to names; the arrow at the path line's right end turns
 the order round. Folders and ".." stay first throughout. Two panes:
 the arrow is the first of the letters and turns the order round too;
 after reversed it gives the disk's own order (#54), then the order
-from before.
+from before. The icon view in each pane: its grid in that pane (#77).
 The order is read back with the desktop's own Fetch. Screens:
 build/harness/gush/desktop-d18*.png.
 Usage: tests/desktop/d18.py
@@ -22,7 +22,7 @@ sys.path.insert(0, os.path.join(ROOT, "tests", "gush"))
 from gushvice import Gush, OUT, harness, KEY_STUB  # noqa: E402
 from vicemon import RESP_CHECKPOINT  # noqa: E402
 
-VIEW_DETAILED = 2
+VIEW_ICONS, VIEW_DETAILED = 1, 2
 COL_SIZE, COL_DATE, ARROW_ROOM, LET_PITCH, PANE_W = 246, 254, 10, 9, 160
 SORT_REV = 0x80
 SORT_OFF = 4                                        # the disk's own order (#54)
@@ -174,6 +174,27 @@ def main():
         g.png("desktop-d18-panes-disk")
         press(PANE_W - 2 - letters * LET_PITCH + 3, y, s=10)
         check("once more: the order from before, not reversed", byte("sortMode"), key)
+        # #77: the icon view in two panes: the grid in the active pane's
+        # cards (0-19 left, 20-39 right), also after switching panes
+        lt, lb = byte("listTop"), byte("bottom")
+        def left_pane():                                 # the left pane's list area
+            bm = bytes(v.mem_get(0xA000, 0xA000 + 25 * 320 - 1))
+            return [bm[(y // 8) * 320 + c * 8 + y % 8] for y in range(lt, lb) for c in range(1, 19)]
+        as_list = left_pane()
+        call(k["View"], VIEW_ICONS, s=8)
+        left = byte("gridCard")
+        call(k["PaneSwitch"], 0, s=8)
+        call(k["View"], VIEW_ICONS, s=8)
+        right = byte("gridCard")
+        g.png("desktop-d18-panes-icons")
+        call(k["View"], 0, s=8)                         # the list again (in the right
+        check("two panes: the list again from the right pane: the left one drawn "   # pane)
+              "as a list too (one view for both, #77)", left_pane() == as_list, True)
+        call(k["View"], VIEW_ICONS, s=8)
+        call(k["PaneSwitch"], 0, s=8)
+        check("two panes, icon view: the grid in the left pane, then in the right, "
+              "then the left again (#77)",
+              (left < PANE_W // 8, right >= PANE_W // 8, byte("gridCard")), (True, True, left))
         top, rh = byte("listTop"), byte("rowH")          # a row selected, then the
         press(60, top + rh + 3)                          # selection gone (a click on
         press(60, top + 6 * rh + 3)                      # an empty row): the screen's

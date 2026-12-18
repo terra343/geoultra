@@ -20,9 +20,10 @@
         .import SortList, Derive, viewMode, tTitle, listL, stripL, listR
         .import paneR, iconCard, nameX, tIcons, Back, FreeRead
         .export SetGeom, DrawPanes, Reread, PaneSwitch, TwoPanes, PaneAt, panes, active
-        .export paneDim, CopyOther, MoveOther, CdPath, PanesOn
+        .export paneDim, CopyOther, MoveOther, CdPath, PanesOn, DrawOther
         .import PanesSave
         .import Copy, Cut, Paste
+        .import gridCard, gridMargin ; (iconview.s: the icon grid, #77)
 
 
         .segment "CODE"
@@ -130,6 +131,14 @@ Plain:  inc paneDim
         dec paneDim
         rts
 
+; DrawOther (desktop.s View): the other pane drawn again (plainly), from
+; its entries in memory; the active one's state back after. The view is
+; one setting for both panes: a change must reach the other too (#77).
+DrawOther:
+        jsr Other
+        jsr Plain
+        jmp Other
+
 ; Other: the other pane's state into list.s (SwapPane), its geometry.
 Other:  jsr SwapPane
         lda active
@@ -149,8 +158,8 @@ CdPath: lda #FE_CD
         jmp FileEngine
 
 ; SetGeom (theme.s, Derive; Other): with two panes, the list's edges
-; for the active pane (listL, stripL, listR, paneR, the icon column and
-; the names' x); with one list, the strip's and edges' full-width
+; for the active pane (listL, stripL, listR, paneR, the icon column, the
+; icon view's first card and the names' x); with one list, the strip's and edges' full-width
 ; values (listL is Derive's: beside the sidebar).
 SetGeom:
         ldx #2                  ; (one list: entry 2)
@@ -181,6 +190,11 @@ SetGeom:
         lsr a
         lsr a
         lsr a
+        tax                     ; the icon view's grid in this pane: its
+        clc                     ; margin from IconLayout (Derive runs it
+        adc gridMargin          ; after this, for the pane active then;
+        sta gridCard            ; Other only comes here, #77)
+        txa
         clc
         adc #1
         sta iconCard
