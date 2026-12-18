@@ -16,7 +16,7 @@
 
         .import ButtonDraw, OnButton, FileEngine, DrawPage, ChoiceDraw, ChoicePress
         .import IniFind, IniSet, IniDel, iniSkip, dirty, NoRoom
-        .import bpath, tpath, kinds, names ; (settings.s: the core's buffers)
+        .import bpath, tpath, kinds, names, bOwner ; (settings.s: the core's buffers)
         .export Ov_StartDraw, Ov_StartPress
 
         .segment "ZEROPAGE"
@@ -234,9 +234,10 @@ Down:   sta at                  ; lines at and at + 1 swapped
         clc
         adc #1
         jsr Find                ; the second's to bpath (the browser's
-        bcs @end                ; buffer: free here)
-        tay                     ; (A its length)
+        bcs @end                ; buffer: free here; no longer the
+        tay                     ; Drives page's folder: bOwner 0, #76)
         lda #0
+        sta bOwner
         sta bpath,y
 @b:     dey
         bmi :+
@@ -307,6 +308,7 @@ BrowseStart:
         sta bpath
         lda #0
         sta bpath+1
+        sta bOwner              ; (bpath no longer the Drives page's, #76)
         lda #1
         sta mode
         jsr ReadDir

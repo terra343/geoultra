@@ -25,7 +25,7 @@
         .include "settings.inc"
 
         .import ButtonDraw, OnButton, FileEngine, Ask2, DrawPage
-        .import bpath, tpath, kinds, names ; (settings.s: in the core, for room)
+        .import bpath, tpath, kinds, names, bOwner ; (settings.s: in the core, for room)
         .import SbarDraw, SbarPress, sbX, sbY0, sbY1, sbTop, sbCount, sbRows
         .export Ov_DriveDraw, Ov_DrivePress
 
@@ -416,6 +416,8 @@ BrowseStart:
         bne @cut
         lda #0
         sta bpath,x
+        lda #1                  ; (bpath the Drives page's: FormStart)
+        sta bOwner
         jmp @read
 @home:  jsr Home
 @read:  lda #M_BROWSE
@@ -423,8 +425,11 @@ BrowseStart:
         jsr ReadDir
         jmp DrawPage
 
-; Home: bpath = the home folder (FE_HOME, its last "/" taken off).
-Home:   lda #<bpath
+; Home: bpath = the home folder (FE_HOME, its last "/" taken off);
+; bOwner 1 (bpath the Drives page's).
+Home:   lda #1
+        sta bOwner
+        lda #<bpath
         sta r1L
         lda #>bpath
         sta r1H
@@ -960,7 +965,8 @@ RowInvert:
 ; The new image's form
 
 ; FormStart: the form with its first type (D81), 16 tracks, no name; in
-; the browser's last folder (GEOULTRA at first).
+; the browser's last folder (GEOULTRA at first, and when the Start page
+; or Settings' start left bpath otherwise: bOwner 0, #76).
 FormStart:
         lda #M_FORM
         sta mode
@@ -970,7 +976,7 @@ FormStart:
         sta fTracks
         lda #0
         sta fName
-        lda bpath
+        lda bOwner
         bne :+
         jsr Home
 :       jmp DrawPage
@@ -1116,8 +1122,14 @@ FormPress:
         jmp Make
 @end:   rts
 
-; AskName: the name typed (the text dialog; NAME_CHARS at most).
+; AskName: the name typed (the text dialog; NAME_CHARS at most); Cancel
+; puts back the name from before (the dialog edits fName itself, #76).
 AskName:
+        ldx #NAME_CHARS
+@s:     lda fName,x
+        sta fSave,x
+        dex
+        bpl @s
         lda #<NameAsk
         sta dAsk
         lda #>NameAsk
@@ -1129,7 +1141,14 @@ AskName:
         lda #<NameDlg
         ldx #>NameDlg
         jsr Ask2
-        jmp DrawPage
+        cmp #CANCEL
+        bne @draw
+        ldx #NAME_CHARS
+@r:     lda fSave,x
+        sta fName,x
+        dex
+        bpl @r
+@draw:  jmp DrawPage
 
 ; Make: tpath = bpath "/" name "." type; FE_MKIMG (the name as its disk
 ; name, a DNP's tracks); then "Mount it on drive X?" for the first empty
@@ -1567,6 +1586,7 @@ selRow:         .byte $FF
 fType:          .byte 2
 fTracks:        .byte 16
 fName:          .res NAME_CHARS + 1
+fSave:          .res NAME_CHARS + 1 ; fName before the name dialog (AskName)
 btn:            .res 6
 num:            .res 4
 info:           .res 16

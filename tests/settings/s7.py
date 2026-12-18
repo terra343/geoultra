@@ -10,7 +10,9 @@ left. The home row below the list (home=, the kernal's HomeDev): sd
 clicked: home=sd; first: home=first (written: it sends the start back
 when this INI is the other device's, module 166), also when no home= is
 there yet and "first" shows already (the user's hand test, 2026-12-18:
-on the SD card "first" changed nothing). Screens: build/harness/gush/settings-s7*.png.
+on the SD card "first" changed nothing). Then Drives > new image (#76):
+the folder not the Start page's leftovers in bpath, and Cancel in the
+name's box keeps the name from before. Screens: build/harness/gush/settings-s7*.png.
 Usage: tests/settings/s7.py
 """
 import os
@@ -23,7 +25,9 @@ sys.path.insert(0, os.path.join(ROOT, "tests", "gush"))
 from gushvice import Gush, OUT, harness, KEY_STUB  # noqa: E402
 from vicemon import RESP_CHECKPOINT  # noqa: E402
 
-PAGE_THEME, PAGE_REU, PAGE_START = 0, 5, 7
+PAGE_THEME, PAGE_DRIVES, PAGE_REU, PAGE_START = 0, 4, 5, 7
+NEW_XY = (110 + 20, 157 + 5)                      # Drives: "new image" (s5u64.py)
+NAME_XY = (148 + 20, 30 + 8 + 2 * 18 - 5)         # the form's name box (FORM_BTN_X)
 LIST_TOP, ROW_H, BTN_Y = 42, 11, 157
 HOME_Y = LIST_TOP + 8 * ROW_H + 15                # (pstart.s: below the 8 rows)
 HOME_SD, HOME_FIRST = (90 + 192 + 3, HOME_Y - 3), (90 + 48 + 3, HOME_Y - 3)
@@ -194,6 +198,22 @@ def main():
         check("home: sd", settings_text(), b"[system]\r\nautoexec=/b/GUAUTO2\r\nhome=sd\r\n")
         press(*HOME_FIRST, t=4)
         check("home: first", settings_text(), b"[system]\r\nautoexec=/b/GUAUTO2\r\nhome=first\r\n")
+        # #76: the Start page left its own text in bpath (up: an autoexec
+        # line; the browser: "/b"); Drives > new image must not show it
+        bp = lambda: bytes(v.mem_get(s["bpath"], s["bpath"] + 39)).split(b"\0")[0]
+        check("the Start page's text in bpath, bOwner 0",
+              (bp().startswith(b"/b"), sbyte("bOwner")), (True, 0))
+        goto(press, lambda a: v.mem_get(a, a)[0], s, PAGE_DRIVES, t=6)
+        press(*NEW_XY, t=6)                                 # new image: the form
+        g.png("settings-s7-newimage")
+        check("new image: the home folder asked for, not the Start page's path (#76)",
+              (sbyte("bOwner"), bp().startswith(b"/b")), (1, False))
+        v.mem_set(o["fName"], b"KEEP\0")
+        press(*NAME_XY, t=4)                                # the name's box: the dialog
+        v.mem_set(o["fName"], b"TYPED\0")                  # (as if typed)
+        press(*NO_XY, t=5)                                  # Cancel
+        check("the name's box, Cancel: the name from before (#76)",
+              bytes(v.mem_get(o["fName"], o["fName"] + 5)).split(b"\0")[0], b"KEEP")
     finally:
         g.stop()
     sys.exit(0 if g.ok else 1)

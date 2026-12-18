@@ -24,7 +24,7 @@
         .import row
         .importzp SWATCH_X        ; (152: exported as zero page)
         .export IniPaths, IniLoad, IniEmpty, IniSet, IniFind, iniLen, iniPath
-        .export bpath, tpath, kinds, names
+        .export bpath, tpath, kinds, names, bOwner
 
         .segment "ZEROPAGE"
 
@@ -91,6 +91,7 @@ Load:   lda #0
                                 ; the U64 the first row read was wrong,
                                 ; 2026-11-13)
         sta curText
+        sta bOwner              ; (bpath: BSS's leftovers, #76)
         sta themeDirty
         sta themeLoaded
         jsr UseSettings
@@ -843,6 +844,10 @@ kinds:          .res NAMES_MAX  ; the folder, a path built, the entries'
 names:          .res NAMES_MAX * NAME_LEN ; kinds and names (settings.inc)
 repaint:        .res 1          ; the Theme page's "use": DrawAll after its
                                 ; click (Press)
+bOwner:         .res 1          ; 1: bpath holds the Drives page's folder
+                                ; (pdrives.s Home, BrowseStart set it;
+                                ; pstart.s clears it where it takes bpath
+                                ; for its own use; 0 from Load; #76)
 curText:        .res 1          ; ini.inc's text: 0 SETTINGS.INI, 1 the theme
 textLenLo:      .res 2          ; the other text's length while one is used
 textLenHi:      .res 2
