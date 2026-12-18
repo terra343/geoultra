@@ -16,6 +16,7 @@ record, [docs/design/DESIGN.md](design/DESIGN.md).
 - Two panes: the icon view in either pane draws its icons in that pane, and a change of view redraws both panes (reported by Bruce Thomas; [#77](https://github.com/xahmol/geoultra/issues/77))
 - Serial "boot disk": a click on it stores the boot disk's number in Settings, so the serial no longer changes with what is mounted at a start; before, an application could refuse after a start with other disks mounted (reported by Bruce Thomas; [#78](https://github.com/xahmol/geoultra/issues/78))
 - PostScript from geoPubLaser: the pickup's note no longer names geoLaser; the manual says the `PS.` file stays in the list until the note (reported by Bruce Thomas; [#79](https://github.com/xahmol/geoultra/issues/79))
+- A fresh install no longer shows a garbled "refused to run" box at its first start (the REU's power-on bytes read as a refusal) (reported by Werner Weicht; [#85](https://github.com/xahmol/geoultra/issues/85))
 
 ## Fixed in 0.9.3 Beta 4 (released 2026-12-18)
 

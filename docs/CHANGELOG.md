@@ -21,6 +21,8 @@ detail, the upgrade steps and the known problems. What is planned is in
   "PostScript printed" instead of naming geoLaser; the manual explains
   that the `PS.` file stays in the list until the note
   ([#79](https://github.com/xahmol/geoultra/issues/79)).
+- A fresh install no longer shows a garbled "refused to run" box at its
+  first start ([#85](https://github.com/xahmol/geoultra/issues/85)).
 
 ## 0.9.3 Beta 4 (2026-12-18)
 
