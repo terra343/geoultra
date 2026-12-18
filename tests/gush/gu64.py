@@ -102,9 +102,11 @@ class GushU64:
             end = time.time() + 60          # the previous key taken first
             while True:
                 old = u.read(0x849B, 2)
-                if (old[0] | old[1] << 8) != KEY_STUB or time.time() > end:
+                if (old[0] | old[1] << 8) != KEY_STUB:
                     break
-                time.sleep(0.2)
+                if time.time() > end:       # (never chain the stub to itself: it
+                    raise RuntimeError("gush took no key for 60 s")  # would type
+                time.sleep(0.2)             # that key for ever, 2026-12-18)
             stub = [0xA9, c, 0x8D, 0x04, 0x85, 0xA9, old[0], 0x8D, 0x9B, 0x84,
                     0xA9, old[1], 0x8D, 0x9C, 0x84, 0x6C, 0xA3, 0x84]
             u.write(KEY_STUB, bytes(stub))

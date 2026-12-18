@@ -15,7 +15,12 @@ a 1581 or 1541 with a copy of IMAGE.
       click:X,Y    a click (press and release, each taken by MainLoop)
       dclick:X,Y   a double click (as Wheels's Dashboard needs to open)
       key:C        a key (a character, or #N for code N)
+      poke:A=HEX   bytes HEX written at hex address A (e.g. the date:
+                   poke:8516=1a0c11 for 17-12-2026)
   wheelsrun.py stop            VICE ended
+
+WHEELS_SYSTEM=PATH uses another Wheels system disk on drive 8 (a copy is
+run; an updated master, e.g. Wheels 4.4 made with SysUpdate64).
 
 The Dashboard (warp): drive B's icon at 28,82; in its window the first
 file at 88,58, the next ones 64 pixels to the right. A restored snapshot
@@ -39,7 +44,7 @@ import localcfg  # noqa: E402
 
 OUT = os.path.join(ROOT, "build", "harness")
 PORT = 6640
-WHEELS = localcfg.disk("GEOS_WHEELS", "WHEELS1.D64")
+WHEELS = os.environ.get("WHEELS_SYSTEM") or localcfg.disk("GEOS_WHEELS", "WHEELS1.D64")
 PRESS_FLAG, MOUSE_DATA, KEY_DATA, MOUSE_X = 0x39, 0x8505, 0x8504, 0x3A
 MOUSE_BIT, KEY_BIT = 0x20, 0x80               # (geos.inc: MOUSE_BIT, KEYPRESS_BIT)
 
@@ -96,6 +101,9 @@ def act(actions):
                 event(MOUSE_BIT, mouse=b"\x00")
                 event(MOUSE_BIT, mouse=b"\x80")
             run(2)
+        elif kind == "poke":
+            addr, _, data = val.partition("=")
+            v.mem_set(int(addr, 16), bytes.fromhex(data))
         elif kind == "key":
             event(KEY_BIT, key=int(val[1:]) if val.startswith("#") else ord(val))
             run(1)
