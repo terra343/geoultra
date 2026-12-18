@@ -1137,6 +1137,15 @@ faster than the serial bus standard allows. The Ultimate's emulation
 takes it (a fully black page in 210 s instead of 261 s); a real printer
 may not, so leave it on standard for one.
 
+**Programs that print by themselves:** Werner Weicht's German geoWrite
+2.2 prints its **NLQ** quality without the GEOS printer driver: it sends
+the text itself to device 4, in the character set of Commodore
+printers. On the Ultimate that text goes straight to the Ultimate's own
+printer emulation, whatever GU driver is chosen (with GU PDF you get
+its PNG, not a PDF), and upper and lower case can come out swapped.
+Choose **Hoch** (high) quality in its print dialog to print through
+the chosen GU driver.
+
 ## The print queue
 
 Programs print into a queue in the REU and can go on at once; the

@@ -2107,8 +2107,9 @@ Chain:  sta ct
 ; GEOULTRA folder) names another device whose GEOULTRA folder then is
 ; the home folder: its SETTINGS.INI read instead (slow= names started
 ; afresh; other keys as it sets them). That one decides too: home=first
-; there (Settings' "first", chosen while the home is the other device)
-; goes back to FindHome's device, read again. Without a folder on the
+; there, or home= naming FindHome's device (Settings' "first" or "usb0",
+; chosen while the home is the other device), goes back to FindHome's
+; device, read again. Without a folder on the
 ; named device (the stick not in) the first stays: nothing lost. One
 ; switch at most, no loop. The user's decision of 2026-12-17.
 
@@ -2125,9 +2126,11 @@ Switch: ldx homeWant
         sta first
         jsr Read                        ; (X: the named device)
         bne @back
-        lda homeWant                    ; the new home's own key: first?
-        cmp #HOME_FIRST
-        bne @end
+        lda homeWant                    ; the new home's own key: first,
+        cmp #HOME_FIRST                 ; or the first device by name
+        beq @back                       ; (Settings there offers "usb0":
+        cmp first                       ; the user's hand test of
+        bne @end                        ; 2026-12-18, #74)
 @back:  ldx first
         jmp Read
 @end:   rts
