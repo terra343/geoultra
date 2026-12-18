@@ -5,7 +5,11 @@ The changes in each release, newest first. Each release's notes on
 detail, the upgrade steps and the known problems. What is planned is in
 [ROADMAP.md](ROADMAP.md).
 
-## Next release (not yet released)
+## 0.9.3 Beta 4 (2026-12-18)
+
+Brings full file boxes with drive letters to existing programs, shares
+the REU between drives, tasks and programs, makes the USB stick safer to
+remove, and fixes the problems reported on Beta 3.
 
 **REU**
 
@@ -63,14 +67,18 @@ detail, the upgrade steps and the known problems. What is planned is in
 - A second click while the desktop was busy (most likely at 1 MHz with
   two panes) could leave it dragging for ever: the pointer moved, clicks
   did nothing, and only a restart helped. The mouse driver now lets a
-  release through after a second at most.
+  release through after a second at most
+  ([#72](https://github.com/xahmol/geoultra/issues/72)).
 - Printing from a program that talks to the printer through the C64's
-  own ROM (Werner Weicht's German geoWrite 2.2) hung at "Drucke..." with
+  own ROM (the German geoWrite 2.2, with Werner Weicht's patches) hung at "Drucke..." with
   every printer driver: the boot loader's code left a value in the ROM's
   RS-232 flags, and the ROM waited for them for ever. The kernal clears
-  them at the start.
+  them at the start ([#71](https://github.com/xahmol/geoultra/issues/71)). Its NLQ quality prints past the GEOS
+  printer drivers (on the Ultimate: to its own printer emulation);
+  choose Hoch to print through the chosen driver.
 - With two panes, selecting or deselecting a file in the left pane took
-  pieces out of the screen's left line (in every theme).
+  pieces out of the screen's left line (in every theme)
+  ([#73](https://github.com/xahmol/geoultra/issues/73)).
 
 **File boxes**
 
@@ -113,7 +121,8 @@ detail, the upgrade steps and the known problems. What is planned is in
   `GEOULTRA/THEMES` is written at the start, so it appears after the
   update by itself.
 - A home device: Settings, Start page, **Home** (`[system] home=`):
-  with GEOULTRA folders on two devices, which one is the home folder.
+  with GEOULTRA folders on two devices, which one is the home folder
+  ([#74](https://github.com/xahmol/geoultra/issues/74)).
 
 **Files**
 

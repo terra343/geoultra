@@ -10,7 +10,9 @@ This is a plan, not a promise: there are no dates, and the order can
 change. The details and the reasons behind each item are in the design
 record, [docs/design/DESIGN.md](design/DESIGN.md).
 
-## Fixed for the next release
+## Fixed in 0.9.3 Beta 4 (released 2026-12-18)
+
+[Release notes and download](https://github.com/xahmol/geoultra/releases/tag/v0.9.3-beta4).
 
 - The REU reorganised: 6 MB (4-8 MB, Settings > Storage > REU) for programs' own REU and the print queue; a program borrows free room up to 2 MB while it runs; the print queue uses what is not lent, at least 1 MB; a new Tasks page in Settings. `geosdisk.py resize` for DNP images
 - Two panes at 1 MHz: after a program ends both panes appear in about half the time (a pane of 43 entries: 4.2 s -> 2.1 s in VICE at the real speed); a folder is read with far fewer overlay loads ([#28](https://github.com/xahmol/geoultra/issues/28), [#12](https://github.com/xahmol/geoultra/issues/12))
@@ -31,7 +33,7 @@ record, [docs/design/DESIGN.md](design/DESIGN.md).
 - Italic and outline text drawn as GEOS 2.0 draws them ([#52](https://github.com/xahmol/geoultra/issues/52))
 - Go to BASIC no longer types a stray line after the drives are written back ([#66](https://github.com/xahmol/geoultra/issues/66))
 - gush: `rm -r`, `mkdir -p`, `cd -`, `echo -n` and `history` ([#67](https://github.com/xahmol/geoultra/issues/67))
-- Printing from Werner Weicht's German geoWrite 2.2 no longer hangs at "Drucke...": the C64 ROM's serial routines it calls waited for ever on a byte the boot loader left behind ([#71](https://github.com/xahmol/geoultra/issues/71))
+- Printing from the German geoWrite 2.2 with Werner Weicht's patches no longer hangs at "Drucke...": the C64 ROM's serial routines it calls waited for ever on a byte the boot loader left behind ([#71](https://github.com/xahmol/geoultra/issues/71))
 - The desktop no longer stops reacting to clicks after a while at 1 MHz (a release held back while the desktop waited for it) ([#72](https://github.com/xahmol/geoultra/issues/72))
 - Two panes: the screen's left line stays whole when files are selected in the left pane ([#73](https://github.com/xahmol/geoultra/issues/73))
 - Home device: "first" chosen while the other device is home is written, so the next start goes back ([#74](https://github.com/xahmol/geoultra/issues/74))
@@ -97,9 +99,6 @@ record, [docs/design/DESIGN.md](design/DESIGN.md).
 
 
 - PC tools: `geosdisk.py` took a "/" in a file name as a folder, also on D64, D71 and D81 images; now a name is taken whole there, and typed `\/` on a DNP ([#48](https://github.com/xahmol/geoultra/issues/48))
-- Copying a file from the stick into a disk image gone into like a folder, without mounting it, failed with "the Ultimate refused" unless the image had been opened just before; now it works (`cp /usb0/x/doc.cvt /usb0/x/disk.d64/`) ([#49](https://github.com/xahmol/geoultra/issues/49))
-- Text styles: italic and outline are drawn as in GEOS 2.0 (the outlined titles in geoBASIC's and geoSpell's start screens), and the underline follows GEOS 2.0 exactly ([#52](https://github.com/xahmol/geoultra/issues/52))
-- gush: `rm -r`, `mkdir -p`, `cd -`, `echo -n` and `history`, and `cat` in `help` ([#67](https://github.com/xahmol/geoultra/issues/67))
 
 ## In progress
 
@@ -111,11 +110,11 @@ Before 1.0 (the Ultimate 64 family: Ultimate 64, Ultimate 64 Elite,
 C64 Ultimate; and a C64 with an Ultimate II+ or II+L). Beta 3 brought
 the new upgrade path and German GEOS programs
 ([#32](https://github.com/xahmol/geoultra/issues/32)); the Ultimate II+
-basics follow in a Beta 4 or 1.0.
+basics follow in 1.0.
 
 First after Beta 3 (decided 2026-12-10), in this order: the speed at
 1 MHz for the Ultimate II+ ([#12](https://github.com/xahmol/geoultra/issues/12)),
-the REU's use reorganised (done in the main branch, see above), and
+the REU's use reorganised (done in Beta 4), and
 resizing DNP images: from the desktop and gush, growing by itself when
 full, shrinking to what is used (scope decided 2026-12-13; geosdisk.py on
 the PC is done). Then:
@@ -149,10 +148,10 @@ After 1.0:
 ## Being looked into
 
 - BlackJack from DeskPack Plus: no cards drawn; it fails under Wheels as well, so it may stay a known issue ([#9](https://github.com/xahmol/geoultra/issues/9))
-- Two panes: the left pane can take up to 10 seconds to appear after a program ends; halved in the main branch (see above), to be measured again on the hardware ([#28](https://github.com/xahmol/geoultra/issues/28))
+- Two panes: the left pane can take up to 10 seconds to appear after a program ends; halved in Beta 4, to be measured again on the hardware ([#28](https://github.com/xahmol/geoultra/issues/28))
 - Tests: three VICE tests fail now and then in the long full run and pass on their own: the Settings time page ([#37](https://github.com/xahmol/geoultra/issues/37)) and GetString's comparison with GEOS 2.0 ([#38](https://github.com/xahmol/geoultra/issues/38)); gush's wc test stalled once ([#40](https://github.com/xahmol/geoultra/issues/40); it now waits for the prompt)
 - A freeze at the start after saving settings, on a C128 in C64 mode with an Ultimate II+ (the session resumed is the first suspect) ([#55](https://github.com/xahmol/geoultra/issues/55))
-- Files whose names start with a period (`.hidden`, a Mac's `.DS_Store`) on the stick are not shown (the Ultimate's listings leave them out); a folder holding them can be deleted in the main branch, after a question ([#53](https://github.com/xahmol/geoultra/issues/53))
+- Files whose names start with a period (`.hidden`, a Mac's `.DS_Store`) on the stick are not shown (the Ultimate's listings leave them out); a folder holding them can be deleted since Beta 4, after a question ([#53](https://github.com/xahmol/geoultra/issues/53))
 - Ultimate II+L on a C64: after a long session with Shift Lock down the mouse stopped moving, then the keyboard ([#63](https://github.com/xahmol/geoultra/issues/63))
 
 ## Known limitations

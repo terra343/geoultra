@@ -19,7 +19,7 @@ undocumented internals may not work. The same holds for hardware:
 peripherals are supported on a best-effort basis, and the documentation
 lists what was tested.
 
-**Status: Beta 3 (version 0.9.2-beta3)** (Ultimate 64 family). What is there:
+**Status: Beta 4 (version 0.9.3-beta4)** (Ultimate 64 family). What is there:
 
 - a clean-room kernal with all GEOS 2.0 jump table entries, booted from a
   cartridge file on the Ultimate; GEOS 2.0's deskTop, geoWrite 2.1 and
@@ -39,6 +39,9 @@ lists what was tested.
   install mode for programs that install from their original disk;
 - **Validate**, which checks a disk and writes its BAM anew (after
   Super Validate, see below);
+- **file boxes** for existing programs with every file listed, sorted
+  and with drive letters A-D, and the **REU** shared between drives,
+  tasks, programs' own REU and the print queue;
 - **PC tools** for disk images, geoWrite documents (Word, Markdown,
   PostScript) and geoPaint pictures.
 

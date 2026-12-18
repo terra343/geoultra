@@ -294,7 +294,7 @@ $(GEN)/jumptab.s: src/kernal/jumptab.txt tools/dev/genjumptab.py $(KSRCS) $(INPS
 # start then reads its real-time clock).
 VERSION_MAJOR = 0
 VERSION_MINOR = 9
-VERSION_PATCH = 2
+VERSION_PATCH = 3
 VERDEFS = -D VERSION_MAJOR=$(VERSION_MAJOR) -D VERSION_MINOR=$(VERSION_MINOR) -D VERSION_PATCH=$(VERSION_PATCH)
 BUILD_STAMP  := $(shell date "+%y %m %d %H %M")
 BUILDDATE    := $(shell echo $(BUILD_STAMP) | awk '{printf "-D BUILD_YEAR=%d -D BUILD_MONTH=%d -D BUILD_DAY=%d -D BUILD_HOUR=%d -D BUILD_MINUTE=%d", $$1, $$2, $$3, $$4, $$5}') \
@@ -474,11 +474,11 @@ deploy: check-deploy release
 
 # The release archive (make release): what a user needs, nothing of the
 # design record; the PC tools are used from the repository (tools
-# manual). RELEASE_TAG names a pre-release (beta3); empty for a release.
+# manual). RELEASE_TAG names a pre-release (beta4); empty for a release.
 # "-crt": GitHub names its own source archive of every release
 # geoultra-<tag>.zip (and its folder geoultra-<tag>), so ours needs
 # another name or a browser saves one over the other (#31).
-RELEASE_TAG ?= beta3
+RELEASE_TAG ?= beta4
 RELEASE_NAME = geoultra-$(VERSION_MAJOR).$(VERSION_MINOR).$(VERSION_PATCH)$(if $(RELEASE_TAG),-$(RELEASE_TAG))-crt
 release: build/geoultra64.crt build/geoultra64.cfg docs samples
 	rm -rf build/release && mkdir -p build/release/$(RELEASE_NAME)/samples

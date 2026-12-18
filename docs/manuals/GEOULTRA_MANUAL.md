@@ -1,6 +1,6 @@
 ---
 title: GeoUltra user manual
-subtitle: Version 0.9.2 (Beta 3), Ultimate 64 family
+subtitle: Version 0.9.3 (Beta 4), Ultimate 64 family
 ---
 
 <!-- toc -->
@@ -205,6 +205,13 @@ which you can repair the settings. If that does not help either, please
 report it as an issue on GitHub (github.com/xahmol/geoultra/issues)
 and keep the `GEOULTRA` folder as it is, so the problem can be
 replayed.
+
+**From 0.9.2 Beta 3 to 0.9.3 Beta 4:** the area for programs' own REU
+and the print queue grows from 4 MB to 6 MB, so the drives have 7.3 MB
+instead of 9.3 MB (see "The REU: its layout and settings"). If your
+mounted images take more than 7.3 MB together (a large DNP), the image
+that does not fit is not mounted: set Settings > Storage > REU to 4 MB
+for Beta 3's split, then start GeoUltra again.
 
 The release notes of each version say what changed and whether anything
 more is needed for that upgrade.
@@ -1138,10 +1145,10 @@ faster than the serial bus standard allows. The Ultimate's emulation
 takes it (a fully black page in 210 s instead of 261 s); a real printer
 may not, so leave it on standard for one.
 
-**Programs that print by themselves:** Werner Weicht's German geoWrite
-2.2 prints its **NLQ** quality without the GEOS printer driver: it sends
-the text itself to device 4, in the character set of Commodore
-printers. On the Ultimate that text goes straight to the Ultimate's own
+**Programs that print by themselves:** the German geoWrite 2.2, with
+Werner Weicht's patches, prints its **NLQ** quality without the GEOS
+printer driver: it sends the text itself to device 4, in the character
+set of Commodore printers. On the Ultimate that text goes straight to the Ultimate's own
 printer emulation, whatever GU driver is chosen (with GU PDF you get
 its PNG, not a PDF), and upper and lower case can come out swapped.
 Choose **Hoch** (high) quality in its print dialog to print through

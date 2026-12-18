@@ -113,25 +113,25 @@ def weicht(letter_c, open_doc, drive):
     start_open = ["215,87,p", "215,87,r", "w:5", "HOOK"]       # the German start box's Open
     r = run(disks["GEOWRITE"], "GEOWRITE", start_open + letter_c + open_doc, "ww-geowrite", serial="4755")
     if len(r) == 3:
-        check("Weicht's geoWrite V2.2: its routine found (a second pass), answer 21, letters",
+        check("Weicht-patched geoWrite V2.2: its routine found (a second pass), answer 21, letters",
               (r[0]["tog"] != 0, r[0]["answer"], r[0]["on"]), (True, 21, 1))
-        check("Weicht's geoWrite: letter C, then the document from drive C",
+        check("Weicht-patched geoWrite: letter C, then the document from drive C",
               (r[1]["drive"], r[2]["entry"]), (10, DOC))
     else:
-        check("Weicht's geoWrite ran to the end", len(r), 3)
+        check("Weicht-patched geoWrite ran to the end", len(r), 3)
     r = run(disks["GEOWRITE"], "GEOWRITE", start_open + drive * 3, "ww-drive", serial="4755")
-    check("Weicht's geoWrite, its Lf-werk button: B, C, A, B", [x["drive"] for x in r], [9, 10, 8, 9])
+    check("Weicht-patched geoWrite, its Lf-werk button: B, C, A, B", [x["drive"] for x in r], [9, 10, 8, 9])
     r = run(disks["GEOPAINT"], "GEOPAINT", start_open + letter_c, "ww-geopaint", serial="4755")
     if len(r) == 2:
-        check("Weicht's geoPaint: its drive count skipped, answer $FF, letters; letter C",
+        check("Weicht-patched geoPaint: its drive count skipped, answer $FF, letters; letter C",
               (r[0]["tog"] != 0, r[0]["answer"], r[0]["on"], r[1]["drive"]), (True, 0xFF, 1, 10))
     else:
-        check("Weicht's geoPaint ran to the end", len(r), 2)
+        check("Weicht-patched geoPaint ran to the end", len(r), 2)
     r = run(disks["GEOPAINT"], "GEOPAINT", start_open + drive * 3, "ww-pdrive", serial="4755")
-    check("Weicht's geoPaint, its Lf-werk button: B, C, A, B", [x["drive"] for x in r], [9, 10, 8, 9])
+    check("Weicht-patched geoPaint, its Lf-werk button: B, C, A, B", [x["drive"] for x in r], [9, 10, 8, 9])
     for name in ("GEOMERGE", "GEOCALC", "GEOFILE", "GEOCHART"):
         r = run(disks[name], name, ["w:4", "HOOK"], "ww-" + name.lower(), serial="4755")
-        check("Weicht's %s: its routine and answer 23 found" % name,
+        check("Weicht-patched %s: its routine and answer 23 found" % name,
               [(x["tog"] != 0, x["answer"]) for x in r], [(True, 23)])
 
 

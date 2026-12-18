@@ -321,7 +321,7 @@ DrvClasses:
 ; GuNext, Weicht's drive count before it is skipped (Count), the routine's
 ; address is kept in drvTog, and a cmp #answer / bne / jsr drvTog gives
 ; drvAnswer. A second pass when the routine was found but its caller
-; came before it (Weicht's geoWrite V2.2); what is patched does not match
+; came before it (Weicht-patched geoWrite V2.2); what is patched does not match
 ; again. Destroys A, X, Y, r4, r5.
 OvLoadScan:
         lda #1                  ; (a second pass at most)
@@ -393,10 +393,10 @@ YearPat: .byte $AD, <year, >year, $18, $69, $6C
 ; Switch: at r4 one of three forms of "the next drive after X", replaced
 ; by jsr GuNext and nops (SwPats; a 0 there matches any byte):
 ; 0. Berkeley's: inx / cpx #9 / beq +2 / ldx #8;
-; 1. Weicht's geoWrite V2.2 (4 Lfw fuer GEOS): inx / cpx #12 / bne +2 /
+; 1. Weicht-patched geoWrite V2.2 (4 Lfw fuer GEOS): inx / cpx #12 / bne +2 /
 ;    ldx #8 / lda driveType - 8,x / beq back (drives without an image
 ;    skipped);
-; 2. Weicht's other programs: inx / cpx #n / beq +4 / bcc +2 / ldx #8,
+; 2. Weicht's other patched programs: inx / cpx #n / beq +4 / bcc +2 / ldx #8,
 ;    n the last drive + 1, written there by their drive count (Count).
 ; Forms 0 and 1 after ldx zp (r4 - 2: $A6) or ldx abs (r4 - 3: $AE):
 ; drvTog = the ldx. Form 2 only 18 to 27 bytes after the count that

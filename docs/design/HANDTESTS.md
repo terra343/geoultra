@@ -32,6 +32,37 @@ automatic tests cannot do: pull a stick, or a second GEOULTRA folder):
    Settings > System > Start, Home: sd, OK, reboot fresh: the SD card's
    settings and mounts; there Home: first, OK, reboot: /USB0's again.
 
+Results (the user, 2026-12-18, Ultimate 64-II, firmware 3.15a; lists
+`GeoUltra-handtests-2026-12-18b.txt` and `-18c.txt`, kept in the user's
+Downloads). Sticks 1-3 work. 4 did not: with a folder on the SD card
+the SD's was always taken; the SD's SETTINGS.INI said `home=usb0`, and
+the start went back only for `first` (#74, fixed in two steps; checked by
+`tests/desktop/homeswu64.py` on the U64 and by the user: works). The
+hidden-file folders (#53): a, b, c, d and gush's rmdir work (y and a
+do the same with one folder: as meant). The Wheels theme works. Found
+and fixed the same day:
+- printing from the German geoWrite 2.2 with Werner Weicht's patches hung at "Drucke..."
+  with every driver (#71): the ROM's LISTEN waited on the RS-232 flags
+  the boot loader left set; English geoWrite, GU MPS, the unpatched
+  German geoWrite and geoPaint printed (list A). After the fix: no hang;
+  its NLQ quality prints past the GEOS driver to the Ultimate's own
+  printer emulation (a PNG, case swapped), Hoch through the GU driver
+  (PDF: works). The manual says so;
+- the desktop stuck dragging at 1 MHz (#72): works since;
+- two panes: the left line broken by a selection in the left pane, in
+  every theme (#73): works since;
+- geoWrite's file box: RETURN and the cursor keys; geoMerge and geoSpell
+  with drive letters (#62): work in English and German programs;
+- the MegaPatch 3 geoWrite of the apps DNP ("Disk" button): the letters
+  choose the drive (tests/drives/drvbtnu64.py; the manual says so).
+Asked for the roadmap: a new document on another drive or folder (#70),
+a right-click menu in the sidebar (#75). The full VICE regression on
+main 29e68e5 (with s1.py's expectation updated for #74, 4d8b24f): 18 of
+18 suites ok. The upgrade check with the 0.9.3 Beta 4 build (deployed
+2026-12-18 afternoon over the 0.9.2 setup): "GeoUltra was updated from
+0.9.2 to 0.9.3", the info box with 0.9.3 Beta 4, the drives all
+mounted: works.
+
 **Beta 3 (0.9.2) hand tests** (recorded 2026-12-10; the user at the
 office that day). The cartridge from `/SD/idi8b/geoultra/` (deployed
 2026-12-10, still labelled 0.9.1 until the release round). Done by
