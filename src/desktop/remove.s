@@ -1,6 +1,8 @@
-; GeoUltra Desktop: geos > GeoUltra > remove stick (overlay 2): the
-; drives written back and the session saved, then a box until the stick
-; is back (docs/design/PHASES.md, "Sticks coming and going"). Own code.
+; GeoUltra Desktop: geos > GeoUltra > remove stick (overlay 7, the
+; context menu's; overlay 2 until 2026-12-17, when overlay 2 needed the
+; room): the drives written back and the session saved, then a box
+; until the stick is back (docs/design/PHASES.md, "Sticks coming and
+; going"). Own code.
 
         .include "geos.inc"
         .include "desktop.inc"
@@ -8,7 +10,7 @@
         .import FileEngine, Dialog, work
         .export Ov_MRemove
 
-        .segment "OV2"
+        .segment "OV7"
 
 ; Ov_MRemove (geos > GeoUltra > remove stick; Bruce Thomas's question,
 ; 2026-11-29; the user's design, 2026-12-17): the session saved as with

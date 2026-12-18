@@ -18,8 +18,9 @@
         .import path, text, Into
         .export HistAdd, HistBack, HistForward
 
-HIST_BANK       = 6             ; (ovl.s: the overlays at $0000-$8FFF)
-HIST_ADDR       = $90           ; the slots' first page in the bank
+HIST_BANK       = 6             ; (ovl.s: the overlays at $0000-$9FFF)
+HIST_ADDR       = $A0           ; the slots' first page in the bank ($9000
+                                ; until 2026-12-17: overlay 10 took it)
 HIST_N          = 16            ; places kept
 HIST_MASK       = HIST_N - 1
         .assert HIST_N & HIST_MASK = 0, error, "HIST_N: a power of two"

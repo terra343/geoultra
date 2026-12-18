@@ -11,7 +11,7 @@
         .export Run, ArgR0, PutArg, Print, Say, Fail, FailPath, Decimal, num
         .import CmdCp, CmdMv, CmdRm, CmdMkdir, CmdRmdir, CmdCat, CmdMore, CmdDf
         .import CmdValidate
-        .import StartProgram, CmdMount, CmdUmount, CmdMkimg, CmdFree
+        .import StartProgram, CmdMount, CmdUmount, CmdResize, CmdMkimg, CmdFree
         .import CmdTurbo, CmdDate, CmdReboot, CmdNtp, CmdSet, CmdUnset
         .import VarSet, varName, IsNameChar, Redirect, EndRedirect, sinkPause
         .import sinkOn
@@ -30,6 +30,7 @@ END_OF_DIR      = $48
 
 str:            .res 2          ; a text being printed
 pathAt:         .res 2          ; ls: the path being looked at
+cmdPtr:         .res 2          ; Run: the command table's entry
 
         .segment "CODE"
 
@@ -62,35 +63,41 @@ Line:   jsr Parse
         bcs :+
         rts
 :
-        ldy #0                  ; the commands, one by one
-@cmd:   lda Commands,y
-        beq @unknown
-        sty cmdAt
+        lda #<Commands          ; the commands, one by one (through a
+        sta cmdPtr              ; pointer: the table is over 256 bytes
+        lda #>Commands          ; since resize, 2026-12-17)
+        sta cmdPtr+1
         lda argLo               ; word 0
         sta str
         lda argHi
         sta str+1
-        ldx #0
-@ch:    lda Commands,y
-        cmp (str,x)             ; (X = 0)
+@cmd:   ldy #0
+        lda (cmdPtr),y
+        beq @unknown
+@ch:    lda (cmdPtr),y
+        cmp (str),y
         bne @next
         cmp #0
         beq @found
         iny
-        inc str
         bne @ch
-        inc str+1
-        bne @ch
-@next:  ldy cmdAt               ; past its name and address
+@next:  ldy #$FF                ; past its name, its zero and address
 @skip:  iny
-        lda Commands-1,y
+        lda (cmdPtr),y
         bne @skip
-        iny
-        iny
-        bne @cmd
-@found: lda Commands+1,y
+        tya
+        clc
+        adc #3
+        adc cmdPtr              ; (C clear: a name is short)
+        sta cmdPtr
+        bcc @cmd
+        inc cmdPtr+1
+        bcs @cmd                ; (always: inc keeps C)
+@found: iny                     ; (Y at the name's zero)
+        lda (cmdPtr),y
         sta @go+1
-        lda Commands+2,y
+        iny
+        lda (cmdPtr),y
         sta @go+2
 @go:    jmp $FFFF
 @unknown:
@@ -174,6 +181,8 @@ Commands:
         .word CmdMount
         .byte "umount", 0
         .word CmdUmount
+        .byte "resize", 0
+        .word CmdResize
         .byte "free", 0
         .word CmdFree
         .byte "turbo", 0
@@ -294,8 +303,8 @@ CmdHelp:
 HelpAll:                        ; (lines of 52 at most: 53 wraps)
         .byte "commands: [ cat cd clear cp date df echo exit false", CR
         .byte "free help history ifconfig ls mkdir mkimg more", CR
-        .byte "mount mv ntp pwd read reboot rm rmdir set source", CR
-        .byte "test true turbo umount unset validate wget;", CR
+        .byte "mount mv ntp pwd read reboot resize rm rmdir set", CR
+        .byte "source test true turbo umount unset validate wget;", CR
         .byte "if/while/for; NAME=value, $NAME;", CR
         .byte "a program's or a script's name starts it.", CR
         .byte "help NAME: a command's use.", 0
@@ -322,6 +331,7 @@ Usage:  .byte "cat [path...]", 0
         .byte "pwd", 0
         .byte "read name...", 0
         .byte "reboot", 0
+        .byte "resize [-t tracks] /drive", 0
         .byte "rm [-fr] path...", 0
         .byte "rmdir [-f] path...", 0
         .byte "set", 0
@@ -992,7 +1002,6 @@ Dot:            .byte ".", 0
         .segment "DATA"
 
 home:           .byte "/a", 0
-cmdAt:          .byte 0
 failed:         .byte 0         ; Run: the line failed
 status:         .byte 0         ; $?: the last line's
 done:           .byte 0         ; Assign: words taken

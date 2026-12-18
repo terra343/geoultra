@@ -187,7 +187,7 @@ GeoUltra's own desktop.
   Records 1-4, the overlays, linked at the **transient area**
   `$5000-$5FFF` (4 KB): overlay 1 the file commands (`cp`, `mv`, `rm`,
   `mkdir`, `rmdir`, `cat`, `more`, `df`, `cp -r`), the system commands
-  (`mount`, `umount`, `mkimg`, `free`, `reboot`) and the history file
+  (`mount`, `umount`, `resize`, `mkimg`, `free`, `reboot`) and the history file
   (3.3 KB); overlay 2 `turbo`, `date`, `ntp` and `test`, `[`, `read`,
   `true`, `false` (2.4 KB); overlay 3 completion (0.9 KB); overlay 4
   `ifconfig` and `wget` (2.9 KB). At its start gush reads the records
@@ -295,7 +295,9 @@ GeoUltra's own desktop.
   drive refused; its current directory moves to `/` when it was on the
   drive); `mkimg [-t tracks] type path [name]` (".type" added to the
   path when missing; the disk name the file's name unless given; a DNP
-  of 16 tracks without `-t`). `help` finds its usage lines through a
+  of 16 tracks without `-t`); since 2026-12-17 `resize [-t tracks]
+  /drive` (FE_RESIZE: a DNP drive at `-t` tracks, else as small as its
+  files allow; says "/d: N tracks (64 KB each)"). `help` finds its usage lines through a
   pointer now (they no longer fit one page). `free` (the drives' REU
   banks), `turbo [-s] [step]` (both MHz tables: step 15 is 48 MHz on a
   U64 or Elite I and 64 MHz on an Elite II or C64 Ultimate, which the

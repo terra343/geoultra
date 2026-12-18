@@ -7,6 +7,18 @@ detail, the upgrade steps and the known problems. What is planned is in
 
 ## Next release (not yet released)
 
+**DNP drives**
+
+- A DNP drive's size can be changed while GeoUltra runs: the desktop's
+  context menu has **disk >** with validate, fit to files (as small as
+  its files allow) and size... (a dialog with - and +); gush has
+  `resize [-t tracks] /drive`. The drive is written back and loaded
+  again at the new size; a size that cannot be had leaves it as it was.
+- A copy onto a full DNP drive asks to make it 16 tracks larger, then
+  goes on (the desktop and gush's `cp`/`mv`).
+- The context menu's copy and move to the other pane are in a box of
+  their own, **other pane >**.
+
 **REU**
 
 - The area for programs' own REU and the print queue grows from 4 MB to

@@ -121,8 +121,8 @@ def main():
     u.write(0x849B, bytes([KEY_STUB & 0xFF, KEY_STUB >> 8]))
     time.sleep(6)
     line = lambda name: bytes(u.read(k[name], 40)).split(b"\0")[0].decode("latin1")
-    check("Info: a file on the Ultimate", line("line2"), "Kind: file on the Ultimate")
-    check("Info: its size (FE_STAT)", line("line3"), "Size: %d bytes" % size)
+    check("Info: a file on the Ultimate", line("infoLine2"), "Kind: file on the Ultimate")
+    check("Info: its size (FE_STAT)", line("infoLine3"), "Size: %d bytes" % size)
     press((220, 112), 3)                                    # OK
     sys.exit(0 if ok else 1)
 

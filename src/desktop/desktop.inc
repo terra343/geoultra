@@ -48,6 +48,7 @@ FE_MOUNTINFO    = 23
 FE_DRVSWAP      = 34            ; drive B and r0L swapped (kernal drvswap.s)
 FE_DOCFOLD      = 42            ; the document's folder for the next start (kernal docfold.s)
 FE_RMHIDDEN     = 43            ; FE_RMDIR with the Ultimate's hidden files in it (#53)
+FE_RESIZE       = 44            ; a native drive at another size (0: to fit)
 FE_MOVE         = 6
 FE_OPEN         = 13
 FE_OPENDIR      = 2
@@ -163,12 +164,24 @@ ITYPE_NONE      = $FF           ; (themedef.inc: not set)
 BIG_BANK        = 6             ; the icon view's generic icons in the REU
 BIG_PAGE        = $FE           ; (tooldraw.s puts them, iconview.s reads;
                                 ; after the icon cache, iconview.s)
-CTX_N           = 13            ; the context menu's items (ctxmenu.s):
+CTX_N           = 15            ; the context menu's items (ctxmenu.s):
                                 ; open, open in new task, copy, cut,
                                 ; paste, rename, delete,
                                 ; info, favourite, new folder, copy and move
-                                ; to the other pane, validate disk (list.s
-                                ; CtxDo)
+                                ; to the other pane (the submenu "other
+                                ; pane >"), then "disk >"'s: validate, fit
+                                ; to files, size... (list.s CtxDo)
+PANE_ITEM       = 10            ; "other pane >"'s first (copy to other)
+DISK_ITEM       = 12            ; "disk >"'s first (validate)
+APP_SPARE       = $7F40         ; GEOS leaves $7F40-$7FFF to the application
+                                ; (above the background screen, $6000-$7F3F);
+                                ; nothing else in the desktop or the kernal
+                                ; uses it (2026-12-17, overlay 7 full):
+                                ; Info's and Validate's lines (infobox.s),
+DISK_PATH       = APP_SPARE     ; and between the context menu and the
+                                ; resize (resize.s) "/x", the drive "disk
+                                ; >" is for, then a 64-byte buffer; also a
+                                ; paste's full drive (tree.s Grow)
 PANE_W          = 160           ; a pane: x 0-159 or 160-319 (panes.s,
                                 ; listin.s's letters)
 PANE_BANK       = 5             ; the other pane's state (list.s SwapPane):

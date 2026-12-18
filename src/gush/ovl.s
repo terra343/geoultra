@@ -45,6 +45,7 @@ OvlFail:
         Stub CmdDf, 1
         Stub CmdMount, 1
         Stub CmdUmount, 1
+        Stub CmdResize, 1
         Stub CmdMkimg, 1
         Stub CmdFree, 1
         Stub CmdReboot, 1

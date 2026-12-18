@@ -8,7 +8,9 @@ memory:
 1. geos > GeoUltra > validate disk (its routine, as the menu calls it)
    in /c: "validate disk", the files and blocks, "1 block freed, 0
    taken"; again: "0 blocks freed, 0 taken";
-2. the context menu's last item, validate disk, in /c: the same;
+2. the context menu's last item, "disk >": its submenu beside it, one
+   item on a D64 (validate; the resize items only on a DNP drive);
+   its validate, in /c: the same;
 3. in "/", the cursor on drive D's entry: D's error, its three lines and
    "the disk is left as it was";
 4. in "/", the cursor on drive E's entry: refused ("drive E cannot be
@@ -136,7 +138,7 @@ def main():
         return bytes(c for c in raw if c >= 0x20).decode("latin1")
 
     def lines():
-        return [text("line%d" % i) for i in range(1, 6)]
+        return [text("infoLine%d" % i) for i in range(1, 6)]
 
     def ok():
         left(*OK_XY, s=3)
@@ -179,14 +181,30 @@ def main():
               ["validate disk", files, "the BAM written anew:", "0 blocks freed, 0 taken", ""])
         ok()
 
-        # 2. the context menu's last item
+        # 2. the context menu's submenus: "other pane >" (copy, move),
+        #    then "disk >" (the last item)
         row = byte("listTop") + 3
         right(150, row)
         check("the context menu open", in_menu(), True)
-        x, y = byte("x0") + 20, byte("y0") + 1 + 12 * ITEM_H + 7
-        check("its last item: validate disk",
-              bytes(v.mem_get(k["T11"], k["T11"] + 12)), b"validate disk")
-        left(x, y, s=10)
+        x0 = byte("x0")
+        left(x0 + 20, byte("y0") + 1 + 10 * ITEM_H + 7, s=4)
+        check("other pane >: its submenu beside the menu, two items",
+              (in_menu(), byte("nItems"), byte("x0") in (x0 + 112, x0 - 112),
+               bytes(v.mem_get(k["TP"], k["TP"] + 12))),
+              (True, 2, True, b"other pane  >"))
+        right(150, row, s=4)
+        check("the right button in the submenu: both closed", in_menu(), False)
+        right(150, row)
+        check("the context menu open", in_menu(), True)
+        x, y = byte("x0") + 20, byte("y0") + 1 + 11 * ITEM_H + 7   # (disk >: item 11)
+        x0 = byte("x0")
+        check("its last item: disk >, the submenu's first: validate",
+              (bytes(v.mem_get(k["T11"], k["T11"] + 6)), bytes(v.mem_get(k["TS0"], k["TS0"] + 12))),
+              (b"disk  >", b"validate disk"))
+        left(x, y, s=4)
+        check("disk >: its submenu beside the menu, one item on a D64",
+              (in_menu(), byte("nItems"), byte("x0") in (x0 + 112, x0 - 112)), (True, 1, True))
+        left(byte("x0") + 20, byte("y0") + 1 + 7, s=10)
         check("the context menu, /c: the report", lines(),
               ["validate disk", files, "the BAM written anew:", "0 blocks freed, 0 taken", ""])
         ok()

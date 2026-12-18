@@ -301,7 +301,7 @@ the flags), and the border block's test looked at its sector.
 **The desktop (the user, 2026-12-10: "in menu and context menu"):**
 geos > GeoUltra > validate disk (the file menu is full: a 14th item
 would run off the screen) and the context menu's 13th item, validate
-disk; both call `Validate` (ctxmenu.s, overlay 7): the drive under the
+disk; both call `Validate` (infobox.s, overlay 10 since 2026-12-17; ctxmenu.s, overlay 7 before): the drive under the
 cursor when it is an entry of "/", else the drive of the folder shown,
 checked with the hourglass, the report in Info's dialog (five lines:
 the title or the file's name, the part, the error and its block, the

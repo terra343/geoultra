@@ -479,7 +479,10 @@ the folder as it is.
 
 **The right mouse button** opens a context menu at the pointer with
 open, copy, cut, paste, rename, delete, info, favourite, new folder,
-copy and move to the other pane, and validate disk.
+**other pane >** and **disk >**. An item with ">" opens a second box
+beside the menu when clicked: other pane > has copy and move to the
+other pane; disk > has validate and, on a DNP drive, fit to files and
+size... (see "Checking a disk" and "A DNP drive's size").
 Over an entry that is not selected yet, it selects that entry first. A
 click outside the menu, RUN/STOP, ESC or the right button again closes
 it. (On a 1351 the right button is the one GEOS programs do not use;
@@ -491,7 +494,7 @@ geoWrite document, **install as system font** on a font.
 ## Checking a disk
 
 **geos > GeoUltra > validate disk** checks the disk of the drive whose
-folder is shown; **validate disk** in the context menu does the same,
+folder is shown; **disk > validate** in the context menu does the same,
 or, in the list of all drives, checks the drive under the pointer.
 Every block the disk uses is followed (the same check as gush's
 `validate`); the pointer is an hourglass meanwhile. The check follows
@@ -502,6 +505,34 @@ BAM, written anew, freed or took; or, when something is wrong, the
 file, the part that is bad, what is wrong with which block and the
 block before it, and the disk is left as it was. Drive E and the
 Ultimate's own folders cannot be checked.
+
+## A DNP drive's size
+
+A drive holding a DNP image can be made larger or smaller while GeoUltra
+runs, in the context menu's **disk >** box (the drive of the folder
+shown, or in the list of all drives the drive under the pointer):
+
+- **fit to files** makes it as small as its files allow: up to the last
+  track that holds a block of a file (files are not moved, so a free
+  track before that one stays);
+- **size...** opens a dialog with the drive's tracks now and the new
+  size (tracks and KB): **-** and **+** change it by a track (2 to 255
+  tracks, 64 KB each), OK makes it, Cancel leaves the drive.
+
+The drive's changes are written back first, then the image is loaded
+again at its new size (the pointer is an hourglass meanwhile); MOUNTS.INI
+keeps the size (`,tracks=N`), and the file on the Ultimate gets it at the
+next write-back. When the REU has no room for a larger drive, a dialog
+says so and the drive stays as it was. gush's `resize` does the same
+with any size (`resize -t 40 /d`, or `resize /d` to fit; the reference
+manual), and Settings > Storage > Drives has "resize" too.
+
+When a copy, a move or a paste finds a DNP drive full, it asks "Drive D
+is full. Make it 16 tracks larger?": Yes makes it 16 tracks (1 MB)
+larger and copies the file then (asked again if it still does not fit),
+No leaves it out with "disk full". gush's `cp` and `mv` ask the same:
+"add 16 tracks to the full drive /d? (y/n/a)" (`-f`: yes without
+asking). Nothing of the file is written before the room is there.
 
 ## The menus
 
@@ -1082,7 +1113,8 @@ refuse a change that does not. Some combinations:
 
 When the drives get smaller, an image that no longer fits is not
 mounted at the start (the others are); a DNP can be made smaller with
-`geosdisk.py resize` on a PC (the tools manual). A session hibernated
+fit to files (see "A DNP drive's size") or with `geosdisk.py resize` on
+a PC (the tools manual). A session hibernated
 with other values here is kept as HIBERNAT.OLD and GeoUltra starts
 fresh, as after an upgrade.
 
