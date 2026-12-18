@@ -69,6 +69,7 @@
 ;   84 engineuu.s    FE_COPY from the Ultimate onto it: its own COPY
 ;   85 engineuu.s    such a copy under another name: through GU.TMP
 ;  164 engineult.s   FE_RMDIR on the Ultimate: the hidden files (#53)
+;  167 engineresize.s FE_RESIZE: a native drive at another size
 ; Shared: engine.inc (constants, work area, REU layout), feblock.inc,
 ; fecd.inc, fecvtout.inc, fecvtread.inc, fecvtwrite.inc, fedrive.inc,
 ; fefat.inc, fefmt.inc, fehome.inc, felong.inc, femount.inc, fepath.inc,
@@ -147,6 +148,7 @@ Funcs:  .byte 22, 3             ; FE_VERSION
         .byte 4, 6              ; FE_INSTALL (bypass.s; misc.s without it)
         .byte 150, 0            ; FE_DOCFOLD (docfold.s)
         .byte 27, 9             ; FE_RMHIDDEN (as FE_RMDIR; module 41)
+        .byte 167, 0            ; FE_RESIZE (engineresize.s)
         .assert * - Funcs = 2 * FE_COUNT, error, "engine.s: Funcs and FE_COUNT differ"
 
 ; OvFileEngine: save the caller's state, call the function (Call),
@@ -304,18 +306,18 @@ OvPwd:  lda argR0
         sta r0L
         lda argR0+1
         sta r0H
-        lda #<FE_CWD
+        lda #<FE_CWD            ; (0, as the length's low byte)
         sta r1L
+        sta r2L
         lda #>FE_CWD
         sta r1H
-        lda #<(FE_PATH_MAX + 1)
-        sta r2L
         lda #>(FE_PATH_MAX + 1)
         sta r2H
         ldy #REU_FETCH
         jsr ReuOp
         ldx #0
         rts
+        .assert <FE_CWD = 0 && <(FE_PATH_MAX + 1) = 0, error, "OvPwd: r1L and r2L from one load"
 
 ; FE_CLOSE: Y = a handle, or $FF for all of them (a program starting
 ; afresh). A stream needs nothing more: FE_WRITE leaves its file whole.

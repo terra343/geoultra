@@ -12,6 +12,7 @@
         .import FileEngine, argc, argLo, argHi
         .import ArgR0, PutArg, Print, Say, Fail, FailPath, Decimal, num
         .import CopyTree, DeleteTree, sinkOn, inHandle, ReadIn
+        .import pwdBuf, startDrive
         .export Ov_CmdCp := CmdCp
         .export Ov_CmdMv := CmdMv
         .export Ov_CmdRm := CmdRm
@@ -26,6 +27,8 @@ GetNextChar     = $C2A7         ; GEOS jump table
 FC_OVERWRITE    = 1
 FC_RAW          = 2
 FILE_EXISTS     = $40
+INSUFF_SPACE    = 3             ; (the disk driver's: the disk full)
+GROW_TRACKS     = 16            ; Grow: the step (GrowText says it)
 FE_BAD_PATH     = $49
 FE_IS_FOLDER    = $4B
 FE_CANCELLED    = $47
@@ -308,11 +311,105 @@ Copy1:  lda r0L
         lda #1
         sta overwrite
         bne @again
-@fail:  lda src
+@fail:  cpx #INSUFF_SPACE       ; the target drive full: a DNP drive
+        bne :+                  ; grown when the user says so, and tried
+        jsr Grow                ; again (nothing was written: FE_COPY
+        bcc @again              ; checks the room first)
+:       lda src
         ldy src+1
         jsr FailPath
         ldx #0                  ; (said)
 @end:   rts
+
+; Grow (Copy1, INSUFF_SPACE; the user's decision of 2026-12-17: ask,
+; then grow): the target's drive (dst's, or the current directory's for
+; a relative target) a DNP drive A-D, not gush's own, with room for
+; GROW_TRACKS more: "add 16 tracks to the full drive /d? (y/n/a)" (-f
+; or a: yes without asking). Yes: FE_RESIZE, C clear. Otherwise C set,
+; X the error to say (INSUFF_SPACE; the resize's, ERR_NO_ROOM for its
+; REU full). Uses pwdBuf (the
+; status line's: made anew each time) as FE_MOUNTINFO's buffer.
+Grow:   lda dst
+        sta r0L
+        lda dst+1
+        sta r0H
+        ldy #0
+        lda (r0),y
+        cmp #'/'
+        beq @abs
+        lda #<pwdBuf            ; relative: the current directory's drive
+        sta r0L
+        lda #>pwdBuf
+        sta r0H
+        lda #FE_PWD
+        jsr FileEngine
+        txa
+        bne @no
+        tay                     ; (Y = 0)
+@abs:   iny
+        lda (r0),y              ; "/d", "/d/..."
+        sta growPath + 1
+        ora #$20
+        sec
+        sbc #'a'
+        cmp #4
+        bcs @no
+        adc #8                  ; (C clear)
+        cmp startDrive
+        beq @no
+        iny
+        lda (r0),y
+        beq :+
+        cmp #'/'
+        bne @no
+:       jsr GrowR0
+        lda #<pwdBuf
+        sta r1L
+        lda #>pwdBuf
+        sta r1H
+        lda #FE_MOUNTINFO
+        jsr FileEngine
+        txa
+        bne @no
+        lda r2L
+        cmp #DRV_NATIVE
+        bne @no
+        lda r3L                 ; (at most 255 tracks)
+        cmp #256 - GROW_TRACKS
+        bcs @no
+        adc #GROW_TRACKS
+        sta growTo
+        lda #<growPath
+        sta askName
+        lda #>growPath
+        sta askName+1
+        lda #<GrowText
+        ldy #>GrowText
+        jsr AskPath
+        lda src                 ; (askName: Copy1's question's again)
+        sta askName
+        lda src+1
+        sta askName+1
+        bcs @no
+        jsr GrowR0
+        lda growTo
+        sta r2L
+        lda #FE_RESIZE
+        jsr FileEngine
+        cpx #INSUFF_SPACE       ; (the resize's: no room in the REU, not
+        bne @done               ; on the disk)
+        ldx #ERR_NO_ROOM
+@done:  cpx #1                  ; (C clear for 0)
+        rts
+@no:    ldx #INSUFF_SPACE
+        bne @done               ; (always)
+
+; GrowR0: r0 = growPath.
+GrowR0: lda #<growPath
+        sta r0L
+        lda #>growPath
+        sta r0H
+        rts
 
 ; Progress (the engine's progress routine, r4 = blocks done): from
 ; PROGRESS_FROM blocks on, the count on its line; RUN/STOP stops (C set).
@@ -691,6 +788,12 @@ Gush:           .byte "gush: ", 0
 Colon:          .byte ": ", 0
 YesNo:          .byte "? (y/n/a) ", 0
 Overwrite:      .byte "overwrite ", 0
+
+        .segment "DATA"         ; (the core's: overlay 1 is full)
+GrowText:       .byte "add 16 tracks to the full drive ", 0
+growPath:       .byte "/?", 0   ; Grow: the full drive
+growTo:         .byte 0
+        .segment "OV1"
 Remove:         .byte "remove ", 0
 Hidden:         .byte "delete the hidden files in ", 0
 Usage2:         .byte "gush: a source and a target, please", 0

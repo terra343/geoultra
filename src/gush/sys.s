@@ -1,14 +1,15 @@
 ; gush: system commands (docs/design/GUSH.md): mount, umount,
-; mkimg, free, reboot. Own code.
+; resize, mkimg, free, reboot. Own code.
 
         .include "geos.inc"
         .include "gush.inc"
 
         .import FileEngine, Status, pwdBuf, startDrive, argc
         .import ArgR0, Print, Say, Fail, Decimal, num, HistSave
-        .import Options, firstArg, tracks
+        .import Options, firstArg, tracks, ConPut
         .export Ov_CmdMount := CmdMount
         .export Ov_CmdUmount := CmdUmount
+        .export Ov_CmdResize := CmdResize
         .export Ov_CmdMkimg := CmdMkimg
         .export Ov_CmdFree := CmdFree
         .export Ov_CmdReboot := CmdReboot
@@ -138,6 +139,56 @@ Away:   lda #<pwdBuf
         lda #FE_CD
         jsr FileEngine
 @show:  jmp Status
+
+; resize [-t tracks] /drive: a DNP drive's image at another size (-t:
+; its tracks, 2-255; else as few as its files need, FE_RESIZE with 0);
+; its changes written back first. Says "/d: N tracks (64 KB each)".
+CmdResize:
+        jsr Options
+        bcs @end
+        lda argc                ; one word after the options
+        sec
+        sbc firstArg
+        cmp #1
+        beq :+
+        jmp Words
+:       ldx firstArg
+        jsr Drive
+        bcs @end
+        ldx firstArg
+        jsr ArgR0
+        lda tracks
+        sta r2L
+        lda #FE_RESIZE
+        jsr FileEngine
+        txa
+        bne @fail
+        lda r3L                 ; "/d: N tracks (64 KB each)"
+        pha
+        lda drive
+        clc
+        adc #'a'
+        sta name+1
+        lda #<name
+        ldy #>name
+        jsr Print
+        lda #':'
+        jsr ConPut
+        lda #' '
+        jsr ConPut
+        pla
+        ldx #1
+        jsr Number
+        lda #<TracksText
+        ldy #>TracksText
+        jsr Say
+        jmp Away                ; (the drive at its root again)
+@fail:  cpx #INSUFF_SPACE       ; (not the disk: the REU)
+        bne :+
+        ldx #ERR_NO_ROOM
+:       ldy firstArg
+        jmp Fail
+@end:   rts
 
 ; List: "/a  1581  path" for each drive that holds an image.
 List:   lda #0
@@ -440,6 +491,8 @@ Number: sta num
 
 BanksOf:.byte 3, 6, 13, 0       ; 1541, 1571, 1581; native: its tracks
 Banks:  .byte " banks (64 KB each)", 0
+TracksText:
+        .byte " tracks (64 KB each)", 0
 Drives: .byte "drives: ", 0
 Of:     .byte " of 157 banks used, ", 0
 FreeText:.byte " free", 0

@@ -154,7 +154,7 @@ their number; `exit N` ends it with status N.
 | --- | --- |
 | `ls [-l] [path...]` | list; `-l` with type, size, date and the short name |
 | `cd [path]`, `cd -`, `pwd` | change / show the current folder; `cd -` goes back to the previous one (kept in `OLDPWD`) |
-| `cp [-frR] source... target` | copy; asks before overwriting unless `-f`; `-r` folders; `-R` raw (no CVT) |
+| `cp [-frR] source... target` | copy; asks before overwriting unless `-f`; `-r` folders; `-R` raw (no CVT); a full DNP drive: asks to add 16 tracks (`-f`: adds them) |
 | `mv [-fR] source... target` | move or rename |
 | `rm [-fr] path...` | delete (asks unless `-f`); `-r` a folder with everything in it, hidden files on the stick included |
 | `mkdir [-p] [-t tracks] path...`, `rmdir [-f] path...` | folders (`-p`: the folders above made too, and no error when it is there already; `-t`: a 1581 partition's size; `rmdir` asks before it deletes a folder's hidden files on the Ultimate, `-f` without asking) |
@@ -162,6 +162,7 @@ their number; `exit N` ends it with status N.
 | `df [path]` | free and total space |
 | `validate [path]` | check the disk of a drive and make its BAM anew (below) |
 | `mount`, `mount image /drive`, `umount /drive` | the drives' images; mount or unmount one |
+| `resize [-t tracks] /drive` | a DNP drive's size: `-t` its tracks (2-255, 64 KB each), else as small as its files allow; its changes are written back first |
 | `mkimg [-t tracks] type path [name]` | a new empty `d64`, `d71`, `d81` or `dnp` image |
 | `free` | the REU's use |
 | `turbo [-s] [step]` | the speed (0-15); `-s` saves it |

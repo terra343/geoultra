@@ -189,6 +189,7 @@ image on the Ultimate can be entered like a folder
 | 41 | `FE_INSTALL` | r0L = 1 on, 0 off, $FF asked | install mode until the next fresh start: 1541 and 1571 images shown as disk drives to a program's install check, the bypass on; r0L = $80 on, 0 off (not in builds without the bypass module) |
 | 42 | `FE_DOCFOLD` | r0L = 1, or 0 | the current folder made current again after the next program is loaded from another folder of the same drive (a document's folder); its own folder is searched after the folders above for the files it looks for (0: nothing waits) |
 | 43 | `FE_RMHIDDEN` | r0 = path of a folder | as `FE_RMDIR`; on the Ultimate its hidden entries (names starting with ".", hidden folders with everything in them) deleted first; ask the user before calling it |
+| 44 | `FE_RESIZE` | r0 = a drive holding a DNP image, r2L = its new tracks (2-255; 0: as few as its files need) | its changes written back, the image loaded again at that size (long names setting kept); r3L = its tracks now; a refused size (`FE_NOT_SUPPORTED`, `INSUFF_SPACE`: no room in the REU) leaves the drive as it was |
 
 Flags for `FE_COPY` and `FE_MOVE`: overwrite (else `FILE_EXISTS`), raw
 (no CVT conversion), and a progress routine in r3, called after every

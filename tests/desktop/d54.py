@@ -150,7 +150,7 @@ def main():
         settle(1)
         call(k["Info"], s=5)
         g.png("desktop-d54-info")
-        line = bytes(v.mem_get(k["line1"], k["line1"] + 20)).split(b"\0")[0]
+        line = bytes(v.mem_get(k["infoLine1"], k["infoLine1"] + 20)).split(b"\0")[0]
         check("its info: the name (FE_STAT found it)", b"A/B" in line, True)
         press(220, 112, s=3)                                # (the dialog's OK)
         g.keys([KEY_HOME] + [KEY_DOWN] * at + [DEL], settle=1)
