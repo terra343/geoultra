@@ -63,6 +63,18 @@ What was checked in VICE and on the Ultimate, and the applications tried (moved 
 
 ## Verified on hardware
 
+**A fresh install's refusal note (2026-12-19, Ultimate 64-II, firmware
+3.15a; #85, Werner Weicht's report on an Ultimate II+):**
+tests/desktop/freshu64.py plants bytes in REU bank 17 at
+SERIALS_REFUSED, moves every GEOULTRA folder aside (USB0 and SD) and
+starts a cartridge from the stick's root. Beta 4: the bytes survive the
+cold start under the "No GEOULTRA folder found" box, and after Yes the
+desktop asks "<garbage> refused to run" (refCls = the planted bytes,
+Werner's box). The fix (efb0ebd, in the Beta 4a build): the note is
+zero under the box, and after Yes the desktop starts without a box. The
+user's folders were put back. (VICE cannot show it: its REU starts
+zeroed. The test's DMA stubs map I/O in: GEOS runs with $01 = $30.)
+
 **The REU reorganisation (2026-12-16, Ultimate 64-II, firmware 3.15a;
 the user's decisions of 2026-12-13):** tests/kernal/lendu64.py: DeskPack's
 Icon Editor started from a test copy on drive C (FE_SELECT, GetFile)
