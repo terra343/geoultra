@@ -584,3 +584,23 @@ usb1, sd; either case) goes back to the folder last used on that drive
 REU bank 1 after the history, a page per drive). Tests g21.py, gu64.py
 (`usb0:`).
 
+## Ideas from geoShell (2026-12-18)
+
+Bruce Thomas pointed to Maurice Randall's geoShell 2.2 (1992-2000,
+"All Rights Reserved": ideas only, never its code, tables or texts; a
+credit comment where behaviour follows it). Compared from its manuals
+(build/geoshell-compare.md, not kept in the repository). geoShell
+replaces the deskTop and comes back after every program; its startup
+file has boot-only and every-time parts, and a key held at the start
+picks or skips it; single-key menus. gush has more of a scripting
+language (variables, conditions, loops). Taken on the roadmap (the
+user's choice, 2026-12-18):
+
+1. Return to gush: with `start=gush`, EnterDeskTop starts gush again
+   instead of the desktop (today `start=gush` counts only at the cold
+   start, init.s); gushrc with a first-start part, and a key held at
+   the start that skips it (and Settings > Start's auto-exec list).
+2. `alias`, function keys bound to commands, a one-key read.
+3. A document's name starts its program (FE_RUNDOC); `info FILE`.
+4. Viewers (cat and more for geoWrite documents and text scraps), `lp`,
+   ls filters by type and date, `cp -u`.
