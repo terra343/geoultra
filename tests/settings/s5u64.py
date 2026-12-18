@@ -225,11 +225,10 @@ def main():
               u.fe(FE_MOUNT, s0="/d", s1=UDIR + "/gus5.dnp", timeout=120)[0], 0)
         u.write(s["curOvl"], b"\xff")
         goto(press, lambda a: u.read(a, 1)[0], s, PAGE_DRIVES, t=8)   # the page anew
-        for _ in range(4):
-            press(TUP_X + 7, row(3) + LINE2 - 5, t=3)
-        shot("tracks")
-        press(RESIZE_X + 10, row(3) + LINE2 - 5, t=20)
-        check("tracks [+] x 4, resize: 12 tracks", info()[2], 12)
+        press(TUP_X + 7, row(3) + LINE2 - 5, t=3)      # one track: 9 fits beside
+        shot("tracks")                                 # the user's own drives
+        press(RESIZE_X + 10, row(3) + LINE2 - 5, t=20) # (7.3 MB for all drives)
+        check("tracks [+], resize: 9 tracks", info()[2], 9)
     finally:
         try:
             u.fe(FE_UMOUNT, s0="/d", timeout=120)

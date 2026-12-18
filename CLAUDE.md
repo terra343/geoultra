@@ -229,8 +229,8 @@ the current one: update them when the spectrum changes.
 Gotcha skills (`.claude/skills/geoultra-*`): this project's recurring
 bug patterns, each with symptom, cause, rule, how to check, source. A
 fix whose cause fits a skill gets a line there in the same commit.
-Planned next: geoultra-overlays, geoultra-vice-tests,
-geoultra-rom-and-hardware.
+Skills so far: geoultra-memory-reuse, geoultra-overlays,
+geoultra-vice-tests, geoultra-rom-and-hardware (2026-12-18).
 Also planned (the user, 2026-12-18, after Bart van Leeuwen's
 suggestions): a `doc-sync` agent (middle tier; written 2026-12-18): for a commit range, every
 place that refers to the changed files and routines (build/xref.txt,

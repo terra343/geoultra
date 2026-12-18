@@ -229,8 +229,8 @@ SETTINGS.INI's text first.
 
 - `src/settings/`: a VLIR application like the desktop: record 0 the
   core at `$0400` (the frame, the page list, the buttons, the INI text
-  in memory, the drawing in the theme's colours), one overlay per page
-  at `$5000-$5FFF` (records 1-6), loaded once into the application's
+  in memory, the drawing in the theme's colours), the pages in overlays
+  at `$5000-$5FFF` (records 1-8, some holding several pages), loaded once into the application's
   REU bank 7 by `src/inc/ovlcore.inc` (as gush; drive E's programs
   each rebuild their REU state when started). `$6000-$7F3F` is GEOS's
   background screen (used for menus and dialogs).

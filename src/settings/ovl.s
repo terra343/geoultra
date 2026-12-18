@@ -1,8 +1,7 @@
 ; GeoUltra Settings: overlays (docs/design/SETTINGS.md, "Structure"). The
 ; application is a VLIR file: record 0 the core at $0400-$4FFF, records
-; 1 to OVL_N one page each at TRANS ($5000-$5FFF): 1 the Desktop page
-; (pdesk.s) and the Printing page (pprint.s), 2 the Pointer page (pptr.s), 3 the System page (psys.s), 4 the Time page (ptime.s), 5 the Theme page (ptheme.s);
-; the other pages follow in their steps. The loader and
+; 1 to OVL_N (8) at TRANS ($5000-$5FFF), one or more pages each (the
+; stubs below name them). The loader and
 ; OvlGo are ovlcore.inc (shared with gush and the desktop); this file
 ; names the bank and the stubs. Own code.
 

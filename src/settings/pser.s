@@ -2,7 +2,8 @@
 ; ovl.s; docs/design/DESIGN.md "Serial number", the user's decisions of
 ; 2026-11-19: the full design, a tenth page). The serial number GeoUltra
 ; gives (SETTINGS.INI [system] serial=: none the user's own GEOS boot
-; disk, found on the drives at the start; four hex digits a fixed one;
+; disk, found on the drives at the start; four hex digits a fixed one,
+; also stored by a click on "boot disk" from the boot disk mounted, #78;
 ; GeoUltra's own number, SERIAL, for "GeoUltra") and the one in use now
 ; (GetSerialNumber);
 ; the bypass ([system] protection=bypass; switching it on shows the

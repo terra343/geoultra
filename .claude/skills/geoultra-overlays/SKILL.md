@@ -1,0 +1,80 @@
+---
+name: geoultra-overlays
+description: GeoUltra's known overlay pitfalls - kernal overlay modules (OvlCall, the $9D80 slot, module numbers) and the $5000 overlays of the desktop, Settings and gush (ovlcore.inc, ovl.s stubs). Load before adding or moving a routine between core and overlay, calling a stub, adding BSS or tables to an overlay, or changing a module, and in every code sweep.
+---
+
+# Overlays: known patterns
+
+Two systems. Kernal modules: `src/kernal/overlay.s`, OVL_SIZE $1F0 bytes in the slot
+$9D80, from REU $020000, `jsr OvlCall / .byte module, entry`. Application overlays:
+`src/inc/ovlcore.inc`, records 1-n at TRANS ($5000, $1000 bytes), stubs in `src/*/ovl.s`.
+
+## Calling another overlay's stub from an overlay
+- Symptom: crash or wild jump after the call; the return lands in other code.
+- Cause: the stub fetches its overlay over the running one; the return
+  address then points into the new overlay's bytes.
+- Rule: an application overlay calls only the core and its own stubs. Core
+  code that an overlay calls must not call an overlay. A routine that may fetch
+  another overlay is the last call (`jmp`), never one to return from:
+  actions.s ends with `jmp Reread` (Reread can fetch OV6 SortList).
+- Check: grep each new `jsr` target in `build/xref.txt`: core or same overlay.
+- Source: ovlcore.inc header, src/desktop/CLAUDE.md, 7973127.
+
+## An overlay's DATA and tables are rebuilt on each fetch
+- Symptom: a value set on the last visit is back at its start value.
+- Cause: the overlay is read again from the REU; DATA and BSS inside it are
+  scratch. Same for a kernal module's variables.
+- Rule: lasting variables go in the core's BSS. A table handed to choice.s or
+  widgets.s is read only while that overlay is loaded (Settings).
+- Source: ovlcore.inc, src/settings/CLAUDE.md, overlay.s header.
+
+## A kernal module that calls another module loses its own values
+- Symptom: after a nested module call a parameter or pointer is gone.
+- Case: sweep 2026-12-10 (5) (test d53): a palette call from module 96
+  refetched the module and lost target and base.
+- Rule: OvlCall fetches the previous module back, so code stays, but the
+  module's own bytes (variables too) are fetched anew: keep values that must
+  survive a nested call outside the module (resident BSS, $9F70-$9FFF
+  scratch, the stack). A stub is always its own `jsr`, never inline in a
+  routine's middle (OvlCall would return from the whole routine).
+- Source: overlay.s header; sweeps 2026-10-30, 2026-12-10.
+
+## The overlay slot is not a home for data or vectors
+- Symptom: a callback, a string or a vector reads another module's bytes.
+- Case: the overlay slot used as EnterDeskTop's name string (sweep
+  2026-11-06 (2), fixed in its own commit).
+- Rule: no vector into the slot; no string or buffer that must outlive the call
+  lives in the slot or in a module; keep it resident.
+
+## OvlInit must be the first thing at start
+- Symptom: overlays do not load (stubs are no-ops via OvlFail), or load from the
+  wrong file after a `cd` or drive change.
+- Cause: OvlInit reads the records from the application's own directory entry,
+  which is still in dirEntryBuf only right after GetFile/FE_RUNSYS. It then keeps
+  them in the application's REU bank.
+- Rule: nothing before OvlInit touches dirEntryBuf or the disk; boot-only code
+  (desktop `Ov_Boot` in OV5) must not be called again later.
+- Source: ovlcore.inc header; src/desktop/CLAUDE.md.
+
+## Full segments
+- Symptom: link error (segment overflow) or `.assert` in ovl.s ($9000 limit);
+  or a build with 0 bytes left that cannot take the next fix.
+- Cases: desktop core 0 bytes (sweep 2026-11-13), overlay 3 full with the
+  font code (2026-11-19), resident kernal KLO 2 / KIO 1 / KHI 4 (2026-11-25),
+  modules 0, 22, 102 without room (dispatcher 8 bytes left, 2026-11-05).
+  Room made by moving routines out: 701f096 (Derive), 01feb0c, 01e123c.
+- Rule: read `build/<app>/*.map` before adding code; the free-bytes tables in
+  the module CLAUDE.md files go stale. Say in the commit what moved out. A new
+  kernal module goes into the module table of docs/reference/ARCHITECTURE.md in
+  the same commit (the table lagged at 80, then 150: sweeps 2026-11-25, 2026-12-16).
+- Check: `make xref`, then grep the segment; the module's number is not used
+  twice (modules from 128 are in REU bank 3; $FF is NO_MODULE).
+
+## Nested overlay calls and stack
+- Symptom: stack runs over in deep paths (nested folder copy, application start).
+- Rule: each nested call takes a frame; an application start uses about 104
+  bytes. Sweep 2026-11-05: 164 bytes left with `cp -r` five folders deep.
+
+## Couplings through link order
+- Case: InitTextPrompt's code in module 100 after dialog.s (sweep 2026-11-25).
+- Rule: comment both ends of any dependence on link order or module position.

@@ -1,0 +1,80 @@
+---
+name: geoultra-vice-tests
+description: GeoUltra's known test-harness pitfalls - VICE and U64 tests in tests/ and tools/dev/harness/, tests/gush/gushvice.py, label clashes between overlays, click coordinates, fixed waits, flaky tests, build stamps. Load before writing or changing a test, when a test fails once but passes alone, and in every code sweep.
+---
+
+# VICE and U64 tests: known patterns
+
+## Overlay labels clash (same address, several names)
+- Symptom: a test reads or writes the wrong variable; value from another module.
+- Cause: overlay labels all lie in $5000-$5FFF; a `.lbl` holds several with one name.
+- Rule: read labels with `out.setdefault(...)` (first one wins) or check the
+  file; core labels are safe. Gush helper took the last of two `lineLen` (the
+  module's over the editor's): sweep 2026-11-06 (3).
+- Source: src/settings/CLAUDE.md; sweep 2026-11-06.
+
+## Coordinates and constants out of sync with the source
+- Symptom: a test that passed yesterday clicks the wrong thing or counts wrong.
+- Cases: pages.py TABS and button positions after pages moved (Settings groups);
+  d12 clicked paste after "open in new task" joined the menu (89f7376); d3, g20,
+  sysfont after drive E grew (4e7b602); e1 had FE_COUNT as a fixed 40 (6223752);
+  d23, d31, tasku64 had the REU layout hard-coded (7706775); gu64 shadowed its
+  own `out()` helper (e407580, ae5e73d).
+- Rule: read numbers from `engine.inc`, `reumap.inc`, labels (`tabX`, BtnDefs)
+  instead of writing them; change source and test in one commit.
+- Check: grep the test for bare numbers that appear in a source table.
+
+## A check late in a test disturbs state, or never runs
+- Symptom: later checks fail only in one order; a question or dialog left open.
+- Cases: g25 left rm's question open; d52 read one byte too many (sweep
+  2026-12-10 (8)); an early `return` before the last checks.
+- Rule: a check must not change selection, path, view, sort, pane, INI keys, or
+  restore them; or it goes last. Add a case to the nearest test of its area.
+- Source: src/desktop/CLAUDE.md "Tests".
+
+## Fixed pauses instead of waiting for the state
+- Symptom: fails 1 run in 5-7, or only under load or in the full regression;
+  passes alone.
+- Cases: d9 (1 in 7, `settle()` lets VICE run, 4ccb04c); tobasic (CPU port still 7
+  after a fixed 4 s, d2fff51); d16 (fixed 5 s for the desktop, sweep 2026-11-15
+  (6), 064f694); g18 (#40, 601918e); GetString's RETURN cut short and presses
+  before MainLoop took them (#37, #38, 536a6d7).
+- Rule: poll a condition (`Gush.until`, wait for keyVector to return, wait for the
+  prompt) with a long upper limit and a message; no `sleep`; the VICE must keep
+  running while waiting.
+- Check: grep new tests for `sleep(` and for fixed run-cycle counts.
+
+## A hook set at an arbitrary PC
+- Symptom: a call hangs or crashes depending on where VICE stopped; differs per build.
+- Case: y2k test set the PC where geoPublish stopped; a stop in an IRQ or ROM
+  routine broke it (23ca832, "the y2k flakiness of the regressions").
+- Rule: make calls as a program does: put the stub in appMain ($849B, stub at
+  KEY_STUB $C0A0), let MainLoop run it, restore appMain. A stub in low memory can
+  be overwritten by the program's own start (d16).
+
+## Builds differ by their stamp; stale outputs
+- Symptom: the failure depends on the build; "worked at the previous commit".
+- Cause: BUILD_ID (Makefile, time mod 65536) is in the kernal and in the
+  hibernation file; layout shifts with it. 30a74a4: the info splash had no
+  dependency on VERSION_* and shipped an older version.
+- Rule: to compare, build the previous commit in a git worktree and run the same
+  test (as DESIGN.md's note on two U64 failures, 543f209). Any generated file
+  needs its inputs in the Makefile.
+
+## Tests that run an older build
+- Cases: e3u64, e4u64, mntu64 booted whatever cartridge the U64's flash held
+  (sweep 2026-11-14 (3)); gu64 fetched the image while a write-back was pending
+  and ran an old gush (sweep 2026-11-05 (4)).
+- Rule: the test sets up the cartridge or image it tests, or stops.
+
+## Suites and regressions
+- A new test belongs in its Makefile suite: six desktop tests were not in
+  `test-desktop` (sweep 2026-11-25 (5)); 53134f3 added two to test-desktop-u64.
+- `make regression` rebuilds: do not edit src/ while it runs (work in a scratch copy).
+- A U64 test: ask the user, never `timeout` it, check MOUNTS.INI first
+  (geoultra-rom-and-hardware).
+- VICE has no UCI: nothing is read or written there (Settings `noFile`, INI
+  text empty); anything with files on the stick needs the U64 tests.
+- A started program loads over a result area: drvlettersu64 read FE_TASK's X
+  from a place the program overwrote (sweep 2026-12-16 (7)); read results before
+  handing control on, or from a safe area.

@@ -1,0 +1,82 @@
+---
+name: geoultra-rom-and-hardware
+description: GeoUltra's known cartridge, ROM and Ultimate-hardware pitfalls - Megabyter banking, REU DMA, the kernal ROM window, UCI status and open files, $01 and interrupt state, 1 MHz and jiffy timing, firmware quirks, U64 vs VICE differences, C128 with U2+, SETTINGS.INI/MOUNTS.INI on the stick. Load before touching the boot ROM, drivers, file engine, timing code or any U64 test, and in every code sweep.
+---
+
+# ROM, cartridge and hardware: known patterns
+
+## The REU trigger write clobbers $FF00
+- Symptom: wild code in the desktop; a damaged toolbar; input driver misbehaves.
+- Case: the boot ROM did `sta REU_TRIGGER` with A = $30 (RAM_ALL), so every image
+  loaded after the input driver put $30 into $FF00 (driver at $FE80-). Found by a
+  VICE store watch. Fix: `lda REU_TRIGGER / sta REU_TRIGGER`, as hibernate.s.
+- Rule: a DMA trigger at $FF00 must write back the byte it read.
+- Source: 7475801.
+
+## Megabyter banking and DMA from ROM
+- Rule: I/O visible in $01 before writing $DE00 (bank) or $DE02 ($02 = off).
+  REU registers are I/O, so images over $D000 are fetched with `$01 = $30` and
+  the $FF00 trigger. At most 1 MiB. Stash ROM banks to REU $020000 first.
+- Source: ARCHITECTURE.md "Cartridges"; VERIFIED.md (DMA from the ROM window passes).
+
+## KERNAL ROM over $E000 on the block path
+- Symptom: GEOS 2.0 deskTop on a 1581 ran the ROM's "BYTES FREE" text, stack overran.
+- Cause: applications call ReadBlock between InitForIO and DoneWithIO, which leaves
+  the KERNAL ROM visible; driver data above $D000 is then ROM.
+- Rule: no kernal code or data above $D000 on the block path, or $01 = $35
+  around it and the caller's value given back.
+- Source: 5a66c1c; ARCHITECTURE.md "The KERNAL ROM window"; desktop81.py.
+
+## UCI and engine status ignored, files left open
+- Symptom: silent data loss; the one open file blocks the next call.
+- Cases: write-back cleared its change map after failed SEEK/SAVE_REU (sweep
+  2026-10-30); fontact.s ignored FE_UMOUNT's error and said "Done" (2026-11-19);
+  FE_PDFCOL left the PDF open when SEEK failed (f6545c7); UciData copied any
+  reply in full over the mount table (2026-10-30); FE_RENAME built a command
+  before checking length (2026-11-05).
+- Rule: every UCI status and X error checked or ignored with a comment; every
+  open closed on every path, error paths first; bound copies by the buffer.
+
+## The firmware does not do what the name says
+- Case: COPY (3.15a) writes the name up to the last "." and then the extension
+  at most 3 characters in lower case: MANDEL01.UPIC became MANDEL01.upi (#22,
+  a107d5b); fixed through GU.TMP.
+- Rule: check the firmware source (GideonZ/1541ultimate) before relying on a command.
+
+## $01 and interrupt state
+- Rule: `sei` ends with `plp` (or a deliberate `cli`); a changed $01 is given back
+  on every path, also errors. Reading the keyboard matrix needs I/O visible
+  (the desktop's clicks failed once, sweep 2026-11-06 (2)).
+- Check: grep `sei`/`php` and `sta $01` in the changed files; follow each error exit.
+
+## Time in jiffies, not cycles; 1 MHz
+- Symptom: works on the U64, fails on a U2+ at 1 MHz or in a long step.
+- Cases: double click at 1 MHz (#7, fadfcc5); a click redrew the whole list (#12);
+  filebox.s Hold waited for an exact frame with `cmp frameCount / bne`: a step
+  longer than the delay waited a whole counter wrap, 5 s (sweep 2026-12-16 (1));
+  a release held back at most 60 interrupts (#72).
+- Rule: timeouts counted in frames, compared with `>=` on a difference, never `==`.
+
+## Only fails on the real machine
+- Cases: GEOS 2.0 boots from 1541 images fail with the JiffyDOS ROM and Extra
+  RAM (use stock ROM or D81); the Ultimate's printer needs the SoftIEC drive
+  on (aed667a); C128 with U2+, firmware 3.15a: REU DMA flips single bits, boot
+  hangs (GideonZ/1541ultimate #1164); on the C128 DMA reaches bank 0 only.
+- Rule: a VICE pass is not a U64 pass. Ask the user before any U64 or U2+ run; never `timeout` it.
+
+## The user's stick: INI files and test images
+- Cases: a SETTINGS.INI line of 256+ bytes hung the cold start (#41, autoexec.s,
+  sweep 2026-12-10 (1)); a PC's LF endings garbled pser.s (2026-11-20 (2));
+  NTP reads only the first 511 bytes (2026-11-13 (2)); d8u64 refused a user's INI.
+- Cases: e3u64/e4u64 wrote into the user's samples D81 on A (d6a9dde); gu64 with
+  another image on A (67141e4); deploy replaced mounted images under a running
+  session (sweep 2026-11-25 (7)).
+- Rule: parsers handle any line length, CR/LF/CRLF, a missing final newline.
+  Tests write only on copies in /USB0/GEOULTRA/test and call
+  `require_test_drives`; deploy only while GeoUltra is not running.
+
+## REU layout moves
+- Case: legacy area from bank 160 (192-255 until 2026-12-13); hard-coded banks
+  in tests broke (7706775); a new build's BUILD_ID makes HIBERNAT.OLD (#24).
+- Rule: use `src/inc/reumap.inc`; one image mounted twice gives two REU copies
+  that overwrite each other (FE_MOUNT, sweep 2026-11-14).

@@ -32,7 +32,7 @@ Free bytes (build/desktop/desktop.map, 2026-12-18; recheck after every build bef
 
 ## List and views
 - list.s (core) reads a folder through FE_OPENDIR/FE_READDIR into the REU entry table (bank ENTRY_BANK, or ENTRY_BANK2 for the other pane), `Fetch` gets an entry; listin.s (OV8) handles mouse and keys. An entry is opened by setting `openReq`; the core's Press/Key open it after the overlay call.
-- `viewMode`: VIEW_LIST 0, VIEW_ICONS 1, VIEW_DETAILED 2; one setting for both panes. A change must redraw both (`DrawOther`, #77). Two panes force the list view and restore the earlier view afterwards (`viewSave`, `titleSave`).
+- `viewMode`: VIEW_LIST 0, VIEW_ICONS 1, VIEW_DETAILED 2; one setting for both panes. A change must redraw both (`DrawOther`, #77). Switching two panes on sets the list view (the view menu still offers list or icons then) and switching off restores the earlier view (`viewSave`, `titleSave`).
 - `Derive` (theme.s, OV1) computes the geometry from the theme (sidebar, row height, `rows`, edges); in the icon view `IconLayout` (iconview.s) sets `rows` and `step`. `IconLayout` keeps `gridMargin`; `SetGeom` sets `gridCard` per pane (#77). Cells are CELL_W x CELL_H; icons are cached in REU bank 6 from $A000.
 
 ## Two panes (panes.s)
