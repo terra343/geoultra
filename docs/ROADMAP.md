@@ -145,10 +145,10 @@ After 1.0:
 - PostScript printing from geoPublish
 - Text and PostScript files that keep a GEOS header link (Wrong Is Write's output) copied to the Ultimate as plain files, and a way to make such a file plain on its drive
 - GeoUltra Companion on the PC: one program with a window for upgrading (a new version copied to the stick, the old one kept), prints (GEOULTRA/print fetched, PostScript to PDF, printed on the PC) and the PC tools (geoWrite, geoPaint, disk images, fonts); design in [COMPANION.md](design/COMPANION.md)
-- gush, ideas from Maurice Randall's geoShell (suggested by Bruce Thomas; ideas only, no code): with start=gush a program that ends returns to gush instead of the desktop; gushrc with a first-start part and a key that skips it at the start
-- gush: alias, function keys bound to commands, a one-key read for menu scripts
-- gush: a document's name starts its program with it; `info FILE` shows the GEOS header
-- gush: viewers for geoWrite documents and text scraps (cat, more), `lp` to print a document or a command's output, ls filters by type and date, `cp -u`
+- gush, ideas from Maurice Randall's geoShell (suggested by Bruce Thomas; ideas only, no code): with start=gush a program that ends returns to gush instead of the desktop; gushrc with a first-start part and a key that skips it at the start ([#81](https://github.com/xahmol/geoultra/issues/81))
+- gush: alias, function keys bound to commands, a one-key read for menu scripts ([#82](https://github.com/xahmol/geoultra/issues/82))
+- gush: a document's name starts its program with it; `info FILE` shows the GEOS header ([#83](https://github.com/xahmol/geoultra/issues/83))
+- gush: viewers for geoWrite documents and text scraps (cat, more), `lp` to print a document or a command's output, ls filters by type and date, `cp -u` ([#84](https://github.com/xahmol/geoultra/issues/84))
 - A right-click menu in the desktop's sidebar, by place: a favourite (remove, order, open in the other pane), a recent document (remove, clear, go to its folder), a drive (info, write back, validate, resize, unmount, mount here), an Ultimate root (info, remove stick, make it the home device) ([#75](https://github.com/xahmol/geoultra/issues/75)) Designed 2026-12-18 (docs/design/DESKTOP.md): the error texts move to the REU first, for room.
 - A new document on another drive or folder: the name box of a program's "Create" (geoWrite, geoPaint ...) with drive letters and a folder choice, as the file boxes have them ([#70](https://github.com/xahmol/geoultra/issues/70))
 - The mouse wheel: the Ultimate's "Mouse + Wheel" mode (MicroMys pulses on control port 1, firmware 3.15a) read by the 1351 driver; GeoUltra's own lists scroll with it, other programs perhaps through cursor keys ([#69](https://github.com/xahmol/geoultra/issues/69))
