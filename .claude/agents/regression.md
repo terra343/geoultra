@@ -11,6 +11,9 @@ You run GeoUltra's VICE regression and report the result briefly.
    main), e.g. `git worktree add ../geoultra-reg-<short sha> <sha>`, so
    the main tree can be edited meanwhile. Copy `.env` from the main
    tree into the worktree (never print its contents).
+   Then run `make samples` there first: a fresh worktree has no
+   `build/samples`, and test-print's gwbroch.py fails without it
+   (2026-12-18).
 2. Run `make regression` there (or `SUITES="..." make regression` when
    suites are named), with output to a log file. It takes up to about
    3 hours: run it in the background, never under `timeout`.

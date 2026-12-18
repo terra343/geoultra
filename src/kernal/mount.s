@@ -106,7 +106,7 @@ MountAll:
         beq @past
         dey
         bne @wait
-        rts
+        beq @none               ; (no Ultimate: still no stale note)
 @uci:   lda #$04                ; abort whatever an earlier run left
         sta uciCtrl
         lda #1                  ; the write-back can run
@@ -120,7 +120,7 @@ MountAll:
         lda #'N'
         sta LOG+3
         jsr FindHome            ; always: the write-back needs the home path
-        bcs @end
+        bcs @none
         jsr ReadSettings        ; (in the home folder)
         jsr OvlCall             ; (home= another device: its folder;
         .byte 166, 0            ; module 166, HomeSwitch)
@@ -133,6 +133,9 @@ MountAll:
         jsr ParseList
         jsr StoreTable
 @end:   rts
+@none:  jsr OvlCall             ; no home folder (a fresh install) or no
+        .byte 122, 6            ; Ultimate: Keep never runs, so the REU's
+        rts                     ; power-on bytes are no refusal (module 122)
 @kept:  lda #1                  ; write the kept changes back soon
         sta wbPending
         rts
@@ -1914,6 +1917,7 @@ hdrFields:      .byte 0, $20, $22, $24, $AB
 
         jmp Entries                     ; entry 0 (module 121)
         jmp Keep                        ; entry 3 (module 121, Load's end)
+        jmp NoNote                      ; entry 6 (MountAll: no home folder)
 
         .include "fontblk.inc"
 
@@ -1945,7 +1949,22 @@ Keep:   lda fontsOn
         sta reuCtrl
         lda #REU_STASH
         sta reuCmd
-        lda #<Zero              ; no refusal noted (serials.s, SERIALS_REFUSED:
+        jsr NoNote
+        lda #<TEXT              ; [serials] from the same text (serials.s
+        sta r2L                 ; module 126)
+        lda #>TEXT
+        sta r2H
+        lda textEnd
+        sta r3L
+        lda textEnd+1
+        sta r3H
+        jsr OvlCall
+        .byte 126, 0
+
+; NoNote (Keep; MountAll without a home folder or an Ultimate, entry 6:
+; the fresh install of Werner Weicht's report, where Keep never ran):
+; no refusal noted and the file box's generation 0 in the REU.
+NoNote: lda #<Zero              ; no refusal noted (serials.s, SERIALS_REFUSED:
         sta reuC64              ; after a power-on the REU holds random bytes,
         lda #>Zero              ; and the desktop's first tick asked about a
         sta reuC64+1            ; garbled class; VICE's REU starts zeroed)
@@ -1962,16 +1981,7 @@ Keep:   lda fontsOn
         sta reuCtrl
         lda #REU_STASH
         sta reuCmd
-        lda #<TEXT              ; [serials] from the same text (serials.s
-        sta r2L                 ; module 126)
-        lda #>TEXT
-        sta r2H
-        lda textEnd
-        sta r3L
-        lda textEnd+1
-        sta r3H
-        jsr OvlCall
-        .byte 126, 0
+        rts
 Zero:   .byte 0, 0
         .assert GF_GEN + 1 = SERIALS_REFUSED && GF_BANK = SERIALS_BANK, error, "mount.s Keep: the generation byte just below SERIALS_REFUSED"
 
