@@ -144,7 +144,7 @@ After 1.0:
 - Real drives on the serial bus (SD2IEC, 1541/1571/1581, CMD HD) beside the disk images ([#56](https://github.com/xahmol/geoultra/issues/56))
 - PostScript printing from geoPublish
 - Text and PostScript files that keep a GEOS header link (Wrong Is Write's output) copied to the Ultimate as plain files, and a way to make such a file plain on its drive
-- An upgrade tool on the PC that copies a new version to the stick
+- GeoUltra Companion on the PC: one program with a window for upgrading (a new version copied to the stick, the old one kept), prints (GEOULTRA/print fetched, PostScript to PDF, printed on the PC) and the PC tools (geoWrite, geoPaint, disk images, fonts); design in [COMPANION.md](design/COMPANION.md)
 - A right-click menu in the desktop's sidebar, by place: a favourite (remove, order, open in the other pane), a recent document (remove, clear, go to its folder), a drive (info, write back, validate, resize, unmount, mount here), an Ultimate root (info, remove stick, make it the home device) ([#75](https://github.com/xahmol/geoultra/issues/75))
 - A new document on another drive or folder: the name box of a program's "Create" (geoWrite, geoPaint ...) with drive letters and a folder choice, as the file boxes have them ([#70](https://github.com/xahmol/geoultra/issues/70))
 - The mouse wheel: the Ultimate's "Mouse + Wheel" mode (MicroMys pulses on control port 1, firmware 3.15a) read by the 1351 driver; GeoUltra's own lists scroll with it, other programs perhaps through cursor keys ([#69](https://github.com/xahmol/geoultra/issues/69))
