@@ -193,7 +193,11 @@ SetGeom:
         tax                     ; the icon view's grid in this pane: its
         clc                     ; margin from IconLayout (Derive runs it
         adc gridMargin          ; after this, for the pane active then;
-        sta gridCard            ; Other only comes here, #77)
+        sta gridCard            ; Other only comes here, #77). One margin
+                                ; for both: the panes are equally wide
+                                ; (PANE_W); gridMargin is only set (BSS,
+                                ; not cleared) once the icon view's
+                                ; Derive ran, and only read in it
         txa
         clc
         adc #1
