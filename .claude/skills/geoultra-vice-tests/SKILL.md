@@ -78,3 +78,13 @@ description: GeoUltra's known test-harness pitfalls - VICE and U64 tests in test
 - A started program loads over a result area: drvlettersu64 read FE_TASK's X
   from a place the program overwrote (sweep 2026-12-16 (7)); read results before
   handing control on, or from a safe area.
+
+## DMA from a test stub without I/O
+- Symptom: a test's REU stash or fetch through appMain or a trampoline
+  "works" but nothing moves; reads show stale RAM (2026-12-19: planted
+  bytes never reached the REU, a VICE peek showed "BF BF ... o").
+- Cause: GEOS runs with $01 = $30; writes to $DF0x land in RAM.
+- Rule: a stub that touches I/O does php, sei, saves $01, sets $35, and
+  puts $01 back and plp afterwards (tests/desktop/freshu64.py plant/peek).
+- Check: read back what was stashed before trusting a test built on it.
+- Source: 36fd75e (#85).
