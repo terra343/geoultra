@@ -85,8 +85,12 @@ way GeoUltra's own texts are stored changes (below).
 
 ## Related
 
-- The Companion (COMPANION.md): English and German from the start, its
-  own tables.
+- **The Companion (COMPANION.md) is part of this from its start** (the
+  user, 2026-12-18): its texts in the same gettext PO files' scheme
+  (`lang/companion-<language>.po`, Python's own gettext reads them),
+  translated and corrected the same way (AI, Weblate), English and
+  German in its first version, every later language pack covering both
+  the C64 side and the Companion.
 - GeoUltra 128 (C128.md): the same tables; the 80-column layouts get
   their own widths in the fit check.
 - The 2026-12-18 rule "optimisations must not make UI strings harder to

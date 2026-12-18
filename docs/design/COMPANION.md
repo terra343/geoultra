@@ -29,8 +29,8 @@ order of work. Nothing here changes the C64 side.
   image mounted by a running GeoUltra would get the old copy's blocks
   written into the new file. The check reads the Ultimate's REST
   interface; when it is not reachable the companion asks.
-- UI text in sentence case, in English and German (one table per
-  language).
+- UI text in sentence case, in English and German (gettext, as
+  LOCALISATION.md).
 
 ## Step 1: upgrade
 
@@ -91,8 +91,11 @@ their commands (TOOLS_MANUAL.md stays the reference):
 - **Prints:** a list with fetch, convert, open and delete; a "watch"
   switch fetches new prints while the window is open. Nothing is
   deleted on the stick unless asked.
-- **Languages:** English and German from the start (every text in one
-  table per language; more languages as files later).
+- **Languages:** English and German from the start, through the same
+  localisation as the C64 side (LOCALISATION.md): gettext PO files
+  (`lang/companion-<language>.po`, read with Python's gettext), the AI
+  translation with corrections through Weblate, and every language pack
+  covering the Companion too.
 - **Order:** step 1 (upgrade) first: it also brings the window, the
   device list and the settings that steps 2 and 3 reuse.
 
