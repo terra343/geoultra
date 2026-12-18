@@ -117,20 +117,21 @@ def main():
         press(X2 + 3, Y0 - 3)                               # view: icons
         check("view: icons chosen, marked changed", (sbyte("sel", 0), sbyte("dirty")), (1, 1))
         check("the INI text: [desktop] view=icons", ini(), b"[desktop]\r\nview=icons\r\n")
-        press(X1 + 3, Y0 + 3 * DY - 3)                      # panes: one list (in force)
-        check("a click on the option in force: no change", ini(), b"[desktop]\r\nview=icons\r\n")
+        press(X1 + 3, Y0 + 3 * DY - 3)                      # panes: one list (the default shown)
+        check("a click on the default shown, key absent: written (#74)", ini(),
+              b"[desktop]\r\nview=icons\r\npanes=1\r\n")
         press(X1 + 3, Y0 - 3)                               # view: list again
-        check("view: list again (replaced)", ini(), b"[desktop]\r\nview=list\r\n")
+        check("view: list again (replaced)", ini(), b"[desktop]\r\nview=list\r\npanes=1\r\n")
         press(SORT_DISK + 3, Y0 + 4 * DY - 3)               # sort by: disk (#54)
         check("sort by: disk, the disk's own order: [desktop] sort=off", ini(),
-              b"[desktop]\r\nview=list\r\nsort=off\r\n")
+              b"[desktop]\r\nview=list\r\npanes=1\r\nsort=off\r\n")
         g.png("settings-s1-sortdisk")
         press(SORT_SIZE + 3, Y0 + 4 * DY - 3)               # sort by: size
-        check("sort by size: [desktop] sort=size", ini(), b"[desktop]\r\nview=list\r\nsort=size\r\n")
+        check("sort by size: [desktop] sort=size", ini(), b"[desktop]\r\nview=list\r\npanes=1\r\nsort=size\r\n")
         press(247 + 3, Y0 + 5 * DY - 3)                     # existing: skip
         press(X2 + 3, Y0 + 6 * DY - 3)                      # delete: at once
         check("existing files skipped, deleting at once: copy=skip, delete=now", ini(),
-              b"[desktop]\r\nview=list\r\nsort=size\r\ncopy=skip\r\ndelete=now\r\n")
+              b"[desktop]\r\nview=list\r\npanes=1\r\nsort=size\r\ncopy=skip\r\ndelete=now\r\n")
         g.png("settings-s1-rows")
         g.png("settings-s1-chosen")
         goto(press, lambda a: v.mem_get(a, a)[0], s, PAGE_LANG)      # System > Language: German
