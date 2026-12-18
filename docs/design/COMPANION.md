@@ -96,10 +96,10 @@ their commands (TOOLS_MANUAL.md stays the reference):
 - **Order:** step 1 (upgrade) first: it also brings the window, the
   device list and the settings that steps 2 and 3 reuse.
 
-## Still open
-
-- Where it lives in the release archive (a `pc/` folder beside the
-  crt, or separate downloads per system) and the manual (TOOLS_MANUAL.md
-  or a manual of its own).
-- The C128 cartridge, once it exists: the upgrade then picks the files
-  by the Ultimate's machine.
+- **Downloads:** separate per system on the release page (the
+  Companion is not in the crt zip, which stays small).
+- **Manual:** its own, `docs/manuals/COMPANION_MANUAL.md` with a PDF:
+  short and task-based (install per system, add an Ultimate, upgrade,
+  prints, tools).
+- **The C128 version** (docs/design/C128.md): the upgrade picks the
+  cartridge by the Ultimate's machine.

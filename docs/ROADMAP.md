@@ -134,7 +134,7 @@ the PC is done). Then:
 
 After 1.0:
 
-- The C128
+- The C128: GeoUltra 128 on a C128 with an Ultimate II+ (40 and 80 columns, GEOS 128 and 64 programs, its own 80-column desktop); the groundwork (both cartridges built, machine switches, a first boot test) before 1.0, the rest after; design in [C128.md](design/C128.md)
 - GeoUltra's own screens in German; further languages as language packs on the stick ([#33](https://github.com/xahmol/geoultra/issues/33))
 - GU Pointer, an editor for your own mouse pointers (from Settings > Look > Pointer and the desktop): draw, the hot spot, try it at once; imports from geoPaint (copy and paste), SpritePad and raw sprite files, and GEOS 2.0 Preference Manager's pointer ([#43](https://github.com/xahmol/geoultra/issues/43))
 - Epson printing: a choice between true proportions (80 dpi) and the page height GEOS 2.0 prints
