@@ -345,8 +345,9 @@ From top to bottom:
 - **The go menu**: back, forward, up, root (all drives), home
   (GeoUltra's folder on the Ultimate), system fonts, top and end.
 - **Sidebar**: a click on a drive or an Ultimate root goes there; a
-  click on a favourite goes to that folder; a click on a recent
-  document opens it.
+  click on a favourite goes to that folder (with **C=** held: "Remove
+  from favourites?", Yes takes it out of the sidebar; the folder stays);
+  a click on a recent document opens it.
 - **Path line**: a click on a part of the path goes to that folder.
 - **Scroll strip**: the arrows move the list a row (in the icon view a
   row of icons), a click above or below the thumb a page.
