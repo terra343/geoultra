@@ -76,6 +76,9 @@ Ov_SerPress:
         jsr OnFixed
         bcs :+
         jmp AskFixed
+:       jsr OnBoot
+        bcs :+
+        jmp BootFixed
 :       lda #B_ADD
         jsr BtnOn
         bcs :+
@@ -145,8 +148,16 @@ Fixed:  lda #'-'
         sta fixedVal + 4
 @end:   rts
 
-; OnFixed: C clear when the click is on the row's "fixed" option.
+; OnBoot, OnFixed: C clear when the click is on the row's "boot disk"
+; or "fixed" option (between A and X, as columns).
+OnBoot: lda #COL1
+        ldx #COL2
+        bne OnCols
 OnFixed:
+        lda #COL2
+        ldx #COL3
+OnCols: sta colL
+        stx colR
         lda mouseYPos
         cmp #Y0 - 9
         bcc @no
@@ -155,14 +166,43 @@ OnFixed:
         lda mouseXPos + 1
         bne @no
         lda mouseXPos
-        cmp #COL2
+        cmp colL
         bcc @no
-        cmp #COL3
+        cmp colR
         bcs @no
         clc
         rts
 @no:    sec
         rts
+
+; BootFixed ("boot disk" clicked, #78): the serial of the GEOS boot disk
+; on drives A-D stored as [system] serial= (shown as "fixed" then), so
+; that every start uses it, whatever is mounted then; before, no key
+; made the kernal read a boot disk at every cold start (mount.s
+; SerialFromDisk), and a start without it gave another number. None
+; mounted: a note, nothing changed.
+BootFixed:
+        jsr FindBoot
+        bcs @none
+        ldy #3
+:       lda num,y
+        sta input,y
+        dey
+        bpl :-
+        lda #0
+        sta input + 4
+        jsr KeySerial
+        lda #<input
+        sta r2L
+        lda #>input
+        sta r2H
+        jsr IniSet
+        bcs @full
+        jmp Changed
+@full:  jmp NoRoom
+@none:  lda #<NoBootDlg
+        ldx #>NoBootDlg
+        jmp Plain
 
 ; AskFixed: a number asked (four hex digits; the one set as the
 ; default), then [system] serial= it.
@@ -550,6 +590,26 @@ Remove: lda sel
 ; start: mount.s SerialFromDisk, its file's 83rd block at offset 183),
 ; then the class asked: [serials] class=that number. None: a note.
 FromDisk:
+        jsr FindBoot
+        bcc @found
+        lda #<NoBootDlg
+        ldx #>NoBootDlg
+        jmp Plain
+@found: lda drv                 ; the question names the drive and number
+        clc
+        adc #'A' - 8
+        sta askDrv
+        ldy #3
+:       lda num,y
+        sta askNum,y
+        dey
+        bpl :-
+        jmp AskClass
+
+; FindBoot (FromDisk, BootFixed): the first drive A-D with GEOS 2.0's
+; GEOBOOT: C clear, drv, found and num (its four hex digits); C set when
+; there is none. Settings' own drive current again either way.
+FindBoot:
         lda curDrive
         sta home
         ldx #8
@@ -568,11 +628,10 @@ FromDisk:
         cpx #12
         bcc @drive
         jsr Home                ; none
-        lda #<NoBootDlg
-        ldx #>NoBootDlg
-        jmp Plain
+        sec
+        rts
 @found: jsr Home
-        lda found + 1           ; input: its four digits (for IniSet)
+        lda found + 1           ; num: its four digits
         jsr HexByte
         stx num
         sta num + 1
@@ -580,15 +639,11 @@ FromDisk:
         jsr HexByte
         stx num + 2
         sta num + 3
-        lda drv                 ; the question names the drive and number
         clc
-        adc #'A' - 8
-        sta askDrv
-        ldy #3
-:       lda num,y
-        sta askNum,y
-        dey
-        bpl :-
+        rts
+
+; AskClass (FromDisk): the class asked, [serials] class=num.
+AskClass:
         lda #0
         sta input
         lda #<AskDiskT
@@ -1068,6 +1123,8 @@ drv:            .byte 8
 walk:           .byte 0
 found:          .res 2
 num:            .res 4
+colL:           .res 1          ; (OnCols: the option's columns)
+colR:           .res 1
 fixedVal:       .res 6
 input:          .res 18
 key:            .res KEY_MAX + 1

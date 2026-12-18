@@ -14,6 +14,9 @@ detail, the upgrade steps and the known problems. What is planned is in
 - Two panes: the icon view draws its icons in the pane it is chosen in,
   and a change of view redraws both panes
   ([#77](https://github.com/xahmol/geoultra/issues/77)).
+- Settings, Serials: a click on "boot disk" stores the boot disk's
+  number, so the serial no longer changes with what is mounted at a
+  start ([#78](https://github.com/xahmol/geoultra/issues/78)).
 
 ## 0.9.3 Beta 4 (2026-12-18)
 

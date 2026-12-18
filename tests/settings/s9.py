@@ -9,7 +9,8 @@ and its line in the list; the line selected and removed: gone; eight
 lines (#58) and the scroll bar (#68): its arrows a line, its track a
 page; from
 disk: drive A's GEOS 2.0 boot disk (GEOS_ORACLE: GEOBOOT, serial 58B5)
-found, the class asked (geoCalc): geoCalc=58B5. The File boxes page
+found, the class asked (geoCalc): geoCalc=58B5; "boot disk" clicked:
+its number stored, serial=58B5 (#78). The File boxes page
 (#62): 5 names: boxrows=5, as on disk: boxsort=off, the first options
 again: neither key. Screens:
 build/harness/gush/settings-s9*.png.
@@ -30,7 +31,7 @@ PAGE_SERIALS = 9
 PAGE_COMPAT = 10                        # (the bypass row since 2026-12-10)
 PAGE_BOXES = 13                         # (pdesk.s, #62: 2026-12-16)
 Y0, DY = 16 + 20, 14            # (pser.s: the rows' baselines)
-COL2, COL3 = 196, 240
+COL1, COL2, COL3 = 132, 196, 240
 LIST_X, LIST_TOP = 92, 16 + 20 + 3 * 14 + 4 + 3
 BTN_X = 252 + 6
 LIST_R, ROW_H, LIST_ROWS = 244, 11, 5   # (pser.s: the scroll bar from LIST_R, #68)
@@ -180,6 +181,10 @@ def main():
         g.queue("geoCalc\r", settle=4)
         check("from disk: [serials] geoCalc=58B5 (the GEOS disk on A)",
               b"geoCalc=58B5\r\n" in settings_text(), True)
+        press(COL1 + 3, Y0 - 3, t=12)                       # boot disk: its number kept (#78)
+        txt = settings_text()
+        check("boot disk: [system] serial=58B5 stored (#78)",
+              (b"serial=58B5\r\n" in txt, b"serial=4755" in txt), (True, False))
         # a SETTINGS.INI edited on a PC: LF only, a line without "=", no
         # newline at the end; "remove" finds its key with the same line
         # reader the rows are drawn with (pser.s NextLine)

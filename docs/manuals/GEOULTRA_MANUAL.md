@@ -1273,7 +1273,10 @@ run under another one. GeoUltra gives each application a serial
 number, chosen on Settings' **Serials** page:
 
 - **Serial**: **boot disk** (the default: the serial of your own GEOS
-  2.0 boot disk, read from `GEOBOOT` on a mounted drive at the start),
+  2.0 boot disk, read from `GEOBOOT` on a mounted drive at the start;
+  click it with the boot disk mounted on A-D and its number is stored,
+  shown as **fixed** from then on, so that it no longer depends on what
+  is mounted when GeoUltra starts),
   **fixed** (a number you type, four hex digits) or **GeoUltra**
   (GeoUltra's own number, 4755). "In use" shows the number given now.
 - **Per application**: a list of applications with a serial of their

@@ -14,6 +14,7 @@ record, [docs/design/DESIGN.md](design/DESIGN.md).
 
 - Settings > Storage > Drives, new image: the folder no longer shows the Start page's leftovers, and Cancel in the name box puts back the name from before (reported by Bruce Thomas; [#76](https://github.com/xahmol/geoultra/issues/76))
 - Two panes: the icon view in either pane draws its icons in that pane, and a change of view redraws both panes (reported by Bruce Thomas; [#77](https://github.com/xahmol/geoultra/issues/77))
+- Serial "boot disk": a click on it stores the boot disk's number in Settings, so the serial no longer changes with what is mounted at a start; before, an application could refuse after a start with other disks mounted (reported by Bruce Thomas; [#78](https://github.com/xahmol/geoultra/issues/78))
 
 ## Fixed in 0.9.3 Beta 4 (released 2026-12-18)
 
@@ -158,7 +159,6 @@ After 1.0:
 - A freeze at the start after saving settings, on a C128 in C64 mode with an Ultimate II+ (the session resumed is the first suspect) ([#55](https://github.com/xahmol/geoultra/issues/55))
 - Files whose names start with a period (`.hidden`, a Mac's `.DS_Store`) on the stick are not shown (the Ultimate's listings leave them out); a folder holding them can be deleted since Beta 4, after a question ([#53](https://github.com/xahmol/geoultra/issues/53))
 - Ultimate II+L on a C64: after a long session with Shift Lock down the mouse stopped moving, then the keyboard ([#63](https://github.com/xahmol/geoultra/issues/63))
-- geoPublish refused once ("restart with the same system") with its serial number already in Settings; entering the same number again let it run (reported by Bruce Thomas on Beta 4; [#78](https://github.com/xahmol/geoultra/issues/78))
 
 ## Known limitations
 

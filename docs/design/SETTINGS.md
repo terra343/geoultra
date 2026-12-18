@@ -436,7 +436,10 @@ SETTINGS.INI's text first.
   number"): the tenth page, pser.s (overlay 2 with the Pointer page);
   the side list starts at y 16 so ten rows reach the button line. A row
   "Serial": boot disk (no `[system] serial=`: the user's GEOS boot disk
-  found on the drives at the start), fixed (asks for four hex digits:
+  found on the drives at the start; a click on it reads the boot disk
+  on A-D now and stores its number as `serial=`, shown as fixed: #78,
+  2026-12-18, so the serial no longer changes with what is mounted at
+  a start; none mounted: a note), fixed (asks for four hex digits:
   `serial=12AB`), GeoUltra (GeoUltra's own number, written as a fixed
   `serial=4755`); "In use:" the number GetSerialNumber gives now; a row
   "Bypass" off or on (`[system] protection=bypass`; switching it on shows
