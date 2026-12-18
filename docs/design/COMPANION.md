@@ -1,6 +1,6 @@
 # GeoUltra Companion: the PC side in one program (design)
 
-Status: design, 2026-12-18 (the user's idea: the upgrade tool, a PC
+Status: design, decided 2026-12-18 (the user's idea: the upgrade tool, a PC
 print receiver and a window over the PC tools combined in one program
 instead of separate scripts). Not built yet; the steps below are its
 order of work. Nothing here changes the C64 side.
@@ -29,8 +29,8 @@ order of work. Nothing here changes the C64 side.
   image mounted by a running GeoUltra would get the old copy's blocks
   written into the new file. The check reads the Ultimate's REST
   interface; when it is not reachable the companion asks.
-- UI text in sentence case, English first; strings kept in one table so
-  a German version can follow (as the C64 side's localisation).
+- UI text in sentence case, in English and German (one table per
+  language).
 
 ## Step 1: upgrade
 
@@ -71,11 +71,35 @@ their commands (TOOLS_MANUAL.md stays the reference):
   picked image can be copied to or from the stick.
 - Fonts (`mkgeosfont`), the applications image (`mkappsdnp`).
 
-## Open questions (for the user)
+## Decided (the user, 2026-12-18)
 
-- Name: "GeoUltra Companion" or another.
-- Fetching releases from GitHub: in step 1, or later.
-- Packaging: run from the source as now (`python3 tools/companion.py`),
-  or also a single Windows executable (PyInstaller) in the release.
+- **Platforms:** Windows, macOS and Linux, all three from day one.
+- **Toolkit:** tkinter (ttk themes), part of Python; nothing extra to
+  install.
+- **Packaging:** run from source (`python3 tools/companion.py`) and as a
+  standalone program per system, built by GitHub Actions with
+  PyInstaller: a Windows .exe, a macOS .app (unsigned: the manual
+  explains right-click > Open at the first start), a Linux AppImage.
+- **Releases from GitHub:** on request ("check for update"): the newest
+  release shown and installed in one go; betas (pre-releases) a choice.
+- **Name:** GeoUltra Companion.
+- **Ultimates:** a list of several (e.g. a U64 and a C128 with an
+  Ultimate II+), each with a name the user gives; added by typing an
+  address or by "search" (a scan of the local network: the Ultimates
+  found, with model and firmware from their REST answer). Every action
+  names the Ultimate it acts on.
+- **Prints:** a list with fetch, convert, open and delete; a "watch"
+  switch fetches new prints while the window is open. Nothing is
+  deleted on the stick unless asked.
+- **Languages:** English and German from the start (every text in one
+  table per language; more languages as files later).
+- **Order:** step 1 (upgrade) first: it also brings the window, the
+  device list and the settings that steps 2 and 3 reuse.
+
+## Still open
+
 - Where it lives in the release archive (a `pc/` folder beside the
-  crt) and the manual (TOOLS_MANUAL.md, a chapter of its own).
+  crt, or separate downloads per system) and the manual (TOOLS_MANUAL.md
+  or a manual of its own).
+- The C128 cartridge, once it exists: the upgrade then picks the files
+  by the Ultimate's machine.
