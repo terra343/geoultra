@@ -399,10 +399,11 @@ Grow:   lda dst
         lda #FE_RESIZE
         jsr FileEngine
         lda #1                  ; (tried: the next grow asks)
-        sta grown
         cpx #INSUFF_SPACE       ; (the resize's: no room in the REU, not
-        bne @done               ; on the disk)
-        ldx #ERR_NO_ROOM
+        bne @tried              ; on the disk)
+        lda #$80                ; (then no more questions in this command:
+        ldx #ERR_NO_ROOM        ; hand test 11, 2026-12-19)
+@tried: sta grown
 @done:  cpx #1                  ; (C clear for 0)
         rts
 @no:    ldx #INSUFF_SPACE
@@ -412,12 +413,18 @@ Grow:   lda dst
 ; a skip the first question of a command only: after one grow it asks
 ; again (the user, 2026-12-19: a copy that fills the drive again must
 ; not grow it unasked, step by step, until the REU is full). flagF is
-; put back afterwards (an "a" given now keeps it set). Destroys A, X, Y.
+; put back afterwards (an "a" given now keeps it set). A grow refused for
+; want of REU room (grown bit 7) is not offered again in the same
+; command: C set without a question. Destroys A, X, Y.
 ; In the core for room (OV1 is full); called only from OV1's Grow, so
 ; AskPath (OV1) is in memory.
         .segment "CODE"
 GrowAsk:
-        lda flagF
+        bit grown               ; (the REU full already: no)
+        bpl :+
+        sec
+        rts
+:       lda flagF
         pha
         lda grown
         beq :+
@@ -821,8 +828,9 @@ Overwrite:      .byte "overwrite ", 0
 GrowText:       .byte "add 16 tracks to the full drive ", 0
 growPath:       .byte "/?", 0   ; Grow: the full drive
 growTo:         .byte 0
-grown:          .byte 0         ; Grow: non-zero once a grow ran in this
-                                ; command (Options clears it)
+grown:          .byte 0         ; Grow: 1 once a grow ran in this
+                                ; command, $80 when it found the REU
+                                ; full (Options clears it)
         .segment "OV1"
 Remove:         .byte "remove ", 0
 Hidden:         .byte "delete the hidden files in ", 0
