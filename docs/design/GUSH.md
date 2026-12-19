@@ -42,6 +42,8 @@ settles what step 1 builds and how.
 </li>
 <li><a href="#step-3-plan-2026-11-05">Step 3 plan (2026-11-05)</a>
 </li>
+<li><a href="#ideas-from-geoshell-2026-12-18">Ideas from geoShell (2026-12-18)</a>
+</li>
 </ul>
 <!-- /toc -->
 

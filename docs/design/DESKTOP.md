@@ -27,6 +27,8 @@ them.
 </li>
 <li><a href="#state-of-the-work">State of the work</a>
 </li>
+<li><a href="#the-sidebars-right-click-menu-75-designed-with-the-user-2026-12-18">The sidebar&#x27;s right-click menu (#75; designed with the user, 2026-12-18)</a>
+</li>
 <li><a href="#open-bugs">Open bugs</a>
 </li>
 <li><a href="#tests">Tests</a>
