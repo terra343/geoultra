@@ -15,7 +15,7 @@
         .import MenuNeutral, Recover, Dialog, FileEngine, entryInfo, entryName
         .import EntryR0, MenuCells, ShadowCells, BusyPause, BusyResume
         .import px0, px1, py0, py1
-        .import cur, count, Fetch, IsDotDot, IsImage, path
+        .import cur, count, Fetch, IsDotDot, IsImage, path, panes
         .import RunE, appName, docShort, docDrive, Busy, Idle, Refresh
         .export Ov_Popup
 Ov_Popup = Popup
@@ -52,13 +52,21 @@ Popup:  jsr IsPrinter
         sta dispBufferOn
         jsr Place
         jsr Run
-        ldx #SUBS_N - 1         ; an item with a submenu?
+        sta pos                 ; (its place: the submenu's top)
+        cmp #PANE_MAIN          ; one pane: "other pane >" left out, the
+        bcc :+                  ; items after it one place up (hand test
+        cmp #NONE               ; 8, the user, 2026-12-19)
+        beq :+
+        clc
+        adc skip
+:       ldx #SUBS_N - 1         ; an item with a submenu?
 @find:  cmp SubMain,x
         beq @sub
         dex
         bpl @find
         bmi Close               ; (no: A the item, or NONE)
 @sub:   stx subIdx
+        lda pos
         jsr ItemTop             ; (its top: the submenu's)
         sta tmpY
         dec tmpY
@@ -184,7 +192,12 @@ Place:  lda mouseXPos+1         ; x0 = min(pointer x, 319 - BOX_W)
         bcc :+
         lda #199 - BOX_H
 :       sta y0
+        lda panes               ; one pane: "other pane >" left out
+        eor #1
+        sta skip
         lda #ITEMS_N
+        sec
+        sbc skip
         sta nItems
         lda #0
         sta base
@@ -432,7 +445,13 @@ ItemText:
         lda #0
         sta r11H
         lda at
-        clc
+        ldx base                ; (the menu itself, one pane: from "other
+        bne :+                  ; pane >"'s place on, the next item's text)
+        cmp #PANE_MAIN
+        bcc :+
+        adc skip                ; (C set: one more)
+        sbc #0                  ; (and back: + skip only)
+:       clc
         adc base
         tax
         lda TextLo,x
@@ -590,6 +609,8 @@ alt:    .res BOX_VARS           ; the menu's box while its submenu runs
 at:     .res 1
 hover:  .res 1
 subIdx: .res 1                  ; Popup: the submenu open (SubMain's index)
+pos:    .res 1                  ; Popup: the place clicked in the menu
+skip:   .res 1                  ; Place: 1 with one pane ("other pane >" out)
 which:  .res 1
 bufSave:        .res 1
 isPrn:  .res 1                  ; IsPrinter: $80 a printer driver
