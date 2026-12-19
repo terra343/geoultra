@@ -5,6 +5,14 @@ The changes in each release, newest first. Each release's notes on
 detail, the upgrade steps and the known problems. What is planned is in
 [ROADMAP.md](ROADMAP.md).
 
+## Next release (not yet released)
+
+- On an Ultimate the start no longer stops halfway (since Beta 4): the
+  system fonts load again, the serial numbers from Settings are used,
+  and no garbled "refused to run" box appears after switching off and
+  on; the note behind that box is now checked as well
+  ([#87](https://github.com/xahmol/geoultra/issues/87)).
+
 ## 0.9.3 Beta 4a (2026-12-19)
 
 A hotfix on Beta 4: the box new users saw at their first start, and the
