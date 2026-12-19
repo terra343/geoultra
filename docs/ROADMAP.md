@@ -12,6 +12,10 @@ record, [docs/design/DESIGN.md](design/DESIGN.md).
 
 ## Fixed for the next release
 
+Nothing yet.
+
+## Fixed in 0.9.3 Beta 4a (released 2026-12-19)
+
 - Settings > Storage > Drives, new image: the folder no longer shows the Start page's leftovers, and Cancel in the name box puts back the name from before (reported by Bruce Thomas; [#76](https://github.com/xahmol/geoultra/issues/76))
 - Two panes: the icon view in either pane draws its icons in that pane, and a change of view redraws both panes (reported by Bruce Thomas; [#77](https://github.com/xahmol/geoultra/issues/77))
 - Serial "boot disk": a click on it stores the boot disk's number in Settings, so the serial no longer changes with what is mounted at a start; before, an application could refuse after a start with other disks mounted (reported by Bruce Thomas; [#78](https://github.com/xahmol/geoultra/issues/78))
@@ -159,6 +163,7 @@ After 1.0:
 
 ## Being looked into
 
+- The PostScript test psref: 8 of 11 pages differ from gwps since Beta 4, probably because outline is now drawn as GEOS 2.0 draws it ([#86](https://github.com/xahmol/geoultra/issues/86))
 - BlackJack from DeskPack Plus: no cards drawn; it fails under Wheels as well, so it may stay a known issue ([#9](https://github.com/xahmol/geoultra/issues/9))
 - Two panes: the left pane can take up to 10 seconds to appear after a program ends; halved in Beta 4, to be measured again on the hardware ([#28](https://github.com/xahmol/geoultra/issues/28))
 - Tests: three VICE tests fail now and then in the long full run and pass on their own: the Settings time page ([#37](https://github.com/xahmol/geoultra/issues/37)) and GetString's comparison with GEOS 2.0 ([#38](https://github.com/xahmol/geoultra/issues/38)); gush's wc test stalled once ([#40](https://github.com/xahmol/geoultra/issues/40); it now waits for the prompt)

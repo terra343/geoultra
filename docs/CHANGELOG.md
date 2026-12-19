@@ -5,7 +5,10 @@ The changes in each release, newest first. Each release's notes on
 detail, the upgrade steps and the known problems. What is planned is in
 [ROADMAP.md](ROADMAP.md).
 
-## Next release (not yet released)
+## 0.9.3 Beta 4a (2026-12-19)
+
+A hotfix on Beta 4: the box new users saw at their first start, and the
+fixes reported on Beta 4.
 
 - Settings > Storage > Drives, new image: the folder no longer shows
   what the Start page left behind, and Cancel in the name box puts back

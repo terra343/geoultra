@@ -1,6 +1,6 @@
 ---
 title: GeoUltra user manual
-subtitle: Version 0.9.3 (Beta 4), Ultimate 64 family
+subtitle: Version 0.9.3 (Beta 4a), Ultimate 64 family
 ---
 
 <!-- toc -->
@@ -205,6 +205,9 @@ which you can repair the settings. If that does not help either, please
 report it as an issue on GitHub (github.com/xahmol/geoultra/issues)
 and keep the `GEOULTRA` folder as it is, so the problem can be
 replayed.
+
+**From 0.9.3 Beta 4 to Beta 4a:** nothing to do beyond replacing the
+two files; a session hibernated by Beta 4 is kept as `HIBERNAT.OLD`.
 
 **From 0.9.2 Beta 3 to 0.9.3 Beta 4:** the area for programs' own REU
 and the print queue grows from 4 MB to 6 MB, so the drives have 7.3 MB
