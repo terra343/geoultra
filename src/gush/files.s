@@ -102,7 +102,7 @@ Options:
         sec
         rts
 
-; Number: word X as a number (0-255) in A. C set when it is none.
+; Number: word X as a number (0-255) in A. C set when it is none or above 255.
 Number: jsr Str2
         ldy #0
         sty value
@@ -113,14 +113,17 @@ Number: jsr Str2
         cmp #10
         bcs @bad
         sta digit
-        lda value               ; value * 10 + digit
+        lda value               ; value * 10 + digit, above 255 refused
+        asl a                   ; (a carry out of any step: -t 256 would
+        bcs @bad                ; otherwise be 0, "fit to files"; sweep of
+        asl a                   ; the DNP resize, 2026-12-19)
+        bcs @bad
+        adc value               ; (C clear after each bcs)
+        bcs @bad
         asl a
-        asl a
-        clc
-        adc value
-        asl a
-        clc
+        bcs @bad
         adc digit
+        bcs @bad
         sta value
         iny
         bne @d

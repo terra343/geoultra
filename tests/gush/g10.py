@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""gush's free, turbo and date in VICE (docs/design/GUSH.md): VICE has
+"""gush's free, turbo, date and resize's -t check in VICE (docs/design/GUSH.md): VICE has
 no Ultimate, so turbo finds no turbo registers and date sets GEOS's clock
 but not the Ultimate's (on the U64: gu64.py).
 Usage: tests/gush/g10.py
@@ -33,6 +33,10 @@ def main():
         check("ntp without an Ultimate", g.lines()[-2], "gush: ntp: no such drive")
         g.run("date 2026-13-05 14:30")
         check("date: no month 13", g.lines()[-2], "gush: date: bad path")
+        g.run("resize -t 256 /b")              # (the sweep of the DNP resize: 256
+        check("resize -t 256: refused, not 0 (fit)", g.lines()[-2], "gush: resize: bad path")   # wrapped to 0)
+        g.run("resize -t 300 /b")
+        check("resize -t 300: refused, not 44", g.lines()[-2], "gush: resize: bad path")
         g.png("g10")
     finally:
         g.stop()
