@@ -163,6 +163,8 @@ After 1.0:
 
 ## Being looked into
 
+- gush's `free` shows the drive area of an older REU map (157 banks), so it reports more free banks than there are ([#88](https://github.com/xahmol/geoultra/issues/88))
+- gush: `resize -t` below 2 tracks says "not supported" instead of naming the range ([#90](https://github.com/xahmol/geoultra/issues/90))
 - The PostScript test psref: 8 of 11 pages differ from gwps since Beta 4, probably because outline is now drawn as GEOS 2.0 draws it ([#86](https://github.com/xahmol/geoultra/issues/86))
 - BlackJack from DeskPack Plus: no cards drawn; it fails under Wheels as well, so it may stay a known issue ([#9](https://github.com/xahmol/geoultra/issues/9))
 - Two panes: the left pane can take up to 10 seconds to appear after a program ends; halved in Beta 4, to be measured again on the hardware ([#28](https://github.com/xahmol/geoultra/issues/28))
@@ -175,5 +177,6 @@ After 1.0:
 
 - GEOS 2.0's own deskTop does not list drive E's desk accessories in its geos menu; GeoUltra's desktop and applications such as geoWrite do.
 - After the year-2000 correction a program adds 2000 to every two-digit year, so an old file's date from 1988 shows as 2088 (as with Werner Weicht's patches). It can be switched off with `y2k=off` in the `[system]` section of SETTINGS.INI.
+- In gush a pattern (`*`, `?`) expands to at most 32 names; `cp /a/* /d` on a larger drive ends with "too many words" ([#89](https://github.com/xahmol/geoultra/issues/89)).
 - With JiffyDOS as the Ultimate's kernal ROM, a BASIC program started from GeoUltra may need RUN typed by hand.
 - GEOS has many versions, add-ons and patched programs; GeoUltra aims to run existing GEOS 2.0 applications, but not every program has been tried. Reports of what works and what does not are very welcome.
