@@ -163,6 +163,7 @@ After 1.0:
 
 ## Being looked into
 
+- A garbled "refused to run" box after saving settings and a power cycle, on a C128 with an Ultimate II+ (reported by Werner Weicht; [#87](https://github.com/xahmol/geoultra/issues/87))
 - The PostScript test psref: 8 of 11 pages differ from gwps since Beta 4, probably because outline is now drawn as GEOS 2.0 draws it ([#86](https://github.com/xahmol/geoultra/issues/86))
 - BlackJack from DeskPack Plus: no cards drawn; it fails under Wheels as well, so it may stay a known issue ([#9](https://github.com/xahmol/geoultra/issues/9))
 - Two panes: the left pane can take up to 10 seconds to appear after a program ends; halved in Beta 4, to be measured again on the hardware ([#28](https://github.com/xahmol/geoultra/issues/28))
