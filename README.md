@@ -19,7 +19,7 @@ undocumented internals may not work. The same holds for hardware:
 peripherals are supported on a best-effort basis, and the documentation
 lists what was tested.
 
-**Status: Beta 4 (version 0.9.3-beta4)** (Ultimate 64 family). What is there:
+**Status: Beta 4a (version 0.9.3-beta4a)** (Ultimate 64 family). What is there:
 
 - a clean-room kernal with all GEOS 2.0 jump table entries, booted from a
   cartridge file on the Ultimate; GEOS 2.0's deskTop, geoWrite 2.1 and

@@ -5,7 +5,7 @@
 ; checked first, so that a size that cannot be had never leaves the
 ; drive empty: FE_MOUNT writes the drive back and unmounts it before it
 ; loads the image again.
-; Module 167. Own code.
+; Module 168. Own code.
 
         .include "geos.inc"
         .include "hw.inc"
@@ -21,8 +21,8 @@ BAM_PAGE        = $02           ; a native BAM: $0200 + track * 32 in the
                                 ; drive's first bank (enginesize.s)
 OPT_MAX         = 12            ; ",tracks=255" and its zero
 
-        .segment "OVL167"
-        .scope Mod167
+        .segment "OVL168"
+        .scope Mod168
 
         jmp OvResize            ; entry 0
 
@@ -272,5 +272,5 @@ Digit:  sty r2L
 TracksOpt:      .byte ",tracks="
 TracksLen       = * - TracksOpt
 
-        .assert * - $9D80 <= $01F0, error, "module 167 too large"
+        .assert * - $9D80 <= $01F0, error, "module 168 too large"
         .endscope

@@ -66,3 +66,17 @@ mark it (an owner flag) before reuse.
   on CANCEL.
 - Rule: every DBGETSTRING on a live value works on a copy, or restores
   it on CANCEL.
+
+## REU assumed clean (VICE hides it)
+- Symptom: "<garbage> refused to run" at the first start of a fresh
+  install on a real machine (Werner Weicht, Beta 4).
+- Cause: the refusal note in REU bank 17 was cleared only on the path
+  with a GEOULTRA folder; after a power-on the REU holds random bytes.
+  VICE's REU image is built zeroed by the harness, so no VICE test can
+  see it; the U64 tests always run with a home folder.
+- Rule: every REU area the kernal or desktop reads before writing is
+  cleared on every cold-start path (with and without home folder or
+  Ultimate), not only on the usual one.
+- Check: grep each REU area's readers; follow MountAll's early exits.
+  Planned: VICE tests start with a filled REU, a U64 fresh-install test.
+- Source: efb0ebd (and e7bc09d, the same note after a power-on).

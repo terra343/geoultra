@@ -78,3 +78,25 @@ $9D80, from REU $020000, `jsr OvlCall / .byte module, entry`. Application overla
 ## Couplings through link order
 - Case: InitTextPrompt's code in module 100 after dialog.s (sweep 2026-11-25).
 - Rule: comment both ends of any dependence on link order or module position.
+
+## Kernal OvlCall written inline returns from the whole routine
+- Symptom: everything after an inline `jsr OvlCall / .byte m, e` in the
+  middle of a routine silently never runs (Beta 4/4a: MountAll skipped
+  the fonts, Keep and the mount table on every Ultimate start; #87).
+- Cause: OvlCall drops the stub's return address and returns to the
+  stub's caller (overlay.s header).
+- Rule: a mid-routine call goes through its own stub routine
+  (`Name: jsr OvlCall / .byte m, e`, then `jsr Name`); inline only as a
+  deliberate tail call, marked "(a tail call)".
+- Check: scan src/ for `jsr OvlCall` whose `.byte` line is followed by
+  more code and no label (script in the #87 fix's commit message).
+- Source: ab3fdbd (introduced), #87 (fixed).
+
+## The $9F70 scratch is the file engine's during an engine call
+- Symptom: a module called through the file engine (FE_*) returns
+  X = 0 but its results land nowhere (#87's note buffer, 2026-12-19).
+- Cause: FE_WORK = $9F70; argR (the caller's r0-r4) is at $9F7E.
+- Rule: a module reached from an engine call keeps its buffers in its
+  own bytes (if it calls no other module meanwhile) or past the
+  engine's work area (engine.inc's layout), never at $9F70 blindly.
+- Source: #87.

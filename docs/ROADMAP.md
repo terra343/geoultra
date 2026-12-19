@@ -12,10 +12,15 @@ record, [docs/design/DESIGN.md](design/DESIGN.md).
 
 ## Fixed for the next release
 
+- On an Ultimate the start no longer stops halfway (since Beta 4): the system fonts load again, the serial numbers from Settings are used, and no garbled "refused to run" box appears after switching off and on; the note behind that box is now checked as well (reported by Werner Weicht and Bruce Thomas; [#87](https://github.com/xahmol/geoultra/issues/87))
+
+## Fixed in 0.9.3 Beta 4a (released 2026-12-19)
+
 - Settings > Storage > Drives, new image: the folder no longer shows the Start page's leftovers, and Cancel in the name box puts back the name from before (reported by Bruce Thomas; [#76](https://github.com/xahmol/geoultra/issues/76))
 - Two panes: the icon view in either pane draws its icons in that pane, and a change of view redraws both panes (reported by Bruce Thomas; [#77](https://github.com/xahmol/geoultra/issues/77))
 - Serial "boot disk": a click on it stores the boot disk's number in Settings, so the serial no longer changes with what is mounted at a start; before, an application could refuse after a start with other disks mounted (reported by Bruce Thomas; [#78](https://github.com/xahmol/geoultra/issues/78))
 - PostScript from geoPubLaser: the pickup's note no longer names geoLaser; the manual says the `PS.` file stays in the list until the note (reported by Bruce Thomas; [#79](https://github.com/xahmol/geoultra/issues/79))
+- A fresh install no longer shows a garbled "refused to run" box at its first start (the REU's power-on bytes read as a refusal) (reported by Werner Weicht; [#85](https://github.com/xahmol/geoultra/issues/85))
 
 ## Fixed in 0.9.3 Beta 4 (released 2026-12-18)
 
@@ -134,8 +139,8 @@ the PC is done). Then:
 
 After 1.0:
 
-- The C128
-- GeoUltra's own screens in German; further languages as language packs on the stick ([#33](https://github.com/xahmol/geoultra/issues/33))
+- The C128: GeoUltra 128 on a C128 with an Ultimate II+ (40 and 80 columns, GEOS 128 and 64 programs, its own 80-column desktop); the groundwork (both cartridges built, machine switches, a first boot test) before 1.0, the rest after; design in [C128.md](design/C128.md)
+- GeoUltra's own screens in German; further languages as language packs on the stick ([#33](https://github.com/xahmol/geoultra/issues/33)); design in [LOCALISATION.md](design/LOCALISATION.md): the texts move to tables in the REU before 1.0, German in 1.1, then Dutch, French, Swedish and Spanish as packs
 - GU Pointer, an editor for your own mouse pointers (from Settings > Look > Pointer and the desktop): draw, the hot spot, try it at once; imports from geoPaint (copy and paste), SpritePad and raw sprite files, and GEOS 2.0 Preference Manager's pointer ([#43](https://github.com/xahmol/geoultra/issues/43))
 - Epson printing: a choice between true proportions (80 dpi) and the page height GEOS 2.0 prints
 - GU PDF colour options: as on screen (default), ink on white paper, or black and white
@@ -144,8 +149,12 @@ After 1.0:
 - Real drives on the serial bus (SD2IEC, 1541/1571/1581, CMD HD) beside the disk images ([#56](https://github.com/xahmol/geoultra/issues/56))
 - PostScript printing from geoPublish
 - Text and PostScript files that keep a GEOS header link (Wrong Is Write's output) copied to the Ultimate as plain files, and a way to make such a file plain on its drive
-- An upgrade tool on the PC that copies a new version to the stick
-- A right-click menu in the desktop's sidebar, by place: a favourite (remove, order, open in the other pane), a recent document (remove, clear, go to its folder), a drive (info, write back, validate, resize, unmount, mount here), an Ultimate root (info, remove stick, make it the home device) ([#75](https://github.com/xahmol/geoultra/issues/75))
+- GeoUltra Companion on the PC: one program with a window for upgrading (a new version copied to the stick, the old one kept), prints (GEOULTRA/print fetched, PostScript to PDF, printed on the PC) and the PC tools (geoWrite, geoPaint, disk images, fonts); design in [COMPANION.md](design/COMPANION.md)
+- gush, ideas from Maurice Randall's geoShell (suggested by Bruce Thomas; ideas only, no code): with start=gush a program that ends returns to gush instead of the desktop; gushrc with a first-start part and a key that skips it at the start ([#81](https://github.com/xahmol/geoultra/issues/81))
+- gush: alias, function keys bound to commands, a one-key read for menu scripts ([#82](https://github.com/xahmol/geoultra/issues/82))
+- gush: a document's name starts its program with it; `info FILE` shows the GEOS header ([#83](https://github.com/xahmol/geoultra/issues/83))
+- gush: viewers for geoWrite documents and text scraps (cat, more), `lp` to print a document or a command's output, ls filters by type and date, `cp -u` ([#84](https://github.com/xahmol/geoultra/issues/84))
+- A right-click menu in the desktop's sidebar, by place: a favourite (remove, order, open in the other pane), a recent document (remove, clear, go to its folder), a drive (info, write back, validate, resize, unmount, mount here), an Ultimate root (info, remove stick, make it the home device) ([#75](https://github.com/xahmol/geoultra/issues/75)) Designed 2026-12-18 (docs/design/DESKTOP.md): the error texts move to the REU first, for room.
 - A new document on another drive or folder: the name box of a program's "Create" (geoWrite, geoPaint ...) with drive letters and a folder choice, as the file boxes have them ([#70](https://github.com/xahmol/geoultra/issues/70))
 - The mouse wheel: the Ultimate's "Mouse + Wheel" mode (MicroMys pulses on control port 1, firmware 3.15a) read by the 1351 driver; GeoUltra's own lists scroll with it, other programs perhaps through cursor keys ([#69](https://github.com/xahmol/geoultra/issues/69))
 - More programs tested: geoProgrammer 2.1 (assembler, linker, debugger), Wrong Is Write, programs built with Bo Zimmerman's geoModules, Bruce Thomas's GEOS games collection (104 games on five D81s), the Ultimate GEOS boot set's M64DBL (right button double-clicks)
@@ -154,6 +163,9 @@ After 1.0:
 
 ## Being looked into
 
+- gush's `free` shows the drive area of an older REU map (157 banks), so it reports more free banks than there are ([#88](https://github.com/xahmol/geoultra/issues/88))
+- gush: `resize -t` below 2 tracks says "not supported" instead of naming the range ([#90](https://github.com/xahmol/geoultra/issues/90))
+- The PostScript test psref: 8 of 11 pages differ from gwps since Beta 4, probably because outline is now drawn as GEOS 2.0 draws it ([#86](https://github.com/xahmol/geoultra/issues/86))
 - BlackJack from DeskPack Plus: no cards drawn; it fails under Wheels as well, so it may stay a known issue ([#9](https://github.com/xahmol/geoultra/issues/9))
 - Two panes: the left pane can take up to 10 seconds to appear after a program ends; halved in Beta 4, to be measured again on the hardware ([#28](https://github.com/xahmol/geoultra/issues/28))
 - Tests: three VICE tests fail now and then in the long full run and pass on their own: the Settings time page ([#37](https://github.com/xahmol/geoultra/issues/37)) and GetString's comparison with GEOS 2.0 ([#38](https://github.com/xahmol/geoultra/issues/38)); gush's wc test stalled once ([#40](https://github.com/xahmol/geoultra/issues/40); it now waits for the prompt)
@@ -165,5 +177,6 @@ After 1.0:
 
 - GEOS 2.0's own deskTop does not list drive E's desk accessories in its geos menu; GeoUltra's desktop and applications such as geoWrite do.
 - After the year-2000 correction a program adds 2000 to every two-digit year, so an old file's date from 1988 shows as 2088 (as with Werner Weicht's patches). It can be switched off with `y2k=off` in the `[system]` section of SETTINGS.INI.
+- In gush a pattern (`*`, `?`) expands to at most 32 names; `cp /a/* /d` on a larger drive ends with "too many words" ([#89](https://github.com/xahmol/geoultra/issues/89)).
 - With JiffyDOS as the Ultimate's kernal ROM, a BASIC program started from GeoUltra may need RUN typed by hand.
 - GEOS has many versions, add-ons and patched programs; GeoUltra aims to run existing GEOS 2.0 applications, but not every program has been tried. Reports of what works and what does not are very welcome.

@@ -1,0 +1,71 @@
+# GeoUltra gush (src/gush/)
+
+Module context. The project's conventions are in the root CLAUDE.md. Load the skills `geoultra-overlays` (before adding or moving a routine between core and overlay, or touching a stub), `geoultra-memory-reuse` (before changing any buffer, BSS or HIGHBSS variable) and `geoultra-vice-tests` (before writing or changing a test) here. Design: `docs/design/GUSH.md`. Commands and external modules: `docs/reference/GUSH_COMMANDS.md`. User text: `docs/manuals/GEOULTRA_REFERENCE.md` (chapter "gush, the shell").
+
+## What it is
+- The shell: a GEOS application (VLIR file "gush", `gush.toml`, class "gush", 40-column mode, load $0400) with a text console (53 columns, 25 rows of 6x8 cells, row 0 the status line, own font from `tools/fonts/gush6.py`), a line editor, commands over the file engine, variables, scripts, control flow, redirection and pipes, completion.
+- Started from the desktop (geos > GeoUltra > gush, toolbar), from GU Folder's gush button, or by the file engine from drive E (FE_RUNSYS; boot setting). `Start` at $0400 jumps to `Begin` (gush.s); `OvlInit` is the first thing there (it needs `dirEntryBuf` still holding gush's own entry).
+- A word that is no command names a GEOS application, desk accessory, PRG (run in BASIC, asked first) or script (prog.s, script.s). Applications replace gush, desk accessories come back.
+- The API table at $0403 (gush.s) is for external commands; it never moves, new entries only at its end, `API_VERSION` up (module.s).
+
+## Source files
+| File | Job | Segment |
+|---|---|---|
+| gush.s, gush.inc | start, API table, shared constants (COLS, LINE_MAX, ARGS_MAX, FE_* codes) | CODE, BSS |
+| console.s | screen, status line, text shadow | CODE, HIGHBSS |
+| edit.s | line editor, history in the REU (HIST_BANK) | CODE, BSS |
+| parse.s | words, quotes, $NAME, wildcards, redirection markers | CODE, BSS, HIGHBSS |
+| cmds.s | `Run`, the `Commands` table, `Usage` (help), `HelpAll`, exit clear echo pwd cd ls help | CODE |
+| flow.s | statements, if/while/for (`Exec`) | CODE |
+| script.s, vars.s | scripts and source, variables | CODE, BSS |
+| redir.s | `>`, `>>`, `<`, pipes (PIPE_BANK) | CODE, BSS |
+| prog.s, module.s | starting programs; external commands ("GCMD" modules) | CODE |
+| drives.s | `b:` drive switch, folder per drive (DRV_BANK) | CODE |
+| ovl.s | overlay loader (ovlcore.inc), the stubs | CODE, DATA |
+| files.s, tree.s, sys.s, hist.s | cp mv rm mkdir rmdir cat more df; cp -r, rm -r; mount umount mkimg free reboot; history file | OV1 |
+| sysset.s, test.s | turbo date ntp; test [ read true false | OV2 |
+| complete.s, valid.s | completion with the left-arrow key; validate | OV3 |
+| net.s | ifconfig, wget | OV4 |
+Commands that live in `/e/bin` (wc, gufetch) are in `src/cmds/`, not here.
+
+## Memory
+- `gush.cfg`: APP $0400-$4FFF (size $4C00); OV1-OV4 each at $5000, size $1000, files `%O.1`-`%O.4` (CVT by `tools/vlircvt.py`); HIGH $6000-$7F3F (size $1F40); ZP $80-$DF (`$E0-$EF` belong to external commands).
+- Free bytes from `build/gush/gush.map` on 2026-12-18 (area end minus segment end). Recheck after every change; do not trust these numbers.
+  - Core: CODE $33E2 + DATA $E3 + BSS $1460 end at $4D24, about 731 free.
+  - OV1 335, OV2 1688, OV3 2481, OV4 1006; HIGHBSS ends at $7B72, about 973 free.
+- OV1 is nearly full and the core is tight: new commands go to the overlay with room (OV3, OV2) unless they must be resident.
+- Overlays: `OvlInit` reads each record once into REU bank `OVL_BANK` (7); a stub fetches the overlay when another one is in place. Overlay code may call the core and its own overlay's stubs, never another overlay's (the return would land in other code; `gtables.py` checks this). An overlay's DATA comes back as built with each fetch: scratch only. Without the records the stubs run `OvlFail` (the line fails, quietly).
+- REU banks of gush: 0 MoveData's scratch, 1 history and `b:` folders, 2 cp -r (`TREE_BANK`), 3 HIGH (`HIGH_BANK`, while a desk accessory runs), 4 scripts, 5 typed lines (`LINE_BANK`), 6 pipes, 7 overlays. A new bank use must be added to these comments in all files that name them.
+- HIGHBSS (the screen shadow, words, file texts, paths) sits in the background screen buffer, which gush does not draw on.
+
+## Commands
+- The table `Commands` (cmds.s): per command `.byte "name", 0` then `.word Routine`, ended by `.byte 0`. Nothing else may go between them (`gtables.py` checks the pairs).
+- To add a command:
+  1. Write the routine (header comment: input, output, destroys) in the file of its group; overlay commands get a `Stub Name, N` line in ovl.s (the stub carries the core name, the overlay holds `Ov_name`; see the skill geoultra-overlays).
+  2. Add its name and routine to `Commands` (completion reads the same table).
+  3. Add a usage line to `Usage` (cmds.s, "name text", zero-ended, roughly alphabetical) for `help NAME`, and the name to `HelpAll` (lines of 52 characters at most: 53 wraps).
+  4. Set `failed` for an error and use `Fail`/`Gush`/`Say`; status is `$?`.
+  5. Check the segment budget (above), add a case in the matching `tests/gush/g*.py`.
+  6. Docs: `docs/design/GUSH.md` (Commands), `docs/manuals/GEOULTRA_REFERENCE.md` (chapter gush, "Commands", then `make docs` for the PDF), and `docs/reference/GUSH_COMMANDS.md` only when the external-command API or the `/e/bin` list changes. Add a line to `docs/CHANGELOG.md` for a release.
+- UI text is lower case with grammatical capitals (user's rule); keep strings whole, not fragments.
+
+## File engine
+- All file work goes through `FileEngine` (gush.s; entry 6 of the extension jump table at `guExtTable`): A function (`FE_*` in gush.inc), Y, r0-r4. Functions and errors: `docs/design/FILE_ENGINE.md`; the codes come from `engine.inc`.
+- Close every handle on every error path (FE_OPENDIR/FE_OPEN then FE_CLOSE). A redirected input is the handle in `inHandle`; output goes through `sinkBuf` (redir.s).
+- Paths: drive E by path (`/e/...`), names may hold "/" (issue #26); the engine's pattern in the last part does wildcards (parse.s).
+
+## Shared state and BSS
+- BSS is not cleared at the start; HIGHBSS neither. Every variable that must start at zero is set in the init routines (`Begin`, `VarsInit`, `DrivesInit`, `ConInit`). A new variable read before written must be set there, with a comment saying why. See `.claude/skills/geoultra-memory-reuse/SKILL.md` (#76, #77).
+- Shared buffers: `sinkBuf` (redirection and pipes), `argc/argLo/argHi` and the `ARGBUF_SIZE` word bytes (also read by modules), `vars` (`VARS_SIZE`), the text shadow (the tests read it), `pwdBuf`. A redirection or script state belongs to its level (`sinkDepth`, `inDepth`, `DEPTH_MAX`): check what a nested script may find from its caller.
+- Statements run inside `keyVector`: a command cannot wait for the next keyVector call, so questions read the key queue (`GetNextChar`, files.s).
+
+## Tests
+- `tests/gush/g1.py`-`g26.py` run in VICE (headless build): console and editor g1/g2/g11/g22, parsing g3/g12/g25, files and drives g4/g8/g20/g21/g26, programs g5-g7/g9/g23, redirection, scripts, flow, pipes, completion g13-g17, modules g18/g24, network g19, turbo/date g10. `gtables.py` checks the command table and the overlay rule (no build of VICE needed). `gu64.py` runs on the U64 (ask the user first). `make test-gush` runs the set; `make regression` includes it.
+- `gushvice.py` is the common harness: it boots GeoUltra with the user's GEOS 2.0 disk on A, a test D81 on B with gush, starts gush with GetFile, sends keys through keyVector and reads the text shadow from `build/gush/gush.lbl` (or renders a PNG in `build/harness/gush/`). Overlay labels clash (all in $5000-$5FFF): first one wins, see the skill geoultra-vice-tests.
+- VICE has no Ultimate: turbo, date, ntp, ifconfig, wget and anything on the Ultimate's file system need `gu64.py`. `docpeek.s` is a test program that keeps what GEOS passed at $5000 (g9).
+- Screen texts in tests come from the source: change a message and its test together.
+
+## Pointers
+- Skills: `geoultra-overlays`, `geoultra-vice-tests`, `geoultra-memory-reuse`, `geoultra-rom-and-hardware` (REU DMA, UCI status, `$01`).
+- `docs/design/GUSH.md` (design, "Memory", "Tests"), `docs/design/FILE_ENGINE.md`, `docs/reference/GUSH_COMMANDS.md`, `docs/reference/ARCHITECTURE.md`, `build/xref.txt` for symbols and callers.
+- Shared includes: `src/inc/ovlcore.inc` (overlay loader), `treewalk.inc` (shared with the desktop), `prgrun.inc`.

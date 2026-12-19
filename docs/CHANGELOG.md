@@ -7,6 +7,17 @@ detail, the upgrade steps and the known problems. What is planned is in
 
 ## Next release (not yet released)
 
+- On an Ultimate the start no longer stops halfway (since Beta 4): the
+  system fonts load again, the serial numbers from Settings are used,
+  and no garbled "refused to run" box appears after switching off and
+  on; the note behind that box is now checked as well
+  ([#87](https://github.com/xahmol/geoultra/issues/87)).
+
+## 0.9.3 Beta 4a (2026-12-19)
+
+A hotfix on Beta 4: the box new users saw at their first start, and the
+fixes reported on Beta 4.
+
 - Settings > Storage > Drives, new image: the folder no longer shows
   what the Start page left behind, and Cancel in the name box puts back
   the name from before
@@ -21,6 +32,8 @@ detail, the upgrade steps and the known problems. What is planned is in
   "PostScript printed" instead of naming geoLaser; the manual explains
   that the `PS.` file stays in the list until the note
   ([#79](https://github.com/xahmol/geoultra/issues/79)).
+- A fresh install no longer shows a garbled "refused to run" box at its
+  first start ([#85](https://github.com/xahmol/geoultra/issues/85)).
 
 **DNP drives**
 

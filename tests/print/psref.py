@@ -21,7 +21,7 @@ tab stops; a hanging indent; BSW128), with GeoUltra's GU fonts (drive E
 for geoWrite, build/fonts for gwps) drawn from their bitmaps on both
 sides (gwps real=False), so the layout is compared dot for dot.
 The printout is kept (build/harness/print/psref[-features].raw) and
-made again only with --print.
+made again with --print, or when build/geoultra64.crt is newer (#86).
 --doc=FILE.cvt: any geoWrite document (gwgen's brochure and quick start
 guide, samples/), its GU fonts from their bitmaps as for features.
 Usage: tests/print/psref.py [--print] [--pages=N] [--doc=features|FILE.cvt]
@@ -218,7 +218,10 @@ def main():
                        "psref-%s.raw" % re.sub(r"\W", "_", os.path.basename(other)) if other else "psref.raw")
     feat = feat or bool(other)          # (another document: its fonts drawn from bitmaps,
                                         # as the features document's GU fonts)
-    if "--print" in sys.argv or not os.path.exists(raw):
+    crt = os.path.join(ROOT, "build", "geoultra64.crt")     # (a printout older than
+    stale = (os.path.exists(raw) and os.path.exists(crt)     # the cartridge hid #52's
+             and os.path.getmtime(crt) > os.path.getmtime(raw))   # change for weeks: #86)
+    if "--print" in sys.argv or not os.path.exists(raw) or stale:
         printout(raw, doc, 3000 if other else 600 if feat else 1500)   # (pictures print
                                                     # slowly: the brochure's seven take long)
     n = next((int(a[8:]) for a in sys.argv if a.startswith("--pages=")), 99)

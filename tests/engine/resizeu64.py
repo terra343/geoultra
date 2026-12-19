@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """File engine on the Ultimate 64: FE_RESIZE, a mounted DNP drive at
-another size (engineresize.s, module 167; the user's scope of
+another size (engineresize.s, module 168; the user's scope of
 2026-12-13: from the desktop and gush, and shrinking to what is used).
 
 build/sysdrive-plain.dnp (8 tracks, blocks used on tracks 1-5) is

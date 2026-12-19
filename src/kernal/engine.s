@@ -69,7 +69,7 @@
 ;   84 engineuu.s    FE_COPY from the Ultimate onto it: its own COPY
 ;   85 engineuu.s    such a copy under another name: through GU.TMP
 ;  164 engineult.s   FE_RMDIR on the Ultimate: the hidden files (#53)
-;  167 engineresize.s FE_RESIZE: a native drive at another size
+;  168 engineresize.s FE_RESIZE: a native drive at another size
 ; Shared: engine.inc (constants, work area, REU layout), feblock.inc,
 ; fecd.inc, fecvtout.inc, fecvtread.inc, fecvtwrite.inc, fedrive.inc,
 ; fefat.inc, fefmt.inc, fehome.inc, felong.inc, femount.inc, fepath.inc,
@@ -148,7 +148,7 @@ Funcs:  .byte 22, 3             ; FE_VERSION
         .byte 4, 6              ; FE_INSTALL (bypass.s; misc.s without it)
         .byte 150, 0            ; FE_DOCFOLD (docfold.s)
         .byte 27, 9             ; FE_RMHIDDEN (as FE_RMDIR; module 41)
-        .byte 167, 0            ; FE_RESIZE (engineresize.s)
+        .byte 168, 0            ; FE_RESIZE (engineresize.s)
         .assert * - Funcs = 2 * FE_COUNT, error, "engine.s: Funcs and FE_COUNT differ"
 
 ; OvFileEngine: save the caller's state, call the function (Call),

@@ -27,6 +27,8 @@ them.
 </li>
 <li><a href="#state-of-the-work">State of the work</a>
 </li>
+<li><a href="#the-sidebars-right-click-menu-75-designed-with-the-user-2026-12-18">The sidebar&#x27;s right-click menu (#75; designed with the user, 2026-12-18)</a>
+</li>
 <li><a href="#open-bugs">Open bugs</a>
 </li>
 <li><a href="#tests">Tests</a>
@@ -843,6 +845,39 @@ colour is a property of an element, by name:
   moving files between places); the settings tool (the theme editor,
   pointer designs, turbo and slow list, NTP and clock, the default
   desktop); the Classic style (dropped 2026-11-13).
+
+## The sidebar's right-click menu (#75; designed with the user, 2026-12-18)
+
+Room first: the desktop core has 28 bytes free (after the dnp-resize
+merge: $0400-$4FE3 of $5000). **The error texts move to the REU** (489
+bytes in the core, errors.s; shown only when something fails): kept in
+an REU area and fetched into a small buffer when an error is shown,
+which frees about 450 bytes in the core. The menu then needs about 16
+bytes there (in RightPress: the pointer over the sidebar sends the press
+to the sidebar's menu, a stub); the menu and its items live in overlay 7
+beside the context menu (Popup with a second item table), actions that
+do not fit there in overlay 10, dispatched by the core.
+
+Items, by the place clicked (all four groups in the first version):
+
+- **A favourite:** open, open in the other pane, remove from
+  favourites, move up, move down (the order is kept in SETTINGS.INI's
+  [favourites]). C= + click (remove, with its question) stays.
+- **A recent document:** open, go to its folder, remove from recent,
+  clear the recent list (asks first).
+- **A drive A-D with an image:** open, open in the other pane, info
+  (image path, size, free), write back now, validate, resize (DNP),
+  unmount (asks first), mount another image here.
+- **An empty drive A-D:** mount an image here (the mount dialogue for
+  that letter).
+- **An Ultimate root (USB0, USB1, SD ...):** open, open in the other
+  pane, info (free space, as far as the Ultimate gives it), remove stick
+  (the safe remove for that stick), make this the home device (as
+  Settings > Start > Home: written to SETTINGS.INI).
+
+Only "clear the recent list" and "unmount" ask "are you sure?"; removing
+a favourite or a recent entry does not (both are easily added again).
+Built on the merge of dnp-resize (overlay 10, its "disk >" items).
 
 ## Open bugs
 

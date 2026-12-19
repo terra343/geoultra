@@ -78,3 +78,23 @@ description: GeoUltra's known test-harness pitfalls - VICE and U64 tests in test
 - A started program loads over a result area: drvlettersu64 read FE_TASK's X
   from a place the program overwrote (sweep 2026-12-16 (7)); read results before
   handing control on, or from a safe area.
+
+## DMA from a test stub without I/O
+- Symptom: a test's REU stash or fetch through appMain or a trampoline
+  "works" but nothing moves; reads show stale RAM (2026-12-19: planted
+  bytes never reached the REU, a VICE peek showed "BF BF ... o").
+- Cause: GEOS runs with $01 = $30; writes to $DF0x land in RAM.
+- Rule: a stub that touches I/O does php, sei, saves $01, sets $35, and
+  puts $01 back and plp afterwards (tests/desktop/freshu64.py plant/peek).
+- Check: read back what was stashed before trusting a test built on it.
+- Source: 36fd75e (#85).
+
+## A kept result hides a change
+- Symptom: a suite passes in the main tree for weeks and fails in a
+  fresh worktree with the same code (psref, 2026-12-19, #86).
+- Cause: the test reused a result from an older build
+  (build/harness/print/psref.raw, made before #52's italic/outline).
+- Rule: a test that keeps a printout or screen redoes it when the
+  cartridge (build/geoultra64.crt) is newer than the kept file.
+- Check: grep tests for kept files reused without a date check.
+- Source: #86.

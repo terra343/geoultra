@@ -1,0 +1,65 @@
+# GeoUltra tests (tests/)
+
+Module context. The project's conventions are in the root CLAUDE.md. Load the skill `geoultra-vice-tests` before writing or changing a test (label clashes, coordinates out of sync with the source, fixed waits, flaky tests, build stamps), and `geoultra-rom-and-hardware` before any U64 test. Harness text: `docs/reference/ARCHITECTURE.md` ("Conformance harness"), `docs/design/GUSH.md` ("Tests").
+
+## Folders
+| Folder | Covers | Where it runs |
+|---|---|---|
+| conformance/ | kernal routines compared with GEOS 2.0 (case files, `CASES` list: name, routine, registers in, `compare` list); one file per area (dialog, disk, files, graphics, menu, text, vlir ...) | VICE, `make conformance` |
+| conformance81/ | the same on 1581 images (alloc81, disk81) | VICE, `make conformance81` |
+| kernal/ | keyboard tables against GEOS 2.0 (keys, keysde), busy, REU lending (lend, lendcold) | VICE; lendu64 on the U64 |
+| engine/ | the file engine (e1-e5, long, serials, validate, rdloads, backup ...), `feharness.py`, `feu64.py` (U64 helper) | VICE; the `*u64.py` files on the U64 |
+| gush/ | the shell (g1-g26, gtables), `gushvice.py` is the shared harness; `docpeek.s` helper | VICE; gu64 on the U64 |
+| desktop/ | GeoUltra's desktop (d1-d60) | VICE; `d*u64.py`, du64, tasku64, hib*u64 ... on the U64 |
+| settings/ | Settings pages (s1-s10, pages.py with the groups and tabs, ini.py with `initest.s`) | VICE; `s*u64.py` on the U64 |
+| drives/ | drives, folders, file boxes and dialogs, ToBasic, 1581 and native images | VICE; `*u64.py` on the U64 |
+| fonts/, print/, spool/ | system fonts, printer drivers and PostScript/PDF output, the print spooler | VICE; `*u64.py` on the U64 |
+| apps/ | real GEOS applications through apprun.py (geoWrite, geoPaint, samples, German apps, y2k ...) | VICE; themeu64, geoludou64 on the U64 |
+| bypass/ | answer to an application's first-run disk check (hook.py) | VICE, `make test-bypass` |
+| tools/ | PC tools (`geosdisk`, `resize`, docx/md/ps converters) | no VICE or U64 |
+| smoke/ | hardware smoke tests: `gusmoke.s` (Megabyter cartridge), `guseek.c`, `gud64.c` (Oscar64 UCI tests) | `make smoke-vice`, `make smoke-u64` |
+
+The `*u64.py` suffix means the test needs the Ultimate 64 (REST and FTP, UCI paths). Anything without it runs in headless VICE. VICE has no UCI, so UCI code paths are only checked on the U64.
+
+## Harnesses (tools/dev/harness/)
+- `vicemon.py`: client for VICE's binary monitor (mem_get, mem_set, breakpoints, snapshot dump/undump).
+- `harness.py`: conformance harness. Boots GEOS 2.0 and GeoUltra once each, saves snapshots in `build/harness/<system>.vsf` (reused unless `--rebuild`), then restores one per case, writes the inputs, calls the routine through a trampoline and compares the `compare` items. `--oracle wheels` compares with Wheels instead; `wheelsrun.py` runs programs on Wheels.
+- `apprun.py NAME [events]`: runs an application from drive B on GeoUltra and renders the screen. Events: `x,y,p`, `x,y,r`, `k:TEXT`, `w:S`, `s:PNG`, `h:FILE`. `APPRUN_PREHOOK` files (`germanhook.py`, `installhook.py`) run before the program starts. Its other `APPRUN_*` variables are listed in its docstring.
+- `reumap.py` reads the REU bank numbers from `src/inc/reumap.inc`: use it, never a bare bank number.
+- `tests/gush/gushvice.py`: class `Gush(name, port, files, extra, disk)`. Boots with drive A the oracle disk and drive B a D81 built for the test (gush from `build/gush/gush.cvt`, plus `files`). `start()` runs gush from drive B with GetFile; `runsys()` starts a system application; `keys()`, `queue()`, `run()` and `click(x, y)` send input through keyVector (a one-shot appMain routine); `screen()` and `lines()` read gush's text shadow; `png(name)` writes `build/harness/gush/<name>.png`; `until()` waits on a condition; `check(title, got, want)`; `stop()`. `labels()` reads `build/gush/gush.lbl`. Desktop, Settings, drives and spool tests reuse it.
+- Oracle and application disks are the user's own and are never committed. They come from `.env` (keys in `.env.example`: GEOS_ORACLE, GEOS_ORACLE81, GEOS_WHEELS, GEOS_APPS_DISK, GEOS_NATIVE_DISK, GEOS_PAINT_IMAGE, GEOS_DE_* ...). Never write their values or paths into tracked files.
+
+## Output convention
+- Each check prints one line starting `pass ` or `FAIL ` (title, then the value, and "expected ..." on FAIL), and the script exits 1 if any failed. `tests/bypass/hook.py` ends its lines with `(pass)` or `(FAIL)` instead. `tools/dev/regression.py` counts exactly these forms, so a new test must print them.
+- Most files define a local `check(title, got, want)` or use `Gush.check`. Reuse the pattern in the neighbouring files; do not invent another output format.
+- Each file starts with a docstring: what it covers, the design document, where the screens go, and `Usage:`. Keep it current when the test changes.
+- Screens go to `build/harness/...`, never into the tree.
+
+## make regression
+- `make regression` (`tools/dev/regression.py`) runs the suites in order, one `make` target each: conformance, conformance81, test-engine, test-fonts, test-native, test-d71, test-folders, test-filedialog, test-sysfont, test-gush, test-desktop, test-print, test-tobasic, test-settings, test-part81, test-desktop81, test-bypass, test-keys. `SUITES="test-gush test-keys"` runs a subset.
+- Each suite's full output is in `build/regression/<suite>.log`. The table shows ok or FAILED, passed and failed counts, time and at most 10 FAIL lines. A suite whose make fails without a FAIL line shows its last log lines.
+- About 3 hours. Run it through the `regression` agent (own git worktree), not in the main conversation.
+- The suites rebuild from `src/`: make no src edits in the main tree while a regression runs there; work in a scratch copy.
+- Kernal changes need test-engine. Every new jump table routine needs conformance cases before it counts as done.
+- The `*u64.py` tests are not in the regression set. `make test-desktop-u64`, `test-engine-u64`, `test-gush-u64` and `test-upgrade-u64` run groups on the U64; other `*u64.py` files are run directly (see their Usage line).
+
+## U64 tests
+- Ask the user first, every time; they may be using the machine. Check that the cartridge setting is "" before `make deploy`; never deploy while GeoUltra runs.
+- Never run one under `timeout`: a killed test does no cleanup. Run it in the background and wait for the notice.
+- Write only on copies in `/USB0/GEOULTRA/test`. Check MOUNTS.INI first: the user may have sample images on a drive letter. Tests that write to mounted drives call `require_test_drives()` (`tests/engine/feu64.py`).
+- A test that changes MOUNTS.INI, SETTINGS.INI or HIBERNAT.BIN puts it back in a `finally:` block (s5u64.py: MOUNTS.INI and HIBERNAT.BIN; d8u64.py: SETTINGS.INI). A new U64 test does the same, including the scratch folder it made.
+- `make smoke-u64` switches the REU and Command Interface on for the test; `make smoke-u64-restore` switches them off.
+- Oscar64 test code that hands buffers to REU DMA uses `volatile` buffers and `__noinline` REU wrappers (`docs/reference/OSCAR64_MANUAL.md`).
+
+## Adding a test
+1. Put it in the folder of its area, named like its neighbours (`dNN.py`, `sNN.py`, `*u64.py` for the U64). Start from a similar file and keep its docstring layout.
+2. Add its line to the matching make target (`test-desktop`, `test-settings`, `test-gush`, `test-engine` ...), or a new target, then its name to `SUITES` in `tools/dev/regression.py` and to `.PHONY`. A test that no target runs is never run.
+3. Read numbers from the source, not from memory: `src/inc/engine.inc`, `reumap.inc`, labels from `build/*/*.lbl`, `pages.py` for Settings tabs. Change source and test in one commit.
+4. Kernal jump table routine: conformance cases in `tests/conformance/` written from HG2G (`docs/reference/GEOS_API_REFERENCE.md`), compared against GEOS 2.0 (`GEOS_ORACLE`).
+5. A test with a fixed wait, a shared label name or a state left open is the usual cause of a flake: see the skill.
+6. Run the single test, then its suite (`make test-...`), then report the pass count in the commit.
+
+## Pointers
+- Skills: `geoultra-vice-tests`, `geoultra-rom-and-hardware`, `geoultra-overlays` (label clashes).
+- Hand-test results: `docs/design/HANDTESTS.md`; hardware results: `docs/design/VERIFIED.md`; sweeps: `docs/design/SWEEPS.md`.
+- `make xref` writes `build/xref.txt`: grep it for a label's address and callers before reading source.

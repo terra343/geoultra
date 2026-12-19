@@ -252,7 +252,7 @@ it; the root CLAUDE.md then gets shorter.
   this project keeps `GEOS_REFERENCE.md`, `GEOS_API_REFERENCE.md` and
   `OSCAR64_MANUAL.md` HERE, not in `docs/` as the global CLAUDE.md says).
 - `docs/design/`: the design record (DESIGN, DECISIONS_DETAIL, PHASES,
-  VERIFIED, SWEEPS, HANDTESTS, NETWORK, DESKTOP, FEASIBILITY, FILE_ENGINE,
+  VERIFIED, SWEEPS, HANDTESTS, NETWORK, DESKTOP, FEASIBILITY, COMPANION, C128, LOCALISATION, FILE_ENGINE,
   GUSH, SETTINGS); kept in the repository, not in release
   archives.
 - `tools/`: the PC tools users run (in the tools manual) and the modules
