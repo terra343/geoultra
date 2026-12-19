@@ -421,8 +421,22 @@ Native: lda #U_INFO
         rts
 
 ; Banks0: mBank = the first of mBanks free banks, after the other
-; drives' (first fit). C set: X = INSUFF_SPACE.
-Banks0: lda #FE_FIRST_BANK
+; drives' (first fit); none in one stretch but enough in all: the other
+; drives moved together first (module 169, #91). C set: X = INSUFF_SPACE.
+Banks0: jsr First
+        bcc @end
+        jsr Compact             ; (module 169; C set: not enough in all)
+        bcs @full
+        jsr First               ; (one stretch at the top now)
+        bcc @end
+@full:  ldx #INSUFF_SPACE
+        sec
+@end:   rts
+Compact:jsr OvlCall
+        .byte 169, 0
+
+; First: the first fit itself. C set when there is none.
+First:  lda #FE_FIRST_BANK
         sta mBank
 @try:   lda mBank
         clc
@@ -456,8 +470,7 @@ Banks0: lda #FE_FIRST_BANK
         bpl @drive
         clc
         rts
-@full:  ldx #INSUFF_SPACE
-        sec
+@full:  sec
         rts
 
         .endscope

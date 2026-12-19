@@ -610,6 +610,7 @@ test-engine: all
 	$(PYTHON) tests/engine/dst.py
 	$(PYTHON) tests/engine/validate.py
 	$(PYTHON) tests/engine/rdloads.py
+	$(PYTHON) tests/engine/compact.py
 	$(PYTHON) tests/tools/resize.py
 
 # gush, the GeoUltra shell (tests/gush/g*.py, docs/design/GUSH.md): started from a

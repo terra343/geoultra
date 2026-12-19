@@ -70,6 +70,7 @@
 ;   85 engineuu.s    such a copy under another name: through GU.TMP
 ;  164 engineult.s   FE_RMDIR on the Ultimate: the hidden files (#53)
 ;  168 engineresize.s FE_RESIZE: a native drive at another size
+;  169 enginecompact.s the drives' banks moved together; task resync (#91)
 ; Shared: engine.inc (constants, work area, REU layout), feblock.inc,
 ; fecd.inc, fecvtout.inc, fecvtread.inc, fecvtwrite.inc, fedrive.inc,
 ; fefat.inc, fefmt.inc, fehome.inc, felong.inc, femount.inc, fepath.inc,
