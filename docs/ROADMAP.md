@@ -163,6 +163,8 @@ After 1.0:
 
 ## Being looked into
 
+- Settings could empty SETTINGS.INI (only `format` and `version` left) when saved from its Serials page opened with a garbled program name from #87; it must never lose the file's other lines (reported by Werner Weicht; [#92](https://github.com/xahmol/geoultra/issues/92))
+- Mounting or growing a drive is refused while the REU has room, when the free banks lie in gaps between drives; being fixed on the merge-dnp branch by moving drives together ([#91](https://github.com/xahmol/geoultra/issues/91))
 - gush's `free` shows the drive area of an older REU map (157 banks), so it reports more free banks than there are ([#88](https://github.com/xahmol/geoultra/issues/88))
 - gush: `resize -t` below 2 tracks says "not supported" instead of naming the range ([#90](https://github.com/xahmol/geoultra/issues/90))
 - The PostScript test psref: 8 of 11 pages differ from gwps since Beta 4, probably because outline is now drawn as GEOS 2.0 draws it ([#86](https://github.com/xahmol/geoultra/issues/86))
