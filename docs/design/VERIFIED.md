@@ -63,6 +63,9 @@ What was checked in VICE and on the Ultimate, and the applications tried (moved 
 
 ## Verified on hardware
 
+- 2026-12-19, U64-II (firmware 3.15a), merge-dnp 1ea7208: drives moved together (#91). Drive A grown 80 -> 100 tracks with FE_RESIZE while C (13 banks) and D (2) lay behind it: C moved 123 -> 43, D 136 -> 56, A loaded at 58; files on A, C and D found afterwards; A back to 80 tracks. Growing D to 24 tracks into the free stretch behind it (no move) also worked (gush: df 6144 blocks).
+- 2026-12-19, C128 flat with an Ultimate II+, firmware 3.14d, C64 mode: tests/smoke/gud64.c. LOAD_REU of a whole D64 to REU $400000 (address and length) works (block 18/0 as expected); the firmware's GEOS RAM disk commands do not (LOAD_INTO_RAMDISK trial: error 91; GET_RAMDISK_INFO only zeros), as they came with 3.15. The same machine on master 3.16-6-ga7c16e895: GeoUltra boots, but its jump table at $C167 reads $A2 for $A3 (one bit; GideonZ/1541ultimate#1164).
+
 **A fresh install's refusal note (2026-12-19, Ultimate 64-II, firmware
 3.15a; #85, Werner Weicht's report on an Ultimate II+):**
 tests/desktop/freshu64.py plants bytes in REU bank 17 at
