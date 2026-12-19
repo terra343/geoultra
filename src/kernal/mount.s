@@ -122,8 +122,7 @@ MountAll:
         jsr FindHome            ; always: the write-back needs the home path
         bcs @none
         jsr ReadSettings        ; (in the home folder)
-        jsr OvlCall             ; (home= another device: its folder;
-        .byte 166, 0            ; module 166, HomeSwitch)
+        jsr HomeSwitch          ; (home= another device: its folder)
         jsr LoadFonts           ; (there too; TEXT free until ReadList)
         jsr KeepDirty
         bcs @kept
@@ -166,6 +165,15 @@ bordS           = FV + 16
 LoadFonts:
         jsr OvlCall
         .byte 121, 0
+
+; HomeSwitch: module 166 (home= another device: its folder). Its own stub:
+; written inline in MountAll (ab3fdbd, #74), OvlCall returned from MountAll
+; itself, and the fonts, Keep (the refusal note cleared, [serials]) and the
+; mount table were skipped at every start on an Ultimate (#87, Bruce
+; Thomas's and Werner Weicht's garbled "refused to run" after a power-on).
+HomeSwitch:
+        jsr OvlCall
+        .byte 166, 0
 
 ; --- The REU mount table --------------------------------------------------
 

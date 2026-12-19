@@ -48,8 +48,8 @@ OvSerials:
         lda argR1
         ora argR1+1
         bne :+
-        jsr OvlCall             ; (a tail call)
-        .byte 127, 6
+        jsr OvlCall             ; (a tail call: the query, module 167)
+        .byte 167, 3
 :       lda argR0
         sta r2L
         clc
@@ -306,7 +306,6 @@ Op:     sta r2L
 
         jmp Lookup              ; entry 0 (GetSerialNumber)
         jmp Refusal             ; entry 3 (dialog.s module 11, OvSaveState)
-        jmp Query               ; entry 6 (FE_SERIALS with r1 = 0)
 
 ; Refusal (a dialog box starting: DBoxDesc its description; r-registers
 ; free, the state just saved): when one of its texts (DBTXTSTR) is a
@@ -361,10 +360,8 @@ Refusal:
         jsr Known
         ldy at
         bcs @item
-        lda #<taskName          ; noted: its class
-        ldx #>taskName
-        ldy #REU_STASH
-        jmp RefOp
+        jsr OvlCall             ; (a tail call: noted, with a signature
+        .byte 167, 0            ; and a check byte, module 167)
 @end:   rts
 
 ; Known: C clear when the text at r0 (style codes first skipped) starts
@@ -404,35 +401,6 @@ Refused:        .byte "Please reboot your system", 0  ; (geoWrite 2.1's: "...
 ; The bytes after each command's code (GEOS's dialog commands 0-19).
 ItemLen:        .byte 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 3, 4, 0, 2, 2, 2, 4, 2
 ITEM_N          = * - ItemLen
-
-; Query (FE_SERIALS with r1 = 0): the noted class to r0 (13 bytes) and
-; cleared. X = 0, or FILE_NOT_FOUND when there was none.
-Query:  lda argR0                ; straight into the caller's buffer
-        ldx argR0+1
-        ldy #REU_FETCH
-        jsr RefOp
-        ldx #FILE_NOT_FOUND
-        ldy #0
-        lda (r0),y
-        beq @end
-        lda #<ItemLen           ; cleared (ItemLen starts with a zero)
-        ldx #>ItemLen
-        ldy #REU_STASH
-        jsr RefOp
-        ldx #0
-@end:   rts
-
-; RefOp: Y the command, 13 bytes between A/X (low/high) and the REU's
-; SERIALS_REFUSED (bank SERIALS_BANK). r0 = A/X afterwards.
-RefOp:  sta r0L
-        stx r0H
-        lda #<SERIALS_REFUSED
-        sta r1L
-        lda #>SERIALS_REFUSED
-        sta r1H
-        lda #13
-        sta r2L
-        jmp FetchOp
 
 Fetch:  ldy #REU_FETCH
 FetchOp:
@@ -571,5 +539,142 @@ keepX   = $9F88
 keepY   = $9F89
 at      = $9F8C
 keepR   = $9F8D             ; 5 bytes: r1L-r3L, kept by Lookup
+
+        .endscope
+
+; ======================================================================
+; The refusal note (#87): SERIALS_REFUSED holds "GN", the class (13 bytes:
+; 12 characters and a zero, taskName) and a check byte. The REU is not
+; cleared at a power-on and REU data can arrive damaged (firmware 3.15 on
+; some C128s), so a note counts only when the signature, the check byte
+; and printable characters all agree; anything else is no note. Every
+; read clears it.
+
+        .segment "OVL167"
+        .scope Mod167
+
+        jmp Note                ; entry 0 (module 127 Refusal)
+        jmp Ask                 ; entry 3 (FE_SERIALS with r1 = 0)
+
+NOTE_LEN        = 16
+CLASS_LEN       = 13            ; 12 characters and a zero
+        .assert SERIALS_REFUSED + NOTE_LEN <= COLD_KEYS, error, "serials.s: the note into COLD_KEYS"
+
+; Note: the running application's class (taskName) noted. Destroys A, X,
+; Y, r0-r3L.
+Note:   ldx #0                  ; up to its zero, zeros after it (taskName
+:       lda taskName,x          ; may hold leftovers past its end)
+        beq :+
+        sta buf + 2,x
+        inx
+        cpx #CLASS_LEN - 1
+        bcc :-
+        lda #0
+:       sta buf + 2,x
+        inx
+        cpx #CLASS_LEN
+        bcc :-
+        jsr Check
+        sta buf + 2 + CLASS_LEN
+        lda #'G'
+        sta buf
+        lda #'N'
+        sta buf + 1
+        ldy #REU_STASH
+        jmp NoteOp
+
+; Ask (FE_SERIALS with r1 = 0): a valid note's class to argR0 (13 bytes),
+; X = 0; else X = FILE_NOT_FOUND. The note is cleared either way.
+Ask:    ldy #REU_FETCH
+        jsr NoteOp
+        jsr Valid
+        ldx #FILE_NOT_FOUND
+        bcs @clear
+        lda argR0
+        sta r0L
+        lda argR0+1
+        sta r0H
+        ldy #CLASS_LEN - 1
+:       lda buf + 2,y
+        sta (r0),y
+        dey
+        bpl :-
+        ldx #0
+@clear: txa
+        pha
+        lda #0                  ; (the signature broken: no note)
+        sta buf
+        ldy #REU_STASH
+        jsr NoteOp
+        pla
+        tax
+        rts
+
+; Valid: C clear when buf is a note: "GN", 1-12 characters $20-$7E and
+; zeros after them, and the check byte.
+Valid:  lda buf
+        cmp #'G'
+        bne @bad
+        lda buf + 1
+        cmp #'N'
+        bne @bad
+        ldy #0
+@ch:    lda buf + 2,y
+        beq @zero
+        cmp #$20
+        bcc @bad
+        cmp #$7F
+        bcs @bad
+        iny
+        cpy #CLASS_LEN
+        bcc @ch
+        bcs @bad                ; (no zero)
+@zero:  tya                     ; (no characters)
+        beq @bad
+:       lda buf + 2,y           ; zeros to the end
+        bne @bad
+        iny
+        cpy #CLASS_LEN
+        bcc :-
+        jsr Check
+        cmp buf + 2 + CLASS_LEN
+        bne @bad
+        clc
+        rts
+@bad:   sec
+        rts
+
+; Check: A = the class's check byte (each byte rotated in and EORed).
+Check:  lda #$A5
+        ldy #CLASS_LEN - 1
+:       asl a
+        adc #0
+        eor buf + 2,y
+        dey
+        bpl :-
+        rts
+
+; NoteOp: Y the command, NOTE_LEN bytes between buf and SERIALS_REFUSED.
+NoteOp: lda #<buf
+        sta r0L
+        lda #>buf
+        sta r0H
+        lda #<SERIALS_REFUSED
+        sta r1L
+        lda #>SERIALS_REFUSED
+        sta r1H
+        lda #NOTE_LEN
+        sta r2L
+        lda #0
+        sta r2H
+        lda #SERIALS_BANK
+        sta r3L
+        jmp SysRAMOp
+
+
+; The note's buffer, in the module (not the scratch at $9F70: the file
+; engine's arguments live there, argR at $9F7E). Nothing here calls
+; another module, so it stays in the slot while used.
+buf:    .res NOTE_LEN
 
         .endscope
