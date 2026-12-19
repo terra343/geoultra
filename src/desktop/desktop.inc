@@ -181,7 +181,11 @@ APP_SPARE       = $7F40         ; GEOS leaves $7F40-$7FFF to the application
 DISK_PATH       = APP_SPARE     ; and between the context menu and the
                                 ; resize (resize.s) "/x", the drive "disk
                                 ; >" is for, then a 64-byte buffer; also a
-                                ; paste's full drive (tree.s Grow)
+                                ; paste's full drive (tree.s Grow). No owner
+                                ; flag: each user holds it only within one
+                                ; action (a box open, a menu item's run, one
+                                ; paste), and actions do not nest; a new
+                                ; user must keep to that (sweep, 2026-12-19)
 PANE_W          = 160           ; a pane: x 0-159 or 160-319 (panes.s,
                                 ; listin.s's letters)
 PANE_BANK       = 5             ; the other pane's state (list.s SwapPane):

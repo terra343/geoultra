@@ -54,6 +54,7 @@ Options:
         sta flagRaw
         sta flagP
         sta tracks
+        sta grown               ; (Grow: none yet in this command)
         ldx #1
 @word:  cpx argc
         bcs @end
@@ -328,7 +329,7 @@ Copy1:  lda r0L
 ; then grow): the target's drive (dst's, or the current directory's for
 ; a relative target) a DNP drive A-D, not gush's own, with room for
 ; GROW_TRACKS more: "add 16 tracks to the full drive /d? (y/n/a)" (-f
-; or a: yes without asking). Yes: FE_RESIZE, C clear. Otherwise C set,
+; or a: yes without asking, for the first grow of a command only). Yes: FE_RESIZE, C clear. Otherwise C set,
 ; X the error to say (INSUFF_SPACE; the resize's, ERR_NO_ROOM for its
 ; REU full). Uses pwdBuf (the
 ; status line's: made anew each time) as FE_MOUNTINFO's buffer.
@@ -386,9 +387,7 @@ Grow:   lda dst
         sta askName
         lda #>growPath
         sta askName+1
-        lda #<GrowText
-        ldy #>GrowText
-        jsr AskPath
+        jsr GrowAsk
         lda src                 ; (askName: Copy1's question's again)
         sta askName
         lda src+1
@@ -399,6 +398,8 @@ Grow:   lda dst
         sta r2L
         lda #FE_RESIZE
         jsr FileEngine
+        lda #1                  ; (tried: the next grow asks)
+        sta grown
         cpx #INSUFF_SPACE       ; (the resize's: no room in the REU, not
         bne @done               ; on the disk)
         ldx #ERR_NO_ROOM
@@ -406,6 +407,30 @@ Grow:   lda dst
         rts
 @no:    ldx #INSUFF_SPACE
         bne @done               ; (always)
+
+; GrowAsk (Grow): "add 16 tracks to ...? (y/n/a)"; C set for no. -f or
+; a skip the first question of a command only: after one grow it asks
+; again (the user, 2026-12-19: a copy that fills the drive again must
+; not grow it unasked, step by step, until the REU is full). flagF is
+; put back afterwards (an "a" given now keeps it set). Destroys A, X, Y.
+; In the core for room (OV1 is full); called only from OV1's Grow, so
+; AskPath (OV1) is in memory.
+        .segment "CODE"
+GrowAsk:
+        lda flagF
+        pha
+        lda grown
+        beq :+
+        lda #0
+        sta flagF
+:       lda #<GrowText
+        ldy #>GrowText
+        jsr AskPath
+        pla                     ; (C kept: AskPath's answer)
+        ora flagF
+        sta flagF
+        rts
+        .segment "OV1"
 
 ; GrowR0: r0 = growPath.
 GrowR0: lda #<growPath
@@ -796,6 +821,8 @@ Overwrite:      .byte "overwrite ", 0
 GrowText:       .byte "add 16 tracks to the full drive ", 0
 growPath:       .byte "/?", 0   ; Grow: the full drive
 growTo:         .byte 0
+grown:          .byte 0         ; Grow: non-zero once a grow ran in this
+                                ; command (Options clears it)
         .segment "OV1"
 Remove:         .byte "remove ", 0
 Hidden:         .byte "delete the hidden files in ", 0

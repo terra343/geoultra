@@ -459,6 +459,7 @@ CopyFile:
 ; FE_RESIZE, C clear. Otherwise, or when the resize fails: C set, X the
 ; error to show (INSUFF_SPACE; the resize's, ERR_REU for its REU full). DISK_PATH ("/x" and
 ; its 64-byte buffer, desktop.inc) is free during a paste.
+; (DISK_PATH is APP_SPARE, shared within one action: desktop.inc.)
 Grow:   lda tDst + 2            ; ("/d" alone: OneCopy cut tDst to its
         beq :+                  ; folder, the root here)
         cmp #'/'
