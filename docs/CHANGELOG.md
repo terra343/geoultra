@@ -35,6 +35,18 @@ fixes reported on Beta 4.
 - A fresh install no longer shows a garbled "refused to run" box at its
   first start ([#85](https://github.com/xahmol/geoultra/issues/85)).
 
+**DNP drives**
+
+- A DNP drive's size can be changed while GeoUltra runs: the desktop's
+  context menu has **disk >** with validate, fit to files (as small as
+  its files allow) and size... (a dialog with - and +); gush has
+  `resize [-t tracks] /drive`. The drive is written back and loaded
+  again at the new size; a size that cannot be had leaves it as it was.
+- A copy onto a full DNP drive asks to make it 16 tracks larger, then
+  goes on (the desktop and gush's `cp`/`mv`).
+- The context menu's copy and move to the other pane are in a box of
+  their own, **other pane >**.
+
 ## 0.9.3 Beta 4 (2026-12-18)
 
 Brings full file boxes with drive letters to existing programs, shares

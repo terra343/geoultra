@@ -142,8 +142,8 @@ def main():
         g.png("desktop-d12")
         x, y = item(7)                                          # info (after open, open in new task, copy, cut, paste, rename, delete)
         left(x, y, s=5)
-        check("info: the kind line", text("line2").startswith("Kind: "), True)
-        check("info: the size in blocks", text("line3").endswith(" blocks"), True)
+        check("info: the kind line", text("infoLine2").startswith("Kind: "), True)
+        check("info: the size in blocks", text("infoLine3").endswith(" blocks"), True)
         c1 = word("com1")                                       # (a pointer into fileHeader)
         comment = bytes(v.mem_get(c1, c1 + 60)).split(b"\0")[0]
         check("info, a GEOS file: the full box (#60): an author line, the comment's first line",

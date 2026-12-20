@@ -21,13 +21,14 @@
 TRANS           = $5000
 TRANS_SIZE      = $1000
 OVL_BANK        = 6             ; (1-4: the entry table, 5: the clipboard;
-                                ; bank 6: the overlays $0000-$8FFF, the
-                                ; history $9000 (history.s), icons $A000-
+                                ; bank 6: the overlays $0000-$9FFF, the
+                                ; history $A000 (history.s), icons $B000-
                                 ; $FDFF (iconview.s), the big icons $FE00
                                 ; (tooldraw.s))
-OVL_N           = 9             ; (9 since 2026-11-19: the icon cache gave
-                                ; 4 KB, the user's choice)
-        .assert OVL_N * TRANS_SIZE <= $9000, error, "overlays: into the history (history.s, $9000)"
+OVL_N           = 10            ; (9 since 2026-11-19, 10 since 2026-12-17:
+                                ; each time the icon cache gave 4 KB, the
+                                ; user's choice)
+        .assert OVL_N * TRANS_SIZE <= $A000, error, "overlays: into the history (history.s, $A000)"
 
         .segment "CODE"
 
@@ -86,18 +87,20 @@ OvlFail:
         Stub NameImg, 6
         Stub AfterMount, 6
         Stub Popup, 7           ; overlay 7: ctxmenu.s
-        Stub Info, 7
-        Stub Validate, 7        ; (validate disk: the menu, the context menu)
+        Stub ResizeFit, 7       ; (resize.s: "disk >"'s fit and size)
+        Stub ResizeSize, 7
+        Stub Info, 10           ; overlay 10: infobox.s
+        Stub Validate, 10       ; (validate disk: the menu, the context menu)
         Stub GeosMenu, 9        ; (the geos menu, view > theme, geos >
         Stub ThemeMenu, 9       ; GeoUltra's actions: desktop.s)
         Stub MHibernate, 9
-        Stub MRemove, 2         ; (remove.s: remove stick)
+        Stub MRemove, 7         ; (remove.s: remove stick)
         Stub HomeNote, 9        ; (home.s: no home folder at the start)
         Stub MReboot, 9
         Stub MFresh, 9
         Stub MBasic, 9
         Stub RunPrg, 9          ; (a PRG run in BASIC: open.s)
-        Stub MakePS, 7          ; (a geoWrite document to GU PostScript)
+        Stub MakePS, 1          ; (a geoWrite document to GU PostScript; makeps.s)
         Stub FontAct, 9         ; overlay 9: fontact.s (a system font in
         Stub FontImport, 9      ; or out; GEOULTRA/fonts' CVT files)
         Stub ListPress, 8       ; overlay 8: listin.s

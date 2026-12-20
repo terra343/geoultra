@@ -15,6 +15,20 @@ The user's hand-test lists per release (moved out of DESIGN.md on 2026-12-09).
 
 ## For the user, at the computer
 
+**Branch dnp-resize (after Beta 4) hand tests** (recorded 2026-12-17;
+d61u64.py did size..., fit and a paste onto a full drive on the U64):
+1. The context menu's **other pane >** and **disk >**: each opens its box
+   beside the menu (at the screen's right edge: on the left side); ESC,
+   the right button and a click outside close both.
+2. disk > size... on a DNP drive: - and + feel right, Cancel leaves the
+   drive, OK the hourglass and the new size in the free blocks.
+3. A copy onto a full DNP drive with the REU nearly full (A-C as on the
+   user's stick): Yes says "Not enough free REU for it."; with room it
+   grows and copies. gush: `cp` onto a full drive asks (y/n/a).
+4. Info (#60's full box) and validate disk, now from overlay 10, look
+   and work as before; the icon view of a large folder still fast (312
+   icons cached instead of 376).
+
 **Beta 4 (0.9.3) hand tests: sticks** (recorded 2026-12-17; what the
 automatic tests cannot do: pull a stick, or a second GEOULTRA folder):
 1. geos > GeoUltra > remove stick: pull the stick at the box, click OK

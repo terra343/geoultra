@@ -102,9 +102,11 @@ class GushU64:
             end = time.time() + 60          # the previous key taken first
             while True:
                 old = u.read(0x849B, 2)
-                if (old[0] | old[1] << 8) != KEY_STUB or time.time() > end:
+                if (old[0] | old[1] << 8) != KEY_STUB:
                     break
-                time.sleep(0.2)
+                if time.time() > end:       # (never chain the stub to itself: it
+                    raise RuntimeError("gush took no key for 60 s")  # would type
+                time.sleep(0.2)             # that key for ever, 2026-12-18)
             stub = [0xA9, c, 0x8D, 0x04, 0x85, 0xA9, old[0], 0x8D, 0x9B, 0x84,
                     0xA9, old[1], 0x8D, 0x9C, 0x84, 0x6C, 0xA3, 0x84]
             u.write(KEY_STUB, bytes(stub))
@@ -193,6 +195,7 @@ def mounts(g):
         g.run("rm -f /usb0/geoultra/test/gumk.d81")
         g.run("mkimg -t 2 dnp /usb0/geoultra/test/gumk", settle=8)   # (the sweep's find)
         check("mkimg -t 2 dnp", out("ls /usb0/geoultra/test/gumk*", settle=3), "/usb0/geoultra/test/gumk.dnp")
+        resize(g)
         g.run("rm -f /usb0/geoultra/test/gumk.dnp")
         import ftplib
         f = ftplib.FTP(g.u.ip)
@@ -200,6 +203,37 @@ def mounts(g):
         check("and removed", [n for n, _ in f.mlsd("/USB0/GEOULTRA/test") if "gumk" in n.lower()], [])
     finally:
         g.u.ftp_put(ini, "/USB0/GEOULTRA/MOUNTS.INI")
+
+
+def resize(g):
+    """resize (gush, FE_RESIZE): the 2-track gumk.dnp from mkimg on /d."""
+    check, out = g.check, g.out
+    g.run("mount /usb0/geoultra/test/gumk.dnp /d", settle=8)
+    check("resize -t 6 /d", out("resize -t 6 /d", settle=10), "/d: 6 tracks (64 KB each)")
+    check("then df /d: the new tracks free", out("df /d"), "1501 blocks free of 1536 blocks")
+    check("resize /d: as few as its files need", out("resize /d", settle=10), "/d: 2 tracks (64 KB each)")
+    check("resize -t 1 /d: refused", out("resize -t 1 /d", settle=4), "gush: resize: /d: not supported")
+    # a copy onto the full drive: asked, then grown by 16 tracks and done
+    # (geopub.d64: 689 blocks raw, 2 tracks hold 477)
+    g.run("cp -R /usb0/geoultra/test/geopub.d64 /d/big", settle=6)
+    check("cp onto the full drive asks", g.lines()[-1],
+          "gush: cp: add 16 tracks to the full drive /d? (y/n/a)")
+    g.queue("y")
+    g.run("", settle=20)
+    check("y: grown, the copy made", (out("df /d").endswith("of 4608 blocks"), "big" in out("ls /d")),
+          (True, True))
+    g.run("rm /d/big", settle=4)
+    check("rm, then resize /d: 2 tracks again", out("resize /d", settle=10), "/d: 2 tracks (64 KB each)")
+    g.run("cp -R /usb0/geoultra/test/geopub.d64 /d/big", settle=6)
+    g.queue("n")
+    g.run("", settle=4)
+    check("n: not grown, the disk full said", g.lines()[-3:-1],
+          ["gush: cp: add 16 tracks to the full drive /d? (y/n/a)n",
+           "gush: cp: /usb0/geoultra/test/geopub.d64: disk full"])
+    check("resize /a (gush's own drive)", out("resize /a"), "gush: resize: /a: gush runs from there")
+    check("resize with two words", out("resize /d /c"), "gush: resize: wrong words (see help)")
+    check("help resize", out("help resize"), "resize [-t tracks] /drive")
+    g.run("umount /d", settle=8)
 
 
 def system(g):

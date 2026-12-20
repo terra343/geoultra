@@ -39,6 +39,8 @@ VERB_DELETING   = 2             ; (list.s, ProgressStart)
 FE_CANCELLED    = $47
 FE_BAD_PATH     = $49
 FE_IS_FOLDER    = $4B
+GROW_TRACKS     = 16            ; Grow: the step (GrowText2 says it)
+GROW_LETTER     = 7             ; GrowText's "?" (after BOLDON, "Drive ")
 PATH_END        = 254           ; a path's last place (with its zero)
 
         .segment "ZEROPAGE"
@@ -444,7 +446,89 @@ CopyFile:
 :       lda #FC_OVERWRITE
         sta flags
         bne @try
-@fail:  jmp Fail
+@fail:  cpx #INSUFF_SPACE       ; the target drive full: a DNP drive
+        bne :+                  ; grown when the user says so, and the
+        jsr Grow                ; copy tried again (nothing of it was
+        bcs :+                  ; written: FE_COPY checks the room first)
+        jmp @try
+:       jmp Fail
+
+; Grow (CopyFile, INSUFF_SPACE; the user's decision of 2026-12-17: ask,
+; then grow): the target (tDst, "/x" or "/x/...") on a DNP drive with room for
+; GROW_TRACKS more: "Drive D is full. Make it 16 tracks larger?"; Yes:
+; FE_RESIZE, C clear. Otherwise, or when the resize fails: C set, X the
+; error to show (INSUFF_SPACE; the resize's, ERR_REU for its REU full). DISK_PATH ("/x" and
+; its 64-byte buffer, desktop.inc) is free during a paste.
+; (DISK_PATH is APP_SPARE, shared within one action: desktop.inc.)
+Grow:   lda tDst + 2            ; ("/d" alone: OneCopy cut tDst to its
+        beq :+                  ; folder, the root here)
+        cmp #'/'
+        bne @no
+:        lda tDst + 1
+        sta DISK_PATH + 1
+        and #$DF                ; (the letter in capitals)
+        sta GrowText + GROW_LETTER
+        lda #'/'
+        sta DISK_PATH
+        lda #0
+        sta DISK_PATH + 2
+        jsr GrowR0
+        lda #<(DISK_PATH + 3)
+        sta r1L
+        lda #>(DISK_PATH + 3)
+        sta r1H
+        lda #FE_MOUNTINFO
+        jsr FileEngine
+        txa
+        bne @no
+        lda r2L
+        cmp #DRV_NATIVE
+        bne @no
+        lda r3L                 ; (at most 255 tracks)
+        cmp #256 - GROW_TRACKS
+        bcs @no
+        adc #GROW_TRACKS
+        sta growTo
+        lda #<growDlg
+        sta r0L
+        lda #>growDlg
+        sta r0H
+        jsr Dialog
+        lda r0L
+        cmp #YES
+        bne @no
+        jsr GrowR0
+        lda growTo
+        sta r2L
+        lda #FE_RESIZE
+        jsr FileEngine
+        cpx #INSUFF_SPACE       ; (the resize's: no room in the REU, not
+        bne @done               ; on the disk)
+        ldx #ERR_REU
+@done:  cpx #1                  ; (C clear for 0)
+        rts
+@no:    ldx #INSUFF_SPACE
+        bne @done               ; (always)
+
+; GrowR0: r0 = DISK_PATH.
+GrowR0: lda #<DISK_PATH
+        sta r0L
+        lda #>DISK_PATH
+        sta r0H
+        rts
+
+growDlg:
+        .byte DEF_DB_POS | 1
+        .byte DBTXTSTR, TXT_LN_X, TXT_LN_1_Y + 6
+        .word GrowText
+        .byte DBTXTSTR, TXT_LN_X, TXT_LN_2_Y + 6
+        .word GrowText2
+        .byte YES, DBI_X_0, DBI_Y_2
+        .byte NO, DBI_X_2, DBI_Y_2
+        .byte 0
+GrowText:       .byte BOLDON, "Drive ? is full.", PLAINTEXT, 0
+GrowText2:      .byte "Make it 16 tracks larger?", 0
+growTo:         .byte 0
 
 ; Newer (CopyFile, copy=newer): C clear when the source (tinfo, from
 ; StatSrc) has a later date than the file at the target (tDst + "/" +

@@ -40,6 +40,7 @@ PANE_DIV        = 159           ; two panes: the line between them
         .export ThumbRows, SortArrow
         .import sortMode, boldOn
         .import Popup, Info, Validate, Copy, Cut, Paste, Rename, Delete, NewFolder, FavAdd, FontAct, MakePS
+        .import ResizeFit, ResizeSize
         .import CopyOther, MoveOther
         .import SortList
         .import topY, titleEnd
@@ -2076,6 +2077,7 @@ RightPress:
 @end:   rts
 CtxDo:  .word Open-1, TaskOrMount-1, Copy-1, Cut-1, Paste-1, Rename-1, Delete-1, Info-1
         .word FavAdd-1, NewFolder-1, CopyOther-1, MoveOther-1, Validate-1
+        .word ResizeFit-1, ResizeSize-1
         .assert (* - CtxDo) / 2 = CTX_N, error, "an action per item"
 
 ; ImgIcon (DrawRow, the entry fetched): on a disk image's line on the

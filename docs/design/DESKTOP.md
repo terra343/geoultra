@@ -820,6 +820,26 @@ colour is a property of an element, by name:
   printer driver (it runs the same Open). Settings' Printing page sets
   it too. Applications find the driver on their own drive or on drive
   E (GetFile falls back to E). Test: d27.py (VICE, 6 checks).
+- **Context submenus, DNP size and overlay 10 (the user, 2026-12-17,
+  branch dnp-resize):** items with ">" open a second box beside the
+  menu (ctxmenu.s Popup: SubMain/SubCount/SubText/SubCode; Swap keeps
+  the menu's box while the submenu runs, PlaceSub puts it right of the
+  menu or, without room, left). **other pane >**: copy and move to the
+  other pane; **disk >**: validate and, on a DNP drive, fit to files and
+  size... (resize.s, overlay 7: FE_RESIZE; size... a dialog with the
+  tracks now, - and + by a track, 2-255). The codes Popup returns stay
+  the CTX_* order (PANE_ITEM 10, DISK_ITEM 12). A copy or paste onto a
+  full DNP drive asks "Drive D is full. Make it 16 tracks larger?" and
+  tries again after Yes (tree.s Grow; gush files.s Grow the same for
+  cp/mv); FE_COPY checks the room before it writes, so nothing is left
+  half written. Room: Info and validate disk moved to a new overlay 10
+  (infobox.s), remove stick from overlay 2 to 7; overlay 10's 4 KB came
+  from the icon cache (bank 6: overlays `$0000-$9FFF`, history `$A000`,
+  icons from `$B000`, 312 cached instead of 376; the user's choice).
+  Info's lines live in `$7F40-$7FFF` (APP_SPARE, segment SPARE), shared
+  with DISK_PATH. Tests: d52.py (both submenus), d12.py (Info),
+  d61u64.py (size..., fit, a paste onto a full drive), gu64.py (cp onto
+  a full drive, y and n).
 - **Next, in this order:** two
   panes (the user, 2026-11-11: after the context menu, as both are about
   moving files between places); the settings tool (the theme editor,

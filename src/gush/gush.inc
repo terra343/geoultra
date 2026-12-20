@@ -33,6 +33,7 @@ FE_DELETE       = 7
 FE_MKDIR        = 8
 FE_RMDIR        = 9
 FE_RMHIDDEN     = 43            ; (engine.inc: FE_RMDIR with hidden files, #53)
+FE_RESIZE       = 44            ; (engine.inc: a native drive at another size)
 FE_HIDDEN       = $54           ; (engine.inc: the folder holds hidden files)
 FE_RENAME       = 10
 FE_CD           = 11

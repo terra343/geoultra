@@ -12,6 +12,7 @@
         .import FileEngine, argc, argLo, argHi
         .import ArgR0, PutArg, Print, Say, Fail, FailPath, Decimal, num
         .import CopyTree, DeleteTree, sinkOn, inHandle, ReadIn
+        .import pwdBuf, startDrive
         .export Ov_CmdCp := CmdCp
         .export Ov_CmdMv := CmdMv
         .export Ov_CmdRm := CmdRm
@@ -26,6 +27,8 @@ GetNextChar     = $C2A7         ; GEOS jump table
 FC_OVERWRITE    = 1
 FC_RAW          = 2
 FILE_EXISTS     = $40
+INSUFF_SPACE    = 3             ; (the disk driver's: the disk full)
+GROW_TRACKS     = 16            ; Grow: the step (GrowText says it)
 FE_BAD_PATH     = $49
 FE_IS_FOLDER    = $4B
 FE_CANCELLED    = $47
@@ -51,6 +54,7 @@ Options:
         sta flagRaw
         sta flagP
         sta tracks
+        sta grown               ; (Grow: none yet in this command)
         ldx #1
 @word:  cpx argc
         bcs @end
@@ -99,7 +103,7 @@ Options:
         sec
         rts
 
-; Number: word X as a number (0-255) in A. C set when it is none.
+; Number: word X as a number (0-255) in A. C set when it is none or above 255.
 Number: jsr Str2
         ldy #0
         sty value
@@ -110,14 +114,17 @@ Number: jsr Str2
         cmp #10
         bcs @bad
         sta digit
-        lda value               ; value * 10 + digit
+        lda value               ; value * 10 + digit, above 255 refused
+        asl a                   ; (a carry out of any step: -t 256 would
+        bcs @bad                ; otherwise be 0, "fit to files"; sweep of
+        asl a                   ; the DNP resize, 2026-12-19)
+        bcs @bad
+        adc value               ; (C clear after each bcs)
+        bcs @bad
         asl a
-        asl a
-        clc
-        adc value
-        asl a
-        clc
+        bcs @bad
         adc digit
+        bcs @bad
         sta value
         iny
         bne @d
@@ -308,11 +315,136 @@ Copy1:  lda r0L
         lda #1
         sta overwrite
         bne @again
-@fail:  lda src
+@fail:  cpx #INSUFF_SPACE       ; the target drive full: a DNP drive
+        bne :+                  ; grown when the user says so, and tried
+        jsr Grow                ; again (nothing was written: FE_COPY
+        bcc @again              ; checks the room first)
+:       lda src
         ldy src+1
         jsr FailPath
         ldx #0                  ; (said)
 @end:   rts
+
+; Grow (Copy1, INSUFF_SPACE; the user's decision of 2026-12-17: ask,
+; then grow): the target's drive (dst's, or the current directory's for
+; a relative target) a DNP drive A-D, not gush's own, with room for
+; GROW_TRACKS more: "add 16 tracks to the full drive /d? (y/n/a)" (-f
+; or a: yes without asking, for the first grow of a command only). Yes: FE_RESIZE, C clear. Otherwise C set,
+; X the error to say (INSUFF_SPACE; the resize's, ERR_NO_ROOM for its
+; REU full). Uses pwdBuf (the
+; status line's: made anew each time) as FE_MOUNTINFO's buffer.
+Grow:   lda dst
+        sta r0L
+        lda dst+1
+        sta r0H
+        ldy #0
+        lda (r0),y
+        cmp #'/'
+        beq @abs
+        lda #<pwdBuf            ; relative: the current directory's drive
+        sta r0L
+        lda #>pwdBuf
+        sta r0H
+        lda #FE_PWD
+        jsr FileEngine
+        txa
+        bne @no
+        tay                     ; (Y = 0)
+@abs:   iny
+        lda (r0),y              ; "/d", "/d/..."
+        sta growPath + 1
+        ora #$20
+        sec
+        sbc #'a'
+        cmp #4
+        bcs @no
+        adc #8                  ; (C clear)
+        cmp startDrive
+        beq @no
+        iny
+        lda (r0),y
+        beq :+
+        cmp #'/'
+        bne @no
+:       jsr GrowR0
+        lda #<pwdBuf
+        sta r1L
+        lda #>pwdBuf
+        sta r1H
+        lda #FE_MOUNTINFO
+        jsr FileEngine
+        txa
+        bne @no
+        lda r2L
+        cmp #DRV_NATIVE
+        bne @no
+        lda r3L                 ; (at most 255 tracks)
+        cmp #256 - GROW_TRACKS
+        bcs @no
+        adc #GROW_TRACKS
+        sta growTo
+        lda #<growPath
+        sta askName
+        lda #>growPath
+        sta askName+1
+        jsr GrowAsk
+        lda src                 ; (askName: Copy1's question's again)
+        sta askName
+        lda src+1
+        sta askName+1
+        bcs @no
+        jsr GrowR0
+        lda growTo
+        sta r2L
+        lda #FE_RESIZE
+        jsr FileEngine
+        lda #1                  ; (tried: the next grow asks)
+        cpx #INSUFF_SPACE       ; (the resize's: no room in the REU, not
+        bne @tried              ; on the disk)
+        lda #$80                ; (then no more questions in this command:
+        ldx #ERR_NO_ROOM        ; hand test 11, 2026-12-19)
+@tried: sta grown
+@done:  cpx #1                  ; (C clear for 0)
+        rts
+@no:    ldx #INSUFF_SPACE
+        bne @done               ; (always)
+
+; GrowAsk (Grow): "add 16 tracks to ...? (y/n/a)"; C set for no. -f or
+; a skip the first question of a command only: after one grow it asks
+; again (the user, 2026-12-19: a copy that fills the drive again must
+; not grow it unasked, step by step, until the REU is full). flagF is
+; put back afterwards (an "a" given now keeps it set). A grow refused for
+; want of REU room (grown bit 7) is not offered again in the same
+; command: C set without a question. Destroys A, X, Y.
+; In the core for room (OV1 is full); called only from OV1's Grow, so
+; AskPath (OV1) is in memory.
+        .segment "CODE"
+GrowAsk:
+        bit grown               ; (the REU full already: no)
+        bpl :+
+        sec
+        rts
+:       lda flagF
+        pha
+        lda grown
+        beq :+
+        lda #0
+        sta flagF
+:       lda #<GrowText
+        ldy #>GrowText
+        jsr AskPath
+        pla                     ; (C kept: AskPath's answer)
+        ora flagF
+        sta flagF
+        rts
+        .segment "OV1"
+
+; GrowR0: r0 = growPath.
+GrowR0: lda #<growPath
+        sta r0L
+        lda #>growPath
+        sta r0H
+        rts
 
 ; Progress (the engine's progress routine, r4 = blocks done): from
 ; PROGRESS_FROM blocks on, the count on its line; RUN/STOP stops (C set).
@@ -691,6 +823,15 @@ Gush:           .byte "gush: ", 0
 Colon:          .byte ": ", 0
 YesNo:          .byte "? (y/n/a) ", 0
 Overwrite:      .byte "overwrite ", 0
+
+        .segment "DATA"         ; (the core's: overlay 1 is full)
+GrowText:       .byte "add 16 tracks to the full drive ", 0
+growPath:       .byte "/?", 0   ; Grow: the full drive
+growTo:         .byte 0
+grown:          .byte 0         ; Grow: 1 once a grow ran in this
+                                ; command, $80 when it found the REU
+                                ; full (Options clears it)
+        .segment "OV1"
 Remove:         .byte "remove ", 0
 Hidden:         .byte "delete the hidden files in ", 0
 Usage2:         .byte "gush: a source and a target, please", 0

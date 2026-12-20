@@ -662,7 +662,14 @@ Fetch:  lda target
         plp
         pla
         sta CPU_PORT
+        jsr Resync              ; (the drives as they are now, #91)
         jmp PalArrive           ; (and back to the caller)
+
+; Resync: module 169 (enginecompact.s): the drives' state from the REU
+; mount table; this task's snapshot holds it as it was when it left, and
+; drives may have been mounted, resized or moved together meanwhile.
+Resync: jsr OvlCall
+        .byte 169, 3
 
 ; Away: this task's name to its table entry; its CPU port and flags
 ; pushed and its stack pointer kept (Fetch takes them back), its VIC
