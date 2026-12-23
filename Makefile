@@ -296,7 +296,17 @@ VERSION_MAJOR = 0
 VERSION_MINOR = 9
 VERSION_PATCH = 3
 VERDEFS = -D VERSION_MAJOR=$(VERSION_MAJOR) -D VERSION_MINOR=$(VERSION_MINOR) -D VERSION_PATCH=$(VERSION_PATCH)
-BUILD_STAMP  := $(shell date "+%y %m %d %H %M")
+#
+# SOURCE_DATE_EPOCH=<seconds> fixes every date in the build (this stamp,
+# BUILD_ID below, the dates of the GEOS files: tools/dev/geosapp.py), so
+# two builds can be compared byte for byte after a `make clean`:
+#   make SOURCE_DATE_EPOCH=1798023600
+SOURCE_DATE_EPOCH ?=
+ifneq ($(SOURCE_DATE_EPOCH),)
+export SOURCE_DATE_EPOCH
+STAMP_FROM    = -d @$(SOURCE_DATE_EPOCH)
+endif
+BUILD_STAMP  := $(shell date $(STAMP_FROM) "+%y %m %d %H %M")
 BUILDDATE    := $(shell echo $(BUILD_STAMP) | awk '{printf "-D BUILD_YEAR=%d -D BUILD_MONTH=%d -D BUILD_DAY=%d -D BUILD_HOUR=%d -D BUILD_MINUTE=%d", $$1, $$2, $$3, $$4, $$5}') \
                 -D VERSION_MAJOR=$(VERSION_MAJOR) -D VERSION_MINOR=$(VERSION_MINOR) \
                 -D VERSION_PATCH=$(VERSION_PATCH)
@@ -313,7 +323,7 @@ FORCE:
 
 # The hibernation file carries the kernal's build ID: these two objects are
 # rebuilt with every kernal change (src/kernal/hibernate.s).
-BUILD_ID := $(shell expr $$(date +%s) % 65536)
+BUILD_ID := $(shell expr $$(date $(STAMP_FROM) +%s) % 65536)
 $(KOBJ)/hibernate.o $(KOBJ)/hibresume.o: $(KSRCS) $(DRVSRCS)
 
 $(KOBJ)/%.o: src/kernal/%.s $(INCS) $(KOBJ)/.bypass
