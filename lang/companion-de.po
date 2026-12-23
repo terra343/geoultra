@@ -362,8 +362,8 @@ msgid "Model"
 msgstr "Modell"
 
 #: tools/companion/window.py
-msgid "Last started"
-msgstr "Zuletzt gestartet"
+msgid "Version"
+msgstr "Version"
 
 #: tools/companion/window.py
 msgid "Upgrade GeoUltra"
@@ -568,8 +568,8 @@ msgstr "{file}: GeoUltra {version}, {count}"
 
 #: tools/companion/window.py
 #, python-brace-format
-msgid "Note: {version} is older than the version last started there ({old})."
-msgstr "Hinweis: {version} ist älter als die dort zuletzt gestartete Version ({old})."
+msgid "Note: {version} is older than the version there ({old})."
+msgstr "Hinweis: {version} ist älter als die Version dort ({old})."
 
 #: tools/companion/window.py
 #, python-brace-format
@@ -604,8 +604,8 @@ msgstr "Die Einstellungen konnten nicht gespeichert werden: {reason}"
 
 #: tools/companion/window.py
 #, python-brace-format
-msgid "{name}: {model}, GeoUltra in {folder}, last started version: {version}"
-msgstr "{name}: {model}, GeoUltra in {folder}, zuletzt gestartete Version: {version}"
+msgid "{name}: {model}, GeoUltra in {folder}, installed version: {version}"
+msgstr "{name}: {model}, GeoUltra in {folder}, installierte Version: {version}"
 
 #: tools/companion/window.py
 #, python-brace-format
@@ -665,3 +665,8 @@ msgstr "Suche in {folder}... Bisher gefunden: {n}"
 #, python-brace-format
 msgid "Stopped. Folders with geoultra64.crt found: {n}"
 msgstr "Abgebrochen. Gefundene Ordner mit geoultra64.crt: {n}"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "Last started version: {version}, as noted in {folder}."
+msgstr "Zuletzt gestartete Version: {version}, wie in {folder} vermerkt."

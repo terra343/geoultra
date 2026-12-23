@@ -172,8 +172,11 @@ off by default and with a pairing code.
   "cannot tell", and the user is asked (geosup.py takes both as "no"):
   the Ultimate's own menu may be open over a running GeoUltra. Not
   checked on hardware what `$D011` reads then.
-- **Versions:** `SETTINGS.INI` only knows "0.9.3", not the beta, and only
-  after a start. The Companion keeps the version and SHA-256 of what it
+- **Versions:** the installed one is read from the cartridge itself (the
+  kernal's version block, `$C0E0` and `$C0F5`; `archive.crt_version`);
+  `SETTINGS.INI` only says which one last ran, and is read from the folder
+  GeoUltra itself would use (`home=`, one step each way, as module 166).
+  Neither knows the beta. The Companion keeps the version and SHA-256 of what it
   installed in its own settings, so its backups are named exactly
   (`geoultra64-0.9.4-beta5.crt`) when the file is still that one.
 - **Backups** are never written over: a taken name gets `-2`, `.crt` and

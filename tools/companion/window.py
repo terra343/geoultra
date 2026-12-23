@@ -241,7 +241,7 @@ class App(tk.Tk):
         box.rowconfigure(0, weight=1)
         columns = (("name", _("Name"), 130), ("address", _("Address"), 115),
                    ("folder", _("Start folder"), 170), ("machine", _("Computer"), 80),
-                   ("model", _("Model"), 200), ("version", _("Last started"), 120))
+                   ("model", _("Model"), 200), ("version", _("Version"), 120))
         self.tree = ttk.Treeview(box, columns=[c[0] for c in columns], show="headings",
                                  height=4, selectmode="browse")
         measure = tk.font.nametofont("TkDefaultFont").measure
@@ -592,32 +592,43 @@ class App(tk.Tk):
         SearchBox(self)
 
     def check(self):
-        """The chosen Ultimate: model, and the version it last started."""
+        """The chosen Ultimate: model, the version of the cartridge in the
+        start folder and the one GeoUltra last started."""
         u = self.chosen()
 
         def work(job):
             info = self.rest(u["address"]).info()
             with self.stick(u["address"], u["folder"]) as stick:
-                there = (stick.is_folder(u["folder"])
-                         and archive.CRT in stick.listing(u["folder"]))
-                _home, version = ultimate.home_and_version(stick)
-            return info, there, version
+                there, cartridge = stick.is_folder(u["folder"]), b""
+                entry = stick.listing(u["folder"]).get(archive.CRT) if there else None
+                there = entry is not None and not entry.is_folder
+                if there and entry.size <= archive.MAX_SIZE[archive.CRT]:
+                    cartridge = stick.read(u["folder"], entry.name, archive.MAX_SIZE[archive.CRT])
+                home, started = ultimate.home_and_version(stick)
+            installed = archive.crt_version(cartridge)
+            ours = u["installed"]       # (knows the "-beta5" too)
+            if ours and cartridge and ours["sha256"] == upgrade.sha256(cartridge):
+                installed = ours["version"]
+            return info, there, installed, home, started
 
         def show(model, version):
             self.status[(u["address"], u["folder"])] = (model, version)
             self.fill_list()
 
         def done(result):
-            info, there, version = result
-            show(info.model, version or _("unknown"))
-            if there:
-                self.say(_("{name}: {model}, GeoUltra in {folder}, last started version: "
-                           "{version}").format(name=u["name"], model=info.model,
-                                               folder=u["folder"], version=version or _("unknown")))
-            else:
+            info, there, installed, home, started = result
+            show(info.model, installed or started or _("unknown"))
+            if not there:
                 self.say(_("{name}: {model}, but no geoultra64.crt in {folder}. Edit the entry to "
                            "choose the start folder.").format(name=u["name"], model=info.model,
                                                               folder=u["folder"]))
+                return
+            self.say(_("{name}: {model}, GeoUltra in {folder}, installed version: {version}")
+                     .format(name=u["name"], model=info.model, folder=u["folder"],
+                             version=installed or _("unknown")))
+            if home:
+                self.say(_("Last started version: {version}, as noted in {folder}.")
+                         .format(version=started or _("unknown"), folder=home))
         self.run_job(work, done, u["address"], failed=lambda e: show(_("no answer"), ""))
 
     # --- the new version ---------------------------------------------------
@@ -692,8 +703,8 @@ class App(tk.Tk):
                      "they are.").format(version=new.version, name=u["name"],
                                          address=u["address"], folder=u["folder"])
         if old_key and new_key < old_key:
-            question += "\n\n" + _("Note: {version} is older than the version last started there "
-                                   "({old}).").format(version=new.version, old=old)
+            question += "\n\n" + _("Note: {version} is older than the version there ({old}).").format(
+                version=new.version, old=old)
         if not self.ask(question):
             return
         manuals, samples = self.manuals.get(), self.samples.get()
@@ -718,6 +729,10 @@ class App(tk.Tk):
     def finished(self, u, version, result):
         u["installed"] = {"version": version, "sha256": result.sha256}
         self.save()
+        key = (u["address"], u["folder"])
+        if key in self.status:          # (the list shows what is there now)
+            self.status[key] = (self.status[key][0], version)
+            self.fill_list()
         lines = []
         if result.pc_copy:
             lines.append(_("The GEOULTRA folder is copied to {folder}.")

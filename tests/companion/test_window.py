@@ -14,7 +14,8 @@ import tempfile
 import threading
 import time
 
-from fakes import (NEW_CRT, OLD_CRT, RUNS, START, FakeUltimate, check, finish, members, zipped)
+from fakes import (NEW_CRT, OLD_CRT, RUNS, START, FakeUltimate, check, finish, members, versioned,
+                   zipped)
 from companion import github, i18n, info, settings, ultimate
 
 try:
@@ -304,6 +305,25 @@ def dialogues(language, folder):
         app.leave()
 
 
+def versions(language, folder):
+    """The list shows the cartridge's version; the folder GeoUltra uses."""
+    t = language + ": "
+    os.environ["GEOULTRA_COMPANION_SETTINGS"] = os.path.join(folder, "versions.json")
+    files = {START + "/geoultra64.crt": versioned(OLD_CRT, 0, 9, 4),
+             "/USB0/GEOULTRA/SETTINGS.INI": b"[system]\nhome=sd\nversion=0.9.3\n",
+             "/SD/GEOULTRA/SETTINGS.INI": b"[system]\nhome=usb0\nversion=0.9.2\n"}
+    with FakeUltimate(files) as u:
+        app = TestApp(u.ports)
+        app.settings.ultimates = []
+        app.keep(None, u.entry)
+        check(t + "version: check ends", app.wait())
+        check(t + "version: of the cartridge in the list", app.tree.item("0", "values")[5], "0.9.4")
+        said = "\n".join(app.log_lines[-2:])
+        check(t + "version: the last started, and its folder",
+              ["0.9.3" in said, "/USB0/GEOULTRA" in said, "0.9.2" in said], [True, True, False])
+        app.leave()
+
+
 def splash(language, folder):
     """The splash screen: its shortest time, a click, a fault in it."""
     t = language + ": splash: "
@@ -370,5 +390,6 @@ if __name__ == "__main__":
         for code in i18n.LANGUAGES:
             session(code, temp)
             dialogues(code, temp)
+            versions(code, temp)
             splash(code, temp)
     finish()

@@ -102,8 +102,11 @@ wählen und auf **Hinzufügen...** klicken.
 
 Es lassen sich mehrere Ultimates hinzufügen. Jede Aktion gilt für den in der
 Liste gewählten und nennt seinen Namen. **Prüfen** fragt den gewählten nach
-seinem Modell und nach der Version von GeoUltra, die er zuletzt gestartet
-hat (aus `SETTINGS.INI`, also ohne „beta“ und deren Nummer).
+seinem Modell und liest die Version der `geoultra64.crt` im Startordner (ohne
+„beta“ und deren Nummer, außer der Companion hat sie installiert). Die
+Meldungen nennen auch die von GeoUltra zuletzt gestartete Version, aus der
+`SETTINGS.INI` im benutzten Ordner `GEOULTRA`: Gibt es einen solchen auf mehr
+als einem Gerät, ist es der, zu dem `home=` führt.
 
 Hat der Ultimate ein Netzwerkpasswort, fragt der Companion danach. Er behält
 es bis zum Ende des Programms und speichert es nie. Die Verbindungen des

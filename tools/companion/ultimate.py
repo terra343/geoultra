@@ -319,25 +319,45 @@ def ini_value(text, section, key):
     return ""
 
 
+def _named_root(value):
+    """What GeoUltra makes of a home= value (src/kernal/mount.s, HomeDev):
+    "first", a device of ROOTS, or None."""
+    value = value.lower()
+    if value.startswith("f"):
+        return "first"
+    if value.startswith("s"):
+        return "/SD"
+    return "/USB" + value[3] if value[3:4] in ("0", "1", "2") else None
+
+
 def home_and_version(stick):
     """(GEOULTRA's path, the version GeoUltra last started with), "" for
-    what is not there. The home folder is the first device's that has one,
-    unless that one's SETTINGS.INI names another with home= (the user
-    manual, "Sticks, the SD card and removing a stick")."""
-    def settings(folder):
+    what is not there. As GeoUltra chooses (src/kernal/mount.s, FindHome
+    and module 166, HomeSwitch): the first device with the folder, unless
+    its SETTINGS.INI names another one with home=, and that one has the
+    folder. Then the other's SETTINGS.INI decides too: "first" or the first
+    device's name there goes back. One step each way, no further."""
+    def settings(root):
+        folder = root + "/GEOULTRA"
         entry = stick.listing(folder).get("settings.ini")
         if entry is None or entry.is_folder or entry.size > 65536:
             return ""                   # (none yet, or not GeoUltra's)
         return stick.read(folder, entry.name, 1 << 20).decode("latin-1")
-    home = next((r + "/GEOULTRA" for r in ROOTS if stick.is_folder(r + "/GEOULTRA")), "")
-    if not home:
+
+    def named(text):
+        return _named_root(ini_value(text, "system", "home"))
+    root = first = next((r for r in ROOTS if stick.is_folder(r + "/GEOULTRA")), "")
+    if not first:
         return "", ""
-    text = settings(home)
-    chosen = "/%s/GEOULTRA" % ini_value(text, "system", "home").upper()
-    if chosen != home and chosen in [r + "/GEOULTRA" for r in ROOTS] and stick.is_folder(chosen):
-        home, text = chosen, settings(chosen)
+    text = settings(first)
+    wanted = named(text)
+    if wanted not in (None, "first", first) and stick.is_folder(wanted + "/GEOULTRA"):
+        other = settings(wanted)
+        if named(other) not in ("first", first):
+            root, text = wanted, other
     version = ini_value(text, "system", "version")
-    return home, version if re.fullmatch(r"[0-9A-Za-z.-]{1,20}", version) else ""
+    return (root + "/GEOULTRA",
+            version if re.fullmatch(r"[0-9A-Za-z.-]{1,20}", version) else "")
 
 
 def find_start_folders(stick, step=None, depth=3, most=MOST_FOLDERS, found=None):

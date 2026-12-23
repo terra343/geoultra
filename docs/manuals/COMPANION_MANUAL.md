@@ -95,8 +95,11 @@ your PC's) whether it is an Ultimate. Choose one from the list and click
 
 You can add several Ultimates. Each action works on the one chosen in
 the list, and says its name. **Check** asks the chosen one for its model
-and for the version of GeoUltra it last started (from `SETTINGS.INI`, so
-without "beta" and its number).
+and reads the version of the `geoultra64.crt` in the start folder (without
+"beta" and its number, unless the Companion installed it). The messages
+also say which version GeoUltra last started, from `SETTINGS.INI` in the
+`GEOULTRA` folder it uses: with such a folder on more than one device, the
+one `home=` leads it to.
 
 If the Ultimate has a network password, the Companion asks for it. It
 keeps it until you close the program and never saves it. The Ultimate's

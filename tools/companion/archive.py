@@ -45,6 +45,33 @@ def version_key(version):
     return tuple(int(n) for n in m.groups()) if m else None
 
 
+# GeoUltra's version block in the cartridge's kernal (src/kernal/info.s):
+# "GU" at $C0E0, then major and minor; at $C0F5 the patch and the build's
+# year (from 2000), month, day, hour and minute. The kernal lies in the
+# banks as it is, at no fixed place: the block is known by its plausible
+# values. (A look ahead: matches may overlap.)
+_VERSION_BLOCK = re.compile(rb"(?=GU(..).{17}(.{6}))", re.S)
+
+
+def crt_version(data):
+    """The version ("0.9.4") of the GeoUltra cartridge DATA, "" when it
+    cannot be told."""
+    at, banks = 0x40, []
+    while data[at:at + 4] == b"CHIP":
+        packet = int.from_bytes(data[at + 4:at + 8], "big")
+        if packet < 16:
+            break
+        banks.append(data[at + 16:at + packet])
+        at += packet
+    found = set()
+    for m in _VERSION_BLOCK.finditer(b"".join(banks)):
+        (major, minor), (patch, year, month, day, hour, minute) = m.groups()
+        if (major < 20 and minor < 100 and patch < 100 and 26 <= year < 100
+                and 1 <= month <= 12 and 1 <= day <= 31 and hour < 24 and minute < 60):
+            found.add("%d.%d.%d" % (major, minor, patch))
+    return found.pop() if len(found) == 1 else ""
+
+
 def crt_machine(data):
     """"C64" or "C128" for a cartridge GeoUltra comes on, else BadArchive.
     Layout: the VICE manual (CRT format), as tools/dev/mkcrt.py writes it."""

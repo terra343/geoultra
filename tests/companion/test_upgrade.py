@@ -9,8 +9,8 @@ import os
 import tempfile
 
 from fakes import (BASIC, CFG, NEW_CFG, NEW_CRT, OFF, OLD_CFG, OLD_CRT, RUNS, START, USER_FILES,
-                   Answers, FakeUltimate, check, crt, finish, members, release)
-from companion import errors, ultimate, upgrade
+                   Answers, FakeUltimate, check, crt, finish, members, release, versioned)
+from companion import archive, errors, ultimate, upgrade
 
 OLD = {"geoultra64.crt": OLD_CRT, "geoultra64.cfg": OLD_CFG}
 DONE = {"geoultra64.crt": NEW_CRT, "geoultra64.cfg": NEW_CFG,
@@ -258,6 +258,20 @@ def password():
         check("password right", u.start_files(), DONE)
 
 
+def cartridge_version():
+    crt = versioned(OLD_CRT, 0, 9, 4)
+    check("version of the cartridge", archive.crt_version(crt), "0.9.4")
+    check("no version block: not told", archive.crt_version(OLD_CRT), "")
+    check("no cartridge: not told", (archive.crt_version(b""), archive.crt_version(crt[:0x50])),
+          ("", ""))
+    # the backup is named after the cartridge, not after what last ran
+    with FakeUltimate() as u:
+        u.fs.files[START + "/geoultra64.crt"] = crt
+        result = u.upgrade().run()
+        check("backup named after the cartridge", (result.old_version, sorted(result.kept)),
+              ("0.9.4", ["geoultra64-0.9.4.cfg", "geoultra64-0.9.4.crt"]))
+
+
 def home():
     second = {"/USB1/GEOULTRA/SETTINGS.INI": b"[system]\r\nversion=0.9.2\r\n"}
     for title, files, want in (
@@ -267,6 +281,23 @@ def home():
             ("home: home=sd, not there", {"/USB0/GEOULTRA/SETTINGS.INI":
                                           b"[system]\nhome=sd\nversion=0.9.3\n"},
              ("/USB0/GEOULTRA", "0.9.3")),
+            # the user's stick and card, 2026-12-23: each names the other, and
+            # GeoUltra goes back to the first
+            ("home: each names the other", {"/USB0/GEOULTRA/SETTINGS.INI":
+                                            b"[system]\nhome=sd\nversion=0.9.4\n",
+                                            "/SD/GEOULTRA/SETTINGS.INI":
+                                            b"[system]\nhome=usb0\nversion=0.9.2\n"},
+             ("/USB0/GEOULTRA", "0.9.4")),
+            ("home: the other says first", {"/USB0/GEOULTRA/SETTINGS.INI":
+                                            b"[system]\nhome=sd\nversion=0.9.4\n",
+                                            "/SD/GEOULTRA/SETTINGS.INI":
+                                            b"[system]\nhome=first\nversion=0.9.2\n"},
+             ("/USB0/GEOULTRA", "0.9.4")),
+            ("home: the other names itself", {"/USB0/GEOULTRA/SETTINGS.INI":
+                                              b"[system]\nhome=sd\nversion=0.9.4\n",
+                                              "/SD/GEOULTRA/SETTINGS.INI":
+                                              b"[system]\nhome=sd\nversion=0.9.2\n"},
+             ("/SD/GEOULTRA", "0.9.2")),
             ("home: a version that is none", {"/SD/GEOULTRA/SETTINGS.INI":
                                               b"[system]\nversion=../../x\n"},
              ("/SD/GEOULTRA", "")),
@@ -278,6 +309,6 @@ def home():
 if __name__ == "__main__":
     assert CFG and OFF
     for part in (normal, running, no_device, broken, refusals, backups, extras, pc_copy, password,
-                 home):
+                 home, cartridge_version):
         part()
     finish()

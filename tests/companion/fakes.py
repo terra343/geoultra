@@ -52,6 +52,14 @@ def crt(seed, banks=6, name=b"GEOULTRA", signature=b"C64 CARTRIDGE   ", kind=86,
     return out
 
 
+def versioned(data, major, minor, patch):
+    """DATA with GeoUltra's version block in its first bank (src/kernal/info.s:
+    $C0E0 and $C0F5)."""
+    block = (b"GU" + bytes((major, minor)) + bytes(17) + bytes((patch, 26, 12, 23, 10, 40)))
+    at = 0x40 + 16 + 0x100
+    return data[:at] + block + data[at + len(block):]
+
+
 CFG = b"[C64 and Cartridge Settings]\nREU Size=16 MB\n"
 OLD_CRT, OLD_CFG = crt(1), CFG + b"; old\n"
 NEW_CRT, NEW_CFG = crt(2), CFG + b"; new\n"

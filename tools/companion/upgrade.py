@@ -151,13 +151,15 @@ class Upgrade:
                 _("There is no geoultra64.crt in {folder} on {name}. The Companion upgrades an "
                   "installed GeoUltra; the user manual describes the first installation.")
                 .format(folder=self.folder, name=self.ultimate["name"]))
-        self.home, self.old_version = home_and_version(stick)
+        self.home, started = home_and_version(stick)
 
         def old(name):
             return (stick.read(self.folder, name, 32 << 20, self.step)
                     if name in here else None)
         old_crt, old_cfg = old(crt), old(cfg)
         installed = self.ultimate.get("installed")
+        # the cartridge's own version; SETTINGS.INI only says which one last ran
+        self.old_version = archive.crt_version(old_crt or b"") or started
         if old_crt and installed and installed["sha256"] == sha256(old_crt):
             self.old_version = installed["version"]     # (knows the "-beta5" too)
         label = self.old_version.lower() or "old"
