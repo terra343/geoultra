@@ -34,6 +34,7 @@
 .ifdef BYPASS
         .import bypassOn        ; (the serial bypass module: BYPASS=1 only)
 .endif
+        .import guLang, guDates, guDecimal
         .import y2kOff, nationality, backupOff, backupAll, legacyFirst, legacyBase
         .import ownBanks, maxBanks
         .import guNoHome
@@ -555,7 +556,11 @@ ReadSettings:
         bne @serial4            ; 512, 1024, 2048, 4096 by the first digit;
         ldx #legacyKey - keys   ; the user, 2026-11-14: Settings' REU page,
         jsr Match               ; within the legacy area, reumap.inc)
-        bne @skip0
+        beq @isLeg
+        jsr KeyBack             ; (or "ANGUAGE=": module 171)
+        lda #'L'
+        jmp @sys
+@isLeg:
         ldy #0
         lda (r1),y
         ldx #3
@@ -599,7 +604,7 @@ ReadSettings:
         bne @serial6            ; programs (#32): nationality = 1 as German
         ldx #charKey - keys     ; GEOS sets it; the font and keyboard follow
         jsr Match               ; it (English without the key)
-        bne @skip0
+        bne @skip2
         lda #1
         sta nationality
         jmp @skip
@@ -645,7 +650,10 @@ ReadSettings:
         jmp @skip
 @serial8:
         cmp #'S'
-        bne @skip2
+        beq @serialS
+@sys:   jsr SysKeys             ; the other letters: module 171
+        jmp @skip
+@serialS:
         ldx #serialKey - keys   ; "ERIAL="
         jsr Match
         beq @isSerial
@@ -686,6 +694,10 @@ ReadSettings:
 @skip:  jsr SkipLine
         jmp @line
 @end:   rts
+
+SysKeys:                        ; (below)
+        jsr OvlCall
+        .byte 171, 0
 
 ; PointerInit (cold start, after MountAll: the modules are there):
 ; SETTINGS.INI's pointer design (pointer.s, module 86; 0, the classic
@@ -2163,13 +2175,82 @@ Read:   stx drive
         jsr StashHome
         lda #0
         sta slowCount
+        sta guDates
         lda #$FF
         sta homeWant
+        lda #REU_TEXTS
+        sta guLang
+        lda #'.'
+        sta guDecimal
         jsr ReadSettings
         lda #0                          ; (Z set: read)
 @end:   rts
 
-first:  .byte 0
-
         .endscope
 
+        .segment "INIT"
+
+first:  .byte 0                         ; (Switch's: not in the module, which
+                                        ; is fetched anew after SysKeys)
+
+; ======================================================================
+; SysKeys (overlay module 171, ReadSettings; INIT is full): [system]'s
+; keys for GeoUltra's language, dates and numbers (#33; docs/design/
+; LOCALISATION.md, the user's decisions of 2026-12-23): A = the key's
+; first letter (upper case), r1 the text after it. A match sets its byte
+; (guLang, guDates, guDecimal in the info block); an unknown value or key
+; leaves the default. Destroys A, X, Y; r1 may move within the line.
+
+        .segment "OVL171"
+        .scope Mod171
+
+        jmp Find                        ; entry 0
+
+Find:   sta letter
+        ldx #0
+@key:   lda Table,x
+        beq @end
+        cmp letter
+        bne @past
+        lda r1L                         ; (for the next try)
+        pha
+        lda r1H
+        pha
+@char:  inx
+        lda Table,x
+        beq @found
+        jsr GetChar                     ; (keeps X, as for Match)
+        cmp #'a'
+        bcc :+
+        and #$DF
+:       cmp Table,x
+        beq @char
+        pla
+        sta r1H
+        pla
+        sta r1L
+@past:  inx                             ; to the key's zero, over its two
+        lda Table,x                     ; bytes
+        bne @past
+        inx
+        inx
+        inx
+        bne @key
+@found: pla
+        pla
+        ldy Table + 1,x                 ; the byte (from guLang), its value
+        lda Table + 2,x
+        sta guLang,y
+@end:   rts
+
+        .assert guDates = guLang + 1 && guDecimal = guLang + 2, error, "SysKeys: the info block"
+Table:  .byte "LANGUAGE=DE", 0, 0, REU_TEXTS_DE
+        .byte "DATES=DOT", 0, 1, 1
+        .byte "DATES=ISO", 0, 1, 2
+        .byte "DATES=US", 0, 1, 3
+        .byte "DECIMAL=COMMA", 0, 2, ','
+        .byte 0
+        .assert * - Table < 256, error, "SysKeys: the table"
+letter: .byte 0
+
+        .endscope

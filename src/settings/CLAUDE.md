@@ -51,7 +51,7 @@ Module context. The project's conventions are in the root CLAUDE.md. Load the sk
 - `curText` selects the text (0 SETTINGS.INI, 1 the theme file). `UseSettings` and `UseTheme` switch, and keep the other text's length in `textLenLo/Hi`.
 - `iniSkip` passes over that many lines of a repeated key (slow=, autoexec=). Each call resets it to 0. $FF makes IniSet add a new line.
 - `dirty` marks SETTINGS.INI changed, `themeDirty` the theme text. Both are written by `Write` (settings.s). The theme goes to THEMES/<name>.ini.
-- Choice rows (choice.s): the table is rows, then per row a baseline y, label, section, key, option count, default, and per option an x, text and value. The option shown is the one whose value the INI holds. With the key absent, or the value unknown, the default is shown. A value of 0 takes the key out. A click writes the key, also on the default shown (#74).
+- Choice rows (choice.s): the table is rows, then per row a baseline y, label, section, key, option count, default, and per option an x, text and value. The option shown is the one whose value the INI holds. With the key absent, or the value unknown, the default is shown. A value of 0 takes the key out. A click writes the key, also on the default shown (#74). A row with ROW_LIST in its default is a list that opens instead of boxes (Language page): at most as many options as fit above the buttons, 12 pixels each; the page is drawn again after the click.
 
 ## Dialogs
 - `Dialog` (chrome.s): DoDlgBox over the desk's colours; the answer is in A and r0L.

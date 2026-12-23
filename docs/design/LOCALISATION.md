@@ -223,11 +223,17 @@ Worked out from these and from the code (technical, no choice of the user's):
    only once the language can be chosen (point 4).
 3. **Buttons with words:** drawn from a text at run time (frame and bold
    text), not a picture per language: 1.7 KB of pictures go.
-4. **Keys in SETTINGS.INI**, `[system]`: `language=` (a name, "en" or "de",
-   later a pack's), `dates=` name, dot, iso or us, `decimal=` point or
-   comma; a missing or unknown value is the default. All on the Language
-   page, beside `charset=`. The language counts from the next fresh start;
-   dates and numbers may at once.
+4. **Keys in SETTINGS.INI**, `[system]` (built 2026-12-23): `language=de`,
+   `dates=` dot, iso or us, `decimal=comma`; a missing or unknown value is
+   the default (English, 12 Nov 1986, 1.5). Read at the cold start by
+   module 171 (mount.s SysKeys) into guLang, guDates and guDecimal
+   (`$C0ED`-`$C0EF`); chosen on the Language page, beside `charset=`.
+   GeoUltra's language, the programs' characters and the dates are
+   **lists that open** (the user, 2026-12-23: with packs there are more
+   than two languages; choice.s ROW_LIST): with the packs of 1.1 the page
+   adds each installed one to its table. Nothing shows dates or numbers
+   by these keys yet: that comes with the texts they stand in. Tests:
+   tests/settings/s1.py (the page), langu64.py (the start, on the U64).
 
 Order of building: PutString's step with one desktop menu; the letters;
 the settings; the desktop's other texts; then the other programs, one at

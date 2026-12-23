@@ -7,6 +7,7 @@ VerticalLine    = $C121
 Rectangle       = $C124
 FrameRectangle  = $C127
 InvertRectangle = $C12A
+IsMseInRegion   = $C2B3
 SetPattern      = $C139
 BitmapUp        = $C142
 PutChar         = $C145

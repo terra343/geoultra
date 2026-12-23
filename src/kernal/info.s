@@ -9,7 +9,7 @@
         .export Trap, sysFlgCopy, BootGEOS, basicBuf, guMouse2, ptrColour
         .export progColours, guClockFresh, guPrnFast, guHibOld, guSafe
         .export nationality             ; (mount.s: charset=de, #32)
-        .export guNoHome, guLang, driveLimit
+        .export guNoHome, guLang, guDates, guDecimal, driveLimit
         .import GetText
 
         .segment "INFO"
@@ -55,6 +55,11 @@ driveLimit:     .byte REU_LEGACY + 1    ; $C0EA: a drive's REU banks end below
                                         ; + 1, reu=); gush's free reads it
 guText:         .word GetText           ; $C0EB: a text by its number (gettext.s)
 guLang:         .byte REU_TEXTS         ; $C0ED: the bank of the language's texts
+                                        ; ([system] language=; mount.s)
+guDates:        .byte 0                 ; $C0EE: how dates are shown (dates=):
+                                        ; 0 12 Nov 1986, 1 12.11.1986,
+                                        ; 2 1986-11-12, 3 11/12/1986
+guDecimal:      .byte '.'               ; $C0EF: the sign in 1.5 (decimal=)
                 .res $C0F1 - *, 0
 trapAddress:    .word 0                 ; $C0F1: entry hit by Trap
 ptrColour:      .byte 6                 ; $C0F3: the pointer's colour (blue;

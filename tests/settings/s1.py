@@ -19,8 +19,7 @@ from gushvice import Gush, OUT, harness, KEY_STUB  # noqa: E402
 from vicemon import RESP_CHECKPOINT  # noqa: E402
 
 PAGE_DESKTOP, PAGE_SYSTEM, PAGE_PRINTING, PAGE_LANG = 1, 2, 8, 11
-CHAR_Y = 16 + 20                        # pcompat.s: the Language page's row
-CHAR_ENGLISH_X, CHAR_GERMAN_X = 172, 236  # (#32; the System page's until 2026-12-10)
+LANG_X, LANG_X2, LANG_Y = 172, 248, 16 + 20    # the Language page (pcompat.s COL1, LCOL2, ROW0)
 SIDE_TOP, SIDE_ROW = 16, 16           # (settings.inc; from 16 since 2026-11-19)
 Y0, DY, X1, X2 = 16 + 20, 18, 130, 186         # pdesk.s COL1, COL2
 CANCEL_XY = (27 * 8 + 24, 188)
@@ -135,14 +134,51 @@ def main():
         g.png("settings-s1-rows")
         g.png("settings-s1-chosen")
         goto(press, lambda a: v.mem_get(a, a)[0], s, PAGE_LANG)      # System > Language: German
-        row = bytes(v.mem_get(0xA000 + 10 * 320 + 12 * 8, 0xA000 + 10 * 320 + 39 * 8 - 1))
-        check("the Language page's second note line drawn (card row 10, y 80-87)",
-              any(row), True)
-        press(CHAR_GERMAN_X + 3, CHAR_Y - 3)
-        check("Programs German: [system] charset=de", ini().endswith(b"[system]\r\ncharset=de\r\n"), True)
-        g.png("settings-s1-charset")
-        press(CHAR_ENGLISH_X + 3, CHAR_Y - 3)
-        check("Programs English again: charset= out", b"charset" in ini(), False)
+        screen = bytes(v.mem_get(0xA000, 0xA000 + 7999))
+        check("the Language page's three notes drawn (card rows 16-18)",
+              [any(screen[r * 320 + 12 * 8:r * 320 + 39 * 8]) for r in (16, 17, 18)], [True] * 3)
+
+        def keys():
+            return [l for l in ini().split(b"\r\n") if l.partition(b"=")[0] in (b"language", b"charset", b"dates", b"decimal")]
+
+        def field(row):                                     # a list's field, its arrow left out
+            data = bytes(v.mem_get(0xA000, 0xA000 + 7999))
+            return [data[(y >> 3) * 320 + (x >> 3) * 8 + (y & 7)] >> (7 - (x & 7)) & 1
+                    for y in range(LANG_Y + 20 * row - 6, LANG_Y + 20 * row + 2) for x in range(174, 256)]
+
+        def page():
+            return bytes(v.mem_get(0xA000, 0xA000 + 22 * 320 - 1))
+
+        def pick(row, option):
+            press(LANG_X + 40, LANG_Y + 20 * row - 3)
+            if option is None:
+                press(120, 160)                             # beside it: closed, nothing set
+            else:
+                press(LANG_X + 40, LANG_Y + 20 * row + 4 + 12 * option + 6)
+
+        first, was = [field(r) for r in range(3)], page()
+        pick(2, None)
+        check("a list opened, a click beside it: the page as before", (page() == was, keys()), (True, []))
+        for text, row, option, key in (("GeoUltra in German", 0, 1, b"language=de"),
+                                       ("programs German", 1, 1, b"charset=de"),
+                                       ("dates 12.11.1986", 2, 1, b"dates=dot"),
+                                       ("dates 1986-11-12", 2, 2, b"dates=iso"),
+                                       ("dates 11/12/1986", 2, 3, b"dates=us")):
+            pick(row, option)
+            check("%s: [system] %s" % (text, key.decode()),
+                  [l for l in keys() if l.startswith(key.partition(b"=")[0])], [key])
+            check("  the field shows another text", field(row) != first[row], True)
+        press(LANG_X2 + 3, LANG_Y + 60 - 3)
+        check("numbers 1,5: [system] decimal=comma", sorted(keys()),
+              [b"charset=de", b"dates=us", b"decimal=comma", b"language=de"])
+        g.png("settings-s1-language")
+        press(LANG_X + 40, LANG_Y + 40 - 3)
+        g.png("settings-s1-list")
+        press(120, 160)
+        for row in range(3):
+            pick(row, 0)
+        press(LANG_X + 3, LANG_Y + 60 - 3)
+        check("the first choices again: the keys out, the page as before", (keys(), page() == was), ([], True))
         goto(press, lambda a: v.mem_get(a, a)[0], s, PAGE_PRINTING)  # from the fourth tab
         line = [v.mem_get(a, a)[0] for a in range(0xA000 + 320 + 11 * 8 + 7, 0xA000 + 320 + 39 * 8, 8)]
         check("Language, then Printing: the line under the tabs whole right of the open tab (y 15, x 128-311)",

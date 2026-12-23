@@ -199,47 +199,68 @@ InstPress:
         rts
 
 ; Ov_LangDraw, Ov_LangPress: the Language page (the System group's
-; fourth tab; the user, 2026-12-10: with the language packs and the
-; screens' own language to come, #33, a page of its own): the programs'
-; character set (charset=de, #32), from the next fresh start.
+; fourth tab; docs/design/LOCALISATION.md, the user's decisions of
+; 2026-12-23): GeoUltra's own language, the programs' character set
+; (charset=de, #32), how dates and numbers are shown.
+; "Deutsch" is in German on purpose: found by who reads no English.
 Ov_LangDraw:
         lda #<LangRows
         ldx #>LangRows
         jsr ChoiceDraw
-        lda #<LNote1
+        ldx #LNOTES - 1
+@note:  stx at
+        lda LNoteLo,x
         sta r0L
-        lda #>LNote1
+        lda LNoteHi,x
         sta r0H
-        lda #<NOTE_X
+        lda LNoteY,x
+        sta r1H
+        lda #<NOTE_X            ; (PutString moves r11 past 255: both bytes)
         sta r11L
         lda #>NOTE_X
         sta r11H
-        lda #ROW0 + 2 * DY
-        sta r1H
         jsr PutString
-        lda #<LNote2
-        sta r0L
-        lda #>LNote2
-        sta r0H
-        lda #<NOTE_X            ; (PutString moved r11 past 255: both bytes)
-        sta r11L
-        lda #>NOTE_X
-        sta r11H
-        lda #ROW0 + 2 * DY + 11
-        sta r1H
-        jmp PutString
+        ldx at
+        dex
+        bpl @note
+        rts
 Ov_LangPress:
         lda #<LangRows
         ldx #>LangRows
         jmp ChoicePress
 
+LCOL2           = 248
+LIST            = $80           ; (choice.s ROW_LIST)
 LangRows:
-        .byte 1
-        .byte ROW0                      ; programs' characters (#32)
-        .word LChar, SSystem, KChar
-        .byte 2, 0
+        .byte 4
+        .byte ROW0                      ; GeoUltra's own texts (#33; the packs
+        .word LLang, SSystem, KLang     ; of 1.1 come into this list)
+        .byte 2, LIST
         .word COL1, TEnglish, 0
-        .word COL2, TGerman, VGerman
+        .word COL1, TDeutsch, VGerman
+        .byte ROW0 + DY                 ; programs' characters (#32)
+        .word LChar, SSystem, KChar
+        .byte 2, LIST
+        .word COL1, TEnglish, 0
+        .word COL1, TGerman, VGerman
+        .byte ROW0 + 2 * DY             ; dates
+        .word LDates, SSystem, KDates
+        .byte 4, LIST
+        .word COL1, TDName, 0
+        .word COL1, TDDot, VDot
+        .word COL1, TDIso, VIso
+        .word COL1, TDUs, VUs
+        .byte ROW0 + 3 * DY             ; the sign in 1.5
+        .word LNumbers, SSystem, KDecimal
+        .byte 2, 0
+        .word COL1, TNPoint, 0
+        .word LCOL2, TNComma, VComma
+LNOTE           = ROW0 + 4 * DY + 4
+LNOTES          = 3
+        .assert LNOTE + 22 <= PAGE_BOTTOM, error, "pcompat.s: the Language page's notes below the page"
+LNoteLo:        .byte <LNote1, <LNote2, <LNote3
+LNoteHi:        .byte >LNote1, >LNote2, >LNote3
+LNoteY:         .byte LNOTE, LNOTE + 11, LNOTE + 22
 
 ; Bypass: A = $80 when [system] protection=bypass, else 0.
 Bypass: lda #<SSystem
@@ -289,8 +310,9 @@ NoteY:  .byte NOTE_Y, NOTE_Y + 11, NOTE_Y + 25, NOTE_Y + 36, NOTE_Y + 50
 Note1:  .byte "The first three: from the next", 0
 Note2:  .byte "fresh start.", 0
 INote:  .byte "Install: now, until the next start.", 0
-LNote1: .byte "German: German GEOS's keyboard and", 0
-LNote2: .byte "umlauts, from the next fresh start.", 0
+LNote1: .byte "Language and programs: from the next", 0
+LNote2: .byte "fresh start. Programs in German: German", 0
+LNote3: .byte "GEOS's keyboard and umlauts.", 0
 Disc1:  .byte "Bypass: for applications you own a", 0
 Disc2:  .byte "licensed copy of; your responsibility.", 0
 DiscDlg:                        ; (DESIGN.md's wording, the user's of
@@ -313,6 +335,23 @@ DiscD:  .byte "your own responsibility.", 0
 LY2k:           .byte "Year 2000", 0
 LBackup:        .byte "Backup copy", 0
 LChar:          .byte "Programs", 0
+LLang:          .byte "GeoUltra", 0
+LDates:         .byte "Dates", 0
+LNumbers:       .byte "Numbers", 0
+TDeutsch:       .byte "Deutsch", 0
+TDName:         .byte "12 Nov 1986", 0
+TDDot:          .byte "12.11.1986", 0
+TDIso:          .byte "1986-11-12", 0
+TDUs:           .byte "11/12/1986", 0
+TNPoint:        .byte "1.5", 0
+TNComma:        .byte "1,5", 0
+KLang:          .byte "language", 0
+KDates:         .byte "dates", 0
+KDecimal:       .byte "decimal", 0
+VDot:           .byte "dot", 0
+VIso:           .byte "iso", 0
+VUs:            .byte "us", 0
+VComma:         .byte "comma", 0
 LBypass:        .byte "Bypass", 0
 LInst:          .byte "Install", 0
 OptX:           .byte COL1, COL2
