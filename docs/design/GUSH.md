@@ -96,12 +96,23 @@ GEOS 2.0's keyboard).
 | CTRL+K, CTRL+U | the line cut after / before the cursor |
 | CTRL+C, RUN/STOP | the line dropped; a running command stopped (`cp`'s progress routine, `ls`, `more`) |
 
+**Languages (issue #33, built 2026-12-23):** gush's messages and help are
+numbered texts (`lang/texts.txt`, `SH_*`), fetched from the REU one at a
+time in the system's language: English or German. Command names, options,
+what scripts read (the output of `pwd`, `ls`, `echo`, `$?`, `test`), `/e`
+paths, INI keys and the names of the Ultimate's menu items are the same in
+every language. The yes/no/all letters are the language's (German j, n, a);
+y, n and a work everywhere. German letters are drawn by gush's own font
+(codes 129-135). Note: `help > file` in German writes those codes into the
+file. `help NAME` finds its line by the command's name. Source: `text.s`.
+
 **Character set (decided by the user, 2026-12-09; built with the German
 program character set, docs/design/DESIGN.md "Localisation"):** gush
 always works in the English character set, whatever character set is
 chosen for programs. At its start gush switches the keyboard to the
 English tables through a kernal call (and back when it ends), and it
-draws everything with its own console font (gush6, always English), so `| { } [ ] @ ~ \`
+draws everything with its own console font (gush6, ASCII plus the UI's
+german letters at 129-135), so `| { } [ ] @ ~ \`
 are typed and shown as themselves. With the German set chosen, a German
 file name with umlauts shows in gush as `{ | } ~` (the same bytes German
 GEOS stores; copying and opening are not affected). Built for the
@@ -232,6 +243,8 @@ GeoUltra's own desktop.
   quoting and wildcards, the editor keys, history, completion, `rm`'s
   question, errors; the files checked through the engine and in the
   images (Python), as tests/engine does.
+- Languages (tests/lang/gush.py en|de, `make test-lang`): every `SH_` text
+  through `Say`, then the messages VICE can produce, in both languages.
 - The U64 (feu64.py): the same on `/usb0` (in `/USB0/GEOULTRA/test`),
   and starting an application from a long-named folder.
 

@@ -269,6 +269,15 @@ Order of building: PutString's step with one desktop menu; the letters;
 the settings; the desktop's other texts; then the other programs, one at
 a time, by an agent.
 
+**gush (built 2026-12-23, branch `l10n-gush`):** all messages and help,
+texts 556-717 (`SH_*`). Differences from the other programs: the width of
+an `SH_` text is checked in console columns (53), not pixels, and a text
+with `%n` may be 64 bytes (gush's buffer, `txBuf`); the German letters are
+also in gush's 6x8 font, so a later pack with other letters needs them
+there too (compiled in: not part of the table's file yet); the external
+commands `wc` and `gufetch` fetch their own texts (`src/cmds/gushtext.inc`),
+the API table is unchanged. See `src/gush/CLAUDE.md` "Texts".
+
 ## Inventory (2026-12-23, by two agents; lists in build/lang/*.tsv, not verified line by line)
 
 | Part | Texts | Bytes |

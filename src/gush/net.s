@@ -13,6 +13,7 @@
 
         .import FileEngine, argc, ArgR0, Print, Say, Fail
         .import Decimal, num, ConPut, ConNewLine, FailPath, failed
+        .import SayPhrase, PhStr, PhLong
         .export Ov_CmdIfconfig := CmdIfconfig
         .export Ov_CmdWget := CmdWget
 
@@ -64,8 +65,7 @@ CmdIfconfig:
         lda reply
         sta ifCount
         bne :+
-        lda #<NoneText
-        ldy #>NoneText
+        ldtext T_SH_IF_NONE
         jmp Say
 :       lda #0
         sta iface
@@ -107,8 +107,7 @@ Iface:  lda #<NetText           ; "net" and its number
         lda r4H
         cmp #'3'
         bne @fail
-        lda #<OffText
-        ldy #>OffText
+        ldtext T_SH_IF_OFF
         jsr Say
         clc
         rts
@@ -122,8 +121,7 @@ Iface:  lda #<NetText           ; "net" and its number
         ora reply+2
         ora reply+3
         bne @up
-        lda #<DownText
-        ldy #>DownText
+        ldtext T_SH_IF_DOWN
         jsr Say
         jmp Mac
 @up:    jsr ConNewLine
@@ -153,8 +151,7 @@ Mac:    lda #N_NETADDR          ; the MAC address (6 bytes)
         jsr Ask
         bcc :+
         rts
-:       lda #<MacText
-        ldy #>MacText
+:       ldtext T_SH_IF_MAC
         jsr Print
         ldx #0
 @mac:   stx at
@@ -174,17 +171,10 @@ Mac:    lda #N_NETADDR          ; the MAC address (6 bytes)
         rts
 
 NetText:        .byte "net", 0
-OffText:        .byte "  disabled", 0
-DownText:       .byte "  link down", 0
-NoneText:       .byte "no network interface", 0
 
 IpNames:
-        .byte <IpText, <MaskText, <GwText
-        .byte >IpText, >MaskText, >GwText
-IpText:         .byte "  address  ", 0
-MaskText:       .byte "  netmask  ", 0
-GwText:         .byte "  gateway  ", 0
-MacText:        .byte "  mac      ", 0
+        .byte <(TX_BASE + T_SH_IF_ADDR), <(TX_BASE + T_SH_IF_MASK), <(TX_BASE + T_SH_IF_GW)
+        .byte >(TX_BASE + T_SH_IF_ADDR), >(TX_BASE + T_SH_IF_MASK), >(TX_BASE + T_SH_IF_GW)
 
 ; Dotted: reply's 4 bytes from A as "a.b.c.d".
 Dotted: sta from
@@ -634,25 +624,20 @@ Receive:
 :       jsr CloseFile
         lda #<name              ; "NAME: N bytes"
         ldy #>name
-        jsr Print
-        lda #<Got
-        ldy #>Got
-        jsr Print
+        ldx #0
+        jsr PhStr
         ldx #3
 @t:     lda total,x
         sta num,x
         dex
         bpl @t
-        lda #0
-        jsr Decimal
-        lda #<Bytes
-        ldy #>Bytes
-        jsr Say
+        ldx #1
+        jsr PhLong
+        ldtext T_SH_WGET
+        jsr SayPhrase
         clc
         rts
 
-Got:    .byte ": ", 0
-Bytes:  .byte " bytes", 0
 
 ; ReadSock: up to READ_MAX bytes from the socket: data at reply+2, r3 =
 ; its length (0: closed). Waits while the Ultimate has nothing yet, up

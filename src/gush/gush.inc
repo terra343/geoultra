@@ -104,3 +104,16 @@ APPL_DATA       = 7             ; (GEOS file type: a module, prog.s)
 ; The transient area (ovl.s): the overlays and external commands.
 TRANS           = $5000
 TRANS_SIZE      = $1000
+
+; GeoUltra's texts (lang/texts.txt, the SH_ ones; docs/design/LOCALISATION.md
+; and text.s): a text's number as an address (TX_BASE + T_NAME) is taken by
+; Print and Say, and by Phrase for one with %1-%3.
+        .include "texts.inc"
+guText          = $C0EB         ; the kernal's info block: GetText
+guLang          = $C0ED         ; and the bank of the language in use
+REU_TEXTS_EN    = 9             ; (reumap.inc REU_TEXTS)
+
+.macro ldtext name              ; A/Y = that text, for Print, Say, Phrase
+        lda #<(TX_BASE + name)
+        ldy #>(TX_BASE + name)
+.endmacro

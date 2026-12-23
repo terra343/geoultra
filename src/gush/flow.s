@@ -85,8 +85,7 @@ ExecLine:
         beq @end
         lda #0
         sta breakReq
-        lda #<Stopped
-        ldy #>Stopped
+        ldtext T_SH_STOPPED
         jmp Say
 @end:   rts
 
@@ -153,8 +152,7 @@ Exec:   stx level
         lda breakReq
         ora exitReq
         bne :+
-        lda #<Open
-        ldy #>Open
+        ldtext T_SH_OPEN
         jsr Said
 :       lda #0
         sta skip
@@ -404,8 +402,7 @@ DoFor:  jsr ForWords
         lda exPosHi,y
         sta frBodyHi-1,x
         jmp ForSet
-@bad:   lda #<BadFor
-        ldy #>BadFor
+@bad:   ldtext T_SH_BADFOR
         jmp Said
 @end:   rts
 
@@ -421,8 +418,7 @@ DoDone: ldx fsp
         beq @while
         cmp #FR_FOR
         beq @for
-@lone:  lda #<NoLoop
-        ldy #>NoLoop
+@lone:  ldtext T_SH_NOLOOP
         jmp Said
 @while: ldy level               ; back to the while statement (it pushes
         lda frPosLo-1,x         ; its frame again)
@@ -554,8 +550,7 @@ TopIf:  ldx fsp
         bne @no
         clc
         rts
-@no:    lda #<NoIf
-        ldy #>NoIf
+@no:    ldtext T_SH_NOIF
         jsr Said
         sec
         rts
@@ -575,8 +570,7 @@ Push:   ldx fsp
         inc fsp
         clc
         rts
-@full:  lda #<Deep
-        ldy #>Deep
+@full:  ldtext T_SH_BLOCKDEEP
         jsr Said
         sec
         rts
@@ -842,12 +836,6 @@ Stop:   php
         ldx level
         rts
 
-Open:           .byte "gush: a block left open (if/while/for)", 0
-NoIf:           .byte "gush: elif, else or fi without if", 0
-NoLoop:         .byte "gush: done without while or for", 0
-BadFor:         .byte "gush: for NAME in words", 0
-Deep:           .byte "gush: blocks nested too deep", 0
-Stopped:        .byte "^C (stopped)", 0
 
         .segment "DATA"
 

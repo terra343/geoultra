@@ -192,8 +192,17 @@ Ultimate's name for it), the speed, the REU, drives a-e with their
 images and free blocks, the tasks, the print queue, the desktop's
 theme, the network address, the date and time and the NTP server.
 `gufetch -s` gives the same lines without the logo, for scripts and
-files (`gufetch -s > info.txt`). The Ultimate's firmware version is not
+files (`gufetch -s > info.txt`), in the language GeoUltra is set to. The Ultimate's firmware version is not
 shown: the C64 cannot ask the Ultimate for it.
+
+## gush in another language
+
+With Settings > System > Language > GeoUltra set to German, gush's
+messages, questions and help are German; the commands, their options and
+the words of its scripts (`if`, `for`, `done` ...) stay as they are. A
+question takes the language's own letters, "(j/n/a)", and y, n and a as
+well. A script that looks for words in a command's output finds them in
+the language set; `$?` and `test` do not depend on it.
 
 ## validate: checking a disk
 

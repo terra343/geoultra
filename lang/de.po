@@ -3257,3 +3257,788 @@ msgstr "Stick entfernen..."
 msgctxt "SM_CLEAR_ASK"
 msgid "{bold}Clear the recent list?{plain}"
 msgstr "{bold}Liste \"Zuletzt\" leeren?{plain}"
+
+#. gush: the start
+msgctxt "SH_HELLO"
+msgid "gush, the GeoUltra shell"
+msgstr "gush, die GeoUltra-Shell"
+
+#. gush: the start
+msgctxt "SH_NOOVL1"
+msgid "gush: its overlays could not be read: file"
+msgstr "gush: Die Overlays sind nicht lesbar: Datei- und"
+
+#. gush: the start
+msgctxt "SH_NOOVL2"
+msgid "and system commands, test and read fail."
+msgstr "Systembefehle, test und read schlagen fehl."
+
+#. gush: help; command names stay
+msgctxt "SH_HELP1"
+msgid "commands: [ cat cd clear cp date df echo exit false"
+msgstr "Befehle: [ cat cd clear cp date df echo exit false"
+
+#. gush: help; command names stay
+msgctxt "SH_HELP2"
+msgid "free help history ifconfig ls mkdir mkimg more"
+msgstr "free help history ifconfig ls mkdir mkimg more"
+
+#. gush: help; command names stay
+msgctxt "SH_HELP3"
+msgid "mount mv ntp pwd read reboot resize rm rmdir set"
+msgstr "mount mv ntp pwd read reboot resize rm rmdir set"
+
+#. gush: help; command names stay
+msgctxt "SH_HELP4"
+msgid "source test true turbo umount unset validate wget;"
+msgstr "source test true turbo umount unset validate wget;"
+
+#. gush: help; command names stay
+msgctxt "SH_HELP5"
+msgid "if/while/for; NAME=value, $NAME;"
+msgstr "if/while/for; NAME=Wert, $NAME;"
+
+#. gush: help; command names stay
+msgctxt "SH_HELP6"
+msgid "a program's or a script's name starts it."
+msgstr "der Name eines Programms oder Skripts startet es."
+
+#. gush: help; command names stay
+msgctxt "SH_HELP7"
+msgid "help NAME: a command's use."
+msgstr "help NAME: Verwendung eines Befehls."
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_CAT"
+msgid "cat [path...]"
+msgstr "cat [Pfad...]"
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_CD"
+msgid "cd [path | -]"
+msgstr "cd [Pfad | -]"
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_DATE"
+msgid "date [YYYY-MM-DD HH:MM[:SS]]"
+msgstr "date [JJJJ-MM-TT HH:MM[:SS]]"
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_CLEAR"
+msgid "clear"
+msgstr "clear"
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_CP"
+msgid "cp [-frR] source... target"
+msgstr "cp [-frR] Quelle... Ziel"
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_DF"
+msgid "df [path]"
+msgstr "df [Pfad]"
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_ECHO"
+msgid "echo [-n] words..."
+msgstr "echo [-n] Wörter..."
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_EXIT"
+msgid "exit [N]"
+msgstr "exit [N]"
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_FALSE"
+msgid "false"
+msgstr "false"
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_FREE"
+msgid "free"
+msgstr "free"
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_HELP"
+msgid "help [command]"
+msgstr "help [Befehl]"
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_HISTORY"
+msgid "history"
+msgstr "history"
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_IFCONFIG"
+msgid "ifconfig"
+msgstr "ifconfig"
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_LS"
+msgid "ls [-l] [path...]"
+msgstr "ls [-l] [Pfad...]"
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_MKDIR"
+msgid "mkdir [-p] [-t tracks] path..."
+msgstr "mkdir [-p] [-t Spuren] Pfad..."
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_MKIMG"
+msgid "mkimg [-t tracks] type path [name]"
+msgstr "mkimg [-t Spuren] Typ Pfad [Name]"
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_MORE"
+msgid "more path..."
+msgstr "more Pfad..."
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_MOUNT"
+msgid "mount [image /drive]"
+msgstr "mount [Image /Laufwerk]"
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_MV"
+msgid "mv [-fR] source... target"
+msgstr "mv [-fR] Quelle... Ziel"
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_NTP"
+msgid "ntp [server]"
+msgstr "ntp [Server]"
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_PWD"
+msgid "pwd"
+msgstr "pwd"
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_READ"
+msgid "read name..."
+msgstr "read Name..."
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_REBOOT"
+msgid "reboot"
+msgstr "reboot"
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_RESIZE"
+msgid "resize [-t tracks] /drive"
+msgstr "resize [-t Spuren] /Laufwerk"
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_RM"
+msgid "rm [-fr] path..."
+msgstr "rm [-fr] Pfad..."
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_RMDIR"
+msgid "rmdir [-f] path..."
+msgstr "rmdir [-f] Pfad..."
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_SET"
+msgid "set"
+msgstr "set"
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_SOURCE"
+msgid "source file [words]"
+msgstr "source Datei [Wörter]"
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_TEST"
+msgid "test expr (also [ expr ]: -e -f -d -z -n = != -eq...)"
+msgstr "test Ausdr. ([ Ausdr. ]: -e -f -d -z -n = != -eq...)"
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_TRUE"
+msgid "true"
+msgstr "true"
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_TURBO"
+msgid "turbo [-s] [step]"
+msgstr "turbo [-s] [Stufe]"
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_UNSET"
+msgid "unset name..."
+msgstr "unset Name..."
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_UMOUNT"
+msgid "umount /drive"
+msgstr "umount /Laufwerk"
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_VALIDATE"
+msgid "validate [path]"
+msgstr "validate [Pfad]"
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_WGET"
+msgid "wget [-O name] http://host[:port]/path"
+msgstr "wget [-O Name] http://Host[:Port]/Pfad"
+
+#. gush: about the command line; %1 a word of it
+msgctxt "SH_NOHELP"
+msgid "no help for %1"
+msgstr "keine Hilfe zu %1"
+
+#. gush: about the command line; %1 a word of it
+msgctxt "SH_NOTFOUND"
+msgid "%1: not found"
+msgstr "%1: nicht gefunden"
+
+#. gush: about the command line; %1 a word of it
+msgctxt "SH_NOPROG"
+msgid "%1: no program"
+msgstr "%1: kein Programm"
+
+#. gush: about the command line; %1 a word of it
+msgctxt "SH_TOOMANY"
+msgid "gush: too many words"
+msgstr "gush: zu viele Wörter"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+msgctxt "SH_E_SPACE"
+msgid "disk full"
+msgstr "Diskette voll"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+msgctxt "SH_E_NOTFOUND"
+msgid "no such file or folder"
+msgstr "Datei oder Ordner fehlt"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+msgctxt "SH_E_DRIVE"
+msgid "no such drive"
+msgstr "Laufwerk nicht vorhanden"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+msgctxt "SH_E_PROTECT"
+msgid "write protected"
+msgstr "schreibgeschützt"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+msgctxt "SH_E_EXISTS"
+msgid "exists already"
+msgstr "bereits vorhanden"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+msgctxt "SH_E_NOTEMPTY"
+msgid "folder not empty"
+msgstr "Ordner nicht leer"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+msgctxt "SH_E_CANCELLED"
+msgid "cancelled"
+msgstr "abgebrochen"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+msgctxt "SH_E_BADPATH"
+msgid "bad path"
+msgstr "ungültiger Pfad"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+msgctxt "SH_E_NOTFOLDER"
+msgid "not a folder"
+msgstr "kein Ordner"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+msgctxt "SH_E_ISFOLDER"
+msgid "is a folder"
+msgstr "ist ein Ordner"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+msgctxt "SH_E_NOTSUPP"
+msgid "not supported"
+msgstr "nicht unterstützt"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+msgctxt "SH_E_ULTIMATE"
+msgid "the Ultimate refused"
+msgstr "vom Ultimate abgelehnt"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+msgctxt "SH_E_NOSLOT"
+msgid "no free drive letter for E"
+msgstr "kein Laufwerksbuchstabe für E frei"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+msgctxt "SH_E_HIDDEN"
+msgid "folder holds hidden files"
+msgstr "Ordner enthält versteckte Dateien"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+msgctxt "SH_E_DEEP"
+msgid "scripts nested too deep (4 at most)"
+msgstr "Skripte zu tief verschachtelt (max. 4)"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+msgctxt "SH_E_ONEREDIR"
+msgid "one output redirection at a time"
+msgstr "nur eine Ausgabeumleitung zugleich"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+msgctxt "SH_E_LONG"
+msgid "script too long (16 KB at most)"
+msgstr "Skript zu lang (max. 16 KB)"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+msgctxt "SH_E_NOSERVER"
+msgid "no server (SETTINGS.INI [time] ntp=)"
+msgstr "kein Server (SETTINGS.INI [time] ntp=)"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+msgctxt "SH_E_CLOCK"
+msgid "clock setting off (Ultimate menu, Allow SetDate)"
+msgstr "Uhr stellen aus (Ultimate-Menü, Allow SetDate)"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+msgctxt "SH_E_NOTURBO"
+msgid "no turbo (an Ultimate 64 has it)"
+msgstr "kein Turbo (nur auf einem Ultimate 64)"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+msgctxt "SH_E_WORDS"
+msgid "wrong words (see help)"
+msgstr "falsche Angaben (siehe help)"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+msgctxt "SH_E_OWNDRIVE"
+msgid "gush runs from there"
+msgstr "gush läuft von dort"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+msgctxt "SH_E_NOROOM"
+msgid "no room in the REU"
+msgstr "kein Platz in der REU"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+msgctxt "SH_E_NODOC"
+msgid "a desk accessory takes no document"
+msgstr "ein Hilfsmittel nimmt kein Dokument"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+msgctxt "SH_E_ONEDOC"
+msgid "one document at a time"
+msgstr "nur ein Dokument auf einmal"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+msgctxt "SH_E_OTHERFOLDER"
+msgid "not in the program's folder"
+msgstr "nicht im Ordner des Programms"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+msgctxt "SH_E_TOOMANY"
+msgid "too many entries"
+msgstr "zu viele Einträge"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+msgctxt "SH_E_MODULE"
+msgid "not a gush command, or for a newer gush"
+msgstr "kein gush-Befehl oder für neueres gush"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+msgctxt "SH_E_URL"
+msgid "bad URL (http:// only)"
+msgstr "ungültige URL (nur http://)"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+msgctxt "SH_E_HTTP"
+msgid "the answer ended early"
+msgstr "Antwort endete vorzeitig"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+msgctxt "SH_E_TIMEOUT"
+msgid "no answer in time"
+msgstr "keine rechtzeitige Antwort"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+msgctxt "SH_E_TRACKS"
+msgid "a DNP: 2-255, its files must fit"
+msgstr "DNP: 2-255, die Dateien müssen passen"
+
+#. gush: an error without a text of its own; %1 its number
+msgctxt "SH_ERROR"
+msgid "error %1"
+msgstr "Fehler %1"
+
+#. gush: scripts and control flow; keywords stay
+msgctxt "SH_OPEN"
+msgid "gush: a block left open (if/while/for)"
+msgstr "gush: Block nicht geschlossen (if/while/for)"
+
+#. gush: scripts and control flow; keywords stay
+msgctxt "SH_NOIF"
+msgid "gush: elif, else or fi without if"
+msgstr "gush: elif, else oder fi ohne if"
+
+#. gush: scripts and control flow; keywords stay
+msgctxt "SH_NOLOOP"
+msgid "gush: done without while or for"
+msgstr "gush: done ohne while oder for"
+
+#. gush: scripts and control flow; keywords stay
+msgctxt "SH_BADFOR"
+msgid "gush: for NAME in words"
+msgstr "gush: for NAME in Wörter"
+
+#. gush: scripts and control flow; keywords stay
+msgctxt "SH_BLOCKDEEP"
+msgid "gush: blocks nested too deep"
+msgstr "gush: Blöcke zu tief verschachtelt"
+
+#. gush: scripts and control flow; keywords stay
+msgctxt "SH_STOPPED"
+msgid "^C (stopped)"
+msgstr "^C (abgebrochen)"
+
+#. gush: scripts and control flow; keywords stay
+msgctxt "SH_VARSFULL"
+msgid "gush: no room for more variables"
+msgstr "gush: kein Platz für weitere Variablen"
+
+#. gush: scripts and control flow; keywords stay
+msgctxt "SH_PIPEFULL"
+msgid "gush: pipe full (32 KB): the rest left out"
+msgstr "gush: Pipe voll (32 KB): der Rest fehlt"
+
+#. gush: scripts and control flow; keywords stay
+msgctxt "SH_NOTREAD"
+msgid "%1: the script could not be read and was not run"
+msgstr "%1: Skript nicht lesbar, nicht ausgeführt"
+
+#. gush: a question; %1 a name or path. The keys: SH_YNA
+msgctxt "SH_Q_OVERWRITE"
+msgid "overwrite %1? (y/n/a) "
+msgstr "%1 überschreiben? (j/n/a) "
+
+#. gush: a question; %1 a name or path. The keys: SH_YNA
+msgctxt "SH_Q_REMOVE"
+msgid "remove %1? (y/n/a) "
+msgstr "%1 löschen? (j/n/a) "
+
+#. gush: a question; %1 a name or path. The keys: SH_YNA
+msgctxt "SH_Q_HIDDEN"
+msgid "delete the hidden files in %1? (y/n/a) "
+msgstr "versteckte Dateien in %1 löschen? (j/n/a) "
+
+#. gush: a question; %1 a name or path. The keys: SH_YNA
+msgctxt "SH_Q_GROW"
+msgid "add 16 tracks to the full drive %1? (y/n/a) "
+msgstr "volles Laufwerk %1 um 16 Spuren erweitern? (j/n/a) "
+
+#. gush: a question; %1 a name or path. The keys: SH_YNA
+msgctxt "SH_Q_RUN"
+msgid "leave GeoUltra and run %1? (y/n/a) "
+msgstr "GeoUltra verlassen und %1 starten? (j/n/a) "
+
+#. gush: the letters for yes, no, all in a question (y, n and a always work too)
+msgctxt "SH_YNA"
+msgid "yna"
+msgstr "jna"
+
+#. gush: cp, mv, more, df, free, resize
+msgctxt "SH_CP_ARGS"
+msgid "gush: a source and a target, please"
+msgstr "gush: Quelle und Ziel angeben"
+
+#. gush: cp, mv, more, df, free, resize
+msgctxt "SH_CP_BLOCKS"
+msgid "%1 blocks"
+msgstr "%1 Blöcke"
+
+#. gush: cp, mv, more, df, free, resize
+msgctxt "SH_MORE"
+msgid "-- more (space, return, q) --"
+msgstr "-- weiter (Leertaste, Return, q) --"
+
+#. gush: cp, mv, more, df, free, resize
+msgctxt "SH_DF"
+msgid "%1 blocks free of %2 blocks"
+msgstr "%1 Blöcke frei von %2 Blöcken"
+
+#. gush: cp, mv, more, df, free, resize
+msgctxt "SH_FREE_BANKS"
+msgid "%1 banks (64 KB each)"
+msgstr "%1 Bänke (je 64 KB)"
+
+#. gush: cp, mv, more, df, free, resize
+msgctxt "SH_FREE_TOTAL"
+msgid "drives: %1 of %2 banks used, %3 free"
+msgstr "Laufwerke: %1 von %2 Bänken belegt, %3 frei"
+
+#. gush: cp, mv, more, df, free, resize
+msgctxt "SH_TRACKS"
+msgid "%1 tracks (64 KB each)"
+msgstr "%1 Spuren (je 64 KB)"
+
+#. gush: turbo
+msgctxt "SH_TURBO_STEP"
+msgid "turbo: step %1 of 15"
+msgstr "turbo: Stufe %1 von 15"
+
+#. gush: turbo
+msgctxt "SH_TURBO_MHZ"
+msgid "%1 MHz (U64, Elite I), %2 MHz (Elite II, C64U)"
+msgstr "%1 MHz (U64, Elite I), %2 MHz (Elite II, C64U)"
+
+#. gush: ifconfig; the four labels padded to one width with their spaces
+msgctxt "SH_IF_OFF"
+msgid "  disabled"
+msgstr "  deaktiviert"
+
+#. gush: ifconfig; the four labels padded to one width with their spaces
+msgctxt "SH_IF_DOWN"
+msgid "  link down"
+msgstr "  keine Verbindung"
+
+#. gush: ifconfig; the four labels padded to one width with their spaces
+msgctxt "SH_IF_NONE"
+msgid "no network interface"
+msgstr "keine Netzwerkschnittstelle"
+
+#. gush: ifconfig; the four labels padded to one width with their spaces
+msgctxt "SH_IF_ADDR"
+msgid "  address  "
+msgstr "  Adresse   "
+
+#. gush: ifconfig; the four labels padded to one width with their spaces
+msgctxt "SH_IF_MASK"
+msgid "  netmask  "
+msgstr "  Netzmaske "
+
+#. gush: ifconfig; the four labels padded to one width with their spaces
+msgctxt "SH_IF_GW"
+msgid "  gateway  "
+msgstr "  Gateway   "
+
+#. gush: ifconfig; the four labels padded to one width with their spaces
+msgctxt "SH_IF_MAC"
+msgid "  mac      "
+msgstr "  MAC       "
+
+#. gush: wget; %1 the file, %2 its bytes
+msgctxt "SH_WGET"
+msgid "%1: %2 bytes"
+msgstr "%1: %2 Bytes"
+
+#. gush: validate's report
+msgctxt "SH_V_1F1B"
+msgid "%1 file, %2 block in use"
+msgstr "%1 Datei, %2 Block belegt"
+
+#. gush: validate's report
+msgctxt "SH_V_NF1B"
+msgid "%1 files, %2 block in use"
+msgstr "%1 Dateien, %2 Block belegt"
+
+#. gush: validate's report
+msgctxt "SH_V_1FNB"
+msgid "%1 file, %2 blocks in use"
+msgstr "%1 Datei, %2 Blöcke belegt"
+
+#. gush: validate's report
+msgctxt "SH_V_NFNB"
+msgid "%1 files, %2 blocks in use"
+msgstr "%1 Dateien, %2 Blöcke belegt"
+
+#. gush: validate's report
+msgctxt "SH_V_BAM1"
+msgid "the BAM written anew: %1 block freed, %2 taken"
+msgstr "BAM neu: %1 Block freigegeben, %2 belegt"
+
+#. gush: validate's report
+msgctxt "SH_V_BAM"
+msgid "the BAM written anew: %1 blocks freed, %2 taken"
+msgstr "BAM neu: %1 Blöcke freigegeben, %2 belegt"
+
+#. gush: validate, the bad part (valid.s: VE_ order, numbers in a row)
+msgctxt "SH_V_OPEN"
+msgid "the disk cannot be opened"
+msgstr "die Diskette lässt sich nicht öffnen"
+
+#. gush: validate, the bad part (valid.s: VE_ order, numbers in a row)
+msgctxt "SH_V_BORDER"
+msgid "the border block is bad"
+msgstr "der Borderblock ist fehlerhaft"
+
+#. gush: validate, the bad part (valid.s: VE_ order, numbers in a row)
+msgctxt "SH_V_DIRPAGE"
+msgid "directory page %1 is bad"
+msgstr "Verzeichnisseite %1 ist fehlerhaft"
+
+#. gush: validate, the bad part (valid.s: VE_ order, numbers in a row)
+msgctxt "SH_V_HEADER"
+msgid "its header block is bad"
+msgstr "ihr Infoblock ist fehlerhaft"
+
+#. gush: validate, the bad part (valid.s: VE_ order, numbers in a row)
+msgctxt "SH_V_INDEX"
+msgid "its VLIR index is bad"
+msgstr "ihr VLIR-Index ist fehlerhaft"
+
+#. gush: validate, the bad part (valid.s: VE_ order, numbers in a row)
+msgctxt "SH_V_RECORD"
+msgid "VLIR record %1 is bad"
+msgstr "VLIR-Datensatz %1 ist fehlerhaft"
+
+#. gush: validate, the bad part (valid.s: VE_ order, numbers in a row)
+msgctxt "SH_V_FILE"
+msgid "the file is bad"
+msgstr "die Datei ist fehlerhaft"
+
+#. gush: validate, the bad part (valid.s: VE_ order, numbers in a row)
+msgctxt "SH_V_FOLDER"
+msgid "the folder's header is bad"
+msgstr "der Kopf des Ordners ist fehlerhaft"
+
+#. gush: validate, what is wrong at track %1, sector %2 (numbers in a row)
+msgctxt "SH_V_LINK"
+msgid "a link to %1/%2, outside the disk"
+msgstr "Verweis auf %1/%2, außerhalb der Diskette"
+
+#. gush: validate, what is wrong at track %1, sector %2 (numbers in a row)
+msgctxt "SH_V_UNREAD"
+msgid "block %1/%2 cannot be read"
+msgstr "Block %1/%2 ist nicht lesbar"
+
+#. gush: validate, what is wrong at track %1, sector %2 (numbers in a row)
+msgctxt "SH_V_TWICE"
+msgid "block %1/%2 is used twice"
+msgstr "Block %1/%2 ist doppelt belegt"
+
+#. gush: validate, what is wrong at track %1, sector %2 (numbers in a row)
+msgctxt "SH_V_DEEP"
+msgid "folders too deep at %1/%2"
+msgstr "Ordner zu tief bei %1/%2"
+
+#. gush: validate, what is wrong at track %1, sector %2 (numbers in a row)
+msgctxt "SH_V_BEFORE"
+msgid "the block before it: %1/%2"
+msgstr "der Block davor: %1/%2"
+
+#. gush: validate, what is wrong at track %1, sector %2 (numbers in a row)
+msgctxt "SH_V_NOBEFORE"
+msgid "no block before it"
+msgstr "kein Block davor"
+
+#. gush: wc without files or input
+msgctxt "SH_WC_NOINPUT"
+msgid "gush: wc: files, or an input (| or <)"
+msgstr "gush: wc: Dateien oder Eingabe (| oder <) angeben"
+
+#. gufetch: a label, padded to one width (9) with its spaces
+msgctxt "SH_F_BUILD"
+msgid "build    "
+msgstr "Stand    "
+
+#. gufetch: a label, padded to one width (9) with its spaces
+msgctxt "SH_F_MACHINE"
+msgid "machine  "
+msgstr "Rechner  "
+
+#. gufetch: a label, padded to one width (9) with its spaces
+msgctxt "SH_F_SPEED"
+msgid "speed    "
+msgstr "Takt     "
+
+#. gufetch: a label, padded to one width (9) with its spaces
+msgctxt "SH_F_MEMORY"
+msgid "memory   "
+msgstr "Speicher "
+
+#. gufetch: a label, padded to one width (9) with its spaces
+msgctxt "SH_F_DRIVE"
+msgid "drive %1  "
+msgstr "LW %1     "
+
+#. gufetch: a label, padded to one width (9) with its spaces
+msgctxt "SH_F_TASKS"
+msgid "tasks    "
+msgstr "Tasks    "
+
+#. gufetch: a label, padded to one width (9) with its spaces
+msgctxt "SH_F_PRINTING"
+msgid "printing "
+msgstr "Drucker  "
+
+#. gufetch: a label, padded to one width (9) with its spaces
+msgctxt "SH_F_THEME"
+msgid "theme    "
+msgstr "Design   "
+
+#. gufetch: a label, padded to one width (9) with its spaces
+msgctxt "SH_F_ADDRESS"
+msgid "address  "
+msgstr "Adresse  "
+
+#. gufetch: a label, padded to one width (9) with its spaces
+msgctxt "SH_F_DATE"
+msgid "date     "
+msgstr "Datum    "
+
+#. gufetch: a label, padded to one width (9) with its spaces
+msgctxt "SH_F_NTP"
+msgid "ntp      "
+msgstr "ntp      "
+
+#. gufetch: a line's value, beside the logo and a label (38 columns less the label's 9)
+msgctxt "SH_F_NOULT"
+msgid "no Ultimate"
+msgstr "kein Ultimate"
+
+#. gufetch: a line's value, beside the logo and a label (38 columns less the label's 9)
+msgctxt "SH_F_REU"
+msgid "REU 16 MB; programs %1 KB"
+msgstr "REU 16 MB; Programme %1 KB"
+
+#. gufetch: a line's value, beside the logo and a label (38 columns less the label's 9)
+msgctxt "SH_F_SYSTEM"
+msgid "system "
+msgstr "System "
+
+#. gufetch: a line's value, beside the logo and a label (38 columns less the label's 9)
+msgctxt "SH_F_EMPTY"
+msgid "empty"
+msgstr "leer"
+
+#. gufetch: a line's value, beside the logo and a label (38 columns less the label's 9)
+msgctxt "SH_F_FREE"
+msgid "%1 free"
+msgstr "%1 frei"
+
+#. gufetch: a line's value, beside the logo and a label (38 columns less the label's 9)
+msgctxt "SH_F_NOTHING"
+msgid "nothing waiting"
+msgstr "nichts wartet"
+
+#. gufetch: a line's value, beside the logo and a label (38 columns less the label's 9)
+msgctxt "SH_F_JOB"
+msgid "%1 job waiting"
+msgstr "%1 Auftrag wartet"
+
+#. gufetch: a line's value, beside the logo and a label (38 columns less the label's 9)
+msgctxt "SH_F_JOBS"
+msgid "%1 jobs waiting"
+msgstr "%1 Aufträge warten"
+
+#. gufetch: a line's value, beside the logo and a label (38 columns less the label's 9)
+msgctxt "SH_F_DOWN"
+msgid "no address (link down)"
+msgstr "keine Adresse (kein Link)"
+
+#. gufetch: a line's value, beside the logo and a label (38 columns less the label's 9)
+msgctxt "SH_F_NONET"
+msgid "no network"
+msgstr "kein Netz"
+
+#. gufetch: a line's value, beside the logo and a label (38 columns less the label's 9)
+msgctxt "SH_F_OTHER"
+msgid "drive"
+msgstr "Laufwerk"
