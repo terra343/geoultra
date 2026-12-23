@@ -1,71 +1,115 @@
 #!/usr/bin/env python3
-"""Pack 8 KB ROM banks into a Megabyter (CRT type 86) cartridge image.
+"""Pack ROM banks into a cartridge image (.crt) for GeoUltra.
 
-Usage: mkcrt.py OUT.crt NAME BANK0.bin [FILE.bin ...]
-       mkcrt.py OUT.crt NAME BANK0.bin --pattern N
+Usage: mkcrt.py [--c128] OUT.crt NAME BANK0.bin [FILE.bin ...]
+                [--pattern N] [--pattern-at BANK,BANK...]
 
-Files larger than 8 KB fill several consecutive banks.
+Without --c128: a Megabyter (CRT type 86) with 8 KB banks for the C64.
+With --c128: the Ultimate's C128 cartridge (C128 type 1, subtype 2), an
+external function ROM with 32 KB banks at $8000-$FFFF (bank register
+$DF7F; docs/reference/ARCHITECTURE.md "Cartridges").
 
---pattern N appends banks 1..N filled with the smoke test pattern
-(byte 0 = bank number, then (i ^ (i >> 8) ^ bank * 37) & 0xFF).
+Files larger than a bank fill several consecutive banks.
+
+--pattern N appends N banks filled with the test pattern (byte 0 = bank
+number, then (i ^ (i >> 8) ^ bank * 37) & 0xFF); --pattern-at puts it in
+the banks named, and leaves out the banks between.
 
 CRT layout from the VICE manual (crt format) and the Ultimate firmware's
-c64_crt.cc: 64-byte header, then one CHIP packet per bank.
+c64_crt.cc: 64-byte header, then one CHIP packet per bank. That source
+also gives the C128's: its own signature, type 1, the subtype at offset
+$1A, and 32 KB banks when a CHIP packet is $8000 bytes long.
 """
 import struct
 import sys
 
-BANK_SIZE = 0x2000
-CRT_TYPE_MEGABYTER = 86
+LOAD_ADDRESS = 0x8000
 
 
-def header(name):
-    # EXROM line 0 (active), GAME line 1 (inactive): 8K mode at start-up
-    return (b"C64 CARTRIDGE   "
-            + struct.pack(">IHHBBB", 0x40, 0x0100, CRT_TYPE_MEGABYTER, 0, 1, 0)
+class Kind:
+    """A cartridge type: signature, CRT version, type, subtype, the lines
+    EXROM and GAME at the start, bank size."""
+
+    def __init__(self, signature, version, hwtype, subtype, exrom, game, bank_size):
+        self.signature = signature
+        self.version = version
+        self.hwtype = hwtype
+        self.subtype = subtype
+        self.exrom = exrom
+        self.game = game
+        self.bank_size = bank_size
+
+
+# EXROM line 0 (active), GAME line 1 (inactive): 8K mode at start-up
+MEGABYTER = Kind(b"C64 CARTRIDGE   ", 0x0100, 86, 0, 0, 1, 0x2000)
+# Neither line pulled, or the C128 would start in 64 mode; a subtype needs
+# CRT version 1.1
+C128_ULTIMATE = Kind(b"C128 CARTRIDGE  ", 0x0101, 1, 2, 1, 1, 0x8000)
+
+
+def header(kind, name):
+    return (kind.signature
+            + struct.pack(">IHHBBB", 0x40, kind.version, kind.hwtype, kind.exrom, kind.game,
+                          kind.subtype)
             + bytes(5)
             + name.encode("ascii")[:32].ljust(32, b"\0"))
 
 
-def chip(bank, data):
-    data = data.ljust(BANK_SIZE, b"\xff")
-    if len(data) != BANK_SIZE:
-        sys.exit("bank %d larger than 8 KB" % bank)
-    return b"CHIP" + struct.pack(">IHHHH", 0x10 + BANK_SIZE, 0, bank, 0x8000,
-                                 BANK_SIZE) + data
+def chip(kind, bank, data):
+    size = kind.bank_size
+    data = data.ljust(size, b"\xff")
+    if len(data) != size:
+        sys.exit("bank %d larger than %d KB" % (bank, size // 1024))
+    return b"CHIP" + struct.pack(">IHHHH", 0x10 + size, 0, bank, LOAD_ADDRESS, size) + data
 
 
-def pattern(bank):
-    data = bytearray((i ^ (i >> 8) ^ bank * 37) & 0xFF for i in range(BANK_SIZE))
+def pattern(kind, bank):
+    data = bytearray((i ^ (i >> 8) ^ bank * 37) & 0xFF for i in range(kind.bank_size))
     data[0] = bank
     return bytes(data)
 
 
-def read_banks(files):
+def read_banks(kind, files):
+    size = kind.bank_size
     banks = []
     for f in files:
         data = open(f, "rb").read()
-        banks += [data[i:i + BANK_SIZE] for i in range(0, max(len(data), 1), BANK_SIZE)]
+        banks += [data[i:i + size] for i in range(0, max(len(data), 1), size)]
     return banks
 
 
+def take_option(args, name):
+    """The value of option NAME, taken out of ARGS; None without it."""
+    if name not in args:
+        return None
+    i = args.index(name)
+    value = args[i + 1]
+    del args[i:i + 2]
+    return value
+
+
 def main(argv):
-    if len(argv) < 4:
+    args = argv[1:]
+    kind = MEGABYTER
+    if "--c128" in args:
+        args.remove("--c128")
+        kind = C128_ULTIMATE
+    count = int(take_option(args, "--pattern") or 0)
+    places = take_option(args, "--pattern-at")
+    if len(args) < 3:
         sys.exit(__doc__)
-    out, name, files = argv[1], argv[2], argv[3:]
-    banks = []
-    if "--pattern" in files:
-        i = files.index("--pattern")
-        count = int(files[i + 1])
-        files = files[:i] + files[i + 2:]
-        banks = read_banks(files)
-        banks += [pattern(b) for b in range(len(banks), len(banks) + count)]
-    else:
-        banks = read_banks(files)
+    out, name, files = args[0], args[1], args[2:]
+    banks = dict(enumerate(read_banks(kind, files)))
+    wanted = list(range(len(banks), len(banks) + count))
+    wanted += [int(b) for b in places.split(",")] if places else []
+    for b in wanted:
+        if b in banks:
+            sys.exit("bank %d is used twice" % b)
+        banks[b] = pattern(kind, b)
     with open(out, "wb") as f:
-        f.write(header(name))
-        for n, data in enumerate(banks):
-            f.write(chip(n, data))
+        f.write(header(kind, name))
+        for n in sorted(banks):
+            f.write(chip(kind, n, banks[n]))
 
 
 if __name__ == "__main__":

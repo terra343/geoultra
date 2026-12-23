@@ -2,6 +2,9 @@
 #
 # System (docs/reference/ARCHITECTURE.md, "Build"):
 #   make              build build/geoultra64.crt
+#                     and build/geoultra128.crt (C128: a test screen so far,
+#                     docs/design/C128.md; make vice128 runs it in x128,
+#                     make test-c128 checks it)
 #   make vice         run it in VICE 3.10 (16 MB REU, 1351 mouse in port 1)
 #   make vice-shot    run unattended, screenshot to build/vice.png
 #   make deploy       the cartridge to the Ultimate's DEPLOYDIR
@@ -37,6 +40,7 @@ CA65    = ca65
 LD65    = ld65
 # VICE 3.10 or later (the Megabyter cartridge): from VICE_BIN, else the PATH
 VICE    = $(if $(VICE_BIN),$(VICE_BIN)/,)x64sc
+X128    = $(if $(VICE_BIN),$(VICE_BIN)/,)x128
 # A headless VICE (no window, no sound) for unattended runs, if there is one
 VICEHL  = $(if $(VICE_HEADLESS_BIN),$(VICE_HEADLESS_BIN)/x64sc,$(VICE))
 C1541   = $(if $(VICE_BIN),$(VICE_BIN)/,)c1541
@@ -53,11 +57,11 @@ DEPLOYDIR ?= /SD/geoultra/
 # kernal64.bin that make took as up to date; 2026-12-02).
 .DELETE_ON_ERROR:
 
-.PHONY: doctoc all docs samples release test-samples test-keys regression xref checkcfg vice vice-shot deploy conformance conformance81 test-settings test-bypass test-native test-tobasic test-d71 test-folders test-filedialog test-sysfont test-fonts test-print fonts test-desktop81 test-desktop test-desktop-u64 test-upgrade-u64 test-part81 test-engine test-engine-u64 test-gush test-gush-u64 smoke smoke-vice smoke-u64 smoke-u64-d64 smoke-u64-restore \
+.PHONY: doctoc all docs samples release test-samples test-keys regression xref checkcfg vice vice-shot deploy conformance conformance81 test-settings test-bypass test-c128 vice128 test-native test-tobasic test-d71 test-folders test-filedialog test-sysfont test-fonts test-print fonts test-desktop81 test-desktop test-desktop-u64 test-upgrade-u64 test-part81 test-engine test-engine-u64 test-gush test-gush-u64 smoke smoke-vice smoke-u64 smoke-u64-d64 smoke-u64-restore \
         check-deploy clean
 GEOS_ORACLE ?= $(GEOS_DEV)/GEOS64-v2.0-unkeyed.d64
 
-all: build/geoultra64.crt build/geoultra64.cfg
+all: build/geoultra64.crt build/geoultra64.cfg build/geoultra128.crt
 
 # The Ultimate settings for the cartridge, applied by firmware 3.15 when
 # the .crt is started from its file browser (docs/design/DESIGN.md "Ultimate
@@ -410,6 +414,33 @@ build/boot.bin: build/boot.o src/boot/boot.cfg
 
 build/geoultra64.crt: build/boot.bin $(GEN)/image.bin tools/dev/mkcrt.py
 	$(PYTHON) tools/dev/mkcrt.py $@ "GEOULTRA" build/boot.bin $(GEN)/image.bin
+
+# --- C128 (docs/design/C128.md) ----------------------------------------
+# The groundwork: the Ultimate's C128 cartridge with a test screen (what
+# the start-up found). Bank 0 is the program; the banks of PATTERN128
+# (probe128.s, bankList) carry a pattern, for the check of the ROM bank
+# register. build/boot128.bin alone is a plain 32 KB external function
+# ROM, which VICE's x128 runs (-cartfrom).
+PATTERN128 = 1,2,4,8,16,31
+BOOT128OBJS = build/boot128.o build/probe128.o
+
+$(BOOT128OBJS): build/%.o: src/boot/%.s src/inc/hw.inc src/inc/hw128.inc src/inc/uci.inc Makefile
+	@mkdir -p build
+	$(CA65) -g -I src/inc $(BUILDDATE) -o $@ $<
+
+build/boot128.bin: $(BOOT128OBJS) src/boot/boot128.cfg
+	$(LD65) -C src/boot/boot128.cfg -m build/boot128.map -Ln build/boot128.lbl -o $@ $(BOOT128OBJS)
+
+build/geoultra128.crt: build/boot128.bin tools/dev/mkcrt.py
+	$(PYTHON) tools/dev/mkcrt.py --c128 $@ "GEOULTRA 128" $< --pattern-at $(PATTERN128)
+
+vice128: build/boot128.bin
+	$(X128) -default +sound -cartfrom $< -reu -reusize 16384
+
+# The same unattended: both screens, 40 and 80 columns, with and without
+# an REU (tests/smoke/c128.py), and the .crt's layout.
+test-c128: build/geoultra128.crt
+	$(PYTHON) tests/smoke/c128.py
 
 vice: build/geoultra64.crt
 	$(VICE) $(VICEOPTS) -moncommands build/kernal64.lbl

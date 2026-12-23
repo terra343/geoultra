@@ -24,6 +24,7 @@ vicBackground   = $D021
 vicSpr0Color    = $D027
 
 ; SID
+sidVolume       = $D418
 sidPotX         = $D419
 sidPotY         = $D41A
 
@@ -31,10 +32,15 @@ sidPotY         = $D41A
 cia1PortA       = $DC00
 cia1PortB       = $DC01
 cia1DdrA        = $DC02
+cia1DdrB        = $DC03
 cia1Icr         = $DC0D
+cia1CtrlA       = $DC0E
+cia1CtrlB       = $DC0F
 cia2PortA       = $DD00
 cia2DdrA        = $DD02
 cia2Icr         = $DD0D
+cia2CtrlA       = $DD0E
+cia2CtrlB       = $DD0F
 
 ; Megabyter cartridge (CRT type 86)
 mbBank          = $DE00

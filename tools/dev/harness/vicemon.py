@@ -186,21 +186,29 @@ class Vice:
         name = path.encode()
         self.request(CMD_UNDUMP, bytes([len(name)]) + name)
 
-    def display(self, path):
-        """What the VIC-II shows (its visible screen, without the border)
-        as a PNG at path, scaled 2x, in VICE's own colours (the palette the
-        emulation uses: the default one). VICE 3.10 sends the buffer 4
-        bytes shorter than its length field says (the last pixels, in the
-        lower border): padded; the stream stays in step."""
-        from PIL import Image
-        _, d = self.request(CMD_DISPLAY, bytes([1, 0]))    # VIC-II, 8 bits indexed
+    def screen_pixels(self, vdc=False):
+        """The visible screen without the border: (width, height, one byte
+        a pixel: the colour's number). The VIC-II's, or in x128 with vdc
+        the VDC's. VICE 3.10 sends the VIC-II's buffer 4 bytes shorter than
+        its length field says (the last pixels, in the lower border):
+        padded; the stream stays in step."""
+        _, d = self.request(CMD_DISPLAY, bytes([0 if vdc else 1, 0]))  # 8 bits indexed
         fields = struct.unpack_from("<I", d, 0)[0]
         dw, dh, xo, yo, iw, ih = struct.unpack_from("<6H", d, 4)
         pixels = d[4 + fields + 4:]
         pixels += bytes(max(0, dw * dh - len(pixels)))
-        img = Image.frombytes("P", (dw, dh), bytes(pixels[:dw * dh]))
+        rows = [pixels[(yo + y) * dw + xo:(yo + y) * dw + xo + iw] for y in range(ih)]
+        return iw, ih, b"".join(rows)
+
+    def display(self, path):
+        """What the VIC-II shows (screen_pixels) as a PNG at path, scaled
+        2x, in VICE's own colours (the palette the emulation uses: the
+        default one)."""
+        from PIL import Image
+        iw, ih, pixels = self.screen_pixels()
+        img = Image.frombytes("P", (iw, ih), pixels)
         img.putpalette(list(VICE_PALETTE) + [0] * (768 - len(VICE_PALETTE)))
-        img.crop((xo, yo, xo + iw, yo + ih)).convert("RGB").resize((iw * 2, ih * 2)).save(path)
+        img.convert("RGB").resize((iw * 2, ih * 2)).save(path)
 
     def joyport_set(self, port, value):
         """Joystick port `port` (0: port 1) set to `value`: the lines'

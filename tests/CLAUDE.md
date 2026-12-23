@@ -17,12 +17,12 @@ Module context. The project's conventions are in the root CLAUDE.md. Load the sk
 | apps/ | real GEOS applications through apprun.py (geoWrite, geoPaint, samples, German apps, y2k ...) | VICE; themeu64, geoludou64 on the U64 |
 | bypass/ | answer to an application's first-run disk check (hook.py) | VICE, `make test-bypass` |
 | tools/ | PC tools (`geosdisk`, `resize`, docx/md/ps converters) | no VICE or U64 |
-| smoke/ | hardware smoke tests: `gusmoke.s` (Megabyter cartridge), `guseek.c`, `gud64.c` (Oscar64 UCI tests) | `make smoke-vice`, `make smoke-u64` |
+| smoke/ | hardware smoke tests: `gusmoke.s` (Megabyter cartridge), `guseek.c`, `gud64.c` (Oscar64 UCI tests); `c128.py`: the C128 boot ROM and its test screen | `make smoke-vice`, `make smoke-u64`; `make test-c128` (headless x128) |
 
 The `*u64.py` suffix means the test needs the Ultimate 64 (REST and FTP, UCI paths). Anything without it runs in headless VICE. VICE has no UCI, so UCI code paths are only checked on the U64.
 
 ## Harnesses (tools/dev/harness/)
-- `vicemon.py`: client for VICE's binary monitor (mem_get, mem_set, breakpoints, snapshot dump/undump).
+- `vicemon.py`: client for VICE's binary monitor (mem_get, mem_set, breakpoints, snapshot dump/undump, `screen_pixels()`: the VIC-II's screen, or in x128 the VDC's). `tests/smoke/c128.py` reads text from those pixels with the character ROM.
 - `harness.py`: conformance harness. Boots GEOS 2.0 and GeoUltra once each, saves snapshots in `build/harness/<system>.vsf` (reused unless `--rebuild`), then restores one per case, writes the inputs, calls the routine through a trampoline and compares the `compare` items. `--oracle wheels` compares with Wheels instead; `wheelsrun.py` runs programs on Wheels.
 - `apprun.py NAME [events]`: runs an application from drive B on GeoUltra and renders the screen. Events: `x,y,p`, `x,y,r`, `k:TEXT`, `w:S`, `s:PNG`, `h:FILE`. `APPRUN_PREHOOK` files (`germanhook.py`, `installhook.py`) run before the program starts. Its other `APPRUN_*` variables are listed in its docstring.
 - `reumap.py` reads the REU bank numbers from `src/inc/reumap.inc`: use it, never a bare bank number.
@@ -36,7 +36,7 @@ The `*u64.py` suffix means the test needs the Ultimate 64 (REST and FTP, UCI pat
 - Screens go to `build/harness/...`, never into the tree.
 
 ## make regression
-- `make regression` (`tools/dev/regression.py`) runs the suites in order, one `make` target each: conformance, conformance81, test-engine, test-fonts, test-native, test-d71, test-folders, test-filedialog, test-sysfont, test-gush, test-desktop, test-print, test-tobasic, test-settings, test-part81, test-desktop81, test-bypass, test-keys. `SUITES="test-gush test-keys"` runs a subset.
+- `make regression` (`tools/dev/regression.py`) runs the suites in order, one `make` target each: conformance, conformance81, test-engine, test-fonts, test-native, test-d71, test-folders, test-filedialog, test-sysfont, test-gush, test-desktop, test-print, test-tobasic, test-settings, test-part81, test-desktop81, test-bypass, test-keys, test-c128. `SUITES="test-gush test-keys"` runs a subset.
 - Each suite's full output is in `build/regression/<suite>.log`. The table shows ok or FAILED, passed and failed counts, time and at most 10 FAIL lines. A suite whose make fails without a FAIL line shows its last log lines.
 - About 3 hours. Run it through the `regression` agent (own git worktree), not in the main conversation.
 - The suites rebuild from `src/`: make no src edits in the main tree while a regression runs there; work in a scratch copy.

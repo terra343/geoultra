@@ -61,6 +61,7 @@ def _tool(dir_key, name, fallback_key=None):
 VICE_BIN = get("VICE_BIN") or os.path.dirname(shutil.which("x64sc") or "") or None
 X64SC = _tool("VICE_BIN", "x64sc")
 X64SC_HEADLESS = _tool("VICE_HEADLESS_BIN", "x64sc", "VICE_BIN")
+X128_HEADLESS = _tool("VICE_HEADLESS_BIN", "x128", "VICE_BIN")
 C1541 = _tool("VICE_BIN", "c1541")
 
 # geosapp.py packs GEOS applications (a copy of geos-oscar64's, in tools/).
