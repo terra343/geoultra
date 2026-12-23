@@ -87,7 +87,7 @@ way GeoUltra's own texts are stored changes (below).
 - **Review:** a beta before 1.0 with German built in; corrections by
   issue or forum64.
 - **Dates and numbers: a setting of their own**, apart from the language
-  (Settings; the formats offered are still to be designed).
+  (Settings; the formats: below).
 - **Work:** the mechanism and the first program (the desktop, error texts
   first) in the main conversation; then an agent in its own worktree, a
   program at a time, each change reviewed, tested and committed in the
@@ -127,32 +127,61 @@ way GeoUltra's own texts are stored changes (below).
 - **First user:** the desktop's error box (errors.s); tests/lang/texts.py
   (both languages, a made-up pack, r0-r3 kept, the box on the screen).
 
-## Open, for the user's review
+## The rest of the design (2026-12-23, second round; not built yet)
 
-1. **The extra letters** (proposal, the user asked about packs on
-   2026-12-23). Every language's table brings its own glyphs, for the
-   codes from 129 on: 129 is the a umlaut in German and may be e acute in
-   French. One language is in use at a time and the English texts need
-   none, so the codes never clash. At the start they are added to the
-   system font in the kernal's RAM; in English nothing changes. The
-   font gets wider then (German: 65 bytes a line instead of BSW 9's 60),
-   which programs can read in `curSetWidth`.
-   Room: German about 60 bytes, a pack with 14 letters about 120; 244
-   bytes are free under the I/O area with GetText in place, so 120 can
-   be kept for them. Latin letters only: Greek or Cyrillic would need a
-   font of their own.
-   To settle: a system font loaded from disk lacks the letters (add them
-   to it as well, or draw GeoUltra's texts in the built-in font), and the
-   German font for programs (DIN places, locale.s) must have them too.
-   To build: the letters per language in mktexts.py (now fixed to the
-   German ones), the glyphs in the table.
-2. **Menus and dialogues with several lines** need all their texts in
-   memory at the same moment (GEOS takes pointers). Proposal: a second
-   call that fetches a list of texts into one buffer and fills in the
-   pointers; to be tried on the desktop's menus before anything else is
-   moved. It saves room only where screens can share one buffer.
-3. **The setting:** `[system] language=` on Settings' Language page, and
-   the date and number formats beside it.
+The user's choices, interactive:
+- **First start in English**, no question and no key: German is chosen on
+  Settings > System > Language, where the choice reads "Deutsch".
+- **Dates, a setting of their own, four formats:** 12 Nov 1986 (the
+  default; the month's name in the language in use), 12.11.1986,
+  1986-11-12 and 11/12/1986. (Typing a date on Settings' Time page stays
+  YYYY-MM-DD HH:MM.)
+- **Numbers, a setting of their own:** 1.5 or 1,5.
+
+Worked out from these and from the code (technical, no choice of the user's):
+1. **Texts by number inside menus and dialogues.** DoMenu (`ItemText`),
+   DBTXTSTR and DBVARSTR all draw through `PutString`, one text after the
+   other, and a menu's text is not read again once it is drawn. So no list
+   of texts has to be in memory at the same time (the earlier proposal,
+   dropped): a table holds, in place of a text's address, `$D800` + its
+   number (`$D800-$DFFF`: 2048 numbers, the I/O area, where no program can
+   have a text for PutString). PutString sees such an address, fetches the
+   text into a buffer of the kernal's own and draws that. A program's
+   tables stay as they are, with a number for an address, and no buffer
+   in the program is needed. Texts with `%1` still go through GetText,
+   into the program's buffer.
+   - Room: the check must be resident outside the I/O area, and that
+     segment (CODE) has 2 bytes free: about 10 more have to be won there.
+     The buffer (64 bytes) and the rest fit under the I/O area: 244 free,
+     120 kept for the letters.
+   - To check when building: no text of the kernal's own may lie in
+     `$D800-$DFFF`; text loops that do not use PutString (the desktop's
+     and Settings' `TextWidth`, buttons) need the same step first.
+   - Menus have fixed right edges: a box's width comes from its widest
+     text, measured before it is drawn.
+2. **The extra letters:** every language's table brings its own glyphs for
+   the codes from 129 on (129 is the a umlaut in German, may be e acute in
+   French); one language is in use at a time and English needs none, so
+   the codes never clash. Added to the system font in the kernal's RAM at
+   the start; in English nothing changes. The font gets wider (German: 65
+   bytes a line, not 60), which programs can read in `curSetWidth`. Room:
+   German about 60 bytes, 14 letters about 120. Latin letters only.
+   With the programs' character set on German (locale.s) they go into that
+   font as well. (Checked: UseSystemFont always gives the built-in font;
+   installed "system fonts" are for programs, so nothing else needs them.)
+   To build: letters per language in mktexts.py (now fixed to German's),
+   the glyphs in the table.
+3. **Buttons with words:** drawn from a text at run time (frame and bold
+   text), not a picture per language: 1.7 KB of pictures go.
+4. **Keys in SETTINGS.INI**, `[system]`: `language=` (a name, "en" or "de",
+   later a pack's), `dates=` name, dot, iso or us, `decimal=` point or
+   comma; a missing or unknown value is the default. All on the Language
+   page, beside `charset=`. The language counts from the next fresh start;
+   dates and numbers may at once.
+
+Order of building: PutString's step with one desktop menu; the letters;
+the settings; the desktop's other texts; then the other programs, one at
+a time, by an agent.
 
 ## Inventory (2026-12-23, by two agents; lists in build/lang/*.tsv, not verified line by line)
 
