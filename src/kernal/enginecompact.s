@@ -16,7 +16,7 @@
         .include "engine.inc"
 
         .import SysRAMOp, drvTracks, drvFlags, driveLimit, imgFlags
-        .import natLoaded, bamDrive
+        .import natLoaded, bamDrive, guTaskBack
 
 SYS_BANK        = 1             ; the mount table (engine.inc MOUNT_ENTRY)
 BUF             = diskBlkBuf    ; a page in transit (free during an engine call)
@@ -259,7 +259,9 @@ Resync: ldx #7
         adc #8
         sta curDrive
         sta curDevice
-@bam:   lda #0                  ; the working copy: no drive's
+@bam:   lda #$80                ; (the desktop: drives redrawn, taskback.s)
+        sta guTaskBack
+        lda #0                  ; the working copy: no drive's
         sta natLoaded
         lda curDrive
         pha

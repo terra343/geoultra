@@ -6,7 +6,8 @@
 ; About (note.s, about.s), 4 the INI files
 ; (inifile.s), 5 the toolbar's drawing and the clock (tooldraw.s), 6
 ; sorting the list (sort.s) and the panes' disk names (pnames.s), 7 the
-; context menu (ctxmenu.s, resize.s, remove.s, themetmp.s), 10 Info and validate
+; context menu (ctxmenu.s, resize.s, remove.s, themetmp.s,
+; taskback.s), 10 Info and validate
 ; disk (infobox.s), 8
 ; the list's mouse and key handling (listin.s), 9 the system fonts'
 ; install, uninstall and import (fontact.s), the geos menu's parts
@@ -90,6 +91,7 @@ OvlFail:
         Stub ResizeFit, 7       ; (resize.s: "disk >"'s fit and size)
         Stub ResizeSize, 7
         Stub ThemeTmp, 7        ; (themetmp.s: a theme's save cut short)
+        Stub TaskBack, 7        ; (taskback.s: back from another task)
         Stub Info, 10           ; overlay 10: infobox.s
         Stub Validate, 10       ; (validate disk: the menu, the context menu)
         Stub GeosMenu, 9        ; (the geos menu, view > theme, geos >
