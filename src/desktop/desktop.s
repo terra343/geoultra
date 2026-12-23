@@ -1893,50 +1893,40 @@ SysAsk: sta r0L
 
 SavedDlg:       .byte DEF_DB_POS | 1
                 .byte DBTXTSTR, TXT_LN_X, TXT_LN_1_Y + 6
-                .word SavedText
+                .word TX_BASE + T_SAVED_1
                 .byte DBTXTSTR, TXT_LN_X, TXT_LN_2_Y + 6
-                .word SavedText2
+                .word TX_BASE + T_SAVED_2
                 .byte OK, DBI_X_2, DBI_Y_2
                 .byte 0
 FailDlg:        .byte DEF_DB_POS | 1
                 .byte DBTXTSTR, TXT_LN_X, TXT_LN_1_Y + 6
-                .word FailText
+                .word TX_BASE + T_NOT_SAVED_1
                 .byte DBTXTSTR, TXT_LN_X, TXT_LN_2_Y + 6
-                .word FailText2
+                .word TX_BASE + T_NOT_SAVED_2
                 .byte OK, DBI_X_2, DBI_Y_2
                 .byte 0
 FreshDlg:       .byte DEF_DB_POS | 1
                 .byte DBTXTSTR, TXT_LN_X, TXT_LN_1_Y + 6
-                .word FreshText
+                .word TX_BASE + T_FRESH_1
                 .byte DBTXTSTR, TXT_LN_X, TXT_LN_2_Y + 6
-                .word FreshText2
+                .word TX_BASE + T_FRESH_2
                 .byte YES, DBI_X_0, DBI_Y_2
                 .byte NO, DBI_X_2, DBI_Y_2
                 .byte 0
 PrgDlg:         .byte DEF_DB_POS | 1
                 .byte DBTXTSTR, TXT_LN_X, TXT_LN_1_Y + 6
-                .word PrgText
+                .word TX_BASE + T_PRG_1
                 .byte DBTXTSTR, TXT_LN_X, TXT_LN_2_Y + 6
-                .word PrgText2
+                .word TX_BASE + T_PRG_2
                 .byte YES, DBI_X_0, DBI_Y_2
                 .byte NO, DBI_X_2, DBI_Y_2
                 .byte 0
 BasicDlg:       .byte DEF_DB_POS | 1
                 .byte DBTXTSTR, TXT_LN_X, TXT_LN_1_Y + 6
-                .word BasicText
+                .word TX_BASE + T_BASIC_1
                 .byte DBTXTSTR, TXT_LN_X, TXT_LN_2_Y + 6
-                .word BasicText2
+                .word TX_BASE + T_BASIC_2
                 .byte YES, DBI_X_0, DBI_Y_2
                 .byte NO, DBI_X_2, DBI_Y_2
                 .byte 0
-SavedText:      .byte BOLDON, "GeoUltra is saved.", PLAINTEXT, 0
-SavedText2:     .byte "You can switch off now.", 0
-FailText:       .byte BOLDON, "Not saved:", PLAINTEXT, 0
-FailText2:      .byte "a drive could not be written.", 0
-FreshText:      .byte BOLDON, "Reboot fresh?", PLAINTEXT, 0
-FreshText2:     .byte "Other tasks and the session go.", 0
-BasicText:      .byte BOLDON, "Leave GeoUltra for BASIC?", PLAINTEXT, 0
-PrgText:        .byte BOLDON, "Run it in BASIC?", PLAINTEXT, 0
-PrgText2:       .byte "A reset brings GeoUltra back.", 0
-BasicText2:     .byte "A reset brings it back.", 0
 NoCmd:          .byte 0

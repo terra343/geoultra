@@ -24,12 +24,12 @@
         .export trackTop, trackBot, trackH, iconCard, nameX, sideTx, stY0, stY1
         .export Paint, px0, px1, py0, py1, pcol, PaintAll, PaintSide, PaintList
         .export Neutral, ThemeBorder, Dialog, MenuNeutral, Recover, ClockTick, MenuCells, ShadowCells
-        .export TextWidth, boldOn, clockMode, viewMode, MonthName, Ov_Derive
+        .export TextWidth, boldOn, clockMode, viewMode, Ov_Derive
         .export lettersDue, rootsSeen, sortDue, cIconT, cDesk, tByType, cIconP
         .import Status, taskRedraw, FontImport
         .export fontDue
         .import PaneLetters, PaneNames
-        .export lastMin, clockX, MonLo, MonHi, stripL, listR, paneR
+        .export lastMin, clockX, stripL, listR, paneR
         .import ClockDraw       ; (ovl.s: overlay 5, tooldraw.s)
         .import SpoolTick       ; (spool.s: the print queue's indicator)
         .export tbMode, topY, titleEnd
@@ -606,14 +606,6 @@ ClockTick:
         jmp ClockDraw           ; (overlay 5, tooldraw.s)
 :       jmp SpoolTick           ; (spool.s: once a second)
 
-; MonthName: r1 = month A's (1-12) three letters. Destroys X.
-MonthName:
-        tax
-        lda MonLo-1,x
-        sta r1L
-        lda MonHi-1,x
-        sta r1H
-        rts
 
 ; TextWidth: r2 = the width of the text at r0 in the current font
 ; (boldOn: a pixel more per character; control codes below 32 not
@@ -641,13 +633,6 @@ TextWidth:
 @end:   rts
 
 BarH:           .byte 16, 8, 0  ; the toolbar's height by tbMode
-MonNames:       .byte "JanFebMarAprMayJunJulAugSepOctNovDec"
-MonLo:          .repeat 12, i
-                .byte <(MonNames + 3 * i)
-                .endrepeat
-MonHi:          .repeat 12, i
-                .byte >(MonNames + 3 * i)
-                .endrepeat
 
 Name0:  .byte "GeoUltra", 0
 Name1:  .byte "GEOS classic", 0

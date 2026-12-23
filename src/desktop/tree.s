@@ -20,7 +20,7 @@
         .include "desktop.inc"
 
         .import FileEngine, Error, Dialog, ProgressBlock
-        .import Phrase0, TextAt, num1, num2, progLen, StatusShow
+        .import Phrase0, TextAt, LetterAt, stBuf, num1, num2, progLen, StatusShow
         .include "texts.inc"
         .import deskPrefs
         .import progN, progTotal, entryName, entryInfo, path, text
@@ -40,7 +40,6 @@ FE_CANCELLED    = $47
 FE_BAD_PATH     = $49
 FE_IS_FOLDER    = $4B
 GROW_TRACKS     = 16            ; Grow: the step (GrowText2 says it)
-GROW_LETTER     = 7             ; GrowText's "?" (after BOLDON, "Drive ")
 PATH_END        = 254           ; a path's last place (with its zero)
 
         .segment "ZEROPAGE"
@@ -177,8 +176,8 @@ DeleteItem:
         bne Fail
         lda delAll              ; asked: "Delete everything in it?"
         bne @all
-        lda #<EverythingText
-        ldx #>EverythingText
+        lda #<(TX_BASE + T_DEL_FOLDER)
+        ldx #>(TX_BASE + T_DEL_FOLDER)
         jsr Ask3
         cmp #NO
         bne :+
@@ -227,8 +226,8 @@ RmDir:  lda #FE_RMDIR
         pha
         lda r0H
         pha
-        lda #<HiddenText
-        ldx #>HiddenText
+        lda #<(TX_BASE + T_DEL_HIDDEN)
+        ldx #>(TX_BASE + T_DEL_HIDDEN)
         jsr Ask3
         tay
         pla
@@ -412,8 +411,8 @@ CopyFile:
 @over:  lda #FC_OVERWRITE
         sta flags
         bne @try
-@ask:   lda #<ReplaceText
-        ldx #>ReplaceText
+@ask:   lda #<(TX_BASE + T_REPLACE_ASK)
+        ldx #>(TX_BASE + T_REPLACE_ASK)
         jsr Ask3
         cmp #NO
         bne :+
@@ -429,6 +428,8 @@ CopyFile:
         bne :+                  ; grown when the user says so, and the
         jsr Grow                ; copy tried again (nothing of it was
         bcs :+                  ; written: FE_COPY checks the room first)
+        lda mode                ; (Grow's question was in stBuf)
+        jsr ProgressStart
         jmp @try
 :       jmp Fail
 
@@ -445,8 +446,6 @@ Grow:   lda tDst + 2            ; ("/d" alone: OneCopy cut tDst to its
         bne @no
 :        lda tDst + 1
         sta DISK_PATH + 1
-        and #$DF                ; (the letter in capitals)
-        sta GrowText + GROW_LETTER
         lda #'/'
         sta DISK_PATH
         lda #0
@@ -468,6 +467,10 @@ Grow:   lda tDst + 2            ; ("/d" alone: OneCopy cut tDst to its
         bcs @no
         adc #GROW_TRACKS
         sta growTo
+        lda tDst + 1            ; (its first line in stBuf: the progress
+        jsr LetterAt            ; is shown again by CopyFile)
+        lda #T_GROW_FULL
+        jsr Phrase0
         lda #<growDlg
         sta r0L
         lda #>growDlg
@@ -499,14 +502,12 @@ GrowR0: lda #<DISK_PATH
 growDlg:
         .byte DEF_DB_POS | 1
         .byte DBTXTSTR, TXT_LN_X, TXT_LN_1_Y + 6
-        .word GrowText
+        .word stBuf
         .byte DBTXTSTR, TXT_LN_X, TXT_LN_2_Y + 6
-        .word GrowText2
+        .word TX_BASE + T_GROW_MORE
         .byte YES, DBI_X_0, DBI_Y_2
         .byte NO, DBI_X_2, DBI_Y_2
         .byte 0
-GrowText:       .byte BOLDON, "Drive ? is full.", PLAINTEXT, 0
-GrowText2:      .byte "Make it 16 tracks larger?", 0
 growTo:         .byte 0
 
 ; Newer (CopyFile, copy=newer): C clear when the source (tinfo, from
@@ -736,9 +737,6 @@ yesAllRec:
         .byte 0, 0, 8, 16
         .word YesAll
 
-ReplaceText:    .byte BOLDON, "Replace it?", PLAINTEXT, 0
-EverythingText: .byte BOLDON, "Delete everything in it?", PLAINTEXT, 0
-HiddenText:     .byte BOLDON, "Delete hidden files too?", PLAINTEXT, 0
 
         .include "yesall.inc"
 

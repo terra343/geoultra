@@ -2,7 +2,7 @@
 """The note after an upgrade (issue #24; src/desktop/note.s StartNote).
 In VICE, which reads no SETTINGS.INI: the state an upgrade leaves is set
 up (verNew $80, oldVer "0.9.0-build1234": the longest VerCheck keeps,
-VER_MAX = 15 characters, so upBuf is filled to its end; the
+VER_MAX = 15 characters, the longest line; the
 kernal's guHibOld $C0FD bit 7, as hibresume.s sets it for HIBERNAT.OLD),
 then StartNote runs through appMain: a dialog opens with "GeoUltra was
 updated", "from 0.9.0-build1234 to <this version>." and the HIBERNAT.OLD lines;
@@ -57,7 +57,7 @@ def main():
         g.png("desktop-d49")
         box = bytes(v.mem_get(0xA000 + 6 * 320, 0xA000 + 13 * 320 - 1))
         check("a dialog drawn (its text rows not blank)", any(box), True)
-        text = bytes(v.mem_get(k["upBuf"], k["upBuf"] + 40)).split(b"\0")[0]
+        text = bytes(v.mem_get(k["stBuf"], k["stBuf"] + 40)).split(b"\0")[0]
         ver = bytes(v.mem_get(k["VerText"], k["VerText"] + 10)).split(b"\0")[0]
         check("its second line", text, b"from " + OLD + b" to " + ver + b".")
         check("the flags cleared (shown once)",

@@ -120,3 +120,210 @@
 103 PROG_MOVE_OF     120 "Moving %1 of %2: %3" ; status line
 104 PROG_DELETE_OF   120 "Deleting %1 of %2: %3" ; status line
 105 PROG_BLOCKS      60  ", %1 blocks" ; status line, after one of the six above: the blocks of the file done so far
+
+# The desktop's Info box (176 pixels a line; the full box of a GEOS file 215 for
+# the kind, 240 for the others). The kinds: numbers in a row, by the entry's
+# kind, then the GEOS file types 1 to 15 (infobox.s KindLine).
+106 KIND_ROOT        176 "Kind: all drives" ; info box
+107 KIND_DRIVE       176 "Kind: drive" ; info box
+108 KIND_FOLDER      176 "Kind: folder" ; info box
+109 KIND_GEOS        176 "Kind: GEOS file" ; info box
+110 KIND_CBM         176 "Kind: CBM file" ; info box
+111 KIND_UFILE       176 "Kind: file on the Ultimate" ; info box
+112 KIND_UFOLDER     176 "Kind: folder on the Ultimate" ; info box
+113 KIND_BASIC       176 "Kind: BASIC program" ; info box
+114 KIND_MACHINE     176 "Kind: machine code program" ; info box
+115 KIND_DATA        176 "Kind: data file" ; info box
+116 KIND_SYSTEM      176 "Kind: system file" ; info box
+117 KIND_ACCESSORY   176 "Kind: desk accessory" ; info box
+118 KIND_APPL        176 "Kind: GEOS application" ; info box
+119 KIND_DOCUMENT    176 "Kind: GEOS document" ; info box
+120 KIND_FONT        176 "Kind: font" ; info box
+121 KIND_PRINTER     176 "Kind: printer driver" ; info box
+122 KIND_INPUT       176 "Kind: input driver" ; info box
+123 KIND_DISK        176 "Kind: disk driver" ; info box
+124 KIND_BOOT        176 "Kind: boot file" ; info box
+125 KIND_TEMP        176 "Kind: temporary file" ; info box
+126 KIND_AUTO        176 "Kind: auto-exec program" ; info box
+127 KIND_INPUT128    176 "Kind: input driver (128)" ; info box
+
+# The Info box's size: one, then more (numbers in a row).
+128 SIZE_BLOCK       160 "Size: %1 block" ; info box; %1 is 1
+129 SIZE_BLOCKS      160 "Size: %1 blocks" ; info box; %1 is not 1
+130 SIZE_BYTE        160 "Size: %1 byte" ; info box; %1 is 1
+131 SIZE_BYTES       160 "Size: %1 bytes" ; info box; %1 is not 1
+132 SIZE_KB          160 "Size: %1 KB" ; info box
+133 INFO_DATE        80  "Date: %3" ; info box; %3 the date and time: "12 Nov 1986  21:42"
+134 INFO_CLASS       80  "Class: %3" ; info box; %3 a GEOS file's class: "geoWrite    V2.1"
+135 INFO_AUTHOR      100 "Author: %3" ; info box; an application's
+136 INFO_PROGRAM     100 "Program: %3" ; info box; %3 the program that made the document
+
+# Dates: the months and the days of the week, short (the clock in the menu bar, the
+# detailed list, the Info box); each in a row.
+137 MON_JAN          20  "Jan" ; the month, short, in a date
+138 MON_FEB          20  "Feb" ; the month, short, in a date
+139 MON_MAR          20  "Mar" ; the month, short, in a date
+140 MON_APR          20  "Apr" ; the month, short, in a date
+141 MON_MAY          20  "May" ; the month, short, in a date
+142 MON_JUN          20  "Jun" ; the month, short, in a date
+143 MON_JUL          20  "Jul" ; the month, short, in a date
+144 MON_AUG          20  "Aug" ; the month, short, in a date
+145 MON_SEP          20  "Sep" ; the month, short, in a date
+146 MON_OCT          20  "Oct" ; the month, short, in a date
+147 MON_NOV          20  "Nov" ; the month, short, in a date
+148 MON_DEC          20  "Dec" ; the month, short, in a date
+149 DAY_SUN          20  "Sun" ; the day of the week, short; the clock
+150 DAY_MON          20  "Mon" ; the day of the week, short; the clock
+151 DAY_TUE          20  "Tue" ; the day of the week, short; the clock
+152 DAY_WED          20  "Wed" ; the day of the week, short; the clock
+153 DAY_THU          20  "Thu" ; the day of the week, short; the clock
+154 DAY_FRI          20  "Fri" ; the day of the week, short; the clock
+155 DAY_SAT          20  "Sat" ; the day of the week, short; the clock
+156 CLOCK_AM         16  "am" ; the clock, 12-hour: before noon
+157 CLOCK_PM         16  "pm" ; the clock, 12-hour: after noon
+
+# Validate disk: its report, five lines in a box (176 pixels a line). %1/%2 is a
+# track and a sector, of up to three digits each. The four from VAL_1F_1B on and
+# the two from VAL_FREED_1 on: numbers in a row; so are the parts (VAL_BORDER on),
+# what is wrong (VAL_LINK on) and the errors (VAL_EDISK on).
+158 VAL_TITLE        150 "{bold}validate disk" ; validate report: its title
+159 VAL_1F_1B        150 "%1 file, %2 block in use" ; validate report; both are 1
+160 VAL_NF_1B        150 "%1 files, %2 block in use" ; validate report; %2 is 1
+161 VAL_1F_NB        150 "%1 file, %2 blocks in use" ; validate report; %1 is 1
+162 VAL_NF_NB        150 "%1 files, %2 blocks in use" ; validate report
+163 VAL_ANEW         176 "the BAM written anew:" ; validate report; the next line says what changed; BAM: the disk's list of free blocks
+164 VAL_FREED_1      150 "%1 block freed, %2 taken" ; validate report; %1 is 1
+165 VAL_FREED        150 "%1 blocks freed, %2 taken" ; validate report; %1 is not 1
+166 VAL_BORDER       170 "the border block is bad" ; validate report
+167 VAL_DIRPAGE      170 "directory page %1 is bad" ; validate report
+168 VAL_HEADER       170 "its header block is bad" ; validate report; the file's, named in the line above
+169 VAL_INDEX        170 "its VLIR index is bad" ; validate report; the file's, named in the line above
+170 VAL_RECORD       170 "VLIR record %1 is bad" ; validate report
+171 VAL_FILE         170 "the file is bad" ; validate report
+172 VAL_FOLDER       170 "the folder's header is bad" ; validate report
+173 VAL_OPEN         176 "the disk cannot be opened" ; validate report
+174 VAL_LINK         166 "a link to %1/%2, off the disk" ; validate report
+175 VAL_UNREAD       166 "block %1/%2 cannot be read" ; validate report
+176 VAL_TWICE        166 "block %1/%2 is used twice" ; validate report
+177 VAL_DEEP         166 "folders too deep at %1/%2" ; validate report
+178 VAL_BEFORE       166 "the block before it: %1/%2" ; validate report
+179 VAL_NONE         176 "no block before it" ; validate report
+180 VAL_LEFT         176 "the disk is left as it was" ; validate report
+181 VAL_EDISK        176 "a disk error" ; validate report
+182 VAL_ENOTGEOS     176 "only drives A-D can be checked" ; validate report
+183 VAL_ELOCK        176 "drive E cannot be changed" ; validate report
+184 VAL_ENOREU       176 "no REU bank free for the check" ; validate report
+
+# Texts of the desktop with a number or a name in them (list.s Phrase: numbers
+# below 256). %3 is a name, %4 a second one, %% a percent sign.
+185 CLIP_TEXT        170 "Text: %1 bytes" ; clipboard box: the text scrap's size
+186 CLIP_PICTURE     170 "Picture: %1 x %2" ; clipboard box: the picture's width and height
+187 CLIP_OTHERS      170 "Other scraps: %1" ; clipboard box: how many
+188 EJECT_ASK        166 "{bold}Unmount drive %3?{plain}" ; dialog; %3 a letter; the next line names the image
+189 GROW_FULL        166 "{bold}Drive %3 is full.{plain}" ; dialog, line 1; %3 a letter
+190 RESIZE_NOW       160 "Drive %3: %1 tracks now" ; dialog of a drive's size, line 1; %3 a letter
+191 RESIZE_NEW       140 "New size: %1 tracks (%2 KB)" ; dialog of a drive's size, line 2
+192 NOTE_FROM_TO     130 "from %3 to %4." ; note after an update, line 2: the versions; line 1 is NOTE_UPDATED
+193 PICK_REFUSED     100 "{bold}%3 refused to run{plain}" ; dialog, line 1; %3 a program (up to 12 letters); line 2 is PICK_SERIAL
+194 STAT_WRITEBACK   290 "Drive %3 not written back: stick missing?" ; status line; %3 a letter
+195 Q_PRINTING_PCT   90  "printing %1/%2, %3%%" ; menu bar: job %1 of %2, %3 percent of it
+196 Q_PRINTING       80  "printing %1/%2" ; menu bar: job %1 of %2
+197 Q_SHORT_PCT      55  "print %3%%" ; menu bar, when the longer text does not fit: %3 percent
+198 Q_SHORT          55  "print %1/%2" ; menu bar, when the longer text does not fit: job %1 of %2
+199 Q_PAUSED         80  "print paused" ; menu bar: the printing
+200 Q_SHORT_PAUSED   55  "paused" ; menu bar, when the longer text does not fit; the print queue's window: the job's state (43 pixels)
+201 Q_PAGE           42  "%1 page" ; print queue: a job's pages; %1 is 1
+202 Q_PAGES          42  "%1 pages" ; print queue: a job's pages; %1 is not 1
+203 Q_PRINTS         44  "printing" ; print queue: a job's state
+204 Q_WAITING        44  "waiting" ; print queue: a job's state
+205 Q_CANCELLED      44  "cancelled" ; print queue: a job's state
+206 Q_DESKTOP        68  "desktop" ; print queue: the job came from the desktop itself
+207 Q_ERROR          80  "printer error" ; print queue, its title line: why it stands still
+208 Q_TITLE          100 "{bold}Print queue{plain}" ; print queue: its title
+209 FREE_DRIVE       100 "free" ; dialog Mount on drive: a drive without an image
+210 DRIVE_LETTER     70  "drive %3" ; list of places; %3 a letter
+211 INSTALLED_FONTS  100 "installed fonts" ; file list of all drives: the folder of the fonts installed
+
+# The desktop's dialogs: lines of 176 pixels (bold a pixel more a letter).
+212 Q_NO_JOBS        200 "No print jobs." ; print queue
+213 DEL_ASK          176 "{bold}Delete the selection?{plain}" ; dialog
+214 RENAME_TO        176 "{bold}Rename to:{plain}" ; dialog; a name is typed below
+215 NEW_FOLDER       176 "{bold}New folder:{plain}" ; dialog; a name is typed below
+216 CLIP_TITLE       176 "{bold}Clipboard{plain}" ; clipboard box: its title
+217 CLIP_NOTEXT      170 "Text: none" ; clipboard box
+218 CLIP_NOPICTURE   170 "Picture: none" ; clipboard box
+219 CLIP_ASK         176 "{bold}Clear the clipboard?{plain}" ; dialog
+220 CLIP_EMPTY       176 "{bold}The clipboard is empty.{plain}" ; dialog
+221 CLIP_FOLDER      176 "{bold}Open a folder on drive A-D.{plain}" ; dialog: saving the clipboard as a file needs one
+222 CLIP_EXISTS      176 "{bold}A file of that name is there.{plain}" ; dialog
+223 CLIP_LARGE       176 "{bold}Too large to save here.{plain}" ; dialog
+224 CLIP_FAILED      176 "{bold}It could not be saved.{plain}" ; dialog
+225 CLIP_SAVE_AS     176 "{bold}Save the scrap as:{plain}" ; dialog; a name is typed below
+226 SAVED_1          176 "{bold}GeoUltra is saved.{plain}" ; hibernate, line 1
+227 SAVED_2          176 "You can switch off now." ; hibernate, line 2
+228 NOT_SAVED_1      176 "{bold}Not saved:{plain}" ; dialog, line 1
+229 NOT_SAVED_2      176 "a drive could not be written." ; dialog, line 2
+230 FRESH_1          176 "{bold}Reboot fresh?{plain}" ; dialog, line 1
+231 FRESH_2          176 "Other tasks and the session go." ; dialog, line 2: what is lost
+232 BASIC_1          176 "{bold}Leave GeoUltra for BASIC?{plain}" ; dialog, line 1
+233 BASIC_2          176 "A reset brings it back." ; dialog, line 2
+234 PRG_1            176 "{bold}Run it in BASIC?{plain}" ; dialog, line 1: a program for BASIC
+235 PRG_2            176 "A reset brings GeoUltra back." ; dialog, line 2
+236 FONT_NOLETTER_1  176 "{bold}No drive letter free.{plain}" ; dialog, line 1; drives are the letters A-D
+237 FONT_NOLETTER_2  176 "Free one to install fonts." ; dialog, line 2
+238 FONT_RESTART     176 "{bold}Done. Restart now?{plain}" ; dialog: fonts installed
+239 FONT_FROMDIR     176 "Fonts from GEOULTRA/fonts" ; dialog, line 2 below FONT_RESTART
+240 HOME_1           176 "{bold}No GEOULTRA folder found.{plain}" ; dialog, line 1
+241 HOME_2           176 "Make a new one?" ; dialog, line 2
+242 HOME_3           176 "No: put the stick in, reboot." ; dialog, line 3: what to do instead
+243 MOUNT_ON         176 "{bold}Mount on drive:{plain}" ; dialog; four buttons A-D below
+244 NOTHERE_1        176 "{bold}Not opened here{plain}" ; dialog, line 1
+245 NOTHERE_2        176 "GEOS files open from drives A-E:" ; dialog, line 2
+246 NOTHERE_3        176 "copy it to one of them first." ; dialog, line 3
+247 SAFE_1           176 "Safe start (CTRL held):" ; note, line 1
+248 SAFE_2           176 "this session uses the" ; note, line 2 (one sentence over the lines 2-4)
+249 SAFE_3           176 "defaults. Fix the settings" ; note, line 3
+250 SAFE_4           176 "in Settings, then restart." ; note, line 4
+251 NOTE_UPDATED     176 "GeoUltra was updated" ; note after an update, line 1; line 2 is NOTE_FROM_TO
+252 NOTE_KEPT_1      176 "A session of another build" ; note, line 3 (one sentence over two lines)
+253 NOTE_KEPT_2      176 "is kept as HIBERNAT.OLD." ; note, line 4
+254 PICK_SERIAL      176 "(its serial). Set it in Settings?" ; dialog, line 2 below PICK_REFUSED
+255 PICK_NOTE_1      176 "{bold}PostScript printed{plain}" ; note, line 1
+256 PICK_NOTE_2      176 "moved to GEOULTRA/print." ; note, line 2
+257 STICK_1          176 "{bold}You can remove the stick.{plain}" ; dialog, line 1
+258 STICK_2          176 "Put it back in the same port," ; dialog, line 2
+259 STICK_3          176 "then click OK." ; dialog, line 3
+260 STICK_BACK_1     176 "{bold}The stick is not back yet.{plain}" ; dialog, line 1
+261 STICK_BACK_2     176 "Put it in the port it came from," ; dialog, line 2; line 3 is STICK_3
+262 RESIZE_REU_1     176 "No room left in the REU" ; dialog, line 1
+263 RESIZE_REU_2     176 "for a larger drive." ; dialog, line 2
+264 SIDE_MOUNT       176 "{bold}Not mounted. Mount it?{plain}" ; dialog; the next line names the image
+265 SIDE_REMOVE      176 "{bold}Remove from favourites?{plain}" ; dialog; the next line names it
+266 GROW_MORE        176 "Make it 16 tracks larger?" ; dialog, line 2 below GROW_FULL
+267 REPLACE_ASK      176 "{bold}Replace it?{plain}" ; dialog; the next line names the file
+268 DEL_FOLDER       176 "{bold}Delete everything in it?{plain}" ; dialog; the next line names the folder
+269 DEL_HIDDEN       176 "{bold}Delete hidden files too?{plain}" ; dialog while deleting; the next line names the folder
+
+# The list's context menu (the right button): its box is as wide as its texts allow.
+270 CTX_OPEN         102 "open" ; context menu
+271 CTX_PRINTER      102 "use as printer" ; context menu: a printer driver, in place of open
+272 CTX_TASK         102 "open in new task" ; context menu
+273 CTX_MOUNT        102 "mount" ; context menu: a disk image
+274 CTX_PS           102 "make PostScript" ; context menu: a geoWrite document
+275 CTX_INSTALL      102 "install as system font" ; context menu: a font
+276 CTX_UNINSTALL    102 "uninstall" ; context menu: a font
+277 CTX_COPY         102 "copy" ; context menu
+278 CTX_CUT          102 "cut" ; context menu
+279 CTX_PASTE        102 "paste" ; context menu
+280 CTX_RENAME       102 "rename" ; context menu
+281 CTX_DELETE       102 "delete" ; context menu
+282 CTX_INFO         102 "info" ; context menu
+283 CTX_FAV          102 "favourite" ; context menu: add to them
+284 CTX_NEW          102 "new folder" ; context menu
+285 CTX_PANE         102 "other pane  >" ; context menu; opens a submenu; with two panes
+286 CTX_DISK         102 "disk  >" ; context menu; opens a submenu
+287 CTX_COPY_OTHER   102 "copy to other" ; context menu, submenu of other pane
+288 CTX_MOVE_OTHER   102 "move to other" ; context menu, submenu of other pane
+289 CTX_VALIDATE     102 "validate disk" ; context menu, submenu of disk
+290 CTX_FIT          102 "fit to files" ; context menu, submenu of disk: a DNP image made as small as its files allow
+291 CTX_SIZE         102 "size..." ; context menu, submenu of disk

@@ -43,6 +43,10 @@ TOGETHER = {"MENU_": 97}         # texts side by side, by their names' start: th
                                 # print progress and the date are right of it)
 
 
+DRAWN, FILLED = 64, 48          # a text's bytes with its zero: PutString's buffer
+                                # (gettext.s), the desktop's textBuf (errors.s)
+
+
 def fail(text):
     sys.exit("mktexts: " + text)
 
@@ -123,14 +127,15 @@ def encode(text, where):
 
 
 def width(text):
-    """Pixels in the system font, bold a pixel more a letter; %1: two digits."""
+    """Pixels in the system font, bold a pixel more a letter; %1: two digits,
+    %%: a percent sign."""
     total, bold = 0, 0
-    for part in re.split(r"(\{\w+\}|%\d)", text):
+    for part in re.split(r"(\{\w+\}|%[\d%])", text):
         if part.startswith("{"):
             bold = {"{bold}": 1, "{plain}": 0}.get(part, bold)
             total += {"{cbm}": system9.WIDTHS[96] + bold, "{right}": 6}.get(part, 0)
         else:
-            part = "DD" if re.fullmatch(r"%\d", part) else part
+            part = "%" if part == "%%" else "DD" if re.fullmatch(r"%\d", part) else part
             total += sum((letters.SHAPES[c][0] if c in letters.SHAPES else system9.WIDTHS[ord(c) - 32]) + bold for c in part)
     return total
 
@@ -156,6 +161,10 @@ def translated(texts, path):
 def fits(texts, path):
     wide = ["%s: %d pixels, room for %d: %s" % (name, width(text), room, text)
             for _, name, room, text in texts if room and width(text) > room]
+    for _, name, _, text in texts:                      # the buffers they are fetched into
+        room = FILLED if "%" in text else DRAWN
+        if len(encode(text, name)) >= room:
+            wide.append("%s: %d bytes, room for %d: %s" % (name, len(encode(text, name)), room - 1, text))
     for start, room in TOGETHER.items():
         got = [text for _, name, _, text in texts if name.startswith(start)]
         if sum(map(width, got)) > room:

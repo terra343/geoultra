@@ -765,6 +765,8 @@ test-lang: all
 	$(PYTHON) tests/lang/texts.py
 	$(PYTHON) tests/lang/menus.py en
 	$(PYTHON) tests/lang/menus.py de
+	$(PYTHON) tests/lang/boxes.py en
+	$(PYTHON) tests/lang/boxes.py de
 
 test-fonts: all
 	$(PYTHON) tests/fonts/mkgeosfont_test.py

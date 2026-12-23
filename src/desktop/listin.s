@@ -9,8 +9,10 @@
 
         .include "geos.inc"
         .include "desktop.inc"
+        .include "texts.inc"
         .include "hw.inc"
 
+        .import Phrase0, LetterAt, stBuf        ; (list.s)
         .import EntryUnder, pick, last, Modifiers, mods, ClearSel, Select, cur
         .import SwapPane, IsDotDot
         .import DrawRow, Status, RowY, RowBox, ry, RowEntry, Fetch, IsSelected, ListRCard
@@ -578,16 +580,16 @@ PlaceMenu:
         pha
         lda #M_DRIVE
         sta mkind,y
+        pla
+        jsr LetterAt            ; (list.s)
+        lda #T_DRIVE_LETTER
+        jsr Phrase0
         ldx #0
-@dt:    lda DriveText,x
-        beq :+
-        jsr PutItem
+@dt:    lda stBuf,x
+        jsr PutItem             ; (its zero too; Z set then)
+        beq @ndrv
         inx
         bne @dt
-:       pla
-        jsr PutItem
-        lda #0
-        jsr PutItem
 @ndrv:  ldx li
         inx
         cpx ln
@@ -915,7 +917,6 @@ Unpress:
         plp
         rts
 
-DriveText:      .byte "drive ", 0
 mcount: .byte 0                 ; the list's items
 mput:   .byte 0                 ; NewItem, PutItem: the place in mtext
 mx:     .byte 0

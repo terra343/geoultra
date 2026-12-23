@@ -410,8 +410,8 @@ SidePress:
         sta entryName,y         ; fills it again)
         dey
         bpl @copy
-        lda #<RemoveText
-        ldx #>RemoveText
+        lda #<(TX_BASE + T_SIDE_REMOVE)
+        ldx #>(TX_BASE + T_SIDE_REMOVE)
         jsr Ask
         bne @end                ; (NO)
         ldx #L_FAV
@@ -471,8 +471,8 @@ OpenHere:
 ; since did nothing), then opened from its drive (imgpath.s, overlay 6).
 OpenAt: jsr ImgLocal
         bcc @cd
-        lda #<MountQ            ; (entryName: the image, on the second line)
-        ldx #>MountQ
+        lda #<(TX_BASE + T_SIDE_MOUNT)            ; (entryName: the image, on the second line)
+        ldx #>(TX_BASE + T_SIDE_MOUNT)
         jsr Ask
         bne @end                ; (NO)
         lda #<work              ; its folder shown, the image mounted
@@ -549,8 +549,6 @@ DeskSect:       .byte "[desktop]", 0
 Codes:          .byte CODE_FAV, CODE_REC
 FavSect:        .byte "[favourites]", 0
 RecSect:        .byte "[recent]", 0
-MountQ:         .byte BOLDON, "Not mounted. Mount it?", PLAINTEXT, 0
-RemoveText:     .byte BOLDON, "Remove from favourites?", PLAINTEXT, 0
 
         .segment "DATA"
 

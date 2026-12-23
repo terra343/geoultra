@@ -14,6 +14,7 @@
 
         .include "geos.inc"
         .include "desktop.inc"
+        .include "texts.inc"
 
         .import FileEngine, ListRead, ListDraw, Fetch, IsSelected
         .import deskPrefs
@@ -37,6 +38,7 @@ Ov_Rename = Rename
 Ov_NewFolder = NewFolder
 Ov_Ask = Ask
         .import Error, Append   ; (errors.s, in the core)
+        .import Phrase0, num1, stBuf    ; (list.s)
         .export full            ; (mount.s: an image's path)
 
 FE_CANCELLED    = $47
@@ -173,52 +175,20 @@ WhatGoes:
         jsr Fetch
         clc
         rts
-@many:  ldy #0                  ; several: "N entries"
-        ldx #4                  ; (powers 10000 .. 10, then the ones)
-        lda #0
-        sta lead
-@pow:   lda #'0'
-        sta digit
-@sub:   lda goes
-        sec
-        sbc PowLo,x
-        sta tmpL
+@many:  lda goes                ; several: "N entries"
+        sta num1
         lda goes+1
-        sbc PowHi,x
-        bcc @dig
-        sta goes+1
-        lda tmpL
-        sta goes
-        inc digit
-        bne @sub
-@dig:   lda digit
-        cmp #'0'
-        bne :+
-        lda lead
-        beq @skip
-        lda digit
-:       sta entryName,y
-        sta lead
-        iny
-@skip:  dex
-        bne @pow
-        lda goes
-        ora #'0'
-        sta entryName,y
-        iny
-        ldx #0
-@w:     lda EntriesWord,x
-        sta entryName,y
-        beq @end
-        inx
-        iny
+        sta num1+1
+        lda #T_STAT_ENTRIES
+        jsr Phrase0             ; (list.s: to stBuf)
+        ldx #$FF
+@w:     inx
+        lda stBuf,x
+        sta entryName,x
         bne @w
-@end:   clc
+        clc
         rts
 
-PowLo:  .byte 0, <10, <100, <1000, <10000
-PowHi:  .byte 0, >10, >100, >1000, >10000
-EntriesWord:    .byte " entries", 0
 
 ; AnySelected: A nonzero when any entry is selected.
 AnySelected:
@@ -330,8 +300,8 @@ Delete: jsr AnySelected
         bne :+
         jsr WhatGoes            ; (the question names them: entryName)
         bcs @none               ; (nothing to delete)
-        lda #<DeleteText
-        ldx #>DeleteText
+        lda #<(TX_BASE + T_DEL_ASK)
+        ldx #>(TX_BASE + T_DEL_ASK)
         jsr Ask
         beq :+
 @none:  rts                     ; (NO)
@@ -381,8 +351,8 @@ Rename: lda count
         bpl @old
         lda #0
         sta input + NAME_MAX
-        lda #<RenameText
-        ldx #>RenameText
+        lda #<(TX_BASE + T_RENAME_TO)
+        ldx #>(TX_BASE + T_RENAME_TO)
         jsr AskName
         bne @end
         jsr EntryR0             ; (a "/" in it: #26)
@@ -403,8 +373,8 @@ Rename: lda count
 NewFolder:
         lda #0
         sta input
-        lda #<NewText
-        ldx #>NewText
+        lda #<(TX_BASE + T_NEW_FOLDER)
+        ldx #>(TX_BASE + T_NEW_FOLDER)
         jsr AskName
         bne @end
         lda #<input
@@ -467,9 +437,6 @@ AskName:
         lda #1
         rts
 
-DeleteText:     .byte BOLDON, "Delete the selection?", PLAINTEXT, 0
-RenameText:     .byte BOLDON, "Rename to:", PLAINTEXT, 0
-NewText:        .byte BOLDON, "New folder:", PLAINTEXT, 0
 
         .segment "OV2"                 ; (dialogs, scratch text)
 

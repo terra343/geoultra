@@ -20,7 +20,7 @@
         .import IconUp, IconFor, TextWidth, Paint, PaintList, px0, px1, py0, py1, pcol
         .import tTitle, tIcons, tSel, tCur, tScroll, tStatus, cSel, cAccentP
         .import listL, iconCard, nameX, pathY, listTop, rowH, rows, bottom
-        .import stY0, stY1, trackTop, trackBot, trackH, viewMode, MonthName
+        .import stY0, stY1, trackTop, trackBot, trackH, viewMode
         .export ListRead, ListDraw, path, count
         .export TaskPress, Status, taskRedraw
         .export RowY, RowBox, ry
@@ -44,8 +44,9 @@ PANE_DIV        = 159           ; two panes: the line between them
         .import CopyOther, MoveOther
         .import SortList
         .import topY, titleEnd
-        .export ProgressBlock, progN, progTotal, Phrase, Phrase0, TextAt, num1, num2, Dec16, stBuf, progLen, StatusShow
+        .export ProgressBlock, progN, progTotal, Phrase, Phrase0, PhraseTo, TextAt, LetterAt, textAt4, num1, num2, Dec16, stBuf, progLen, StatusShow
         .import TextNo, textBuf
+        .import DateText, DateEnd, dDay, dMon, dYear, dateBuf   ; (dates.s)
         .include "texts.inc"
         .import Busy, Idle, IdleKeep
         .import text            ; (side.s's INI text, PathPress's path: not
@@ -131,11 +132,14 @@ FontsEntry:
         bpl @info
         lda #K_DRIVE
         sta entryInfo + FI_KIND
-        ldx #FNAME_LEN
-@name:  lda FName,x
+        lda #T_INSTALLED_FONTS  ; "installed fonts"
+        ldx #0
+        jsr TextNo              ; (to textBuf)
+        ldx #$FF
+@name:  inx
+        lda textBuf,x
         sta entryName,x
-        dex
-        bpl @name
+        bne @name
         lda count
         ldx count+1
         jsr Place
@@ -144,8 +148,6 @@ FontsEntry:
 @end:   rts
 
 FPath:          .byte "/f", 0
-FName:          .byte "installed fonts", 0
-FNAME_LEN       = * - FName - 1
 
 ; SortNow (theme.s, ClockTick, from MainLoop: the list marked by
 ; ListRead): sorted (sort.s, overlay 6), then drawn.
@@ -781,53 +783,25 @@ Columns:
 @date:  lda entryInfo + FI_KIND
         cmp #K_GEOS
         bne @end
-        ldx entryInfo + FI_DATE + 1     ; "12 Nov 26"
+        ldx entryInfo + FI_DATE + 1     ; "12 Nov 26" (as dates= asks)
         beq @end
         cpx #13
         bcs @end
-        ldy #0
+        stx dMon
         lda entryInfo + FI_DATE + 2
-        ldx #0
-        jsr Dec16
-        lda #' '
-        sta stBuf,y
-        iny
-        lda entryInfo + FI_DATE + 1
-        jsr MonthName           ; r1 (theme.s)
-        sty tmp
-        ldx tmp
+        sta dDay
+        lda entryInfo + FI_DATE
+        sta dYear
         ldy #0
-@mon:   lda (r1),y
-        sta stBuf,x
-        inx
-        iny
-        cpy #3
-        bcc @mon
-        txa
-        tay
-        lda #' '
-        sta stBuf,y
-        iny
-        lda entryInfo + FI_DATE         ; the year: two digits
-        ldx #'0' - 1
-@ten:   inx
-        sec
-        sbc #10
-        bcs @ten
-        adc #10 + '0'
-        pha
-        txa
-        sta stBuf,y
-        iny
-        pla
-        sta stBuf,y
-        iny
-        lda #0
-        sta stBuf,y
+        clc
+        jsr DateText
+        jsr DateEnd
         lda #COL_DATE
         sta textX
         jsr RowBase
-        jmp ColText
+        lda #<dateBuf
+        ldx #>dateBuf
+        jmp ColTextAt
 @end:   rts
 
 ; RightAtSize: textX = COL_SIZE - the width of stBuf.
@@ -853,12 +827,15 @@ RowBase:
 
 ; ColText: stBuf at textX, baseline Y, clipped at the list's right edge.
 ColText:
+        lda #<stBuf
+        ldx #>stBuf
+ColTextAt:
+        pha
         lda listR
         sta textClip
         lda listR+1
         sta textClip+1
-        lda #<stBuf
-        ldx #>stBuf
+        pla
         jsr Text
         jmp NameClip
 
@@ -1710,7 +1687,8 @@ Phrase0:
         ldy #0
 ; Phrase: text A (T_*, below 256; lang/texts.txt) into stBuf from Y on,
 ; zero-ended, Y at its zero: %1 and %2 in it become num1 and num2 in
-; decimal, %3 the text at textAt (up to PHRASE_NAME characters). A whole
+; decimal, %3 and %4 the texts at textAt and textAt4 (up to PHRASE_NAME
+; characters), %% a percent sign. A whole
 ; sentence, so that a language can put its parts in its own order. What
 ; does not fit in stBuf is left out. Destroys A, X, r0, r2L, textBuf.
 Phrase: sty phAt
@@ -1725,9 +1703,13 @@ Phrase: sty phAt
         beq @part
         jsr @put
         bne @char
-@part:  lda textBuf,x           ; '1', '2' or '3'
+@part:  lda textBuf,x           ; '1' to '4' or '%'
         inx
-        stx phAt
+        cmp #'1'
+        bcs :+
+        jsr @put
+        bne @char
+:       stx phAt
         cmp #'2'
         beq @two
         bcs @name
@@ -1740,10 +1722,14 @@ Phrase: sty phAt
         bcs @next
         jsr Dec16
         jmp @next
-@name:  lda textAt
-        sta r0L
-        lda textAt+1
-        sta r0H
+@name:  lsr a                   ; (C set: '3')
+        lda textAt
+        ldx textAt+1
+        bcs :+
+        lda textAt4
+        ldx textAt4+1
+:       sta r0L
+        stx r0H
         ldx #PHRASE_NAME
 @copy:  sty tmp                 ; (r0's own index: PHRASE_NAME - X)
         txa
@@ -1770,7 +1756,34 @@ Phrase: sty phAt
 :       cpy #0
         rts
 
-; TextAt: textAt (Phrase's %3) = A/X.
+; PhraseTo: text A filled in as Phrase0, then copied to the line at X/Y
+; (low, high; PHRASE_LINE bytes), cut there. Destroys A, X, Y, r0, r2L.
+PhraseTo:
+        stx lineAt
+        sty lineAt+1
+        jsr Phrase0
+        lda lineAt
+        sta r0L
+        lda lineAt+1
+        sta r0H
+        ldy #0
+@ch:    lda stBuf,y
+        sta (r0),y
+        beq @end
+        iny
+        cpy #PHRASE_LINE - 1
+        bcc @ch
+        lda #0
+        sta (r0),y
+@end:   rts
+
+; LetterAt: Phrase's %3 = the drive letter A in capitals. TextAt: = the
+; text at A/X. Keep Y.
+LetterAt:
+        and #$DF
+        sta letterText
+        lda #<letterText
+        ldx #>letterText
 TextAt: sta textAt
         stx textAt+1
         rts
@@ -2319,6 +2332,9 @@ unit:           .byte 'K'       ; SizeKB
 num1:           .word 0         ; Phrase: its numbers
 num2:           .word 0
 textAt:         .word entryName ; and its name (TextAt)
+textAt4:        .word entryName ; and a second one
+letterText:     .byte 0, 0      ; (LetterAt)
+lineAt:         .word 0         ; (PhraseTo)
 phAt:           .byte 0
 progN:          .word 0         ; ProgressStart: the item,
 progTotal:      .word 0         ; of so many

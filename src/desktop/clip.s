@@ -9,8 +9,10 @@
 
         .include "geos.inc"
         .include "desktop.inc"
+        .include "texts.inc"
 
         .import Dialog, FileEngine, path
+        .import PhraseTo, num1, num2    ; (list.s)
         .export Ov_ClipShow, Ov_ClipSave, Ov_ClipClear
 Ov_ClipShow = ClipShow
 Ov_ClipSave = ClipSave
@@ -51,75 +53,65 @@ ClipShow:
         jsr Find
         bcs @notext
         jsr First               ; its first block: the size, the text
-        lda #<SizeWord
-        ldx #>SizeWord
-        ldy #0
-        jsr Put2
         lda BUF + 2
-        ldx BUF + 3
-        jsr Dec2
-        lda #<BytesWord
-        ldx #>BytesWord
-        jsr Put2
+        sta num1
+        lda BUF + 3
+        sta num1+1
+        lda #T_CLIP_TEXT
+        ldx #<Line2
+        ldy #>Line2
+        jsr PhraseTo
         jsr Preview
         jmp @pic
 @notext:
-        lda #<NoText
-        ldx #>NoText
-        ldy #0
-        jsr Put2
+        lda #<(TX_BASE + T_CLIP_NOTEXT)
+        ldx #>(TX_BASE + T_CLIP_NOTEXT)
+        sta textLine
+        stx textLine+1
 @pic:   lda #<PhotoName
         ldx #>PhotoName
         jsr Find
         bcs @nopic
         jsr Whole               ; the whole picture (X = 0: it fits)
         stx picErr
-        lda #<PicWord
-        ldx #>PicWord
-        ldy #0
-        jsr Put4
-        lda BUF                 ; width: cards * 8
-        asl a
-        asl a
-        asl a
-        pha
+        lda #0                  ; width: cards * 8
+        sta num1+1
         lda BUF
-        lsr a
-        lsr a
-        lsr a
-        lsr a
-        lsr a
-        tax
-        pla
-        jsr Dec4
-        lda #<ByWord
-        ldx #>ByWord
-        jsr Put4
+        ldx #3
+:       asl a
+        rol num1+1
+        dex
+        bne :-
+        sta num1
         lda BUF + 1
-        ldx BUF + 2
-        jsr Dec4
+        sta num2
+        lda BUF + 2
+        sta num2+1
+        lda #T_CLIP_PICTURE
+        ldx #<Line4
+        ldy #>Line4
+        jsr PhraseTo
         lda picErr
-        bne :+
+        bne @others
         lda #$80
         sta showPic
-:       jmp @others
-@nopic: lda #<NoPic
-        ldx #>NoPic
-        ldy #0
-        jsr Put4
+        bne @others
+@nopic: lda #<(TX_BASE + T_CLIP_NOPICTURE)
+        ldx #>(TX_BASE + T_CLIP_NOPICTURE)
+        sta picLine
+        stx picLine+1
 @others:
         lda count               ; the others (not text, not photo)
         sec
         sbc found
         beq @show
-        pha
-        lda #<OtherWord
-        ldx #>OtherWord
-        ldy #0
-        jsr Put5
-        pla
-        ldx #0
-        jsr Dec5
+        sta num1
+        lda #0
+        sta num1+1
+        lda #T_CLIP_OTHERS
+        ldx #<Line5
+        ldy #>Line5
+        jsr PhraseTo
 @show:  lda #<showDlg
         sta r0L
         lda #>showDlg
@@ -164,8 +156,8 @@ DrawPic:
 
 ; ClipClear: asked first; then every scrap in the store deleted.
 ClipClear:
-        lda #<ClearAsk
-        ldx #>ClearAsk
+        lda #<(TX_BASE + T_CLIP_ASK)
+        ldx #>(TX_BASE + T_CLIP_ASK)
         jsr Ask
         bne @end
         jsr Collect
@@ -187,14 +179,14 @@ ClipSave:
         jsr Collect
         lda count
         bne :+
-        lda #<NoneMsg
-        ldx #>NoneMsg
+        lda #<(TX_BASE + T_CLIP_EMPTY)
+        ldx #>(TX_BASE + T_CLIP_EMPTY)
         jmp Tell
 :       jsr Folder              ; the folder shown made current
         txa
         beq :+
-        lda #<FolderMsg
-        ldx #>FolderMsg
+        lda #<(TX_BASE + T_CLIP_FOLDER)
+        ldx #>(TX_BASE + T_CLIP_FOLDER)
         jmp Tell
 :       lda #0
         sta at
@@ -243,8 +235,8 @@ SaveOne:
         jsr FindFile
         txa
         bne :+
-        lda #<ExistsMsg
-        ldx #>ExistsMsg
+        lda #<(TX_BASE + T_CLIP_EXISTS)
+        ldx #>(TX_BASE + T_CLIP_EXISTS)
         jmp Tell
 :       lda at                  ; the scrap: its header and data
         jsr NameAt
@@ -273,8 +265,8 @@ SaveOne:
         jsr ReadFile            ; (r7: the data's end)
         cpx #BFR_OVERFLOW
         bne :+
-        lda #<LargeMsg
-        ldx #>LargeMsg
+        lda #<(TX_BASE + T_CLIP_LARGE)
+        ldx #>(TX_BASE + T_CLIP_LARGE)
         jmp Tell
 :       txa
         bne @err
@@ -300,8 +292,8 @@ SaveOne:
         txa
         bne @err
 @end:   rts
-@err:   lda #<FailMsg
-        ldx #>FailMsg
+@err:   lda #<(TX_BASE + T_CLIP_FAILED)
+        ldx #>(TX_BASE + T_CLIP_FAILED)
         jmp Tell
 
 ; Folder: the folder shown (path, a GEOS drive A-D) the current one: a
@@ -517,105 +509,21 @@ Preview:
         sta Line3+1,y
         rts
 
-; Clear: the four lines empty.
+; Clear: the four lines empty, the dialog showing them (not "none").
 Clear:  lda #0
         sta Line2
         sta Line3
         sta Line4
         sta Line5
-        rts
-
-; Put2/Put4/Put5: the text at A/X into that line from Y (Y on, ended).
-Put2:   sta r0L
-        stx r0H
         lda #<Line2
-        ldx #>Line2
-        bne PutAt
-Put4:   sta r0L
-        stx r0H
+        sta textLine
+        lda #>Line2
+        sta textLine+1
         lda #<Line4
-        ldx #>Line4
-        bne PutAt
-Put5:   sta r0L
-        stx r0H
-        lda #<Line5
-        ldx #>Line5
-PutAt:  sta r1L
-        stx r1H
-        sty tmp
-        ldy #0
-@c:     lda (r0),y
-        beq @end
-        sty r2L
-        ldy tmp
-        sta (r1),y
-        inc tmp
-        ldy r2L
-        iny
-        bne @c
-@end:   ldy tmp
-        lda #0
-        sta (r1),y
+        sta picLine
+        lda #>Line4
+        sta picLine+1
         rts
-
-; Dec2/Dec4/Dec5: A/X (low, high) in decimal into that line at Y (Y on,
-; ended).
-Dec2:   sta num
-        stx num+1
-        lda #<Line2
-        ldx #>Line2
-        bne Decimal
-Dec4:   sta num
-        stx num+1
-        lda #<Line4
-        ldx #>Line4
-        bne Decimal
-Dec5:   sta num
-        stx num+1
-        lda #<Line5
-        ldx #>Line5
-
-; Decimal: num in decimal at (A/X) + Y, without leading zeros.
-Decimal:
-        sta r1L
-        stx r1H
-        ldx #0                  ; the digits, high first
-        stx any
-@pow:   lda #'0'
-        sta digit
-@sub:   lda num
-        sec
-        sbc PowLo,x
-        sta tmp2
-        lda num+1
-        sbc PowHi,x
-        bcc @put
-        sta num+1
-        lda tmp2
-        sta num
-        inc digit
-        bne @sub
-@put:   lda digit
-        cmp #'0'
-        bne @show
-        bit any
-        bpl @next
-@show:  sta (r1),y
-        iny
-        lda #$80
-        sta any
-@next:  inx
-        cpx #4
-        bcc @pow
-        lda num
-        ora #'0'
-        sta (r1),y
-        iny
-        lda #0
-        sta (r1),y
-        rts
-PowLo:  .byte <10000, <1000, <100, <10
-PowHi:  .byte >10000, >1000, >100, >10
 
 ; Ask: the question at A/X with YES and NO: Z set for YES.
 Ask:    sta askLine
@@ -642,31 +550,18 @@ Tell:   sta msgLine
 
 TextName:       .byte "Text  Scrap", 0
 PhotoName:      .byte "Photo Scrap", 0
-Title:          .byte BOLDON, "Clipboard", PLAINTEXT, 0
-SizeWord:       .byte "Text: ", 0
-BytesWord:      .byte " bytes", 0
-NoText:         .byte "Text: none", 0
-PicWord:        .byte "Picture: ", 0
-ByWord:         .byte " x ", 0
-NoPic:          .byte "Picture: none", 0
-OtherWord:      .byte "Other scraps: ", 0
-ClearAsk:       .byte BOLDON, "Clear the clipboard?", PLAINTEXT, 0
-NoneMsg:        .byte BOLDON, "The clipboard is empty.", PLAINTEXT, 0
-FolderMsg:      .byte BOLDON, "Open a folder on drive A-D.", PLAINTEXT, 0
-ExistsMsg:      .byte BOLDON, "A file of that name is there.", PLAINTEXT, 0
-LargeMsg:       .byte BOLDON, "Too large to save here.", PLAINTEXT, 0
-FailMsg:        .byte BOLDON, "It could not be saved.", PLAINTEXT, 0
-SaveWord:       .byte BOLDON, "Save the scrap as:", PLAINTEXT, 0
 
 showDlg:
         .byte DEF_DB_POS | 1
         .byte DBTXTSTR, TXT_LN_X, 14
-        .word Title
+        .word TX_BASE + T_CLIP_TITLE
         .byte DBTXTSTR, TXT_LN_X, 28
+textLine:
         .word Line2
         .byte DBTXTSTR, TXT_LN_X, 40
         .word Line3
         .byte DBTXTSTR, TXT_LN_X, 54
+picLine:
         .word Line4
         .byte DBTXTSTR, TXT_LN_X, 66
         .word Line5
@@ -690,17 +585,17 @@ msgLine:
 nameDlg:
         .byte DEF_DB_POS | 1
         .byte DBTXTSTR, TXT_LN_X, TXT_LN_1_Y + 6
-        .word SaveWord
+        .word TX_BASE + T_CLIP_SAVE_AS
         .byte DBGETSTRING, TXT_LN_X, TXT_LN_2_Y, r5, 16
         .byte OK, DBI_X_0, DBI_Y_2
         .byte CANCEL, DBI_X_2, DBI_Y_2
         .byte 0
 
 ; Scratch (overlay data: set anew in each call)
-Line2:          .res 40
+Line2:          .res PHRASE_LINE
 Line3:          .res SHOWN + 4
-Line4:          .res 40
-Line5:          .res 40
+Line4:          .res PHRASE_LINE
+Line5:          .res PHRASE_LINE
 names:          .res ENTRIES * SNAME_LEN
 input:          .res SNAME_LEN + 2
 short:          .res SNAME_LEN
@@ -709,9 +604,6 @@ found:          .byte 0
 at:             .byte 0
 tmp:            .byte 0
 tmp2:           .byte 0
-num:            .word 0
-digit:          .byte 0
-any:            .byte 0
 showPic:        .byte 0
 picErr:         .byte 0
 extVec:         .word 0

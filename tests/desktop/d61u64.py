@@ -180,11 +180,11 @@ def main():
         # size...: the dialog's lines, + twice, OK
         u.write(DISK_PATH, b"/d\0")
         call(k["ResizeSize"], 4)
-        check("size...: its lines", (text("nowLine"), text("sizeLine")),
+        check("size...: its lines", (text("nowLine"), text("stBuf")),
               ("Drive D: %d tracks now" % tracks0, "New size: %d tracks (%d KB)" % (tracks0, tracks0 * 64)))
         press(PLUS_XY, 2)
         press(PLUS_XY, 2)
-        check("+ twice: the new size", text("sizeLine"),
+        check("+ twice: the new size", text("stBuf"),
               "New size: %d tracks (%d KB)" % (tracks0 + 2, (tracks0 + 2) * 64))
         press(YES_XY, 25)
         check("OK: 2 tracks more", tracks(), tracks0 + 2)
@@ -199,7 +199,7 @@ def main():
         check("big.prg found (copied)", cursor("big.prg"), True)
         into("/d")
         key(C | ord("v"), 8)
-        check("paste: the question, drive D", text("GrowText")[1:17], "Drive D is full.")
+        check("paste: the question, drive D", text("stBuf")[1:17], "Drive D is full.")
         shot("question")
         press(YES_XY, 10)
         shot("yes")

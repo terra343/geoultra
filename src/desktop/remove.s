@@ -6,6 +6,7 @@
 
         .include "geos.inc"
         .include "desktop.inc"
+        .include "texts.inc"
 
         .import FileEngine, Dialog, work
         .export Ov_MRemove
@@ -80,34 +81,27 @@ StickBack:
 
 RemoveDlg:      .byte DEF_DB_POS | 1
                 .byte DBTXTSTR, TXT_LN_X, TXT_LN_1_Y + 6
-                .word RemoveText
+                .word TX_BASE + T_STICK_1
                 .byte DBTXTSTR, TXT_LN_X, TXT_LN_2_Y + 6
-                .word RemoveText2
+                .word TX_BASE + T_STICK_2
                 .byte DBTXTSTR, TXT_LN_X, TXT_LN_3_Y + 6
-                .word RemoveText3
+                .word TX_BASE + T_STICK_3
                 .byte OK, DBI_X_2, DBI_Y_2
                 .byte 0
 NotBackDlg:     .byte DEF_DB_POS | 1
                 .byte DBTXTSTR, TXT_LN_X, TXT_LN_1_Y + 6
-                .word NotBackText
+                .word TX_BASE + T_STICK_BACK_1
                 .byte DBTXTSTR, TXT_LN_X, TXT_LN_2_Y + 6
-                .word NotBackText2
+                .word TX_BASE + T_STICK_BACK_2
                 .byte DBTXTSTR, TXT_LN_X, TXT_LN_3_Y + 6
-                .word RemoveText3
+                .word TX_BASE + T_STICK_3
                 .byte OK, DBI_X_2, DBI_Y_2
                 .byte 0
 FailDlg:        .byte DEF_DB_POS | 1
                 .byte DBTXTSTR, TXT_LN_X, TXT_LN_1_Y + 6
-                .word FailText
+                .word TX_BASE + T_NOT_SAVED_1
                 .byte DBTXTSTR, TXT_LN_X, TXT_LN_2_Y + 6
-                .word FailText2
+                .word TX_BASE + T_NOT_SAVED_2
                 .byte OK, DBI_X_2, DBI_Y_2
                 .byte 0
-RemoveText:     .byte BOLDON, "You can remove the stick.", PLAINTEXT, 0
-RemoveText2:    .byte "Put it back in the same port,", 0
-RemoveText3:    .byte "then click OK.", 0
-NotBackText:    .byte BOLDON, "The stick is not back yet.", PLAINTEXT, 0
-NotBackText2:   .byte "Put it in the port it came from,", 0
 stickInfo:      .res INFO_LEN
-FailText:       .byte BOLDON, "Not saved:", PLAINTEXT, 0
-FailText2:      .byte "a drive could not be written.", 0

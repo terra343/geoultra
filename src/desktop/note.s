@@ -11,8 +11,10 @@
 
         .include "geos.inc"
         .include "desktop.inc"
+        .include "texts.inc"
 
         .import Dialog, verNew, oldVer, Arrow
+        .import Phrase0, TextAt, textAt4, stBuf ; (list.s)
         .export Ov_StartNote
 Ov_StartNote = StartNote
 
@@ -51,46 +53,32 @@ StartNote:
         bcs @e
         bit verNew
         bpl @hib
-        lda #<Updated           ; "GeoUltra was updated"
+        lda #<(TX_BASE + T_NOTE_UPDATED)           ; "GeoUltra was updated"
         sta line1
-        lda #>Updated
+        lda #>(TX_BASE + T_NOTE_UPDATED)
         sta line1+1
-        lda #<upBuf             ; "from OLD to NEW."
+        lda #<stBuf             ; "from OLD to NEW."
         sta line2
-        lda #>upBuf
+        lda #>stBuf
         sta line2+1
-        ldy #0
-        ldx #0
-@f:     lda From,x
-        beq @old
-        sta upBuf,y
-        iny
-        inx
-        bne @f
-@old:   ldx #0
-@o:     lda oldVer,x
-        beq @to
-        sta upBuf,y
-        iny
-        inx
-        cpx #VER_MAX
-        bcc @o
-@to:    ldx #0
-@t:     lda ToNew,x
-        sta upBuf,y
-        beq @hib
-        iny
-        inx
-        bne @t
+        lda #<oldVer
+        ldx #>oldVer
+        jsr TextAt
+        lda #<ThisVer
+        sta textAt4
+        lda #>ThisVer
+        sta textAt4+1
+        lda #T_NOTE_FROM_TO
+        jsr Phrase0
 @hib:   bit GU_HIB_OLD
         bpl @show
-        lda #<Kept1             ; "A session of another build"
+        lda #<(TX_BASE + T_NOTE_KEPT_1)             ; "A session of another build"
         sta line3               ; "is kept as HIBERNAT.OLD."
-        lda #>Kept1
+        lda #>(TX_BASE + T_NOTE_KEPT_1)
         sta line3+1
-        lda #<Kept2
+        lda #<(TX_BASE + T_NOTE_KEPT_2)
         sta line4
-        lda #>Kept2
+        lda #>(TX_BASE + T_NOTE_KEPT_2)
         sta line4+1
 @show:  lda #0
         sta verNew
@@ -115,19 +103,15 @@ SafeNote:
 safeDlg:
         .byte DEF_DB_POS | 1
         .byte DBTXTSTR, TXT_LN_X, TXT_LN_1_Y + 6
-        .word Safe1
+        .word TX_BASE + T_SAFE_1
         .byte DBTXTSTR, TXT_LN_X, TXT_LN_2_Y + 6
-        .word Safe2
+        .word TX_BASE + T_SAFE_2
         .byte DBTXTSTR, TXT_LN_X, TXT_LN_3_Y + 6
-        .word Safe3
+        .word TX_BASE + T_SAFE_3
         .byte DBTXTSTR, TXT_LN_X, TXT_LN_3_Y + 22
-        .word Safe4
+        .word TX_BASE + T_SAFE_4
         .byte OK, DBI_X_2, DBI_Y_2
         .byte 0
-Safe1:          .byte "Safe start (CTRL held):", 0
-Safe2:          .byte "this session uses the", 0
-Safe3:          .byte "defaults. Fix the settings", 0
-Safe4:          .byte "in Settings, then restart.", 0
 
 ; The dialog: four text lines (an unused one an empty string; line1 to
 ; line4 LINE_STEP bytes apart: StartNote clears them by index), and OK.
@@ -146,11 +130,5 @@ line4:  .word Empty
         .byte OK, DBI_X_2, DBI_Y_2
         .byte 0
 
-Updated:        .byte "GeoUltra was updated", 0
-From:           .byte "from ", 0         ; (then oldVer and ToNew)
-ToNew:          .byte " to ", VERSION_TEXT, ".", 0
-Kept1:          .byte "A session of another build", 0
-Kept2:          .byte "is kept as HIBERNAT.OLD.", 0
+ThisVer:        .byte VERSION_TEXT, 0
 Empty:          .byte 0
-upBuf:          .res 5 + VER_MAX + 4 + .strlen(VERSION_TEXT) + 2 ; ("from ", oldVer,
-                                ; " to ", this version, ".", 0)

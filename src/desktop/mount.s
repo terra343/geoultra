@@ -14,10 +14,12 @@
 
         .include "geos.inc"
         .include "desktop.inc"
+        .include "texts.inc"
 
         .import FileEngine, Into, Drive, ListRead, ListDraw, SideRedraw
         .import Error, Append, full, entryName, path   ; (errors.s, actions.s)
         .import Busy, Idle, Dialog
+        .import Phrase0, LetterAt, stBuf, TextNo, textBuf       ; (list.s, errors.s)
         .import Dialog
         .export Ov_Mount, Ov_Eject, HasImage, EjectIcon, IsImage, MountIcon
 Ov_Mount = Mount                ; (ovl.s: the stubs Mount and Eject)
@@ -148,9 +150,12 @@ Lines:  txa
         lda #0
         sta lines,y
 @end:   rts
-@none:  jsr LineY
+@none:  lda #T_FREE_DRIVE       ; "free"
         ldx #0
-@f:     lda FreeText,x
+        jsr TextNo              ; (errors.s: to textBuf)
+        jsr LineY
+        ldx #0
+@f:     lda textBuf,x
         sta lines,y
         beq @end
         iny
@@ -231,8 +236,9 @@ Eject:  sta letter
         lda #0
         sta ejectName,y
 @ask:   lda letter
-        and #$DF                ; (upper case)
-        sta EjectLetter
+        jsr LetterAt
+        lda #T_EJECT_ASK
+        jsr Phrase0
         lda #<ejectDlg
         sta r0L
         lda #>ejectDlg
@@ -300,11 +306,7 @@ LineEnd:
         .repeat DRIVES, i
         .byte i * LINE_LEN + LINE_LEN - 1
         .endrepeat
-FreeText:       .byte "free", 0
 RootPath:       .byte "/", 0
-MountText:      .byte BOLDON, "Mount on drive:", PLAINTEXT, 0
-EjectText:      .byte BOLDON, "Unmount drive "
-EjectLetter:    .byte "A?", PLAINTEXT, 0
 
         .segment "CODE"
 
@@ -347,7 +349,7 @@ MountIcon:
 mountDlg:
         .byte DEF_DB_POS | 1
         .byte DBTXTSTR, TXT_LN_X - 8, ROW0 - 6
-        .word MountText
+        .word TX_BASE + T_MOUNT_ON
         .repeat DRIVES, i
         .byte DBUSRICON, 1, ROW0 + i * ROW_STEP
         .word DriveButtons + i * 8
@@ -376,7 +378,7 @@ DriveButtons:
 ejectDlg:
         .byte DEF_DB_POS | 1
         .byte DBTXTSTR, TXT_LN_X, TXT_LN_1_Y + 6
-        .word EjectText
+        .word stBuf
         .byte DBTXTSTR, TXT_LN_X, TXT_LN_2_Y + 6
         .word ejectName
         .byte YES, DBI_X_0, DBI_Y_2
@@ -402,13 +404,10 @@ letter:         .res 1
 ; the system font: 89, 144 and 128 of the 176 pixels a line has).
 notDlg: .byte DEF_DB_POS | 1
         .byte DBTXTSTR, TXT_LN_X, TXT_LN_1_Y + 6
-        .word NotLine1
+        .word TX_BASE + T_NOTHERE_1
         .byte DBTXTSTR, TXT_LN_X, TXT_LN_2_Y + 6
-        .word NotLine2
+        .word TX_BASE + T_NOTHERE_2
         .byte DBTXTSTR, TXT_LN_X, TXT_LN_2_Y + 16
-        .word NotLine3
+        .word TX_BASE + T_NOTHERE_3
         .byte OK, DBI_X_2, DBI_Y_2
         .byte 0
-NotLine1:       .byte BOLDON, "Not opened here", PLAINTEXT, 0
-NotLine2:       .byte "GEOS files open from drives A-E:", 0
-NotLine3:       .byte "copy it to one of them first.", 0
