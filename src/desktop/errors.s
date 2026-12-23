@@ -10,7 +10,7 @@ FULL_DIRECTORY  = 4             ; (GEOS: no free directory entry)
 FE_BAD_PATH     = $49           ; (engine.inc: a path or name too long)
 
         .import entryName, Dialog, text, EscCh, EntryBack
-        .export Error, Append, Text, textBuf
+        .export Error, Append, Text, TextR0, textBuf
         .include "texts.inc"
 
 GU_TEXT         = $C0EB         ; the info block's guText (gettext.s)
@@ -76,7 +76,7 @@ Text:   ldy #<textBuf
         ldy #>textBuf
         sty r0H
         ldy #TEXT_ROOM
-        sty r2L
+TextR0: sty r2L                 ; (or to r0, Y bytes)
         jmp (GU_TEXT)
 
 ; Hex: A as two hex digits in place of textBuf's "%1".

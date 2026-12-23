@@ -1,0 +1,44 @@
+name: Translation fix
+description: A text of GeoUltra or its manuals that is wrong, unclear or unusual in your language
+title: "Translation: "
+body:
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language
+      options:
+        - German
+        - Another one (name it below)
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where is the text?
+      description: The program and the menu, window or message; for a manual its name and section.
+      placeholder: Desktop, menu "Anzeige"
+    validations:
+      required: true
+  - type: textarea
+    id: now
+    attributes:
+      label: What does it say now?
+    validations:
+      required: true
+  - type: textarea
+    id: better
+    attributes:
+      label: What should it say?
+      description: Room on the screen is tight; a second, shorter proposal helps.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why?
+      description: A mistake, an unusual word, a term German GEOS uses... A screenshot is welcome.
+  - type: input
+    id: version
+    attributes:
+      label: GeoUltra version
+      placeholder: "1.0"

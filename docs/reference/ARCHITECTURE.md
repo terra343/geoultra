@@ -936,6 +936,7 @@ the stack resident, before the overlay call) and `CRC`.
 | 167 | the refusal note with its check byte, and its query (#87) | serials.s |
 | 168 | `FE_RESIZE`: a DNP drive at another size | engineresize.s |
 | 169 | the drives' banks moved together; a task's drives after a switch (#91) | enginecompact.s |
+| 170 | a text by its number for PutString: `$D800` + the number for an address (docs/design/LOCALISATION.md) | gettext.s |
 
 The scratch `$9F70-$9FFF` after the slot is shared by write-back and
 hibernation (from MainLoop) and the file engine (its work area during a

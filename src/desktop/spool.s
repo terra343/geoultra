@@ -14,6 +14,7 @@
         .import FileEngine, TextWidth, tMenu, clockMode, clockX
         .import MenuCells, ShadowCells, px0, px1, py0, py1, BusyPause, BusyResume
         .import SpoolDraw, QueueWin     ; (ovl.s: overlay 5, below)
+        .import mainMenu
         .import WbWarn, Status, StatusShow, stBuf, tStatus
         .export Ov_WbWarn, wbShown
         .export SpoolTick, SpoolPress, spShown, spX, QPut, QDraw0
@@ -22,8 +23,8 @@ Ov_SpoolDraw = QDraw
 Ov_QueueWin = QWin
 
 seconds         = year + 5      ; GEOS's clock
-SP_MIN          = 152           ; the indicator: right of the menus (their
-                                ; frame to x 150, desktop.s mainMenu)
+SP_BAR          = 2             ; the indicator: this far right of the menu
+                                ; bar's frame at least (desktop.s MenuLefts)
 SP_GAP          = 5             ; and this far left of the clock
 SP_RIGHT        = 316           ; (no clock: the right edge, as the clock)
 J_LEN           = 16            ; FE_SPOOL's job list (kernal spool.s J_*)
@@ -284,7 +285,7 @@ Zero:   lda #0
 
 ; Place: qText's right edge left of the clock (no clock: SP_RIGHT) to
 ; spR, its left edge to spX and r11 (TextWidth: r2). C set when that is
-; left of SP_MIN (it would cover the menus).
+; within SP_BAR of the menu bar (it would cover the menus).
 Place:  lda #<qText
         sta r0L
         lda #>qText
@@ -316,14 +317,14 @@ Place:  lda #<qText
         sbc r2H
         sta spX+1
         sta r11H
-        lda spX
-        cmp #<SP_MIN
-        lda spX+1
-        sbc #>SP_MIN
-        bcc @no
+        lda spX+1               ; (the bar's right edge is below 254)
+        bne @ok
+        lda mainMenu + 4
         clc
+        adc #SP_BAR - 1
+        cmp spX                 ; (C set: too far left)
         rts
-@no:    sec
+@ok:    clc
         rts
 
 ; Word: the text at Words + X to r5 + Y (Y after it). Space, Char: a

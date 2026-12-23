@@ -53,7 +53,7 @@ DEPLOYDIR ?= /SD/geoultra/
 # kernal64.bin that make took as up to date; 2026-12-02).
 .DELETE_ON_ERROR:
 
-.PHONY: doctoc all docs samples release test-samples test-keys regression xref checkcfg vice vice-shot deploy conformance conformance81 test-settings test-bypass test-native test-tobasic test-d71 test-folders test-filedialog test-sysfont test-fonts test-print fonts test-desktop81 test-desktop test-desktop-u64 test-upgrade-u64 test-part81 test-engine test-engine-u64 test-gush test-gush-u64 smoke smoke-vice smoke-u64 smoke-u64-d64 smoke-u64-restore \
+.PHONY: doctoc all docs samples release test-lang test-samples test-keys regression xref checkcfg vice vice-shot deploy conformance conformance81 test-settings test-bypass test-native test-tobasic test-d71 test-folders test-filedialog test-sysfont test-fonts test-print fonts test-desktop81 test-desktop test-desktop-u64 test-upgrade-u64 test-part81 test-engine test-engine-u64 test-gush test-gush-u64 smoke smoke-vice smoke-u64 smoke-u64-d64 smoke-u64-restore \
         check-deploy clean
 GEOS_ORACLE ?= $(GEOS_DEV)/GEOS64-v2.0-unkeyed.d64
 
@@ -180,10 +180,11 @@ VERSION3 = $(VERSION_MAJOR).$(VERSION_MINOR).$(VERSION_PATCH)
 build/gen/texts.inc: lang/texts.txt tools/dev/mktexts.py
 	@mkdir -p build/gen
 	$(PYTHON) tools/dev/mktexts.py inc $< $@
-build/gen/texts_en.bin: lang/texts.txt tools/dev/mktexts.py tools/fonts/system9.py Makefile
+TEXTTOOLS = tools/dev/mktexts.py tools/mkfont.py $(wildcard tools/fonts/*.py) Makefile
+build/gen/texts_en.bin: lang/texts.txt $(TEXTTOOLS)
 	@mkdir -p build/gen
 	$(PYTHON) tools/dev/mktexts.py table $< en $(VERSION3) $@
-build/gen/texts_%.bin: lang/%.po lang/texts.txt tools/dev/mktexts.py tools/fonts/system9.py Makefile
+build/gen/texts_%.bin: lang/%.po lang/texts.txt $(TEXTTOOLS)
 	@mkdir -p build/gen
 	$(PYTHON) tools/dev/mktexts.py table lang/texts.txt $< $(VERSION3) $@
 
@@ -329,9 +330,9 @@ FORCE:
 BUILD_ID := $(shell expr $$(date +%s) % 65536)
 $(KOBJ)/hibernate.o $(KOBJ)/hibresume.o: $(KSRCS) $(DRVSRCS)
 
-$(KOBJ)/%.o: src/kernal/%.s $(INCS) $(KOBJ)/.bypass
+$(KOBJ)/%.o: src/kernal/%.s $(INCS) $(KOBJ)/.bypass build/gen/texts.inc
 	@mkdir -p $(KOBJ)
-	$(CA65) -g -I src/inc $(BUILDDATE) $(KDEFS) -D BUILD_ID=$(BUILD_ID) -o $@ $<
+	$(CA65) -g -I src/inc -I build/gen $(BUILDDATE) $(KDEFS) -D BUILD_ID=$(BUILD_ID) -o $@ $<
 
 # The mouse pointer's designs (own drawings, text art in the tool), for
 # module 86 (src/kernal/pointer.s).
@@ -351,9 +352,10 @@ $(KOBJ)/mouse1351.o: src/input/mouse1351.s $(INCS)
 	@mkdir -p $(KOBJ)
 	$(CA65) -I src/inc -o $@ $<
 
-$(GEN)/sysfont.s: tools/fonts/system9.py tools/fonts/system9de.py tools/mkfont.py
+# (872: FONT_ROOM, tools/fonts/letters.py)
+$(GEN)/sysfont.s: tools/fonts/system9.py tools/fonts/system9de.py tools/mkfont.py Makefile
 	@mkdir -p $(GEN)
-	$(PYTHON) tools/mkfont.py $< $@ SystemFont tools/fonts/system9de.py
+	$(PYTHON) tools/mkfont.py $< $@ SystemFont --room=872 tools/fonts/system9de.py
 
 # The German system font (#32): modules 141-142 (src/kernal/localefont.s).
 $(GEN)/sysfont_de.bin: tools/fonts/system9de.py tools/fonts/system9.py tools/mkfont.py
@@ -756,6 +758,13 @@ fonts: build/fonts/.done
 build/fonts/.done: tools/dev/mkgufonts.py tools/mkgeosfont.py $(FONTSRCS)
 	$(PYTHON) tools/dev/mkgufonts.py build/fonts
 	@touch $@
+
+# Texts by number (docs/design/LOCALISATION.md) in VICE: GetText, the
+# desktop's menus in English and German.
+test-lang: all
+	$(PYTHON) tests/lang/texts.py
+	$(PYTHON) tests/lang/menus.py en
+	$(PYTHON) tests/lang/menus.py de
 
 test-fonts: all
 	$(PYTHON) tests/fonts/mkgeosfont_test.py

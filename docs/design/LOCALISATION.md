@@ -76,7 +76,8 @@ way GeoUltra's own texts are stored changes (below).
 ## Decisions of 2026-12-23 (the user, interactive; they go before the ones above)
 
 - **German in 1.0, not 1.1:** all of the UI and gush's messages and help.
-  The German manual, Weblate and the packs stay in 1.1.
+  Weblate and the German manual too (the user, later that day: corrections
+  must be possible as soon as people see the German). The packs stay in 1.1.
 - **One kernal service** fetches a text by number, for all of GeoUltra's
   programs and the kernal's own dialogues (code in an overlay module; no
   copy per program).
@@ -126,8 +127,52 @@ way GeoUltra's own texts are stored changes (below).
   `guLang` (`$C0ED`) is the bank in use.
 - **First user:** the desktop's error box (errors.s); tests/lang/texts.py
   (both languages, a made-up pack, r0-r3 kept, the box on the screen).
+- **Texts by number in tables** (point 1 of the next section; built
+  2026-12-23, the desktop's menus the first): `PutString` takes `$D800` +
+  a number for an address (`TX_BASE`); `Numbered` (gettext.s, module 170)
+  fetches the text into `textLine`, 64 bytes under the I/O area. Fetched
+  into the module and copied by the CPU: the REU's DMA runs with I/O on
+  and would write to the SID there; the same goes for any buffer given
+  to GetText.
+- **A menu item's key:** `{right}` in a text puts what follows
+  right-aligned at the menu's edge, `{cbm}` is the C= sign, so the key is
+  part of the text and the code that placed the keys is gone.
+- **The desktop's menus** (desktop.s): `FitMenu` widens a menu to its
+  widest text, `MenuLefts` puts each under its title and widens the bar for longer ones
+  (to x 157 in German, 150 in English), submenus move along,
+  `Marks` writes the `* ` before a choice. The five titles have 97 pixels
+  together beside "geos" (`TOGETHER` in mktexts.py: the build stops above
+  it). tests/lang/menus.py compares every menu in both languages dot for
+  dot with the texts drawn from the font by the test (`make test-lang`).
 
-## The rest of the design (2026-12-23, second round; not built yet)
+## German words (checked 2026-12-23, at the user's request)
+
+Looked up in the German deskTop and geoWrite of GEOS 2.0, in GDOS64's
+GeoDesk, MegaPatch3 and TopDesk: which word they use, no texts taken over.
+
+| English | German | Used by |
+|---|---|---|
+| view (menu) | Anzeige | deskTop, GeoDesk |
+| view (list, icons, detailed) | Ansicht: Liste, Icons, Details | GeoDesk ("Icon-Modus", "Neue Ansicht") |
+| refresh | neu laden | GeoDesk |
+| select all | alle auswählen | GeoDesk |
+| validate | überprüfen | GeoDesk, TopDesk |
+| task | Task | GDOS64 |
+| root / (all drives) | Arbeitsplatz / | GeoDesk (its window of the drives) |
+| font | Zeichensatz | all |
+| save | speichern | all |
+| not enough | nicht genügend | GDOS64, MegaPatch3 |
+| is there already | ist bereits vorhanden | GDOS64, MegaPatch3 |
+| print jobs | Druckaufträge | GDOS64 |
+| folder; directory | Ordner; Verzeichnis | TopDesk; GeoDesk |
+| clipboard (menu) | Scrap | GEOS 2.0 ("Text Scrap", "Kein Scrap auf Diskette"); the user, 2026-12-23; "Zwischenablage" in running text |
+
+Our own choice, without a model there: Gehe (go; the user, 2026-12-23:
+"Gehe zu" is usual but takes the room of the print progress), Design (theme), Ruhezustand (hibernate), Favorit, GeoUltra-Ordner (home).
+Different on purpose: ausschneiden and einfügen; geoWrite of 1988 says
+"herausschneiden" and "einkleben", but for files today's words are clearer.
+
+## The rest of the design (2026-12-23, second round; of the points below 1 and 2 are built)
 
 The user's choices, interactive:
 - **First start in English**, no question and no key: German is chosen on
@@ -151,8 +196,8 @@ Worked out from these and from the code (technical, no choice of the user's):
    in the program is needed. Texts with `%1` still go through GetText,
    into the program's buffer.
    - Room: the check must be resident outside the I/O area, and that
-     segment (CODE) has 2 bytes free: about 10 more have to be won there.
-     The buffer (64 bytes) and the rest fit under the I/O area: 244 free,
+     segment (CODE) had 2 bytes free: LoadCharSet as loops made the room
+     (9 free now). The buffer is under the I/O area: 179 free there,
      120 kept for the letters.
    - To check when building: no text of the kernal's own may lie in
      `$D800-$DFFF`; text loops that do not use PutString (the desktop's
@@ -169,8 +214,13 @@ Worked out from these and from the code (technical, no choice of the user's):
    With the programs' character set on German (locale.s) they go into that
    font as well. (Checked: UseSystemFont always gives the built-in font;
    installed "system fonts" are for programs, so nothing else needs them.)
-   To build: letters per language in mktexts.py (now fixed to German's),
-   the glyphs in the table.
+   Built 2026-12-23, simpler than planned: no single glyphs in the table
+   but the whole system font with the letters added, once for each
+   character set of programs (`tools/fonts/letters.py`: a language's
+   letters and their shapes; German's are 803 and 812 bytes, the
+   room at SystemFont is 872). `LangFont` (gettext.s, module 170) copies it over
+   the resident font at the cold start; English changes nothing. It counts
+   only once the language can be chosen (point 4).
 3. **Buttons with words:** drawn from a text at run time (frame and bold
    text), not a picture per language: 1.7 KB of pictures go.
 4. **Keys in SETTINGS.INI**, `[system]`: `language=` (a name, "en" or "de",
@@ -214,8 +264,18 @@ moving the texts frees less room than hoped. Before a text moves:
   existing texts moved over program by program, each a commit with its
   regression (the error texts first, for #75).
 - **1.0 too (since 2026-12-23):** the German translation of the UI and
-  gush, in a beta before the release.
-- **1.1:** the German manual, Weblate linked, the pack format; then the other languages as packs.
+  gush, in a beta before the release; the German manuals; Weblate linked.
+- **1.1:** the pack format; then the other languages as packs.
+
+**Weblate, what it needs:** `lang/*.po` as they are (gettext PO, one file
+a language), `lang/geoultra.pot` as the template for new languages
+(`mktexts.py pot`, to be committed), and both in the main branch, so after
+Beta 5. The user makes the account and the project on Hosted Weblate (free
+for open source, on request) and links the repository; its corrections come
+as pull requests, checked by the build (`mktexts.py check`: widths,
+placeholders, letters) and merged by the user. Until then, and for those
+who prefer it: the issue form "Translation fix" and a pull request on the
+PO file (CONTRIBUTING.md section 11).
 
 ## Related
 

@@ -182,3 +182,25 @@ its firmware version, the GeoUltra build (commit or release), the
 applications and disk images involved (names only, never the images),
 the steps to reproduce, what you expected and what happened, and a
 screenshot where useful.
+
+## 11. Translations
+
+The translations are drafted with AI; corrections from people who speak
+the language are very welcome.
+
+- **The easy way:** an issue with the form "Translation fix": where the
+  text is, what it says, what it should say.
+- **As a pull request:** the program's texts are in `lang/<language>.po`
+  (German: `lang/de.po`), the format of gettext, which Poedit and other
+  editors read. Change only the `msgstr` lines. Keep `%1`, `%2` (the
+  program fills them in) and codes such as `{right}`, `{cbm}` and `{bold}`.
+  Then run
+
+      python3 tools/dev/mktexts.py check lang/texts.txt lang/de.po
+
+  It says which texts are missing, too wide for their place on the
+  screen, or use a letter the font lacks. The words chosen so far, and
+  why, are in [`LOCALISATION.md`](docs/design/LOCALISATION.md), "German
+  words"; the style is neutral, without "du" or "Sie".
+- **A new language:** open an issue first; it needs its letters drawn
+  (`tools/fonts/letters.py`) and a language pack.

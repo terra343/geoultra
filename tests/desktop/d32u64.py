@@ -171,8 +171,8 @@ def main():
         u.write(k["cur"], bytes([lst.index("Roma"), 0]))
         call(k["TaskOrMount"], s=25)                        # install: no room in the REU
         shot("noreu")
-        line = int.from_bytes(bytes(u.read(k["errLine"], 2)), "little")   # the error's line
-        check("the REU full: \"Not enough free REU for it.\"", line, k["ENoReu"])
+        line = bytes(u.read(k["textBuf"], 48)).partition(b"\0")[0]   # the error's line
+        check("the REU full: its error", line, b"Not enough free REU for it.")
         press(DLG_X + 17 * 8 + 20, DLG_Y + 72 + 8, 4)       # OK
     finally:
         put(BIG, None)

@@ -10,7 +10,8 @@
         .export LoadCharSet, UseSystemFont, GetCharWidth, GetRealSize
         .export PutChar, SmallPutChar, PutString, i_PutString, PutDecimal
         .export StringWidth, DeleteChar
-        .import SystemFont, GetScanLine, GraphicsString, OvlCall
+        .import SystemFont, GetScanLine, GraphicsString, OvlCall, Numbered
+        .include "texts.inc"            ; (TX_BASE)
 
         .segment "DATA"
 
@@ -47,39 +48,30 @@ decHi:  .byte >10000, >1000, >100, >10, >1
 
         .segment "CODE"                 ; (not under I/O: GEOS 2.0 allows it with I/O on)
 
-; LoadCharSet: r0 = font header. Destroys A, Y.
+; LoadCharSet: r0 = font header. Destroys A, Y. (Loops: GEOS keeps the
+; four values, then the two pointers, one after the other from
+; baselineOffset on.)
 LoadCharSet:
-        ldy #0
+        ldy #3                  ; baselineOffset, curSetWidth, curHeight
+@head:  lda (r0),y
+        sta baselineOffset,y
+        dey
+        bpl @head
+        ldy #4
+@ptr:   clc                     ; index table, bitstream = header + offset
         lda (r0),y
-        sta baselineOffset
-        iny
-        lda (r0),y
-        sta curSetWidth
-        iny
-        lda (r0),y
-        sta curSetWidth+1
-        iny
-        lda (r0),y
-        sta curHeight
-        iny
-        lda (r0),y              ; index table = header + offset
-        clc
         adc r0L
-        sta curIndexTable
+        sta baselineOffset,y
         iny
         lda (r0),y
         adc r0H
-        sta curIndexTable+1
+        sta baselineOffset,y
         iny
-        lda (r0),y              ; bitstream = header + offset
-        clc
-        adc r0L
-        sta cardDataPntr
-        iny
-        lda (r0),y
-        adc r0H
-        sta cardDataPntr+1
+        cpy #8
+        bne @ptr
         rts
+        .assert curSetWidth = baselineOffset + 1 && curHeight = baselineOffset + 3, error, "LoadCharSet"
+        .assert curIndexTable = baselineOffset + 4 && cardDataPntr = baselineOffset + 6, error, "LoadCharSet"
 
 ; UseSystemFont. Destroys A, X, Y, r0.
 UseSystemFont:
@@ -929,8 +921,16 @@ NextByte:
 
         .segment "CODE"                 ; (not under I/O: GEOS 2.0 allows it with I/O on)
 
-; PutString: r0 = string, r11 = x, r1H = y. Returns r0 at the NULL.
+; PutString: r0 = string, r11 = x, r1H = y. Returns r0 at the NULL. An
+; address in $D800-$DFFF is one of GeoUltra's texts by its number
+; (gettext.s Numbered: r0 = it, fetched), so menus and dialogues can
+; hold numbers; no program can have a string there, under the I/O area.
 PutString:
+        lda r0H
+        and #$F8
+        cmp #>TX_BASE
+        bne @loop
+        jsr Numbered
 @loop:  ldy #0
         lda (r0),y
         beq @end

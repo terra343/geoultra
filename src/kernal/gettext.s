@@ -14,16 +14,22 @@
         .include "hw.inc"
         .include "reumap.inc"
 
-        .import SysRAMOp, guLang
-        .export GetText
+        .include "texts.inc"
+
+        .import SysRAMOp, guLang, OvlCall, StringWidth
+        .import SystemFont, FONT_ROOM, UseSystemFont, nationality
+        .export GetText, Numbered
 
 TX_INDEX        = $20           ; the table: 2048 words, a text's offset
+TX_FONTS        = $14           ; two fonts: offset, length (English, German
+                                ; character set of programs)
 
         .segment "IOCODE"
 
 ; GetText: A/X = a text's number (low, high; below 2048), r0 = a buffer,
 ; r2L = its size (2-255): the text, zero-ended, cut when it is longer
-; than the buffer. In the language in use (guLang, its bank); a text it
+; than the buffer; not one in $D000-$DFFF (DMA writes to the I/O chips
+; there). In the language in use (guLang, its bank); a text it
 ; lacks in English; none at all: an empty one. The buffer's bytes after
 ; the text's zero are changed too. Keeps r0-r15; destroys A, X, Y.
 GetText:
@@ -95,3 +101,164 @@ Find:   sta r3L
 
 tAt:    .word 0
 tRegs:  .res 7                  ; the caller's r0, r1, r2, r3L
+TEXT_LINE       = 64
+textLine:                       ; the text PutString draws (Numbered)
+        .res TEXT_LINE
+pos:    .res 1                  ; its key's place (not in the overlay
+                                ; scratch: a module that draws a text by
+                                ; number may keep its own state there)
+
+; --- A text by its number, for PutString (module 170) ----------------------
+
+        .segment "KCODE"
+
+; Numbered: r0 = TX_BASE + a text's number: the text fetched, r0 = it. A
+; {right} in it (TX_RIGHT) becomes the GOTOX that puts what follows, a
+; menu item's key, right-aligned at the right margin (menu.s: the pixel
+; before the frame), KEY_ROOM pixels before it. Destroys A, X, Y, r2.
+Numbered:
+        jsr OvlCall
+        .byte 170, 0
+
+        .segment "OVL170"
+
+        jmp NumberedOv          ; entry 0
+        jmp LangFontOv          ; entry 3 (init.s, after locale.s)
+
+; LangFont (cold start): the system font with the letters of the language
+; in use (codes 129 and up) from its table over SystemFont, the one for
+; the programs' character set (nationality); nothing for a language that
+; needs none, or a font larger than its room (a pack). Destroys A, X, Y,
+; r0-r3; the system font in use.
+LangFontOv:
+        lda #<fetched           ; its place in the table and its length
+        sta r0L
+        lda #>fetched
+        sta r0H
+        lda nationality         ; (0 or 1)
+        asl a
+        asl a
+        adc #TX_FONTS
+        sta r1L
+        lda #0
+        sta r1H
+        sta r2H
+        lda #4
+        sta r2L
+        lda guLang
+        sta r3L
+        ldy #REU_FETCH
+        jsr SysRAMOp
+        lda fetched
+        ora fetched+1
+        beq @end
+        lda #<FONT_ROOM
+        cmp fetched+2
+        lda #>FONT_ROOM
+        sbc fetched+3
+        bcc @end
+        php                     ; under the I/O area: the DMA started by the
+        sei                     ; write to $FF00 with all RAM visible (as
+        lda CPU_PORT            ; locale.s FontDe)
+        pha
+        lda #RAM_IO
+        sta CPU_PORT
+        lda #<SystemFont
+        sta reuC64
+        lda #>SystemFont
+        sta reuC64+1
+        ldx #1
+@place: lda fetched,x
+        sta reuAddr,x
+        lda fetched+2,x
+        sta reuLen,x
+        dex
+        bpl @place
+        lda guLang
+        sta reuAddr+2
+        lda #0
+        sta reuCtrl
+        lda #REU_FETCH_FF00
+        sta reuCmd
+        lda #RAM_ALL
+        sta CPU_PORT
+        lda REU_TRIGGER
+        sta REU_TRIGGER
+        pla
+        sta CPU_PORT
+        plp
+@end:   jmp UseSystemFont
+
+KEY_ROOM        = 3
+
+NumberedOv:
+        lda r0H
+        and #7
+        tax
+        lda r0L
+        ldy #<fetched
+        sty r0L
+        ldy #>fetched
+        sty r0H
+        ldy #TEXT_LINE - 2      ; (room for GOTOX's two bytes)
+        sty r2L
+        jsr GetText
+        ldx #TEXT_LINE - 3      ; to textLine by the CPU: the REU's DMA
+@copy:  lda fetched,x           ; runs with I/O on (SysRAMOp) and would
+        sta textLine,x          ; write to the SID there
+        dex
+        bpl @copy
+        lda #<textLine
+        sta r0L
+        lda #>textLine
+        sta r0H
+        ldx #$FF
+@find:  inx
+        lda textLine,x
+        beq @end
+        cmp #TX_RIGHT
+        bne @find
+        txa
+        pha
+        sec                     ; the key: from the byte after it
+        adc r0L
+        sta r0L
+        bcc :+
+        inc r0H
+:       jsr StringWidth         ; (r2; module 132, this one back after it)
+        pla
+        sta pos
+        ldx #TEXT_LINE - 1      ; the key two bytes on
+@up:    lda textLine - 2,x
+        sta textLine,x
+        dex
+        txa
+        sec
+        sbc #2
+        cmp pos
+        bne @up
+        ldx pos
+        lda #GOTOX
+        sta textLine,x
+        lda rightMargin
+        sec
+        sbc #KEY_ROOM
+        tay
+        lda rightMargin+1
+        sbc #0
+        sta textLine + 2,x
+        tya
+        sec
+        sbc r2L
+        sta textLine + 1,x
+        lda textLine + 2,x
+        sbc r2H
+        sta textLine + 2,x
+        lda #<textLine
+        sta r0L
+        lda #>textLine
+        sta r0H
+@end:   rts
+
+fetched:                        ; (in the module: gone after a nested one)
+        .res TEXT_LINE - 2

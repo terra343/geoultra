@@ -23,7 +23,12 @@ Module context; the project rules are in the root CLAUDE.md. Design: `docs/desig
 | OV9 | fontact.s, home.s, pickup.s, prnult.s, desktop.s geos-menu parts |
 | OV10 | infobox.s (Info, Validate) |
 
-Free bytes (build/desktop/desktop.map, 2026-12-23; recheck after every build before adding code): core 28 (BSS ends $4FE3); OV1 19, OV2 228, OV3 170, OV4 0, OV5 139, OV6 129, OV7 1698, OV8 2, OV9 6, OV10 1159. A new routine usually means moving another one out; say so in the commit.
+Free bytes (build/desktop/desktop.map, 2026-12-23; recheck after every build before adding code): core 781 (BSS ends $4CF2); OV1 19, OV2 228, OV3 170, OV4 0, OV5 124, OV6 129, OV7 1698, OV8 2, OV9 6, OV10 1159. A new routine usually means moving another one out; say so in the commit.
+
+## Texts by number (docs/design/LOCALISATION.md)
+- The menus' texts are numbers in the tables (`TX_BASE + T_NAME`, lang/texts.txt), not strings; `Text` (errors.s) fetches one into `textBuf`, `TextR0` into a buffer at r0 (never one in $D000-$DFFF).
+- `FitMenu` widens a menu before it opens (`MenuR0`), `MenuLefts` (OV5, at the start) places the five and sets the bar's right edge; their right edges in the tables are the least.
+- `Marks` uses `themeItems` for the "* " texts: the theme menu fills it anew at every opening, only one of them is open.
 
 ## Overlay rules (ovlcore.inc, ovl.s)
 - An overlay may call the core and the stubs of its own overlay, never another overlay's stub: the return would land in other code. Core code that an overlay calls must not call an overlay either.

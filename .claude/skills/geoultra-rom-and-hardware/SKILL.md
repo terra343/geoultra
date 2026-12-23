@@ -13,6 +13,17 @@ description: GeoUltra's known cartridge, ROM and Ultimate-hardware pitfalls - Me
 - Rule: a DMA trigger at $FF00 must write back the byte it read.
 - Source: 7475801.
 
+## DMA to a buffer under the I/O area
+- Symptom: a text or buffer stays empty, no error; the sound or screen
+  chips get odd values.
+- Case: PutString's text by number was fetched into `textLine` at $D4xx:
+  every numbered menu item came out blank (2026-12-23, branch localisation).
+- Cause: SysRAMOp puts I/O on ($01 = $35) to reach the REU's registers; the
+  DMA then writes $D000-$DFFF to the chips, not to the RAM under them.
+- Rule: fetch to RAM outside $D000-$DFFF (or zero page, as `Find` does), then
+  copy with the CPU at $01 = $30.
+- Check: the address of every DMA target in the `.map` (IODATA, IOCODE).
+
 ## Megabyter banking and DMA from ROM
 - Rule: I/O visible in $01 before writing $DE00 (bank) or $DE02 ($02 = off).
   REU registers are I/O, so images over $D000 are fetched with `$01 = $30` and

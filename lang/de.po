@@ -9,7 +9,7 @@ msgstr ""
 #. error box, line 2
 msgctxt "ERR_NO_ROOM"
 msgid "Not enough room on the drive."
-msgstr "Nicht genug Platz auf dem Laufwerk."
+msgstr "Nicht genügend Platz im Laufwerk."
 
 #. error box, line 2
 msgctxt "ERR_DIR_FULL"
@@ -24,7 +24,7 @@ msgstr "Laufwerk ist schreibgeschützt."
 #. error box, line 2
 msgctxt "ERR_EXISTS"
 msgid "A file of that name is there."
-msgstr "Diese Datei gibt es schon."
+msgstr "Datei ist bereits vorhanden."
 
 #. error box, line 2
 msgctxt "ERR_NOT_EMPTY"
@@ -54,7 +54,7 @@ msgstr "Braucht ein leeres Laufwerk A-D."
 #. error box, line 2: a disk image
 msgctxt "ERR_NO_REU"
 msgid "Not enough free REU for it."
-msgstr "Nicht genug freie REU dafür."
+msgstr "Nicht genügend freie REU dafür."
 
 #. error box, line 2
 msgctxt "ERR_IN_IMAGE"
@@ -86,3 +86,268 @@ msgctxt "ERR_NUMBER"
 msgid "failed: error $%1"
 msgstr "fehlgeschlagen: Fehler $%1"
 
+
+#. menu bar
+msgctxt "MENU_FILE"
+msgid "file"
+msgstr "Datei"
+
+#. menu bar
+msgctxt "MENU_VIEW"
+msgid "view"
+msgstr "Anzeige"
+
+#. menu bar
+msgctxt "MENU_GO"
+msgid "go"
+msgstr "Gehe"
+
+#. menu bar
+msgctxt "MENU_CLIP"
+msgid "clipboard"
+msgstr "Scrap"
+
+#. geos > GeoUltra
+msgctxt "SYS_INFO"
+msgid "GeoUltra info"
+msgstr "GeoUltra-Info"
+
+#. geos > GeoUltra
+msgctxt "SYS_SETTINGS"
+msgid "settings"
+msgstr "Einstellungen"
+
+#. geos > GeoUltra: the shell's name
+msgctxt "SYS_GUSH"
+msgid "gush{right}{cbm}{bold}G{plain}"
+msgstr "gush{right}{cbm}{bold}G{plain}"
+
+#. geos > GeoUltra
+msgctxt "SYS_VALID"
+msgid "validate disk"
+msgstr "Diskette überprüfen"
+
+#. geos > GeoUltra
+msgctxt "SYS_QUEUE"
+msgid "print queue"
+msgstr "Druckaufträge"
+
+#. geos > GeoUltra
+msgctxt "SYS_HIB"
+msgid "hibernate now"
+msgstr "Ruhezustand"
+
+#. geos > GeoUltra: a USB stick
+msgctxt "SYS_REMOVE"
+msgid "remove stick"
+msgstr "Stick entfernen"
+
+#. geos > GeoUltra
+msgctxt "SYS_REBOOT"
+msgid "reboot"
+msgstr "Neustart"
+
+#. geos > GeoUltra: without the saved session
+msgctxt "SYS_FRESH"
+msgid "reboot fresh"
+msgstr "Neustart ohne Sitzung"
+
+#. geos > GeoUltra
+msgctxt "SYS_BASIC"
+msgid "BASIC"
+msgstr "BASIC"
+
+#. file menu
+msgctxt "FILE_OPEN"
+msgid "open{right}{cbm}{bold}O{plain}"
+msgstr "öffnen{right}{cbm}{bold}O{plain}"
+
+#. file menu
+msgctxt "FILE_TASK"
+msgid "open in new task{right}{cbm}{bold}W{plain}"
+msgstr "in neuem Task öffnen{right}{cbm}{bold}W{plain}"
+
+#. file menu
+msgctxt "FILE_INFO"
+msgid "info{right}{cbm}{bold}I{plain}"
+msgstr "Info{right}{cbm}{bold}I{plain}"
+
+#. file menu
+msgctxt "FILE_COPY"
+msgid "copy{right}{cbm}{bold}C{plain}"
+msgstr "kopieren{right}{cbm}{bold}C{plain}"
+
+#. file menu
+msgctxt "FILE_CUT"
+msgid "cut{right}{cbm}{bold}X{plain}"
+msgstr "ausschneiden{right}{cbm}{bold}X{plain}"
+
+#. file menu
+msgctxt "FILE_PASTE"
+msgid "paste{right}{cbm}{bold}V{plain}"
+msgstr "einfügen{right}{cbm}{bold}V{plain}"
+
+#. file menu: to the other pane
+msgctxt "FILE_COPYOTHER"
+msgid "copy to other{right}{cbm}{bold}T{plain}"
+msgstr "ins andere Fenster kopieren{right}{cbm}{bold}T{plain}"
+
+#. file menu: to the other pane
+msgctxt "FILE_MOVEOTHER"
+msgid "move to other{right}{cbm}{bold}M{plain}"
+msgstr "ins andere Fenster verschieben{right}{cbm}{bold}M{plain}"
+
+#. file menu; DEL: the key
+msgctxt "FILE_DELETE"
+msgid "delete{right}DEL"
+msgstr "löschen{right}DEL"
+
+#. file menu
+msgctxt "FILE_RENAME"
+msgid "rename{right}{cbm}{bold}R{plain}"
+msgstr "umbenennen{right}{cbm}{bold}R{plain}"
+
+#. file menu
+msgctxt "FILE_NEW"
+msgid "new folder{right}{cbm}{bold}N{plain}"
+msgstr "neuer Ordner{right}{cbm}{bold}N{plain}"
+
+#. file menu
+msgctxt "FILE_ALL"
+msgid "select all{right}{cbm}{bold}A{plain}"
+msgstr "alle auswählen{right}{cbm}{bold}A{plain}"
+
+#. file menu: added to the sidebar
+msgctxt "FILE_FAV"
+msgid "favourite{right}{cbm}{bold}F{plain}"
+msgstr "Favorit{right}{cbm}{bold}F{plain}"
+
+#. view menu
+msgctxt "VIEW_THEME"
+msgid "theme"
+msgstr "Design"
+
+#. view menu
+msgctxt "VIEW_VIEW"
+msgid "view"
+msgstr "Ansicht"
+
+#. view menu
+msgctxt "VIEW_CLOCK"
+msgid "clock"
+msgstr "Uhr"
+
+#. view menu
+msgctxt "VIEW_TOOLBAR"
+msgid "toolbar"
+msgstr "Symbolleiste"
+
+#. view menu
+msgctxt "VIEW_PANES"
+msgid "two panes{right}{cbm}{bold}P{plain}"
+msgstr "zwei Fenster{right}{cbm}{bold}P{plain}"
+
+#. view menu
+msgctxt "VIEW_REFRESH"
+msgid "refresh"
+msgstr "neu laden"
+
+#. view > view
+msgctxt "VIEWS_LIST"
+msgid "list"
+msgstr "Liste"
+
+#. view > view
+msgctxt "VIEWS_ICONS"
+msgid "icons"
+msgstr "Icons"
+
+#. view > view
+msgctxt "VIEWS_DETAILED"
+msgid "detailed"
+msgstr "Details"
+
+#. view > toolbar
+msgctxt "TOOLBAR_TWO"
+msgid "two lines"
+msgstr "zwei Zeilen"
+
+#. view > toolbar
+msgctxt "TOOLBAR_ONE"
+msgid "one line"
+msgstr "eine Zeile"
+
+#. view > toolbar
+msgctxt "TOOLBAR_OFF"
+msgid "off"
+msgstr "aus"
+
+#. view > clock
+msgctxt "CLOCK_24"
+msgid "24-hour"
+msgstr "24 Stunden"
+
+#. view > clock
+msgctxt "CLOCK_12"
+msgid "12-hour"
+msgstr "12 Stunden"
+
+#. view > clock
+msgctxt "CLOCK_OFF"
+msgid "off"
+msgstr "aus"
+
+#. go menu
+msgctxt "GO_BACK"
+msgid "back"
+msgstr "zurück"
+
+#. go menu
+msgctxt "GO_FORWARD"
+msgid "forward"
+msgstr "vorwärts"
+
+#. go menu: the folder above
+msgctxt "GO_UP"
+msgid "up"
+msgstr "aufwärts"
+
+#. go menu
+msgctxt "GO_ROOT"
+msgid "root /"
+msgstr "Arbeitsplatz /"
+
+#. go menu: GeoUltra's own folder
+msgctxt "GO_HOME"
+msgid "home"
+msgstr "GeoUltra-Ordner"
+
+#. go menu
+msgctxt "GO_FONTS"
+msgid "system fonts"
+msgstr "Systemzeichensätze"
+
+#. go menu: of the list
+msgctxt "GO_TOP"
+msgid "top"
+msgstr "Anfang"
+
+#. go menu: of the list
+msgctxt "GO_END"
+msgid "end"
+msgstr "Ende"
+
+#. clipboard menu
+msgctxt "CLIP_SHOW"
+msgid "show"
+msgstr "anzeigen"
+
+#. clipboard menu
+msgctxt "CLIP_SAVE"
+msgid "save as file"
+msgstr "als Datei speichern"
+
+#. clipboard menu
+msgctxt "CLIP_CLEAR"
+msgid "clear"
+msgstr "leeren"

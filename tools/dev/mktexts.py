@@ -15,7 +15,9 @@ A table (one REU bank at most; all numbers low byte first):
   $0005  the language ("de"), 8 bytes, zeros after it
   $000D  GeoUltra's version it was made for, 3 bytes
   $0010  its length, the sum of its bytes from $0020 on (words)
-  $0014  the extra letters (codes 129 and up): their offset, 0: none
+  $0014  the system font with the language's letters (codes 129 and up,
+         tools/fonts/letters.py): offset, length; offset 0: none needed
+  $0018  the same for programs' German character set (charset=de)
   $0020  2048 words: per number the text's offset, 0: not there
   $1020  the texts, each with a zero at its end
 """
@@ -24,13 +26,21 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-sys.path.insert(0, os.path.join(ROOT, "tools", "fonts"))
+sys.path[:0] = [os.path.join(ROOT, "tools", "fonts"), os.path.join(ROOT, "tools")]
+import letters  # noqa: E402
+import mkfont  # noqa: E402
 import system9  # noqa: E402
 
 NUMBERS, INDEX, TEXTS, LAYOUT = 2048, 0x20, 0x1020, 1
-CODES = {"bold": 24, "plain": 27, "cr": 13}             # (GEOS: BOLDON, PLAINTEXT)
-LETTERS = "\u00e4\u00f6\u00fc\u00df\u00c4\u00d6\u00dc"  # codes 129 and up
-LIKE = {"\u00e4": "a", "\u00f6": "o", "\u00fc": "u", "\u00df": "b", "\u00c4": "A", "\u00d6": "O", "\u00dc": "U"}
+BASE = 0xD800                                           # (gettext.s: a number as an address)
+RIGHT = 9                                               # {right}: the rest right-aligned (a menu's
+                                                        # key); GEOS's FORWARDSPACE, which draws nothing
+LANGUAGE = ""                                           # the letters of the language in use
+CODES = {"bold": 24, "plain": 27, "cr": 13, "right": RIGHT, "cbm": 128}     # (GEOS: BOLDON,
+                                                        # PLAINTEXT; 128: the C= sign)
+TOGETHER = {"MENU_": 97}         # texts side by side, by their names' start: their
+                                # pixels together (the menu bar: to x 157; the
+                                # print progress and the date are right of it)
 
 
 def fail(text):
@@ -77,6 +87,23 @@ def po(path):
     return out
 
 
+def code(letter, where):
+    """A letter's code: its place in its language's list (letters.py)."""
+    if letter not in LANGUAGE:
+        fail("%s: %r is not in this language's letters (tools/fonts/letters.py)" % (where, letter))
+    return letters.FIRST + LANGUAGE.index(letter)
+
+
+def language(path):
+    """The language of a PO file's name ("en": the English texts), its letters in use."""
+    global LANGUAGE
+    name = os.path.splitext(os.path.basename(path))[0]
+    if name not in letters.LETTERS:
+        fail("%s: no letters for %r in tools/fonts/letters.py" % (path, name))
+    LANGUAGE = letters.LETTERS[name]
+    return name
+
+
 def encode(text, where):
     out = bytearray()
     for part in re.split(r"(\{\w+\})", text):
@@ -86,8 +113,8 @@ def encode(text, where):
             out.append(CODES[part[1:-1]])
             continue
         for c in part:
-            if c in LETTERS:
-                out.append(129 + LETTERS.index(c))
+            if c in letters.SHAPES:
+                out.append(code(c, where))
             elif 32 <= ord(c) < 127:
                 out.append(ord(c))
             else:
@@ -101,14 +128,16 @@ def width(text):
     for part in re.split(r"(\{\w+\}|%\d)", text):
         if part.startswith("{"):
             bold = {"{bold}": 1, "{plain}": 0}.get(part, bold)
+            total += {"{cbm}": system9.WIDTHS[96] + bold, "{right}": 6}.get(part, 0)
         else:
             part = "DD" if re.fullmatch(r"%\d", part) else part
-            total += sum(system9.WIDTHS[ord(LIKE.get(c, c)) - 32] + bold for c in part)
+            total += sum((letters.SHAPES[c][0] if c in letters.SHAPES else system9.WIDTHS[ord(c) - 32]) + bold for c in part)
     return total
 
 
 def translated(texts, path):
     """texts in the language of path; (list, problems)."""
+    language(path)
     if path == "en":
         return [(num, name, room, text) for num, name, room, text, _ in texts], []
     table, out, bad = po(path), [], []
@@ -127,8 +156,23 @@ def translated(texts, path):
 def fits(texts, path):
     wide = ["%s: %d pixels, room for %d: %s" % (name, width(text), room, text)
             for _, name, room, text in texts if room and width(text) > room]
+    for start, room in TOGETHER.items():
+        got = [text for _, name, _, text in texts if name.startswith(start)]
+        if sum(map(width, got)) > room:
+            wide.append("%s*: %d pixels, room for %d: %s" % (start, sum(map(width, got)), room, " ".join(got)))
     if wide:
         fail("%s, too wide:\n  " % path + "\n  ".join(wide))
+
+
+def fonts(language):
+    """The system font with the language's letters, for English and for
+    German programs (none for a language without letters)."""
+    if not letters.LETTERS.get(language):               # (a made-up one in a test, too)
+        return []
+    out = [mkfont.build(letters.WithLetters(base, language)) for base in (letters.EN, letters.DE)]
+    if max(map(len, out)) > letters.FONT_ROOM:
+        fail("%s: its font takes %d bytes, room for %d" % (language, max(map(len, out)), letters.FONT_ROOM))
+    return out
 
 
 def table(texts, language, version):
@@ -139,12 +183,16 @@ def table(texts, language, version):
             at[data] = TEXTS + len(body)
             body += data
         index[2 * num:2 * num + 2] = at[data].to_bytes(2, "little")
+    places = b""
+    for font in fonts(language) or [b"", b""]:
+        places += (TEXTS + len(body) if font else 0).to_bytes(2, "little") + len(font).to_bytes(2, "little")
+        body += font
     size = TEXTS + len(body)
     if size > 0x10000:
         fail("%s: %d bytes, more than a bank" % (language, size))
     head = b"GUTX" + bytes([LAYOUT]) + language.encode().ljust(8, b"\0")
     head += bytes(int(v) for v in version.split(".")) + size.to_bytes(2, "little")
-    head += (sum(index + body) & 0xFFFF).to_bytes(2, "little")
+    head += (sum(index + body) & 0xFFFF).to_bytes(2, "little") + places
     return head.ljust(INDEX, b"\0") + index + body
 
 
@@ -155,14 +203,16 @@ def main(argv):
     if what == "inc":
         with open(argv[3], "w") as f:
             f.write("; Generated by tools/dev/mktexts.py from lang/texts.txt\n")
+            f.write("TX_BASE = $%04X          ; TX_BASE + T_NAME: a text as an address (PutString)\n" % BASE)
+            f.write("TX_RIGHT = %d\n" % RIGHT)
             f.writelines("T_%-20s = %d\n" % (name, num) for num, name, _, _, _ in texts)
     elif what == "table" and len(argv) == 6:
         got, bad = translated(texts, argv[3])
         fits(got, argv[3])
-        language = os.path.splitext(os.path.basename(argv[3]))[0]
-        data = table(got, language, argv[4])
+        name = language(argv[3])
+        data = table(got, name, argv[4])
         open(argv[5], "wb").write(data)
-        print("texts %s: %d of %d, %d bytes" % (language, len(got), len(texts), len(data)))
+        print("texts %s: %d of %d, %d bytes" % (name, len(got), len(texts), len(data)))
         for line in bad:
             print("  " + line)
     elif what == "pot":

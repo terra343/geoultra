@@ -142,8 +142,8 @@ def main():
         stub([0x4C, k["Open"] & 0xFF, k["Open"] >> 8], s=5)  # a double click's Open
         g.png("desktop-d27-chosen")
         check("opened: GU Commodore MPS is the printer", name_at(PRNT), "GU Commodore MPS")
-        check("and the note says so", (name_at(k["entryName"]), word("errLine") == k["EPrinter"]),
-              ("GU Commodore MPS", True))
+        check("and the note says so", (name_at(k["entryName"]), name_at(k["textBuf"], 48)),
+              ("GU Commodore MPS", "is the printer now."))
         left(*OK_XY, s=3)
     finally:
         g.stop()

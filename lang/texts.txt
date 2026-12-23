@@ -25,3 +25,62 @@
 14  ERR_PRINTER     170 "is the printer now."               ; no error: after the printer driver's name on line 1
 15  ERR_LONG        170 "Name or path too long for that."   ; error box, line 2
 16  ERR_NUMBER      170 "failed: error $%1"                 ; error box, line 2, after the file's name; %1 two hex digits
+
+# The desktop's menus (desktop.s). A menu is made as wide as its texts, so
+# no width here; the menu bar's titles (MENU_) together at most 97 pixels
+# (mktexts.py TOGETHER). {right}: what follows, the key, at the menu's right edge;
+# {cbm}: the C= sign. The keys are the same in every language. The three
+# of view > view, > toolbar and > clock: numbers in a row (Marks).
+20  MENU_FILE       -  "file" ; menu bar
+21  MENU_VIEW       -  "view" ; menu bar
+22  MENU_GO         -  "go" ; menu bar
+23  MENU_CLIP       -  "clipboard" ; menu bar
+24  SYS_INFO        -   "GeoUltra info" ; geos > GeoUltra
+25  SYS_SETTINGS    -   "settings" ; geos > GeoUltra
+26  SYS_GUSH        -   "gush{right}{cbm}{bold}G{plain}" ; geos > GeoUltra: the shell's name
+27  SYS_VALID       -   "validate disk" ; geos > GeoUltra
+28  SYS_QUEUE       -   "print queue" ; geos > GeoUltra
+29  SYS_HIB         -   "hibernate now" ; geos > GeoUltra
+30  SYS_REMOVE      -   "remove stick" ; geos > GeoUltra: a USB stick
+31  SYS_REBOOT      -   "reboot" ; geos > GeoUltra
+32  SYS_FRESH       -   "reboot fresh" ; geos > GeoUltra: without the saved session
+33  SYS_BASIC       -   "BASIC" ; geos > GeoUltra
+34  FILE_OPEN       -   "open{right}{cbm}{bold}O{plain}" ; file menu
+35  FILE_TASK       -   "open in new task{right}{cbm}{bold}W{plain}" ; file menu
+36  FILE_INFO       -   "info{right}{cbm}{bold}I{plain}" ; file menu
+37  FILE_COPY       -   "copy{right}{cbm}{bold}C{plain}" ; file menu
+38  FILE_CUT        -   "cut{right}{cbm}{bold}X{plain}" ; file menu
+39  FILE_PASTE      -   "paste{right}{cbm}{bold}V{plain}" ; file menu
+40  FILE_COPYOTHER  -   "copy to other{right}{cbm}{bold}T{plain}" ; file menu: to the other pane
+41  FILE_MOVEOTHER  -   "move to other{right}{cbm}{bold}M{plain}" ; file menu: to the other pane
+42  FILE_DELETE     -   "delete{right}DEL" ; file menu; DEL: the key
+43  FILE_RENAME     -   "rename{right}{cbm}{bold}R{plain}" ; file menu
+44  FILE_NEW        -   "new folder{right}{cbm}{bold}N{plain}" ; file menu
+45  FILE_ALL        -   "select all{right}{cbm}{bold}A{plain}" ; file menu
+46  FILE_FAV        -   "favourite{right}{cbm}{bold}F{plain}" ; file menu: added to the sidebar
+47  VIEW_THEME      -   "theme" ; view menu
+48  VIEW_VIEW       -   "view" ; view menu
+49  VIEW_CLOCK      -   "clock" ; view menu
+50  VIEW_TOOLBAR    -   "toolbar" ; view menu
+51  VIEW_PANES      -   "two panes{right}{cbm}{bold}P{plain}" ; view menu
+52  VIEW_REFRESH    -   "refresh" ; view menu
+53  VIEWS_LIST      -   "list" ; view > view
+54  VIEWS_ICONS     -   "icons" ; view > view
+55  VIEWS_DETAILED  -   "detailed" ; view > view
+56  TOOLBAR_TWO     -   "two lines" ; view > toolbar
+57  TOOLBAR_ONE     -   "one line" ; view > toolbar
+58  TOOLBAR_OFF     -   "off" ; view > toolbar
+59  CLOCK_24        -   "24-hour" ; view > clock
+60  CLOCK_12        -   "12-hour" ; view > clock
+61  CLOCK_OFF       -   "off" ; view > clock
+62  GO_BACK         -   "back" ; go menu
+63  GO_FORWARD      -   "forward" ; go menu
+64  GO_UP           -   "up" ; go menu: the folder above
+65  GO_ROOT         -   "root /" ; go menu
+66  GO_HOME         -   "home" ; go menu: GeoUltra's own folder
+67  GO_FONTS        -   "system fonts" ; go menu
+68  GO_TOP          -   "top" ; go menu: of the list
+69  GO_END          -   "end" ; go menu: of the list
+70  CLIP_SHOW       -   "show" ; clipboard menu
+71  CLIP_SAVE       -   "save as file" ; clipboard menu
+72  CLIP_CLEAR      -   "clear" ; clipboard menu

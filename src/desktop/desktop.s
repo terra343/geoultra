@@ -11,6 +11,8 @@
 
         .include "geos.inc"
         .include "desktop.inc"
+        .include "texts.inc"
+        .import Text, TextR0
 
         .import Boot
         .import MRemove, HomeNote
@@ -65,6 +67,10 @@ THEMES_MAX      = 10            ; theme files the menu lists (themefile.s and
                                 ; 2026-11-13)
 MENU_ITEMS      = 7             ; a menu table's first item (after its frame)
 
+        .segment "ZEROPAGE"
+
+mp:             .res 2          ; a menu table (FitMenu, MoveMenu, Marks)
+
         .segment "CODE"
 
 ; Start: the theme (the built-in default, or SETTINGS.INI's, side.s),
@@ -75,7 +81,7 @@ Start:  jsr OvlInit             ; (ovl.s: the overlays into the REU, while
         jsr BigInit             ; dirEntryBuf still holds our entry; the
                                 ; icon view's icons, tooldraw.s)
         jsr Boot                ; (overlay 5: vectors, variables, the
-                                ; menus' keys)
+                                ; menus' places)
         jsr Derive              ; the default theme (theme.s's record starts
                                 ; as GeoUltra's), then SETTINGS.INI's
         jsr SideLoad            ; favourites, recent documents, the theme
@@ -901,16 +907,17 @@ DiskName:
 ; Every submenu is a DYN_SUB_MENU: its routine paints the menu bar's
 ; colours under it (MenuNeutral) before GEOS draws it.
 
-; Shortcuts: each menu item's key (after its GOTOX) right-aligned at its
-; menu's right edge, by its measured width (system font). A key is shown
-; as Berkeley's programs show theirs: the C= sign (CBM_LOGO, the system
-; font's character 128) and the letter in bold (issue #29). Once, at
-; Start. Destroys A, X, Y, r0-r2.
-GEOS_R          = 99            ; the menus' right edges (their tables)
-FILE_R          = 163
-VIEW_R          = 129
+; A menu's text is a number (lang/texts.txt; TX_BASE + it, as PutString
+; takes it), so the tables below fit every language. An item's key, at
+; the menu's right edge, is part of its text ({right}; gettext.s Numbered):
+; the C= sign and the letter in bold, as Berkeley's programs show theirs
+; (issue #29).
+GEOS_R          = 99            ; the menus' right edges in their tables:
+FILE_R          = 163           ; the least, FitMenu makes a menu wider
+VIEW_R          = 129           ; for longer texts
 SYS_R           = GEOS_R + 92     ; geos > GeoUltra
-SC_MARGIN       = 4             ; the key's room before the frame
+SUB_BACK        = 19            ; a submenu's left before its menu's right
+KEY_GAP         = 6             ; between a text and its key
 ; FileMenu, ViewMenu, ClipMenu: r0 = their tables, the menu bar's
 ; colours under them. ViewMenu marks the theme in use with "*".
 FileMenu:
@@ -925,59 +932,191 @@ ClipMenu:
         ldx #>clipMenu
         bne MenuR0
 ViewMenu:
-        lda #<viewMenu          ; theme, view, clock: submenus
-        ldx #>viewMenu
+        lda #<viewMenu          ; theme, view, clock, toolbar: submenus,
+        ldx #>viewMenu          ; moved along with its right edge
+        jsr MenuR0
+        ldx #SUBS_N - 1
+@sub:   lda SubLo,x
+        sta mp
+        lda SubHi,x
+        sta mp+1
+        lda viewMenu + 4
+        sec
+        sbc #SUB_BACK
+        jsr MoveMenu
+        dex
+        bpl @sub
+        rts                     ; (r0: the view menu)
 MenuR0: sta r0L
         stx r0H
+        jsr FitMenu
         jmp MenuNeutral
+
+; MoveMenu: the menu table at mp to left x A, its right edge along.
+; Keeps X, r0.
+MoveMenu:
+        ldy #2
+        sec
+        sbc (mp),y
+        pha
+        jsr @add
+        pla
+        ldy #4
+@add:   clc
+        adc (mp),y
+        sta (mp),y
+        rts
+
+; FitMenu: the vertical menu table at r0 made as wide as its widest text
+; needs, never narrower than it is (x below 256). Keeps r0; destroys A,
+; X, Y, r2, mp, textBuf.
+FitMenu:
+        lda r0L
+        sta mp
+        pha
+        lda r0H
+        sta mp+1
+        pha
+        ldy #6
+        lda (mp),y
+        and #$1F
+        sta fitN
+        ldy #MENU_ITEMS
+@item:  sty fitY
+        lda (mp),y              ; its text: a string, or a number
+        sta r0L
+        iny
+        lda (mp),y
+        sta r0H
+        jsr ItemWidth
+        clc                     ; 4 pixels before it and 4 after
+        adc #8
+        ldy #2
+        adc (mp),y
+        bcs @next
+        ldy #4
+        cmp (mp),y
+        bcc @next
+        sta (mp),y
+@next:  lda fitY
+        clc
+        adc #5
+        tay
+        dec fitN
+        bne @item
+        pla
+        sta r0H
+        pla
+        sta r0L
+        rts
+
+; ItemWidth: A = the pixels of the menu text at r0 (a string or TX_BASE
+; + a number), with its key's gap. Destroys X, Y, r0, r2, textBuf.
+ItemWidth:
+        lda r0H
+        and #$F8
+        cmp #>TX_BASE
+        bne @string
+        lda r0H
+        and #7
+        tax
+        lda r0L
+        jsr Text                ; (r0: textBuf)
+@string:
+        jsr TextWidth
+        ldy #$FF
+@key:   iny
+        lda (r0),y
+        beq @plain
+        cmp #TX_RIGHT
+        bne @key
+        lda r2L                 ; (one more: the bold letter, not counted
+        clc                     ; by TextWidth)
+        adc #KEY_GAP + 1
+        rts
+@plain: lda r2L
+        rts
+
+SubLo:  .byte <themeMenu, <viewsMenu, <clockMenu, <toolbarMenu
+SubHi:  .byte >themeMenu, >viewsMenu, >clockMenu, >toolbarMenu
+SUBS_N  = * - SubHi
 
 ; ViewsMenu (view > view), ClockMenu (view > clock): "*" before the
 ; choice in use.
 ViewsMenu:
         ldy viewMode
-        lda #<viewsMenu
-        ldx #>viewsMenu
-        bne Marks
+        ldx #0
+        beq Marks
 ToolbarMenu:
         ldy tbMode
-        lda #<toolbarMenu
-        ldx #>toolbarMenu
+        ldx #1
         bne Marks
 ClockMenu:
         ldy clockMode
-        lda #<clockMenu
-        ldx #>clockMenu
-; Marks: the menu at A/X (three items): its items' first character "*"
-; for item Y, " " for the others; then r0 = it, the menu bar's colours
+        ldx #2
+; Marks: menu X of MarkLo (three items, their texts from MarkText on):
+; each text with "* " before it for item Y, "  " for the others, in
+; themeItems (the theme menu's names, made anew by ThemeMenu each time:
+; only one of these submenus is open); then r0 = the menu, its colours
 ; under it.
-Marks:  sta r0L
-        stx r0H
-        sty at
-        ldy #MENU_ITEMS         ; each item's text: its first word
+MARK_ROOM       = 2 * THEME_ITEM        ; a text's bytes there
+        .assert 3 * MARK_ROOM <= THEMES_MAX * THEME_ITEM, error, "Marks: themeItems"
+Marks:  sty at
+        lda MarkLo,x
+        sta mp
+        lda MarkHi,x
+        sta mp+1
+        lda MarkText,x
+        sta fitN
+        ldy #MENU_ITEMS
         ldx #0
-@item:  lda (r0),y
-        sta r1L
+@item:  lda MarkAt,x
+        sta (mp),y              ; the item's text: there
+        sta r0L
         iny
-        lda (r0),y
-        sta r1H
-        iny
-        iny                     ; (the type and the routine)
-        iny
-        iny
+        lda #>themeItems
+        sta r0H
+        sta (mp),y
         tya
+        pha
+        txa
         pha
         lda #' '
         cpx at
         bne :+
         lda #'*'
 :       ldy #0
-        sta (r1),y
+        sta (r0),y
+        iny
+        lda #' '
+        sta (r0),y
+        lda r0L                 ; (MarkAt: within a page)
+        clc
+        adc #2
+        sta r0L
+        lda fitN
+        inc fitN
+        ldx #0
+        ldy #MARK_ROOM - 2
+        jsr TextR0
         pla
+        tax
+        pla
+        clc
+        adc #4
         tay
         inx
         cpx #3
         bcc @item
-        jmp MenuNeutral         ; (r0: the menu)
+        lda mp
+        ldx mp+1
+        jmp MenuR0
+MarkLo:   .byte <viewsMenu, <toolbarMenu, <clockMenu
+MarkHi:   .byte >viewsMenu, >toolbarMenu, >clockMenu
+MarkText: .byte T_VIEWS_LIST, T_TOOLBAR_TWO, T_CLOCK_24
+        .assert T_VIEWS_DETAILED = T_VIEWS_LIST + 2 && T_TOOLBAR_OFF = T_TOOLBAR_TWO + 2 && T_CLOCK_OFF = T_CLOCK_24 + 2, error, "Marks: numbers in a row"
+        .assert >themeItems = >(themeItems + 3 * MARK_ROOM - 1), error, "Marks: themeItems within a page"
+MarkAt: .byte <themeItems, <themeItems + MARK_ROOM, <themeItems + 2 * MARK_ROOM
 
 ; RunDA (geos > an accessory; A = the item: 1 the first accessory): in
 ; GEOS's colours; the desktop drawn again when it ends.
@@ -1127,6 +1266,7 @@ SettingsName:   .byte "GU Settings", 0
 
         .segment "DATA"
 
+        .export mainMenu
 mainMenu:
         .byte 0, MENU_BOTTOM
         .word 0, 150
@@ -1134,16 +1274,16 @@ mainMenu:
         .word GeosText
         .byte DYN_SUB_MENU
         .word GeosMenu
-        .word FileText
+        .word TX_BASE + T_MENU_FILE
         .byte DYN_SUB_MENU
         .word FileMenu
-        .word ViewText
+        .word TX_BASE + T_MENU_VIEW
         .byte DYN_SUB_MENU
         .word ViewMenu
-        .word GoText
+        .word TX_BASE + T_MENU_GO
         .byte DYN_SUB_MENU
         .word GoMenu
-        .word ClipText
+        .word TX_BASE + T_MENU_CLIP
         .byte DYN_SUB_MENU
         .word ClipMenu
 
@@ -1165,34 +1305,34 @@ sysMenu:
         .byte MENU_BOTTOM, MENU_BOTTOM + SYS_N * 14
         .word GEOS_R - 4, SYS_R
         .byte VERTICAL | UN_CONSTRAINED | SYS_N
-        .word InfoText
+        .word TX_BASE + T_SYS_INFO
         .byte MENU_ACTION
         .word About
-        .word SettingsItem
+        .word TX_BASE + T_SYS_SETTINGS
         .byte MENU_ACTION
         .word Settings
-        .word GushItem
+        .word TX_BASE + T_SYS_GUSH
         .byte MENU_ACTION
         .word Gush
-        .word ValidItem
+        .word TX_BASE + T_SYS_VALID
         .byte MENU_ACTION
         .word Validate
-        .word QueueItem         ; (the print spooler, spool.s)
+        .word TX_BASE + T_SYS_QUEUE         ; (the print spooler, spool.s)
         .byte MENU_ACTION
         .word MQueue
-        .word HibItem
+        .word TX_BASE + T_SYS_HIB
         .byte MENU_ACTION
         .word MHibernate
-        .word RemoveItem
+        .word TX_BASE + T_SYS_REMOVE
         .byte MENU_ACTION
         .word MRemove
-        .word RebootItem
+        .word TX_BASE + T_SYS_REBOOT
         .byte MENU_ACTION
         .word MReboot
-        .word FreshItem
+        .word TX_BASE + T_SYS_FRESH
         .byte MENU_ACTION
         .word MFresh
-        .word BasicItem
+        .word TX_BASE + T_SYS_BASIC
         .byte MENU_ACTION
         .word MBasic
 
@@ -1200,43 +1340,43 @@ fileMenu:
         .byte MENU_BOTTOM, MENU_BOTTOM + 13 * 14
         .word 30, FILE_R
         .byte VERTICAL | UN_CONSTRAINED | 13
-        .word OpenItem
+        .word TX_BASE + T_FILE_OPEN
         .byte MENU_ACTION
         .word MOpen
-        .word TaskItem
+        .word TX_BASE + T_FILE_TASK
         .byte MENU_ACTION
         .word MOpenTask
-        .word InfoItem
+        .word TX_BASE + T_FILE_INFO
         .byte MENU_ACTION
         .word MInfo
-        .word CopyItem
+        .word TX_BASE + T_FILE_COPY
         .byte MENU_ACTION
         .word MCopy
-        .word CutItem
+        .word TX_BASE + T_FILE_CUT
         .byte MENU_ACTION
         .word MCut
-        .word PasteItem
+        .word TX_BASE + T_FILE_PASTE
         .byte MENU_ACTION
         .word MPaste
-        .word CopyOtherItem
+        .word TX_BASE + T_FILE_COPYOTHER
         .byte MENU_ACTION
         .word MCopyOther
-        .word MoveOtherItem
+        .word TX_BASE + T_FILE_MOVEOTHER
         .byte MENU_ACTION
         .word MMoveOther
-        .word DeleteItem
+        .word TX_BASE + T_FILE_DELETE
         .byte MENU_ACTION
         .word MDelete
-        .word RenameItem
+        .word TX_BASE + T_FILE_RENAME
         .byte MENU_ACTION
         .word MRename
-        .word NewItem
+        .word TX_BASE + T_FILE_NEW
         .byte MENU_ACTION
         .word MNew
-        .word AllItem
+        .word TX_BASE + T_FILE_ALL
         .byte MENU_ACTION
         .word MAll
-        .word FavItem
+        .word TX_BASE + T_FILE_FAV
         .byte MENU_ACTION
         .word MFav
 
@@ -1244,22 +1384,22 @@ viewMenu:
         .byte MENU_BOTTOM, MENU_BOTTOM + 6 * 14
         .word 58, VIEW_R
         .byte VERTICAL | UN_CONSTRAINED | 6
-        .word ThemeText
+        .word TX_BASE + T_VIEW_THEME
         .byte DYN_SUB_MENU
         .word ThemeMenu
-        .word ViewsText
+        .word TX_BASE + T_VIEW_VIEW
         .byte DYN_SUB_MENU
         .word ViewsMenu
-        .word ClockText
+        .word TX_BASE + T_VIEW_CLOCK
         .byte DYN_SUB_MENU
         .word ClockMenu
-        .word ToolbarText
+        .word TX_BASE + T_VIEW_TOOLBAR
         .byte DYN_SUB_MENU
         .word ToolbarMenu
-        .word PanesItem
+        .word TX_BASE + T_VIEW_PANES
         .byte MENU_ACTION
         .word TwoPanes
-        .word RefreshItem
+        .word TX_BASE + T_VIEW_REFRESH
         .byte MENU_ACTION
         .word Refresh
 
@@ -1277,13 +1417,13 @@ viewsMenu:
         .byte MENU_BOTTOM + 14, MENU_BOTTOM + 14 + 3 * 14
         .word 110, 179
         .byte VERTICAL | UN_CONSTRAINED | 3
-        .word ListItem
+        .word TX_BASE + T_VIEWS_LIST
         .byte MENU_ACTION
         .word View
-        .word IconsItem
+        .word TX_BASE + T_VIEWS_ICONS
         .byte MENU_ACTION
         .word View
-        .word DetailedItem
+        .word TX_BASE + T_VIEWS_DETAILED
         .byte MENU_ACTION
         .word View
 
@@ -1291,13 +1431,13 @@ clockMenu:
         .byte MENU_BOTTOM + 28, MENU_BOTTOM + 28 + 3 * 14
         .word 110, 179
         .byte VERTICAL | UN_CONSTRAINED | 3
-        .word Hour24Item
+        .word TX_BASE + T_CLOCK_24
         .byte MENU_ACTION
         .word Clock
-        .word Hour12Item
+        .word TX_BASE + T_CLOCK_12
         .byte MENU_ACTION
         .word Clock
-        .word OffItem
+        .word TX_BASE + T_CLOCK_OFF
         .byte MENU_ACTION
         .word Clock
 
@@ -1305,13 +1445,13 @@ toolbarMenu:
         .byte MENU_BOTTOM + 42, MENU_BOTTOM + 42 + 3 * 14
         .word 110, 179
         .byte VERTICAL | UN_CONSTRAINED | 3
-        .word TwoLineItem
+        .word TX_BASE + T_TOOLBAR_TWO
         .byte MENU_ACTION
         .word Toolbar
-        .word OneLineItem
+        .word TX_BASE + T_TOOLBAR_ONE
         .byte MENU_ACTION
         .word Toolbar
-        .word TbOffItem
+        .word TX_BASE + T_TOOLBAR_OFF
         .byte MENU_ACTION
         .word Toolbar
 
@@ -1319,28 +1459,28 @@ goMenu:
         .byte MENU_BOTTOM, MENU_BOTTOM + GO_N * 14
         .word 80, 159
         .byte VERTICAL | UN_CONSTRAINED | GO_N
-        .word GoBack
+        .word TX_BASE + T_GO_BACK
         .byte MENU_ACTION
         .word GoItem
-        .word GoFwd
+        .word TX_BASE + T_GO_FORWARD
         .byte MENU_ACTION
         .word GoItem
-        .word GoUp
+        .word TX_BASE + T_GO_UP
         .byte MENU_ACTION
         .word GoItem
-        .word GoRoot
+        .word TX_BASE + T_GO_ROOT
         .byte MENU_ACTION
         .word GoItem
-        .word GoHome
+        .word TX_BASE + T_GO_HOME
         .byte MENU_ACTION
         .word GoItem
-        .word GoFonts
+        .word TX_BASE + T_GO_FONTS
         .byte MENU_ACTION
         .word GoItem
-        .word GoTop
+        .word TX_BASE + T_GO_TOP
         .byte MENU_ACTION
         .word GoItem
-        .word GoEnd
+        .word TX_BASE + T_GO_END
         .byte MENU_ACTION
         .word GoItem
 
@@ -1348,108 +1488,19 @@ clipMenu:                               ; (was "disk", refresh only; the
         .byte MENU_BOTTOM, MENU_BOTTOM + 3 * 14 ; user, 2026-11-15: refresh
         .word 98, 165                   ; stays in view, the clipboard here)
         .byte VERTICAL | UN_CONSTRAINED | 3
-        .word ClipShowItem
+        .word TX_BASE + T_CLIP_SHOW
         .byte MENU_ACTION
         .word MClipShow
-        .word ClipSaveItem
+        .word TX_BASE + T_CLIP_SAVE
         .byte MENU_ACTION
         .word MClipSave
-        .word ClipClearItem
+        .word TX_BASE + T_CLIP_CLEAR
         .byte MENU_ACTION
         .word MClipClear
 
 
-; The menu items with a key: right-aligned at their menu's right edge
-; (Shortcuts; the user, 2026-11-13).
-ScItems:
-        .word GushItem
-        .word InfoItem
-        .word CopyOtherItem
-        .word MoveOtherItem
-        .word AllItem
-        .word OpenItem
-        .word TaskItem
-        .word CopyItem
-        .word CutItem
-        .word PasteItem
-        .word DeleteItem
-        .word RenameItem
-        .word NewItem
-        .word FavItem
-        .word PanesItem
-ScRight:
-        .byte SYS_R - SC_MARGIN         ; (gush: in geos > GeoUltra)
-        .byte FILE_R - SC_MARGIN
-        .byte FILE_R - SC_MARGIN
-        .byte FILE_R - SC_MARGIN
-        .byte FILE_R - SC_MARGIN
-        .byte FILE_R - SC_MARGIN
-        .byte FILE_R - SC_MARGIN
-        .byte FILE_R - SC_MARGIN
-        .byte FILE_R - SC_MARGIN
-        .byte FILE_R - SC_MARGIN
-        .byte FILE_R - SC_MARGIN
-        .byte FILE_R - SC_MARGIN
-        .byte FILE_R - SC_MARGIN
-        .byte FILE_R - SC_MARGIN
-        .byte VIEW_R - SC_MARGIN
-SC_N = (ScRight - ScItems) / 2
-
 GeosText:       .byte "geos", 0
-FileText:       .byte "file", 0
-ViewText:       .byte "view", 0
-ClipText:       .byte "clipboard", 0
-ClipShowItem:   .byte "show", 0
-ClipSaveItem:   .byte "save as file", 0
-ClipClearItem:  .byte "clear", 0
-GoText:         .byte "go", 0
-InfoText:       .byte "GeoUltra info", 0
 GeoUltraItem:   .byte "GeoUltra", 0
-HibItem:        .byte "hibernate now", 0
-RemoveItem:     .byte "remove stick", 0
-RebootItem:     .byte "reboot", 0
-FreshItem:      .byte "reboot fresh", 0
-BasicItem:      .byte "BASIC", 0
-GushItem:       .byte "gush", GOTOX, 0, 0, CBM_LOGO, BOLDON, "G", PLAINTEXT, 0
-ValidItem:      .byte "validate disk", 0
-SettingsItem:   .byte "settings", 0
-QueueItem:      .byte "print queue", 0
-InfoItem:       .byte "info", GOTOX, 0, 0, CBM_LOGO, BOLDON, "I", PLAINTEXT, 0
-CopyOtherItem:  .byte "copy to other", GOTOX, 0, 0, CBM_LOGO, BOLDON, "T", PLAINTEXT, 0
-MoveOtherItem:  .byte "move to other", GOTOX, 0, 0, CBM_LOGO, BOLDON, "M", PLAINTEXT, 0
-AllItem:        .byte "select all", GOTOX, 0, 0, CBM_LOGO, BOLDON, "A", PLAINTEXT, 0
-GoBack:         .byte "back", 0
-GoFwd:          .byte "forward", 0
-GoUp:           .byte "up", 0
-GoRoot:         .byte "root /", 0
-GoHome:         .byte "home", 0
-GoFonts:        .byte "system fonts", 0
-GoTop:          .byte "top", 0
-GoEnd:          .byte "end", 0
-OpenItem:       .byte "open", GOTOX, 0, 0, CBM_LOGO, BOLDON, "O", PLAINTEXT, 0
-TaskItem:       .byte "open in new task", GOTOX, 0, 0, CBM_LOGO, BOLDON, "W", PLAINTEXT, 0
-CopyItem:       .byte "copy", GOTOX, 0, 0, CBM_LOGO, BOLDON, "C", PLAINTEXT, 0
-CutItem:        .byte "cut", GOTOX, 0, 0, CBM_LOGO, BOLDON, "X", PLAINTEXT, 0
-PasteItem:      .byte "paste", GOTOX, 0, 0, CBM_LOGO, BOLDON, "V", PLAINTEXT, 0
-DeleteItem:     .byte "delete", GOTOX, 0, 0, "DEL", 0
-RenameItem:     .byte "rename", GOTOX, 0, 0, CBM_LOGO, BOLDON, "R", PLAINTEXT, 0
-NewItem:        .byte "new folder", GOTOX, 0, 0, CBM_LOGO, BOLDON, "N", PLAINTEXT, 0
-FavItem:        .byte "favourite", GOTOX, 0, 0, CBM_LOGO, BOLDON, "F", PLAINTEXT, 0
-ThemeText:      .byte "theme", 0
-ViewsText:      .byte "view", 0
-ClockText:      .byte "clock", 0
-ListItem:       .byte "  list", 0      ; (Marks: "*" at the first character)
-IconsItem:      .byte "  icons", 0
-DetailedItem:   .byte "  detailed", 0
-Hour24Item:     .byte "  24-hour", 0
-Hour12Item:     .byte "  12-hour", 0
-OffItem:        .byte "  off", 0
-ToolbarText:    .byte "toolbar", 0
-TwoLineItem:    .byte "  two lines", 0
-OneLineItem:    .byte "  one line", 0
-TbOffItem:      .byte "  off", 0          ; (its own: Marks writes into it)
-RefreshItem:    .byte "refresh", 0
-PanesItem:      .byte "two panes", GOTOX, 0, 0, CBM_LOGO, BOLDON, "P", PLAINTEXT, 0
 driveLine:      .byte "A", 0
 
 dropReq:        .byte 0         ; listin.s: a drop (DROP_*), done by DropDo
@@ -1495,7 +1546,9 @@ oldVer:         .res VER_MAX + 1 ; (note.s StartNote; the old version)
 dname:          .res 64         ; (also inifile.s SortSave's value)
 uInfo:          .res 16
 daNames:        .res DA_MAX * DA_NAME_LEN
-themeItems:     .res THEMES_MAX * THEME_ITEM
+fitN:           .res 1          ; FitMenu, MenuLefts, Marks: a count
+fitY:           .res 1          ; and a place
+themeItems:     .res THEMES_MAX * THEME_ITEM    ; (Marks too)
 
 ; --- Overlay 9: the geos menu's parts (the core is full) ---------------
 
@@ -1504,8 +1557,8 @@ themeItems:     .res THEMES_MAX * THEME_ITEM
 
 ; Ov_Boot (Start, once; overlay 5 beside BigInit: start-up only, and no
 ; other overlay called): the other pane's state, the clipboard empty,
-; FileEngine's vector, the system font, the menus' keys right-aligned
-; (Shortcuts), both screens written (the background holds what menus
+; FileEngine's vector, the system font, the menus under their titles
+; (MenuLefts), both screens written (the background holds what menus
 ; and accessories give back), Recover, and the vectors for presses,
 ; keys and the clock (only MainLoop calls them, after Start).
 Ov_Boot:
@@ -1524,7 +1577,7 @@ Ov_Boot:
         adc #0
         sta feVec+1
         jsr UseSystemFont
-        jsr Shortcuts
+        jsr MenuLefts
         lda #ST_WR_FORE | ST_WR_BACK
         sta dispBufferOn
         lda #<Recover           ; menus and dialogs give back what was
@@ -1545,47 +1598,47 @@ Ov_Boot:
         sta appMain+1
         rts
 
-; Shortcuts: each menu item with a key (ScItems) gets its GOTOX x so
-; the key ends at the menu's right edge (ScRight) less SC_MARGIN.
-Shortcuts:
-        ldx #SC_N - 1
-@item:  stx at
-        txa
-        asl a
-        tay
-        lda ScItems,y
-        sta r1L
-        lda ScItems+1,y
-        sta r1H
-        ldy #$FF                ; its GOTOX
-@find:  iny
-        lda (r1),y
-        cmp #GOTOX
-        bne @find
-        iny                     ; (Y: the x's low byte)
-        sty tmp
-        tya
-        clc
-        adc #2
-        adc r1L
-        sta r0L
-        lda r1H
-        adc #0
-        sta r0H
-        jsr TextWidth           ; (r2: the key's width)
-        ldx at
-        lda ScRight,x
-        clc                     ; (one more: the bold letter; TextWidth
-        sbc r2L                 ; skips BOLDON. "DEL" ends a pixel left)
-        ldy tmp
-        sta (r1),y
-        iny
+; MenuLefts: each menu under its title: its left x from the titles'
+; widths (a title has 4 pixels before it and 4 after), the bar as wide
+; as they are (spool.s Place keeps the print queue's indicator off it).
+MenuLefts:
         lda #0
-        sta (r1),y
-        dex
-        bpl @item
-        rts
-
+        sta fitY
+        tax
+@menu:  stx fitN
+        lda BarLo,x
+        sta mp
+        lda BarHi,x
+        sta mp+1
+        lda fitY
+        jsr MoveMenu
+        lda TitleLo,x
+        sta r0L
+        lda TitleHi,x
+        sta r0H
+        jsr ItemWidth
+        clc
+        adc #8
+        adc fitY
+        sta fitY
+        ldx fitN
+        inx
+        cpx #BAR_N
+        bcc @menu
+        lda fitY                ; the bar's frame: right of the last title,
+        cmp mainMenu + 4        ; never left of its place in the table
+        bcc :+
+        sta mainMenu + 4
+:       lda #<sysMenu           ; (geos > GeoUltra, no DYN_SUB_MENU: fitted
+        sta r0L                 ; here, once)
+        lda #>sysMenu
+        sta r0H
+        jmp FitMenu
+BarLo:  .byte <geosMenu, <fileMenu, <viewMenu, <goMenu, <clipMenu
+BarHi:  .byte >geosMenu, >fileMenu, >viewMenu, >goMenu, >clipMenu
+BAR_N   = * - BarHi
+TitleLo: .byte <GeosText, <(TX_BASE + T_MENU_FILE), <(TX_BASE + T_MENU_VIEW), <(TX_BASE + T_MENU_GO), <(TX_BASE + T_MENU_CLIP)
+TitleHi: .byte >GeosText, >(TX_BASE + T_MENU_FILE), >(TX_BASE + T_MENU_VIEW), >(TX_BASE + T_MENU_GO), >(TX_BASE + T_MENU_CLIP)
 
         .segment "OV9"
         .export Ov_GeosMenu, Ov_ThemeMenu, Ov_MHibernate, Ov_MReboot, Ov_MFresh, Ov_MBasic

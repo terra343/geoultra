@@ -203,7 +203,7 @@ ColdStart:                      ; $4E80: the boot ROM jumps here
         lda nationality         ; charset=de (read by DiskInit): the German
         beq :+                  ; keyboard (locale.s; #32)
         jsr LocaleGerman
-:
+:       jsr LangFont            ; the letters of GeoUltra's language
         jsr SerialFromDisk      ; the user's GEOS serial, when a boot disk is in
         jsr SaveJumpTab         ; the copy that StartAppl/EnterDeskTop restore
         cli
@@ -234,6 +234,9 @@ AutoStart:
 TaskInit:                       ; (task.s, module 98: the table anew)
         jsr OvlCall
         .byte 98, 6
+LangFont:                       ; (gettext.s, module 170)
+        jsr OvlCall
+        .byte 170, 3
 LocaleGerman:                   ; (locale.s, module 140: the German keyboard)
         jsr OvlCall
         .byte 140, 0
