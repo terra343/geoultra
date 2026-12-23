@@ -40,7 +40,8 @@ good; drive A's image had no fault afterwards. Found and fixed: #98
 longer since #86, lay where the kernal takes the screen behind a closed
 box; `psc64.py` checks it); the Companion's Find did not reach the SD
 card behind a full stick. `gush` on drive C still fails: `grow.dnp` was
-damaged before the fix, its blocks are gone.
+damaged before the fix, its blocks are gone. #98 and the noise were
+checked again by the user on the U64 with the fixed build: both work.
 
 **Branch dnp-resize (after Beta 4) hand tests** (recorded 2026-12-17;
 d61u64.py did size..., fit and a paste onto a full drive on the U64):
