@@ -880,7 +880,7 @@ Built on the merge of dnp-resize (overlay 10, its "disk >" items).
 
 ## Open bugs
 
-- **GU Folder garbled when opened from the desktop (2026-11-06, the
+- **Closed: GU Folder garbled when opened from the desktop (2026-11-06, the
   user's hand test on the U64). Cause found 2026-11-11, not the
   desktop:** drive A's test copy (`/USB0/GEOULTRA/test/GEOS64.D81`)
   held its own GU Folder (put there by `tests/gush/gu64.py`), and
@@ -892,10 +892,11 @@ Built on the merge of dnp-resize (overlay 10, its "disk >" items).
   (directory entry and BAM; the damaged image kept outside the
   repository); on the U64 the desktop's GU Folder from `/e` then
   showed correctly. In VICE the dialog was correct from the list and
-  the geos menu, with 1541 and 1581 drives A. What damaged the file is
-  not known: gush's `cp` and the desktop's paste (`/e/GU Folder` to
-  drive B, VICE) both write a correct 2-block chain; c1541's
-  `-geoswrite` too. Watch for it in later write tests.
+  the geos menu, with 1541 and 1581 drives A. **What damaged the file,
+  found 2026-12-23:** VICE's `c1541`, which writes only the first block
+  of a sequential GEOS file that follows a VLIR file in the same call;
+  gu64.py wrote gush and then GU Folder that way until 4b947b5. Not
+  GeoUltra; the test disks and `gwtool` now use a call for each file.
 - Fixed (036c457): after a desk accessory started from the list, the
   menu bar was gone (Redraw clears it; open.s calls ReDoMenu after it).
 
