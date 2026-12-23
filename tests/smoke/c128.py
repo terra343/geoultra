@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""c128.py - GeoUltra 128's boot ROM and test screen in VICE's x128
+"""c128.py - GeoUltra128's boot ROM and test screen in VICE's x128
 (docs/design/C128.md, "Groundwork before 1.0").
 
 VICE has neither the Ultimate's C128 cartridge nor its command interface,
@@ -40,7 +40,7 @@ RESULTS = 0x1C00
 CHECKS_ALL = 6
 NOT_THERE = 0xFF
 UCI_ID = 0xC9
-TITLE = "GeoUltra 128"
+TITLE = "GeoUltra128"
 
 failed = 0
 

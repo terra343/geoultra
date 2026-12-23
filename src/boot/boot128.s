@@ -1,4 +1,4 @@
-; GeoUltra 128 boot ROM: bank 0 of the Ultimate's C128 cartridge (CRT type
+; GeoUltra128 boot ROM: bank 0 of the Ultimate's C128 cartridge (CRT type
 ; 1, subtype 2: external function ROM, 32 KB banks at $8000-$FFFF).
 ;
 ; The C128's KERNAL finds "CBM" at $8007 with ID 1 and calls $8000 at every

@@ -436,7 +436,7 @@ build/boot128.bin: $(BOOT128OBJS) src/boot/boot128.cfg
 	$(LD65) -C src/boot/boot128.cfg -m build/boot128.map -Ln build/boot128.lbl -o $@ $(BOOT128OBJS)
 
 build/geoultra128.crt: build/boot128.bin tools/dev/mkcrt.py
-	$(PYTHON) tools/dev/mkcrt.py --c128 $@ "GEOULTRA 128" $< --pattern-at $(PATTERN128)
+	$(PYTHON) tools/dev/mkcrt.py --c128 $@ "GEOULTRA128" $< --pattern-at $(PATTERN128)
 
 # The kernal's sources assembled for the C128 (not linked: the port itself
 # comes after 1.0), so that MACHINE = 128 keeps assembling, and the list of

@@ -1145,7 +1145,7 @@ the user, 2026-12-16; the type was made for DM):
 Still to be seen working on the C128 with a U2+ (the checklist in
 docs/design/C128.md). Built since 2026-12-23: `build/geoultra128.crt`, so far
 a test screen; how the KERNAL finds and calls it, and in which MMU
-configuration (`$2A`), is in C128.md "Cartridge start". Size estimate for GeoUltra 128 (2026-12-16): the C64 cartridge
+configuration (`$2A`), is in C128.md "Cartridge start". Size estimate for GeoUltra128 (2026-12-16): the C64 cartridge
 holds about 370 KB (57 Megabyter banks of 8 KB), so 12 banks of 32 KB;
 with the 128's larger kernal and desktop about 16 banks (512 KB), at
 most 32 (1 MB, as on the C64). The ROM is only copied into the REU at a

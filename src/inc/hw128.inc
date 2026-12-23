@@ -1,4 +1,4 @@
-; C128 hardware used by GeoUltra 128, beside what it shares with the C64
+; C128 hardware used by GeoUltra128, beside what it shares with the C64
 ; (hw.inc: VIC-II, SID, CIAs, REU), which includes this with MACHINE = 128. Values from docs/design/C128.md
 ; "Cartridge start": the MMU as in Mapping the Commodore 128 and the C128
 ; Programmer's Reference Guide, the cartridge as in the Ultimate's

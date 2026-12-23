@@ -1,4 +1,4 @@
-; GeoUltra 128 test screen: what the start-up (boot128.s) found, on the
+; GeoUltra128 test screen: what the start-up (boot128.s) found, on the
 ; 40-column and the 80-column screen at once: the display key, the video
 ; standard, the VDC's version, the REU's size, the cartridge's banks, REU
 ; DMA from the cartridge ROM, the Ultimate's command interface. Runs from
@@ -134,7 +134,7 @@ Program:
         jsr FindVideo
         jsr ClearVic
         jsr VdcInit
-        Say ROW_TITLE, COL_LABEL, "GeoUltra 128"
+        Say ROW_TITLE, COL_LABEL, "GeoUltra128"
         Say ROW_VERSION, COL_LABEL, .sprintf("Cartridge test, version %d.%d.%d", VERSION_MAJOR, VERSION_MINOR, VERSION_PATCH)
         Say ROW_BUILT, COL_LABEL, .sprintf("Built %04d-%02d-%02d %02d:%02d", 2000 + BUILD_YEAR, BUILD_MONTH, BUILD_DAY, BUILD_HOUR, BUILD_MINUTE)
 
