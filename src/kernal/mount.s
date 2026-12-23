@@ -130,10 +130,12 @@ MountAll:
         jsr KeepDirty
         bcs @kept
         jsr ReadList
-        bcs @end
-        jsr ClearTable
+        php                     ; (no list: no drives, as after a power-on;
+        jsr ClearTable          ; the table of before a restart stayed, with
+        plp                     ; images that may have been replaced since)
+        bcs :+
         jsr ParseList
-        jsr StoreTable
+:       jsr StoreTable
 @end:   rts
 @none:  jsr OvlCall             ; no home folder (a fresh install) or no
         .byte 122, 6            ; Ultimate: Keep never runs, so the REU's
@@ -824,9 +826,19 @@ Nibble: jsr GetChar
         rts
 
 ; ReadList: the file into TEXT; textEnd past its end. C set on failure.
+; ReadText: the same for the file named at path; when it does not open,
+; the .TMP that a save cut short left of it (module 172, #94).
 ReadList:
         jsr ListName
 ReadText:
+        jsr ReadOnce
+        bcc :+
+        jsr OvlCall             ; (a tail call)
+        .byte 172, 0
+:       rts
+
+; ReadOnce: the file named at path itself, as ReadText.
+ReadOnce:
         lda #$01
         jsr OpenFile
         bne @fail
@@ -2173,7 +2185,115 @@ Read:   stx drive
         lda #0                          ; (Z set: read)
 @end:   rts
 
-first:  .byte 0
+first           = $9F70         ; (the slot's scratch: ReadSettings may
+                                ; call module 172, and this one's own
+                                ; bytes come back new)
+
+        .endscope
+
+; ======================================================================
+; A save of SETTINGS.INI or MOUNTS.INI that was cut short, at the cold
+; start (issue #94), called back into INIT as modules 121 and 166.
+
+        .segment "OVL172"
+        .scope Mod172
+
+        jmp TmpText                     ; entry 0 (ReadText)
+
+DOS_RENAME      = $0A
+
+; TmpText (ReadText: the file named at path, ".INI", did not open): the
+; file is written anew as .TMP, the old one deleted, the .TMP renamed
+; (enginemount.s OvIni, inifile.inc IniSave); stopped before the last
+; step, the whole new file is there as .TMP only. When the .INI is not
+; there (any other error: nothing is done), the .TMP into TEXT, textEnd
+; past its end, and renamed to its .INI; the firmware refuses that when
+; the .INI does exist, so it never takes a file's place. Not taken: an
+; empty .TMP, and a MOUNTS.TMP that does not end with a line's end, as
+; the one OvIni writes always does (a first list cut while it was
+; written: half a path, or ",tracks=1" of 16). C set: nothing read
+; (path then names the .TMP). Destroys A, X, Y, r0.
+TmpText:
+        lda statBuf                     ; not there: "FILE DOESN'T EXIST" from
+        cmp #'F'                        ; the firmware's file system ("FILE
+        bne @code                       ; EXISTS" is another), or "82", "83",
+        lda statBuf+5                   ; "88" (engineult.s, Statuses)
+        cmp #'D'
+        beq @tmp
+@no:    sec
+        rts
+@code:  cmp #'8'
+        bne @no
+        lda statBuf+1
+        cmp #'2'
+        beq @tmp
+        cmp #'3'
+        beq @tmp
+        cmp #'8'
+        bne @no
+@tmp:   ldx pathLen
+        ldy #2
+@ext:   lda TmpExt,y
+        sta path-1,x
+        dex
+        dey
+        bpl @ext
+        jsr ReadOnce
+        bcs @no
+        lda textEnd                     ; empty?
+        cmp #<TEXT
+        bne @some
+        lda textEnd+1
+        cmp #>TEXT
+        beq @no
+@some:  lda path
+        cmp #'M'
+        bne @take
+        lda textEnd                     ; MOUNTS.TMP: its last byte an LF
+        sec
+        sbc #1
+        sta r0L
+        lda textEnd+1
+        sbc #0
+        sta r0H
+        ldy #0
+        lda (r0),y
+        cmp #10
+        bne @no
+@take:  lda #DOS_RENAME                 ; the .TMP's name (PathCmdX with no
+        sta cmdBuf+1                    ; byte before it), a zero, the .INI's
+        lda #TARGET_DOS
+        sta cmdBuf
+        ldy #0
+@old:   lda path,y
+        sta cmdBuf+2,y
+        beq @new
+        iny
+        bne @old
+@new:   ldx #0                          ; (Y: the length; the new name after
+@ch:    lda path,x                      ; the zero, its extension put right)
+        sta cmdBuf+3,y
+        iny
+        inx
+        cpx pathLen
+        bne @ch
+        ldx #2
+@ini:   lda IniExt,x
+        sta cmdBuf+2,y
+        dey
+        dex
+        bpl @ini
+        lda pathLen
+        asl a
+        clc
+        adc #3
+        sta cmdLen
+        jsr Simple                      ; (an error ignored: the text is
+        clc                             ; read, the next start tries again)
+        rts
+
+TmpExt:         .byte "TMP"
+IniExt:         .byte "INI"
 
         .endscope
 

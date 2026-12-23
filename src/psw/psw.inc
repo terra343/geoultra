@@ -12,6 +12,7 @@ i_Rectangle     = $C19F
 i_FrameRectangle = $C1A2
 i_PutString     = $C1AE
 PutString       = $C148
+i_ImprintRectangle = $C253
 PutDecimal      = $C184
 DoDlgBox        = $C256
 EnterDeskTop    = $C22C
@@ -138,7 +139,8 @@ KW_LEN          = 8             ; each word's room (DATUM, SEITE: 5; a pack's up
 KWINIT_AT       = $7000         ; record 2 (kwinit.s), run once in FONTBUF (psw.cfg KWI)
 PICBUF          = $6000         ; a picture record (compacted): the background
 PIC_MAX         = $1B40         ; screen's place, unused (dialogs draw on the
-                                ; foreground only, dispBufferOn)
+                                ; foreground only, dispBufferOn; what is
+                                ; behind a box: psw.s Imprint first)
 FONTBUF         = $6000         ; a font image, while the prolog is written
 FONT_MAX        = $1B40         ; (the pictures come later: the same place)
 GEOSBUF         = $8100         ; GEOS's buffers the file engine uses as

@@ -486,7 +486,8 @@ word starting with `#` ends the line); `exit N` ends a script with
 status N (outside one: the desktop); variables shared with the caller;
 a redirection belongs to the level that made it (a script run with `>
 file` writes there to its end; a second output redirection inside it
-is refused); `HOME/gushrc` run at gush's start. Since 3.4 RUN/STOP held
+is refused); `HOME/gushrc` run at gush's start. A script that cannot be
+read to its end is not run, and gush says so (#96). Since 3.4 RUN/STOP held
 between statements ends a script or loop (flow.s `Stop`); not tested
 automatically (neither VICE's monitor nor the U64's interface can hold a
 key), so to try by hand. Tests g14.py, gu64.py (gushrc). **3.4 (2026-11-05)**:

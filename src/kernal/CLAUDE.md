@@ -21,20 +21,20 @@ Module context; the project rules are in the root CLAUDE.md. Before touching ove
 | writeback.s, busy.s, hibernate.s, hibresume.s, speed.s | write-back to images, hourglass, hibernation (modules 8-10, 115), turbo per application |
 | bypass.s, serials.s | serial number per application (optional, `BYPASS=0` leaves module 4 out), `[serials]`, licensed copies only |
 
-## Memory (`kernal64.cfg`, `build/kernal64.map` on 2026-12-18; recheck after every build)
-- Free bytes per memory area (area size minus the segment end): `$C000` KLO (RODATA, DATA, KSTATE, KCODE) 8; `$D000` KIO (IODATA, IOCODE, runs with `$01` = `$30`) 380; `$E000` KHI (CODE, to `$FE7F`) 2; `FE80` input driver 18; `$BF40` BFCODE 1; INIT (`$4E80-$5FFF`) 34; `$9000-$9C7F` driver area 1 (KEXT `$9A90-$9C7E`; DRVEXT full up to it).
+## Memory (`kernal64.cfg`, `build/kernal64.map` on 2026-12-23; recheck after every build)
+- Free bytes per memory area (area size minus the segment end): `$C000` KLO (RODATA, DATA, KSTATE, KCODE) 7; `$D000` KIO (IODATA, IOCODE, runs with `$01` = `$30`) 380; `$E000` KHI (CODE, to `$FE7F`) 1; `FE80` input driver 18; `$BF40` BFCODE 1; INIT (`$4E80-$5FFF`) 23; `$9000-$9C7F` driver area 1 (KEXT `$9A90-$9C7E`; DRVEXT full up to it).
 - The resident segments are nearly full. A new routine usually goes into an overlay module, or another resident one moves out; say so in the commit.
 - KCODE and CODE hold what interrupts, ToBASIC and the NMI may reach; the I/O area's code must not be called from the IRQ.
 - INIT is cold-start code run once from `$4E80`; applications overwrite it later. `$4000-$4E7F` holds mount.s buffers.
 - Zero page and `$8000-$88FF` follow the contract in the root CLAUDE.md.
 
 ## Overlay modules (overlay.s, engine.s header, ARCHITECTURE.md "Overlays")
-- Segments `OVL0` to `OVL169` (170 in `kernal64.cfg`; `OVL4` optional), each linked at the slot `$9D80`, size `OVL_SIZE` `$1F0` (496 bytes). Stored in the REU from `$020000` at a `$200` stride: modules 0-127 in bank 2, 128 and up in bank 3. `$FF` is no module.
+- Segments `OVL0` to `OVL172` (173 in `kernal64.cfg`; `OVL4` optional, 170 and 171 kept for another branch), each linked at the slot `$9D80`, size `OVL_SIZE` `$1F0` (496 bytes). Stored in the REU from `$020000` at a `$200` stride: modules 0-127 in bank 2, 128 and up in bank 3. `$FF` is no module.
 - `$9F70-$9FFF` is scratch for the running module and survives loads (write-back, hibernation, the engine's work area, engine.inc).
 - A routine has a resident stub: `jsr OvlCall` then `.byte module, entry` (entry = offset in the module's jump list, 3 per `jmp`). OvlCall loads the module (one DMA), calls it with A, X, Y and flags, loads the previous module back and returns to the stub's caller. Stubs must be their own `jsr`, never inline in the middle of a routine.
 - A module's own bytes are fetched anew after every nested overlay call: lasting variables live outside the module. No vector into the slot.
 - Full (0 bytes free) on 2026-12-18: modules 0, 9, 22, 24, 102, 141; 114 and 163 have 1; 90, 95, 109 and 168 have 2.
-- Numbers: 0 EnterDeskTop; 1-2 write-back; 8-10, 115 hibernation; 11 dialog; 12-14, 18-21, 117 folders; 15 drive E; 16 turbo; 22-85, 88-91, 164 file engine (22 is the dispatcher; the engine.s header lists them); 86 pointer; 87 drive letters; 92-93 auto-exec; 95-99 tasks; 101-104 scrap; 105-114, 120 spooler; 126-127 `[serials]`; 140-142 German charset; 149 palette; 150 docfold; 151 lend; 152-162 file box; 165 italic and outline; 166 HomeSwitch; 167 the refusal note; 168 FE_RESIZE; 169 drives moved together, task resync. Check the cfg comments for the rest.
+- Numbers: 0 EnterDeskTop; 1-2 write-back; 8-10, 115 hibernation; 11 dialog; 12-14, 18-21, 117 folders; 15 drive E; 16 turbo; 22-85, 88-91, 164 file engine (22 is the dispatcher; the engine.s header lists them); 86 pointer; 87 drive letters; 92-93 auto-exec; 95-99 tasks; 101-104 scrap; 105-114, 120 spooler; 126-127 `[serials]`; 140-142 German charset; 149 palette; 150 docfold; 151 lend; 152-162 file box; 165 italic and outline; 166 HomeSwitch; 167 the refusal note; 168 FE_RESIZE; 169 drives moved together, task resync; 172 a save of SETTINGS.INI or MOUNTS.INI cut short. Check the cfg comments for the rest.
 - Adding a module: a new `OVLn` segment and `KOVLn` area in `kernal64.cfg`, the next free number, a comment at both ends.
 
 ## Extension jump table and engine

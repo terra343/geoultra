@@ -22,7 +22,7 @@
         .import listL, iconCard, nameX, pathY, listTop, rowH, rows, bottom
         .import stY0, stY1, trackTop, trackBot, trackH, viewMode, MonthName
         .export ListRead, ListDraw, path, count
-        .export TaskPress, Status, taskRedraw
+        .export TaskPress, Status
         .export RowY, RowBox, ry
         .export entryInfo, entryName, cur, top, sel, IsSelected, Fetch
         .export Modifiers, mods, IsDotDot, row, RowEntry, path
@@ -1569,7 +1569,7 @@ TaskWords:
 
 ; TaskPress (desktop.s, Press): C clear when the press was on the tasks
 ; (the status line from taskX): the popup asked for (FE_TASK; it opens
-; at MainLoop's end), the status line drawn again after (taskRedraw).
+; at MainLoop's end), the status line drawn again after (guTaskBack).
 TaskPress:
         lda mouseYPos
         cmp #STATUS_Y
@@ -1583,7 +1583,7 @@ TaskPress:
         lda #FE_TASK            ; switch gives each task its own palette:
         jsr FileEngine          ; palette.s, issue #19)
         lda #$80                ; (only $80: ClockTick clears it with lsr)
-        sta taskRedraw
+        sta guTaskBack
         clc
         rts
 @no:    sec
@@ -2276,8 +2276,6 @@ PaneInit:
 
 taskX:          .word $FFFF     ; the tasks' left end ($FFFF: not shown)
 taskOn:         .byte 0         ; $FF: Status shows the tasks
-taskRedraw:     .byte 0         ; $80: the status line again at the next
-                                ; tick (back from the task popup)
 
 sortPending:    .byte 0         ; 1: read, not yet sorted (SortNow)
 tmpB:           .byte 0         ; HeadBold: the column

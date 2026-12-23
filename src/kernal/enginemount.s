@@ -580,8 +580,9 @@ Enter:  ldx mSlot
         lda #0
         sta r2H
         jsr SysOp
-        lda #0                  ; the dirty map: zeros, a page at a time
-        ldx #0
+        lda #0                  ; no drive's BAM in the working copy: the
+        sta natLoaded           ; image is another one, or has another size
+        ldx #0                  ; the dirty map: zeros, a page at a time
 @zero:  sta diskBlkBuf,x
         inx
         bne @zero

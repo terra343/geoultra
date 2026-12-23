@@ -95,3 +95,43 @@ mark it (an owner flag) before reuse.
 - The same sweep: a task arriving after a switch kept a drive that
   another task had unmounted (Resync skipped empty entries).
 - Source: twenty-seventh sweep, 2026-12-23.
+
+## One copy in the REU, its owner's mark in each task's RAM
+- Symptom: after a task switch a DNP drive counts another drive's free
+  blocks; a write marks blocks in the wrong map, PutDirHead puts the wrong
+  header and map on the disk (#95).
+- Cause: a switch swaps all 64 KB of RAM, not REU bank 1: natLoaded (whose
+  BAM is in the working copy) came back as it was, the copy did not.
+- Rule: a RAM variable that says what an REU area (or chip) holds is
+  worthless after a switch: clear it, or read the area again, in Resync
+  (enginecompact.s). What the program had in memory is bamDrive's, not
+  always curDrive's.
+- Check: for each REU area shared by tasks, which RAM variable describes
+  it, and who sets that in Resync? tests/engine/taskbam.py.
+
+## A test on "something is shown" that also stops its neighbours
+- Symptom: a file copied from drive E onto a DNP: its blocks free in the
+  target's map, the next file written over it (since Beta 1).
+- Cause: while E is shown (sysActive) the driver skipped the map's working
+  copy for every drive, meant only for E's own slot.
+- Rule: a global "mode" flag needs the drive it is about beside it
+  (sysSlot). A routine that writes what is in memory (PutDirHead) checks
+  whose it is: natLoaded, bamDrive (task.s OvCommit).
+- Check: tests/gush/g27.py, tests/engine/taskbam.py; after every test that
+  writes on a DNP, `problems(image)` of tests/drives/dnpmap.py.
+
+## A register the other path happened to set
+- Symptom: a DNP made smaller kept the old last track in its map.
+- Cause: SysRAMOp's command (Y) was only set on the way for "larger".
+- Rule: at a label that two paths reach, set every register the call
+  needs; test both paths by the result on the disk, not by the size shown.
+- Source: enginesize.s Resize, 2026-12-23; tests/desktop/d61u64.py.
+
+## The background screen used as a buffer
+- Symptom: noise where a box was, after it closes.
+- Cause: the kernal takes what is behind a box from $6000-$7F3F, whatever
+  dispBufferOn says; psw's prolog record lay there and grew (#86).
+- Rule: an application that uses that memory calls ImprintRectangle for the
+  screen before a box that follows such use (psw.s Imprint).
+- Check: a screenshot just after the box closed (tests/print/psc64.py).
+- Source: the user's retest, 2026-12-23.

@@ -16,13 +16,15 @@
         .export NextRecord, PreviousRecord, PointRecord, DeleteRecord
         .export InsertRecord, AppendRecord, ReadRecord, WriteRecord
         .import TaskFind, ReadFile, WriteFile, FreeChain, CopyDate
-        .export indexTS
+        .export indexTS, vlirDrive
 
 MAX_RECORDS     = 127
 
         .segment "DATA"
 
 indexTS:        .word 0         ; index block; track 0: no file open
+vlirDrive:      .byte 0         ; the file's drive (the program may make
+                                ; another one current: task.s, Commit)
 dirTS:          .word 0         ; directory block with the entry
 dirOffset:      .word 0         ; the entry in diskBlkBuf
 
@@ -50,6 +52,8 @@ OpenRecordFile:
         lda (r5),y
         cmp #VLIR
         bne Closed
+        lda curDrive
+        sta vlirDrive
         ldy #OFF_DE_TR_SC
         lda (r5),y
         sta indexTS

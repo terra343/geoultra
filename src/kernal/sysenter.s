@@ -17,7 +17,7 @@
         .import drvFlags, drvTracks, SysRAMOp, folderT, folderS
         .import sysActive, sysType, sysCurType, sysBase, sysFlags
         .import sysTracks, sysFolderT, sysFolderS, sysSlot
-        .import uTouch, OvlCall, sysShow
+        .import uTouch, OvlCall, sysShow, sysBam, bamDrive
 
 HEAD_SAVE       = $1800         ; curDirHead's copy in REU bank 1
 
@@ -35,12 +35,14 @@ HEAD_SAVE       = $1800         ; curDirHead's copy in REU bank 1
 
 ; Enter: the current slot shows drive E, a read-only native image of
 ; SYSDRV_TRACKS tracks at SYSDRV_BANK in its root folder, and curDirHead
-; holds E's root header. The slot's values and curDirHead are kept
-; (Leave). The driver keeps E's BAM out of the native working copy while
+; holds E's root header. The slot's values, curDirHead and the drive it
+; is from (bamDrive) are kept (Leave). The driver keeps E's BAM out of the native working copy while
 ; sysActive is set (reudrv.s, DirHead).
 Enter:  ldy #REU_STASH
         jsr HeadDma
-        jsr Slot
+        lda bamDrive            ; (GetDirHead below makes it this slot;
+        sta sysBam              ; another drive's header may be the one in
+        jsr Slot                ; memory, #95)
         lda #$80
         sta sysActive
         jmp GetDirHead          ; (E's root header to curDirHead)
@@ -84,6 +86,8 @@ Leave:  txa
         pha
         ldy #REU_FETCH
         jsr HeadDma
+        lda sysBam
+        sta bamDrive
         jsr SlotBack
         pla
         tax

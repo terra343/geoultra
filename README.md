@@ -19,14 +19,15 @@ undocumented internals may not work. The same holds for hardware:
 peripherals are supported on a best-effort basis, and the documentation
 lists what was tested.
 
-**Status: Beta 4a (version 0.9.3-beta4a)** (Ultimate 64 family). What is there:
+**Status: Beta 5 (version 0.9.4-beta5)** (Ultimate 64 family). What is there:
 
 - a clean-room kernal with all GEOS 2.0 jump table entries, booted from a
   cartridge file on the Ultimate; GEOS 2.0's deskTop, geoWrite 2.1 and
   geoPaint 2.0 run on it;
 - its own **desktop**: a file manager for the GEOS drives and the
   Ultimate's file system, two panes, drag and drop, icons, themes,
-  mounting disk images, going into images like folders;
+  mounting disk images, going into images like folders, resizing native
+  (DNP) images while it runs;
 - **tasks** (several programs at once, switched with C= + RUN/STOP),
   **hibernation** across a power cycle, one **clipboard** for all drives;
 - **printing** through a queue in the REU: its own Epson FX-80 and

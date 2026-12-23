@@ -10,7 +10,7 @@ This is a plan, not a promise: there are no dates, and the order can
 change. The details and the reasons behind each item are in the design
 record, [docs/design/DESIGN.md](design/DESIGN.md).
 
-## Fixed for the next release
+## Fixed in 0.9.4 Beta 5 (released 2026-12-23)
 
 - On an Ultimate the start no longer stops halfway (since Beta 4): the system fonts load again, the serial numbers from Settings are used, and no garbled "refused to run" box appears after switching off and on; the note behind that box is now checked as well (reported by Werner Weicht and Bruce Thomas; [#87](https://github.com/xahmol/geoultra/issues/87))
 - The drives mounted again from MOUNTS.INI after a power-off, and the auto-exec files on them run (the same cause as #87) ([#93](https://github.com/xahmol/geoultra/issues/93))
@@ -18,6 +18,7 @@ record, [docs/design/DESIGN.md](design/DESIGN.md).
 - DNP drives resized while GeoUltra runs, from the desktop and gush; a copy onto a full one asks to make it larger
 - A mount or resize no longer refused while the REU has room, when the free banks lie in gaps between drives ([#91](https://github.com/xahmol/geoultra/issues/91))
 - gush: `free` shows the drives' real share of the REU ([#88](https://github.com/xahmol/geoultra/issues/88)); `resize` says which sizes a DNP can have ([#90](https://github.com/xahmol/geoultra/issues/90))
+- PostScript: italic, outline and underlined text in bitmap fonts drawn as on the screen ([#86](https://github.com/xahmol/geoultra/issues/86))
 
 ## Fixed in 0.9.3 Beta 4a (released 2026-12-19)
 
@@ -133,13 +134,15 @@ First after Beta 3 (decided 2026-12-10), in this order: the speed at
 1 MHz for the Ultimate II+ ([#12](https://github.com/xahmol/geoultra/issues/12)),
 the REU's use reorganised (done in Beta 4), and
 resizing DNP images: from the desktop and gush, growing by itself when
-full, shrinking to what is used (done, in the next release). Then:
+full, shrinking to what is used (done in Beta 5). Then:
 
 
 - The Ultimate II+ and II+L on a C64: most of the work is done (the speed at 1 MHz, [#12](https://github.com/xahmol/geoultra/issues/12)); still to do: the start and the settings without the U64's turbo and palette, the cartridge and the REU as the II+ offers them, and tests on a real II+ and II+L
 - All of the Ultimate's devices from its root listing instead of a fixed list (usb0-usb2, sd): any device name in paths, the desktop's sidebar and gush showing what the Ultimate lists (also network links), the home folder searched in a fixed order (USB sticks, SD, then others; never Temp)
 - The technical reference and the developer guide completed: GeoUltra's extension calls and file engine functions, with examples
 - Pointers of your own: pointer files in GEOULTRA/POINTERS (text, also editable on a PC), chosen on Settings > Look > Pointer and read at the start; a PC tool that turns a PNG into one ([#43](https://github.com/xahmol/geoultra/issues/43))
+
+- GeoUltra Companion on the PC, first version: one program with a window for Windows, macOS and Linux; upgrading (a new version copied to the stick, the old one kept) and prints (the files in GEOULTRA/print fetched, GU PostScript's turned into PDFs without other software, opened, and deleted when you say so)
 
 After 1.0:
 
@@ -153,7 +156,10 @@ After 1.0:
 - Real drives on the serial bus (SD2IEC, 1541/1571/1581, CMD HD) beside the disk images ([#56](https://github.com/xahmol/geoultra/issues/56))
 - PostScript printing from geoPublish
 - Text and PostScript files that keep a GEOS header link (Wrong Is Write's output) copied to the Ultimate as plain files, and a way to make such a file plain on its drive
-- GeoUltra Companion on the PC: one program with a window for upgrading (a new version copied to the stick, the old one kept), prints (GEOULTRA/print fetched, PostScript to PDF, printed on the PC) and the PC tools (geoWrite, geoPaint, disk images, fonts); design in [COMPANION.md](design/COMPANION.md)
+- GeoUltra Companion on the PC, after its first version (below, before 1.0). In 1.1: PDFs of other PostScript files (geoLaser) with Ghostscript, when installed, and more to print from: geoWrite documents and geoPaint pictures without starting GEOS, and the pages of the Ultimate's virtual printer; then a file manager for disk images and the PC tools. geoPublish documents once their format is known well enough. Design in [COMPANION.md](design/COMPANION.md)
+- Extra programs as an image each on the stick (`GEOULTRA/apps`), listed on the desktop under Programs, with one place and one way for every program to keep its settings and files; GUlliver and GUru are the first. Design in [PROGRAMS.md](design/PROGRAMS.md)
+- The desktop's sidebar: sections that fold with a click on their heading (1.1)
+- For developers: the full technical documentation (1.1); an SDK for programs in assembler, with examples and guidance for AI agents (1.2); an extension for VS Code (1.3); later developing on the Ultimate 64 itself. C follows when the C library for it is ready
 - gush, ideas from Maurice Randall's geoShell (suggested by Bruce Thomas; ideas only, no code): with start=gush a program that ends returns to gush instead of the desktop; gushrc with a first-start part and a key that skips it at the start ([#81](https://github.com/xahmol/geoultra/issues/81))
 - gush: alias, function keys bound to commands, a one-key read for menu scripts ([#82](https://github.com/xahmol/geoultra/issues/82))
 - gush: a document's name starts its program with it; `info FILE` shows the GEOS header ([#83](https://github.com/xahmol/geoultra/issues/83))
@@ -162,14 +168,11 @@ After 1.0:
 - A new document on another drive or folder: the name box of a program's "Create" (geoWrite, geoPaint ...) with drive letters and a folder choice, as the file boxes have them ([#70](https://github.com/xahmol/geoultra/issues/70))
 - The mouse wheel: the Ultimate's "Mouse + Wheel" mode (MicroMys pulses on control port 1, firmware 3.15a) read by the 1351 driver; GeoUltra's own lists scroll with it, other programs perhaps through cursor keys ([#69](https://github.com/xahmol/geoultra/issues/69))
 - More programs tested: geoProgrammer 2.1 (assembler, linker, debugger), Wrong Is Write, programs built with Bo Zimmerman's geoModules, Bruce Thomas's GEOS games collection (104 games on five D81s), the Ultimate GEOS boot set's M64DBL (right button double-clicks)
-- Network programs, smallest first: fetching a file from a web address, a plain text editor for the Ultimate's files, a calendar desk accessory, a music desk accessory (Ultimate 64), GUlliver (Gopher first, later simple web sites such as FrogFind), a BBS terminal (PETSCII and ANSI; X-Modem behaviour from Bo Zimmerman's geoModules as a reference, read only)
+- Network programs, smallest first: fetching a file from a web address, a plain text editor for the Ultimate's files, a calendar desk accessory, a music desk accessory (Ultimate 64), GUlliver (Gopher first, later simple web sites such as FrogFind), GUru, a BBS terminal (PETSCII and ANSI; X-Modem behaviour from Bo Zimmerman's geoModules as a reference, read only)
 - Own colour sample pictures and a geoPublish sample document (the document format, as far as known: [GEOPUBLISH_FORMAT.md](reference/GEOPUBLISH_FORMAT.md))
 
 ## Being looked into
 
-- MOUNTS.INI and themes: a save cut short between two steps is not repaired at the next start, as SETTINGS.INI is ([#94](https://github.com/xahmol/geoultra/issues/94))
-- DNP drives: one copy of the block map shared by all tasks, to be checked whether a task can take another drive's ([#95](https://github.com/xahmol/geoultra/issues/95))
-- gush: a script read only in part is run without a message ([#96](https://github.com/xahmol/geoultra/issues/96))
 - BlackJack from DeskPack Plus: no cards drawn; it fails under Wheels as well, so it may stay a known issue ([#9](https://github.com/xahmol/geoultra/issues/9))
 - Two panes: the left pane can take up to 10 seconds to appear after a program ends; halved in Beta 4, to be measured again on the hardware ([#28](https://github.com/xahmol/geoultra/issues/28))
 - Tests: three VICE tests fail now and then in the long full run and pass on their own: the Settings time page ([#37](https://github.com/xahmol/geoultra/issues/37)) and GetString's comparison with GEOS 2.0 ([#38](https://github.com/xahmol/geoultra/issues/38)); gush's wc test stalled once ([#40](https://github.com/xahmol/geoultra/issues/40); it now waits for the prompt)

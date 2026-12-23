@@ -8,7 +8,7 @@
         .import ConPut, ConPuts, ConNewLine, ConClear, conCol
         .import FileEngine, Status, pwdBuf, startDrive, RunPrg, KeysSetting
         .import Parse, argc, argLo, argHi
-        .export Run, ArgR0, PutArg, Print, Say, Fail, FailPath, Decimal, num
+        .export Run, ArgR0, PutArg, Print, Say, Gush, Fail, FailPath, Decimal, num
         .import CmdCp, CmdMv, CmdRm, CmdMkdir, CmdRmdir, CmdCat, CmdMore, CmdDf
         .import CmdValidate
         .import StartProgram, CmdMount, CmdUmount, CmdResize, CmdMkimg, CmdFree

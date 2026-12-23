@@ -21,14 +21,14 @@
         .include "sysdrive.inc"
 
         .export DiskInit, saveFlag, WbCheck, WbTick, uciPresent, wbPending, wbDelay
-        .export drvTracks, drvFlags
+        .export drvTracks, drvFlags, bamDrive
         .import WriteBackNow, FreeNativeOvl, NativeOvl, NatBamOvl, NatSureOvl, Ovl1571
         .import ProtExecute, ProtStatus, InstNewDisk, SetGEOSDiskOvl, folderT, folderS
         .import Dir81, Patch81
         .export t1581
         .export DrvGetDirHead, DrvPutDirHead, CalcBlksFree, SetNextFree, ClearAndWrite
         .export geosId, FindBAMBit, FreeBlock, AllocateBlock, DrvReadBuff, DrvWriteBuff, ChkDkGEOS
-        .import natLoaded, sysActive
+        .import natLoaded, sysActive, sysSlot
         .import Trap, CopyFString, GetPtrCurDkNm, Ddiv, OvlCall
 
 FRST_FILE_ENTRY = 2
@@ -68,7 +68,8 @@ dir3Head        = $9C80         ; third BAM block (1581), end of the driver
         jmp ReadBlock           ; ReadLink: the whole block
 
 ; Per drive (index curDrive - 8); driveType and ramBase are the GEOS ones.
-drvTracks:      .res 4          ; native: track count
+drvTracks:      .res 4          ; native: track count (4 bytes before
+                                ; drvFlags: the desktop's taskback.s)
 drvFlags:       .res 4          ; mount table flags (F_DIRTY, F_READONLY)
 
 borderFlag:     .byte 0
@@ -690,10 +691,8 @@ Head:   ldy curDrive
         beq @next
         rts
 @last:  cpy #tNativeEnd - headTab ; native: the BAM's working copy too
-        bne @done               ; (r4 kept)
-        bit sysActive           ; (drive E shown: read-only, its BAM never
-        bmi @done               ; enters the working copy, which stays the
-        jmp NatBamOvl           ; drive's; sysenter.s)
+        bne @done               ; (r4 kept; not for drive E: NatBam)
+        jmp NatBamOvl
 @done:  ldx #0                  ; r4 = the last block read, as GEOS 2.0
         rts                     ; (curDirHead on a 1541, dir3Head on a 1581)
 @ptr:   lda #<curDirHead
@@ -1593,13 +1592,27 @@ natDir: .byte 0                 ; NatBam: $FF load, 0 save
 ; BAM in curDirHead: GetDirHead loads it (discarding changes not written),
 ; PutDirHead writes it to the image and marks those blocks for the
 ; write-back; a failed SaveFile therefore leaves the image's BAM as it
-; was. One copy, for the drive in natLoaded (GEOS 2.0 also has one
-; curDirHead).
+; was. One copy for all tasks, for the drive in natLoaded (GEOS 2.0 also
+; has one curDirHead). natLoaded is in RAM, so each task's snapshot has
+; its own: Resync (enginecompact.s) clears it when a task comes back (#95).
 NAT_WORK        = $A0           ; page in bank 1 ($A000-$BFFF)
 
 ; NatBam (GetDirHead / PutDirHead, after the header blocks; direction from
-; the block routine in DirOp): copy all BAM pages. X = 0.
-NatBam: lda DirOp+1
+; the block routine in DirOp): copy all BAM pages. X = 0. Not for drive E
+; or the fonts while shown (sysActive bit 7) in this drive's slot: they are
+; read-only, and the working copy stays the drive's it is. Every other
+; drive as always meanwhile: a file copied from E onto a DNP lost its
+; blocks in the target's BAM until 2026-12-23, and the next file was
+; written over it (tests/gush/g27.py).
+NatNone:                        ; (here for its branches' reach)
+        ldx #0
+        rts
+NatBam: bit sysActive
+        bpl @drive
+        lda curDrive
+        cmp sysSlot
+        beq NatNone
+@drive: lda DirOp+1
         cmp #<ReadBlock
         bne NatSave
         lda DirOp+2
@@ -1607,9 +1620,13 @@ NatBam: lda DirOp+1
         bne NatSave
 NatLoad:
         lda #$FF
-        .byte $2C
-NatSave:
+        bne NatCopy             ; (always)
+NatSave:                        ; another drive's map in the working copy:
+        lda natLoaded           ; nothing was allocated here since; never
+        cmp curDrive            ; written over this drive's
+        bne NatNone
         lda #0
+NatCopy:
         sta natDir              ; $FF: image -> working copy
         ldx curDrive
         lda drvTracks-8,x       ; pages = (tracks + 8) / 8
@@ -2124,7 +2141,8 @@ OvAddDirBlock:
         .endscope
 
 ; bamDrive: the drive whose BAM the last GetDirHead or PutDirHead left in
-; memory (curDirHead and on), 0 before the first (DirHead).
+; memory (curDirHead and on), 0 before the first (DirHead). Also for
+; Resync (enginecompact.s): the BAM to read again after a task switch.
         .segment "DRVEXT"
 bamDrive:       .byte 0
 

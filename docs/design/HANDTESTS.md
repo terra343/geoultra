@@ -15,6 +15,34 @@ The user's hand-test lists per release (moved out of DESIGN.md on 2026-12-09).
 
 ## For the user, at the computer
 
+**Beta 5 (0.9.4) hand tests** (the user, 2026-12-23, Ultimate 64-II; list
+`GeoUltra-handtests-2026-12-23.txt`, kept in the user's Downloads).
+Good: the start, settings, daily use (geoWrite, hibernate and resume),
+the menus. Found, and fixed the same day:
+- After a copy from drive E to a DNP drive and a change of its size,
+  files were damaged: the copy's blocks stayed free in the block map
+  (#97, since Beta 1), and "fit to files" left the old size in one byte.
+  The user's `geoultra-apps.dnp` had both; it was replaced by its sound
+  copy, the damaged one is kept as `geoultra-apps-damaged.dnp`.
+- A drive unmounted in one task stayed in the other task's sidebar and
+  windows; `turbo -s` alone gave an error. (Fixed.)
+- In the retest: geoWrite's "Error I:02" for a document in the main
+  folder with geoWrite in `Writing` (#98, a gap in #47's fix; fixed,
+  `d56.py root`).
+- "18 tracks" refused by resize: right, a drive cannot be smaller than
+  its files.
+- PostScript (#86): no test document at hand; two were made with gwgen
+  (`styles.d81`): the styles are right on both.
+Retest the same day (`GeoUltra-retest-beta5.txt`): the copy from drive E,
+validate, the sizes, two tasks, `turbo -s` and the Companion's typing are
+good; drive A's image had no fault afterwards. Found and fixed: #98
+(above); noise beside GU PostScript's progress box (its prolog record,
+longer since #86, lay where the kernal takes the screen behind a closed
+box; `psc64.py` checks it); the Companion's Find did not reach the SD
+card behind a full stick. `gush` on drive C still fails: `grow.dnp` was
+damaged before the fix, its blocks are gone. #98 and the noise were
+checked again by the user on the U64 with the fixed build: both work.
+
 **Branch dnp-resize (after Beta 4) hand tests** (recorded 2026-12-17;
 d61u64.py did size..., fit and a paste onto a full drive on the U64):
 1. The context menu's **other pane >** and **disk >**: each opens its box

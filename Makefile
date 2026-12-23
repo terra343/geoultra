@@ -302,7 +302,7 @@ $(GEN)/jumptab.s: src/kernal/jumptab.txt tools/dev/genjumptab.py $(KSRCS) $(INPS
 # start then reads its real-time clock).
 VERSION_MAJOR = 0
 VERSION_MINOR = 9
-VERSION_PATCH = 3
+VERSION_PATCH = 4
 VERDEFS = -D VERSION_MAJOR=$(VERSION_MAJOR) -D VERSION_MINOR=$(VERSION_MINOR) -D VERSION_PATCH=$(VERSION_PATCH)
 #
 # SOURCE_DATE_EPOCH=<seconds> fixes every date in the build (this stamp,
@@ -538,7 +538,7 @@ deploy: check-deploy release
 # "-crt": GitHub names its own source archive of every release
 # geoultra-<tag>.zip (and its folder geoultra-<tag>), so ours needs
 # another name or a browser saves one over the other (#31).
-RELEASE_TAG ?= beta4a
+RELEASE_TAG ?= beta5
 RELEASE_NAME = geoultra-$(VERSION_MAJOR).$(VERSION_MINOR).$(VERSION_PATCH)$(if $(RELEASE_TAG),-$(RELEASE_TAG))-crt
 release: build/geoultra64.crt build/geoultra64.cfg docs samples
 	rm -rf build/release && mkdir -p build/release/$(RELEASE_NAME)/samples
@@ -671,6 +671,7 @@ test-engine: all
 	$(PYTHON) tests/engine/validate.py
 	$(PYTHON) tests/engine/rdloads.py
 	$(PYTHON) tests/engine/compact.py
+	$(PYTHON) tests/engine/taskbam.py
 	$(PYTHON) tests/tools/resize.py
 
 # gush, the GeoUltra shell (tests/gush/g*.py, docs/design/GUSH.md): started from a
@@ -704,6 +705,7 @@ test-gush: all build/gush/docpeek.cvt
 	$(PYTHON) tests/gush/g24.py
 	$(PYTHON) tests/gush/g25.py
 	$(PYTHON) tests/gush/g26.py
+	$(PYTHON) tests/gush/g27.py
 
 # gush on the U64 (tests/gush/gu64.py): the Ultimate's file system, a desk
 # accessory; gush written onto drive A's test copy first.
@@ -760,6 +762,7 @@ test-keys: all
 	$(PYTHON) tests/kernal/keys.py
 	$(PYTHON) tests/kernal/keysde.py
 	$(PYTHON) tests/kernal/busy.py
+	$(PYTHON) tests/kernal/initmp.py
 
 # GeoUltra's printer drivers (docs/design/DESIGN.md "Printing"): PRINTER files
 # for drive E, assembled at $7900 (src/printer/printer.cfg; their own
@@ -869,10 +872,13 @@ test-desktop: all
 	$(PYTHON) tests/desktop/d28.py
 	$(PYTHON) tests/desktop/d30.py
 	$(PYTHON) tests/desktop/d56.py
+	$(PYTHON) tests/desktop/d56.py root
 	$(PYTHON) tests/desktop/d57.py
 	$(PYTHON) tests/desktop/d58.py
 	$(PYTHON) tests/desktop/d59.py
 	$(PYTHON) tests/desktop/d60.py
+	$(PYTHON) tests/desktop/d62.py
+	$(PYTHON) tests/desktop/d63.py
 	$(PYTHON) tests/desktop/d31.py
 	$(PYTHON) tests/desktop/d33.py
 	$(PYTHON) tests/desktop/d35.py

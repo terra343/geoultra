@@ -5,7 +5,7 @@ The changes in each release, newest first. Each release's notes on
 detail, the upgrade steps and the known problems. What is planned is in
 [ROADMAP.md](ROADMAP.md).
 
-## Next release (not yet released)
+## 0.9.4 Beta 5 (2026-12-23)
 
 - On an Ultimate the start no longer stops halfway (since Beta 4): the
   system fonts load again, the serial numbers from Settings are used,
@@ -24,11 +24,22 @@ detail, the upgrade steps and the known problems. What is planned is in
   ([#88](https://github.com/xahmol/geoultra/issues/88)); `resize` says
   which sizes a DNP can have
   ([#90](https://github.com/xahmol/geoultra/issues/90)).
-
+- gush: `turbo -s` without a step keeps the speed as it is now for the
+  next start; a script that could be read only in part is not run
+  ([#96](https://github.com/xahmol/geoultra/issues/96)).
+- MOUNTS.INI and the themes: a save that was cut short is finished at the
+  next start ([#94](https://github.com/xahmol/geoultra/issues/94)).
+- A restart without a MOUNTS.INI starts without drives, as a power-on does;
+  the drives of before the restart stayed mounted.
 - PostScript (GU PostScript on the C64 and `gwtool ps` on the PC):
   italic, outline and underlined text in bitmap fonts drawn as GEOS and
   GeoUltra's screen draw them, no longer plain; the files are smaller
   ([#86](https://github.com/xahmol/geoultra/issues/86)).
+
+- A document in a DNP drive's main folder opens when its program is in a
+  folder of that drive; geoWrite stopped with "Error I:02, swapping
+  geoWrite"
+  ([#98](https://github.com/xahmol/geoultra/issues/98)).
 
 **Settings**
 
@@ -37,6 +48,19 @@ detail, the upgrade steps and the known problems. What is planned is in
 
 **DNP drives**
 
+- A file copied from drive E (the desktop, gush's `cp`) onto a DNP drive
+  kept its blocks marked as free, so files written later could end up in
+  the same blocks (since Beta 1). Run validate on a DNP drive you copied
+  to from drive E, before you write anything else to it: it marks the
+  blocks as used again
+  ([#97](https://github.com/xahmol/geoultra/issues/97)).
+- A DNP drive made smaller kept its old size in one byte of its block
+  map, which other systems read (since Beta 1); validate puts it right.
+- After a switch between tasks each drive's own block map is used, and
+  an open document is written on its own drive
+  ([#95](https://github.com/xahmol/geoultra/issues/95)).
+- A new size reaches the file on the stick after a few seconds, no
+  longer only with the next change on the drive.
 - A DNP drive's size can be changed while GeoUltra runs: the desktop's
   context menu has **disk >** with validate, fit to files (as small as
   its files allow) and size... (a dialog with - and +); gush has
@@ -49,8 +73,15 @@ detail, the upgrade steps and the known problems. What is planned is in
 - A drive is no longer refused for want of room while the REU has enough
   free banks in gaps between drives: the drives are moved together first
   ([#91](https://github.com/xahmol/geoultra/issues/91)).
-- A drive unmounted in one task is gone in the other tasks too, and the
+- A drive unmounted in one task is gone in the other tasks too, their
+  desktops included, and the
   backup kept of an image is not made anew after a task switch.
+
+**Manuals**
+
+- Corrected: the room for the drives, the sort orders, where the number
+  of task slots is set, the tools manual's options in the PDF
+  (`--fonts` showed as a single dash).
 
 ## 0.9.3 Beta 4a (2026-12-19)
 
