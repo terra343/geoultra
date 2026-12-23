@@ -22,7 +22,7 @@ Module context. The project's conventions are in the root CLAUDE.md. Load the sk
 | prog.s, module.s | starting programs; external commands ("GCMD" modules) | CODE |
 | drives.s | `b:` drive switch, folder per drive (DRV_BANK) | CODE |
 | ovl.s | overlay loader (ovlcore.inc), the stubs | CODE, DATA |
-| files.s, tree.s, sys.s, hist.s | cp mv rm mkdir rmdir cat more df; cp -r, rm -r; mount umount mkimg free reboot; history file | OV1 |
+| files.s, tree.s, sys.s, hist.s | cp mv rm mkdir rmdir cat more df; cp -r, rm -r; mount umount resize mkimg free reboot; history file | OV1 |
 | sysset.s, test.s | turbo date ntp; test [ read true false | OV2 |
 | complete.s, valid.s | completion with the left-arrow key; validate | OV3 |
 | net.s | ifconfig, wget | OV4 |
@@ -30,10 +30,10 @@ Commands that live in `/e/bin` (wc, gufetch) are in `src/cmds/`, not here.
 
 ## Memory
 - `gush.cfg`: APP $0400-$4FFF (size $4C00); OV1-OV4 each at $5000, size $1000, files `%O.1`-`%O.4` (CVT by `tools/vlircvt.py`); HIGH $6000-$7F3F (size $1F40); ZP $80-$DF (`$E0-$EF` belong to external commands).
-- Free bytes from `build/gush/gush.map` on 2026-12-18 (area end minus segment end). Recheck after every change; do not trust these numbers.
-  - Core: CODE $33E2 + DATA $E3 + BSS $1460 end at $4D24, about 731 free.
-  - OV1 335, OV2 1688, OV3 2481, OV4 1006; HIGHBSS ends at $7B72, about 973 free.
-- OV1 is nearly full and the core is tight: new commands go to the overlay with room (OV3, OV2) unless they must be resident.
+- Free bytes from `build/gush/gush.map` on 2026-12-23 (area end minus segment end). Recheck after every change; do not trust these numbers.
+  - Core: CODE, DATA, BSS end at $4DD0, about 560 free.
+  - OV1 4, OV2 1688, OV3 2481, OV4 1006; HIGHBSS ends at $7B72, about 973 free.
+- OV1 is full and the core is tight: new commands go to the overlay with room (OV3, OV2) unless they must be resident.
 - Overlays: `OvlInit` reads each record once into REU bank `OVL_BANK` (7); a stub fetches the overlay when another one is in place. Overlay code may call the core and its own overlay's stubs, never another overlay's (the return would land in other code; `gtables.py` checks this). An overlay's DATA comes back as built with each fetch: scratch only. Without the records the stubs run `OvlFail` (the line fails, quietly).
 - REU banks of gush: 0 MoveData's scratch, 1 history and `b:` folders, 2 cp -r (`TREE_BANK`), 3 HIGH (`HIGH_BANK`, while a desk accessory runs), 4 scripts, 5 typed lines (`LINE_BANK`), 6 pipes, 7 overlays. A new bank use must be added to these comments in all files that name them.
 - HIGHBSS (the screen shadow, words, file texts, paths) sits in the background screen buffer, which gush does not draw on.

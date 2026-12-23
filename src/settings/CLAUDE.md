@@ -35,7 +35,7 @@ Module context. The project's conventions are in the root CLAUDE.md. Load the sk
 - `settings.cfg`: APP $0400-$4FFF (size $4C00), overlays OV1-OV8 each at $5000, size $1000.
 - Free bytes from `build/settings/settings.map` on 2026-12-18. Recheck after every change; do not trust these numbers.
   - Core: CODE $1B62 + DATA $028C + BSS $2928 end at $4B15, so about 1258 bytes are free.
-  - OV1 1300, OV2 531, OV3 2077, OV4 842, OV5 190, OV6 1730, OV7 489, OV8 2395.
+  - OV1 1300, OV2 507, OV3 2077, OV4 842, OV5 190, OV6 1730, OV7 489, OV8 2395.
 - The core and OV5 are nearly full. This is why theme parsing lives in chrome.s, and why the folder browser buffers are in the core.
 - Zero page $80-$9F is the module's own (ZEROPAGE segment).
 - Overlay code is only in place while its page is shown. A table handed to choice.s or widgets.s is read while that overlay is loaded.

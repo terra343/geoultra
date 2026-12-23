@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """GeoUltra's desktop in VICE: validate disk (issue #11; src/desktop/
-ctxmenu.s Ov_Validate, overlay 7; FE_VALIDATE in the kernal). Drive C: a
+infobox.s Ov_Validate, overlay 10; FE_VALIDATE in the kernal). Drive C: a
 GEOS D64 whose BAM has a free block marked used; D: the same disk with
 a file's link outside the disk. Checks, the dialog's lines read from
 memory:

@@ -488,8 +488,7 @@ Slot:   lda row
 @no:    sec
         rts
 
-; Regs: r0-r3L for the entry's icon in the REU (CACHE_BANK, $A000 +
-; number * 64) <-> icon.
+; Regs: r0-r3L for the entry's icon in the REU (CACHE_BANK, $B000 + number * 64) <-> icon.
 Regs:   lda #<icon
         sta r0L
         lda #>icon

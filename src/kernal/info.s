@@ -9,7 +9,7 @@
         .export Trap, sysFlgCopy, BootGEOS, basicBuf, guMouse2, ptrColour
         .export progColours, guClockFresh, guPrnFast, guHibOld, guSafe
         .export nationality             ; (mount.s: charset=de, #32)
-        .export guNoHome, guLang
+        .export guNoHome, guLang, driveLimit
         .import GetText
 
         .segment "INFO"
@@ -50,7 +50,9 @@ guDrvFlags:     .word drvFlags          ; $C0E7: drives A-D's flags (drvflags.in
 guNoHome:       .byte 0                 ; $C0E9: 1 when a device was there but no
                                         ; GEOULTRA folder (mount.s FindHome): the
                                         ; desktop asks to make one (note.s)
-                .res $C0EB - *, 0       ; ($C0EA: driveLimit, #88)
+driveLimit:     .byte REU_LEGACY + 1    ; $C0EA: a drive's REU banks end below
+                                        ; this - 1 (spool.s Init: legacyFirst
+                                        ; + 1, reu=); gush's free reads it
 guText:         .word GetText           ; $C0EB: a text by its number (gettext.s)
 guLang:         .byte REU_TEXTS         ; $C0ED: the bank of the language's texts
                 .res $C0F1 - *, 0

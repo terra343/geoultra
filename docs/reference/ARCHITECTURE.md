@@ -932,6 +932,10 @@ the stack resident, before the overlay call) and `CRC`.
 | 163 | a listed program's load: its century patch, its drive switch pointed at all drives (Berkeley's and Werner Weicht's programs) | y2k.s |
 | 164 | `FE_RMDIR`, `FE_RMHIDDEN` on the Ultimate: a folder's hidden entries found (FILE_STAT on "*") and deleted (issue #53) | engineult.s |
 | 165 | italic and outline text: each styled row built and drawn through DrawRow (issue #52) | text.s |
+| 166 | `home=` another device: its folder | mount.s |
+| 167 | the refusal note with its check byte, and its query (#87) | serials.s |
+| 168 | `FE_RESIZE`: a DNP drive at another size | engineresize.s |
+| 169 | the drives' banks moved together; a task's drives after a switch (#91) | enginecompact.s |
 
 The scratch `$9F70-$9FFF` after the slot is shared by write-back and
 hibernation (from MainLoop) and the file engine (its work area during a

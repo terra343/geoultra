@@ -398,6 +398,8 @@ WriteDrive2:
         sta mapIdx
         sta mapIdx+1
         sta wrFailed
+        jsr StoreFlags          ; (F_BACKUP, F_WBFAIL into the mount table
+                                ; too: a task switched to takes them there)
         ldx slot                ; a resized drive (its file opened anew):
         lda drvFlags,x          ; the whole image as one run, so file
         and #F_RESIZED          ; length and BAM agree

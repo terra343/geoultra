@@ -542,8 +542,9 @@ When a copy, a move or a paste finds a DNP drive full, it asks "Drive D
 is full. Make it 16 tracks larger?": Yes makes it 16 tracks (1 MB)
 larger and copies the file then (asked again if it still does not fit),
 No leaves it out with "disk full". gush's `cp` and `mv` ask the same:
-"add 16 tracks to the full drive /d? (y/n/a)" (`-f`: yes without
-asking). Nothing of the file is written before the room is there.
+"add 16 tracks to the full drive /d? (y/n/a)" (`-f`, or an "a" before: the first time without
+asking; a drive that fills up again is asked about). The drive gush runs
+from is not made larger. Nothing of the file is written before the room is there.
 
 ## The menus
 
@@ -1470,7 +1471,7 @@ only install from a 1541 or 1571 disk, as on GEOS 2.0.
   GeoUltra drive (see "BASIC programs").
 - Folders with more than 384 entries are shown in the order on disk; a
   folder holds at most 2048 entries in the list. The icon view keeps
-  the first 376 entries' icons in the REU.
+  the first 312 entries' icons in the REU.
 - `wget` speaks plain HTTP only (no HTTPS, no redirects).
 - The REU holds about 7.3 MB of disk images for all mounted drives
   together with the default area for programs (117 banks of 64 KB;

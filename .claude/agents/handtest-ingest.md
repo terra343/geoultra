@@ -3,6 +3,7 @@ name: handtest-ingest
 description: Reads the user's filled-in GeoUltra hand-test txt and returns a results table matched to issues, plus a draft for docs/design/HANDTESTS.md. Read-only apart from the draft file.
 tools: Read, Grep, Glob, Bash, Write
 model: sonnet
+effort: low
 ---
 
 You turn the user's hand-test results into a table and a draft record.

@@ -200,7 +200,7 @@ all of `src/` and `tools/`. Checklist for this code:
   the routine so a change can be checked.
 Findings are fixed in their own commits; the sweep is logged in
 docs/design/SWEEPS.md (date, scope, findings, what was fixed,
-what stays open). Last sweep: 2026-12-18 (twenty-fifth, the first by the code-sweep agent, scoped to the fixes after Beta 4); next at the end of the
+what stays open). Last sweep: 2026-12-23 (twenty-seventh, before Beta 5); next at the end of the
 current phase step, or after about ten feature commits.
 
 ## Agents, skills and models (user, 2026-12-18)
@@ -208,6 +208,9 @@ current phase step, or after about ten feature commits.
 Recurring heavy work runs in sub-agents (`.claude/agents/`), so the main
 conversation stays small; they report, they never commit, push, post,
 deploy or use the U64, and their findings are verified here first.
+One exception (user, 2026-12-23): moving texts to the REU tables, a
+program at a time, may be done by an agent in its own worktree, once the
+first program is the model; reviewed, tested and committed here.
 - `regression` (smallest tier): `make regression` in its own worktree; only the
   table and FAIL lines come back. Use it instead of running the suites
   here.
@@ -228,6 +231,12 @@ Sonnet 5.6, strong default Opus 5.6 (medium effort; low for tasks that
 are quick to check), top Fable 5.2 (also for long unattended runs). The
 agents' `model:` lines use the aliases (haiku, sonnet), which follow the
 newest version; change them only when a tier moves to another family.
+Effort (user, 2026-12-23): the agents' `effort:` lines set theirs
+(regression, handtest-ingest low; code-sweep, doc-sync, release-prep
+medium). The main conversation stays on medium; only the user can change
+it (`/effort`), so say so before a task that needs another level (high:
+a design that is expensive to undo, such as the text fetch routine; low:
+a run of routine edits) and again when medium will do.
 Working rules (adapted from "Getting the most out of Opus 5.6", 2026-12-21):
 - Run the tests for what you changed, once; the full regression once
   at the end, through the `regression` agent. No benchmarks, old/new

@@ -80,3 +80,18 @@ mark it (an owner flag) before reuse.
 - Check: grep each REU area's readers; follow MountAll's early exits.
   Planned: VICE tests start with a filled REU, a U64 fresh-install test.
 - Source: efb0ebd (and e7bc09d, the same note after a power-on).
+
+## Banks given away before their owner has saved them
+- Symptom: (found by reading) a DNP drive with unsaved changes made
+  larger: its image on the stick gets blocks of another drive.
+- Cause: FE_RESIZE's check for room ran the real search (Banks0), which
+  since #91 moves other drives over this drive's banks, before Mount had
+  written it back. A check that became an action when the routine behind
+  it learnt to move things.
+- Rule: a check before the work only counts (enginecompact.s Room);
+  whatever moves or frees memory comes after the owner's write-back. When
+  a routine gets a new side effect, look at every caller.
+- Check: callers of Banks0/Compact; tests/engine/resizemoveu64.py.
+- The same sweep: a task arriving after a switch kept a drive that
+  another task had unmounted (Resync skipped empty entries).
+- Source: twenty-seventh sweep, 2026-12-23.

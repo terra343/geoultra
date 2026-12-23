@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""GeoUltra's desktop on the U64: Info (src/desktop/ctxmenu.s, overlay 7)
+"""GeoUltra's desktop on the U64: Info (src/desktop/infobox.s, overlay 10)
 on a file on the Ultimate, whose size its listing leaves out: FE_STAT
 gives it (the dialog's size line read from memory, against the size the
 FTP listing gives). The file is MOUNTS.INI in GEOULTRA, only read. Info

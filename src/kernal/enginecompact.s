@@ -13,7 +13,7 @@
         .include "hw.inc"
         .include "engine.inc"
 
-        .import SysRAMOp, drvTracks, drvFlags, driveLimit
+        .import SysRAMOp, drvTracks, drvFlags, driveLimit, imgFlags
 
 SYS_BANK        = 1             ; the mount table (engine.inc MOUNT_ENTRY)
 BUF             = diskBlkBuf    ; a page in transit (free during an engine call)
@@ -23,39 +23,27 @@ BUF             = diskBlkBuf    ; a page in transit (free during an engine call)
 
         jmp Compact             ; entry 0 (module 68 Banks0)
         jmp Resync              ; entry 3 (module 96, after a task switch)
+        jmp Room                ; entry 6 (module 168, FE_RESIZE)
 
         .include "banksof.inc"
 
 ; Compact (Banks0, no stretch of mBanks free banks): when the drive area
 ; (FE_FIRST_BANK to driveLimit - 2) holds mBanks free banks in all, drive
 ; mSlot's own counted free (its old image is unmounted or written back
-; first: FE_MOUNT, FE_RESIZE), the other drives move down, the lowest
+; first: FE_MOUNT, also for FE_RESIZE, which only counts before, with
+; Room), the other drives move down, the lowest
 ; first, each to the end of the one before; ramBase and each moved
 ; drive's mount table entry follow. C clear when done; C set when there
 ; are not mBanks free banks in all (nothing moved). Calls no other
 ; module, so its variables can live in its own bytes. Destroys A, X, Y,
 ; r0-r3.
 Compact:
-        lda driveLimit          ; the area's banks
-        sec
-        sbc #FE_FIRST_BANK + 1
-        sta free
-        ldx #3
-@sum:   jsr Other               ; minus the other drives'
-        bcs @nx
-        jsr BanksOf
-        sta count
-        lda free
-        sec
-        sbc count
-        sta free
-@nx:    dex
-        bpl @sum
-        lda free
-        cmp mBanks
-        bcs :+
+        jsr Count
+        bcc :+
         rts                     ; (C set: not enough in all)
-:       lda #FE_FIRST_BANK
+:       lda #0                  ; (an image gone into: its copy may be
+        sta imgFlags            ; written over: read anew, engineimg.s)
+        lda #FE_FIRST_BANK
         sta target
 @pick:  lda #$FF                ; the lowest drive from target on
         sta best
@@ -91,6 +79,34 @@ Compact:
         sta target
         jmp @pick
 @done:  clc
+        rts
+
+; Room: C set and X = INSUFF_SPACE when the drive area has not mBanks
+; free banks in all, drive mSlot's own counted free. Moves nothing.
+Room:   jsr Count
+        ldx #INSUFF_SPACE
+        rts
+
+; Count: C clear when the area holds mBanks free banks in all, drive
+; mSlot's own counted free. Destroys A, X, Y.
+Count:  lda driveLimit          ; the area's banks
+        sec
+        sbc #FE_FIRST_BANK + 1
+        sta free
+        ldx #3
+@sum:   jsr Other               ; minus the other drives'
+        bcs @nx
+        jsr BanksOf
+        sta count
+        lda free
+        sec
+        sbc count
+        sta free
+@nx:    dex
+        bpl @sum
+        lda mBanks              ; mBanks - free - 1: C clear when
+        clc                     ; mBanks <= free
+        sbc free
         rts
 
 ; Other: C clear when drive X is mounted and not mSlot. X kept.
@@ -180,7 +196,9 @@ EntryR1:
 ; mounted drive's state (driveType, ramBase, drvTracks, drvFlags) from
 ; its mount table entry, which every mount, unmount, resize, move and
 ; drive swap keeps current; the task's own snapshot has them as they
-; were when it was switched away. Empty entries are left as they are.
+; were when it was switched away. An empty entry empties the drive: one
+; unmounted meanwhile has its banks used by another by now. The task's
+; current drive gone: the first one left is it.
 ; r0-r3 kept (the arriving task's). Destroys A, X, Y.
 Resync: ldx #7
 @save:  lda r0,x
@@ -200,18 +218,39 @@ Resync: ldx #7
         jsr Op
         ldx slot
         lda ent                 ; (type, bank, tracks, flags)
-        beq @next
+        beq :+
         ora #DRV_RAM
-        sta driveType,x
+:       sta driveType,x
         lda ent+1
         sta ramBase,x
         lda ent+2
         sta drvTracks,x
         lda ent+3
         sta drvFlags,x
-@next:  dex
+        dex
         bpl @drive
-        ldx #0
+        ldy #0                  ; NUMDRV, and in best the first drive
+        ldx #3
+@num:   lda driveType,x
+        beq :+
+        iny
+        stx best
+:       dex
+        bpl @num
+        sty NUMDRV
+        ldx curDrive
+        cpx #12                 ; (drive E and others: as they are)
+        bcs @regs
+        lda driveType-8,x
+        bne @regs
+        tya
+        beq @regs               ; (none left)
+        lda best
+        clc
+        adc #8
+        sta curDrive
+        sta curDevice
+@regs:  ldx #0
 @back:  pla
         sta r0,x
         inx

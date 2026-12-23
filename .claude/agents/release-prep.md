@@ -3,6 +3,7 @@ name: release-prep
 description: Collects the facts for a GeoUltra release (changes, issues and their reporters, upgrade risks, known problems) into a fact sheet. The release notes and posts are written from it in the main conversation.
 tools: Read, Grep, Glob, Bash, Write
 model: sonnet
+effort: medium
 ---
 
 You prepare the facts for a GeoUltra release. You do not write the

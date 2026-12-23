@@ -216,7 +216,8 @@ their menus showed `{|}` and the umlaut keys gave `:;@`.
   credit comment where it was used). The English and German tables and
   fonts are in the cartridge and copied over the resident ones at the
   start: no resident room.
-- **1.1:** GeoUltra's interface in German (refined 2026-12-18 in
+- **1.0 (until 2026-12-23: 1.1; the German manual stays 1.1):**
+  GeoUltra's interface in German (refined 2026-12-18 in
   [LOCALISATION.md](LOCALISATION.md): numbered texts in REU tables, PO
   files, the groundwork before 1.0; it replaces the build step below):
   the English text stays in the

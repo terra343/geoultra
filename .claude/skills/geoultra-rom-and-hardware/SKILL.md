@@ -71,7 +71,11 @@ description: GeoUltra's known cartridge, ROM and Ultimate-hardware pitfalls - Me
 - Cases: e3u64/e4u64 wrote into the user's samples D81 on A (d6a9dde); gu64 with
   another image on A (67141e4); deploy replaced mounted images under a running
   session (sweep 2026-11-25 (7)).
+- Case: "not found" or a short read taken as an empty SETTINGS.INI and written
+  back by the desktop's VerCheck: only format= and version= left (#92).
 - Rule: parsers handle any line length, CR/LF/CRLF, a missing final newline.
+  Never write a file at the start that was not read whole; a save's .TMP
+  without its .INI is the good copy.
   Tests write only on copies in /USB0/GEOULTRA/test and call
   `require_test_drives`; deploy only while GeoUltra is not running.
 

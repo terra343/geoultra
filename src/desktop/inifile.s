@@ -121,21 +121,10 @@ Save:   jsr Setup
         txa
         beq :+
         rts
-:
-        lda #<tmpPath
-        sta r0L
-        lda #>tmpPath
-        sta r0H
-        lda #FO_WRITE
-        sta r2L
-        lda #FE_OPEN
-        jsr FileEngine
-        sta handle              ; (A: the handle; txa would lose it)
-        txa
+:       jsr OpenTmp
         beq :+
         rts
-:       sta failed
-        sta needNl
+:       sta needNl              ; (A: 0)
         jsr Begin
 @line:  jsr AtEnd
         bcs @tail
@@ -171,6 +160,24 @@ Save:   jsr Setup
         jsr NewLine
         inc at
         bne @path
+
+; OpenTmp (Save, WriteText): the new file (tmpPath) opened for writing,
+; handle its handle. Z set and A, failed 0 when it worked, else X = the
+; error.
+OpenTmp:
+        lda #<tmpPath
+        sta r0L
+        lda #>tmpPath
+        sta r0H
+        lda #FO_WRITE
+        sta r2L
+        lda #FE_OPEN
+        jsr FileEngine
+        sta handle              ; (A: the handle; txa would lose it)
+        txa
+        sta failed
+        rts
+
 ; Finish (Save, WriteText): the new file closed; written well, it takes
 ; the old one's place, else it is deleted (the old one kept). X = 0 or
 ; the error.
@@ -194,7 +201,9 @@ Finish:
         sta r0H
         lda #FE_DELETE
         jsr FileEngine          ; (FILE_NOT_FOUND: there was none)
-        lda #<tmpPath
+; TmpIn (Finish; ReadText): the new file renamed to list `which`'s name.
+; X = 0 or the error.
+TmpIn:  lda #<tmpPath
         sta r0L
         lda #>tmpPath
         sta r0H
@@ -204,8 +213,7 @@ Finish:
         lda NameHi,x
         sta r1H
         lda #FE_RENAME
-        jsr FileEngine
-@end:   rts
+        jmp FileEngine
 
 ; Files: iniPath and tmpPath: the home folder and the current list's
 ; file names. C set when there is no home folder (no Ultimate): a bare
@@ -256,7 +264,23 @@ Files:  lda #<iniPath
 
 ; ReadText: the file at iniPath into text (not there: empty), textLen
 ; its bytes. X = 0 or the error (FE_ULTIMATE: larger than TEXT_MAX).
+; Not there, but its .TMP is: a save (here, Settings, gush) that stopped
+; between deleting the old file and renaming the new one; the whole new
+; one takes its place now. Before, VerCheck wrote a two-line file over
+; it (#92).
 ReadText:
+        jsr ReadOnce
+        cpx #FILE_NOT_FOUND
+        bne @end
+        jsr TmpIn               ; (no .TMP: still not found below)
+        jsr ReadOnce
+        cpx #FILE_NOT_FOUND
+        bne @end
+        ldx #0
+@end:   rts
+
+; ReadOnce: ReadText's read; X = FILE_NOT_FOUND when it is not there.
+ReadOnce:
         lda #0
         sta textLen
         sta textLen+1
@@ -269,8 +293,6 @@ ReadText:
         lda #FE_OPEN
         jsr FileEngine
         sta handle              ; (A: the handle; txa would lose it)
-        cpx #FILE_NOT_FOUND
-        beq @none
         txa
         bne @end
         lda #<text
@@ -302,7 +324,7 @@ ReadText:
         lda textLen+1
         sbc #>(TEXT_MAX + 1)
         bcs @end
-@none:  ldx #0
+        ldx #0
 @end:   rts
 
 ; Begin: r5 at the text's start, textEnd after it, outside any section.
@@ -797,10 +819,8 @@ SetLine:
         lda r1H
         sta valPtr+1
         jsr DeskText
-        bcc :+
-        ldx #FE_ULTIMATE        ; (no home folder or no file to keep)
-        rts
-:       ldx key
+        bcs Full                ; (no home folder or no file to keep)
+        ldx key
 SetIn:  lda valPtr              ; (Keep2: the text read, X the key,
         sta r2L                 ; valPtr the value)
         lda valPtr+1
@@ -808,26 +828,16 @@ SetIn:  lda valPtr              ; (Keep2: the text read, X the key,
         jsr KeyRegs
         jsr IniSet
         bcc WriteText
-        ldx #FE_ULTIMATE        ; (the text is full: not written)
+Full:   ldx #FE_ULTIMATE        ; (the text is full: not written)
         rts
 
 ; WriteText: the text (iniLen bytes) written as tmpPath, then in
 ; iniPath's place (Finish, as Save). X = 0 or the error.
 WriteText:
-        lda #<tmpPath
-        sta r0L
-        lda #>tmpPath
-        sta r0H
-        lda #FO_WRITE
-        sta r2L
-        lda #FE_OPEN
-        jsr FileEngine
-        sta handle
-        txa
+        jsr OpenTmp
         beq :+
         rts
-:       sta failed
-        lda #<text
+:       lda #<text
         sta r1L
         lda #>text
         sta r1H
@@ -864,6 +874,7 @@ DeskText:
         lda #0
         tay
         sta (r0),y
+        sta iniSkip             ; (no line of a key passed over)
         lda textLen
         sta iniLen
         lda textLen+1
@@ -872,8 +883,6 @@ DeskText:
         sta iniMax
         lda #>TEXT_MAX
         sta iniMax+1
-        lda #0                  ; (no line of a key passed over)
-        sta iniSkip
         clc
         rts
 @fail:  sec
@@ -976,8 +985,14 @@ KeyVal: jsr KeyRegs
 ; none (before 0.9.2, or a file made since): written without a note,
 ; as an upgrade cannot be told from a new file. Either way [geoultra]
 ; format=1 goes in with it (the file's format number). Issue #24, the
-; user's decisions of 2026-12-05. Destroys A, X, Y, r0-r7.
+; user's decisions of 2026-12-05. An empty text (no file, or nothing
+; came of it): nothing written, the next setting saved makes the file
+; (#92: the start must never replace a file it could not read).
+; Destroys A, X, Y, r0-r7.
 VerCheck:
+        lda iniLen
+        ora iniLen+1
+        beq @same
         ldx #KEY_VERSION
         jsr KeyVal              ; (C clear: r0 = its value)
         bcs @set

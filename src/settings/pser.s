@@ -749,7 +749,19 @@ Ov_SerFor:
         lda key,y
         cmp #' '
         beq :-
-:       ldx #0                  ; "Serial for <class> (4 hex):"
+:       ldy #0                  ; a class that is none (empty, or not
+        lda key                 ; printable: leftovers, #87) never becomes
+        beq @none               ; a key of SETTINGS.INI (#92)
+@char:  lda key,y
+        beq @good
+        cmp #' '
+        bcc @none
+        cmp #$7F
+        bcs @none
+        iny
+        bne @char
+@none:  rts                     ; (the page is drawn: nothing asked)
+@good:  ldx #0                  ; "Serial for <class> (4 hex):"
 :       lda ForT,x
         sta forText,x
         beq :+

@@ -30,8 +30,8 @@ OPT_MAX         = 12            ; ",tracks=255" and its zero
 
 Mount:  jsr OvlCall             ; (module 65: FE_MOUNT from argR0, argR1)
         .byte 65, 0
-Room:   jsr OvlCall             ; (module 68: Banks0, mBanks free banks)
-        .byte 68, 3
+Room:   jsr OvlCall             ; (module 169: mBanks free banks in all?
+        .byte 169, 6            ; counted only, see @grow)
 Info:   jsr OvlCall             ; (module 69: FE_MOUNTINFO, long names)
         .byte 69, 3
 
@@ -79,8 +79,10 @@ OvResize:
         bcs @no
         bcc @go
 @grow:  sta mBanks              ; larger: mWant banks free in the REU?
-        jsr Room                ; (Banks0 leaves the drive's own out)
-        bcs @end                ; (X = INSUFF_SPACE)
+        jsr Room                ; (the drive's own left out. No drive may
+        bcs @end                ; be moved yet: this one's banks count as
+                                ; free, its changes are written back in
+                                ; Mount; X = INSUFF_SPACE)
 @go:    ldx mSlot               ; (after the nested calls: X anew)
         lda drvFlags,x
         and #F_NOLONG

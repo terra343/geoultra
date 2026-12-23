@@ -75,7 +75,8 @@ IniPaths:
         rts
 
 ; IniLoad (after IniPaths): the file into iniBase, iniLen its length,
-; the zero after it; a file not there: an empty text. X = 0 or the
+; the zero after it; a file not there: its temporary one, when a save
+; stopped before the rename (#92), else an empty text. X = 0 or the
 ; error (FE_ULTIMATE: larger than iniMax, not to be rewritten).
 IniLoad:
         lda #0
@@ -92,8 +93,12 @@ IniLoad:
         jsr FileEngine
         sta iniHandle           ; (A: the handle; txa would lose it)
         cpx #FILE_NOT_FOUND
-        beq @none
+        bne :+
+        jsr IniRename           ; (the second time round there is none)
         txa
+        beq IniLoad
+        bne @none               ; (always)
+:       txa
         bne @end
         lda iniBase
         sta r1L
@@ -192,6 +197,8 @@ IniSave:
         sta r0H
         lda #FE_DELETE
         jsr FileEngine
+; IniRename: iniTmp renamed to the file's name. X = 0 or the error.
+IniRename:
         lda iniName             ; the new name: the name's last part (a
         sta r1L                 ; folder in front, THEMES/x.ini: FE_RENAME
         lda iniName+1           ; takes a name, not a path; found

@@ -73,6 +73,37 @@ way GeoUltra's own texts are stored changes (below).
   Dutch and Swedish at zimmers, the International FontPack and
   geowrite-fr for French, Drean's Spanish GEOS).
 
+## Decisions of 2026-12-23 (the user, interactive; they go before the ones above)
+
+- **German in 1.0, not 1.1:** all of the UI and gush's messages and help.
+  The German manual, Weblate and the packs stay in 1.1.
+- **One kernal service** fetches a text by number, for all of GeoUltra's
+  programs and the kernal's own dialogues (code in an overlay module; no
+  copy per program).
+- **Layouts fixed while moving:** a screen without room for longer texts
+  is made roomier, or laid out by measured width, in the same step.
+- **Shortcuts (C= + letter) the same in every language.**
+- **German wording neutral** ("Diskette einlegen"): no du, no Sie.
+- **Review:** a beta before 1.0 with German built in; corrections by
+  issue or forum64.
+- **Dates and numbers: a setting of their own**, apart from the language
+  (Settings; the formats offered are still to be designed).
+- **Work:** the mechanism and the first program (the desktop, error texts
+  first) in the main conversation; then an agent in its own worktree, a
+  program at a time, each change reviewed, tested and committed in the
+  main conversation. On a branch; merged after Beta 5.
+- **The room freed** goes first to the sidebar's menu (#75).
+- **Ready for language packs from the start** (the packs themselves
+  later). So the mechanism of 1.0 must have, and a test must show with a
+  made-up pack: one table format for the cartridge and for a file on the
+  stick; the language kept by name, not as English/German; room in the
+  REU for a table loaded at the start; its size, checksum and version
+  checked, and English when they do not fit; a text a pack lacks shown
+  in English; the letters at 129 and up part of the table's file; text
+  numbers that are never used again for another text.
+- Found: the cartridge's ROM mirror is in the REU (banks 2-17) at every
+  start, so tables in the system image need no further banks.
+
 ## The mechanism (built 2026-12-23 on the branch `localisation`; a proposal until the user has reviewed it)
 
 - **Source:** `lang/texts.txt`, a line a text: its number (fixed for
@@ -90,7 +121,8 @@ way GeoUltra's own texts are stored changes (below).
   be loaded over bank 10 at the start.
 - **GetText** (`src/kernal/gettext.s`, through `guText` at `$C0EB`): text
   A/X to a buffer of r2L bytes at r0; r0-r15 kept. Resident under the I/O
-  area: no overlay load. A text the language lacks comes in English.
+  area, not in an overlay module as decided at first: it fitted there, and
+  needs no load. A text the language lacks comes in English.
   `guLang` (`$C0ED`) is the bank in use.
 - **First user:** the desktop's error box (errors.s); tests/lang/texts.py
   (both languages, a made-up pack, r0-r3 kept, the box on the screen).
@@ -152,8 +184,9 @@ moving the texts frees less room than hoped. Before a text moves:
   the glyphs at 129 and up; new code written with numbered texts; the
   existing texts moved over program by program, each a commit with its
   regression (the error texts first, for #75).
-- **1.1:** the German translation of the UI and gush, the German manual,
-  Weblate linked, the pack format; then the other languages as packs.
+- **1.0 too (since 2026-12-23):** the German translation of the UI and
+  gush, in a beta before the release.
+- **1.1:** the German manual, Weblate linked, the pack format; then the other languages as packs.
 
 ## Related
 

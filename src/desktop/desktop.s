@@ -295,7 +295,7 @@ MMoveOther:
         jsr GotoFirstMenu
         jmp MoveOther
 MInfo:  jsr GotoFirstMenu
-        jmp Info                ; (ctxmenu.s, overlay 7)
+        jmp Info                ; (infobox.s, overlay 10)
 MAll:   jsr GotoFirstMenu
         jmp SelAll
 

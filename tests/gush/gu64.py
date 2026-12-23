@@ -212,7 +212,7 @@ def resize(g):
     check("resize -t 6 /d", out("resize -t 6 /d", settle=10), "/d: 6 tracks (64 KB each)")
     check("then df /d: the new tracks free", out("df /d"), "1501 blocks free of 1536 blocks")
     check("resize /d: as few as its files need", out("resize /d", settle=10), "/d: 2 tracks (64 KB each)")
-    check("resize -t 1 /d: refused", out("resize -t 1 /d", settle=4), "gush: resize: /d: not supported")
+    check("resize -t 1 /d: refused", out("resize -t 1 /d", settle=4), "gush: resize: /d: a DNP: 2-255, its files must fit")
     # a copy onto the full drive: asked, then grown by 16 tracks and done
     # (geopub.d64: 689 blocks raw, 2 tracks hold 477)
     g.run("cp -R /usb0/geoultra/test/geopub.d64 /d/big", settle=6)

@@ -1,13 +1,13 @@
 ; GeoUltra Desktop: overlays (docs/design/DESKTOP.md, "Structure"). The
 ; desktop is a VLIR file: record 0 the core at $0400-$4FFF, records 1
-; to 9 overlays at TRANS ($5000-$5FFF): 1 the theme files
+; to 10 overlays at TRANS ($5000-$5FFF): 1 the theme files
 ; (themefile.s), 2 the actions with the recursion into folders
-; (actions.s, tree.s; remove.s: remove stick), 3 mounting (mount.s), the clipboard (clip.s), the version note and
+; (actions.s, tree.s), 3 mounting (mount.s), the clipboard (clip.s), the version note and
 ; About (note.s, about.s), 4 the INI files
 ; (inifile.s), 5 the toolbar's drawing and the clock (tooldraw.s), 6
 ; sorting the list (sort.s) and the panes' disk names (pnames.s), 7 the
-; context menu, Info and validate disk
-; (ctxmenu.s), 8
+; context menu (ctxmenu.s, resize.s, remove.s), 10 Info and validate
+; disk (infobox.s), 8
 ; the list's mouse and key handling (listin.s), 9 the system fonts'
 ; install, uninstall and import (fontact.s), the geos menu's parts
 ; (desktop.s) and the Ultimate's printer set up (prnult.s, from overlay

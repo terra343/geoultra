@@ -168,7 +168,7 @@ C callers (geos-oscar64) get a thin wrapper per function later.
 | 11 | `FE_CD` | r0 = path | |
 | 12 | `FE_PWD` | r0 = buffer (256 bytes) | |
 | 13 | `FE_OPEN` | r0 = path, r2L = mode (read, write, append) | A = handle |
-| 14 | `FE_READ` | Y = handle, r1 = buffer, r2 = length | r2 = bytes read |
+| 14 | `FE_READ` | Y = handle, r1 = buffer, r2 = length | r2 = bytes read (fewer than asked: the end; on the Ultimate a reply shorter than the file still has is `FE_ULTIMATE`, #92) |
 | 15 | `FE_WRITE` | Y = handle, r1 = buffer, r2 = length | |
 | 16 | `FE_DF` | r0 = path on a drive | r1 = free, r2 = total (blocks; Ultimate: KB) |
 | 17 | `FE_MOUNT` | r0 = drive path (`/a`-`/d`), r1 = an image on the Ultimate (`.d64`, `.d71`, `.d81`, `.dnp`; its path at most 63 characters) | the drive's old image unmounted (written back), the new one loaded into free REU banks, the drive at its root; MOUNTS.INI written anew (`INSUFF_SPACE`: no room in the REU); the image path may end in `,tracks=N` (a DNP mounted at N tracks, as MOUNTS.INI; module 91, 2026-11-14: larger, the new tracks free; smaller, refused when files lie after them; the drive F_RESIZED and changed, so the file gets the size at its write-back) |
@@ -318,7 +318,7 @@ enginefile.s, enginecopy.s, enginestream.s):
 | 40 | `FE_READDIR` on `/`: drives A-D, then `usb0`, `usb1`, `sd` that can be entered |
 | 41 | `FE_DELETE`, `FE_MKDIR`, `FE_RMDIR`, `FE_RENAME`, `FE_CD` on the Ultimate |
 | 164 | `FE_RMDIR`, `FE_RMHIDDEN` on the Ultimate: a folder's hidden entries found (FILE_STAT on "*") and deleted (issue #53) |
-| 167 | `FE_RESIZE`: a DNP drive at another size (checked, then FE_MOUNT with `,tracks=N`) |
+| 168 | `FE_RESIZE`: a DNP drive at another size (checked, then FE_MOUNT with `,tracks=N`) |
 | 42 | `FE_COPY`/`FE_MOVE` onto the Ultimate: checks, the name (`%XX`, extension), open, close |
 | 43 | `FE_COPY`/`FE_MOVE` from the Ultimate: the source, the target (module 30), the room, close, delete |
 | 44 | its blocks onto the GEOS drive, the entry |
@@ -585,7 +585,7 @@ Ultimate side (long FAT names both ways, case-insensitive paths).
   CVT, a folder, a missing file).
 - **E4, mounting (2026-11-05):** `FE_MOUNT`, `FE_UMOUNT`,
   `FE_MOUNTINFO` (modules 65-70, enginemount.s). Free banks are found
-  from the other drives' (first fit in banks 31-179); the image is loaded
+  from the other drives' (first fit from bank 43 to `driveLimit` - 2; with no stretch long enough the drives are moved together first, module 169); the image is loaded
   with `LOAD_REU`; the mount table entry, path and dirty map are set as
   the boot sets them, so the write-back and the next boot treat the drive
   alike. `FE_UMOUNT` calls the write-back first; it uses the overlay

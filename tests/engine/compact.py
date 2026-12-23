@@ -9,12 +9,14 @@ C of 5 banks is planted high in the drive area (its driver state, its
 mount table entry and a pattern in its banks), so the free banks are in
 gaps and none is long enough. Checks:
 
+0. Room, FE_RESIZE's check: counts only, moves nothing;
 1. Banks0 for drive D with more banks than any gap but fewer than all
    free ones: found (C clear), the others moved down in order (A in
    place, B after it, C after B), mBank right after them;
 2. ramBase and the mount table entries of the moved drives agree;
 3. drive B still reads (the run's OpenDisk, a listing of /b);
 4. Resync puts back a spoiled ramBase from the mount table;
+   and empties a drive whose entry is empty (unmounted meanwhile);
 5. more banks than there are free in all: refused (C set, X
    INSUFF_SPACE), nothing moved;
 6. after the run: B's banks hold the D81 byte for byte, C's banks the
@@ -119,6 +121,13 @@ def main():
         check("the test's layout: no gap long enough, enough in all",
               want <= total_free, True)
 
+        # 0. Room (FE_RESIZE's check): enough in all, nothing moved yet
+        before = list(v.mem_get(RAM_BASE, RAM_BASE + 3))
+        for n, carry in ((want, 0), (total_free, 0), (total_free + 1, 1)):
+            pre = [0xA9, 3, 0x8D, M_SLOT & 0xFF, M_SLOT >> 8, 0xA9, n, 0x8D, M_BANKS & 0xFF, M_BANKS >> 8]
+            check("Room for %d of %d free banks: C" % (n, total_free), call(169, 6, pre)[1], carry)
+        check("Room: nothing moved", list(v.mem_get(RAM_BASE, RAM_BASE + 3)), before)
+
         # 1. Banks0 for drive D: moved together, then found
         pre = [0xA9, 3, 0x8D, M_SLOT & 0xFF, M_SLOT >> 8, 0xA9, want, 0x8D, M_BANKS & 0xFF, M_BANKS >> 8]
         x, c, bank = call(68, 3, pre)
@@ -146,6 +155,17 @@ def main():
         call(169, 3)
         check("Resync: drive B's bank from the mount table", v.mem_get(RAM_BASE + 1, RAM_BASE + 1)[0],
               expect[1])
+
+        # 4b. a drive unmounted by another task (its entry empty): emptied
+        v.mem_set(BUF, bytes([0, expect[2], 0, 0]))
+        e.run(dma(0x90, BUF, MOUNT_ENTRY + 64, SYS_BANK, 4))
+        call(169, 3)
+        check("Resync: drive C, unmounted meanwhile, is empty; two drives left",
+              (v.mem_get(DRIVE_TYPE + 2, DRIVE_TYPE + 2)[0], v.mem_get(0x848D, 0x848D)[0]), (0, 2))
+        v.mem_set(BUF, bytes([4, expect[2], C_TRACKS, 0]))
+        e.run(dma(0x90, BUF, MOUNT_ENTRY + 64, SYS_BANK, 4))
+        call(169, 3)
+        check("Resync: mounted again", v.mem_get(DRIVE_TYPE + 2, DRIVE_TYPE + 2)[0], 0x84)
 
         # 5. more than all: refused, nothing moved
         before = list(v.mem_get(RAM_BASE, RAM_BASE + 3))
