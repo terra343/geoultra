@@ -41,9 +41,10 @@ way GeoUltra's own texts are stored changes (below).
   the system's dialogues and errors, the mount dialogue, GU Folder, GU
   PostScript, the boot and safe-start screens); gush's messages and help
   (command names, options and paths stay English, so scripts work
-  everywhere); the user manual and the quick start. Not translated:
-  INI keys, folder and file names, error numbers, the reference and
-  tools manuals.
+  everywhere); the quick start and all manuals: user, reference, tools
+  (done 2026-12-23), and those of the Companion and GeoUltra 128, each
+  its own manual (the user, 2026-12-23). Not translated: INI keys,
+  folder and file names, error numbers.
 - **Format: gettext PO** (`lang/<language>.po`), the English text as
   the key, a comment with where it is used and its maximum width; a
   Python converter in the build makes the C64 tables.
