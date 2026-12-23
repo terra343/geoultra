@@ -6,10 +6,10 @@
         .include "geos.inc"
         .include "gush.inc"
 
-        .import ConInit, ConPut, ConPuts, ConNewLine
+        .import ConInit, ConPut, ConNewLine
         .import ConStatus
         .import EdKey, EdPress, Prompt, VarsInit, RunRc, HistLoad
-        .import OvlInit, ovlOk, Print, Fail, ArgR0, DrivesInit, Remember
+        .import OvlInit, ovlOk, Print, Say, Fail, ArgR0, DrivesInit, Remember
         .import ApiArgc, ApiGetVar, ApiSetVar, ApiReadIn, ApiDecimal, ApiKey
         .export FileEngine, Status, pwdBuf, startDrive
         .export KeysEnglish, KeysSetting
@@ -55,18 +55,14 @@ Begin:  jsr OvlInit             ; (first: dirEntryBuf is gush's entry)
         jsr DrivesInit          ; (drives.s: no folder kept per drive yet)
         jsr ConInit
         jsr Remember            ; (the status line; the start folder kept for its drive)
-        lda #<Hello
-        sta r0L
-        lda #>Hello
-        sta r0H
-        jsr ConPuts
+        ldtext T_SH_HELLO
+        jsr Say
         lda ovlOk               ; (overlay commands fail without them)
         bne :+
-        lda #<NoOvl
-        sta r0L
-        lda #>NoOvl
-        sta r0H
-        jsr ConPuts
+        ldtext T_SH_NOOVL1
+        jsr Say
+        ldtext T_SH_NOOVL2
+        jsr Say
 :       jsr HistLoad            ; HOME/gush_history, when there
         jsr RunRc               ; HOME/gushrc, when there
         jsr Prompt
@@ -136,10 +132,6 @@ Status: lda minutes
         lda #>pwdBuf
         sta r0H
         jmp ConStatus
-
-Hello:  .byte "gush, the GeoUltra shell", CR, 0
-NoOvl:  .byte "gush: its overlays could not be read: file", CR
-        .byte "and system commands, test and read fail.", CR, 0
 
         .segment "DATA"
 

@@ -355,3 +355,164 @@
 1321 TASK_ASK_2       176 "Changes not saved are lost." ; dialogue, line 3
 1322 OTHER_GEOS_1     176 "This starts another GEOS system," ; dialogue when another GEOS's boot program is started; goes on in OTHER_GEOS_2
 1323 OTHER_GEOS_2     176 "so GeoUltra does not run it." ; dialogue, line 2
+
+# gush and its commands (src/gush, src/cmds; 300-499). The console is 53
+# columns of one width: a SH_ text's width is in columns, not pixels, and it
+# is fetched into 64 bytes. {cr} is not used: a line a text.
+300 SH_HELLO         53  "gush, the GeoUltra shell" ; gush: the start
+301 SH_NOOVL1        53  "gush: its overlays could not be read: file" ; gush: the start
+302 SH_NOOVL2        53  "and system commands, test and read fail." ; gush: the start
+303 SH_HELP1         52  "commands: [ cat cd clear cp date df echo exit false" ; gush: help; command names stay
+304 SH_HELP2         52  "free help history ifconfig ls mkdir mkimg more" ; gush: help; command names stay
+305 SH_HELP3         52  "mount mv ntp pwd read reboot resize rm rmdir set" ; gush: help; command names stay
+306 SH_HELP4         52  "source test true turbo umount unset validate wget;" ; gush: help; command names stay
+307 SH_HELP5         52  "if/while/for; NAME=value, $NAME;" ; gush: help; command names stay
+308 SH_HELP6         52  "a program's or a script's name starts it." ; gush: help; command names stay
+309 SH_HELP7         52  "help NAME: a command's use." ; gush: help; command names stay
+310 SH_U_CAT         53  "cat [path...]" ; gush: help NAME; starts with the command's name, which stays
+311 SH_U_CD          53  "cd [path | -]" ; gush: help NAME; starts with the command's name, which stays
+312 SH_U_DATE        53  "date [YYYY-MM-DD HH:MM[:SS]]" ; gush: help NAME; starts with the command's name, which stays
+313 SH_U_CLEAR       53  "clear" ; gush: help NAME; starts with the command's name, which stays
+314 SH_U_CP          53  "cp [-frR] source... target" ; gush: help NAME; starts with the command's name, which stays
+315 SH_U_DF          53  "df [path]" ; gush: help NAME; starts with the command's name, which stays
+316 SH_U_ECHO        53  "echo [-n] words..." ; gush: help NAME; starts with the command's name, which stays
+317 SH_U_EXIT        53  "exit [N]" ; gush: help NAME; starts with the command's name, which stays
+318 SH_U_FALSE       53  "false" ; gush: help NAME; starts with the command's name, which stays
+319 SH_U_FREE        53  "free" ; gush: help NAME; starts with the command's name, which stays
+320 SH_U_HELP        53  "help [command]" ; gush: help NAME; starts with the command's name, which stays
+321 SH_U_HISTORY     53  "history" ; gush: help NAME; starts with the command's name, which stays
+322 SH_U_IFCONFIG    53  "ifconfig" ; gush: help NAME; starts with the command's name, which stays
+323 SH_U_LS          53  "ls [-l] [path...]" ; gush: help NAME; starts with the command's name, which stays
+324 SH_U_MKDIR       53  "mkdir [-p] [-t tracks] path..." ; gush: help NAME; starts with the command's name, which stays
+325 SH_U_MKIMG       53  "mkimg [-t tracks] type path [name]" ; gush: help NAME; starts with the command's name, which stays
+326 SH_U_MORE        53  "more path..." ; gush: help NAME; starts with the command's name, which stays
+327 SH_U_MOUNT       53  "mount [image /drive]" ; gush: help NAME; starts with the command's name, which stays
+328 SH_U_MV          53  "mv [-fR] source... target" ; gush: help NAME; starts with the command's name, which stays
+329 SH_U_NTP         53  "ntp [server]" ; gush: help NAME; starts with the command's name, which stays
+330 SH_U_PWD         53  "pwd" ; gush: help NAME; starts with the command's name, which stays
+331 SH_U_READ        53  "read name..." ; gush: help NAME; starts with the command's name, which stays
+332 SH_U_REBOOT      53  "reboot" ; gush: help NAME; starts with the command's name, which stays
+333 SH_U_RESIZE      53  "resize [-t tracks] /drive" ; gush: help NAME; starts with the command's name, which stays
+334 SH_U_RM          53  "rm [-fr] path..." ; gush: help NAME; starts with the command's name, which stays
+335 SH_U_RMDIR       53  "rmdir [-f] path..." ; gush: help NAME; starts with the command's name, which stays
+336 SH_U_SET         53  "set" ; gush: help NAME; starts with the command's name, which stays
+337 SH_U_SOURCE      53  "source file [words]" ; gush: help NAME; starts with the command's name, which stays
+338 SH_U_TEST        53  "test expr (also [ expr ]: -e -f -d -z -n = != -eq...)" ; gush: help NAME; starts with the command's name, which stays
+339 SH_U_TRUE        53  "true" ; gush: help NAME; starts with the command's name, which stays
+340 SH_U_TURBO       53  "turbo [-s] [step]" ; gush: help NAME; starts with the command's name, which stays
+341 SH_U_UNSET       53  "unset name..." ; gush: help NAME; starts with the command's name, which stays
+342 SH_U_UMOUNT      53  "umount /drive" ; gush: help NAME; starts with the command's name, which stays
+343 SH_U_VALIDATE    53  "validate [path]" ; gush: help NAME; starts with the command's name, which stays
+344 SH_U_WGET        53  "wget [-O name] http://host[:port]/path" ; gush: help NAME; starts with the command's name, which stays
+345 SH_NOHELP        53  "no help for %1" ; gush: about the command line; %1 a word of it
+346 SH_NOTFOUND      53  "%1: not found" ; gush: about the command line; %1 a word of it
+347 SH_NOPROG        53  "%1: no program" ; gush: about the command line; %1 a word of it
+348 SH_TOOMANY       53  "gush: too many words" ; gush: about the command line; %1 a word of it
+350 SH_E_SPACE       53  "disk full" ; gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+351 SH_E_NOTFOUND    53  "no such file or folder" ; gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+352 SH_E_DRIVE       53  "no such drive" ; gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+353 SH_E_PROTECT     53  "write protected" ; gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+354 SH_E_EXISTS      53  "exists already" ; gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+355 SH_E_NOTEMPTY    53  "folder not empty" ; gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+356 SH_E_CANCELLED   53  "cancelled" ; gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+357 SH_E_BADPATH     53  "bad path" ; gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+358 SH_E_NOTFOLDER   53  "not a folder" ; gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+359 SH_E_ISFOLDER    53  "is a folder" ; gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+360 SH_E_NOTSUPP     53  "not supported" ; gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+361 SH_E_ULTIMATE    53  "the Ultimate refused" ; gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+362 SH_E_NOSLOT      53  "no free drive letter for E" ; gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+363 SH_E_HIDDEN      53  "folder holds hidden files" ; gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+364 SH_E_DEEP        53  "scripts nested too deep (4 at most)" ; gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+365 SH_E_ONEREDIR    53  "one output redirection at a time" ; gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+366 SH_E_LONG        53  "script too long (16 KB at most)" ; gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+367 SH_E_NOSERVER    53  "no server (SETTINGS.INI [time] ntp=)" ; gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+368 SH_E_CLOCK       53  "clock setting off (Ultimate menu, Allow SetDate)" ; gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+369 SH_E_NOTURBO     53  "no turbo (an Ultimate 64 has it)" ; gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+370 SH_E_WORDS       53  "wrong words (see help)" ; gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+371 SH_E_OWNDRIVE    53  "gush runs from there" ; gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+372 SH_E_NOROOM      53  "no room in the REU" ; gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+373 SH_E_NODOC       53  "a desk accessory takes no document" ; gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+374 SH_E_ONEDOC      53  "one document at a time" ; gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+375 SH_E_OTHERFOLDER 53  "not in the program's folder" ; gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+376 SH_E_TOOMANY     53  "too many entries" ; gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+377 SH_E_MODULE      53  "not a gush command, or for a newer gush" ; gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+378 SH_E_URL         53  "bad URL (http:// only)" ; gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+379 SH_E_HTTP        53  "the answer ended early" ; gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+380 SH_E_TIMEOUT     53  "no answer in time" ; gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+381 SH_E_TRACKS      53  "a DNP: 2-255, its files must fit" ; gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+382 SH_ERROR         53  "error %1" ; gush: an error without a text of its own; %1 its number
+383 SH_OPEN          53  "gush: a block left open (if/while/for)" ; gush: scripts and control flow; keywords stay
+384 SH_NOIF          53  "gush: elif, else or fi without if" ; gush: scripts and control flow; keywords stay
+385 SH_NOLOOP        53  "gush: done without while or for" ; gush: scripts and control flow; keywords stay
+386 SH_BADFOR        53  "gush: for NAME in words" ; gush: scripts and control flow; keywords stay
+387 SH_BLOCKDEEP     53  "gush: blocks nested too deep" ; gush: scripts and control flow; keywords stay
+388 SH_STOPPED       53  "^C (stopped)" ; gush: scripts and control flow; keywords stay
+389 SH_VARSFULL      53  "gush: no room for more variables" ; gush: scripts and control flow; keywords stay
+390 SH_PIPEFULL      53  "gush: pipe full (32 KB): the rest left out" ; gush: scripts and control flow; keywords stay
+391 SH_NOTREAD       53  "%1: the script could not be read and was not run" ; gush: scripts and control flow; keywords stay
+392 SH_Q_OVERWRITE   53  "overwrite %1? (y/n/a) " ; gush: a question; %1 a name or path. The keys: SH_YNA
+393 SH_Q_REMOVE      53  "remove %1? (y/n/a) " ; gush: a question; %1 a name or path. The keys: SH_YNA
+394 SH_Q_HIDDEN      53  "delete the hidden files in %1? (y/n/a) " ; gush: a question; %1 a name or path. The keys: SH_YNA
+395 SH_Q_GROW        53  "add 16 tracks to the full drive %1? (y/n/a) " ; gush: a question; %1 a name or path. The keys: SH_YNA
+396 SH_Q_RUN         53  "leave GeoUltra and run %1? (y/n/a) " ; gush: a question; %1 a name or path. The keys: SH_YNA
+397 SH_YNA           3   "yna" ; gush: the letters for yes, no, all in a question (y, n and a always work too)
+398 SH_CP_ARGS       53  "gush: a source and a target, please" ; gush: cp, mv, more, df, free, resize
+399 SH_CP_BLOCKS     53  "%1 blocks" ; gush: cp, mv, more, df, free, resize
+400 SH_MORE          52  "-- more (space, return, q) --" ; gush: cp, mv, more, df, free, resize
+401 SH_DF            53  "%1 blocks free of %2 blocks" ; gush: cp, mv, more, df, free, resize
+402 SH_FREE_BANKS    53  "%1 banks (64 KB each)" ; gush: cp, mv, more, df, free, resize
+403 SH_FREE_TOTAL    53  "drives: %1 of %2 banks used, %3 free" ; gush: cp, mv, more, df, free, resize
+404 SH_TRACKS        53  "%1 tracks (64 KB each)" ; gush: cp, mv, more, df, free, resize
+405 SH_TURBO_STEP    53  "turbo: step %1 of 15" ; gush: turbo
+406 SH_TURBO_MHZ     53  "%1 MHz (U64, Elite I), %2 MHz (Elite II, C64U)" ; gush: turbo
+407 SH_IF_OFF        53  "  disabled" ; gush: ifconfig; the four labels padded to one width with their spaces
+408 SH_IF_DOWN       53  "  link down" ; gush: ifconfig; the four labels padded to one width with their spaces
+409 SH_IF_NONE       53  "no network interface" ; gush: ifconfig; the four labels padded to one width with their spaces
+410 SH_IF_ADDR       53  "  address  " ; gush: ifconfig; the four labels padded to one width with their spaces
+411 SH_IF_MASK       53  "  netmask  " ; gush: ifconfig; the four labels padded to one width with their spaces
+412 SH_IF_GW         53  "  gateway  " ; gush: ifconfig; the four labels padded to one width with their spaces
+413 SH_IF_MAC        53  "  mac      " ; gush: ifconfig; the four labels padded to one width with their spaces
+414 SH_WGET          53  "%1: %2 bytes" ; gush: wget; %1 the file, %2 its bytes
+415 SH_V_1F1B        53  "%1 file, %2 block in use" ; gush: validate's report
+416 SH_V_NF1B        53  "%1 files, %2 block in use" ; gush: validate's report
+417 SH_V_1FNB        53  "%1 file, %2 blocks in use" ; gush: validate's report
+418 SH_V_NFNB        53  "%1 files, %2 blocks in use" ; gush: validate's report
+419 SH_V_BAM1        53  "the BAM written anew: %1 block freed, %2 taken" ; gush: validate's report
+420 SH_V_BAM         53  "the BAM written anew: %1 blocks freed, %2 taken" ; gush: validate's report
+421 SH_V_OPEN        53  "the disk cannot be opened" ; gush: validate, the bad part (valid.s: VE_ order, numbers in a row)
+422 SH_V_BORDER      53  "the border block is bad" ; gush: validate, the bad part (valid.s: VE_ order, numbers in a row)
+423 SH_V_DIRPAGE     53  "directory page %1 is bad" ; gush: validate, the bad part (valid.s: VE_ order, numbers in a row)
+424 SH_V_HEADER      53  "its header block is bad" ; gush: validate, the bad part (valid.s: VE_ order, numbers in a row)
+425 SH_V_INDEX       53  "its VLIR index is bad" ; gush: validate, the bad part (valid.s: VE_ order, numbers in a row)
+426 SH_V_RECORD      53  "VLIR record %1 is bad" ; gush: validate, the bad part (valid.s: VE_ order, numbers in a row)
+427 SH_V_FILE        53  "the file is bad" ; gush: validate, the bad part (valid.s: VE_ order, numbers in a row)
+428 SH_V_FOLDER      53  "the folder's header is bad" ; gush: validate, the bad part (valid.s: VE_ order, numbers in a row)
+429 SH_V_LINK        53  "a link to %1/%2, outside the disk" ; gush: validate, what is wrong at track %1, sector %2 (numbers in a row)
+430 SH_V_UNREAD      53  "block %1/%2 cannot be read" ; gush: validate, what is wrong at track %1, sector %2 (numbers in a row)
+431 SH_V_TWICE       53  "block %1/%2 is used twice" ; gush: validate, what is wrong at track %1, sector %2 (numbers in a row)
+432 SH_V_DEEP        53  "folders too deep at %1/%2" ; gush: validate, what is wrong at track %1, sector %2 (numbers in a row)
+433 SH_V_BEFORE      53  "the block before it: %1/%2" ; gush: validate, what is wrong at track %1, sector %2 (numbers in a row)
+434 SH_V_NOBEFORE    53  "no block before it" ; gush: validate, what is wrong at track %1, sector %2 (numbers in a row)
+435 SH_WC_NOINPUT    53  "gush: wc: files, or an input (| or <)" ; gush: wc without files or input
+440 SH_F_BUILD       10  "build    " ; gufetch: a label, padded to one width (9) with its spaces
+441 SH_F_MACHINE     10  "machine  " ; gufetch: a label, padded to one width (9) with its spaces
+442 SH_F_SPEED       10  "speed    " ; gufetch: a label, padded to one width (9) with its spaces
+443 SH_F_MEMORY      10  "memory   " ; gufetch: a label, padded to one width (9) with its spaces
+444 SH_F_DRIVE       10  "drive %1  " ; gufetch: a label, padded to one width (9) with its spaces
+445 SH_F_TASKS       10  "tasks    " ; gufetch: a label, padded to one width (9) with its spaces
+446 SH_F_PRINTING    10  "printing " ; gufetch: a label, padded to one width (9) with its spaces
+447 SH_F_THEME       10  "theme    " ; gufetch: a label, padded to one width (9) with its spaces
+448 SH_F_ADDRESS     10  "address  " ; gufetch: a label, padded to one width (9) with its spaces
+449 SH_F_DATE        10  "date     " ; gufetch: a label, padded to one width (9) with its spaces
+450 SH_F_NTP         10  "ntp      " ; gufetch: a label, padded to one width (9) with its spaces
+451 SH_F_NOULT       29  "no Ultimate" ; gufetch: a line's value, beside the logo and a label (38 columns less the label's 9)
+452 SH_F_REU         29  "REU 16 MB; programs %1 KB" ; gufetch: a line's value, beside the logo and a label (38 columns less the label's 9)
+453 SH_F_SYSTEM      29  "system " ; gufetch: a line's value, beside the logo and a label (38 columns less the label's 9)
+454 SH_F_EMPTY       29  "empty" ; gufetch: a line's value, beside the logo and a label (38 columns less the label's 9)
+455 SH_F_FREE        29  "%1 free" ; gufetch: a line's value, beside the logo and a label (38 columns less the label's 9)
+456 SH_F_NOTHING     29  "nothing waiting" ; gufetch: a line's value, beside the logo and a label (38 columns less the label's 9)
+457 SH_F_JOB         29  "%1 job waiting" ; gufetch: a line's value, beside the logo and a label (38 columns less the label's 9)
+458 SH_F_JOBS        29  "%1 jobs waiting" ; gufetch: a line's value, beside the logo and a label (38 columns less the label's 9)
+459 SH_F_DOWN        29  "no address (link down)" ; gufetch: a line's value, beside the logo and a label (38 columns less the label's 9)
+460 SH_F_NONET       29  "no network" ; gufetch: a line's value, beside the logo and a label (38 columns less the label's 9)
+461 SH_F_OTHER       29  "drive" ; gufetch: a line's value, beside the logo and a label (38 columns less the label's 9)

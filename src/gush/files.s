@@ -13,6 +13,7 @@
         .import ArgR0, PutArg, Print, Say, Fail, FailPath, Decimal, num
         .import CopyTree, DeleteTree, sinkOn, inHandle, ReadIn
         .import pwdBuf, startDrive
+        .import TextAt, Phrase, SayPhrase, PhStr, PhNum, phW, txBuf
         .export Ov_CmdCp := CmdCp
         .export Ov_CmdMv := CmdMv
         .export Ov_CmdRm := CmdRm
@@ -21,7 +22,7 @@
         .export Ov_CmdCat := CmdCat
         .export Ov_CmdMore := CmdMore
         .export Ov_CmdDf := CmdDf
-        .export Ask, AskPath, Copy1, func, Options, firstArg, tracks
+        .export Ov_AskRun, AskPath, Copy1, func, Options, firstArg, tracks
 
 GetNextChar     = $C2A7         ; GEOS jump table
 FC_OVERWRITE    = 1
@@ -146,9 +147,17 @@ Str2:   lda argLo,x
 
 ; --- Questions ---------------------------------------------------------------
 
-; Ask: "gush: CMD: WHAT WORD? (y/n/a) " and a key: C clear for yes (a:
-; yes, and all after it); C set for no. With -f or after "a": yes.
-; X = the word, A/Y the question's text. AskPath: the same with the
+; AskRun (prog.s RunPrg, from the core): Ask with no answer left from the
+; command before (its -f, or an "a").
+Ov_AskRun:
+        pha
+        lda #0
+        sta flagF
+        pla
+; Ask: "gush: CMD: " and a question about a word, "remove WORD? (y/n/a) ",
+; and a key: C clear for yes (a: yes, and all after it); C set for no.
+; With -f or after "a": yes. The language's letters for the three (text
+; SH_YNA) answer too. X = the word, A/Y the question (a text with %1). AskPath: the same with the
 ; name at askName (a path gush made) instead of a word.
 Ask:    pha
         lda argLo,x
@@ -171,16 +180,18 @@ AskPath:
         lda #<Colon
         ldy #>Colon
         jsr Print
+        lda askName             ; the question, the name in it
+        ldy askName+1
+        ldx #0
+        jsr PhStr
         lda askText
         ldy askText+1
-        jsr Print
-        lda askName
-        ldy askName+1
-        jsr Print
-        lda #<YesNo
-        ldy #>YesNo
-        jsr Print
+        jsr Phrase
+        ldtext T_SH_YNA         ; the language's letters for yes, no, all
+        jsr TextAt              ; (in txBuf; y, n and a always work)
 @key:   jsr GetNextChar         ; (the IRQ keeps reading the keyboard)
+        cmp #0
+        beq @key
         cmp #'y'
         beq @yes
         cmp #'n'
@@ -190,8 +201,14 @@ AskPath:
         cmp #KEY_STOP
         beq @no
         cmp #'a'
+        beq @all
+        cmp txBuf
+        beq @yes
+        cmp txBuf+1
+        beq @no
+        cmp txBuf+2
         bne @key
-        sta flagF               ; all: no more questions
+@all:   sta flagF               ; all: no more questions
 @yes:   jsr ConPut
         jsr ConNewLine
         clc
@@ -218,8 +235,7 @@ CopyMove:
         sbc firstArg
         cmp #2
         bcs :+
-        lda #<Usage2
-        ldy #>Usage2
+        ldtext T_SH_CP_ARGS
         jmp Say
 :       ldx argc
         dex
@@ -307,8 +323,7 @@ Copy1:  lda r0L
         bne @fail
         lda overwrite
         bne @fail
-        lda #<Overwrite
-        ldy #>Overwrite
+        ldtext T_SH_Q_OVERWRITE
         jsr AskPath
         ldx #0
         bcs @end
@@ -409,7 +424,7 @@ Grow:   lda dst
 @no:    ldx #INSUFF_SPACE
         bne @done               ; (always)
 
-; GrowAsk (Grow): "add 16 tracks to ...? (y/n/a)"; C set for no. -f or
+; GrowAsk (Grow): "add 16 tracks to ...? (y/n/a)" (GROW_TRACKS in SH_Q_GROW); C set for no. -f or
 ; a skip the first question of a command only: after one grow it asks
 ; again (the user, 2026-12-19: a copy that fills the drive again must
 ; not grow it unasked, step by step, until the REU is full). flagF is
@@ -430,8 +445,7 @@ GrowAsk:
         beq :+
         lda #0
         sta flagF
-:       lda #<GrowText
-        ldy #>GrowText
+:       ldtext T_SH_Q_GROW
         jsr AskPath
         pla                     ; (C kept: AskPath's answer)
         ora flagF
@@ -460,17 +474,13 @@ Progress:
         lda #1
         sta shown
         lda r4L
-        sta num
-        lda r4H
-        sta num+1
-        lda #0
-        sta num+2
-        sta num+3
+        ldy r4H
+        ldx #0
+        jsr PhNum
         lda #8
-        jsr Decimal
-        lda #<Blocks
-        ldy #>Blocks
-        jsr Print
+        sta phW
+        ldtext T_SH_CP_BLOCKS
+        jsr Phrase
 @key:   jsr GetNextChar
         cmp #KEY_STOP
         beq @stop
@@ -500,8 +510,7 @@ CmdRm:  jsr Options
 @each:  cpx argc
         bcs @end
         stx srcAt
-        lda #<Remove
-        ldy #>Remove
+        ldtext T_SH_Q_REMOVE
         jsr Ask
         bcs @next
         ldx srcAt
@@ -563,8 +572,7 @@ Each:   sta func
 :       cpx #FE_HIDDEN
         bne @said
         ldx srcAt               ; "delete the hidden files in path?"
-        lda #<Hidden
-        ldy #>Hidden
+        ldtext T_SH_Q_HIDDEN
         jsr Ask
         ldx #FE_HIDDEN
         bcs @said
@@ -712,7 +720,13 @@ Bytes:  ldy #0
         bcc @skip
         cmp #127
         bcc @put
-        lda #'.'
+        beq @dot
+        cmp #129 + 7            ; a language's letters (129 up, its own
+        bcs @dot                ; output in a file among them): shown when
+        ldx guLang              ; that language is in use
+        cpx #REU_TEXTS_EN
+        bne @put
+@dot:   lda #'.'
 @put:   ldx conCol              ; (a full row: a new line, counted)
         cpx #COLS - 1
         bcc :+
@@ -739,9 +753,10 @@ Page:   lda paging
         lda pageRows
         cmp #MORE_ROWS
         bcc @go
-        lda #<MoreText
-        ldy #>MoreText
+        ldtext T_SH_MORE
         jsr Print
+        lda conCol              ; (its columns, to wipe it)
+        sta moreLen
 @key:   jsr GetNextChar
         cmp #' '
         beq @page
@@ -759,7 +774,7 @@ Page:   lda paging
         sta pageRows
 @clear: lda #0                  ; the question off its line
         sta conCol
-        ldx #MoreLen
+        ldx moreLen
 @sp:    lda #' '
         stx pos2
         jsr ConPut
@@ -798,48 +813,26 @@ CmdDf:  lda argc
         ldy #$FF
 :       jmp Fail
 @show:  lda r1L                 ; free
-        ldx r1H
-        jsr Num
-        lda #<Free
-        ldy #>Free
-        jsr Print
+        ldy r1H
+        ldx #0
+        jsr PhNum
         lda r2L                 ; in all
-        ldx r2H
-        jsr Num
-        lda #<Total
-        ldy #>Total
-        jmp Say
-
-; Num: A/X (low, high) in decimal.
-Num:    sta num
-        stx num+1
-        lda #0
-        sta num+2
-        sta num+3
-        lda #1
-        jmp Decimal
+        ldy r2H
+        ldx #1
+        jsr PhNum
+        ldtext T_SH_DF
+        jmp SayPhrase
 
 Gush:           .byte "gush: ", 0
 Colon:          .byte ": ", 0
-YesNo:          .byte "? (y/n/a) ", 0
-Overwrite:      .byte "overwrite ", 0
 
         .segment "DATA"         ; (the core's: overlay 1 is full)
-GrowText:       .byte "add 16 tracks to the full drive ", 0
 growPath:       .byte "/?", 0   ; Grow: the full drive
 growTo:         .byte 0
 grown:          .byte 0         ; Grow: 1 once a grow ran in this
                                 ; command, $80 when it found the REU
                                 ; full (Options clears it)
         .segment "OV1"
-Remove:         .byte "remove ", 0
-Hidden:         .byte "delete the hidden files in ", 0
-Usage2:         .byte "gush: a source and a target, please", 0
-Blocks:         .byte " blocks", 0
-MoreText:       .byte "-- more (space, return, q) --", 0
-MoreLen         = * - MoreText - 1
-Free:           .byte " blocks free of ", 0
-Total:          .byte " blocks", 0
 Dot:            .byte ".", 0
 
         .segment "OV1"
@@ -869,6 +862,7 @@ handle:         .byte 0
 count:          .byte 0
 pos:            .byte 0
 pos2:           .byte 0
+moreLen:        .byte 0         ; (the question's columns)
 
         .segment "BSS"
 

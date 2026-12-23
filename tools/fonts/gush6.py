@@ -5,11 +5,14 @@ for this project, docs/design/GUSH.md "Screen"). Each cell is 6 pixels wide and
 0-6 for capitals and digits (baseline row 6), x-height rows 2-6,
 descenders on row 7.
 
-    gush6.py OUT.inc    writes the font for ca65: 96 glyphs (ASCII 32-126,
-                        then the cursor block at 127), 8 bytes each, a row
-                        per byte, the 6 pixels in bits 7-2.
+    gush6.py OUT.inc    writes the font for ca65: 104 glyphs (ASCII 32-126,
+                        the cursor block at 127, a blank at 128, the German
+                        letters at 129-135), 8 bytes each, a row per byte,
+                        the 6 pixels in bits 7-2.
 """
 import sys
+
+import letters
 
 # Each glyph: 8 rows of 5 columns, "#" set. Rows may be left out at the
 # bottom (blank).
@@ -112,6 +115,19 @@ G = {
 }
 CURSOR = ["######"] * 8          # 127: the cursor, the whole cell
 
+# The extra letters of GeoUltra's languages, at the codes from 129 on in the
+# order of letters.py (docs/design/LOCALISATION.md; 128 is blank: the system
+# font's C= sign). Capitals keep their dots by losing a row of their body.
+LETTERS = {
+    '\u00e4': [".#.#.", ".....", ".###.", "....#", ".####", "#...#", ".####"],
+    '\u00f6': [".#.#.", ".....", ".###.", "#...#", "#...#", "#...#", ".###."],
+    '\u00fc': [".#.#.", ".....", "#...#", "#...#", "#...#", "#..##", ".##.#"],
+    '\u00df': [".##..", "#..#.", "#..#.", "#.#..", "#..#.", "#...#", "#.##.", "#...."],
+    '\u00c4': [".#.#.", "..#..", ".#.#.", "#...#", "#####", "#...#", "#...#"],
+    '\u00d6': [".#.#.", ".###.", "#...#", "#...#", "#...#", "#...#", ".###."],
+    '\u00dc': [".#.#.", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."],
+}
+
 
 def glyph_bytes(rows, width=5):
     out = []
@@ -132,9 +148,12 @@ def main():
     for code in range(32, 127):
         data += glyph_bytes(G[chr(code)])
     data += glyph_bytes(CURSOR, 6)
+    data += glyph_bytes([])                             # 128
+    for letter in letters.LETTERS["de"]:
+        data += glyph_bytes(LETTERS[letter])
     with open(sys.argv[1], "w") as f:
         f.write("; gush's console font (tools/fonts/gush6.py; generated, do not edit):\n"
-                "; ASCII 32-126 and the cursor at 127, 8 bytes each, pixels in bits 7-2.\n")
+                "; ASCII 32-126, the cursor at 127, letters 129-135, 8 bytes each, pixels in bits 7-2.\n")
         for i in range(0, len(data), 8):
             f.write("        .byte " + ", ".join("$%02X" % b for b in data[i:i + 8]) + "\n")
 

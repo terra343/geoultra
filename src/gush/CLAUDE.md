@@ -12,6 +12,7 @@ Module context. The project's conventions are in the root CLAUDE.md. Load the sk
 | File | Job | Segment |
 |---|---|---|
 | gush.s, gush.inc | start, API table, shared constants (COLS, LINE_MAX, ARGS_MAX, FE_* codes) | CODE, BSS |
+| text.s | texts by number: `TextAt`, `Phrase`/`SayPhrase` (%1-%3), `txBuf` | CODE, DATA, BSS |
 | console.s | screen, status line, text shadow | CODE, HIGHBSS |
 | edit.s | line editor, history in the REU (HIST_BANK) | CODE, BSS |
 | parse.s | words, quotes, $NAME, wildcards, redirection markers | CODE, BSS, HIGHBSS |
@@ -30,10 +31,10 @@ Commands that live in `/e/bin` (wc, gufetch) are in `src/cmds/`, not here.
 
 ## Memory
 - `gush.cfg`: APP $0400-$4FFF (size $4C00); OV1-OV4 each at $5000, size $1000, files `%O.1`-`%O.4` (CVT by `tools/vlircvt.py`); HIGH $6000-$7F3F (size $1F40); ZP $80-$DF (`$E0-$EF` belong to external commands).
-- Free bytes from `build/gush/gush.map` on 2026-12-23 (area end minus segment end). Recheck after every change; do not trust these numbers.
-  - Core: CODE, DATA, BSS end at $4DD0, about 560 free.
-  - OV1 4, OV2 1688, OV3 2481, OV4 1006; HIGHBSS ends at $7B72, about 973 free.
-- OV1 is full and the core is tight: new commands go to the overlay with room (OV3, OV2) unless they must be resident.
+- Free bytes from `build/gush/gush.map` on 2026-12-23, texts by number (area end minus segment end). Recheck after every change; do not trust these numbers.
+  - Core: CODE, DATA, BSS end at $46A1, about 2,390 free.
+  - OV1 249, OV2 about 1,690, OV3 2,918, OV4 1,113; HIGHBSS ends at $7B72, about 973 free.
+- OV1 has the least room: new commands go to OV3 or OV2 unless they must be resident.
 - Overlays: `OvlInit` reads each record once into REU bank `OVL_BANK` (7); a stub fetches the overlay when another one is in place. Overlay code may call the core and its own overlay's stubs, never another overlay's (the return would land in other code; `gtables.py` checks this). An overlay's DATA comes back as built with each fetch: scratch only. Without the records the stubs run `OvlFail` (the line fails, quietly).
 - REU banks of gush: 0 MoveData's scratch, 1 history and `b:` folders, 2 cp -r (`TREE_BANK`), 3 HIGH (`HIGH_BANK`, while a desk accessory runs), 4 scripts, 5 typed lines (`LINE_BANK`), 6 pipes, 7 overlays. A new bank use must be added to these comments in all files that name them.
 - HIGHBSS (the screen shadow, words, file texts, paths) sits in the background screen buffer, which gush does not draw on.
@@ -49,6 +50,16 @@ Commands that live in `/e/bin` (wc, gufetch) are in `src/cmds/`, not here.
   6. Docs: `docs/design/GUSH.md` (Commands), `docs/manuals/GEOULTRA_REFERENCE.md` (chapter gush, "Commands", then `make docs` for the PDF), and `docs/reference/GUSH_COMMANDS.md` only when the external-command API or the `/e/bin` list changes. Add a line to `docs/CHANGELOG.md` for a release.
 - UI text is lower case with grammatical capitals (user's rule); keep strings whole, not fragments.
 
+## Texts (messages and help)
+- Every message and help line is a numbered text: `lang/texts.txt` (`SH_*`, 300-461) and `lang/de.po`, built by `tools/dev/mktexts.py` into `build/gen/texts.inc` (`T_SH_*`) and the REU tables. No message strings in `.s` files. Command names, options, output that scripts read (pwd, ls, echo, `$?`) and INI keys are not translated.
+- `ldtext T_SH_X` gives A/Y for `Say`, `Gush`, `Print` and `Ask`: an "address" from `TX_BASE` ($D800) up is a text's number (text.s `TextAt`).
+- A text is fetched into `txBuf` (64 bytes, so 63 characters) and lasts until the next fetch: print it or copy what you need first. It must not be a buffer a redirection, pipe or script uses.
+- Names and numbers: whole sentences with `%1`-`%3`; set the parts with `PhStr`, `PhNum`, `PhLong` (X = 0-2), then `SayPhrase` or `Phrase`. `phW` (a number's width) goes back to 1 after each phrase.
+- Width: `SH_` texts are checked in console columns (53), a `%n` counted as 2: allow for what goes in.
+- `help NAME` matches the name at the start of an `SH_U_*` line, so the name stays first in every language. Answers: `SH_YNA` holds the language's yes, no, all letters; y, n, a always work.
+- German letters are codes 129-135, drawn by `tools/fonts/gush6.py`.
+- External modules (`src/cmds`) fetch their own texts with `gushtext.inc` (`guText`, their own buffer); no API entry for it.
+
 ## File engine
 - All file work goes through `FileEngine` (gush.s; entry 6 of the extension jump table at `guExtTable`): A function (`FE_*` in gush.inc), Y, r0-r4. Functions and errors: `docs/design/FILE_ENGINE.md`; the codes come from `engine.inc`.
 - Close every handle on every error path (FE_OPENDIR/FE_OPEN then FE_CLOSE). A redirected input is the handle in `inHandle`; output goes through `sinkBuf` (redir.s).
@@ -60,10 +71,11 @@ Commands that live in `/e/bin` (wc, gufetch) are in `src/cmds/`, not here.
 - Statements run inside `keyVector`: a command cannot wait for the next keyVector call, so questions read the key queue (`GetNextChar`, files.s).
 
 ## Tests
-- `tests/gush/g1.py`-`g26.py` run in VICE (headless build): console and editor g1/g2/g11/g22, parsing g3/g12/g25, files and drives g4/g8/g20/g21/g26, programs g5-g7/g9/g23, redirection, scripts, flow, pipes, completion g13-g17, modules g18/g24, network g19, turbo/date g10. `gtables.py` checks the command table and the overlay rule (no build of VICE needed). `gu64.py` runs on the U64 (ask the user first). `make test-gush` runs the set; `make regression` includes it.
+- `tests/gush/g1.py`-`g27.py` run in VICE (headless build): console and editor g1/g2/g11/g22, parsing g3/g12/g25, files and drives g4/g8/g20/g21/g26, programs g5-g7/g9/g23, redirection, scripts, flow, pipes, completion g13-g17, modules g18/g24, network g19, turbo/date g10. `gtables.py` checks the command table and the overlay rule (no build of VICE needed). `gu64.py` runs on the U64 (ask the user first). `make test-gush` runs the set; `make regression` includes it.
 - `gushvice.py` is the common harness: it boots GeoUltra with the user's GEOS 2.0 disk on A, a test D81 on B with gush, starts gush with GetFile, sends keys through keyVector and reads the text shadow from `build/gush/gush.lbl` (or renders a PNG in `build/harness/gush/`). Overlay labels clash (all in $5000-$5FFF): first one wins, see the skill geoultra-vice-tests.
 - VICE has no Ultimate: turbo, date, ntp, ifconfig, wget and anything on the Ultimate's file system need `gu64.py`. `docpeek.s` is a test program that keeps what GEOS passed at $5000 (g9).
 - Screen texts in tests come from the source: change a message and its test together.
+- `tests/lang/gush.py en|de` (in `make test-lang`): every `SH_` text through `Say`, then what VICE can produce by commands. A new text is shown by the first part; add a command for it where VICE can.
 
 ## Pointers
 - Skills: `geoultra-overlays`, `geoultra-vice-tests`, `geoultra-memory-reuse`, `geoultra-rom-and-hardware` (REU DMA, UCI status, `$01`).

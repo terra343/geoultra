@@ -49,6 +49,7 @@ OvlFail:
         Stub CmdMkimg, 1
         Stub CmdFree, 1
         Stub CmdReboot, 1
+        Stub AskRun, 1          ; (prog.s: a PRG's question)
         Stub HistSave, 1
         Stub HistLoad, 1
         Stub CmdTurbo, 2        ; overlay 2: sysset.s, test.s

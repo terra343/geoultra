@@ -16,7 +16,7 @@
 
         .import FileEngine, Status, ConRedraw, argc, argLo, argHi
         .export StartProgram, prog, RunPrg
-        .import Ask
+        .import AskRun          ; (overlay 1, files.s: through its stub)
         .import VarFind, varName, HistSave, KeysEnglish, KeysSetting
 
 GetFile         = $C208         ; GEOS jump table
@@ -517,9 +517,8 @@ path:           .res 3 + FE_NAME_MAX_LONG + 1
 ; with LOAD "name",dev,1, which the kernal loads from the drive and
 ; starts (prgrun.inc). No: X = 0, back to the prompt; else X = error.
 RunPrg: ldx #0
-        lda #<RunQ
-        ldy #>RunQ
-        jsr Ask
+        ldtext T_SH_Q_RUN
+        jsr AskRun
         bcs @no
         lda prog
         sta r0L
@@ -542,7 +541,6 @@ RunPrg: ldx #0
 @no:    ldx #0
 @end:   rts
 
-RunQ:   .byte "leave GeoUltra and run ", 0
 ToBasic         = $C241         ; GEOS jump table
 
         .include "prgrun.inc"

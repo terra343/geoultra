@@ -159,11 +159,11 @@ build/tools/splash.bin: tools/dev/splash/mksplash.py tools/dev/splash/idi8b-logo
 GUSHSRCS = src/gush/gush.s $(filter-out src/gush/gush.s,$(wildcard src/gush/*.s))
 GUSHOBJS = $(patsubst src/gush/%.s,build/gush/%.o,$(GUSHSRCS))   # gush.o first: its Start at $0400
 
-build/gen/gushfont.inc: tools/fonts/gush6.py
+build/gen/gushfont.inc: tools/fonts/gush6.py tools/fonts/letters.py
 	@mkdir -p build/gen
 	$(PYTHON) $< $@
 
-build/gush/%.o: src/gush/%.s src/gush/gush.inc $(wildcard src/inc/*.inc) build/gen/gushfont.inc
+build/gush/%.o: src/gush/%.s src/gush/gush.inc $(wildcard src/inc/*.inc) build/gen/gushfont.inc build/gen/texts.inc
 	@mkdir -p build/gush
 	$(CA65) -g -I src/inc -I src/gush -I build/gen -o $@ $<
 
@@ -249,9 +249,9 @@ build/settings/settings.cvt: $(SETSRCS) src/settings/settings.inc $(SETICONS) $(
 # External gush commands (docs/reference/GUSH_COMMANDS.md): src/cmds/NAME.s linked
 # at gush's transient area (src/cmds/cmd.cfg), a GEOS APPL_DATA file of
 # class "gush cmd" (src/cmds/NAME.toml).
-build/cmds/%.cvt: src/cmds/%.s src/cmds/%.toml src/cmds/cmd.cfg src/cmds/gushapi.inc $(wildcard src/inc/*.inc)
+build/cmds/%.cvt: src/cmds/%.s src/cmds/%.toml src/cmds/cmd.cfg src/cmds/gushapi.inc src/cmds/gushtext.inc build/gen/texts.inc $(wildcard src/inc/*.inc)
 	@mkdir -p build/cmds
-	$(CA65) -I src/inc -I src/cmds -o build/cmds/$*.o $<
+	$(CA65) -I src/inc -I src/cmds -I build/gen -o build/cmds/$*.o $<
 	$(LD65) -C src/cmds/cmd.cfg -m build/cmds/$*.map -o build/cmds/$*.bin build/cmds/$*.o
 	$(PYTHON) $(GEOSAPP) src/cmds/$*.toml build/cmds/$*.bin $@
 
@@ -770,6 +770,8 @@ test-lang: all
 	$(PYTHON) tests/lang/menus.py de
 	$(PYTHON) tests/lang/boxes.py en
 	$(PYTHON) tests/lang/boxes.py de
+	$(PYTHON) tests/lang/gush.py en
+	$(PYTHON) tests/lang/gush.py de
 
 test-fonts: all
 	$(PYTHON) tests/fonts/mkgeosfont_test.py

@@ -8,7 +8,8 @@
         .include "geos.inc"
         .include "gush.inc"
 
-        .import FileEngine, Fail, Gush, Print, Say, argc, argLo, argHi
+        .import SayPhrase, PhStr
+        .import FileEngine, Fail, Gush, Say, argc, argLo, argHi
         .import failed, VarFind, varName, Exec, ScriptExec
         .export RunScript, CmdSource, ArgN, depth, exitReq, exitStatus
         .export RunRc
@@ -270,10 +271,10 @@ Load:   lda path
         jsr Gush                ; "gush: PATH: ...": the path, as gushrc has
         lda path                ; no command line (Fail's word 0)
         ldy path+1
-        jsr Print
-        lda #<NotRead
-        ldy #>NotRead
-        jsr Say
+        ldx #0
+        jsr PhStr
+        ldtext T_SH_NOTREAD
+        jsr SayPhrase
         sec
         rts
 @long:  ldy handle
@@ -354,7 +355,6 @@ RunRc:  lda #<HomeName
 RC_MAX          = 32
 HomeName:       .byte "HOME", 0
 RcName:         .byte "/gushrc", 0
-NotRead:        .byte ": the script could not be read and was not run", 0
 
         .segment "DATA"
 

@@ -47,6 +47,9 @@ TOGETHER = {"MENU_": 97}         # texts side by side, by their names' start: th
                                 # print progress and the date are right of it)
 
 
+CONSOLE = "SH_"                  # gush's texts, by their names' start: their width
+                                # is in the console's columns (one width a letter),
+                                # and gush fetches each into DRAWN bytes
 DRAWN, FILLED = 64, 48          # a text's bytes with its zero: PutString's buffer
                                 # (gettext.s), the desktop's textBuf (errors.s)
 
@@ -144,6 +147,11 @@ def width(text):
     return total
 
 
+def columns(text):
+    """A console text's columns, %1 counted as two."""
+    return len(re.sub(r"%\d", "DD", text))
+
+
 def translated(texts, path):
     """texts in the language of path; (list, problems)."""
     language(path)
@@ -164,9 +172,11 @@ def translated(texts, path):
 
 def fits(texts, path):
     wide = ["%s: %d pixels, room for %d: %s" % (name, width(text), room, text)
-            for _, name, room, text in texts if room and width(text) > room]
+            for _, name, room, text in texts if room and not name.startswith(CONSOLE) and width(text) > room]
+    wide += ["%s: %d columns, room for %d: %s" % (name, columns(text), room, text)
+             for _, name, room, text in texts if room and name.startswith(CONSOLE) and columns(text) > room]
     for _, name, _, text in texts:                      # the buffers they are fetched into
-        room = FILLED if "%" in text else DRAWN
+        room = FILLED if "%" in text and not name.startswith(CONSOLE) else DRAWN
         if len(encode(text, name)) >= room:
             wide.append("%s: %d bytes, room for %d: %s" % (name, len(encode(text, name)), room - 1, text))
     for start, room in TOGETHER.items():

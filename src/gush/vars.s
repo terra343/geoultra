@@ -173,8 +173,7 @@ VarSet: jsr VarDel
         sta varsEnd+1
         clc
         rts
-@full:  lda #<Full
-        ldy #>Full
+@full:  ldtext T_SH_VARSFULL
         jsr Say
         sec
         rts
@@ -315,7 +314,6 @@ HomeName:       .byte "HOME", 0
 PathName:       .byte "PATH", 0
 PathPre:        .byte "/e/bin:", 0
 PathPost:       .byte "/bin", 0
-Full:           .byte "gush: no room for more variables", 0
 
         .segment "DATA"
 

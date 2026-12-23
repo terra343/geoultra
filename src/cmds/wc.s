@@ -72,6 +72,8 @@ Main:   lda #0
 
 Total:  .byte "total", 0
 
+        .include "gushtext.inc"
+
 ; Clear: the counts to zero, outside a word.
 Clear:  lda #0
         ldx #11
@@ -91,18 +93,15 @@ Input:  jsr Chunk
         bcc Input               ; (C clear: more to come)
         clc
         rts
-@none:  lda #<NoInput
-        ldy #>NoInput
-        jsr GU_PRINT
-        jsr GU_NEWLINE
+@none:  lda #<(TX_BASE + T_SH_WC_NOINPUT)
+        ldy #>(TX_BASE + T_SH_WC_NOINPUT)
+        jsr Say
         sec
         rts
 @err:   ldy #$FF
         jsr GU_FAIL
         sec
         rts
-
-NoInput:        .byte "gush: wc: files, or an input (| or <)", 0
 
 ; Chunk: r1/r2 for a read of CHUNK bytes into buf.
 Chunk:  lda #<buf

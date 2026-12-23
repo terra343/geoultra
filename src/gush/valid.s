@@ -9,8 +9,8 @@
         .include "geos.inc"
         .include "gush.inc"
 
-        .import ConPut, ConNewLine, FileEngine, argc, ArgR0, Print, Say, Fail
-        .import Decimal, num, failed
+        .import FileEngine, argc, ArgR0, Print, Say, Fail, failed
+        .import SayPhrase, PhNum
         .export Ov_CmdValidate := CmdValidate
 
 VR_WHAT         = 0             ; FE_VALIDATE's report (engine.inc)
@@ -62,62 +62,63 @@ CmdValidate:
 :       jmp Fail
 @show:  lda report+VR_WHAT
         bne Error
-        ldx #VR_FILES           ; "12 files, 345 blocks in use"
-        lda #<File
-        ldy #>File
-        jsr Count
-        lda #<Comma
-        ldy #>Comma
-        jsr Print
+        lda report+VR_FILES     ; "12 files, 345 blocks in use": the text
+        ldy report+VR_FILES+1   ; by which of the two is 1 (SH_V_1F1B,
+        ldx #0                  ; NF1B, 1FNB, NFNB in a row)
+        jsr PhNum
+        lda report+VR_BLOCKS
+        ldy report+VR_BLOCKS+1
+        ldx #1
+        jsr PhNum
+        ldx #VR_FILES
+        jsr Many                ; C: more than one file
+        lda #0
+        rol a
+        sta which
         ldx #VR_BLOCKS
-        jsr Blocks
-        lda #<InUse
-        ldy #>InUse
-        jsr Say
-        lda #<Written           ; "the BAM written anew: 3 blocks freed, 0 taken"
-        ldy #>Written
-        jsr Print
+        jsr Many
+        lda #0
+        rol a
+        asl a
+        ora which
+        clc
+        adc #<(TX_BASE + T_SH_V_1F1B)
+        ldy #>(TX_BASE + T_SH_V_1F1B)
+        jsr SayPhrase
+        lda report+VR_FREED     ; "the BAM written anew: 3 blocks freed, 0 taken"
+        ldy report+VR_FREED+1
+        ldx #0
+        jsr PhNum
+        lda report+VR_ALLOC
+        ldy report+VR_ALLOC+1
+        ldx #1
+        jsr PhNum
         ldx #VR_FREED
-        jsr Blocks
-        lda #<Freed
-        ldy #>Freed
-        jsr Print
-        ldx #VR_ALLOC
-        jsr Word
-        lda #<Taken
-        ldy #>Taken
-        jmp Say
+        jsr Many
+        lda #0
+        rol a
+        clc
+        adc #<(TX_BASE + T_SH_V_BAM1)
+        ldy #>(TX_BASE + T_SH_V_BAM1)
+        jmp SayPhrase
+        .assert >(TX_BASE + T_SH_V_1F1B) = >(TX_BASE + T_SH_V_NOBEFORE), error, "validate: its texts in one page"
 
-; Count: the report's word at X and the noun at A/Y, plural unless it is
-; 1 ("1 file", "3 blocks"). Blocks: the noun "block".
-Blocks: lda #<Block1
-        ldy #>Block1
-Count:  sta noun
-        sty noun+1
-        stx at
-        jsr Word
-        lda noun
-        ldy noun+1
-        jsr Print
-        ldx at
-        lda report+1,x
-        bne :+
+; Many: C set unless the report's word at X is 1.
+Many:   lda report+1,x
+        bne @yes
         lda report,x
         cmp #1
-        beq @one
-:       lda #'s'
-        jmp ConPut
-@one:   rts
+        bne @yes
+        clc
+        rts
+@yes:   sec
+        rts
 
 ; Error: the report's three lines; the line fails.
 Error:  inc failed
-        lda report+VR_WHAT      ; the part: a file's name first
-        cmp #VE_OPEN
-        bne :+
-        lda #<W1
-        ldy #>W1
-        jmp Say
-:       cmp #VE_HEADER
+        cmp #VE_OPEN            ; (A: the part) a file's name first
+        beq @part
+        cmp #VE_HEADER
         bcc @part
         lda #<(report + VR_NAME)
         ldy #>(report + VR_NAME)
@@ -125,108 +126,55 @@ Error:  inc failed
         lda #<Colon
         ldy #>Colon
         jsr Print
-@part:  ldx report+VR_WHAT
-        lda WhatLo-1,x
-        ldy WhatHi-1,x
-        jsr Print
-        lda report+VR_WHAT
-        cmp #VE_DIRPAGE
-        bne :+
-        lda report+VR_PAGE
-        jsr Byte
-:       lda report+VR_WHAT
-        cmp #VE_RECORD
+@part:  lda report+VR_PAGE      ; %1: the directory page, the VLIR record
+        ldx report+VR_WHAT
+        cpx #VE_RECORD
         bne :+
         lda report+VR_REC
-        jsr Byte
-:       lda #<IsBad
-        ldy #>IsBad
-        jsr Say
-        ldx report+VR_WHY       ; what is wrong with which block
-        lda WhyLo-1,x
-        ldy WhyHi-1,x
-        jsr Print
-        ldx #VR_T
+:       ldy #0
+        ldx #0
+        jsr PhNum
+        lda report+VR_WHAT      ; SH_V_OPEN.., in VE_ order
+        clc
+        adc #<(TX_BASE + T_SH_V_OPEN - 1)
+        ldy #>(TX_BASE + T_SH_V_OPEN)
+        jsr SayPhrase
+        lda report+VR_WHAT
+        cmp #VE_OPEN
+        bne :+
+        rts
+:       ldx #VR_T               ; what is wrong with which block
         jsr Block
-        ldx report+VR_WHY
-        lda Why2Lo-1,x
-        ldy Why2Hi-1,x
-        jsr Say
+        lda report+VR_WHY       ; SH_V_LINK.., in VR_WHY's order
+        clc
+        adc #<(TX_BASE + T_SH_V_LINK - 1)
+        ldy #>(TX_BASE + T_SH_V_LINK)
+        jsr SayPhrase
         lda report+VR_PT        ; where the chain can be cut
         bne :+
-        lda #<NoBefore
-        ldy #>NoBefore
+        ldtext T_SH_V_NOBEFORE
         jmp Say
-:       lda #<Before
-        ldy #>Before
-        jsr Print
-        ldx #VR_PT
+:       ldx #VR_PT
         jsr Block
-        jmp ConNewLine
+        ldtext T_SH_V_BEFORE
+        jmp SayPhrase
 
-; Block: "T/S" from the report at X.
-Block:  stx at
+; Block: track and sector from the report at X as %1 and %2.
+Block:  lda report+1,x
+        pha
         lda report,x
-        jsr Byte
-        lda #'/'
-        jsr ConPut
-        ldx at
-        lda report+1,x
-        ; fall through
-; Byte: A in decimal.
-Byte:   sta num
-        lda #0
-        sta num+1
-        beq Num
-; Word: the report's word at X in decimal.
-Word:   lda report,x
-        sta num
-        lda report+1,x
-        sta num+1
-Num:    lda #0
-        sta num+2
-        sta num+3
-        lda #1
-        jmp Decimal
+        ldy #0
+        ldx #0
+        jsr PhNum
+        pla
+        ldy #0
+        ldx #1
+        jmp PhNum
 
-WhatLo: .byte <W1, <W2, <W3, <W4, <W5, <W6, <W7, <W8
-WhatHi: .byte >W1, >W2, >W3, >W4, >W5, >W6, >W7, >W8
-WhyLo:  .byte <Y1, <Y2, <Y3, <Y4
-WhyHi:  .byte >Y1, >Y2, >Y3, >Y4
-Why2Lo: .byte <Z1, <Z2, <Z3, <Z4
-Why2Hi: .byte >Z1, >Z2, >Z3, >Z4
-
-W1:     .byte "the disk cannot be opened", 0
-W2:     .byte "the border block", 0
-W3:     .byte "directory page ", 0
-W4:     .byte "its header block", 0
-W5:     .byte "its VLIR index", 0
-W6:     .byte "VLIR record ", 0
-W7:     .byte "the file", 0
-W8:     .byte "the folder's header", 0
-IsBad:  .byte " is bad", 0
-Y1:     .byte "a link to ", 0
-Y2:     .byte "block ", 0
-Y3:     .byte "block ", 0
-Y4:     .byte "folders too deep at ", 0
-Z1:     .byte ", outside the disk", 0
-Z2:     .byte " cannot be read", 0
-Z3:     .byte " is used twice", 0
-Z4:     .byte "", 0
-Before: .byte "the block before it: ", 0
-NoBefore: .byte "no block before it", 0
-File:   .byte " file", 0
-Block1: .byte " block", 0
-Comma:  .byte ", ", 0
-InUse:  .byte " in use", 0
-Written: .byte "the BAM written anew: ", 0
-Freed:  .byte " freed, ", 0
-Taken:  .byte " taken", 0
 Colon:  .byte ": ", 0
 Dot:    .byte ".", 0
 
         .segment "BSS"
 
 report: .res VR_LEN
-at:     .res 1
-noun:   .res 2
+which:  .res 1          ; validate: more than one file (bit 0)

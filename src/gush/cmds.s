@@ -8,6 +8,8 @@
         .import ConPut, ConPuts, ConNewLine, ConClear, conCol
         .import FileEngine, Status, pwdBuf, startDrive, RunPrg, KeysSetting
         .import Parse, argc, argLo, argHi
+        .import TextAt, SayPhrase, PhStr, PhNum
+        .export PhWord
         .export Run, ArgR0, PutArg, Print, Say, Gush, Fail, FailPath, Decimal, num
         .import CmdCp, CmdMv, CmdRm, CmdMkdir, CmdRmdir, CmdCat, CmdMore, CmdDf
         .import CmdValidate
@@ -49,8 +51,7 @@ Run:    lda #0
 Line:   jsr Parse
         bcc :+
         inc failed
-        lda #<TooMany
-        ldy #>TooMany
+        ldtext T_SH_TOOMANY
         jmp Say
 :       jsr Assign
         jsr Redirect            ; > >> <: files opened, words taken off
@@ -123,22 +124,20 @@ Line:   jsr Parse
 :       cpx #STRUCT_MISMAT
         bne @nf
         jsr Gush                ; there, but no program
-        ldx #0
-        jsr PutArg
         inc failed
-        lda #<NoProgram
-        ldy #>NoProgram
-        jmp Say
+        ldx #0
+        jsr PhWord
+        ldtext T_SH_NOPROG
+        jmp SayPhrase
 @nf:    cpx #FILE_NOT_FOUND
         beq @none
 @fail:  jmp Fail                ; (Y: the word it is about, or $FF)
 @none:  inc failed
         jsr Gush
         ldx #0
-        jsr PutArg
-        lda #<NotFound
-        ldy #>NotFound
-        jmp Say
+        jsr PhWord
+        ldtext T_SH_NOTFOUND
+        jmp SayPhrase
 @end:   rts
 
 ; The commands: name, zero, address.
@@ -253,24 +252,32 @@ CmdExit:
 @end:   inc exitReq
         rts
 
-; help [command]: the commands, or one command's use.
+; help [command]: the commands, or one command's use. The lines are the
+; texts SH_HELP1-7; the uses SH_U_*, each starting with its command's
+; name (the same in every language), so it is found in them.
 CmdHelp:
         lda argc
         cmp #2
         bcs @one
-        lda #<HelpAll
-        ldy #>HelpAll
-        jmp Say
+        lda #<(TX_BASE + T_SH_HELP1)
+        sta useNo
+@all:   lda useNo
+        ldy #>(TX_BASE + T_SH_HELP1)
+        jsr Say
+        inc useNo
+        lda useNo
+        cmp #<(TX_BASE + T_SH_HELP7 + 1)
+        bne @all
+        rts
 @one:   ldx #1
         jsr ArgStr
-        lda #<Usage             ; the usage lines: "name text", zero
-        sta r6L                 ; (r6: the line looked at)
-        lda #>Usage
-        sta r6H
-@line:  ldy #0
-        lda (r6),y
-        beq @none
-@cmp:   lda (r6),y              ; its name: up to a space or its end
+        lda #<(TX_BASE + T_SH_U_CAT)
+        sta useNo
+@line:  lda useNo
+        ldy #>(TX_BASE + T_SH_U_CAT)
+        jsr TextAt
+        ldy #0
+@cmp:   lda (r0),y              ; its name: up to a space or its end
         beq @named
         cmp #' '
         beq @named
@@ -280,71 +287,19 @@ CmdHelp:
         bne @cmp
 @named: lda (str),y
         bne @skip
-        lda r6L                 ; this one: printed
-        ldy r6H
-        jmp Say
-@skip:  ldy #0                  ; the next line
-@past:  lda (r6),y
-        php
-        inc r6L
-        bne :+
-        inc r6H
-:       plp
-        bne @past
-        jmp @line
-@none:  jsr Gush
-        lda #<NoHelp
-        ldy #>NoHelp
-        jsr Print
-        ldx #1
-        jsr PutArg
+        jsr ConPuts             ; this one: printed (r0 as TextAt left it)
         jmp ConNewLine
-
-HelpAll:                        ; (lines of 52 at most: 53 wraps)
-        .byte "commands: [ cat cd clear cp date df echo exit false", CR
-        .byte "free help history ifconfig ls mkdir mkimg more", CR
-        .byte "mount mv ntp pwd read reboot resize rm rmdir set", CR
-        .byte "source test true turbo umount unset validate wget;", CR
-        .byte "if/while/for; NAME=value, $NAME;", CR
-        .byte "a program's or a script's name starts it.", CR
-        .byte "help NAME: a command's use.", 0
-Usage:  .byte "cat [path...]", 0
-        .byte "cd [path | -]", 0
-        .byte "date [YYYY-MM-DD HH:MM[:SS]]", 0
-        .byte "clear", 0
-        .byte "cp [-frR] source... target", 0
-        .byte "df [path]", 0
-        .byte "echo [-n] words...", 0
-        .byte "exit [N]", 0
-        .byte "false", 0
-        .byte "free", 0
-        .byte "help [command]", 0
-        .byte "history", 0
-        .byte "ifconfig", 0
-        .byte "ls [-l] [path...]", 0
-        .byte "mkdir [-p] [-t tracks] path...", 0
-        .byte "mkimg [-t tracks] type path [name]", 0
-        .byte "more path...", 0
-        .byte "mount [image /drive]", 0
-        .byte "mv [-fR] source... target", 0
-        .byte "ntp [server]", 0
-        .byte "pwd", 0
-        .byte "read name...", 0
-        .byte "reboot", 0
-        .byte "resize [-t tracks] /drive", 0
-        .byte "rm [-fr] path...", 0
-        .byte "rmdir [-f] path...", 0
-        .byte "set", 0
-        .byte "source file [words]", 0
-        .byte "test expr (also [ expr ]: -e -f -d -z -n = != -eq...)", 0
-        .byte "true", 0
-        .byte "turbo [-s] [step]", 0
-        .byte "unset name...", 0
-        .byte "umount /drive", 0
-        .byte "validate [path]", 0
-        .byte "wget [-O name] http://host[:port]/path", 0
-        .byte 0
-NoHelp: .byte "no help for ", 0
+@skip:  inc useNo               ; the next use
+        lda useNo
+        cmp #<(TX_BASE + T_SH_U_WGET + 1)
+        bne @line
+        jsr Gush
+        ldx #1
+        jsr PhWord
+        ldtext T_SH_NOHELP
+        jmp SayPhrase
+        .assert >(TX_BASE + T_SH_U_CAT) = >(TX_BASE + T_SH_U_WGET + 1), error, "help: the uses in one page"
+        .assert >(TX_BASE + T_SH_HELP1) = >(TX_BASE + T_SH_HELP7 + 1), error, "help: its lines in one page"
 
 ; echo [-n] words...: the words, one space between; then a new line,
 ; not with -n.
@@ -802,12 +757,18 @@ ArgR0:  lda argLo,x
         sta r0H
         rts
 
+; PhWord: word X as %1 of the next phrase (text.s). Destroys A, X, Y.
+PhWord: lda argLo,x
+        ldy argHi,x
+        ldx #0
+        jmp PhStr
+
 ; PutArg: word X printed. Destroys A, X, Y.
 PutArg: lda argLo,x
         ldy argHi,x
-; Print: the zero-ended text at A/Y (low, high). Destroys A, X, Y.
-Print:  sta r0L
-        sty r0H
+; Print: the zero-ended text at A/Y (low, high), or the text of that
+; number (TX_BASE + T_...). Destroys A, X, Y, r0.
+Print:  jsr TextAt              ; (a text's number too: text.s)
         jmp ConPuts
 
 ; Say: Print and a new line.
@@ -923,24 +884,17 @@ ErrText:
         beq @found
         inx
         bne @find
-@found: txa
-        asl a
-        tax
-        lda ErrTexts,x
-        ldy ErrTexts+1,x
+@found: txa                     ; its text: SH_E_*, in ErrCodes' order
+        clc
+        adc #<(TX_BASE + T_SH_E_SPACE)
+        ldy #>(TX_BASE + T_SH_E_SPACE)
         jmp Say
-@other: lda #<ErrOther
-        ldy #>ErrOther
-        jsr Print
-        lda error
-        sta num
-        lda #0
-        sta num+1
-        sta num+2
-        sta num+3
-        lda #1
-        jsr Decimal
-        jmp ConNewLine
+@other: lda error
+        ldy #0
+        ldx #0
+        jsr PhNum
+        ldtext T_SH_ERROR
+        jmp SayPhrase
 
 ErrCodes:
         .byte 3, 5, 13, $26, $40, $41, $47, $49, $4A, $4B, $4E, $4F, $50, $54, $F3, $F4
@@ -949,55 +903,12 @@ ErrCodes:
         .byte $F9, $FA
         .byte $FB, $FC, $FD, $FE, $FF, ERR_MODULE, ERR_URL, ERR_HTTP
         .byte ERR_TIMEOUT, ERR_TRACKS, 0
-ErrTexts:
-        .word ErrSpace, ErrNotFound, ErrDrive, ErrProtect, ErrExists
-        .word ErrNotEmpty, ErrCancelled, ErrBadPath, ErrNotFolder
-        .word ErrIsFolder, ErrNotSupp, ErrUltimate, ErrNoSlot, ErrHidden, ErrDeep, ErrOneRedir
-        .word ErrLong, ErrNoServer, ErrClock
-        .word ErrNoTurbo
-        .word ErrWords, ErrOwnDrive
-        .word ErrNoRoom, ErrNoDoc, ErrOneDoc
-        .word ErrOtherFolder, ErrTooMany, ErrModule, ErrUrl, ErrHttp
-        .word ErrTimeout, ErrTracks
-ErrSpace:       .byte "disk full", 0
-ErrNotFound:    .byte "no such file or folder", 0
-ErrDrive:       .byte "no such drive", 0
-ErrProtect:     .byte "write protected", 0
-ErrExists:      .byte "exists already", 0
-ErrNotEmpty:    .byte "folder not empty", 0
-ErrCancelled:   .byte "cancelled", 0
-ErrBadPath:     .byte "bad path", 0
-ErrNotFolder:   .byte "not a folder", 0
-ErrIsFolder:    .byte "is a folder", 0
-ErrNotSupp:     .byte "not supported", 0
-ErrUltimate:    .byte "the Ultimate refused", 0
-ErrNoSlot:      .byte "no free drive letter for E", 0
-ErrHidden:      .byte "folder holds hidden files", 0
-ErrDeep:        .byte "scripts nested too deep (4 at most)", 0
-ErrOneRedir:    .byte "one output redirection at a time", 0
-ErrLong:        .byte "script too long (16 KB at most)", 0
-ErrNoServer:    .byte "no server (SETTINGS.INI [time] ntp=)", 0
-ErrClock:       .byte "clock setting off (Ultimate menu, Allow SetDate)", 0
-ErrNoTurbo:     .byte "no turbo (an Ultimate 64 has it)", 0   ; (gush's
-ErrWords:       .byte "wrong words (see help)", 0      ; own, $EC-$FF)
-ErrOwnDrive:    .byte "gush runs from there", 0
-ErrNoRoom:      .byte "no room in the REU", 0
-ErrTracks:      .byte "a DNP: 2-255, its files must fit", 0
-ErrNoDoc:       .byte "a desk accessory takes no document", 0
-ErrOneDoc:      .byte "one document at a time", 0
-ErrOtherFolder: .byte "not in the program's folder", 0
-ErrTooMany:     .byte "too many entries", 0
-ErrModule:      .byte "not a gush command, or for a newer gush", 0
-ErrUrl:         .byte "bad URL (http:// only)", 0
-ErrHttp:        .byte "the answer ended early", 0
-ErrTimeout:     .byte "no answer in time", 0
-ErrOther:       .byte "error ", 0
+ErrCodesEnd:
+        .assert ErrCodesEnd - ErrCodes - 1 = T_SH_E_TRACKS - T_SH_E_SPACE + 1, error, "a text for each error code"
+        .assert >(TX_BASE + T_SH_E_SPACE) = >(TX_BASE + T_SH_E_TRACKS), error, "the errors' texts in one page"
 
 GushColon:      .byte "gush: ", 0
 Colon:          .byte ": ", 0
-NotFound:       .byte ": not found", 0
-TooMany:        .byte "gush: too many words", 0
-NoProgram:      .byte ": no program", 0
 Dot:            .byte ".", 0
 
         .segment "DATA"
@@ -1008,6 +919,7 @@ status:         .byte 0         ; $?: the last line's
 done:           .byte 0         ; Assign: words taken
 wordAt:         .byte 0
 firstWord:      .byte 0
+useNo:          .byte 0         ; help: the text's low byte
 noNl:           .byte 0
 cdBack:         .byte 0
 argAt:          .byte 0

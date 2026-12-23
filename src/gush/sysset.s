@@ -5,7 +5,7 @@
         .include "gush.inc"
 
         .import FileEngine, argc
-        .import ArgR0, Print, Say, Fail, Decimal, num, ConPut
+        .import ArgR0, Fail, ConPut, SayPhrase, PhNum, num
         .export Ov_CmdTurbo := CmdTurbo
         .export Ov_CmdDate := CmdDate
         .export Ov_CmdNtp := CmdNtp
@@ -85,31 +85,24 @@ Show:   lda #$FF                ; "turbo: step N of 15", then "A MHz (U64,
         txa
         bne Failed
         lda r1L
-        pha
-        lda #<StepText
-        ldy #>StepText
-        jsr Print
-        pla
-        pha
-        jsr Num
-        lda #<OfText
-        ldy #>OfText
-        jsr Say
-        pla
-        tax
-        pha
+        sta shown
+        ldy #0
+        ldx #0
+        jsr PhNum
+        ldtext T_SH_TURBO_STEP
+        jsr SayPhrase
+        ldx shown
         lda MhzU64,x
-        jsr Num
-        lda #<U64Text
-        ldy #>U64Text
-        jsr Print
-        pla
-        tax
+        ldy #0
+        ldx #0
+        jsr PhNum
+        ldx shown
         lda MhzE2,x
-        jsr Num
-        lda #<E2Text
-        ldy #>E2Text
-        jmp Say
+        ldy #0
+        ldx #1
+        jsr PhNum
+        ldtext T_SH_TURBO_MHZ
+        jmp SayPhrase
 
 ; Failed: error X said (no turbo registers: as such).
 Failed: cpx #DEV_NOT_FOUND
@@ -165,15 +158,6 @@ Number: ldy #0
         bcc @no
         clc
         rts
-
-; Num: A in decimal.
-Num:    sta num
-        lda #0
-        sta num+1
-        sta num+2
-        sta num+3
-        lda #1
-        jmp Decimal
 
 ; --- SETTINGS.INI ------------------------------------------------------------
 
@@ -707,10 +691,6 @@ High:   .byte 13, 32, 24, 60, 60
 Seps:   .byte "-- ::", 0
 MhzU64: .byte 1, 2, 3, 4, 5, 6, 8, 10, 12, 14, 16, 20, 24, 32, 40, 48
 MhzE2:  .byte 1, 2, 3, 4, 6, 8, 10, 12, 14, 16, 20, 24, 32, 40, 48, 64
-StepText:       .byte "turbo: step ", 0
-OfText:         .byte " of 15", 0
-U64Text:        .byte " MHz (U64, Elite I), ", 0
-E2Text:         .byte " MHz (Elite II, C64U)", 0
 IniName:        .byte "SETTINGS.INI", 0
 TmpName:        .byte "SETTINGS.TMP", 0
 SystemKey:      .byte "[system]"
@@ -726,6 +706,7 @@ CrLf:           .byte CR, 10, 0
 at:             .byte 0
 save:           .byte 0
 step:           .byte 0
+shown:          .byte 0         ; Show: the step shown
 handle:         .byte 0
 failed:         .byte 0         ; SaveStep: a write's error
 inSystem:       .byte 0

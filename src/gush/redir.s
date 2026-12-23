@@ -141,8 +141,7 @@ EndRedirect:
         beq @off
         lda #0
         sta pipeFull
-        lda #<FullText
-        ldy #>FullText
+        ldtext T_SH_PIPEFULL
         jsr Say
         jmp @off
 @close: ldy outHandle
@@ -361,7 +360,6 @@ leftHi:         .byte 0
 availLo:        .byte 0, 0      ; per area: the bytes written
 availHi:        .byte 0, 0
 
-FullText:       .byte "gush: pipe full (32 KB): the rest left out", 0
 
         .segment "BSS"
 

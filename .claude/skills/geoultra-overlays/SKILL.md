@@ -20,6 +20,19 @@ $9D80, from REU $020000, `jsr OvlCall / .byte module, entry`. Application overla
 - Check: grep each new `jsr` target in `build/xref.txt`: core or same overlay.
 - Source: ovlcore.inc header, src/desktop/CLAUDE.md, 7973127.
 
+## Core code that calls an overlay's routine without a stub
+- Symptom: works right after one of that overlay's commands, hangs after
+  another overlay was loaded (gush: a PRG's name typed after `test`).
+- Cause: the linker takes the direct import (`.import Ask`), the routine
+  is only there while its overlay is.
+- Rule: an overlay exports `Ov_NAME`s for the core, never the plain name;
+  the core calls the `Stub`. State the routine keeps in its overlay (gush's
+  flagF, the answer "a") may be the last command's: an entry for the core
+  resets it (AskRun).
+- Check: a symbol exported from an OVn segment and imported in a file
+  whose code is in the core.
+- Source: 2026-12-23, gush's RunPrg.
+
 ## An overlay's DATA and tables are rebuilt on each fetch
 - Symptom: a value set on the last visit is back at its start value.
 - Cause: the overlay is read again from the REU; DATA and BSS inside it are

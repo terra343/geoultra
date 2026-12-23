@@ -109,8 +109,8 @@ Title:  lda #<TitleT
         jmp GU_NEWLINE
 
 ; Build: "build    2026-12-10 14:02".
-Build:  lda #<BuildT
-        ldy #>BuildT
+Build:  lda #<(TX_BASE + T_SH_F_BUILD)
+        ldy #>(TX_BASE + T_SH_F_BUILD)
         jsr Start
         ldx #1
         jsr Stamp
@@ -118,8 +118,8 @@ Build:  lda #<BuildT
 
 ; Machine: the Ultimate's product name, or none.
 Machine:
-        lda #<MachineT
-        ldy #>MachineT
+        lda #<(TX_BASE + T_SH_F_MACHINE)
+        ldy #>(TX_BASE + T_SH_F_MACHINE)
         jsr Start
         lda #U_CONTROL
         sta cmd
@@ -130,8 +130,8 @@ Machine:
         lda #3
         jsr Uci
         bcc :+
-        lda #<NoUltT
-        ldy #>NoUltT
+        lda #<(TX_BASE + T_SH_F_NOULT)
+        ldy #>(TX_BASE + T_SH_F_NOULT)
         jmp Say
 :       lda #<reply
         ldy #>reply
@@ -139,8 +139,8 @@ Machine:
 
 ; Speed: "N MHz" (the U64's step; the Elite II's table when the product
 ; name has "-II"); 1 MHz without turbo registers.
-Speed:  lda #<SpeedT
-        ldy #>SpeedT
+Speed:  lda #<(TX_BASE + T_SH_F_SPEED)
+        ldy #>(TX_BASE + T_SH_F_SPEED)
         jsr Start
         lda #$FF
         sta r2L
@@ -161,12 +161,12 @@ Speed:  lda #<SpeedT
 
 ; Memory: "REU 16 MB; programs N KB" (the REU GeoUltra requires; the
 ; size programs see, ramExpSize banks of 64 KB).
-Memory: lda #<MemoryT
-        ldy #>MemoryT
+Memory: lda #<(TX_BASE + T_SH_F_MEMORY)
+        ldy #>(TX_BASE + T_SH_F_MEMORY)
         jsr Start
-        lda #<ReuT
-        ldy #>ReuT
-        jsr GU_PRINT
+        lda #<(TX_BASE + T_SH_F_REU)
+        ldy #>(TX_BASE + T_SH_F_REU)
+        jsr Out                 ; (up to its %1)
         lda ramExpSize          ; * 64
         sta r0L
         lda #0
@@ -181,9 +181,8 @@ Memory: lda #<MemoryT
         sta r1H
         lda #0
         jsr GU_DECIMAL
-        lda #<KbT
-        ldy #>KbT
-        jmp Say
+        jsr Tail
+        jmp GU_NEWLINE
 
 ; Drives: a line for each of a-d ("drive a  1581 name.d81 N free", or
 ; empty) and e (the system disk). Each line fits beside the logo (38
@@ -196,22 +195,19 @@ Drives: lda #'a'
         cmp #'e'
         bcc @d
         jsr DriveLabel
-        lda #<SystemT
-        ldy #>SystemT
-        jsr GU_PRINT
+        lda #<(TX_BASE + T_SH_F_SYSTEM)
+        ldy #>(TX_BASE + T_SH_F_SYSTEM)
+        jsr Out
         jmp Free
 
 ; DriveLabel: the line begun with "drive x  ".
 DriveLabel:
-        lda #<DriveT
-        ldy #>DriveT
-        jsr Start
+        lda #<(TX_BASE + T_SH_F_DRIVE)
+        ldy #>(TX_BASE + T_SH_F_DRIVE)
+        jsr Start               ; "drive %1  "
         lda drive
         jsr GU_PUTC
-        lda #' '
-        jsr GU_PUTC
-        lda #' '
-        jmp GU_PUTC
+        jmp Tail
 
 OneDrive:
         jsr DriveLabel
@@ -224,8 +220,8 @@ OneDrive:
         jsr GU_FILEENGINE
         txa
         beq :+
-        lda #<EmptyT
-        ldy #>EmptyT
+        lda #<(TX_BASE + T_SH_F_EMPTY)
+        ldy #>(TX_BASE + T_SH_F_EMPTY)
         jmp Say
 :       lda r2L                 ; its type
         and #$0F
@@ -235,7 +231,7 @@ OneDrive:
 :       tax
         lda TypeLo,x
         ldy TypeHi,x
-        jsr GU_PRINT
+        jsr Out
         lda #' '
         jsr GU_PUTC
         jsr ImageName           ; (none: VICE's own drives)
@@ -247,6 +243,9 @@ Free:   jsr Path
         jsr GU_FILEENGINE
         txa
         bne @nl
+        lda #<(TX_BASE + T_SH_F_FREE)
+        ldy #>(TX_BASE + T_SH_F_FREE)
+        jsr Out                 ; ("%1 free"; keeps r1)
         lda r1L
         sta r0L
         lda r1H
@@ -255,9 +254,7 @@ Free:   jsr Path
         sta r1L
         sta r1H
         jsr GU_DECIMAL
-        lda #<FreeT
-        ldy #>FreeT
-        jsr GU_PRINT
+        jsr Tail
 @nl:    jmp GU_NEWLINE
 
 ; ImageName: the mounted image's last path part (in reply), NAME_W
@@ -306,8 +303,8 @@ Path:   lda drive
         rts
 
 ; Tasks: the tasks running.
-Tasks:  lda #<TasksT
-        ldy #>TasksT
+Tasks:  lda #<(TX_BASE + T_SH_F_TASKS)
+        ldy #>(TX_BASE + T_SH_F_TASKS)
         jsr Start
         ldy #0
         lda #FE_TASK
@@ -316,8 +313,8 @@ Tasks:  lda #<TasksT
         jmp GU_NEWLINE
 
 ; Queue: "nothing" or "N jobs waiting".
-Queue:  lda #<PrintT
-        ldy #>PrintT
+Queue:  lda #<(TX_BASE + T_SH_F_PRINTING)
+        ldy #>(TX_BASE + T_SH_F_PRINTING)
         jsr Start
         lda #<reply
         sta r0L
@@ -330,24 +327,26 @@ Queue:  lda #<PrintT
         bne @none
         tax
         beq @none
-        pha
-        jsr Num
-        pla
+        pha                     ; "%1 job waiting", "%1 jobs waiting"
         cmp #1
         bne :+
-        lda #<JobT
-        ldy #>JobT
-        jmp Say
-:       lda #<JobsT
-        ldy #>JobsT
-        jmp Say
-@none:  lda #<NothingT
-        ldy #>NothingT
+        lda #<(TX_BASE + T_SH_F_JOB)
+        ldy #>(TX_BASE + T_SH_F_JOB)
+        bne @say                ; (always)
+:       lda #<(TX_BASE + T_SH_F_JOBS)
+        ldy #>(TX_BASE + T_SH_F_JOBS)
+@say:   jsr Out
+        pla
+        jsr Num
+        jsr Tail
+        jmp GU_NEWLINE
+@none:  lda #<(TX_BASE + T_SH_F_NOTHING)
+        ldy #>(TX_BASE + T_SH_F_NOTHING)
         jmp Say
 
 ; Theme: SETTINGS.INI's [desktop] theme= (the default: GeoUltra).
-Theme:  lda #<ThemeT
-        ldy #>ThemeT
+Theme:  lda #<(TX_BASE + T_SH_F_THEME)
+        ldy #>(TX_BASE + T_SH_F_THEME)
         jsr Start
         lda theme
         bne :+
@@ -362,8 +361,8 @@ Theme:  lda #<ThemeT
 Ntp:    lda ntp
         bne :+
         rts
-:       lda #<NtpT
-        ldy #>NtpT
+:       lda #<(TX_BASE + T_SH_F_NTP)
+        ldy #>(TX_BASE + T_SH_F_NTP)
         jsr Start
         lda #<ntp
         ldy #>ntp
@@ -371,8 +370,8 @@ Ntp:    lda ntp
 
 ; Address: net0's address (the network target), or none.
 Address:
-        lda #<AddrT
-        ldy #>AddrT
+        lda #<(TX_BASE + T_SH_F_ADDRESS)
+        ldy #>(TX_BASE + T_SH_F_ADDRESS)
         jsr Start
         lda #U_NET
         sta cmd
@@ -401,16 +400,16 @@ Address:
         ldx tmp
         bne @b
 @nl:    jmp GU_NEWLINE
-@down:  lda #<DownT
-        ldy #>DownT
+@down:  lda #<(TX_BASE + T_SH_F_DOWN)
+        ldy #>(TX_BASE + T_SH_F_DOWN)
         jmp Say
-@none:  lda #<NoNetT
-        ldy #>NoNetT
+@none:  lda #<(TX_BASE + T_SH_F_NONET)
+        ldy #>(TX_BASE + T_SH_F_NONET)
         jmp Say
 
 ; When: GEOS's date and time, "2026-12-10 16:40".
-When:   lda #<DateT
-        ldy #>DateT
+When:   lda #<(TX_BASE + T_SH_F_DATE)
+        ldy #>(TX_BASE + T_SH_F_DATE)
         jsr Start
         ldx #0
         jsr Stamp
@@ -590,7 +589,8 @@ Value:  stx tp
 ; --- helpers -----------------------------------------------------------
 
 ; Start: a line begun: the logo's row (or its width in spaces, past the
-; logo; nothing with -s), then the label at A/Y.
+; logo; nothing with -s), then the label at A/Y (Out: a text's number
+; too).
 Start:  pha
         tya
         pha
@@ -607,11 +607,9 @@ Start:  pha
 @label: pla
         tay
         pla
-        jmp GU_PRINT
+        jmp Out
 
-; Say: the text at A/Y and the line's end.
-Say:    jsr GU_PRINT
-        jmp GU_NEWLINE
+        .include "gushtext.inc"
 
 ; Num: A in decimal.
 Num:    sta r0L
@@ -721,30 +719,8 @@ LogoHi: .byte >Logo0, >Logo1, >Logo2, >Logo3, >LogoE
         .assert LogoE - Logo3 = LOGO_W + 1, error, "gufetch: the logo's rows differ in width"
 
 TitleT:         .byte "GeoUltra ", 0
-BuildT:         .byte "build    ", 0
-MachineT:       .byte "machine  ", 0
-SpeedT:         .byte "speed    ", 0
-MemoryT:        .byte "memory   ", 0
-DriveT:         .byte "drive ", 0 ; (and the letter, two spaces)
-TasksT:         .byte "tasks    ", 0
-PrintT:         .byte "printing ", 0
-ThemeT:         .byte "theme    ", 0
-AddrT:          .byte "address  ", 0
-DateT:          .byte "date     ", 0
-NtpT:           .byte "ntp      ", 0
-NoUltT:         .byte "no Ultimate", 0
 MhzT:           .byte " MHz", 0
-ReuT:           .byte "REU 16 MB; programs ", 0
-KbT:            .byte " KB", 0
-SystemT:        .byte "system ", 0
-EmptyT:         .byte "empty", 0
-FreeT:          .byte " free", 0
-NothingT:       .byte "nothing waiting", 0
-JobT:           .byte " job waiting", 0
-JobsT:          .byte " jobs waiting", 0
 DefThemeT:      .byte "GeoUltra", 0
-DownT:          .byte "no address (link down)", 0
-NoNetT:         .byte "no network", 0
 IniName:        .byte "SETTINGS.INI", 0
 DeskSec:        .byte "[desktop]", 0
 TimeSec:        .byte "[time]", 0
@@ -754,9 +730,8 @@ T1541:          .byte "1541", 0
 T1571:          .byte "1571", 0
 T1581:          .byte "1581", 0
 TNative:        .byte "native", 0
-TOther:         .byte "drive", 0
-TypeLo: .byte <TOther, <T1541, <T1571, <T1581, <TNative
-TypeHi: .byte >TOther, >T1541, >T1571, >T1581, >TNative
+TypeLo: .byte <(TX_BASE + T_SH_F_OTHER), <T1541, <T1571, <T1581, <TNative
+TypeHi: .byte >(TX_BASE + T_SH_F_OTHER), >T1541, >T1571, >T1581, >TNative
 MhzU64: .byte 1, 2, 3, 4, 5, 6, 8, 10, 12, 14, 16, 20, 24, 32, 40, 48
 MhzE2:  .byte 1, 2, 3, 4, 6, 8, 10, 12, 14, 16, 20, 24, 32, 40, 48, 64
                                 ; (gush's turbo, sysset.s)

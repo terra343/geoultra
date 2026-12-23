@@ -6,7 +6,7 @@
         .include "reumap.inc"
 
         .import FileEngine, Status, pwdBuf, startDrive, argc
-        .import ArgR0, Print, Say, Fail, Decimal, num, HistSave
+        .import ArgR0, Print, Say, Fail, HistSave, SayPhrase, PhNum, phW
         .import Options, firstArg, tracks, ConPut
         .export Ov_CmdMount := CmdMount
         .export Ov_CmdUmount := CmdUmount
@@ -183,11 +183,11 @@ CmdResize:
         lda #' '
         jsr ConPut
         pla
-        ldx #1
-        jsr Number
-        lda #<TracksText
-        ldy #>TracksText
-        jsr Say
+        ldy #0
+        ldx #0
+        jsr PhNum
+        ldtext T_SH_TRACKS
+        jsr SayPhrase
         jmp Away                ; (the drive at its root again)
 @fail:  cpx #FE_NOT_SUPPORTED   ; (no DNP, or a size it cannot have: said
         bne :+                  ; in words, #90)
@@ -458,59 +458,38 @@ CmdFree:
         ldy #>name
         jsr Print
         pla
-        ldx #6
-        jsr Number
-        lda #<Banks
-        ldy #>Banks
-        jsr Say
+        ldy #0
+        ldx #0
+        jsr PhNum
+        lda #6
+        sta phW
+        ldtext T_SH_FREE_BANKS
+        jsr SayPhrase
 @next:  inc drive
         lda drive
         cmp #4
         bne @drive
-        lda #<Drives            ; "drives: N of T banks used, M free"
-        ldy #>Drives
-        jsr Print
-        lda used
-        ldx #1
-        jsr Number
-        lda #<Of
-        ldy #>Of
-        jsr Print
+        lda used                ; "drives: N of T banks used, M free"
+        ldy #0
+        ldx #0
+        jsr PhNum
         lda GU_DRIVE_END
         sec
         sbc #REU_DRIVES_FIRST + 1
+        ldy #0
         ldx #1
-        jsr Number
-        lda #<UsedText
-        ldy #>UsedText
-        jsr Print
+        jsr PhNum
         lda GU_DRIVE_END
         sec
         sbc #REU_DRIVES_FIRST + 1
         sbc used                ; (C set: no borrow)
-        ldx #1
-        jsr Number
-        lda #<FreeText
-        ldy #>FreeText
-        jmp Say
-
-; Number: A in decimal, right-aligned in X columns.
-Number: sta num
-        lda #0
-        sta num+1
-        sta num+2
-        sta num+3
-        txa
-        jmp Decimal
+        ldy #0
+        ldx #2
+        jsr PhNum
+        ldtext T_SH_FREE_TOTAL
+        jmp SayPhrase
 
 BanksOf:.byte 3, 6, 13, 0       ; 1541, 1571, 1581; native: its tracks
-Banks:  .byte " banks (64 KB each)", 0
-TracksText:
-        .byte " tracks (64 KB each)", 0
-Drives: .byte "drives: ", 0
-Of:     .byte " of ", 0
-UsedText:.byte " banks used, ", 0
-FreeText:.byte " free", 0
 
 ; reboot: every drive written back, GeoUltra started afresh (the
 ; hibernated session dropped). Back only when that failed.
