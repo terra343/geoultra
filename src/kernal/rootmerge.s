@@ -63,8 +63,11 @@ ETypes:                         ; drive E (module 15); stubs here: the
 EFind:  jsr OvlCall
         .byte 15, 3
 
-; InFolder: C clear when the current drive is native and its current
-; folder is not the root.
+; InFolder: C clear when there are more folders to search: the current
+; drive is native and its current folder is not the root, or it is and
+; the running program came from another folder of the drive (docfold.s
+; appDrv: a document in the root, geoWrite in /Writing; Up goes there
+; from the root too. Until 2026-12-23 geoWrite's "Error I:02").
 InFolder:
         ldx curDrive
         lda driveType-8,x
@@ -77,6 +80,8 @@ InFolder:
         lda folderS-8,x
         cmp #1
         bne @yes
+        cpx appDrv
+        beq @yes
 @no:    sec                     ; (set here: the compares above change C;
         rts                     ; a 1541 drive once counted as "in a
 @yes:   clc                     ; folder" and recursed without end)

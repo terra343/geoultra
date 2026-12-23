@@ -27,6 +27,9 @@ the menus. Found, and fixed the same day:
 - A drive unmounted in one task stayed in the other task's sidebar and
   windows; `turbo -s` alone gave an error. (Fixed; to be retested by the
   user: `GeoUltra-retest-beta5.txt`.)
+- In the retest: geoWrite's "Error I:02" for a document in the main
+  folder with geoWrite in `Writing` (#98, a gap in #47's fix; fixed,
+  `d56.py root`).
 - "18 tracks" refused by resize: right, a drive cannot be smaller than
   its files.
 - PostScript (#86): no test document at hand; two were made with gwgen

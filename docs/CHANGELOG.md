@@ -36,6 +36,11 @@ detail, the upgrade steps and the known problems. What is planned is in
   GeoUltra's screen draw them, no longer plain; the files are smaller
   ([#86](https://github.com/xahmol/geoultra/issues/86)).
 
+- A document in a DNP drive's main folder opens when its program is in a
+  folder of that drive; geoWrite stopped with "Error I:02, swapping
+  geoWrite"
+  ([#98](https://github.com/xahmol/geoultra/issues/98)).
+
 **Settings**
 
 - Desktop > Theme: the palette part is called "palette", no longer

@@ -812,6 +812,7 @@ test-desktop: all
 	$(PYTHON) tests/desktop/d28.py
 	$(PYTHON) tests/desktop/d30.py
 	$(PYTHON) tests/desktop/d56.py
+	$(PYTHON) tests/desktop/d56.py root
 	$(PYTHON) tests/desktop/d57.py
 	$(PYTHON) tests/desktop/d58.py
 	$(PYTHON) tests/desktop/d59.py
