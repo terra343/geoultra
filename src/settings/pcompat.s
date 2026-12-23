@@ -13,9 +13,10 @@
 
         .include "geos.inc"
         .include "settings.inc"
+        .include "texts.inc"
         .include "engine.inc"
 
-        .import ChoiceDraw, ChoicePress, IniFind, Plain, FileEngine
+        .import ChoiceDraw, ChoicePress, IniFind, Plain, FileEngine, Notes
         .export Ov_CompatDraw, Ov_CompatPress, Ov_LangDraw, Ov_LangPress
 
         .segment "OV1"
@@ -29,6 +30,9 @@ BK_ALL          = 290
 INST_Y          = ROW0 + 3 * DY ; install mode's row (not an INI key)
 NOTE_Y          = ROW0 + 4 * DY - 3 ; the notes and the disclaimer
 NOTE_X          = PAGE_LEFT + 2
+DLG_X           = DEF_DB_LEFT + TXT_LN_X ; a dialogue box's text (Notes)
+DLG_Y           = DEF_DB_TOP + 16
+DLG_W           = DEF_DB_RIGHT - DLG_X - 5
 BOX             = 7             ; (as choice.s: a box, its text after it)
 TEXT_DX         = 11
         .assert NOTE_Y + 50 <= PAGE_BOTTOM, error, "pcompat.s: the notes below the page"
@@ -40,24 +44,9 @@ Ov_CompatDraw:
         ldx #>Rows
         jsr ChoiceDraw
         jsr InstDraw
-        ldx #0
-@note:  stx at
-        lda NoteLo,x
-        sta r0L
-        lda NoteHi,x
-        sta r0H
-        lda #<NOTE_X
-        sta r11L
-        lda #>NOTE_X
-        sta r11H
-        lda NoteY,x
-        sta r1H
-        jsr PutString
-        ldx at
-        inx
-        cpx #NOTES_N
-        bcc @note
-        rts
+        lda #<CompatNotes
+        ldx #>CompatNotes
+        jmp Notes
 
 ; Ov_CompatPress: a click on the rows; the bypass switched on: the
 ; disclaimer (as the Serials page had it).
@@ -82,9 +71,9 @@ Ov_CompatPress:
 ; InstDraw: install mode's row: its label, "off" and "on" with their
 ; boxes, the one in force filled (FE_INSTALL asked).
 InstDraw:
-        lda #<LInst
+        lda #<(TX_BASE + T_CMP_INSTALL)
         sta r0L
-        lda #>LInst
+        lda #>(TX_BASE + T_CMP_INSTALL)
         sta r0H
         lda #<NOTE_X
         sta r11L
@@ -202,28 +191,15 @@ InstPress:
 ; fourth tab; docs/design/LOCALISATION.md, the user's decisions of
 ; 2026-12-23): GeoUltra's own language, the programs' character set
 ; (charset=de, #32), how dates and numbers are shown.
-; "Deutsch" is in German on purpose: found by who reads no English.
+; Its own list has each language in that language ("English", "Deutsch":
+; not translated), found by who reads no other.
 Ov_LangDraw:
         lda #<LangRows
         ldx #>LangRows
         jsr ChoiceDraw
-        ldx #LNOTES - 1
-@note:  stx at
-        lda LNoteLo,x
-        sta r0L
-        lda LNoteHi,x
-        sta r0H
-        lda LNoteY,x
-        sta r1H
-        lda #<NOTE_X            ; (PutString moves r11 past 255: both bytes)
-        sta r11L
-        lda #>NOTE_X
-        sta r11H
-        jsr PutString
-        ldx at
-        dex
-        bpl @note
-        rts
+        lda #<LangNotes
+        ldx #>LangNotes
+        jmp Notes
 Ov_LangPress:
         lda #<LangRows
         ldx #>LangRows
@@ -239,28 +215,29 @@ LangRows:
         .word COL1, TEnglish, 0
         .word COL1, TDeutsch, VGerman
         .byte ROW0 + DY                 ; programs' characters (#32)
-        .word LChar, SSystem, KChar
+        .word TX_BASE + T_LANG_PROGRAMS, SSystem, KChar
         .byte 2, LIST
-        .word COL1, TEnglish, 0
-        .word COL1, TGerman, VGerman
+        .word COL1, TX_BASE + T_LANG_ENGLISH, 0
+        .word COL1, TX_BASE + T_LANG_GERMAN, VGerman
         .byte ROW0 + 2 * DY             ; dates
-        .word LDates, SSystem, KDates
+        .word TX_BASE + T_LANG_DATES, SSystem, KDates
         .byte 4, LIST
-        .word COL1, TDName, 0
+        .word COL1, TX_BASE + T_LANG_DATE_NAME, 0
         .word COL1, TDDot, VDot
         .word COL1, TDIso, VIso
         .word COL1, TDUs, VUs
         .byte ROW0 + 3 * DY             ; the sign in 1.5
-        .word LNumbers, SSystem, KDecimal
+        .word TX_BASE + T_LANG_NUMBERS, SSystem, KDecimal
         .byte 2, 0
         .word COL1, TNPoint, 0
         .word LCOL2, TNComma, VComma
 LNOTE           = ROW0 + 4 * DY + 4
-LNOTES          = 3
         .assert LNOTE + 22 <= PAGE_BOTTOM, error, "pcompat.s: the Language page's notes below the page"
-LNoteLo:        .byte <LNote1, <LNote2, <LNote3
-LNoteHi:        .byte >LNote1, >LNote2, >LNote3
-LNoteY:         .byte LNOTE, LNOTE + 11, LNOTE + 22
+LangNotes:
+        .byte NOTE_X, LNOTE, 11, 3
+        .byte 190
+        .word NOTE_MORE | T_LANG_NOTE, T_LANG_NOTE2
+        .byte 0
 
 ; Bypass: A = $80 when [system] protection=bypass, else 0.
 Bypass: lda #<SSystem
@@ -287,59 +264,49 @@ Bypass: lda #<SSystem
 
 Rows:   .byte 3
         .byte ROW0                      ; the year-2000 correction (y2k.s)
-        .word LY2k, SSystem, KY2k
+        .word TX_BASE + T_CMP_Y2K, SSystem, KY2k
         .byte 2, 0
-        .word COL1, TOn, 0
-        .word COL2, TOff, VOff
+        .word COL1, TX_BASE + T_CMP_ON, 0
+        .word COL2, TX_BASE + T_CMP_OFF, VOff
         .byte ROW0 + DY                 ; the backup copy (writeback.s; the
-        .word LBackup, SSystem, KBackup ; user, 2026-12-11: none, images up
+        .word TX_BASE + T_CMP_BACKUP, SSystem, KBackup ; user, 2026-12-11: none, images up
         .byte 3, 1                      ; to 2 MB (the default, no key), all)
-        .word COL1, TNone, VOff
-        .word BK_SMALL, TSmall, 0
-        .word BK_ALL, TAll, VAll
+        .word COL1, TX_BASE + T_CMP_NONE, VOff
+        .word BK_SMALL, TX_BASE + T_CMP_SMALL, 0
+        .word BK_ALL, TX_BASE + T_CMP_ALL, VAll
         .byte ROW0 + 2 * DY             ; the protection bypass (bypass.s)
-        .word LBypass, SSystem, KProt
+        .word TX_BASE + T_CMP_BYPASS, SSystem, KProt
         .byte 2, 0
-        .word COL1, TOff, 0
-        .word COL2, TOn, VBypass
+        .word COL1, TX_BASE + T_CMP_OFF, 0
+        .word COL2, TX_BASE + T_CMP_ON, VBypass
 
-NOTES_N         = 5
-NoteLo: .byte <Note1, <Note2, <Disc1, <Disc2, <INote
-NoteHi: .byte >Note1, >Note2, >Disc1, >Disc2, >INote
-NoteY:  .byte NOTE_Y, NOTE_Y + 11, NOTE_Y + 25, NOTE_Y + 36, NOTE_Y + 50
-Note1:  .byte "The first three: from the next", 0
-Note2:  .byte "fresh start.", 0
-INote:  .byte "Install: now, until the next start.", 0
-LNote1: .byte "Language and programs: from the next", 0
-LNote2: .byte "fresh start. Programs in German: German", 0
-LNote3: .byte "GEOS's keyboard and umlauts.", 0
-Disc1:  .byte "Bypass: for applications you own a", 0
-Disc2:  .byte "licensed copy of; your responsibility.", 0
+CompatNotes:                    ; (Notes: x, baseline, pitch, gap; widths)
+        .byte NOTE_X, NOTE_Y, 11, 3
+        .byte 150
+        .word T_CMP_NOTE_START
+        .byte 190
+        .word NOTE_MORE | T_CMP_NOTE_BYPASS, T_CMP_NOTE_BYPASS2
+        .byte PAGE_WIDTH
+        .word T_CMP_NOTE_INSTALL
+        .byte 0
 DiscDlg:                        ; (DESIGN.md's wording, the user's of
         .byte DEF_DB_POS | 1    ; 2026-10-29; as the Serials page had it)
-        .byte DBTXTSTR, TXT_LN_X, 16
-        .word DiscA
-        .byte DBTXTSTR, TXT_LN_X, 28
-        .word DiscB
-        .byte DBTXTSTR, TXT_LN_X, 40
-        .word DiscC
-        .byte DBTXTSTR, TXT_LN_X, 52
-        .word DiscD
+        .byte DB_USR_ROUT
+        .word DiscText
         .byte OK, DBI_X_2, DBI_Y_2
         .byte 0
-DiscA:  .byte "For applications you own a", 0
-DiscB:  .byte "licensed copy of. GEOS software", 0
-DiscC:  .byte "is still under copyright; use is", 0
-DiscD:  .byte "your own responsibility.", 0
+DiscText:                       ; (the dialogue box's lines: Notes)
+        lda #<DiscNotes
+        ldx #>DiscNotes
+        jmp Notes
+DiscNotes:
+        .byte DLG_X, DLG_Y, 12, 0
+        .byte 150
+        .word NOTE_MORE | T_CMP_DISCLAIMER, NOTE_MORE | T_CMP_DISCLAIMER2, T_CMP_DISCLAIMER3
+        .byte 0
 
-LY2k:           .byte "Year 2000", 0
-LBackup:        .byte "Backup copy", 0
-LChar:          .byte "Programs", 0
 LLang:          .byte "GeoUltra", 0
-LDates:         .byte "Dates", 0
-LNumbers:       .byte "Numbers", 0
 TDeutsch:       .byte "Deutsch", 0
-TDName:         .byte "12 Nov 1986", 0
 TDDot:          .byte "12.11.1986", 0
 TDIso:          .byte "1986-11-12", 0
 TDUs:           .byte "11/12/1986", 0
@@ -352,36 +319,31 @@ VDot:           .byte "dot", 0
 VIso:           .byte "iso", 0
 VUs:            .byte "us", 0
 VComma:         .byte "comma", 0
-LBypass:        .byte "Bypass", 0
-LInst:          .byte "Install", 0
 OptX:           .byte COL1, COL2
         .assert COL2 + BOX < 256, error, "pcompat.s: install's options in the first 256 pixels"
-OptLo:          .byte <TOff, <TOn
-OptHi:          .byte >TOff, >TOn
+OptLo:          .byte <(TX_BASE + T_CMP_OFF), <(TX_BASE + T_CMP_ON)
+OptHi:          .byte >(TX_BASE + T_CMP_OFF), >(TX_BASE + T_CMP_ON)
 InstDlg:                        ; install mode on: what it is for
         .byte DEF_DB_POS | 1
-        .byte DBTXTSTR, TXT_LN_X, 16
-        .word InstA
-        .byte DBTXTSTR, TXT_LN_X, 28
-        .word InstB
-        .byte DBTXTSTR, TXT_LN_X, 40
-        .word InstC
-        .byte DBTXTSTR, TXT_LN_X, 52
-        .word InstD
+        .byte DB_USR_ROUT
+        .word InstText
         .byte OK, DBI_X_2, DBI_Y_2
         .byte 0
-InstA:  .byte "Only for installing programs from", 0
-InstB:  .byte "their original disk images (D64).", 0
-InstC:  .byte "Start GeoUltra afresh afterwards;", 0
-InstD:  .byte "see the manual before normal work.", 0
-TOn:            .byte "on", 0
-TOff:           .byte "off", 0
-TNone:          .byte "none", 0
-TSmall:         .byte "small images", 0
-TAll:           .byte "all", 0
+InstText:
+        lda #<InstNotes
+        ldx #>InstNotes
+        jmp Notes
+InstNotes:
+        .byte DLG_X, DLG_Y, 12, 0
+        .byte DLG_W - 4
+        .word NOTE_MORE | T_CMP_INST_FOR, T_CMP_INST_FOR2
+        .byte DLG_W
+        .word T_CMP_INST_AFTER
+        .byte DLG_W
+        .word T_CMP_INST_MANUAL
+        .byte 0
 VAll:           .byte "all", 0
 TEnglish:       .byte "English", 0
-TGerman:        .byte "German", 0
 VOff:           .byte "off", 0
 VGerman:        .byte "de", 0
 VBypass:        .byte "bypass", 0

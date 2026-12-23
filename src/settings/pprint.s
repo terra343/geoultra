@@ -14,7 +14,9 @@
 
         .include "geos.inc"
         .include "settings.inc"
+        .include "texts.inc"
 
+        .import Phrase, Arg, Notes
         .import ChoiceDraw, ChoicePress
         .export Ov_PrintDraw, Ov_PrintPress
 
@@ -27,6 +29,7 @@ NOTE_X          = PAGE_LEFT + 2
 DY              = 14            ; the rows' distance (as the Desktop page)
 NOTE_Y          = Y0 + 4 * DY + 18 ; the note's first baseline, 12 apart
 NOTE_DY         = 12
+PRN_NOTE_W      = 189           ; the notes' width
 USE_Y           = NOTE_Y + 5 * NOTE_DY  ; (right after the notes: above the
                                         ; buttons with five rows, 2026-11-19)
 
@@ -37,32 +40,23 @@ Ov_PrintDraw:
         lda #<Rows
         ldx #>Rows
         jsr ChoiceDraw
+        lda #<Notes5
+        ldx #>Notes5
+        jsr Notes
+        lda #<PrntFilename      ; "In use: <driver>" (none: nothing after it)
+        ldy #>PrntFilename
         ldx #0
-@line:  stx at
-        lda NoteLo,x
-        sta r0L
-        lda NoteHi,x
-        sta r0H
-        lda NoteY,x
-        jsr Text
-        ldx at
-        inx
-        cpx #NOTES
-        bcc @line
-        lda #<LInUse
-        sta r0L
-        lda #>LInUse
-        sta r0H
+        jsr Arg
+        lda #<T_PRN_IN_USE
+        ldx #>T_PRN_IN_USE
+        jsr Phrase
         lda #USE_Y
-        jsr Text
-        lda PrntFilename        ; (none: nothing after it)
-        beq @end
-        lda #<PrntFilename
-        sta r0L
-        lda #>PrntFilename
-        sta r0H
-        jmp PutString           ; (after "In use: ")
-@end:   rts
+        sta r1H
+        lda #<NOTE_X
+        sta r11L
+        lda #>NOTE_X
+        sta r11H
+        jmp PutString
 
 ; Ov_PrintPress: a click on the row.
 Ov_PrintPress:
@@ -70,79 +64,57 @@ Ov_PrintPress:
         ldx #>Rows
         jmp ChoicePress
 
-; Text: the string at r0 at NOTE_X, baseline A.
-Text:   sta r1H
-        lda #<NOTE_X
-        sta r11L
-        lda #>NOTE_X
-        sta r11H
-        jmp PutString
-
 Rows:   .byte 5
         .byte Y0
-        .word LPrinter, SDesktop, KPrinter
+        .word TX_BASE + T_PRN_PRINTER, SDesktop, KPrinter
         .byte 4, 0
         .word COL1, TEpson, VEpson
         .word COL2, TMps, VMps
         .word COL3, TPdfA4, VPdfA4
         .word COL4, TPdfLet, VPdfLet
         .byte Y0 + DY                   ; the serial bus's timing (the GU
-        .word LTiming, SPrint, KFast    ; Epson and MPS drivers, from the
+        .word TX_BASE + T_PRN_TIMING, SPrint, KFast    ; Epson and MPS drivers, from the
         .byte 2, 0                      ; next start: prnserial.inc, the
-        .word COL1, TStandard, 0        ; info block's guPrnFast)
-        .word COL3, TFast, VOn
+        .word COL1, TX_BASE + T_PRN_STANDARD, 0        ; info block's guPrnFast)
+        .word COL3, TX_BASE + T_PRN_FAST, VOn
         .byte Y0 + 2 * DY               ; the disks' fonts in the programs'
-        .word LFonts, SSystem, KDiskFonts ; lists (from the next start:
+        .word TX_BASE + T_PRN_FONTS, SSystem, KDiskFonts ; lists (from the next start:
         .byte 2, 0                      ; docs/manuals/GEOULTRA_MANUAL.md "System
-        .word COL1, TAll, 0             ; fonts")
-        .word COL3, TSysOnly, VHide
+        .word COL1, TX_BASE + T_PRN_ALL, 0             ; fonts")
+        .word COL3, TX_BASE + T_PRN_SYSTEM_ONLY, VHide
         .byte Y0 + 3 * DY               ; GU PostScript's paper (src/psw
-        .word LPaper, SPrint, KPaper    ; options.s: its box's default)
+        .word TX_BASE + T_PRN_PAPER, SPrint, KPaper    ; options.s: its box's default)
         .byte 2, 0
         .word COL1, TA4, 0
         .word COL3, TLetter, VLetter
         .byte Y0 + 4 * DY               ; and its look: the LW and GU fonts
-        .word LLook, SPrint, KLook      ; as real text, or every font from
+        .word TX_BASE + T_PRN_LOOK, SPrint, KLook      ; as real text, or every font from
         .byte 2, 0                      ; its bitmaps
-        .word COL1, TRealText, 0
-        .word COL3, TC64Look, VC64
+        .word COL1, TX_BASE + T_PRN_REAL_TEXT, 0
+        .word COL3, TX_BASE + T_PRN_C64, VC64
 
-NoteLo: .byte <N1, <N2, <N3, <N4, <N5
-NoteHi: .byte >N1, >N2, >N3, >N4, >N5
-NoteY:  .byte NOTE_Y, NOTE_Y + NOTE_DY, NOTE_Y + 2 * NOTE_DY, NOTE_Y + 3 * NOTE_DY
-        .byte NOTE_Y + 4 * NOTE_DY
-NOTES   = * - NoteY
-N1:     .byte "Epson, MPS: GeoUltra switches on the", 0
-N2:     .byte "Ultimate's SoftIEC drive and printer and", 0
-N3:     .byte "sets its emulation (not saved there).", 0
-N4:     .byte "PDF, PostScript: files in GEOULTRA/print.", 0
-N5:     .byte "Timing and fonts: from the next start.", 0
-LInUse: .byte "In use: ", 0
-LPaper:         .byte "Paper", 0
-LLook:          .byte "PS look", 0
+Notes5: .byte NOTE_X, NOTE_Y, NOTE_DY, 0 ; the notes (Notes), five lines in all
+        .byte PRN_NOTE_W
+        .word NOTE_MORE | T_PRN_NOTE_IEC, T_PRN_NOTE_IEC2
+        .byte PRN_NOTE_W
+        .word T_PRN_NOTE_FILES
+        .byte PRN_NOTE_W
+        .word T_PRN_NOTE_START
+        .byte 0
 KPaper:         .byte "paper", 0
 KLook:          .byte "pslook", 0
 TA4:            .byte "A4", 0
 TLetter:        .byte "Letter", 0
-TRealText:      .byte "real text", 0
-TC64Look:       .byte "C64 look", 0
 VLetter:        .byte "letter", 0
 VC64:           .byte "c64", 0
-LTiming:        .byte "Timing", 0
-LFonts:         .byte "Fonts", 0
 SPrint:         .byte "print", 0
 SSystem:        .byte "system", 0
 KFast:          .byte "fastbus", 0
 KDiskFonts:     .byte "diskfonts", 0
-TStandard:      .byte "standard", 0
-TFast:          .byte "fast", 0
-TAll:           .byte "all", 0
-TSysOnly:       .byte "system only", 0
 VOn:            .byte "on", 0
 VHide:          .byte "hide", 0
 SDesktop:       .byte "desktop", 0
 KPrinter:       .byte "printer", 0
-LPrinter:       .byte "Printer", 0
 TEpson:         .byte "Epson", 0
 TMps:           .byte "MPS", 0
 TPdfA4:         .byte "PDF A4", 0
@@ -151,5 +123,3 @@ VEpson:         .byte "GU Epson FX-80", 0
 VMps:           .byte "GU Commodore MPS", 0
 VPdfA4:         .byte "GU PDF A4", 0
 VPdfLet:        .byte "GU PDF Letter", 0
-
-at:     .byte 0

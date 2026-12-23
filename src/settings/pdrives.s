@@ -23,8 +23,9 @@
         .include "geos.inc"
         .include "engine.inc"
         .include "settings.inc"
+        .include "texts.inc"
 
-        .import ButtonDraw, OnButton, FileEngine, Ask2, DrawPage
+        .import Text, Phrase, Arg, Notes, ButtonDraw, OnButton, FileEngine, Ask2, DrawPage
         .import bpath, tpath, kinds, names, bOwner ; (settings.s: in the core, for room)
         .import SbarDraw, SbarPress, sbX, sbY0, sbY1, sbTop, sbCount, sbRows
         .export Ov_DriveDraw, Ov_DrivePress
@@ -90,8 +91,8 @@ RowDraw:
         jsr TextAt
         lda dType
         bne :+
-        lda #<NoneT
-        ldx #>NoneT
+        lda #<(TX_BASE + T_DRV_EMPTY)
+        ldx #>(TX_BASE + T_DRV_EMPTY)
         ldy #<NAME_X
         jsr TextAt
         lda #B_CHOOSE
@@ -115,8 +116,8 @@ RowDraw:
         lda dType
         cmp #DRV_NATIVE
         bne @end
-        lda #<TracksT
-        ldx #>TracksT
+        lda #<(TX_BASE + T_DRV_TRACKS)
+        ldx #>(TX_BASE + T_DRV_TRACKS)
         ldy #<TRACKS_X
         jsr Text2
         lda #B_TDN
@@ -273,14 +274,9 @@ FileName:
 
 ; Unmount: "Unmount drive X?" asked; Yes: FE_UMOUNT (written back first).
 Unmount:
-        lda drv
-        clc
-        adc #'A'
-        sta askDrive
-        lda #<AskUmount
-        sta dAsk
-        lda #>AskUmount
-        sta dAsk+1
+        lda #<T_DRV_UNMOUNT     ; (its text: UmountText)
+        ldx #>T_DRV_UNMOUNT
+        jsr DrvPhrase
         lda #<UmountDlg
         ldx #>UmountDlg
         jsr Ask2
@@ -291,6 +287,36 @@ Unmount:
         lda #FE_UMOUNT
         jsr FileEngine
         jmp Done
+
+; DrvPhrase: A/X = the text number A/X with drive drv's letter in it.
+DrvPhrase:
+        pha
+        lda drv
+        clc
+        adc #'A'
+        sta num
+        lda #0
+        sta num + 1
+        pla
+; NumPhrase: A/X = the text number A/X with num in it.
+NumPhrase:
+        pha
+        txa
+        pha
+        lda #<num
+        ldy #>num
+        ldx #0
+        jsr Arg
+        pla
+        tax
+        pla
+        jmp Phrase
+
+; UmountText: the question's lines in its dialogue box (Phrase made it).
+UmountText:
+        lda #<UmountNote
+        ldx #>UmountNote
+        jmp Notes
 
 ; Long: drive drv's long names switched (on <-> off).
 Long:   jsr DrvPath
@@ -519,10 +545,9 @@ ReadDir:
         jsr AddR0
         jmp @read
 @more:  dec count               ; (the last entry gives way)
-        lda #<MoreT
-        sta r0L
-        lda #>MoreT
-        sta r0H
+        lda #<T_DRV_MORE        ; (its bytes: r0 = textBuf)
+        ldx #>T_DRV_MORE
+        jsr Text
         lda #K_MORE
         jsr AddR0
 @close: lda #FE_CLOSE
@@ -615,17 +640,14 @@ IsImage:
 ; BrowseDraw: the title, the folder, the list (rows from top, the
 ; selected one inverted), the buttons.
 BrowseDraw:
-        lda drv
-        clc
-        adc #'A'
-        sta chooseDrive
-        lda #<ChooseT
-        ldx #>ChooseT
+        lda #<T_DRV_CHOOSE_FOR
+        ldx #>T_DRV_CHOOSE_FOR
+        jsr DrvPhrase
         ldy mode
         cpy #M_PICK
         bne :+
-        lda #<PickT
-        ldx #>PickT
+        lda #<(TX_BASE + T_DRV_PICK)
+        ldx #>(TX_BASE + T_DRV_PICK)
 :       ldy #HEAD_Y
         jsr Line
         jsr PathShown
@@ -984,14 +1006,14 @@ FormStart:
 ; FormDraw: the title, Type, Tracks (a DNP), the name's box, the folder,
 ; make and cancel.
 FormDraw:
-        lda #<NewT
-        ldx #>NewT
+        lda #<(TX_BASE + T_DRV_NEW_TITLE)
+        ldx #>(TX_BASE + T_DRV_NEW_TITLE)
         ldy #HEAD_Y
         jsr Line
         lda #ROW0_Y + 8
         sta rowY
-        lda #<TypeT
-        ldx #>TypeT
+        lda #<(TX_BASE + T_DRV_TYPE)
+        ldx #>(TX_BASE + T_DRV_TYPE)
         ldy #<LETTER_X
         jsr TextAt
         lda #B_TYDN
@@ -1011,8 +1033,8 @@ FormDraw:
         bne @name
         lda #ROW0_Y + 8 + FORM_DY
         sta rowY
-        lda #<TracksT
-        ldx #>TracksT
+        lda #<(TX_BASE + T_DRV_TRACKS)
+        ldx #>(TX_BASE + T_DRV_TRACKS)
         ldy #<LETTER_X
         jsr TextAt
         lda #B_FTDN
@@ -1027,8 +1049,8 @@ FormDraw:
         jsr TextAt
 @name:  lda #ROW0_Y + 8 + 2 * FORM_DY
         sta rowY
-        lda #<NameT
-        ldx #>NameT
+        lda #<(TX_BASE + T_DRV_NAME)
+        ldx #>(TX_BASE + T_DRV_NAME)
         ldy #<LETTER_X
         jsr TextAt
         lda #B_NAME
@@ -1039,8 +1061,8 @@ FormDraw:
         jsr TextAt
         lda #ROW0_Y + 8 + 3 * FORM_DY
         sta rowY
-        lda #<InT
-        ldx #>InT
+        lda #<(TX_BASE + T_DRV_IN)
+        ldx #>(TX_BASE + T_DRV_IN)
         ldy #<LETTER_X
         jsr TextAt
         jsr PathShown
@@ -1130,9 +1152,9 @@ AskName:
         sta fSave,x
         dex
         bpl @s
-        lda #<NameAsk
+        lda #<(TX_BASE + T_DRV_NAME_ASK)
         sta dAsk
-        lda #>NameAsk
+        lda #>(TX_BASE + T_DRV_NAME_ASK)
         sta dAsk+1
         lda #<fName
         sta r5L
@@ -1209,14 +1231,11 @@ Make:   lda fName
         cpx #4
         bcc @d
         jmp Redraw
-@ask:   lda drv
-        clc
-        adc #'A'
-        sta mountDrive
-        lda #<AskMount
+@ask:   lda #<T_DRV_MOUNT
+        ldx #>T_DRV_MOUNT
+        jsr DrvPhrase
         sta dAsk
-        lda #>AskMount
-        sta dAsk+1
+        stx dAsk+1
         lda #<YesNoDlg
         ldx #>YesNoDlg
         jsr Ask2
@@ -1242,32 +1261,35 @@ Error:  txa
         dex
         bpl @f
         jsr Hex
-        lda #<ErrNum
-        ldx #>ErrNum
-        bne @set
-@w:     lda ErrLo,x
-        pha
-        lda ErrHi,x
-        tax
-        pla
+        lda #<T_DRV_E_NUMBER
+        ldx #>T_DRV_E_NUMBER
+        jsr NumPhrase
+        jmp @set
+@w:     txa                     ; (its text: the numbers in ErrCode's order)
+        clc
+        adc #<(TX_BASE + T_DRV_E_ROOM)
+        ldx #>(TX_BASE + T_DRV_E_ROOM)
+        .assert >(T_DRV_E_ROOM + ERRS - 1) = >T_DRV_E_ROOM, error, "pdrives.s: the errors' numbers cross a page"
 @set:   sta dAsk
         stx dAsk+1
         lda #<OkDlg
         ldx #>OkDlg
         jmp Ask2
 
-; Hex: A as two hex digits into errHex.
+; Hex: num = A as two hex digits.
 Hex:    pha
         lsr a
         lsr a
         lsr a
         lsr a
         jsr @d
-        sta errHex
+        sta num
         pla
         and #$0F
         jsr @d
-        sta errHex+1
+        sta num+1
+        lda #0
+        sta num+2
         rts
 @d:     cmp #10
         bcc :+
@@ -1437,16 +1459,16 @@ B_HERE          = 17
 BtnDefs:
         .word CHOOSE_X
         .byte <-9, 40
-        .word ChooseB, 0
+        .word TX_BASE + T_DRV_CHOOSE, 0
         .word NONE_X
         .byte <-9, 30
-        .word NoneB, 0
+        .word TX_BASE + T_DRV_NONE, 0
         .word NAME_X
         .byte LINE2 - 9, 76
-        .word LongOnB, 0
+        .word TX_BASE + T_DRV_LONG_ON, 0
         .word NAME_X
         .byte LINE2 - 9, 76
-        .word LongOffB, 0
+        .word TX_BASE + T_DRV_LONG_OFF, 0
         .word TDN_X
         .byte LINE2 - 9, 14
         .word MinusB, 0
@@ -1455,16 +1477,16 @@ BtnDefs:
         .word PlusB, 0
         .word RESIZE_X
         .byte LINE2 - 9, 36
-        .word ResizeB, 0
+        .word TX_BASE + T_DRV_RESIZE, 0
         .word NAME_X
         .byte NEW_Y, 60
-        .word NewB, 1
+        .word TX_BASE + T_DRV_NEW, 1
         .word NAME_X
         .byte NEW_Y, 40
-        .word OpenB, 1
+        .word TX_BASE + T_DRV_OPEN, 1
         .word NAME_X + 48
         .byte NEW_Y, 44
-        .word CancelB, 1
+        .word TX_BASE + T_DRV_CANCEL, 1
         .word FORM_BTN_X
         .byte <-9, 14
         .word MinusB, 0
@@ -1482,72 +1504,47 @@ BtnDefs:
         .word Empty, 0
         .word NAME_X
         .byte NEW_Y, 40
-        .word MakeB, 1
+        .word TX_BASE + T_DRV_MAKE, 1
         .word LETTER_X + 14
         .byte <-9, 76
-        .word FolderB, 0
+        .word TX_BASE + T_DRV_FOLDER, 0
         .word NAME_X + 100
         .byte NEW_Y, 84
-        .word HereB, 1
+        .word TX_BASE + T_DRV_HERE, 1
         .assert * - BtnDefs = 8 * 18, error, "BtnDefs: 8 bytes a button"
         .assert LIST_R + 9 < 318, error, "the scroll bar fits the page"
         .assert RESIZE_X + 36 < 318 && FORM_PLUS_X + 14 < 318, error, "the buttons fit the page"
 
-ChooseB:        .byte "choose", 0
-NoneB:          .byte "none", 0
-LongOnB:        .byte "long names on", 0
-LongOffB:       .byte "long names off", 0
 MinusB:         .byte "-", 0
 PlusB:          .byte "+", 0
-ResizeB:        .byte "resize", 0
-NewB:           .byte "new image", 0
-OpenB:          .byte "open", 0
-CancelB:        .byte "cancel", 0
-MakeB:          .byte "make", 0
-FolderB:        .byte "choose folder", 0
-HereB:          .byte "use this folder", 0
 Empty:          .byte 0
 LetterT:        .byte BOLDON
 letter:         .byte "A", PLAINTEXT, 0
-NoneT:          .byte "(none)", 0
-TracksT:        .byte "tracks", 0
-ChooseT:        .byte BOLDON, "Drive "
-chooseDrive:    .byte "A: an image", PLAINTEXT, 0
-NewT:           .byte BOLDON, "A new disk image", PLAINTEXT, 0
-PickT:          .byte BOLDON, "The new image's folder", PLAINTEXT, 0
-TypeT:          .byte "Type", 0
-NameT:          .byte "Name", 0
-InT:            .byte "In", 0
 DotDot:         .byte "..", 0
-MoreT:          .byte "(more here, not shown)", 0
 TracksOpt:      .byte ",tracks=", 0
 drvPath:        .byte "/a", 0
 Ext2:           .byte "678n"
 Ext3:           .byte "411p"
-ExtLo:          .byte <ExtD64, <ExtD71, <ExtD81, <ExtDnp
-ExtHi:          .byte >ExtD64, >ExtD71, >ExtD81, >ExtDnp
+ExtLo:          .byte <ExtD64, <ExtD71, <ExtD81, <(TX_BASE + T_DRV_DNP)
+ExtHi:          .byte >ExtD64, >ExtD71, >ExtD81, >(TX_BASE + T_DRV_DNP)
 ExtD64:         .byte "D64 (1541)", 0
 ExtD71:         .byte "D71 (1571)", 0
 ExtD81:         .byte "D81 (1581)", 0
-ExtDnp:         .byte "DNP (native)", 0
 
-AskUmount:      .byte "Unmount drive "
-askDrive:       .byte "A? Its changes are", 0
-AskMount:       .byte "Mount it on drive "
-mountDrive:     .byte "A?", 0
-NameAsk:        .byte "The new image's name:", 0
-ChangesT:       .byte "written back first.", 0
 YesNoDlg:       .byte DEF_DB_POS | 1
                 .byte DBVARSTR, TXT_LN_X, TXT_LN_1_Y + 6, dAsk
                 .byte YES, 1, DBI_Y_2
                 .byte NO, DBI_X_2, DBI_Y_2
                 .byte 0
 UmountDlg:      .byte DEF_DB_POS | 1
-                .byte DBVARSTR, TXT_LN_X, TXT_LN_1_Y + 6, dAsk
-                .byte DBTXTSTR, TXT_LN_X, TXT_LN_2_Y + 6
-                .word ChangesT
+                .byte DB_USR_ROUT
+                .word UmountText
                 .byte YES, 1, DBI_Y_2
                 .byte NO, DBI_X_2, DBI_Y_2
+                .byte 0
+UmountNote:     .byte DEF_DB_LEFT + TXT_LN_X, DEF_DB_TOP + TXT_LN_1_Y + 6, 16, 0
+                .byte 170       ; (Notes: x, baseline, pitch, gap; width)
+                .word NOTE_MORE, T_DRV_UNMOUNT2 ; (the text Phrase made, then this)
                 .byte 0
 OkDlg:          .byte DEF_DB_POS | 1
                 .byte DBVARSTR, TXT_LN_X, TXT_LN_1_Y + 6, dAsk
@@ -1561,15 +1558,6 @@ NameDlg:        .byte DEF_DB_POS | 1
                 .byte 0
 ERRS            = 5
 ErrCode:        .byte INSUFF_SPACE, FE_NOT_SUPPORTED, FILE_EXISTS, FE_ULTIMATE, FE_MOUNTED
-ErrLo:          .byte <ENoRoom, <ESize, <EExists, <EUlt, <EMounted
-ErrHi:          .byte >ENoRoom, >ESize, >EExists, >EUlt, >EMounted
-ENoRoom:        .byte "Not enough free REU for it.", 0
-ESize:          .byte "Files lie beyond that size.", 0
-EExists:        .byte "A file of that name is there.", 0
-EUlt:           .byte "The Ultimate refused it.", 0
-EMounted:       .byte "Another drive has that image.", 0
-ErrNum:         .byte "It did not work: error $"
-errHex:         .byte "00", 0
 
 mode:           .byte M_ROWS
 want:           .byte 0, 0, 0, 0 ; each drive's tracks wanted (0: its own)

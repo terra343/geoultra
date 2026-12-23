@@ -8,6 +8,7 @@
         .include "geos.inc"
         .include "engine.inc"
         .include "settings.inc"
+        .include "texts.inc"
 
         .import FirstLoad, ReadChrome, Colours, PageColours
         .import TitleBar, MarkOn, MarkOff, RowTop, Dialog
@@ -16,7 +17,7 @@
         .import DriveDraw, DrivePress, StartDraw, StartPress, PrintDraw, PrintPress
         .import SerDraw, SerPress, SerFor, CompatDraw, CompatPress, LangDraw, LangPress, BoxDraw, BoxPress
         .import TasksDraw, TasksPress
-        .import TextWidth
+        .import TextWidth, Phrase, Arg, phraseBuf
         .export FileEngine, dirty, NoRoom, Write, UseSettings, UseTheme, themeDirty
         .export themeLoaded, themeNo, themeCount, themePart, themeNames
         .export themePath, themeTmp, noFile, DrawPage, page, group, repaint, BarOn, BarOff, ThemesFull, Ask2
@@ -76,7 +77,39 @@ Start:  lda r0L                 ; (ST_LD_DATA: started for an application
         sta r0L
         lda #>Buttons
         sta r0H
-        jmp DoIcons
+        jsr DoIcons             ; (their frames; their words are texts)
+        ; (falls into ButtonTexts)
+
+; ButtonTexts: the words of OK, Cancel and Save, in bold, centred in their
+; frames (DoIcons drew these; the clicks are DoIcons's too). Destroys A,
+; X, Y, r0-r13.
+ButtonTexts:
+        ldx #2
+@btn:   stx at
+        lda WordLo,x
+        sta r0L
+        lda WordHi,x
+        sta r0H
+        jsr TextWidth
+        sta wordW
+        lda #BUTTON_W           ; x: the frame's + (its width - the word's)
+        sec                     ; / 2, a pixel right (its shadow)
+        sbc wordW
+        lsr a
+        ldx at
+        sec
+        adc WordX,x
+        sta r11L
+        lda #0
+        adc WordXH,x
+        sta r11H
+        lda #BUTTON_Y + BUTTON_BASE
+        sta r1H
+        jsr PutString
+        ldx at
+        dex
+        bpl @btn
+        rts
 
 ; FileEngine: A = the function (docs/design/FILE_ENGINE.md).
 FileEngine:
@@ -598,6 +631,13 @@ Write:  lda noFile              ; (no Ultimate: nothing to write)
         clc
         rts
 @fail:  jsr Hex                 ; "Not saved: error $xx"
+        ldx #0
+        lda #<failHex
+        ldy #>failHex
+        jsr Arg
+        lda #<T_SET_NOT_SAVED
+        ldx #>T_SET_NOT_SAVED
+        jsr Phrase
         lda #<FailDlg
         ldx #>FailDlg
         jsr Plain
@@ -628,6 +668,13 @@ Ask2:   pha
 
 ; ThemesFull (the Theme page's copy): no room for another theme file.
 ThemesFull:
+        ldx #0
+        lda #<MaxThemes
+        ldy #>MaxThemes
+        jsr Arg
+        lda #<T_SET_THEMES_MAX
+        ldx #>T_SET_THEMES_MAX
+        jsr Phrase
         lda #<FullDlg
         ldx #>FullDlg
         jmp Plain
@@ -686,18 +733,20 @@ Plain:  pha
         pla
         rts
 
-; Hex: A as two hex digits into FailText's end.
+; Hex: A as two hex digits in failHex.
 Hex:    pha
         lsr a
         lsr a
         lsr a
         lsr a
         jsr Digit
-        sta FailHex
+        sta failHex
         pla
         and #$0F
         jsr Digit
-        sta FailHex + 1
+        sta failHex + 1
+        lda #0
+        sta failHex + 2
         rts
 Digit:  cmp #10
         bcc :+
@@ -728,8 +777,10 @@ PressHi:        .byte >ThemePress, >DeskPress, >SysPress, >TimePress, >DrivePres
 ; Start, Time, Language), Storage (Drives, REU, Tasks: 2026-12-13),
 ; Printing, Programs
 ; (Compatibility, Serials, File boxes: 2026-12-16).
-GroupLo:        .byte <G0, <G1, <G2, <G3, <G4
-GroupHi:        .byte >G0, >G1, >G2, >G3, >G4
+GroupLo:        .byte <(TX_BASE + T_SET_G_LOOK), <(TX_BASE + T_SET_G_SYSTEM), <(TX_BASE + T_SET_G_STORAGE)
+                .byte <(TX_BASE + T_SET_G_PRINTING), <(TX_BASE + T_SET_G_PROGRAMS)
+GroupHi:        .byte >(TX_BASE + T_SET_G_LOOK), >(TX_BASE + T_SET_G_SYSTEM), >(TX_BASE + T_SET_G_STORAGE)
+                .byte >(TX_BASE + T_SET_G_PRINTING), >(TX_BASE + T_SET_G_PROGRAMS)
 GroupFirst:     .byte 0, 3, 7, 10, 11           ; (into TabPages)
 ; (Counts: each group's tabs, checked against TABS_MAX: tabX holds no
 ; more; the twenty-first sweep's open point, 2026-12-16.)
@@ -747,79 +798,67 @@ TabPages:       .byte PAGE_THEME, PAGE_DESKTOP, PAGE_POINTER
 PageGroup:      .byte 0, 0, 1, 1, 2, 2, 0, 1, 3, 4, 4, 1, 2, 4 ; (PAGE_* order)
         .assert * - PageGroup = PAGES_N, error, "a group per page"
         .assert GroupLo + GROUPS_N = GroupHi, error, "a name per group"
-G0:             .byte "Look", 0
-G1:             .byte "System", 0
-G2:             .byte "Storage", 0
-G3:             .byte "Printing", 0
-G4:             .byte "Programs", 0
-
-NameLo:         .byte <N0, <N1, <N2, <N3, <N4, <N5, <N6, <N7, <N8, <N9, <N10, <N11, <N12, <N13
-NameHi:         .byte >N0, >N1, >N2, >N3, >N4, >N5, >N6, >N7, >N8, >N9, >N10, >N11, >N12, >N13
-N0:             .byte "Theme", 0
-N1:             .byte "Desktop", 0
-N2:             .byte "System", 0
-N3:             .byte "Time", 0
-N4:             .byte "Drives", 0
-N5:             .byte "REU", 0
-N6:             .byte "Pointer", 0
-N7:             .byte "Start", 0
-N8:             .byte "Printing", 0
-N9:             .byte "Serials", 0
-N10:            .byte "Compatibility", 0
-N11:            .byte "Language", 0
-N12:            .byte "Tasks", 0
-N13:            .byte "File boxes", 0
+; The pages' names (the tabs), in PAGE_* order.
+NameLo:         .byte <(TX_BASE + T_TAB_LOOK_THEME), <(TX_BASE + T_TAB_LOOK_DESKTOP), <(TX_BASE + T_TAB_SYS_SYSTEM)
+                .byte <(TX_BASE + T_TAB_SYS_TIME), <(TX_BASE + T_TAB_STOR_DRIVES), <(TX_BASE + T_TAB_STOR_REU)
+                .byte <(TX_BASE + T_TAB_LOOK_POINTER), <(TX_BASE + T_TAB_SYS_START), <(TX_BASE + T_TAB_PRINT)
+                .byte <(TX_BASE + T_TAB_PROG_SERIALS), <(TX_BASE + T_TAB_PROG_COMPAT), <(TX_BASE + T_TAB_SYS_LANGUAGE)
+                .byte <(TX_BASE + T_TAB_STOR_TASKS), <(TX_BASE + T_TAB_PROG_BOXES)
+NameHi:         .byte >(TX_BASE + T_TAB_LOOK_THEME), >(TX_BASE + T_TAB_LOOK_DESKTOP), >(TX_BASE + T_TAB_SYS_SYSTEM)
+                .byte >(TX_BASE + T_TAB_SYS_TIME), >(TX_BASE + T_TAB_STOR_DRIVES), >(TX_BASE + T_TAB_STOR_REU)
+                .byte >(TX_BASE + T_TAB_LOOK_POINTER), >(TX_BASE + T_TAB_SYS_START), >(TX_BASE + T_TAB_PRINT)
+                .byte >(TX_BASE + T_TAB_PROG_SERIALS), >(TX_BASE + T_TAB_PROG_COMPAT), >(TX_BASE + T_TAB_SYS_LANGUAGE)
+                .byte >(TX_BASE + T_TAB_STOR_TASKS), >(TX_BASE + T_TAB_PROG_BOXES)
+        .assert * - NameHi = PAGES_N, error, "a name per page"
 IniName:        .byte "SETTINGS.INI", 0
 TmpName:        .byte "SETTINGS.TMP", 0
 
 Buttons:        .byte 3                 ; DoIcons: three, the pointer on OK
                 .word BUTTON_OK_X * 8 + 24
                 .byte BUTTON_Y + 8
-                .word OkIcon
+                .word ButtonIcon
                 .byte BUTTON_OK_X, BUTTON_Y, 6, 16
                 .word DoOk
-                .word CancelIcon
+                .word ButtonIcon
                 .byte BUTTON_OK_X + 6, BUTTON_Y, 6, 16
                 .word DoCancel
-                .word SaveIcon
+                .word ButtonIcon
                 .byte BUTTON_OK_X + 12, BUTTON_Y, 6, 16
                 .word DoSave
+BUTTON_W        = 46                    ; (mkicons.py: the frame in its 48,
+BUTTON_BASE     = 9                     ; its label's baseline)
+WordLo:         .byte <(TX_BASE + T_SET_OK), <(TX_BASE + T_SET_CANCEL), <(TX_BASE + T_SET_SAVE)
+WordHi:         .byte >(TX_BASE + T_SET_OK), >(TX_BASE + T_SET_CANCEL), >(TX_BASE + T_SET_SAVE)
+WordX:          .byte <(BUTTON_OK_X * 8), <(BUTTON_OK_X * 8 + 48), <(BUTTON_OK_X * 8 + 96)
+WordXH:         .byte >(BUTTON_OK_X * 8), >(BUTTON_OK_X * 8 + 48), >(BUTTON_OK_X * 8 + 96)
 BUTTON_OK_X     = 21                    ; (cards: OK 21, Cancel 27, Save 33)
 
 LeaveDlg:       .byte DEF_DB_POS | 1
                 .byte DBTXTSTR, TXT_LN_X, TXT_LN_1_Y + 6
-                .word LeaveText
+                .word TX_BASE + T_SET_LEAVE
                 .byte YES, 1, DBI_Y_2
                 .byte NO, DBI_X_2, DBI_Y_2
                 .byte 0
-LeaveText:      .byte BOLDON, "Leave without saving?", PLAINTEXT, 0
 FailDlg:        .byte DEF_DB_POS | 1
                 .byte DBTXTSTR, TXT_LN_X, TXT_LN_1_Y + 6
-                .word FailText
+                .word phraseBuf
                 .byte OK, 1, DBI_Y_2
                 .byte 0
-FailText:       .byte BOLDON, "Not saved: error $"
-FailHex:        .byte "00", PLAINTEXT, 0
 RoomDlg:        .byte DEF_DB_POS | 1
                 .byte DBTXTSTR, TXT_LN_X, TXT_LN_1_Y + 6
-                .word RoomText
+                .word TX_BASE + T_SET_INI_FULL
                 .byte OK, 1, DBI_Y_2
                 .byte 0
-RoomText:       .byte BOLDON, "SETTINGS.INI is full.", PLAINTEXT, 0
 FullDlg:        .byte DEF_DB_POS | 1
                 .byte DBTXTSTR, TXT_LN_X, TXT_LN_1_Y + 6
-                .word FullText
+                .word phraseBuf
                 .byte DBTXTSTR, TXT_LN_X, TXT_LN_2_Y + 6
-                .word FullText2
+                .word TX_BASE + T_SET_THEMES_DEL
                 .byte OK, 1, DBI_Y_2
                 .byte 0
-FullText:       .byte BOLDON, "Room for 10 themes.", PLAINTEXT, 0
-FullText2:      .byte "Delete one first.", 0
-        .assert THEMES_MAX = 10, error, "FullText: the number"
+MaxThemes:      .byte .sprintf("%d", THEMES_MAX), 0
 
-        .include "okicon.inc"
-        .include "cancelicon.inc"
-        .include "saveicon.inc"
+        .include "buttonicon.inc"
 
         .include "ini.inc"
         .include "inifile.inc"
@@ -834,6 +873,8 @@ tabX:           .res TABS_MAX + 1 ; their left edges (low bytes), then
 tabXH:          .res TABS_MAX + 1 ; the high ones; the last: a right edge
 startOpts:      .res 1          ; Start's r0L
 at:             .res 1
+wordW:          .res 1          ; ButtonTexts: a word's width
+failHex:        .res 3          ; Write: the error's two digits
 dirty:          .res 1          ; something changed since the last write
 noFile:         .res 1          ; nothing to write (no Ultimate)
 iniText:        .res INI_MAX + 1 ; SETTINGS.INI's text and its zero

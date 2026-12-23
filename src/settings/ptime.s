@@ -10,6 +10,7 @@
         .include "geos.inc"
         .include "engine.inc"
         .include "settings.inc"
+        .include "texts.inc"
 
         .import ChoiceDraw, ChoicePress, ButtonDraw, OnButton
         .import IniFind, IniSet, IniDel, dirty, NoRoom, FileEngine, Write
@@ -59,9 +60,9 @@ Ov_TimeDraw:
         inx
         cpx #BUTTONS
         bcc @btn
-        lda #<NowNote
+        lda #<(TX_BASE + T_TIM_FROM_SERVER)
         sta r0L
-        lda #>NowNote
+        lda #>(TX_BASE + T_TIM_FROM_SERVER)
         sta r0H
         lda #<(NOW_X + NOW_W + 6)
         sta r11L
@@ -150,9 +151,9 @@ ServerDraw:
         sta r0H
         lda buf
         bne :+
-        lda #<NoneText
+        lda #<(TX_BASE + T_TIM_NONE)
         sta r0L
-        lda #>NoneText
+        lda #>(TX_BASE + T_TIM_NONE)
         sta r0H
 :       lda #<(BOX_X + 3)
         sta r11L
@@ -195,13 +196,13 @@ ReadServer:
 ; an empty one takes ntp= out.
 EditServer:
         jsr ReadServer
-        lda #<ServerAsk
+        lda #<(TX_BASE + T_TIM_SERVER_ASK)
         sta askText
-        lda #>ServerAsk
+        lda #>(TX_BASE + T_TIM_SERVER_ASK)
         sta askText+1
-        lda #<ServerHint
+        lda #<(TX_BASE + T_TIM_SERVER_HINT)
         sta askHint
-        lda #>ServerHint
+        lda #>(TX_BASE + T_TIM_SERVER_HINT)
         sta askHint+1
         jsr Ask
         bcs @end
@@ -1059,13 +1060,13 @@ LastSun:
 ; and the CIA's (FE_SETTIME); else said.
 EditDate:
         jsr DateText
-        lda #<DateAsk
+        lda #<(TX_BASE + T_TIM_DATE_ASK)
         sta askText
-        lda #>DateAsk
+        lda #>(TX_BASE + T_TIM_DATE_ASK)
         sta askText+1
-        lda #<DateHint
+        lda #<(TX_BASE + T_TIM_DATE_HINT)
         sta askHint
-        lda #>DateHint
+        lda #>(TX_BASE + T_TIM_DATE_HINT)
         sta askHint+1
         jsr Ask
         bcs @end
@@ -1280,20 +1281,22 @@ SEPS            = 5             ; "-", "-", " ", ":" and the line's end
 
 Rows:   .byte 1
         .byte SUMMER_Y                          ; summer time
-        .word LSummer, STime, KSummer
+        .word TX_BASE + T_TIM_SUMMER, STime, KSummer
         .byte 2, 1
-        .word 150, TEu, VEu
-        .word 216, TOff, VOff
+        .word 150, TX_BASE + T_TIM_EU, VEu
+        .word 216, TX_BASE + T_TIM_OFF, VOff
 
-LabelLo:        .byte <LServer, <LClock, <LZone, <LDate
-LabelHi:        .byte >LServer, >LClock, >LZone, >LDate
+LabelLo:        .byte <(TX_BASE + T_TIM_SERVER), <(TX_BASE + T_TIM_CLOCK)
+                .byte <(TX_BASE + T_TIM_ZONE), <(TX_BASE + T_TIM_DATE)
+LabelHi:        .byte >(TX_BASE + T_TIM_SERVER), >(TX_BASE + T_TIM_CLOCK)
+                .byte >(TX_BASE + T_TIM_ZONE), >(TX_BASE + T_TIM_DATE)
 LabelY:         .byte SERVER_Y, NOW_Y + 9, ZONE_Y, DATE_Y
 BtnLo:          .byte <Now, <Minus, <Plus, <SetBtn
 BtnHi:          .byte >Now, >Minus, >Plus, >SetBtn
 
 Now:    .word NOW_X
         .byte NOW_Y, NOW_W
-        .word TNow
+        .word TX_BASE + T_TIM_NOW
 Minus:  .word MINUS_X
         .byte ZONE_Y - 9, 14
         .word TMinus
@@ -1302,7 +1305,7 @@ Plus:   .word PLUS_X
         .word TPlus
 SetBtn: .word SET_X
         .byte DATE_Y - 9, 50
-        .word TSet
+        .word TX_BASE + T_TIM_SET
 
 AskDlg: .byte DEF_DB_POS | 1
         .byte DBVARSTR, TXT_LN_X, TXT_LN_1_Y + 6, askText
@@ -1314,15 +1317,15 @@ AskDlg: .byte DEF_DB_POS | 1
 NtpFail:
         .byte DEF_DB_POS | 1
         .byte DBTXTSTR, TXT_LN_X, TXT_LN_1_Y + 6
-        .word NtpText
+        .word TX_BASE + T_TIM_NO_TIME
         .byte OK, 1, DBI_Y_2
         .byte 0
 DateFail:
         .byte DEF_DB_POS | 1
         .byte DBTXTSTR, TXT_LN_X, TXT_LN_1_Y + 6
-        .word DateBad
+        .word TX_BASE + T_TIM_BAD_DATE
         .byte DBTXTSTR, TXT_LN_X, TXT_LN_2_Y + 6
-        .word DateHint
+        .word TX_BASE + T_TIM_DATE_HINT
         .byte OK, 1, DBI_Y_2
         .byte 0
 
@@ -1341,43 +1344,25 @@ KNtp:           .byte "ntp", 0
 KOff:           .byte "offset", 0
 KSummer:        .byte "summer", 0
 KAdjust:        .byte "adjust", 0      ; minutes from the Ultimate's clock
-LServer:        .byte "Server", 0
-LClock:         .byte "Clock", 0
-LZone:          .byte "Zone", 0
-LSummer:        .byte "Summer", 0
-LDate:          .byte "Date", 0
-TEu:            .byte "EU rule", 0
-TOff:           .byte "off", 0
 VEu:            .byte "eu", 0
 VOff:           .byte "off", 0
-TNow:           .byte "now", 0
 TMinus:         .byte "-", 0
 TPlus:          .byte "+", 0
-TSet:           .byte "set...", 0
-NoneText:       .byte "none", 0
-ItemLo:         .byte <NoneText, <Google, <Windows, <Pool, <Custom
-ItemHi:         .byte >NoneText, >Google, >Windows, >Pool, >Custom
+; The server list: "none" and "custom..." are texts (never written), the
+; servers between them are written to SETTINGS.INI as they are shown.
+ItemLo:         .byte <(TX_BASE + T_TIM_NONE), <Google, <Windows, <Pool, <(TX_BASE + T_TIM_CUSTOM)
+ItemHi:         .byte >(TX_BASE + T_TIM_NONE), >Google, >Windows, >Pool, >(TX_BASE + T_TIM_CUSTOM)
 Google:         .byte "time.google.com", 0
 Windows:        .byte "time.windows.com", 0
 Pool:           .byte "pool.ntp.org", 0
-Custom:         .byte "custom...", 0
-NowNote:        .byte "from the server", 0
-ServerAsk:      .byte BOLDON, "Time server:", PLAINTEXT, 0
-DateAsk:        .byte BOLDON, "Date and time:", PLAINTEXT, 0
-DateHint:       .byte "as YYYY-MM-DD HH:MM", 0
-ServerHint:     .byte "for example pool.ntp.org", 0
-NtpText:        .byte BOLDON, "No time from the server.", PLAINTEXT, 0
 OffDlg:         .byte DEF_DB_POS | 1
                 .byte DBTXTSTR, TXT_LN_X, TXT_LN_1_Y + 6
-                .word OffText
+                .word TX_BASE + T_TIM_OFF_ASK
                 .byte DBTXTSTR, TXT_LN_X, TXT_LN_2_Y + 6
-                .word OffText2
+                .word TX_BASE + T_TIM_OFF_NOTE
                 .byte YES, 1, DBI_Y_2
                 .byte NO, DBI_X_2, DBI_Y_2
                 .byte 0
-OffText:        .byte BOLDON, "Use this time?", PLAINTEXT, 0
-OffText2:       .byte "The time server is switched off.", 0
-DateBad:        .byte BOLDON, "Not a date.", PLAINTEXT, 0
 
 ; Scratch (overlay data: fetched anew with the overlay, when the page is
 ; drawn)

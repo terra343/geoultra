@@ -13,9 +13,11 @@
         .include "geos.inc"
         .include "engine.inc"
         .include "settings.inc"
+        .include "texts.inc"
 
         .import ButtonDraw, OnButton, FileEngine, DrawPage, ChoiceDraw, ChoicePress
         .import IniFind, IniSet, IniDel, iniSkip, dirty, NoRoom
+        .import TextWidth
         .import bpath, tpath, kinds, names, bOwner ; (settings.s: the core's buffers)
         .export Ov_StartDraw, Ov_StartPress
 
@@ -51,12 +53,12 @@ Ov_StartPress:
 ; ListDraw: the title, the note, the list's box with the paths (the
 ; selected one inverted), the buttons.
 ListDraw:
-        lda #<TitleT
-        ldx #>TitleT
+        lda #<(TX_BASE + T_STA_TITLE)
+        ldx #>(TX_BASE + T_STA_TITLE)
         ldy #HEAD_Y
         jsr Line
-        lda #<NoteT
-        ldx #>NoteT
+        lda #<(TX_BASE + T_STA_NOTE)
+        ldx #>(TX_BASE + T_STA_NOTE)
         ldy #NOTE_Y
         jsr Line
         jsr ListBox
@@ -88,6 +90,7 @@ ListDraw:
         cpx #AUTO_MAX
         bcc @r
 @btn:   stx count               ; (the entries)
+        jsr Place
         lda #B_ADD
         jsr BtnDraw
         lda #B_REMOVE
@@ -100,6 +103,7 @@ ListDraw:
 ; ListPress: add, remove, up, down; a row selected (again: not).
 ListPress:
         jsr Count
+        jsr Place
         lda #B_ADD
         jsr BtnOn
         bcs :+
@@ -150,6 +154,32 @@ ListPress:
         ldx #$FF
 :       stx sel
         jmp DrawPage
+@end:   rts
+
+; Place: the buttons right of "add" moved on when its text needs a wider
+; button (the records are fetched anew with the overlay: always from
+; their first places). Destroys A, X, Y, r0.
+Place:  lda #<(TX_BASE + T_STA_ADD)
+        sta r0L
+        lda #>(TX_BASE + T_STA_ADD)
+        sta r0H
+        jsr TextWidth
+        sec
+        sbc #ADD_W - 4          ; (widgets.s BTN_PAD)
+        bcc @end
+        sta tmp
+        ldx #3 * 6              ; remove, up, down
+@next:  lda BtnDefs,x
+        clc
+        adc tmp
+        sta BtnDefs,x
+        bcc :+
+        inc BtnDefs + 1,x
+:       txa
+        sec
+        sbc #6
+        tax
+        bne @next
 @end:   rts
 
 ; Count: count = the autoexec= lines (AUTO_MAX at most).
@@ -421,8 +451,8 @@ NameAt: txa
 ; BrowseDraw: the title, the folder, the entries (from top; a folder or
 ; drive with "/" after it), the chosen one inverted, the buttons.
 BrowseDraw:
-        lda #<ChooseT
-        ldx #>ChooseT
+        lda #<(TX_BASE + T_STA_CHOOSE)
+        ldx #>(TX_BASE + T_STA_CHOOSE)
         ldy #HEAD_Y
         jsr Line
         lda #<bpath
@@ -729,6 +759,7 @@ TEXT_X          = LIST_X + 4
 AUTO_MAX        = 8             ; (the kernal's autoexec.s)
 AUTO_LEN        = 64
 BTN_Y           = 157
+ADD_W           = 30            ; ("add": its width, Place)
 B_ADD           = 0
 B_REMOVE        = 1
 B_UP            = 2
@@ -739,23 +770,23 @@ B_PGUP          = 6
 B_PGDN          = 7
 BtnDefs:
         .word LIST_X
-        .byte BTN_Y, 30
-        .word AddB
+        .byte BTN_Y, ADD_W
+        .word TX_BASE + T_STA_ADD
         .word LIST_X + 36
         .byte BTN_Y, 46
-        .word RemoveB
+        .word TX_BASE + T_STA_REMOVE
         .word LIST_X + 88
         .byte BTN_Y, 24
-        .word UpB
+        .word TX_BASE + T_STA_UP
         .word LIST_X + 118
         .byte BTN_Y, 38
-        .word DownB
+        .word TX_BASE + T_STA_DOWN
         .word LIST_X
         .byte BTN_Y, 40
-        .word OpenB
+        .word TX_BASE + T_STA_OPEN
         .word LIST_X + 46
         .byte BTN_Y, 44
-        .word CancelB
+        .word TX_BASE + T_STA_CANCEL
         .word LIST_R + 4
         .byte LIST_TOP + 1, 14
         .word MinusB
@@ -765,30 +796,21 @@ BtnDefs:
 
 HomeRows:       .byte 1
         .byte HOME_Y
-        .word HomeL, SSystem, KHome
+        .word TX_BASE + T_STA_HOME, SSystem, KHome
         .byte 5, 0
-        .word PAGE_LEFT + 48, AutoT, AutoT ; (written: home=first in the other
-                                        ; device's INI sends the start back)
+        .word PAGE_LEFT + 48, TX_BASE + T_STA_FIRST, VFirst ; (written:
+                                        ; home=first in the other device's INI
+                                        ; sends the start back)
         .word PAGE_LEFT + 84, Usb0T, Usb0T
         .word PAGE_LEFT + 120, Usb1T, Usb1T
         .word PAGE_LEFT + 156, Usb2T, Usb2T
         .word PAGE_LEFT + 192, SdT, SdT
-HomeL:          .byte "Home", 0
-AutoT:          .byte "first", 0
-Usb0T:          .byte "usb0", 0
+VFirst:         .byte "first", 0        ; (the value; the devices' names are
+Usb0T:          .byte "usb0", 0         ; shown as they are written)
 Usb1T:          .byte "usb1", 0
 Usb2T:          .byte "usb2", 0
 SdT:            .byte "sd", 0
 KHome:          .byte "home", 0
-TitleT:         .byte BOLDON, "Run at the start", PLAINTEXT, 0
-NoteT:          .byte "Auto-exec files, in order; SHIFT skips", 0
-ChooseT:        .byte BOLDON, "An auto-exec file", PLAINTEXT, 0
-AddB:           .byte "add", 0
-RemoveB:        .byte "remove", 0
-UpB:            .byte "up", 0
-DownB:          .byte "down", 0
-OpenB:          .byte "open", 0
-CancelB:        .byte "cancel", 0
 MinusB:         .byte "-", 0
 PlusB:          .byte "+", 0
 SSystem:        .byte "system", 0

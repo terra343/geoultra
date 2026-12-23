@@ -120,3 +120,373 @@
 103 PROG_MOVE_OF     120 "Moving %1 of %2: %3" ; status line
 104 PROG_DELETE_OF   120 "Deleting %1 of %2: %3" ; status line
 105 PROG_BLOCKS      60  ", %1 blocks" ; status line, after one of the six above: the blocks of the file done so far
+
+# GeoUltra Settings (src/settings): 300-499, by page. What it writes into
+# SETTINGS.INI or a theme file is never a text from here: the values stay in the
+# code (docs/design/LOCALISATION.md).
+# Settings' frame: the groups (the side list), the pages (TAB_: tabs in the
+# title bar; a group's tabs together have a limit too, mktexts.py TOGETHER), the
+# buttons.
+300  SET_G_LOOK         72  "Look" ; Settings: the side list, a group of pages
+301  SET_G_SYSTEM       72  "System" ; Settings: the side list, a group of pages
+302  SET_G_STORAGE      72  "Storage" ; Settings: the side list, a group of pages
+303  SET_G_PRINTING     72  "Printing" ; Settings: the side list, a group of pages
+304  SET_G_PROGRAMS     72  "Programs" ; Settings: the side list, a group of pages
+305  TAB_LOOK_THEME     -   "Theme" ; Settings: a page's tab, group Look
+306  TAB_LOOK_DESKTOP   -   "Desktop" ; Settings: a page's tab, group Look
+307  TAB_LOOK_POINTER   -   "Pointer" ; Settings: a page's tab, group Look: the mouse pointer
+308  TAB_SYS_SYSTEM     -   "System" ; Settings: a page's tab, group System
+309  TAB_SYS_START      -   "Start" ; Settings: a page's tab, group System
+310  TAB_SYS_TIME       -   "Time" ; Settings: a page's tab, group System
+311  TAB_SYS_LANGUAGE   -   "Language" ; Settings: a page's tab, group System
+312  TAB_STOR_DRIVES    -   "Drives" ; Settings: a page's tab, group Storage
+313  TAB_STOR_REU       -   "REU" ; Settings: a page's tab, group Storage
+314  TAB_STOR_TASKS     -   "Tasks" ; Settings: a page's tab, group Storage
+315  TAB_PRINT          -   "Printing" ; Settings: a page's tab, group Printing
+316  TAB_PROG_COMPAT    -   "Compatibility" ; Settings: a page's tab, group Programs
+317  TAB_PROG_SERIALS   -   "Serials" ; Settings: a page's tab, group Programs
+318  TAB_PROG_BOXES     -   "File boxes" ; Settings: a page's tab, group Programs
+319  SET_TITLE          70  "{bold}Settings{plain}" ; Settings: the title bar
+320  SET_OK             42  "{bold}OK{plain}" ; Settings: a button at the bottom, bold
+321  SET_CANCEL         42  "{bold}Cancel{plain}" ; Settings: a button at the bottom, bold
+322  SET_SAVE           42  "{bold}Save{plain}" ; Settings: a button at the bottom, bold
+323  SET_LEAVE          170 "{bold}Leave without saving?{plain}" ; Settings: dialogue box
+324  SET_NOT_SAVED      170 "{bold}Not saved: error $%1{plain}" ; Settings: dialogue box; %1 two hex digits
+325  SET_INI_FULL       170 "{bold}SETTINGS.INI is full.{plain}" ; Settings: dialogue box: no room for the change
+326  SET_THEMES_MAX     170 "{bold}Room for %1 themes.{plain}" ; Settings: dialogue box, line 1
+327  SET_THEMES_DEL     170 "Delete one first." ; Settings: dialogue box, line 2
+
+# The Desktop page (pdesk.s): a label, its options; the boxes stay one under
+# another, moved right as far as the longest texts need (choice.s Layout).
+330  DSK_VIEW           52  "View" ; Desktop page, label
+331  DSK_LIST           51  "list" ; Desktop page, option of View
+332  DSK_ICONS          51  "icons" ; Desktop page, option of View
+333  DSK_DETAILED       51  "detailed" ; Desktop page, option of View
+334  DSK_TOOLBAR        52  "Toolbar" ; Desktop page, label
+335  DSK_TWO_LINES      51  "two lines" ; Desktop page, option of Toolbar
+336  DSK_ONE_LINE       51  "one line" ; Desktop page, option of Toolbar
+337  DSK_OFF            30  "off" ; Desktop page, option of Toolbar, Clock, Colours
+338  DSK_CLOCK          52  "Clock" ; Desktop page, label
+339  DSK_24             51  "24 hours" ; Desktop page, option of Clock
+340  DSK_12             51  "12 hours" ; Desktop page, option of Clock
+341  DSK_PANES          52  "Panes" ; Desktop page, label: one list or two side by side
+342  DSK_ONE_LIST       51  "one list" ; Desktop page, option of Panes
+343  DSK_TWO_PANES      60  "two panes" ; Desktop page, option of Panes
+344  DSK_SORT           52  "Sort by" ; Desktop page, label
+345  DSK_NAME           30  "name" ; Desktop page, option of Sort by
+346  DSK_DATE           30  "date" ; Desktop page, option of Sort by
+347  DSK_SIZE           30  "size" ; Desktop page, option of Sort by
+348  DSK_TYPE           30  "type" ; Desktop page, option of Sort by
+349  DSK_DISK           30  "disk" ; Desktop page, option of Sort by: as they are on the disk
+350  DSK_EXISTING       34  "Existing" ; Desktop page, label: a file of that name is there when copying
+351  DSK_ASK            52  "ask" ; Desktop page, option of Existing
+352  DSK_REPLACE        52  "replace" ; Desktop page, option of Existing
+353  DSK_SKIP           52  "skip" ; Desktop page, option of Existing
+354  DSK_NEWER          52  "newer" ; Desktop page, option of Existing: only an older one is replaced
+355  DSK_DELETE         52  "Delete" ; Desktop page, label
+356  DSK_ASK_FIRST      51  "ask first" ; Desktop page, option of Delete
+357  DSK_AT_ONCE        51  "at once" ; Desktop page, option of Delete
+358  DSK_COLOURS        52  "Colours" ; Desktop page, label: the icons'
+359  DSK_BY_TYPE        51  "by type" ; Desktop page, option of Colours
+
+# The File boxes page (pdesk.s): programs' boxes to open a file.
+362  BOX_SIZE           52  "Size" ; File boxes page, label
+363  BOX_8              55  "8 names" ; File boxes page, option of Size
+364  BOX_5              70  "5 names" ; File boxes page, option of Size
+365  BOX_ORDER          52  "Order" ; File boxes page, label
+366  BOX_BY_NAME        55  "by name" ; File boxes page, option of Order
+367  BOX_AS_DISK        80  "as on disk" ; File boxes page, option of Order
+368  BOX_NOTE_SIZE      -   "8 names: with the selected file's size and date;" ; File boxes page, note of up to 3 lines, part 1 of 2
+369  BOX_NOTE_SIZE2     -   "5 when the box has no room." ; File boxes page, note, part 2
+370  BOX_NOTE_ORDER     -   "Folders always come first. From the next fresh start." ; File boxes page, note of up to 2 lines (broken at its words)
+
+# The Pointer page (pptr.s); the 16 colours: numbers in a row, in the C64's order.
+372  PTR_CLASSIC        50  "classic" ; Pointer page: an arrow
+373  PTR_LARGE          50  "large" ; Pointer page: a large arrow
+374  PTR_HAND           50  "hand" ; Pointer page
+375  PTR_CROSS          50  "cross" ; Pointer page
+376  PTR_COLOUR         46  "Colour" ; Pointer page, label
+377  PTR_NOTE           218 "In use at once, and at every start." ; Pointer page, note
+378  COLOUR_BLACK       70  "black" ; Pointer page, a colour of the C64
+379  COLOUR_WHITE       70  "white" ; Pointer page, a colour of the C64
+380  COLOUR_RED         70  "red" ; Pointer page, a colour of the C64
+381  COLOUR_CYAN        70  "cyan" ; Pointer page, a colour of the C64
+382  COLOUR_PURPLE      70  "purple" ; Pointer page, a colour of the C64
+383  COLOUR_GREEN       70  "green" ; Pointer page, a colour of the C64
+384  COLOUR_BLUE        70  "blue" ; Pointer page, a colour of the C64
+385  COLOUR_YELLOW      70  "yellow" ; Pointer page, a colour of the C64
+386  COLOUR_ORANGE      70  "orange" ; Pointer page, a colour of the C64
+387  COLOUR_BROWN       70  "brown" ; Pointer page, a colour of the C64
+388  COLOUR_LIGHT_RED   70  "light red" ; Pointer page, a colour of the C64
+389  COLOUR_DARK_GREY   70  "dark grey" ; Pointer page, a colour of the C64
+390  COLOUR_GREY        70  "grey" ; Pointer page, a colour of the C64
+391  COLOUR_LIGHT_GREEN 70  "light green" ; Pointer page, a colour of the C64
+392  COLOUR_LIGHT_BLUE  70  "light blue" ; Pointer page, a colour of the C64
+393  COLOUR_LIGHT_GREY  70  "light grey" ; Pointer page, a colour of the C64
+
+# The Theme page (ptheme.s). The parts of the screen (17), the styles (26)
+# and the icon types (6): numbers in a row each, in the order of the theme
+# file's lines and words (src/inc/themedef.inc). Those words are what is
+# written; these texts are only shown.
+395  THM_THEME          54  "Theme" ; Theme page, label
+396  THM_PART_L         54  "Part" ; Theme page, label
+397  THM_STYLE          24  "Style" ; Theme page, label
+398  THM_INK            56  "Ink" ; Theme page, label: the text's colour
+399  THM_PAPER          56  "Paper" ; Theme page, label: the background's colour
+400  THM_RGB            24  "RGB" ; Theme page, label (the palette)
+401  THM_COLOUR         56  "Colour" ; Theme page, label (the palette)
+402  THM_TYPE           24  "Type" ; Theme page, label (icons by type)
+403  THM_USE            29  "use" ; Theme page, button: the desktop's theme from now on
+404  THM_COPY           28  "copy" ; Theme page, button: a new theme from this one
+405  THM_PALETTE        60  "palette" ; Theme page, button
+406  THM_DELETE         36  "delete" ; Theme page, button
+407  THM_NONE           24  "none" ; Theme page, button: no palette, no colour of its own
+408  THM_PART           66  "border" ; Theme page, a part of the screen
+409  THM_P_DESK         66  "desk" ; Theme page, a part of the screen
+410  THM_P_MENUBAR      66  "menubar" ; Theme page, a part of the screen
+411  THM_P_SIDEBAR      66  "sidebar" ; Theme page, a part of the screen
+412  THM_P_HEADINGS     66  "headings" ; Theme page, a part of the screen
+413  THM_P_TITLEBAR     66  "titlebar" ; Theme page, a part of the screen
+414  THM_P_ROWS         66  "rows" ; Theme page, a part of the screen
+415  THM_P_COLUMNS      66  "columns" ; Theme page, a part of the screen
+416  THM_P_ICONS        66  "icons" ; Theme page, a part of the screen
+417  THM_P_SELECTION    66  "selection" ; Theme page, a part of the screen
+418  THM_P_CURSOR       66  "cursor" ; Theme page, a part of the screen
+419  THM_P_SCROLLBAR    66  "scrollbar" ; Theme page, a part of the screen
+420  THM_P_STATUS       66  "status" ; Theme page, a part of the screen
+421  THM_P_TOOLBAR      66  "toolbar" ; Theme page, a part of the screen
+422  THM_P_PROGRAMS     66  "programs" ; Theme page, a part of the screen
+423  THM_P_BYTYPE       66  "icons by type" ; Theme page, a part of the screen
+424  THM_P_PALETTE      66  "palette" ; Theme page, a part of the screen
+425  THM_STYLES         60  "plain" ; Theme page, a style of the menubar
+426  THM_S_CLOCK        60  "clock" ; Theme page, a style of the menubar
+427  THM_S_WIDE         60  "wide" ; Theme page, a style of the sidebar
+428  THM_S_NARROW       60  "narrow" ; Theme page, a style of the sidebar
+429  THM_S_INVERTED     60  "inverted" ; Theme page, a style of the headings
+430  THM_S_BAND         60  "band" ; Theme page, a style of the headings
+431  THM_S_UNDERLINED   60  "underlined" ; Theme page, a style of the headings
+432  THM_S_PLAIN        60  "plain" ; Theme page, a style of the headings
+433  THM_S_STRIPES      60  "stripes" ; Theme page, a style of the titlebar
+434  THM_S_SOLID        60  "solid" ; Theme page, a style of the titlebar
+435  THM_S_LINE         60  "line" ; Theme page, a style of the titlebar
+436  THM_S_NONE         60  "none" ; Theme page, a style of the titlebar
+437  THM_S_9            60  "9" ; Theme page, a style of the rows: their height
+438  THM_S_8            60  "8" ; Theme page, a style of the rows: their height
+439  THM_S_NAME         60  "name" ; Theme page, a style of the columns
+440  THM_S_DETAILED     60  "detailed" ; Theme page, a style of the columns
+441  THM_S_ON           60  "on" ; Theme page, a style of the icons, status line, icons by type
+442  THM_S_OFF          60  "off" ; Theme page, a style of the icons, status line, icons by type
+443  THM_S_INVERT       60  "invert" ; Theme page, a style of the selection
+444  THM_S_BAR          60  "bar" ; Theme page, a style of the selection
+445  THM_S_FRAME        60  "frame" ; Theme page, a style of the selection
+446  THM_S_DOTTED       60  "dotted" ; Theme page, a style of the cursor
+447  THM_S_MARK         60  "mark" ; Theme page, a style of the cursor
+448  THM_S_UNDERLINE    60  "underline" ; Theme page, a style of the cursor
+449  THM_S_ARROWS       60  "arrows" ; Theme page, a style of the scrollbar
+450  THM_S_THIN         60  "thin" ; Theme page, a style of the scrollbar
+451  THM_TYPES          98  "applications" ; Theme page, a type of icon
+452  THM_T_DOCS         98  "documents" ; Theme page, a type of icon
+453  THM_T_DAS          98  "desk accessories" ; Theme page, a type of icon
+454  THM_T_SYSTEM       98  "system files" ; Theme page, a type of icon
+455  THM_T_FOLDERS      98  "folders, drives" ; Theme page, a type of icon
+456  THM_T_ULTIMATE     98  "Ultimate files" ; Theme page, a type of icon
+
+# The Theme page's dialogues (THEME: %1 is a theme's name, at most 15 letters).
+457  THM_USE_ASK        -   "{bold}Use the theme %1{plain}" ; Theme page, dialogue box, line 1; %1 the theme's name
+458  THM_USE_ASK2       170 "for the desktop?" ; Theme page, dialogue box, line 2
+459  THM_DEL_ASK        -   "{bold}Delete the theme %1?{plain}" ; Theme page, dialogue box, line 1; %1 the theme's name
+460  THM_DEL_ASK2       170 "Its file goes at once." ; Theme page, dialogue box, line 2
+461  THM_IN_USE         170 "{bold}This theme is in use.{plain}" ; Theme page, dialogue box, line 1
+462  THM_IN_USE2        170 "Use another one first." ; Theme page, dialogue box, line 2
+463  THM_SAVE_ASK       170 "{bold}Save this theme first?{plain}" ; Theme page, dialogue box: before another one is shown
+464  THM_NEW_NAME       170 "{bold}The new theme's name:{plain}" ; Theme page, dialogue box
+465  THM_PREV_MENU      80  "geos  file  view" ; Theme page, the small picture of a desktop: the menu bar
+466  THM_PREV_DRIVES    38  "Drives" ; Theme page, the small picture of a desktop: the side bar
+467  THM_PREV_LETTER    60  "letter" ; Theme page, the small picture of a desktop: a file
+468  THM_PREV_PICTURE   60  "picture" ; Theme page, the small picture of a desktop: a file
+469  THM_PREV_NOTES     60  "notes" ; Theme page, the small picture of a desktop: a file
+470  THM_PREV_STATUS    100 "3 entries" ; Theme page, the small picture of a desktop: the status line
+
+# GeoUltra Settings, the second block (1000-1199): the pages that found no room above.
+# The System page (psys.s).
+1000 SPG_TURBO          56  "Turbo" ; System page, label
+1001 SPG_SLOW           56  "At 1 MHz" ; System page, label: the programs that run at 1 MHz; also the title of the list to pick one
+1002 SPG_HIBERNATE      56  "Hibernate" ; System page, label: after so much time without input
+1003 SPG_FULL           100 "full speed" ; System page, option of Turbo
+1004 SPG_OFF            30  "off" ; System page, option of Turbo, Hibernate
+1005 SPG_STEP           30  "step" ; System page, option of Turbo
+1006 SPG_STEP_IS        92  "step %1: %2/%3 MHz" ; System page; %2 the C64's, %3 the Ultimate 64-II's speed at that step
+1007 SPG_15S            28  "15 s" ; System page, option of Hibernate
+1008 SPG_30S            28  "30 s" ; System page, option of Hibernate
+1009 SPG_1MIN           28  "1 min" ; System page, option of Hibernate
+1010 SPG_5MIN           28  "5 min" ; System page, option of Hibernate
+1011 SPG_ADD            56  "add..." ; System page, button: a program to the list
+1012 SPG_REMOVE         56  "remove" ; System page, button
+1013 SPG_DEFAULTS       56  "defaults" ; System page, button: every setting back to its default
+1014 SPG_PICK_DRIVE     55  "Drive %1" ; System page, the list to pick a program: its drive
+1015 SPG_DEF_ASK        170 "{bold}Back to the defaults?{plain}" ; System page, dialogue box, line 1
+1016 SPG_DEF_KEPT       170 "Serials and favourites stay;" ; System page, dialogue box, line 2
+1017 SPG_DEF_OLD        170 "the old file: SETTINGS.OLD." ; System page, dialogue box, line 3
+1018 SPG_DEF_DONE       -   "Back to the defaults: start GeoUltra again to use all." ; System page, dialogue box, up to 3 lines (broken at its words)
+1019 SPG_DEF_NO_OLD     170 "Not done: no SETTINGS.OLD." ; System page, dialogue box: the old file could not be kept
+
+# The Time page (ptime.s).
+1024 TIM_SERVER         56  "Server" ; Time page, label
+1025 TIM_CLOCK          56  "Clock" ; Time page, label
+1026 TIM_ZONE           56  "Zone" ; Time page, label
+1027 TIM_SUMMER         56  "Summer" ; Time page, label: summer time
+1028 TIM_DATE           56  "Date" ; Time page, label
+1029 TIM_EU             60  "EU rule" ; Time page, option of Summer
+1030 TIM_OFF            30  "off" ; Time page, option of Summer
+1031 TIM_NOW            30  "now" ; Time page, button: the clock set by the server
+1032 TIM_SET            40  "set..." ; Time page, button: date and time by hand
+1033 TIM_NONE           140 "none" ; Time page, the servers' list
+1034 TIM_CUSTOM         140 "custom..." ; Time page, the servers' list: one to type in
+1035 TIM_FROM_SERVER    100 "from the server" ; Time page, beside the button now
+1036 TIM_SERVER_ASK     170 "{bold}Time server:{plain}" ; Time page, dialogue box
+1037 TIM_SERVER_HINT    170 "for example pool.ntp.org" ; Time page, dialogue box
+1038 TIM_DATE_ASK       170 "{bold}Date and time:{plain}" ; Time page, dialogue box
+1039 TIM_DATE_HINT      170 "as YYYY-MM-DD HH:MM" ; Time page, dialogue box
+1040 TIM_NO_TIME        170 "{bold}No time from the server.{plain}" ; Time page, dialogue box
+1041 TIM_OFF_ASK        170 "{bold}Use this time?{plain}" ; Time page, dialogue box, line 1
+1042 TIM_OFF_NOTE       170 "The time server is switched off." ; Time page, dialogue box, line 2
+1043 TIM_BAD_DATE       170 "{bold}Not a date.{plain}" ; Time page, dialogue box
+
+# The Start page (pstart.s).
+1048 STA_TITLE          220 "{bold}Run at the start{plain}" ; Start page, title
+1049 STA_NOTE           220 "Auto-exec files, in order; SHIFT skips" ; Start page, note: SHIFT held at the start runs none
+1050 STA_HOME           66  "Home" ; Start page, label: the device whose folder GEOULTRA is used
+1051 STA_FIRST          33  "first" ; Start page, option of Home: the first device that has one; the others are usb0 to sd
+1052 STA_CHOOSE         220 "{bold}An auto-exec file{plain}" ; Start page, title of the list to pick one
+1053 STA_ADD            48  "add" ; Start page, button
+1054 STA_REMOVE         44  "remove" ; Start page, button
+1055 STA_UP             24  "up" ; Start page, button: the line one up
+1056 STA_DOWN           36  "down" ; Start page, button: the line one down
+1057 STA_OPEN           42  "open" ; Start page, button
+1058 STA_CANCEL         42  "cancel" ; Start page, button
+
+# The Language page (pcompat.s). GeoUltra's own languages are shown by their own names.
+1062 LANG_PROGRAMS      60  "Programs" ; Language page, label: the character set of programs
+1063 LANG_DATES         60  "Dates" ; Language page, label
+1064 LANG_NUMBERS       60  "Numbers" ; Language page, label
+1065 LANG_ENGLISH       60  "English" ; Language page, option of Programs
+1066 LANG_GERMAN        60  "German" ; Language page, option of Programs
+1067 LANG_DATE_NAME     80  "12 Nov 1986" ; Language page, option of Dates: an example
+1068 LANG_NOTE          -   "Language and programs: from the next fresh start." ; Language page, note of up to 3 lines, part 1 of 2
+1069 LANG_NOTE2         -   "Programs in German: German GEOS's keyboard and umlauts." ; Language page, note, part 2
+
+# The Compatibility page (pcompat.s).
+1072 CMP_Y2K            70  "Year 2000" ; Compatibility page, label
+1073 CMP_BACKUP         70  "Backup copy" ; Compatibility page, label
+1074 CMP_BYPASS         70  "Bypass" ; Compatibility page, label
+1075 CMP_INSTALL        70  "Install" ; Compatibility page, label: install mode
+1076 CMP_ON             30  "on" ; Compatibility page, option of Year 2000, Bypass, Install
+1077 CMP_OFF            30  "off" ; Compatibility page, option of Year 2000, Bypass, Install
+1078 CMP_NONE           30  "none" ; Compatibility page, option of Backup copy
+1079 CMP_SMALL          60  "small images" ; Compatibility page, option of Backup copy
+1080 CMP_ALL            30  "all" ; Compatibility page, option of Backup copy
+1081 CMP_NOTE_START     -   "The first three: from the next fresh start." ; Compatibility page, note of 2 lines
+1082 CMP_NOTE_BYPASS    -   "Bypass: for applications you own a licensed copy of;" ; Compatibility page, note of 2 lines, part 1 of 2
+1083 CMP_NOTE_BYPASS2   -   "your responsibility." ; Compatibility page, note, part 2
+1084 CMP_NOTE_INSTALL   225 "Install: now, until the next start." ; Compatibility page, note of 1 line
+1085 CMP_DISCLAIMER     -   "For applications you own a licensed copy of." ; Compatibility page, dialogue box: Bypass; up to 5 lines, part 1 of 3
+1086 CMP_DISCLAIMER2    -   "GEOS software is still under copyright;" ; Compatibility page, dialogue box, part 2
+1087 CMP_DISCLAIMER3    -   "use is your own responsibility." ; Compatibility page, dialogue box, part 3
+1088 CMP_INST_FOR       -   "Only for installing programs" ; Compatibility page, dialogue box: Install; up to 5 lines in all, part 1 of 2
+1089 CMP_INST_FOR2      -   "from their original disk images (D64)." ; Compatibility page, dialogue box, part 2
+1090 CMP_INST_AFTER     -   "Start GeoUltra afresh afterwards;" ; Compatibility page, dialogue box, next line
+1091 CMP_INST_MANUAL    -   "see the manual before normal work." ; Compatibility page, dialogue box, next line
+
+# The Serials page (pser.s).
+1096 SER_LABEL          60  "Serial" ; Serials page, label
+1097 SER_BOOT           60  "boot disk" ; Serials page, option of Serial
+1098 SER_FIXED          40  "fixed" ; Serials page, option of Serial: a number typed in; the third one is GeoUltra
+1099 SER_IN_USE         226 "In use: %1 (the rows: at the next start)" ; Serials page; %1 four hex digits
+1100 SER_LIST           150 "{bold}Per application{plain}" ; Serials page, title of the list
+1101 SER_ADD            56  "add" ; Serials page, button
+1102 SER_REMOVE         56  "remove" ; Serials page, button
+1103 SER_DISK           56  "from disk" ; Serials page, button: the serial number of a GEOS boot disk
+1104 SER_DISC1          228 "For applications you own a licensed copy of." ; Serials page, below the list, line 1
+1105 SER_DISC2          228 "GEOS is under copyright: your responsibility." ; Serials page, below the list, line 2
+1106 SER_ASK_OWN        170 "{bold}Serial number (4 hex digits):{plain}" ; Serials page, dialogue box
+1107 SER_ASK_CLASS      170 "{bold}The application's class:{plain}" ; Serials page, dialogue box
+1108 SER_ASK_ITS        170 "{bold}Its serial (4 hex digits):{plain}" ; Serials page, dialogue box
+1109 SER_ASK_DISK       164 "{bold}Serial %1 from drive %2; class:{plain}" ; Serials page, dialogue box; %1 four hex digits, %2 A to D
+1110 SER_ASK_FOR        -   "{bold}Serial for %1 (4 hex):{plain}" ; Serials page, dialogue box; %1 the class
+1111 SER_NO_BOOT        170 "{bold}No GEOS boot disk{plain}" ; Serials page, dialogue box, line 1
+1112 SER_NO_BOOT2       170 "(GEOBOOT) on drives A-D." ; Serials page, dialogue box, line 2
+
+# The Drives page (pdrives.s).
+1116 DRV_EMPTY          100 "(none)" ; Drives page: a drive without an image
+1117 DRV_CHOOSE         36  "choose" ; Drives page, button: an image for the drive
+1118 DRV_NONE           26  "none" ; Drives page, button: the drive's image taken out
+1119 DRV_LONG_ON        75  "long names on" ; Drives page, button: it says how it is
+1120 DRV_LONG_OFF       75  "long names off" ; Drives page, button: it says how it is
+1121 DRV_TRACKS         34  "tracks" ; Drives page: a DNP's tracks
+1122 DRV_RESIZE         32  "resize" ; Drives page, button: a DNP to that many tracks
+1123 DRV_NEW            70  "new image" ; Drives page, button
+1124 DRV_OPEN           42  "open" ; Drives page, button
+1125 DRV_CANCEL         42  "cancel" ; Drives page, button
+1126 DRV_MAKE           42  "make" ; Drives page, button: the new image
+1127 DRV_FOLDER         80  "choose folder" ; Drives page, button
+1128 DRV_HERE           80  "use this folder" ; Drives page, button
+1129 DRV_CHOOSE_FOR     220 "{bold}Drive %1: an image{plain}" ; Drives page, title of the list; %1 A to D
+1130 DRV_NEW_TITLE      220 "{bold}A new disk image{plain}" ; Drives page, title of the form
+1131 DRV_PICK           220 "{bold}The new image's folder{plain}" ; Drives page, title of the list
+1132 DRV_MORE           150 "(more here, not shown)" ; Drives page, last line of a list that is not complete
+1133 DRV_TYPE           36  "Type" ; Drives page, the form's label
+1134 DRV_NAME           36  "Name" ; Drives page, the form's label
+1135 DRV_IN             36  "In" ; Drives page, the form's label: the folder
+1136 DRV_DNP            70  "DNP (native)" ; Drives page, the form: a type of image; the others are D64 (1541) ...
+1137 DRV_UNMOUNT        -   "Unmount drive %1?" ; Drives page, dialogue box of up to 3 lines, part 1 of 2; %1 A to D
+1138 DRV_UNMOUNT2       -   "Its changes are written back first." ; Drives page, dialogue box, part 2
+1139 DRV_MOUNT          170 "Mount it on drive %1?" ; Drives page, dialogue box; %1 A to D
+1140 DRV_NAME_ASK       170 "The new image's name:" ; Drives page, dialogue box
+
+# The Drives page's errors: numbers in a row, in the order of pdrives.s ErrCode.
+1141 DRV_E_ROOM         170 "Not enough free REU for it." ; Drives page, dialogue box
+1142 DRV_E_SIZE         170 "Files lie beyond that size." ; Drives page, dialogue box: a DNP made smaller
+1143 DRV_E_EXISTS       170 "A file of that name is there." ; Drives page, dialogue box
+1144 DRV_E_ULTIMATE     170 "The Ultimate refused it." ; Drives page, dialogue box
+1145 DRV_E_MOUNTED      170 "Another drive has that image." ; Drives page, dialogue box: that image is mounted already
+1146 DRV_E_NUMBER       170 "It did not work: error $%1" ; Drives page, dialogue box; %1 two hex digits
+
+# The REU page (preu.s).
+1150 REU_AREA           -   "Area" ; REU page, label
+1151 REU_QUEUE          -   "Queue" ; REU page, label: the print queue
+1152 REU_NEVER_LENT     64  "never lent" ; REU page, beside Queue
+1153 REU_DRIVES         80  "drives %1 MB" ; REU page, beside Area; %1 as 7.3
+1154 REU_KB             44  "%1 KB" ; REU, Tasks page: 128, 256, 512
+1155 REU_MB             44  "%1 MB" ; REU, Tasks page: 1 to 8
+1156 REU_L_SYSTEM       72  "system" ; REU page, what a cell's colour is
+1157 REU_DRIVE          72  "drive %1" ; REU page, what a cell's colour is; %1 A to D
+1158 REU_L_TASKS        72  "tasks" ; REU page, what a cell's colour is
+1159 REU_L_QUEUE        72  "queue" ; REU page, what a cell's colour is: the print queue
+1160 REU_L_FREE         72  "free" ; REU page, what a cell's colour is
+
+# The Tasks page (preu.s).
+1164 TSK_TASKS          58  "Tasks" ; Tasks page, label: how many
+1165 TSK_OWN            58  "Own REU" ; Tasks page, label: each task's own REU
+1166 TSK_MOST           58  "At most" ; Tasks page, label: a program's REU in all
+1167 TSK_NOTE_OWN       -   "Each task has its own REU;" ; Tasks page, note of 3 lines, part 1 of 3
+1168 TSK_NOTE_OWN2      -   "a program may borrow free REU while it runs," ; Tasks page, note, part 2
+1169 TSK_NOTE_OWN3      -   "up to 'at most' in all (REU page: Area)." ; Tasks page, note, part 3
+1170 TSK_NOTE_START     -   "From the next fresh start." ; Tasks page, note of 1 line
+
+# The Printing page (pprint.s).
+1174 PRN_PRINTER        60  "Printer" ; Printing page, label
+1175 PRN_TIMING         60  "Timing" ; Printing page, label: the serial bus
+1176 PRN_FONTS          60  "Fonts" ; Printing page, label: in the programs' lists
+1177 PRN_PAPER          60  "Paper" ; Printing page, label
+1178 PRN_LOOK           60  "PS look" ; Printing page, label: of GU PostScript
+1179 PRN_STANDARD       60  "standard" ; Printing page, option of Timing
+1180 PRN_FAST           60  "fast" ; Printing page, option of Timing
+1181 PRN_ALL            60  "all" ; Printing page, option of Fonts
+1182 PRN_SYSTEM_ONLY    60  "system only" ; Printing page, option of Fonts
+1183 PRN_REAL_TEXT      60  "real text" ; Printing page, option of PS look
+1184 PRN_C64            60  "C64 look" ; Printing page, option of PS look
+1185 PRN_NOTE_IEC       -   "Epson, MPS: GeoUltra switches on the Ultimate's SoftIEC" ; Printing page, note of 3 lines, part 1 of 2
+1186 PRN_NOTE_IEC2      -   "drive and printer and sets its emulation (not saved there)." ; Printing page, note, part 2
+1187 PRN_NOTE_FILES     -   "PDF, PostScript: files in GEOULTRA/print." ; Printing page, note of 1 line
+1188 PRN_NOTE_START     -   "Timing and fonts: from the next start." ; Printing page, note of 1 line
+1189 PRN_IN_USE         220 "In use: %1" ; Printing page; %1 the printer driver's name

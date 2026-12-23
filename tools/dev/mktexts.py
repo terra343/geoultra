@@ -38,9 +38,12 @@ RIGHT = 9                                               # {right}: the rest righ
 LANGUAGE = ""                                           # the letters of the language in use
 CODES = {"bold": 24, "plain": 27, "cr": 13, "right": RIGHT, "cbm": 128}     # (GEOS: BOLDON,
                                                         # PLAINTEXT; 128: the C= sign)
-TOGETHER = {"MENU_": 97}         # texts side by side, by their names' start: their
+TOGETHER = {"MENU_": 97,         # texts side by side, by their names' start: their
                                 # pixels together (the menu bar: to x 157; the
-                                # print progress and the date are right of it)
+                                # print progress and the date are right of it;
+                                # Settings' tabs: 234 a group, 12 of them a
+                                # tab's edges, settings.s DrawTabs)
+            "TAB_LOOK_": 198, "TAB_SYS_": 186, "TAB_STOR_": 198, "TAB_PRINT": 222, "TAB_PROG_": 198}
 
 
 def fail(text):
