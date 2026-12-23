@@ -37,6 +37,11 @@ $9D80, from REU $020000, `jsr OvlCall / .byte module, entry`. Application overla
   survive a nested call outside the module (resident BSS, $9F70-$9FFF
   scratch, the stack). A stub is always its own `jsr`, never inline in a
   routine's middle (OvlCall would return from the whole routine).
+- Case: #95, the task switch (module 96) set its target slot and then
+  wrote the open VLIR file (UpdateRecordFile). With that file on a DNP the
+  BAM's module loaded meanwhile and the target came back as 0: the new
+  desktop took the first task's slot. A driver or file call counts as an
+  overlay call: on another drive type it may be one.
 - Source: overlay.s header; sweeps 2026-10-30, 2026-12-10.
 
 ## The overlay slot is not a home for data or vectors

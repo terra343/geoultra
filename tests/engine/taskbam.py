@@ -12,10 +12,14 @@ the ones in memory, as on GEOS 2.0). Task 1 opens D. Back in task 0:
 2. curDirHead is C's header again, not drive B's;
 3. a block of the file on C, free on D: AllocateBlock says BAD_BAM;
 4. SetNextFree from 1/64: the first free block of C after it, and
-   PutDirHead. After the run C's image differs in that one bit only (its
-   header, its name and the rest of its map as they were), D's image not
-   at all.
+   PutDirHead. After the run C's header, its files' blocks and the rest of
+   its map are as they were, D's image all of it.
 5. Task 1 closed while it has D open: C's count again.
+6. A VLIR file open on C with a record just written (its index and C's
+   map not yet on the disk; the switch writes them): a new task is a new
+   one, not task 0's own slot; then a second record, B current at the
+   switch. After the run both records are in the file's index on C, their
+   blocks used in C's map, and nothing was written on B.
 The programs' part is code run from MainLoop, with the desktop's own work
 (appMain) switched off meanwhile.
 Usage: tests/engine/taskbam.py
@@ -38,6 +42,7 @@ CODE, NONE, RES, IDLE = 0x7F40, 0x7FD0, 0x7FE0, 0x7FFE           # (free above G
 APP_MAIN, CUR_DRIVE, CUR_DIR_HEAD = 0x849B, 0x8489, 0x8200
 OPEN_DISK, CALC_BLKS_FREE, SET_NEXT_FREE, PUT_DIR_HEAD = 0x9014, 0x9020, 0x9024, 0x901C   # (vectors)
 ALLOCATE_BLOCK = 0x9048
+FILE_HEADER, CUR_RECORD = 0x8100, 0x8496
 BAD_BAM = 6
 FE_RUNSYS, FE_CHDIR = 22, 11
 FILE_BLOCKS = 700
@@ -80,6 +85,7 @@ def main():
         geosdisk("new", p, "--name=task %s" % name, "--tracks=8")
         paths.append(p)
     geosdisk("add", paths[0], big, "--seq")
+    geosdisk("add", paths[0], os.path.join(ROOT, "build", "gush", "gush.cvt"))      # (any VLIR file)
     img_c, img_d = (open(p, "rb").read() for p in paths)
     kern = {}
     for line in open(os.path.join(ROOT, "build", "kernal64.lbl")):
@@ -224,6 +230,26 @@ def main():
         check("task 1 closed: in task 0", g.until(lambda: kbyte("taskCur"), 0), 0)
         settle(2)
         check("C's free blocks (one taken)", blocks(run(device(10) + count)), want_c - 1)
+
+        # 6. a VLIR file with changes at the switch
+        v.mem_set(NONE, b"gush\0")
+        record = jsr(jumptab["AppendRecord"]) + [0xA9, 0x00, 0x85, 0x10, 0xA9, 0x82, 0x85, 0x11,
+                                                 0xA9, 100, 0x85, 0x06, 0xA9, 0, 0x85, 0x07] \
+            + jsr(jumptab["WriteRecord"]) + store("X", 1)
+        r = run(open_c + [0xA9, NONE & 0xFF, 0x85, 0x02, 0xA9, NONE >> 8, 0x85, 0x03]
+                + jsr(jumptab["OpenRecordFile"]) + store("X", 0) + record)
+        check("a VLIR file on C opened, a record written", (r[0], r[1]), (0, 0))
+        index = v.mem_get(kern["indexTS"], kern["indexTS"] + 1)
+        switch(1, KEY_DOWN, CR)
+        settle(8)
+        switch(0, KEY_UP, CR)
+        r = run(record + device(9))
+        check("a second one, then B the drive", r[1], 0)
+        n = v.mem_get(CUR_RECORD, CUR_RECORD)[0]
+        switch(1, KEY_DOWN, CR)
+        switch(0, KEY_UP, CR)
+        header = bytes(v.mem_get(FILE_HEADER, FILE_HEADER + 255))
+        settle(2)
         bases = list(v.mem_get(0x88C7, 0x88CA))
         g.png("taskbam")
     finally:
@@ -231,10 +257,18 @@ def main():
     reu = open(apprun.REU_IMAGE, "rb").read()
     now_c = reu[bases[2] << 16:(bases[2] << 16) + len(img_c)]
     now_d = reu[bases[3] << 16:(bases[3] << 16) + len(img_d)]
-    expect = bytearray(img_c)
-    expect[0x200 + 32 * want[0] + want[1] // 8] &= 0xFF ^ (0x80 >> (want[1] & 7))
-    diff = ["%d/%d:$%02x" % ((i >> 16) + 1, i >> 8 & 0xFF, i & 0xFF) for i in range(len(expect)) if now_c[i] != expect[i]]
-    check("C's image: only that block's bit changed (else: bytes that differ)", (len(diff), diff[:6]), (0, []))
+    now_b = reu[bases[1] << 16:(bases[1] << 16) + os.path.getsize(g.disk)]
+    at = ((index[0] - 1) << 16) + (index[1] << 8)
+    check("the file's index on C as in memory", now_c[at:at + 256] == header, True)
+    recs = [(header[2 * i + 2], header[2 * i + 3]) for i in (n - 1, n)]
+    check("both records in it, their blocks apart", all(t for t, _ in recs) and recs[0] != recs[1], True)
+    taken = {want} | set(recs)
+    check("those blocks were free before", [is_free(img_c, *b) for b in taken], [True] * 3)
+    wrong = [(t, s) for t in range(1, 9) for s in range(256)
+             if is_free(now_c, t, s) != (is_free(img_c, t, s) and (t, s) not in taken)]
+    check("C's map: only the three new blocks used (else: blocks)", wrong[:6], [])
+    check("C's header unchanged", now_c[0x100:0x200] == img_c[0x100:0x200], True)
+    check("B's image unchanged", now_b == open(g.disk, "rb").read(), True)
     check("D's image unchanged", now_d == img_d, True)
     print("taskbam: all passed" if g.ok else "taskbam: FAILED")
     sys.exit(0 if g.ok else 1)

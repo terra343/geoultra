@@ -18,7 +18,8 @@
         .include "hw.inc"
 
         .import OvlCall, HibTick, RtcCheck, SysRAMOp, EnterDeskTop, DoDlgBox
-        .import LendFree, legacyBase, legacyFirst, taskSlots, SysFindFile, indexTS, progColours
+        .import LendFree, legacyBase, legacyFirst, taskSlots, SysFindFile, indexTS, vlirDrive
+        .import progColours
         .include "kcalls.inc"
         .include "engine.inc"
 UpdateRecordFile = $C295        ; (jump table)
@@ -594,12 +595,14 @@ MarkT:          .byte "*", 0
 ; stack pointer and returns from that task's own Switch (or NewTask).
 ; Away must be called from this module directly: the stack below its
 ; pushes is what Fetch returns through. The palette (issue #19): the
-; Ultimate's own while this task is away (PalLeave, first: a nested
-; overlay call fetches this module's bytes anew, target included), the
-; arriving task's own after Fetch (PalArrive).
+; Ultimate's own while this task is away (PalLeave), the arriving task's
+; own after Fetch (PalArrive). PalLeave and Commit first: a nested
+; overlay call fetches this module's bytes anew, target included.
 Switch: jsr PalLeave            ; (A kept)
-        sta target
+        pha
         jsr Commit
+        pla
+        sta target
         jsr Away
         jmp Fetch
 
@@ -611,13 +614,20 @@ PalArrive:
         .byte 149, 6            ; caller, as Fetch's own rts did)
 
 ; Commit: an open VLIR file's changes to disk, as UpdateRecordFile (it
-; stays open, and locked for the other tasks: NameOp). Its error is
-; ignored: the switch goes on (the application sees it at its next
-; call).
-Commit: lda indexTS
-        beq @r
-        jmp UpdateRecordFile
-@r:     rts
+; stays open, and locked for the other tasks: NameOp; none open or
+; nothing changed: that does nothing), on the file's own drive: the
+; program may have made another one current. Its error is ignored: the
+; switch goes on (the application sees it at its next call). On a native
+; drive it calls other modules (the BAM's working copy): this module's
+; variables are lost. Destroys A, X, Y, r1, r4, r5.
+Commit: lda curDrive
+        pha
+        lda vlirDrive
+        sta curDrive
+        jsr UpdateRecordFile
+        pla
+        sta curDrive
+        rts
 
 ; FetchTo (closing the current task, module 98): slot A's RAM fetched;
 ; this task is not stashed (no return).
@@ -720,7 +730,8 @@ Away:   pla                     ; (our return address: kept across)
 ; return here: this task resumes by returning from NewTask's caller).
 ; None free: back.
 NewTask:
-        jsr PalLeave            ; (first: see Switch; back on @none)
+        jsr PalLeave            ; (both first: see Switch; the palette
+        jsr Commit              ; back on @none)
         ldx #0
         lda legacyFirst
         sta base                 ; (slot X's legacy area: + X * size)
@@ -748,7 +759,6 @@ NewTask:
         bcc @f
 @none:  jmp PalArrive
 @got:   stx target
-        jsr Commit
         jsr Away
         lda #0                  ; (the new one: no file open)
         sta indexTS
@@ -777,7 +787,7 @@ NameOp: asl a
         lda #1                  ; used; with a VLIR file open: $80 + its
         ldx indexTS             ; drive, its index block in the last two
         beq :+                  ; bytes (module 98, Locked)
-        lda curDrive
+        lda vlirDrive
         ora #$80
 :       sta nameBuf
         lda indexTS
