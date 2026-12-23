@@ -682,7 +682,7 @@ ThemesFull:
 ; NoRoom (choice.s): the INI text is full; the change is not made.
 NoRoom: lda #<RoomDlg
         ldx #>RoomDlg
-        ; (falls into Plain)
+        jmp Plain
 
 ; BarOn, BarOff (the Theme page's swatch rows, ptheme.s): a one-pixel
 ; frame round card row `row`'s 16 swatches drawn or taken away, just
@@ -814,24 +814,29 @@ IniName:        .byte "SETTINGS.INI", 0
 TmpName:        .byte "SETTINGS.TMP", 0
 
 Buttons:        .byte 3                 ; DoIcons: three, the pointer on OK
-                .word BUTTON_OK_X * 8 + 24
+                .word BUTTON_OK_X * 8 + BUTTON_STEP / 2
                 .byte BUTTON_Y + 8
                 .word ButtonIcon
-                .byte BUTTON_OK_X, BUTTON_Y, 6, 16
+                .byte BUTTON_OK_X, BUTTON_Y, BUTTON_CARDS, 16
                 .word DoOk
                 .word ButtonIcon
-                .byte BUTTON_OK_X + 6, BUTTON_Y, 6, 16
+                .byte BUTTON_OK_X + BUTTON_CARDS, BUTTON_Y, BUTTON_CARDS, 16
                 .word DoCancel
                 .word ButtonIcon
-                .byte BUTTON_OK_X + 12, BUTTON_Y, 6, 16
+                .byte BUTTON_OK_X + 2 * BUTTON_CARDS, BUTTON_Y, BUTTON_CARDS, 16
                 .word DoSave
-BUTTON_W        = 46                    ; (mkicons.py: the frame in its 48,
-BUTTON_BASE     = 9                     ; its label's baseline)
+; Three buttons of 7 cards up to the right edge (6 until the texts moved to
+; the tables: the German "speichern" is 48 pixels in bold).
+BUTTON_CARDS    = 7                     ; (the Makefile's ButtonIcon: as wide)
+BUTTON_STEP     = BUTTON_CARDS * 8
+BUTTON_W        = BUTTON_STEP - 2       ; (mkicons.py: the frame, the shadow)
+BUTTON_BASE     = 9                     ; the word's baseline
 WordLo:         .byte <(TX_BASE + T_SET_OK), <(TX_BASE + T_SET_CANCEL), <(TX_BASE + T_SET_SAVE)
 WordHi:         .byte >(TX_BASE + T_SET_OK), >(TX_BASE + T_SET_CANCEL), >(TX_BASE + T_SET_SAVE)
-WordX:          .byte <(BUTTON_OK_X * 8), <(BUTTON_OK_X * 8 + 48), <(BUTTON_OK_X * 8 + 96)
-WordXH:         .byte >(BUTTON_OK_X * 8), >(BUTTON_OK_X * 8 + 48), >(BUTTON_OK_X * 8 + 96)
-BUTTON_OK_X     = 21                    ; (cards: OK 21, Cancel 27, Save 33)
+WordX:          .byte <(BUTTON_OK_X * 8), <(BUTTON_OK_X * 8 + BUTTON_STEP), <(BUTTON_OK_X * 8 + 2 * BUTTON_STEP)
+WordXH:         .byte >(BUTTON_OK_X * 8), >(BUTTON_OK_X * 8 + BUTTON_STEP), >(BUTTON_OK_X * 8 + 2 * BUTTON_STEP)
+BUTTON_OK_X     = 19                    ; (cards: OK 19, Cancel 26, Save 33)
+        .assert BUTTON_OK_X + 3 * BUTTON_CARDS <= 40, error, "settings.s: the buttons past the screen"
 
 LeaveDlg:       .byte DEF_DB_POS | 1
                 .byte DBTXTSTR, TXT_LN_X, TXT_LN_1_Y + 6

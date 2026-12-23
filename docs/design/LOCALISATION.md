@@ -251,6 +251,20 @@ the print queue. Left there: the buttons with words (pictures) and the
 built-in themes' names, which are also values. tests/lang/menus.py and
 boxes.py find the texts on the screen in both languages.
 
+**Settings** (built 2026-12-23): texts 300-499 and 1000-1199. OK, Cancel
+and Save are one empty frame with their words drawn at run time, 7 cards
+wide each (6 before: "speichern" is 48 pixels in bold), in English too.
+choice.s lays a row's options out by their widths; widgets.s has `Text`,
+`Phrase` (%1-%3) and `Notes` (a note broken into lines at its words, a
+long one in parts). tests/lang/settings.py opens every page and dialogue
+VICE reaches in both languages, finds each text dot for dot, and checks
+that SETTINGS.INI and the theme file get the same bytes as before the
+move. Not seen there (they need an Ultimate): the Drives page's mount and
+image errors, the serials' missing boot disk, the themes' limit. German
+words changed while testing: "speichern" for Save; "behalten" and
+"neuere" for the copy rule's skip and newer; no "Sie" in the
+disclaimers.
+
 Order of building: PutString's step with one desktop menu; the letters;
 the settings; the desktop's other texts; then the other programs, one at
 a time, by an agent.

@@ -229,9 +229,9 @@ build/desktop/desktop.cvt: $(DESKSRCS) src/desktop/desktop.inc build/gen/texts.i
 # frame of its OK, Cancel and Save buttons drawn like the system icons (their
 # words are texts, lang/texts.txt).
 SETSRCS = $(wildcard src/settings/*.s)
-build/gen/buttonicon.inc: tools/dev/mkicons.py tools/fonts/system9.py
+build/gen/buttonicon.inc: tools/dev/mkicons.py tools/fonts/system9.py Makefile
 	@mkdir -p build/gen
-	$(PYTHON) tools/dev/mkicons.py --icon $@ ButtonIcon ""
+	$(PYTHON) tools/dev/mkicons.py --icon $@ ButtonIcon "" 56
 
 build/settings/settings.cvt: $(SETSRCS) src/settings/settings.inc build/gen/texts.inc build/gen/buttonicon.inc $(APPICONS) build/gen/pointers.inc src/settings/settings.cfg src/settings/settings.toml $(wildcard src/inc/*.inc)
 	@mkdir -p build/settings
@@ -764,6 +764,7 @@ test-lang: all
 	$(PYTHON) tests/lang/menus.py de
 	$(PYTHON) tests/lang/boxes.py en
 	$(PYTHON) tests/lang/boxes.py de
+	$(PYTHON) tests/lang/settings.py
 
 test-fonts: all
 	$(PYTHON) tests/fonts/mkgeosfont_test.py

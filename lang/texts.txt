@@ -147,9 +147,9 @@
 317  TAB_PROG_SERIALS   -   "Serials" ; Settings: a page's tab, group Programs
 318  TAB_PROG_BOXES     -   "File boxes" ; Settings: a page's tab, group Programs
 319  SET_TITLE          70  "{bold}Settings{plain}" ; Settings: the title bar
-320  SET_OK             42  "{bold}OK{plain}" ; Settings: a button at the bottom, bold
-321  SET_CANCEL         42  "{bold}Cancel{plain}" ; Settings: a button at the bottom, bold
-322  SET_SAVE           42  "{bold}Save{plain}" ; Settings: a button at the bottom, bold
+320  SET_OK             52  "{bold}OK{plain}" ; Settings: a button at the bottom, bold
+321  SET_CANCEL         52  "{bold}Cancel{plain}" ; Settings: a button at the bottom, bold
+322  SET_SAVE           52  "{bold}Save{plain}" ; Settings: a button at the bottom, bold
 323  SET_LEAVE          170 "{bold}Leave without saving?{plain}" ; Settings: dialogue box
 324  SET_NOT_SAVED      170 "{bold}Not saved: error $%1{plain}" ; Settings: dialogue box; %1 two hex digits
 325  SET_INI_FULL       170 "{bold}SETTINGS.INI is full.{plain}" ; Settings: dialogue box: no room for the change

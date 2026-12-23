@@ -591,9 +591,9 @@ Layout: ldx rows
 @edge:  jsr RowAt               ; each row from its last option back: none
         jsr IsList              ; past the page's edge, or into the one
         bmi @fits               ; after it
-        lda #<(SCREEN_RIGHT + OPT_GAP)
-        sta r0L
-        lda #>(SCREEN_RIGHT + OPT_GAP)
+        lda #<(SCREEN_RIGHT - 1 + OPT_GAP) ; (a clear column before
+        sta r0L                 ; the screen's frame)
+        lda #>(SCREEN_RIGHT - 1 + OPT_GAP)
         sta r0H
         ldy #ROW_N
         lda (tp),y

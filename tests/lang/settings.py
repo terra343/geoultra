@@ -10,6 +10,8 @@ of Settings (lang/texts.txt 300-499, 1000-1199) must have been seen, but
 for those in UNSEEN. The choices made on the way must give the same
 SETTINGS.INI and theme text in each language (WANT_INI, WANT_THEME):
 a translated word never gets into them.
+The Theme page's little desktop has its lines 8 dots apart, on its
+frame: there only the first 8 rows of a text are compared, its sides not.
 Screens: build/harness/gush/set-<language>-<screen>.png.
 Usage: tests/lang/settings.py [en|de]
 """
@@ -29,6 +31,7 @@ import mktexts  # noqa: E402
 import pages  # noqa: E402
 
 GU_LANG, ENTER_DESKTOP = 0xC0ED, 0xC22C
+DATA_FILE_NAME = 0x8442
 BANK = {"en": 9, "de": 10}              # (reumap.inc REU_TEXTS, REU_TEXTS_DE)
 PORT = {"en": 6745, "de": 6746}
 BLOCKS = (range(300, 500), range(1000, 1200))
@@ -36,10 +39,31 @@ BLOCKS = (range(300, 500), range(1000, 1200))
 # second theme file, no empty drive to mount on.
 UNSEEN = {"DRV_MOUNT", "DRV_MORE", "DRV_E_ROOM", "DRV_E_SIZE", "DRV_E_EXISTS", "DRV_E_ULTIMATE", "DRV_E_MOUNTED",
           "SPG_DEF_DONE", "SER_NO_BOOT", "SER_NO_BOOT2", "SET_THEMES_MAX", "SET_THEMES_DEL"}
-YES, OK = (92, 112), (220, 112)         # the dialogues' buttons (left, right; NO and CANCEL: right)
+# The dialogues' buttons: the one at the left (YES, or an OK alone at the
+# left), the one at the right (NO, CANCEL, or an OK there), and the drive
+# question's CANCEL under the text (psys.s PickDlg).
+LEFT, RIGHT, PICK_CANCEL = (92, 112), (220, 112), (220, 78)
+LINE_Y = 176                            # (settings.inc BUTTON_LINE)
+PREVIEW = "THM_PREV_"                   # the Theme page's little desktop
 PART_UP, TYPE_UP = (243, 50), (243, 99) # ptheme.s: [+] of the part, of the icon type
-WANT_INI = b""
-WANT_THEME = b""
+# What the choices below write, taken from the build before the texts moved
+# to the tables (c7ea9e5), where this test's English run gave these bytes.
+WANT_INI = (
+    b'[desktop]\r\nview=icons\r\ntoolbar=8\r\nclock=12\r\npanes=2\r\nsort=size\r\ncopy=skip\r\n'
+    b'delete=now\r\niconcolours=on\r\nprinter=GU Commodore MPS\r\n[system]\r\npointer=3\r\n'
+    b'pointercolour=6\r\nturbo=14\r\nhibernate=300\r\nhome=usb1\r\nlanguage=de\r\ncharset=de\r\n'
+    b'dates=iso\r\ntasks=5\r\nreumax=4096\r\nreu=5\r\nspool=512\r\ndiskfonts=hide\r\nbackup=all\r\n'
+    b'y2k=off\r\nprotection=bypass\r\nboxrows=5\r\nboxsort=off\r\nserial=12AB\r\n[time]\r\n'
+    b'ntp=pool.ntp.org\r\nsummer=eu\r\n[print]\r\nfastbus=on\r\npaper=letter\r\npslook=c64\r\n'
+    b'[serials]\r\ngeoWrite=4321\r\ngeoCalc=58B5\r\n'
+)
+WANT_THEME = (
+    b'[theme]\r\nmenubar=clock, dark grey on light grey\r\nsidebar=narrow, dark grey on light grey\r\n'
+    b'headings=plain, dark grey on light grey\r\ntitlebar=none, dark grey on light grey\r\nrows=8\r\n'
+    b'columns=detailed\r\nicons=off, dark grey\r\nselection=frame, dark grey on light grey\r\n'
+    b'cursor=underline, dark grey\r\nscrollbar=thin\r\nstatus=off, dark grey on light grey\r\n'
+    b'icons-bytype=off\r\n'
+)
 KIND = "THM_PART THM_P_DESK THM_P_MENUBAR THM_P_SIDEBAR THM_P_HEADINGS THM_P_TITLEBAR THM_P_ROWS THM_P_COLUMNS " \
        "THM_P_ICONS THM_P_SELECTION THM_P_CURSOR THM_P_SCROLLBAR THM_P_STATUS THM_P_TOOLBAR THM_P_PROGRAMS " \
        "THM_P_BYTYPE THM_P_PALETTE".split()
@@ -105,9 +129,11 @@ class Screens:
         self.rows = ["".join("{:08b}".format(data[(y >> 3) * 320 + x * 8 + (y & 7)]) for x in range(40))
                      for y in range(200)]
 
-    def find(self, text, area=(0, 0, 320, 200)):
+    def find(self, text, area=(0, 0, 320, 200), tight=False):
         """The places (x, y, width) where TEXT is on the screen last looked
-        at, also inverted, with a clear column on both sides."""
+        at, also inverted, with a clear column on both sides. TIGHT (the
+        theme preview, its lines 8 dots apart and on its frame): 8 rows of
+        the text's 9, the sides not looked at."""
         glyphs, out = self.drawn(text), []
         n = len(glyphs[0])
         key = max(range(9), key=lambda r: glyphs[r].count("1"))
@@ -117,9 +143,9 @@ class Screens:
             for y in range(max(0, area[1] - 1), min(191, area[3] - 8)):
                 x = self.rows[y + key].find(want[key], area[0], area[2])
                 while x >= 0:
-                    if all(self.rows[y + r].startswith(want[r], x) for r in range(9)):
+                    if all(self.rows[y + r].startswith(want[r], x) for r in range(8 if tight else 9)):
                         sides = [self.rows[y + r][c] for r in range(1, 8) for c in (x - 1, x + n) if 0 <= c < 320]
-                        if set(sides) <= {clear}:
+                        if tight or set(sides) <= {clear}:
                             out.append((x, y, n))
                     x = self.rows[y + key].find(want[key], x + 1, area[2])
         return out
@@ -204,7 +230,7 @@ class Screens:
         for item in texts:
             for one in item if isinstance(item, list) else [item]:
                 one = (one,) if isinstance(one, str) else one
-                at = self.find(self.text(*one))
+                at = self.find(self.text(*one), tight=one[0].startswith(PREVIEW))
                 if at:
                     break
             if at:
@@ -215,15 +241,17 @@ class Screens:
         for names in notes:
             got = self.note(b" ".join(self.text(*((n,) if isinstance(n, str) else n)) for n in names))
             if got:
-                boxes += [(names[0],) + p for p in got]
+                boxes += [(names[0] if isinstance(names[0], str) else names[0][0],) + p for p in got]
                 self.seen.update(n if isinstance(n, str) else n[0] for n in names)
             else:
                 lost.append("note " + str(names))
         over = [(a[0], b[0]) for i, a in enumerate(boxes) for b in boxes[i + 1:]
-                if a[1] < b[1] + b[3] and b[1] < a[1] + a[3] and abs(a[2] - b[2]) < 9
+                if a[1] < b[1] + b[3] and b[1] < a[1] + a[3] and abs(a[2] - b[2]) < (8 if a[0].startswith(PREVIEW) and b[0].startswith(PREVIEW) else 9)
                 and not (a[2] == b[2] and (a[1] >= b[1] and a[1] + a[3] <= b[1] + b[3]
                                            or b[1] >= a[1] and b[1] + b[3] <= a[1] + a[3]))]
-        self.check("%s %s: its %d texts as drawn here" % (self.lang, screen, len(texts) + len(notes)), (lost, over), ([], []))
+        low = [b[0] for b in boxes if b[2] <= LINE_Y <= b[2] + 8]     # (on the line over OK ...)
+        self.check("%s %s: its %d texts as drawn here" % (self.lang, screen, len(texts) + len(notes)),
+                   (lost, over, low), ([], [], []))
 
     # --- the run
     def start(self):
@@ -257,28 +285,28 @@ class Screens:
             if n in (0, 1):
                 view("pointer%s" % "-set"[:4 * n], rest("PTR_"))
                 tap("PTR_CROSS", t=1) if n == 0 else None
-            now = [c for c in COLOURS if self.find(self.text("COLOUR_" + c), (83, 130, 320, 156))]
+            now = [c for c in COLOURS if self.find(self.text("COLOUR_" + c), (83, 76, 320, 100))]
             self.seen.update("COLOUR_" + c for c in now)
             if not now:
                 self.check("%s pointer: a colour's name" % self.lang, now, "one")
-            tap("+", area=(180, 130, 300, 156), t=1)
+            tap("+", area=(180, 76, 300, 100), t=1)
         self.theme()
         # System
         self.goto(2)
         spg = "SPG_DEF_ASK SPG_DEF_KEPT SPG_DEF_OLD SPG_DEF_DONE SPG_DEF_NO_OLD SPG_PICK_DRIVE SPG_STEP_IS"
         view("system", rest("TAB_SYS_") + rest("SPG_", spg))
         tap("-", area=(150, 40, 170, 70))
-        view("system-set", [("SPG_STEP_IS", "15", "48", "48"), "SPG_STEP"] if self.lang == "??" else ["SPG_STEP"])
+        view("system-set", [("SPG_STEP_IS", "14", "40", "48"), "SPG_STEP"])
         tap("SPG_5MIN")
         tap("SPG_ADD", t=5)
         view("system-pick", ["SPG_SLOW", ("SPG_PICK_DRIVE", "A")])
-        press(*OK, t=1)
+        press(*PICK_CANCEL, t=2)
         self.goto(2)
         tap("SPG_DEFAULTS", t=3)
         view("system-defaults", ["SPG_DEF_ASK", "SPG_DEF_KEPT", "SPG_DEF_OLD"])
-        press(*YES, t=4)
+        press(*LEFT, t=4)
         view("system-defaults-no", ["SPG_DEF_NO_OLD"])
-        press(*OK)
+        press(*RIGHT)
         self.goto(7)
         view("start", rest("STA_", "STA_OPEN STA_CANCEL STA_CHOOSE"))
         tap("usb1")
@@ -289,9 +317,12 @@ class Screens:
         self.goto(11)
         view("language", rest("LANG_", "LANG_NOTE LANG_NOTE2 LANG_GERMAN"), [("LANG_NOTE", "LANG_NOTE2")])
         for shown, choose in (("English", "Deutsch"), ("LANG_ENGLISH", "LANG_GERMAN"), ("LANG_DATE_NAME", "1986-11-12")):
-            tap(shown)
+            self.look()
+            at = self.find(self.text(shown), (83, 16, 320, 176))
+            below = (83, at[0][1] + 10 if at else 16, 320, 176)     # (the opened list:
+            tap(shown)                                  # a field above may say the same)
             view("language-" + choose.strip("LANG_").lower()[:7], [choose])
-            tap(choose)
+            tap(choose, area=below)
         # Storage
         self.goto(12)
         view("tasks", rest("TAB_STOR_") + rest("TSK_", "TSK_NOTE_OWN TSK_NOTE_OWN2 TSK_NOTE_OWN3 TSK_NOTE_START")
@@ -313,20 +344,21 @@ class Screens:
              + [("PRN_IN_USE", "GU Epson FX-80")],
              [("PRN_NOTE_IEC", "PRN_NOTE_IEC2"), ("PRN_NOTE_FILES",), ("PRN_NOTE_START",)])
         for n in ("MPS", "PRN_FAST", "PRN_SYSTEM_ONLY", "Letter", "PRN_C64"):
-            tap(n, t=1)
+            # (the paper's "Letter", not the one of the printer "PDF Letter")
+            tap(n, area=(190, 64, 320, 84) if n == "Letter" else (83, 16, 320, 176), t=1)
         # Programs
         self.goto(10)
         notes = "CMP_NOTE_START CMP_NOTE_BYPASS CMP_NOTE_BYPASS2 CMP_NOTE_INSTALL"
         dialogues = "CMP_DISCLAIMER CMP_DISCLAIMER2 CMP_DISCLAIMER3 CMP_INST_FOR CMP_INST_FOR2 CMP_INST_AFTER CMP_INST_MANUAL"
         view("compat", rest("TAB_PROG_") + rest("CMP_", notes + " " + dialogues),
              [("CMP_NOTE_START",), ("CMP_NOTE_BYPASS", "CMP_NOTE_BYPASS2"), ("CMP_NOTE_INSTALL",)])
-        tap("CMP_ALL")
+        tap("CMP_ALL", area=(280, 40, 320, 66))        # (not the "all" of "small images")
         for row, screen, text in ((0, None, None), (2, "bypass", [("CMP_DISCLAIMER", "CMP_DISCLAIMER2", "CMP_DISCLAIMER3")]),
                                   (3, "install", [("CMP_INST_FOR", "CMP_INST_FOR2"), ("CMP_INST_AFTER",), ("CMP_INST_MANUAL",)])):
             tap("CMP_ON" if row else "CMP_OFF", area=(83, 24 + 20 * row, 320, 42 + 20 * row), t=3)
             if screen:
                 view("compat-" + screen, [], text)
-                press(*OK)
+                press(*RIGHT)
         self.goto(13)
         view("boxes", rest("BOX_", "BOX_NOTE_SIZE BOX_NOTE_SIZE2 BOX_NOTE_ORDER"),
              [("BOX_NOTE_SIZE", "BOX_NOTE_SIZE2"), ("BOX_NOTE_ORDER",)])
@@ -347,7 +379,7 @@ class Screens:
             view("theme-%02d" % i, ["THM_THEME", "THM_PART_L", "THM_USE", "THM_COPY", "THM_PALETTE", "THM_DELETE", part]
                  + small + low + styles + (TYPES[:1] if part == "THM_P_BYTYPE" else []))
             if styles:                                  # the last style, and a colour
-                tap(styles[-1], area=(116, 54, 320, 72), t=1)
+                tap(styles[-1], area=(116, 54, 320, 84), t=1)
             if part == "THM_P_BYTYPE":
                 for t in TYPES[1:]:
                     press(*TYPE_UP, t=1)
@@ -360,7 +392,7 @@ class Screens:
         self.g.queue("Mine\r", settle=3)
         press(243, 32, t=3)                             # [+]: another theme: save this one?
         view("theme-save", ["THM_SAVE_ASK"])
-        press(*OK, t=3)                                 # (no)
+        press(*RIGHT, t=3)                              # (no)
         self.poke("noFile", 0)                          # (as with an Ultimate)
         tap("THM_DELETE", t=3)
         self.look()
@@ -370,7 +402,7 @@ class Screens:
                 view("theme-delete", [[("THM_DEL_ASK", "Mine"), ("THM_DEL_ASK", "GeoUltra")], "THM_DEL_ASK2"])
             else:
                 view("theme-used", ["THM_IN_USE", "THM_IN_USE2"])
-            press(*OK, t=3)                             # (no; ok)
+            press(*(RIGHT if which == "ask" else LEFT), t=3)  # (no; ok)
             if which == first:
                 press(243, 32, t=3)
                 tap("THM_DELETE", t=3)
@@ -392,23 +424,23 @@ class Screens:
         self.g.queue("pool.ntp.org\r", settle=3)
         tap("TIM_NOW", t=6)
         view("time-now", ["TIM_NO_TIME"])
-        press(*OK, t=3)
+        press(*LEFT, t=3)
         tap("TIM_SET", t=3)
         view("time-date", ["TIM_DATE_ASK", "TIM_DATE_HINT"])
         self.g.keys([29] * 20, settle=0.1)
         self.g.keys("2026-13-01 10:00\r", settle=0.3)
         self.settle(3)
         view("time-bad", ["TIM_BAD_DATE"])
-        press(*OK, t=3)
+        press(*LEFT, t=3)
         self.look()
         if self.find(self.text("TIM_DATE_ASK")):        # (asked again)
-            press(*OK, t=3)
+            press(*RIGHT, t=3)                          # (cancel)
         tap("TIM_SET", t=3)
         self.g.keys([29] * 20, settle=0.1)
         self.g.keys("2026-12-01 10:00\r", settle=0.3)
         self.settle(3)
         view("time-off", ["TIM_OFF_ASK", "TIM_OFF_NOTE"])
-        press(*OK, t=3)                                 # (no: the server stays)
+        press(*RIGHT, t=3)                              # (no: the server stays)
         tap("TIM_EU")
 
     def drives(self):
@@ -429,13 +461,13 @@ class Screens:
         self.v.mem_set(self.drv("drv"), b"\x01")
         self.call(self.drv("Unmount"))
         view("drives-unmount", [], [(("DRV_UNMOUNT", "B"), "DRV_UNMOUNT2")])
-        press(*OK, t=3)
+        press(*RIGHT, t=3)                              # (no)
         self.call(self.drv("Error"), x=0x4B)
         view("drives-error", [("DRV_E_NUMBER", "4B")])
-        press(*OK, t=3)
+        press(*RIGHT, t=3)
         self.goto(4)
         tap("DRV_CHOOSE", t=4)
-        view("drives-choose", [("DRV_CHOOSE_FOR", "D"), "DRV_OPEN", "DRV_CANCEL"])
+        view("drives-choose", [("DRV_CHOOSE_FOR", "A"), "DRV_OPEN", "DRV_CANCEL"])
         tap("DRV_CANCEL", t=3)
         tap("DRV_NEW", t=3)
         view("drives-new", ["DRV_NEW_TITLE", "DRV_TYPE", "DRV_NAME", "DRV_IN", "DRV_FOLDER", "DRV_MAKE", "DRV_CANCEL"])
@@ -480,6 +512,12 @@ class Screens:
         tap("SER_DISK", t=12)
         view("serials-disk", [("SER_ASK_DISK", "58B5", "A")])
         self.g.queue("geoCalc\r", settle=3)
+        # as when the desktop starts Settings for a program that refused its
+        # number: its class in dataFileName
+        self.v.mem_set(DATA_FILE_NAME, b"geoFile".ljust(13, b"\0"))
+        self.call(self.s["SerFor"], t=4)
+        view("serials-for", [("SER_ASK_FOR", "geoFile")])
+        press(*RIGHT, t=3)                              # (cancel)
 
     def end(self):
         """The two texts written; leaving; the errors of a write."""
@@ -492,14 +530,14 @@ class Screens:
         self.check("%s: the theme file's text, the same in every language" % self.lang, self.want_theme, WANT_THEME)
         press(271, 185, t=3)                            # Save: the shown theme is not the one in use
         view("use-theme", [[("THM_USE_ASK", "Mine"), ("THM_USE_ASK", "GeoUltra")], "THM_USE_ASK2"])
-        press(*OK, t=4)                                 # (no)
+        press(*RIGHT, t=4)                              # (no)
         self.poke("dirty", 1)
         press(230, 185, t=3)                            # Cancel
         view("leave", ["SET_LEAVE"])
-        press(*OK, t=3)                                 # (no)
+        press(*RIGHT, t=3)                              # (no)
         self.call(self.s["NoRoom"], t=3)
         view("full", ["SET_INI_FULL"])
-        press(*OK, t=3)
+        press(*LEFT, t=3)
         self.poke("noFile", 0)
         self.call(self.s["Write"], t=3)
         self.look()

@@ -595,7 +595,7 @@ msgstr "{bold}Abbruch{plain}"
 #. Settings: a button at the bottom, bold; at most 42 pixels
 msgctxt "SET_SAVE"
 msgid "{bold}Save{plain}"
-msgstr "{bold}sichern{plain}"
+msgstr "{bold}speichern{plain}"
 
 #. Settings: dialogue box; at most 170 pixels
 msgctxt "SET_LEAVE"
@@ -740,12 +740,12 @@ msgstr "ersetzen"
 #. Desktop page, option of Existing; at most 52 pixels
 msgctxt "DSK_SKIP"
 msgid "skip"
-msgstr "überspringen"
+msgstr "behalten"
 
 #. Desktop page, option of Existing: only an older one is replaced; at most 52 pixels
 msgctxt "DSK_NEWER"
 msgid "newer"
-msgstr "ältere"
+msgstr "neuere"
 
 #. Desktop page, label; at most 52 pixels
 msgctxt "DSK_DELETE"
@@ -1655,12 +1655,12 @@ msgstr "Die ersten drei: ab dem nächsten Start ohne Sitzung."
 #. Compatibility page, note of 2 lines, part 1 of 2
 msgctxt "CMP_NOTE_BYPASS"
 msgid "Bypass: for applications you own a licensed copy of;"
-msgstr "Umgehung: für Anwendungen mit eigener lizenzierter Kopie;"
+msgstr "Umgehung: für eigene lizenzierte Kopien;"
 
 #. Compatibility page, note, part 2
 msgctxt "CMP_NOTE_BYPASS2"
 msgid "your responsibility."
-msgstr "Ihre Verantwortung."
+msgstr "auf eigene Verantwortung."
 
 #. Compatibility page, note of 1 line; at most 225 pixels
 msgctxt "CMP_NOTE_INSTALL"
@@ -1670,17 +1670,17 @@ msgstr "Installation: jetzt, bis zum nächsten Start."
 #. Compatibility page, dialogue box: Bypass; up to 5 lines, part 1 of 3
 msgctxt "CMP_DISCLAIMER"
 msgid "For applications you own a licensed copy of."
-msgstr "Für Anwendungen, von denen Sie eine lizenzierte Kopie"
+msgstr "Nur für Anwendungen mit eigener lizenzierter Kopie."
 
 #. Compatibility page, dialogue box, part 2
 msgctxt "CMP_DISCLAIMER2"
 msgid "GEOS software is still under copyright;"
-msgstr "besitzen. GEOS-Software ist urheberrechtlich geschützt;"
+msgstr "GEOS-Software ist urheberrechtlich geschützt;"
 
 #. Compatibility page, dialogue box, part 3
 msgctxt "CMP_DISCLAIMER3"
 msgid "use is your own responsibility."
-msgstr "die Benutzung ist Ihre Verantwortung."
+msgstr "Benutzung auf eigene Verantwortung."
 
 #. Compatibility page, dialogue box: Install; up to 5 lines in all, part 1 of 2
 msgctxt "CMP_INST_FOR"
@@ -1750,7 +1750,7 @@ msgstr "Für Anwendungen mit eigener lizenzierter Kopie."
 #. Serials page, below the list, line 2; at most 228 pixels
 msgctxt "SER_DISC2"
 msgid "GEOS is under copyright: your responsibility."
-msgstr "GEOS ist geschützt (Copyright): Ihre Verantwortung."
+msgstr "Copyright an GEOS: auf eigene Verantwortung."
 
 #. Serials page, dialogue box; at most 170 pixels
 msgctxt "SER_ASK_OWN"
@@ -1765,7 +1765,7 @@ msgstr "{bold}Klasse der Anwendung:{plain}"
 #. Serials page, dialogue box; at most 170 pixels
 msgctxt "SER_ASK_ITS"
 msgid "{bold}Its serial (4 hex digits):{plain}"
-msgstr "{bold}Ihre Nummer (4 Hexziffern):{plain}"
+msgstr "{bold}Deren Nummer (4 Hexziffern):{plain}"
 
 #. Serials page, dialogue box; %1 four hex digits, %2 A to D; at most 164 pixels
 msgctxt "SER_ASK_DISK"
@@ -2090,7 +2090,7 @@ msgstr "C64"
 #. Printing page, note of 3 lines, part 1 of 2
 msgctxt "PRN_NOTE_IEC"
 msgid "Epson, MPS: GeoUltra switches on the Ultimate's SoftIEC"
-msgstr "Epson, MPS: GeoUltra schaltet SoftIEC-Laufwerk und Drucker des"
+msgstr "Epson, MPS: GeoUltra schaltet Drucker und SoftIEC des"
 
 #. Printing page, note, part 2
 msgctxt "PRN_NOTE_IEC2"
@@ -2105,7 +2105,7 @@ msgstr "PDF, PostScript: Dateien in GEOULTRA/print."
 #. Printing page, note of 1 line
 msgctxt "PRN_NOTE_START"
 msgid "Timing and fonts: from the next start."
-msgstr "Timing, Zeichensätze: ab dem nächsten Start."
+msgstr "Timing, Zeichensätze: ab nächstem Start."
 
 #. Printing page; %1 the printer driver's name; at most 220 pixels
 msgctxt "PRN_IN_USE"
@@ -2700,7 +2700,7 @@ msgstr "{bold}Name ist bereits vorhanden.{plain}"
 #. dialog
 msgctxt "CLIP_LARGE"
 msgid "{bold}Too large to save here.{plain}"
-msgstr "{bold}Zu groß, um es zu sichern.{plain}"
+msgstr "{bold}Zu groß, um es zu speichern.{plain}"
 
 #. dialog
 msgctxt "CLIP_FAILED"
