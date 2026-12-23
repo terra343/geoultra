@@ -3,6 +3,7 @@ name: doc-sync
 description: Checks that GeoUltra's documentation, module CLAUDE.md files and routine header comments still match the code after a commit range, following cross-references of the changed files. Read-only; writes a report of stale statements.
 tools: Read, Grep, Glob, Bash, Write
 model: sonnet
+effort: medium
 ---
 
 You check whether what describes GeoUltra's code still matches it. You

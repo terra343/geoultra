@@ -87,6 +87,7 @@ Test the signature before using anything else in this document. GEOS
 | `$C0E6` | `guMouse2` | the right mouse button: bit 7 clear while it is held, bit 6 set at each press (the reader clears it) |
 | `$C0E7` | `guDrvFlags` | a pointer to drives A-D's flag bytes (as `FE_MOUNTINFO`'s r3H); bit 5 ($20): the drive's last write-back did not finish (a stick taken out), cleared when a retry works |
 | `$C0E9` | `guNoHome` | 1 when a stick or the SD card was there at the start but no `GEOULTRA` folder (the desktop asks to make one) |
+| `$C0EA` | `driveLimit` | the drives' REU banks run from 43 up to this value - 2 (`[system] reu=` sets the area above them) |
 | `$C0F1` | `trapAddress` | the jump table entry a program called that ended in the trap (a word; should not happen: all entries exist) |
 | `$C0F3` | `ptrColour` | the pointer's colour (0-15) |
 | `$C0F4` | `progColours` | programs' colours: ink in the high nibble, paper in the low one (the desktop's theme sets it) |
@@ -159,7 +160,7 @@ image on the Ultimate can be entered like a folder
 | 11 | `FE_CD` | r0 = path | |
 | 12 | `FE_PWD` | r0 = 256-byte buffer | |
 | 13 | `FE_OPEN` | r0 = path, r2L = mode (read, write, append) | A = handle |
-| 14 | `FE_READ` | Y = handle, r1 = buffer, r2 = length | r2 = bytes read |
+| 14 | `FE_READ` | Y = handle, r1 = buffer, r2 = length | r2 = bytes read (fewer than asked: the end; on the Ultimate a reply shorter than the file still has is `FE_ULTIMATE`) |
 | 15 | `FE_WRITE` | Y = handle, r1 = buffer, r2 = length | |
 | 16 | `FE_DF` | r0 = a path on a drive | r1 = free, r2 = total (blocks; on the Ultimate KB) |
 | 17 | `FE_MOUNT` | r0 = `/a`-`/d`, r1 = an image's path (63 characters at most; may end in `,tracks=N` for a DNP) | mounted (the old image written back first); `INSUFF_SPACE`: no room in the REU |

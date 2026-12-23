@@ -13,6 +13,11 @@ record, [docs/design/DESIGN.md](design/DESIGN.md).
 ## Fixed for the next release
 
 - On an Ultimate the start no longer stops halfway (since Beta 4): the system fonts load again, the serial numbers from Settings are used, and no garbled "refused to run" box appears after switching off and on; the note behind that box is now checked as well (reported by Werner Weicht and Bruce Thomas; [#87](https://github.com/xahmol/geoultra/issues/87))
+- The drives mounted again from MOUNTS.INI after a power-off, and the auto-exec files on them run (the same cause as #87) ([#93](https://github.com/xahmol/geoultra/issues/93))
+- SETTINGS.INI better protected: a save that was cut short is finished at the next start, and a file that could not be read whole is never written over (reported by Werner Weicht; his own case was not reproduced) ([#92](https://github.com/xahmol/geoultra/issues/92))
+- DNP drives resized while GeoUltra runs, from the desktop and gush; a copy onto a full one asks to make it larger
+- A mount or resize no longer refused while the REU has room, when the free banks lie in gaps between drives ([#91](https://github.com/xahmol/geoultra/issues/91))
+- gush: `free` shows the drives' real share of the REU ([#88](https://github.com/xahmol/geoultra/issues/88)); `resize` says which sizes a DNP can have ([#90](https://github.com/xahmol/geoultra/issues/90))
 
 ## Fixed in 0.9.3 Beta 4a (released 2026-12-19)
 
@@ -128,8 +133,7 @@ First after Beta 3 (decided 2026-12-10), in this order: the speed at
 1 MHz for the Ultimate II+ ([#12](https://github.com/xahmol/geoultra/issues/12)),
 the REU's use reorganised (done in Beta 4), and
 resizing DNP images: from the desktop and gush, growing by itself when
-full, shrinking to what is used (scope decided 2026-12-13; geosdisk.py on
-the PC is done). Then:
+full, shrinking to what is used (done, in the next release). Then:
 
 
 - The Ultimate II+ and II+L on a C64: most of the work is done (the speed at 1 MHz, [#12](https://github.com/xahmol/geoultra/issues/12)); still to do: the start and the settings without the U64's turbo and palette, the cartridge and the REU as the II+ offers them, and tests on a real II+ and II+L
@@ -140,7 +144,7 @@ the PC is done). Then:
 After 1.0:
 
 - The C128: GeoUltra 128 on a C128 with an Ultimate II+ (40 and 80 columns, GEOS 128 and 64 programs, its own 80-column desktop); the groundwork (both cartridges built, machine switches, a first boot test) before 1.0, the rest after; design in [C128.md](design/C128.md)
-- GeoUltra's own screens in German; further languages as language packs on the stick ([#33](https://github.com/xahmol/geoultra/issues/33)); design in [LOCALISATION.md](design/LOCALISATION.md): the texts move to tables in the REU before 1.0, German in 1.1, then Dutch, French, Swedish and Spanish as packs
+- GeoUltra's own screens in German; further languages as language packs on the stick ([#33](https://github.com/xahmol/geoultra/issues/33)); design in [LOCALISATION.md](design/LOCALISATION.md): the texts move to tables in the REU before 1.0, with German for the screens and gush in 1.0 (decided 2026-12-23), the German manual in 1.1, then Dutch, French, Swedish and Spanish as packs
 - GU Pointer, an editor for your own mouse pointers (from Settings > Look > Pointer and the desktop): draw, the hot spot, try it at once; imports from geoPaint (copy and paste), SpritePad and raw sprite files, and GEOS 2.0 Preference Manager's pointer ([#43](https://github.com/xahmol/geoultra/issues/43))
 - Epson printing: a choice between true proportions (80 dpi) and the page height GEOS 2.0 prints
 - GU PDF colour options: as on screen (default), ink on white paper, or black and white
@@ -163,10 +167,6 @@ After 1.0:
 
 ## Being looked into
 
-- Settings could empty SETTINGS.INI (only `format` and `version` left) when saved from its Serials page opened with a garbled program name from #87; it must never lose the file's other lines (reported by Werner Weicht; [#92](https://github.com/xahmol/geoultra/issues/92))
-- Mounting or growing a drive is refused while the REU has room, when the free banks lie in gaps between drives; being fixed on the merge-dnp branch by moving drives together ([#91](https://github.com/xahmol/geoultra/issues/91))
-- gush's `free` shows the drive area of an older REU map (157 banks), so it reports more free banks than there are ([#88](https://github.com/xahmol/geoultra/issues/88))
-- gush: `resize -t` below 2 tracks says "not supported" instead of naming the range ([#90](https://github.com/xahmol/geoultra/issues/90))
 - The PostScript test psref: 8 of 11 pages differ from gwps since Beta 4, probably because outline is now drawn as GEOS 2.0 draws it ([#86](https://github.com/xahmol/geoultra/issues/86))
 - BlackJack from DeskPack Plus: no cards drawn; it fails under Wheels as well, so it may stay a known issue ([#9](https://github.com/xahmol/geoultra/issues/9))
 - Two panes: the left pane can take up to 10 seconds to appear after a program ends; halved in Beta 4, to be measured again on the hardware ([#28](https://github.com/xahmol/geoultra/issues/28))

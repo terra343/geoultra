@@ -11,7 +11,41 @@ detail, the upgrade steps and the known problems. What is planned is in
   system fonts load again, the serial numbers from Settings are used,
   and no garbled "refused to run" box appears after switching off and
   on; the note behind that box is now checked as well
-  ([#87](https://github.com/xahmol/geoultra/issues/87)).
+  ([#87](https://github.com/xahmol/geoultra/issues/87)). With it the
+  drives are mounted from MOUNTS.INI again and the auto-exec files on
+  them run ([#93](https://github.com/xahmol/geoultra/issues/93)).
+- SETTINGS.INI is better protected: a save that was cut short is
+  finished at the next start of the desktop, a file that could not be
+  read whole is never written over, and Settings does not ask a serial
+  number for a garbled program name; gush's `turbo -s` keeps the old
+  file when the new one could not be written
+  ([#92](https://github.com/xahmol/geoultra/issues/92)).
+- gush: `free` shows the drives' real share of the REU
+  ([#88](https://github.com/xahmol/geoultra/issues/88)); `resize` says
+  which sizes a DNP can have
+  ([#90](https://github.com/xahmol/geoultra/issues/90)).
+
+**Settings**
+
+- Desktop > Theme: the palette part is called "palette", no longer
+  "icons-apps".
+
+**DNP drives**
+
+- A DNP drive's size can be changed while GeoUltra runs: the desktop's
+  context menu has **disk >** with validate, fit to files (as small as
+  its files allow) and size... (a dialog with - and +); gush has
+  `resize [-t tracks] /drive`. The drive is written back and loaded
+  again at the new size; a size that cannot be had leaves it as it was.
+- A copy onto a full DNP drive asks to make it 16 tracks larger, then
+  goes on (the desktop and gush's `cp`/`mv`).
+- The context menu's copy and move to the other pane are in a box of
+  their own, **other pane >**.
+- A drive is no longer refused for want of room while the REU has enough
+  free banks in gaps between drives: the drives are moved together first
+  ([#91](https://github.com/xahmol/geoultra/issues/91)).
+- A drive unmounted in one task is gone in the other tasks too, and the
+  backup kept of an image is not made anew after a task switch.
 
 ## 0.9.3 Beta 4a (2026-12-19)
 
@@ -34,18 +68,6 @@ fixes reported on Beta 4.
   ([#79](https://github.com/xahmol/geoultra/issues/79)).
 - A fresh install no longer shows a garbled "refused to run" box at its
   first start ([#85](https://github.com/xahmol/geoultra/issues/85)).
-
-**DNP drives**
-
-- A DNP drive's size can be changed while GeoUltra runs: the desktop's
-  context menu has **disk >** with validate, fit to files (as small as
-  its files allow) and size... (a dialog with - and +); gush has
-  `resize [-t tracks] /drive`. The drive is written back and loaded
-  again at the new size; a size that cannot be had leaves it as it was.
-- A copy onto a full DNP drive asks to make it 16 tracks larger, then
-  goes on (the desktop and gush's `cp`/`mv`).
-- The context menu's copy and move to the other pane are in a box of
-  their own, **other pane >**.
 
 ## 0.9.3 Beta 4 (2026-12-18)
 

@@ -154,7 +154,7 @@ their number; `exit N` ends it with status N.
 | --- | --- |
 | `ls [-l] [path...]` | list; `-l` with type, size, date and the short name |
 | `cd [path]`, `cd -`, `pwd` | change / show the current folder; `cd -` goes back to the previous one (kept in `OLDPWD`) |
-| `cp [-frR] source... target` | copy; asks before overwriting unless `-f`; `-r` folders; `-R` raw (no CVT); a full DNP drive: asks to add 16 tracks (`-f`: adds them) |
+| `cp [-frR] source... target` | copy; asks before overwriting unless `-f`; `-r` folders; `-R` raw (no CVT); a full DNP drive: asks to add 16 tracks (`-f`: adds them once without asking, then asks) |
 | `mv [-fR] source... target` | move or rename |
 | `rm [-fr] path...` | delete (asks unless `-f`); `-r` a folder with everything in it, hidden files on the stick included |
 | `mkdir [-p] [-t tracks] path...`, `rmdir [-f] path...` | folders (`-p`: the folders above made too, and no error when it is there already; `-t`: a 1581 partition's size; `rmdir` asks before it deletes a folder's hidden files on the Ultimate, `-f` without asking) |

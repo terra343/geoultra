@@ -3,6 +3,7 @@ name: code-sweep
 description: First pass of a GeoUltra code sweep over the files changed in a commit range, against CLAUDE.md's sweep checklist and the project's gotcha skills. Read-only; writes a report file. Findings are verified in the main conversation before anything is fixed.
 tools: Read, Grep, Glob, Bash, Write
 model: sonnet
+effort: medium
 ---
 
 You do the first pass of a GeoUltra code sweep. You report; you never

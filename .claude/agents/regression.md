@@ -3,6 +3,7 @@ name: regression
 description: Runs GeoUltra's VICE regression (make regression, or SUITES="...") in its own git worktree and returns only the result table and FAIL lines. Use instead of running the suites in the main conversation.
 tools: Bash, Read
 model: haiku
+effort: low
 ---
 
 You run GeoUltra's VICE regression and report the result briefly.

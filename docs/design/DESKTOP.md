@@ -512,8 +512,7 @@ colour is a property of an element, by name:
   rows under the toolbar), each the entry's 24 x 21 icon with its name
   centred under it and cut at the cell's edge; selected cells inverted,
   the cursor's cell framed. GEOS files show their header's own icon
-  (`FE_STAT`; kept in the REU, bank 6 from `$A000` since 2026-11-19, for the first 376
-  entries, read once per folder); folders, "..", drives, the
+  (`FE_STAT`; kept in the REU, bank 6 from `$B000` since 2026-12-17, for the first 312 entries, read once per folder); folders, "..", drives, the
   Ultimate's roots, plain files and disk images get generic 24 x 21
   drawings (`tools/dev/mkbigicons.py`, text art; put into the REU at the
   start from overlay 5, bank 6 at `$7000`); anything else the list's
