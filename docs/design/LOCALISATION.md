@@ -97,14 +97,23 @@ way GeoUltra's own texts are stored changes (below).
 
 ## Open, for the user's review
 
-1. **The extra letters.** Seven more glyphs make the system font 65
-   bytes wide instead of BSW 9's 60 (`curSetWidth`, which programs can
-   read). Proposal: only while the language is not English, the font at
-   SystemFont is one with the letters (about 60 bytes more room, there
-   is enough), brought by the language's table, so that a pack has its
-   own; in English nothing changes. The other way (decided 2026-12-18):
-   swapped in for GeoUltra's own screens only, which costs a swap at
-   every program start and end, desk accessories and dialogues included.
+1. **The extra letters** (proposal, the user asked about packs on
+   2026-12-23). Every language's table brings its own glyphs, for the
+   codes from 129 on: 129 is the a umlaut in German and may be e acute in
+   French. One language is in use at a time and the English texts need
+   none, so the codes never clash. At the start they are added to the
+   system font in the kernal's RAM; in English nothing changes. The
+   font gets wider then (German: 65 bytes a line instead of BSW 9's 60),
+   which programs can read in `curSetWidth`.
+   Room: German about 60 bytes, a pack with 14 letters about 120; 244
+   bytes are free under the I/O area with GetText in place, so 120 can
+   be kept for them. Latin letters only: Greek or Cyrillic would need a
+   font of their own.
+   To settle: a system font loaded from disk lacks the letters (add them
+   to it as well, or draw GeoUltra's texts in the built-in font), and the
+   German font for programs (DIN places, locale.s) must have them too.
+   To build: the letters per language in mktexts.py (now fixed to the
+   German ones), the glyphs in the table.
 2. **Menus and dialogues with several lines** need all their texts in
    memory at the same moment (GEOS takes pointers). Proposal: a second
    call that fetches a list of texts into one buffer and fills in the
@@ -112,6 +121,29 @@ way GeoUltra's own texts are stored changes (below).
    moved. It saves room only where screens can share one buffer.
 3. **The setting:** `[system] language=` on Settings' Language page, and
    the date and number formats beside it.
+
+## Inventory (2026-12-23, by two agents; lists in build/lang/*.tsv, not verified line by line)
+
+| Part | Texts | Bytes |
+|---|---|---|
+| desktop | 280 | 3,852 |
+| kernal | 21 | 321 |
+| Settings, gush, tools, screen saver | 535 | 7,822 |
+| button images (their words are pixels) | 20 | 1,711 |
+
+Less than the first estimate above, which counted INI keys and names too:
+moving the texts frees less room than hoped. Before a text moves:
+- **Names that are also values:** the built-in themes' names, the theme
+  parts, styles and colours are written to files: a separate text to show.
+- **Sentences from pieces:** the validate reports (desktop and gush),
+  Info, print queue, progress line, gush's prompts: whole sentences with
+  `%1`, `%2`.
+- **Plurals by adding "s":** infobox.s, spool.s, valid.s: a text for one
+  and a text for more.
+- **Letters patched at fixed places** (drive letters, digits): `%1`.
+- **Answers:** gush's y/n/a are compared in code: a text of their own.
+- **Tight places:** the menu bar (150 pixels for five titles), System's
+  tabs, the options on the Desktop page (22-28 pixels), button images.
 
 ## Order
 
