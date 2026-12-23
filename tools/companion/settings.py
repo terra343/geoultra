@@ -1,6 +1,6 @@
 """The Companion's settings: a small JSON file in the user's home folder.
 
-    {"format": 1, "language": "", "betas": false, "pc_folder": "...",
+    {"format": 1, "language": "", "betas": true, "pc_folder": "...",
      "ultimates": [{"name": "...", "address": "...", "folder": "/USB0/...",
                     "machine": "C64", "installed": {"version", "sha256"}}]}
 
@@ -41,7 +41,7 @@ def _ultimate(raw):
 class Settings:
     def __init__(self):
         self.language = ""              # "": the PC's
-        self.betas = False
+        self.betas = True               # (until GeoUltra 1.0: there are only betas)
         self.pc_folder = ""
         self.ultimates = []
         self.damaged = None             # where a file that could not be read went
@@ -64,7 +64,7 @@ class Settings:
             self.damaged = str(bad)
             return self
         self.language = _text(raw.get("language"))
-        self.betas = raw.get("betas") is True
+        self.betas = raw.get("betas") is not False
         self.pc_folder = _text(raw.get("pc_folder"))
         entries = raw.get("ultimates")
         for entry in entries if isinstance(entries, list) else []:

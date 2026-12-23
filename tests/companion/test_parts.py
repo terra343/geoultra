@@ -232,10 +232,11 @@ def settings_file():
         check("settings: none yet", (s.ultimates, s.damaged), ([], None))
         s.ultimates.append({"name": "Büro", "address": "192.168.1.64", "folder": "/USB0/x",
                             "machine": "C128", "installed": None})
-        s.betas, s.language = True, "de"
+        check("settings: betas on at first (until 1.0)", s.betas, True)
+        s.betas, s.language = False, "de"
         s.save()
         t = settings.Settings.load()
-        check("settings: round trip", (t.ultimates, t.betas, t.language), (s.ultimates, True, "de"))
+        check("settings: round trip", (t.ultimates, t.betas, t.language), (s.ultimates, False, "de"))
         for text in ("{", "[]", "\xff\xfe"):
             with open(path, "wb") as f:
                 f.write(text.encode("latin-1"))
@@ -249,7 +250,7 @@ def settings_file():
         t = settings.Settings.load()
         check("settings: odd values", (t.ultimates, t.betas, t.language),
               ([{"name": "a", "address": "a", "folder": "", "machine": "C64", "installed": None}],
-               False, ""))
+               True, ""))
         if os.geteuid() if hasattr(os, "geteuid") else False:
             os.chmod(folder, stat.S_IRUSR | stat.S_IXUSR)
             try:

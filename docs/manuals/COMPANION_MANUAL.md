@@ -103,9 +103,9 @@ your local network as plain text.
    runs, files must not change underneath its mounted disk images.
 2. **Choose the Ultimate** in the list.
 3. **Choose the new version:**
-    - *Newest release on GitHub*: click **Check for a release**. Tick
-      **Betas too** to include betas; as long as GeoUltra has only
-      betas, nothing is found without it. The Companion never looks for
+    - *Newest release on GitHub*: click **Check for a release**. **Betas
+      too** is ticked: until GeoUltra 1.0 there are only betas, and
+      nothing is found without it. The Companion never looks for
       a new version by itself.
     - *Release archive on this PC*: click **Choose...** and pick the
       `geoultra-<version>-crt.zip` you downloaded.

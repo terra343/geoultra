@@ -83,7 +83,9 @@ their commands (TOOLS_MANUAL.md stays the reference):
   PyInstaller: a Windows .exe, a macOS .app (unsigned: the manual
   explains right-click > Open at the first start), a Linux AppImage.
 - **Releases from GitHub:** on request ("check for update"): the newest
-  release shown and installed in one go; betas (pre-releases) a choice.
+  release shown and installed in one go; betas (pre-releases) a choice,
+  on by default until GeoUltra 1.0 (the user, 2026-12-23): then off
+  (settings.py).
 - **Name:** GeoUltra Companion.
 - **Ultimates:** a list of several (e.g. a U64 and a C128 with an
   Ultimate II+), each with a name the user gives; added by typing an
@@ -103,7 +105,8 @@ their commands (TOOLS_MANUAL.md stays the reference):
 
 - **Downloads:** separate per system on the release page (the
   Companion is not in the crt zip, which stays small).
-- **Manual:** its own, `docs/manuals/COMPANION_MANUAL.md` with a PDF:
+- **Manual:** its own, in English and German (the user, 2026-12-23:
+  `docs/manuals/de/COMPANION_HANDBUCH.md`), `docs/manuals/COMPANION_MANUAL.md` with a PDF:
   short and task-based (install per system, add an Ultimate, upgrade,
   prints, tools).
 - **The C128 version** (docs/design/C128.md): the upgrade picks the
