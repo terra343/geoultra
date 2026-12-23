@@ -38,6 +38,9 @@ from vicemon import Vice, RESP_CHECKPOINT  # noqa: E402
 PORT = 6527
 CMD, ENTRY, RES = 0x5000, 0x5100, 0x02F0
 FILE_HEADER = 0x8100
+REFUSAL = (0xD800 + 1322, 0xD800 + 1323)        # TX_BASE + T_OTHER_GEOS_1, _2 (lang/texts.txt)
+with open(os.path.join(ROOT, "build", "kernal64.lbl")) as f:
+    TEXT_LINE = next(int(p[1], 16) for p in map(str.split, f) if p[2] == ".textLine")
 BIG_END = 0x9F00
 
 
@@ -119,15 +122,18 @@ class Session:
         v.ping()
 
     def refused(self, timeout=15):
-        """The refusal dialog's text in fileHeader, and GEOS still on;
+        """The refusal dialog in fileHeader (its texts by number), its last
+        text drawn, and GEOS still on;
         asked again for up to timeout seconds (the full regression run's
         load made a fixed wait too short once: CPU port 7, 2026-12-13)."""
         end = time.time() + timeout
         while True:
             self.v.ping()
-            text = bytes(self.v.mem_get(FILE_HEADER, FILE_HEADER + 0xFF))
+            box = bytes(self.v.mem_get(FILE_HEADER, FILE_HEADER + 0xFF))
+            line = bytes(self.v.mem_get(TEXT_LINE, TEXT_LINE + 63)).split(b"\0")[0]
             port = self.v.mem_get(0x01, 0x01)[0] & 7
-            good = b"another GEOS system" in text and port != 7
+            good = (all(n.to_bytes(2, "little") in box for n in REFUSAL)
+                    and line == b"so GeoUltra does not run it." and port != 7)
             if good or time.time() > end:
                 return good, port
             self.v.resume()
