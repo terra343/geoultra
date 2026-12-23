@@ -201,6 +201,13 @@ def main():
         key(CR, s=8)                                        # to task 0
         g.png("desktop-d23-task0")
         check("back in task 0: still /b, the first legacy area", (kbyte("taskCur"), here(), kbyte("legacyBase")), (0, "/b", reumap.LEGACY))
+        # The engine's own folder too (taskcwd.s): a name without a path
+        # goes there. Until 2026-12-23 it stayed task 1's (/a).
+        def pwd():
+            v.mem_set(0x7FA0, bytes(32))
+            run(r0(0x7FA0) + [0xA9, 12, 0x20, FE & 0xFF, FE >> 8])
+            return bytes(v.mem_get(0x7FA0, 0x7FBF)).split(b"\0")[0].decode("latin1")
+        check("the file engine is in /b too", pwd(), "/b")
         check("task 0's file still open; closed", (kbyte("indexTS") != 0, run(close_v)), (True, 0))
         popup()
         key(KEY_DOWN)

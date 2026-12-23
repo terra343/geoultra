@@ -649,10 +649,11 @@ PalArrive:
         jsr OvlCall             ; (module 149: its rts returns from Fetch's
         .byte 149, 6            ; caller, as Fetch's own rts did)
 
-; Commit (module 97): an open VLIR file's changes to disk. This module's
-; variables are lost (a nested overlay call).
+; Commit (module 173, taskcwd.s, which goes on to module 97): the current
+; folder kept for this task, an open VLIR file's changes to disk. This
+; module's variables are lost (a nested overlay call).
 Commit: jsr OvlCall
-        .byte 97, 6
+        .byte 173, 0
 
 ; FetchTo (closing the current task, module 98): slot A's RAM fetched;
 ; this task is not stashed (no return).
@@ -697,11 +698,12 @@ Fetch:  lda target
         jsr Resync              ; (the drives and the BAM as they are now,
         jmp PalArrive           ; #91, #95; and back to the caller)
 
-; Resync: module 169 (enginecompact.s): the drives' state from the REU
+; Resync: module 173 (taskcwd.s: this task's current folder back), which
+; goes on to module 169 (enginecompact.s): the drives' state from the REU
 ; mount table; this task's snapshot holds it as it was when it left, and
 ; drives may have been mounted, resized or moved together meanwhile.
 Resync: jsr OvlCall
-        .byte 169, 3
+        .byte 173, 3
 
 ; Away: this task's name to its table entry; its CPU port and flags
 ; pushed and its stack pointer kept (Fetch takes them back), its VIC

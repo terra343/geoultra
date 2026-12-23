@@ -6,7 +6,7 @@ guTaskBack $C0FF, set by module 169 on every switch back). The desktop at
 entry in the REU's mount table (bank 1, $0160), as FE_UMOUNT leaves it.
 1. a new task and back: nothing changed, the drives as before;
 2. C's entry emptied in task 1, back: one drive less in the sidebar and
-   in the list, driveType 0;
+   in the list, driveType 0; task 0 was in /c: now at "/";
 3. there and back again: nothing read anew (the cursor stays).
 Screen: build/harness/gush/desktop-d63.png.
 Usage: tests/desktop/d63.py
@@ -76,6 +76,9 @@ def main():
         check("the desktop has looked", g.until(lambda: byte(TASK_BACK) & 0x80, 0), 0)
         settle(4)
 
+    def path():
+        return bytes(v.mem_get(k["path"], k["path"] + 20)).split(b"\0")[0].decode("latin1")
+
     def shown():
         return byte(k["sideCount"]), byte(k["count"])
     try:
@@ -89,6 +92,9 @@ def main():
         switch(0, KEY_UP)
         check("nothing changed: as before", shown(), before)
 
+        v.mem_set(ROOT_PATH, b"/c\0")               # (task 0 is in C then)
+        run([0xA9, ROOT_PATH & 0xFF, 0xA2, ROOT_PATH >> 8, 0x4C, into & 0xFF, into >> 8])
+        check("task 0 in /c", path(), "/c")
         switch(1, KEY_DOWN)
         ram = kern["SysRAMOp"]                      # C's entry: four zeros
         v.mem_set(CODE + 0x30, bytes(4))
@@ -98,6 +104,7 @@ def main():
              0x4C, ram & 0xFF, ram >> 8], s=2)
         switch(0, KEY_UP)
         check("C gone in task 0 too", byte(DRIVE_TYPE + 2), 0)
+        check("its folder is gone with C: at the top", path(), "/")
         check("one less in the sidebar and in the list", shown(), (before[0] - 1, before[1] - 1))
         g.png("desktop-d63")
 

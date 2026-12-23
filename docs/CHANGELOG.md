@@ -59,6 +59,9 @@ detail, the upgrade steps and the known problems. What is planned is in
 - After a switch between tasks each drive's own block map is used, and
   an open document is written on its own drive
   ([#95](https://github.com/xahmol/geoultra/issues/95)).
+- Each task keeps its own current folder: after a switch a paste or a new
+  folder could land in the other task's
+  ([#99](https://github.com/xahmol/geoultra/issues/99)).
 - A new size reaches the file on the stick after a few seconds, no
   longer only with the next change on the drive.
 - A DNP drive's size can be changed while GeoUltra runs: the desktop's

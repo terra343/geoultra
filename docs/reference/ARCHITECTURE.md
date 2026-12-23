@@ -401,7 +401,8 @@ applications call `$9030-$904D` directly.
   | `$E700-$E712` | print queue: its header (spool.s `Q_*`) |
   | `$E800-$E97F` | per task slot its palette, 48 bytes (palette.s `PAL_SLOTS`, `FE_PALETTE`) |
   | `$E980-$E98F` | REU lent to programs: per task slot the first bank lent, then the number (lend.s, 2026-12-13) |
-  | `$E990-$F9FF` | free (until 2026-11-16 the printer driver slots, which did not fit: now in bank 27 at `$2000`) |
+  | `$F000-$F7FF` | per task slot its current folder (taskcwd.s `CWDS`) |
+  | `$E990-$EFFF`, `$F800-$F9FF` | free (until 2026-11-16 the printer driver slots, which did not fit: now in bank 27 at `$2000`) |
 
   Not in bank 1 (it comes back from HIBERNAT.BIN on a resume, after the cold start): the cold start's `fontsOn` and `guPrnFast` for a resumed session are in bank 17 at `$FF00` (the ROM mirror's unused last bank; sysdrive.inc `COLD_KEYS`). The `[serials]` table is there too, at `$F000` (serials.s: a count, 32 entries of a class and a serial).
   | `$FA00-$FAFF` | print queue: the job table, 16 of 16 bytes (`JOBTAB`) |
@@ -939,6 +940,7 @@ the stack resident, before the overlay call) and `CRC`.
 | 168 | `FE_RESIZE`: a DNP drive at another size | engineresize.s |
 | 169 | the drives' banks moved together; a task's drives and BAM after a switch (#91, #95) | enginecompact.s |
 | 172 | cold start: SETTINGS.INI or MOUNTS.INI missing, the .TMP of a save cut short read and renamed (#94) | mount.s |
+| 173 | a task switch: each task's current folder kept and put back; on to modules 97 and 169 | taskcwd.s |
 
 The scratch `$9F70-$9FFF` after the slot is shared by write-back and
 hibernation (from MainLoop) and the file engine (its work area during a

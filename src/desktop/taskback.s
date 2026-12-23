@@ -7,7 +7,7 @@
         .include "geos.inc"
         .include "desktop.inc"
 
-        .import Status, SideRedraw, Reread
+        .import Status, SideRedraw, Reread, CdPath, path
         .export Ov_TaskBack
 
         .segment "OV7"
@@ -17,7 +17,7 @@
 ; (the tasks' count). When the drives are not those of the last time (the
 ; sum over their types, banks and tracks), the sidebar and the list too,
 ; read anew: a task whose current drive is gone is on another one by
-; now. The first time counts as a change. Reread last: it may fetch
+; now, and its desktop at "/" when it was in a folder there. The first time counts as a change. Reread last: it may fetch
 ; another overlay. Destroys A, X, Y, r0-r15.
 Ov_TaskBack:
         jsr Status
@@ -42,7 +42,13 @@ Ov_TaskBack:
         beq @end
         sta drivesSum
         jsr SideRedraw
-        jmp Reread
+        jsr CdPath              ; (this task's folder, taskcwd.s: gone with
+        txa                     ; its drive?)
+        beq @read
+        lda #0                  ; then to the top, "/"
+        sta path + 1
+        jsr CdPath
+@read:  jmp Reread
 @end:   rts
 
         .segment "BSS"
