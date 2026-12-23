@@ -24,6 +24,11 @@ detail, the upgrade steps and the known problems. What is planned is in
   ([#88](https://github.com/xahmol/geoultra/issues/88)); `resize` says
   which sizes a DNP can have
   ([#90](https://github.com/xahmol/geoultra/issues/90)).
+- gush: `turbo -s` without a step keeps the speed as it is now for the
+  next start; a script that could be read only in part is not run
+  ([#96](https://github.com/xahmol/geoultra/issues/96)).
+- MOUNTS.INI and the themes: a save that was cut short is finished at the
+  next start ([#94](https://github.com/xahmol/geoultra/issues/94)).
 - PostScript (GU PostScript on the C64 and `gwtool ps` on the PC):
   italic, outline and underlined text in bitmap fonts drawn as GEOS and
   GeoUltra's screen draw them, no longer plain; the files are smaller
@@ -36,6 +41,18 @@ detail, the upgrade steps and the known problems. What is planned is in
 
 **DNP drives**
 
+- A file copied from drive E (the desktop, gush's `cp`) onto a DNP drive
+  kept its blocks marked as free, so files written later could end up in
+  the same blocks (since Beta 1). Run validate on a DNP drive you copied
+  to from drive E, before you write anything else to it: it marks the
+  blocks as used again.
+- A DNP drive made smaller kept its old size in one byte of its block
+  map, which other systems read (since Beta 1); validate puts it right.
+- After a switch between tasks each drive's own block map is used, and
+  an open document is written on its own drive
+  ([#95](https://github.com/xahmol/geoultra/issues/95)).
+- A new size reaches the file on the stick after a few seconds, no
+  longer only with the next change on the drive.
 - A DNP drive's size can be changed while GeoUltra runs: the desktop's
   context menu has **disk >** with validate, fit to files (as small as
   its files allow) and size... (a dialog with - and +); gush has
@@ -48,7 +65,8 @@ detail, the upgrade steps and the known problems. What is planned is in
 - A drive is no longer refused for want of room while the REU has enough
   free banks in gaps between drives: the drives are moved together first
   ([#91](https://github.com/xahmol/geoultra/issues/91)).
-- A drive unmounted in one task is gone in the other tasks too, and the
+- A drive unmounted in one task is gone in the other tasks too, their
+  desktops included, and the
   backup kept of an image is not made anew after a task switch.
 
 **Manuals**
