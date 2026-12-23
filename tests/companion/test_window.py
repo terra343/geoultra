@@ -1,0 +1,216 @@
+"""The Companion's window: opens in English and German with nothing cut
+off, also at its smallest size; add an Ultimate, find its start folder,
+the search, an upgrade from an archive and from (fake) GitHub, all through
+the widgets' own commands against the fake Ultimate of fakes.py.
+Skipped without a display or without tkinter.
+
+Usage: tests/companion/test_window.py [folder for screenshots]
+       (or make test-companion; screenshots need ImageMagick's import)
+"""
+import os
+import subprocess
+import sys
+import tempfile
+import time
+
+from fakes import (NEW_CRT, OLD_CRT, RUNS, START, FakeUltimate, check, finish, members, zipped)
+from companion import github, i18n, ultimate
+
+try:
+    import tkinter as tk
+    from tkinter import ttk
+    tk.Tk().destroy()
+except (ImportError, RuntimeError) as e:
+    print("skipped: no tkinter (%s)" % e)
+    sys.exit(0)
+except tk.TclError as e:
+    print("skipped: no display (%s)" % e)
+    sys.exit(0)
+
+from companion import window       # noqa: E402
+
+SHOTS = sys.argv[1] if len(sys.argv) > 1 else ""
+
+
+class TestApp(window.App):
+    """The window with its boxes answered; what they said is kept."""
+    __test__ = False
+
+    def __init__(self, ports):
+        self.boxes, self.answer, self.password = [], True, "geheim"
+        super().__init__(ports)
+
+    def show_error(self, text):
+        self.boxes.append(("error", text))
+
+    def show_info(self, text):
+        self.boxes.append(("info", text))
+
+    def ask(self, text):
+        self.boxes.append(("ask", text))
+        return self.answer
+
+    def ask_password(self, address):
+        self.boxes.append(("password", address))
+        return self.password
+
+    def report_callback_exception(self, *args):
+        self.boxes.append(("exception", args[1]))
+        super().report_callback_exception(*args)
+
+    def wait(self, seconds=20):
+        """Until the job is done."""
+        end = time.time() + seconds
+        while self.job and time.time() < end:
+            self.update()
+            time.sleep(0.01)
+        self.update()
+        return self.job is None
+
+
+def widgets(parent):
+    for child in parent.winfo_children():
+        yield child
+        if not isinstance(child, tk.Toplevel):
+            yield from widgets(child)
+
+
+def cut_off(top):
+    """The widgets with a text that get less room than they ask for."""
+    top.update()
+    out = []
+    for w in widgets(top):
+        if isinstance(w, (ttk.Label, ttk.Button, ttk.Checkbutton, ttk.Radiobutton)):
+            if (w.winfo_width() < w.winfo_reqwidth() or w.winfo_height() < w.winfo_reqheight()
+                    or w.winfo_rootx() + w.winfo_width() > top.winfo_rootx() + top.winfo_width()
+                    or w.winfo_rooty() + w.winfo_height() > top.winfo_rooty()
+                    + top.winfo_height()):
+                out.append(str(w["text"]))
+    return out
+
+
+def shot(top, name):
+    if SHOTS:
+        top.update()
+        time.sleep(0.3)
+        top.update()
+        menu = top.bar.winfo_reqheight() if isinstance(top, window.App) else 0
+        subprocess.run(["import", "-window", "root", "-crop", "%dx%d+%d+%d" % (
+            top.winfo_width(), top.winfo_height() + menu,
+            top.winfo_rootx(), top.winfo_rooty() - menu),
+            "+repage", os.path.join(SHOTS, name + ".png")], check=True)
+
+
+def session(language, folder):
+    os.environ["GEOULTRA_COMPANION_SETTINGS"] = os.path.join(folder, language + ".json")
+    archive_file = os.path.join(folder, "geoultra-0.9.9-beta9-crt.zip")
+    with open(archive_file, "wb") as f:
+        f.write(zipped(members()))
+    with FakeUltimate(password="geheim") as u:
+        app = TestApp(u.ports)
+        app.language.set(language)
+        app.change_language()
+        t = language + ": "
+        check(t + "empty window, nothing cut off", cut_off(app), [])
+        check(t + "no upgrade without an Ultimate", app.start_button.instate(["disabled"]))
+        shot(app, "companion-%s-empty" % language)
+
+        # add an Ultimate, its start folder found
+        app.list_buttons["add"].invoke()
+        box = next(w for w in app.winfo_children() if isinstance(w, window.UltimateBox))
+        box.name.set("U64 (study)")
+        box.address.set("127.0.0.1")
+        box.find_button.invoke()
+        check(t + "find: ends", app.wait())
+        check(t + "find: asked for the password", ("password", "127.0.0.1") in app.boxes)
+        check(t + "find: the folder", box.folder.get(), START)
+        check(t + "add box, nothing cut off", cut_off(box), [])
+        shot(box, "companion-%s-add" % language)
+        box.ok_button.invoke()
+        check(t + "check: ends", app.wait())
+        check(t + "the list", [app.tree.item(i, "values") for i in app.tree.get_children()],
+              [("U64 (study)", "127.0.0.1", START, "C64", "Ultimate 64 Elite 3.15a", "0.9.3")])
+        with open(os.environ["GEOULTRA_COMPANION_SETTINGS"], encoding="utf-8") as f:
+            check(t + "no password in the settings", "geheim" in f.read(), False)
+
+        # the search
+        app.password = None
+        box = window.SearchBox(app, ["192.168.7.2"])
+        box.search(lambda host: ultimate.Info("Ultimate 64 Elite", "3.15a", "study-u64")
+                   if host.endswith(".64") else None)
+        check(t + "search: ends", app.wait())
+        check(t + "search: found", box.list.get(0, "end"),
+              ("192.168.7.64   Ultimate 64 Elite 3.15a   study-u64",))
+        check(t + "search box, nothing cut off", cut_off(box), [])
+        shot(box, "companion-%s-search" % language)
+        box.close()
+
+        # an upgrade from an archive: refused while GeoUltra runs, then done
+        app.source.set("file")
+        app.load_file(archive_file)
+        app.pc_copy.set(True)
+        app.settings.pc_folder = folder
+        app.manuals.set(True)
+        app.refresh()
+        check(t + "ready, nothing cut off", cut_off(app), [])
+        shot(app, "companion-%s-ready" % language)
+        u.memory = RUNS
+        app.boxes.clear()
+        app.start_button.invoke()
+        check(t + "running: ends", app.wait())
+        check(t + "running: asked, then an error", [b[0] for b in app.boxes], ["ask", "error"])
+        check(t + "running: nothing changed", u.start_files()["geoultra64.crt"], OLD_CRT)
+        u.memory = (bytes(9), b"\x1b")
+        app.boxes.clear()
+        app.answer = False
+        app.start_button.invoke()
+        check(t + "answer no: nothing starts", app.job, None)
+        app.answer = True
+        app.start_button.invoke()
+        check(t + "stop button during an upgrade", app.stop_button.instate(["!disabled"]))
+        check(t + "upgrade: ends", app.wait())
+        check(t + "upgrade: a last box", app.boxes[-1][0], "info")
+        check(t + "upgrade: done", u.start_files()["geoultra64.crt"], NEW_CRT)
+        check(t + "upgrade: the user's files as before", u.user_files_same())
+        check(t + "after it, nothing cut off", cut_off(app), [])
+        shot(app, "companion-%s-done" % language)
+
+        # from GitHub
+        data = zipped(members("0.9.10"))
+        found = github.Found("0.9.10", "2027-01-05", False, github.FILES + "x", len(data), "")
+        real = github.newest, github.download
+        github.newest = lambda betas: found if betas else None
+        github.download = lambda f, step: real[1](f, step, lambda url, limit, s: data)
+        try:
+            app.source.set("github")
+            app.refresh()
+            app.github_button.invoke()
+            app.wait()
+            check(t + "GitHub: only betas", app.start_button.instate(["disabled"]))
+            app.betas_box.invoke()
+            app.github_button.invoke()
+            app.wait()
+            app.start_button.invoke()
+            app.wait()
+            check(t + "GitHub: the last box", app.boxes[-1][0], "info")
+            check(t + "GitHub: installed", app.settings.ultimates[0]["installed"]["version"],
+                  "0.9.10")
+        finally:
+            github.newest, github.download = real
+
+        app.geometry("%dx%d" % app.minsize())
+        app.update()
+        check(t + "smallest size, nothing cut off", cut_off(app), [])
+        check(t + "no fault in a callback", [b for b in app.boxes if b[0] == "exception"], [])
+        app.list_buttons["remove"].invoke()
+        check(t + "removed from the list", app.settings.ultimates, [])
+        app.leave()
+
+
+if __name__ == "__main__":
+    if SHOTS:
+        os.makedirs(SHOTS, exist_ok=True)
+    with tempfile.TemporaryDirectory() as temp:
+        for code in i18n.LANGUAGES:
+            session(code, temp)
+    finish()

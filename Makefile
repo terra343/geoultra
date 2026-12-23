@@ -53,7 +53,7 @@ DEPLOYDIR ?= /SD/geoultra/
 # kernal64.bin that make took as up to date; 2026-12-02).
 .DELETE_ON_ERROR:
 
-.PHONY: doctoc all docs samples release test-samples test-keys regression xref checkcfg vice vice-shot deploy conformance conformance81 test-settings test-bypass test-native test-tobasic test-d71 test-folders test-filedialog test-sysfont test-fonts test-print fonts test-desktop81 test-desktop test-desktop-u64 test-upgrade-u64 test-part81 test-engine test-engine-u64 test-gush test-gush-u64 smoke smoke-vice smoke-u64 smoke-u64-d64 smoke-u64-restore \
+.PHONY: doctoc all docs samples release test-samples test-keys regression xref checkcfg vice vice-shot deploy conformance conformance81 test-settings test-bypass test-native test-tobasic test-d71 test-folders test-filedialog test-sysfont test-fonts test-print fonts test-desktop81 test-desktop test-desktop-u64 test-upgrade-u64 test-part81 test-companion test-engine test-engine-u64 test-gush test-gush-u64 smoke smoke-vice smoke-u64 smoke-u64-d64 smoke-u64-restore \
         check-deploy clean
 GEOS_ORACLE ?= $(GEOS_DEV)/GEOS64-v2.0-unkeyed.d64
 
@@ -597,6 +597,15 @@ test-tobasic: all
 # 1581 DOS (VICE true drive emulation; no private files).
 test-part81: all
 	$(PYTHON) tests/drives/part81.py
+
+# GeoUltra Companion, the PC program (tools/companion/, docs/design/COMPANION.md):
+# against fake Ultimates on localhost, no real device and no VICE. The
+# window's test is skipped without a display or tkinter; COMPANION_SHOTS=
+# a folder for screenshots of it.
+test-companion:
+	$(PYTHON) tests/companion/test_parts.py
+	$(PYTHON) tests/companion/test_upgrade.py
+	$(PYTHON) tests/companion/test_window.py $(COMPANION_SHOTS)
 
 # The file engine, steps E1 (tests/engine/e1.py: paths, stat, listings,
 # folders, rename, delete), E2 (e2.py: copy, move, streams) and L

@@ -1,0 +1,840 @@
+"""The Companion's window (tkinter). Work with the network runs in a Job
+(a thread) that talks to the window through a queue only; tkinter itself
+is used in the main thread alone. Everything the actions do is in the
+other modules.
+
+Layout: grid with weights, labels that wrap at the width they have, and
+the smallest window size taken from the widgets, so that longer texts of
+another language fit (tests/companion/test_window.py checks it).
+"""
+import gc
+import os
+import queue
+import sys
+import threading
+import tkinter as tk
+import tkinter.font
+import webbrowser
+from tkinter import filedialog, messagebox, simpledialog, ttk
+
+from . import VERSION, archive, github, i18n, settings, ultimate, upgrade
+from .errors import Cancelled, CompanionError, NeedPassword
+from .i18n import _, ngettext
+
+PAD = 8
+ISSUES = "https://github.com/xahmol/geoultra/issues"
+
+
+class Job(threading.Thread, upgrade.Ui):
+    """WORK(job) in a thread; the window polls .events."""
+
+    def __init__(self, work):
+        super().__init__(daemon=True)
+        self.work, self.events, self.stop = work, queue.Queue(), threading.Event()
+
+    def run(self):
+        try:
+            self.events.put(("done", self.work(self)))
+        except CompanionError as e:
+            self.events.put(("error", e))
+        except Exception as e:          # a fault of the program: shown, never swallowed
+            import traceback
+            traceback.print_exc()
+            self.events.put(("error", CompanionError(
+                _("Unexpected error in the Companion: {error}. Please report it: {page}")
+                .format(error="%s: %s" % (type(e).__name__, e), page=ISSUES))))
+
+    # upgrade.Ui
+    def say(self, text):
+        self.events.put(("say", text))
+
+    def progress(self, done, total):
+        self.events.put(("progress", (done, total)))
+
+    def ask(self, question):
+        answer = queue.Queue()
+        self.events.put(("ask", (question, answer)))
+        return answer.get()
+
+    def cancelled(self):
+        return self.stop.is_set()
+
+
+def wrapping(parent, **options):
+    """A label whose text wraps at the width the layout gives it."""
+    label = ttk.Label(parent, justify="left", anchor="w", **options)
+    label.bind("<Configure>", lambda e: label.configure(wraplength=max(e.width - 4, 80)))
+    return label
+
+
+class App(tk.Tk):
+    def __init__(self, ports=None):
+        super().__init__(className="geoultra-companion")
+        self.ports = ports              # (the tests' servers; None: the Ultimate's)
+        self.settings = settings.Settings.load()
+        i18n.use(self.settings.language)
+        self.job, self.passwords = None, {}
+        self.status = {}                # (address, folder) -> (model, version)
+        self.release = self.found = None
+        if self.tk.call("tk", "windowingsystem") == "x11":
+            ttk.Style(self).theme_use("clam")
+        self.language = tk.StringVar(self, self.settings.language)
+        self.source = tk.StringVar(self, "github")
+        self.betas = tk.BooleanVar(self, self.settings.betas)
+        self.manuals = tk.BooleanVar(self, False)
+        self.samples = tk.BooleanVar(self, False)
+        self.pc_copy = tk.BooleanVar(self, False)
+        self.protocol("WM_DELETE_WINDOW", self.leave)
+        self.build()
+        if self.settings.damaged:
+            self.after_idle(lambda: self.show_error(
+                _("The settings file could not be read. It was renamed to {file}; the Companion "
+                  "starts with empty settings.").format(file=self.settings.damaged)))
+
+    # --- the widgets -------------------------------------------------------
+
+    def build(self):
+        """Everything in the window, in the language in use."""
+        for child in self.winfo_children():
+            child.destroy()
+        self.title("GeoUltra Companion")
+        self.build_menu()
+        top = ttk.Frame(self, padding=PAD)
+        top.grid(sticky="nsew")
+        self.columnconfigure(0, weight=1)
+        self.rowconfigure(0, weight=1)
+        top.columnconfigure(0, weight=1)
+        top.rowconfigure(0, weight=1)
+        top.rowconfigure(3, weight=1)
+        self.build_list(top).grid(row=0, sticky="nsew")
+        self.build_upgrade(top).grid(row=1, sticky="ew", pady=PAD)
+        self.build_progress(top).grid(row=2, sticky="ew")
+        self.build_log(top).grid(row=3, sticky="nsew", pady=(PAD, 0))
+        self.fill_list()
+        self.refresh()
+        self.update_idletasks()
+        self.minsize(self.winfo_reqwidth(), self.winfo_reqheight())
+
+    def build_menu(self):
+        bar = tk.Menu(self, tearoff=False)
+        languages = tk.Menu(bar, tearoff=False)
+        for code, name in [("", _("As the PC"))] + list(i18n.LANGUAGES.items()):
+            languages.add_radiobutton(label=name, value=code, variable=self.language,
+                                      command=self.change_language)
+        about = tk.Menu(bar, tearoff=False)
+        about.add_command(label=_("Releases on GitHub"),
+                          command=lambda: webbrowser.open(github.PAGE))
+        about.add_command(label=_("About GeoUltra Companion"), command=self.about)
+        bar.add_cascade(label=_("Language"), menu=languages)
+        bar.add_cascade(label=_("Help"), menu=about)
+        self.bar = bar
+        self.configure(menu=bar)
+
+    def build_list(self, parent):
+        box = ttk.LabelFrame(parent, text=_("Ultimates"), padding=PAD)
+        box.columnconfigure(0, weight=1)
+        box.rowconfigure(0, weight=1)
+        columns = (("name", _("Name"), 130), ("address", _("Address"), 115),
+                   ("folder", _("Start folder"), 170), ("machine", _("Computer"), 80),
+                   ("model", _("Model"), 200), ("version", _("Last started"), 120))
+        self.tree = ttk.Treeview(box, columns=[c[0] for c in columns], show="headings",
+                                 height=4, selectmode="browse")
+        measure = tk.font.nametofont("TkDefaultFont").measure
+        for key, title, width in columns:
+            self.tree.heading(key, text=title, anchor="w")
+            width = max(width, measure(title) + 24)
+            self.tree.column(key, width=width, minwidth=60, stretch=key in ("folder", "model"))
+        self.tree.grid(row=0, column=0, sticky="nsew")
+        scroll = ttk.Scrollbar(box, command=self.tree.yview)
+        scroll.grid(row=0, column=1, sticky="ns")
+        self.tree.configure(yscrollcommand=scroll.set)
+        self.tree.bind("<<TreeviewSelect>>", lambda e: self.refresh())
+        self.tree.bind("<Double-1>", lambda e: self.tree.identify_row(e.y) and self.edit())
+        buttons = ttk.Frame(box)
+        buttons.grid(row=1, column=0, columnspan=2, sticky="w", pady=(PAD, 0))
+        self.list_buttons = {}
+        for i, (key, text, command) in enumerate((
+                ("add", _("Add..."), self.add), ("search", _("Search..."), self.search),
+                ("edit", _("Edit..."), self.edit), ("remove", _("Remove"), self.remove),
+                ("check", _("Check"), self.check))):
+            self.list_buttons[key] = ttk.Button(buttons, text=text, command=command)
+            self.list_buttons[key].grid(row=0, column=i, padx=(0, PAD))
+        return box
+
+    def build_upgrade(self, parent):
+        box = ttk.LabelFrame(parent, text=_("Upgrade GeoUltra"), padding=PAD)
+        box.columnconfigure(1, weight=1)
+        ttk.Radiobutton(box, text=_("Newest release on GitHub"), value="github",
+                        variable=self.source, command=self.refresh).grid(row=0, column=0, sticky="w")
+        self.github_info = wrapping(box)
+        self.github_info.grid(row=0, column=1, sticky="ew", padx=PAD)
+        self.github_button = ttk.Button(box, text=_("Check for a release"),
+                                        command=self.check_github)
+        self.github_button.grid(row=0, column=2, sticky="ew")
+        self.betas_box = ttk.Checkbutton(box, text=_("Betas too"), variable=self.betas,
+                                         command=self.change_betas)
+        self.betas_box.grid(row=1, column=0, sticky="w", padx=(3 * PAD, 0))
+        ttk.Radiobutton(box, text=_("Release archive on this PC"), value="file",
+                        variable=self.source, command=self.refresh).grid(row=2, column=0, sticky="w")
+        self.file_info = wrapping(box)
+        self.file_info.grid(row=2, column=1, sticky="ew", padx=PAD)
+        self.file_button = ttk.Button(box, text=_("Choose..."), command=self.choose_file)
+        self.file_button.grid(row=2, column=2, sticky="ew")
+        ttk.Separator(box).grid(row=3, columnspan=3, sticky="ew", pady=PAD)
+        for row, (text, variable) in enumerate((
+                (_("Copy the manuals (PDF) to the start folder"), self.manuals),
+                (_("Copy the sample documents to the start folder"), self.samples),
+                (_("First copy the GEOULTRA folder to this PC, into:"), self.pc_copy)), 4):
+            ttk.Checkbutton(box, text=text, variable=variable, command=self.refresh).grid(
+                row=row, column=0, columnspan=2, sticky="w")
+        self.pc_button = ttk.Button(box, text=_("Choose..."), command=self.choose_pc_folder)
+        self.pc_button.grid(row=6, column=2, sticky="ew")
+        self.pc_info = wrapping(box)
+        self.pc_info.grid(row=7, column=0, columnspan=3, sticky="ew", padx=(3 * PAD, 0))
+        return box
+
+    def build_progress(self, parent):
+        box = ttk.Frame(parent)
+        box.columnconfigure(0, weight=1)
+        self.target = wrapping(box)
+        self.target.grid(row=0, column=0, sticky="ew")
+        self.start_button = ttk.Button(box, text=_("Upgrade..."), command=self.start)
+        self.start_button.grid(row=0, column=1, padx=(PAD, 0))
+        self.stop_button = ttk.Button(box, text=_("Stop"), command=self.stop)
+        self.stop_button.grid(row=0, column=2, padx=(PAD, 0))
+        self.bar_value = ttk.Progressbar(box, maximum=1000)
+        self.bar_value.grid(row=1, columnspan=3, sticky="ew", pady=(PAD, 0))
+        return box
+
+    def build_log(self, parent):
+        old = getattr(self, "log_lines", [])
+        box = ttk.LabelFrame(parent, text=_("Messages"), padding=PAD)
+        box.columnconfigure(0, weight=1)
+        box.rowconfigure(0, weight=1)
+        self.log = tk.Text(box, height=8, width=40, wrap="word", state="disabled",
+                           font="TkDefaultFont", relief="flat")
+        self.log.grid(row=0, column=0, sticky="nsew")
+        scroll = ttk.Scrollbar(box, command=self.log.yview)
+        scroll.grid(row=0, column=1, sticky="ns")
+        self.log.configure(yscrollcommand=scroll.set)
+        self.log_lines = []
+        for line in old:
+            self.say(line)
+        return box
+
+    # --- what is shown -----------------------------------------------------
+
+    def fill_list(self, select=None):
+        chosen = select if select is not None else self.chosen_index()
+        self.tree.delete(*self.tree.get_children())
+        for i, u in enumerate(self.settings.ultimates):
+            model, version = self.status.get((u["address"], u["folder"]),
+                                             (_("not checked"), ""))
+            self.tree.insert("", "end", str(i), values=(
+                u["name"], u["address"], u["folder"], u["machine"], model, version))
+        count = len(self.settings.ultimates)
+        if count:
+            self.tree.selection_set(str(min(chosen or 0, count - 1)))
+        self.refresh()
+
+    def chosen_index(self):
+        chosen = self.tree.selection()
+        return int(chosen[0]) if chosen else None
+
+    def chosen(self):
+        i = self.chosen_index()
+        return self.settings.ultimates[i] if i is not None else None
+
+    def refresh(self):
+        """Texts and buttons after any change."""
+        if not hasattr(self, "log"):
+            return                      # (still being built)
+        busy, u = self.job is not None, self.chosen()
+
+        def enable(widget, on):
+            widget.state(["!disabled" if on and not busy else "disabled"])
+        enable(self.list_buttons["add"], True)
+        enable(self.list_buttons["search"], True)
+        for key in ("edit", "remove", "check"):
+            enable(self.list_buttons[key], u)
+        from_github = self.source.get() == "github"
+        enable(self.github_button, from_github)
+        enable(self.betas_box, from_github)
+        enable(self.file_button, not from_github)
+        enable(self.pc_button, self.pc_copy.get())
+        if self.found:
+            self.github_info["text"] = (
+                _("version {version} (beta) of {date}") if self.found.beta
+                else _("version {version} of {date}")).format(version=self.found.version,
+                                                              date=self.found.date)
+        else:
+            self.github_info["text"] = _("not checked")
+        self.file_info["text"] = (_("version {version}").format(version=self.release.version)
+                                  if self.release else _("none chosen"))
+        self.pc_info["text"] = (self.settings.pc_folder or _("no folder chosen")
+                                ) if self.pc_copy.get() else ""
+        new = self.found if from_github else self.release
+        if not u:
+            text = _("Add an Ultimate first: by its address, or with Search.")
+        elif not new:
+            text = _("Choose the new version above.")
+        else:
+            text = _("{name} ({address}), {folder}: version {version}").format(
+                name=u["name"], address=u["address"], folder=u["folder"], version=new.version)
+        self.target["text"] = text
+        enable(self.start_button, u and new)
+        self.stop_button.state(["!disabled" if busy and not self.job.stop.is_set() else "disabled"])
+        self.bar.entryconfigure(0, state="disabled" if busy else "normal")
+
+    def say(self, text):
+        self.log_lines.append(text)
+        self.log.configure(state="normal")
+        self.log.insert("end", text + "\n")
+        self.log.configure(state="disabled")
+        self.log.see("end")
+
+    # (the boxes: methods, so that a test can answer them)
+    def show_error(self, text):
+        messagebox.showerror("GeoUltra Companion", text, parent=self)
+
+    def show_info(self, text):
+        messagebox.showinfo("GeoUltra Companion", text, parent=self)
+
+    def ask(self, text):
+        return messagebox.askyesno("GeoUltra Companion", text, icon="warning", default="no",
+                                   parent=self)
+
+    def ask_password(self, address):
+        return simpledialog.askstring(
+            _("Network password"),
+            _("The Ultimate at {address} has a network password. It is kept until the Companion "
+              "ends and never saved. The Ultimate's connections are not encrypted: the password "
+              "goes over the local network as plain text.").format(address=address),
+            show="*", parent=self)
+
+    # --- jobs --------------------------------------------------------------
+
+    def run_job(self, work, done, address=None, failed=None, progress=None):
+        """WORK(job) in the background, then DONE(its result) here. When the
+        Ultimate at ADDRESS wants a password it is asked for and WORK runs
+        again."""
+        self.job = Job(work)
+        self.bar_value["value"] = 0
+        self.refresh()
+        self.job.start()
+
+        def end():
+            self.job = None
+            self.bar_value["value"] = 0
+            self.refresh()
+
+        def poll():
+            job = self.job
+            while True:
+                try:
+                    what, value = job.events.get_nowait()
+                except queue.Empty:
+                    self.after(50, poll)
+                    return
+                if what == "say":
+                    self.say(value)
+                    self.bar_value["value"] = 0
+                elif what == "progress":
+                    self.bar_value["value"] = 1000 * value[0] // max(value[1], 1)
+                    if progress:
+                        progress(*value)
+                elif what == "ask":
+                    value[1].put(self.ask(value[0]))
+                elif what == "done":
+                    end()
+                    done(value)
+                    return
+                else:
+                    end()
+                    if isinstance(value, NeedPassword) and address:
+                        password = self.ask_password(address)
+                        if password:
+                            self.passwords[address] = password.strip()
+                            self.run_job(work, done, address, failed, progress)
+                            return
+                    self.say(str(value))
+                    if failed:
+                        failed(value)
+                    elif not isinstance(value, Cancelled):
+                        self.show_error(str(value))
+                    return
+        self.after(50, poll)
+
+    def stop(self):
+        if self.job:
+            self.job.stop.set()
+            self.refresh()
+
+    def leave(self):
+        if self.job:
+            self.show_info(_("The Companion is still working. Use Stop first; the last step of an "
+                             "upgrade is always finished."))
+            return
+        self.save()
+        self.destroy()
+
+    def save(self):
+        try:
+            self.settings.save()
+        except OSError as e:
+            self.show_error(_("The settings could not be saved: {reason}")
+                            .format(reason=e.strerror or e))
+
+    def rest(self, address):
+        return ultimate.Rest(address, password=self.passwords.get(address, ""),
+                             **({"port": self.ports["http"]} if self.ports else {}))
+
+    def stick(self, address, folder="/"):
+        return ultimate.Stick(address, folder, password=self.passwords.get(address, ""),
+                              **({"port": self.ports["ftp"]} if self.ports else {}))
+
+    # --- the menu ----------------------------------------------------------
+
+    def change_language(self):
+        self.settings.language = self.language.get()
+        i18n.use(self.settings.language)
+        self.save()
+        self.build()
+
+    def about(self):
+        self.show_info(_("GeoUltra Companion {version}\n\nThe PC program for GeoUltra, a "
+                         "GEOS-compatible system for the C64 with an Ultimate. By Xander Mol, "
+                         "written with AI (Claude by Anthropic). Licence: GPL-3.0.\n\n"
+                         "Python {python}, Tk {tk}").format(
+                             version=VERSION, python=sys.version.split()[0],
+                             tk=self.tk.call("info", "patchlevel")))
+
+    # --- the list of Ultimates ---------------------------------------------
+
+    def add(self, address="", name=""):
+        UltimateBox(self, None, {"name": name, "address": address, "folder": "",
+                                 "machine": "C64", "installed": None})
+
+    def edit(self):
+        if self.chosen() and not self.job:
+            UltimateBox(self, self.chosen_index(), self.chosen())
+
+    def keep(self, index, entry):
+        """An entry from UltimateBox into the list, then checked."""
+        if index is None:
+            self.settings.ultimates.append(entry)
+            index = len(self.settings.ultimates) - 1
+        else:
+            self.settings.ultimates[index] = entry
+        self.save()
+        self.fill_list(index)
+        self.check()
+
+    def remove(self):
+        i, u = self.chosen_index(), self.chosen()
+        if self.ask(_("Remove {name} from the list? Nothing changes on the Ultimate.")
+                    .format(name=u["name"])):
+            del self.settings.ultimates[i]
+            self.save()
+            self.fill_list()
+
+    def search(self):
+        SearchBox(self)
+
+    def check(self):
+        """The chosen Ultimate: model, and the version it last started."""
+        u = self.chosen()
+
+        def work(job):
+            info = self.rest(u["address"]).info()
+            with self.stick(u["address"], u["folder"]) as stick:
+                there = (stick.is_folder(u["folder"])
+                         and archive.CRT in stick.listing(u["folder"]))
+                _home, version = ultimate.home_and_version(stick)
+            return info, there, version
+
+        def show(model, version):
+            self.status[(u["address"], u["folder"])] = (model, version)
+            self.fill_list()
+
+        def done(result):
+            info, there, version = result
+            show(info.model, version or _("unknown"))
+            if there:
+                self.say(_("{name}: {model}, GeoUltra in {folder}, last started version: "
+                           "{version}").format(name=u["name"], model=info.model,
+                                               folder=u["folder"], version=version or _("unknown")))
+            else:
+                self.say(_("{name}: {model}, but no geoultra64.crt in {folder}. Edit the entry to "
+                           "choose the start folder.").format(name=u["name"], model=info.model,
+                                                              folder=u["folder"]))
+        self.run_job(work, done, u["address"], failed=lambda e: show(_("no answer"), ""))
+
+    # --- the new version ---------------------------------------------------
+
+    def change_betas(self):
+        self.settings.betas = self.betas.get()
+        self.found = None
+        self.refresh()
+
+    def check_github(self):
+        betas = self.betas.get()
+
+        def done(found):
+            self.found = found
+            if not found:
+                text = (_("There is no release for the Companion on GitHub yet.") if betas else
+                        _("There is no finished release on GitHub yet, only betas. Tick \"Betas "
+                          "too\" to use the newest beta."))
+                self.say(text)
+                self.show_info(text)
+            self.refresh()
+        self.run_job(lambda job: github.newest(betas), done)
+
+    def choose_file(self):
+        file = filedialog.askopenfilename(
+            parent=self, title=_("Release archive (geoultra-<version>-crt.zip)"),
+            filetypes=[(_("Zip archives"), "*.zip"), (_("All files"), "*")])
+        if file:
+            self.load_file(file)
+
+    def load_file(self, file):
+        try:
+            self.release = archive.load(file)
+        except CompanionError as e:
+            self.release = None
+            self.say(str(e))
+            self.show_error(str(e))
+        else:
+            self.say(_("{file}: GeoUltra {version}, {count}").format(
+                file=os.path.basename(file), version=self.release.version,
+                count=ngettext("{n} file to use", "{n} files to use", len(self.release.files))
+                .format(n=len(self.release.files))))
+            if self.release.c128:
+                self.say(_("The archive also has GeoUltra for the C128; the Companion cannot "
+                           "install that yet."))
+        self.refresh()
+
+    def choose_pc_folder(self):
+        folder = filedialog.askdirectory(parent=self, mustexist=True,
+                                         initialdir=self.settings.pc_folder or None)
+        if folder:
+            self.settings.pc_folder = folder
+            self.save()
+            self.refresh()
+
+    # --- the upgrade -------------------------------------------------------
+
+    def start(self):
+        u, from_github = self.chosen(), self.source.get() == "github"
+        new = self.found if from_github else self.release
+        pc_folder = ""
+        if self.pc_copy.get():
+            pc_folder = self.settings.pc_folder
+            if not os.path.isdir(pc_folder):
+                self.show_error(_("Choose the folder on this PC for the copy of GEOULTRA first."))
+                return
+        old = self.status.get((u["address"], u["folder"]), ("", ""))[1]
+        old_key, new_key = archive.version_key(old), archive.version_key(new.version)
+        question = _("Install GeoUltra {version} on {name} ({address}) in {folder}?\n\n"
+                     "The old geoultra64.crt and geoultra64.cfg stay there under the old version's "
+                     "name. The files in GEOULTRA (settings, disk images, fonts, prints) stay as "
+                     "they are.").format(version=new.version, name=u["name"],
+                                         address=u["address"], folder=u["folder"])
+        if old_key and new_key < old_key:
+            question += "\n\n" + _("Note: {version} is older than the version last started there "
+                                   "({old}).").format(version=new.version, old=old)
+        if not self.ask(question):
+            return
+        manuals, samples = self.manuals.get(), self.samples.get()
+
+        def work(job):
+            release = self.release
+            if from_github:
+                job.say(_("Downloading GeoUltra {version} from GitHub")
+                        .format(version=new.version))
+
+                def step(n):
+                    if job.cancelled():
+                        raise Cancelled(_("Stopped. Nothing was changed on the stick."))
+                    job.progress(n, new.size)
+                release = github.download(new, step)
+            return upgrade.Upgrade(u, release, job, self.passwords.get(u["address"], ""),
+                                   manuals, samples, pc_folder, self.ports).run()
+
+        self.say(_("Upgrade of {name} to {version}").format(name=u["name"], version=new.version))
+        self.run_job(work, lambda result: self.finished(u, new.version, result), u["address"])
+
+    def finished(self, u, version, result):
+        u["installed"] = {"version": version, "sha256": result.sha256}
+        self.save()
+        lines = []
+        if result.pc_copy:
+            lines.append(_("The GEOULTRA folder is copied to {folder}.")
+                         .format(folder=result.pc_copy))
+        if not result.changed:
+            lines.append(_("GeoUltra {version} was already on {name}; nothing was changed on the "
+                           "stick.").format(version=version, name=u["name"]))
+        else:
+            lines.append(_("GeoUltra {version} is on {name}, in {folder}.").format(
+                version=version, name=u["name"], folder=u["folder"]))
+            if result.kept:
+                lines.append(_("Kept from before: {files}").format(files=", ".join(result.kept)))
+            lines.append(_(
+                "Start geoultra64.crt in the Ultimate's file browser. The first start after an "
+                "upgrade says once that GeoUltra was updated. A session hibernated by the old "
+                "version cannot be resumed; it is kept as HIBERNAT.OLD. If GeoUltra does not start "
+                "normally, hold CTRL while it starts: a safe start with the defaults."))
+        for line in lines:
+            self.say(line)
+        self.show_info("\n\n".join(lines))
+
+
+class Box(tk.Toplevel):
+    """A dialogue over the window."""
+
+    def __init__(self, app, title):
+        super().__init__(app)
+        self.app = app
+        self.title(title)
+        self.transient(app)
+        self.body = ttk.Frame(self, padding=PAD)
+        self.body.grid(sticky="nsew")
+        self.columnconfigure(0, weight=1)
+        self.rowconfigure(0, weight=1)
+        self.protocol("WM_DELETE_WINDOW", self.close)
+        self.bind("<Escape>", lambda e: self.close())
+
+    def ready(self, focus):
+        self.update_idletasks()
+        self.minsize(self.winfo_reqwidth(), self.winfo_reqheight())
+        self.geometry("+%d+%d" % (self.app.winfo_rootx() + 40, self.app.winfo_rooty() + 40))
+        self.wait_visibility()
+        self.grab_set()
+        focus.focus_set()
+
+    def close(self):
+        """Closed; a job of this box is stopped, its results are ignored."""
+        if self.app.job:
+            self.app.stop()
+        self.destroy()
+
+    def destroy(self):
+        """Its tkinter variables are freed here, in the main thread: left to
+        a later garbage collection they could go in a job's thread, where
+        tkinter must not be called."""
+        super().destroy()
+        self.app.after_idle(gc.collect)
+
+    def alive(self):
+        return bool(self.winfo_exists())
+
+
+class UltimateBox(Box):
+    """Name, address, start folder and computer of one Ultimate."""
+
+    def __init__(self, app, index, entry):
+        super().__init__(app, _("Ultimate"))
+        self.index, self.entry = index, entry
+        self.name = tk.StringVar(self, entry["name"])
+        self.address = tk.StringVar(self, entry["address"])
+        self.folder = tk.StringVar(self, entry["folder"])
+        self.machine = tk.StringVar(self, entry["machine"])
+        body = self.body
+        body.columnconfigure(1, weight=1)
+        for row, text in enumerate((_("Name"), _("Address"), _("Start folder"), _("Computer"))):
+            ttk.Label(body, text=text).grid(row=row, column=0, sticky="w", padx=(0, PAD), pady=3)
+        name = ttk.Entry(body, textvariable=self.name, width=36)
+        name.grid(row=0, column=1, columnspan=2, sticky="ew", pady=3)
+        ttk.Entry(body, textvariable=self.address).grid(row=1, column=1, columnspan=2,
+                                                        sticky="ew", pady=3)
+        self.folders = ttk.Combobox(body, textvariable=self.folder)
+        self.folders.grid(row=2, column=1, sticky="ew", pady=3)
+        self.find_button = ttk.Button(body, text=_("Find"), command=self.find)
+        self.find_button.grid(row=2, column=2, padx=(PAD, 0))
+        machines = ttk.Frame(body)
+        machines.grid(row=3, column=1, columnspan=2, sticky="w", pady=3)
+        for machine in settings.MACHINES:
+            ttk.Radiobutton(machines, text=machine, value=machine, variable=self.machine
+                            ).pack(side="left", padx=(0, 2 * PAD))
+        self.note = wrapping(body, text=_(
+            "The start folder is the one with geoultra64.crt, for example /USB0/GEOULTRA. Find "
+            "looks for it on the Ultimate's sticks and SD card."))
+        self.note.grid(row=4, columnspan=3, sticky="ew", pady=PAD)
+        buttons = ttk.Frame(body)
+        buttons.grid(row=5, columnspan=3, sticky="e")
+        self.ok_button = ttk.Button(buttons, text=_("OK"), command=self.ok)
+        self.ok_button.pack(side="left", padx=(0, PAD))
+        ttk.Button(buttons, text=_("Cancel"), command=self.close).pack(side="left")
+        self.bind("<Return>", lambda e: self.ok())
+        self.ready(name)
+
+    def problem(self, error):
+        self.note["text"] = str(error)
+
+    def find(self):
+        if self.app.job:
+            return
+        try:
+            address = ultimate.clean_address(self.address.get())
+        except CompanionError as e:
+            self.problem(e)
+            return
+
+        def work(job):
+            def step(_folder):
+                if job.cancelled():
+                    raise Cancelled(_("Stopped."))
+            with self.app.stick(address) as stick:
+                return ultimate.find_start_folders(stick, step)
+
+        def done(found):
+            if not self.alive():
+                return
+            self.set_busy(False)
+            self.folders["values"] = found
+            if found:
+                self.folder.set(found[0])
+                self.problem(ngettext("{n} folder with geoultra64.crt found.",
+                                      "{n} folders with geoultra64.crt found; choose one in the "
+                                      "list.", len(found)).format(n=len(found)))
+            else:
+                self.problem(_("No geoultra64.crt found on this Ultimate."))
+
+        def failed(error):
+            if self.alive():
+                self.set_busy(False)
+                self.problem(error)
+        self.problem(_("Looking for geoultra64.crt..."))
+        self.set_busy(True)
+        self.app.run_job(work, done, address, failed)
+
+    def set_busy(self, busy):
+        for button in (self.find_button, self.ok_button):
+            button.state(["disabled" if busy else "!disabled"])
+
+    def ok(self):
+        if self.app.job:
+            return
+        try:
+            address = ultimate.clean_address(self.address.get())
+            folder = ultimate.clean_folder(self.folder.get())
+        except CompanionError as e:
+            self.problem(e)
+            return
+        for i, u in enumerate(self.app.settings.ultimates):
+            if i != self.index and (u["address"], u["folder"].lower()) == (address, folder.lower()):
+                self.problem(_("This folder on this Ultimate is in the list already ({name}).")
+                             .format(name=u["name"]))
+                return
+        entry = {"name": " ".join(self.name.get().split())[:40] or address, "address": address,
+                 "folder": folder, "machine": self.machine.get(),
+                 "installed": self.entry["installed"]}
+        self.destroy()
+        self.app.keep(self.index, entry)
+
+
+class SearchBox(Box):
+    """The Ultimates in the PC's network."""
+
+    def __init__(self, app, addresses=None):
+        super().__init__(app, _("Search for Ultimates"))
+        self.addresses = ultimate.own_addresses() if addresses is None else addresses
+        self.found = []
+        body = self.body
+        body.columnconfigure(0, weight=1)
+        body.rowconfigure(1, weight=1)
+        nets = ", ".join(sorted({a.rpartition(".")[0] + ".x" for a in self.addresses}))
+        self.note = wrapping(body, text=_(
+            "Asks every address of this PC's local network ({networks}) whether it is an Ultimate. "
+            "The search sends nothing outside this network.").format(networks=nets)
+            if nets else _("This PC has no address in a local network. Add the Ultimate by its "
+                           "address instead."))
+        self.note.grid(row=0, columnspan=2, sticky="ew", pady=(0, PAD))
+        self.list = tk.Listbox(body, height=6, width=64, exportselection=False)
+        self.list.grid(row=1, columnspan=2, sticky="nsew")
+        self.list.bind("<<ListboxSelect>>", lambda e: self.refresh())
+        self.list.bind("<Double-1>", lambda e: self.take())
+        self.bar = ttk.Progressbar(body, maximum=1000)
+        self.bar.grid(row=2, columnspan=2, sticky="ew", pady=PAD)
+        buttons = ttk.Frame(body)
+        buttons.grid(row=3, columnspan=2, sticky="e")
+        self.search_button = ttk.Button(buttons, text=_("Search"), command=self.search)
+        self.add_button = ttk.Button(buttons, text=_("Add..."), command=self.take)
+        close = ttk.Button(buttons, text=_("Close"), command=self.close)
+        for button in (self.search_button, self.add_button, close):
+            button.pack(side="left", padx=(PAD, 0))
+        self.refresh()
+        self.ready(self.search_button)
+
+    def refresh(self):
+        busy = self.app.job is not None
+        self.search_button.state(["!disabled" if self.addresses and not busy else "disabled"])
+        self.add_button.state(["!disabled" if self.list.curselection() and not busy
+                               else "disabled"])
+
+    def search(self, look=None):
+        hosts = ultimate.neighbours(self.addresses)
+
+        def progress(done, total):
+            if self.alive():
+                self.bar["value"] = 1000 * done // total
+
+        def done(found):
+            if not self.alive():
+                return
+            self.found = found
+            self.list.delete(0, "end")
+            for host, info in found:
+                self.list.insert("end", "%s   %s   %s" % (host, info.model, info.hostname))
+            self.note["text"] = (ngettext("{n} Ultimate found.", "{n} Ultimates found.",
+                                          len(found)).format(n=len(found)) if found else
+                                 _("No Ultimate found. Is it switched on and connected to the same "
+                                   "network? Its web service must be on; otherwise add it by its "
+                                   "address."))
+            if found:
+                self.list.selection_set(0)
+            self.refresh()
+
+        def failed(error):
+            if self.alive():
+                self.note["text"] = str(error)
+                self.refresh()
+        self.app.run_job(
+            lambda job: ultimate.search(hosts, job.progress, job.cancelled,
+                                        look or ultimate.probe),
+            done, failed=failed, progress=progress)
+        self.refresh()
+
+    def take(self):
+        chosen = self.list.curselection()
+        if chosen and not self.app.job:
+            host, info = self.found[chosen[0]]
+            self.destroy()
+            self.app.add(host, info.hostname or info.product)
+
+
+def self_test():
+    """Is everything a standalone program needs in it? An error ends it
+    with a code other than 0."""
+    import tempfile
+    with tempfile.TemporaryDirectory() as folder:
+        os.environ["GEOULTRA_COMPANION_SETTINGS"] = os.path.join(folder, "settings.json")
+        app = App()
+        app.language.set("de")
+        app.change_language()
+        app.update()
+        if app.start_button["text"] == "Upgrade...":
+            sys.exit("the German texts are missing")
+        app.destroy()
+    github.newest(True)                 # (raises when the certificates are missing)
+
+
+def main():
+    if sys.platform == "win32":
+        try:                            # sharp text on screens with scaling
+            import ctypes
+            ctypes.windll.shcore.SetProcessDpiAwareness(1)
+        except (AttributeError, OSError):
+            pass
+    App().mainloop()
