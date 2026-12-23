@@ -44,9 +44,9 @@ PANE_DIV        = 159           ; two panes: the line between them
         .import CopyOther, MoveOther
         .import SortList
         .import topY, titleEnd
-        .export ProgressBlock, progN, progTotal, Words, Dec16, stBuf, progLen, StatusShow
-        .export OfWord, ColonWord
-        .exportzp PROG_NAME_END
+        .export ProgressBlock, progN, progTotal, Phrase, Phrase0, TextAt, num1, num2, Dec16, stBuf, progLen, StatusShow
+        .import TextNo, textBuf
+        .include "texts.inc"
         .import Busy, Idle, IdleKeep
         .import text            ; (side.s's INI text, PathPress's path: not
                                 ; in use while a folder is entered)
@@ -56,9 +56,10 @@ cutPath = text
 LIST_RIGHT      = STRIP_LEFT - 3
 STATUS_Y        = 192
 FREE_PRE_MAX    = 5             ; "USB0" and ":"
-PROG_NAME_END   = 34            ; the progress line: the name cut here
-ST_BUF_LEN      = PROG_NAME_END + 2 + 5 + 7 + 1 ; stBuf: the progress
-                                ; line's name, ", 65535 blocks" and the zero
+PHRASE_NAME     = 20            ; Phrase: a name's characters, at most
+TASK_GAP        = 3             ; spaces after "2 tasks"
+ST_BUF_LEN      = 80            ; stBuf: a status line in any language, its
+                                ; zero (Phrase stops there)
 R_LEN           = 32            ; r0-r15
 RAM_ALL         = $30
 COL_NAME_END    = 202           ; names are clipped here
@@ -229,14 +230,12 @@ ReadList:
         bne @entry              ; shows nothing; the file boxes' wording,
         lda tStatus             ; kernal dialog.s); the status line
         bne @entry              ; switched off: not drawn
-        ldy #0
-        ldx #ReadingWord
-        jsr Words
         lda count
-        ldx count+1
-        jsr Dec16
-        lda #0
-        sta stBuf,y
+        sta num1
+        lda count+1
+        sta num1+1
+        lda #T_STAT_READING
+        jsr Phrase0
         jsr StatusShow          ; (r0-r4 and A, X, Y: set again above)
         jmp @entry
 @close: ldy handle
@@ -669,21 +668,15 @@ Header: lda viewMode
         bne @end
         lda #SORT_SIZE          ; (the sort's column in bold: a click on
         jsr HeadBold            ; it sorts, listin.s)
-        ldy #0
-        ldx #SizeWord
-        jsr Words
-        lda #0
-        sta stBuf,y
+        lda #T_COL_SIZE
+        jsr Phrase0
         jsr RightAtSize
         ldy pathY
         jsr ColText
         lda #SORT_DATE
         jsr HeadBold
-        ldy #0
-        ldx #DateWord
-        jsr Words
-        lda #0
-        sta stBuf,y
+        lda #T_COL_DATE
+        jsr Phrase0
         lda #COL_DATE
         sta textX
         ldy pathY
@@ -1421,39 +1414,29 @@ Status: lda tStatus
         sbc #1
         bcs :+
         dex
-:       ldy #EntryWord          ; (one: the singular)
+:       sta num1
+        stx num1+1
+        ldy #T_STAT_ENTRY
         cpx #0
         bne :+
         cmp #1
-        beq @one
-:       ldy #EntriesWord
-@one:   sty word
-        ldy #0
-        jsr Dec16
-        ldx word
-        jsr Words
-        jsr SelCount
-        cmp #0
-        bne :+
-        cpx #0
-        beq @left
-:       pha
-        txa
-        pha
-        ldx #CommaWord
+        beq @sel
+:       iny                     ; (not one: the plural)
+@sel:   jsr SelCount
+        sta num2
+        stx num2+1
+        ora num2+1
+        beq @text
+        iny                     ; (with ", 2 selected")
+        iny
         lda panes               ; (two panes: "2 selected" alone, half a
-        beq :+                  ; line has no room for both)
-        ldy #0
-        ldx #COMMA_SKIP
-:       jsr Words
-        pla
-        tax
-        pla
-        jsr Dec16
-        ldx #SelectedWord
-        jsr Words
-@left:  lda #0
-        sta stBuf,y
+        beq @text               ; line has no room for both)
+        lda num2
+        sta num1
+        stx num1+1
+        ldy #T_STAT_SEL
+@text:  tya
+        jsr Phrase0
         lda #4                  ; (two panes: in the pane's half)
         ldx panes
         beq :+
@@ -1469,34 +1452,21 @@ Status: lda tStatus
         tya
         bne @draw
         jmp @inv
-@free:  ldx #0
-@pre:   lda freePre,x
+@free:  lda freeVal
+        sta num1
+        lda freeVal+1
+        sta num1+1
+        lda #<freePre
+        ldx #>freePre
+        jsr TextAt
+        lda freeMB              ; KB or MB ('K', 'M'), " free" left out with
+        cmp #'M'                ; two panes
+        lda #T_STAT_KB
+        ldx panes
         beq :+
-        sta stBuf,y
-        iny
-        inx
-        bne @pre
-:       lda #' '
-        sta stBuf,y
-        iny
-        lda freeVal
-        ldx freeVal+1
-        jsr Dec16
-        lda #' '
-        sta stBuf,y
-        iny
-        lda freeMB
-        sta stBuf,y
-        iny
-        ldx #FreeWord
-        jsr Words               ; "B free" ("B" alone with two panes)
-        lda panes
-        beq @draw
-        dey
-        dey
-        dey
-        dey
-        dey
+        lda #T_STAT_KB_PANE
+:       adc #0                  ; (C: MB, the next number)
+        jsr Phrase
 @draw:  lda #0
         sta stBuf,y
         lda #<stBuf
@@ -1555,15 +1525,20 @@ TaskWords:
         ldy #0
         cpx #0
         bne @end
-        ldx #TaskWord           ; "1 task", "2 tasks"
+        sta num1
+        stx num1+1
+        ldy #T_STAT_TASK        ; "1 task", "2 tasks"
         cmp #1
         beq :+
-        ldx #TasksWord
-:       stx word
-        ldx #0
-        jsr Dec16
-        ldx word
-        jsr Words
+        iny
+:       tya
+        jsr Phrase0
+        ldx #TASK_GAP           ; the gap to the free space
+        lda #' '
+:       sta stBuf,y
+        iny
+        dex
+        bne :-
         dec taskOn
 @end:   rts
 
@@ -1623,16 +1598,13 @@ ProgressBlock:
         pha
         lda #RAM_ALL            ; (the system font lies under I/O)
         sta CPU_PORT
-        ldy progLen
-        ldx #CommaWord
-        jsr Words
         lda r4L
-        ldx r4H
-        jsr Dec16
-        ldx #BlocksWord
-        jsr Words
-        lda #0
-        sta stBuf,y
+        sta num1
+        lda r4H
+        sta num1+1
+        ldy progLen
+        lda #T_PROG_BLOCKS
+        jsr Phrase
         jsr StatusShow
         jsr Stopped             ; (C set: RUN/STOP held)
         pla
@@ -1733,14 +1705,75 @@ FullSpan:
         sta r4H
         rts
 
-; Words: the zero-ended text at StatusWords + X to stBuf + Y (Y on).
-Words:  lda StatusWords,x
+; Phrase0: Phrase from stBuf's start.
+Phrase0:
+        ldy #0
+; Phrase: text A (T_*, below 256; lang/texts.txt) into stBuf from Y on,
+; zero-ended, Y at its zero: %1 and %2 in it become num1 and num2 in
+; decimal, %3 the text at textAt (up to PHRASE_NAME characters). A whole
+; sentence, so that a language can put its parts in its own order. What
+; does not fit in stBuf is left out. Destroys A, X, r0, r2L, textBuf.
+Phrase: sty phAt
+        ldx #0
+        jsr TextNo              ; (errors.s Text: to textBuf)
+        ldy phAt
+        ldx #0
+@char:  lda textBuf,x
         beq @end
+        inx
+        cmp #'%'
+        beq @part
+        jsr @put
+        bne @char
+@part:  lda textBuf,x           ; '1', '2' or '3'
+        inx
+        stx phAt
+        cmp #'2'
+        beq @two
+        bcs @name
+        lda num1
+        ldx num1+1
+        bcc @num
+@two:   lda num2
+        ldx num2+1
+@num:   cpy #ST_BUF_LEN - 6
+        bcs @next
+        jsr Dec16
+        jmp @next
+@name:  lda textAt
+        sta r0L
+        lda textAt+1
+        sta r0H
+        ldx #PHRASE_NAME
+@copy:  sty tmp                 ; (r0's own index: PHRASE_NAME - X)
+        txa
+        eor #$FF
+        sec
+        adc #PHRASE_NAME
+        tay
+        lda (r0),y
+        ldy tmp
+        cmp #0
+        beq @next
+        jsr @put
+        dex
+        bne @copy
+@next:  ldx phAt
+        bne @char
+@end:   lda #0
+        sta stBuf,y
+        rts
+@put:   cpy #ST_BUF_LEN - 1     ; (A to stBuf; Z clear)
+        bcs :+
         sta stBuf,y
         iny
-        inx
-        bne Words
-@end:   rts
+:       cpy #0
+        rts
+
+; TextAt: textAt (Phrase's %3) = A/X.
+TextAt: sta textAt
+        stx textAt+1
+        rts
 
 ; SelCount: A/X = the selected entries (the bits set in sel). Keeps Y.
 SelCount:
@@ -1873,34 +1906,6 @@ FreeRead:
 
 PowLo:  .byte <10000, <1000, <100, <10
 PowHi:  .byte >10000, >1000, >100, >10
-StatusWords:                    ; (sentence case: the user, 2026-11-11)
-ReadingWord = * - StatusWords
-        .byte "reading... ", 0
-EntryWord = * - StatusWords
-        .byte " entry", 0
-EntriesWord = * - StatusWords
-        .byte " entries", 0
-CommaWord = * - StatusWords
-        .byte ", ", 0
-COMMA_SKIP = CommaWord + 2      ; (its zero: an empty text, Status)
-SelectedWord = * - StatusWords
-        .byte " selected", 0
-TaskWord = * - StatusWords
-        .byte " task   ", 0
-TasksWord = * - StatusWords
-        .byte " tasks   ", 0
-FreeWord = * - StatusWords
-        .byte "B free", 0
-OfWord = * - StatusWords
-        .byte " of ", 0
-ColonWord = * - StatusWords
-        .byte ": ", 0
-BlocksWord = * - StatusWords
-        .byte " blocks", 0
-SizeWord = * - StatusWords
-        .byte "Size", 0
-DateWord = * - StatusWords
-        .byte "Date", 0
 RootTitle:      .byte "GeoUltra", 0
 
 ; --- The selection -----------------------------------------------------
@@ -2311,7 +2316,10 @@ mulH:           .byte 0
 textX:          .byte 0         ; Text's x
 textClip:       .word LIST_RIGHT ; and its right edge
 unit:           .byte 'K'       ; SizeKB
-word:           .byte 0         ; Status: the entries' word
+num1:           .word 0         ; Phrase: its numbers
+num2:           .word 0
+textAt:         .word entryName ; and its name (TextAt)
+phAt:           .byte 0
 progN:          .word 0         ; ProgressStart: the item,
 progTotal:      .word 0         ; of so many
 progLen:        .byte 0         ; its text's length

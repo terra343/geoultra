@@ -12,7 +12,7 @@
         .include "geos.inc"
         .include "desktop.inc"
         .include "texts.inc"
-        .import Text, TextR0
+        .import Text, TextR0, textBuf
 
         .import Boot
         .import MRemove, HomeNote
@@ -378,8 +378,7 @@ Sidebar:
         sta sideY
         lda #0
         sta sideCount
-        lda #<DrivesText
-        ldx #>DrivesText
+        lda #T_SIDE_DRIVES
         jsr SideHeading
         lda curDrive            ; (DiskName opens each drive)
         sta homeDrive
@@ -500,8 +499,7 @@ Ultimate:
         bne @line
         inc any
         jsr SideGap
-        lda #<UltText
-        ldx #>UltText
+        lda #T_SIDE_ULTIMATE
         jsr SideHeading
 @line:  lda #<dname
         sta itemText
@@ -610,13 +608,12 @@ SideGap:
         sta sideY
         rts
 
-; SideHeading: the heading text at A/X (plain, no style codes) on the
+; SideHeading: the heading, text A (T_SIDE_*; plain, no style codes) on the
 ; next cell row, in the theme's heading style: inverted (a box around
 ; the text), band (the sidebar's width), underlined, plain (bold). C
 ; set when there is no room left.
 SideHeading:
         sta hText
-        stx hText+1
         lda sideY               ; on a cell row
         clc
         adc #7
@@ -629,7 +626,10 @@ SideHeading:
         beq :+
         sec
         rts
-:       lda tHead
+:       lda hText
+        ldx #0
+        jsr Text                ; (errors.s: to textBuf)
+        lda tHead
         cmp #ST_PLAIN
         beq @text               ; (plain: no colours of its own)
         lda #0                  ; the heading colours on its cells
@@ -667,8 +667,8 @@ SideHeading:
         sec
         sbc #3
         sta clip
-        lda hText
-        ldx hText+1
+        lda #<textBuf
+        ldx #>textBuf
         jsr SideText
         lda #0
         sta currentMode
@@ -689,9 +689,9 @@ SideHeading:
         bne @band
         lda #2                  ; inverted: x 2 to the text's end + 6
         sta r3L
-        lda hText
+        lda #<textBuf
         sta r0L
-        lda hText+1
+        lda #>textBuf
         sta r0H
         jsr TextWidth
         lda r2L
@@ -1256,8 +1256,6 @@ DaHi:   .repeat DA_MAX, i
         .byte >(daNames + i * DA_NAME_LEN)
         .endrepeat
 
-DrivesText:     .byte "Drives", 0     ; (sentence case: the user, 2026-11-11)
-UltText:        .byte "Ultimate", 0
 rootPath:       .byte "/", 0
 ELetter:        .byte "E", 0
 SystemText:     .byte "System", 0
@@ -1522,7 +1520,7 @@ openCode:       .byte 0         ; the drive or root the list is in
 code:           .byte 0
 tx:             .byte 0         ; SideText's x
 clip:           .byte 0         ; and right edge
-hText:          .word 0
+hText:          .byte 0         ; its text's number
 itemText:       .word 0         ; SideItem's line
 itemName:       .word 0
 itemIcon:       .byte 0

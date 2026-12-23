@@ -20,8 +20,8 @@
         .include "desktop.inc"
 
         .import FileEngine, Error, Dialog, ProgressBlock
-        .import Words, Dec16, stBuf, progLen, StatusShow, OfWord, ColonWord
-        .importzp PROG_NAME_END
+        .import Phrase0, TextAt, num1, num2, progLen, StatusShow
+        .include "texts.inc"
         .import deskPrefs
         .import progN, progTotal, entryName, entryInfo, path, text
         .import EscCh, EntryR0
@@ -55,50 +55,29 @@ qLine:          .res 2          ; Ask3's question (DBVARSTR)
 ; 14: name" when progTotal is 0; the name in entryName), its length kept
 ; for ProgressBlock.
 ProgressStart:
-        tax
-        ldy VerbAt,x
-        ldx #0
-@verb:  lda Verbs,y
-        beq :+
-        sta stBuf,x
-        inx
-        iny
-        bne @verb
-:       txa
         tay
         lda progN
-        ldx progN+1
-        jsr Dec16
-        lda progTotal           ; (a total not known: "Copying 14: name")
-        ora progTotal+1
-        beq :+
-        ldx #<OfWord
-        jsr Words
+        sta num1
+        lda progN+1
+        sta num1+1
         lda progTotal
+        sta num2
         ldx progTotal+1
-        jsr Dec16
-:       ldx #<ColonWord
-        jsr Words
-        ldx #0
-@name:  lda entryName,x
-        beq :+
-        sta stBuf,y
+        stx num2+1
+        ora progTotal+1
+        beq :+                  ; (a total not known)
+        iny                     ; (the three with "of %2")
         iny
-        inx
-        cpy #PROG_NAME_END
-        bcc @name
-:       sty progLen
-        lda #0
-        sta stBuf,y
+        iny
+:       lda #<entryName
+        ldx #>entryName
+        jsr TextAt
+        tya
+        clc
+        adc #T_PROG_COPY
+        jsr Phrase0
+        sty progLen
         jmp StatusShow
-
-Verbs:          .byte "Copying ", 0
-VERB_MOVE = * - Verbs
-                .byte "Moving ", 0
-VERB_DELETE = * - Verbs
-                .byte "Deleting ", 0
-VerbAt:         .byte 0, VERB_MOVE, VERB_DELETE
-
 
 ; TreeStart: a new paste or delete: no "Yes to all" given yet, no file
 ; counted.

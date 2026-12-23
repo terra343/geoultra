@@ -120,6 +120,36 @@ def test(lang):
                 bar.append(title)
         check("%s: the titles as drawn here, the bar's frame right of them" % lang,
               (bar, [dot(edge, y) for y in range(14)]), ([], [1] * 14))
+        def says(name, *parts):                         # text NAME with its %1, %2, %3
+            text = words[next(n for n, t, _, _, _ in texts if t == name)]
+            for i, part in enumerate(parts):
+                text = text.replace(b"%%%d" % (i + 1), str(part).encode())
+            return text
+
+        def shown(text, x0, x1, y0, y1):
+            """The text (plain or bold, also inverted) somewhere in the area."""
+            dot = screen()
+            rows = [int("".join(str(dot(x, y)) for x in range(320)), 2) for y in range(y0, y1)]
+            for style in (b"", bytes([24])):
+                cols = drawn(style + text)
+                n, full = len(cols), (1 << len(cols)) - 1
+                glyphs = [int("".join(str(c[r]) for c in cols), 2) for r in range(1, 8)]
+                for flip in (0, full):
+                    for y in range(len(rows) - 6):
+                        if any(all((rows[y + r] >> (320 - x - n) & full) == glyphs[r] ^ flip for r in range(7))
+                               for x in range(x0, x1 - n + 1)):
+                            return True
+            return False
+
+        for name in ("SIDE_DRIVES",):
+            check("%s: the side panel's heading %s" % (lang, says(name)), shown(says(name), 0, 80, 16, 190), True)
+        n = v.mem_get(k["count"], k["count"])[0] - (v.mem_get(k["path"] + 1, k["path"] + 1)[0] != 0)
+        for name, parts in (("STAT_ENTRY" if n == 1 else "STAT_ENTRIES", (n,)), ("STAT_TASK", (1,))):
+            check("%s: the status line: %s" % (lang, says(name, *parts)), shown(says(name, *parts), 0, 320, 191, 200), True)
+        g.keys([0x80 | ord("a")], settle=2)
+        name = "STAT_ENTRY_SEL" if n == 1 else "STAT_ENTRIES_SEL"
+        check("%s: all selected: %s" % (lang, says(name, n, n)), shown(says(name, n, n), 0, 320, 191, 200), True)
+        g.png("menu-%s-status" % lang)
         for m, at in zip(MENUS, want):
             g.click(at + 8, 6)
             g.png("menu-%s-%s" % (lang, m))

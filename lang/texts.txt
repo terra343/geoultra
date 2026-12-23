@@ -84,3 +84,39 @@
 70  CLIP_SHOW       -   "show" ; clipboard menu
 71  CLIP_SAVE       -   "save as file" ; clipboard menu
 72  CLIP_CLEAR      -   "clear" ; clipboard menu
+
+# The desktop's side panel: its headings (the panel is 80 or 64 pixels wide).
+80  SIDE_DRIVES      52  "Drives" ; side panel: heading
+81  SIDE_ULTIMATE    52  "Ultimate" ; side panel: heading; the product's name
+82  SIDE_FAV         52  "Favourites" ; side panel: heading; with SIDE_RECENT in a row (side.s)
+83  SIDE_RECENT      52  "Recent" ; side panel: heading; the last documents opened
+
+# The desktop's status line (320 pixels, half of it with two panes) and the
+# detailed list's columns. %1, %2: numbers, %3: a name; a text may have them in
+# any order. The four from STAT_ENTRY on and those from STAT_KB on: numbers in
+# a row (list.s Status).
+84  STAT_ENTRY       75  "%1 entry" ; status line; %1 is 1
+85  STAT_ENTRIES     75  "%1 entries" ; status line; %1 is not 1
+86  STAT_ENTRY_SEL   145 "%1 entry, %2 selected" ; status line; %1 is 1
+87  STAT_ENTRIES_SEL 145 "%1 entries, %2 selected" ; status line
+88  STAT_SEL         75  "%1 selected" ; status line with two panes
+89  STAT_TASK        40  "%1 task" ; status line; %1 is 1; a task: a program open beside others
+90  STAT_TASKS       40  "%1 tasks" ; status line; %1 is not 1
+91  STAT_KB          80  "%3 %1 KB free" ; status line; %3 a drive: "B:"
+92  STAT_MB          80  "%3 %1 MB free" ; status line; %3 a drive: "USB0:"
+93  STAT_KB_PANE     58  "%3 %1 KB" ; status line with two panes
+94  STAT_MB_PANE     58  "%3 %1 MB" ; status line with two panes
+95  STAT_READING     120 "reading... %1" ; status line: a long folder; %1 the entries so far
+96  STAT_SORTING     120 "sorting..." ; status line: a long folder
+97  COL_SIZE         40  "Size" ; detailed list: the column's heading
+98  COL_DATE         50  "Date" ; detailed list: the column's heading
+
+# The status line while files are copied, moved or deleted: %1 of %2 files,
+# %3 the name now at work (cut when long). The six: numbers in a row (tree.s).
+99  PROG_COPY        120 "Copying %1: %3" ; status line; how many there are is not known
+100 PROG_MOVE        120 "Moving %1: %3" ; status line
+101 PROG_DELETE      120 "Deleting %1: %3" ; status line
+102 PROG_COPY_OF     120 "Copying %1 of %2: %3" ; status line
+103 PROG_MOVE_OF     120 "Moving %1 of %2: %3" ; status line
+104 PROG_DELETE_OF   120 "Deleting %1 of %2: %3" ; status line
+105 PROG_BLOCKS      60  ", %1 blocks" ; status line, after one of the six above: the blocks of the file done so far

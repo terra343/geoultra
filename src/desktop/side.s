@@ -18,6 +18,8 @@
         .include "geos.inc"
         .include "desktop.inc"
 
+        .include "texts.inc"
+        .assert L_FAV = 0 && L_REC = 1, error, "SideLists: the headings' numbers"
         .import FileEngine, SideRedraw, SideHeading, SideItem, SideGap, SideArrows
         .import itemText, itemName, itemIcon, itemEject
         .import ThemeFiles, ThemeUse, viewMode
@@ -321,11 +323,9 @@ List:   jsr Setup
         beq @end
         jsr SideGap
         ldx which
-        lda HeadLo,x
-        pha
-        lda HeadHi,x
-        tax
-        pla
+        txa                     ; (L_FAV, L_REC: 0, 1)
+        clc
+        adc #T_SIDE_FAV
         jsr SideHeading
         bcs @end                ; (no room)
         lda #0
@@ -546,13 +546,9 @@ SectLo:         .byte <FavSect, <RecSect, <DeskSect
 SectHi:         .byte >FavSect, >RecSect, >DeskSect
 ItemIcons:      .byte IC_FOLDER, IC_DOC
 DeskSect:       .byte "[desktop]", 0
-HeadLo:         .byte <FavHead, <RecHead
-HeadHi:         .byte >FavHead, >RecHead
 Codes:          .byte CODE_FAV, CODE_REC
 FavSect:        .byte "[favourites]", 0
 RecSect:        .byte "[recent]", 0
-FavHead:        .byte "Favourites", 0
-RecHead:        .byte "Recent", 0
 MountQ:         .byte BOLDON, "Not mounted. Mount it?", PLAINTEXT, 0
 RemoveText:     .byte BOLDON, "Remove from favourites?", PLAINTEXT, 0
 

@@ -17,7 +17,8 @@
         .include "desktop.inc"
 
         .import count, Fetch, Place, entryInfo, entryName, text, IsDotDot, sortMode, path
-        .import stBuf, StatusShow, tStatus
+        .import Phrase0, StatusShow, tStatus
+        .include "texts.inc"
         .export Ov_SortList
 Ov_SortList = SortList
 
@@ -71,16 +72,11 @@ Sorting:
         bcc @end
 :       lda tStatus
         bne @end
-        ldx #SORTING_LEN
-@copy:  lda SortingText,x
-        sta stBuf,x
-        dex
-        bpl @copy
+        lda #T_STAT_SORTING
+        jsr Phrase0
         jmp StatusShow
 @end:   rts
 
-SortingText:    .byte "sorting...", 0
-SORTING_LEN     = * - SortingText - 1
 SORTING_FROM    = 64            ; (fewer: sorted in a moment)
 
 ; Keys: a key per entry in text, ptrs[i] = its address.

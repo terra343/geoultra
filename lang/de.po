@@ -351,3 +351,133 @@ msgstr "als Datei speichern"
 msgctxt "CLIP_CLEAR"
 msgid "clear"
 msgstr "leeren"
+
+#. side panel: heading
+msgctxt "SIDE_DRIVES"
+msgid "Drives"
+msgstr "Laufwerke"
+
+#. side panel: heading; the product's name
+msgctxt "SIDE_ULTIMATE"
+msgid "Ultimate"
+msgstr "Ultimate"
+
+#. side panel: heading; with SIDE_RECENT in a row (side.s)
+msgctxt "SIDE_FAV"
+msgid "Favourites"
+msgstr "Favoriten"
+
+#. side panel: heading; the last documents opened
+msgctxt "SIDE_RECENT"
+msgid "Recent"
+msgstr "Zuletzt"
+
+#. status line; %1 is 1
+msgctxt "STAT_ENTRY"
+msgid "%1 entry"
+msgstr "%1 Eintrag"
+
+#. status line; %1 is not 1
+msgctxt "STAT_ENTRIES"
+msgid "%1 entries"
+msgstr "%1 Einträge"
+
+#. status line; %1 is 1
+msgctxt "STAT_ENTRY_SEL"
+msgid "%1 entry, %2 selected"
+msgstr "%1 Eintrag, %2 ausgewählt"
+
+#. status line
+msgctxt "STAT_ENTRIES_SEL"
+msgid "%1 entries, %2 selected"
+msgstr "%1 Einträge, %2 ausgewählt"
+
+#. status line with two panes
+msgctxt "STAT_SEL"
+msgid "%1 selected"
+msgstr "%1 ausgewählt"
+
+#. status line; %1 is 1; a task: a program open beside others
+msgctxt "STAT_TASK"
+msgid "%1 task"
+msgstr "%1 Task"
+
+#. status line; %1 is not 1
+msgctxt "STAT_TASKS"
+msgid "%1 tasks"
+msgstr "%1 Tasks"
+
+#. status line; %3 a drive: "B:"
+msgctxt "STAT_KB"
+msgid "%3 %1 KB free"
+msgstr "%3 %1 KB frei"
+
+#. status line; %3 a drive: "USB0:"
+msgctxt "STAT_MB"
+msgid "%3 %1 MB free"
+msgstr "%3 %1 MB frei"
+
+#. status line with two panes
+msgctxt "STAT_KB_PANE"
+msgid "%3 %1 KB"
+msgstr "%3 %1 KB"
+
+#. status line with two panes
+msgctxt "STAT_MB_PANE"
+msgid "%3 %1 MB"
+msgstr "%3 %1 MB"
+
+#. status line: a long folder; %1 the entries so far
+msgctxt "STAT_READING"
+msgid "reading... %1"
+msgstr "lesen... %1"
+
+#. status line: a long folder
+msgctxt "STAT_SORTING"
+msgid "sorting..."
+msgstr "sortieren..."
+
+#. detailed list: the column's heading
+msgctxt "COL_SIZE"
+msgid "Size"
+msgstr "Größe"
+
+#. detailed list: the column's heading
+msgctxt "COL_DATE"
+msgid "Date"
+msgstr "Datum"
+
+#. status line; how many there are is not known
+msgctxt "PROG_COPY"
+msgid "Copying %1: %3"
+msgstr "Kopieren %1: %3"
+
+#. status line
+msgctxt "PROG_MOVE"
+msgid "Moving %1: %3"
+msgstr "Verschieben %1: %3"
+
+#. status line
+msgctxt "PROG_DELETE"
+msgid "Deleting %1: %3"
+msgstr "Löschen %1: %3"
+
+#. status line
+msgctxt "PROG_COPY_OF"
+msgid "Copying %1 of %2: %3"
+msgstr "Kopieren %1 von %2: %3"
+
+#. status line
+msgctxt "PROG_MOVE_OF"
+msgid "Moving %1 of %2: %3"
+msgstr "Verschieben %1 von %2: %3"
+
+#. status line
+msgctxt "PROG_DELETE_OF"
+msgid "Deleting %1 of %2: %3"
+msgstr "Löschen %1 von %2: %3"
+
+#. status line, after one of the six above: the blocks of the file done so far
+msgctxt "PROG_BLOCKS"
+msgid ", %1 blocks"
+msgstr ", %1 Blöcke"
