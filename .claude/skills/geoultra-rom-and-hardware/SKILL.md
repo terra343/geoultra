@@ -49,6 +49,17 @@ description: GeoUltra's known cartridge, ROM and Ultimate-hardware pitfalls - Me
   (the desktop's clicks failed once, sweep 2026-11-06 (2)).
 - Check: grep `sei`/`php` and `sta $01` in the changed files; follow each error exit.
 
+## A reset does not reset the VIC-II (C128 cartridge start)
+- Symptom: the cartridge starts from the menu, hangs after power-on
+  (BASIC ran first until the Ultimate was ready); `$D019/$D01A` = F1.
+- Cause: a raster interrupt left on, and the C128's JSRFAR calls the
+  autostart ROM with interrupts allowed; the handler only did `rti`.
+- Rule: a ROM's own IRQ vector switches the source off or restarts the
+  set-up; never a bare `rti`. Set every chip, assume nothing is off.
+- Check: `late_start` in tests/smoke/c128.py; REST `machine:reboot` with
+  the cartridge set gives the same state as a power-on.
+- Source: boot128.s, 2026-12-23.
+
 ## Time in jiffies, not cycles; 1 MHz
 - Symptom: works on the U64, fails on a U2+ at 1 MHz or in a long step.
 - Cases: double click at 1 MHz (#7, fadfcc5); a click redrew the whole list (#12);

@@ -114,9 +114,15 @@ Cold:   sei
         jmp Program
 
 ; Interrupts while the cartridge is at $C000-$FFFF take their vectors from
-; it: none is enabled, RESTORE's NMI goes back at once.
-CartInt:
+; it. RESTORE's NMI goes back at once. An IRQ can only be one that was
+; waiting when the KERNAL called us, and it comes before Cold's sei: at
+; power-on BASIC runs until the Ultimate is ready and resets the C128,
+; which leaves the VIC-II's raster interrupt on, and JSRFAR calls with
+; interrupts allowed. Going back would let it in again for ever (the
+; C128's hang after power-on, 2026-12-23), so it goes to Cold, which
+; switches every source off. (A BRK comes here too: a fresh start.)
+CartNmi:
         rti
 
         .segment "VECTORS"
-        .word CartInt, Cold, CartInt    ; NMI, reset, IRQ and BRK
+        .word CartNmi, Cold, Cold       ; NMI, reset, IRQ and BRK

@@ -8,7 +8,8 @@ so build/boot128.bin (bank 0 of build/geoultra128.crt) runs as a plain
 columns, with and without an REU, PAL and NTSC, VDC versions 0 to 2: the
 text on both screens, read from their pixels with the character ROM; the
 result block at RESULTS; that the REU's contents are as before. First the
-.crt itself against the layout the firmware reads (c64_crt.cc).
+.crt itself against the layout the firmware reads (c64_crt.cc). Then the
+start after power-on, when BASIC ran before the Ultimate was ready.
 The bank register and the command interface's answer need the real C128:
 the checklist in C128.md.
 
@@ -183,6 +184,63 @@ def run(name, chars, columns, video, vdc, reu_kb, reu_text, options):
         os.remove(image)
 
 
+# What the KERNAL's reset does with a cartridge that appears after BASIC
+# ran (the user's C128, 2026-12-23): the VIC-II is not reset, so BASIC's
+# raster interrupt is on and waiting, and JSRFAR's RTI allows interrupts.
+LATE_AT = 0x0B00
+LATE_START = bytes([
+    0x78,                       # sei
+    0xA2, 0xFB, 0x9A,           # ldx #$FB, txs
+    0xA9, 0x00, 0x8D, 0x00, 0xFF,       # the KERNAL's configuration, I/O in
+    0xA9, 0x1B, 0x8D, 0x11, 0xD0,       # raster line 48 ...
+    0xA9, 0x30, 0x8D, 0x12, 0xD0,
+    0xA9, 0xFF, 0x8D, 0x19, 0xD0,
+    0xA9, 0x01, 0x8D, 0x1A, 0xD0,       # ... interrupts
+    0xAD, 0x19, 0xD0, 0x10, 0xFB,       # wait until it does
+    0xA9, 0x80, 0x48, 0xA9, 0x00, 0x48, # to $8000 ...
+    0xA9, 0x20, 0x48,                   # ... with interrupts allowed
+    0xA9, 0x2A, 0x8D, 0x00, 0xFF,       # the cartridge in (bank 8)
+    0x40])                      # rti
+
+
+def late_start():
+    """The cartridge called with a VIC-II interrupt waiting."""
+    print("--- after BASIC ran (power-on with the cartridge set)", flush=True)
+    log = open(os.path.join(OUT, "late.log"), "w")
+    vice = subprocess.Popen([localcfg.X128_HEADLESS, "-default", "+sound", "-sounddev", "dummy",
+                             "-warp", "-binarymonitor", "-binarymonitoraddress",
+                             "127.0.0.1:%d" % PORT, "-cartfrom", ROM, "-40col"],
+                            stdout=log, stderr=subprocess.STDOUT)
+
+    def ready(mon):
+        deadline = time.time() + TIMEOUT // 4
+        while time.time() < deadline:
+            got = mon.mem_get(RESULTS, RESULTS + 5, "ram")
+            if got == b"GU128" + bytes([CHECKS_ALL]):
+                return True
+            mon.resume()
+            time.sleep(0.2)
+        return False
+
+    try:
+        mon = vicemon.Vice(port=PORT)
+        check("the first start", ready(mon), True)
+        mon.mem_set(RESULTS, bytes(48), "ram")
+        mon.mem_set(LATE_AT, LATE_START, "ram")
+        mon.regs_set({"PC": LATE_AT})
+        mon.resume()
+        started = ready(mon)
+        check("started with an interrupt waiting", started, True)
+        if not started:
+            print("     PC $%04X" % mon.regs_get()["PC"])
+        mon.quit()
+        vice.wait(timeout=30)
+    finally:
+        if vice.poll() is None:
+            vice.kill()
+            vice.wait()
+
+
 def check_crt():
     """build/geoultra128.crt as the Ultimate's firmware reads it."""
     d = open(CRT, "rb").read()
@@ -212,6 +270,7 @@ def main():
     run("80col", chars, 80, "PAL", 0, 16384, "16 MB", ["-VDC16KB"])
     run("80col-ntsc", chars, 80, "NTSC", 1, 512, "512 KB", ["-ntsc", "-VDC16KB"])
     run("40col-noreu", chars, 40, "PAL", 2, 0, None, ["-VDC64KB"])
+    late_start()
     print("%s" % ("%d failed" % failed if failed else "all passed"))
     sys.exit(1 if failed else 0)
 
