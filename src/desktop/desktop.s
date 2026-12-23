@@ -85,7 +85,14 @@ Start:  jsr OvlInit             ; (ovl.s: the overlays into the REU, while
         jsr Derive              ; the default theme (theme.s's record starts
                                 ; as GeoUltra's), then SETTINGS.INI's
         jsr SideLoad            ; favourites, recent documents, the theme
-        jsr Draw
+        jsr DrawBar             ; (the menu at once: the notes below and a
+        lda #<mainMenu          ; slow folder show the bar without it else)
+        sta r0L
+        lda #>mainMenu
+        sta r0H
+        lda #0
+        jsr DoMenu
+        jsr DrawRest
         jsr HistAdd             ; (the first place in the history)
         jsr HomeNote            ; (home.s: no GEOULTRA folder found)
         jsr StartNote           ; (note.s: updated, a session set aside)
@@ -93,12 +100,7 @@ Start:  jsr OvlInit             ; (ovl.s: the overlays into the REU, while
         lda #$80                ; (theme.s ClockTick: CVT files dropped
         sta fontDue             ; into GEOULTRA/fonts installed, once the
                                 ; desktop is on the screen)
-        lda #<mainMenu
-        sta r0L
-        lda #>mainMenu
-        sta r0H
-        lda #0
-        jmp DoMenu
+        rts
 
 ; Press (otherPressVec): a press (not a release) in the list, else on a
 ; sidebar line (its drive's root; on a drive's eject icon its unmount).
@@ -322,12 +324,28 @@ GoDo:   .word HistBack-1, HistForward-1, Up-1, Root-1, Home-1, Fonts-1, Top-1, L
 FileEngine:
         jmp (feVec)
 
-; Draw, Redraw: the whole screen in the theme: its colours, the menu
-; bar's row white across with a line under it, the clock, the list read
-; again (first: the sidebar's arrow follows its path), the sidebar, the
-; list drawn.
-Redraw:
-Draw:   jsr PaintAll
+; Redraw: the whole screen in the theme, the menu too: DrawBar, the menu
+; as it was (ReDoMenu; Start: DoMenu), DrawRest.
+Redraw: jsr DrawBar
+        jsr ReDoMenu
+        ; (falls into DrawRest)
+
+; DrawRest: the clock, the toolbar, the list read again (first: the
+; sidebar's arrow follows its path), the sidebar, the list drawn.
+DrawRest:
+        jsr ClockDraw
+        jsr ToolDraw            ; (toolbar.s; nothing when it is off)
+        lda panes               ; two panes: panes.s
+        beq :+
+        jmp DrawPanes
+:       jsr ListRead
+        jsr Sidebar
+        jmp ListDraw
+
+; DrawBar: the screen cleared in the theme's colours, the line under the
+; menu bar's row.
+DrawBar:
+        jsr PaintAll
         lda #0
         jsr SetPattern
         lda #0
@@ -340,17 +358,7 @@ Draw:   jsr PaintAll
         sta r11L
         jsr FullSpan
         lda #$FF
-        jsr HorizontalLine
-        jsr ClockDraw
-        jsr ToolDraw            ; (toolbar.s; nothing when it is off)
-        lda panes               ; two panes: panes.s
-        beq :+
-        jmp DrawPanes
-:       jsr ListRead
-        jsr Sidebar
-        jmp ListDraw
-
-
+        jmp HorizontalLine
 
 ; Sidebar: its colours and its line (x sideW - 1), "DRIVES" with a line
 ; per drive (A-D that are there, then E, the system drive), the

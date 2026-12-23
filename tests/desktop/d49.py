@@ -9,6 +9,9 @@ updated", "from 0.9.0-build1234 to <this version>." and the HIBERNAT.OLD lines;
 both flags are cleared, so it shows once. The pointer: the hourglass set
 first, as ListRead's IdleKeep leaves it until SortNow at the start; the
 dialog shows the arrow (issue #63: OK was clicked with the hourglass).
+The menu bar is there before anything that waits (the user, 2026-12-23:
+missing behind this note): at the start when StartNote is reached, and
+after Redraw (Back) when the list is read.
 Screen: build/harness/gush/desktop-d49.png.
 Usage: tests/desktop/d49.py
 """
@@ -43,8 +46,39 @@ def main():
         time.sleep(s)
         v.ping()
 
+    def bar():
+        """The menu's words on the screen: pixels in rows 3-11, x 8-143."""
+        rows = [bytes(v.mem_get(0xA000 + (y >> 3) * 320 + 8 + (y & 7) + 8 * c,
+                                0xA000 + (y >> 3) * 320 + 8 + (y & 7) + 8 * c))[0]
+                for y in range(3, 12) for c in range(17)]
+        return sum(b != 0 for b in rows) > 40
+
+    def stopped():
+        v.ping()
+        return v.regs_get()["PC"]
+
+    regs_set = v.regs_set
+
+    def go(regs):                       # (runsys' last step: stop at StartNote)
+        v.checkpoint(k["StartNote"], temporary=True)
+        regs_set(regs)
+
     try:
-        check("the desktop started", g.runsys("GeoUltra Desktop", wait=6), None)
+        v.regs_set = go
+        g.runsys("GeoUltra Desktop", wait=6)
+        v.regs_set = regs_set
+        check("the start stops at its note, the menu bar drawn", (stopped() == k["StartNote"], bar()),
+              (True, True))
+        v.resume()
+        time.sleep(4)
+        v.ping()
+        check("the desktop started", v.mem_get(k["count"], k["count"])[0] > 0, True)
+        v.checkpoint(k["ListRead"], temporary=True)
+        call(k["Back"])
+        check("Back: the list read with the menu bar drawn", (stopped() == k["ListRead"], bar()),
+              (True, True))
+        v.resume()
+        time.sleep(3)
         v.ping()
         v.mem_set(k["verNew"], b"\x80")
         v.mem_set(k["oldVer"], OLD + b"\0")
