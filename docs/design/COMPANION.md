@@ -1,9 +1,11 @@
 # GeoUltra Companion: the PC side in one program (design)
 
-Status: design, decided 2026-12-18 (the user's idea: the upgrade tool, a PC
+Status: designed 2026-12-18 (the user's idea: the upgrade tool, a PC
 print receiver and a window over the PC tools combined in one program
-instead of separate scripts). Not built yet; the steps below are its
-order of work. Nothing here changes the C64 side.
+instead of separate scripts). **Step 1 (upgrade) is built, 2026-12-23**,
+with the window, the list of Ultimates and the settings ("As built"
+below), tested against fakes on Linux only; steps 2 and 3 are not
+started. Nothing here changes the C64 side.
 
 ## Why one program
 
@@ -106,3 +108,49 @@ their commands (TOOLS_MANUAL.md stays the reference):
   prints, tools).
 - **The C128 version** (docs/design/C128.md): the upgrade picks the
   cartridge by the Ultimate's machine.
+
+## As built: step 1 (2026-12-23)
+
+- **Files:** `tools/companion.py` starts it; `tools/companion/` holds the
+  parts (listed in its `__init__.py`), only `window.py` needs a display.
+  Manual: `docs/manuals/COMPANION_MANUAL.md`.
+- **The order of an upgrade** is in `upgrade.py`'s header: everything is
+  uploaded as `<name>.part`, read back and compared; then only renames,
+  `geoultra64.crt` last. The Ultimate's FTP server does not replace a
+  file by a rename, so between two renames there is no `geoultra64.crt`
+  for a moment, with both versions whole beside it; each rename step
+  looks at what is there, so a retry (four tries) or the next upgrade
+  finishes the work. The server answers "226" to an upload that broke off
+  as well: only the reading back counts.
+- **What it can write** is one list of names in `ultimate.py` (`_OWN`);
+  everything that writes, renames or deletes goes through that check.
+- **Is GeoUltra running?** Stricter than `tools/dev/geosup.py`: "GEOS
+  BOOT" in memory without the bitmap screen, and no answer, are both
+  "cannot tell", and the user is asked (geosup.py takes both as "no"):
+  the Ultimate's own menu may be open over a running GeoUltra. Not
+  checked on hardware what `$D011` reads then.
+- **Versions:** `SETTINGS.INI` only knows "0.9.3", not the beta, and only
+  after a start. The Companion keeps the version and SHA-256 of what it
+  installed in its own settings, so its backups are named exactly
+  (`geoultra64-0.9.4-beta5.crt`) when the file is still that one.
+- **Backups** are never written over: a taken name gets `-2`, `.crt` and
+  `.cfg` always the same (the Ultimate finds the `.cfg` by the name).
+- **PO files** are read by an own reader (`i18n.py`), not through msgfmt
+  and `gettext`: a corrected file counts at once.
+- **The search** covers the /24 networks of the PC's private addresses.
+- **Network password** (REST and FTP): asked for, kept until the end of
+  the program, never saved.
+- **The manuals** on request are the three PDFs; README.pdf, LICENSE and
+  READ_ME_FIRST.txt are not copied (common names, perhaps another
+  program's in the user's folder).
+- **Standalone programs:** `.github/workflows/companion.yml`, by hand
+  only, publishes nothing; not run yet. The PyInstaller step was tried on
+  Linux. They need certifi for GitHub's certificates.
+- **Tests:** `make test-companion` (fakes on localhost).
+
+Open:
+- A test with a real Ultimate, and on Windows and macOS.
+- A window icon; the AppImage has a plain square for now.
+- The C128 cartridge (type 1 subtype 2) is recognised in an archive and
+  refused; the list already has the machine of each Ultimate.
+- Going into `make regression`, and `lang/companion-de.po` into Weblate.

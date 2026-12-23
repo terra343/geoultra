@@ -497,7 +497,7 @@ release: build/geoultra64.crt build/geoultra64.cfg docs samples
 # The PDFs of the README and the user documents (pandoc with XeLaTeX;
 # ~/.claude/makefile_conventions.md); committed, so they ship in releases.
 DOCPDFS = README.pdf docs/manuals/GEOULTRA_MANUAL.pdf docs/manuals/GEOULTRA_REFERENCE.pdf \
-          docs/manuals/TOOLS_MANUAL.pdf
+          docs/manuals/TOOLS_MANUAL.pdf docs/manuals/COMPANION_MANUAL.pdf
 docs: doctoc $(DOCPDFS)
 
 # doctoc: the contents lists in the Markdown files (tools/dev/mdtoc.py: raw
