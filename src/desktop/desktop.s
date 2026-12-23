@@ -18,7 +18,7 @@
         .import MRemove, HomeNote
         .import About, GeosMenu, ThemeMenu, MHibernate, MReboot, MFresh, MBasic, Dialog
         .import PutWhole, FullSpan
-        .import ListRead, ListDraw, ListPress, ListKey, Drive, Open, Back
+        .import ListRead, ListDraw, ListPress, ListKey, Drive, Open, Back, StartR6
         .import OvlInit, clipCount
         .import Copy, Cut, Paste, Delete, Rename, NewFolder, path
         .import SideLoad, SideLists, SidePress, FavAdd, ThemeSave, ClockSave
@@ -1129,11 +1129,7 @@ RunDA:  sec                     ; (item A: the accessory A - GEOS_FIXED)
         sta r6L
         lda DaHi,x
         sta r6H
-        jsr Leave
-        lda #0
-        sta r0L
-        jsr GetFile
-        jmp Back                ; (open.s: Redraw and the menu bar)
+        jmp StartR6             ; (open.s: GetFile, then the desktop again)
 
 ; Theme (view > theme > a theme; A = the item, 0 the first): in use
 ; (themefile.s: its file over the built-in theme) with its view, saved

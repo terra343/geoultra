@@ -98,6 +98,20 @@ def main():
         check("FE_DELETE a folder refused", fe(FE_DELETE, s0="/b/SUB1")[0], IS_FOLDER)
         check("FE_DELETE /b/SUB1/HELLO", (fe(FE_DELETE, s0="/b/SUB1/HELLO")[0], stat("/b/SUB1/HELLO"),
                                           fe(FE_DF, s0="/b/SUB1")[2][1]), (0, (FILE_NOT_FOUND,), 276))
+        # A file without data (SaveFile of 0 bytes: the "foreground buff"
+        # files of issue #80): its header block free again, no error.
+        header = bytearray(256)
+        e_name = 0x4120
+        header[0:5] = bytes([e_name & 0xFF, e_name >> 8, 3, 21, 0xBF])
+        header[0x44:0x4B] = bytes([0x83, 13, 0, 0, 0x44, 0, 0x44])
+        v.mem_set(0x4000, bytes(header))
+        e.text(e_name, "EMPTY")
+        r = e.run(e.ldw(0x4000, 0x14) + [0xA9, 0, 0x85, 0x16] + e.jsr(e.t["SaveFile"])
+                  + [0x8E, RES & 0xFF, RES >> 8])
+        check("SaveFile of 0 bytes", (r[0], fe(FE_DF, s0="/b/SUB1")[2][1]), (0, 275))
+        check("FE_DELETE of it: its block free, no error (#80)",
+              (fe(FE_DELETE, s0="/b/SUB1/EMPTY")[0], stat("/b/SUB1/EMPTY"),
+               fe(FE_DF, s0="/b/SUB1")[2][1]), (0, (FILE_NOT_FOUND,), 276))
         check("FE_DELETE / refused", fe(FE_DELETE, s0="/")[0], BAD_PATH)
         check("FE_MOUNT without a UCI (VICE): no device", fe(17, s0="/c", s1="/usb0/x.d64")[0], 13)
         count = int(re.search(r"^FE_COUNT\s*=\s*(\d+)", open(os.path.join(ROOT, "src", "inc", "engine.inc")).read(),

@@ -5,6 +5,13 @@ The changes in each release, newest first. Each release's notes on
 detail, the upgrade steps and the known problems. What is planned is in
 [ROADMAP.md](ROADMAP.md).
 
+## Next release
+
+- Desk accessories that can save the screen themselves (calendar, Change
+  Printer) no longer leave an empty file "foreground buff" on the disk,
+  and deleting one that is there already gives no error any more
+  ([#80](https://github.com/xahmol/geoultra/issues/80)).
+
 ## 0.9.4 Beta 5 (2026-12-23)
 
 - On an Ultimate the start no longer stops halfway (since Beta 4): the

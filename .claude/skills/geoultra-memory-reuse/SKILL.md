@@ -144,3 +144,12 @@ mark it (an owner flag) before reuse.
   switch (taskcwd.s; the VIC, the palette and the BAM likewise).
 - Check: tests/desktop/d23.py asks the engine (FE_PWD), not the screen.
 - Source: #99, 2026-12-23.
+
+## An argument register not set before a GEOS call
+- Symptom: desk accessories left an empty "foreground buff" file.
+- Cause: GetFile passes r10L on to an accessory; the desktop and gush left
+  in it whatever the file engine had put there (HG2G: must be 0).
+- Rule: set every register HG2G lists for the call, also those "no longer
+  used": old programs still read them.
+- Check: put a wrong value in the register on the way (tests/desktop/d46.py).
+- Source: #80, 2026-12-23.
