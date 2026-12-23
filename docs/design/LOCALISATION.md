@@ -73,6 +73,46 @@ way GeoUltra's own texts are stored changes (below).
   Dutch and Swedish at zimmers, the International FontPack and
   geowrite-fr for French, Drean's Spanish GEOS).
 
+## The mechanism (built 2026-12-23 on the branch `localisation`; a proposal until the user has reviewed it)
+
+- **Source:** `lang/texts.txt`, a line a text: its number (fixed for
+  good, never used again), its name, the pixels it may take, the English
+  text, where it is used. `lang/de.po` the German, by name and English
+  text. `tools/dev/mktexts.py` makes the constants (`texts.inc`), a table
+  per language, the template for a new language, and checks a translation
+  (missing texts, `%1` places, letters the font lacks, too wide: the
+  build stops).
+- **Table:** the same for the cartridge and for a pack: a header (layout
+  number, language by name, version, length, checksum, the place of its
+  extra letters), an index of 2048 words, the texts. At most one bank.
+- **REU:** bank 9 English, bank 10 German (`REU_TEXTS`, reumap.inc), in
+  the cartridge's mirror, so no bank is taken from the drives. A pack can
+  be loaded over bank 10 at the start.
+- **GetText** (`src/kernal/gettext.s`, through `guText` at `$C0EB`): text
+  A/X to a buffer of r2L bytes at r0; r0-r15 kept. Resident under the I/O
+  area: no overlay load. A text the language lacks comes in English.
+  `guLang` (`$C0ED`) is the bank in use.
+- **First user:** the desktop's error box (errors.s); tests/lang/texts.py
+  (both languages, a made-up pack, r0-r3 kept, the box on the screen).
+
+## Open, for the user's review
+
+1. **The extra letters.** Seven more glyphs make the system font 65
+   bytes wide instead of BSW 9's 60 (`curSetWidth`, which programs can
+   read). Proposal: only while the language is not English, the font at
+   SystemFont is one with the letters (about 60 bytes more room, there
+   is enough), brought by the language's table, so that a pack has its
+   own; in English nothing changes. The other way (decided 2026-12-18):
+   swapped in for GeoUltra's own screens only, which costs a swap at
+   every program start and end, desk accessories and dialogues included.
+2. **Menus and dialogues with several lines** need all their texts in
+   memory at the same moment (GEOS takes pointers). Proposal: a second
+   call that fetches a list of texts into one buffer and fills in the
+   pointers; to be tried on the desktop's menus before anything else is
+   moved. It saves room only where screens can share one buffer.
+3. **The setting:** `[system] language=` on Settings' Language page, and
+   the date and number formats beside it.
+
 ## Order
 
 - **Before 1.0 (groundwork):** the text mechanism (the table in the

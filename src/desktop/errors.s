@@ -10,7 +10,11 @@ FULL_DIRECTORY  = 4             ; (GEOS: no free directory entry)
 FE_BAD_PATH     = $49           ; (engine.inc: a path or name too long)
 
         .import entryName, Dialog, text, EscCh, EntryBack
-        .export Error, Append
+        .export Error, Append, Text, textBuf
+        .include "texts.inc"
+
+GU_TEXT         = $C0EB         ; the info block's guText (gettext.s)
+TEXT_ROOM       = 48            ; textBuf: a line of a dialogue box
 
 full = text                     ; (actions.s, mount.s: the path built)
 
@@ -45,40 +49,58 @@ Append: lda full-1,y
 ; 2026-11-13: "failed: error $03" for a full drive said too little).
 Error:  jsr EntryBack             ; (the name shown with its "/", #26;
         txa                     ; X kept)
+        pha
         ldx #ERRS - 1
 @find:  cmp ErrCodes,x
         beq @word
         dex
         bpl @find
-        jsr Hex                 ; (A: the code still)
-        lda #<errText
-        ldx #>errText
-        bne @set                ; (always)
-@word:  lda ErrLo,x
-        pha
-        lda ErrHi,x
-        tax
+        ldx #ERRS               ; (T_ERR_NUMBER)
+@word:  txa                     ; its text (lang/texts.txt: the numbers
+        clc                     ; from T_ERR_NO_ROOM on in ErrCodes' order)
+        adc #T_ERR_NO_ROOM
+        ldx #0
+        jsr Text
         pla
-@set:   sta errLine
-        stx errLine+1
+        jsr Hex                 ; (its "%1", when it has one)
         lda #<errDlg
         sta r0L
         lda #>errDlg
         sta r0H
         jmp Dialog
 
-; Hex: A as two hex digits into errCode.
-Hex:    pha
+; Text: text A/X (T_*) to textBuf (the kernal's gettext.s; the desktop
+; runs with $01 = $30, as it asks).
+Text:   ldy #<textBuf
+        sty r0L
+        ldy #>textBuf
+        sty r0H
+        ldy #TEXT_ROOM
+        sty r2L
+        jmp (GU_TEXT)
+
+; Hex: A as two hex digits in place of textBuf's "%1".
+Hex:    ldy #$FF
+        pha
+@at:    iny
+        lda textBuf,y
+        beq @none
+        cmp #'%'
+        bne @at
+        pla
+        pha
         lsr a
         lsr a
         lsr a
         lsr a
         jsr @d
-        sta errCode
+        sta textBuf,y
         pla
         and #$0F
         jsr @d
-        sta errCode+1
+        sta textBuf+1,y
+        rts
+@none:  pla
         rts
 @d:     cmp #10
         bcc :+
@@ -93,33 +115,15 @@ errDlg: .byte DEF_DB_POS | 1
         .word entryName
         .byte DBTXTSTR, TXT_LN_X, TXT_LN_2_Y + 6
 errLine:
-        .word errText
+        .word textBuf
         .byte OK, DBI_X_2, DBI_Y_2
         .byte 0
 ErrCodes:       .byte INSUFF_SPACE, FULL_DIRECTORY, WR_PR_ON, FILE_EXISTS, DIR_NOT_EMPTY
                 .byte FILE_NOT_FOUND, ERR_IMAGE, FE_MOUNTED, FE_NO_SLOT, ERR_REU
                 .byte ERR_INIMG, FE_IN_TASK, FE_NO_TASK, ERR_PRINTER, FE_BAD_PATH
 ERRS = * - ErrCodes
-ErrLo:          .byte <ENoRoom, <EDirFull, <ELocked, <EExists, <ENotEmpty, <ENotFound, <EImage
-                .byte <EMounted, <ENoSlot, <ENoReu, <EInImg, <EInTask, <ENoTask, <EPrinter
-                .byte <ELong
-ErrHi:          .byte >ENoRoom, >EDirFull, >ELocked, >EExists, >ENotEmpty, >ENotFound, >EImage
-                .byte >EMounted, >ENoSlot, >ENoReu, >EInImg, >EInTask, >ENoTask, >EPrinter
-                .byte >ELong
-ENoRoom:        .byte "Not enough room on the drive.", 0
-EDirFull:       .byte "The directory is full.", 0
-ELocked:        .byte "The drive cannot be written to.", 0
-EExists:        .byte "A file of that name is there.", 0
-ENotEmpty:      .byte "The folder is not empty.", 0
-ENotFound:      .byte "Not found.", 0
-EImage:         .byte "Disk images stay on the Ultimate", 0
-EMounted:       .byte "It is mounted: open its drive.", 0
-ENoSlot:        .byte "It needs an empty drive A-D.", 0
-ENoReu:         .byte "Not enough free REU for it.", 0
-EInImg:         .byte "Mount the disk image to open it.", 0
-EInTask:        .byte "It is open in another task.", 0
-ENoTask:        .byte "No room for another task.", 0
-EPrinter:       .byte "is the printer now.", 0
-ELong:          .byte "Name or path too long for that.", 0
-errText:        .byte "failed: error $"
-errCode:        .byte "00", 0
+        .assert T_ERR_NUMBER = T_ERR_NO_ROOM + ERRS, error, "errors.s: ErrCodes and lang/texts.txt"
+
+        .segment "BSS"
+
+textBuf:        .res TEXT_ROOM  ; Text: the text asked for last

@@ -7,6 +7,8 @@
 ; is legacyFirst (reu.s), set at the cold start (mount.s); the drives end
 ; just below it (driveLimit, spool.s).
 .ifndef REU_FONTS
+REU_TEXTS        = 9            ; 9: the texts in English, 10: in German (in the
+REU_TEXTS_DE     = 10           ; cartridge's mirror, after drive E; gettext.s)
 REU_FONTS        = 31           ; 31-38: GEOULTRA/FONTS.DNP (8 tracks)
 REU_LISTINGS     = 39           ; 39-42: one Ultimate listing per handle
 REU_DRIVES_FIRST = 43           ; the drives: from here to legacyFirst - 1

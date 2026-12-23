@@ -1,0 +1,184 @@
+#!/usr/bin/env python3
+"""GeoUltra's texts to tables for the REU (docs/design/LOCALISATION.md).
+
+Usage: mktexts.py inc lang/texts.txt OUT.inc
+       mktexts.py table lang/texts.txt en|FILE.po VERSION OUT.bin
+       mktexts.py pot lang/texts.txt OUT.pot
+       mktexts.py check lang/texts.txt FILE.po
+
+inc: the numbers as constants (T_NAME). table: a language's table, the same
+for the cartridge and for a pack on the stick. pot: the template for a new
+language. check: what a translation lacks or has too many.
+
+A table (one REU bank at most; all numbers low byte first):
+  $0000  "GUTX", then the layout's number (1)
+  $0005  the language ("de"), 8 bytes, zeros after it
+  $000D  GeoUltra's version it was made for, 3 bytes
+  $0010  its length, the sum of its bytes from $0020 on (words)
+  $0014  the extra letters (codes 129 and up): their offset, 0: none
+  $0020  2048 words: per number the text's offset, 0: not there
+  $1020  the texts, each with a zero at its end
+"""
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(ROOT, "tools", "fonts"))
+import system9  # noqa: E402
+
+NUMBERS, INDEX, TEXTS, LAYOUT = 2048, 0x20, 0x1020, 1
+CODES = {"bold": 24, "plain": 27, "cr": 13}             # (GEOS: BOLDON, PLAINTEXT)
+LETTERS = "\u00e4\u00f6\u00fc\u00df\u00c4\u00d6\u00dc"  # codes 129 and up
+LIKE = {"\u00e4": "a", "\u00f6": "o", "\u00fc": "u", "\u00df": "b", "\u00c4": "A", "\u00d6": "O", "\u00dc": "U"}
+
+
+def fail(text):
+    sys.exit("mktexts: " + text)
+
+
+def source(path):
+    out, seen = [], set()
+    for n, line in enumerate(open(path, encoding="utf-8"), 1):
+        if not line.strip() or line.startswith("#"):
+            continue
+        m = re.match(r'(\d+)\s+([A-Z0-9_]+)\s+(\d+|-)\s+"(.*)"\s*;\s*(\S.*)$', line)
+        if not m:
+            fail("%s:%d: not number NAME width \"text\" ; where" % (path, n))
+        num = int(m[1])
+        if not 0 < num < NUMBERS or num in seen or m[2] in seen:
+            fail("%s:%d: number or name used twice, or out of range" % (path, n))
+        seen.update((num, m[2]))
+        out.append((num, m[2], None if m[3] == "-" else int(m[3]), m[4], m[5].strip()))
+    return out
+
+
+def po(path):
+    """{(name, English): translation}; fuzzy entries left out."""
+    out, entry, key, fuzzy = {}, {}, None, False
+
+    def done():
+        if entry.get("msgid") and entry.get("msgstr") and not fuzzy:
+            out[entry.get("msgctxt", ""), entry["msgid"]] = entry["msgstr"]
+    for line in open(path, encoding="utf-8"):
+        line = line.strip()
+        if not line:
+            done()
+            entry, key, fuzzy = {}, None, False
+        elif line.startswith("#"):
+            fuzzy = fuzzy or line.startswith("#,") and "fuzzy" in line
+        else:
+            m = re.match(r'(?:(msgctxt|msgid|msgstr)\s+)?"(.*)"$', line)
+            if not m or not (m[1] or key):
+                fail("%s: %s" % (path, line))
+            key = m[1] or key
+            entry[key] = entry.get(key, "") + re.sub(r'\\(.)', lambda c: "\n" if c[1] == "n" else c[1], m[2])
+    done()
+    return out
+
+
+def encode(text, where):
+    out = bytearray()
+    for part in re.split(r"(\{\w+\})", text):
+        if re.fullmatch(r"\{\w+\}", part):
+            if part[1:-1] not in CODES:
+                fail("%s: %s is no control code" % (where, part))
+            out.append(CODES[part[1:-1]])
+            continue
+        for c in part:
+            if c in LETTERS:
+                out.append(129 + LETTERS.index(c))
+            elif 32 <= ord(c) < 127:
+                out.append(ord(c))
+            else:
+                fail("%s: the system font has no %r" % (where, c))
+    return bytes(out)
+
+
+def width(text):
+    """Pixels in the system font, bold a pixel more a letter; %1: two digits."""
+    total, bold = 0, 0
+    for part in re.split(r"(\{\w+\}|%\d)", text):
+        if part.startswith("{"):
+            bold = {"{bold}": 1, "{plain}": 0}.get(part, bold)
+        else:
+            part = "DD" if re.fullmatch(r"%\d", part) else part
+            total += sum(system9.WIDTHS[ord(LIKE.get(c, c)) - 32] + bold for c in part)
+    return total
+
+
+def translated(texts, path):
+    """texts in the language of path; (list, problems)."""
+    if path == "en":
+        return [(num, name, room, text) for num, name, room, text, _ in texts], []
+    table, out, bad = po(path), [], []
+    for num, name, room, text, _ in texts:
+        got = table.pop((name, text), None)
+        if got is None:
+            bad.append("%s: not translated" % name)
+            continue
+        if sorted(re.findall(r"%\d|\{\w+\}", got)) != sorted(re.findall(r"%\d|\{\w+\}", text)):
+            fail("%s %s: its %%1 or {codes} differ from the English text's" % (path, name))
+        out.append((num, name, room, got))
+    bad += ["%s: %r is no text any more" % key for key in table]
+    return out, bad
+
+
+def fits(texts, path):
+    wide = ["%s: %d pixels, room for %d: %s" % (name, width(text), room, text)
+            for _, name, room, text in texts if room and width(text) > room]
+    if wide:
+        fail("%s, too wide:\n  " % path + "\n  ".join(wide))
+
+
+def table(texts, language, version):
+    index, body, at = bytearray(2 * NUMBERS), bytearray(), {}
+    for num, name, _, text in texts:
+        data = encode(text, name) + b"\0"
+        if data not in at:                              # (the same bytes once)
+            at[data] = TEXTS + len(body)
+            body += data
+        index[2 * num:2 * num + 2] = at[data].to_bytes(2, "little")
+    size = TEXTS + len(body)
+    if size > 0x10000:
+        fail("%s: %d bytes, more than a bank" % (language, size))
+    head = b"GUTX" + bytes([LAYOUT]) + language.encode().ljust(8, b"\0")
+    head += bytes(int(v) for v in version.split(".")) + size.to_bytes(2, "little")
+    head += (sum(index + body) & 0xFFFF).to_bytes(2, "little")
+    return head.ljust(INDEX, b"\0") + index + body
+
+
+def main(argv):
+    if len(argv) < 4:
+        sys.exit(__doc__)
+    what, texts = argv[1], source(argv[2])
+    if what == "inc":
+        with open(argv[3], "w") as f:
+            f.write("; Generated by tools/dev/mktexts.py from lang/texts.txt\n")
+            f.writelines("T_%-20s = %d\n" % (name, num) for num, name, _, _, _ in texts)
+    elif what == "table" and len(argv) == 6:
+        got, bad = translated(texts, argv[3])
+        fits(got, argv[3])
+        language = os.path.splitext(os.path.basename(argv[3]))[0]
+        data = table(got, language, argv[4])
+        open(argv[5], "wb").write(data)
+        print("texts %s: %d of %d, %d bytes" % (language, len(got), len(texts), len(data)))
+        for line in bad:
+            print("  " + line)
+    elif what == "pot":
+        with open(argv[3], "w", encoding="utf-8") as f:
+            f.write('msgid ""\nmsgstr ""\n"Content-Type: text/plain; charset=UTF-8\\n"\n')
+            for _, name, room, text, where in texts:
+                f.write('\n#. %s%s\nmsgctxt "%s"\nmsgid "%s"\nmsgstr ""\n'
+                        % (where, "; at most %d pixels" % room if room else "", name, text))
+    elif what == "check":
+        got, bad = translated(texts, argv[3])
+        fits(got, argv[3])
+        print("\n".join(bad) or "complete")
+        sys.exit(1 if bad else 0)
+    else:
+        sys.exit(__doc__)
+
+
+if __name__ == "__main__":
+    main(sys.argv)

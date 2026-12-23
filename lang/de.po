@@ -1,0 +1,88 @@
+# GeoUltra in German. Drafted by AI (Claude); corrections welcome.
+msgid ""
+msgstr ""
+"Project-Id-Version: GeoUltra\n"
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. error box, line 2
+msgctxt "ERR_NO_ROOM"
+msgid "Not enough room on the drive."
+msgstr "Nicht genug Platz auf dem Laufwerk."
+
+#. error box, line 2
+msgctxt "ERR_DIR_FULL"
+msgid "The directory is full."
+msgstr "Das Verzeichnis ist voll."
+
+#. error box, line 2
+msgctxt "ERR_LOCKED"
+msgid "The drive cannot be written to."
+msgstr "Laufwerk ist schreibgeschützt."
+
+#. error box, line 2
+msgctxt "ERR_EXISTS"
+msgid "A file of that name is there."
+msgstr "Diese Datei gibt es schon."
+
+#. error box, line 2
+msgctxt "ERR_NOT_EMPTY"
+msgid "The folder is not empty."
+msgstr "Der Ordner ist nicht leer."
+
+#. error box, line 2
+msgctxt "ERR_NOT_FOUND"
+msgid "Not found."
+msgstr "Nicht gefunden."
+
+#. error box, line 2: a copy onto a GEOS drive
+msgctxt "ERR_IMAGE"
+msgid "Disk images stay on the Ultimate"
+msgstr "Images bleiben auf dem Ultimate"
+
+#. error box, line 2: a disk image
+msgctxt "ERR_MOUNTED"
+msgid "It is mounted: open its drive."
+msgstr "Schon eingelegt: Laufwerk öffnen."
+
+#. error box, line 2: a disk image
+msgctxt "ERR_NO_SLOT"
+msgid "It needs an empty drive A-D."
+msgstr "Braucht ein leeres Laufwerk A-D."
+
+#. error box, line 2: a disk image
+msgctxt "ERR_NO_REU"
+msgid "Not enough free REU for it."
+msgstr "Nicht genug freie REU dafür."
+
+#. error box, line 2
+msgctxt "ERR_IN_IMAGE"
+msgid "Mount the disk image to open it."
+msgstr "Zum Öffnen das Image einlegen."
+
+#. error box, line 2: a file
+msgctxt "ERR_IN_TASK"
+msgid "It is open in another task."
+msgstr "In einem anderen Task geöffnet."
+
+#. error box, line 2
+msgctxt "ERR_NO_TASK"
+msgid "No room for another task."
+msgstr "Kein Platz für noch einen Task."
+
+#. no error: after the printer driver's name on line 1
+msgctxt "ERR_PRINTER"
+msgid "is the printer now."
+msgstr "ist jetzt der Drucker."
+
+#. error box, line 2
+msgctxt "ERR_LONG"
+msgid "Name or path too long for that."
+msgstr "Name oder Pfad ist zu lang."
+
+#. error box, line 2, after the file's name; %1 two hex digits
+msgctxt "ERR_NUMBER"
+msgid "failed: error $%1"
+msgstr "fehlgeschlagen: Fehler $%1"
+

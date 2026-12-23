@@ -174,6 +174,19 @@ build/gush/gush.cvt: build/gush/gush.bin src/gush/gush.toml tools/dev/vlircvt.py
 	$(PYTHON) $(GEOSAPP) src/gush/gush.toml $< build/gush/gush-seq.cvt
 	$(PYTHON) tools/dev/vlircvt.py build/gush/gush-seq.cvt $@ $<.1 $<.2 $<.3 $<.4
 
+# GeoUltra's texts (docs/design/LOCALISATION.md): their numbers for the
+# sources, a table per language for the REU.
+VERSION3 = $(VERSION_MAJOR).$(VERSION_MINOR).$(VERSION_PATCH)
+build/gen/texts.inc: lang/texts.txt tools/dev/mktexts.py
+	@mkdir -p build/gen
+	$(PYTHON) tools/dev/mktexts.py inc $< $@
+build/gen/texts_en.bin: lang/texts.txt tools/dev/mktexts.py tools/fonts/system9.py Makefile
+	@mkdir -p build/gen
+	$(PYTHON) tools/dev/mktexts.py table $< en $(VERSION3) $@
+build/gen/texts_%.bin: lang/%.po lang/texts.txt tools/dev/mktexts.py tools/fonts/system9.py Makefile
+	@mkdir -p build/gen
+	$(PYTHON) tools/dev/mktexts.py table lang/texts.txt $< $(VERSION3) $@
+
 # GeoUltra's desktop (docs/design/DESKTOP.md): src/desktop, on drive E.
 DESKSRCS = $(wildcard src/desktop/*.s)
 # The question's "Yes to all" button (64 pixels), drawn like the system icons.
@@ -204,7 +217,7 @@ build/gen/splashicon.inc: tools/dev/mkicons.py tools/fonts/system9.py
 	@mkdir -p build/gen
 	$(PYTHON) tools/dev/mkicons.py --icon $@ SplashIcon splash
 
-build/desktop/desktop.cvt: $(DESKSRCS) src/desktop/desktop.inc $(DRVICONS) $(APPICONS) build/gen/yesall.inc build/gen/splashicon.inc build/gen/qicons.inc build/gen/bigicons.inc src/desktop/desktop.cfg src/desktop/desktop.toml $(wildcard src/inc/*.inc)
+build/desktop/desktop.cvt: $(DESKSRCS) src/desktop/desktop.inc build/gen/texts.inc $(DRVICONS) $(APPICONS) build/gen/yesall.inc build/gen/splashicon.inc build/gen/qicons.inc build/gen/bigicons.inc src/desktop/desktop.cfg src/desktop/desktop.toml $(wildcard src/inc/*.inc)
 	@mkdir -p build/desktop
 	for f in $(DESKSRCS); do $(CA65) -g -I src/inc -I build/gen $(VERDEFS) -o build/desktop/$$(basename $$f .s).o $$f || exit 1; done
 	$(LD65) -C src/desktop/desktop.cfg -m build/desktop/desktop.map -Ln build/desktop/desktop.lbl -o build/desktop/desktop.bin build/desktop/desktop.o $(patsubst src/desktop/%.s,build/desktop/%.o,$(filter-out src/desktop/desktop.s,$(DESKSRCS)))
@@ -386,11 +399,13 @@ $(SPLASH) &: tools/dev/splash/mksplash.py tools/dev/splash/idi8b-logo.png tools/
 # The splash comes first: the boot ROM copies it with the CPU (--cpu 2).
 $(GEN)/image.bin $(GEN)/image.inc: build/kernal64.bin build/reudrv64.bin build/init64.bin build/kbf64.bin \
 		build/overlays64s.bin build/sysdrive.dnp \
+		$(GEN)/texts_en.bin $(GEN)/texts_de.bin \
 		$(SPLASH) tools/dev/mkimage.py
 	@mkdir -p $(GEN)
 	$(PYTHON) tools/dev/mkimage.py --cpu 2 $(GEN)/image.bin $(GEN)/image.inc build/overlays64s.bin@REU \
 		$(GEN)/splash.bin@A000 $(GEN)/splash_col.bin@8C00 build/kbf64.bin@BF40 build/kernal64.bin@C000 \
-		build/reudrv64.bin@9000 build/init64.bin@4E80 build/sysdrive.dnp@BANK4
+		build/reudrv64.bin@9000 build/init64.bin@4E80 build/sysdrive.dnp@BANK4 \
+		$(GEN)/texts_en.bin@BANK9 $(GEN)/texts_de.bin@BANKA
 
 build/boot.o: src/boot/boot.s $(GEN)/image.inc $(SPLASH) $(INCS)
 	$(CA65) -I src/inc -I $(GEN) --bin-include-dir $(GEN) -o $@ $<

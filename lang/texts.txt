@@ -1,0 +1,27 @@
+# GeoUltra's texts (docs/design/LOCALISATION.md). One line a text:
+#   number  NAME  width  "English text"  ; where it is used
+# number: 1-2047, fixed for good: a text that goes leaves its number unused,
+#   a new text takes a new one (language packs on users' sticks go by it).
+# NAME: the constant T_NAME in texts.inc. width: the pixels it may take in
+#   the system font (- : not checked). {bold} {plain} {cr}: control codes;
+#   %1 %2: a place the program fills in, every translation keeps it.
+# Translations: lang/<language>.po, by the English text and the name.
+
+# The desktop's error box (errors.s; the order is ErrCodes', the numbers
+# in a row).
+1   ERR_NO_ROOM     170 "Not enough room on the drive."     ; error box, line 2
+2   ERR_DIR_FULL    170 "The directory is full."            ; error box, line 2
+3   ERR_LOCKED      170 "The drive cannot be written to."   ; error box, line 2
+4   ERR_EXISTS      170 "A file of that name is there."     ; error box, line 2
+5   ERR_NOT_EMPTY   170 "The folder is not empty."          ; error box, line 2
+6   ERR_NOT_FOUND   170 "Not found."                        ; error box, line 2
+7   ERR_IMAGE       170 "Disk images stay on the Ultimate"  ; error box, line 2: a copy onto a GEOS drive
+8   ERR_MOUNTED     170 "It is mounted: open its drive."    ; error box, line 2: a disk image
+9   ERR_NO_SLOT     170 "It needs an empty drive A-D."      ; error box, line 2: a disk image
+10  ERR_NO_REU      170 "Not enough free REU for it."       ; error box, line 2: a disk image
+11  ERR_IN_IMAGE    170 "Mount the disk image to open it."  ; error box, line 2
+12  ERR_IN_TASK     170 "It is open in another task."       ; error box, line 2: a file
+13  ERR_NO_TASK     170 "No room for another task."         ; error box, line 2
+14  ERR_PRINTER     170 "is the printer now."               ; no error: after the printer driver's name on line 1
+15  ERR_LONG        170 "Name or path too long for that."   ; error box, line 2
+16  ERR_NUMBER      170 "failed: error $%1"                 ; error box, line 2, after the file's name; %1 two hex digits
