@@ -12,6 +12,7 @@ listed.
 import concurrent.futures
 import contextlib
 import ftplib
+import heapq
 import http.client
 import io
 import ipaddress
@@ -362,12 +363,22 @@ def home_and_version(stick):
 
 def find_start_folders(stick, step=None, depth=3, most=MOST_FOLDERS, found=None):
     """The folders with a geoultra64.crt, at most DEPTH below a device and
-    MOST folders looked into (the devices' roots first). FOUND: a list they
-    are added to as they are found."""
+    MOST folders looked into: the devices' roots, then folders with
+    "geoultra" in their name, then level by level, the devices in turn (a
+    stick with hundreds of folders left none of the MOST for the SD card).
+    FOUND: a list they are added to as they are found."""
     found = [] if found is None else found
-    todo, seen = [(r, 0) for r in ROOTS], 0
+    turns = {}                          # (root, level): folders queued so far
+    todo, seen = [], 0
+
+    def queue(folder, level, root):
+        turn = turns[root, level] = turns.get((root, level), 0) + 1
+        likely = "geoultra" in folder.rsplit("/", 1)[-1].lower()
+        heapq.heappush(todo, (level > 0 and not likely, level, turn, ROOTS.index(root), folder))
+    for r in ROOTS:
+        queue(r, 0, r)
     while todo and seen < most:
-        folder, level = todo.pop(0)
+        _, level, _, device, folder = heapq.heappop(todo)
         seen += 1
         if step:
             step(folder)
@@ -378,8 +389,9 @@ def find_start_folders(stick, step=None, depth=3, most=MOST_FOLDERS, found=None)
         if "geoultra64.crt" in entries and not entries["geoultra64.crt"].is_folder:
             found.append(folder)
         if level < depth:
-            todo += [(folder + "/" + e.name, level + 1)
-                     for e in entries.values() if e.is_folder]
+            for e in entries.values():
+                if e.is_folder:
+                    queue(folder + "/" + e.name, level + 1, ROOTS[device])
     return found
 
 

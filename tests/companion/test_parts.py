@@ -30,6 +30,25 @@ from fakes import (NEW_CRT, ROOT, RUNS, FakeUltimate, check, crt, finish, member
 from companion import VERSION, archive, errors, github, i18n, info, settings, ultimate
 
 
+class FullStick:
+    """More folders on the stick than Find looks into, GeoUltra on the SD
+    card (the user's U64, 2026-12-23: only the stick's was found)."""
+
+    def listing(self, folder):
+        if folder.startswith("/USB0") and folder.count("/") < 4:
+            return {n: ultimate.Entry(n, True, 0) for n in ("f%d" % i for i in range(40))}
+        tree = {"/SD": ["other", "idi8b"], "/SD/other": [], "/SD/idi8b": ["geoultra", "beta"],
+                "/SD/idi8b/geoultra": ["geoultra64.crt"], "/SD/idi8b/beta": ["geoultra64.crt"]}
+        if folder not in tree:
+            raise ultimate.Refused("not there")
+        return {n: ultimate.Entry(n, not n.endswith(".crt"), 1) for n in tree[folder]}
+
+
+def full_stick(check):
+    check("find: a full stick leaves room for the SD card", ultimate.find_start_folders(FullStick()),
+          ["/SD/idi8b/geoultra", "/SD/idi8b/beta"])
+
+
 def error(work, *args, **options):
     """The error class WORK ends with, "" for none."""
     try:
@@ -213,6 +232,7 @@ def network():
     check("search: nothing at the address", ultimate.probe("127.0.0.1", port), None)
     with FakeUltimate() as u, ultimate.Stick("127.0.0.1", port=u.ports["ftp"]) as stick:
         check("find the start folder", ultimate.find_start_folders(stick), ["/USB0/apps/geoultra"])
+        full_stick(check)
     for text, want in (("192.168.1.64", "192.168.1.64"), (" http://ultimate-64/ ", "ultimate-64"),
                        ("300.1.1.1", None), ("a b", None), ("host/path", None), ("x\r\ny", None),
                        ("u@h", None), ("", None)):
