@@ -107,5 +107,5 @@ checked in the code before it was fixed. No release has the first two.
   have no recovery after a save cut short between delete and rename; the
   kernal's cold start reads SETTINGS.INI before the desktop's recovery,
   so that one start runs with the defaults; gush scripts use what was
-  read when a read fails halfway.
+  read when a read fails halfway (issues #94, #95, #96).
 - Documentation (doc-sync agent): 37 stale statements, corrected.
