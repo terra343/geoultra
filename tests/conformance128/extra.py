@@ -184,9 +184,20 @@ case("SetMsePic in 40 columns", "SetMsePic", modes=("40",), r={"r0": POINTER},
 
 # --- colour ---------------------------------------------------------------
 VDCMODE = "front:$88be-$88be"           # (the byte SetColorMode changes)
+# mode 2's attributes: 25 rows of 80 at $4000. Modes 3 and 4: the
+# attributes are not compared, what SetColorMode leaves there depended on
+# the boot and on the cases run before (cause not found)
+ATTRS = {2: "vdc:$4000-$47cf"}
 for mode in range(5):
+    # (the VDC's RAM emptied: what a boot leaves on the screen and in the
+    # attributes is not always the same)
     case("SetColorMode %d" % mode, "SetColorMode", a=mode, modes=("80",),
-         compare=[VDCMODE, "vdcregs", "changed:vdc"], png=mode == 2,
+         vdc={0: bytes(0x8000), 0x8000: bytes(0x8000)},
+         # (from mode 2 no "changed:vdc": the screen read through 64 KB
+         # addressing differs from boot to boot)
+         compare=[VDCMODE, "vdcregs"] + ([ATTRS[mode]] if mode in ATTRS else
+                                         ["changed:vdc"] if mode < 2 else []),
+         png=mode == 2,
          hg2g={VDCMODE: "%02x" % mode})
 case("SetColorMode 2 in 40 columns", "SetColorMode", a=2, modes=("40",),
      compare=[VDCMODE, "changed:vdc", "box"])

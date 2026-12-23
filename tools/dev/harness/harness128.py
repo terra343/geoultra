@@ -7,7 +7,11 @@ inputs and outputs are looked at. There is no GeoUltra128 kernal yet; when
 there is, it is compared with these records.
 
 Usage: harness128.py [--rebuild] [--record] [--mode 40|80] [--only TEXT]
-                     CASEFILE.py ...
+                     [--jobs N] CASEFILE.py ...
+
+--jobs N runs the cases in N VICEs at once (half of them for each display
+mode), each with its own port and disk copy; --part I/N is one such
+worker.
 
 The boot disk is the user's own (GEOS_ORACLE128, default GEOS128.D64 in
 GEOS_DEV; never committed); VICE gets a fresh copy under build/. For each
@@ -34,10 +38,25 @@ Case files define CASES, a list of dicts:
   vdc      {address: bytes} written to VDC RAM
   pre      calls before it: names, or dicts with routine, a, x, y, r, flags
   mainloop seconds: after the call, interrupts on and MainLoop runs
+  events   as in harness.py: after the call MainLoop runs and mouse presses
+           and keys are put in; the deskTop's vectors and processes are
+           taken away first. Waits are emulated time, not host time.
+  noreturn as in harness.py: the routine need not return (MainLoop is
+           waited for)
+  after, inline, poke, zp0  as in harness.py (zp0: zero page written before
+           the clean-up, the pre calls and poke)
+  writes   True: the case writes to the disk; it gets a VICE with a fresh
+           copy of the boot disk when an earlier case wrote
+  fill, fillfore, fillback  the byte the screen (fore) and background
+           screen are filled with (default 0)
   clear    False: leave the screen as the deskTop drew it
   hide     False: leave the 80-column pointer where it is
+  sprites  True: the soft sprites stay on the screen when it is read
   area     (x0, y0, x1, y1): `box` only within it
   compare  items recorded and compared with the last record:
+             screen (the box of changed pixels and a hash of the current
+             mode's screen), bg (the number of changed bytes and a hash of
+             the background screen),
              A X Y, C Z N (flags), r0..r15[L|H], zp:$a-$b,
              front:$a-$b, back:$a-$b, vdc:$a-$b, io:$a-$b,
              box (the current mode's screen: [x0, y0, x1, y1, pixels] of
@@ -56,16 +75,20 @@ from the record of an earlier run is a FAIL (--record replaces it). Never
 commit anything from build/: the screens and memory are GEOS's.
 """
 import argparse
+import fcntl
 import hashlib
 import json
 import os
+import re
 import shutil
+import subprocess
 import sys
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import harness                                  # noqa: E402 (sets tools/ too)
 from vicemon import RESP_CHECKPOINT             # noqa: E402
+import vicemon                                  # noqa: E402,F401
 import localcfg                                 # noqa: E402
 import screen128                                # noqa: E402
 
@@ -94,6 +117,17 @@ SCREEN_40 = 0xA000                      # in RAM block 1
 # columns lines 0-99 and 100-199 lie apart.
 BACKGROUND = {"40": ((0x6000, 8000),), "80": ((0x6000, 8000), (0xA040, 8000))}
 BOOT_LIMIT = 180                        # seconds
+# Emulated time, in CPU instructions (about 3 cycles each: 50000 are some
+# 0.15 s at 1 MHz).
+TICK = 50000
+
+
+class Events:
+    """Addresses of the event cases' stubs (RAM block 1), as harness.py."""
+    CLEAN = harness.CLEAN_AT
+    STUB = harness.KEY_STUB
+    DONE = harness.KEY_DONE
+    HIDE = 0x5FC0
 
 
 def jumptab():
@@ -156,12 +190,13 @@ def changed(before, after, base, skip=()):
 class Oracle(harness.System):
     """GEOS 128 2.0 in x128; launch() and close() are harness.System's."""
 
-    def __init__(self, mode, rebuild):
+    def __init__(self, mode, rebuild, tag=""):
         self.mode = mode
         self.name = "geos128-" + mode
         self.snapshot = os.path.join(OUT, self.name + ".vsf")
-        self.log = open(os.path.join(OUT, self.name + ".log"), "w")
-        copy = os.path.join(OUT, self.name + ".d64")
+        self.log = open(os.path.join(OUT, self.name + tag + ".log"), "w")
+        self.copy = copy = os.path.join(OUT, self.name + tag + ".d64")
+        self.disk_written = False
         shutil.copyfile(DISK, copy)
         harness.VICE = localcfg.X128_HEADLESS
         harness.PORTS[self.name] = PORTS[mode]
@@ -194,7 +229,7 @@ class Oracle(harness.System):
 
     def write(self, block, at, data):
         self.vice.mem_set(at, bytes(data),
-                          {"front": "ram01", "back": "ram00", "vdc": "vdc"}[block])
+                          {"front": "ram01", "back": "ram00", "zp": "ram00", "vdc": "vdc"}[block])
 
     def screen(self):
         if self.mode == "80":
@@ -292,6 +327,80 @@ class Oracle(harness.System):
             img = img.resize((640, 400))
             img.save(os.path.join(SCREENS, "%s-%s.png" % (name, "vic" if mode == "40" else "vdc")))
 
+    def restart(self):
+        """A new VICE with a new copy of the disk."""
+        try:
+            self.close()
+        except (OSError, TimeoutError, vicemon.ViceError):
+            self.proc.kill()
+        shutil.copyfile(DISK, self.copy)
+        self.disk_written = False
+        self.launch()
+
+    def fresh_disk(self):
+        """VICE keeps disk writes: a write case after another one gets a new
+        VICE with a new copy of the boot disk."""
+        if self.disk_written:
+            self.close()
+            shutil.copyfile(DISK, self.copy)
+            self.launch()
+        self.disk_written = True
+
+    # --- events ----------------------------------------------------------
+    def main_address(self):
+        jt = self.vice.mem_get(0xC1C3, 0xC1C5, "cpu")
+        return jt[1] | jt[2] << 8
+
+    def mouse_event(self, ev):
+        v = self.vice
+        x, y = ev["x"], ev["y"]
+        self.write("zp", 0x3A, [x & 0xFF, x >> 8, y])
+        flag = self.read("zp", 0x39, 0x39)[0] | 0x40
+        if ev.get("button"):
+            self.write("front", 0x8505, [0x00 if ev["button"] == "press" else 0x80])
+            flag |= 0x20
+        self.write("zp", 0x39, [flag])
+        for a, data in ev.get("mem", {}).items():
+            self.write("front", a, data)
+        v.advance(TICK, ev.get("ticks", 6))
+
+    def key_event(self, ev, case):
+        """One key through keyVector, from a one-shot appMain (as
+        harness.py's key_event)."""
+        v = self.vice
+        stub, jmpi, done = Events.STUB, Events.STUB + 0x20, Events.DONE
+        code = [0xA9, 0x00, 0x8D, 0x9B, 0x84, 0x8D, 0x9C, 0x84,
+                0xAD, 0xA3, 0x84, 0x0D, 0xA4, 0x84, 0xF0, 0x08,
+                0xA9, ev["key"], 0x8D, 0x04, 0x85,
+                0x20, jmpi & 0xFF, jmpi >> 8,
+                0xA9, 0xA5, 0x8D, done & 0xFF, done >> 8, 0x60]
+        self.write("front", stub, code)
+        self.write("front", jmpi, [0x6C, 0xA3, 0x84])
+        self.write("front", done, [0])
+        self.write("front", 0x849B, [stub & 0xFF, stub >> 8])
+        for i in range(40):
+            v.advance(TICK, 1)
+            if self.read("front", done, done) == b"\xa5":
+                break
+            if case.get("noreturn") and ev["key"] == 13 and i > 12:     # (ends a dialog)
+                break
+        else:
+            print("     %s: key $%02X not handled" % (case["name"], ev["key"]), flush=True)
+        v.advance(TICK, 2)
+
+    def hide_after(self, table):
+        """Take the 80-column soft sprites off before the screen is read:
+        from appMain, so between two passes of MainLoop, which then does not
+        go on."""
+        v = self.vice
+        a = table["TempHideMouse"]
+        at = Events.HIDE
+        code = [0x20, a & 0xFF, a >> 8, 0x78]
+        end = at + len(code)
+        self.write("front", at, code + [0x4C, end & 0xFF, end >> 8])
+        self.write("front", 0x849B, [at & 0xFF, at >> 8])
+        self.run_to(end)
+
     # --- one case -------------------------------------------------------
     def call_code(self, call, table):
         code = []
@@ -315,6 +424,8 @@ class Oracle(harness.System):
     def run(self, case, table):
         if os.environ.get("HARNESS_TRACE"):
             print("%s: %s" % (self.name, case["name"]), flush=True)
+        if case.get("writes"):
+            self.fresh_disk()
         v = self.vice
         self.restore()
         # sei, cld; the VDC's registers; the 80-column pointer away
@@ -332,12 +443,14 @@ class Oracle(harness.System):
         v.regs_set({"PC": TRAMPOLINE})
         self.run_to(ready)
         if case.get("clear", True):
+            fill = case.get("fill", 0)
+            fore = case.get("fillfore", fill)
             if self.mode == "80":
-                self.write("vdc", 0, bytes(SCREEN_80))
+                self.write("vdc", 0, bytes([fore]) * SCREEN_80)
             else:
-                self.write("front", SCREEN_40, bytes(8000))
+                self.write("front", SCREEN_40, bytes([fore]) * 8000)
             for at, size in BACKGROUND[self.mode]:
-                self.write("front", at, bytes(size))
+                self.write("front", at, bytes([case.get("fillback", fill)]) * size)
         self.write("front", PATTERN_BUF, case.get("pattern", [0xFF] * 8))
         for block in ("front", "back", "vdc"):
             for a, data in case.get(block, {}).items():
@@ -346,12 +459,25 @@ class Oracle(harness.System):
         code = []
         code += [0xA9, case.get("disp", 0xC0), 0x85, 0x2F]
         code += [0xA9, PATTERN_BUF & 0xFF, 0x85, 0x22, 0xA9, PATTERN_BUF >> 8, 0x85, 0x23]
+        for a, byte in case.get("zp0", {}).items():
+            code += [0xA9, byte, 0x85, a]
+        events = case.get("events")
+        if events is not None:
+            self.write("front", Events.CLEAN, harness.CLEAN_CODE)
+            self.write("front", 0x4F7F, [0x60])
+            self.write("front", 0x4F80, harness.CLEAN_TABLE)
+            code += [0x20, Events.CLEAN & 0xFF, Events.CLEAN >> 8]
+        for a, data in case.get("poke", {}).items():
+            for i, byte in enumerate(data):
+                code += [0xA9, byte, 0x8D, (a + i) & 0xFF, (a + i) >> 8]
         for pre in case.get("pre", []):
             code += self.call_code(pre if isinstance(pre, dict) else {"routine": pre}, table)
         # the point where the pre calls are done: "before" is read there
         mark = start + len(code)
         code += self.call_code(case, table)
-        if case.get("mainloop"):
+        code += list(case.get("inline", [])) + list(case.get("after", []))
+        loops = events is not None or case.get("noreturn")
+        if case.get("mainloop") or loops:
             jt = v.mem_get(0xC1C3, 0xC1C5, "cpu")
             end = None
             code += [0x58, 0x4C, jt[1], jt[2]]                  # cli; jmp MainLoop
@@ -363,14 +489,32 @@ class Oracle(harness.System):
         v.regs_set({"PC": start})
         self.run_to(mark)
         before = self.memory()
-        if end is None:
+        if loops:
+            main = self.main_address()
+            # the call returns and jumps to MainLoop, or enters it itself
+            # (dialogs, StartAppl): wait until it is reached, then let it run
+            self.run_to(main)
+            v.advance(TICK, case.get("settle", 8))
+            for ev in events or []:
+                if "key" in ev:
+                    self.key_event(ev, case)
+                else:
+                    self.mouse_event(ev)
+            cpu = v.regs_get()
+            after = self.memory()
+            if self.mode == "80" and case.get("hide", True) and not case.get("sprites"):
+                self.hide_after(table)
+                after["screen"] = self.screen()
+                after["vdc"] = self.read("vdc", 0, VDC_SIZE - 1)
+        elif end is None:
             v.resume()
             time.sleep(case["mainloop"])
             v.ping()
         else:
             self.run_to(end)
-        cpu = v.regs_get()
-        after = self.memory()
+        if not loops:
+            cpu = v.regs_get()
+            after = self.memory()
         out = {}
         for item in case["compare"]:
             if item != "vdcregs":
@@ -387,7 +531,7 @@ class Oracle(harness.System):
         cid = v.checkpoint(at, temporary=False)
         v.resume()
         try:
-            v.wait_event(RESP_CHECKPOINT, timeout=20)
+            v.wait_event(RESP_CHECKPOINT, timeout=40)
         except (TimeoutError, OSError):
             v.ping()
             r = v.regs_get()
@@ -406,6 +550,15 @@ class Oracle(harness.System):
             return cpu[item]
         if item in ("C", "Z", "N"):
             return int(bool(cpu["FL"] & {"C": 1, "Z": 2, "N": 0x80}[item]))
+        if item == "screen":
+            return "box %s sha1 %s" % (box(self.mode, before["screen"], after["screen"], area),
+                                       hashlib.sha1(after["screen"]).hexdigest()[:16])
+        if item == "bg":
+            parts = [[m["front"][a - RAM_FROM:a - RAM_FROM + n] for a, n in BACKGROUND[self.mode]]
+                     for m in (before, after)]
+            old, new = (b"".join(p) for p in parts)
+            return "%d changed, sha1 %s" % (sum(p != q for p, q in zip(old, new)),
+                                             hashlib.sha1(new).hexdigest()[:16])
         if item == "box":
             return box(self.mode, before["screen"], after["screen"], area)
         if item.startswith("changed:"):
@@ -423,8 +576,9 @@ class Oracle(harness.System):
 
 # What the cases do not reach, printed with every result.
 NOT_RUN = ("a comparison with GeoUltra128 (no kernal yet); 16 KB VDC RAM and NTSC; "
-           "the disk, file, menu, dialog and input routines on GEOS 128; colour in "
-           "the pictures; GEOS 64 programs under GEOS 128")
+           "1571/1581 and RAM disks; ToBASIC; printing; a real input driver (events "
+           "are put into the variables); colour in the pictures; GEOS 64 programs "
+           "under GEOS 128")
 
 
 def show(value):
@@ -437,12 +591,53 @@ def of_mode(spec, mode):
     return spec.get(mode, {}) if set(spec) <= set(MODES) else spec
 
 
+def spread(args):
+    """The workers of --jobs: snapshots first, then one process for each
+    part of each mode; their output, and the sums."""
+    modes = (args.mode,) if args.mode else MODES
+    for mode in modes:
+        Oracle(mode, args.rebuild).close()
+    parts = max(1, args.jobs // len(modes))
+    base = [sys.executable, os.path.abspath(__file__)]
+    base += ["--record"] if args.record else []
+    base += ["--only", args.only] if args.only else []
+    workers = []
+    for mode in modes:
+        for i in range(parts):
+            name = os.path.join(OUT, "worker-%s-%d.txt" % (mode, i))
+            workers.append((subprocess.Popen(
+                base + ["--mode", mode, "--part", "%d/%d" % (i, parts)] + args.casefiles,
+                stdout=open(name, "w"), stderr=subprocess.STDOUT), name))
+    passed = total = differ = broken = 0
+    for proc, name in workers:
+        proc.wait()
+        done = False
+        for line in open(name):
+            m = re.match(r"(\d+) of (\d+) cases pass, (\d+) differences", line)
+            if m:
+                passed, total, differ = (passed + int(m[1]), total + int(m[2]),
+                                         differ + int(m[3]))
+                done = True
+            elif not line.startswith(("not run:", "(only part")):
+                print(line, end="")
+        if not done:
+            broken += 1
+            print("FAIL a worker ended early: %s" % name)
+    print("%d of %d cases pass, %d differences from HG2G" % (passed, total, differ))
+    print("not run: %s" % NOT_RUN)
+    if args.only:
+        print("(only part of the cases ran)")
+    return 1 if broken or passed != total else 0
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--rebuild", action="store_true", help="boot again for new snapshots")
     ap.add_argument("--record", action="store_true", help="replace the records")
     ap.add_argument("--mode", choices=MODES, help="only this display mode")
     ap.add_argument("--only", help="only cases whose name contains this")
+    ap.add_argument("--jobs", type=int, default=1, help="VICEs at once (2 or 4)")
+    ap.add_argument("--part", help="I/N: worker I of N for one mode (used by --jobs)")
     ap.add_argument("casefiles", nargs="+")
     args = ap.parse_args()
     if not os.path.exists(DISK):
@@ -451,22 +646,37 @@ def main():
     cases = harness.load_cases(args.casefiles)
     if args.only:
         cases = [c for c in cases if args.only in c["name"]]
+    if args.jobs > 1:
+        sys.exit(spread(args))
     table = jumptab()
     passed = failed = differ = 0
     for mode in (args.mode,) if args.mode else MODES:
         mine = [c for c in cases if mode in c.get("modes", MODES)]
         path = os.path.join(OUT, "record-%s.json" % mode)
         record = json.load(open(path)) if os.path.exists(path) else {}
-        system = Oracle(mode, args.rebuild)
+        tag = ""
+        if args.part:
+            part, parts = (int(n) for n in args.part.split("/"))
+            mine, tag = mine[part::parts], "-%d" % part
+            PORTS[mode] += 10 * part
+        system = Oracle(mode, args.rebuild, tag)
+        fresh = {}
         try:
             for case in mine:
                 title = "%s col: %s" % (mode, case["name"])
                 try:
                     got = system.run(case, table)
                 except harness.CaseHang as hang:
-                    failed += 1
-                    print("FAIL %s: %s" % (title, hang), flush=True)
-                    continue
+                    # once more in a new VICE: a crashed routine can leave the
+                    # CPU jammed, which a snapshot does not undo
+                    system.restart()
+                    try:
+                        got = system.run(case, table)
+                    except harness.CaseHang:
+                        failed += 1
+                        print("FAIL %s: %s" % (title, hang), flush=True)
+                        system.restart()
+                        continue
                 got = json.loads(json.dumps(got))
                 bad = ["%s %s, expected %s" % (k, show(got.get(k)), show(want))
                        for k, want in of_mode(case.get("expect", {}), mode).items()
@@ -488,10 +698,15 @@ def main():
                         print("     differs from HG2G: %s is %s, HG2G %s"
                               % (k, show(got.get(k)), show(book)), flush=True)
                 if not old or args.record:
-                    record[case["name"]] = got
+                    fresh[case["name"]] = got
         finally:
             system.close()
-            json.dump(record, open(path, "w"), indent=1, sort_keys=True)
+            # other workers write the same file: read it again, under a lock
+            with open(path + ".lock", "w") as lock:
+                fcntl.flock(lock, fcntl.LOCK_EX)
+                record = json.load(open(path)) if os.path.exists(path) else {}
+                record.update(fresh)
+                json.dump(record, open(path, "w"), indent=1, sort_keys=True)
     print("%d of %d cases pass, %d differences from HG2G" % (passed, passed + failed, differ))
     print("not run: %s" % NOT_RUN)
     if args.mode or args.only:

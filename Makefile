@@ -479,10 +479,11 @@ conformance81: build/geoultra64.crt
 # The oracle for GeoUltra128: what GEOS 128 2.0's kernal does, in x128, 40
 # and 80 columns (docs/design/C128.md, "The oracle"; your own GEOS 128 2.0
 # disk: GEOS_ORACLE128, default $(GEOS_DEV)/GEOS128.D64; CONF_REBUILD=1
-# boots again for new snapshots; CONF_RECORD=1 replaces the records).
+# boots again for new snapshots; CONF_RECORD=1 replaces the records;
+# CONF_JOBS=2 or 4 VICEs at once, 4 by default).
 conformance128:
 	$(PYTHON) tools/dev/harness/harness128.py $(if $(CONF_REBUILD),--rebuild) \
-		$(if $(CONF_RECORD),--record) tests/conformance128/*.py
+		$(if $(CONF_RECORD),--record) --jobs $(or $(CONF_JOBS),4) tests/conformance128/*.py
 
 # --- Smoke tests ------------------------------------------------------
 

@@ -22,6 +22,7 @@ CMD_REGS_GET = 0x31
 CMD_REGS_SET = 0x32
 CMD_DUMP = 0x41
 CMD_UNDUMP = 0x42
+CMD_ADVANCE = 0x71
 CMD_BANKS = 0x82
 CMD_REGS_AVAILABLE = 0x83
 CMD_EXIT = 0xAA
@@ -219,6 +220,17 @@ class Vice:
 
     def resume(self):
         self.request(CMD_EXIT)
+
+    def advance(self, instructions, times=1):
+        """Run `times` x `instructions` (at most $FFFF) CPU instructions of
+        emulated time, then stop again: the same time however fast or
+        loaded the host is."""
+        for _ in range(times):
+            self.events = [e for e in self.events if e[0] != RESP_STOPPED]
+            self.request(CMD_ADVANCE, struct.pack("<BH", 0, instructions))
+            # a stop seen before the answer is the one the command itself made
+            self.events = [e for e in self.events if e[0] != RESP_STOPPED]
+            self.wait_event(RESP_STOPPED)
 
     def quit(self):
         try:
