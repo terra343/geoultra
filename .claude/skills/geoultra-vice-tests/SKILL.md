@@ -108,3 +108,15 @@ description: GeoUltra's known test-harness pitfalls - VICE and U64 tests in test
 - Check: look at a test's picture, not only at its pass lines; compare the
   loaded memory with the .bin (tests/gush/g7.py).
 - Source: found 2026-12-23 with the German GU Folder.
+
+## A routine called by setting PC, wherever the CPU was
+- Symptom: a call through a trampoline does nothing, or the program goes wild,
+  after an unrelated change (d5's clock, 2026-12-23: after #100 the overlay left
+  loaded was another one).
+- Cause: the monitor may stop inside a driver or an interrupt: `$01` is $35 or
+  $36 there, and the I/O area hides the kernal's RAM at $D000. The call goes
+  well as long as it needs nothing from there.
+- Rule: a trampoline starts with `sei`, `lda #$30`, `sta $01`; better still, call
+  through appMain (KEY_STUB), which runs from MainLoop.
+- Check: grep `0x78, 0x20` in tests/.
+- Source: tests/desktop/d5.py.

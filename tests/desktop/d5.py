@@ -225,7 +225,9 @@ def main():
         v.mem_set(k["clockMode"], b"\x01")
         tramp = harness.TRAMPOLINE
         cd = k["ClockDraw"]
-        v.mem_set(tramp, bytes([0x78, 0x20, cd & 0xFF, cd >> 8, 0x4C, (tramp + 4) & 0xFF, (tramp + 4) >> 8]))
+        v.mem_set(tramp, bytes([0x78, 0xA9, 0x30, 0x85, 0x01,        # (the port as programs have it: the
+                                0x20, cd & 0xFF, cd >> 8,           # stop may be inside a driver, I/O on)
+                                0x4C, (tramp + 8) & 0xFF, (tramp + 8) >> 8]))
         v.regs_set({"PC": tramp})
         v.resume()
         settle(2)
