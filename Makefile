@@ -508,7 +508,11 @@ release: build/geoultra64.crt build/geoultra64.cfg docs samples
 # The PDFs of the README and the user documents (pandoc with XeLaTeX;
 # ~/.claude/makefile_conventions.md); committed, so they ship in releases.
 DOCPDFS = README.pdf docs/manuals/GEOULTRA_MANUAL.pdf docs/manuals/GEOULTRA_REFERENCE.pdf \
-          docs/manuals/TOOLS_MANUAL.pdf
+          docs/manuals/TOOLS_MANUAL.pdf $(DOCPDFS_DE)
+# The manuals in German (translated from the English ones, which stay the
+# source); not in the release archive.
+DOCPDFS_DE = docs/manuals/de/GEOULTRA_HANDBUCH.pdf docs/manuals/de/GEOULTRA_REFERENZ.pdf \
+             docs/manuals/de/WERKZEUGE_HANDBUCH.pdf
 docs: doctoc $(DOCPDFS)
 
 # doctoc: the contents lists in the Markdown files (tools/dev/mdtoc.py: raw
@@ -521,9 +525,11 @@ DOCTOC_MORE = $(addprefix docs/design/,DESIGN.md DECISIONS_DETAIL.md PHASES.md \
 doctoc:
 	$(PYTHON) tools/dev/mdtoc.py $(DOCPDFS:.pdf=.md) $(DOCTOC_MORE)
 
+# (the German manuals' pictures: ../../images, a folder deeper)
+$(DOCPDFS_DE): PANDOC_MORE = --resource-path=.:docs/manuals/de
 %.pdf: %.md pandoc-defaults.yaml pandoc-header.tex $(wildcard docs/images/*.png)
 	@if which pandoc >/dev/null 2>&1; then \
-		pandoc --defaults=pandoc-defaults.yaml $< -o $@; \
+		pandoc --defaults=pandoc-defaults.yaml $(PANDOC_MORE) $< -o $@; \
 	else \
 		echo "WARNING: pandoc not found -- $@ not updated (install: sudo apt install pandoc texlive-xetex)"; \
 	fi
