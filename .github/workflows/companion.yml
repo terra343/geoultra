@@ -1,0 +1,115 @@
+# GeoUltra Companion as a standalone program for Windows, macOS and Linux
+# (docs/design/COMPANION.md, "Packaging"), with PyInstaller.
+#
+# NOT RUN YET: written 2026-12-23 without a way to try it here. Checked
+# locally only: the PyInstaller call on Linux (Python 3.12, PyInstaller
+# 6.22.3) and its --self-test, with the pictures and build information. The
+# Windows, macOS and AppImage parts are untested until the first run by
+# hand.
+#
+# Runs only by hand (Actions > Companion > Run workflow) and publishes
+# nothing: the programs are kept with the run for a few days, to try them;
+# putting them on a release page is a separate step by hand.
+name: Companion
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PYINSTALLER: pyinstaller==6.22.3
+  CERTIFI: certifi==2026.11.20          # GitHub's certificates (tools/companion/github.py)
+  # everything after PyInstaller's own options that is the same on all three;
+  # ":" between file and folder works on Windows too since PyInstaller 6
+  OPTIONS: >-
+    --noconfirm --clean --windowed --paths tools
+    --add-data lang/companion-de.po:lang
+    --add-data tools/companion/pictures:tools/companion/pictures
+    --add-data tools/companion/buildinfo.json:tools/companion
+    --hidden-import certifi --collect-data certifi
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09       # v5
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1   # v6
+        with:
+          python-version: "3.13"
+      - run: python -m pip install "$PYINSTALLER" "$CERTIFI"
+      - run: python tests/companion/test_parts.py && python tests/companion/test_upgrade.py && python tests/companion/test_prints.py
+      - run: python tests/companion/test_window.py
+      - run: python tools/dev/companionbuild.py
+      - run: python -m PyInstaller $OPTIONS --onefile --icon tools/companion/pictures/icon.ico --name GeoUltra-Companion tools/companion.py
+      - name: The program starts
+        shell: pwsh                     # (a windowed program: wait for it, then its exit code)
+        run: |
+          $p = Start-Process dist/GeoUltra-Companion.exe --self-test -Wait -PassThru
+          exit $p.ExitCode
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: companion-windows
+          path: dist/GeoUltra-Companion.exe
+          retention-days: 7
+
+  macos:
+    runs-on: macos-latest               # Apple silicon; an Intel build needs an Intel runner
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09       # v5
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1   # v6
+        with:
+          python-version: "3.13"
+      - run: python -m pip install "$PYINSTALLER" "$CERTIFI"
+      - run: python tests/companion/test_parts.py && python tests/companion/test_upgrade.py && python tests/companion/test_prints.py
+      - run: python tests/companion/test_window.py
+      - run: python tools/dev/companionbuild.py
+      # Not signed (docs/design/COMPANION.md): the manual explains the first start
+      - run: python -m PyInstaller $OPTIONS --onedir --icon tools/companion/pictures/icon.icns --name "GeoUltra Companion" tools/companion.py
+      - run: '"dist/GeoUltra Companion.app/Contents/MacOS/GeoUltra Companion" --self-test'
+      - run: ditto -c -k --keepParent "dist/GeoUltra Companion.app" dist/GeoUltra-Companion-macos.zip
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: companion-macos
+          path: dist/GeoUltra-Companion-macos.zip
+          retention-days: 7
+
+  linux:
+    runs-on: ubuntu-22.04               # an older glibc, so that it runs on more systems
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09       # v5
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1   # v6
+        with:
+          python-version: "3.13"
+      - run: sudo apt-get update && sudo apt-get install -y xvfb
+      - run: python -m pip install "$PYINSTALLER" "$CERTIFI"
+      - run: python tests/companion/test_parts.py && python tests/companion/test_upgrade.py && python tests/companion/test_prints.py
+      - run: xvfb-run -a python tests/companion/test_window.py
+      - run: python tools/dev/companionbuild.py
+      - run: python -m PyInstaller $OPTIONS --onedir --name geoultra-companion tools/companion.py
+      - name: AppImage
+        env:
+          TOOL: https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage
+          TOOL_SHA256: ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0
+        run: |
+          mkdir -p AppDir/usr/lib
+          cp -r dist/geoultra-companion AppDir/usr/lib/
+          printf '#!/bin/sh\nexec "$(dirname "$(readlink -f "$0")")/usr/lib/geoultra-companion/geoultra-companion" "$@"\n' > AppDir/AppRun
+          chmod +x AppDir/AppRun
+          printf '[Desktop Entry]\nType=Application\nName=GeoUltra Companion\nExec=geoultra-companion\nIcon=geoultra-companion\nCategories=Utility;\n' > AppDir/geoultra-companion.desktop
+          cp tools/companion/pictures/icon256.png AppDir/geoultra-companion.png
+          curl -sSfL -o appimagetool "$TOOL"
+          echo "$TOOL_SHA256  appimagetool" | sha256sum -c
+          chmod +x appimagetool
+          # (extracted: the runner has no FUSE)
+          ARCH=x86_64 APPIMAGE_EXTRACT_AND_RUN=1 ./appimagetool AppDir dist/GeoUltra-Companion-x86_64.AppImage
+      - run: APPIMAGE_EXTRACT_AND_RUN=1 xvfb-run -a dist/GeoUltra-Companion-x86_64.AppImage --self-test
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: companion-linux
+          path: dist/GeoUltra-Companion-x86_64.AppImage
+          retention-days: 7

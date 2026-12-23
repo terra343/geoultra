@@ -1,0 +1,875 @@
+# GeoUltra Companion in German. Drafted by AI (Claude); corrections welcome.
+# Neutral wording (no du, no Sie); words as in docs/design/LOCALISATION.md.
+msgid ""
+msgstr ""
+"Project-Id-Version: GeoUltra Companion\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: tools/companion/archive.py
+msgid "The cartridge file in the archive is damaged or not GeoUltra's."
+msgstr "Die Moduldatei im Archiv ist beschädigt oder nicht die von GeoUltra."
+
+#: tools/companion/archive.py
+msgid "This is not a release archive of GeoUltra. The right file is named geoultra-<version>-crt.zip."
+msgstr "Das ist kein Release-Archiv von GeoUltra. Die richtige Datei heißt geoultra-<Version>-crt.zip."
+
+#: tools/companion/archive.py
+msgid "The archive is damaged or no zip file."
+msgstr "Das Archiv ist beschädigt oder keine Zip-Datei."
+
+#: tools/companion/archive.py
+msgid "The archive has file names that lead out of its folder; it is not used."
+msgstr "Das Archiv enthält Dateinamen, die aus seinem Ordner herausführen; es wird nicht verwendet."
+
+#: tools/companion/archive.py
+msgid "This archive only has GeoUltra for the C128, which the Companion cannot install yet."
+msgstr "Dieses Archiv enthält nur GeoUltra für den C128; das kann der Companion noch nicht installieren."
+
+#: tools/companion/archive.py
+#, python-brace-format
+msgid "The archive cannot be read: {reason}"
+msgstr "Das Archiv kann nicht gelesen werden: {reason}"
+
+#: tools/companion/archive.py
+#, python-brace-format
+msgid "{name} in the archive is larger than it can be."
+msgstr "{name} im Archiv ist größer als möglich."
+
+#: tools/companion/archive.py
+#, python-brace-format
+msgid "{name} in the archive is damaged."
+msgstr "{name} im Archiv ist beschädigt."
+
+#: tools/companion/backup.py
+msgid "The folder has too many files or levels for a copy to the PC."
+msgstr "Der Ordner hat zu viele Dateien oder Ebenen für eine Kopie auf den PC."
+
+#: tools/companion/backup.py
+#, python-brace-format
+msgid "Not enough room on the PC: the folder needs {size} MB."
+msgstr "Nicht genügend Platz auf dem PC: Der Ordner braucht {size} MB."
+
+#: tools/companion/backup.py
+#, python-brace-format
+msgid "The copy to the PC failed: {reason}"
+msgstr "Die Kopie auf den PC ist fehlgeschlagen: {reason}"
+
+#: tools/companion/backup.py
+msgid "Stopped. Nothing was changed on the stick."
+msgstr "Abgebrochen. Auf dem Stick wurde nichts geändert."
+
+#: tools/companion/backup.py
+#, python-brace-format
+msgid "{name} could not be copied whole to the PC."
+msgstr "{name} konnte nicht vollständig auf den PC kopiert werden."
+
+#: tools/companion/github.py
+msgid "Only addresses with HTTPS are used."
+msgstr "Nur Adressen mit HTTPS werden verwendet."
+
+#: tools/companion/github.py
+msgid "The download is not complete or was changed on the way. Nothing was installed."
+msgstr "Der Download ist unvollständig oder wurde unterwegs verändert. Es wurde nichts installiert."
+
+#: tools/companion/github.py
+msgid "GitHub's list of releases is not as expected."
+msgstr "Die Liste der Releases auf GitHub ist nicht wie erwartet."
+
+#: tools/companion/github.py
+#, python-brace-format
+msgid "The archive holds version {inside}, not {expected}. Nothing was installed."
+msgstr "Das Archiv enthält Version {inside}, nicht {expected}. Es wurde nichts installiert."
+
+#: tools/companion/github.py
+msgid "GitHub's answer is larger than expected."
+msgstr "Die Antwort von GitHub ist größer als erwartet."
+
+#: tools/companion/github.py
+#, python-brace-format
+msgid "GitHub answered with error {code}. Try again later, or download the release in a browser: {page}"
+msgstr "GitHub antwortete mit Fehler {code}. Später erneut versuchen oder das Release im Browser herunterladen: {page}"
+
+#: tools/companion/github.py
+#, python-brace-format
+msgid "GitHub cannot be reached ({reason})."
+msgstr "GitHub ist nicht erreichbar ({reason})."
+
+#: tools/companion/ultimate.py
+msgid "This is not a network address. Example: 192.168.1.64"
+msgstr "Das ist keine Netzwerkadresse. Beispiel: 192.168.1.64"
+
+#: tools/companion/ultimate.py
+msgid "This is not a folder on the Ultimate. Example: /USB0/GEOULTRA"
+msgstr "Das ist kein Ordner auf dem Ultimate. Beispiel: /USB0/GEOULTRA"
+
+#: tools/companion/ultimate.py
+#, python-brace-format
+msgid "The Ultimate refused an action on {name} ({answer})."
+msgstr "Der Ultimate hat eine Aktion mit {name} abgelehnt ({answer})."
+
+#: tools/companion/ultimate.py
+msgid "Stopped."
+msgstr "Abgebrochen."
+
+#: tools/companion/ultimate.py
+#, python-brace-format
+msgid "The Ultimate at {address} asks for its network password."
+msgstr "Der Ultimate unter {address} verlangt sein Netzwerkpasswort."
+
+#: tools/companion/ultimate.py
+#, python-brace-format
+msgid "The Ultimate at {address} gave an unexpected answer ({status})."
+msgstr "Der Ultimate unter {address} gab eine unerwartete Antwort ({status})."
+
+#: tools/companion/ultimate.py
+#, python-brace-format
+msgid "The device at {address} is not an Ultimate."
+msgstr "Das Gerät unter {address} ist kein Ultimate."
+
+#: tools/companion/ultimate.py
+#, python-brace-format
+msgid "{name} did not arrive whole on the stick. Is there enough room on it?"
+msgstr "{name} ist nicht vollständig auf dem Stick angekommen. Ist dort genügend Platz?"
+
+#: tools/companion/ultimate.py
+#, python-brace-format
+msgid "The Ultimate at {address} does not answer."
+msgstr "Der Ultimate unter {address} antwortet nicht."
+
+#: tools/companion/ultimate.py
+#, python-brace-format
+msgid "The connection to the Ultimate at {address} broke or could not be made."
+msgstr "Die Verbindung zum Ultimate unter {address} ist abgebrochen oder kam nicht zustande."
+
+#: tools/companion/ultimate.py
+#, python-brace-format
+msgid "The file {name} is larger than expected."
+msgstr "Die Datei {name} ist größer als erwartet."
+
+#: tools/companion/upgrade.py
+#, python-brace-format
+msgid "GeoUltra is still in the memory of {name}, but its screen is not shown. Perhaps it was left, or the Ultimate's menu is open over it."
+msgstr "GeoUltra ist noch im Speicher von {name}, aber sein Bildschirm ist nicht zu sehen. Vielleicht wurde es verlassen, oder das Menü des Ultimate ist darüber geöffnet."
+
+#: tools/companion/upgrade.py
+#, python-brace-format
+msgid "It could not be checked whether GeoUltra is running on {name}: the Ultimate did not answer the question."
+msgstr "Es ließ sich nicht prüfen, ob GeoUltra auf {name} läuft: Der Ultimate hat auf die Frage nicht geantwortet."
+
+#: tools/companion/upgrade.py
+msgid "If GeoUltra is running, an upgrade can damage mounted disk images. Go on only when it is certain that GeoUltra is not running."
+msgstr "Wenn GeoUltra läuft, kann eine Aktualisierung eingelegte Disk-Images beschädigen. Nur fortfahren, wenn GeoUltra sicher nicht läuft."
+
+#: tools/companion/upgrade.py
+msgid "Putting the new files in place of the old ones"
+msgstr "Die neuen Dateien kommen an die Stelle der alten"
+
+#: tools/companion/upgrade.py
+msgid "The Companion cannot upgrade GeoUltra on a C128 yet."
+msgstr "Der Companion kann GeoUltra auf einem C128 noch nicht aktualisieren."
+
+#: tools/companion/upgrade.py
+msgid "Reading what is on the stick"
+msgstr "Inhalt des Sticks wird gelesen"
+
+#: tools/companion/upgrade.py
+#, python-brace-format
+msgid "The last step, renaming the files in {folder}, did not finish. Both versions are whole on the stick: start the upgrade again when the Ultimate answers, it then finishes the work. Or rename the files in the Ultimate's file browser: the new version ends in .part."
+msgstr "Der letzte Schritt, das Umbenennen der Dateien in {folder}, wurde nicht fertig. Beide Versionen sind vollständig auf dem Stick: Die Aktualisierung erneut starten, sobald der Ultimate antwortet, dann wird sie abgeschlossen. Oder die Dateien im Dateibrowser des Ultimate umbenennen: Die neue Version endet auf .part."
+
+#: tools/companion/upgrade.py
+#, python-brace-format
+msgid "There are too many backups named {name} in {folder}. Delete some first."
+msgstr "In {folder} gibt es zu viele Sicherungen mit dem Namen {name}. Bitte zuerst einige löschen."
+
+#: tools/companion/upgrade.py
+#, python-brace-format
+msgid "Copying {folder} to the PC"
+msgstr "{folder} wird auf den PC kopiert"
+
+#: tools/companion/upgrade.py
+msgid "That did not work; trying again"
+msgstr "Das hat nicht geklappt; neuer Versuch"
+
+#: tools/companion/upgrade.py
+#, python-brace-format
+msgid "GeoUltra (or GEOS) is running on {name}. A disk image it has mounted could be damaged by files that change underneath it, so nothing was changed. Save the documents, leave GeoUltra, switch the computer off and on without starting GeoUltra, then start the upgrade again."
+msgstr "GeoUltra (oder GEOS) läuft auf {name}. Ein eingelegtes Disk-Image könnte beschädigt werden, wenn sich Dateien darunter ändern; deshalb wurde nichts geändert. Dokumente speichern, GeoUltra verlassen, den Rechner aus- und einschalten, ohne GeoUltra zu starten, und die Aktualisierung erneut starten."
+
+#: tools/companion/upgrade.py
+#, python-brace-format
+msgid "There is no geoultra64.crt in {folder} on {name}. The Companion upgrades an installed GeoUltra; the user manual describes the first installation."
+msgstr "In {folder} auf {name} gibt es keine geoultra64.crt. Der Companion aktualisiert ein installiertes GeoUltra; die erste Installation beschreibt das Handbuch."
+
+#: tools/companion/upgrade.py
+#, python-brace-format
+msgid "There is no GEOULTRA folder on {name}, so it cannot be copied to the PC."
+msgstr "Auf {name} gibt es keinen Ordner GEOULTRA, er kann also nicht auf den PC kopiert werden."
+
+#: tools/companion/upgrade.py
+#, python-brace-format
+msgid "The old version is geoultra64.crt or {kept}."
+msgstr "Die alte Version ist geoultra64.crt oder {kept}."
+
+#: tools/companion/upgrade.py
+#, python-brace-format
+msgid "{name} is missing on the stick."
+msgstr "{name} fehlt auf dem Stick."
+
+#: tools/companion/upgrade.py
+#, python-brace-format
+msgid "There is no folder {folder} on {name}. Is the stick in the Ultimate?"
+msgstr "Auf {name} gibt es keinen Ordner {folder}. Steckt der Stick im Ultimate?"
+
+#: tools/companion/upgrade.py
+#, python-brace-format
+msgid "Copying {name} to the stick and reading it back"
+msgstr "{name} wird auf den Stick kopiert und zur Kontrolle gelesen"
+
+#: tools/companion/window.py
+msgid "not checked"
+msgstr "nicht geprüft"
+
+#: tools/companion/window.py
+msgid "none chosen"
+msgstr "keines ausgewählt"
+
+#: tools/companion/window.py
+msgid "Add an Ultimate first: by its address, or with Search."
+msgstr "Zuerst einen Ultimate hinzufügen: über seine Adresse oder mit der Suche."
+
+#: tools/companion/window.py
+msgid "Network password"
+msgstr "Netzwerkpasswort"
+
+#: tools/companion/window.py
+msgid "Ultimate"
+msgstr "Ultimate"
+
+#: tools/companion/window.py
+msgid "Looking for geoultra64.crt..."
+msgstr "geoultra64.crt wird gesucht..."
+
+#: tools/companion/window.py
+msgid "Search for Ultimates"
+msgstr "Ultimates suchen"
+
+#: tools/companion/window.py
+msgid "Releases on GitHub"
+msgstr "Releases auf GitHub"
+
+#: tools/companion/window.py
+msgid "Info about GeoUltra Companion"
+msgstr "Info über GeoUltra Companion"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "Version {version}"
+msgstr "Version {version}"
+
+#: tools/companion/window.py
+msgid "Copy"
+msgstr "Kopieren"
+
+#: tools/companion/window.py
+msgid "Copied"
+msgstr "Kopiert"
+
+#: tools/companion/info.py
+#, python-brace-format
+msgid "{date}, commit {commit}"
+msgstr "{date}, Commit {commit}"
+
+#: tools/companion/info.py
+#, python-brace-format
+msgid "from source, commit {commit} of {date}"
+msgstr "aus dem Quelltext, Commit {commit} vom {date}"
+
+#: tools/companion/info.py
+msgid "from source"
+msgstr "aus dem Quelltext"
+
+#: tools/companion/info.py
+msgid "Version"
+msgstr "Version"
+
+#: tools/companion/info.py
+msgid "Build"
+msgstr "Build"
+
+#: tools/companion/info.py
+msgid "Operating system"
+msgstr "Betriebssystem"
+
+#: tools/companion/info.py
+msgid "Copyright"
+msgstr "Copyright"
+
+#: tools/companion/info.py
+msgid "Licence"
+msgstr "Lizenz"
+
+#: tools/companion/info.py
+msgid "GNU General Public License, version 3"
+msgstr "GNU General Public License, Version 3"
+
+#: tools/companion/info.py
+msgid "Written with"
+msgstr "Geschrieben mit"
+
+#: tools/companion/info.py
+msgid "AI (Claude by Anthropic)"
+msgstr "KI (Claude von Anthropic)"
+
+#: tools/companion/info.py
+msgid "Project"
+msgstr "Projekt"
+
+#: tools/companion/window.py
+msgid "Language"
+msgstr "Sprache"
+
+#: tools/companion/window.py
+msgid "Help"
+msgstr "Hilfe"
+
+#: tools/companion/window.py
+msgid "Ultimates"
+msgstr "Ultimates"
+
+#: tools/companion/window.py
+msgid "Name"
+msgstr "Name"
+
+#: tools/companion/window.py
+msgid "Address"
+msgstr "Adresse"
+
+#: tools/companion/window.py
+msgid "Start folder"
+msgstr "Startordner"
+
+#: tools/companion/window.py
+msgid "Computer"
+msgstr "Rechner"
+
+#: tools/companion/window.py
+msgid "Model"
+msgstr "Modell"
+
+#: tools/companion/window.py
+msgid "Version"
+msgstr "Version"
+
+#: tools/companion/window.py
+msgid "Upgrade GeoUltra"
+msgstr "GeoUltra aktualisieren"
+
+#: tools/companion/window.py
+msgid "Check for a release"
+msgstr "Nach Release suchen"
+
+#: tools/companion/window.py
+msgid "Betas too"
+msgstr "Auch Betas"
+
+#: tools/companion/window.py
+msgid "Choose..."
+msgstr "Auswählen..."
+
+#: tools/companion/window.py
+msgid "Upgrade..."
+msgstr "Aktualisieren..."
+
+#: tools/companion/window.py
+msgid "Stop"
+msgstr "Abbrechen"
+
+#: tools/companion/window.py
+msgid "Messages"
+msgstr "Meldungen"
+
+#: tools/companion/window.py
+msgid "no folder chosen"
+msgstr "kein Ordner ausgewählt"
+
+#: tools/companion/window.py
+msgid "Choose the new version above."
+msgstr "Oben die neue Version auswählen."
+
+#: tools/companion/window.py
+msgid "The Companion is still working. Use Stop first; the last step of an upgrade is always finished."
+msgstr "Der Companion arbeitet noch. Zuerst abbrechen; der letzte Schritt einer Aktualisierung wird immer zu Ende geführt."
+
+#: tools/companion/window.py
+msgid "Release archive (geoultra-<version>-crt.zip)"
+msgstr "Release-Archiv (geoultra-<Version>-crt.zip)"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "Install GeoUltra {version} on {name} ({address}) in {folder}?\n\nThe old geoultra64.crt and geoultra64.cfg stay there under the old version's name. The files in GEOULTRA (settings, disk images, fonts, prints) stay as they are."
+msgstr "GeoUltra {version} auf {name} ({address}) in {folder} installieren?\n\nDie alten Dateien geoultra64.crt und geoultra64.cfg bleiben dort unter dem Namen der alten Version. Die Dateien in GEOULTRA (Einstellungen, Disk-Images, Zeichensätze, Ausdrucke) bleiben, wie sie sind."
+
+#: tools/companion/window.py
+msgid "Start geoultra64.crt in the Ultimate's file browser. The first start after an upgrade says once that GeoUltra was updated. A session hibernated by the old version cannot be resumed; it is kept as HIBERNAT.OLD. If GeoUltra does not start normally, hold CTRL while it starts: a safe start with the defaults."
+msgstr "Die geoultra64.crt im Dateibrowser des Ultimate starten. Der erste Start nach einer Aktualisierung meldet einmal, dass GeoUltra aktualisiert wurde. Eine von der alten Version im Ruhezustand gespeicherte Sitzung kann nicht fortgesetzt werden; sie wird als HIBERNAT.OLD aufbewahrt. Startet GeoUltra nicht normal, beim Start CTRL gedrückt halten: ein sicherer Start mit den Standardwerten."
+
+#: tools/companion/window.py
+msgid "Find"
+msgstr "Suchen"
+
+#: tools/companion/window.py
+msgid "The start folder is the one with geoultra64.crt, for example /USB0/GEOULTRA. Find looks for it on the Ultimate's sticks and SD card."
+msgstr "Der Startordner ist der mit geoultra64.crt, zum Beispiel /USB0/GEOULTRA. „Suchen“ sucht ihn auf den Sticks und der SD-Karte des Ultimate."
+
+#: tools/companion/window.py
+msgid "OK"
+msgstr "OK"
+
+#: tools/companion/window.py
+msgid "Search"
+msgstr "Suchen"
+
+#: tools/companion/window.py
+msgid "Add..."
+msgstr "Hinzufügen..."
+
+#: tools/companion/window.py
+msgid "Close"
+msgstr "Schließen"
+
+#: tools/companion/window.py
+msgid "No Ultimate found. Is it switched on and connected to the same network? Its web service must be on; otherwise add it by its address."
+msgstr "Kein Ultimate gefunden. Ist er eingeschaltet und im selben Netzwerk? Sein Webdienst muss eingeschaltet sein; sonst den Ultimate über seine Adresse hinzufügen."
+
+#: tools/companion/window.py
+msgid "As the PC"
+msgstr "Wie der PC"
+
+#: tools/companion/window.py
+msgid "Search..."
+msgstr "Suchen..."
+
+#: tools/companion/window.py
+msgid "Edit..."
+msgstr "Bearbeiten..."
+
+#: tools/companion/window.py
+msgid "Remove"
+msgstr "Entfernen"
+
+#: tools/companion/window.py
+msgid "Check"
+msgstr "Prüfen"
+
+#: tools/companion/window.py
+msgid "Copy the manuals (PDF) to the start folder"
+msgstr "Die Handbücher (PDF) in den Startordner kopieren"
+
+#: tools/companion/window.py
+msgid "Copy the sample documents to the start folder"
+msgstr "Die Beispieldokumente in den Startordner kopieren"
+
+#: tools/companion/window.py
+msgid "First copy the GEOULTRA folder to this PC, into:"
+msgstr "Zuerst den Ordner GEOULTRA auf diesen PC kopieren, nach:"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "version {version}"
+msgstr "Version {version}"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "The Ultimate at {address} has a network password. It is kept until the Companion ends and never saved. The Ultimate's connections are not encrypted: the password goes over the local network as plain text."
+msgstr "Der Ultimate unter {address} hat ein Netzwerkpasswort. Es wird nur bis zum Ende des Companion behalten und nie gespeichert. Die Verbindungen des Ultimate sind nicht verschlüsselt: Das Passwort geht im Klartext über das lokale Netzwerk."
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "Remove {name} from the list? Nothing changes on the Ultimate."
+msgstr "{name} aus der Liste entfernen? Auf dem Ultimate ändert sich nichts."
+
+#: tools/companion/window.py
+msgid "unknown"
+msgstr "unbekannt"
+
+#: tools/companion/window.py
+msgid "There is no release for the Companion on GitHub yet."
+msgstr "Auf GitHub gibt es noch kein Release für den Companion."
+
+#: tools/companion/window.py
+msgid "There is no finished release on GitHub yet, only betas. Tick \"Betas too\" to use the newest beta."
+msgstr "Auf GitHub gibt es noch kein fertiges Release, nur Betas. Für die neueste Beta „Auch Betas“ ankreuzen."
+
+#: tools/companion/window.py
+msgid "The archive also has GeoUltra for the C128; the Companion cannot install that yet."
+msgstr "Das Archiv enthält auch GeoUltra für den C128; das kann der Companion noch nicht installieren."
+
+#: tools/companion/window.py
+msgid "Choose the folder on this PC for the copy of GEOULTRA first."
+msgstr "Zuerst den Ordner auf diesem PC für die Kopie von GEOULTRA auswählen."
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "Upgrade of {name} to {version}"
+msgstr "Aktualisierung von {name} auf {version}"
+
+#: tools/companion/window.py
+msgid "No geoultra64.crt found on this Ultimate."
+msgstr "Keine geoultra64.crt auf diesem Ultimate gefunden."
+
+#: tools/companion/window.py
+msgid "This PC has no address in a local network. Add the Ultimate by its address instead."
+msgstr "Dieser PC hat keine Adresse in einem lokalen Netzwerk. Den Ultimate stattdessen über seine Adresse hinzufügen."
+
+#: tools/companion/window.py
+msgid "Newest release on GitHub"
+msgstr "Neuestes Release auf GitHub"
+
+#: tools/companion/window.py
+msgid "Release archive on this PC"
+msgstr "Release-Archiv auf diesem PC"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "version {version} (beta) of {date}"
+msgstr "Version {version} (Beta) vom {date}"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "version {version} of {date}"
+msgstr "Version {version} vom {date}"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "{name} ({address}), {folder}: version {version}"
+msgstr "{name} ({address}), {folder}: Version {version}"
+
+#: tools/companion/window.py
+msgid "no answer"
+msgstr "keine Antwort"
+
+#: tools/companion/window.py
+msgid "Zip archives"
+msgstr "Zip-Archive"
+
+#: tools/companion/window.py
+msgid "All files"
+msgstr "Alle Dateien"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "{file}: GeoUltra {version}, {count}"
+msgstr "{file}: GeoUltra {version}, {count}"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "Note: {version} is older than the version there ({old})."
+msgstr "Hinweis: {version} ist älter als die Version dort ({old})."
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "The GEOULTRA folder is copied to {folder}."
+msgstr "Der Ordner GEOULTRA wurde nach {folder} kopiert."
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "GeoUltra {version} was already on {name}; nothing was changed on the stick."
+msgstr "GeoUltra {version} war bereits auf {name}; auf dem Stick wurde nichts geändert."
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "GeoUltra {version} is on {name}, in {folder}."
+msgstr "GeoUltra {version} ist auf {name}, in {folder}."
+
+#: tools/companion/window.py
+msgid "Cancel"
+msgstr "Abbrechen"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "{n} Ultimate found."
+msgid_plural "{n} Ultimates found."
+msgstr[0] "{n} Ultimate gefunden."
+msgstr[1] "{n} Ultimates gefunden."
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "The settings could not be saved: {reason}"
+msgstr "Die Einstellungen konnten nicht gespeichert werden: {reason}"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "{name}: {model}, GeoUltra in {folder}, installed version: {version}"
+msgstr "{name}: {model}, GeoUltra in {folder}, installierte Version: {version}"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "{name}: {model}, but no geoultra64.crt in {folder}. Edit the entry to choose the start folder."
+msgstr "{name}: {model}, aber keine geoultra64.crt in {folder}. Den Eintrag bearbeiten, um den Startordner auszuwählen."
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "Downloading GeoUltra {version} from GitHub"
+msgstr "GeoUltra {version} wird von GitHub heruntergeladen"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "Kept from before: {files}"
+msgstr "Von vorher aufbewahrt: {files}"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "{n} folder with geoultra64.crt found."
+msgid_plural "{n} folders with geoultra64.crt found; choose one in the list."
+msgstr[0] "{n} Ordner mit geoultra64.crt gefunden."
+msgstr[1] "{n} Ordner mit geoultra64.crt gefunden; einen in der Liste auswählen."
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "This folder on this Ultimate is in the list already ({name})."
+msgstr "Dieser Ordner auf diesem Ultimate ist bereits in der Liste ({name})."
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "Asks every address of this PC's local network ({networks}) whether it is an Ultimate. The search sends nothing outside this network."
+msgstr "Fragt jede Adresse im lokalen Netzwerk dieses PCs ({networks}), ob dort ein Ultimate ist. Die Suche sendet nichts aus diesem Netzwerk hinaus."
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "The settings file could not be read. It was renamed to {file}; the Companion starts with empty settings."
+msgstr "Die Datei mit den Einstellungen konnte nicht gelesen werden. Sie wurde in {file} umbenannt; der Companion beginnt mit leeren Einstellungen."
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "{n} file to use"
+msgid_plural "{n} files to use"
+msgstr[0] "{n} verwendbare Datei"
+msgstr[1] "{n} verwendbare Dateien"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "Unexpected error in the Companion: {error}. Please report it: {page}"
+msgstr "Unerwarteter Fehler im Companion: {error}. Bitte melden: {page}"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "Looking in {folder}... Found so far: {n}"
+msgstr "Suche in {folder}... Bisher gefunden: {n}"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "Stopped. Folders with geoultra64.crt found: {n}"
+msgstr "Abgebrochen. Gefundene Ordner mit geoultra64.crt: {n}"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "Last started version: {version}, as noted in {folder}."
+msgstr "Zuletzt gestartete Version: {version}, wie in {folder} vermerkt."
+
+#: tools/companion/prints.py
+msgid "There is no GEOULTRA folder on this Ultimate yet."
+msgstr "Auf diesem Ultimate gibt es noch keinen Ordner GEOULTRA."
+
+#: tools/companion/prints.py
+#, python-brace-format
+msgid "There are too many files named {name} in {folder}."
+msgstr "Es gibt zu viele Dateien mit dem Namen {name} in {folder}."
+
+#: tools/companion/prints.py
+#, python-brace-format
+msgid "{name} is not a print."
+msgstr "{name} ist kein Ausdruck."
+
+#: tools/companion/prints.py
+msgid "This file is not in the print folder of this Ultimate."
+msgstr "Diese Datei liegt nicht im Druckordner dieses Ultimate."
+
+#: tools/companion/prints.py
+#, python-brace-format
+msgid "The copy of {name} is no longer on this PC. Fetch brings it again, as long as it is on the Ultimate."
+msgstr "Die Kopie von {name} ist nicht mehr auf diesem PC. „Holen“ bringt sie zurück, solange sie auf dem Ultimate liegt."
+
+#: tools/companion/prints.py
+#, python-brace-format
+msgid "{name} is not what its name says; the Companion does not open it."
+msgstr "{name} ist nicht, was der Name sagt; der Companion öffnet die Datei nicht."
+
+#: tools/companion/prints.py
+#, python-brace-format
+msgid "{program} could not be run: {reason}"
+msgstr "{program} konnte nicht ausgeführt werden: {reason}"
+
+#: tools/companion/prints.py
+#, python-brace-format
+msgid "{name}: the end of the file was not recognised; it may not be whole."
+msgstr "{name}: Das Ende der Datei wurde nicht erkannt; sie ist vielleicht unvollständig."
+
+#: tools/companion/prints.py
+#, python-brace-format
+msgid "{name}: the PDF has {used} in place of {asked}; lines and words are where they were, the letters look different."
+msgstr "{name}: Im PDF steht {used} anstelle von {asked}; Zeilen und Wörter bleiben an ihrem Platz, die Buchstaben sehen anders aus."
+
+#: tools/companion/prints.py
+#, python-brace-format
+msgid "Windows could not do that with {name}: {reason}"
+msgstr "Windows konnte das mit {name} nicht ausführen: {reason}"
+
+#: tools/companion/prints.py
+#, python-brace-format
+msgid "The list of prints could not be saved: {reason}"
+msgstr "Die Liste der Ausdrucke konnte nicht gespeichert werden: {reason}"
+
+#: tools/companion/prints.py
+#, python-brace-format
+msgid "{name}: the PDF could not be made ({error})."
+msgstr "{name}: Das PDF konnte nicht erzeugt werden ({error})."
+
+#: tools/companion/prints.py
+#, python-brace-format
+msgid "{name} has changed on the Ultimate since it was fetched. Fetch it first."
+msgstr "{name} wurde auf dem Ultimate seit dem Holen geändert. Bitte zuerst erneut holen."
+
+#: tools/companion/prints.py
+#, python-brace-format
+msgid "{name} is too large to fetch."
+msgstr "{name} ist zu groß zum Holen."
+
+#: tools/companion/prints.py
+#, python-brace-format
+msgid "{name} could not be saved on this PC: {reason}"
+msgstr "{name} konnte auf diesem PC nicht gespeichert werden: {reason}"
+
+#: tools/companion/psread.py
+msgid "This is not GeoUltra's own PostScript (another program wrote it). No PDF was made."
+msgstr "Das ist nicht GeoUltras eigenes PostScript (ein anderes Programm hat es geschrieben). Es wurde kein PDF erzeugt."
+
+#: tools/companion/psread.py
+msgid "This PostScript was written by another version of GeoUltra than the Companion knows. No PDF was made."
+msgstr "Dieses PostScript stammt von einer Version von GeoUltra, die der Companion nicht kennt. Es wurde kein PDF erzeugt."
+
+#: tools/companion/psread.py
+#, python-brace-format
+msgid "This is not GeoUltra's own PostScript, or the file is damaged ({detail}). No PDF was made."
+msgstr "Das ist nicht GeoUltras eigenes PostScript, oder die Datei ist beschädigt ({detail}). Es wurde kein PDF erzeugt."
+
+#: tools/companion/window.py
+msgid "no longer on this PC"
+msgstr "nicht mehr auf diesem PC"
+
+#: tools/companion/window.py
+msgid "Prints"
+msgstr "Ausdrucke"
+
+#: tools/companion/window.py
+msgid "Date on the Ultimate"
+msgstr "Datum auf dem Ultimate"
+
+#: tools/companion/window.py
+msgid "Size"
+msgstr "Größe"
+
+#: tools/companion/window.py
+msgid "State"
+msgstr "Stand"
+
+#: tools/companion/window.py
+msgid "Watch for new prints"
+msgstr "Auf neue Ausdrucke warten"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "Saved on this PC in: {folder}"
+msgstr "Auf diesem PC gespeichert in: {folder}"
+
+#: tools/companion/window.py
+msgid "fetched as PostScript, no PDF"
+msgstr "als PostScript geholt, kein PDF"
+
+#: tools/companion/window.py
+msgid "being written"
+msgstr "wird geschrieben"
+
+#: tools/companion/window.py
+msgid "colours still being added"
+msgstr "Farben werden noch ergänzt"
+
+#: tools/companion/window.py
+msgid "not finished"
+msgstr "nicht fertig"
+
+#: tools/companion/window.py
+msgid "Fetch"
+msgstr "Holen"
+
+#: tools/companion/window.py
+msgid "Open"
+msgstr "Öffnen"
+
+#: tools/companion/window.py
+msgid "Print..."
+msgstr "Drucken..."
+
+#: tools/companion/window.py
+msgid "Delete from the Ultimate..."
+msgstr "Auf dem Ultimate löschen..."
+
+#: tools/companion/window.py
+msgid "While watching, open a new print at once"
+msgstr "Beim Warten einen neuen Ausdruck sofort öffnen"
+
+#: tools/companion/window.py
+msgid "While watching, print a new print at once"
+msgstr "Beim Warten einen neuen Ausdruck sofort drucken"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "The files in GEOULTRA/print on {name} ({address}). They stay there until you delete them."
+msgstr "Die Dateien in GEOULTRA/print auf {name} ({address}). Sie bleiben dort, bis sie gelöscht werden."
+
+#: tools/companion/window.py
+msgid "fetched, perhaps not whole"
+msgstr "geholt, vielleicht unvollständig"
+
+#: tools/companion/window.py
+msgid "fetched"
+msgstr "geholt"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "{state}; no longer on the Ultimate"
+msgstr "{state}; nicht mehr auf dem Ultimate"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "New print: {name}, saved as {file}"
+msgstr "Neuer Ausdruck: {name}, gespeichert als {file}"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "Print {name} on this PC's default printer?"
+msgstr "{name} auf dem Standarddrucker dieses PCs drucken?"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "{name} is deleted from the Ultimate."
+msgstr "{name} wurde auf dem Ultimate gelöscht."
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "{name}: no new prints."
+msgstr "{name}: keine neuen Ausdrucke."
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "Delete {name} from GEOULTRA/print on {ultimate}? The copy on this PC stays."
+msgstr "{name} aus GEOULTRA/print auf {ultimate} löschen? Die Kopie auf diesem PC bleibt."
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "{n} KB"
+msgstr "{n} KB"

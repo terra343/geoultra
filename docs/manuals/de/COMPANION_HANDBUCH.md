@@ -1,0 +1,223 @@
+---
+title: GeoUltra Companion
+subtitle: "Das PC-Programm zu GeoUltra: Aktualisieren. Version 0.1"
+lang: de
+---
+
+*Diese Übersetzung des englischen Handbuchs (COMPANION_MANUAL) wurde mit KI (Claude) erstellt; maßgeblich ist das englische Original. Sie gehört zu Version 0.1 des Companion.*
+
+<!-- toc -->
+<ul>
+<li><a href="#über-den-companion">Über den Companion</a>
+</li>
+<li><a href="#den-companion-starten">Den Companion starten</a>
+</li>
+<li><a href="#am-ultimate">Am Ultimate</a>
+</li>
+<li><a href="#einen-ultimate-hinzufügen">Einen Ultimate hinzufügen</a>
+</li>
+<li><a href="#geoultra-aktualisieren">GeoUltra aktualisieren</a>
+<ul>
+<li><a href="#was-sich-auf-dem-stick-ändert">Was sich auf dem Stick ändert</a></li>
+<li><a href="#zurück-zur-alten-version">Zurück zur alten Version</a></li>
+</ul></li>
+<li><a href="#wenn-etwas-nicht-klappt">Wenn etwas nicht klappt</a>
+</li>
+<li><a href="#was-der-companion-aufbewahrt-und-sendet">Was der Companion aufbewahrt und sendet</a>
+</li>
+</ul>
+<!-- /toc -->
+
+# Über den Companion
+
+GeoUltra Companion ist ein Programm mit einem Fenster für den PC (Windows,
+macOS, Linux). Es aktualisiert GeoUltra auf dem Ultimate über das Netzwerk:
+Die neue Version kommt auf den Stick und wird dort geprüft, die alte wird
+aufbewahrt.
+
+Diese erste Version aktualisiert nur ein installiertes GeoUltra auf einem
+C64 (Ultimate-64-Familie), und immer nur einen Ultimate auf einmal. Das
+Abholen von Ausdrucken und die PC-Werkzeuge in einem Fenster sind geplant.
+Zum ersten Mal installieren kann sie GeoUltra nicht (das beschreibt das
+Benutzerhandbuch, „Installation“), und auch nicht die Version für den C128,
+die es noch nicht gibt.
+
+*Der Companion und dieses Handbuch wurden mit KI geschrieben (Claude von
+Anthropic, unter der Leitung von Xander Mol); wie KI in GeoUltra eingesetzt
+wird, steht in der README unter „Use of AI“.* Getestet wurde der Companion
+bisher mit simulierten Ultimates auf einem PC mit Linux, noch nicht mit
+einem echten: Bei der Benutzung deshalb die Kopie des Ordners `GEOULTRA`
+anlegen lassen (siehe unten).
+
+![Das Fenster des Companion, bereit für eine Aktualisierung.](../../images/companion-de.png)
+
+*Das Fenster des Companion, bereit für eine Aktualisierung.*
+
+# Den Companion starten
+
+**Aus dem Quelltext** (alle Systeme): Python 3.11 oder neuer mit tkinter,
+sonst nichts. Im Ordner mit dem Quelltext von GeoUltra:
+
+    python3 tools/companion.py
+
+Python für Windows und macOS von python.org enthält tkinter. Unter Linux
+kann es ein eigenes Paket sein: `sudo apt install python3-tk` auf Debian und
+Ubuntu, `sudo dnf install python3-tkinter` auf Fedora.
+
+**Als eigenständiges Programm**, ohne Python, für Windows, macOS und Linux:
+geplant; einen Download gibt es noch nicht.
+
+Beim Start erscheint kurz ein Bild mit der Version; ein Klick oder eine
+Taste schließt es sofort. Start ohne dieses Bild:
+
+    python3 tools/companion.py --no-splash
+
+Die Sprache ist die des PCs, Englisch oder Deutsch; **Sprache** im Menü
+ändert sie. Korrekturen der deutschen Texte sind als Issue auf GitHub
+willkommen.
+
+# Am Ultimate
+
+Der Companion benutzt zwei Dienste des Ultimate, beide in dessen
+Netzwerkeinstellungen: den **FTP**-Server, um Dateien zu kopieren, und den
+**Webdienst**, um zu sehen, was für ein Gerät es ist und ob GeoUltra läuft.
+Der PC und der Ultimate müssen im selben Netzwerk sein.
+
+# Einen Ultimate hinzufügen
+
+**Über seine Adresse:** auf **Hinzufügen...** klicken, einen beliebigen
+Namen und die Adresse eingeben, die der Ultimate in seinem Menü anzeigt (zum
+Beispiel 192.168.1.64), dann auf **Suchen** klicken: Der Companion sucht den
+Ordner mit `geoultra64.crt`, den *Startordner*, auf den Sticks und der
+SD-Karte, bis zu drei Ordner tief. Der Ordner lässt sich auch eintippen, zum
+Beispiel `/USB0/GEOULTRA`.
+Auf einem vollen Stick dauert die Suche eine Weile; sie zeigt, wo sie gerade
+sucht, und gefundene Ordner stehen sofort in der Liste. **Abbrechen** beendet
+sie.
+
+**Mit der Suche:** auf **Suchen...** klicken, dann auf **Suchen**. Der
+Companion fragt jede Adresse des lokalen Netzwerks (die 254 Adressen, die so
+beginnen wie die des PCs), ob dort ein Ultimate ist. Einen aus der Liste
+wählen und auf **Hinzufügen...** klicken.
+
+Es lassen sich mehrere Ultimates hinzufügen. Jede Aktion gilt für den in der
+Liste gewählten und nennt seinen Namen. **Prüfen** fragt den gewählten nach
+seinem Modell und liest die Version der `geoultra64.crt` im Startordner (ohne
+„beta“ und deren Nummer, außer der Companion hat sie installiert). Die
+Meldungen nennen auch die von GeoUltra zuletzt gestartete Version, aus der
+`SETTINGS.INI` im benutzten Ordner `GEOULTRA`: Gibt es einen solchen auf mehr
+als einem Gerät, ist es der, zu dem `home=` führt.
+
+Hat der Ultimate ein Netzwerkpasswort, fragt der Companion danach. Er behält
+es bis zum Ende des Programms und speichert es nie. Die Verbindungen des
+Ultimate selbst sind nicht verschlüsselt: Das Passwort und alle Dateien
+gehen im Klartext über das lokale Netzwerk.
+
+# GeoUltra aktualisieren
+
+1. **Am C64:** die Dokumente speichern und GeoUltra verlassen. Am besten den
+   Computer aus- und einschalten und GeoUltra nicht starten: Solange es
+   läuft, dürfen sich unter seinen eingelegten Disk-Images keine Dateien
+   ändern.
+2. **Den Ultimate** in der Liste **wählen**.
+3. **Die neue Version wählen:**
+    - *Neuestes Release auf GitHub*: auf **Nach Release suchen** klicken.
+      **Auch Betas** ist angekreuzt: Bis GeoUltra 1.0 gibt es nur Betas,
+      und ohne das Kreuz wird nichts gefunden. Der Companion sucht nie von
+      selbst nach einer neuen Version.
+    - *Release-Archiv auf diesem PC*: auf **Auswählen...** klicken und die
+      heruntergeladene `geoultra-<version>-crt.zip` wählen.
+4. **Ankreuzen, was außerdem gewünscht ist:**
+    - die Handbücher (PDF) in den Startordner kopieren;
+    - die Beispieldokumente in den Ordner `samples` im Startordner kopieren;
+    - zuerst den ganzen Ordner `GEOULTRA` in einen Ordner auf diesem PC
+      kopieren. Versteckte Dateien sind nicht dabei (der Ultimate listet sie
+      nicht auf). Mit großen Disk-Images oder einer im Ruhezustand
+      gespeicherten Sitzung in `GEOULTRA` dauert das eine Weile.
+5. Auf **Aktualisieren...** klicken und die Frage beantworten. **Abbrechen**
+   beendet die Arbeit und lässt die alte Version an ihrem Platz, bis zum
+   letzten Schritt, der nur einen Moment dauert und immer zu Ende geführt
+   wird.
+6. **Die neue `geoultra64.crt`** im Dateibrowser des Ultimate **starten**.
+   Sie meldet einmal, dass GeoUltra aktualisiert wurde. Eine von der alten
+   Version im Ruhezustand gespeicherte Sitzung kann nicht fortgesetzt
+   werden; sie wird als `HIBERNAT.OLD` aufbewahrt.
+
+Ist GeoUltra das Startmodul des Ultimate, startet der Ultimate seine eigene
+Kopie der `geoultra64.crt` in seinem Flash-Speicher. Diese Kopie ändert der
+Companion nicht: die neue im Menü des Ultimate einstellen.
+
+## Was sich auf dem Stick ändert
+
+Im Startordner:
+
+- `geoultra64.crt` und `geoultra64.cfg` sind die neuen;
+- die alten heißen `geoultra64-<alte Version>.crt` und `.cfg` (mit `-2` und
+  so weiter, wenn es unter diesem Namen schon eine andere Sicherung gibt).
+  Der Companion löscht Sicherungen nie; alte, die nicht mehr gebraucht
+  werden, von Hand löschen;
+- die Handbücher und Beispiele, wenn sie angekreuzt waren. Eine geänderte
+  Beispieldiskette wird als `geoultra-samples-<alte Version>.d81`
+  aufbewahrt.
+
+In eigene Dateien wird nicht geschrieben: Die Einstellungen, die Liste der
+eingelegten Images, die Disk-Images, Zeichensätze und Ausdrucke in
+`GEOULTRA` bleiben, wie sie sind, auch wenn `GEOULTRA` der Startordner ist.
+
+## Zurück zur alten Version
+
+Im Dateibrowser des Ultimate `geoultra64-<alte Version>.crt` starten; sie
+findet ihre `.cfg` über den Namen. Um ganz zurückzugehen, im Companion das
+Archiv des alten Release wählen und darauf aktualisieren; er weist darauf
+hin, dass die Version älter ist. Ob eine ältere Version die Einstellungen
+einer neueren benutzen kann, sagen die Versionshinweise.
+
+# Wenn etwas nicht klappt
+
+**„GeoUltra (oder GEOS) läuft auf ...“**: Es wurde nichts geändert. GeoUltra
+verlassen, den Computer aus- und einschalten, erneut versuchen.
+
+**„GeoUltra ist noch im Speicher von ...“** oder **„Es ließ sich nicht
+prüfen, ...“**: Der Companion kann nicht sicher sein. Nur dann mit Ja
+antworten, wenn GeoUltra sicher nicht läuft, zum Beispiel weil der
+BASIC-Bildschirm zu sehen ist.
+
+**Die Verbindung ist beim Kopieren abgebrochen**: Die alte Version ist noch
+an ihrem Platz. Im Startordner können Dateien zurückbleiben, die auf `.part`
+enden; die nächste Aktualisierung benutzt diese Namen wieder. Die
+Aktualisierung erneut starten.
+
+**„Der letzte Schritt, ..., wurde nicht fertig“**: Beide Versionen sind
+vollständig auf dem Stick, aber `geoultra64.crt` kann fehlen. Die
+Aktualisierung erneut starten, sobald der Ultimate antwortet. Oder von Hand
+im Dateibrowser des Ultimate: `geoultra64.crt.part` in `geoultra64.crt`
+umbenennen.
+
+**Kein Ultimate gefunden oder keine Antwort**: Ist er eingeschaltet, und ist
+der Webdienst in seinen Netzwerkeinstellungen eingeschaltet? Nach langer
+Benutzung kann das Netzwerk des Ultimate hängen; ihn aus- und einschalten.
+Die Suche deckt nur Netzwerke mit Adressen wie 192.168.1.x und bis zu 254
+Geräten ab; in anderen **Hinzufügen...** benutzen.
+
+**GeoUltra startet nach der Aktualisierung nicht normal**: beim Start CTRL
+gedrückt halten (Benutzerhandbuch, „Aktualisieren einer früheren Version“).
+
+**Hilfe > Info über GeoUltra Companion** zeigt die Version, den Build und
+das System des PCs. **Kopieren** legt diese Zeilen für einen Fehlerbericht
+in die Zwischenablage; Namen, Ordner oder Adressen des Benutzers stehen
+nicht darin.
+
+Probleme bitte als Issue auf GitHub melden
+(github.com/xahmol/geoultra/issues), mit dem Text unter **Meldungen**.
+
+# Was der Companion aufbewahrt und sendet
+
+- Seine Einstellungen stehen in `.geoultra-companion.json` im
+  Benutzerordner des PCs: die Liste der Ultimates, die Sprache, der Ordner
+  für Kopien. Keine Passwörter.
+- Er nimmt Verbindung auf mit den Ultimates in der Liste, mit dem lokalen
+  Netzwerk bei einem Klick auf **Suchen** und mit GitHub bei einem Klick auf
+  **Nach Release suchen** oder beim Installieren von dort. Sonst mit nichts.
+- Ein Download von GitHub wird mit der Größe und der Prüfsumme auf der
+  Release-Seite verglichen. Aus einem Archiv werden nur die Dateien von
+  GeoUltra benutzt, nachdem geprüft wurde, dass sie sind, was ihr Name sagt.

@@ -1,9 +1,12 @@
 # GeoUltra Companion: the PC side in one program (design)
 
-Status: design, decided 2026-12-18 (the user's idea: the upgrade tool, a PC
+Status: designed 2026-12-18 (the user's idea: the upgrade tool, a PC
 print receiver and a window over the PC tools combined in one program
-instead of separate scripts). Not built yet; the steps below are its
-order of work. Nothing here changes the C64 side.
+instead of separate scripts). **Step 1 (upgrade) is built, 2026-12-23**,
+with the window, the list of Ultimates and the settings, and **the 1.0 part
+of step 2 (prints)** is built too ("As built" below), tested against fakes
+on Linux only; the rest of step 2 and step 3 are not started. Nothing here
+changes the C64 side.
 
 ## Why one program
 
@@ -24,8 +27,8 @@ order of work. Nothing here changes the C64 side.
   the user's home folder (never in the repository).
 - Ghostscript, when installed, for PostScript to PDF; without it the
   `.ps` file is only fetched.
-- Every action that writes to the stick first checks that GeoUltra is
-  not running (as `tools/dev/geosup.py` does for `make deploy`): a disk
+- Every action that writes to the stick (but deleting a print, a plain
+  file) first checks that GeoUltra is not running (as `tools/dev/geosup.py` does for `make deploy`): a disk
   image mounted by a running GeoUltra would get the old copy's blocks
   written into the new file. The check reads the Ultimate's REST
   interface; when it is not reachable the companion asks.
@@ -48,16 +51,37 @@ order of work. Nothing here changes the C64 side.
 - Ends with what the manual's "Upgrading" section says happens at the
   first start (the "updated" note, `HIBERNAT.OLD`).
 
-## Step 2: prints
+## Step 2: prints (decided with the user, 2026-12-23)
 
-- Lists `GEOULTRA/print` (PDF from GU PDF, `.ps` from GU PostScript
-  and the geoLaser pickup, Epson/MPS captures if any).
-- Fetch to a PC folder; `.ps` to PDF with Ghostscript; open with the
-  PC's viewer or send to the PC's printer.
-- Delete on the stick after fetching (asked, or a setting).
-- Optional "watch": new files fetched as they appear (a poll every few
-  seconds while the window is open). A PDF still being written (the
-  manual's note on GU PDF) is fetched only once its size stays the same.
+**In 1.0: fetching, and PDFs of our own PostScript.**
+- The route is files: the Companion looks into `GEOULTRA/print` over FTP
+  every few seconds while its window is open (a switch): PDFs from GU PDF,
+  `.ps` from GU PostScript and the geoLaser pickup. No network printer
+  driver on the C64.
+- A file is fetched only once its size stays the same (GU PDF writes for a
+  while), to a folder on the PC, and compared in length.
+- A new print is saved and shown in the list, with a message; **Open** and
+  **Print** are buttons. Settings: open it at once, or print it at once.
+- It stays on the stick; **Delete** is a button, asked, only for files
+  fetched. (Plain files, not inside an image: safe while GeoUltra runs.)
+- `.ps` from GU PostScript to PDF: own Python code for the PostScript
+  GeoUltra writes itself (GU PostScript and `gwps.py`: one known set of
+  procedures), nothing to install; checked against Ghostscript's result
+  page by page. In 1.0 by the user's wish of the same day. Any other `.ps`
+  (geoLaser) is recognised, saved as it is, and the list says so.
+
+**In 1.1: other PDFs and sources.**
+- Other `.ps` files (geoLaser) with Ghostscript when it is installed;
+  without it the Companion says where to get it. Ghostscript is not
+  shipped with it (size, AGPL).
+- geoWrite documents printed directly, from an image or the PC, without
+  GEOS (`gwtool ps`, then as above).
+- geoPaint pictures to PDF or PNG, in colour (`gptool`).
+- The Ultimate's virtual printer: its pages (PNG or raw) fetched from the
+  folder it writes to, also from other C64 programs, and joined to one PDF.
+
+**Later:** geoPublish documents, once the format is known well enough
+(docs/reference/GEOPUBLISH_FORMAT.md).
 
 ## Step 3: tools
 
@@ -71,6 +95,46 @@ their commands (TOOLS_MANUAL.md stays the reference):
   picked image can be copied to or from the stick.
 - Fonts (`mkgeosfont`), the applications image (`mkappsdnp`).
 
+## After 1.0: files, AI and gush (the user, 2026-12-23)
+
+Agreed with the user, in this order; none of it built or tried yet. 1.0
+keeps the upgrade step.
+
+**1.1, first: a file manager for disk images.** Two panes (the PC and
+the stick; either can show the inside of an image).
+- Make, list, add, extract, delete, rename, folders (DNP): D64, D71, D81
+  and DNP, all by `geosdisk.py`, which has them already; also between two
+  images.
+- Resize a DNP (`geosdisk.py resize`): says beforehand whether the files
+  fit.
+- G64: opened and converted to D64 only. GeoUltra cannot mount a G64 and
+  `cbmarc.py` only reads it; the conversion loses the copy protection,
+  and the window says so.
+- An image on the stick is fetched whole, changed on the PC, sent back as
+  `.part`, read back and compared, then renamed (the upgrade's way).
+  **Never while GeoUltra runs:** it may have the image mounted and would
+  write old blocks into it. So `ultimate.py`'s list of own names (`_OWN`)
+  is not enough here: the user's own files need a rule of their own (only
+  the file chosen, the old one kept until the new one is checked).
+- Drag and drop: inside the window with tkinter alone; to and from the
+  PC's own file manager needs a library (`tkinterdnd2`), so only in the
+  standalone programs. From source: buttons.
+
+**1.1, then: commands and AI.** The same functions without the window
+(`companion.py <command>`), and an MCP server over them for AI agents.
+Reading only by default; writing is a switch the user turns on, for
+folders they choose, with a copy of the old file first.
+
+**1.1, then: gush scripts.** Written and kept on the PC, sent to the
+stick. A new gush command waits for scripts in a folder, runs them and
+writes their output to a file there, which the Companion shows. (A plain
+file on the stick, not in an image, may be written while GeoUltra runs.)
+
+**1.2: a live console.** gush makes the connection to the Companion, as
+`wget` does: the Ultimate has no listening sockets (NETWORK.md). Only
+while gush is the program in front. The connection is not encrypted, so
+off by default and with a pairing code.
+
 ## Decided (the user, 2026-12-18)
 
 - **Platforms:** Windows, macOS and Linux, all three from day one.
@@ -81,7 +145,9 @@ their commands (TOOLS_MANUAL.md stays the reference):
   PyInstaller: a Windows .exe, a macOS .app (unsigned: the manual
   explains right-click > Open at the first start), a Linux AppImage.
 - **Releases from GitHub:** on request ("check for update"): the newest
-  release shown and installed in one go; betas (pre-releases) a choice.
+  release shown and installed in one go; betas (pre-releases) a choice,
+  on by default until GeoUltra 1.0 (the user, 2026-12-23): then off
+  (settings.py).
 - **Name:** GeoUltra Companion.
 - **Ultimates:** a list of several (e.g. a U64 and a C128 with an
   Ultimate II+), each with a name the user gives; added by typing an
@@ -101,8 +167,133 @@ their commands (TOOLS_MANUAL.md stays the reference):
 
 - **Downloads:** separate per system on the release page (the
   Companion is not in the crt zip, which stays small).
-- **Manual:** its own, `docs/manuals/COMPANION_MANUAL.md` with a PDF:
+- **Manual:** its own, in English and German (the user, 2026-12-23:
+  `docs/manuals/de/COMPANION_HANDBUCH.md`), `docs/manuals/COMPANION_MANUAL.md` with a PDF:
   short and task-based (install per system, add an Ultimate, upgrade,
   prints, tools).
 - **The C128 version** (docs/design/C128.md): the upgrade picks the
   cartridge by the Ultimate's machine.
+
+## As built: step 1 (2026-12-23)
+
+- **Files:** `tools/companion.py` starts it; `tools/companion/` holds the
+  parts (listed in its `__init__.py`), only `window.py` needs a display.
+  Manual: `docs/manuals/COMPANION_MANUAL.md`.
+- **The order of an upgrade** is in `upgrade.py`'s header: everything is
+  uploaded as `<name>.part`, read back and compared; then only renames,
+  `geoultra64.crt` last. The Ultimate's FTP server does not replace a
+  file by a rename, so between two renames there is no `geoultra64.crt`
+  for a moment, with both versions whole beside it; each rename step
+  looks at what is there, so a retry (four tries) or the next upgrade
+  finishes the work. The server answers "226" to an upload that broke off
+  as well: only the reading back counts.
+- **What it can write** is one list of names in `ultimate.py` (`_OWN`);
+  everything that writes, renames or deletes goes through that check.
+- **Is GeoUltra running?** Stricter than `tools/dev/geosup.py`: "GEOS
+  BOOT" in memory without the bitmap screen, and no answer, are both
+  "cannot tell", and the user is asked (geosup.py takes both as "no"):
+  the Ultimate's own menu may be open over a running GeoUltra. Not
+  checked on hardware what `$D011` reads then.
+- **Versions:** the installed one is read from the cartridge itself (the
+  kernal's version block, `$C0E0` and `$C0F5`; `archive.crt_version`);
+  `SETTINGS.INI` only says which one last ran, and is read from the folder
+  GeoUltra itself would use (`home=`, one step each way, as module 166).
+  Neither knows the beta. The Companion keeps the version and SHA-256 of what it
+  installed in its own settings, so its backups are named exactly
+  (`geoultra64-0.9.4-beta5.crt`) when the file is still that one.
+- **Backups** are never written over: a taken name gets `-2`, `.crt` and
+  `.cfg` always the same (the Ultimate finds the `.cfg` by the name).
+- **PO files** are read by an own reader (`i18n.py`), not through msgfmt
+  and `gettext`: a corrected file counts at once.
+- **The search** covers the /24 networks of the PC's private addresses.
+- **Network password** (REST and FTP): asked for, kept until the end of
+  the program, never saved.
+- **The manuals** on request are the three PDFs; README.pdf, LICENSE and
+  READ_ME_FIRST.txt are not copied (common names, perhaps another
+  program's in the user's folder).
+- **Standalone programs:** `.github/workflows/companion.yml`, by hand
+  only, publishes nothing; not run yet. The PyInstaller step was tried on
+  Linux. They need certifi for GitHub's certificates.
+- **Splash screen** (`Splash` in `window.py`): at least 1.5 seconds, gone
+  on a click or a key; any fault in it is ignored and the window opens.
+  `--no-splash` leaves it out. It looks like GeoUltra's own start screen:
+  the U and the window, the icons, "GeoUltra", then the black band with
+  the idi8b logo, version and build.
+- **Pictures and icons** (`tools/companion/pictures/`, in git): made by
+  `tools/dev/splash/mkcompanion.py` (`make companion-pictures`) from
+  `mksplash.py`'s drawing, which it imports and does not change; a test
+  tells when they are behind. The program only enlarges them by whole
+  factors, twice as much on a screen with small pixels. The icon is the U
+  with its shadow: the window's, `icon.ico`, `icon.icns`, the AppImage's.
+- **Build information** (`info.py`): a standalone program has
+  `buildinfo.json` (date, commit, version), written by
+  `tools/dev/companionbuild.py` before PyInstaller and not in git; from
+  source git is asked (two seconds at most, only when there is a
+  `.git`), otherwise "from source". Help > Info shows it, with a copy for
+  bug reports that has nothing personal in it.
+- **Tests:** `make test-companion` (fakes on localhost).
+
+## As built: step 2, the 1.0 part (2026-12-23)
+
+- **Files:** `prints.py` (fetching, delete, open, print), `psread.py` (the
+  PDF), `psmetrics.py` (widths, written by `tools/dev/mkpsmetrics.py`);
+  the window has two tabs now, Upgrade and Prints. `psread.py` imports
+  `tools/gwps.py` for the prolog and the font tables, not copies of them.
+- **The print folder** is `print` in the `GEOULTRA` folder GeoUltra uses
+  (as for the version: `home=` followed).
+- **A file is taken** when its size and time are the same over 4 s, it
+  ends with `%%EOF`, no `gupdf.tmp` holds a PDF back (one unchanged for
+  10 minutes counts no more), the copy has the listed length and the
+  listing is still the same after it. A `.ps` without `%%EOF` (perhaps
+  geoLaser's) is taken after 2 minutes without change, and marked. The
+  2 and 10 minutes are counted while the Companion looks (watching).
+- **A PDF that grows** (another page) is fetched again into the same file,
+  when the new one starts with all of the old one and the copy on the PC
+  is unchanged; other contents get `name-2`. Nothing else on the PC is
+  written over.
+- **What was fetched** is kept in `.geoultra-companion-prints.json` beside
+  the settings, so that a restart fetches nothing twice. A copy removed on
+  the PC comes back only with **Fetch**.
+- **Watch** (not kept over a restart): a look 5 s after the last one, in
+  the background. "Open / print a new print at once" (off by default,
+  kept) acts only on files that appeared or changed after watching began.
+- **Delete** asks, removes that one `.pdf` or `.ps` from `GEOULTRA/print`
+  (`Stick.delete_print` refuses any other place), and refuses when the file
+  changed since it was fetched.
+- **Saved** in `GeoUltra prints` in Documents (else the home folder), or a
+  folder chosen.
+- **Print** is `lp` on Linux and macOS, the "print" action of the file's
+  program on Windows, after a question.
+- **The PDF** is made of exactly the PostScript GeoUltra writes now: its
+  procedures are compared with `gwps.PROLOG`. PostScript of released
+  versions up to Beta 4a has its font procedures elsewhere and is refused
+  ("another version"), another program's too; the `.ps` is kept. Bitmap
+  fonts are Type 3 fonts (the text can be copied, German letters too),
+  pictures image masks. Times, Helvetica, Courier, Symbol and Zapf
+  Dingbats are PDF's base 14 fonts, not embedded; Palatino, Bookman, New
+  Century Schoolbook and Zapf Chancery are drawn with Times, Avant Garde
+  and Helvetica Narrow with Helvetica: every word keeps its place and
+  width, the letters differ, and the messages say so.
+- **Checked** with `tests/companion/test_psread.py` against Ghostscript
+  10.02: bitmap fonts and pictures the same pixel for pixel at 80 and
+  160 dpi (at other resolutions edges are rounded differently); real fonts
+  differ in under 0.5% of the inked pixels, and every word starts within
+  0.002 points of Ghostscript's (MuPDF).
+
+Open:
+- Prints with a real Ultimate: the times in its listings, a look while
+  GeoUltra is printing (does an FTP read of a PDF get in the way of the
+  driver's next append?), a large colour PDF.
+- The Prints tab has not been seen: no tkinter here; its test
+  (`test_window.py`) has run only against a stand-in for tkinter.
+  Layout, the window's height and German widths are unchecked.
+- `lp` and the Windows print action on real systems (a `.ps` without PDF
+  may not print on macOS).
+- The manual does not describe the prints yet.
+- A test with a real Ultimate, and on Windows and macOS.
+- The splash screen on macOS and Windows, and with a window manager.
+- LICENSE beside the standalone programs, once they are published.
+- The icons of the Windows and macOS programs, not seen yet.
+- The C128 cartridge (type 1 subtype 2) is recognised in an archive and
+  refused; the list already has the machine of each Ultimate.
+- Going into `make regression`, and `lang/companion-de.po` into Weblate.

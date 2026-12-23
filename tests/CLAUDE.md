@@ -17,6 +17,7 @@ Module context. The project's conventions are in the root CLAUDE.md. Load the sk
 | apps/ | real GEOS applications through apprun.py (geoWrite, geoPaint, samples, German apps, y2k ...) | VICE; themeu64, geoludou64 on the U64 |
 | bypass/ | answer to an application's first-run disk check (hook.py) | VICE, `make test-bypass` |
 | tools/ | PC tools (`geosdisk`, `resize`, docx/md/ps converters) | no VICE or U64 |
+| companion/ | GeoUltra Companion, the PC program (`tools/companion/`): `fakes.py` (an Ultimate's FTP and REST on localhost), test_parts, test_upgrade (a break at every FTP command), test_window (skipped without a display) | no VICE or U64, `make test-companion` (about 1 minute); not in `make regression` |
 | smoke/ | hardware smoke tests: `gusmoke.s` (Megabyter cartridge), `guseek.c`, `gud64.c` (Oscar64 UCI tests) | `make smoke-vice`, `make smoke-u64` |
 
 The `*u64.py` suffix means the test needs the Ultimate 64 (REST and FTP, UCI paths). Anything without it runs in headless VICE. VICE has no UCI, so UCI code paths are only checked on the U64.

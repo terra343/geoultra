@@ -1,0 +1,490 @@
+"""The Companion's window: opens in English and German with nothing cut
+off, also at its smallest size; add an Ultimate, find its start folder,
+the search, an upgrade from an archive and from (fake) GitHub, all through
+the widgets' own commands against the fake Ultimate of fakes.py.
+Skipped without a display or without tkinter.
+
+Usage: tests/companion/test_window.py [folder for screenshots]
+       (or make test-companion; screenshots need ImageMagick's import)
+"""
+import os
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+
+from fakes import (NEW_CRT, OLD_CRT, RUNS, START, FakeUltimate, check, finish, members, versioned,
+                   zipped)
+from companion import github, i18n, info, prints, psread, settings, ultimate
+
+try:
+    import tkinter as tk
+    from tkinter import simpledialog, ttk
+    tk.Tk().destroy()
+except (ImportError, RuntimeError) as e:
+    print("skipped: no tkinter (%s)" % e)
+    sys.exit(0)
+except tk.TclError as e:
+    print("skipped: no display (%s)" % e)
+    sys.exit(0)
+
+from companion import window       # noqa: E402
+
+SHOTS = sys.argv[1] if len(sys.argv) > 1 else ""
+
+
+class TestApp(window.App):
+    """The window with its boxes answered; what they said is kept."""
+    __test__ = False
+
+    def __init__(self, ports, splash=False):
+        self.boxes, self.answer, self.password = [], True, "geheim"
+        super().__init__(ports, splash)
+
+    def show_error(self, text):
+        self.boxes.append(("error", text))
+
+    def show_info(self, text):
+        self.boxes.append(("info", text))
+
+    def ask(self, text):
+        self.boxes.append(("ask", text))
+        return self.answer
+
+    def ask_password(self, address):
+        self.boxes.append(("password", address))
+        return self.password
+
+    def report_callback_exception(self, *args):
+        self.boxes.append(("exception", args[1]))
+        super().report_callback_exception(*args)
+
+    def wait(self, seconds=20):
+        """Until the job is done."""
+        end = time.time() + seconds
+        while self.job and time.time() < end:
+            self.update()
+            time.sleep(0.01)
+        self.update()
+        return self.job is None
+
+
+def widgets(parent):
+    for child in parent.winfo_children():
+        yield child
+        if not isinstance(child, tk.Toplevel):
+            yield from widgets(child)
+
+
+def pictures(top):
+    return [w for w in widgets(top) if isinstance(w, tk.Label) and w["image"]]
+
+
+def cut_off(top):
+    """The widgets with a text that get less room than they ask for."""
+    top.update()
+    out = []
+    for w in widgets(top):
+        if isinstance(w, (tk.Label, ttk.Label, ttk.Button, ttk.Checkbutton, ttk.Radiobutton)):
+            if (w.winfo_width() < w.winfo_reqwidth() or w.winfo_height() < w.winfo_reqheight()
+                    or w.winfo_rootx() + w.winfo_width() > top.winfo_rootx() + top.winfo_width()
+                    or w.winfo_rooty() + w.winfo_height() > top.winfo_rooty()
+                    + top.winfo_height()):
+                out.append(str(w["text"]))
+    return out
+
+
+def shot(top, name):
+    if SHOTS:
+        top.update()
+        time.sleep(0.3)
+        top.update()
+        menu = top.bar.winfo_reqheight() if isinstance(top, window.App) else 0
+        subprocess.run(["import", "-window", "root", "-crop", "%dx%d+%d+%d" % (
+            top.winfo_width(), top.winfo_height() + menu,
+            top.winfo_rootx(), top.winfo_rooty() - menu),
+            "+repage", os.path.join(SHOTS, name + ".png")], check=True)
+
+
+def session(language, folder):
+    os.environ["GEOULTRA_COMPANION_SETTINGS"] = os.path.join(folder, language + ".json")
+    archive_file = os.path.join(folder, "geoultra-0.9.9-beta9-crt.zip")
+    with open(archive_file, "wb") as f:
+        f.write(zipped(members()))
+    with FakeUltimate(password="geheim") as u:
+        app = TestApp(u.ports)
+        app.language.set(language)
+        app.change_language()
+        t = language + ": "
+        check(t + "empty window, nothing cut off", cut_off(app), [])
+        check(t + "no upgrade without an Ultimate", app.start_button.instate(["disabled"]))
+        shot(app, "companion-%s-empty" % language)
+
+        # Help > Info
+        app.about()
+        box = next(w for w in app.winfo_children() if isinstance(w, window.InfoBox))
+        check(t + "info, nothing cut off", cut_off(box), [])
+        check(t + "info: both logos", len(pictures(box)), 2)
+        box.copy_button.invoke()
+        check(t + "info: copied", app.clipboard_get(), info.text(box.tk_version))
+        check(t + "info: the copy has no Ultimate and no path",
+              [x for x in ("127.0.0.1", folder) if x in app.clipboard_get()], [])
+        shot(box, "companion-%s-info" % language)
+        box.destroy()
+
+        # add an Ultimate, its start folder found
+        app.list_buttons["add"].invoke()
+        box = next(w for w in app.winfo_children() if isinstance(w, window.UltimateBox))
+        box.name.set("U64 (study)")
+        box.address.set("127.0.0.1")
+        box.find_button.invoke()
+        check(t + "find: ends", app.wait())
+        check(t + "find: asked for the password", ("password", "127.0.0.1") in app.boxes)
+        check(t + "find: the folder", box.folder.get(), START)
+        check(t + "add box, nothing cut off", cut_off(box), [])
+        shot(box, "companion-%s-add" % language)
+        box.ok_button.invoke()
+        check(t + "check: ends", app.wait())
+        check(t + "the list", [app.tree.item(i, "values") for i in app.tree.get_children()],
+              [("U64 (study)", "127.0.0.1", START, "C64", "Ultimate 64 Elite 3.15a", "0.9.3")])
+        with open(os.environ["GEOULTRA_COMPANION_SETTINGS"], encoding="utf-8") as f:
+            check(t + "no password in the settings", "geheim" in f.read(), False)
+
+        # the search
+        app.password = None
+        box = window.SearchBox(app, ["192.168.7.2"])
+        box.search(lambda host: ultimate.Info("Ultimate 64 Elite", "3.15a", "study-u64")
+                   if host.endswith(".64") else None)
+        check(t + "search: ends", app.wait())
+        check(t + "search: found", box.list.get(0, "end"),
+              ("192.168.7.64   Ultimate 64 Elite 3.15a   study-u64",))
+        check(t + "search box, nothing cut off", cut_off(box), [])
+        shot(box, "companion-%s-search" % language)
+        box.close()
+
+        # an upgrade from an archive: refused while GeoUltra runs, then done
+        app.source.set("file")
+        app.load_file(archive_file)
+        app.pc_copy.set(True)
+        app.settings.pc_folder = folder
+        app.manuals.set(True)
+        app.refresh()
+        check(t + "ready, nothing cut off", cut_off(app), [])
+        shot(app, "companion-%s-ready" % language)
+        u.memory = RUNS
+        app.boxes.clear()
+        app.start_button.invoke()
+        check(t + "running: ends", app.wait())
+        check(t + "running: asked, then an error", [b[0] for b in app.boxes], ["ask", "error"])
+        check(t + "running: nothing changed", u.start_files()["geoultra64.crt"], OLD_CRT)
+        u.memory = (bytes(9), b"\x1b")
+        app.boxes.clear()
+        app.answer = False
+        app.start_button.invoke()
+        check(t + "answer no: nothing starts", app.job, None)
+        app.answer = True
+        app.start_button.invoke()
+        check(t + "stop button during an upgrade", app.stop_button.instate(["!disabled"]))
+        check(t + "upgrade: ends", app.wait())
+        check(t + "upgrade: a last box", app.boxes[-1][0], "info")
+        check(t + "upgrade: done", u.start_files()["geoultra64.crt"], NEW_CRT)
+        check(t + "upgrade: the user's files as before", u.user_files_same())
+        check(t + "after it, nothing cut off", cut_off(app), [])
+        shot(app, "companion-%s-done" % language)
+
+        # from GitHub
+        data = zipped(members("0.9.10"))
+        found = github.Found("0.9.10", "2027-01-05", False, github.FILES + "x", len(data), "")
+        real = github.newest, github.download
+        github.newest = lambda betas: found if betas else None
+        github.download = lambda f, step: real[1](f, step, lambda url, limit, s: data)
+        try:
+            app.source.set("github")
+            app.refresh()
+            check(t + "GitHub: betas on by default", app.betas.get())
+            app.betas_box.invoke()
+            app.github_button.invoke()
+            app.wait()
+            check(t + "GitHub: only betas", app.start_button.instate(["disabled"]))
+            app.betas_box.invoke()
+            app.github_button.invoke()
+            app.wait()
+            app.start_button.invoke()
+            app.wait()
+            check(t + "GitHub: the last box", app.boxes[-1][0], "info")
+            check(t + "GitHub: installed", app.settings.ultimates[0]["installed"]["version"],
+                  "0.9.10")
+        finally:
+            github.newest, github.download = real
+
+        app.geometry("%dx%d" % app.minsize())
+        app.update()
+        check(t + "smallest size, nothing cut off", cut_off(app), [])
+        check(t + "no fault in a callback", [b for b in app.boxes if b[0] == "exception"], [])
+        app.list_buttons["remove"].invoke()
+        check(t + "removed from the list", app.settings.ultimates, [])
+        app.leave()
+
+
+def dialogues(language, folder):
+    """Boxes over an open dialogue, faults in callbacks, the search's
+    progress and its Stop."""
+    t = language + ": "
+    os.environ["GEOULTRA_COMPANION_SETTINGS"] = os.path.join(folder, "dialogues.json")
+    with FakeUltimate() as u:
+        app = TestApp(u.ports)
+        app.add("127.0.0.1", "U64")
+        box = next(w for w in app.winfo_children() if isinstance(w, window.UltimateBox))
+        entry = [w for w in box.body.winfo_children() if w.winfo_class() == "TEntry"][1]
+
+        def typing(seen):
+            """Where the keys and the grab are while a dialogue of the system
+            over BOX is open, and after it."""
+            dialogue = [w for w in box.winfo_children() + app.winfo_children()
+                        if isinstance(w, simpledialog.Dialog)][0]
+            seen.append(dialogue.master is box)
+            dialogue.cancel()
+        entry.focus_force()
+        app.update()
+        seen = []
+        app.after(300, typing, seen)
+        window.App.ask_password(app, "127.0.0.1")
+        app.update()
+        check(t + "password box: belongs to the open dialogue", seen, [True])
+        check(t + "password box: the dialogue has the grab again", app.grab_current(), box)
+        check(t + "password box: the keys are where they were", app.focus_get(), entry)
+
+        real = window.messagebox.showerror
+        parents = []
+        window.messagebox.showerror = lambda title, text, parent: parents.append(parent)
+        try:
+            window.App.show_error(app, "x")
+        finally:
+            window.messagebox.showerror = real
+        check(t + "error box: over the open dialogue", parents, [box])
+
+        app.boxes.clear()
+        app.after_idle(lambda: 1 / 0)
+        app.update()
+        check(t + "a fault in a callback is shown",
+              [(b[0], "division by zero" in str(b[1])) for b in app.boxes],
+              [("exception", True), ("error", True)])
+
+        real = ultimate.find_start_folders
+        go = threading.Event()
+
+        def slow(stick, step=None, found=None):
+            step("/USB0")
+            found.append(START)
+            step("/USB0/deep")
+            go.wait(10)
+            step("/USB0/deeper")
+            return found
+        ultimate.find_start_folders = slow
+        try:
+            box.find_button.invoke()
+            end = time.monotonic() + 10
+            while "/USB0/deep" not in str(box.note["text"]) and time.monotonic() < end:
+                app.update()
+                time.sleep(0.01)
+            check(t + "search: says where it is", "/USB0/deep" in str(box.note["text"]))
+            check(t + "search: found ones at once", box.folders.cget("values"), (START,))
+            check(t + "search: Find is Stop", (box.find_button["text"],
+                  box.find_button.instate(["!disabled"])), (i18n._("Stop"), True))
+            box.find_button.invoke()
+            go.set()
+            check(t + "search: stops", app.wait())
+            check(t + "search: stopped, the found folder kept", (box.folder.get(),
+                  box.find_button["text"]), (START, i18n._("Find")))
+        finally:
+            go.set()
+            ultimate.find_start_folders = real
+        box.close()
+        app.update()
+        app.leave()
+
+
+def versions(language, folder):
+    """The list shows the cartridge's version; the folder GeoUltra uses."""
+    t = language + ": "
+    os.environ["GEOULTRA_COMPANION_SETTINGS"] = os.path.join(folder, "versions.json")
+    files = {START + "/geoultra64.crt": versioned(OLD_CRT, 0, 9, 4),
+             "/USB0/GEOULTRA/SETTINGS.INI": b"[system]\nhome=sd\nversion=0.9.3\n",
+             "/SD/GEOULTRA/SETTINGS.INI": b"[system]\nhome=usb0\nversion=0.9.2\n"}
+    with FakeUltimate(files) as u:
+        app = TestApp(u.ports)
+        app.settings.ultimates = []
+        app.keep(None, u.entry)
+        check(t + "version: check ends", app.wait())
+        check(t + "version: of the cartridge in the list", app.tree.item("0", "values")[5], "0.9.4")
+        said = "\n".join(app.log_lines[-2:])
+        check(t + "version: the last started, and its folder",
+              ["0.9.3" in said, "/USB0/GEOULTRA" in said, "0.9.2" in said], [True, True, False])
+        app.leave()
+
+
+def prints_tab(language, folder):
+    """The Prints tab: Fetch, Open, Print, Delete and the watch switch."""
+    t = language + ": prints: "
+    os.environ["GEOULTRA_COMPANION_SETTINGS"] = os.path.join(folder, language + "-prints.json")
+    pc, home = os.path.join(folder, language + "-pc"), "/USB0/GEOULTRA/print/"
+    pdf = b"%PDF-1.4\npage\n%%EOF\n"
+    opened = []
+    real = prints.SETTLE, prints.open_file, prints.print_file, window.WATCH_MS
+    prints.SETTLE, window.WATCH_MS = 0.3, 100
+    prints.open_file = lambda path: opened.append(("open", os.path.basename(path)))
+    prints.print_file = lambda path: opened.append(("print", os.path.basename(path)))
+
+    def until(wanted, seconds=15):
+        end = time.monotonic() + seconds
+        while not wanted() and time.monotonic() < end:
+            app.update()
+            time.sleep(0.01)
+        return wanted()
+
+    def fetched(name):         # (a line while it is being written has no size)
+        return any(v[0] == name and v[2] for v in (
+            app.print_list.item(i, "values") for i in app.print_list.get_children()))
+
+    def rows():
+        return sorted(app.print_list.item(i, "values")[0] for i in app.print_list.get_children())
+    files = {START + "/geoultra64.crt": OLD_CRT, "/USB0/GEOULTRA/SETTINGS.INI": b"[system]\n",
+             home + "first.pdf": pdf, home + "doc.ps": psread.sample()}
+    try:
+        with FakeUltimate(files) as u:
+            app = TestApp(u.ports)
+            app.language.set(language)
+            app.change_language()
+            app.settings.ultimates, app.settings.print_folder = [], pc
+            app.keep(None, u.entry)
+            app.wait()
+            app.tabs.select(1)
+            app.update()
+            check(t + "empty, nothing cut off", cut_off(app), [])
+            check(t + "nothing to open yet", app.print_buttons["open"].instate(["disabled"]))
+            app.print_buttons["fetch"].invoke()
+            check(t + "fetch ends", app.wait())
+            check(t + "listed", rows(), ["doc.ps", "first.pdf"])
+            check(t + "saved, with the PDF", sorted(os.listdir(pc)),
+                  ["doc.pdf", "doc.ps", "first.pdf"])
+            check(t + "Fetch opens nothing by itself", opened, [])
+            check(t + "with prints, nothing cut off", cut_off(app), [])
+            shot(app, "companion-%s-prints" % language)
+
+            key = next(i for i in app.print_list.get_children()
+                       if app.print_list.item(i, "values")[0] == "doc.ps")
+            app.print_list.selection_set(key)
+            app.update()
+            app.print_buttons["open"].invoke()
+            app.print_buttons["print"].invoke()
+            check(t + "open and print use the PDF", opened,
+                  [("open", "doc.pdf"), ("print", "doc.pdf")])
+            app.answer = False
+            app.print_buttons["delete"].invoke()
+            app.wait()
+            check(t + "delete, answered no", home + "doc.ps" in u.fs.files)
+            app.answer = True
+            app.print_buttons["delete"].invoke()
+            app.wait()
+            check(t + "delete, answered yes",
+                  (home + "doc.ps" in u.fs.files, home + "first.pdf" in u.fs.files), (False, True))
+            check(t + "the copy stays", os.path.isfile(os.path.join(pc, "doc.pdf")))
+            check(t + "nothing left to delete there",
+                  app.print_buttons["delete"].instate(["disabled"]))
+
+            # watching: what is there already is fetched but not opened
+            del opened[:]
+            u.fs.files[home + "there.pdf"] = pdf
+            app.open_new.set(True)
+            app.change_auto()
+            app.watch_box.invoke()
+            check(t + "a file being written is listed", until(lambda: "there.pdf" in rows()))
+            check(t + "watch fetches", until(lambda: fetched("there.pdf")))
+            check(t + "what was there is not opened", opened, [])
+            u.fs.files[home + "new.pdf"] = pdf
+            check(t + "a new one is fetched", until(lambda: fetched("new.pdf")))
+            check(t + "and opened at once", opened, [("open", "new.pdf")])
+            check(t + "the window stays usable",
+                  app.print_buttons["fetch"].instate(["!disabled"]))
+            app.watch_box.invoke()
+            app.geometry("%dx%d" % app.minsize())
+            app.update()
+            check(t + "smallest size, nothing cut off", cut_off(app), [])
+            check(t + "no error box, no fault",
+                  [b for b in app.boxes if b[0] in ("error", "exception")], [])
+            app.leave()
+    finally:
+        prints.SETTLE, prints.open_file, prints.print_file, window.WATCH_MS = real
+
+
+def splash(language, folder):
+    """The splash screen: its shortest time, a click, a fault in it."""
+    t = language + ": splash: "
+    os.environ["GEOULTRA_COMPANION_SETTINGS"] = os.path.join(folder, "splash.json")
+    kept = settings.Settings.load()
+    kept.language = language
+    kept.save()
+
+    def until_there(app, seconds=5):
+        end = time.monotonic() + seconds
+        while app.state() != "normal" and time.monotonic() < end:
+            app.update()
+            time.sleep(0.01)
+        app.update()
+        return time.monotonic()
+    before = time.monotonic()
+    app = TestApp(None, True)
+    check(t + "there, the window is not", (bool(app.splash), app.state()), (True, "withdrawn"))
+    check(t + "nothing cut off", cut_off(app.splash), [])
+    check(t + "both logos", len(pictures(app.splash)), 2)
+    check(t + "the icons", [i.width() // app.icons[-1].width() for i in app.icons], [16, 4, 2, 1])
+    middle = app.splash.winfo_rootx() + app.splash.winfo_width() / 2
+    check(t + "in the middle", abs(middle - app.winfo_screenwidth() / 2) <= 2)
+    shot(app.splash, "companion-%s-splash" % language)
+    took = until_there(app) - before
+    check(t + "1.5 seconds", 1.5 <= took < 4)
+    check(t + "gone, the window is there", (app.splash, app.state(),
+          [w for w in app.winfo_children() if isinstance(w, window.Splash)]), (None, "normal", []))
+    app.leave()
+
+    for event in ("<Button-1>", "<Key-space>"):
+        before = time.monotonic()
+        app = TestApp(None, True)
+        app.splash.focus_force()
+        app.update()
+        app.splash.event_generate(event)
+        check(t + "gone at once on " + event, until_there(app) - before < 1.4)
+        time.sleep(0.1)
+        app.update()
+        check(t + event + ": no fault", app.boxes, [])
+        app.leave()
+
+    real = window.picture, window.info.build
+    for title, fault in (("no picture", lambda *a: None), ("a fault", real[0])):
+        window.picture = fault
+        if fault is real[0]:
+            window.info.build = lambda: 1 / 0
+        try:
+            app = TestApp(None, True)
+            until_there(app)
+            check(t + title + ": the window opens", (app.state(), app.boxes), ("normal", []))
+            app.leave()
+        finally:
+            window.picture, window.info.build = real
+    app = TestApp(None)
+    check(t + "--no-splash", (app.splash, app.state()), (None, "normal"))
+    app.leave()
+
+
+if __name__ == "__main__":
+    if SHOTS:
+        os.makedirs(SHOTS, exist_ok=True)
+    with tempfile.TemporaryDirectory() as temp:
+        for code in i18n.LANGUAGES:
+            session(code, temp)
+            dialogues(code, temp)
+            versions(code, temp)
+            prints_tab(code, temp)
+            splash(code, temp)
+    finish()
