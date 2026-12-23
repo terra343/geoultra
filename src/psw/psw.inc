@@ -13,7 +13,6 @@ i_FrameRectangle = $C1A2
 i_PutString     = $C1AE
 PutString       = $C148
 i_ImprintRectangle = $C253
-PutDecimal      = $C184
 DoDlgBox        = $C256
 EnterDeskTop    = $C22C
 OpenRecordFile  = $C274
@@ -25,6 +24,7 @@ dataFileName    = $8442
 dataDiskName    = $8453
 curDrive        = $8489
 guExtTable      = $C0E4         ; GeoUltra: the extension table
+guText          = $C0EB         ; GeoUltra: GetText (src/kernal/gettext.s)
 FE_ENTRY        = 30            ; the file engine: guExtTable + 30
 CPU_PORT        = $01
 
@@ -157,3 +157,5 @@ rp              = $84           ; word: the ruler in force (0: none)
 n24             = $86           ; 3 bytes: a number to print / work value
 tmp             = $89           ; 2 bytes
 gp              = $8B           ; word: glyph data pointer
+
+        .include "texts.inc"         ; the texts' numbers (lang/texts.txt)

@@ -724,3 +724,21 @@
 1321 TASK_ASK_2       176 "Changes not saved are lost." ; dialogue, line 3
 1322 OTHER_GEOS_1     176 "This starts another GEOS system," ; dialogue when another GEOS's boot program is started; goes on in OTHER_GEOS_2
 1323 OTHER_GEOS_2     176 "so GeoUltra does not run it." ; dialogue, line 2
+# GU PostScript (src/psw), 1330-1343: the box with its options, the progress box,
+# the report. Its buttons A4, Letter, Real and C64 are pictures, the same in
+# every language.
+1330 PSW_TITLE        170 "PostScript of %1" ; the options' box: its title; %1 the document's name (at most 16 letters); at most 31 letters without it
+1331 PSW_A4_REAL      168 "Paper A4, real text" ; the choices now: paper, text as the printer's own fonts
+1332 PSW_A4_C64       168 "Paper A4, C64 look" ; the same: text drawn as on the C64's screen
+1333 PSW_LETTER_REAL  168 "Paper Letter, real text" ; Letter is the American paper size: stays
+1334 PSW_LETTER_C64   168 "Paper Letter, C64 look" ; as above
+1335 PSW_WRITING      166 "Writing PostScript:" ; the progress box; the document's name below
+1336 PSW_READING      166 "reading" ; the progress box, last line: the document is being read
+1337 PSW_PAGE         166 "page %1" ; the progress box, last line: the page being written
+1338 PSW_DONE         170 "Written to GEOULTRA/print:" ; the report; the document's name below; GEOULTRA/print is a folder's name
+1339 PSW_READ         170 "This document cannot be read:" ; as above
+1340 PSW_OUT          170 "No file in GEOULTRA/print for:" ; as above: the file could not be written
+1341 PSW_SELF         170 "GU PostScript is damaged, for:" ; as above: the program's own file is damaged
+# GU Folder (src/tools/gufolder.s): beside its list of folders.
+1344 GUF_DRIVE         52 "Drive %1" ; %1 the drive's letter; at most 23 letters
+1345 GUF_NONE          52 "No folders" ; the drive has none

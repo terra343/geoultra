@@ -3161,3 +3161,59 @@ msgstr "Dies startet ein anderes GEOS,"
 msgctxt "OTHER_GEOS_2"
 msgid "so GeoUltra does not run it."
 msgstr "daher führt GeoUltra es nicht aus."
+
+msgctxt "PSW_TITLE"
+msgid "PostScript of %1"
+msgstr "PostScript von %1"
+
+msgctxt "PSW_A4_REAL"
+msgid "Paper A4, real text"
+msgstr "Papier A4, echter Text"
+
+msgctxt "PSW_A4_C64"
+msgid "Paper A4, C64 look"
+msgstr "Papier A4, C64-Aussehen"
+
+msgctxt "PSW_LETTER_REAL"
+msgid "Paper Letter, real text"
+msgstr "Papier Letter, echter Text"
+
+msgctxt "PSW_LETTER_C64"
+msgid "Paper Letter, C64 look"
+msgstr "Papier Letter, C64-Aussehen"
+
+msgctxt "PSW_WRITING"
+msgid "Writing PostScript:"
+msgstr "PostScript schreiben:"
+
+msgctxt "PSW_READING"
+msgid "reading"
+msgstr "lesen"
+
+msgctxt "PSW_PAGE"
+msgid "page %1"
+msgstr "Seite %1"
+
+msgctxt "PSW_DONE"
+msgid "Written to GEOULTRA/print:"
+msgstr "In GEOULTRA/print gespeichert:"
+
+msgctxt "PSW_READ"
+msgid "This document cannot be read:"
+msgstr "Dokument nicht lesbar:"
+
+msgctxt "PSW_OUT"
+msgid "No file in GEOULTRA/print for:"
+msgstr "Nicht in GEOULTRA/print:"
+
+msgctxt "PSW_SELF"
+msgid "GU PostScript is damaged, for:"
+msgstr "GU PostScript ist defekt, für:"
+
+msgctxt "GUF_DRIVE"
+msgid "Drive %1"
+msgstr "Laufw. %1"
+
+msgctxt "GUF_NONE"
+msgid "No folders"
+msgstr "Kein Ordner"

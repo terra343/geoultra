@@ -37,9 +37,10 @@ def labels(path):
     return out
 
 
-def answer(v, raw):
+def answer(v, raw, wrote=None):
     """The options box's OK pressed, then the file engine's calls for the
-    Ultimate's paths answered until the file is closed: the bytes."""
+    Ultimate's paths answered until the file is closed: the bytes. wrote():
+    called at each write (the progress box is on the screen)."""
     ext = v.mem_get(0xC0E4, 0xC0E5)
     entry = (ext[0] | ext[1] << 8) + 30
     v.mem_set(0x033F, b"\x60")
@@ -78,6 +79,8 @@ def answer(v, raw):
             log.append("open " + string(zp(2)))
             ans = (HANDLE, 0) if v.mem_get(6, 6)[0] == 1 else (5, 5)    # (SETTINGS.INI: none)
         elif f == 15 and y == HANDLE:
+            if wrote:
+                wrote()
             n = zp(6)
             if n:
                 a = zp(4)

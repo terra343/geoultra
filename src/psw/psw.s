@@ -12,7 +12,7 @@
         .import startPg
         .import ProcLoad, FontInit, Prescan, Prolog, Pages, OutOpen, OutClose, OutDelete, outErr, FindFonts
         .import docWidth, hdrFlags, headH, footH, pageH, docV20
-        .import __BSS_RUN__, __BSS_SIZE__, real, Defaults, Options
+        .import __BSS_RUN__, __BSS_SIZE__, real, Defaults, Options, Phrase, phrase
 
 FindFile        = $C20B
 SetDevice       = $C2B0
@@ -88,26 +88,27 @@ Busy:   lda #0
         .word BOX_L, BOX_R
         .byte $FF
         jsr UseSystemFont
-        jsr i_PutString
-        .word TEXT_X
-        .byte BOX_T + 13
-        .byte "Writing PostScript:", 0
+        lda #<(TX_BASE + T_PSW_WRITING)
+        ldx #>(TX_BASE + T_PSW_WRITING)
+        ldy #BOX_T + 13
+        jsr PutAt
         lda #<docName
-        sta r0L
-        lda #>docName
-        sta r0H
+        ldx #>docName
+        ldy #BOX_T + 25
+        jsr PutAt
+        lda #<(TX_BASE + T_PSW_READING)
+        ldx #>(TX_BASE + T_PSW_READING)
+        ldy #LINE_Y
+; PutAt: the text at A/X (a text's number: TX_BASE + T_*) at TEXT_X,
+; baseline Y. Destroys A, X, Y, r0-r2, r11, r1H.
+PutAt:  sta r0L
+        stx r0H
+        sty r1H
         lda #<TEXT_X
         sta r11L
         lda #>TEXT_X
         sta r11H
-        lda #BOX_T + 25
-        sta r1H
-        jsr PutString
-        jsr i_PutString
-        .word TEXT_X
-        .byte LINE_Y
-        .byte "reading", 0
-        rts
+        jmp PutString
 
 ; ShowPage (emit.s Pages, each page): "page n" (A = n) on the progress
 ; line. The layout's state is kept: r0-r11 and the font ($26-$2E: it
@@ -125,16 +126,35 @@ ShowPage:
         .byte LINE_Y - 8, BOX_B - 1
         .word BOX_L + 1, BOX_R - 1
         jsr UseSystemFont
-        jsr i_PutString
-        .word TEXT_X
-        .byte LINE_Y
-        .byte "page ", 0
-        lda shown
-        sta r0L
-        lda #0
-        sta r0H
-        lda #%11000000          ; left-aligned, no leading zeros
-        jsr PutDecimal
+        lda shown               ; the number's digits, the last first
+        ldx #2
+        ldy #0
+        sty digits + 3
+@digit: ldy #$FF                ; (A / 10 in Y, the rest in A)
+        sec
+:       iny
+        sbc #10
+        bcs :-
+        adc #10 + '0'
+        sta digits,x
+        tya
+        beq :+
+        dex
+        bpl @digit
+:       txa
+        clc
+        adc #<digits
+        sta r1L
+        lda #>digits
+        adc #0
+        sta r1H
+        lda #<T_PSW_PAGE
+        ldx #>T_PSW_PAGE
+        jsr Phrase
+        lda #<phrase
+        ldx #>phrase
+        ldy #LINE_Y
+        jsr PutAt
         ldx #SAVE_LEN - 1
 @back:  lda saved,x
         sta $02,x
@@ -365,12 +385,8 @@ MSG_DONE        = 0
 MSG_READ        = 1
 MSG_OUT         = 2
 MSG_SELF        = 3             ; (its record 1, the prolog, not read)
-MsgLo:  .byte <TDone, <TRead, <TOut, <TSelf
-MsgHi:  .byte >TDone, >TRead, >TOut, >TSelf
-TDone:  .byte "Written to GEOULTRA/print:", 0
-TRead:  .byte "This document cannot be read:", 0
-TOut:   .byte "No file in GEOULTRA/print for:", 0
-TSelf:  .byte "GU PostScript is damaged, for:", 0
+MsgLo:  .lobytes TX_BASE + T_PSW_DONE, TX_BASE + T_PSW_READ, TX_BASE + T_PSW_OUT, TX_BASE + T_PSW_SELF
+MsgHi:  .hibytes TX_BASE + T_PSW_DONE, TX_BASE + T_PSW_READ, TX_BASE + T_PSW_OUT, TX_BASE + T_PSW_SELF
 Class:  .byte "Write Image V2", 0
 
 filesDlg:
@@ -391,6 +407,7 @@ msgDlg: .byte DEF_DB_POS | 1
 options: .res 1
 status: .res 1
 shown:  .res 1                  ; (ShowPage)
+digits: .res 4                  ; ShowPage: the page's number, zero-ended
 saved:  .res $2F - $02
 docName: .res 17
 paperW: .res 3

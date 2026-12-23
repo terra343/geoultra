@@ -91,7 +91,7 @@ build/gen/gushicon.inc: tools/dev/mkicons.py tools/fonts/system9.py
 	@mkdir -p build/gen
 	$(PYTHON) tools/dev/mkicons.py --icon $@ GushIcon gush
 
-build/tools/gufolder.bin: build/gen/gushicon.inc
+build/tools/gufolder.bin: build/gen/gushicon.inc build/gen/texts.inc
 
 # The file icons of GeoUltra's own programs (tools/dev/mkappicon.py: a
 # picture of what each does with the logo's U as a badge; splash the U).
@@ -110,7 +110,7 @@ build/tools/%.cvt: build/tools/%.bin src/tools/%.toml $(APPICONS)
 PSWSRCS = src/psw/psw.s $(filter-out src/psw/psw.s,$(wildcard src/psw/*.s))
 PSWOBJS = $(patsubst src/psw/%.s,build/psw/%.o,$(PSWSRCS))
 
-build/psw/%.o: src/psw/%.s src/psw/psw.inc
+build/psw/%.o: src/psw/%.s src/psw/psw.inc build/gen/texts.inc
 	@mkdir -p build/psw
 	$(CA65) -g -I src/psw -I build/gen -o $@ $<
 
@@ -764,6 +764,8 @@ test-lang: all
 	$(PYTHON) tests/lang/menus.py de
 	$(PYTHON) tests/lang/boxes.py en
 	$(PYTHON) tests/lang/boxes.py de
+	$(PYTHON) tests/lang/tools.py en
+	$(PYTHON) tests/lang/tools.py de
 	$(PYTHON) tests/lang/settings.py
 
 test-fonts: all

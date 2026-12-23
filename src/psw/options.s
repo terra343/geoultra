@@ -7,7 +7,7 @@
 
         .include "psw.inc"
 
-        .export Defaults, Options, Paper
+        .export Defaults, Options, Paper, Phrase, phrase
         .import docName, paperW, paperH, real, FileEngine, EngineInit
 
 FE_READ         = 14
@@ -16,6 +16,8 @@ DBUSRICON       = 18
 INI_MAX         = $0800         ; SETTINGS.INI's bytes read, at most
 BOX_X           = 64            ; DEF_DB_POS's box, its top left
 BOX_Y           = 32
+RAW_LEN         = 32            ; a text with its %1 (mktexts.py: at most 31)
+PHRASE_LEN      = 40
 STATUS_Y        = TXT_LN_2_Y + 6        ; the status line's baseline in the box
 
         .segment "ZEROPAGE"
@@ -148,25 +150,16 @@ InText: sta gp
 ; Options: the box: "PostScript of <document>", the paper and the look
 ; shown and changed by their buttons, OK or Cancel. C set: cancelled.
 Options:
-        ldx #0                  ; the title: "PostScript of " + the name
-:       lda TitleText,x
-        sta title,x
-        beq :+
-        inx
-        bne :-
-:       ldy #0
-:       lda docName,y
-        sta title,x
-        beq :+
-        inx
-        iny
-        cpy #16
-        bcc :-
-        lda #0
-        sta title,x
-:       lda #<title
+        lda #<docName           ; the title: "PostScript of NAME"
+        sta r1L
+        lda #>docName
+        sta r1H
+        lda #<T_PSW_TITLE
+        ldx #>T_PSW_TITLE
+        jsr Phrase
+        lda #<phrase
         sta titleLine
-        lda #>title
+        lda #>phrase
         sta titleLine + 1
         jsr Status
         lda #<box
@@ -207,42 +200,60 @@ Paper:  ldx #0
 Sizes:  .byte <59528, >59528, ^59528, <84189, >84189, ^84189
         .byte <61200, >61200, ^61200, <79200, >79200, ^79200
 
-; Status: the status line's text: "A4" or "Letter", ", real text" or
-; ", C64 look".
-Status: lda #<status
-        sta statusLine
-        lda #>status
-        sta statusLine + 1
-        ldx #0
-        lda #<TA4
-        ldy #>TA4
+; Status: the status line's text, one for each paper and look.
+Status: ldx #0
         bit letter
         bpl :+
-        lda #<TLetter
-        ldy #>TLetter
-:       jsr Append
-        lda #<TReal
-        ldy #>TReal
-        bit real
+        ldx #2
+:       bit real
         bmi :+
-        lda #<TC64
-        ldy #>TC64
-:       jsr Append
-        lda #0
-        sta status,x
-        rts
-
-; Append: the zero-ended text at A/Y to status at X; X after it.
-Append: sta op
-        sty op + 1
-        ldy #0
-:       lda (op),y
-        beq :+
-        sta status,x
         inx
+:       lda StatLo,x
+        sta statusLine
+        lda StatHi,x
+        sta statusLine + 1
+        rts
+StatLo: .lobytes TX_BASE + T_PSW_A4_REAL, TX_BASE + T_PSW_A4_C64, TX_BASE + T_PSW_LETTER_REAL, TX_BASE + T_PSW_LETTER_C64
+StatHi: .hibytes TX_BASE + T_PSW_A4_REAL, TX_BASE + T_PSW_A4_C64, TX_BASE + T_PSW_LETTER_REAL, TX_BASE + T_PSW_LETTER_C64
+
+; Phrase: the text number A/X (T_*) to phrase, the zero-ended word at r1 in
+; place of its %1; cut at PHRASE_LEN. Destroys A, X, Y, r0, r2, rawText.
+Phrase: pha
+        lda #<rawText
+        sta r0L
+        lda #>rawText
+        sta r0H
+        lda #RAW_LEN
+        sta r2L
+        pla
+        jsr @fetch
+        ldx #0
+        ldy #0
+@char:  lda rawText,y
+        beq @end
+        iny
+        cmp #'%'
+        beq @word
+        jsr @put
+        jmp @char
+@word:  iny                     ; (past its digit)
+        sty r2L
+        ldy #0
+:       lda (r1L),y
+        beq :+
+        jsr @put
         iny
         bne :-
+:       ldy r2L
+        jmp @char
+@end:   sta phrase,x
+        rts
+@put:   cpx #PHRASE_LEN - 1
+        bcs :+
+        sta phrase,x
+        inx
 :       rts
+@fetch: jmp (guText)
 
 ; The buttons' routines (DBUSRICON): the choice changed, the status line
 ; drawn again (its place cleared, the text put).
@@ -275,9 +286,9 @@ Redraw: jsr Status
         lda #>(BOX_X + 184)
         sta r4H
         jsr Rectangle
-        lda #<status
+        lda statusLine
         sta r0L
-        lda #>status
+        lda statusLine + 1
         sta r0H
         lda #<(BOX_X + TXT_LN_X)
         sta r11L
@@ -314,11 +325,6 @@ IconTabC64:     .word IconC64
                 .byte 0, 0, 6, 16
                 .word SetC64
 
-TitleText:      .byte "PostScript of ", 0
-TA4:            .byte "Paper A4", 0
-TLetter:        .byte "Paper Letter", 0
-TReal:          .byte ", real text", 0
-TC64:           .byte ", C64 look", 0
 IniName:        .byte "SETTINGS.INI", 0
 KeyLetter:      .byte "PAPER=LETTER", 0
 KeyC64:         .byte "PSLOOK=C64", 0
@@ -330,5 +336,5 @@ KeyC64:         .byte "PSLOOK=C64", 0
 letter: .res 1                  ; $80: US Letter
 handle: .res 1
 path:   .res 48
-title:  .res 32
-status: .res 32
+rawText: .res RAW_LEN           ; Phrase: the text as in the tables
+phrase: .res PHRASE_LEN

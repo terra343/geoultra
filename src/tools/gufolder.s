@@ -36,16 +36,17 @@ DBTXTSTR        = 11
 DBGETFILES      = 16
 NO_FILE_TYPE    = $FF           ; no GEOS file has it: only folders listed
 DBUSRICON       = 18
+guText          = $C0EB         ; GeoUltra: GetText (src/kernal/gettext.s)
+r2L             = $06
+DRIVE_LEN       = 24
+        .include "texts.inc"
 FE_RUNSYS       = 22            ; the file engine (docs/design/FILE_ENGINE.md)
 
         .segment "CODE"
 
 Start:  lda curDrive
         sta home                ; the application's drive
-@show:  lda curDrive            ; "Drive X" in the dialog
-        clc
-        adc #'A' - 8
-        sta driveText + 6
+@show:  jsr DriveLine           ; "Drive X" in the dialog
         jsr Folders             ; "No folders" or nothing above it
         lda #<nameBuf
         sta r5L
@@ -114,14 +115,43 @@ Folders:
         bne @none
         tya
         beq @entry
-@none:  lda #<noFolders
-        ldx #>noFolders
+@none:  lda #<(TX_BASE + T_GUF_NONE)
+        ldx #>(TX_BASE + T_GUF_NONE)
         bne @set
 @some:  lda #<noText
         ldx #>noText
 @set:   sta noteWord
         stx noteWord+1
         rts
+
+; DriveLine: driveText = "Drive %1" in the language in use, the current
+; drive's letter in place of the %1. Destroys A, X, Y, r0, r2L.
+DriveLine:
+        lda #<driveText
+        sta r0L
+        lda #>driveText
+        sta r0H
+        lda #DRIVE_LEN
+        sta r2L
+        lda #<T_GUF_DRIVE
+        ldx #>T_GUF_DRIVE
+        jsr @fetch
+        ldx #$FF
+@find:  inx
+        lda driveText,x
+        beq @end
+        cmp #'%'
+        bne @find
+        lda curDrive
+        clc
+        adc #'A' - 8
+        sta driveText,x
+@close: inx                     ; the rest one place back, over the digit
+        lda driveText + 1,x
+        sta driveText,x
+        bne @close
+@end:   rts
+@fetch: jmp (guText)
 
 dialog: .byte DEF_DB_POS | 1
         .byte DBGETFILES, 4, 4
@@ -165,8 +195,7 @@ RunGush:
 gushName:       .byte "gush", 0
         .include "gushicon.inc"
 
-driveText:      .byte "Drive A", 0
-noFolders:      .byte "No folders", 0
+driveText:      .res DRIVE_LEN          ; (DriveLine)
 noText:         .byte 0
 home:           .byte 8
 nameBuf:        .res 17
