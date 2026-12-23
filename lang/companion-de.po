@@ -11,7 +11,7 @@ msgstr ""
 
 #: tools/companion/archive.py
 msgid "The cartridge file in the archive is damaged or not GeoUltra's."
-msgstr "Die Cartridge-Datei im Archiv ist beschädigt oder nicht die von GeoUltra."
+msgstr "Die Moduldatei im Archiv ist beschädigt oder nicht die von GeoUltra."
 
 #: tools/companion/archive.py
 msgid "This is not a release archive of GeoUltra. The right file is named geoultra-<version>-crt.zip."
@@ -353,7 +353,7 @@ msgstr "GeoUltra {version} auf {name} ({address}) in {folder} installieren?\n\nD
 
 #: tools/companion/window.py
 msgid "Start geoultra64.crt in the Ultimate's file browser. The first start after an upgrade says once that GeoUltra was updated. A session hibernated by the old version cannot be resumed; it is kept as HIBERNAT.OLD. If GeoUltra does not start normally, hold CTRL while it starts: a safe start with the defaults."
-msgstr "Die geoultra64.crt im Dateibrowser des Ultimate starten. Der erste Start nach einer Aktualisierung meldet einmal, dass GeoUltra aktualisiert wurde. Eine Sitzung, die mit der alten Version in den Ruhezustand ging, kann nicht fortgesetzt werden; sie bleibt als HIBERNAT.OLD erhalten. Startet GeoUltra nicht normal, beim Start CTRL gedrückt halten: ein sicherer Start mit den Standardwerten."
+msgstr "Die geoultra64.crt im Dateibrowser des Ultimate starten. Der erste Start nach einer Aktualisierung meldet einmal, dass GeoUltra aktualisiert wurde. Eine von der alten Version im Ruhezustand gespeicherte Sitzung kann nicht fortgesetzt werden; sie wird als HIBERNAT.OLD aufbewahrt. Startet GeoUltra nicht normal, beim Start CTRL gedrückt halten: ein sicherer Start mit den Standardwerten."
 
 #: tools/companion/window.py
 msgid "Find"
@@ -361,7 +361,7 @@ msgstr "Suchen"
 
 #: tools/companion/window.py
 msgid "The start folder is the one with geoultra64.crt, for example /USB0/GEOULTRA. Find looks for it on the Ultimate's sticks and SD card."
-msgstr "Der Startordner ist der mit geoultra64.crt, zum Beispiel /USB0/GEOULTRA. \"Suchen\" sucht ihn auf den Sticks und der SD-Karte des Ultimate."
+msgstr "Der Startordner ist der mit geoultra64.crt, zum Beispiel /USB0/GEOULTRA. „Suchen“ sucht ihn auf den Sticks und der SD-Karte des Ultimate."
 
 #: tools/companion/window.py
 msgid "OK"
@@ -445,7 +445,7 @@ msgstr "Auf GitHub gibt es noch kein Release für den Companion."
 
 #: tools/companion/window.py
 msgid "There is no finished release on GitHub yet, only betas. Tick \"Betas too\" to use the newest beta."
-msgstr "Auf GitHub gibt es noch kein fertiges Release, nur Betas. Für die neueste Beta \"Auch Betas\" ankreuzen."
+msgstr "Auf GitHub gibt es noch kein fertiges Release, nur Betas. Für die neueste Beta „Auch Betas“ ankreuzen."
 
 #: tools/companion/window.py
 msgid "The archive also has GeoUltra for the C128; the Companion cannot install that yet."
@@ -562,7 +562,7 @@ msgstr "GeoUltra {version} wird von GitHub heruntergeladen"
 #: tools/companion/window.py
 #, python-brace-format
 msgid "Kept from before: {files}"
-msgstr "Von vorher aufgehoben: {files}"
+msgstr "Von vorher aufbewahrt: {files}"
 
 #: tools/companion/window.py
 #, python-brace-format

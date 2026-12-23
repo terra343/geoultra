@@ -184,6 +184,8 @@ def session(language, folder):
         try:
             app.source.set("github")
             app.refresh()
+            check(t + "GitHub: betas on by default", app.betas.get())
+            app.betas_box.invoke()
             app.github_button.invoke()
             app.wait()
             check(t + "GitHub: only betas", app.start_button.instate(["disabled"]))
