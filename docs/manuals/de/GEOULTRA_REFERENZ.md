@@ -204,8 +204,18 @@ der Ultimate für ihn hat), die Geschwindigkeit, die REU, die Laufwerke a-e
 mit ihren Images und freien Blöcken, die Tasks, die Druckwarteschlange, das
 Design des Desktops, die Netzwerkadresse, Datum und Uhrzeit und der
 NTP-Server. `gufetch -s` gibt dieselben Zeilen ohne das Logo aus, für
-Skripte und Dateien (`gufetch -s > info.txt`). Die Firmware-Version des
+Skripte und Dateien (`gufetch -s > info.txt`), in der
+Sprache, die für GeoUltra eingestellt ist. Die Firmware-Version des
 Ultimate wird nicht gezeigt: Der C64 kann den Ultimate nicht danach fragen.
+
+## gush in einer anderen Sprache
+
+Mit Einstellungen > System > Sprache > GeoUltra: Deutsch sind die Meldungen,
+Fragen und die Hilfe von gush deutsch; die Befehle, ihre Optionen und die
+Wörter der Skripte (`if`, `for`, `done` ...) bleiben, wie sie sind. Eine Frage
+nimmt die Buchstaben der Sprache, „(j/n/a)“, und ebenso y, n und a. Ein
+Skript, das in der Ausgabe eines Befehls nach Wörtern sucht, findet sie in
+der eingestellten Sprache; `$?` und `test` hängen nicht davon ab.
 
 ## validate: eine Diskette überprüfen
 

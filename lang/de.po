@@ -3010,7 +3010,7 @@ msgstr "neuer Ordner"
 #. context menu; opens a submenu; with two panes
 msgctxt "CTX_PANE"
 msgid "other pane  >"
-msgstr "andere Seite  >"
+msgstr "anderes Fenster  >"
 
 #. context menu; opens a submenu
 msgctxt "CTX_DISK"
@@ -3220,7 +3220,7 @@ msgstr "Kein Ordner"
 
 msgctxt "SM_OTHER"
 msgid "open in other pane"
-msgstr "auf anderer Seite"
+msgstr "im anderen Fenster"
 
 msgctxt "SM_DROP"
 msgid "remove from list"

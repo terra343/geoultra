@@ -536,7 +536,7 @@ bricht ihn ab. Ein Ordner auf dem Stick kann versteckte Dateien enthalten,
 deren Namen mit einem Punkt beginnen (ein Mac hinterlässt `.DS_Store`,
 `._name` und `.Trashes` auf einem Stick): Der Ultimate listet sie nie auf,
 also zeigt sie auch der Desktop nicht. Beim Löschen eines solchen Ordners
-kommt die Frage „Versteckte Dateien auch löschen?“ (Delete hidden files
+kommt die Frage „Auch versteckte Dateien?“ (Delete hidden files
 too?): Ja löscht sie mit dem Ordner („Ja für alle“: für den Rest dieses
 Löschvorgangs), Nein lässt den Ordner, wie er ist.
 
@@ -545,18 +545,33 @@ kopieren, ausschneiden, einfügen, umbenennen, löschen, Info, Favorit, neuer
 Ordner, **anderes Fenster >** (other pane >) und **Diskette >** (disk >).
 Ein Punkt mit „>“ öffnet beim Anklicken eine zweite Box neben dem Menü:
 anderes Fenster > enthält Kopieren und Verschieben in das andere Fenster;
-Diskette > enthält überprüfen (validate) und auf einem DNP-Laufwerk an
-Dateien anpassen (fit to files) und Größe... (size...) (siehe „Eine Diskette
+Diskette > enthält überprüfen (validate) und auf einem DNP-Laufwerk an Inhalt anpassen
+(fit to files) und Größe... (size...) (siehe „Eine Diskette
 überprüfen“ und „Die Größe eines DNP-Laufwerks“). Über einem noch nicht
 ausgewählten Eintrag wählt es zuerst diesen aus. Ein Klick außerhalb des
 Menüs, RUN/STOP, ESC oder noch einmal die rechte Taste schließt es. (Bei
 einer 1351 ist die rechte Taste die, die GEOS-Programme nicht benutzen; die
 USB-Maus am Ultimate 64 arbeitet wie eine 1351.) Manche Einträge haben einen
 eigenen Punkt als ersten oder zweiten im Menü: **einlegen** (mount) bei
-einem Disk-Image, **als Drucker verwenden** (use as printer) bei einem
+einem Disk-Image, **als Drucker wählen** (use as printer) bei einem
 Druckertreiber, **PostScript erzeugen** (make PostScript) bei einem
-geoWrite-Dokument, **als Systemzeichensatz installieren** (install as system
-font) bei einem Zeichensatz.
+geoWrite-Dokument, **im System installieren** (install as system font) bei
+einem Zeichensatz.
+
+**In der Seitenleiste** öffnet die rechte Taste ein Menü für die Zeile unter
+dem Mauszeiger, nur mit den Punkten, die dort etwas tun:
+
+| Zeile | Punkte |
+|---|---|
+| ein Laufwerk A-D | öffnen (open), im anderen Fenster (open in other pane), Auswahl einlegen (mount selected; wenn in der Liste ein Disk-Image ausgewählt ist: Es kommt in dieses Laufwerk), auswerfen... (unmount...; fragt vorher), überprüfen (validate disk); auf einem DNP-Laufwerk auch an Inhalt anpassen (fit to files) und Größe... (size...) |
+| Laufwerk E | öffnen, im anderen Fenster |
+| ein Ordner des Ultimate (usb0, sd ...) | öffnen, im anderen Fenster, Stick entfernen... (remove stick...; wie geos > GeoUltra > Stick entfernen) |
+| ein Favorit | öffnen, im anderen Fenster, nach oben (move up), nach unten (move down), aus Liste entfernen (remove from list) |
+| ein zuletzt benutztes Dokument | öffnen, Ordner anzeigen (go to its folder), aus Liste entfernen, Liste leeren... (clear list...; fragt vorher) |
+
+„Im anderen Fenster“ schaltet auf zwei Fenster um: Der gezeigte Ordner
+bleibt links, der andere öffnet sich rechts. „Aus Liste entfernen“ lässt den
+Ordner oder das Dokument selbst unverändert.
 
 ## Eine Diskette überprüfen
 
@@ -582,7 +597,7 @@ während GeoUltra läuft, in der Box **Diskette >** (disk >) des Kontextmenüs
 (das Laufwerk des gezeigten Ordners oder, in der Liste aller Laufwerke, das
 unter dem Mauszeiger):
 
-- **an Dateien anpassen** (fit to files) macht es so klein, wie seine
+- **an Inhalt anpassen** (fit to files) macht es so klein, wie seine
   Dateien es erlauben: bis zur letzten Spur, die einen Block einer Datei
   enthält (Dateien werden nicht verschoben, eine freie Spur davor bleibt
   also);
@@ -633,7 +648,7 @@ der Laufwerke A-D).
 | gush (C=G) | die Shell (das Referenzhandbuch, „gush, die Shell“) |
 | Diskette überprüfen (validate disk) | überprüft die Diskette des gezeigten Ordners und schreibt ihre BAM neu (siehe „Eine Diskette überprüfen“) |
 | Druckaufträge (print queue) | das Fenster der Druckwarteschlange (siehe „Die Druckwarteschlange“) |
-| Ruhezustand (hibernate now) | die Laufwerke zurückgeschrieben, die Sitzung gespeichert: „Jetzt kann ausgeschaltet werden“ (You can switch off now); OK macht weiter |
+| Ruhezustand (hibernate now) | die Laufwerke zurückgeschrieben, die Sitzung gespeichert: „Sie können jetzt ausschalten“ (You can switch off now); OK macht weiter |
 | Stick entfernen (remove stick) | die Laufwerke zurückgeschrieben, die Sitzung gespeichert, dann eine Box, bis der Stick wieder da ist (siehe „Sticks, die SD-Karte und das Entfernen eines Sticks“) |
 | Neustart (reboot) | GeoUltra startet neu und macht an derselben Stelle weiter |
 | Neustart ohne Sitzung (reboot fresh) | beginnt neu, wie mit gedrückter C=-Taste; andere Tasks und die gespeicherte Sitzung gehen verloren (vorher wird gefragt) |
@@ -918,7 +933,7 @@ In der Praxis:
 - **GEOS-Programme und -Dokumente funktionieren nur auf den Laufwerken
   A-E.** Im Dateisystem des Ultimate wird eine GEOS-Datei in CVT-Form
   aufbewahrt (eine Datei, die die ganze GEOS-Datei enthält); sie dort zu
-  öffnen, ergibt „Hier nicht geöffnet“ (Not opened here). Sie zuerst auf
+  öffnen, ergibt „Hier nicht zu öffnen“ (Not opened here). Sie zuerst auf
   eines der Laufwerke A-D kopieren.
 - **Das Kopieren dazwischen wandelt um.** Eine auf den Ultimate kopierte
   GEOS-Datei wird zu `name.cvt`; eine auf ein GEOS-Laufwerk kopierte `.cvt`
@@ -1096,7 +1111,7 @@ auf ihrer Seite.
 | Seite (Gruppe) | Was sie einstellt |
 | ------- | ------------------------------- |
 | **Desktop** (Aussehen) | die Ansicht, Symbolleiste, Uhr und zwei Fenster; die Sortierung (Name, Datum, Größe, Typ oder Diskette: die Reihenfolge der Diskette; name, date, size, type, disk); was geschieht, wenn eine kopierte Datei schon da ist (fragen, ersetzen, überspringen oder nur eine ältere ersetzen); ob vor dem Löschen gefragt wird; Icon-Farben nach Typ |
-| **Design** (Theme; Aussehen) | bearbeitet die Designs (siehe „Designs“): mit - und + eines wählen, „verwenden“ (use) macht es zu dem des Desktops, „kopieren“ (copy) beginnt damit ein neues; Stil, Zeichenfarbe (Ink) und Hintergrund (Paper) jedes Teils des Bildschirms, mit einer Vorschau; auf dem Ultimate 64 die Palette (die 16 Farben selbst) |
+| **Design** (Theme; Aussehen) | bearbeitet die Designs (siehe „Designs“): mit - und + eines wählen, „nutzen“ (use) macht es zu dem des Desktops, „kopieren“ (copy) beginnt damit ein neues; Stil, Zeichenfarbe (Ink) und Hintergrund (Paper) jedes Teils des Bildschirms, mit einer Vorschau; auf dem Ultimate 64 die Palette (die 16 Farben selbst) |
 | **System** (System) | der Turbo (volle Geschwindigkeit, aus oder eine mit - und + gewählte Stufe, in MHz gezeigt; er ändert sich sofort); die Programme, die mit 1 MHz laufen müssen (hinzufügen, entfernen); wie lange das System ohne Eingabe wartet, bevor es in den Ruhezustand geht (aus, 15 s, 30 s, 1 min, 5 min); **Standardwerte** (defaults): jede Einstellung zurück auf ihren Standard (die Seriennummern, die Favoriten und die Version bleiben; die alte Datei wird als `SETTINGS.OLD` aufbewahrt; GeoUltra neu starten, damit alle gelten) |
 | **Zeit** (Time; System) | der Zeitserver (zum Eingeben auf die Box klicken); „jetzt“ (now) stellt die Uhr nach ihm; die Zeitzone in Viertelstunden; Sommerzeit nach der EU-Regel oder aus; Datum und Uhrzeit von Hand. Der Server stellt die Uhr auch bei jedem Start |
 | **Laufwerke** (Drives; Speicher) | die Laufwerke A-D mit ihren Images: „wählen“ (choose) durchsucht den Ultimate nach einem Image und legt es ein, „keins“ (none) wirft es aus; lange Namen ein oder aus pro Laufwerk; die Größe einer DNP mit „Größe ändern“ (resize); „neues Image“ (new image) erzeugt eine leere D64, D71, D81 oder DNP im zuletzt benutzten Ordner oder in einem mit „Ordner wählen“ (choose folder) gewählten |
@@ -1105,7 +1120,7 @@ auf ihrer Seite.
 | **Zeiger** (Pointer; Aussehen) | der Mauszeiger: ein klassischer Pfeil, ein großer Pfeil, eine Hand oder ein Fadenkreuz, und seine Farbe. Ein mit dem Preference Manager von GEOS 2.0 gezeichneter Zeiger oder der eigene eines Programms erscheint stattdessen, solange er gesetzt ist (bis zum nächsten Start oder zur nächsten Wahl hier) |
 | **Start** (System) | die Startprogramme (auto-exec), die der Kaltstart vor dem Desktop ausführt, der Reihe nach (von den Laufwerken hinzufügen, entfernen, auf, ab). SHIFT beim Einschalten gedrückt überspringt sie. Unter der Liste **GeoUltra-Ordner** (Home): das Gerät, dessen Ordner `GEOULTRA` benutzt wird (siehe „Sticks, die SD-Karte und das Entfernen eines Sticks“) |
 | **Drucken** (Printing; Drucken) | der Drucker (siehe „Drucken“); das Timing des seriellen Busses (Standard, schnell); die Zeichensätze in den Listen der Programme (alle oder nur die des Systems); Papier und Darstellung von GU PostScript |
-| **Sprache** (Language; System) | der Zeichencode der Programme, **Englisch** (English) oder **Deutsch** (German) (deutsche GEOS-Programme: die deutsche Tastatur und der Systemzeichensatz mit ä ö ü ß Ä Ö Ü § dort, wo das deutsche GEOS sie hat), ab dem nächsten Start ohne Sitzung; die eigenen Bildschirme von GeoUltra in anderen Sprachen kommen später hierher |
+| **Sprache** (Language; System) | der Zeichencode der Programme, **Englisch** (English) oder **Deutsch** (German) (deutsche GEOS-Programme: die deutsche Tastatur und der Systemzeichensatz mit ä ö ü ß Ä Ö Ü § dort, wo das deutsche GEOS sie hat), ab dem nächsten Start ohne Sitzung; die Sprache von GeoUltra selbst, **Englisch** oder **Deutsch**: Desktop, Einstellungen, gush, GU PostScript, GU Folder und die Meldungen, ebenfalls ab dem nächsten Start ohne Sitzung |
 | **Kompatibilität** (Compatibility; Programme) | was alten Programmen beim Laufen hilft, ab dem nächsten Start ohne Sitzung: die Korrektur für das Jahr 2000 (ein, aus); die Sicherungskopie eines Images beim ersten Zurückschreiben (keine, kleine Images bis 2 MB: der Standard, alle); die Umgehung des Kopierschutzes für lizenzierte Kopien (aus, ein: siehe „Seriennummern“); der Installationsmodus, sofort und bis zum nächsten Start, um Programme von ihren Originaldisketten zu installieren (aus, ein: siehe „Programme von ihren Originaldisketten installieren“) |
 | **Seriennummern** (Serials; Programme) | die Seriennummer, die GeoUltra angibt, und die Seriennummern pro Anwendung (siehe „Seriennummern“) |
 
@@ -1230,8 +1245,8 @@ ist. Einige Kombinationen:
 | 6 MB | 8 x 512 KB | 2 MB | 7,3 MB |
 
 Werden die Laufwerke kleiner, wird ein Image, das nicht mehr passt, beim
-Start nicht eingelegt (die anderen schon); eine DNP lässt sich mit an
-Dateien anpassen (fit to files; siehe „Die Größe eines DNP-Laufwerks“) oder
+Start nicht eingelegt (die anderen schon); eine DNP lässt sich mit an Inhalt anpassen
+(fit to files; siehe „Die Größe eines DNP-Laufwerks“) oder
 mit `geosdisk.py resize` am PC verkleinern (das Handbuch der Werkzeuge).
 Eine Sitzung, die mit anderen Werten hier im Ruhezustand gespeichert wurde,
 wird als HIBERNAT.OLD aufbewahrt, und GeoUltra beginnt neu, wie nach einer
@@ -1340,7 +1355,7 @@ PostScript-Drucker druckt sie.
   seiner Dateiauswahl ein Dokument wählen. In gush:
   `"/e/GU PostScript" "/b/letter"`.
 - Eine Box fragt nach dem **Papier** (Paper: A4 oder Letter) und der
-  **Darstellung** (Look): **echter Text** (real text; aus den LaserWriter- und
+  **Aussehen** (Look): **echter Text** (real text; aus den LaserWriter- und
   GU-Zeichensätzen werden die eigenen Schriften des Druckers: scharf in
   jeder Größe, der Text in einem PDF durchsuchbar) oder **C64** (jeder
   Zeichensatz aus seinen Bitmaps, genau wie auf einem C64-Drucker). Sie
@@ -1400,8 +1415,7 @@ aktuellen Diskette und den GU-Zeichensätzen von Laufwerk E an und finden
 sie, wenn ein Dokument sie benutzt.
 
 - **Vom Desktop aus installieren:** Das Kontextmenü einer Zeichensatzdatei
-  (eines GEOS-Zeichensatzes auf einem beliebigen Laufwerk) hat **als
-  Systemzeichensatz installieren** (install as system font); ein Zeichensatz
+  (eines GEOS-Zeichensatzes auf einem beliebigen Laufwerk) hat **im System installieren** (install as system font); ein Zeichensatz
   unter „installierte Zeichensätze“ (installed fonts; Gehe >
   Systemzeichensätze, go > system fonts) hat **deinstallieren** (uninstall).
   GeoUltra braucht dafür kurz einen freien Laufwerksbuchstaben; sind A-D

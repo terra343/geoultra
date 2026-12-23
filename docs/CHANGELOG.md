@@ -7,6 +7,14 @@ detail, the upgrade steps and the known problems. What is planned is in
 
 ## Next release
 
+- GeoUltra in German: the desktop, Settings, gush, GU PostScript, GU
+  Folder, the kernal's boxes and all messages, chosen in Settings >
+  System > Language; the manuals in German too. The texts are in one
+  table a language, so more languages can follow
+  ([#33](https://github.com/xahmol/geoultra/issues/33)).
+- gush: a PRG's name typed after a command such as `test` or `date` hung
+  instead of asking "leave GeoUltra and run it?", and after `rm -f` or an
+  answer "a" the PRG started without the question.
 - The desktop's sidebar has a right-click menu: drives (open, open in
   other pane, mount the selected image, unmount, validate, a DNP's size),
   the Ultimate's roots (remove stick), favourites (move up and down,
