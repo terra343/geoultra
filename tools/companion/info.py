@@ -15,6 +15,7 @@ from . import VERSION
 from .i18n import _, root
 
 BUILD_FILE = "buildinfo.json"           # beside this file, by tools/dev/companionbuild.py
+COPYRIGHT = "2026 Xander Mol"
 PROJECT = "https://github.com/xahmol/geoultra"
 
 
@@ -95,7 +96,7 @@ def lines(tk_version):
     return [(_("Version"), VERSION), (_("Build"), build()),
             ("Python", platform.python_version()), ("Tk", str(tk_version)),
             (_("Operating system"), system()),
-            (_("Copyright"), "2026 Xander Mol"),
+            (_("Copyright"), COPYRIGHT),
             (_("Licence"), _("GNU General Public License, version 3")),
             (_("Written with"), _("AI (Claude by Anthropic)")),
             (_("Project"), PROJECT)]

@@ -24,7 +24,7 @@ from .i18n import _, ngettext
 
 PAD = 8
 ISSUES = "https://github.com/xahmol/geoultra/issues"
-DARK, LIGHT, DIM = "#101010", "#ebebeb", "#a0a0a0"      # behind the logo, texts on it
+PAPER, INK, BAND = "#b2b2b2", "#4a4a4a", "#000000"      # as GeoUltra's start screen
 SPLASH_MS = 1500                        # the splash screen's shortest time
 
 
@@ -70,37 +70,45 @@ def wrapping(parent, **options):
     return label
 
 
-def logo(master, times):
-    """The idi8b logo in the C64's colours, TIMES as large (PhotoImage.zoom
-    repeats the pixels, no colour is added); None when it cannot be read."""
+def picture(master, name, times=1):
+    """One of GeoUltra's or idi8b's pictures (tools/dev/splash/mkcompanion.py),
+    TIMES as large, on a screen with small pixels more (PhotoImage.zoom
+    repeats the pixels: always whole factors); None when it cannot be read."""
     try:
+        times *= max(1, round(master.winfo_fpixels("1i") / 96))
         return tk.PhotoImage(master=master, file=os.path.join(
-            i18n.root(), "tools", "dev", "splash", "idi8b-logo.png")).zoom(times)
+            i18n.root(), "tools", "companion", "pictures", name + ".png")).zoom(times)
     except tk.TclError:
         return None
 
 
+def picture_label(parent, image, text=""):
+    """IMAGE on its parent's ground, TEXT when there is none."""
+    label = tk.Label(parent, background=parent["background"], borderwidth=0, padx=0, pady=0)
+    if image:
+        label.configure(image=image)
+        label.image = image             # (kept: tkinter does not)
+    else:
+        label.configure(text=text, foreground=INK)
+    return label
+
+
 class Splash(tk.Toplevel):
-    """The picture at the start; the App decides when it goes. SKIP is
-    called on a click or a key."""
+    """The picture at the start, like GeoUltra's own start screen; the App
+    decides when it goes. SKIP is called on a click or a key."""
 
     def __init__(self, app, skip):
-        super().__init__(app, background=DARK, padx=40, pady=28, highlightthickness=1,
-                         highlightbackground=DIM)
+        super().__init__(app, background=PAPER)
         self.withdraw()                 # (until it has its place)
         self.overrideredirect(True)
-        self.picture = logo(self, 2)
-        if self.picture:
-            tk.Label(self, image=self.picture, background=DARK).pack(pady=(0, 20))
-        for text, size, colour in (
-                ("GeoUltra Companion", 18, LIGHT),
-                (_("Version {version}").format(version=VERSION), 11, LIGHT),
-                (info.build(), 9, DIM)):
-            font = tk.font.nametofont("TkDefaultFont").copy()
-            font.configure(size=size)
-            label = tk.Label(self, text=text, font=font, background=DARK, foreground=colour)
-            label.font = font           # (kept: a font goes with its last reference)
-            label.pack()
+        picture_label(self, picture(self, "splash", 2), "GeoUltra Companion").pack()
+        band = tk.Frame(self, background=BAND, padx=16, pady=10)
+        band.pack(fill="x")
+        picture_label(band, picture(band, "idi8b", 2), "idi8b").pack(side="left", padx=(0, 20))
+        for text in (_("Version {version}").format(version=VERSION), info.build(),
+                     "(C) " + info.COPYRIGHT):
+            tk.Label(band, text=text, background=BAND, foreground=PAPER, borderwidth=0,
+                     pady=0).pack(anchor="w")
         self.update_idletasks()
         self.geometry("+%d+%d" % ((self.winfo_screenwidth() - self.winfo_reqwidth()) // 2,
                                   (self.winfo_screenheight() - self.winfo_reqheight()) // 2))
@@ -122,6 +130,12 @@ class App(tk.Tk):
         self.release = self.found = None
         if self.tk.call("tk", "windowingsystem") == "x11":
             ttk.Style(self).theme_use("clam")
+        self.icons = [i for i in (picture(self, "icon%d" % size) for size in (256, 64, 32, 16))
+                      if i]             # (tkinter does not keep them)
+        try:
+            self.iconphoto(True, *self.icons)
+        except tk.TclError:
+            pass                        # (without its icon)
         self.language = tk.StringVar(self, self.settings.language)
         self.source = tk.StringVar(self, "github")
         self.betas = tk.BooleanVar(self, self.settings.betas)
@@ -718,13 +732,12 @@ class InfoBox(Box):
         self.tk_version = self.tk.call("info", "patchlevel")
         body = self.body
         body.columnconfigure(1, weight=1)
-        top = tk.Frame(body, background=DARK, padx=24, pady=16)
-        top.grid(row=0, columnspan=2, sticky="ew", pady=(0, PAD))
-        self.picture = logo(self, 1)
-        if self.picture:
-            tk.Label(top, image=self.picture, background=DARK).pack()
-        tk.Label(top, text="GeoUltra Companion", background=DARK, foreground=LIGHT,
-                 pady=6).pack()
+        head = tk.Frame(body)
+        head.grid(row=0, columnspan=2, sticky="ew", pady=(0, PAD))
+        for name, times, ground, high in (("header", 1, PAPER, 14), ("idi8b", 2, BAND, 8)):
+            part = tk.Frame(head, background=ground, pady=high)
+            part.pack(fill="x")
+            picture_label(part, picture(part, name, times)).pack()
         for row, (what, value) in enumerate(info.lines(self.tk_version), 1):
             ttk.Label(body, text=what).grid(row=row, column=0, sticky="nw", padx=(0, 2 * PAD),
                                             pady=2)
@@ -947,8 +960,8 @@ def self_test():
         app.update()
         if app.start_button["text"] == "Upgrade...":
             sys.exit("the German texts are missing")
-        if not logo(app, 1):
-            sys.exit("the logo is missing")
+        if len(app.icons) != 4 or not all(picture(app, n) for n in ("splash", "header", "idi8b")):
+            sys.exit("a picture is missing")
         if info.build() == _("unknown"):
             sys.exit("the build information is missing")
         app.destroy()

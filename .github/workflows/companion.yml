@@ -3,7 +3,7 @@
 #
 # NOT RUN YET: written 2026-12-23 without a way to try it here. Checked
 # locally only: the PyInstaller call on Linux (Python 3.12, PyInstaller
-# 6.22.3) and its --self-test, with the logo and build information. The
+# 6.22.3) and its --self-test, with the pictures and build information. The
 # Windows, macOS and AppImage parts are untested until the first run by
 # hand.
 #
@@ -26,7 +26,7 @@ env:
   OPTIONS: >-
     --noconfirm --clean --windowed --paths tools
     --add-data lang/companion-de.po:lang
-    --add-data tools/dev/splash/idi8b-logo.png:tools/dev/splash
+    --add-data tools/companion/pictures:tools/companion/pictures
     --add-data tools/companion/buildinfo.json:tools/companion
     --hidden-import certifi --collect-data certifi
 
@@ -45,7 +45,7 @@ jobs:
       - run: python tests/companion/test_parts.py && python tests/companion/test_upgrade.py
       - run: python tests/companion/test_window.py
       - run: python tools/dev/companionbuild.py
-      - run: python -m PyInstaller $OPTIONS --onefile --name GeoUltra-Companion tools/companion.py
+      - run: python -m PyInstaller $OPTIONS --onefile --icon tools/companion/pictures/icon.ico --name GeoUltra-Companion tools/companion.py
       - name: The program starts
         shell: pwsh                     # (a windowed program: wait for it, then its exit code)
         run: |
@@ -69,7 +69,7 @@ jobs:
       - run: python tests/companion/test_window.py
       - run: python tools/dev/companionbuild.py
       # Not signed (docs/design/COMPANION.md): the manual explains the first start
-      - run: python -m PyInstaller $OPTIONS --onedir --name "GeoUltra Companion" tools/companion.py
+      - run: python -m PyInstaller $OPTIONS --onedir --icon tools/companion/pictures/icon.icns --name "GeoUltra Companion" tools/companion.py
       - run: '"dist/GeoUltra Companion.app/Contents/MacOS/GeoUltra Companion" --self-test'
       - run: ditto -c -k --keepParent "dist/GeoUltra Companion.app" dist/GeoUltra-Companion-macos.zip
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
@@ -101,8 +101,7 @@ jobs:
           printf '#!/bin/sh\nexec "$(dirname "$(readlink -f "$0")")/usr/lib/geoultra-companion/geoultra-companion" "$@"\n' > AppDir/AppRun
           chmod +x AppDir/AppRun
           printf '[Desktop Entry]\nType=Application\nName=GeoUltra Companion\nExec=geoultra-companion\nIcon=geoultra-companion\nCategories=Utility;\n' > AppDir/geoultra-companion.desktop
-          # (a plain 64x64 picture until the Companion has an icon)
-          python -c 'import struct,zlib;c=lambda t,d:struct.pack(">I",len(d))+t+d+struct.pack(">I",zlib.crc32(t+d));open("AppDir/geoultra-companion.png","wb").write(b"\x89PNG\r\n\x1a\n"+c(b"IHDR",struct.pack(">IIBBBBB",64,64,8,2,0,0,0))+c(b"IDAT",zlib.compress((b"\0"+b"\x35\x28\x79"*64)*64))+c(b"IEND",b""))'
+          cp tools/companion/pictures/icon256.png AppDir/geoultra-companion.png
           curl -sSfL -o appimagetool "$TOOL"
           echo "$TOOL_SHA256  appimagetool" | sha256sum -c
           chmod +x appimagetool

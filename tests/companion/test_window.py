@@ -75,6 +75,10 @@ def widgets(parent):
             yield from widgets(child)
 
 
+def pictures(top):
+    return [w for w in widgets(top) if isinstance(w, tk.Label) and w["image"]]
+
+
 def cut_off(top):
     """The widgets with a text that get less room than they ask for."""
     top.update()
@@ -119,7 +123,7 @@ def session(language, folder):
         app.about()
         box = next(w for w in app.winfo_children() if isinstance(w, window.InfoBox))
         check(t + "info, nothing cut off", cut_off(box), [])
-        check(t + "info: the logo", bool(box.picture))
+        check(t + "info: both logos", len(pictures(box)), 2)
         box.copy_button.invoke()
         check(t + "info: copied", app.clipboard_get(), info.text(box.tk_version))
         check(t + "info: the copy has no Ultimate and no path",
@@ -240,7 +244,8 @@ def splash(language, folder):
     app = TestApp(None, True)
     check(t + "there, the window is not", (bool(app.splash), app.state()), (True, "withdrawn"))
     check(t + "nothing cut off", cut_off(app.splash), [])
-    check(t + "the logo", bool(app.splash.picture))
+    check(t + "both logos", len(pictures(app.splash)), 2)
+    check(t + "the icons", [i.width() // app.icons[-1].width() for i in app.icons], [16, 4, 2, 1])
     middle = app.splash.winfo_rootx() + app.splash.winfo_width() / 2
     check(t + "in the middle", abs(middle - app.winfo_screenwidth() / 2) <= 2)
     shot(app.splash, "companion-%s-splash" % language)
@@ -262,16 +267,18 @@ def splash(language, folder):
         check(t + event + ": no fault", app.boxes, [])
         app.leave()
 
-    real = window.logo
-    for title, fault in (("no picture", lambda *a: None), ("a fault", lambda *a: 1 / 0)):
-        window.logo = fault
+    real = window.picture, window.info.build
+    for title, fault in (("no picture", lambda *a: None), ("a fault", real[0])):
+        window.picture = fault
+        if fault is real[0]:
+            window.info.build = lambda: 1 / 0
         try:
             app = TestApp(None, True)
             until_there(app)
             check(t + title + ": the window opens", (app.state(), app.boxes), ("normal", []))
             app.leave()
         finally:
-            window.logo = real
+            window.picture, window.info.build = real
     app = TestApp(None)
     check(t + "--no-splash", (app.splash, app.state()), (None, "normal"))
     app.leave()

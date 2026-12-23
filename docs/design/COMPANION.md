@@ -191,8 +191,15 @@ off by default and with a pairing code.
   Linux. They need certifi for GitHub's certificates.
 - **Splash screen** (`Splash` in `window.py`): at least 1.5 seconds, gone
   on a click or a key; any fault in it is ignored and the window opens.
-  `--no-splash` leaves it out. The logo is
-  `tools/dev/splash/idi8b-logo.png`, only ever enlarged by whole factors.
+  `--no-splash` leaves it out. It looks like GeoUltra's own start screen:
+  the U and the window, the icons, "GeoUltra", then the black band with
+  the idi8b logo, version and build.
+- **Pictures and icons** (`tools/companion/pictures/`, in git): made by
+  `tools/dev/splash/mkcompanion.py` (`make companion-pictures`) from
+  `mksplash.py`'s drawing, which it imports and does not change; a test
+  tells when they are behind. The program only enlarges them by whole
+  factors, twice as much on a screen with small pixels. The icon is the U
+  with its shadow: the window's, `icon.ico`, `icon.icns`, the AppImage's.
 - **Build information** (`info.py`): a standalone program has
   `buildinfo.json` (date, commit, version), written by
   `tools/dev/companionbuild.py` before PyInstaller and not in git; from
@@ -205,7 +212,7 @@ Open:
 - A test with a real Ultimate, and on Windows and macOS.
 - The splash screen on macOS and Windows, and with a window manager.
 - LICENSE beside the standalone programs, once they are published.
-- A window icon; the AppImage has a plain square for now.
+- The icons of the Windows and macOS programs, not seen yet.
 - The C128 cartridge (type 1 subtype 2) is recognised in an archive and
   refused; the list already has the machine of each Ultimate.
 - Going into `make regression`, and `lang/companion-de.po` into Weblate.

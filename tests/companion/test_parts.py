@@ -333,6 +333,27 @@ def build_information():
           ["GeoUltra Companion", "Version: " + VERSION])
 
 
+def pictures():
+    """The Companion's pictures are those mkcompanion.py makes today."""
+    try:
+        from PIL import Image
+    except ImportError:
+        print("skipped: pictures (no Pillow)")
+        return
+    kept = ROOT / "tools" / "companion" / "pictures"
+
+    def dots(file):
+        with Image.open(file) as image:
+            return image.size, image.convert("RGBA").tobytes()
+    with tempfile.TemporaryDirectory() as folder:
+        subprocess.run([sys.executable, ROOT / "tools" / "dev" / "splash" / "mkcompanion.py",
+                        folder], check=True)
+        names = sorted(os.listdir(folder))
+        check("pictures: the files", sorted(os.listdir(kept)), names)
+        check("pictures: as the start screen's drawing (else: make companion-pictures)",
+              [n for n in names if dots(kept / n) != dots(os.path.join(folder, n))], [])
+
+
 def source_texts():
     """{text: plural or None} of every _() and ngettext() in the source."""
     out = {}
@@ -383,6 +404,6 @@ def texts():
 
 
 if __name__ == "__main__":
-    for part in (archives, releases, network, settings_file, build_information, texts):
+    for part in (archives, releases, network, settings_file, build_information, pictures, texts):
         part()
     finish()
