@@ -701,6 +701,7 @@ test-keys: all
 	$(PYTHON) tests/kernal/keys.py
 	$(PYTHON) tests/kernal/keysde.py
 	$(PYTHON) tests/kernal/busy.py
+	$(PYTHON) tests/kernal/initmp.py
 
 # GeoUltra's printer drivers (docs/design/DESIGN.md "Printing"): PRINTER files
 # for drive E, assembled at $7900 (src/printer/printer.cfg; their own
@@ -814,6 +815,7 @@ test-desktop: all
 	$(PYTHON) tests/desktop/d58.py
 	$(PYTHON) tests/desktop/d59.py
 	$(PYTHON) tests/desktop/d60.py
+	$(PYTHON) tests/desktop/d62.py
 	$(PYTHON) tests/desktop/d31.py
 	$(PYTHON) tests/desktop/d33.py
 	$(PYTHON) tests/desktop/d35.py

@@ -75,7 +75,9 @@ description: GeoUltra's known cartridge, ROM and Ultimate-hardware pitfalls - Me
   back by the desktop's VerCheck: only format= and version= left (#92).
 - Rule: parsers handle any line length, CR/LF/CRLF, a missing final newline.
   Never write a file at the start that was not read whole; a save's .TMP
-  without its .INI is the good copy.
+  without its .INI is the good copy, wherever the file is read: the
+  kernal's cold start (mount.s module 172), the desktop, Settings, gush, the
+  themes (themetmp.s), #94. Rename it only when the .INI is "not there".
   Tests write only on copies in /USB0/GEOULTRA/test and call
   `require_test_drives`; deploy only while GeoUltra is not running.
 

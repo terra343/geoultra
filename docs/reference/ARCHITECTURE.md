@@ -938,6 +938,7 @@ the stack resident, before the overlay call) and `CRC`.
 | 167 | the refusal note with its check byte, and its query (#87) | serials.s |
 | 168 | `FE_RESIZE`: a DNP drive at another size | engineresize.s |
 | 169 | the drives' banks moved together; a task's drives and BAM after a switch (#91, #95) | enginecompact.s |
+| 172 | cold start: SETTINGS.INI or MOUNTS.INI missing, the .TMP of a save cut short read and renamed (#94) | mount.s |
 
 The scratch `$9F70-$9FFF` after the slot is shared by write-back and
 hibernation (from MainLoop) and the file engine (its work area during a
