@@ -16,6 +16,16 @@ MACHINE         = 64
 .endif
         .assert MACHINE = 64 || MACHINE = 128, error, "MACHINE must be 64 or 128"
 
+; The home folder on the Ultimate (docs/design/C128.md "Name and folders"):
+; each version its own, so one stick serves both. The kernal's homeName
+; (mount.s) and every text that names the folder take it from here; a
+; buffer for FE_HOME's path has 32 bytes ("/USB0/GEOULTRA128/": 19).
+.if MACHINE = 64
+.define HOME_NAME       "GEOULTRA"
+.else
+.define HOME_NAME       "GEOULTRA128"
+.endif
+
 .macro  PORT128 what
     .if ::MACHINE = 128
         .warning .concat("port: ", what)

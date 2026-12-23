@@ -1435,7 +1435,7 @@ Enter:  lda drive
 
 ; homeName in KCODE: INIT is full (the cold start still reads it there).
         .segment "KCODE"
-homeName:       .byte "GEOULTRA", 0
+homeName:       .byte HOME_NAME, 0
         .segment "INIT"
 
 ; StashHome: the home folder's path with a trailing "/" ("/USB0/GEOULTRA/",

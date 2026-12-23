@@ -74,10 +74,10 @@ homeDlg:
         .byte YES, DBI_X_0, DBI_Y_2
         .byte NO, DBI_X_2, DBI_Y_2
         .byte 0
-Home1:          .byte BOLDON, "No GEOULTRA folder found.", PLAINTEXT, 0
+Home1:          .byte BOLDON, "No ", HOME_NAME, " folder found.", PLAINTEXT, 0
 Home2:          .byte "Make a new one?", 0
 Home3:          .byte "No: put the stick in, reboot.", 0
-UsbHome:        .byte "/usb0/GEOULTRA", 0
-SdHome:         .byte "/sd/GEOULTRA", 0
+UsbHome:        .byte "/usb0/", HOME_NAME, 0
+SdHome:         .byte "/sd/", HOME_NAME, 0
 homeDev:        .byte 0
 

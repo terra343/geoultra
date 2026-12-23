@@ -115,7 +115,7 @@ NOTES   = * - NoteY
 N1:     .byte "Epson, MPS: GeoUltra switches on the", 0
 N2:     .byte "Ultimate's SoftIEC drive and printer and", 0
 N3:     .byte "sets its emulation (not saved there).", 0
-N4:     .byte "PDF, PostScript: files in GEOULTRA/print.", 0
+N4:     .byte "PDF, PostScript: files in ", HOME_NAME, "/print.", 0
 N5:     .byte "Timing and fonts: from the next start.", 0
 LInUse: .byte "In use: ", 0
 LPaper:         .byte "Paper", 0

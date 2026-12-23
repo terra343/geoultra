@@ -57,7 +57,7 @@ DEPLOYDIR ?= /SD/geoultra/
 # kernal64.bin that make took as up to date; 2026-12-02).
 .DELETE_ON_ERROR:
 
-.PHONY: doctoc all docs samples release test-samples test-keys regression xref checkcfg vice vice-shot deploy conformance conformance81 test-settings test-bypass test-c128 vice128 port128 test-native test-tobasic test-d71 test-folders test-filedialog test-sysfont test-fonts test-print fonts test-desktop81 test-desktop test-desktop-u64 test-upgrade-u64 test-part81 test-engine test-engine-u64 test-gush test-gush-u64 smoke smoke-vice smoke-u64 smoke-u64-d64 smoke-u64-restore \
+.PHONY: doctoc all docs samples release test-samples test-keys regression xref checkcfg vice vice-shot deploy conformance conformance81 conformance128 test-settings test-bypass test-c128 vice128 port128 test-native test-tobasic test-d71 test-folders test-filedialog test-sysfont test-fonts test-print fonts test-desktop81 test-desktop test-desktop-u64 test-upgrade-u64 test-part81 test-engine test-engine-u64 test-gush test-gush-u64 smoke smoke-vice smoke-u64 smoke-u64-d64 smoke-u64-restore \
         check-deploy clean
 GEOS_ORACLE ?= $(GEOS_DEV)/GEOS64-v2.0-unkeyed.d64
 
@@ -114,7 +114,7 @@ build/tools/%.cvt: build/tools/%.bin src/tools/%.toml $(APPICONS)
 PSWSRCS = src/psw/psw.s $(filter-out src/psw/psw.s,$(wildcard src/psw/*.s))
 PSWOBJS = $(patsubst src/psw/%.s,build/psw/%.o,$(PSWSRCS))
 
-build/psw/%.o: src/psw/%.s src/psw/psw.inc
+build/psw/%.o: src/psw/%.s src/psw/psw.inc src/inc/machine.inc
 	@mkdir -p build/psw
 	$(CA65) -g -I src/psw -I build/gen -o $@ $<
 
@@ -476,6 +476,14 @@ conformance81: build/geoultra64.crt
 	$(PYTHON) tools/dev/harness/harness.py --set d81 $(if $(CONF_REBUILD),--rebuild) \
 		tests/conformance81/*.py
 
+# The oracle for GeoUltra128: what GEOS 128 2.0's kernal does, in x128, 40
+# and 80 columns (docs/design/C128.md, "The oracle"; your own GEOS 128 2.0
+# disk: GEOS_ORACLE128, default $(GEOS_DEV)/GEOS128.D64; CONF_REBUILD=1
+# boots again for new snapshots; CONF_RECORD=1 replaces the records).
+conformance128:
+	$(PYTHON) tools/dev/harness/harness128.py $(if $(CONF_REBUILD),--rebuild) \
+		$(if $(CONF_RECORD),--record) tests/conformance128/*.py
+
 # --- Smoke tests ------------------------------------------------------
 
 smoke: $(SMOKE)/gusmoke.crt $(SMOKE)/guseek.prg $(SMOKE)/gud64.prg
@@ -780,7 +788,7 @@ PRNLETTER_pdf = P
 # and "GU PDF Ltr data".
 PDF_DEF_a4 =
 PDF_DEF_letter = -D LETTER
-build/printer/pdfa4.cvt build/printer/pdfletter.cvt: build/printer/pdf%.cvt: src/printer/pdf.s src/printer/pdfscript.inc src/printer/prnserial.inc src/printer/pdf%.toml src/printer/printer.cfg build/printer/pdf.icon src/inc/geos.inc
+build/printer/pdfa4.cvt build/printer/pdfletter.cvt: build/printer/pdf%.cvt: src/printer/pdf.s src/printer/pdfscript.inc src/printer/prnserial.inc src/printer/pdf%.toml src/printer/printer.cfg build/printer/pdf.icon src/inc/geos.inc src/inc/machine.inc
 	@mkdir -p build/printer
 	$(CA65) -I src/inc -I src/printer $(PDF_DEF_$*) -o build/printer/pdf$*.o $<
 	$(LD65) -C src/printer/printer.cfg -o build/printer/pdf$*.bin -m build/printer/pdf$*.map build/printer/pdf$*.o
@@ -791,7 +799,7 @@ build/printer/pdfa4data.cvt build/printer/pdfletterdata.cvt: build/printer/pdf%d
 	$(LD65) -C src/printer/pdfdata.cfg -o build/printer/pdf$*data.bin build/printer/pdf$*data.o
 	$(PYTHON) $(GEOSAPP) src/printer/pdf$*data.toml build/printer/pdf$*data.bin $@
 
-build/printer/%.cvt: src/printer/%.s src/printer/prnserial.inc src/printer/%.toml src/printer/printer.cfg build/printer/%.icon src/inc/geos.inc
+build/printer/%.cvt: src/printer/%.s src/printer/prnserial.inc src/printer/%.toml src/printer/printer.cfg build/printer/%.icon src/inc/geos.inc src/inc/machine.inc
 	@mkdir -p build/printer
 	$(CA65) -I src/inc -I src/printer -o build/printer/$*.o $<
 	$(LD65) -C src/printer/printer.cfg -o build/printer/$*.bin -m build/printer/$*.map build/printer/$*.o

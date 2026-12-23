@@ -367,9 +367,9 @@ MSG_OUT         = 2
 MSG_SELF        = 3             ; (its record 1, the prolog, not read)
 MsgLo:  .byte <TDone, <TRead, <TOut, <TSelf
 MsgHi:  .byte >TDone, >TRead, >TOut, >TSelf
-TDone:  .byte "Written to GEOULTRA/print:", 0
+TDone:  .byte "Written to ", HOME_NAME, "/print:", 0
 TRead:  .byte "This document cannot be read:", 0
-TOut:   .byte "No file in GEOULTRA/print for:", 0
+TOut:   .byte "No file in ", HOME_NAME, "/print for:", 0
 TSelf:  .byte "GU PostScript is damaged, for:", 0
 Class:  .byte "Write Image V2", 0
 

@@ -5,6 +5,8 @@
 ; Own code (GeoUltra, 2026).
 
 ; --- GEOS 2.0 jump table and variables (HG2G; docs/reference/GEOS_API_REFERENCE.md)
+        .include "../inc/machine.inc"   ; (HOME_NAME)
+
 UseSystemFont   = $C14B
 SetPattern      = $C139
 Rectangle       = $C124

@@ -573,7 +573,7 @@ mounted:        .byte 0         ; $80: FONTS.DNP on letter (the import)
 handle:         .byte 0         ; the fonts folder's (FE_OPENDIR)
 cvtName:        .res 61         ; FE_READDIR's name (its long names)
 FPath:          .byte "/f/"
-FromDir:        .byte "Fonts from GEOULTRA/fonts", 0
+FromDir:        .byte "Fonts from ", HOME_NAME, "/fonts", 0
 acted:          .byte 0         ; $80: a font installed or uninstalled
 fPath:          .res 64         ; FONTS.DNP's path, then its CVT's (a home of
                                 ; up to 31, "fonts/", 16, ".cvt", 0: 58)

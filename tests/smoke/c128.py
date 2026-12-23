@@ -26,6 +26,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path[:0] = [os.path.join(ROOT, "tools"), os.path.join(ROOT, "tools", "dev", "harness")]
 import localcfg                                             # noqa: E402
 import vicemon                                              # noqa: E402
+from screen128 import glyphs, read_text, save_bw            # noqa: E402
 
 PORT = int(os.environ.get("C128_PORT", "6871"))
 ROM = os.path.join(ROOT, "build", "boot128.bin")
@@ -51,56 +52,6 @@ def check(title, got, want):
     failed += not ok
     print("%s %s: %s%s" % ("pass" if ok else "FAIL", title, got,
                            "" if ok else ", expected %s" % (want,)), flush=True)
-
-
-def glyphs():
-    """8 bytes of pixels -> character, from the C128's character ROM as VICE
-    has it: the upper/lower case sets of both halves (64 and 128 mode)."""
-    near = os.path.join(os.path.dirname(os.path.dirname(localcfg.X128_HEADLESS)), "share", "vice")
-    for d in (near, "/usr/share/vice", "/usr/local/share/vice", "/usr/lib/vice"):
-        name = os.path.join(d, "C128", "chargen-390059-01.bin")
-        if os.path.exists(name):
-            break
-    else:
-        sys.exit("FAIL VICE's C128 character ROM not found")
-    rom = open(name, "rb").read()
-    out = {}
-    for base in (0x0800, 0x1800):
-        for code in range(0x7F, -1, -1):
-            char = chr(code + 0x60) if 1 <= code <= 26 else chr(code)
-            if 0x20 <= ord(char) < 0x7F:
-                out[rom[base + code * 8:base + code * 8 + 8]] = char
-    return out
-
-
-def read_text(screen, chars, columns, margin):
-    """The 25 rows of text in a screen's pixels; an unknown cell is ~. Where
-    the text starts depends on the machine and the video standard: the
-    title (row 1, column 1 after the margin) is looked for."""
-    w, h, pix = screen
-    ground = max(set(pix), key=pix.count)
-
-    def cell(left, top, row, column):
-        at = (top + row * 8) * w + left + column * 8
-        return chars.get(bytes(sum((pix[at + y * w + x] != ground) << (7 - x) for x in range(8))
-                               for y in range(8)), "~")
-
-    def title(left, top):
-        return all(cell(left, top, 1, margin + 1 + i) == c for i, c in enumerate(TITLE))
-
-    for top in range(h - 200 + 1):
-        for left in range(w - columns * 8 + 1):
-            if title(left, top):
-                return ["".join(cell(left, top, r, c) for c in range(columns)).rstrip()
-                        for r in range(25)]
-    return ["title not found in %d x %d pixels" % (w, h)] + [""] * 24
-
-
-def save_png(screen, path):
-    from PIL import Image
-    w, h, pix = screen
-    ground = max(set(pix), key=pix.count)
-    Image.frombytes("L", (w, h), bytes(0 if p == ground else 255 for p in pix)).save(path)
 
 
 def expected(columns, video, vdc, reu):
@@ -159,13 +110,13 @@ def run(name, chars, columns, video, vdc, reu_kb, reu_text, options):
         if vice.poll() is None:
             vice.kill()
             vice.wait()
-    save_png(vic, os.path.join(OUT, name + "-vic.png"))
-    save_png(vdcs, os.path.join(OUT, name + "-vdc.png"))
+    save_bw(vic, os.path.join(OUT, name + "-vic.png"))
+    save_bw(vdcs, os.path.join(OUT, name + "-vdc.png"))
 
     check("the checks all ran", (results[:5], results[5]), (b"GU128", CHECKS_ALL))
     want = expected(columns, video, vdc, reu_text)
     for screen, cols, margin in ((vic, 40, 0), (vdcs, 80, 20)):
-        rows = read_text(screen, chars, cols, margin)
+        rows = read_text(screen, chars, cols, margin, TITLE)
         built = rows[3].strip()
         rows[3] = ""
         check("%d-column screen: build date" % cols,

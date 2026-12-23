@@ -352,7 +352,7 @@ SETTINGS_LEN    = * - SettingsName - 1
 NoteText:       .byte BOLDON, "PostScript printed", PLAINTEXT, 0
                                 ; (not "from geoLaser": geoPubLaser
                                 ; writes the same PS. file, #79)
-NoteText2:      .byte "moved to GEOULTRA/print.", 0
+NoteText2:      .byte "moved to ", HOME_NAME, "/print.", 0
 Prefix:         .byte "PS."
 PrintText:      .byte "print", 0
 PsExt:          .byte ".ps", 0
