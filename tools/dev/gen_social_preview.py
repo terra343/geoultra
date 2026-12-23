@@ -70,7 +70,7 @@ def main():
     canvas.paste(shot, (off_x, off_y))
     canvas.paste(logo, (TEXT_X, 80 + (200 - logo.height) // 2), logo)
     draw.text((TEXT_X, TITLE_Y), "GeoUltra", font=f_title, fill=C_CYAN)
-    draw.text((TEXT_X, VERS_Y), "v0.9.3 Beta 4", font=f_vers, fill=C_YELLOW)
+    draw.text((TEXT_X, VERS_Y), "v0.9.4 Beta 5", font=f_vers, fill=C_YELLOW)
     for i, line in enumerate(("A GEOS-compatible system",
                               "for the C64 with an",
                               "Ultimate")):

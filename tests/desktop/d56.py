@@ -14,7 +14,9 @@ from another folder (docfold.s appDrv = 9) and B's current folder is the
 document's again. geoWrite reads its own records by name from the
 document's folder: they are found in its own folder (rootmerge.s Up).
 Then EnterDeskTop (as when geoWrite quits): appDrv 0 again.
-Usage: tests/desktop/d56.py
+With "root": the same document in /b itself (the user's retest of
+2026-12-23: geoWrite's "Error I:02, swapping geoWrite").
+Usage: tests/desktop/d56.py [root]
 """
 import os
 import subprocess
@@ -37,18 +39,18 @@ def main():
     harness.use_disk_set("d81")
     out = os.path.join(ROOT, "build", "harness", "gush")
     os.makedirs(out, exist_ok=True)
-    empty = os.path.join(out, "d56-empty.d64")
+    empty = os.path.join(out, "d56%s-empty.d64" % ("r" * ("root" in sys.argv)))
     if os.path.exists(empty):
         os.remove(empty)
     subprocess.run([C1541, "-format", "empty,em", "d64", empty], check=True, capture_output=True)
     os.environ["APPRUN_DRIVE_A"] = empty
-    toml = os.path.join(out, "d56.toml")
-    open(toml, "w").write('[dnp]\nout = "d56-apps.dnp"\nname = "Folders test"\nid = "FT"\n'
+    toml = os.path.join(out, "d56%s.toml" % ("r" * ("root" in sys.argv)))
+    open(toml, "w").write('[dnp]\nout = "d56%s-apps.dnp"\nname = "Folders test"\nid = "FT"\n'
                           'tracks = 8\nstrict = true\n\n[sources]\ng = "%s"\n\n'
-                          '[[folder]]\npath = ""\nfiles = ["g:GEOBOOT"]\n\n'
+                          '[[folder]]\npath = ""\nfiles = ["g:GEOBOOT", "g:%s"]\n\n'
                           '[[folder]]\npath = "Writing"\nfiles = ["g:GEOWRITE"]\n\n'
                           '[[folder]]\npath = "Docs"\nfiles = []\n\n'
-                          '[[folder]]\npath = "Docs/Sub"\nfiles = ["g:%s"]\n' % (harness.ORACLE_DISK, DOC))
+                          '[[folder]]\npath = "Docs/Sub"\nfiles = ["g:%s"]\n' % ("r" * ("root" in sys.argv), harness.ORACLE_DISK, DOC, DOC))
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "mkappsdnp.py"), toml], cwd=out,
                    check=True, capture_output=True)
     from d3doc import entries
@@ -59,7 +61,8 @@ def main():
         for line in open(os.path.join(ROOT, "build", lbl)):
             p = line.split()
             d.setdefault(p[2].lstrip("."), int(p[1], 16))
-    g = Gush("desktop-d56", 6656, disk=os.path.join(out, "d56-apps.dnp"))
+    root = "root" in sys.argv[1:]
+    g = Gush("desktop-d56" + "r" * root, 6656 + 40 * root, disk=os.path.join(out, "d56%s-apps.dnp" % ("r" * root)))
     check = g.check
     v = g.v
 
@@ -74,23 +77,26 @@ def main():
     try:
         check("the desktop started", g.runsys("GeoUltra Desktop", wait=6), None)
         into(1, b"/b")                                      # "/": a, b
-        into(1, b"/b/Docs")                                 # "..", Docs, Writing
-        into(1, b"/b/Docs/Sub")                             # "..", Sub
-        g.keys([KEY_HOME, KEY_DOWN, CR], settle=1)          # "..", the document
+        if root:                                # "..", Docs, Writing, GEOBOOT, the document
+            g.keys([KEY_HOME] + [KEY_DOWN] * 4 + [CR], settle=1)
+        else:
+            into(1, b"/b/Docs")                             # "..", Docs, Writing
+            into(1, b"/b/Docs/Sub")                         # "..", Sub
+            g.keys([KEY_HOME, KEY_DOWN, CR], settle=1)      # "..", the document
         time.sleep(25)
         v.ping()
         check("geoWrite from /b/Writing runs", bytes(v.mem_get(0x0400, 0x040F)), gw[:16])
         check("B noted: its program came from another folder (appDrv)",
               v.mem_get(kl["appDrv"], kl["appDrv"])[0], 9)
         ft = kl["folderT"]
-        check("B's current folder is not the root (the document's)",
+        check("B's current folder is the document's (not the root)",
               bytes(v.mem_get(ft + 1, ft + 1)) + bytes(v.mem_get(kl["folderS"] + 1, kl["folderS"] + 1))
-              != b"\x01\x01", True)
-        g.png("desktop-d56")
+              != b"\x01\x01", not root)
+        g.png("desktop-d56" + "r" * root)
         ref = os.path.join(out, "desktop-d3doc.png")
         if os.path.exists(ref):
             from PIL import Image
-            a = Image.open(os.path.join(out, "desktop-d56.png")).convert("RGB")
+            a = Image.open(os.path.join(out, "desktop-d56%s.png" % ("r" * root))).convert("RGB")
             b = Image.open(ref).convert("RGB")
             line = a.crop((0, 74, a.width, 94))            # (as d30: the title
             same = (a.crop((0, 0, a.width, 14)).tobytes()   # bar as opened from

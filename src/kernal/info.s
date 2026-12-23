@@ -7,7 +7,7 @@
 
         .import ExtTable, drvFlags
         .export Trap, sysFlgCopy, BootGEOS, basicBuf, guMouse2, ptrColour
-        .export progColours, guClockFresh, guPrnFast, guHibOld, guSafe
+        .export progColours, guClockFresh, guPrnFast, guHibOld, guSafe, guTaskBack
         .export nationality             ; (mount.s: charset=de, #32)
         .export guNoHome, guLang, guDates, guDecimal, driveLimit
         .import GetText
@@ -93,6 +93,10 @@ guSafe:         .byte 0                 ; $C0FE: bit 7: a safe start (CTRL
                                         ; held at the cold start, module 139:
                                         ; defaults for this session); bit 6:
                                         ; the desktop said so (note.s)
+guTaskBack:     .byte 0                 ; $C0FF: $80 set when a task switch
+                                        ; comes back to this task (module 169,
+                                        ; Resync): drives may be others now;
+                                        ; the desktop looks and clears it
         .assert * <= $C100, error, "info.s: the information block reaches the jump table"
         .reloc
 

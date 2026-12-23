@@ -26,7 +26,7 @@
         .export Neutral, ThemeBorder, Dialog, MenuNeutral, Recover, ClockTick, MenuCells, ShadowCells
         .export TextWidth, boldOn, clockMode, viewMode, Ov_Derive
         .export lettersDue, rootsSeen, sortDue, cIconT, cDesk, tByType, cIconP
-        .import Status, taskRedraw, FontImport
+        .import TaskBack, FontImport
         .export fontDue
         .import PaneLetters, PaneNames
         .export lastMin, clockX, stripL, listR, paneR
@@ -569,10 +569,11 @@ ClockTick:
         bpl :+                  ; fontact.s's import, its question over
         lsr fontDue             ; the drawn desktop)
         jsr FontImport
-:       bit taskRedraw          ; (back from the task popup: the tasks'
+:       bit guTaskBack          ; (back from the task popup: the tasks'
         bpl :+                  ; count again, list.s TaskInd; only
-        lsr taskRedraw          ; ever $80: lsr clears bit 7, 2 bytes
-        jsr Status              ; less, room for PaneNames, #59)
+        lsr guTaskBack          ; ever $80: lsr clears bit 7, 2 bytes
+        jsr TaskBack            ; less, room for PaneNames, #59); drives
+                                ; changed there: drawn too (taskback.s)
 :       lda sortDue
         beq @sort
         lsr sortDue             ; (only ever 1, listin.s: lsr clears it)

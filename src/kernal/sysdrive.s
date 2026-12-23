@@ -31,7 +31,7 @@
         .export AppFTypes, ftStart, ftAll, ftLeft
         .export sysName, sysActive, sysType, sysCurType, sysBase, sysFlags
         .export HideQ
-        .export sysTracks, sysFolderT, sysFolderS, sysSlot, ownDesk, sysActive
+        .export sysTracks, sysFolderT, sysFolderS, sysSlot, ownDesk, sysActive, sysBam
         .export imgFlags, imgBank, imgType, imgTracks, uTouch, autoIdx
         .export fontsOn, sysShow
         .import taskName, appDrv
@@ -142,6 +142,7 @@ sysFlags:       .byte 0
 sysTracks:      .byte 0
 sysFolderT:     .byte 0
 sysFolderS:     .byte 0
+sysBam:         .byte 0         ; bamDrive (reudrv.s), kept with curDirHead
 sysSlot:        .byte 0         ; the slot E (or a disk image, engineimg.s)
                                 ; is shown in: its device, 8-11
 ownDesk:        .byte $80       ; $80: EnterDeskTop starts GeoUltra's desktop

@@ -18,7 +18,7 @@ Module context; the project rules are in the root CLAUDE.md. Design: `docs/desig
 | OV4 | inifile.s (all INI reads and writes) |
 | OV5 | tooldraw.s, spool.s drawing, desktop.s `Ov_Boot` |
 | OV6 | sort.s, appfind.s, imgpath.s, pnames.s |
-| OV7 | ctxmenu.s (Popup), resize.s, remove.s (remove stick) |
+| OV7 | ctxmenu.s (Popup), resize.s, remove.s (remove stick), themetmp.s (a theme's save cut short) |
 | OV8 | listin.s (ListPress, ListKey, ListEnd, SelAll, PaneLetters) |
 | OV9 | fontact.s, home.s, pickup.s, prnult.s, desktop.s geos-menu parts |
 | OV10 | infobox.s (Info, Validate) |

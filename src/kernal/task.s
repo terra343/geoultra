@@ -19,7 +19,8 @@
         .include "hw.inc"
 
         .import OvlCall, HibTick, RtcCheck, SysRAMOp, EnterDeskTop, DoDlgBox
-        .import LendFree, legacyBase, legacyFirst, taskSlots, SysFindFile, indexTS, progColours
+        .import LendFree, legacyBase, legacyFirst, taskSlots, SysFindFile, indexTS, vlirDrive, bamDrive
+        .import progColours
         .include "kcalls.inc"
         .include "engine.inc"
 UpdateRecordFile = $C295        ; (jump table)
@@ -174,8 +175,7 @@ Popup:  pha                     ; the spooler's playback: a record each
 :       and #$40                ; FE_TASK's new task: at once (its path
         beq @menu               ; waits at REQ for the new desktop)
         jsr Names
-        jsr NewTask
-        jmp GetDirHead          ; (back in this task later)
+        jmp NewTask             ; (back in this task later)
 @menu:  ldx #$22                ; the drawing state kept ($22-$38: the
 @keep:  lda $00,x               ; pattern, the font, the mode, the
         pha                     ; window)
@@ -293,8 +293,7 @@ Popup:  pha                     ; the spooler's playback: a record each
         cmp #ITEM_NEW
         bne :+
         jsr NoReq               ; (from the popup: nothing to open)
-        jsr NewTask
-        jmp @fresh
+        jmp NewTask
 :       cmp #ITEM_CLOSE
         bne :+
         jsr Ask                 ; "Close this task?" (the user, 2026-11-25)
@@ -304,9 +303,8 @@ Popup:  pha                     ; the spooler's playback: a record each
         jmp EnterDeskTop        ; the last one: its program ended, the desktop
 :       cmp taskCur
         beq @done
-        jsr Switch
-@fresh: jmp GetDirHead          ; (back in this task: its drive's BAM read
-@done:  rts                     ; again, another task may have changed it)
+        jmp Switch              ; (back in this task: its BAM read again,
+@done:  rts                     ; Fetch's Resync)
 
 ; NoReq: no path waiting for the new task (REQ's first byte 0).
 NoReq:  lda #0
@@ -398,9 +396,45 @@ ScreenOp:
 
         jmp Draw                ; entry 0 (module 95)
         jmp OvKeysUp            ; entry 3 (module 95, the popup's end)
+        jmp OvCommit            ; entry 6 (module 96, before a switch)
 
 TEXT_X          = BOX_CARD * 8 + 12
 KEYS_WAIT       = 100           ; frames at most (a key stuck: on anyway)
+
+; OvCommit: an open VLIR file's changes to disk, as UpdateRecordFile (it
+; stays open, and locked for the other tasks: NameOp), on the file's own
+; drive: the program may have made another one current. When it has read
+; another drive's header and BAM too (bamDrive), the file's drive's are
+; read first and the other's again afterwards: UpdateRecordFile writes
+; what is in memory, which put B's header on C (tests/engine/taskbam.py).
+; Errors are ignored: the switch goes on (the application sees them at
+; its next call). Destroys A, X, Y, r1, r4, r5.
+OvCommit:
+        lda indexTS
+        beq @end                ; (none open)
+        lda fileWritten
+        beq @end                ; (nothing changed)
+        lda curDrive
+        pha
+        lda bamDrive
+        pha
+        lda vlirDrive
+        sta curDrive
+        cmp bamDrive
+        beq @own
+        jsr GetDirHead
+        txa
+        bne @back               ; (not readable: nothing written)
+@own:   jsr UpdateRecordFile
+@back:  pla
+        beq @cur                ; (no BAM read yet)
+        cmp vlirDrive
+        beq @cur
+        sta curDrive
+        jsr GetDirHead
+@cur:   pla
+        sta curDrive
+@end:   rts
 
 ; OvKeysUp: until no key and no button of port 1 is held (the keyboard
 ; matrix with all columns driven), at most KEYS_WAIT frames; then the
@@ -594,12 +628,14 @@ MarkT:          .byte "*", 0
 ; stack pointer and returns from that task's own Switch (or NewTask).
 ; Away must be called from this module directly: the stack below its
 ; pushes is what Fetch returns through. The palette (issue #19): the
-; Ultimate's own while this task is away (PalLeave, first: a nested
-; overlay call fetches this module's bytes anew, target included), the
-; arriving task's own after Fetch (PalArrive).
+; Ultimate's own while this task is away (PalLeave), the arriving task's
+; own after Fetch (PalArrive). PalLeave and Commit first: a nested
+; overlay call fetches this module's bytes anew, target included.
 Switch: jsr PalLeave            ; (A kept)
-        sta target
+        pha
         jsr Commit
+        pla
+        sta target
         jsr Away
         jmp Fetch
 
@@ -610,14 +646,10 @@ PalArrive:
         jsr OvlCall             ; (module 149: its rts returns from Fetch's
         .byte 149, 6            ; caller, as Fetch's own rts did)
 
-; Commit: an open VLIR file's changes to disk, as UpdateRecordFile (it
-; stays open, and locked for the other tasks: NameOp). Its error is
-; ignored: the switch goes on (the application sees it at its next
-; call).
-Commit: lda indexTS
-        beq @r
-        jmp UpdateRecordFile
-@r:     rts
+; Commit (module 97): an open VLIR file's changes to disk. This module's
+; variables are lost (a nested overlay call).
+Commit: jsr OvlCall
+        .byte 97, 6
 
 ; FetchTo (closing the current task, module 98): slot A's RAM fetched;
 ; this task is not stashed (no return).
@@ -659,8 +691,8 @@ Fetch:  lda target
         plp
         pla
         sta CPU_PORT
-        jsr Resync              ; (the drives as they are now, #91)
-        jmp PalArrive           ; (and back to the caller)
+        jsr Resync              ; (the drives and the BAM as they are now,
+        jmp PalArrive           ; #91, #95; and back to the caller)
 
 ; Resync: module 169 (enginecompact.s): the drives' state from the REU
 ; mount table; this task's snapshot holds it as it was when it left, and
@@ -720,7 +752,8 @@ Away:   pla                     ; (our return address: kept across)
 ; return here: this task resumes by returning from NewTask's caller).
 ; None free: back.
 NewTask:
-        jsr PalLeave            ; (first: see Switch; back on @none)
+        jsr PalLeave            ; (both first: see Switch; the palette
+        jsr Commit              ; back on @none)
         ldx #0
         lda legacyFirst
         sta base                 ; (slot X's legacy area: + X * size)
@@ -748,7 +781,6 @@ NewTask:
         bcc @f
 @none:  jmp PalArrive
 @got:   stx target
-        jsr Commit
         jsr Away
         lda #0                  ; (the new one: no file open)
         sta indexTS
@@ -777,7 +809,7 @@ NameOp: asl a
         lda #1                  ; used; with a VLIR file open: $80 + its
         ldx indexTS             ; drive, its index block in the last two
         beq :+                  ; bytes (module 98, Locked)
-        lda curDrive
+        lda vlirDrive
         ora #$80
 :       sta nameBuf
         lda indexTS

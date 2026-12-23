@@ -27,7 +27,7 @@ full = text                     ; engine call copies, moves or mounts it)
         .export Ov_Copy, Ov_Cut, Ov_Paste, Ov_Delete, Ov_Rename, Ov_NewFolder, Ov_Ask
         .export clipCount       ; (desktop.s: 0 at the start)
         .export Ov_OpenTask, Ov_TaskTake
-        .import Here, Join, work, docName, taskRedraw
+        .import Here, Join, work, docName
 Ov_OpenTask = OpenTask
 Ov_TaskTake = TaskTake
 Ov_Copy = Copy                  ; (overlay 2: the stubs in ovl.s)
@@ -499,7 +499,7 @@ OpenTask:
         beq :+
         jmp Error
 :       lda #$80                ; (back here: the tasks' count again;
-        sta taskRedraw          ; only $80: ClockTick clears it with lsr)
+        sta guTaskBack          ; only $80: ClockTick clears it with lsr)
 @end:   rts
 
 ; TaskTake (side.s TaskOpen): the path left for this new task (FE_TASK

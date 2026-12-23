@@ -8,7 +8,7 @@
         .include "geos.inc"
         .include "gush.inc"
 
-        .import FileEngine, Fail, argc, argLo, argHi
+        .import FileEngine, Fail, Gush, Print, Say, argc, argLo, argHi
         .import failed, VarFind, varName, Exec, ScriptExec
         .export RunScript, CmdSource, ArgN, depth, exitReq, exitStatus
         .export RunRc
@@ -190,7 +190,8 @@ ArgN:   ldx depth
         rts
 
 ; Load: the file at path read into this level's REU area: len its
-; bytes. C set: it does not open, or is longer than SCRIPT_MAX (said).
+; bytes. C set: it does not open, cannot be read to its end (part of a
+; script is never run, #96), or is longer than SCRIPT_MAX (said).
 Load:   lda path
         sta r0L
         lda path+1
@@ -221,7 +222,7 @@ Load:   lda path
         lda #FE_READ
         jsr FileEngine
         txa
-        bne @close
+        bne @short
         lda r2L
         ora r2H
         beq @close              ; (the end)
@@ -261,6 +262,19 @@ Load:   lda path
         lda #FE_CLOSE
         jsr FileEngine
         clc
+        rts
+@short: ldy handle              ; (a read error: the stick pulled out)
+        lda #FE_CLOSE
+        jsr FileEngine
+        inc failed              ; ($?: the line failed)
+        jsr Gush                ; "gush: PATH: ...": the path, as gushrc has
+        lda path                ; no command line (Fail's word 0)
+        ldy path+1
+        jsr Print
+        lda #<NotRead
+        ldy #>NotRead
+        jsr Say
+        sec
         rts
 @long:  ldy handle
         lda #FE_CLOSE
@@ -340,6 +354,7 @@ RunRc:  lda #<HomeName
 RC_MAX          = 32
 HomeName:       .byte "HOME", 0
 RcName:         .byte "/gushrc", 0
+NotRead:        .byte ": the script could not be read and was not run", 0
 
         .segment "DATA"
 

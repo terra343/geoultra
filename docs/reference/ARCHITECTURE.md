@@ -439,8 +439,10 @@ applications call `$9030-$904D` directly.
   1 at `$A000` (module 6): `GetDirHead` loads it, `PutDirHead` writes it to
   the image and marks those blocks for the write-back, so changes without
   `PutDirHead` are dropped as GEOS 2.0 drops a changed `curDirHead`; one
-  copy, for the drive in `natLoaded`. The 18-page directory limit of
-  `GetFreeDirBlk` stays (GEOS 2.0's; MegaPatch 3 allows more on native).
+  copy, for the drive in `natLoaded`. That mark lies in RAM, the copy is
+  one for all tasks: a task coming back after a switch clears its mark and
+  reads the BAM it had in memory again (module 169 `Resync`, #95). The
+  18-page directory limit of `GetFreeDirBlk` stays (GEOS 2.0's; MegaPatch 3 allows more on native).
   `make test-native` (tests/drives/write.py native): save, read back,
   delete, directory growth and the working copy, on a copy of a DNP.
 - 1571 (`.d71`): as GEOS 2.0's 1571 driver (behaviour reference
@@ -935,9 +937,12 @@ the stack resident, before the overlay call) and `CRC`.
 | 166 | `home=` another device: its folder | mount.s |
 | 167 | the refusal note with its check byte, and its query (#87) | serials.s |
 | 168 | `FE_RESIZE`: a DNP drive at another size | engineresize.s |
-| 169 | the drives' banks moved together; a task's drives after a switch (#91) | enginecompact.s |
+| 169 | the drives' banks moved together; a task's drives and BAM after a switch (#91, #95) | enginecompact.s |
 | 170 | a text by its number for PutString: `$D800` + the number for an address (docs/design/LOCALISATION.md) | gettext.s |
 | 171 | `[system]` `language=`, `dates=`, `decimal=` read into guLang, guDates, guDecimal (`$C0ED`-`$C0EF`) at the cold start | mount.s |
+| 172 | cold start: SETTINGS.INI or MOUNTS.INI missing, the .TMP of a save cut short read and renamed (#94) | mount.s |
+| 173 | texts with a number in them, for the kernal's dialogues | textnum.s |
+| 174 | the file box's date in `dates=`'s form | textnum.s |
 
 The scratch `$9F70-$9FFF` after the slot is shared by write-back and
 hibernation (from MainLoop) and the file engine (its work area during a

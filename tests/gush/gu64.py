@@ -263,6 +263,12 @@ def system(g):
         want = (before or b"") + (b"" if before and b"[system]" in before.lower() else b"[system]\r\n") + b"turbo=15\r\n"
         check("turbo -s 15: SETTINGS.INI", b.getvalue() if before is None else b.getvalue().count(b"turbo=15"),
               want if before is None else 1)
+        g.run("turbo 13")                           # (-s alone: the step now)
+        g.run("turbo -s", settle=4)
+        b = io.BytesIO()
+        f.retrbinary("RETR /USB0/GEOULTRA/SETTINGS.INI", b.write)
+        check("turbo -s: step 13 kept", (g.lines()[-3], b.getvalue().count(b"turbo=13")),
+              ("turbo: step 13 of 15", 1))
         for old, new in ((b"[time]\r\nx=1", b"[time]\r\nx=1\r\n[system]\r\nturbo=15\r\n"),
                          (b"[system]", b"[system]\r\nturbo=15\r\n")):   # (no line end at the end)
             f.storbinary("STOR /USB0/GEOULTRA/SETTINGS.INI", io.BytesIO(old))
