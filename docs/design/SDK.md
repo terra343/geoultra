@@ -4,13 +4,15 @@ Status: the user's wish of 2026-12-23, beside the full technical
 documentation: an SDK on the PC, with full support for AI and AI agents
 and a VS Code extension; programming on the U64 itself is nice to have
 and comes last. Nothing of it is built; the places on the roadmap below
-are a proposal.
+are agreed with the user (2026-12-23): assembler first, C later.
 
 ## What is there already
 
 - **The library for C:** geos-oscar64 (runtime and API for GEOS 64/128
-  with Oscar64, tested in VICE and on the U64). Its own repository, not
-  public yet: that comes first.
+  with Oscar64). Its own repository, not public. **Not ready for the SDK
+  (0.1.2, 2026-12-23):** it needs a patched Oscar64 (its manual, section
+  10) and lists 20 functions as tested. So the SDK starts with assembler;
+  C joins when the library is ready.
 - **Assembler:** the GeoUltra tools and drivers are built with ca65/ld65
   and `tools/dev/geosapp.py`; the include files are `src/inc/`.
 - **Test bench:** `tools/dev/harness/` runs a program in VICE, clicks and
@@ -54,10 +56,11 @@ outside this repository, and one command for all of it.
 ## Proposed place on the roadmap
 
 - 1.0: nothing extra, but no call documented as stable that is not.
-- 1.1: part 1, and geos-oscar64 public.
-- 1.2: parts 2 and 3 (the MCP server after the Companion's of 1.1).
+- 1.1: part 1 (the technical documentation).
+- 1.2: parts 2 and 3 for assembler (the MCP server after the Companion's of 1.1).
 - 1.3: part 4.
-- Later, without a date: part 5.
+- Later, without a date: part 5, and C with geos-oscar64 once it is ready
+  (then made public).
 
 ## To decide when it starts
 

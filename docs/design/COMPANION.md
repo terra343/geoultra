@@ -50,16 +50,37 @@ started. Nothing here changes the C64 side.
 - Ends with what the manual's "Upgrading" section says happens at the
   first start (the "updated" note, `HIBERNAT.OLD`).
 
-## Step 2: prints
+## Step 2: prints (decided with the user, 2026-12-23)
 
-- Lists `GEOULTRA/print` (PDF from GU PDF, `.ps` from GU PostScript
-  and the geoLaser pickup, Epson/MPS captures if any).
-- Fetch to a PC folder; `.ps` to PDF with Ghostscript; open with the
-  PC's viewer or send to the PC's printer.
-- Delete on the stick after fetching (asked, or a setting).
-- Optional "watch": new files fetched as they appear (a poll every few
-  seconds while the window is open). A PDF still being written (the
-  manual's note on GU PDF) is fetched only once its size stays the same.
+**In 1.0: fetching, and PDFs of our own PostScript.**
+- The route is files: the Companion looks into `GEOULTRA/print` over FTP
+  every few seconds while its window is open (a switch): PDFs from GU PDF,
+  `.ps` from GU PostScript and the geoLaser pickup. No network printer
+  driver on the C64.
+- A file is fetched only once its size stays the same (GU PDF writes for a
+  while), to a folder on the PC, and compared in length.
+- A new print is saved and shown in the list, with a message; **Open** and
+  **Print** are buttons. Settings: open it at once, or print it at once.
+- It stays on the stick; **Delete** is a button, asked, only for files
+  fetched. (Plain files, not inside an image: safe while GeoUltra runs.)
+- `.ps` from GU PostScript to PDF: own Python code for the PostScript
+  GeoUltra writes itself (GU PostScript and `gwps.py`: one known set of
+  procedures), nothing to install; checked against Ghostscript's result
+  page by page. In 1.0 by the user's wish of the same day. Any other `.ps`
+  (geoLaser) is recognised, saved as it is, and the list says so.
+
+**In 1.1: other PDFs and sources.**
+- Other `.ps` files (geoLaser) with Ghostscript when it is installed;
+  without it the Companion says where to get it. Ghostscript is not
+  shipped with it (size, AGPL).
+- geoWrite documents printed directly, from an image or the PC, without
+  GEOS (`gwtool ps`, then as above).
+- geoPaint pictures to PDF or PNG, in colour (`gptool`).
+- The Ultimate's virtual printer: its pages (PNG or raw) fetched from the
+  folder it writes to, also from other C64 programs, and joined to one PDF.
+
+**Later:** geoPublish documents, once the format is known well enough
+(docs/reference/GEOPUBLISH_FORMAT.md).
 
 ## Step 3: tools
 
