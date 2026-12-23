@@ -167,7 +167,9 @@ SaveStep:
         jsr Paths
         jsr ReadIni
         txa
-        bne @end
+        beq :+
+@err:   rts
+:
         lda #<tmpPath
         sta r0L
         lda #>tmpPath
@@ -178,18 +180,34 @@ SaveStep:
         jsr FileEngine
         sta handle              ; (A: the handle; txa would lose it)
         txa
-        bne @end
+        bne @err
+        lda #0
+        sta failed
         jsr Lines
         lda #FE_CLOSE
         ldy handle
         jsr FileEngine
-        lda #<iniPath           ; the old one away, the new one in its place
+        txa
+        ora failed
+        beq @new
+        pha                     ; not all written: the old file stays
+        lda #<tmpPath
+        sta r0L
+        lda #>tmpPath
+        sta r0H
+        lda #FE_DELETE
+        jsr FileEngine
+        pla
+        tax
+        rts
+@new:   lda #<iniPath           ; the old one away, the new one in its place
         sta r0L
         lda #>iniPath
         sta r0H
         lda #FE_DELETE
         jsr FileEngine
-        lda #<tmpPath
+; TmpIn: SETTINGS.TMP renamed to SETTINGS.INI. X = 0 or the error.
+TmpIn:  lda #<tmpPath
         sta r0L
         lda #>tmpPath
         sta r0H
@@ -198,8 +216,7 @@ SaveStep:
         lda #>IniName
         sta r1H
         lda #FE_RENAME
-        jsr FileEngine
-@end:   rts
+        jmp FileEngine
 
 ; Paths: iniPath, tmpPath = the home folder and the two names.
 Paths:  lda #<iniPath
@@ -226,7 +243,7 @@ Paths:  lda #<iniPath
         bne @name
 @done:  rts
 
-; ReadIni: SETTINGS.INI into text (none there: empty), textLen its
+; ReadIni: SETTINGS.INI into text (none there: SETTINGS.TMP, else empty), textLen its
 ; bytes. X = 0 or the error (FE_ULTIMATE: larger than TEXT_MAX).
 ReadIni:
         lda #0
@@ -242,8 +259,12 @@ ReadIni:
         jsr FileEngine
         sta handle              ; (A: the handle; txa would lose it)
         cpx #FILE_NOT_FOUND
-        beq @none
+        bne :+
+        jsr TmpIn               ; (a save stopped before its rename, #92)
         txa
+        beq ReadIni
+        bne @none               ; (always)
+:       txa
         bne @end
         lda #<text
         sta r1L
@@ -459,7 +480,11 @@ Write:  sta r1L
         sta r2H
 Out:    lda #FE_WRITE
         ldy handle
-        jmp FileEngine
+        jsr FileEngine
+        txa                     ; (an error: SaveStep keeps the old file)
+        ora failed
+        sta failed
+        rts
 
 ; --- ntp ---------------------------------------------------------------------
 
@@ -683,6 +708,7 @@ at:             .byte 0
 save:           .byte 0
 step:           .byte 0
 handle:         .byte 0
+failed:         .byte 0         ; SaveStep: a write's error
 inSystem:       .byte 0
 written:        .byte 0
 lineLen:        .byte 0

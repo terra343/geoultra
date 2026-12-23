@@ -7,7 +7,8 @@ kernal notes its class (serials.s module 127). The desktop started
 then asks at its first tick "geoWrite refused to run (its serial). Set
 it in Settings?"; YES starts GU Settings from drive E on its Serials
 page, which asks "Serial for geoWrite (4 hex):"; 58B5 typed: [serials]
-geoWrite=58B5 in its text (VICE: not saved). Screens:
+geoWrite=58B5 in its text (VICE: not saved). A class of random bytes
+(#87, #92) is not asked for and never gets into the text. Screens:
 build/harness/gush/desktop-d35-*.png.
 Usage: tests/desktop/d35.py
 """
@@ -17,7 +18,7 @@ import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "tests", "gush"))
-from gushvice import Gush, harness  # noqa: E402
+from gushvice import Gush, harness, KEY_STUB  # noqa: E402
 from vicemon import RESP_CHECKPOINT  # noqa: E402
 
 DLG_X, DLG_Y = 64, 32           # GEOS's default box position
@@ -107,6 +108,18 @@ def main():
         g.queue("58B5\r", settle=4)
         g.png("desktop-d35-added")
         check("[serials] geoWrite=58B5 in its text", b"geoWrite=58B5\r\n" in settings_text(), True)
+        before = settings_text()
+        app = bytes(v.mem_get(0x849B, 0x849C))          # SerFor from MainLoop, the
+        v.mem_set(0x8442, bytes([0xA0, 0x07, 0x5B, 0x0D] * 3) + b"\0")  # class random bytes
+        v.mem_set(KEY_STUB, bytes([0xA9, app[0], 0x8D, 0x9B, 0x84, 0xA9, app[1], 0x8D, 0x9C, 0x84,
+                                   0x4C, s["SerFor"] & 0xFF, s["SerFor"] >> 8]))
+        v.mem_set(0x849B, bytes([KEY_STUB & 0xFF, KEY_STUB >> 8]))
+        v.resume()
+        settle(4)
+        check("the call was made", bytes(v.mem_get(0x849B, 0x849C)), app)
+        g.queue("1234\r", settle=4)
+        g.png("desktop-d35-garbled")
+        check("a garbled class: the text unchanged", settings_text() == before, True)
     finally:
         g.stop()
     sys.exit(0 if g.ok else 1)

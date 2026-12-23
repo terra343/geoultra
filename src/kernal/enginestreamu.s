@@ -205,7 +205,9 @@ Prg:    .byte "PRG"
 
 ; OvURead (FE_READ on an Ultimate stream; Y = the handle, r1 = a buffer,
 ; r2 = bytes wanted): up to the data's end. r2 = bytes read (fewer: the
-; end). X = 0 or the error.
+; end). X = 0 or the error (FE_ULTIMATE too when a reply brings fewer
+; bytes than the file still has: a caller took the short text for the
+; whole file and wrote it back, #92).
 OvURead:
         lda #HT_UREAD
         jsr UStream
@@ -265,11 +267,13 @@ OvURead:
         sbc sPtr
         jsr Moved
         cmp feM
-        bcc @last               ; (fewer: the end)
+        bcc @short              ; (sLeft is at most what the file has)
         lda sLeft
         ora sLeft+1
         bne @piece
-@last:  ldx #0
+        tax                     ; (0)
+        beq @close
+@short: ldx #FE_ULTIMATE
 @close: jsr Close
         bne @ret
 @done:  lda sGot

@@ -6,7 +6,8 @@ starts it) with each of a set of SETTINGS.INI files a real stick could
 hold: Beta 1's and Beta 2's layout, unknown keys and sections (a newer
 version's, a format number from the future), wrong values, LF-only and
 CR-only line ends, an empty file, a very long line, garbage bytes, a file
-larger than the desktop reads. Each must give a working system: the
+larger than the desktop reads, a save stopped before its last step (only
+SETTINGS.TMP there, #92: it takes SETTINGS.INI's place). Each must give a working system: the
 desktop runs, the interrupt ticks, the pointer is on and keys are taken
 (#23: no pointer, no keys), gush starts, and (a second start) GU
 Settings, which reads every key; afterwards the file still holds
@@ -32,7 +33,7 @@ import apprun  # noqa: E402
 
 HOME = "/USB0/GEOULTRA/"
 CRT = HOME + "test/gutest.crt"
-KEEP = ("SETTINGS.INI", "MOUNTS.INI", "RECENT.INI", "HIBERNAT.BIN")
+KEEP = ("SETTINGS.INI", "SETTINGS.TMP", "MOUNTS.INI", "RECENT.INI", "HIBERNAT.BIN")
 OUT = os.path.join(ROOT, "build", "harness", "settings")
 CART = "/v1/configs/C64%20and%20Cartridge%20Settings/Cartridge"
 FE_RUNSYS = 22
@@ -102,6 +103,7 @@ VARIANTS = [
     ("LF only", BETA2.encode("latin1"), ["fastbus=on"]),
     ("CR only", BETA2.replace("\n", "\r").encode("latin1"), ["fastbus=on"]),
     ("missing", None, []),
+    ("save cut short", None, ["ntp=pool.ntp.org", "fastbus=on"]),  # (#92: only SETTINGS.TMP is there)
     ("empty", b"\r\n", []),
     ("long lines", crlf(LONG), []),
     ("long theme", crlf("[desktop]\ntheme=" + "x" * 300 + "\n" + BETA1), []),
@@ -135,9 +137,15 @@ def main():
               flush=True)
 
     def rest(method, path):
-        req = urllib.request.Request(base + path, method=method)
-        with urllib.request.urlopen(req, timeout=30) as r:
-            return r.read()
+        for again in range(5):                              # (the U64 may not answer
+            try:                                            # for a moment: a run broke
+                req = urllib.request.Request(base + path, method=method)    # off, 2026-12-23)
+                with urllib.request.urlopen(req, timeout=30) as r:
+                    return r.read()
+            except OSError:
+                if again == 4:
+                    raise
+                time.sleep(10)
 
     def ftp():
         f = ftplib.FTP(u.ip, timeout=60)
@@ -189,13 +197,14 @@ def main():
         store(HOME + "HIBERNAT.BIN", None)
         store(CRT, open(crt, "rb").read())
         rest("PUT", CART + "?value=")                       # (no cartridge set)
-        only = os.environ.get("S12_ONLY")                   # (one variant: its name)
+        only = os.environ.get("S12_ONLY")                   # (only these, comma between)
         for name, data, keep in VARIANTS:
-            if only and name != only:
+            if only and name not in only.split(","):
                 continue
             store(HOME + "SETTINGS.INI", None)              # (the Ultimate's FTP
             if data is not None:                            # keeps an old file on an
                 store(HOME + "SETTINGS.INI", data)          # empty upload)
+            store(HOME + "SETTINGS.TMP", crlf(BETA2) if name == "save cut short" else None)
             store(HOME + "HIBERNAT.BIN", None)
             up = start()
             check("%s: the desktop runs" % name, up, True)
@@ -262,7 +271,15 @@ def main():
         time.sleep(12)
         for n, d in kept.items():                           # (a GeoUltra still
             store(HOME + n, d)                              # running may have
-    print("s12u64: all passed" if ok else "s12u64: FAILED")  # written its own)
+                                                            # written its own)
+        for n, d in kept.items():                           # read back: HIBERNAT.BIN was
+            for _ in range(3):                              # missing after a run that
+                if fetch(n) == d:                           # broke off (2026-12-23)
+                    break
+                time.sleep(10)
+                store(HOME + n, d)
+            check("%s put back" % n, fetch(n) == d, True)
+    print("s12u64: all passed" if ok else "s12u64: FAILED")
     sys.exit(0 if ok else 1)
 
 
