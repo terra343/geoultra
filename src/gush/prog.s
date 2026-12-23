@@ -272,6 +272,8 @@ Found:  jsr Doc
         sta r6L
         lda #>short
         sta r6H
+        lda #0                  ; (a desk accessory needs r10L = 0: open.s
+        sta r10L                ; StartR6 in the desktop, issue #80)
         lda loadOpt             ; (ST_LD_DATA, or 0: no data file)
         sta r0L
         jsr GetFile             ; (an application: no return)

@@ -63,6 +63,10 @@ CASES = [
          ["mem:$5000-$56FF", "mem:$8100-$81FF"]),
     save("SaveFile exactly two blocks", 0, 508, ["mem:$5000-$52FF"]),
     save("SaveFile VLIR (empty index)", 1, 0, ["mem:$5000-$50FF", "mem:$8100-$81FF"]),
+    # (start = end: the entry's data block is track 0; the "foreground
+    # buff" files of issue #80. DeleteFile of one differs on purpose: no
+    # error, its header block free again, tests/engine/e1.py.)
+    save("SaveFile of 0 bytes", 0, 0, ["mem:$8100-$81FF"]),
     dict(name="DeleteFile alarm clock", routine="DeleteFile", writes=True,
          r={"r0": NAME}, mem={NAME: text("alarm clock"), CHECK: READ_BACK, RES: [0xEE] * 3},
          after=AFTER, compare=["mem:$4E80-$4E81", BAM]),

@@ -135,3 +135,21 @@ mark it (an owner flag) before reuse.
   screen before a box that follows such use (psw.s Imprint).
 - Check: a screenshot just after the box closed (tests/print/psc64.py).
 - Source: the user's retest, 2026-12-23.
+
+## Lasting state in the REU shared by all tasks
+- Symptom: back in a task, the desktop showed the other task's folder.
+- Cause: a task switch swaps the 64 KB of RAM only; the file engine's
+  current folder (FE_CWD, REU bank 1) stayed the other task's.
+- Rule: state in REU bank 1 that belongs to a task is kept per slot at a
+  switch (taskcwd.s; the VIC, the palette and the BAM likewise).
+- Check: tests/desktop/d23.py asks the engine (FE_PWD), not the screen.
+- Source: #99, 2026-12-23.
+
+## An argument register not set before a GEOS call
+- Symptom: desk accessories left an empty "foreground buff" file.
+- Cause: GetFile passes r10L on to an accessory; the desktop and gush left
+  in it whatever the file engine had put there (HG2G: must be 0).
+- Rule: set every register HG2G lists for the call, also those "no longer
+  used": old programs still read them.
+- Check: put a wrong value in the register on the way (tests/desktop/d46.py).
+- Source: #80, 2026-12-23.

@@ -18,9 +18,20 @@ def main():
     try:
         g.start()
         g.run("echo before")
+        kern = {}
+        for line in open(os.path.join(ROOT, "build", "kernal64.lbl")):
+            p = line.split()
+            kern.setdefault(p[2].lstrip("."), int(p[1], 16))
+        g.v.ping()
+        g.v.mem_set(kern["loadR10"], b"\xEE")
+        g.v.resume()
         g.run('"/b/GU Folder"', settle=4)   # (quoted: a space)
         g.png("g7-gufolder")
         check("GU Folder's dialog up (gush's prompt not back)", g.lines()[-1], '$ "/b/GU Folder"')
+        g.v.ping()
+        check("the accessory gets r10L = 0 (#80)",
+              g.v.mem_get(kern["loadR10"], kern["loadR10"])[0], 0)
+        g.v.resume()
         g.click(224, 78, settle=5)
         rows = g.lines()
         check("the gush button: gush again, a fresh screen",

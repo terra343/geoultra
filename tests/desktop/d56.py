@@ -83,8 +83,8 @@ def main():
             into(1, b"/b/Docs")                             # "..", Docs, Writing
             into(1, b"/b/Docs/Sub")                         # "..", Sub
             g.keys([KEY_HOME, KEY_DOWN, CR], settle=1)      # "..", the document
-        time.sleep(25)
-        v.ping()
+        g.until(lambda: bytes(v.mem_get(0x0400, 0x040F)), gw[:16])
+        check("the document's text", g.text_drawn(), True)
         check("geoWrite from /b/Writing runs", bytes(v.mem_get(0x0400, 0x040F)), gw[:16])
         check("B noted: its program came from another folder (appDrv)",
               v.mem_get(kl["appDrv"], kl["appDrv"])[0], 9)

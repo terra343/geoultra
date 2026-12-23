@@ -12,7 +12,10 @@ PalSend (themefile.s, overlay 1) show which one runs and when:
   palette (open.s Back, PalBack: from the REU copy, as palCmd is
   overlay scratch); and the theme's border again (open.s Back,
   ThemeBorder; the user's hand test 2026-12-05: GEOS's border stayed),
-  the theme's border set to red here so it differs from GEOS's.
+  the theme's border set to red here so it differs from GEOS's;
+- the accessory gets r10L = 0 (issue #80: accessories that can save the
+  screen themselves left an empty "foreground buff" file with anything
+  else), whatever is in it before: 1 is put there on the way.
 Usage: tests/desktop/d46.py
 """
 import os
@@ -29,6 +32,7 @@ KEY_STUB = 0xC0A0
 KEY_HOME, CR = 18, 13
 GEOS_FIXED = 1                  # (desktop.s: geos > its items before the DAs)
 RSTR_APPL = 0xC23E
+R10L = 0x16
 STASH_RAM = 0xC2C8
 PAL_LEN = 48
 PAL_SRC = 0x0340                # (the cassette buffer: free under GEOS)
@@ -41,6 +45,10 @@ def main():
     for line in open(os.path.join(ROOT, "build", "desktop", "desktop.lbl")):
         p = line.split()
         k.setdefault(p[2].lstrip("."), int(p[1], 16))
+    kern = {}
+    for line in open(os.path.join(ROOT, "build", "kernal64.lbl")):
+        p = line.split()
+        kern.setdefault(p[2].lstrip("."), int(p[1], 16))
     harness.use_disk_set("d81")                         # (A: GEOS 2.0's disk,
     g = Gush("desktop-d46", 6793)                      # with accessories)
     check, v = g.check, g.v
@@ -98,9 +106,11 @@ def main():
         check("a desk accessory in geos", das > 0, True)
         check("geos > the accessory: PalReset before it runs",
               hit(k["PalReset"], lambda: call(k["RunDA"], GEOS_FIXED)), True)
+        v.mem_set(R10L, b"\x01")
         v.resume()
         time.sleep(8)
         v.ping()
+        check("the accessory gets r10L = 0 (#80)", v.mem_get(kern["loadR10"], kern["loadR10"])[0], 0)
         g.png("desktop-d46-da")
         v.mem_set(0x849B, bytes([RSTR_APPL & 0xFF, RSTR_APPL >> 8]))   # its end
         got = hit(k["PalSend"])
