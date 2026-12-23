@@ -73,6 +73,46 @@ their commands (TOOLS_MANUAL.md stays the reference):
   picked image can be copied to or from the stick.
 - Fonts (`mkgeosfont`), the applications image (`mkappsdnp`).
 
+## After 1.0: files, AI and gush (the user, 2026-12-23)
+
+Agreed with the user, in this order; none of it built or tried yet. 1.0
+keeps the upgrade step.
+
+**1.1, first: a file manager for disk images.** Two panes (the PC and
+the stick; either can show the inside of an image).
+- Make, list, add, extract, delete, rename, folders (DNP): D64, D71, D81
+  and DNP, all by `geosdisk.py`, which has them already; also between two
+  images.
+- Resize a DNP (`geosdisk.py resize`): says beforehand whether the files
+  fit.
+- G64: opened and converted to D64 only. GeoUltra cannot mount a G64 and
+  `cbmarc.py` only reads it; the conversion loses the copy protection,
+  and the window says so.
+- An image on the stick is fetched whole, changed on the PC, sent back as
+  `.part`, read back and compared, then renamed (the upgrade's way).
+  **Never while GeoUltra runs:** it may have the image mounted and would
+  write old blocks into it. So `ultimate.py`'s list of own names (`_OWN`)
+  is not enough here: the user's own files need a rule of their own (only
+  the file chosen, the old one kept until the new one is checked).
+- Drag and drop: inside the window with tkinter alone; to and from the
+  PC's own file manager needs a library (`tkinterdnd2`), so only in the
+  standalone programs. From source: buttons.
+
+**1.1, then: commands and AI.** The same functions without the window
+(`companion.py <command>`), and an MCP server over them for AI agents.
+Reading only by default; writing is a switch the user turns on, for
+folders they choose, with a copy of the old file first.
+
+**1.1, then: gush scripts.** Written and kept on the PC, sent to the
+stick. A new gush command waits for scripts in a folder, runs them and
+writes their output to a file there, which the Companion shows. (A plain
+file on the stick, not in an image, may be written while GeoUltra runs.)
+
+**1.2: a live console.** gush makes the connection to the Companion, as
+`wget` does: the Ultimate has no listening sockets (NETWORK.md). Only
+while gush is the program in front. The connection is not encrypted, so
+off by default and with a pairing code.
+
 ## Decided (the user, 2026-12-18)
 
 - **Platforms:** Windows, macOS and Linux, all three from day one.
