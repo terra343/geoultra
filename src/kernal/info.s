@@ -3,12 +3,13 @@
 
         .include "geos.inc"
         .include "hw.inc"
+        .include "reumap.inc"
 
         .import ExtTable, drvFlags
         .export Trap, sysFlgCopy, BootGEOS, basicBuf, guMouse2, ptrColour
         .export progColours, guClockFresh, guPrnFast, guHibOld, guSafe
         .export nationality             ; (mount.s: charset=de, #32)
-        .export guNoHome
+        .export guNoHome, driveLimit
 
         .segment "INFO"
         .org $C000                      ; fixed addresses in this block
@@ -48,6 +49,9 @@ guDrvFlags:     .word drvFlags          ; $C0E7: drives A-D's flags (drvflags.in
 guNoHome:       .byte 0                 ; $C0E9: 1 when a device was there but no
                                         ; GEOULTRA folder (mount.s FindHome): the
                                         ; desktop asks to make one (note.s)
+driveLimit:     .byte REU_LEGACY + 1    ; $C0EA: a drive's REU banks end below
+                                        ; this - 1 (spool.s Init: legacyFirst
+                                        ; + 1, reu=); gush's free reads it
                 .res $C0F1 - *, 0
 trapAddress:    .word 0                 ; $C0F1: entry hit by Trap
 ptrColour:      .byte 6                 ; $C0F3: the pointer's colour (blue;

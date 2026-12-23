@@ -20,6 +20,8 @@ def main():
         rows = g.lines()
         check("free: the drives' banks", (rows[-4].split()[:2], rows[-3].split()[:2], rows[-2][:8]),
               (["/a", "3"], ["/b", "13"], "drives: "))      # (A: a 1541 image in VICE)
+        check("free: the drive area's real size (reu= 6 MB: banks 43-159, #88)", rows[-2],
+              "drives: 16 of 117 banks used, 101 free")
         g.run("turbo")
         check("turbo without turbo registers", g.lines()[-2], "gush: turbo: no turbo (an Ultimate 64 has it)")
         g.run("turbo 16")
@@ -37,6 +39,9 @@ def main():
         check("resize -t 256: refused, not 0 (fit)", g.lines()[-2], "gush: resize: bad path")   # wrapped to 0)
         g.run("resize -t 300 /b")
         check("resize -t 300: refused, not 44", g.lines()[-2], "gush: resize: bad path")
+        g.run("resize -t 1 /a", settle=3)      # (a 1541, gush itself runs from b: the range and the kind said, #90)
+        check("resize -t 1: said in words", g.lines()[-2],
+              "gush: resize: /a: a DNP: 2-255, its files must fit")
         g.png("g10")
     finally:
         g.stop()

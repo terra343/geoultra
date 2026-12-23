@@ -81,6 +81,7 @@ ERR_NO_TURBO    = $F8           ; no turbo registers
 ERR_WORDS       = $F9           ; the wrong words for the command
 ERR_OWN_DRIVE   = $FA           ; the drive gush runs from
 ERR_NO_ROOM     = $FB           ; no room in the REU
+ERR_TRACKS      = $EC           ; resize: no DNP, or a size it cannot have
 
 ; The file engine's info block (FE_STAT, FE_READDIR; FILE_ENGINE.md):
 FI_KIND         = 0             ; the kind (K_*)

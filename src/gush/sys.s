@@ -3,6 +3,7 @@
 
         .include "geos.inc"
         .include "gush.inc"
+        .include "reumap.inc"
 
         .import FileEngine, Status, pwdBuf, startDrive, argc
         .import ArgR0, Print, Say, Fail, Decimal, num, HistSave
@@ -15,6 +16,7 @@
         .export Ov_CmdReboot := CmdReboot
 
 INSUFF_SPACE    = 3
+GU_DRIVE_END    = $C0EA         ; the kernal's info block (info.s driveLimit)
 PATH_MAX        = 250           ; a new image's path (the engine's: 255)
 FE_BAD_PATH     = $49
 
@@ -45,12 +47,16 @@ CmdMount:
         jsr FileEngine
         txa
         beq Away
-        cpx #INSUFF_SPACE       ; (not the disk: the REU)
+        ldy #1
+        bne ReuFail             ; (always)
+@end:   rts
+
+; ReuFail: Fail (X the error, Y the word), a full "disk" being the REU.
+ReuFail:
+        cpx #INSUFF_SPACE
         bne :+
         ldx #ERR_NO_ROOM
-:       ldy #1
-        jmp Fail
-@end:   rts
+:       jmp Fail
 
 ; umount drive: the drive's image written back, the drive emptied.
 CmdUmount:
@@ -183,11 +189,11 @@ CmdResize:
         ldy #>TracksText
         jsr Say
         jmp Away                ; (the drive at its root again)
-@fail:  cpx #INSUFF_SPACE       ; (not the disk: the REU)
-        bne :+
-        ldx #ERR_NO_ROOM
+@fail:  cpx #FE_NOT_SUPPORTED   ; (no DNP, or a size it cannot have: said
+        bne :+                  ; in words, #90)
+        ldx #ERR_TRACKS
 :       ldy firstArg
-        jmp Fail
+        jmp ReuFail
 @end:   rts
 
 ; List: "/a  1581  path" for each drive that holds an image.
@@ -289,12 +295,9 @@ CmdMkimg:
         jsr FileEngine
         txa
         beq @end
-        cpx #INSUFF_SPACE
-        bne :+
-        ldx #ERR_NO_ROOM
-:       ldy firstArg
+        ldy firstArg
         iny
-        jmp Fail
+        jmp ReuFail
 @end:   rts
 
 ; Path: the path word to imgPath, ".type" added when it does not end so.
@@ -420,7 +423,9 @@ LastDot:
 
 Kinds:  .byte "dddd", "678n", "411p"    ; d64, d71, d81, dnp by column
 
-; free: the REU's banks for drives (31-179): each drive's, in all, free.
+; free: the REU's banks for drives (REU_DRIVES_FIRST up to the area
+; [system] reu= sets, driveLimit - 2; #88: until then fixed numbers of an
+; older map): each drive's, in all, free.
 CmdFree:
         lda #0
         sta drive
@@ -462,7 +467,7 @@ CmdFree:
         lda drive
         cmp #4
         bne @drive
-        lda #<Drives            ; "drives: N of 157 banks used, M free"
+        lda #<Drives            ; "drives: N of T banks used, M free"
         ldy #>Drives
         jsr Print
         lda used
@@ -471,9 +476,18 @@ CmdFree:
         lda #<Of
         ldy #>Of
         jsr Print
-        lda #DRIVE_BANKS
+        lda GU_DRIVE_END
         sec
-        sbc used
+        sbc #REU_DRIVES_FIRST + 1
+        ldx #1
+        jsr Number
+        lda #<UsedText
+        ldy #>UsedText
+        jsr Print
+        lda GU_DRIVE_END
+        sec
+        sbc #REU_DRIVES_FIRST + 1
+        sbc used                ; (C set: no borrow)
         ldx #1
         jsr Number
         lda #<FreeText
@@ -494,9 +508,9 @@ Banks:  .byte " banks (64 KB each)", 0
 TracksText:
         .byte " tracks (64 KB each)", 0
 Drives: .byte "drives: ", 0
-Of:     .byte " of 157 banks used, ", 0
+Of:     .byte " of ", 0
+UsedText:.byte " banks used, ", 0
 FreeText:.byte " free", 0
-DRIVE_BANKS     = 149           ; banks 31-179 (docs/reference/ARCHITECTURE.md, REU map)
 
 ; reboot: every drive written back, GeoUltra started afresh (the
 ; hibernated session dropped). Back only when that failed.

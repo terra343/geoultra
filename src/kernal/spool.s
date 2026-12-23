@@ -41,9 +41,10 @@
         .include "engine.inc"
         .include "hw.inc"
 
+        .import driveLimit      ; (info.s: programs read it, #88)
         .import OvlCall, drvTracks, SysRAMOp, ReadFile, taskReq, taskName, taskSlots, legacyFirst
         .import spoolMin
-        .export SpoolInit, spoolExtra, spoolBase, driveLimit, SpoolLd, spOn, spDrv
+        .export SpoolInit, spoolExtra, spoolBase, SpoolLd, spOn, spDrv
 
 PRINTER         = 9             ; GEOS file type
 DRV_ADDR        = $7900
@@ -201,8 +202,6 @@ spOn:           .byte $80       ; $80: drivers caught (0: printing as in
 
 spoolExtra:     .byte 0                 ; banks beyond 27-28
 spoolBase:      .byte 0                 ; the first of them
-driveLimit:     .byte REU_LEGACY + 1    ; a drive's banks end below this - 1
-                                        ; (Init: legacyFirst + 1, reu=)
 
 ; ======================================================================
 

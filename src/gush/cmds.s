@@ -948,7 +948,7 @@ ErrCodes:
         .byte $F8
         .byte $F9, $FA
         .byte $FB, $FC, $FD, $FE, $FF, ERR_MODULE, ERR_URL, ERR_HTTP
-        .byte ERR_TIMEOUT, 0
+        .byte ERR_TIMEOUT, ERR_TRACKS, 0
 ErrTexts:
         .word ErrSpace, ErrNotFound, ErrDrive, ErrProtect, ErrExists
         .word ErrNotEmpty, ErrCancelled, ErrBadPath, ErrNotFolder
@@ -958,7 +958,7 @@ ErrTexts:
         .word ErrWords, ErrOwnDrive
         .word ErrNoRoom, ErrNoDoc, ErrOneDoc
         .word ErrOtherFolder, ErrTooMany, ErrModule, ErrUrl, ErrHttp
-        .word ErrTimeout
+        .word ErrTimeout, ErrTracks
 ErrSpace:       .byte "disk full", 0
 ErrNotFound:    .byte "no such file or folder", 0
 ErrDrive:       .byte "no such drive", 0
@@ -979,9 +979,10 @@ ErrLong:        .byte "script too long (16 KB at most)", 0
 ErrNoServer:    .byte "no server (SETTINGS.INI [time] ntp=)", 0
 ErrClock:       .byte "clock setting off (Ultimate menu, Allow SetDate)", 0
 ErrNoTurbo:     .byte "no turbo (an Ultimate 64 has it)", 0   ; (gush's
-ErrWords:       .byte "wrong words (see help)", 0      ; own, $F3-$FF)
+ErrWords:       .byte "wrong words (see help)", 0      ; own, $EC-$FF)
 ErrOwnDrive:    .byte "gush runs from there", 0
 ErrNoRoom:      .byte "no room in the REU", 0
+ErrTracks:      .byte "a DNP: 2-255, its files must fit", 0
 ErrNoDoc:       .byte "a desk accessory takes no document", 0
 ErrOneDoc:      .byte "one document at a time", 0
 ErrOtherFolder: .byte "not in the program's folder", 0
