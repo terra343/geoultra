@@ -98,3 +98,13 @@ description: GeoUltra's known test-harness pitfalls - VICE and U64 tests in test
   cartridge (build/geoultra64.crt) is newer than the kept file.
 - Check: grep tests for kept files reused without a date check.
 - Source: #86.
+
+## c1541 cuts a sequential GEOS file after a VLIR one
+- Symptom: a desk accessory from a test disk shows garbage (GU Folder's gush
+  button striped, "d failB" for "Drive B"); its test still passed.
+- Cause: VICE's `c1541`, several `-geoswrite` in one call: after a VLIR file
+  a sequential one gets only its first block (link 0/255).
+- Rule: one `c1541` call a file (gushvice.py, gwtool.py do).
+- Check: look at a test's picture, not only at its pass lines; compare the
+  loaded memory with the .bin (tests/gush/g7.py).
+- Source: found 2026-12-23 with the German GU Folder.

@@ -13,9 +13,13 @@ detail, the upgrade steps and the known problems. What is planned is in
   ([#80](https://github.com/xahmol/geoultra/issues/80)).
 - The desktop's menu bar is there at once: it was missing while a note
   at the start waited for OK (after an upgrade, a safe start) and while a
-  slow folder was read.
+  slow folder was read ([#100](https://github.com/xahmol/geoultra/issues/100)).
 - Settings: "SETTINGS.INI is full." appears when a change does not fit; it
-  never did since Beta 1's Theme page.
+  never did since Beta 1's Theme page
+  ([#101](https://github.com/xahmol/geoultra/issues/101)).
+- `gwtool`: several files converted onto a new D64 or D81 at once: a
+  sequential one (a scrap, a desk accessory) after a document kept only its
+  first block (VICE's `c1541`); each file is now written in its own call.
 
 ## 0.9.4 Beta 5 (2026-12-23)
 

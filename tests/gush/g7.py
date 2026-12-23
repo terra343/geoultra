@@ -29,6 +29,9 @@ def main():
         g.png("g7-gufolder")
         check("GU Folder's dialog up (gush's prompt not back)", g.lines()[-1], '$ "/b/GU Folder"')
         g.v.ping()
+        icon = open(os.path.join(ROOT, "build", "tools", "gufolder.bin"), "rb").read()[254:320]
+        check("the accessory loaded whole (its second block: the gush button)",
+              bytes(g.v.mem_get(0x400 + 254, 0x400 + 319)) == icon, True)
         check("the accessory gets r10L = 0 (#80)",
               g.v.mem_get(kern["loadR10"], kern["loadR10"])[0], 0)
         g.v.resume()

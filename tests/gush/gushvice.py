@@ -52,14 +52,15 @@ class Gush:
             disk = os.path.join(OUT, name + ".d81")
             if os.path.exists(disk):
                 os.remove(disk)
-            cmd = [C1541, "-format", "gush test,gt", "d81", disk,
-                   "-geoswrite", os.path.join(ROOT, "build", "gush", "gush.cvt")]
+            calls = [[C1541, "-format", "gush test,gt", "d81", disk,
+                      "-geoswrite", os.path.join(ROOT, "build", "gush", "gush.cvt")]]
             for f in files:                         # (NAME,s: a SEQ file
                 if f.endswith(",s"):                 # named NAME; else a
-                    cmd += ["-write", f[:-2], os.path.basename(f)]   # PRG)
+                    calls.append([C1541, disk, "-write", f[:-2], os.path.basename(f)])   # PRG)
                 else:
-                    cmd += ["-geoswrite" if f.endswith(".cvt") else "-write", f]
-            subprocess.run(cmd, capture_output=True, check=True)
+                    calls.append([C1541, disk, "-geoswrite" if f.endswith(".cvt") else "-write", f])
+            for cmd in calls:                       # (a call for each: c1541 cuts a sequential GEOS
+                subprocess.run(cmd, capture_output=True, check=True)    # file after a VLIR one to a block)
         self.disk = disk
         if patch:
             image = bytearray(open(disk, "rb").read())
