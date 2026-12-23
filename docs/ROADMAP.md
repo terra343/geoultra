@@ -10,6 +10,17 @@ This is a plan, not a promise: there are no dates, and the order can
 change. The details and the reasons behind each item are in the design
 record, [docs/design/DESIGN.md](design/DESIGN.md).
 
+## Fixed for the next release
+
+In the main branch (build from source); in the next release.
+
+- GeoUltra in German: desktop, Settings, gush, GU PostScript, GU Folder, the boxes and all messages, and the manuals ([#33](https://github.com/xahmol/geoultra/issues/33)); other languages follow as packs after 1.0
+- A right-click menu in the desktop's sidebar: drives, the Ultimate's roots, favourites, recent documents ([#75](https://github.com/xahmol/geoultra/issues/75)); still to come: write back now, make this the home device
+- Desk accessories no longer leave an empty file "foreground buff" (reported by Bruce Thomas; [#80](https://github.com/xahmol/geoultra/issues/80))
+- The desktop's menu bar is there at once, also while a note waits for OK ([#100](https://github.com/xahmol/geoultra/issues/100))
+- Settings says when SETTINGS.INI is full ([#101](https://github.com/xahmol/geoultra/issues/101))
+- No dots at the top left of the screen when an image with a long name is written back ([#102](https://github.com/xahmol/geoultra/issues/102))
+
 ## Fixed in 0.9.4 Beta 5 (released 2026-12-23)
 
 - On an Ultimate the start no longer stops halfway (since Beta 4): the system fonts load again, the serial numbers from Settings are used, and no garbled "refused to run" box appears after switching off and on; the note behind that box is now checked as well (reported by Werner Weicht and Bruce Thomas; [#87](https://github.com/xahmol/geoultra/issues/87))
@@ -147,7 +158,7 @@ full, shrinking to what is used (done in Beta 5). Then:
 After 1.0:
 
 - The C128: GeoUltra128 on a C128 with an Ultimate II+ (40 and 80 columns, GEOS 128 and 64 programs, its own 80-column desktop); the groundwork (both cartridges built, machine switches, a first boot test) before 1.0, the rest after; design in [C128.md](design/C128.md)
-- GeoUltra's own screens in German; further languages as language packs on the stick ([#33](https://github.com/xahmol/geoultra/issues/33)); design in [LOCALISATION.md](design/LOCALISATION.md): the texts move to tables in the REU before 1.0, with German for the screens and gush, the German manuals and corrections through Weblate in 1.0 (decided 2026-12-23), then Dutch, French, Swedish and Spanish as packs
+- Further languages as language packs on the stick: Dutch, French, Swedish and Spanish ([#33](https://github.com/xahmol/geoultra/issues/33)); design in [LOCALISATION.md](design/LOCALISATION.md). Before that, in 1.0: corrections to the German texts through Weblate
 - GU Pointer, an editor for your own mouse pointers (from Settings > Look > Pointer and the desktop): draw, the hot spot, try it at once; imports from geoPaint (copy and paste), SpritePad and raw sprite files, and GEOS 2.0 Preference Manager's pointer ([#43](https://github.com/xahmol/geoultra/issues/43))
 - Epson printing: a choice between true proportions (80 dpi) and the page height GEOS 2.0 prints
 - GU PDF colour options: as on screen (default), ink on white paper, or black and white
@@ -164,7 +175,6 @@ After 1.0:
 - gush: alias, function keys bound to commands, a one-key read for menu scripts ([#82](https://github.com/xahmol/geoultra/issues/82))
 - gush: a document's name starts its program with it; `info FILE` shows the GEOS header ([#83](https://github.com/xahmol/geoultra/issues/83))
 - gush: viewers for geoWrite documents and text scraps (cat, more), `lp` to print a document or a command's output, ls filters by type and date, `cp -u` ([#84](https://github.com/xahmol/geoultra/issues/84))
-- A right-click menu in the desktop's sidebar, by place: a favourite (remove, order, open in the other pane), a recent document (remove, clear, go to its folder), a drive (info, write back, validate, resize, unmount, mount here), an Ultimate root (info, remove stick, make it the home device) ([#75](https://github.com/xahmol/geoultra/issues/75)) Designed 2026-12-18 (docs/design/DESKTOP.md): the error texts move to the REU first, for room.
 - A new document on another drive or folder: the name box of a program's "Create" (geoWrite, geoPaint ...) with drive letters and a folder choice, as the file boxes have them ([#70](https://github.com/xahmol/geoultra/issues/70))
 - The mouse wheel: the Ultimate's "Mouse + Wheel" mode (MicroMys pulses on control port 1, firmware 3.15a) read by the 1351 driver; GeoUltra's own lists scroll with it, other programs perhaps through cursor keys ([#69](https://github.com/xahmol/geoultra/issues/69))
 - More programs tested: geoProgrammer 2.1 (assembler, linker, debugger), Wrong Is Write, programs built with Bo Zimmerman's geoModules, Bruce Thomas's GEOS games collection (104 games on five D81s), the Ultimate GEOS boot set's M64DBL (right button double-clicks)
