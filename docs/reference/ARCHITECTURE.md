@@ -87,12 +87,12 @@ to date as the code grows.
 
 | Path | Contents |
 | --- | --- |
-| `src/inc/` | `geos.inc` (GEOS 2.0 interface: zero page, variables, constants), `hw.inc` (VIC-II, CIA, SID, REU, Megabyter) |
+| `src/inc/` | `geos.inc` (GEOS 2.0 interface: zero page, variables, constants), `hw.inc` (VIC-II, CIA, SID, REU, Megabyter), `hw128.inc` (MMU, VDC, the C128 cartridge), `machine.inc` (`MACHINE` = 64 or 128, the `PORT128` mark; docs/design/C128.md "The MACHINE switch") |
 | `src/kernal/` | the kernal, one file per area (info block, init, IRQ, MainLoop, graphics, ...); `jumptab.txt` lists the 157 GEOS 64 2.0 jump table entries in address order |
 | `src/drivers/` | disk drivers at `$9000` (`reudrv.s`: REU image drives), linked with the kernal into `build/reudrv64.bin` |
 | `src/input/` | input drivers (`mouse1351.s` is the one in the ROM) |
-| `src/boot/` | cartridge bank 0: start-up and system loader |
-| `tools/` | `genjumptab.py` (jump table with traps), `mkimage.py` (system image and its load table), `mkcrt.py` (Megabyter `.crt`) |
+| `src/boot/` | cartridge bank 0: start-up and system loader (`boot.s`); for the C128 start-up (`boot128.s`) and test screen (`probe128.s`) |
+| `tools/` | `genjumptab.py` (jump table with traps), `mkimage.py` (system image and its load table), `mkcrt.py` (`.crt`: Megabyter, or with `--c128` the Ultimate's C128 cartridge) |
 | `tests/smoke/` | smoke tests (hardware facts) |
 | `tests/conformance/` | conformance cases, run by `tools/dev/harness/` against GEOS 2.0 |
 
@@ -110,6 +110,14 @@ to date as the code grows.
    per image.
 4. ca65/ld65 build bank 0 (`src/boot/`) with that table; `mkcrt.py`
    writes `build/geoultra64.crt`.
+5. For the C128 (groundwork, docs/design/C128.md): `boot128.s` and
+   `probe128.s` with `boot128.cfg` give `build/boot128.bin` (32 KB), and
+   `mkcrt.py --c128` makes `build/geoultra128.crt` of it.
+
+`SOURCE_DATE_EPOCH=<seconds>` fixes every date in the build (the version's
+time stamp, `BUILD_ID`, the GEOS files' dates): after a `make clean` two
+builds of the same code are the same byte for byte, which shows whether a
+change touches the C64's cartridge at all.
 
 ## Boot (C64, Megabyter)
 
@@ -1122,8 +1130,9 @@ trunk r46306 (2026-10-27) still only has `megabyter.c`.
 
 **C128, Ultimate type 1 subtype 2** (firmware `c64_crt.cc`,
 `all_carts_v5.vhd`): external function ROM in 32 KB banks at `$8000-$FFFF`,
-bank select at `$DF7F` (7 bits), a register at `$DF7E` (`ram_bank`, 3 bits),
-REU and UCI allowed, Ultimate Audio blocked. From Bart (in a chat with
+bank select at `$DF7F` (5 bits in firmware 3.14d, 7 in 3.15a: 1 MB works
+in both), a register at `$DF7E` (`ram_bank`, 3 bits), REU and UCI allowed,
+Ultimate Audio blocked. From Bart (in a chat with
 the user, 2026-12-16; the type was made for DM):
 - `$DF7E` selects the cartridge RAM bank: banks of 128 bytes, seen at
   `$DF80-$DFFF` (3 bits: 8 banks, 1 KB), outside the C128's own RAM.
@@ -1133,7 +1142,10 @@ the user, 2026-12-16; the type was made for DM):
   UCI; Bart first wrote `$DF10`, corrected to `$DF20` on our question).
 - `$DF7E` and `$DF7F` are write-only: a read returns the cartridge ROM's
   byte at that place.
-Still to be seen working on the C128 with a U2+. Size estimate for GeoUltra 128 (2026-12-16): the C64 cartridge
+Still to be seen working on the C128 with a U2+ (the checklist in
+docs/design/C128.md). Built since 2026-12-23: `build/geoultra128.crt`, so far
+a test screen; how the KERNAL finds and calls it, and in which MMU
+configuration (`$2A`), is in C128.md "Cartridge start". Size estimate for GeoUltra 128 (2026-12-16): the C64 cartridge
 holds about 370 KB (57 Megabyter banks of 8 KB), so 12 banks of 32 KB;
 with the 128's larger kernal and desktop about 16 banks (512 KB), at
 most 32 (1 MB, as on the C64). The ROM is only copied into the REU at a
@@ -1141,7 +1153,8 @@ cold start, so more banks cost only that copy's time. It does
 not pull EXROM/GAME, so the C128 stays in 128 mode and autostarts through the
 function ROM's `CBM` signature; the MMU only maps it on request, so it never
 overlaps GEOS 128's RAM. U2/U2+ only. Not in VICE (VICE has generic
-16/32 KB function ROMs): VICE tests use a generic 32 KB ROM plus an REU image.
+16/32 KB function ROMs): `make test-c128` runs bank 0 as such a ROM in x128
+(`-cartfrom`) with an REU.
 
 **Boot.** The cartridge is a boot ROM, not a runtime ROM: at cold boot it
 copies its whole content into the REU (REU DMA straight from the ROM
