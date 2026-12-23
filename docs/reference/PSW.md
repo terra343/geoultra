@@ -8,8 +8,8 @@ prints it. Decisions and plan: docs/design/DESIGN.md, "PostScript writer".
 
 **State (2026-11-19): all six steps.** It writes documents in any
 bitmap font (the system fonts, GeoUltra's GU fonts, the user's fonts:
-found as geoWrite finds them) with bold, underline, reverse and
-outline, tab stops, all alignments and line spacings, pictures, header
+found as geoWrite finds them) with bold, underline, reverse, italic
+and outline (as the kernal draws them since #52: #86), tab stops, all alignments and line spacings, pictures, header
 and footer, on A4. The LW and GU fonts (IDs 27-37) become the
 printer's own fonts as real text: Times, Helvetica, Courier, Avant
 Garde, Bookman, Helvetica Narrow, New Century Schoolbook, Palatino,
@@ -37,7 +37,10 @@ twice through GEOS's VLIR calls (`OpenRecordFile`, `ReadRecord`):
    each font and style uses.
 2. **Prolog**: the PostScript procedures and one Type 3 font per font
    and style, made from the font's bitmap glyphs as GeoUltra's kernal
-   draws them (`font.s`). The procedures and the national vectors are
+   draws them (`font.s`: GlyphBits, a pixel at a time). A glyph has the
+   width of its image apart from its advance, as italic leans over the
+   next cell; the Type 3 fonts' own procedures (`T3`, `G`, `T3E`, `BG`,
+   `BC`) are in the prolog record too. The procedures and the national vectors are
    not in the program: they are its VLIR record 1, made from gwps's
    `PROLOG` (`tools/dev/mkpswprolog.py`, with `pswnat.inc`, the
    national font offsets and suffixes for `realtext.s`), so both writers

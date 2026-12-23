@@ -14,7 +14,7 @@
         .import ShowPage, Measure, Token, Next, StateInit, nch, lineH, lineB, ended, first, recEnd
         .import curFid, curStyle, comboFid, comboFidH, comboStyle
         .import PutC, PutI, PutZ, PutDec, PutHund, PutSp
-        .import GlyphSetup, GlyphBits, glyphW, fHeight, fBase, docName, paperW, paperH
+        .import GlyphSetup, GlyphBits, imageW, docName, paperW, paperH
         .import FindFont, SlotAX, UseSlot, LoadImage, RealFam, RealRun, curCombo, comboSlot
         .import size, style
         .import Picture
@@ -668,8 +668,9 @@ Points: jsr Load3
         ldx quot + 1
         jmp PutDec
 
-; Type3: key `key`'s Type 3 font (gwps type3_def): its name, then each
-; marked glyph ("Encoding c /gc put", "Glyphs /gc [w b h <hex>] put").
+; Type3: key `key`'s Type 3 font (gwps type3_def): "/<name> <glyphs + 1>
+; T3", each marked glyph "c <image width> <advance> <baseline> <height>
+; <hex> G", "T3E" (the prolog's procedures: gwps PROLOG).
 Type3:  ldx key                 ; its font's image in FONTBUF
         lda keyFid,x
         pha
@@ -684,63 +685,47 @@ Type3:  ldx key                 ; its font's image in FONTBUF
         lda #'/'
         jsr PutC
         jsr Name
-        jsr PutI
-        .byte " 9 dict dup begin", 10
-        .byte "/FontType 3 def /FontMatrix [1 0 0 -1 0 0] def /FontBBox [0 -64 640 64] def", 10
-        .byte "/Encoding 256 array def 0 1 255 {Encoding exch /.notdef put} for", 10
-        .byte "/Glyphs ", 0
+        jsr PutSp
         jsr Count               ; its glyphs + 1
         clc
         adc #1
-        ldx #0
-        jsr PutDec
+        jsr PutNum
         jsr PutI
-        .byte " dict def", 10, "Glyphs /.notdef [0 0 0 <>] put", 10, 0
+        .byte " T3", 10, 0
         lda #32
         sta ch
 @ch:    lda ch
         jsr Marked
         beq @next
-        jsr PutI
-        .byte "Encoding ", 0
         jsr PutCh
-        jsr PutI
-        .byte " /g", 0
-        jsr PutCh
-        jsr PutI
-        .byte " put", 10, "Glyphs /g", 0
-        jsr PutCh
-        jsr PutI
-        .byte " [", 0
+        jsr PutSp
         ldx key
         lda keyStyle,x
         tax
         lda ch
         jsr GlyphSetup
-        lda glyphW
+        ldx #0                  ; imageW, cellW, cellB, cellH (font.s)
+@num:   txa
+        pha
+        lda imageW,x
         jsr PutNum
         jsr PutSp
-        lda fBase
-        jsr PutNum
-        jsr PutSp
-        lda fHeight
-        jsr PutNum
-        jsr PutI
-        .byte " <", 0
+        pla
+        tax
+        inx
+        cpx #4
+        bne @num
+        lda #'<'
+        jsr PutC
         jsr GlyphBits
         jsr PutI
-        .byte ">] put", 10, 0
+        .byte "> G", 10, 0
 @next:  inc ch
         lda ch
         cmp #128
         bcc @ch
         jsr PutI
-        .byte "/BuildGlyph {exch /Glyphs get exch get aload pop /d exch def /h exch def /b exch def /w exch def", 10
-        .byte " w 0 0 b neg w h b sub setcachedevice", 10
-        .byte " w 0 gt h 0 gt and {gsave 0 b neg translate w h scale", 10
-        .byte " w h true [w 0 0 h 0 0] {d} imagemask grestore} if} bind def", 10
-        .byte "/BuildChar {1 index /Encoding get exch get 1 index /BuildGlyph get exec} bind def", 10
-        .byte "end definefont pop", 10, 0
+        .byte "T3E", 10, 0
         rts
 
 ; PutCh: ch as a number. PutNum: A as a number.

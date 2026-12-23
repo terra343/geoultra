@@ -25,6 +25,11 @@ detail, the upgrade steps and the known problems. What is planned is in
   which sizes a DNP can have
   ([#90](https://github.com/xahmol/geoultra/issues/90)).
 
+- PostScript (GU PostScript on the C64 and `gwtool ps` on the PC):
+  italic, outline and underlined text in bitmap fonts drawn as GEOS and
+  GeoUltra's screen draw them, no longer plain; the files are smaller
+  ([#86](https://github.com/xahmol/geoultra/issues/86)).
+
 **Settings**
 
 - Desktop > Theme: the palette part is called "palette", no longer

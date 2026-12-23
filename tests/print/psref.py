@@ -11,8 +11,8 @@ printer; the stream (tests/print/epsonstream.py) gives every page's
 GEOS dots (column X at 3X/240", row R at round(2.7R)/216"). gwps writes
 the same document with paper "page" (one dot a pixel at 80 dpi), which
 ghostscript renders; each page is compared dot for dot after the one
-offset that lines the two up (the printer's margins). Outline is drawn
-plain by GeoUltra's kernal, so the comparison holds for it too.
+offset that lines the two up (the printer's margins). All styles count:
+gwps draws them as the kernal does (#52, #86).
 --doc=features: a document made here instead (features_doc: a header
 and a footer; left, centred, right and justified paragraphs; 1.5 and 2
 line spacing; GU Serif, Sans and Mono at several sizes, mixed on a

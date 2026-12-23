@@ -1232,7 +1232,7 @@ prints it.
   sharp at any size, the text searchable in a PDF) or **C64** (every font
   from its bitmaps, exactly as on a C64 printer). It starts with
   Settings' choice (Printing page). **OK** writes the file.
-- It handles any bitmap font, bold, underline, reverse and outline,
+- It handles any bitmap font, bold, underline, reverse, italic and outline,
   tab stops, all alignments and line spacings, pictures, header and
   footer. An 11-page document with pictures takes about a minute.
 - As geoWrite does when it prints, **DATE**, **TIME** and **PAGE** in
