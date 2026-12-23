@@ -18,7 +18,7 @@
         .import FileEngine, ListRead, ListDraw, Fetch, entryInfo, entryName
         .import EntryR0
         .import cur, count, path, Redraw, RecentAdd, Mount, Leave, SideArrows
-        .export Open, Up, Drive, Into, Document, Back
+        .export Open, Up, Drive, Into, Document, Back, StartR6
         .import HistAdd, IsImage, Error, UsePrinter, PrnUlt, AppFind, AppGo, OpenHere, Fonts
         .export appName, appClass, docDrive, docShort, RunE, shortName, InImage
         .import RunPrg
@@ -150,7 +150,7 @@ Program:
         sta r6L
         lda #>entryName
         sta r6H
-        jmp Start
+        jmp StartR6
 @select:
         jsr EntryR0             ; its drive and folder current, its
                                 ; short name to shortName (#26: a "/")
@@ -167,9 +167,15 @@ Program:
         sta r6L
         lda #>shortName
         sta r6H
-Start:  jsr Leave               ; (desktop.s: the panes kept, GEOS's colours)
+
+; StartR6 (also desktop.s RunDA): the program or accessory r6 names. r10L
+; must be 0 for an accessory (HG2G, GetFile): some save the screen to a
+; file "foreground buff" by its bits and leave it there (issue #80).
+StartR6:
+        jsr Leave               ; (desktop.s: the panes kept, GEOS's colours)
         lda #0                  ; GetFile (an application does not come
         sta r0L                 ; back)
+        sta r10L
         jsr GetFile
         jmp Back                ; (a desk accessory came back)
 

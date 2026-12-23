@@ -302,8 +302,9 @@ FreeFile:
         bne @end
 @data:  ldy #OFF_DE_TR_SC
         lda (r9),y
-        sta r1L
-        iny
+        beq @bam                ; (a header only: SaveFile of 0 bytes, issue
+        sta r1L                 ; #80; GEOS 2.0: an error, the header's
+        iny                     ; block stays taken)
         lda (r9),y
         sta r1H
         jsr FreeChain
