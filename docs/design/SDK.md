@@ -46,9 +46,10 @@ outside this repository, and one command for all of it.
    errors in the editor, the calls' description at the pointer and when
    typing, templates, the VICE picture beside the code. Debugging in the
    source through VICE's monitor: later.
-5. **On the U64 (least priority):** gush has an editor and scripts
-   already; the next step would be a small assembler as a gush command. A
-   C compiler there is not planned.
+5. **On the U64 (least priority):** gush runs scripts already,
+   but has no editor for a file (only for its command line): that would
+   come first, then a small assembler as a gush command. A C compiler
+   there is not planned.
 
 ## Proposed place on the roadmap
 
