@@ -517,8 +517,8 @@ Drop:   lda feFunc
 
 ; The functions that may write on the Ultimate (bit n of byte n / 8):
 ; FE_COPY-FE_RENAME, FE_OPEN, FE_WRITE, FE_MOUNT, FE_UMOUNT, FE_SETLONG,
-; FE_MKIMG, FE_REBOOT, FE_UCI.
-Writers:        .byte $E0, $A7, $16, $51, $00, $00 ; (FE_TASK, FE_SPOOL,
+; FE_MKIMG, FE_REBOOT, FE_UCI, FE_RESIZE.
+Writers:        .byte $E0, $A7, $16, $51, $00, $10 ; (FE_TASK, FE_SPOOL,
         .assert FE_COUNT <= 48, error, "Writers: 48 functions at most" ; FE_PALETTE: none)
 
 ; Valid: C clear when the image's copy is in the REU and no drive in
