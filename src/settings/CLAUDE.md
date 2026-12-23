@@ -15,7 +15,7 @@ Module context. The project's conventions are in the root CLAUDE.md. Load the sk
 | settings.s | start, frame, groups and tabs, Load/Write, core buffers | CODE, BSS |
 | chrome.s | theme parsing, Settings' own screen in the theme, `Dialog` | CODE, BSS |
 | choice.s | choice-row widget | CODE, BSS |
-| widgets.s | buttons (ButtonDraw, OnButton) | CODE, BSS |
+| widgets.s | buttons (ButtonDraw, OnButton); texts by number (Text, TextWidth, Phrase, Arg, Notes) | CODE, BSS |
 | sbar.s | scroll bar (SbarDraw, SbarPress; caller fills sbX, sbY0, sbY1, sbTop, sbCount, sbRows) | CODE, BSS |
 | tdef.s | theme file format tables (themedef.inc) | DATA |
 | ovl.s | overlay stubs | CODE, DATA |
@@ -32,11 +32,11 @@ Module context. The project's conventions are in the root CLAUDE.md. Load the sk
 | pstart.s | Start page (auto-exec list, home device) | OV8 |
 
 ## Memory
-- `settings.cfg`: APP $0400-$4FFF (size $4C00), overlays OV1-OV8 each at $5000, size $1000.
-- Free bytes from `build/settings/settings.map` on 2026-12-18. Recheck after every change; do not trust these numbers.
-  - Core: CODE $1B62 + DATA $028C + BSS $2928 end at $4B15, so about 1258 bytes are free.
-  - OV1 1300, OV2 507, OV3 2077, OV4 842, OV5 190, OV6 1730, OV7 489, OV8 2395.
-- The core and OV5 are nearly full. This is why theme parsing lives in chrome.s, and why the folder browser buffers are in the core.
+- `settings.cfg`: APP $0400-$4FFF (size $4C00), overlays OV1-OV8 each at $5000, size $1000, SPARE $7F40-$7FFF (`textBuf`; GEOS leaves it to the application, past the background screen).
+- Free bytes from `build/settings/settings.map` on 2026-12-23, after the texts moved to the tables. Recheck after every change; do not trust these numbers.
+  - Core: ends at $4F75, so only 138 bytes are free. SPARE is full.
+  - OV1 2486, OV2 1310, OV3 2347, OV4 1094, OV5 645, OV6 1910, OV7 967, OV8 2459.
+- The core is nearly full. This is why theme parsing lives in chrome.s, and why the folder browser buffers are in the core.
 - Zero page $80-$9F is the module's own (ZEROPAGE segment).
 - Overlay code is only in place while its page is shown. A table handed to choice.s or widgets.s is read while that overlay is loaded.
 
@@ -45,6 +45,14 @@ Module context. The project's conventions are in the root CLAUDE.md. Load the sk
 - `bpath` (128), `tpath` (146), `kinds` (NAMES_MAX 128), `names` (NAMES_MAX * NAME_LEN 48): the folder browser's buffers. They are used by pdrives.s and pstart.s.
 - `bOwner` (#76): 1 means `bpath` holds the Drives page's folder. pdrives.s (Home, BrowseStart) sets it. pstart.s clears it where it takes `bpath` for itself. The owner checks it before trusting the contents.
 - BSS is not cleared at the start. `Load` sets what must be zero: iniSkip, curText, bOwner, themeDirty, themeLoaded, dirty, noFile. A new BSS variable read before it is written must be set there too, with a comment saying why.
+
+## Texts (docs/design/LOCALISATION.md)
+- Every text is a number (lang/texts.txt 300-499 and 1000-1199, German in lang/de.po). What is written into SETTINGS.INI and the theme files stays in the code, never a text by number.
+- `TX_BASE + T_*` goes to PutString, DBTXTSTR and `TextWidth` as an address. A text with %1-%3 goes through `Arg` and `Phrase` into `phraseBuf` (62 bytes, cut there). `Notes` breaks a page's notes into lines at their words.
+- `textBuf` is scratch: `Text`, `TextWidth` of a number, `Phrase` and `Notes` overwrite it. `phraseBuf` holds only the last `Phrase`: draw it before the next one.
+- choice.s `Layout` moves the options right where a longer language needs it, and back from the page's edge. Its tables are in `fileTrScTab` and live only inside one call.
+- OK, Cancel and Save share one empty frame 7 cards wide (x 152-319; the Makefile's `ButtonIcon`), their words drawn at run time.
+- A note or a row of options that grows in another language must end above the button line and before x 318: `tests/lang/settings.py` finds each text dot for dot, but look at the German screens too.
 
 ## INI text
 - `src/inc/ini.inc`: `IniFind`, `IniSet`, `IniDel` work on one text at a time. They destroy A, X, Y, r0-r7. The includer sets `iniBase`, `iniMax`, `iniLen`.
@@ -59,6 +67,7 @@ Module context. The project's conventions are in the root CLAUDE.md. Load the sk
 - DBGETSTRING edits its buffer in place, so for a Cancel that must keep the old text, copy the buffer first and put it back (pdrives.s AskName, #76).
 
 ## Tests
+- `tests/lang/settings.py` (in `make test-lang`): every page and dialogue VICE reaches, English and German, clicking the words themselves; the INI and theme bytes written must be the same as before the texts moved. About 9 minutes a language. Screens: `build/harness/gush/set-<language>-<screen>.png`.
 - `tests/settings/s*.py` run in VICE (headless build). `s*u64.py` run on the U64 (ask the user first). `ini.py` with `initest.s` tests ini.inc.
 - Tests read labels from `build/settings/settings.lbl` and the desktop's `desktop.lbl`. Overlay labels all lie in $5000-$5FFF and clash between overlays, so read them with `out.setdefault(...)` (first one wins). Core labels (`tabX`, `tabXH`) are safe.
 - `pages.py` `goto()` opens a page as a user does: a click on its group, then on its tab, with the tab's x read from `tabX`/`tabXH`. Update its TABS table when pages or groups change.

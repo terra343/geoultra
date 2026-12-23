@@ -9,10 +9,10 @@
         .include "geos.inc"
         .include "engine.inc"
         .include "settings.inc"
+        .include "texts.inc"
 
         .import ChoiceDraw, ChoicePress, FileEngine, sel, ButtonDraw, OnButton
         .import IniFind, IniSet, dirty, NoRoom
-        .import ColourNames     ; (tdef.s: the theme files' names)
         .export Ov_PtrDraw, Ov_PtrPress
 
         .segment "OV2"
@@ -45,9 +45,9 @@ Ov_PtrDraw:
         cmp #POINTERS_N
         bcc @pic
         jsr ReadColour          ; the colour row: label, buttons, name
-        lda #<LColour
+        lda #<(TX_BASE + T_PTR_COLOUR)
         sta r0L
-        lda #>LColour
+        lda #>(TX_BASE + T_PTR_COLOUR)
         sta r0H
         lda #<X0
         sta r11L
@@ -63,9 +63,9 @@ Ov_PtrDraw:
         ldx #>Plus
         jsr ButtonDraw
         jsr ColourDraw
-        lda #<Note
+        lda #<(TX_BASE + T_PTR_NOTE)
         sta r0L
-        lda #>Note
+        lda #>(TX_BASE + T_PTR_NOTE)
         sta r0H
         lda #<X0
         sta r11L
@@ -191,26 +191,14 @@ ColourDraw:
         lda #>(PLUS_X - 2)
         sta r4H
         jsr Rectangle
-        lda #<ColourNames       ; its name: the colour-th of the names
+        lda #<(TX_BASE + T_COLOUR_BLACK) ; its name (the numbers in a row, in
+        clc                     ; the C64's order)
+        adc colour
         sta r0L
-        lda #>ColourNames
+        lda #>(TX_BASE + T_COLOUR_BLACK)
         sta r0H
-        ldx colour
-@skip:  dex
-        bmi @draw
-        ldy #0
-@ch:    lda (r0),y
-        iny
-        cmp #0
-        bne @ch
-        tya
-        clc
-        adc r0L
-        sta r0L
-        bcc @skip
-        inc r0H
-        bne @skip
-@draw:  lda #<COLNAME_X
+        .assert >(T_COLOUR_BLACK + 15) = >T_COLOUR_BLACK, error, "pptr.s: the colours' numbers cross a page"
+        lda #<COLNAME_X
         sta r11L
         lda #>COLNAME_X
         sta r11H
@@ -273,23 +261,17 @@ Rows:   .byte 1
         .byte Y0
         .word 0, SSystem, KPointer      ; (no label: the options say it)
         .byte POINTERS_N, 0
-        .word X0, T0, V0
-        .word X0 + STEP, T1, V1
-        .word X0 + 2 * STEP, T2, V2
-        .word X0 + 3 * STEP, T3, V3
+        .word X0, TX_BASE + T_PTR_CLASSIC, V0
+        .word X0 + STEP, TX_BASE + T_PTR_LARGE, V1
+        .word X0 + 2 * STEP, TX_BASE + T_PTR_HAND, V2
+        .word X0 + 3 * STEP, TX_BASE + T_PTR_CROSS, V3
 
 SSystem:        .byte "system", 0
 KPointer:       .byte "pointer", 0
-T0:             .byte "classic", 0
-T1:             .byte "large", 0
-T2:             .byte "hand", 0
-T3:             .byte "cross", 0
 V0:             .byte "0", 0
 V1:             .byte "1", 0
 V2:             .byte "2", 0
 V3:             .byte "3", 0
-Note:           .byte "In use at once, and at every start.", 0
-LColour:        .byte "Colour", 0
 KColour:        .byte "pointercolour", 0
 TMinus:         .byte "-", 0
 TPlus:          .byte "+", 0

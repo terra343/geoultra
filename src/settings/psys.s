@@ -12,8 +12,9 @@
         .include "geos.inc"
         .include "engine.inc"
         .include "settings.inc"
+        .include "texts.inc"
 
-        .import ChoiceDraw, ChoicePress, ButtonDraw, OnButton
+        .import ChoiceDraw, ChoicePress, ButtonDraw, Phrase, Arg, Notes, phraseBuf, OnButton
         .import IniFind, IniSet, IniDel, iniSkip, sel, dirty, NoRoom
         .import FileEngine, Dialog, Plain, Write, IniPaths, IniSave, iniBase, iniLen
         .import UseSettings
@@ -37,9 +38,9 @@ Ov_SysDraw:
         ldx #>Plus
         jsr ButtonDraw
         jsr StepDraw
-        lda #<SlowLabel         ; the slow list's label
+        lda #<(TX_BASE + T_SPG_SLOW)         ; the slow list's label
         sta r0L
-        lda #>SlowLabel
+        lda #>(TX_BASE + T_SPG_SLOW)
         sta r0H
         lda #<LABEL_X
         sta r11L
@@ -204,42 +205,32 @@ StepDraw:
         lda #>(PLUS_X - 2)
         sta r4H
         jsr Rectangle
-        ldx #0                  ; the text in lineBuf
-        ldy #0
-@w:     lda StepWord,y
-        beq :+
-        sta lineBuf,x
-        inx
-        iny
-        bne @w
-:       lda step
-        jsr Digits
-        lda #':'
-        sta lineBuf,x
-        inx
-        lda #' '
-        sta lineBuf,x
-        inx
+        lda step                ; "step %1: %2/%3 MHz": the numbers' digits
+        ldx #0
+        jsr Number
         ldy step
         lda MhzU64,y
-        jsr Digits
-        lda #'/'
-        sta lineBuf,x
-        inx
+        ldx #3
+        jsr Number
         ldy step
         lda MhzE2,y
-        jsr Digits
-        ldy #0
-@m:     lda MhzWord,y
-        sta lineBuf,x
-        beq :+
-        inx
-        iny
-        bne @m
-:       lda #<lineBuf
-        sta r0L
-        lda #>lineBuf
-        sta r0H
+        ldx #6
+        jsr Number
+        ldx #0
+        lda #<lineBuf
+        ldy #>lineBuf
+        jsr Arg
+        ldx #2
+        lda #<(lineBuf + 3)
+        ldy #>(lineBuf + 3)
+        jsr Arg
+        ldx #4
+        lda #<(lineBuf + 6)
+        ldy #>(lineBuf + 6)
+        jsr Arg
+        lda #<T_SPG_STEP_IS
+        ldx #>T_SPG_STEP_IS
+        jsr Phrase
         lda #<STEP_X
         sta r11L
         lda #>STEP_X
@@ -252,14 +243,18 @@ StepDraw:
 StepText:
         lda step
         ldx #0
-        jsr Digits
-        lda #0
-        sta lineBuf,x
+        jsr Number
         ldx #2
 @copy:  lda lineBuf,x
         sta stepText,x
         dex
         bpl @copy
+        rts
+
+; Number: A (0-99) as digits and a zero in lineBuf from X on.
+Number: jsr Digits
+        lda #0
+        sta lineBuf,x
         rts
 
 ; Digits: A (0-99) as one or two digits into lineBuf from X on; X past
@@ -450,7 +445,15 @@ Pick:   ldx curDrive            ; a drive A-D that is there
         lda curDrive            ; "Drive X" in the dialog
         clc
         adc #'A' - 8
-        sta DriveText + 6
+        sta lineBuf
+        ldx #0
+        stx lineBuf + 1
+        lda #<lineBuf
+        ldy #>lineBuf
+        jsr Arg
+        lda #<T_SPG_PICK_DRIVE
+        ldx #>T_SPG_PICK_DRIVE
+        jsr Phrase              ; (in phraseBuf)
         lda #0
         sta nameBuf
         lda #<nameBuf
@@ -767,37 +770,37 @@ KSerial:        .byte "serial=", 0
 KVersion:       .byte "version=", 0
 OldName:        .byte "SETTINGS.OLD", 0
 TmpName:        .byte "SETTINGS.TMP", 0
-TDefaults:      .byte "defaults", 0
 
 AskDlg: .byte DEF_DB_POS | 1
         .byte DBTXTSTR, TXT_LN_X, TXT_LN_1_Y + 6
-        .word Ask1
+        .word TX_BASE + T_SPG_DEF_ASK
         .byte DBTXTSTR, TXT_LN_X, TXT_LN_2_Y + 6
-        .word Ask2
+        .word TX_BASE + T_SPG_DEF_KEPT
         .byte DBTXTSTR, TXT_LN_X, TXT_LN_3_Y + 6
-        .word Ask3
+        .word TX_BASE + T_SPG_DEF_OLD
         .byte YES, 1, DBI_Y_2
         .byte NO, DBI_X_2, DBI_Y_2
         .byte 0
-Ask1:   .byte BOLDON, "Back to the defaults?", PLAINTEXT, 0
-Ask2:   .byte "Serials and favourites stay;", 0
-Ask3:   .byte "the old file: SETTINGS.OLD.", 0
 DoneDlg:
         .byte DEF_DB_POS | 1
-        .byte DBTXTSTR, TXT_LN_X, TXT_LN_1_Y + 6
-        .word Done1
-        .byte DBTXTSTR, TXT_LN_X, TXT_LN_2_Y + 6
-        .word Done2
+        .byte DB_USR_ROUT
+        .word DoneText
         .byte OK, DBI_X_2, DBI_Y_2
         .byte 0
-Done1:  .byte "Back to the defaults: start", 0
-Done2:  .byte "GeoUltra again to use all.", 0
+DoneText:
+        lda #<DoneNotes
+        ldx #>DoneNotes
+        jmp Notes
+DoneNotes:                      ; (Notes: x, baseline, pitch, gap; width)
+        .byte DEF_DB_LEFT + TXT_LN_X, DEF_DB_TOP + TXT_LN_1_Y + 6, 16, 0
+        .byte 150
+        .word T_SPG_DEF_DONE
+        .byte 0
 OldDlg: .byte DEF_DB_POS | 1
         .byte DBTXTSTR, TXT_LN_X, TXT_LN_1_Y + 6
-        .word Old1
+        .word TX_BASE + T_SPG_DEF_NO_OLD
         .byte OK, DBI_X_2, DBI_Y_2
         .byte 0
-Old1:   .byte "Not done: no SETTINGS.OLD.", 0
 
 LABEL_X         = PAGE_LEFT + 2
 ROW_Y           = PAGE_TOP + 20 ; the turbo row's baseline
@@ -815,19 +818,19 @@ BTN_X           = LIST_X + LIST_W + 8
 Rows:   .byte 2                 ; (the programs' characters: the
                                 ; Compatibility page since 2026-12-10)
         .byte ROW_Y                             ; turbo
-        .word LTurbo, SSystem, KTurbo
+        .word TX_BASE + T_SPG_TURBO, SSystem, KTurbo
         .byte 3, 0
-        .word 150, TFull, 0
-        .word 216, TOff, VOff
-        .word 250, TStep, stepText
+        .word 150, TX_BASE + T_SPG_FULL, 0
+        .word 216, TX_BASE + T_SPG_OFF, VOff
+        .word 250, TX_BASE + T_SPG_STEP, stepText
         .byte HIB_Y                             ; hibernation
-        .word LHib, SSystem, KHib
+        .word TX_BASE + T_SPG_HIBERNATE, SSystem, KHib
         .byte 5, 2
-        .word 142, THOff, V0
-        .word 172, T15, V15
-        .word 205, T30, V30
-        .word 238, T60, V60
-        .word 277, T300, V300
+        .word 142, TX_BASE + T_SPG_OFF, V0
+        .word 172, TX_BASE + T_SPG_15S, V15
+        .word 205, TX_BASE + T_SPG_30S, V30
+        .word 238, TX_BASE + T_SPG_1MIN, V60
+        .word 277, TX_BASE + T_SPG_5MIN, V300
 
 Minus:  .word MINUS_X
         .byte STEP_Y - 9, 14
@@ -837,14 +840,14 @@ Plus:   .word PLUS_X
         .word TPlus
 Add:    .word BTN_X
         .byte LIST_TOP, 50
-        .word TAdd
+        .word TX_BASE + T_SPG_ADD
 Remove: .word BTN_X
         .byte LIST_TOP + 16, 50
-        .word TRemove
+        .word TX_BASE + T_SPG_REMOVE
 Defaults:
         .word BTN_X
         .byte LIST_TOP + 48, 50
-        .word TDefaults
+        .word TX_BASE + T_SPG_DEFAULTS
 
 PickDlg:
         .byte DEF_DB_POS | 1
@@ -853,27 +856,16 @@ PickDlg:
         .byte DISK, 17, 21
         .byte CANCEL, 17, 38
         .byte DBTXTSTR, 136, 79
-        .word PickText
+        .word TX_BASE + T_SPG_SLOW
         .byte DBTXTSTR, 136, 89
-        .word DriveText
+        .word phraseBuf
         .byte 0
 
 SSystem:        .byte "system", 0
 KTurbo:         .byte "turbo", 0
 KSlow:          .byte "slow", 0
 KHib:           .byte "hibernate", 0
-LTurbo:         .byte "Turbo", 0
-LHib:           .byte "Hibernate", 0
-SlowLabel:      .byte "At 1 MHz", 0
-TFull:          .byte "full speed", 0
-TOff:           .byte "off", 0
-TStep:          .byte "step", 0
 VOff:           .byte "off", 0
-THOff:          .byte "off", 0
-T15:            .byte "15 s", 0
-T30:            .byte "30 s", 0
-T60:            .byte "1 min", 0
-T300:           .byte "5 min", 0
 V0:             .byte "0", 0
 V15:            .byte "15", 0
 V30:            .byte "30", 0
@@ -881,12 +873,6 @@ V60:            .byte "60", 0
 V300:           .byte "300", 0
 TMinus:         .byte "-", 0
 TPlus:          .byte "+", 0
-TAdd:           .byte "add...", 0
-TRemove:        .byte "remove", 0
-StepWord:       .byte "step ", 0
-MhzWord:        .byte " MHz", 0
-PickText:       .byte "At 1 MHz", 0
-DriveText:      .byte "Drive A", 0
 MhzU64:         .byte 1, 2, 3, 4, 5, 6, 8, 10, 12, 14, 16, 20, 24, 32, 40, 48
 MhzE2:          .byte 1, 2, 3, 4, 6, 8, 10, 12, 14, 16, 20, 24, 32, 40, 48, 64
 

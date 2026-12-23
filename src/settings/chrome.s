@@ -11,6 +11,7 @@
         .include "geos.inc"
         .include "engine.inc"
         .include "settings.inc"
+        .include "texts.inc"
         .include "hw.inc"
 
         .import FileEngine, IniFind, IniPaths, IniLoad, IniEmpty, iniLen
@@ -45,8 +46,8 @@ T_LINE          = 2             ; none
 S_BAR           = 1             ; selection's: invert, bar, frame
 S_FRAME         = 2
 TITLE_LEFT      = 8             ; line, none: the title's x
-BOLD_EXTRA      = 8             ; the title's width in bold over plain (a
-                                ; pixel per character)
+TITLE_GAP       = 6             ; stripes: the gap left of the title, where
+                                ; there is room for one
 DB_CARD_L       = 8             ; DEF_DB_POS: x 64-255, y 32-127, and its
 DB_CARD_R       = 32            ; shadow (8 more): its cards
 DB_ROW_T        = 4
@@ -713,13 +714,11 @@ TitleBar:
         lda #0
         sta r11H
         jmp TitleText
-@mid:   lda #<TitleW            ; its width (bold: a pixel more a
-        sta r0L                 ; character)
-        lda #>TitleW
+@mid:   lda #<(TX_BASE + T_SET_TITLE) ; its width (in bold)
+        sta r0L
+        lda #>(TX_BASE + T_SET_TITLE)
         sta r0H
         jsr TextWidth
-        clc
-        adc #BOLD_EXTRA
         sta cTmp
         lda cStyle + C_TITLE
         bne @solid
@@ -741,8 +740,11 @@ TitleBar:
         jsr TitleX
         lda r11L
         sec
-        sbc #6
-        sta r3L
+        sbc #TITLE_GAP
+        beq :+                  ; (a wide title: up to the frame)
+        bcs :++
+:       lda #1
+:       sta r3L
         lda #0
         sta r3H
         sta r4H
@@ -750,7 +752,10 @@ TitleBar:
         clc
         adc cTmp
         adc #4
-        sta r4L
+        cmp #SIDE_LINE - 1
+        bcc :+
+        lda #SIDE_LINE - 1
+:       sta r4L
         jsr Rectangle
         jsr TitleX
         jmp TitleText
@@ -795,9 +800,9 @@ TitleX: lda cTmp
 
 ; TitleText: the title in bold at r11, baseline TITLE_Y.
 TitleText:
-        lda #<Title
+        lda #<(TX_BASE + T_SET_TITLE)
         sta r0L
-        lda #>Title
+        lda #>(TX_BASE + T_SET_TITLE)
         sta r0H
         lda #TITLE_Y
         sta r1H
@@ -929,10 +934,6 @@ IniExt:         .byte "ini"
                 .byte 0
 OnText:         .byte " on ", 0
 ChromeLine:     .byte 0, 1, 2, 3, 5, 9 ; (C_* order: their lines)
-Title:          .byte BOLDON
-TitleW:         .byte "Settings", PLAINTEXT, 0   ; (over the group list: the
-                                ; open group's tabs take the bar's right part,
-                                ; settings.s DrawTabs; the user, 2026-12-10)
 
         .segment "BSS"
 

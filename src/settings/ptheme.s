@@ -8,20 +8,22 @@
 ; core's second text (UseTheme); a change rewrites its line in the
 ; file's own words ("clock, dark grey on light grey"); OK and Save write
 ; it as THEMES/<name>.ini (settings.s Write). Without an Ultimate (VICE)
-; there are no theme files: the page edits an empty text. Own design
-; and code.
+; there are no theme files: the page edits an empty text. What is
+; shown comes from the language's texts (docs/design/LOCALISATION.md), what
+; is written from themedef.inc's words and names: two lists in one order,
+; never one for both. Own design and code.
 
         .include "geos.inc"
         .include "engine.inc"
         .include "settings.inc"
+        .include "texts.inc"
 
-        .import ButtonDraw, OnButton, TextWidth, FileEngine
+        .import ButtonDraw, OnButton, TextWidth, Phrase, Arg, FileEngine
         .import IniFind, IniSet, NoRoom, dirty, Write
         .import UseSettings, UseTheme, themeDirty, themeLoaded, themeNo
         .import themeCount, themePart, themeNames
         .import noFile
-        .import KeyLo, KeyHi, LColKind, ColourNames
-        .importzp KIND_PALETTE
+        .import LColKind, ColourNames
         .importzp LINES_N, CK_NONE, CK_PAIR, CK_INK, CK_PAPER, LINE_ITYPES, ITYPES_N, LINE_BYTYPE
         .import PalKey, IniDel
         .export Ov_ThemeDraw, Ov_ThemePress, Ov_ThemeAsk, row, SWATCH_X
@@ -29,7 +31,7 @@
         .import FirstLoad, AddName, NameAt, LoadTheme
         .import ReadLine, LineKey, HasWords, NextWord, Colour
         .import STheme, OnText, SDesktop, KTheme, ThemePaths, tmp, idx, line, style, ink, paper, name, val, pbuf
-        .import cColour, InUse, DeleteTheme, buf, iType
+        .import cColour, InUse, DeleteTheme, iType
         .importzp vp
 
         .segment "ZEROPAGE"
@@ -173,28 +175,9 @@ Ov_ThemeAsk:
         beq @end
         jsr InUse
         bcc @end                ; (it is the one in use)
-        ldx #0
-@txt:   lda UseAsk,x
-        beq :+
-        sta buf,x
-        inx
-        bne @txt
-:       jsr NameAt
-        ldy #0
-@nm:    lda (vp),y
-        beq :+
-        sta buf,x
-        inx
-        iny
-        bne @nm
-:       lda #PLAINTEXT
-        sta buf,x
-        lda #0
-        sta buf + 1,x
-        lda #<buf
-        sta askText
-        lda #>buf
-        sta askText+1
+        lda #<T_THM_USE_ASK     ; "Use the theme <name>"
+        ldx #>T_THM_USE_ASK
+        jsr AskName
         lda #<UseDlg
         ldx #>UseDlg
         jsr Ask2
@@ -202,6 +185,24 @@ Ov_ThemeAsk:
         bne @end
         jmp UseIt
 @end:   rts
+
+; AskName: askText = the question A/X with the theme's name in it.
+AskName:
+        pha
+        txa
+        pha
+        jsr NameAt
+        lda vp
+        ldy vp+1
+        ldx #0
+        jsr Arg
+        pla
+        tax
+        pla
+        jsr Phrase
+        sta askText
+        stx askText+1
+        rts
 
 ; Clear: the text's place at baseline A from x X to NEXT_X - 2 (a
 ; name's room, before its [+]); ClearRow: to the frame round the screen.
@@ -333,30 +334,9 @@ DeleteIt:
         jsr Ask2
         jmp @back
 @no:    rts
-@ask:   ldx #0                  ; "Delete the theme <name>?"
-@txt:   lda DelText,x
-        beq :+
-        sta buf,x
-        inx
-        bne @txt
-:       jsr NameAt
-        ldy #0
-@nm:    lda (vp),y
-        beq :+
-        sta buf,x
-        inx
-        iny
-        bne @nm
-:       lda #'?'
-        sta buf,x
-        lda #PLAINTEXT
-        sta buf + 1,x
-        lda #0
-        sta buf + 2,x
-        lda #<buf
-        sta askText
-        lda #>buf
-        sta askText+1
+@ask:   lda #<T_THM_DEL_ASK     ; "Delete the theme <name>?"
+        ldx #>T_THM_DEL_ASK
+        jsr AskName
         lda #<DelDlg
         ldx #>DelDlg
         jsr Ask2
@@ -398,9 +378,9 @@ Copy:   lda themeCount
         bcs @full
         lda #0
         sta name
-        lda #<CopyAsk
+        lda #<(TX_BASE + T_THM_NEW_NAME)
         sta askText
-        lda #>CopyAsk
+        lda #>(TX_BASE + T_THM_NEW_NAME)
         sta askText+1
         lda #<name
         sta r5L
@@ -445,21 +425,14 @@ PartDraw:
         lda #PART_Y
         ldx #NAME_X
         jsr Clear
-        ldx themePart
-        cpx #PALETTE            ; (its name is after all the lines' keys)
-        bne :+
-        ldx #KIND_PALETTE
-:       lda KeyLo,x
+        lda #<(TX_BASE + T_THM_PART) ; its name: the numbers from there on
+        clc                     ; in the parts' order
+        adc themePart
         sta r0L
-        lda KeyHi,x
+        lda #>(TX_BASE + T_THM_PART)
         sta r0H
-        cpx #ITYPE_PART         ; (the icon colours by type: one part)
-        bne :+
-        lda #<TByType
-        sta r0L
-        lda #>TByType
-        sta r0H
-:       lda #NAME_X
+        .assert >(T_THM_PART + PARTS - 1) = >T_THM_PART, error, "ptheme.s: the parts' numbers cross a page"
+        lda #NAME_X
         sta r11L
         lda #0
         sta r11H
@@ -500,8 +473,11 @@ Labels: ldx #2
         sta r2H
         lda #LABEL_X
         sta r3L
-        lda #STYLE_X - 2
-        sta r4L
+        lda #STYLE_X - 2        ; (the style row's boxes from there; the
+        cpx #0                  ; colours' rows: to the swatches)
+        beq :+
+        lda #SWATCH_X - 2
+:       sta r4L
         lda #0
         sta r3H
         sta r4H
@@ -598,11 +574,13 @@ TypeDraw:
         lda #<BTypeUp
         ldx #>BTypeUp
         jsr ButtonDraw
-        ldx iType
-        lda TypeLo,x
+        lda #<(TX_BASE + T_THM_TYPES) ; the type's name (the numbers in the
+        clc                     ; lines' order)
+        adc iType
         sta r0L
-        lda TypeHi,x
+        lda #>(TX_BASE + T_THM_TYPES)
         sta r0H
+        .assert >(T_THM_TYPES + ITYPES_N - 1) = >T_THM_TYPES, error, "ptheme.s: the types' numbers cross a page"
         lda #<TYPE_NAME_X
         sta r11L
         lda #>TYPE_NAME_X
@@ -802,10 +780,7 @@ StyleDraw:
         sta styleXHi,x
         stx idx
         jsr StyleBox
-        lda vp                  ; its word after the box
-        sta r0L
-        lda vp+1
-        sta r0H
+        jsr StyleText           ; its word after the box
         lda posL
         clc
         adc #BOX_TEXT
@@ -816,10 +791,7 @@ StyleDraw:
         lda #STYLE_Y
         sta r1H
         jsr PutString
-        lda vp                  ; the next box: after its word and a gap
-        sta r0L
-        lda vp+1
-        sta r0H
+        jsr StyleText           ; the next box: after its word and a gap
         jsr TextWidth
         clc
         adc #BOX_TEXT + STYLE_GAP
@@ -831,6 +803,19 @@ StyleDraw:
         inc styleN
         jmp @word
 @end:   rts
+
+; StyleText: r0 = the text of the line's style idx (StyleNo: the first
+; one's number; "9" and "8" of the rows are texts too).
+StyleText:
+        ldx line
+        lda StyleNo,x
+        clc
+        adc idx
+        sta r0L
+        lda #>(TX_BASE + T_THM_STYLES)
+        adc #0
+        sta r0H
+        rts
 
 ; StyleBox: style box idx framed, filled when it is the style.
 StyleBox:
@@ -1637,11 +1622,15 @@ DEL_Y           = (PREV_ROW + 5) * 8 - 6 ; the delete button's top (its row
 AREAS           = 9
 PREV_WORDS      = 6
 
-LabelLo:        .byte <LTheme, <LPart
-LabelHi:        .byte >LTheme, >LPart
+LabelLo:        .byte <(TX_BASE + T_THM_THEME), <(TX_BASE + T_THM_PART_L)
+LabelHi:        .byte >(TX_BASE + T_THM_THEME), >(TX_BASE + T_THM_PART_L)
 LabelY:         .byte THEME_Y, PART_Y
-LowLo:          .byte <LStyle, <LInk, <LPaper, <LRgb, 0, <LColour, <LType
-LowHi:          .byte >LStyle, >LInk, >LPaper, >LRgb, 0, >LColour, >LType
+LowLo:          .byte <(TX_BASE + T_THM_STYLE), <(TX_BASE + T_THM_INK), <(TX_BASE + T_THM_PAPER)
+                .byte <(TX_BASE + T_THM_RGB), 0, <(TX_BASE + T_THM_COLOUR)
+                .byte <(TX_BASE + T_THM_TYPE)
+LowHi:          .byte >(TX_BASE + T_THM_STYLE), >(TX_BASE + T_THM_INK), >(TX_BASE + T_THM_PAPER)
+                .byte >(TX_BASE + T_THM_RGB), 0, >(TX_BASE + T_THM_COLOUR)
+                .byte >(TX_BASE + T_THM_TYPE)
 LowY:           .byte STYLE_Y, INK_ROW * 8 + 7, PAPER_ROW * 8 + 7
 BtnLo:          .byte <BThemeDn, <BThemeUp, <BUse, <BCopy, <BPartDn, <BPartUp, <BPal, <BDel
 BtnHi:          .byte >BThemeDn, >BThemeUp, >BUse, >BCopy, >BPartDn, >BPartUp, >BPal, >BDel
@@ -1656,10 +1645,10 @@ BThemeUp:       .word PLUS_X
                 .word TPlus
 BUse:           .word USE_X
                 .byte THEME_Y - 9, 28
-                .word TUse
+                .word TX_BASE + T_THM_USE
 BCopy:          .word COPY_X
                 .byte THEME_Y - 9, 32
-                .word TCopy
+                .word TX_BASE + T_THM_COPY
 BPartDn:        .word MINUS_X
                 .byte PART_Y - 9, 14
                 .word TMinus
@@ -1668,12 +1657,10 @@ BPartUp:        .word PLUS_X
                 .word TPlus
 BPal:           .word USE_X             ; (the user, 2026-11-13: the palette
                 .byte PART_Y - 9, 64    ; was hard to find)
-                .word TPalette
+                .word TX_BASE + T_THM_PALETTE
 BDel:           .word LABEL_X               ; (the user, 2026-11-13: delete on
                 .byte DEL_Y, 36             ; the Theme page; left of the preview,
-                .word TDelete               ; the Theme row is full)
-TPalette:       .byte "palette", 0
-TDelete:        .byte "delete", 0
+                .word TX_BASE + T_THM_DELETE               ; the Theme row is full)
 
 ; The preview's areas: the line whose colours they take (themedef.inc's
 ; order: 0 border, 1 desk, 2 menubar, 3 sidebar, 4 headings, 9
@@ -1684,8 +1671,10 @@ AreaRow:        .byte 15, 15, 15, 16, 17, 17, 17, 18, 20
 AreaRows:       .byte 6, 6, 1, 1, 3, 1, 3, 1, 1
 AreaCard:       .byte 0, 19, 1, 1, 1, 1, 6, 7, 1
 AreaCards:      .byte 1, 1, 18, 18, 5, 5, 13, 9, 18
-PrevLo:         .byte <WMenu, <WSide, <WFile1, <WSel, <WFile2, <WStatus
-PrevHi:         .byte >WMenu, >WSide, >WFile1, >WSel, >WFile2, >WStatus
+PrevLo:         .byte <(TX_BASE + T_THM_PREV_MENU), <(TX_BASE + T_THM_PREV_DRIVES), <(TX_BASE + T_THM_PREV_LETTER)
+                .byte <(TX_BASE + T_THM_PREV_PICTURE), <(TX_BASE + T_THM_PREV_NOTES), <(TX_BASE + T_THM_PREV_STATUS)
+PrevHi:         .byte >(TX_BASE + T_THM_PREV_MENU), >(TX_BASE + T_THM_PREV_DRIVES), >(TX_BASE + T_THM_PREV_LETTER)
+                .byte >(TX_BASE + T_THM_PREV_PICTURE), >(TX_BASE + T_THM_PREV_NOTES), >(TX_BASE + T_THM_PREV_STATUS)
 PrevX:          .byte (PREV_CARD + 1) * 8 + 2, (PREV_CARD + 1) * 8 + 2, (PREV_CARD + 6) * 8 + 2
                 .byte (PREV_CARD + 7) * 8 + 2, (PREV_CARD + 6) * 8 + 2, (PREV_CARD + 1) * 8 + 2
 PrevY:          .byte 15 * 8 + 7, 17 * 8 + 7, 17 * 8 + 7, 18 * 8 + 7, 19 * 8 + 7, 20 * 8 + 7
@@ -1719,11 +1708,10 @@ BBp:    .word STYLE_X + 2 * RGB_W + 38
         .word TPlus
 BDef:   .word STYLE_X + 3 * RGB_W + 4
         .byte STYLE_Y - 9, 28
-        .word TDefault
+        .word TX_BASE + T_THM_NONE
 TR:             .byte "R", 0
 TG:             .byte "G", 0
 TB:             .byte "B", 0
-TDefault:       .byte "none", 0
 
 ; The Ultimate 64's default palette (read with GET_PALETTE from a
 ; U64-II, firmware 3.15a, 2026-11-13): for a theme without its own
@@ -1740,27 +1728,27 @@ Contrast:       .byte 1, 0, 1, 0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 0, 0, 0
 DelDlg:         .byte DEF_DB_POS | 1
                 .byte DBVARSTR, TXT_LN_X, TXT_LN_1_Y + 6, askText
                 .byte DBTXTSTR, TXT_LN_X, TXT_LN_2_Y + 6
-                .word DelText2
+                .word TX_BASE + T_THM_DEL_ASK2
                 .byte YES, 1, DBI_Y_2
                 .byte NO, DBI_X_2, DBI_Y_2
                 .byte 0
 UseDlg:         .byte DEF_DB_POS | 1
                 .byte DBVARSTR, TXT_LN_X, TXT_LN_1_Y + 6, askText
                 .byte DBTXTSTR, TXT_LN_X, TXT_LN_2_Y + 6
-                .word UseText2
+                .word TX_BASE + T_THM_USE_ASK2
                 .byte YES, 1, DBI_Y_2
                 .byte NO, DBI_X_2, DBI_Y_2
                 .byte 0
 UsedDlg:        .byte DEF_DB_POS | 1
                 .byte DBTXTSTR, TXT_LN_X, TXT_LN_1_Y + 6
-                .word UsedText
+                .word TX_BASE + T_THM_IN_USE
                 .byte DBTXTSTR, TXT_LN_X, TXT_LN_2_Y + 6
-                .word UsedText2
+                .word TX_BASE + T_THM_IN_USE2
                 .byte OK, 1, DBI_Y_2
                 .byte 0
 SaveDlg:        .byte DEF_DB_POS | 1
                 .byte DBTXTSTR, TXT_LN_X, TXT_LN_1_Y + 6
-                .word SaveText
+                .word TX_BASE + T_THM_SAVE_ASK
                 .byte YES, 1, DBI_Y_2
                 .byte NO, DBI_X_2, DBI_Y_2
                 .byte 0
@@ -1771,24 +1759,18 @@ NameDlg:        .byte DEF_DB_POS | 1
                 .byte CANCEL, DBI_X_2, DBI_Y_2
                 .byte 0
 
+; Per theme line the first of its styles' texts (numbers from
+; T_THM_STYLES on, each line's in the order of its words in themedef.inc:
+; lines without styles: never read).
+StyleNo:        .byte 0, 0, <(TX_BASE + T_THM_STYLES), <(TX_BASE + T_THM_S_WIDE)
+                .byte <(TX_BASE + T_THM_S_INVERTED), <(TX_BASE + T_THM_S_STRIPES)
+                .byte <(TX_BASE + T_THM_S_9), <(TX_BASE + T_THM_S_NAME)
+                .byte <(TX_BASE + T_THM_S_ON), <(TX_BASE + T_THM_S_INVERT)
+                .byte <(TX_BASE + T_THM_S_DOTTED), <(TX_BASE + T_THM_S_ARROWS)
+                .byte <(TX_BASE + T_THM_S_ON), 0, 0, <(TX_BASE + T_THM_S_ON)
+        .assert * - StyleNo = LINE_BYTYPE + 1, error, "StyleNo: a line's styles each"
+        .assert >(T_THM_STYLES + 31) = >T_THM_STYLES, error, "ptheme.s: the styles' numbers cross a page"
 KName:          .byte "name", 0
-LTheme:         .byte "Theme", 0
-LPart:          .byte "Part", 0
-LStyle:         .byte "Style", 0
-LInk:           .byte "Ink", 0
-LPaper:         .byte "Paper", 0
-LRgb:           .byte "RGB", 0
-LColour:        .byte "Colour", 0
-LType:          .byte "Type", 0
-TByType:        .byte "icons by type", 0
-TypeLo:         .byte <TyApps, <TyDocs, <TyDas, <TySys, <TyFolders, <TyUlt
-TypeHi:         .byte >TyApps, >TyDocs, >TyDas, >TySys, >TyFolders, >TyUlt
-TyApps:         .byte "applications", 0
-TyDocs:         .byte "documents", 0
-TyDas:          .byte "desk accessories", 0
-TySys:          .byte "system files", 0
-TyFolders:      .byte "folders, drives", 0
-TyUlt:          .byte "Ultimate files", 0
 BTypeDn:        .word STYLE_X
                 .byte TYPE_Y - 9, 14
                 .word TMinus
@@ -1797,26 +1779,9 @@ BTypeUp:        .word PLUS_X
                 .word TPlus
 BNone:          .word NONE_X
                 .byte INK_ROW * 8 - 2, 28
-                .word TNone
-TNone:          .byte "none", 0
+                .word TX_BASE + T_THM_NONE
 TMinus:         .byte "-", 0
 TPlus:          .byte "+", 0
-TUse:           .byte "use", 0
-TCopy:          .byte "copy", 0
-SaveText:       .byte BOLDON, "Save this theme first?", PLAINTEXT, 0
-DelText:        .byte BOLDON, "Delete the theme ", 0
-UseAsk:         .byte BOLDON, "Use the theme ", 0
-UseText2:       .byte "for the desktop?", 0
-DelText2:       .byte "Its file goes at once.", 0
-UsedText:       .byte BOLDON, "This theme is in use.", PLAINTEXT, 0
-UsedText2:      .byte "Use another one first.", 0
-CopyAsk:        .byte BOLDON, "The new theme's name:", PLAINTEXT, 0
-WMenu:          .byte "geos  file  view", 0
-WSide:          .byte "Drives", 0
-WFile1:         .byte "letter", 0
-WSel:           .byte "picture", 0
-WFile2:         .byte "notes", 0
-WStatus:        .byte "3 entries", 0
 
 ; Scratch (overlay data: fetched anew with the overlay)
 at:             .byte 0

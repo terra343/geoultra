@@ -18,7 +18,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools", "dev"))
 from gushvice import Gush, KEY_STUB  # noqa: E402
 import mktexts  # noqa: E402
 
-BUF, REGS, ENGLISH, GERMAN = 0x7F42, 0x7F80, 9, 10
+BUF, REGS, ENGLISH, GERMAN = 0x7F42, 0x7FC0, 9, 10
 GU_TEXT, GU_LANG = 0xC0EB, 0xC0ED
 
 
@@ -45,9 +45,9 @@ def main():
         time.sleep(t)
         v.ping()
 
-    def text(num, size=48):
+    def text(num, size=mktexts.DRAWN):               # (the longest a text may be)
         """GetText: the text, and whether r0-r3L came back."""
-        v.mem_set(BUF, b"\xEE" * 50)
+        v.mem_set(BUF, b"\xEE" * 66)
         code = [0xA2, 6, 0xBD, REGS & 0xFF, REGS >> 8, 0x95, 2, 0xCA, 0x10, 0xF8,      # r0-r3L
                 0xA9, num & 0xFF, 0xA2, num >> 8, 0x20, 0, 0,
                 0xA2, 6, 0xB5, 2, 0x9D, (REGS + 8) & 0xFF, REGS >> 8, 0xCA, 0x10, 0xF8, 0x60]
@@ -56,7 +56,7 @@ def main():
         regs = bytes([BUF & 0xFF, BUF >> 8, 0x12, 0x34, size, 0x56, 0x78])
         v.mem_set(REGS, regs)
         call(code + [0x6C, GU_TEXT & 0xFF, GU_TEXT >> 8], 0.3)
-        data = bytes(v.mem_get(BUF, BUF + 49))
+        data = bytes(v.mem_get(BUF, BUF + 65))
         return data[:data.index(0)] if 0 in data else data, bytes(v.mem_get(REGS + 8, REGS + 14)) == regs
 
     def error(code, name):

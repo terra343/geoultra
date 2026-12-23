@@ -18,9 +18,11 @@
         .include "geos.inc"
         .include "engine.inc"
         .include "settings.inc"
+        .include "texts.inc"
 
         .import ButtonDraw, OnButton, IniFind, IniSet, IniDel, dirty, NoRoom
         .import FileEngine, UseSettings
+        .import Phrase, Arg, Notes, TextWidth
         .importzp vp
         .export Ov_ReuDraw, Ov_ReuPress, Ov_TasksDraw, Ov_TasksPress
 
@@ -52,7 +54,7 @@ V_SIZE          = 2
 V_MAX           = 3
 V_SPOOL         = 4
 V_N             = 5
-DRV_MB          = 7             ; (the MB digit's place in drvText)
+guDecimal       = $C0EF         ; the info block: the sign in 7.3 (gettext.s)
 
         .segment "OV6"
 
@@ -62,27 +64,67 @@ Ov_ReuDraw:
         jsr Map
         jsr Grid
         jsr Legend
+        jsr Place
         lda #<ReuBtns
         ldx #>ReuBtns
         ldy #REU_BTNS
         jsr Buttons
-        lda #<LArea
-        ldx #>LArea
+        lda #<(TX_BASE + T_REU_AREA)
+        ldx #>(TX_BASE + T_REU_AREA)
         ldy #STEP_Y
         jsr AtLabel
-        lda #<LQueue
-        ldx #>LQueue
+        lda #<(TX_BASE + T_REU_QUEUE)
+        ldx #>(TX_BASE + T_REU_QUEUE)
         ldy #STEP2_Y
         jsr AtLabel
-        lda #<LLeast
-        ldx #>LLeast
+        lda #<(TX_BASE + T_REU_NEVER_LENT)
+        ldx #>(TX_BASE + T_REU_NEVER_LENT)
         ldy #STEP2_Y
         jsr AtRight
         jmp ReuValues
 
+; Place: dx = how far the steppers and what is right of them move for their
+; labels (0 when these fit before them), labelX = the labels' x (then at
+; the page's edge); the buttons' records with it (fetched anew with the
+; overlay: always from their first places). Destroys A, X, Y, r0.
+Place:  lda #<(TX_BASE + T_REU_AREA)
+        ldx #>(TX_BASE + T_REU_AREA)
+        jsr @width
+        sta tmp
+        lda #<(TX_BASE + T_REU_QUEUE)
+        ldx #>(TX_BASE + T_REU_QUEUE)
+        jsr @width
+        cmp tmp                 ; the wider one
+        bcs :+
+        lda tmp
+:       cmp #MINUS_X - LABEL_X - 2
+        bcc @end                ; (they fit)
+        ldx #LABEL_LEFT
+        stx labelX
+        clc
+        adc #<(LABEL_LEFT + 3 - MINUS_X)
+        bpl :+
+        lda #0
+:       sta dx
+        clc
+        adc #<MINUS_X
+        sta BAreaDn
+        sta BSpoolDn
+        lda dx
+        clc
+        adc #<PLUS_X
+        sta BAreaUp
+        sta BSpoolUp
+@end:   rts
+@width: sta r0L
+        stx r0H
+        jmp TextWidth
+        .assert MINUS_X < 256 && PLUS_X + 30 < 256, error, "preu.s: the steppers in the first 256 pixels"
+
 ; Ov_ReuPress: the area's or the queue's [-] or [+]: changed when the
 ; slots' own REU and the queue's part still fit, written, drawn again.
 Ov_ReuPress:
+        jsr Place
         lda #<ReuBtns
         ldx #>ReuBtns
         ldy #REU_BTNS
@@ -114,22 +156,9 @@ Ov_TasksDraw:
         ldx at
         dex
         bpl @l
-        ldx #NOTES_N - 1
-@n:     stx at
-        lda NoteLo,x
-        sta r0L
-        lda NoteHi,x
-        sta r0H
-        lda #<(PAGE_LEFT + 4)
-        sta r11L
-        lda #>(PAGE_LEFT + 4)
-        sta r11H
-        lda NoteY,x
-        sta r1H
-        jsr PutString
-        ldx at
-        dex
-        bpl @n
+        lda #<TaskNotes
+        ldx #>TaskNotes
+        jsr Notes
         jmp TaskValues
 
 ; Ov_TasksPress: a stepper's [-] or [+].
@@ -659,7 +688,16 @@ Legend: ldx #LEGEND_N - 1
         sta r0L
         lda LegHi,x
         sta r0H
-        lda #<LEG_X
+        bne :+
+        txa                     ; (a drive: "drive A")
+        clc
+        adc #'A' - 1
+        sta digit
+        jsr ArgDigit
+        lda #<T_REU_DRIVE
+        ldx #>T_REU_DRIVE
+        jsr Phrase
+:       lda #<LEG_X
         sta r11L
         lda #>LEG_X
         sta r11H
@@ -675,31 +713,55 @@ Legend: ldx #LEGEND_N - 1
 ReuValues:
         lda #STEP_Y
         jsr ClearVal
-        ldx area
-        lda AreaTxtLo,x
-        pha
-        lda AreaTxtHi,x
-        tax
-        pla
+        lda areaBanks
+        jsr BankText
         ldy #STEP_Y
         jsr AtValue
         jsr DrivesText          ; "drives 7.3 MB"
-        lda #<drvText
-        ldx #>drvText
         ldy #STEP_Y
         jsr AtRight
         lda #STEP2_Y
         jsr ClearVal
         ldx spool
-        lda SpoolTxtLo,x
-        pha
-        lda SpoolTxtHi,x
-        tax
-        pla
+        lda SpoolBanks,x
+        jsr BankText
         ldy #STEP2_Y
         jmp AtValue
 
-; DrivesText: drvText = "drives N.N MB", the banks below the area less
+; BankText: r0 and A/X = A banks of 64 KB as a text: "512 KB" (2, 4 or 8
+; banks) or "1 MB" (16 and up).
+BankText:
+        cmp #16
+        bcc @kb
+        lsr a
+        lsr a
+        lsr a
+        lsr a
+        ora #'0'
+        sta digit
+        jsr ArgDigit
+        lda #<T_REU_MB
+        ldx #>T_REU_MB
+        jmp Phrase
+@kb:    lsr a                   ; (2, 4, 8: 0, 1, 2)
+        lsr a
+        tax
+        lda SpoolKbLo,x
+        ldy SpoolKbHi,x
+        ldx #0
+        jsr Arg
+        lda #<T_REU_KB
+        ldx #>T_REU_KB
+        jmp Phrase
+
+; ArgDigit: digit is %1 of the next Phrase.
+ArgDigit:
+        lda #<digit
+        ldy #>digit
+        ldx #0
+        jmp Arg
+
+; DrivesText: r0 and A/X = "drives N.N MB", the banks below the area less
 ; the fixed ones (reumap.inc), 16 banks a MB, tenths cut.
 DrivesText:
         lda legFirst
@@ -712,7 +774,9 @@ DrivesText:
         lsr a
         clc
         adc #'0'
-        sta drvText + DRV_MB
+        sta mbText
+        lda guDecimal
+        sta mbText + 1
         pla
         and #$0F                ; (tenths: n * 10 / 16)
         sta tmp
@@ -724,8 +788,14 @@ DrivesText:
         lsr a
         clc
         adc #'0'
-        sta drvText + DRV_MB + 2
-        rts
+        sta mbText + 2
+        lda #<mbText
+        ldy #>mbText
+        ldx #0
+        jsr Arg
+        lda #<T_REU_DRIVES
+        ldx #>T_REU_DRIVES
+        jmp Phrase
 
 ; TaskValues: the three values on the Tasks page.
 TaskValues:
@@ -743,12 +813,13 @@ TaskValues:
         lda #<digit
         ldx #>digit
         bne @put
-@size:  tay
-        lda SizeTextLo,y
-        pha
-        lda SizeTextHi,y
-        tax
-        pla
+@size:  tay                     ; 8 << n banks
+        lda #8
+@shift: dey
+        bmi :+
+        asl a
+        bne @shift
+:       jsr BankText
 @put:   sta r0L
         stx r0H
         lda #<(T_VAL_X + 2)
@@ -767,9 +838,17 @@ TaskValues:
 ; ClearVal (REU page, baseline A), ClearValT (Tasks page): a value's
 ; place cleared.
 ClearVal:
-        ldx #<VAL_X
-        ldy #<(PLUS_X - 2)
-        bne Clear               ; (always)
+        pha
+        lda dx
+        clc
+        adc #<(PLUS_X - 2)
+        tay
+        lda dx
+        clc
+        adc #<VAL_X
+        tax
+        pla
+        jmp Clear
 ClearValT:
         ldx #<T_VAL_X
         ldy #<(T_PLUS_X - 2)
@@ -792,22 +871,24 @@ Clear:  stx r3L
 ; REU page's label, value or right-hand place.
 AtLabel:
         sta r0L
-        lda #<LABEL_X
+        lda labelX
         bne At                  ; (always)
 AtValue:
         sta r0L
         lda #<(VAL_X + 2)
-        bne At
+        bne AtDx                ; (always)
 AtRight:
         sta r0L
         lda #<RIGHT_X
+AtDx:   clc
+        adc dx
 At:     sta r11L
         lda #0
         sta r11H
         stx r0H
         sty r1H
         jmp PutString
-        .assert RIGHT_X < 256, error, "preu.s: the right-hand texts in the first 256 pixels"
+        .assert RIGHT_X + 30 < 256, error, "preu.s: the right-hand texts in the first 256 pixels"
 
 ; TaskLabel: the Tasks page's label at A/X on row at.
 TaskLabel:
@@ -825,6 +906,7 @@ TaskLabel:
 ; --- data
 
 LABEL_X         = GRID_CARD * 8
+LABEL_LEFT      = PAGE_LEFT + 2 ; (labels too wide for their place: Place)
 MINUS_X         = LABEL_X + 40   ; ("Queue", the widest label)
 VAL_X           = MINUS_X + 16
 PLUS_X          = VAL_X + 44
@@ -890,24 +972,18 @@ BMaxUp:         .word T_PLUS_X
                 .word TPlus
 TMinus:         .byte "-", 0
 TPlus:          .byte "+", 0
-LArea:          .byte "Area", 0
-LQueue:         .byte "Queue", 0
-LLeast:         .byte "never lent", 0
-TLabelLo:       .byte <LTasks, <LOwn, <LMax
-TLabelHi:       .byte >LTasks, >LOwn, >LMax
-LTasks:         .byte "Tasks", 0
-LOwn:           .byte "Own REU", 0
-LMax:           .byte "At most", 0
-NOTES_N         = 4
+TLabelLo:       .byte <(TX_BASE + T_TSK_TASKS), <(TX_BASE + T_TSK_OWN), <(TX_BASE + T_TSK_MOST)
+TLabelHi:       .byte >(TX_BASE + T_TSK_TASKS), >(TX_BASE + T_TSK_OWN), >(TX_BASE + T_TSK_MOST)
 NOTE_Y0         = T_ROW + 3 * T_DY + 6
-NoteY:          .byte NOTE_Y0, NOTE_Y0 + 11, NOTE_Y0 + 22, NOTE_Y0 + 33
-NoteLo:         .byte <Note1, <Note2, <Note3, <Note4
-NoteHi:         .byte >Note1, >Note2, >Note3, >Note4
-Note1:          .byte "Each task has its own REU; a program", 0
-Note2:          .byte "may borrow free REU while it runs, up", 0
-Note3:          .byte "to 'at most' in all (REU page: Area).", 0
-Note4:          .byte "From the next fresh start.", 0
-drvText:        .byte "drives 0.0 MB", 0
+TaskNotes:      .byte PAGE_LEFT + 4, NOTE_Y0, 11, 0 ; (Notes; four lines in all)
+                .byte 178
+                .word NOTE_MORE | T_TSK_NOTE_OWN, NOTE_MORE | T_TSK_NOTE_OWN2, T_TSK_NOTE_OWN3
+                .byte 178
+                .word T_TSK_NOTE_START
+                .byte 0
+mbText:         .byte "0.0", 0  ; (DrivesText)
+dx:             .byte 0         ; (Place)
+labelX:         .byte LABEL_X
 KReu:           .byte "reu", 0
 KReuMax:        .byte "reumax", 0
 KSpool:         .byte "spool", 0
@@ -918,47 +994,26 @@ SpoolDigit:     .byte "125"                     ; (as the kernal's spool.s)
 SpoolBanks:     .byte 2, 4, 8, 16, 32
 SpoolKbLo:      .byte <V128, <V256, <V512, <V1024, <V2048
 SpoolKbHi:      .byte >V128, >V256, >V512, >V1024, >V2048
-SpoolTxtLo:     .byte <T128, <T256, <T512, <T1M, <T2M
-SpoolTxtHi:     .byte >T128, >T256, >T512, >T1M, >T2M
-AreaTxtLo:      .byte <T4M, <T5M, <T6M, <T7M, <T8M
-AreaTxtHi:      .byte >T4M, >T5M, >T6M, >T7M, >T8M
 V128:           .byte "128", 0
 V256:           .byte "256", 0
 V512:           .byte "512", 0
-T128:           .byte "128 KB", 0
-T256:           .byte "256 KB", 0
 SizeDigit:      .byte "5124"
 SizeLo:         .byte <V512, <V1024, <V2048, <V4096
 SizeHi:         .byte >V512, >V1024, >V2048, >V4096
 V1024:          .byte "1024", 0
 V2048:          .byte "2048", 0
 V4096:          .byte "4096", 0
-SizeTextLo:     .byte <T512, <T1M, <T2M, <T4M
-SizeTextHi:     .byte >T512, >T1M, >T2M, >T4M
-T512:           .byte "512 KB", 0
-T1M:            .byte "1 MB", 0
-T2M:            .byte "2 MB", 0
-T4M:            .byte "4 MB", 0
-T5M:            .byte "5 MB", 0
-T6M:            .byte "6 MB", 0
-T7M:            .byte "7 MB", 0
-T8M:            .byte "8 MB", 0
 TypeBanks:      .byte 0, 3, 6, 13       ; none, 1541, 1571, 1581 (mount.s)
 DriveCol:       .byte 2, 5, 6, 4        ; A red, B green, C blue, D purple
 LEGEND_N        = 8             ; (rows 2-16: above the steppers' row)
 LegCol:         .byte COL_SYS << 4 | COL_SYS, $22, $55, $66, $44
                 .byte COL_LEGACY << 4 | COL_LEGACY
                 .byte COL_SPOOL << 4 | COL_SPOOL, COL_FREE << 4 | COL_FREE
-LegLo:          .byte <LSys, <LA, <LB, <LC, <LD, <LLeg, <LSpl, <LFree
-LegHi:          .byte >LSys, >LA, >LB, >LC, >LD, >LLeg, >LSpl, >LFree
-LSpl:           .byte "queue", 0
-LSys:           .byte "system", 0
-LA:             .byte "drive A", 0
-LB:             .byte "drive B", 0
-LC:             .byte "drive C", 0
-LD:             .byte "drive D", 0
-LLeg:           .byte "tasks", 0
-LFree:          .byte "free", 0
+; (high byte 0: a drive's, Legend)
+LegLo:          .byte <(TX_BASE + T_REU_L_SYSTEM), 0, 0, 0, 0
+                .byte <(TX_BASE + T_REU_L_TASKS), <(TX_BASE + T_REU_L_QUEUE), <(TX_BASE + T_REU_L_FREE)
+LegHi:          .byte >(TX_BASE + T_REU_L_SYSTEM), 0, 0, 0, 0
+                .byte >(TX_BASE + T_REU_L_TASKS), >(TX_BASE + T_REU_L_QUEUE), >(TX_BASE + T_REU_L_FREE)
 RowLo:          .repeat 25, i
                 .byte <(COLOR_MATRIX + i * 40)
                 .endrepeat

@@ -19,12 +19,17 @@
 ; line): a field with the option in force and an arrow, all its options at
 ; the field's x; a click opens the options below it, the next click takes
 ; one or closes it, and the page is drawn again.
+; A label and an option's text may be numbers (TX_BASE + T_*, docs/design/
+; LOCALISATION.md); a value never is. The options' x are where they are
+; when the texts leave room: Layout moves them where a longer language
+; needs it, the boxes at one x in the table still one under another.
 
         .include "geos.inc"
         .include "settings.inc"
+        .include "texts.inc"
 
-        .import IniFind, IniSet, IniDel, dirty, NoRoom, DrawPage
-        .export ChoiceDraw, ChoicePress, sel
+        .import IniFind, IniSet, IniDel, dirty, NoRoom, DrawPage, TextWidth
+        .export ChoiceDraw, ChoicePress, ChoiceHit, sel
 
 ROW_Y           = 0
 ROW_LABEL       = 1
@@ -45,9 +50,25 @@ LIST_BELOW      = 3             ; its bottom under the baseline
 ITEM_H          = 12            ; an open list's line
 ITEM_BASE       = 9             ; its baseline
 ROWS_MAX        = 8             ; rows a page has, at most
+OPTS_MAX        = 5             ; options a row has, at most (Layout)
+OPT_GAP         = 3             ; at least this between a text and the next
+                                ; option, and between label and options
 LABEL_X         = PAGE_LEFT + 2
 BOX             = 7             ; a box: 7 x 7 pixels, its bottom on the
 TEXT_DX         = 11            ; baseline; the option's text after it
+
+
+; Layout's tables, made anew by each ChoiceDraw, ChoicePress and ChoiceHit
+; and used only until these return: in the disk routines' buffer, for the
+; core has no room (no disk is read or written in between; #76's rule).
+freeLo          = fileTrScTab           ; each row's next free x,
+freeHi          = freeLo + ROWS_MAX
+tabXLo          = freeHi + ROWS_MAX     ; and its option's x in the table
+tabXHi          = tabXLo + ROWS_MAX     ; ($FF..: none)
+optXLo          = tabXHi + ROWS_MAX     ; the options' x (ROWS_MAX * OPTS_MAX)
+optXHi          = optXLo + ROWS_MAX * OPTS_MAX
+optW            = optXHi + ROWS_MAX * OPTS_MAX ; and widths, with box and gap
+        .assert optW + ROWS_MAX * OPTS_MAX <= fileTrScTab + 256, error, "choice.s: Layout's tables"
 
         .segment "ZEROPAGE"
 
@@ -122,7 +143,42 @@ ChoicePress:
         lda openRow
         bmi :+
         jmp ListPress
-:       lda #0
+:       jsr RowHit
+        bcs @end
+        jsr IsList
+        bpl :+
+        jmp ListOpen
+:       jsr OptHit
+        bcc Pick
+@end:   rts
+
+; Pick: option `hit` of row `row` (tp) set, unless in force already.
+Pick:   lda hit
+        ldx row
+        cmp sel,x
+        bne @choose
+        jsr Keys                ; shown already: in force only when its key
+        jsr IniFind             ; is in the text (none shows the default,
+        bcc @end                ; and Start's Home "first" on the other
+@choose:lda hit                 ; device must still be written)
+        jmp Choose
+@end:   rts
+
+; ChoiceHit: A/X = a table: C clear when the pointer is on an option: X =
+; its row, A = the option (a page that does more for some of them than
+; setting a key: pser.s). Destroys Y, r0, r11.
+ChoiceHit:
+        jsr Table
+        jsr RowHit
+        bcs @end
+        jsr OptHit
+        ldx row
+        lda hit
+@end:   rts
+
+; RowHit: C clear when the pointer is in a row's band (baseline - 9 to
+; + 2): `row` and tp set.
+RowHit: lda #0
         sta row
 @row:   lda row
         cmp rows
@@ -137,47 +193,33 @@ ChoicePress:
         sbc #11
         cmp mouseYPos
         bcs @next
-        jsr IsList
-        bpl :+
-        jmp ListOpen
-:       lda #0                  ; the option: the last whose x is left of
-        sta opt                 ; the pointer
-        lda #$FF
-        sta hit
-@opt:   lda opt
-        jsr OptAt
-        bcs @set
-        ldy #OPT_X + 1          ; its x <= the pointer's?
-        lda mouseXPos+1
-        cmp (op),y
-        bcc @set
-        bne :+
-        dey
-        lda mouseXPos
-        cmp (op),y
-        bcc @set
-:       lda opt
-        sta hit
-        inc opt
-        bne @opt
-@set:   lda hit
-        bmi @end                ; (left of the first option)
-        jmp Pick
+        clc
+        rts
 @next:  inc row
         bne @row
-@end:   rts
+@end:   rts                     ; (C set)
 
-; Pick: option `hit` of row `row` (tp) set, unless in force already.
-Pick:   lda hit
-        ldx row
-        cmp sel,x
-        bne @choose
-        jsr Keys                ; shown already: in force only when its key
-        jsr IniFind             ; is in the text (none shows the default,
-        bcc @end                ; and Start's Home "first" on the other
-@choose:lda hit                 ; device must still be written)
-        jmp Choose
-@end:   rts
+; OptHit: C clear when the pointer is on an option of the row at tp: hit
+; = the last one whose x is left of the pointer. C set: left of them all.
+OptHit: ldy #ROW_N
+        lda (tp),y
+        sta opt
+@opt:   dec opt
+        bmi @no
+        lda opt
+        jsr OptAt
+        jsr OptX
+        lda mouseXPos           ; its x <= the pointer's?
+        cmp r11L
+        lda mouseXPos+1
+        sbc r11H
+        bcc @opt
+        ldx opt
+        stx hit
+        clc
+        rts
+@no:    sec
+        rts
 
 ; Choose: option A of row `row` set: the key in the INI text, the boxes
 ; drawn again, the settings marked changed. A text too long for its
@@ -404,17 +446,214 @@ ListPress:
         jsr Pick
 @close: jmp DrawPage
 
-; Table: A/X = the table: tbl, rows.
+; Table: A/X = the table: tbl, rows, labelR = the x after its widest
+; label; its options' places (Layout). Destroys A, X, Y, r0, r11, tp, op,
+; row, opt.
 Table:  sta tbl
         stx tbl+1
         sta tp
         stx tp+1
         ldy #0
+        sty labelR
         lda (tp),y
         cmp #ROWS_MAX + 1
         bcc :+
         lda #ROWS_MAX
 :       sta rows
+        sta row
+@row:   dec row
+        bmi @end
+        jsr RowAt
+        ldy #ROW_LABEL + 1      ; (0: none)
+        lda (tp),y
+        beq @row
+        sta r0H
+        dey
+        lda (tp),y
+        sta r0L
+        jsr TextWidth
+        clc
+        adc #LABEL_X + OPT_GAP
+        cmp labelR
+        bcc @row
+        sta labelR
+        bcs @row
+@end:                           ; (falls into Layout)
+
+; Layout: every option's x (optXLo/Hi, OPTS_MAX a row): the table's, or
+; further right where the labels or the text before it need the room; the
+; options at one x in the table stay at one x. A row that then passes
+; the page's edge: its last options moved left as far as they must.
+; Option by option over all the rows, as a column's place depends on all
+; the texts before it.
+Layout: ldx rows
+        lda #0
+@free:  sta freeHi - 1,x        ; each row's first x that is free
+        dex
+        bne @free
+        ldx rows
+        lda labelR
+@free2: sta freeLo - 1,x
+        dex
+        bne @free2
+        stx opt
+@opt:   lda #0                  ; 1: the table's x, or the free one
+        sta row
+@place: jsr RowOpt
+        bcs @none
+        jsr OptTabX
+        ldx row
+        lda r11L
+        sta tabXLo,x
+        cmp freeLo,x
+        lda r11H
+        sta tabXHi,x
+        sbc freeHi,x
+        bcs :+
+        lda freeLo,x
+        sta r11L
+        lda freeHi,x
+        sta r11H
+:       jsr SetX
+        jmp @placed
+@none:  ldx row                 ; (no such option in this row)
+        lda #$FF
+        sta tabXHi,x
+@placed:
+        jsr NextRow
+        bcc @place
+@align: jsr RowOpt              ; 2: none left of another one that is at
+        bcs @aligned            ; the same x in the table
+        jsr OptX
+        ldy rows
+@other: dey
+        bmi @aligned
+        ldx row
+        lda tabXLo,x
+        cmp tabXLo,y
+        bne @other
+        lda tabXHi,x
+        cmp tabXHi,y
+        bne @other
+        sty other
+        tya
+        jsr Index               ; (Y: the other row's option)
+        lda r11L
+        cmp optXLo,y
+        lda r11H
+        sbc optXHi,y
+        bcs :+
+        lda optXLo,y
+        sta r11L
+        lda optXHi,y
+        sta r11H
+        jsr SetX
+:       ldy other
+        jmp @other
+@aligned:
+        jsr NextRow
+        bcc @align
+@after: jsr RowOpt              ; 3: its width, the next free x (a list:
+        bcs @done               ; all its options at one)
+        ldy #OPT_TEXT
+        lda (op),y
+        sta r0L
+        iny
+        lda (op),y
+        sta r0H
+        jsr TextWidth
+        clc
+        adc #TEXT_DX + OPT_GAP
+        pha
+        lda row
+        jsr Index
+        pla
+        sta optW,y
+        jsr IsList
+        bmi @done
+        lda row
+        jsr Index
+        ldx row
+        lda optXLo,y
+        clc                     ; (no text is wider than 240)
+        adc optW,y
+        sta freeLo,x
+        lda optXHi,y
+        adc #0
+        sta freeHi,x
+@done:  jsr NextRow
+        bcc @after
+        inc opt
+        lda opt
+        cmp #OPTS_MAX
+        bcs @edge
+        jmp @opt
+@edge:  jsr RowAt               ; each row from its last option back: none
+        jsr IsList              ; past the page's edge, or into the one
+        bmi @fits               ; after it
+        lda #<(SCREEN_RIGHT - 1 + OPT_GAP) ; (a clear column before
+        sta r0L                 ; the screen's frame)
+        lda #>(SCREEN_RIGHT - 1 + OPT_GAP)
+        sta r0H
+        ldy #ROW_N
+        lda (tp),y
+        sta opt
+@back:  dec opt
+        bmi @fits
+        lda row
+        jsr Index
+        lda r0L                 ; its x at most: r0 - its width
+        sec
+        sbc optW,y
+        sta r0L
+        bcs :+
+        dec r0H
+:       lda r0L
+        cmp optXLo,y
+        lda r0H
+        sbc optXHi,y
+        bcs @fits               ; (it has room, so have those before it)
+        lda r0L
+        sta optXLo,y
+        lda r0H
+        sta optXHi,y
+        jmp @back
+@fits:  jsr NextRow
+        bcc @edge
+        rts
+
+; RowOpt: tp = row `row`, op = its option `opt`; C set when it has none.
+RowOpt: jsr RowAt
+        lda opt
+        jmp OptAt
+
+; NextRow: row + 1, C clear; past the last one: row 0, C set.
+NextRow:
+        inc row
+        lda row
+        cmp rows
+        bcc @end
+        lda #0
+        sta row
+@end:   rts
+
+; Index: Y = the place of row A's option `opt` in optXLo, optXHi and optW.
+Index:  sta tmp
+        asl a
+        asl a
+        adc tmp                 ; (* OPTS_MAX)
+        adc opt
+        tay
+        rts
+        .assert OPTS_MAX = 5, error, "choice.s: Index multiplies by 5"
+
+; SetX: the x of row `row`'s option `opt` = r11. Destroys A, Y.
+SetX:   lda row
+        jsr Index
+        lda r11L
+        sta optXLo,y
+        lda r11H
+        sta optXHi,y
         rts
 
 ; RowAt: tp = row `row` (past the ones before it: ROW_OPTS + options
@@ -450,6 +689,7 @@ RowAt:  lda tbl
 OptAt:  ldy #ROW_N
         cmp (tp),y
         bcs @end
+        sta opAt
         sta tmp                 ; op = tp + ROW_OPTS + A * 6
         asl a
         clc
@@ -465,12 +705,29 @@ OptAt:  ldy #ROW_N
         clc
 @end:   rts
 
-; OptX: r11 = the option at op's x.
-OptX:   ldy #OPT_X
+; OptTabX: r11 = the option at op's x in the table.
+OptTabX:
+        ldy #OPT_X
         lda (op),y
         sta r11L
         iny
         lda (op),y
+        sta r11H
+        rts
+
+; OptX: r11 = the x of row `row`'s option that OptAt found last (Layout's).
+; Destroys A, Y.
+OptX:   lda opt
+        pha
+        lda opAt
+        sta opt
+        lda row
+        jsr Index
+        pla
+        sta opt
+        lda optXLo,y
+        sta r11L
+        lda optXHi,y
         sta r11H
         rts
 
@@ -631,6 +888,9 @@ rows:           .res 1          ; its rows
 row:            .res 1          ; the row at hand
 opt:            .res 1          ; the option at hand
 hit:            .res 1          ; ChoicePress: the option clicked
+opAt:           .res 1          ; OptAt's option
+labelR:         .res 1          ; Table: the x after the widest label
+other:          .res 1          ; Layout: another row
 len:            .res 1          ; Current: the value's length
 tmp:            .res 1
 openRow:        .res 1          ; the list open ($FF: none; ChoiceDraw)

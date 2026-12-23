@@ -225,21 +225,15 @@ build/desktop/desktop.cvt: $(DESKSRCS) src/desktop/desktop.inc build/gen/texts.i
 	$(PYTHON) $(GEOSAPP) src/desktop/desktop.toml build/desktop/desktop.bin build/desktop/desktop-seq.cvt
 	$(PYTHON) tools/dev/vlircvt.py build/desktop/desktop-seq.cvt $@ build/desktop/desktop.bin.1 build/desktop/desktop.bin.2 build/desktop/desktop.bin.3 build/desktop/desktop.bin.4 build/desktop/desktop.bin.5 build/desktop/desktop.bin.6 build/desktop/desktop.bin.7 build/desktop/desktop.bin.8 build/desktop/desktop.bin.9 build/desktop/desktop.bin.10
 
-# GeoUltra Settings (docs/design/SETTINGS.md): src/settings, on drive E; its
-# OK, Cancel and Save buttons drawn like the system icons.
+# GeoUltra Settings (docs/design/SETTINGS.md): src/settings, on drive E; the
+# frame of its OK, Cancel and Save buttons drawn like the system icons (their
+# words are texts, lang/texts.txt).
 SETSRCS = $(wildcard src/settings/*.s)
-SETICONS = build/gen/okicon.inc build/gen/cancelicon.inc build/gen/saveicon.inc
-build/gen/okicon.inc: tools/dev/mkicons.py tools/fonts/system9.py
+build/gen/buttonicon.inc: tools/dev/mkicons.py tools/fonts/system9.py Makefile
 	@mkdir -p build/gen
-	$(PYTHON) tools/dev/mkicons.py --icon $@ OkIcon OK
-build/gen/cancelicon.inc: tools/dev/mkicons.py tools/fonts/system9.py
-	@mkdir -p build/gen
-	$(PYTHON) tools/dev/mkicons.py --icon $@ CancelIcon Cancel
-build/gen/saveicon.inc: tools/dev/mkicons.py tools/fonts/system9.py
-	@mkdir -p build/gen
-	$(PYTHON) tools/dev/mkicons.py --icon $@ SaveIcon Save
+	$(PYTHON) tools/dev/mkicons.py --icon $@ ButtonIcon "" 56
 
-build/settings/settings.cvt: $(SETSRCS) src/settings/settings.inc $(SETICONS) $(APPICONS) build/gen/pointers.inc src/settings/settings.cfg src/settings/settings.toml $(wildcard src/inc/*.inc)
+build/settings/settings.cvt: $(SETSRCS) src/settings/settings.inc build/gen/texts.inc build/gen/buttonicon.inc $(APPICONS) build/gen/pointers.inc src/settings/settings.cfg src/settings/settings.toml $(wildcard src/inc/*.inc)
 	@mkdir -p build/settings
 	for f in $(SETSRCS); do $(CA65) -g -I src/inc -I src/settings -I build/gen -o build/settings/$$(basename $$f .s).o $$f || exit 1; done
 	$(LD65) -C src/settings/settings.cfg -m build/settings/settings.map -Ln build/settings/settings.lbl -o build/settings/settings.bin build/settings/settings.o $(patsubst src/settings/%.s,build/settings/%.o,$(filter-out src/settings/settings.s,$(SETSRCS)))
@@ -770,6 +764,7 @@ test-lang: all
 	$(PYTHON) tests/lang/menus.py de
 	$(PYTHON) tests/lang/boxes.py en
 	$(PYTHON) tests/lang/boxes.py de
+	$(PYTHON) tests/lang/settings.py
 
 test-fonts: all
 	$(PYTHON) tests/fonts/mkgeosfont_test.py

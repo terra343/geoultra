@@ -6,8 +6,7 @@
 ; also stored by a click on "boot disk" from the boot disk mounted, #78;
 ; GeoUltra's own number, SERIAL, for "GeoUltra") and the one in use now
 ; (GetSerialNumber);
-; the bypass ([system] protection=bypass; switching it on shows the
-; disclaimer); the serials per application ([serials] class=hex: the
+; the serials per application ([serials] class=hex: the
 ; class only, any case), Add (asked: the class, then the number) and
 ; Remove; the disclaimer under them. The [serials] list takes effect at
 ; once on Save (settings.s Write: FE_SERIALS), the rest at the next
@@ -16,8 +15,9 @@
         .include "geos.inc"
         .include "engine.inc"
         .include "settings.inc"
+        .include "texts.inc"
 
-        .import ChoiceDraw, ChoicePress, ButtonDraw, OnButton, DrawPage
+        .import ChoiceDraw, ChoicePress, ChoiceHit, Phrase, Arg, Notes, ButtonDraw, OnButton, DrawPage
         .import IniFind, IniSet, IniDel, iniSkip, dirty, NoRoom, Dialog, Plain
         .import iniBase, iniLen
         .import SbarDraw, SbarPress, sbX, sbY0, sbY1, sbTop, sbCount, sbRows
@@ -41,8 +41,8 @@ Ov_SerDraw:
         ldx #>Rows
         jsr ChoiceDraw
         jsr InUse
-        lda #<ListT
-        ldx #>ListT
+        lda #<(TX_BASE + T_SER_LIST)
+        ldx #>(TX_BASE + T_SER_LIST)
         ldy #LIST_HEAD
         jsr Line
         jsr ListDraw
@@ -52,35 +52,27 @@ Ov_SerDraw:
         jsr BtnDraw
         lda #B_DISK
         jsr BtnDraw
-        ldx #0                  ; the disclaimer
-:       stx at
-        lda DiscLo,x
-        pha
-        lda DiscHi,x
-        tax
-        pla
-        ldy at
-        pha
-        lda DiscY,y
-        tay
-        pla
-        jsr Line
-        ldx at
-        inx
-        cpx #DISC_N
-        bcc :-
-        rts
+        lda #<Disc              ; the disclaimer
+        ldx #>Disc
+        jmp Notes
 
-; Ov_SerPress: "fixed" asks for a number; the rows (the bypass switched
-; on: the disclaimer once more); Add, Remove; a list row selected.
+; Ov_SerPress: "boot disk" reads its number, "fixed" asks for one,
+; "GeoUltra" is the row's; Add, Remove, from disk; a list row selected.
 Ov_SerPress:
-        jsr OnFixed
-        bcs :+
-        jmp AskFixed
-:       jsr OnBoot
-        bcs :+
+        lda #<Rows
+        ldx #>Rows
+        jsr ChoiceHit
+        bcs @btns
+        tax                     ; (its options: 0 boot disk, 1 fixed)
+        bne :+
         jmp BootFixed
-:       lda #B_ADD
+:       dex
+        bne @row
+        jmp AskFixed
+@row:   lda #<Rows
+        ldx #>Rows
+        jmp ChoicePress
+@btns:  lda #B_ADD
         jsr BtnOn
         bcs :+
         jmp Add
@@ -95,23 +87,7 @@ Ov_SerPress:
 :       jsr Scroll
         bcs :+
         rts
-:       jsr OnList
-        bcs :+
-        rts
-:       jsr Bypass              ; (A: $80 when it is on)
-        sta wasOn
-        lda #<Rows
-        ldx #>Rows
-        jsr ChoicePress
-        jsr Bypass
-        bit wasOn
-        bmi @end
-        tax
-        bpl @end
-        lda #<DiscDlg           ; switched on: the disclaimer
-        ldx #>DiscDlg
-        jmp Plain
-@end:   rts
+:       jmp OnList
 
 ; --- The serial number GeoUltra gives ------------------------------------
 
@@ -148,33 +124,6 @@ Fixed:  lda #'-'
         lda #0
         sta fixedVal + 4
 @end:   rts
-
-; OnBoot, OnFixed: C clear when the click is on the row's "boot disk"
-; or "fixed" option (between A and X, as columns).
-OnBoot: lda #COL1
-        ldx #COL2
-        bne OnCols
-OnFixed:
-        lda #COL2
-        ldx #COL3
-OnCols: sta colL
-        stx colR
-        lda mouseYPos
-        cmp #Y0 - 9
-        bcc @no
-        cmp #Y0 + 3
-        bcs @no
-        lda mouseXPos + 1
-        bne @no
-        lda mouseXPos
-        cmp colL
-        bcc @no
-        cmp colR
-        bcs @no
-        clc
-        rts
-@no:    sec
-        rts
 
 ; BootFixed ("boot disk" clicked, #78): the serial of the GEOS boot disk
 ; on drives A-D stored as [system] serial= (shown as "fixed" then), so
@@ -218,8 +167,8 @@ AskFixed:
         bne :+
         lda #0
         sta input
-:       lda #<AskSerT
-        ldx #>AskSerT
+:       lda #<(TX_BASE + T_SER_ASK_OWN)
+        ldx #>(TX_BASE + T_SER_ASK_OWN)
         ldy #4
         jsr Ask
         bcs @end
@@ -236,42 +185,30 @@ AskFixed:
 @full:  jmp NoRoom
 @end:   jmp DrawPage
 
-; InUse: "In use: XXXX" (GetSerialNumber: Settings is in no [serials]
+; InUse: "In use: XXXX ..." (GetSerialNumber: Settings is in no [serials]
 ; list, so it is the system's).
 InUse:  jsr GetSerialNumber
         lda r0H
         jsr HexByte
-        stx useT + 8
-        sta useT + 9
+        stx num
+        sta num + 1
         lda r0L
         jsr HexByte
-        stx useT + 10
-        sta useT + 11
-        lda #<useT
-        ldx #>useT
+        stx num + 2
+        sta num + 3
+        jsr ArgNum
+        lda #<T_SER_IN_USE
+        ldx #>T_SER_IN_USE
+        jsr Phrase
         ldy #Y0 + DY
         jmp Line
 
-; Bypass: A = $80 when [system] protection=bypass, else 0.
-Bypass: lda #<SSystem
-        sta r0L
-        lda #>SSystem
-        sta r0H
-        lda #<KProt
-        sta r1L
-        lda #>KProt
-        sta r1H
-        jsr IniFind
-        bcs @off
-        ldy #0
-        lda (r2),y
-        ora #$20
-        cmp #'b'
-        bne @off
-        lda #$80
-        rts
-@off:   lda #0
-        rts
+; ArgNum: num (its four digits) for %1 of the next Phrase.
+ArgNum: ldx #0
+        stx num + 4
+        lda #<num
+        ldy #>num
+        jmp Arg
 
 ; KeySerial: r0, r1 = [system] serial.
 KeySerial:
@@ -528,8 +465,8 @@ AtEnd:  lda iniBase
 ; Add: the class asked, then the number; [serials] class=hex.
 Add:    lda #0
         sta input
-        lda #<AskClsT
-        ldx #>AskClsT
+        lda #<(TX_BASE + T_SER_ASK_CLASS)
+        ldx #>(TX_BASE + T_SER_ASK_CLASS)
         ldy #12
         jsr Ask
         bcs AddEnd
@@ -540,8 +477,8 @@ Add:    lda #0
         sta key,y
         dey
         bpl :-
-        lda #<AskNumT
-        ldx #>AskNumT
+        lda #<(TX_BASE + T_SER_ASK_ITS)
+        ldx #>(TX_BASE + T_SER_ASK_ITS)
 ; AddNum: the number for the class in key asked (the question at A/X);
 ; [serials] class=number.
 AddNum: pha
@@ -600,11 +537,16 @@ FromDisk:
         clc
         adc #'A' - 8
         sta askDrv
-        ldy #3
-:       lda num,y
-        sta askNum,y
-        dey
-        bpl :-
+        ldx #0
+        stx askDrv + 1
+        jsr ArgNum
+        ldx #2                  ; (%2: the drive)
+        lda #<askDrv
+        ldy #>askDrv
+        jsr Arg
+        lda #<T_SER_ASK_DISK
+        ldx #>T_SER_ASK_DISK
+        jsr Phrase
         jmp AskClass
 
 ; FindBoot (FromDisk, BootFixed): the first drive A-D with GEOS 2.0's
@@ -643,12 +585,11 @@ FindBoot:
         clc
         rts
 
-; AskClass (FromDisk): the class asked, [serials] class=num.
+; AskClass (FromDisk): the class asked (the question at A/X), [serials]
+; class=num.
 AskClass:
-        lda #0
-        sta input
-        lda #<AskDiskT
-        ldx #>AskDiskT
+        ldy #0
+        sty input
         ldy #12
         jsr Ask
         bcs @end
@@ -762,27 +703,12 @@ Ov_SerFor:
         bne @char
 @none:  rts                     ; (the page is drawn: nothing asked)
 @good:  ldx #0                  ; "Serial for <class> (4 hex):"
-:       lda ForT,x
-        sta forText,x
-        beq :+
-        inx
-        bne :-
-:       ldy #0
-:       lda key,y
-        beq :+
-        sta forText,x
-        inx
-        iny
-        bne :-
-:       ldy #0
-:       lda ForEnd,y
-        sta forText,x
-        beq :+
-        inx
-        iny
-        bne :-
-:       lda #<forText
-        ldx #>forText
+        lda #<key
+        ldy #>key
+        jsr Arg
+        lda #<T_SER_ASK_FOR
+        ldx #>T_SER_ASK_FOR
+        jsr Phrase
         jmp AddNum
 
 ; KeyApp: r0, r1 = [serials] key.
@@ -1014,7 +940,7 @@ Line:   sty r1H
 
 Y0              = PAGE_TOP + 20 ; the rows' baselines (as the Printing page)
 DY              = 14
-COL1            = 132
+COL1            = 132            ; (where the texts leave room: choice.s)
 COL2            = 196
 COL3            = 240
 NOTE_X          = PAGE_LEFT + 2
@@ -1033,49 +959,33 @@ B_ADD           = 0
 B_REMOVE        = 1
 B_DISK          = 2
 DISC_Y          = LIST_TOP + LIST_ROWS * ROW_H + 12
-DISC_N          = 2
         .assert LIST_R + 9 < BTN_X, error, "pser.s: the scroll bar runs into the buttons"
         .assert DISC_Y + 10 <= PAGE_BOTTOM, error, "pser.s: the disclaimer below the page"
 
 Rows:   .byte 1                         ; (the bypass: the Compatibility
         .byte Y0                        ; page since 2026-12-10) the serial
-        .word LSerial, SSystem, KSerial
+        .word TX_BASE + T_SER_LABEL, SSystem, KSerial
         .byte 3, 0
-        .word COL1, TBoot, 0
-        .word COL2, TFixed, fixedVal
+        .word COL1, TX_BASE + T_SER_BOOT, 0
+        .word COL2, TX_BASE + T_SER_FIXED, fixedVal
         .word COL3, TOwn, VOwn
 BtnDefs:
         .word BTN_X
         .byte LIST_TOP + 1, 56
-        .word AddB
+        .word TX_BASE + T_SER_ADD
         .word BTN_X
         .byte LIST_TOP + 17, 56
-        .word RemoveB
+        .word TX_BASE + T_SER_REMOVE
         .word BTN_X
         .byte LIST_TOP + 33, 56
-        .word DiskB
+        .word TX_BASE + T_SER_DISK
 
-DiscLo: .byte <Disc1, <Disc2
-DiscHi: .byte >Disc1, >Disc2
-DiscY:  .byte DISC_Y, DISC_Y + 10
-Disc1:  .byte "For applications you own a licensed copy of.", 0
-Disc2:  .byte "GEOS is under copyright: your responsibility.", 0
-DiscDlg:                        ; (DESIGN.md's wording, the user's of
-        .byte DEF_DB_POS | 1    ; 2026-10-29; four lines that fit the box)
-        .byte DBTXTSTR, TXT_LN_X, 16
-        .word DiscA
-        .byte DBTXTSTR, TXT_LN_X, 28
-        .word DiscB
-        .byte DBTXTSTR, TXT_LN_X, 40
-        .word DiscC
-        .byte DBTXTSTR, TXT_LN_X, 52
-        .word DiscD
-        .byte OK, DBI_X_2, DBI_Y_2
+Disc:   .byte NOTE_X, DISC_Y, 10, 0     ; the disclaimer (Notes)
+        .byte PAGE_WIDTH
+        .word T_SER_DISC1
+        .byte PAGE_WIDTH
+        .word T_SER_DISC2
         .byte 0
-DiscA:  .byte "For applications you own a", 0
-DiscB:  .byte "licensed copy of. GEOS software", 0
-DiscC:  .byte "is still under copyright; use is", 0
-DiscD:  .byte "your own responsibility.", 0
 AskDlg: .byte DEF_DB_POS | 1
         .byte DBVARSTR, TXT_LN_X, TXT_LN_1_Y + 6, askLine
         .byte DBGETSTRING, TXT_LN_X, TXT_LN_2_Y, r5
@@ -1084,10 +994,6 @@ AskMax: .byte 12
         .byte CANCEL, DBI_X_2, DBI_Y_2
         .byte 0
 
-ListT:          .byte BOLDON, "Per application", PLAINTEXT, 0
-LSerial:        .byte "Serial", 0
-TBoot:          .byte "boot disk", 0
-TFixed:         .byte "fixed", 0
 TOwn:           .byte "GeoUltra", 0
 VOwn:           .byte .sprintf("%04X", SERIAL), 0      ; (GeoUltra's own, written
                                 ; as a fixed number: the kernal needs no key)
@@ -1096,31 +1002,15 @@ SSerials:       .byte "serials", 0
 SectT:          .byte "serials"
 SECT_LEN        = * - SectT
 KSerial:        .byte "serial", 0
-KProt:          .byte "protection", 0
-AddB:           .byte "add", 0
-DiskB:          .byte "from disk", 0
 BootName:       .byte "GEOBOOT", 0
 BootPerm:       .byte "GeoBoot     V1.0"
-AskDiskT:       .byte BOLDON, "Serial "
-askNum:         .byte "XXXX from drive "
-askDrv:         .byte "A; class:", PLAINTEXT, 0
 NoBootDlg:      .byte DEF_DB_POS | 1
                 .byte DBTXTSTR, TXT_LN_X, TXT_LN_1_Y + 6
-                .word NoBoot1
+                .word TX_BASE + T_SER_NO_BOOT
                 .byte DBTXTSTR, TXT_LN_X, TXT_LN_2_Y + 6
-                .word NoBoot2
+                .word TX_BASE + T_SER_NO_BOOT2
                 .byte OK, DBI_X_2, DBI_Y_2
                 .byte 0
-NoBoot1:        .byte BOLDON, "No GEOS boot disk", PLAINTEXT, 0
-NoBoot2:        .byte "(GEOBOOT) on drives A-D.", 0
-RemoveB:        .byte "remove", 0
-AskSerT:        .byte BOLDON, "Serial number (4 hex digits):", PLAINTEXT, 0
-AskClsT:        .byte BOLDON, "The application's class:", PLAINTEXT, 0
-AskNumT:        .byte BOLDON, "Its serial (4 hex digits):", PLAINTEXT, 0
-ForT:           .byte BOLDON, "Serial for ", 0
-ForEnd:         .byte " (4 hex):", PLAINTEXT, 0
-forText:        .res 40
-useT:           .byte "In use: XXXX (the rows: at the next start)", 0
 
 sel:            .byte $FF
 count:          .byte 0
@@ -1129,15 +1019,13 @@ row:            .byte 0         ; (ListDraw: the row drawn)
 at:             .byte 0
 tmp:            .res 2
 rest:           .byte 0         ; NextLine: bytes left in the text
-wasOn:          .byte 0
 askLen:         .byte 0
 home:           .byte 8
 drv:            .byte 8
 walk:           .byte 0
 found:          .res 2
-num:            .res 4
-colL:           .res 1          ; (OnCols: the option's columns)
-colR:           .res 1
+num:            .res 5          ; four hex digits and a zero (ArgNum)
+askDrv:         .res 2          ; FromDisk: the drive's letter
 fixedVal:       .res 6
 input:          .res 18
 key:            .res KEY_MAX + 1

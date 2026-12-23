@@ -21,6 +21,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, os.path.join(ROOT, "tests", "gush"))
 from gushvice import Gush, OUT, harness, KEY_STUB  # noqa: E402
 from vicemon import RESP_CHECKPOINT  # noqa: E402
+sys.path.insert(0, os.path.join(ROOT, "tests", "lang"))
+from langvice import Lang  # noqa: E402  (a text on the screen)
 import reumap  # noqa: E402  (tools/dev/harness: src/inc/reumap.inc)
 
 PAGE_THEME, PAGE_REU, PAGE_TASKS = 0, 5, 12
@@ -147,20 +149,24 @@ def main():
             lines = settings_text().split(b"\r\n")
             return sorted(l.decode() for l in lines if b"=" in l)
 
-        def drives():
-            return bytes(v.mem_get(s["drvText"], s["drvText"] + 12)).decode()
+        screen = Lang.on(g)
+
+        def drives(want):
+            """WANT when the page says it beside the area's stepper."""
+            at = screen.shown(want.encode(), 200, 320, STEP_Y - 10, STEP_Y + 3)
+            return want if at else "not on the screen"
 
         check("banks: the system, its fonts and the engine's, drives free, 4 slots of 512 KB, the queue",
               (bank(0), bank(reumap.FONTS), bank(E), bank(100), bank(L + 31), bank(L + 32), bank(255)),
               (0xBB, 0xBB, 0xBB, 0x11, 0x77, 0xEE, 0xEE))
-        check("the drives' share beside the area", drives(), "drives 7.3 MB")
+        check("the drives' share beside the area", drives("drives 7.3 MB"), "drives 7.3 MB")
         g.png("settings-s6")
         btn("BAreaDn")
         check("Area [-]: 5 MB (reu=5), the drives 8.3 MB, bank %d now the drives'" % L,
-              (keys(), drives(), bank(L)), (["reu=5"], "drives 8.3 MB", 0x11))
+              (keys(), drives("drives 8.3 MB"), bank(L)), (["reu=5"], "drives 8.3 MB", 0x11))
         btn("BAreaDn")
         btn("BAreaDn")
-        check("Area at 4 MB stays there (reu=4)", (keys(), drives()), (["reu=4"], "drives 9.3 MB"))
+        check("Area at 4 MB stays there (reu=4)", (keys(), drives("drives 9.3 MB")), (["reu=4"], "drives 9.3 MB"))
         btn("BAreaUp")
         btn("BAreaUp")
         check("Area back to 6 MB: reu= out", keys(), [])

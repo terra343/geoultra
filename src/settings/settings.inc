@@ -42,6 +42,7 @@ SIDE_ROW        = 16            ; whole cards: the mark's colours; from 16
                                 ; since 2026-11-19: ten pages to the button
                                 ; line, 176)
 PAGE_LEFT       = 90            ; the page: x 90-319
+PAGE_WIDTH      = SCREEN_RIGHT - PAGE_LEFT - 3 ; a page's note, at most
 PAGE_TOP        = 16            ; y 16 to PAGE_BOTTOM
 PAGE_BOTTOM     = 171
 PAGE_CLEAR      = BUTTON_LINE - 1 ; DrawPage clears to here: a page may draw a
@@ -97,3 +98,5 @@ THEMES_MAX      = 10            ; theme files listed (as the desktop's menu)
 VAL_MAX         = 60            ; a line's value, at most
 DEF_INK         = 11            ; a missing line: dark grey on light grey
 DEF_PAPER       = 15
+
+NOTE_MORE       = $8000         ; widgets.s Notes: the next text goes on with this one
