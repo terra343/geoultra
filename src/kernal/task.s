@@ -18,7 +18,7 @@
         .include "hw.inc"
 
         .import OvlCall, HibTick, RtcCheck, SysRAMOp, EnterDeskTop, DoDlgBox
-        .import LendFree, legacyBase, legacyFirst, taskSlots, SysFindFile, indexTS, vlirDrive
+        .import LendFree, legacyBase, legacyFirst, taskSlots, SysFindFile, indexTS, vlirDrive, bamDrive
         .import progColours
         .include "kcalls.inc"
         .include "engine.inc"
@@ -395,9 +395,45 @@ ScreenOp:
 
         jmp Draw                ; entry 0 (module 95)
         jmp OvKeysUp            ; entry 3 (module 95, the popup's end)
+        jmp OvCommit            ; entry 6 (module 96, before a switch)
 
 TEXT_X          = BOX_CARD * 8 + 12
 KEYS_WAIT       = 100           ; frames at most (a key stuck: on anyway)
+
+; OvCommit: an open VLIR file's changes to disk, as UpdateRecordFile (it
+; stays open, and locked for the other tasks: NameOp), on the file's own
+; drive: the program may have made another one current. When it has read
+; another drive's header and BAM too (bamDrive), the file's drive's are
+; read first and the other's again afterwards: UpdateRecordFile writes
+; what is in memory, which put B's header on C (tests/engine/taskbam.py).
+; Errors are ignored: the switch goes on (the application sees them at
+; its next call). Destroys A, X, Y, r1, r4, r5.
+OvCommit:
+        lda indexTS
+        beq @end                ; (none open)
+        lda fileWritten
+        beq @end                ; (nothing changed)
+        lda curDrive
+        pha
+        lda bamDrive
+        pha
+        lda vlirDrive
+        sta curDrive
+        cmp bamDrive
+        beq @own
+        jsr GetDirHead
+        txa
+        bne @back               ; (not readable: nothing written)
+@own:   jsr UpdateRecordFile
+@back:  pla
+        beq @cur                ; (no BAM read yet)
+        cmp vlirDrive
+        beq @cur
+        sta curDrive
+        jsr GetDirHead
+@cur:   pla
+        sta curDrive
+@end:   rts
 
 ; OvKeysUp: until no key and no button of port 1 is held (the keyboard
 ; matrix with all columns driven), at most KEYS_WAIT frames; then the
@@ -613,21 +649,10 @@ PalArrive:
         jsr OvlCall             ; (module 149: its rts returns from Fetch's
         .byte 149, 6            ; caller, as Fetch's own rts did)
 
-; Commit: an open VLIR file's changes to disk, as UpdateRecordFile (it
-; stays open, and locked for the other tasks: NameOp; none open or
-; nothing changed: that does nothing), on the file's own drive: the
-; program may have made another one current. Its error is ignored: the
-; switch goes on (the application sees it at its next call). On a native
-; drive it calls other modules (the BAM's working copy): this module's
-; variables are lost. Destroys A, X, Y, r1, r4, r5.
-Commit: lda curDrive
-        pha
-        lda vlirDrive
-        sta curDrive
-        jsr UpdateRecordFile
-        pla
-        sta curDrive
-        rts
+; Commit (module 97): an open VLIR file's changes to disk. This module's
+; variables are lost (a nested overlay call).
+Commit: jsr OvlCall
+        .byte 97, 6
 
 ; FetchTo (closing the current task, module 98): slot A's RAM fetched;
 ; this task is not stashed (no return).

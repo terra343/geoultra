@@ -248,6 +248,14 @@ def main():
         n = v.mem_get(CUR_RECORD, CUR_RECORD)[0]
         switch(1, KEY_DOWN, CR)
         switch(0, KEY_UP, CR)
+        # ... and with B's header and map read before the switch: C's stay C's
+        r = run(device(10) + record + vec(PUT_DIR_HEAD) + device(9) + vec(OPEN_DISK) + store("X", 2))
+        check("a third, C's map written, B's disk opened", (r[1], r[2]), (0, 0))
+        head = bytes(v.mem_get(CUR_DIR_HEAD, CUR_DIR_HEAD + 255))
+        switch(1, KEY_DOWN, CR)
+        switch(0, KEY_UP, CR)
+        check("curDirHead: B's again", g.until(
+            lambda: bytes(v.mem_get(CUR_DIR_HEAD, CUR_DIR_HEAD + 255)) == head, True), True)
         header = bytes(v.mem_get(FILE_HEADER, FILE_HEADER + 255))
         settle(2)
         bases = list(v.mem_get(0x88C7, 0x88CA))
@@ -260,13 +268,13 @@ def main():
     now_b = reu[bases[1] << 16:(bases[1] << 16) + os.path.getsize(g.disk)]
     at = ((index[0] - 1) << 16) + (index[1] << 8)
     check("the file's index on C as in memory", now_c[at:at + 256] == header, True)
-    recs = [(header[2 * i + 2], header[2 * i + 3]) for i in (n - 1, n)]
-    check("both records in it, their blocks apart", all(t for t, _ in recs) and recs[0] != recs[1], True)
+    recs = [(header[2 * i + 2], header[2 * i + 3]) for i in (n - 1, n, n + 1)]
+    check("the records in it, their blocks apart", all(t for t, _ in recs) and len(set(recs)), 3)
     taken = {want} | set(recs)
-    check("those blocks were free before", [is_free(img_c, *b) for b in taken], [True] * 3)
+    check("those blocks were free before", [is_free(img_c, *b) for b in taken], [True] * 4)
     wrong = [(t, s) for t in range(1, 9) for s in range(256)
              if is_free(now_c, t, s) != (is_free(img_c, t, s) and (t, s) not in taken)]
-    check("C's map: only the three new blocks used (else: blocks)", wrong[:6], [])
+    check("C's map: only the four new blocks used (else: blocks)", wrong[:6], [])
     check("C's header unchanged", now_c[0x100:0x200] == img_c[0x100:0x200], True)
     check("B's image unchanged", now_b == open(g.disk, "rb").read(), True)
     check("D's image unchanged", now_d == img_d, True)
