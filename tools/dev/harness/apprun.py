@@ -15,6 +15,8 @@ matrix, no sprites) is written to --out:
   x,y,-        move the pointer          x,y,p / x,y,r   press / release
   k:TEXT       type TEXT                 k:#13           one key code
   w:S          let it run S seconds       s:PNG        the screen now to PNG
+  q:MAX:FILE   let it run until FILE has not grown for QUIET s (a printout
+               done), at most MAX seconds
   h:FILE       run the Python FILE with v (the VICE connection), for
                debugging (breakpoints, memory)
 
@@ -44,6 +46,7 @@ APPS_DISK = localcfg.disk("GEOS_APPS_DISK", "neos-mouse-driver-for-geos.d64")
 REU_IMAGE = os.path.join(harness.OUT, "reu-apps.bin")
 CARTRIDGE = os.environ.get("GEOULTRA_CRT", os.path.join(harness.ROOT, "build", "geoultra64.crt"))
 PORT = int(os.environ.get("APPRUN_PORT", "6504"))   # (another, to run beside a suite)
+QUIET = 90                      # q: a page takes about 20 s, more on a busy PC
 KEY_STUB = 0xC0A0               # unused bytes in GeoUltra's information block
 PALETTE = [(0, 0, 0), (255, 255, 255), (136, 57, 50), (103, 182, 189), (139, 63, 150),
            (85, 160, 73), (64, 49, 141), (191, 206, 114), (139, 84, 41), (87, 66, 0),
@@ -197,6 +200,17 @@ def main():
                 time.sleep(0.5)
                 v.ping()
                 render(v.mem_get(0xA000, 0xBF3F), v.mem_get(0x8C00, 0x8FE7), ev[2:])
+            elif ev.startswith("q:"):
+                most, path = ev[2:].split(":", 1)
+                v.resume()
+                start = grown = time.time()
+                size = -1
+                while time.time() - start < float(most) and time.time() - grown < QUIET:
+                    time.sleep(2)
+                    now = os.path.getsize(path) if os.path.exists(path) else 0
+                    if now != size or not now:      # (not begun yet)
+                        size, grown = now, time.time()
+                v.ping()
             elif ev.startswith("w:"):
                 v.resume()
                 time.sleep(float(ev[2:]))

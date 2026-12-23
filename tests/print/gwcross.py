@@ -50,7 +50,7 @@ def main():
               "223,98,p", "w:1", "223,98,r", "w:4",          # Drive: A
               "223,63,p", "w:1", "223,63,r", "w:15",         # Open "ReadMe 1581"
               "35,6,p", "w:2", "45,92,p", "w:3",             # file > print
-              "111,120,p", "w:1", "111,120,r", "w:240",      # OK
+              "111,120,p", "w:1", "111,120,r", "q:240:" + raw,      # OK
               "s:" + after]
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "dev", "harness", "apprun.py"), "--wait", "15",
                     "--select", "/b/Writing/GEOWRITE", "--out", os.path.join(OUT, "gwcross.png"), "GEOWRITE"]
