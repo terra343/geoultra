@@ -5,7 +5,7 @@ The changes in each release, newest first. Each release's notes on
 detail, the upgrade steps and the known problems. What is planned is in
 [ROADMAP.md](ROADMAP.md).
 
-## Next release (not yet released)
+## 0.9.4 Beta 5 (2026-12-23)
 
 - On an Ultimate the start no longer stops halfway (since Beta 4): the
   system fonts load again, the serial numbers from Settings are used,
@@ -24,7 +24,6 @@ detail, the upgrade steps and the known problems. What is planned is in
   ([#88](https://github.com/xahmol/geoultra/issues/88)); `resize` says
   which sizes a DNP can have
   ([#90](https://github.com/xahmol/geoultra/issues/90)).
-
 - PostScript (GU PostScript on the C64 and `gwtool ps` on the PC):
   italic, outline and underlined text in bitmap fonts drawn as GEOS and
   GeoUltra's screen draw them, no longer plain; the files are smaller
@@ -51,6 +50,12 @@ detail, the upgrade steps and the known problems. What is planned is in
   ([#91](https://github.com/xahmol/geoultra/issues/91)).
 - A drive unmounted in one task is gone in the other tasks too, and the
   backup kept of an image is not made anew after a task switch.
+
+**Manuals**
+
+- Corrected: the room for the drives, the sort orders, where the number
+  of task slots is set, the tools manual's options in the PDF
+  (`--fonts` showed as a single dash).
 
 ## 0.9.3 Beta 4a (2026-12-19)
 

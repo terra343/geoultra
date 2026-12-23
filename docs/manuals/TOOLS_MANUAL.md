@@ -1,6 +1,6 @@
 ---
 title: GeoUltra PC tools
-subtitle: "Version 0.9.3 (Beta 4a): geosdisk, gwtool, gwgen, gptool, mkappsdnp, mkgeosfont"
+subtitle: "Version 0.9.4 (Beta 5): geosdisk, gwtool, gwgen, gptool, mkappsdnp, mkgeosfont"
 ---
 
 <!-- toc -->
@@ -161,9 +161,9 @@ pictures from Word or Markdown need Pillow.
 - **merge** joins the named documents, in the order given, into one 2.x
   document called NEWNAME: their pages one after another, their pictures
   renumbered. Each document starts on a new page.
-- **--fonts** also copies the font files the documents use (found by
+- **\-\-fonts** also copies the font files the documents use (found by
   font ID on IMAGE), so geoWrite shows them as they were.
-- **--start=N** (merge) sets the first page number geoWrite prints.
+- **\-\-start=N** (merge) sets the first page number geoWrite prints.
 
 Example: the twenty parts of a school paper into one document, the table
 of contents first, page numbers from 3:
@@ -303,7 +303,7 @@ makes a PDF of it; any PostScript printer prints it.
   font files on IMAGE, then in `--fonts=DIR` (CVT files), then among
   GeoUltra's GU fonts (`build/fonts`, made by `make fonts`). A font
   found nowhere is drawn in the system font, with a warning.
-- **--bitmap** draws the LW and GU fonts from their bitmaps too: the
+- **\-\-bitmap** draws the LW and GU fonts from their bitmaps too: the
   document looks exactly as on the C64's printer, without real text.
 - BSW (the system font, ID 0) and BSW128 (GEOS 128's, ID 128) are
   drawn in GeoUltra's own system font, which has BSW's widths.
@@ -314,8 +314,8 @@ makes a PDF of it; any PostScript printer prints it.
 - **Keywords**, as geoWrite fills them when it prints: DATE, TIME and
   PAGE in the header or footer (capitals, anywhere in the text) become
   "December 10, 2026", "3:07 PM" and the page number (the document's
-  start page + the page's index). **--de**: German geoWrite's DATUM,
-  ZEIT and SEITE ("10. Dezember 2026", "15:07"). **--clock=Y-M-D-H-M**:
+  start page + the page's index). **\-\-de**: German geoWrite's DATUM,
+  ZEIT and SEITE ("10. Dezember 2026", "15:07"). **\-\-clock=Y-M-D-H-M**:
   that time instead of now. gwgen uses `--de` for `charset = "de"`.
 
 Checked against geoWrite: tests/print/psref.py prints a document with
@@ -363,9 +363,7 @@ its result with gwtool's, which is the same byte for byte.
   when it meets them, as no 1.x document with them was available to
   check.
 - The disk name of a new image is "converted".
-- `ps`: geoWrite's page number, date and time fields in the header and
-  footer are not filled in yet; superscript and subscript are drawn on
-  the line.
+- `ps`: superscript and subscript are drawn on the line.
 
 ## Sources
 

@@ -1,6 +1,6 @@
 ---
 title: GeoUltra user manual
-subtitle: Version 0.9.3 (Beta 4a), Ultimate 64 family
+subtitle: Version 0.9.4 (Beta 5), Ultimate 64 family
 ---
 
 <!-- toc -->
@@ -142,7 +142,8 @@ release page; the "Source code" archives GitHub adds are the source,
 not the system) holds:
 
 - `geoultra64.crt` and `geoultra64.cfg`: the system;
-- `GEOULTRA_MANUAL.pdf` (this manual) and `TOOLS_MANUAL.pdf` (the PC
+- `GEOULTRA_MANUAL.pdf` (this manual), `GEOULTRA_REFERENCE.pdf` (gush,
+  the files on the stick, error numbers) and `TOOLS_MANUAL.pdf` (the PC
   tools);
 - `samples/geoultra-samples.d81`: sample geoWrite documents (a
   brochure, a quick start guide, a letter) and the GeoUltra logo as a
@@ -207,8 +208,13 @@ report it as an issue on GitHub (github.com/xahmol/geoultra/issues)
 and keep the `GEOULTRA` folder as it is, so the problem can be
 replayed.
 
-**From 0.9.3 Beta 4 to Beta 4a:** nothing to do beyond replacing the
-two files; a session hibernated by Beta 4 is kept as `HIBERNAT.OLD`.
+**From 0.9.3 Beta 4 or 4a to 0.9.4 Beta 5:** nothing to do beyond
+replacing the two files; a session hibernated by the older version is
+kept as `HIBERNAT.OLD`. What Beta 4 and 4a skipped at the start on an
+Ultimate happens again: the drives in `MOUNTS.INI` are mounted, the
+auto-exec programs run, the system fonts and the serial numbers from
+Settings are used. If `MOUNTS.INI` or the Start page lists something you
+no longer want, change it after the first start.
 
 **From 0.9.2 Beta 3 to 0.9.3 Beta 4:** the area for programs' own REU
 and the print queue grows from 4 MB to 6 MB, so the drives have 7.3 MB
@@ -396,9 +402,9 @@ button goes through them in turn):
 
 The list is sorted: ".." (the folder above) first, then folders and
 drives, then files, each group in the chosen order; upper and lower
-case count the same. There are three orders: by **name** (A to Z, the
-default), by **date** (newest first) and by **size** (largest first),
-each also reversed. A fourth choice, the **disk's own order**, leaves
+case count the same. There are four orders: by **name** (A to Z, the
+default), by **date** (newest first), by **size** (largest first) and by
+**type**, each also reversed. A fifth choice, the **disk's own order**, leaves
 the list unsorted: the files as they are on the disk.
 
 - In the detailed view, the **Size** and **Date** headings on the path
@@ -606,7 +612,7 @@ A-D).
 
 ![view > view.](../images/menu-view-view.png) ![view > theme.](../images/menu-view-theme.png)
 
-*view > view and view > theme: "*" marks the choice in use.*
+*view > view and view > theme: "\*" marks the choice in use.*
 
 ![The go menu.](../images/menu-go.png)
 
@@ -828,7 +834,7 @@ mounting it.
 | --- | --- | --- | --- | --- |
 | A-D: D64, D71 | a 1541 or 1571 disk image | start and open | no | yes |
 | A-D: D81 | a 1581 disk image | start and open | 1581 partitions act as folders | yes |
-| A-D: DNP | a native (CMD) disk image (up to 16 MB as a format; the REU holds about 10 MB for all mounted drives together) | start and open | yes, nested | yes |
+| A-D: DNP | a native (CMD) disk image (up to 16 MB as a format; the REU holds 7.3 MB for all mounted drives together, see "The REU: its layout and settings") | start and open | yes, nested | yes |
 | E | GeoUltra's system drive in the cartridge | start | yes | no |
 | usb0, usb1, usb2, sd | the Ultimate's own file system | **not** started or opened | yes | yes |
 
@@ -972,7 +978,7 @@ Each task keeps its own memory in the REU, and hibernation keeps them
 all. A document open in one task is saved when you leave that task and
 cannot be opened, deleted, renamed or moved in another task until it is
 closed ("It is open in another task."). The number of task slots is
-set on Settings' REU page.
+set on Settings' Tasks page (Storage).
 
 ## Desk accessories
 
@@ -1004,7 +1010,7 @@ so on their page.
 | **System** (System) | the turbo (full speed, off, or a step chosen with - and +, shown in MHz; it changes at once); the programs that must run at 1 MHz (add, remove); how long the system waits without input before it hibernates (off, 15 s, 30 s, 1 min, 5 min); **defaults**: every setting back to its default (the serial numbers, the favourites and the version stay; the old file is kept as `SETTINGS.OLD`; start GeoUltra again for all of them to apply) |
 | **Time** (System) | the time server (click the box to type it); "now" sets the clock from it; the time zone in quarter hours; summer time by the EU's rule or off; the date and time by hand. The server also sets the clock at every start |
 | **Drives** (Storage) | drives A-D with their images: "choose" browses the Ultimate for an image and mounts it, "none" unmounts it; long names on or off per drive; a DNP's size with "resize"; "new image" makes an empty D64, D71, D81 or DNP, in the folder last used or one picked with "choose folder" |
-| **REU** (Storage) | how the 16 MB are used (a cell per 64 KB: the system, each drive, the tasks' own REU, the print queue, free); **Area**: the part of the REU for programs' own REU and the print queue, 4 to 8 MB (6 by default; the drives get the rest, shown beside it); **Queue**: the print queue's part that programs never borrow, 128 KB to 2 MB (1 MB by default). Taken at the next start (see "The REU and your programs") |
+| **REU** (Storage) | how the 16 MB are used (a cell per 64 KB: the system, each drive, the tasks' own REU, the print queue, free); **Area**: the part of the REU for programs' own REU and the print queue, 4 to 8 MB (6 by default; the drives get the rest, shown beside it); **Queue**: the print queue's part that programs never borrow, 128 KB to 2 MB (1 MB by default). Taken at the next start (see "The REU: its layout and settings") |
 | **Tasks** (Storage) | **Tasks**: how many programs can run at once, 1 to 8 (4); **Own REU**: the REU each task's programs see as their own, 512 KB to 4 MB (512 KB); **At most**: the REU a program may use in all, borrowing free REU while it runs, 512 KB to 4 MB (2 MB). The tasks' own REU and the queue's part must fit the area. Taken at the next start |
 | **Pointer** (Look) | the mouse pointer: a classic arrow, a large arrow, a hand or a crosshair, and its colour. A pointer drawn in GEOS 2.0's Preference Manager, or a program's own pointer, shows instead while it is set (until the next start, or the next choice here) |
 | **Start** (System) | the auto-exec programs the cold start runs before the desktop, in order (add from the drives, remove, up, down). Holding SHIFT at power-on skips them. Below the list, **Home**: the device whose `GEOULTRA` folder is the home folder (see "Sticks, the SD card and removing a stick") |
@@ -1229,7 +1235,7 @@ prints it.
   PostScript**. Or start GU PostScript on its own and choose a
   document in its file box. In gush: `"/e/GU PostScript" "/b/letter"`.
 - A box asks for the **paper** (A4 or Letter) and the **look**:
-  **Real** (the LaserWriter and GU fonts become the printer's own fonts:
+  **real text** (the LaserWriter and GU fonts become the printer's own fonts:
   sharp at any size, the text searchable in a PDF) or **C64** (every font
   from its bitmaps, exactly as on a C64 printer). It starts with
   Settings' choice (Printing page). **OK** writes the file.
@@ -1264,7 +1270,7 @@ PostScript fonts.
 
 GU Serif GE, GU Sans GE and GU Mono GE are the same fonts with ä ö ü ß
 Ä Ö Ü § where German GEOS's fonts have them (in the places of { | } ~
-[ \ ] @), for documents written with German GEOS programs, under font
+[ \\ ] @), for documents written with German GEOS programs, under font
 IDs of their own (as Berkeley's national fonts). They are not on drive E
 but on the German samples disk (`samples/de/geoultra-samples-de.d81`):
 copy them to your documents' disk, or install them as system fonts (see
@@ -1478,13 +1484,13 @@ only install from a 1541 or 1571 disk, as on GEOS 2.0.
   together with the default area for programs (117 banks of 64 KB;
   from 5.3 MB with an area of 8 MB to 9.3 MB with 4 MB, Settings >
   Storage > REU). An image that does not fit is not mounted.
-- A program that is still printing cannot be switched away from; with
-  the task slots filling the older applications' REU, the print queue is
-  small (see "The print queue").
+- A program that is still printing cannot be switched away from. The
+  print queue is small when the tasks' own REU takes most of the area
+  for programs (see "The print queue").
 
 # What was tested
 
-On an **Ultimate 64-II** with firmware 3.15a and in **VICE 3.10** (with
+On an **Ultimate 64 Elite II** (its firmware says "Ultimate 64-II") with firmware 3.15a and in **VICE 3.10** (with
 a 16 MB REU):
 
 - GEOS 2.0's deskTop, **geoWrite 2.1** and **geoPaint 2.0** run;

@@ -10,7 +10,7 @@ This is a plan, not a promise: there are no dates, and the order can
 change. The details and the reasons behind each item are in the design
 record, [docs/design/DESIGN.md](design/DESIGN.md).
 
-## Fixed for the next release
+## Fixed in 0.9.4 Beta 5 (released 2026-12-23)
 
 - On an Ultimate the start no longer stops halfway (since Beta 4): the system fonts load again, the serial numbers from Settings are used, and no garbled "refused to run" box appears after switching off and on; the note behind that box is now checked as well (reported by Werner Weicht and Bruce Thomas; [#87](https://github.com/xahmol/geoultra/issues/87))
 - The drives mounted again from MOUNTS.INI after a power-off, and the auto-exec files on them run (the same cause as #87) ([#93](https://github.com/xahmol/geoultra/issues/93))
@@ -18,6 +18,7 @@ record, [docs/design/DESIGN.md](design/DESIGN.md).
 - DNP drives resized while GeoUltra runs, from the desktop and gush; a copy onto a full one asks to make it larger
 - A mount or resize no longer refused while the REU has room, when the free banks lie in gaps between drives ([#91](https://github.com/xahmol/geoultra/issues/91))
 - gush: `free` shows the drives' real share of the REU ([#88](https://github.com/xahmol/geoultra/issues/88)); `resize` says which sizes a DNP can have ([#90](https://github.com/xahmol/geoultra/issues/90))
+- PostScript: italic, outline and underlined text in bitmap fonts drawn as on the screen ([#86](https://github.com/xahmol/geoultra/issues/86))
 
 ## Fixed in 0.9.3 Beta 4a (released 2026-12-19)
 
@@ -133,7 +134,7 @@ First after Beta 3 (decided 2026-12-10), in this order: the speed at
 1 MHz for the Ultimate II+ ([#12](https://github.com/xahmol/geoultra/issues/12)),
 the REU's use reorganised (done in Beta 4), and
 resizing DNP images: from the desktop and gush, growing by itself when
-full, shrinking to what is used (done, in the next release). Then:
+full, shrinking to what is used (done in Beta 5). Then:
 
 
 - The Ultimate II+ and II+L on a C64: most of the work is done (the speed at 1 MHz, [#12](https://github.com/xahmol/geoultra/issues/12)); still to do: the start and the settings without the U64's turbo and palette, the cartridge and the REU as the II+ offers them, and tests on a real II+ and II+L
