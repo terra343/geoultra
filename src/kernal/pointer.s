@@ -77,6 +77,7 @@ Colour: cmp #16
 
 ; OvApply: design A (0-3; others: nothing) into pointerPic and sprite
 ; 0's picture, its hot spot into PosPointer's offsets. Destroys A, X, Y.
+        PORT128 "pointer designs: SetMsePic in 80 columns"
 OvApply:
         cmp #POINTERS_N
         bcs @end

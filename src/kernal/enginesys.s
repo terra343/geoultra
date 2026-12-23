@@ -41,6 +41,7 @@ TodSet: jsr OvlCall             ; (module 10: the CIA's clock from GEOS's)
 ; badline stalls off above step 0. r1L = the step now. X = 0, or
 ; DEV_NOT_FOUND without turbo registers (an Ultimate II+; turbo off in
 ; SETTINGS.INI or the Ultimate's menu).
+        PORT128 "FE_TURBO: no U64 turbo; 1 or 2 MHz (vicSpeed)"
 OvTurbo:
         php
         sei
@@ -194,12 +195,16 @@ OvReboot:
 
 ; Restart: copied to RESTART_AT and run there (see @reboot).
 Restart:
-        lda #$37                ; I/O, BASIC and KERNAL ROM in
+        lda #ROM_ALL            ; I/O, BASIC and KERNAL ROM in
         sta CPU_PORT
+.if ::MACHINE = 64
         lda #0
         sta mbBank
         lda #MB_ON8K
         sta mbCtrl
+.else
+        PORT128 "Restart: ROM bank 0, then the KERNAL's reset finds the cartridge"
+.endif
         jmp ($FFFC)
 RESTART_LEN     = * - Restart
 RESTART_AT      = $0340

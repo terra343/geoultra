@@ -20,7 +20,6 @@
 ;   +16 the Ultimate's identification, zero-ended
 
         .include "hw.inc"
-        .include "hw128.inc"
 
         .export Program
 

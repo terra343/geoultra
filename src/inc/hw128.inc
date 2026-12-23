@@ -1,5 +1,5 @@
 ; C128 hardware used by GeoUltra 128, beside what it shares with the C64
-; (hw.inc: VIC-II, SID, CIAs, REU). Values from docs/design/C128.md
+; (hw.inc: VIC-II, SID, CIAs, REU), which includes this with MACHINE = 128. Values from docs/design/C128.md
 ; "Cartridge start": the MMU as in Mapping the Commodore 128 and the C128
 ; Programmer's Reference Guide, the cartridge as in the Ultimate's
 ; firmware (c64_crt.cc, all_carts_v5.vhd, v3.14d).
@@ -31,6 +31,7 @@ MODE_40_BIT     = $80           ; mmuMode read: 1 = the display key is up
 ; The 8502's port: as on the C64, but bit 0 and 1 pick the colour RAM bank
 ; (CPU, VIC-II) and bit 2 = 0 shows the VIC-II the character ROM.
 PORT_DDR        = $00
+PORT_8502       = $01
 PORT_DDR_128    = $2F
 PORT_128        = $E3
 

@@ -1,11 +1,28 @@
-; C64 hardware registers used by GeoUltra.
+; Hardware registers used by GeoUltra: the C64's; what the C128 has in
+; addition is in hw128.inc.
 
+        .include "machine.inc"
+
+; CPU_PORT: the register that sets what the CPU sees, and its values: the
+; 6510's port on the C64, the MMU's configuration register on the C128
+; (HG2G's CIO_IN, CRAM_64K ...: applications run in RAM block 1). On the
+; C128 it is REU_TRIGGER too: setting it starts a DMA that waits for $FF00.
+.if MACHINE = 64
 CPU_PORT        = $01
 RAM_ALL         = $30     ; all RAM
 RAM_IO          = $35     ; RAM with I/O at $D000
+ROM_IO          = $36     ; Kernal and I/O
+ROM_ALL         = $37     ; BASIC, I/O, Kernal
 ROM_ENABL       = $02A1   ; the C64 ROM's RS-232 flags: its LISTEN waits
                           ; in $F0A4 until bits 0-1 are 0 (init.s)
-ROM_ALL         = $37     ; BASIC, I/O, Kernal
+.else
+        .include "hw128.inc"
+CPU_PORT        = mmuConfig
+RAM_ALL         = $7F
+RAM_IO          = $7E
+ROM_IO          = $4E
+ROM_ALL         = $40
+.endif
 
 ; VIC-II
 vicSpr0X        = $D000
@@ -43,10 +60,12 @@ cia2CtrlA       = $DD0E
 cia2CtrlB       = $DD0F
 
 ; Megabyter cartridge (CRT type 86)
+.if MACHINE = 64
 mbBank          = $DE00
 mbCtrl          = $DE02
 MB_ON8K         = $00     ; EXROM active, GAME inactive: ROML at $8000
 MB_OFF          = $02
+.endif
 
 ; REU
 reuStatus       = $DF00

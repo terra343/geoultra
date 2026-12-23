@@ -21,7 +21,11 @@ version:        .byte $20               ; $C00F: GEOS 2.0 interface
 nationality:    .byte 0                 ; $C010: English
 sysVersion:     .byte 0                 ; $C011
 sysFlgCopy:     .byte 0                 ; $C012
+.if MACHINE = 64
 c128Flag:       .byte 0                 ; $C013: C64
+.else
+c128Flag:       .byte $80               ; $C013: C128
+.endif
                 .res 4, 0
 dateCopy:       .res 3                  ; $C018: year, month, day
 
@@ -30,9 +34,13 @@ dateCopy:       .res 3                  ; $C018: year, month, day
 Reboot: sei
         lda #ROM_ALL
         sta CPU_PORT
+.if MACHINE = 64
         lda #MB_ON8K
         sta mbCtrl
         jmp ($8000)                     ; the cartridge's cold start
+.else
+        PORT128 "Reboot: back into the cartridge (its bank 0, MMU_CART)"
+.endif
 
 basicBuf:       .res 59                 ; ToBASIC: command, saved bytes,
                                         ; a staged program (tobasic.s)

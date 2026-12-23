@@ -79,6 +79,7 @@ DoRAMOp:
 ; banks: desk accessory swap, tasks, spooler).
 SysRAMOp:
         lda r3L
+        PORT128 "REU DMA: in the RAM block of the VIC-II (mmuRam bits 6-7), at 1 MHz only"
 Xfer:   sta bank
         php
         sei

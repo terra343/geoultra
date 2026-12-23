@@ -110,7 +110,7 @@ InitForIO:
         sei
         lda CPU_PORT
         sta ioPort
-        lda #$36                ; Kernal ROM and I/O, BASIC out
+        lda #ROM_IO             ; Kernal ROM and I/O, BASIC out
         sta CPU_PORT
         lda vicIrqMask
         sta ioIrqMask
@@ -168,6 +168,7 @@ DoneWithIO:
         plp
         rts
 
+        PORT128 "InitForIO: the 128 KERNAL pushes A, X, Y and mmuConfig, for NMIs too"
 IoIrq:  lda cia1Icr              ; whatever is pending acknowledged (a
         lda #$FF                ; flag set before InitForIO masked it
         sta vicIrq              ; would else call again at once, for

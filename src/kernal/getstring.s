@@ -236,6 +236,7 @@ PromptTick:
 ; OvTextPrompt: A = height. Sprite 1 becomes a one-pixel vertical line
 ; of height + 1 rows, as GEOS 2.0 draws it (double height above 21
 ; lines, at most 42) in the pointer's colour. Destroys A, X, Y.
+        PORT128 "the text prompt: a soft sprite in 80 columns"
 OvTextPrompt:
         tay
         php

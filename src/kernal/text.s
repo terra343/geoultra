@@ -706,6 +706,7 @@ WideRows:
 ; One pixel row of the character: font row at r4, glyph at bit r9.
 SC_BYTE_LEN     = 8000          ; a bitmap's bytes (its end: base | $1F40)
         .assert <SCREEN_BASE = 0 && <BACK_SCR_BASE = 0 && (>SCREEN_BASE & $1F) = 0 && (>BACK_SCR_BASE & $1F) = 0, error, "DrawRow: bitmaps on 8 KB boundaries"
+        PORT128 "text: glyph rows into the VDC bitmap in 80 columns; the wider system font"
 DrawRow:
         ldx r10H
         jsr GetScanLine

@@ -336,6 +336,7 @@ OvAppGate:
         bpl @nm
         lda #0
         sta taskName + NAME_LEN - 1
+        PORT128 "colour matrix ($8C00): VDC attributes in 80 columns"
 @named: jsr SpeedFor            ; its turbo speed (speed.s)
         lda screencolors        ; the colour matrix in GEOS's colours, as
         ldx #0                  ; GEOS 2.0's deskTop leaves it: a program

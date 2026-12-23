@@ -57,7 +57,7 @@ DEPLOYDIR ?= /SD/geoultra/
 # kernal64.bin that make took as up to date; 2026-12-02).
 .DELETE_ON_ERROR:
 
-.PHONY: doctoc all docs samples release test-samples test-keys regression xref checkcfg vice vice-shot deploy conformance conformance81 test-settings test-bypass test-c128 vice128 test-native test-tobasic test-d71 test-folders test-filedialog test-sysfont test-fonts test-print fonts test-desktop81 test-desktop test-desktop-u64 test-upgrade-u64 test-part81 test-engine test-engine-u64 test-gush test-gush-u64 smoke smoke-vice smoke-u64 smoke-u64-d64 smoke-u64-restore \
+.PHONY: doctoc all docs samples release test-samples test-keys regression xref checkcfg vice vice-shot deploy conformance conformance81 test-settings test-bypass test-c128 vice128 port128 test-native test-tobasic test-d71 test-folders test-filedialog test-sysfont test-fonts test-print fonts test-desktop81 test-desktop test-desktop-u64 test-upgrade-u64 test-part81 test-engine test-engine-u64 test-gush test-gush-u64 smoke smoke-vice smoke-u64 smoke-u64-d64 smoke-u64-restore \
         check-deploy clean
 GEOS_ORACLE ?= $(GEOS_DEV)/GEOS64-v2.0-unkeyed.d64
 
@@ -268,6 +268,10 @@ build/sysdrive.dnp: $(SYSFILES) src/sysdrive.toml src/inc/sysdrive.inc tools/mka
 
 GEN      = build/gen
 KOBJ     = build/kernal
+# The machine a source is assembled for (src/inc/machine.inc): the C64's
+# kernal, drivers and boot ROM; the C128's boot ROM, and `make port128`.
+FOR64    = -D MACHINE=64
+FOR128   = -D MACHINE=128
 # BYPASS=0 builds without the serial-number-per-application module
 # (src/kernal/bypass.s, docs/design/DESIGN.md "Serial number").
 BYPASS  ?= 1
@@ -332,7 +336,7 @@ $(KOBJ)/hibernate.o $(KOBJ)/hibresume.o: $(KSRCS) $(DRVSRCS)
 
 $(KOBJ)/%.o: src/kernal/%.s $(INCS) $(KOBJ)/.bypass
 	@mkdir -p $(KOBJ)
-	$(CA65) -g -I src/inc $(BUILDDATE) $(KDEFS) -D BUILD_ID=$(BUILD_ID) -o $@ $<
+	$(CA65) -g -I src/inc $(BUILDDATE) $(KDEFS) $(FOR64) -D BUILD_ID=$(BUILD_ID) -o $@ $<
 
 # The mouse pointer's designs (own drawings, text art in the tool), for
 # module 86 (src/kernal/pointer.s).
@@ -346,11 +350,11 @@ $(KOBJ)/pointer.o: src/kernal/pointer.s $(GEN)/pointers.inc $(INCS) $(KOBJ)/.byp
 
 $(KOBJ)/%.o: src/drivers/%.s $(INCS)
 	@mkdir -p $(KOBJ)
-	$(CA65) -I src/inc -o $@ $<
+	$(CA65) -I src/inc $(FOR64) -o $@ $<
 
 $(KOBJ)/mouse1351.o: src/input/mouse1351.s $(INCS)
 	@mkdir -p $(KOBJ)
-	$(CA65) -I src/inc -o $@ $<
+	$(CA65) -I src/inc $(FOR64) -o $@ $<
 
 $(GEN)/sysfont.s: tools/fonts/system9.py tools/fonts/system9de.py tools/mkfont.py
 	@mkdir -p $(GEN)
@@ -407,7 +411,7 @@ $(GEN)/image.bin $(GEN)/image.inc: build/kernal64.bin build/reudrv64.bin build/i
 		build/reudrv64.bin@9000 build/init64.bin@4E80 build/sysdrive.dnp@BANK4
 
 build/boot.o: src/boot/boot.s $(GEN)/image.inc $(SPLASH) $(INCS)
-	$(CA65) -I src/inc -I $(GEN) --bin-include-dir $(GEN) -o $@ $<
+	$(CA65) -I src/inc -I $(GEN) --bin-include-dir $(GEN) $(FOR64) -o $@ $<
 
 build/boot.bin: build/boot.o src/boot/boot.cfg
 	$(LD65) -C src/boot/boot.cfg -o $@ $<
@@ -424,9 +428,9 @@ build/geoultra64.crt: build/boot.bin $(GEN)/image.bin tools/dev/mkcrt.py
 PATTERN128 = 1,2,4,8,16,31
 BOOT128OBJS = build/boot128.o build/probe128.o
 
-$(BOOT128OBJS): build/%.o: src/boot/%.s src/inc/hw.inc src/inc/hw128.inc src/inc/uci.inc Makefile
+$(BOOT128OBJS): build/%.o: src/boot/%.s src/inc/machine.inc src/inc/hw.inc src/inc/hw128.inc src/inc/uci.inc Makefile
 	@mkdir -p build
-	$(CA65) -g -I src/inc $(BUILDDATE) -o $@ $<
+	$(CA65) -g -I src/inc $(BUILDDATE) $(FOR128) -o $@ $<
 
 build/boot128.bin: $(BOOT128OBJS) src/boot/boot128.cfg
 	$(LD65) -C src/boot/boot128.cfg -m build/boot128.map -Ln build/boot128.lbl -o $@ $(BOOT128OBJS)
@@ -434,12 +438,27 @@ build/boot128.bin: $(BOOT128OBJS) src/boot/boot128.cfg
 build/geoultra128.crt: build/boot128.bin tools/dev/mkcrt.py
 	$(PYTHON) tools/dev/mkcrt.py --c128 $@ "GEOULTRA 128" $< --pattern-at $(PATTERN128)
 
+# The kernal's sources assembled for the C128 (not linked: the port itself
+# comes after 1.0), so that MACHINE = 128 keeps assembling, and the list of
+# the places still to do, their PORT128 marks: build/port128/list.txt.
+PORT128SRCS = $(KSRCS) $(DRVSRCS) $(INPSRCS)
+port128: $(GEN)/pointers.inc $(GEN)/sysfont_de.bin
+	@mkdir -p build/port128
+	@$(PYTHON) tools/dev/genjumptab.py src/kernal/jumptab.txt,src/kernal/jumptab128.txt build/port128/jumptab.s $(KSRCS) $(INPSRCS)
+	@(for f in $(PORT128SRCS) build/port128/jumptab.s; do \
+		$(CA65) -g -I src/inc -I $(GEN) --bin-include-dir $(GEN) $(BUILDDATE) $(KDEFS) \
+			$(FOR128) -D BUILD_ID=$(BUILD_ID) -o build/port128/$$(basename $$f .s).o $$f || exit 1; \
+	done) 2> build/port128/ca65.txt || { cat build/port128/ca65.txt; exit 1; }
+	@sed -n 's/^\([^ ]*\): Warning: .*port: /\1 /p' build/port128/ca65.txt > build/port128/list.txt
+	@cat build/port128/list.txt
+	@echo "assembled for the C128: $(words $(PORT128SRCS)) sources, $$(wc -l < build/port128/list.txt) places to port"
+
 vice128: build/boot128.bin
 	$(X128) -default +sound -cartfrom $< -reu -reusize 16384
 
 # The same unattended: both screens, 40 and 80 columns, with and without
 # an REU (tests/smoke/c128.py), and the .crt's layout.
-test-c128: build/geoultra128.crt
+test-c128: build/geoultra128.crt port128
 	$(PYTHON) tests/smoke/c128.py
 
 vice: build/geoultra64.crt

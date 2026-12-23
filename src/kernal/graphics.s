@@ -65,6 +65,7 @@ bitMask:
 
 ; GetScanLine: X = y. Returns r5/r6 = line addresses in the foreground
 ; and background screen as selected by dispBufferOn. Destroys A.
+        PORT128 "graphics: NormalizeX, and the VDC bitmap (80 bytes a line) in 80 columns"
 GetScanLine:
         tya
         pha

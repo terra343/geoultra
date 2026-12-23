@@ -56,6 +56,7 @@ keyShifted = keyNormal + 64
 
 ; Interrupt level. Skips the frame when a port 1 device (mouse button,
 ; joystick) pulls lines low, as those share the keyboard rows.
+        PORT128 "keyboard: the C128 keys on vicKeyLines (HELP, ALT, ESC, TAB, keypad, cursor keys)"
 KeyScan:
         lda #$FF
         sta cia1PortA

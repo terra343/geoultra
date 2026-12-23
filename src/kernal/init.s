@@ -41,11 +41,13 @@ ColdStart:                      ; $4E80: the boot ROM jumps here
         lda cia1Icr
         lda cia2Icr
 
+.if MACHINE = 64
         lda #0                  ; the ROM's RS-232 flags (ENABL) cleared: the
         sta ROM_ENABL           ; boot loader's code lies there, and the
                                 ; ROM's LISTEN waits in $F0A4 until they are
                                 ; 0 (the German geoWrite 2.2 sends LISTEN to
                                 ; the printer itself and hung)
+.endif
 
         lda #0                  ; clear r0-r15, kernal zero page, a2-a9
         ldx #$7D
@@ -61,6 +63,7 @@ ColdStart:                      ; $4E80: the boot ROM jumps here
         inx
         bne @vars
 
+        PORT128 "cold start: the screen of the display key (graphMode, VDC); VIC-II in RAM block 1 (mmuRam)"
         lda cia2DdrA            ; VIC-II bank 2 ($8000-$BFFF)
         ora #$03
         sta cia2DdrA
@@ -187,6 +190,7 @@ ColdStart:                      ; $4E80: the boot ROM jumps here
         jsr PointerInit         ; SETTINGS.INI's pointer design (mount.s)
         lda #RAM_ALL            ; from here on the font under I/O is visible
         sta CPU_PORT
+        PORT128 "cold start: rightMargin and mouseRight 639 in 80 columns"
         lda #0                  ; text: whole screen, plain style
         sta windowTop
         sta leftMargin

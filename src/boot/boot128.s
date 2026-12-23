@@ -10,7 +10,7 @@
 ; system comes in its place after 1.0.
 
         .include "hw.inc"
-        .include "hw128.inc"
+        .assert MACHINE = 128, error, "boot128.s: the C128's boot ROM (boot.s: the C64's)"
 
         .import __PROGRAM_LOAD__, __PROGRAM_RUN__
         .import __STRINGS_LOAD__, __STRINGS_SIZE__
@@ -55,7 +55,7 @@ Cold:   sei
         lda #1
         sta mmuPage1Lo
         lda #PORT_128
-        sta CPU_PORT
+        sta PORT_8502
         lda #PORT_DDR_128
         sta PORT_DDR
 

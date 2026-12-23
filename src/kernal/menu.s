@@ -88,6 +88,7 @@ ClearMouseMode:
 
 ; Sprite enable bits in A on/off, I/O banked in around the write;
 ; X and Y are preserved.
+        PORT128 "SpriteOn/SpriteOff: soft sprites in 80 columns"
 SpriteOn:
         php
         sei

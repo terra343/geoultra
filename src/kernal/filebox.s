@@ -1335,6 +1335,7 @@ Rows:   sty pOp
         cmp gRows
         beq @end
         clc
+        PORT128 "file box: its screen strip from SCREEN_BASE directly"
         adc gRow0               ; r0 = row * 64 + row * 256 + $A000
         sta r0L
         sta pTL

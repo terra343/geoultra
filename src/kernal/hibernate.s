@@ -125,6 +125,7 @@ RamDma: jsr RamSetup
         lda #RAM_IO
         sta CPU_PORT
         rts
+        PORT128 "hibernation: two RAM blocks, the VDC RAM, the MMU"
 RamSetup:
         lda #RAM_IO
         sta CPU_PORT

@@ -1,0 +1,16 @@
+# The C128's jump table after the C64's (jumptab.txt): GEOS 128 only,
+# $C2D7-$C2FD, one entry (3 bytes) per line in address order. Interface
+# list from HG2G2022 chapter 20. Names only.
+TempHideMouse
+SetMsePic
+SetNewMode
+NormalizeX
+MoveBData
+SwapBData
+VerifyBData
+DoBOp
+AccessCache
+HideOnlyMouse
+SetColorMode
+ColorCard
+ColorRectangle
