@@ -21,6 +21,7 @@
         .import themeCount, themePart, themeNames
         .import noFile
         .import KeyLo, KeyHi, LColKind, ColourNames
+        .importzp KIND_PALETTE
         .importzp LINES_N, CK_NONE, CK_PAIR, CK_INK, CK_PAPER, LINE_ITYPES, ITYPES_N, LINE_BYTYPE
         .import PalKey, IniDel
         .export Ov_ThemeDraw, Ov_ThemePress, Ov_ThemeAsk, row, SWATCH_X
@@ -445,7 +446,10 @@ PartDraw:
         ldx #NAME_X
         jsr Clear
         ldx themePart
-        lda KeyLo,x
+        cpx #PALETTE            ; (its name is after all the lines' keys)
+        bne :+
+        ldx #KIND_PALETTE
+:       lda KeyLo,x
         sta r0L
         lda KeyHi,x
         sta r0H
