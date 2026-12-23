@@ -11,6 +11,7 @@
 
         .include "geos.inc"
         .include "desktop.inc"
+        .include "texts.inc"
 
         .import MenuNeutral, Recover, Dialog, FileEngine, entryInfo, entryName
         .import EntryR0, MenuCells, ShadowCells, BusyPause, BusyResume
@@ -233,7 +234,7 @@ Corners:
         .assert BOX_H = ITEMS_N * ITEM_H + 2, error, "Corners: the menu's height from ItemTop"
 
 ; PlaceSub (the menu's box in alt): A items of the submenu, their texts
-; from Y (TextLo) beside the menu, at row tmpY: right of it, else left of it
+; from Y (ItemTexts) beside the menu, at row tmpY: right of it, else left of it
 ; (at the screen's left edge at least); moved up to stay on the screen.
 PlaceSub:
         sta nItems
@@ -429,7 +430,6 @@ IsWrite:
 
 WriteClass:     .byte "Write Image V2"
 WRITE_LEN       = * - WriteClass
-TPost:          .byte "make PostScript", 0
 
 ; ItemText: item `at`'s text in its place.
 ItemText:
@@ -454,43 +454,45 @@ ItemText:
 :       clc
         adc base
         tax
-        lda TextLo,x
+        asl a
+        tay
+        lda ItemTexts,y
         sta r0L
-        lda TextHi,x
+        lda ItemTexts+1,y
         sta r0H
         txa                     ; a printer driver's "open": "use as
         bne @img                ; printer" (what Open does with it)
         bit isPrn
         bpl @put
-        lda #<TPrinter
+        lda #<(TX_BASE + T_CTX_PRINTER)
         sta r0L
-        lda #>TPrinter
+        lda #>(TX_BASE + T_CTX_PRINTER)
         sta r0H
         bne @put                ; (always)
 @img:   cpx #1                  ; a disk image's "open in new task":
         bne @put                ; "mount" (list.s TaskOrMount); a font's:
         bit isWrite             ; "install as system font", in /f
         bpl :+                  ; "uninstall" (fontact.s); a geoWrite
-        lda #<TPost             ; document's: "make PostScript" (the
+        lda #<(TX_BASE + T_CTX_PS)             ; document's: "make PostScript" (the
         sta r0L                 ; user, 2026-11-19: a new task is for
-        lda #>TPost             ; applications)
+        lda #>(TX_BASE + T_CTX_PS)             ; applications)
         sta r0H
         bne @put                ; (always)
 :       bit isFont
         bpl @mnt
-        lda #<TInstall
-        ldx #>TInstall
+        lda #<(TX_BASE + T_CTX_INSTALL)
+        ldx #>(TX_BASE + T_CTX_INSTALL)
         bvc :+
-        lda #<TUninst
-        ldx #>TUninst
+        lda #<(TX_BASE + T_CTX_UNINSTALL)
+        ldx #>(TX_BASE + T_CTX_UNINSTALL)
 :       sta r0L
         stx r0H
         bne @put                ; (always)
 @mnt:   bit isImg
         bpl @put
-        lda #<TMount
+        lda #<(TX_BASE + T_CTX_MOUNT)
         sta r0L
-        lda #>TMount
+        lda #>(TX_BASE + T_CTX_MOUNT)
         sta r0H
 @put:   jmp PutString
 
@@ -565,32 +567,11 @@ Invert: cmp #NONE
 
 ; The menu's items (sentence case, the desktop's menus' words), then
 ; the submenus' (SubText): "other pane >"'s, "disk >"'s.
-TextLo: .byte <T0, <TN, <T1, <T2, <T3, <T4, <T5, <T6, <T7, <T8, <TP, <T11
-        .byte <T9, <T10, <TS0, <TS1, <TS2
-TextHi: .byte >T0, >TN, >T1, >T2, >T3, >T4, >T5, >T6, >T7, >T8, >TP, >T11
-        .byte >T9, >T10, >TS0, >TS1, >TS2
-T0:     .byte "open", 0
-TMount: .byte "mount", 0
-TInstall:       .byte "install as system font", 0
-TUninst:        .byte "uninstall", 0
-TPrinter:
-        .byte "use as printer", 0
-TN:     .byte "open in new task", 0
-T1:     .byte "copy", 0
-T2:     .byte "cut", 0
-T3:     .byte "paste", 0
-T4:     .byte "rename", 0
-T5:     .byte "delete", 0
-T6:     .byte "info", 0
-T7:     .byte "favourite", 0
-T8:     .byte "new folder", 0
-TP:     .byte "other pane  >", 0
-T9:     .byte "copy to other", 0
-T10:    .byte "move to other", 0
-T11:    .byte "disk  >", 0
-TS0:    .byte "validate disk", 0
-TS1:    .byte "fit to files", 0
-TS2:    .byte "size...", 0
+ItemTexts:
+        .word TX_BASE + T_CTX_OPEN, TX_BASE + T_CTX_TASK, TX_BASE + T_CTX_COPY, TX_BASE + T_CTX_CUT
+        .word TX_BASE + T_CTX_PASTE, TX_BASE + T_CTX_RENAME, TX_BASE + T_CTX_DELETE, TX_BASE + T_CTX_INFO
+        .word TX_BASE + T_CTX_FAV, TX_BASE + T_CTX_NEW, TX_BASE + T_CTX_PANE, TX_BASE + T_CTX_DISK
+        .word TX_BASE + T_CTX_COPY_OTHER, TX_BASE + T_CTX_MOVE_OTHER, TX_BASE + T_CTX_VALIDATE, TX_BASE + T_CTX_FIT, TX_BASE + T_CTX_SIZE
         .assert ITEMS_N + 3 = CTX_N && PANE_ITEM = PANE_MAIN && DISK_ITEM = DISK_MAIN + 1, error, "an item per CTX_ code"
 
 
@@ -603,7 +584,7 @@ x1:     .res 2
 y0:     .res 1
 y1:     .res 1
 nItems: .res 1                  ; the box's items
-base:   .res 1                  ; its first item's text (TextLo)
+base:   .res 1                  ; its first item's text (ItemTexts)
 BOX_VARS        = * - x0
 alt:    .res BOX_VARS           ; the menu's box while its submenu runs
 at:     .res 1

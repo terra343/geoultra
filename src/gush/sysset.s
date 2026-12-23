@@ -22,8 +22,14 @@ TEXT_MAX        = 2048          ; SETTINGS.INI's bytes, at most (as the desktop)
 
         .segment "OV2"                 ; (overlay 2, ovl.s)
 
+; Words: "wrong words" said (here for its branches' reach).
+Words:  ldx #ERR_WORDS
+        ldy #$FF
+        jmp Fail
+
 ; turbo: the U64's speed step. turbo [-s] N: step N (0: 1 MHz, 15: the
-; most); -s also in SETTINGS.INI ([system] turbo=N), for the next boot.
+; most); -s also in SETTINGS.INI ([system] turbo=N), for the next boot;
+; -s alone: the step as it is now.
 CmdTurbo:
         lda argc
         cmp #1
@@ -44,6 +50,10 @@ CmdTurbo:
         bne Words
         sty save                ; (nonzero)
         inc at
+        lda at
+        cmp argc
+        bne @step
+        jmp StepNow             ; (-s alone)
 @step:  lda at                  ; the last word: the step
         clc
         adc #1
@@ -63,6 +73,7 @@ CmdTurbo:
         bne Failed
         lda save
         beq Show
+SaveNow:
         jsr SaveStep
         txa
         bne Failed
@@ -100,16 +111,24 @@ Show:   lda #$FF                ; "turbo: step N of 15", then "A MHz (U64,
         ldy #>E2Text
         jmp Say
 
-; Words: the wrong words for the command (said). Failed: error X said
-; (no turbo registers: as such).
-Words:  ldx #ERR_WORDS
-        ldy #$FF
-        jmp Fail
+; Failed: error X said (no turbo registers: as such).
 Failed: cpx #DEV_NOT_FOUND
         bne :+
         ldx #ERR_NO_TURBO
 :       ldy #$FF
         jmp Fail
+
+; StepNow: the step as it is now saved, then shown.
+StepNow:
+        lda #$FF
+        sta r2L
+        lda #FE_TURBO
+        jsr FileEngine
+        txa
+        bne Failed
+        lda r1L
+        sta step
+        jmp SaveNow
 
 ; Arg: r0 = word X. Number: the word at r0 as a number 0-255 in A; C
 ; set when it is none.

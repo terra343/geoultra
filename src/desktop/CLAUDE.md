@@ -11,14 +11,14 @@ Module context; the project rules are in the root CLAUDE.md. Design: `docs/desig
 ## Segments
 | Segment | Contents |
 |---|---|
-| core CODE/DATA/BSS | desktop.s, list.s, panes.s, iconview.s (drawing), icons.s, side.s, toolbar.s, open.s, history.s, errors.s, spool.s, theme.s (not Derive), ovl.s, mount.s (resident parts), actions.s/tree.s BSS |
+| core CODE/DATA/BSS | desktop.s, list.s, dates.s, panes.s, iconview.s (drawing), icons.s, side.s, toolbar.s, open.s, history.s, errors.s, spool.s, theme.s (not Derive), ovl.s, mount.s (resident parts), actions.s/tree.s BSS |
 | OV1 | themefile.s, theme.s `Derive`, iconview.s `IconLayout`, makeps.s |
 | OV2 | actions.s, tree.s (Copy, Cut, Paste, Delete, Rename, NewFolder, Ask, Grow, tasks) |
 | OV3 | mount.s (Mount, Eject), clip.s, note.s, about.s |
 | OV4 | inifile.s (all INI reads and writes) |
 | OV5 | tooldraw.s, spool.s drawing, desktop.s `Ov_Boot` |
 | OV6 | sort.s, appfind.s, imgpath.s, pnames.s |
-| OV7 | ctxmenu.s (Popup), resize.s, remove.s (remove stick) |
+| OV7 | ctxmenu.s (Popup), resize.s, remove.s (remove stick), themetmp.s (a theme's save cut short) |
 | OV8 | listin.s (ListPress, ListKey, ListEnd, SelAll, PaneLetters) |
 | OV9 | fontact.s, home.s, pickup.s, prnult.s, desktop.s geos-menu parts |
 | OV10 | infobox.s (Info, Validate) |
@@ -56,4 +56,6 @@ Free bytes (build/desktop/desktop.map, 2026-12-23; recheck after every build bef
 - `d*.py` run in headless VICE through `tests/gush/gushvice.py` (class `Gush`): a call is made by setting appMain ($849B) to the stub at `KEY_STUB` ($C0A0); clicks and keys go through `Gush.click` and the mouse variables; state is read back from memory (symbols from `build/desktop/desktop.lbl`). Screens go to `build/harness/gush/`.
 - `d*u64.py` run on the Ultimate 64 (ask the user first; never `timeout` them).
 - A check made late in a test must not change state later checks rely on (selection, path, view, sort, pane, INI keys): restore it or put the check last. Add a case to the nearest existing test where one fits; `make regression` runs all suites.
-- **A text with a number or a name in it** (#33): list.s `Phrase` (`Phrase0` from the start of stBuf): A = T_*, num1 and num2 for `%1` and `%2`, TextAt for `%3`; it uses errors.s's textBuf. Never glue pieces of a sentence: other languages have another order (docs/design/LOCALISATION.md).
+- **A text with a number or a name in it** (#33): list.s `Phrase` (`Phrase0` from the start of stBuf): A = T_*, num1 and num2 for `%1` and `%2`, TextAt for `%3`; it uses errors.s's textBuf. `%4` = textAt4 (a second name), `%%` a percent sign; `LetterAt` (A = a drive's letter) makes it the `%3`, in capitals. A box that shows several filled texts at once gives each a line of PHRASE_LINE bytes and calls `PhraseTo` (A = T_*, X/Y = the line). Text numbers for Phrase are below 256. Never glue pieces of a sentence: other languages have another order (docs/design/LOCALISATION.md).
+- Dates: dates.s `DateText` (dDay, dMon, dYear) into dateBuf, in the format of `guDates`; nothing else writes a date.
+- Tests of texts: tests/lang/langvice.py (class `Lang`), menus.py, boxes.py, `en` and `de`.

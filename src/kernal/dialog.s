@@ -14,6 +14,7 @@
 ; only; own code and own arrow icon.
 
         .include "geos.inc"
+        .include "texts.inc"
         .include "hw.inc"
         .include "filebox.inc"
 
@@ -28,6 +29,7 @@
         .export GfFetch, GfStash, GfBoxRect, GfRowRect, GenRegs, Fresh
         .export GfCount, NewGen, GfInsert, gfKey, gfLo, gfHi, gfC, gfSmall
         .export boxOpts, dbGrow, sStamp, infoBuf, gfArrows, gfTyped, gfTypeN, gfTypeT
+        .import TextNum                 ; (textnum.s)
         .import PutDecimal
         .import SysRAMOp
         .import OvTextPrompt, OvInitMachine, OvInitEnv
@@ -655,17 +657,13 @@ GfCount:
         clc
         adc #9
         sta r1H
-        lda #<reading
-        sta r0L
-        lda #>reading
-        sta r0H
-        jsr PutString
         lda gfFound
         sta r0L
         lda gfFound+1
         sta r0H
-        lda #SET_LEFTJUST | SET_SUPRESS
-        jmp PutDecimal
+        lda #<T_BOX_READING
+        ldx #>T_BOX_READING
+        jmp TextNum             ; (textnum.s)
 
 ; NewGen: bank 17's generation byte + 1 (skipping 0), this box's copy
 ; (gfGen).
@@ -678,9 +676,6 @@ NewGen: jsr GenRegs
 @set:   jsr GenRegs
         ldy #$90
         jmp SysRAMOp
-
-reading:
-        .byte "reading... ", 0
 
         .segment "IODATA"
 

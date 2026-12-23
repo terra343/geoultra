@@ -145,7 +145,7 @@ def main():
         check("paused: the driver called for nothing yet", v.mem_get(0x0280, 0x0280)[0], 0)
         settle(3)
         g.png("desktop-d26-paused")
-        shown = (v.mem_get(k["spShown"], k["spShown"])[0], text(k["qText"], 16))
+        shown = (v.mem_get(k["spShown"], k["spShown"])[0], text(k["stBuf"], 16))
         check("the menu bar's indicator (the long form, or the short one when the date is wide)",
               shown in ((1, b"print paused"), (1, b"paused")), True)
         call(k["MQueue"], 0, s=5)

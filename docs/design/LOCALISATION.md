@@ -232,18 +232,24 @@ Worked out from these and from the code (technical, no choice of the user's):
    GeoUltra's language, the programs' characters and the dates are
    **lists that open** (the user, 2026-12-23: with packs there are more
    than two languages; choice.s ROW_LIST): with the packs of 1.1 the page
-   adds each installed one to its table. Nothing shows dates or numbers
-   by these keys yet: that comes with the texts they stand in. Tests:
+   adds each installed one to its table. The desktop shows its dates by
+   `dates=` (src/desktop/dates.s: Info, the detailed list; the clock in the
+   menu bar has its own short form); nothing shows a number with a decimal
+   point yet, so `decimal=` waits. Tests:
    tests/settings/s1.py (the page), langu64.py (the start, on the U64).
 
 **Texts with numbers or names in them** (built 2026-12-23, desktop):
 one whole sentence in lang/texts.txt with `%1`, `%2` (numbers) and `%3` (a
 name), never pieces put together in the code; one text for one and one for
 more ("%1 entry", "%1 entries"), their numbers in a row. list.s `Phrase`
-fills them in, in stBuf. So far: the menus, the side panel's headings, the
-status line, the detailed list's columns, the progress of copying, moving
-and deleting. tests/lang/menus.py finds them on the screen in both
-languages.
+fills them in, in stBuf (80 bytes); `PhraseTo` puts one into a line of the
+caller's own, where a box shows several at once; `%4` is a second name,
+`%%` a percent sign, `LetterAt` makes a drive letter the `%3`. Done for the
+desktop (texts 1-291): menus, side panel, status line, list columns,
+progress, Info, validate, the clock, the context menu, every dialogue and
+the print queue. Left there: the buttons with words (pictures) and the
+built-in themes' names, which are also values. tests/lang/menus.py and
+boxes.py find the texts on the screen in both languages.
 
 Order of building: PutString's step with one desktop menu; the letters;
 the settings; the desktop's other texts; then the other programs, one at

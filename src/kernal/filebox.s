@@ -21,8 +21,10 @@
 ; resident (dialog.s, IODATA: gfFound ... gfEnt).
 
         .include "geos.inc"
+        .include "texts.inc"
         .include "kcalls.inc"
 
+        .import TextNum, FileDate       ; (textnum.s)
         .import SysRAMOp, OvlCall, IsMseInRegion, InvertRectangle
         .import PutString, PutDecimal, SetPattern, Rectangle, FrameRectangle
         .import HorizontalLine, CopyString, CmpString, FindFTypes, ClassMatch
@@ -1424,8 +1426,8 @@ Info:   lda #0
         beq @file
         cmp #K_DIR
         bne @end
-        lda #<wFolder
-        ldx #>wFolder
+        lda #<(TX_BASE + T_BOX_FOLDER)
+        ldx #>(TX_BASE + T_BOX_FOLDER)
         jmp Left
 @file:  lda gfEnt + E_SIZE
         ora gfEnt + E_SIZE + 1
@@ -1435,21 +1437,16 @@ Info:   lda #0
         sta r0L
         lda gfEnt + E_SIZE + 1
         sta r0H
-        lda #SET_LEFTJUST | SET_SUPRESS
-        jsr PutDecimal
-        lda gfEnt + E_SIZE + 1  ; " block" for 1, else " blocks"
+        ldy r0H                 ; a text for 1, one for more
         bne @pl
-        lda gfEnt + E_SIZE
-        cmp #1
-        bne @pl
-        lda #<wBlock
-        ldx #>wBlock
-        bne @put
-@pl:    lda #<wBlocks
-        ldx #>wBlocks
-@put:   sta r0L
-        stx r0H
-        jsr PutString
+        lda #<T_BOX_BLOCK
+        ldx #>T_BOX_BLOCK
+        ldy r0L
+        dey
+        beq @put
+@pl:    lda #<T_BOX_BLOCKS
+        ldx #>T_BOX_BLOCKS
+@put:   jsr TextNum             ; (textnum.s)
         jmp Date
 @end:   rts
 
@@ -1483,7 +1480,7 @@ Pos:    lda r0L
         sta r0L
         rts
 
-; Date: "12 Nov 26" (day, month, year; as the desktop's list) in
+; Date: the date, in the format the user chose (FileDate) in
 ; infoBuf, drawn with its right end 2 pixels inside the row. Only for a
 ; month 1-12.
 Date:   ldx gfEnt + E_DATE + 1
@@ -1491,43 +1488,7 @@ Date:   ldx gfEnt + E_DATE + 1
         cpx #12
         bcc :+
         rts
-:       stx pTL                 ; (month - 1)
-        ldy #0
-        lda gfEnt + E_DATE + 2  ; the day, without a leading zero
-        jsr Digits
-        lda #' '
-        sta infoBuf,y
-        iny
-        lda pTL                 ; the month's 3 letters
-        asl a
-        adc pTL
-        tax
-        lda #3
-        sta pTH
-@mon:   lda months,x
-        sta infoBuf,y
-        inx
-        iny
-        dec pTH
-        bne @mon
-        lda #' '
-        sta infoBuf,y
-        iny
-        lda gfEnt + E_DATE      ; the year, two digits
-@y100:  cmp #100
-        bcc :+
-        sbc #100
-        bcs @y100
-:       cmp #10
-        bcs :+
-        pha
-        lda #'0'
-        sta infoBuf,y
-        iny
-        pla
-:       jsr Digits
-        lda #0
-        sta infoBuf,y
+:       jsr FileDate            ; (textnum.s)
         lda #0                  ; its width
         sta pTH
         tay
@@ -1561,32 +1522,7 @@ Date:   ldx gfEnt + E_DATE + 1
         sta r0H
         jmp PutString
 
-; Digits: A (0-99) as one or two digits into infoBuf from Y on.
-Digits: ldx #0
-@tens:  cmp #10
-        bcc @one
-        sbc #10
-        inx
-        bne @tens
-@one:   pha
-        txa
-        beq :+
-        ora #'0'
-        sta infoBuf,y
-        iny
-:       pla
-        ora #'0'
-        sta infoBuf,y
-        iny
-        rts
-
-months: .byte "JanFebMarAprMayJunJulAugSepOctNovDec"
-wFolder:        .byte "folder", 0
-wBlock:         .byte " block", 0
-wBlocks:        .byte " blocks", 0
-
 pIdx:   .byte 0                 ; Date: its work
-pTL:    .byte 0
 pTH:    .byte 0
 .endscope
 

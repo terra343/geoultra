@@ -4,6 +4,7 @@
 
         .include "geos.inc"
         .include "desktop.inc"
+        .include "texts.inc"
 
         .import FileEngine, ListRead, ListDraw, Busy, Idle, Dialog, Error
         .import entryName, path
@@ -35,8 +36,8 @@ line2:          .res 2
         .scope FontScope
 Act:    jsr FreeLetter
         bcc :+
-        lda #<NoLetter
-        ldx #>NoLetter
+        lda #<(TX_BASE + T_FONT_NOLETTER_1)
+        ldx #>(TX_BASE + T_FONT_NOLETTER_1)
         jmp Note
 :       jsr Store               ; fPath: the home folder's FONTS.DNP
         bcs @end
@@ -67,8 +68,8 @@ Act:    jsr FreeLetter
 ; resume, X = 0), NO returns.
 Offer:  sta line2
         stx line2+1
-        lda #<Restart
-        ldx #>Restart
+        lda #<(TX_BASE + T_FONT_RESTART)
+        ldx #>(TX_BASE + T_FONT_RESTART)
         jsr Ask
         bne :+
         ldy #1
@@ -163,8 +164,8 @@ Import:
 :       jsr Idle
         bit acted
         bpl @end
-        lda #<FromDir
-        ldx #>FromDir
+        lda #<(TX_BASE + T_FONT_FROMDIR)
+        ldx #>(TX_BASE + T_FONT_FROMDIR)
         jmp Offer
 @end:   rts
 
@@ -556,12 +557,9 @@ noteDlg:                        ; (the second line: the only note's)
         .byte DEF_DB_POS | 1
         .byte DBVARSTR, TXT_LN_X, TXT_LN_1_Y + 6, askLine
         .byte DBTXTSTR, TXT_LN_X, TXT_LN_2_Y + 6
-        .word NoLetter2
+        .word TX_BASE + T_FONT_NOLETTER_2
         .byte OK, DBI_X_2, DBI_Y_2
         .byte 0
-NoLetter:       .byte BOLDON, "No drive letter free.", PLAINTEXT, 0
-NoLetter2:      .byte "Free one to install fonts.", 0
-Restart:        .byte BOLDON, "Done. Restart now?", PLAINTEXT, 0
 StoreFile:      .byte "FONTS.DNP", 0
 StoreName:      .byte "System fonts", 0
 CvtDir:         .byte "fonts/", 0
@@ -573,7 +571,6 @@ mounted:        .byte 0         ; $80: FONTS.DNP on letter (the import)
 handle:         .byte 0         ; the fonts folder's (FE_OPENDIR)
 cvtName:        .res 61         ; FE_READDIR's name (its long names)
 FPath:          .byte "/f/"
-FromDir:        .byte "Fonts from GEOULTRA/fonts", 0
 acted:          .byte 0         ; $80: a font installed or uninstalled
 fPath:          .res 64         ; FONTS.DNP's path, then its CVT's (a home of
                                 ; up to 31, "fonts/", 16, ".cvt", 0: 58)

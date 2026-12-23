@@ -218,7 +218,7 @@ def main():
             if item == 1:
                 g.png("desktop-d5-oneline")
         # The clock's longest text (12-hour, "Wed 11 Nov 2026  12:42 pm",
-        # 25 characters and its zero) stays in clockText: before the eighth
+        # 25 characters and its zero) stays in dateBuf (dates.s): before the eighth
         # sweep it ran 2 bytes into curName, the theme in use.
         name = bytes(v.mem_get(k["curName"], k["curName"] + 14))
         v.mem_set(0x8516, bytes([26, 11, 11, 12, 42]))     # year .. minutes
@@ -229,7 +229,7 @@ def main():
         v.regs_set({"PC": tramp})
         v.resume()
         settle(2)
-        text = bytes(v.mem_get(k["clockText"], k["clockText"] + 25)).split(b"\0")[0]
+        text = bytes(v.mem_get(k["dateBuf"], k["dateBuf"] + 31)).split(b"\0")[0]
         check("the 12-hour clock's longest text", text, b"Wed 11 Nov 2026  12:42 pm")
         check("the theme's name untouched by it", bytes(v.mem_get(k["curName"], k["curName"] + 14)), name)
         # The right mouse button (the 1351's "up" line on port 1) reaches

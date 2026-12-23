@@ -29,6 +29,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, os.path.join(ROOT, "tests", "gush"))
 from gushvice import Gush, OUT, harness, KEY_STUB  # noqa: E402
 from vicemon import RESP_CHECKPOINT  # noqa: E402
+sys.path.insert(0, os.path.join(ROOT, "tools", "dev"))
+import mktexts  # noqa: E402
 
 JOY_IDLE, JOY_UP = 0xFF, 0xFE   # port 1: "up" is the 1351's right button
 ITEM_H, OK_XY = 14, (220, 112)  # ctxmenu.s; the dialog's OK
@@ -41,12 +43,14 @@ def off(t, s):
     return (sum(SPT[1:t]) + s) * 256
 
 
-def images():
+def images(prefix="d52"):
     """C (one free block marked used) and D (notes' first link to 99/0);
-    (used blocks of C as made, notes' first block)."""
-    seq = os.path.join(OUT, "notes")
+    (used blocks of C as made, notes' first block). PREFIX: the files'
+    names (boxes.py in tests/lang has its own)."""
+    os.makedirs(os.path.join(OUT, prefix + "-files"), exist_ok=True)
+    seq = os.path.join(OUT, prefix + "-files", "notes")
     open(seq, "wb").write(bytes(range(256)) * 3)
-    base = os.path.join(OUT, "d52-base.d64")
+    base = os.path.join(OUT, prefix + "-base.d64")
     if os.path.exists(base):
         os.remove(base)
     for args in (["new", base, "--name=d52"], ["add", base, seq, "--seq"], ["add", base, GUSH_CVT]):
@@ -62,7 +66,7 @@ def images():
     d1 = off(18, 1)
     nt, ns = d[d1 + 3], d[d1 + 4]                   # notes: the first entry
     d[off(nt, ns)], d[off(nt, ns) + 1] = 99, 0
-    for name, data in (("d52-c.d64", c), ("d52-d.d64", d)):
+    for name, data in ((prefix + "-c.d64", c), (prefix + "-d.d64", d)):
         open(os.path.join(OUT, name), "wb").write(data)
     return used, (nt, ns)
 
@@ -81,6 +85,7 @@ def main():
         kern.setdefault(p[2].lstrip("."), int(p[1], 16))
     g = Gush("desktop-d52", 6678, [], extra=["-controlport1device", "37"])
     check = g.check
+    names = {t[0]: t[1] for t in mktexts.source(os.path.join(ROOT, "lang", "texts.txt"))}
     v = g.v
     v.joyport_set(0, JOY_IDLE)
 
@@ -137,6 +142,11 @@ def main():
     def text(name):
         raw = bytes(v.mem_get(k[name], k[name] + 40)).split(b"\0")[0]
         return bytes(c for c in raw if c >= 0x20).decode("latin1")
+
+    def item(n):
+        """The name (lang/texts.txt) of the context menu's text n."""
+        at = v.mem_get(k["ItemTexts"] + 2 * n, k["ItemTexts"] + 2 * n + 1)
+        return names.get((at[0] | at[1] << 8) - 0xD800)
 
     def lines():
         return [text("infoLine%d" % i) for i in range(1, 6)]
@@ -198,8 +208,7 @@ def main():
         left(x0 + 20, byte("y0") + 1 + 10 * ITEM_H + 7, s=4)
         check("other pane >: its submenu beside the menu, two items",
               (in_menu(), byte("nItems"), byte("x0") in (x0 + 112, x0 - 112),
-               bytes(v.mem_get(k["TP"], k["TP"] + 12))),
-              (True, 2, True, b"other pane  >"))
+               item(10)), (True, 2, True, "CTX_PANE"))
         right(60, row, s=4)
         check("the right button in the submenu: both closed", in_menu(), False)
         call(k["TwoPanes"], s=8)                            # (one pane again)
@@ -209,8 +218,7 @@ def main():
         x, y = byte("x0") + 20, byte("y0") + 1 + 10 * ITEM_H + 7   # (disk >: place 10, one pane)
         x0 = byte("x0")
         check("its last item: disk >, the submenu's first: validate",
-              (bytes(v.mem_get(k["T11"], k["T11"] + 6)), bytes(v.mem_get(k["TS0"], k["TS0"] + 12))),
-              (b"disk  >", b"validate disk"))
+              (item(11), item(14)), ("CTX_DISK", "CTX_VALIDATE"))
         left(x, y, s=4)
         check("disk >: its submenu beside the menu, one item on a D64",
               (in_menu(), byte("nItems"), byte("x0") in (x0 + 112, x0 - 112)), (True, 1, True))

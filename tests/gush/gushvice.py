@@ -25,6 +25,7 @@ C1541 = localcfg.C1541
 COLS, ROWS_TEXT = 53, 24
 KEY_STUB = 0xC0A0               # unused bytes in GeoUltra's information block
 NAME = 0x4F00
+HOME_PATH = 0x010300            # in the REU (src/kernal/enginesys.s)
 
 
 def labels():
@@ -37,10 +38,14 @@ def labels():
 
 
 class Gush:
-    def __init__(self, name, port, files=(), extra=(), disk=None):
+    def __init__(self, name, port, files=(), extra=(), disk=None, home=None, patch=None):
         """A D81 with gush and FILES (paths of .cvt or plain files); EXTRA:
         more VICE arguments. DISK: drive B is that image instead (no gush:
-        for desktop tests that start programs from drive E)."""
+        for desktop tests that start programs from drive E). HOME: a folder on
+        a drive ("/c/", up to 31 characters with the "/" at its end) as the
+        home folder, which VICE has none of (it is the Ultimate's): planted in
+        the REU where the cold start would put it (FE_HOME). PATCH: called
+        with drive B's image (a bytearray) before the start, to damage it."""
         os.makedirs(OUT, exist_ok=True)
         self.ok = True
         if disk is None:
@@ -56,11 +61,19 @@ class Gush:
                     cmd += ["-geoswrite" if f.endswith(".cvt") else "-write", f]
             subprocess.run(cmd, capture_output=True, check=True)
         self.disk = disk
+        if patch:
+            image = bytearray(open(disk, "rb").read())
+            patch(image)
+            open(disk, "wb").write(image)
         apprun.APPS_DISK = disk
         apprun.REU_IMAGE = os.path.join(OUT, "reu-%s.bin" % name)
         if os.path.exists(apprun.REU_IMAGE):
             os.remove(apprun.REU_IMAGE)
         apprun.reu_image()
+        if home:
+            with open(apprun.REU_IMAGE, "r+b") as f:
+                f.seek(HOME_PATH)
+                f.write(home.encode("latin1") + b"\0")
         self.lbl = labels()
         cmd = [harness.VICE, "-default", "+sound", "-sounddev", "dummy", "-warp", "-binarymonitor",
                "-binarymonitoraddress", "127.0.0.1:%d" % port,
@@ -157,6 +170,23 @@ class Gush:
             v.resume()
             time.sleep(settle)
             v.ping()
+
+    def text_drawn(self, rows=(5, 7), timeout=60.0):
+        """The machine run until character rows ROWS show more than a
+        pattern and stay as they are for 3 s: a document's text is there.
+        (A fixed wait after keys(), which leaves VICE stopped, showed
+        geoWrite's empty page on a busy PC, 2026-12-23.)"""
+        v, last, since, end = self.v, None, time.time(), time.time() + timeout
+        while time.time() < end:
+            v.resume()
+            time.sleep(0.5)
+            v.ping()
+            now = bytes(v.mem_get(0xA000 + 320 * rows[0], 0xA000 + 320 * rows[1] - 1))
+            if now != last:
+                last, since = now, time.time()
+            elif len(set(now)) > 8 and time.time() - since >= 3:
+                return True
+        return False
 
     def taken(self, timeout=15.0):
         """Until MainLoop has taken a press or release (pressFlag's bit 5

@@ -9,7 +9,10 @@ build/sysdrive-plain.dnp is copied to test/img/gusize.dnp and mounted on
 (FE_MOUNTINFO). fit to files (ResizeFit): the last used track. Then a
 file on the Ultimate one track larger than the drive's free blocks
 (test/img/big.prg) copied (C=C) and pasted (C=V) into /d: the question
-"Drive D is full." asked, Yes: 16 tracks more and the file there. The
+"Drive D is full." asked, Yes: 16 tracks more and the file there. Then
+gush copied from drive E, and a last fit. After every step the image on
+the stick has the new size within 20 s and a right block map
+(tests/drives/dnpmap.py; the user's damaged images, 2026-12-23). The
 user's MOUNTS.INI and HIBERNAT.BIN are set aside and put back; the
 copies and their backups removed. Drive C is unmounted first (the
 REU's drive banks end at 160: with the user's A-C, D could not grow by
@@ -24,7 +27,9 @@ import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "tests", "engine"))
+sys.path.insert(0, os.path.join(ROOT, "tests", "drives"))
 from feu64 import U64  # noqa: E402
+from dnpmap import problems  # noqa: E402
 
 HOME = "/USB0/GEOULTRA"
 DIR = HOME + "/test/img"
@@ -37,7 +42,7 @@ DISK_PATH = 0x7F40              # desktop.inc (APP_SPARE)
 BUF = 0x5400
 KEY_HOME, KEY_DOWN = 18, 17
 C = 0x80
-FE_STAT, FE_MOUNT, FE_UMOUNT, FE_MOUNTINFO = 1, 17, 18, 23
+FE_STAT, FE_COPY, FE_MOUNT, FE_UMOUNT, FE_MOUNTINFO = 1, 5, 17, 18, 23
 PLUS_XY = (110, 88)             # resize.s sizeDlg: + at card 5, y 50 (+ the box's 64/32)
 YES_XY = (90, 110)              # OK or Yes: card 1, y 72
 
@@ -98,6 +103,16 @@ def main():
     def tracks():
         x, _, r = fe(FE_MOUNTINFO, s0="/d", r1=BUF)
         return r[3] & 0xFF if x == 0 else -x
+
+    def on_stick(what, want):
+        """The image written back: WANT tracks, nothing wrong in its map."""
+        time.sleep(6)                                # (100-150 frames, the write)
+        for _ in range(7):
+            data = get(IMG)
+            if len(data) == want << 16 and not problems(data):
+                break
+            time.sleep(2)
+        check(what + ": the image on the stick", (len(data) / 65536, problems(data)), (want, []))
 
     def call(routine, s=4):
         """A desktop routine once through appMain (as a menu runs it)."""
@@ -180,26 +195,28 @@ def main():
         # size...: the dialog's lines, + twice, OK
         u.write(DISK_PATH, b"/d\0")
         call(k["ResizeSize"], 4)
-        check("size...: its lines", (text("nowLine"), text("sizeLine")),
+        check("size...: its lines", (text("nowLine"), text("stBuf")),
               ("Drive D: %d tracks now" % tracks0, "New size: %d tracks (%d KB)" % (tracks0, tracks0 * 64)))
         press(PLUS_XY, 2)
         press(PLUS_XY, 2)
-        check("+ twice: the new size", text("sizeLine"),
+        check("+ twice: the new size", text("stBuf"),
               "New size: %d tracks (%d KB)" % (tracks0 + 2, (tracks0 + 2) * 64))
         press(YES_XY, 25)
         check("OK: 2 tracks more", tracks(), tracks0 + 2)
+        on_stick("size...", tracks0 + 2)
 
         # fit to files
         u.write(DISK_PATH, b"/d\0")
         call(k["ResizeFit"], 25)
         check("fit to files: the last used track", tracks(), fit)
+        on_stick("fit to files", fit)
 
         # a paste onto the full drive: asked, Yes, grown and copied
         into("/usb0/geoultra/test/img")
         check("big.prg found (copied)", cursor("big.prg"), True)
         into("/d")
         key(C | ord("v"), 8)
-        check("paste: the question, drive D", text("GrowText")[1:17], "Drive D is full.")
+        check("paste: the question, drive D", text("stBuf")[1:17], "Drive D is full.")
         shot("question")
         press(YES_XY, 10)
         shot("yes")
@@ -207,6 +224,18 @@ def main():
         shot("after")
         r = fe(FE_STAT, s0="/d/big", r1=BUF)[0]
         check("Yes: 16 tracks more, the file there", (tracks(), r), (fit + 16, 0))
+        on_stick("the paste", fit + 16)
+
+        # from drive E, then a file after it, then fit again
+        check("FE_COPY /e/gush", fe(FE_COPY, s0="/e/gush", s1="/d/gush2", timeout=120)[0], 0)
+        on_stick("the copy from E", fit + 16)
+        check("FE_COPY on /d after it", fe(FE_COPY, s0="/d/gush2", s1="/d/gush3", timeout=120)[0], 0)
+        on_stick("the copy on D", fit + 16)
+        u.write(DISK_PATH, b"/d\0")
+        call(k["ResizeFit"], 25)
+        n = tracks()
+        check("fit to files again", fit < n < fit + 16, True)
+        on_stick("the second fit", n)
         check("FE_UMOUNT /d", fe(FE_UMOUNT, s0="/d", timeout=300)[0], 0)
     finally:
         put(HOME + "/MOUNTS.INI", ini)

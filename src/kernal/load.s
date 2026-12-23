@@ -13,10 +13,12 @@
 ; the same addresses in that bank.
 
         .include "geos.inc"
+        .include "texts.inc"
         .include "hw.inc"
         .include "kcalls.inc"
 
         .export GetFile, LdFile, LdApplic, LdDeskAcc, RstrAppl, StartAppl
+        .import HexText, textLine       ; (textnum.s, gettext.s)
         .import ptrColour, progColours
         .export EnterDeskTop, FirstInit, Panic, Sleep, CRC
         .export SleepTick, WakeSleepers, InitMachine, ExtraColours, SaveJumpTab
@@ -395,15 +397,6 @@ ExtraColours:
 
         .segment "CODE"
 
-        .segment "DATA"
-
-panicText:
-        .byte BOLDON, "System error near $"
-panicAddr:
-        .byte "xxxx", 0
-
-        .segment "CODE"
-
 ; Sleep: r0 = frames. Returns to the caller's caller now; the caller
 ; continues after its jsr Sleep from MainLoop when the time is up. With
 ; MAX_SLEEP sleepers already waiting the caller simply continues. Destroys
@@ -681,24 +674,18 @@ OWN_LEN         = * - ownName - 1
 deskDlg:
         .byte DEF_DB_POS | 1
         .byte DBTXTSTR, TXT_LN_X, TXT_LN_1_Y + 6
-        .word deskText1
+        .word TX_BASE + T_DESK_1
         .byte DBTXTSTR, TXT_LN_X, TXT_LN_2_Y + 6
-        .word deskText2
+        .word TX_BASE + T_DESK_2
         .byte OK, DBI_X_2, DBI_Y_2
         .byte 0
-deskText1:
-        .byte BOLDON, "Please mount a disk", 0
-deskText2:
-        .byte "with a desktop", 0
 
 ; PanicMsg: r0 = the address of the BRK. Shows "System error near
 ; $xxxx"; OK goes to the desktop.
 PanicMsg:
-        lda r0H
-        ldx #0
-        jsr Hex
-        lda r0L
-        jsr Hex
+        lda #<T_PANIC
+        ldx #>T_PANIC
+        jsr HexText             ; (textnum.s)
         jsr BoxColours
         lda #<panicDlg
         sta r0L
@@ -716,26 +703,10 @@ BoxColours:
         jsr OvlCall
         .byte 129, 3
 
-Hex:    pha
-        lsr
-        lsr
-        lsr
-        lsr
-        jsr @digit
-        pla
-        and #$0F
-@digit: cmp #10
-        bcc @num
-        adc #'A' - '0' - 10 - 1
-@num:   adc #'0'
-        sta panicAddr,x
-        inx
-        rts
-
 panicDlg:
         .byte DEF_DB_POS | 1
         .byte DBTXTSTR, TXT_LN_X, TXT_LN_1_Y + 6
-        .word panicText
+        .word textLine          ; (HexText)
         .byte OK, DBI_X_2, DBI_Y_2
         .byte 0
 

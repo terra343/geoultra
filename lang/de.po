@@ -2111,3 +2111,1053 @@ msgstr "Timing, Zeichensätze: ab dem nächsten Start."
 msgctxt "PRN_IN_USE"
 msgid "In use: %1"
 msgstr "Verwendet: %1"
+
+#. info box
+msgctxt "KIND_ROOT"
+msgid "Kind: all drives"
+msgstr "Art: alle Laufwerke"
+
+#. info box
+msgctxt "KIND_DRIVE"
+msgid "Kind: drive"
+msgstr "Art: Laufwerk"
+
+#. info box
+msgctxt "KIND_FOLDER"
+msgid "Kind: folder"
+msgstr "Art: Ordner"
+
+#. info box
+msgctxt "KIND_GEOS"
+msgid "Kind: GEOS file"
+msgstr "Art: GEOS-Datei"
+
+#. info box
+msgctxt "KIND_CBM"
+msgid "Kind: CBM file"
+msgstr "Art: CBM-Datei"
+
+#. info box
+msgctxt "KIND_UFILE"
+msgid "Kind: file on the Ultimate"
+msgstr "Art: Datei auf dem Ultimate"
+
+#. info box
+msgctxt "KIND_UFOLDER"
+msgid "Kind: folder on the Ultimate"
+msgstr "Art: Ordner auf dem Ultimate"
+
+#. info box
+msgctxt "KIND_BASIC"
+msgid "Kind: BASIC program"
+msgstr "Art: BASIC-Programm"
+
+#. info box
+msgctxt "KIND_MACHINE"
+msgid "Kind: machine code program"
+msgstr "Art: Maschinenprogramm"
+
+#. info box
+msgctxt "KIND_DATA"
+msgid "Kind: data file"
+msgstr "Art: Datendatei"
+
+#. info box
+msgctxt "KIND_SYSTEM"
+msgid "Kind: system file"
+msgstr "Art: Systemdatei"
+
+#. info box
+msgctxt "KIND_ACCESSORY"
+msgid "Kind: desk accessory"
+msgstr "Art: Hilfsmittel"
+
+#. info box
+msgctxt "KIND_APPL"
+msgid "Kind: GEOS application"
+msgstr "Art: GEOS-Anwendung"
+
+#. info box
+msgctxt "KIND_DOCUMENT"
+msgid "Kind: GEOS document"
+msgstr "Art: GEOS-Dokument"
+
+#. info box
+msgctxt "KIND_FONT"
+msgid "Kind: font"
+msgstr "Art: Zeichensatz"
+
+#. info box
+msgctxt "KIND_PRINTER"
+msgid "Kind: printer driver"
+msgstr "Art: Druckertreiber"
+
+#. info box
+msgctxt "KIND_INPUT"
+msgid "Kind: input driver"
+msgstr "Art: Eingabetreiber"
+
+#. info box
+msgctxt "KIND_DISK"
+msgid "Kind: disk driver"
+msgstr "Art: Laufwerkstreiber"
+
+#. info box
+msgctxt "KIND_BOOT"
+msgid "Kind: boot file"
+msgstr "Art: Startdatei"
+
+#. info box
+msgctxt "KIND_TEMP"
+msgid "Kind: temporary file"
+msgstr "Art: temporäre Datei"
+
+#. info box
+msgctxt "KIND_AUTO"
+msgid "Kind: auto-exec program"
+msgstr "Art: Startprogramm"
+
+#. info box
+msgctxt "KIND_INPUT128"
+msgid "Kind: input driver (128)"
+msgstr "Art: Eingabetreiber (128)"
+
+#. info box; %1 is 1
+msgctxt "SIZE_BLOCK"
+msgid "Size: %1 block"
+msgstr "Größe: %1 Block"
+
+#. info box; %1 is not 1
+msgctxt "SIZE_BLOCKS"
+msgid "Size: %1 blocks"
+msgstr "Größe: %1 Blöcke"
+
+#. info box; %1 is 1
+msgctxt "SIZE_BYTE"
+msgid "Size: %1 byte"
+msgstr "Größe: %1 Byte"
+
+#. info box; %1 is not 1
+msgctxt "SIZE_BYTES"
+msgid "Size: %1 bytes"
+msgstr "Größe: %1 Byte"
+
+#. info box
+msgctxt "SIZE_KB"
+msgid "Size: %1 KB"
+msgstr "Größe: %1 KB"
+
+#. info box; %3 the date and time: "12 Nov 1986  21:42"
+msgctxt "INFO_DATE"
+msgid "Date: %3"
+msgstr "Datum: %3"
+
+#. info box; %3 a GEOS file's class: "geoWrite    V2.1"
+msgctxt "INFO_CLASS"
+msgid "Class: %3"
+msgstr "Klasse: %3"
+
+#. info box; an application's
+msgctxt "INFO_AUTHOR"
+msgid "Author: %3"
+msgstr "Autor: %3"
+
+#. info box; %3 the program that made the document
+msgctxt "INFO_PROGRAM"
+msgid "Program: %3"
+msgstr "Programm: %3"
+
+#. the month, short, in a date
+msgctxt "MON_JAN"
+msgid "Jan"
+msgstr "Jan"
+
+#. the month, short, in a date
+msgctxt "MON_FEB"
+msgid "Feb"
+msgstr "Feb"
+
+#. the month, short, in a date
+msgctxt "MON_MAR"
+msgid "Mar"
+msgstr "Mär"
+
+#. the month, short, in a date
+msgctxt "MON_APR"
+msgid "Apr"
+msgstr "Apr"
+
+#. the month, short, in a date
+msgctxt "MON_MAY"
+msgid "May"
+msgstr "Mai"
+
+#. the month, short, in a date
+msgctxt "MON_JUN"
+msgid "Jun"
+msgstr "Jun"
+
+#. the month, short, in a date
+msgctxt "MON_JUL"
+msgid "Jul"
+msgstr "Jul"
+
+#. the month, short, in a date
+msgctxt "MON_AUG"
+msgid "Aug"
+msgstr "Aug"
+
+#. the month, short, in a date
+msgctxt "MON_SEP"
+msgid "Sep"
+msgstr "Sep"
+
+#. the month, short, in a date
+msgctxt "MON_OCT"
+msgid "Oct"
+msgstr "Okt"
+
+#. the month, short, in a date
+msgctxt "MON_NOV"
+msgid "Nov"
+msgstr "Nov"
+
+#. the month, short, in a date
+msgctxt "MON_DEC"
+msgid "Dec"
+msgstr "Dez"
+
+#. the day of the week, short; the clock
+msgctxt "DAY_SUN"
+msgid "Sun"
+msgstr "So"
+
+#. the day of the week, short; the clock
+msgctxt "DAY_MON"
+msgid "Mon"
+msgstr "Mo"
+
+#. the day of the week, short; the clock
+msgctxt "DAY_TUE"
+msgid "Tue"
+msgstr "Di"
+
+#. the day of the week, short; the clock
+msgctxt "DAY_WED"
+msgid "Wed"
+msgstr "Mi"
+
+#. the day of the week, short; the clock
+msgctxt "DAY_THU"
+msgid "Thu"
+msgstr "Do"
+
+#. the day of the week, short; the clock
+msgctxt "DAY_FRI"
+msgid "Fri"
+msgstr "Fr"
+
+#. the day of the week, short; the clock
+msgctxt "DAY_SAT"
+msgid "Sat"
+msgstr "Sa"
+
+#. the clock, 12-hour: before noon
+msgctxt "CLOCK_AM"
+msgid "am"
+msgstr "am"
+
+#. the clock, 12-hour: after noon
+msgctxt "CLOCK_PM"
+msgid "pm"
+msgstr "pm"
+
+#. validate report: its title
+msgctxt "VAL_TITLE"
+msgid "{bold}validate disk"
+msgstr "{bold}Diskette überprüfen"
+
+#. validate report; both are 1
+msgctxt "VAL_1F_1B"
+msgid "%1 file, %2 block in use"
+msgstr "%1 Datei, %2 Block belegt"
+
+#. validate report; %2 is 1
+msgctxt "VAL_NF_1B"
+msgid "%1 files, %2 block in use"
+msgstr "%1 Dateien, %2 Block belegt"
+
+#. validate report; %1 is 1
+msgctxt "VAL_1F_NB"
+msgid "%1 file, %2 blocks in use"
+msgstr "%1 Datei, %2 Blöcke belegt"
+
+#. validate report
+msgctxt "VAL_NF_NB"
+msgid "%1 files, %2 blocks in use"
+msgstr "%1 Dateien, %2 Blöcke belegt"
+
+#. validate report; the next line says what changed; BAM: the disk's list of free blocks
+msgctxt "VAL_ANEW"
+msgid "the BAM written anew:"
+msgstr "die BAM neu geschrieben:"
+
+#. validate report; %1 is 1
+msgctxt "VAL_FREED_1"
+msgid "%1 block freed, %2 taken"
+msgstr "freigegeben: %1, belegt: %2"
+
+#. validate report; %1 is not 1
+msgctxt "VAL_FREED"
+msgid "%1 blocks freed, %2 taken"
+msgstr "freigegeben: %1, belegt: %2"
+
+#. validate report
+msgctxt "VAL_BORDER"
+msgid "the border block is bad"
+msgstr "der Borderblock ist fehlerhaft"
+
+#. validate report
+msgctxt "VAL_DIRPAGE"
+msgid "directory page %1 is bad"
+msgstr "Verzeichnisseite %1 ist fehlerhaft"
+
+#. validate report; the file's, named in the line above
+msgctxt "VAL_HEADER"
+msgid "its header block is bad"
+msgstr "ihr Infoblock ist fehlerhaft"
+
+#. validate report; the file's, named in the line above
+msgctxt "VAL_INDEX"
+msgid "its VLIR index is bad"
+msgstr "ihr VLIR-Index ist fehlerhaft"
+
+#. validate report
+msgctxt "VAL_RECORD"
+msgid "VLIR record %1 is bad"
+msgstr "VLIR-Datensatz %1 ist fehlerhaft"
+
+#. validate report
+msgctxt "VAL_FILE"
+msgid "the file is bad"
+msgstr "die Datei ist fehlerhaft"
+
+#. validate report
+msgctxt "VAL_FOLDER"
+msgid "the folder's header is bad"
+msgstr "der Kopf des Ordners ist fehlerhaft"
+
+#. validate report
+msgctxt "VAL_OPEN"
+msgid "the disk cannot be opened"
+msgstr "die Diskette lässt sich nicht öffnen"
+
+#. validate report
+msgctxt "VAL_LINK"
+msgid "a link to %1/%2, off the disk"
+msgstr "Verweis %1/%2 liegt außerhalb"
+
+#. validate report
+msgctxt "VAL_UNREAD"
+msgid "block %1/%2 cannot be read"
+msgstr "Block %1/%2 ist nicht lesbar"
+
+#. validate report
+msgctxt "VAL_TWICE"
+msgid "block %1/%2 is used twice"
+msgstr "Block %1/%2 ist doppelt belegt"
+
+#. validate report
+msgctxt "VAL_DEEP"
+msgid "folders too deep at %1/%2"
+msgstr "Ordner zu tief bei %1/%2"
+
+#. validate report
+msgctxt "VAL_BEFORE"
+msgid "the block before it: %1/%2"
+msgstr "der Block davor: %1/%2"
+
+#. validate report
+msgctxt "VAL_NONE"
+msgid "no block before it"
+msgstr "kein Block davor"
+
+#. validate report
+msgctxt "VAL_LEFT"
+msgid "the disk is left as it was"
+msgstr "die Diskette bleibt unverändert"
+
+#. validate report
+msgctxt "VAL_EDISK"
+msgid "a disk error"
+msgstr "Diskettenfehler"
+
+#. validate report
+msgctxt "VAL_ENOTGEOS"
+msgid "only drives A-D can be checked"
+msgstr "nur Laufwerke A-D sind prüfbar"
+
+#. validate report
+msgctxt "VAL_ELOCK"
+msgid "drive E cannot be changed"
+msgstr "Laufwerk E ist nicht änderbar"
+
+#. validate report
+msgctxt "VAL_ENOREU"
+msgid "no REU bank free for the check"
+msgstr "keine REU-Bank zum Prüfen frei"
+
+#. clipboard box: the text scrap's size
+msgctxt "CLIP_TEXT"
+msgid "Text: %1 bytes"
+msgstr "Text: %1 Byte"
+
+#. clipboard box: the picture's width and height
+msgctxt "CLIP_PICTURE"
+msgid "Picture: %1 x %2"
+msgstr "Bild: %1 x %2"
+
+#. clipboard box: how many
+msgctxt "CLIP_OTHERS"
+msgid "Other scraps: %1"
+msgstr "Andere Scraps: %1"
+
+#. dialog; %3 a letter; the next line names the image
+msgctxt "EJECT_ASK"
+msgid "{bold}Unmount drive %3?{plain}"
+msgstr "{bold}Laufwerk %3 auswerfen?{plain}"
+
+#. dialog, line 1; %3 a letter
+msgctxt "GROW_FULL"
+msgid "{bold}Drive %3 is full.{plain}"
+msgstr "{bold}Laufwerk %3 ist voll.{plain}"
+
+#. dialog of a drive's size, line 1; %3 a letter
+msgctxt "RESIZE_NOW"
+msgid "Drive %3: %1 tracks now"
+msgstr "Laufwerk %3: jetzt %1 Spuren"
+
+#. dialog of a drive's size, line 2
+msgctxt "RESIZE_NEW"
+msgid "New size: %1 tracks (%2 KB)"
+msgstr "Neu: %1 Spuren (%2 KB)"
+
+#. note after an update, line 2: the versions; line 1 is NOTE_UPDATED
+msgctxt "NOTE_FROM_TO"
+msgid "from %3 to %4."
+msgstr "von %3 auf %4."
+
+#. dialog, line 1; %3 a program (up to 12 letters); line 2 is PICK_SERIAL
+msgctxt "PICK_REFUSED"
+msgid "{bold}%3 refused to run{plain}"
+msgstr "{bold}%3 startet nicht{plain}"
+
+#. status line; %3 a letter
+msgctxt "STAT_WRITEBACK"
+msgid "Drive %3 not written back: stick missing?"
+msgstr "Laufwerk %3 nicht gesichert: fehlt der Stick?"
+
+#. menu bar: job %1 of %2, %3 percent of it
+msgctxt "Q_PRINTING_PCT"
+msgid "printing %1/%2, %3%%"
+msgstr "Druck %1/%2, %3%%"
+
+#. menu bar: job %1 of %2
+msgctxt "Q_PRINTING"
+msgid "printing %1/%2"
+msgstr "Druck %1/%2"
+
+#. menu bar, when the longer text does not fit: %3 percent
+msgctxt "Q_SHORT_PCT"
+msgid "print %3%%"
+msgstr "Druck %3%%"
+
+#. menu bar, when the longer text does not fit: job %1 of %2
+msgctxt "Q_SHORT"
+msgid "print %1/%2"
+msgstr "Druck %1/%2"
+
+#. menu bar: the printing
+msgctxt "Q_PAUSED"
+msgid "print paused"
+msgstr "Druck angehalten"
+
+#. menu bar, when the longer text does not fit; the print queue's window: the job's state (43 pixels)
+msgctxt "Q_SHORT_PAUSED"
+msgid "paused"
+msgstr "Pause"
+
+#. print queue: a job's pages; %1 is 1
+msgctxt "Q_PAGE"
+msgid "%1 page"
+msgstr "%1 Seite"
+
+#. print queue: a job's pages; %1 is not 1
+msgctxt "Q_PAGES"
+msgid "%1 pages"
+msgstr "%1 Seiten"
+
+#. print queue: a job's state
+msgctxt "Q_PRINTS"
+msgid "printing"
+msgstr "druckt"
+
+#. print queue: a job's state
+msgctxt "Q_WAITING"
+msgid "waiting"
+msgstr "wartet"
+
+#. print queue: a job's state
+msgctxt "Q_CANCELLED"
+msgid "cancelled"
+msgstr "gestoppt"
+
+#. print queue: the job came from the desktop itself
+msgctxt "Q_DESKTOP"
+msgid "desktop"
+msgstr "Desktop"
+
+#. print queue, its title line: why it stands still
+msgctxt "Q_ERROR"
+msgid "printer error"
+msgstr "Druckerfehler"
+
+#. print queue: its title
+msgctxt "Q_TITLE"
+msgid "{bold}Print queue{plain}"
+msgstr "{bold}Druckaufträge{plain}"
+
+#. dialog Mount on drive: a drive without an image
+msgctxt "FREE_DRIVE"
+msgid "free"
+msgstr "frei"
+
+#. list of places; %3 a letter
+msgctxt "DRIVE_LETTER"
+msgid "drive %3"
+msgstr "Laufwerk %3"
+
+#. file list of all drives: the folder of the fonts installed
+msgctxt "INSTALLED_FONTS"
+msgid "installed fonts"
+msgstr "installierte Fonts"
+
+#. print queue
+msgctxt "Q_NO_JOBS"
+msgid "No print jobs."
+msgstr "Keine Druckaufträge."
+
+#. dialog
+msgctxt "DEL_ASK"
+msgid "{bold}Delete the selection?{plain}"
+msgstr "{bold}Auswahl löschen?{plain}"
+
+#. dialog; a name is typed below
+msgctxt "RENAME_TO"
+msgid "{bold}Rename to:{plain}"
+msgstr "{bold}Umbenennen in:{plain}"
+
+#. dialog; a name is typed below
+msgctxt "NEW_FOLDER"
+msgid "{bold}New folder:{plain}"
+msgstr "{bold}Neuer Ordner:{plain}"
+
+#. clipboard box: its title
+msgctxt "CLIP_TITLE"
+msgid "{bold}Clipboard{plain}"
+msgstr "{bold}Zwischenablage{plain}"
+
+#. clipboard box
+msgctxt "CLIP_NOTEXT"
+msgid "Text: none"
+msgstr "Text: keiner"
+
+#. clipboard box
+msgctxt "CLIP_NOPICTURE"
+msgid "Picture: none"
+msgstr "Bild: keines"
+
+#. dialog
+msgctxt "CLIP_ASK"
+msgid "{bold}Clear the clipboard?{plain}"
+msgstr "{bold}Zwischenablage löschen?{plain}"
+
+#. dialog
+msgctxt "CLIP_EMPTY"
+msgid "{bold}The clipboard is empty.{plain}"
+msgstr "{bold}Zwischenablage ist leer.{plain}"
+
+#. dialog: saving the clipboard as a file needs one
+msgctxt "CLIP_FOLDER"
+msgid "{bold}Open a folder on drive A-D.{plain}"
+msgstr "{bold}Ordner auf A-D öffnen.{plain}"
+
+#. dialog
+msgctxt "CLIP_EXISTS"
+msgid "{bold}A file of that name is there.{plain}"
+msgstr "{bold}Name ist bereits vorhanden.{plain}"
+
+#. dialog
+msgctxt "CLIP_LARGE"
+msgid "{bold}Too large to save here.{plain}"
+msgstr "{bold}Zu groß, um es zu sichern.{plain}"
+
+#. dialog
+msgctxt "CLIP_FAILED"
+msgid "{bold}It could not be saved.{plain}"
+msgstr "{bold}Speichern ging nicht.{plain}"
+
+#. dialog; a name is typed below
+msgctxt "CLIP_SAVE_AS"
+msgid "{bold}Save the scrap as:{plain}"
+msgstr "{bold}Scrap speichern als:{plain}"
+
+#. hibernate, line 1
+msgctxt "SAVED_1"
+msgid "{bold}GeoUltra is saved.{plain}"
+msgstr "{bold}GeoUltra ist gespeichert.{plain}"
+
+#. hibernate, line 2
+msgctxt "SAVED_2"
+msgid "You can switch off now."
+msgstr "Sie können jetzt ausschalten."
+
+#. dialog, line 1
+msgctxt "NOT_SAVED_1"
+msgid "{bold}Not saved:{plain}"
+msgstr "{bold}Nicht gespeichert:{plain}"
+
+#. dialog, line 2
+msgctxt "NOT_SAVED_2"
+msgid "a drive could not be written."
+msgstr "ein Laufwerk war nicht beschreibbar."
+
+#. dialog, line 1
+msgctxt "FRESH_1"
+msgid "{bold}Reboot fresh?{plain}"
+msgstr "{bold}Ganz neu starten?{plain}"
+
+#. dialog, line 2: what is lost
+msgctxt "FRESH_2"
+msgid "Other tasks and the session go."
+msgstr "Andere Tasks gehen verloren."
+
+#. dialog, line 1
+msgctxt "BASIC_1"
+msgid "{bold}Leave GeoUltra for BASIC?{plain}"
+msgstr "{bold}GeoUltra beenden, zu BASIC?{plain}"
+
+#. dialog, line 2
+msgctxt "BASIC_2"
+msgid "A reset brings it back."
+msgstr "Ein Reset bringt es zurück."
+
+#. dialog, line 1: a program for BASIC
+msgctxt "PRG_1"
+msgid "{bold}Run it in BASIC?{plain}"
+msgstr "{bold}In BASIC starten?{plain}"
+
+#. dialog, line 2
+msgctxt "PRG_2"
+msgid "A reset brings GeoUltra back."
+msgstr "Ein Reset bringt GeoUltra zurück."
+
+#. dialog, line 1; drives are the letters A-D
+msgctxt "FONT_NOLETTER_1"
+msgid "{bold}No drive letter free.{plain}"
+msgstr "{bold}Kein Laufwerk frei.{plain}"
+
+#. dialog, line 2
+msgctxt "FONT_NOLETTER_2"
+msgid "Free one to install fonts."
+msgstr "Für die Zeichensätze ist eins nötig."
+
+#. dialog: fonts installed
+msgctxt "FONT_RESTART"
+msgid "{bold}Done. Restart now?{plain}"
+msgstr "{bold}Fertig. Jetzt neu starten?{plain}"
+
+#. dialog, line 2 below FONT_RESTART
+msgctxt "FONT_FROMDIR"
+msgid "Fonts from GEOULTRA/fonts"
+msgstr "Zeichensätze aus GEOULTRA/fonts"
+
+#. dialog, line 1
+msgctxt "HOME_1"
+msgid "{bold}No GEOULTRA folder found.{plain}"
+msgstr "{bold}Kein Ordner GEOULTRA da.{plain}"
+
+#. dialog, line 2
+msgctxt "HOME_2"
+msgid "Make a new one?"
+msgstr "Einen neuen anlegen?"
+
+#. dialog, line 3: what to do instead
+msgctxt "HOME_3"
+msgid "No: put the stick in, reboot."
+msgstr "Nein: Stick einstecken, Neustart."
+
+#. dialog; four buttons A-D below
+msgctxt "MOUNT_ON"
+msgid "{bold}Mount on drive:{plain}"
+msgstr "{bold}Einlegen in Laufwerk:{plain}"
+
+#. dialog, line 1
+msgctxt "NOTHERE_1"
+msgid "{bold}Not opened here{plain}"
+msgstr "{bold}Hier nicht zu öffnen{plain}"
+
+#. dialog, line 2
+msgctxt "NOTHERE_2"
+msgid "GEOS files open from drives A-E:"
+msgstr "GEOS-Dateien nur aus Laufwerk A-E:"
+
+#. dialog, line 3
+msgctxt "NOTHERE_3"
+msgid "copy it to one of them first."
+msgstr "zuerst dorthin kopieren."
+
+#. note, line 1
+msgctxt "SAFE_1"
+msgid "Safe start (CTRL held):"
+msgstr "Sicherer Start (CTRL gedrückt):"
+
+#. note, line 2 (one sentence over the lines 2-4)
+msgctxt "SAFE_2"
+msgid "this session uses the"
+msgstr "Diese Sitzung benutzt die"
+
+#. note, line 3
+msgctxt "SAFE_3"
+msgid "defaults. Fix the settings"
+msgstr "Standardwerte. Einstellungen"
+
+#. note, line 4
+msgctxt "SAFE_4"
+msgid "in Settings, then restart."
+msgstr "korrigieren, dann neu starten."
+
+#. note after an update, line 1; line 2 is NOTE_FROM_TO
+msgctxt "NOTE_UPDATED"
+msgid "GeoUltra was updated"
+msgstr "GeoUltra wurde aktualisiert"
+
+#. note, line 3 (one sentence over two lines)
+msgctxt "NOTE_KEPT_1"
+msgid "A session of another build"
+msgstr "Eine Sitzung einer anderen Version"
+
+#. note, line 4
+msgctxt "NOTE_KEPT_2"
+msgid "is kept as HIBERNAT.OLD."
+msgstr "bleibt als HIBERNAT.OLD erhalten."
+
+#. dialog, line 2 below PICK_REFUSED
+msgctxt "PICK_SERIAL"
+msgid "(its serial). Set it in Settings?"
+msgstr "(Seriennummer). Jetzt einstellen?"
+
+#. note, line 1
+msgctxt "PICK_NOTE_1"
+msgid "{bold}PostScript printed{plain}"
+msgstr "{bold}PostScript gedruckt{plain}"
+
+#. note, line 2
+msgctxt "PICK_NOTE_2"
+msgid "moved to GEOULTRA/print."
+msgstr "liegt jetzt in GEOULTRA/print."
+
+#. dialog, line 1
+msgctxt "STICK_1"
+msgid "{bold}You can remove the stick.{plain}"
+msgstr "{bold}Stick kann entfernt werden.{plain}"
+
+#. dialog, line 2
+msgctxt "STICK_2"
+msgid "Put it back in the same port,"
+msgstr "Wieder in denselben Port stecken,"
+
+#. dialog, line 3
+msgctxt "STICK_3"
+msgid "then click OK."
+msgstr "dann OK anklicken."
+
+#. dialog, line 1
+msgctxt "STICK_BACK_1"
+msgid "{bold}The stick is not back yet.{plain}"
+msgstr "{bold}Der Stick fehlt noch.{plain}"
+
+#. dialog, line 2; line 3 is STICK_3
+msgctxt "STICK_BACK_2"
+msgid "Put it in the port it came from,"
+msgstr "In den Port stecken, wo er war,"
+
+#. dialog, line 1
+msgctxt "RESIZE_REU_1"
+msgid "No room left in the REU"
+msgstr "Kein Platz mehr in der REU"
+
+#. dialog, line 2
+msgctxt "RESIZE_REU_2"
+msgid "for a larger drive."
+msgstr "für ein größeres Laufwerk."
+
+#. dialog; the next line names the image
+msgctxt "SIDE_MOUNT"
+msgid "{bold}Not mounted. Mount it?{plain}"
+msgstr "{bold}Nicht eingelegt. Einlegen?{plain}"
+
+#. dialog; the next line names it
+msgctxt "SIDE_REMOVE"
+msgid "{bold}Remove from favourites?{plain}"
+msgstr "{bold}Aus Favoriten entfernen?{plain}"
+
+#. dialog, line 2 below GROW_FULL
+msgctxt "GROW_MORE"
+msgid "Make it 16 tracks larger?"
+msgstr "Um 16 Spuren vergrößern?"
+
+#. dialog; the next line names the file
+msgctxt "REPLACE_ASK"
+msgid "{bold}Replace it?{plain}"
+msgstr "{bold}Ersetzen?{plain}"
+
+#. dialog; the next line names the folder
+msgctxt "DEL_FOLDER"
+msgid "{bold}Delete everything in it?{plain}"
+msgstr "{bold}Alles darin löschen?{plain}"
+
+#. dialog while deleting; the next line names the folder
+msgctxt "DEL_HIDDEN"
+msgid "{bold}Delete hidden files too?{plain}"
+msgstr "{bold}Auch versteckte Dateien?{plain}"
+
+#. context menu
+msgctxt "CTX_OPEN"
+msgid "open"
+msgstr "öffnen"
+
+#. context menu: a printer driver, in place of open
+msgctxt "CTX_PRINTER"
+msgid "use as printer"
+msgstr "als Drucker wählen"
+
+#. context menu
+msgctxt "CTX_TASK"
+msgid "open in new task"
+msgstr "in neuem Task öffnen"
+
+#. context menu: a disk image
+msgctxt "CTX_MOUNT"
+msgid "mount"
+msgstr "einlegen"
+
+#. context menu: a geoWrite document
+msgctxt "CTX_PS"
+msgid "make PostScript"
+msgstr "PostScript erzeugen"
+
+#. context menu: a font
+msgctxt "CTX_INSTALL"
+msgid "install as system font"
+msgstr "im System installieren"
+
+#. context menu: a font
+msgctxt "CTX_UNINSTALL"
+msgid "uninstall"
+msgstr "deinstallieren"
+
+#. context menu
+msgctxt "CTX_COPY"
+msgid "copy"
+msgstr "kopieren"
+
+#. context menu
+msgctxt "CTX_CUT"
+msgid "cut"
+msgstr "ausschneiden"
+
+#. context menu
+msgctxt "CTX_PASTE"
+msgid "paste"
+msgstr "einfügen"
+
+#. context menu
+msgctxt "CTX_RENAME"
+msgid "rename"
+msgstr "umbenennen"
+
+#. context menu
+msgctxt "CTX_DELETE"
+msgid "delete"
+msgstr "löschen"
+
+#. context menu
+msgctxt "CTX_INFO"
+msgid "info"
+msgstr "Info"
+
+#. context menu: add to them
+msgctxt "CTX_FAV"
+msgid "favourite"
+msgstr "Favorit"
+
+#. context menu
+msgctxt "CTX_NEW"
+msgid "new folder"
+msgstr "neuer Ordner"
+
+#. context menu; opens a submenu; with two panes
+msgctxt "CTX_PANE"
+msgid "other pane  >"
+msgstr "andere Seite  >"
+
+#. context menu; opens a submenu
+msgctxt "CTX_DISK"
+msgid "disk  >"
+msgstr "Diskette  >"
+
+#. context menu, submenu of other pane
+msgctxt "CTX_COPY_OTHER"
+msgid "copy to other"
+msgstr "dorthin kopieren"
+
+#. context menu, submenu of other pane
+msgctxt "CTX_MOVE_OTHER"
+msgid "move to other"
+msgstr "dorthin verschieben"
+
+#. context menu, submenu of disk
+msgctxt "CTX_VALIDATE"
+msgid "validate disk"
+msgstr "überprüfen"
+
+#. context menu, submenu of disk: a DNP image made as small as its files allow
+msgctxt "CTX_FIT"
+msgid "fit to files"
+msgstr "an Inhalt anpassen"
+
+#. context menu, submenu of disk
+msgctxt "CTX_SIZE"
+msgid "size..."
+msgstr "Größe..."
+
+#. dialogue button (a picture made from it by mktexts.py, for every program's dialogues)
+msgctxt "BTN_OK"
+msgid "OK"
+msgstr "OK"
+
+#. dialogue button, as BTN_OK
+msgctxt "BTN_CANCEL"
+msgid "Cancel"
+msgstr "Abbruch"
+
+#. dialogue button, as BTN_OK
+msgctxt "BTN_YES"
+msgid "Yes"
+msgstr "Ja"
+
+#. dialogue button, as BTN_OK
+msgctxt "BTN_NO"
+msgid "No"
+msgstr "Nein"
+
+#. dialogue button, as BTN_OK
+msgctxt "BTN_OPEN"
+msgid "Open"
+msgstr "Öffnen"
+
+#. dialogue button, as BTN_OK: another disk
+msgctxt "BTN_DISK"
+msgid "Disk"
+msgstr "Disk"
+
+#. file box of a program: a long folder; %1 the entries so far
+msgctxt "BOX_READING"
+msgid "reading... %1"
+msgstr "lese... %1"
+
+#. file box of a program: the line below the names, for a folder
+msgctxt "BOX_FOLDER"
+msgid "folder"
+msgstr "Ordner"
+
+#. file box of a program: a file's size; %1 is 1
+msgctxt "BOX_BLOCK"
+msgid "%1 block"
+msgstr "%1 Block"
+
+#. file box of a program: a file's size; %1 is not 1
+msgctxt "BOX_BLOCKS"
+msgid "%1 blocks"
+msgstr "%1 Blöcke"
+
+#. the kernal's dialogue when no desktop is found; goes on in DESK_2
+msgctxt "DESK_1"
+msgid "{bold}Please mount a disk"
+msgstr "{bold}Bitte eine Disk mit"
+
+#. the kernal's dialogue, line 2 (bold too)
+msgctxt "DESK_2"
+msgid "with a desktop"
+msgstr "einem Desktop einlegen"
+
+#. the kernal's dialogue when a program crashed; %1 four hex digits, an address
+msgctxt "PANIC"
+msgid "{bold}System error near $%1"
+msgstr "{bold}Systemfehler nahe $%1"
+
+#. the kernal's dialogue when GEOS's Configure is started; goes on in REFUSED_2
+msgctxt "REFUSED_1"
+msgid "{bold}Configure is not"
+msgstr "{bold}Configure ist nicht"
+
+#. the kernal's dialogue, line 2 (bold too)
+msgctxt "REFUSED_2"
+msgid "for GeoUltra"
+msgstr "für GeoUltra gedacht"
+
+#. the task list (C= TAB): its title
+msgctxt "TASK_TITLE"
+msgid "{bold}Tasks{plain}"
+msgstr "{bold}Tasks{plain}"
+
+#. the task list: a task that shows the desktop
+msgctxt "TASK_DESKTOP"
+msgid "Desktop"
+msgstr "Desktop"
+
+#. the task list: its item
+msgctxt "TASK_NEW"
+msgid "new task"
+msgstr "neuer Task"
+
+#. the task list: its item
+msgctxt "TASK_CLOSE"
+msgid "close task"
+msgstr "Task schließen"
+
+#. dialogue; the next line names its program, or TASK_ASK_DESK
+msgctxt "TASK_ASK_1"
+msgid "{bold}Close this task?{plain}"
+msgstr "{bold}Diesen Task schließen?{plain}"
+
+#. dialogue, below TASK_ASK_1: the task shows the desktop
+msgctxt "TASK_ASK_DESK"
+msgid "the desktop"
+msgstr "der Desktop"
+
+#. dialogue, line 3
+msgctxt "TASK_ASK_2"
+msgid "Changes not saved are lost."
+msgstr "Ungespeichertes geht verloren."
+
+#. dialogue when another GEOS's boot program is started; goes on in OTHER_GEOS_2
+msgctxt "OTHER_GEOS_1"
+msgid "This starts another GEOS system,"
+msgstr "Dies startet ein anderes GEOS,"
+
+#. dialogue, line 2
+msgctxt "OTHER_GEOS_2"
+msgid "so GeoUltra does not run it."
+msgstr "daher führt GeoUltra es nicht aus."

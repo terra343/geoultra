@@ -10,8 +10,10 @@
 
         .include "geos.inc"
         .include "desktop.inc"
+        .include "texts.inc"
 
         .import FileEngine, Dialog, RunE, appName, docShort, docDrive
+        .import Phrase0, TextAt, stBuf  ; (list.s)
         .export Pickup, Refused
 
 FC_RAW          = $02
@@ -46,30 +48,23 @@ Refused:
         jsr FileEngine
         txa
         bne @end
-        ldx #1                  ; line 1: (BOLDON,) the class and " refused
-        ldy #0                  ; to run"
-:       lda refCls,y
-        beq :+
-        sta refLine,x
-        inx
-        iny
-        cpy #12
-        bcc :-
-:       dex                     ; (trailing spaces off)
-        lda refLine,x
-        cmp #' '
+        ldx #12                 ; line 1: the class (its trailing spaces
+        lda #0                  ; off) and "refused to run"
+:       sta refCls,x
+        dex
+        bmi :+
+        ldy refCls,x
         beq :-
-        inx
-        ldy #0
-:       lda RefText,y
-        sta refLine,x
-        beq :+
-        inx
-        iny
-        bne :-
-:       lda #<refLine
+        cpy #' '
+        beq :-
+:       lda #<refCls
+        ldx #>refCls
+        jsr TextAt
+        lda #T_PICK_REFUSED
+        jsr Phrase0
+        lda #<stBuf
         sta pLine1
-        lda #>refLine
+        lda #>stBuf
         sta pLine1 + 1
         lda #<refDlg
         sta r0L
@@ -120,9 +115,9 @@ Pickup: lda #<home
         bcc @drive
         lda moved
         beq @end
-        lda #<NoteText
+        lda #<(TX_BASE + T_PICK_NOTE_1)
         sta pLine1
-        lda #>NoteText
+        lda #>(TX_BASE + T_PICK_NOTE_1)
         sta pLine1 + 1
         lda #<noteDlg
         sta r0L
@@ -335,31 +330,25 @@ noteDlg:
         .byte DEF_DB_POS | 1
         .byte DBVARSTR, TXT_LN_X, TXT_LN_1_Y + 6, pLine1
         .byte DBTXTSTR, TXT_LN_X, TXT_LN_2_Y + 6
-        .word NoteText2
+        .word TX_BASE + T_PICK_NOTE_2
         .byte OK, DBI_X_2, DBI_Y_2
         .byte 0
 refDlg: .byte DEF_DB_POS | 1
         .byte DBVARSTR, TXT_LN_X, TXT_LN_1_Y + 6, pLine1
         .byte DBTXTSTR, TXT_LN_X, TXT_LN_2_Y + 6
-        .word RefText2
+        .word TX_BASE + T_PICK_SERIAL
         .byte YES, DBI_X_0, DBI_Y_2
         .byte NO, DBI_X_2, DBI_Y_2
         .byte 0
-RefText:        .byte " refused to run", PLAINTEXT, 0
-RefText2:       .byte "(its serial). Set it in Settings?", 0
 SettingsName:   .byte "GU Settings", 0
 SETTINGS_LEN    = * - SettingsName - 1
-NoteText:       .byte BOLDON, "PostScript printed", PLAINTEXT, 0
                                 ; (not "from geoLaser": geoPubLaser
                                 ; writes the same PS. file, #79)
-NoteText2:      .byte "moved to GEOULTRA/print.", 0
 Prefix:         .byte "PS."
 PrintText:      .byte "print", 0
 PsExt:          .byte ".ps", 0
 
 refCls: .res 13
-refLine: .byte BOLDON
-        .res 32
 root:   .byte "/a", 0
 drive:  .byte 0
 handle: .byte 0

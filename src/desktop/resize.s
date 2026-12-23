@@ -7,13 +7,14 @@
 
         .include "geos.inc"
         .include "desktop.inc"
+        .include "texts.inc"
 
         .import FileEngine, Busy, Idle, Refresh, Dialog, Error
+        .import Phrase0, PhraseTo, LetterAt, num1, num2, stBuf  ; (list.s)
         .export Ov_ResizeFit, Ov_ResizeSize
 
 MIN_TRACKS      = 2             ; (engineresize.s)
 MAX_TRACKS      = 255
-DRIVE_AT        = 6             ; NowText: the drive letter ("?")
 KB_PER_TRACK    = 64
 SIZE_Y          = DEF_DB_TOP + TXT_LN_2_Y + 6 ; the new size's baseline
 SIZE_X          = DEF_DB_LEFT + TXT_LN_X
@@ -45,23 +46,15 @@ Ov_ResizeSize:
 :       lda r3L
         sta want
         sta have
-        ldx #0                  ; "Drive D: 12 tracks now", built in
-        lda #<NowText           ; sizeLine, then copied
-        ldy #>NowText
-        jsr Cat
-        lda DISK_PATH + 1       ; (its letter in capitals)
-        and #$DF
-        sta sizeLine + DRIVE_AT
-        lda have
-        jsr Num
-        lda #<NowEnd
-        ldy #>NowEnd
-        jsr Cat
-        ldx #NOW_LEN - 1
-:       lda sizeLine,x
-        sta nowLine,x
-        dex
-        bpl :-
+        sta num1                ; "Drive D: 12 tracks now"
+        lda #0
+        sta num1+1
+        lda DISK_PATH + 1
+        jsr LetterAt
+        lda #T_RESIZE_NOW
+        ldx #<nowLine
+        ldy #>nowLine
+        jsr PhraseTo
         jsr SizeText
         lda #<sizeDlg
         sta r0L
@@ -132,9 +125,9 @@ Show:   lda #0                  ; the line cleared, then drawn anew
         sta r4H
         jsr Rectangle
         jsr SizeText
-        lda #<sizeLine
+        lda #<stBuf
         sta r0L
-        lda #>sizeLine
+        lda #>stBuf
         sta r0H
         lda #SIZE_Y
         sta r1H
@@ -144,66 +137,29 @@ Show:   lda #0                  ; the line cleared, then drawn anew
         sta r11H
         jmp PutString
 
-; SizeText: sizeLine = "New size: N tracks (K KB)".
+; SizeText: stBuf = "New size: N tracks (K KB)".
 SizeText:
-        ldx #0
-        lda #<NewText
-        ldy #>NewText
-        jsr Cat
-        lda want
-        jsr Num
-        lda #<TracksKB
-        ldy #>TracksKB
-        jsr Cat
-        stx at
         lda #0                  ; want * KB_PER_TRACK: six shifts
-        sta numH
+        sta num1+1
+        sta num2+1
         lda want
+        sta num1
         ldy #6
 :       asl
-        rol numH
+        rol num2+1
         dey
         bne :-
-        ldx numH
-        jsr Digits
-        ldx at
-        jsr CatDigits
-        lda #<KBEnd
-        ldy #>KBEnd
-        ; (on into Cat)
-
-; Cat: the zero-ended text at A/Y added to sizeLine at X, zero-ended;
-; X after it. Destroys A, Y, r0.
-Cat:    sta r0L
-        sty r0H
-        ldy #0
-@c:     lda (r0),y
-        sta sizeLine,x
-        beq @end
-        inx
-        iny
-        bne @c
-@end:   rts
+        sta num2
+        lda #T_RESIZE_NEW
+        jmp Phrase0
         .assert KB_PER_TRACK = 64, error, "SizeText: six shifts"
-
-; Num: A in decimal added to sizeLine at X; CatDigits: Digits' digits.
-Num:    stx at
-        ldx #0
-        jsr Digits
-        ldx at
-CatDigits:
-        lda #<digits
-        ldy #>digits
-        jmp Cat
-
-        .include "digits.inc"
 
 sizeDlg:
         .byte DEF_DB_POS | 1
         .byte DBTXTSTR, TXT_LN_X, TXT_LN_1_Y + 6
         .word nowLine
         .byte DBTXTSTR, TXT_LN_X, TXT_LN_2_Y + 6
-        .word sizeLine
+        .word stBuf
         .byte DBUSRICON, 2, BTN_Y
         .word minusRec
         .byte DBUSRICON, 5, BTN_Y
@@ -236,31 +192,13 @@ PlusIcon:
 noRoomDlg:
         .byte DEF_DB_POS | 1
         .byte DBTXTSTR, TXT_LN_X, TXT_LN_1_Y + 6
-        .word NoRoom1
+        .word TX_BASE + T_RESIZE_REU_1
         .byte DBTXTSTR, TXT_LN_X, TXT_LN_2_Y + 6
-        .word NoRoom2
+        .word TX_BASE + T_RESIZE_REU_2
         .byte OK, DBI_X_2, DBI_Y_2
         .byte 0
-
-NowText:        .byte "Drive ?: ", 0
-
-NowEnd:         .byte " tracks now", 0
-NOW_LEN         = 24
-NewText:        .byte "New size: ", 0
-TracksKB:       .byte " tracks (", 0
-KBEnd:          .byte " KB)", 0
-NoRoom1:        .byte "No room left in the REU", 0
-NoRoom2:        .byte "for a larger drive.", 0
 
 ; Scratch (overlay data)
 want:   .res 1                  ; the new size
 have:   .res 1                  ; the drive's tracks now
-at:     .res 1
-nowLine:        .res NOW_LEN    ; "Drive D: 255 tracks now"
-sizeLine:       .res 32         ; "New size: 255 tracks (16320 KB)"
-numL:   .res 1                  ; (Digits)
-numH:   .res 1
-tmpY:   .res 1
-lead:   .res 1
-digit:  .res 1
-digits: .res 6
+nowLine:        .res PHRASE_LINE ; "Drive D: 255 tracks now"

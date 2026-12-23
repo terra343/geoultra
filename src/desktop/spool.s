@@ -10,12 +10,14 @@
 
         .include "geos.inc"
         .include "desktop.inc"
+        .include "texts.inc"
 
         .import FileEngine, TextWidth, tMenu, clockMode, clockX
         .import MenuCells, ShadowCells, px0, px1, py0, py1, BusyPause, BusyResume
         .import SpoolDraw, QueueWin     ; (ovl.s: overlay 5, below)
         .import mainMenu
         .import WbWarn, Status, StatusShow, stBuf, tStatus
+        .import Phrase0, TextAt, LetterAt, num1, num2, TextNo, textBuf        ; (list.s, errors.s)
         .export Ov_WbWarn, wbShown
         .export SpoolTick, SpoolPress, spShown, spX, QPut, QDraw0
         .export Ov_SpoolDraw, Ov_QueueWin
@@ -157,24 +159,16 @@ spR:            .res 2
 
         .segment "OV5"
 
-WB_LETTER       = 6             ; (WbText's "A")
-
 ; Ov_WbWarn (WbCheck: drive wbShown - 1 not written back): "Drive A not
 ; written back: stick missing?" on the status line.
 Ov_WbWarn:
-        ldx #WB_LEN
-@copy:  lda WbText,x
-        sta stBuf,x
-        dex
-        bpl @copy
         lda wbShown
         clc
         adc #'A' - 1
-        sta stBuf + WB_LETTER
+        jsr LetterAt
+        lda #T_STAT_WRITEBACK
+        jsr Phrase0
         jmp StatusShow
-
-WbText:         .byte "Drive A not written back: stick missing?", 0
-WB_LEN          = * - WbText - 1
 
 ; QDraw (SpoolTick: the state changed): spNew taken; the indicator
 ; drawn anew (QDraw0: as it is; tooldraw.s's ClockDraw without the
@@ -222,73 +216,60 @@ QPut:   lda #0
         bcs @end
 @put:   lda #10
         sta r1H
-        lda #<qText
+        lda #<stBuf
         sta r0L
-        lda #>qText
+        lda #>stBuf
         sta r0H
         jsr PutString
         inc spShown
 @end:   rts
 
-; Text: A = 0 the long form, 1 the short one, into qText.
+; Text: A = 0 the long form, 1 the short one, into stBuf (list.s; the
+; status line has drawn its text from there long before).
 Text:   sta form
-        lda #<qText
-        sta r5L
-        lda #>qText
-        sta r5H
-        ldy #0
-        bit spState + 2
-        bpl @run
-        lda form                ; paused: "print paused", "paused"
-        bne :+
-        ldx #PrintW - Words
-        jsr Word
-        jsr Space
-:       ldx #PausedW - Words
-        jsr Word
-        jmp Zero
-@run:   ldx #PrintW - Words     ; "printing 2/5, 45%", "print 45%"
-        jsr Word
-        jsr Space
-        lda form
-        beq @long
-        lda spState + 3
-        cmp #101
-        bcc Pct
-@long:  lda form
-        bne :+
-        dey
-        ldx #IngW - Words
-        jsr Word
-        jsr Space
-:       lda spState
-        jsr Decimal
-        lda #'/'
-        jsr Char
+        lda spState
+        sta num1
         lda spState + 1
+        sta num2
+        ldy #0
+        sty num1+1
+        sty num2+1
+        lda #<pctText           ; the percentage's digits
+        sta r5L
+        lda #>pctText
+        sta r5H
+        lda spState + 3
         jsr Decimal
-        lda form
-        bne Zero
+        jsr Zero
+        lda #<pctText
+        ldx #>pctText
+        jsr TextAt
+        lda #2                  ; the text: two forms, each paused, with
+                                ; its percentage or without
+        bit spState + 2
+        bmi @get
         lda spState + 3
         cmp #101
-        bcs Zero
-        lda #','
-        jsr Char
-        jsr Space
-        lda spState + 3
-Pct:    jsr Decimal             ; A %
-        lda #'%'
-        jsr Char
+        lda #0
+        adc #0
+@get:   asl a
+        ora form
+        tax
+        lda Forms,x
+        jmp Phrase0
+Forms:  .byte T_Q_PRINTING_PCT, T_Q_SHORT_PCT, T_Q_PRINTING, T_Q_SHORT, T_Q_PAUSED, T_Q_SHORT_PAUSED
+
+; Zero: the text's end at r5 + Y.
 Zero:   lda #0
         sta (r5),y
         rts
 
-; Place: qText's right edge left of the clock (no clock: SP_RIGHT) to
+; Place: the text's (stBuf) right edge left of the clock (no clock: SP_RIGHT) to
 ; spR, its left edge to spX and r11 (TextWidth: r2). C set when that is
 ; within SP_BAR of the menu bar (it would cover the menus).
-Place:  lda #<qText
+Place:  lda #<stBuf
         sta r0L
-        lda #>qText
+        lda #>stBuf
         sta r0H
         jsr TextWidth
         lda #<SP_RIGHT
@@ -327,16 +308,26 @@ Place:  lda #<qText
 @ok:    clc
         rts
 
-; Word: the text at Words + X to r5 + Y (Y after it). Space, Char: a
-; space, A. Destroys A, X.
-Word:   lda Words,x
+; Word: text A (T_*) to r5 + Y, WordAt: stBuf's (Y after it). Char: A.
+; Destroy A, X.
+Word:   ldx #0
+        sty at2
+        jsr TextNo              ; (errors.s: to textBuf)
+        ldy at2
+        ldx #0
+@ch:    lda textBuf,x
         beq @end
-        sta (r5),y
-        iny
+        jsr Char
         inx
-        bne Word
+        bne @ch
 @end:   rts
-Space:  lda #' '
+WordAt: ldx #0
+@ch:    lda stBuf,x
+        beq @end
+        jsr Char
+        inx
+        bne @ch
+@end:   rts
 Char:   sta (r5),y
         iny
         rts
@@ -372,23 +363,12 @@ Decimal:
         rts
 Pow:    .byte 1, 10, 100
 
-Words:
-PrintW:         .byte "print", 0
-IngW:           .byte "ing", 0
-PausedW:        .byte "paused", 0
-PageW:          .byte " page", 0
-PrintingW:      .byte "printing", 0
-WaitingW:       .byte "waiting", 0
-CancelledW:     .byte "cancelled", 0
-DesktopW:       .byte "desktop", 0
-ErrorW:         .byte "printer error", 0
-        .assert * - Words < 256, error, "Word: X indexes the words"
-
 form:           .byte 0
 num:            .byte 0
 dig:            .byte 0
 lead:           .byte 0
-qText:          .res 24         ; "printing 255/255, 100%" and its zero
+pctText:        .res 4          ; Text: "100" and its zero
+at2:            .byte 0         ; Word: Y
 
 ; ======================================================================
 ; Overlay 5: the queue window
@@ -467,8 +447,8 @@ Build:  ldy #0                  ; the title
         sta r5L
         lda #>title
         sta r5H
-        ldx #TitleW - Words2
-        jsr Word2
+        lda #T_Q_TITLE
+        jsr Word
         bit qState + 2
         bpl @title
         lda #GOTOX
@@ -477,10 +457,10 @@ Build:  ldy #0                  ; the title
         jsr Char
         lda #>TITLE_STATE
         jsr Char
-        ldx #PausedW - Words
-        lda qErr
+        lda #T_Q_SHORT_PAUSED
+        ldx qErr
         beq :+
-        ldx #ErrorW - Words
+        lda #T_Q_ERROR
 :       jsr Word
 @title: jsr Zero
         ldx #0                  ; the table: its head
@@ -528,7 +508,7 @@ Build:  ldy #0                  ; the title
         clc
         adc #TEXT_DY
         jsr Put
-        jsr TextAt
+        jsr RowAt
         lda r5L
         jsr Put
         lda r5H
@@ -553,7 +533,7 @@ Build:  ldy #0                  ; the title
         .assert DlgHead_n + ROWS * 10 + 2 * DlgTail_n <= 96, error, "dlg: too small"
 
 ; Put: A to dlg + X (X after it). RowY: A = line A's top (from the
-; window's). TextAt: r5 = line at's text.
+; window's). RowAt: r5 = line at's text.
 Put:    sta dlg,x
         inx
         rts
@@ -567,7 +547,7 @@ RowY:   sta tmp
         adc tmp
         adc #ROW0
         rts
-TextAt: lda #<rowText
+RowAt: lda #<rowText
         sta r5L
         lda #>rowText
         sta r5H
@@ -587,7 +567,7 @@ TextAt: lda #<rowText
 ; pages, its state (the first: printing or paused; cancelled; waiting).
 Line:   txa
         pha
-        jsr TextAt
+        jsr RowAt
         lda at                  ; (its entry: list + at * J_LEN)
         asl a
         asl a
@@ -604,7 +584,7 @@ Line:   txa
         ldx ent
         lda list + J_NAME,x
         bne @name
-        ldx #DesktopW - Words
+        lda #T_Q_DESKTOP
         jsr Word
         jmp @pages
 @name:  lda list + J_NAME,x
@@ -621,32 +601,36 @@ Line:   txa
         jsr GoX
         ldx ent
         lda list + J_PAGES,x
-        pha
-        jsr Decimal
-        ldx #PageW - Words
-        jsr Word
-        pla
-        cmp #1
+        sta num1
+        lda #0
+        sta num1+1
+        sty at2
+        lda #T_Q_PAGE
+        ldx num1
+        dex
         beq :+
-        lda #'s'
-        jsr Char
-:       lda #COL_STATE
+        lda #T_Q_PAGES
+:       jsr Phrase0
+        ldy at2
+        jsr WordAt
+        lda #COL_STATE
         jsr GoX
         ldx ent
         lda list + J_FLAGS,x
         bpl :+
-        ldx #CancelledW - Words
+        lda #T_Q_CANCELLED
         bne @state
-:       ldx #WaitingW - Words
-        lda at
+:       lda #T_Q_WAITING
+        ldx at
         bne @state
-        ldx #PausedW - Words
+        lda #T_Q_SHORT_PAUSED
         bit qState + 2
         bmi @state
-        ldx #PrintingW - Words
         lda qState + 3          ; printing: its percentage when known
         cmp #101
+        lda #T_Q_PRINTS
         bcs @state
+        lda qState + 3
         jsr Decimal
         lda #'%'
         jsr Char
@@ -666,15 +650,6 @@ GoX:    pha
         jsr Char
         lda #0
         jmp Char
-
-; Word2: as Word, from Words2 (the window's own).
-Word2:  lda Words2,x
-        beq @end
-        sta (r5),y
-        iny
-        inx
-        bne Word2
-@end:   rts
 
 ; QStart (the dialog's DB_USR_ROUT): QTick as appMain while it is open
 ; (DoDlgBox gives the desktop's back after).
@@ -782,7 +757,7 @@ DlgHead:
         .word QStart
 DlgHead_n = * - DlgHead
 NoJobs: .byte DBTXTSTR, 16, ROW0 + TEXT_DY
-        .word NoJobsText
+        .word TX_BASE + T_Q_NO_JOBS
 NoJobs_n = * - NoJobs
 DlgTail:                        ; (running: pause; paused: resume)
         .byte DBUSRICON, 1, BTN_Y
@@ -797,10 +772,6 @@ DlgTail_n = * - DlgTail
         .word CloseRec
         .byte 0
 
-Words2:
-TitleW:         .byte BOLDON, "Print queue", PLAINTEXT, 0
-NoJobsText:     .byte "No print jobs.", 0
-
 again:          .byte 0
 qCount:          .byte 0
 at:             .byte 0
@@ -809,7 +780,7 @@ tmp:            .byte 0
 tickSec:        .byte 0
 qState:         .res 4          ; FE_SPOOL 0: A, r0L, r0H, r1H
 qErr:           .byte 0
-title:          .res 32
+title:          .res 40
 dlg:            .res 96
 rowText:        .res ROWS * ROW_LEN
 list:           .res 256        ; FE_SPOOL 4: 16 jobs of J_LEN

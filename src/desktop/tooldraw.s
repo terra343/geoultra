@@ -8,9 +8,12 @@
 
         .include "geos.inc"
         .include "desktop.inc"
+        .include "texts.inc"
 
         .import tbMode, topY, Cards
-        .import bigOk, tMenu, clockMode, lastMin, clockX, MonLo, MonHi, TextWidth
+        .import bigOk, tMenu, clockMode, lastMin, clockX, TextWidth
+        .import DateText, DateCh, DateNum, DateNum2, DateWord, DateEnd  ; (dates.s)
+        .import dDay, dMon, dYear, dateBuf
         .import spShown, spX, QPut, QDraw0      ; (spool.s: the print queue)
         .export Ov_ToolDraw, Ov_BigInit, Ov_ClockDraw
 Ov_ToolDraw = ToolDraw
@@ -21,6 +24,9 @@ FRAME_ROWS      = 14
 FLAT_ROWS       = 8
 ICON_ROW        = 3             ; the icon's first row in a frame
 DOT_ROWS        = 4             ; a flat group line: 4 dots, 2 px apart
+
+        .assert T_CLOCK_PM = T_CLOCK_AM + 1 && T_CLOCK_PM < 256, error, "tooldraw.s: am, pm"
+        .assert T_DAY_SAT = T_DAY_SUN + 6 && T_DAY_SAT < 256, error, "tooldraw.s: the weekdays"
 
         .segment "OV5"
 
@@ -232,8 +238,9 @@ Icons:  .byte $00, $20, $60, $FE, $60, $20, $00, $00    ; back
 ; clock menu, all in MainLoop) ----------------------------------------
 
 ; ClockDraw: "Wed 11 Nov 2026  21:42" right in the menu bar (menubar
-; style clock; the user's format, 2026-11-11), from GEOS's date and time
-; (years 2000-2099). Destroys r0-r15's usual ones.
+; style clock; the user's format, 2026-11-11), from GEOS's date and time,
+; the date in the format and language in use (dates.s). The weekday is
+; right for the years 2000-2079. Destroys r0-r15's usual ones.
 ClockDraw:
         lda tMenu
         cmp #ST_CLOCK
@@ -247,48 +254,27 @@ ClockDraw:
         bne :+
         jmp QPut
 :       jsr Weekday             ; the text
-        tax
         ldy #0
-        lda DayLo,x
-        sta r1L
-        lda DayHi,x
-        sta r1H
-        jsr Copy3
+        clc
+        adc #T_DAY_SUN
+        jsr DateWord
         lda #' '
-        sta clockText,y
-        iny
+        jsr DateCh
         lda day
-        jsr Dec2
-        lda #' '
-        sta clockText,y
-        iny
-        ldx month
-        dex
-        lda MonLo,x
-        sta r1L
-        lda MonHi,x
-        sta r1H
-        jsr Copy3
-        lda #' '
-        sta clockText,y
-        iny
-        lda #'2'                ; the year: 20yy
-        sta clockText,y
-        iny
-        lda #'0'
-        sta clockText,y
-        iny
+        sta dDay
+        lda month
+        sta dMon
         lda year
-        jsr Dec2z
+        sta dYear
+        sec                     ; (the year in four digits)
+        jsr DateText
         lda #' '
-        sta clockText,y
-        iny
-        sta clockText,y
-        iny
+        jsr DateCh
+        jsr DateCh
         lda clockMode           ; 12-hour: "9:42 pm", 0 and 12 as 12
         bne @h12
         lda hour
-        jsr Dec2z
+        jsr DateNum2
         jsr Minutes
         jmp @end
 @h12:   lda hour
@@ -298,27 +284,19 @@ ClockDraw:
         adc #12                 ; (am: the hour as it is)
 :       bne :+
         lda #12
-:       jsr Dec2
+:       jsr DateNum
         jsr Minutes
-        ldx #'a'
+        lda #' '
+        jsr DateCh
         lda hour
         cmp #12
-        bcc :+
-        ldx #'p'
-:       lda #' '
-        sta clockText,y
-        iny
-        txa
-        sta clockText,y
-        iny
-        lda #'m'
-        sta clockText,y
-        iny
-@end:   lda #0
-        sta clockText,y
-        lda #<clockText
+        lda #T_CLOCK_AM
+        adc #0                  ; (C set from 12 on: T_CLOCK_PM)
+        jsr DateWord
+@end:   jsr DateEnd
+        lda #<dateBuf
         sta r0L
-        lda #>clockText
+        lda #>dateBuf
         sta r0H
         jsr TextWidth
         lda #<316               ; right-aligned at x 316
@@ -332,15 +310,14 @@ ClockDraw:
         sta clockX+1
         lda #10
         sta r1H
-        lda #<clockText
+        lda #<dateBuf
         sta r0L
-        lda #>clockText
+        lda #>dateBuf
         sta r0H
         jsr PutString
         jmp QPut                ; (the indicator left of it: its place was
                                 ; cleared with the clock's)
 CLOCK_X0        = 200           ; the clear's left edge before a first text
-CLOCK_TEXT_LEN  = 26            ; "Wed 11 Nov 2026  12:42 pm" and its zero
 
 ; ClockClear: the clock's place in the menu bar cleared, from the last
 ; text's left edge (clockX: a wider text starts left of CLOCK_X0) to the
@@ -369,51 +346,12 @@ ClockClear:
         sta r4H
         jmp Rectangle
 
-; Minutes: ":" and the minutes (two digits) at clockText + Y.
+; Minutes: ":" and the minutes (two digits) added to dateBuf at Y.
 Minutes:
         lda #':'
-        sta clockText,y
-        iny
+        jsr DateCh
         lda minutes
-        jmp Dec2z
-
-; Copy3: three characters from r1 to clockText + Y.
-Copy3:  ldx #0
-@c:     sty tmp
-        txa
-        tay
-        lda (r1),y
-        ldy tmp
-        sta clockText,y
-        iny
-        inx
-        cpx #3
-        bcc @c
-        rts
-
-; Dec2: A (0-99) in decimal at clockText + Y, without a leading zero;
-; Dec2z with one.
-Dec2:   cmp #10
-        bcs Dec2z
-        ora #'0'
-        sta clockText,y
-        iny
-        rts
-Dec2z:  ldx #'0'
-@t:     cmp #10
-        bcc :+
-        sbc #10
-        inx
-        bne @t
-:       pha
-        txa
-        sta clockText,y
-        iny
-        pla
-        ora #'0'
-        sta clockText,y
-        iny
-        rts
+        jmp DateNum2
 
 ; Weekday: A = the day of the week of GEOS's date (0 Sunday), for 2000
 ; to 2099: (y + y / 4 + Month[m] + d) mod 7 with y one less in January
@@ -446,13 +384,6 @@ Weekday:
 @end:   rts
 
 MonthOff:       .byte 0, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4
-DayNames:       .byte "SunMonTueWedThuFriSat"
-DayLo:          .repeat 7, i
-                .byte <(DayNames + 3 * i)
-                .endrepeat
-DayHi:          .repeat 7, i
-                .byte >(DayNames + 3 * i)
-                .endrepeat
 
 .include "bigicons.inc"
         .assert BIG_N * 64 <= $1C0, error, "big icons: into the palette kept at $FFC0 (themefile.s PalKeep)"
@@ -462,4 +393,3 @@ bits:           .res 1 + 2 * FRAME_ROWS ; a button's compacted bitmap
 shift:          .res 2
 at:             .res 1
 tmp:            .res 1
-clockText:      .res CLOCK_TEXT_LEN

@@ -7,13 +7,16 @@
 ; other drives down, in the order of their banks, so the free banks are
 ; one stretch at the top; Resync (module 96, a task arriving after a
 ; switch) takes the drives' state from the REU mount table, as another
-; task's RAM snapshot keeps the banks of before. Own code.
+; task's RAM snapshot keeps the banks of before, and reads the BAM in
+; memory anew. Own code.
 
         .include "geos.inc"
         .include "hw.inc"
+        .include "kcalls.inc"
         .include "engine.inc"
 
         .import SysRAMOp, drvTracks, drvFlags, driveLimit, imgFlags
+        .import natLoaded, bamDrive, guTaskBack
 
 SYS_BANK        = 1             ; the mount table (engine.inc MOUNT_ENTRY)
 BUF             = diskBlkBuf    ; a page in transit (free during an engine call)
@@ -199,7 +202,13 @@ EntryR1:
 ; were when it was switched away. An empty entry empties the drive: one
 ; unmounted meanwhile has its banks used by another by now. The task's
 ; current drive gone: the first one left is it.
-; r0-r3 kept (the arriving task's). Destroys A, X, Y.
+; Then the BAM anew, another task may have changed it: a native drive's
+; working copy is one for all tasks (REU bank 1), and by now perhaps
+; another drive's, so this snapshot's natLoaded is worth nothing (issue
+; #95: counts and allocations from the wrong drive's map). Read for the
+; drive whose BAM the task had in memory (bamDrive), which need not be
+; its current one: PutDirHead would else write another drive's header.
+; r0-r3 kept (the arriving task's). Destroys A, X, Y, r4.
 Resync: ldx #7
 @save:  lda r0,x
         pha
@@ -240,17 +249,32 @@ Resync: ldx #7
         sty NUMDRV
         ldx curDrive
         cpx #12                 ; (drive E and others: as they are)
-        bcs @regs
+        bcs @bam
         lda driveType-8,x
-        bne @regs
+        bne @bam
         tya
-        beq @regs               ; (none left)
+        beq @bam                ; (none left)
         lda best
         clc
         adc #8
         sta curDrive
         sta curDevice
-@regs:  ldx #0
+@bam:   lda #$80                ; (the desktop: drives redrawn, taskback.s)
+        sta guTaskBack
+        lda #0                  ; the working copy: no drive's
+        sta natLoaded
+        lda curDrive
+        pha
+        lda bamDrive            ; (0: none read yet; its drive gone: the
+        beq @read               ; current one's)
+        tax
+        ldy driveType-8,x
+        beq @read
+        sta curDrive
+@read:  jsr GetDirHead          ; (calls other modules: no variable of
+        pla                     ; this one is needed after it; an error:
+        sta curDrive            ; the task sees it at its next call)
+        ldx #0
 @back:  pla
         sta r0,x
         inx

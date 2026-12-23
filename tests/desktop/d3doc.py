@@ -67,8 +67,8 @@ def main():
         i = sorted(names, key=fold).index(DOC)          # (sorted: stable)
         g.keys([KEY_HOME] + [KEY_DOWN] * (i + 1), settle=0.2)    # (".." first)
         g.keys([CR], settle=1)
-        time.sleep(20)
-        v.ping()
+        g.until(lambda: bytes(v.mem_get(0x0400, 0x040F)), gw[:16])
+        check("the document's text", g.text_drawn(), True)
         check("geoWrite runs", bytes(v.mem_get(0x0400, 0x040F)), gw[:16])
         g.png("desktop-d3doc")
     finally:

@@ -128,10 +128,12 @@ MountAll:
         jsr KeepDirty
         bcs @kept
         jsr ReadList
-        bcs @end
-        jsr ClearTable
+        php                     ; (no list: no drives, as after a power-on;
+        jsr ClearTable          ; the table of before a restart stayed, with
+        plp                     ; images that may have been replaced since)
+        bcs :+
         jsr ParseList
-        jsr StoreTable
+:       jsr StoreTable
 @end:   rts
 @none:  jsr OvlCall             ; no home folder (a fresh install) or no
         .byte 122, 6            ; Ultimate: Keep never runs, so the REU's
@@ -574,18 +576,9 @@ ReadSettings:
         sta ramExpSize
         sta ownBanks            ; (lend.s: each slot's own)
         jmp @skip
-@serial4:
-        cmp #'Y'                ; "2K=OFF": no century correction (y2k.s,
-        bne @serial5            ; issue #10; on without the key)
-        ldx #y2kKey - keys
-        jsr Match
-        bne @skip0
-        lda #$80
-        sta y2kOff
-        jmp @skip
-@serial5:
+@serial4:                       ; (Y2K=, CHARSET=: module 171's table)
         cmp #'B'                ; "ACKUP=OFF": no backup copy before an
-        bne @serial7            ; image's first write-back (busy.s, #17;
+        bne @serial6            ; image's first write-back (busy.s, #17;
         ldx #backupKey - keys   ; on without the key, for images up to
         jsr Match               ; BACKUP_TRACKS; "ACKUP=ALL": all)
         bne @ball
@@ -599,15 +592,6 @@ ReadSettings:
         lda #$80
         sta backupAll
 @skip2: jmp @skip               ; (a stepping stone for the branches below)
-@serial7:
-        cmp #'C'                ; "HARSET=DE": the German character set for
-        bne @serial6            ; programs (#32): nationality = 1 as German
-        ldx #charKey - keys     ; GEOS sets it; the font and keyboard follow
-        jsr Match               ; it (English without the key)
-        bne @skip2
-        lda #1
-        sta nationality
-        jmp @skip
 @serial6:
         cmp #'R'                ; "EU=n": the area for programs' own REU and
         bne @serial8            ; the print queue, n MB (reumap.inc: 4-8;
@@ -734,7 +718,6 @@ homeKey:        .byte "OME=", 0
 turboKey:       .byte "URBO=", 0
 slowKey:        .byte "LOW=", 0
 startKey:       .byte "TART=GUSH", 0
-charKey:        .byte "HARSET=DE", 0
 backupKey:      .byte "ACKUP=OFF", 0
 backupAllKey:   .byte "ACKUP=ALL", 0
 reuKey:         .byte "EU=", 0
@@ -745,7 +728,6 @@ protKey:        .byte "ROTECTION=BYPASS", 0
 ptrKey:         .byte "OINTER=", 0
 pcolKey:        .byte "OINTERCOLOUR=", 0
 legacyKey:      .byte "EGACY=", 0
-y2kKey:         .byte "2K=OFF", 0
 LegacyDigit:    .byte "5124"            ; legacy= 512, 1024, 2048, 4096 KB
 LegacyBanks:    .byte 8, 16, 32, 64     ; (64 KB banks)
 
@@ -833,9 +815,19 @@ Nibble: jsr GetChar
         rts
 
 ; ReadList: the file into TEXT; textEnd past its end. C set on failure.
+; ReadText: the same for the file named at path; when it does not open,
+; the .TMP that a save cut short left of it (module 172, #94).
 ReadList:
         jsr ListName
 ReadText:
+        jsr ReadOnce
+        bcc :+
+        jsr OvlCall             ; (a tail call)
+        .byte 172, 0
+:       rts
+
+; ReadOnce: the file named at path itself, as ReadText.
+ReadOnce:
         lda #$01
         jsr OpenFile
         bne @fail
@@ -2186,20 +2178,126 @@ Read:   stx drive
         lda #0                          ; (Z set: read)
 @end:   rts
 
+first           = $9F70         ; (the slot's scratch: ReadSettings may
+                                ; call module 172, and this one's own
+                                ; bytes come back new)
+
+        .endscope
+
+; ======================================================================
+; A save of SETTINGS.INI or MOUNTS.INI that was cut short, at the cold
+; start (issue #94), called back into INIT as modules 121 and 166.
+
+        .segment "OVL172"
+        .scope Mod172
+
+        jmp TmpText                     ; entry 0 (ReadText)
+
+DOS_RENAME      = $0A
+
+; TmpText (ReadText: the file named at path, ".INI", did not open): the
+; file is written anew as .TMP, the old one deleted, the .TMP renamed
+; (enginemount.s OvIni, inifile.inc IniSave); stopped before the last
+; step, the whole new file is there as .TMP only. When the .INI is not
+; there (any other error: nothing is done), the .TMP into TEXT, textEnd
+; past its end, and renamed to its .INI; the firmware refuses that when
+; the .INI does exist, so it never takes a file's place. Not taken: an
+; empty .TMP, and a MOUNTS.TMP that does not end with a line's end, as
+; the one OvIni writes always does (a first list cut while it was
+; written: half a path, or ",tracks=1" of 16). C set: nothing read
+; (path then names the .TMP). Destroys A, X, Y, r0.
+TmpText:
+        lda statBuf                     ; not there: "FILE DOESN'T EXIST" from
+        cmp #'F'                        ; the firmware's file system ("FILE
+        bne @code                       ; EXISTS" is another), or "82", "83",
+        lda statBuf+5                   ; "88" (engineult.s, Statuses)
+        cmp #'D'
+        beq @tmp
+@no:    sec
+        rts
+@code:  cmp #'8'
+        bne @no
+        lda statBuf+1
+        cmp #'2'
+        beq @tmp
+        cmp #'3'
+        beq @tmp
+        cmp #'8'
+        bne @no
+@tmp:   ldx pathLen
+        ldy #2
+@ext:   lda TmpExt,y
+        sta path-1,x
+        dex
+        dey
+        bpl @ext
+        jsr ReadOnce
+        bcs @no
+        lda textEnd                     ; empty?
+        cmp #<TEXT
+        bne @some
+        lda textEnd+1
+        cmp #>TEXT
+        beq @no
+@some:  lda path
+        cmp #'M'
+        bne @take
+        lda textEnd                     ; MOUNTS.TMP: its last byte an LF
+        sec
+        sbc #1
+        sta r0L
+        lda textEnd+1
+        sbc #0
+        sta r0H
+        ldy #0
+        lda (r0),y
+        cmp #10
+        bne @no
+@take:  lda #DOS_RENAME                 ; the .TMP's name (PathCmdX with no
+        sta cmdBuf+1                    ; byte before it), a zero, the .INI's
+        lda #TARGET_DOS
+        sta cmdBuf
+        ldy #0
+@old:   lda path,y
+        sta cmdBuf+2,y
+        beq @new
+        iny
+        bne @old
+@new:   ldx #0                          ; (Y: the length; the new name after
+@ch:    lda path,x                      ; the zero, its extension put right)
+        sta cmdBuf+3,y
+        iny
+        inx
+        cpx pathLen
+        bne @ch
+        ldx #2
+@ini:   lda IniExt,x
+        sta cmdBuf+2,y
+        dey
+        dex
+        bpl @ini
+        lda pathLen
+        asl a
+        clc
+        adc #3
+        sta cmdLen
+        jsr Simple                      ; (an error ignored: the text is
+        clc                             ; read, the next start tries again)
+        rts
+
+TmpExt:         .byte "TMP"
+IniExt:         .byte "INI"
+
         .endscope
 
         .segment "INIT"
 
-first:  .byte 0                         ; (Switch's: not in the module, which
-                                        ; is fetched anew after SysKeys)
-
 ; ======================================================================
 ; SysKeys (overlay module 171, ReadSettings; INIT is full): [system]'s
-; keys for GeoUltra's language, dates and numbers (#33; docs/design/
+; keys for GeoUltra's language, dates and numbers, Y2K and CHARSET (#33; docs/design/
 ; LOCALISATION.md, the user's decisions of 2026-12-23): A = the key's
 ; first letter (upper case), r1 the text after it. A match sets its byte
-; (guLang, guDates, guDecimal in the info block); an unknown value or key
-; leaves the default. Destroys A, X, Y; r1 may move within the line.
+; (Table); an unknown value or key leaves the default. Destroys A, X, Y, r2; r1 may move within the line.
 
         .segment "OVL171"
         .scope Mod171
@@ -2229,26 +2327,46 @@ Find:   sta letter
         sta r1H
         pla
         sta r1L
-@past:  inx                             ; to the key's zero, over its two
+@past:  inx                             ; to the key's zero, over its three
         lda Table,x                     ; bytes
         bne @past
+        inx
         inx
         inx
         inx
         bne @key
 @found: pla
         pla
-        ldy Table + 1,x                 ; the byte (from guLang), its value
+        lda Table + 1,x                 ; the byte's address, its value
+        sta r2L
         lda Table + 2,x
-        sta guLang,y
+        sta r2H
+        lda Table + 3,x
+        ldy #0
+        sta (r2),y
 @end:   rts
 
-        .assert guDates = guLang + 1 && guDecimal = guLang + 2, error, "SysKeys: the info block"
-Table:  .byte "LANGUAGE=DE", 0, 0, REU_TEXTS_DE
-        .byte "DATES=DOT", 0, 1, 1
-        .byte "DATES=ISO", 0, 1, 2
-        .byte "DATES=US", 0, 1, 3
-        .byte "DECIMAL=COMMA", 0, 2, ','
+Table:  .byte "LANGUAGE=DE", 0
+        .word guLang
+        .byte REU_TEXTS_DE
+        .byte "DATES=DOT", 0
+        .word guDates
+        .byte 1
+        .byte "DATES=ISO", 0
+        .word guDates
+        .byte 2
+        .byte "DATES=US", 0
+        .word guDates
+        .byte 3
+        .byte "DECIMAL=COMMA", 0
+        .word guDecimal
+        .byte ','
+        .byte "Y2K=OFF", 0              ; no century correction (y2k.s, issue
+        .word y2kOff                    ; #10; on without the key)
+        .byte $80
+        .byte "CHARSET=DE", 0           ; the German character set for programs
+        .word nationality               ; (#32), as German GEOS sets it; the
+        .byte 1                         ; font and keyboard follow it
         .byte 0
         .assert * - Table < 256, error, "SysKeys: the table"
 letter: .byte 0

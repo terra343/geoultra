@@ -1,6 +1,6 @@
 ---
 title: GeoUltra reference manual
-subtitle: Version 0.9.3 (Beta 4a), Ultimate 64 family
+subtitle: Version 0.9.4 (Beta 5), Ultimate 64 family
 ---
 
 <!-- toc -->
@@ -165,7 +165,7 @@ their number; `exit N` ends it with status N.
 | `resize [-t tracks] /drive` | a DNP drive's size: `-t` its tracks (2-255, 64 KB each), else as small as its files allow; its changes are written back first |
 | `mkimg [-t tracks] type path [name]` | a new empty `d64`, `d71`, `d81` or `dnp` image |
 | `free` | the REU's use |
-| `turbo [-s] [step]` | the speed (0-15); `-s` saves it |
+| `turbo [-s] [step]` | the speed (0-15); `-s` saves it for the next start, `-s` alone the speed as it is now |
 | `date [YYYY-MM-DD HH:MM[:SS]]` | show or set the clock |
 | `ntp [server]` | set the clock from a time server |
 | `reboot` | write the drives back and restart GeoUltra |
@@ -226,7 +226,7 @@ The checks and reports follow **Super Validate 64/128** by Paul B.
 Murdaugh (ReRUN, 1992), with his kind permission; GeoUltra's code is
 its own. A 1571's second BAM track (53) is left as it is, and a 1581's
 partitions are counted as a whole, not checked inside. On the desktop:
-see "Checking a disk".
+see "Checking a disk" in the user manual.
 
 # Files on the stick
 
@@ -255,7 +255,7 @@ them on a PC while GeoUltra is not running):
 start=gush           (gush instead of the desktop)
 serial=12AB          (none: the boot disk's; 4755: GeoUltra's own)
 protection=bypass    (the bypass; leave out for off)
-y2k=off              (no year-2000 correction, see the user manual, "Limits"; on without it)
+y2k=off              (no year-2000 correction, see the user manual, "Limits and known problems"; on without it)
 backup=off           (no backup copy in BACKUP/ before an image's first write;
                       without the key: images up to 2 MB; backup=all: every image)
 diskfonts=hide       (programs' font lists: only the system fonts)
@@ -305,7 +305,7 @@ them:
   drive cannot be written to."), any other as "failed: error $XX"
   (hexadecimal, first or second table).
 - **gush**: errors in words ("no such file or folder"), any other as
-  "error N" (decimal: N = 5 is $05). `$?` holds the last line's number.
+  "error N" (decimal: N = 5 is \$05). `$?` holds the last line's number.
 
 ## GEOS disk errors
 

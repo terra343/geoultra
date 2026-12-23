@@ -3,6 +3,7 @@
 
         .include "geos.inc"
         .include "desktop.inc"
+        .include "texts.inc"
 
         .import Dialog, Arrow, FileEngine
         .export Ov_HomeNote
@@ -66,17 +67,14 @@ Ov_HomeNote:
 homeDlg:
         .byte DEF_DB_POS | 1
         .byte DBTXTSTR, TXT_LN_X, TXT_LN_1_Y + 6
-        .word Home1
+        .word TX_BASE + T_HOME_1
         .byte DBTXTSTR, TXT_LN_X, TXT_LN_2_Y + 6
-        .word Home2
+        .word TX_BASE + T_HOME_2
         .byte DBTXTSTR, TXT_LN_X, TXT_LN_3_Y + 6
-        .word Home3
+        .word TX_BASE + T_HOME_3
         .byte YES, DBI_X_0, DBI_Y_2
         .byte NO, DBI_X_2, DBI_Y_2
         .byte 0
-Home1:          .byte BOLDON, "No GEOULTRA folder found.", PLAINTEXT, 0
-Home2:          .byte "Make a new one?", 0
-Home3:          .byte "No: put the stick in, reboot.", 0
 UsbHome:        .byte "/usb0/GEOULTRA", 0
 SdHome:         .byte "/sd/GEOULTRA", 0
 homeDev:        .byte 0

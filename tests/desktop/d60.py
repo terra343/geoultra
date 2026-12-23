@@ -22,6 +22,8 @@ import time
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "tests", "gush"))
 from gushvice import Gush, KEY_STUB  # noqa: E402
+sys.path.insert(0, os.path.join(ROOT, "tests", "lang"))
+from langvice import Lang  # noqa: E402
 
 GU_DRV_FLAGS = 0xC0E7
 F_WBFAIL = 0x20
@@ -82,8 +84,8 @@ def main():
             v.mem_set(0x8505, b"\x80")
             run(s)
 
-        def box_text():                             # the dialog's first line, in overlay 9
-            return b"No GEOULTRA folder found" in bytes(v.mem_get(0x5000, 0x5FFF))
+        def box_text():                             # the dialogue's first line on the screen
+            return Lang.on(g).shown(b"No GEOULTRA folder found.", 64, 256, 32, 100)
 
         screen = bytes(v.mem_get(0xA000, 0xBF3F))
         call(k["HomeNote"])
@@ -92,7 +94,7 @@ def main():
         v.mem_set(GU_NO_HOME, b"\x01")
         call(k["HomeNote"])
         g.png("desktop-d60-home")
-        check("guNoHome: the question (overlay 9 in, the screen changed)",
+        check("guNoHome: the question (its first line, the screen changed)",
               (box_text(), bytes(v.mem_get(0xA000, 0xBF3F)) != screen), (True, True))
         check("asked once: the flag cleared", v.mem_get(GU_NO_HOME, GU_NO_HOME)[0], 0)
         press(*NO_XY)

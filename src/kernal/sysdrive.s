@@ -21,6 +21,7 @@
 ; Own code.
 
         .include "geos.inc"
+        .include "texts.inc"
         .include "sysdrive.inc"
         .include "hw.inc"
         .include "drvflags.inc"
@@ -30,7 +31,7 @@
         .export AppFTypes, ftStart, ftAll, ftLeft
         .export sysName, sysActive, sysType, sysCurType, sysBase, sysFlags
         .export HideQ
-        .export sysTracks, sysFolderT, sysFolderS, sysSlot, ownDesk, sysActive
+        .export sysTracks, sysFolderT, sysFolderS, sysSlot, ownDesk, sysActive, sysBam
         .export imgFlags, imgBank, imgType, imgTracks, uTouch, autoIdx
         .export fontsOn, sysShow
         .import taskName, appDrv
@@ -141,6 +142,7 @@ sysFlags:       .byte 0
 sysTracks:      .byte 0
 sysFolderT:     .byte 0
 sysFolderS:     .byte 0
+sysBam:         .byte 0         ; bamDrive (reudrv.s), kept with curDirHead
 sysSlot:        .byte 0         ; the slot E (or a disk image, engineimg.s)
                                 ; is shown in: its device, 8-11
 ownDesk:        .byte $80       ; $80: EnterDeskTop starts GeoUltra's desktop
@@ -384,16 +386,6 @@ OvRefused:
         sta (r0),y
         dey
         bpl @copy
-        clc                     ; the text pointers into the copy (the
-        lda r0L                 ; block ends at most at $01FF: no carry)
-        adc #DLG_TEXT1
-        ldy #4
-        sta (r0),y
-        clc
-        lda r0L
-        adc #DLG_TEXT2
-        ldy #9
-        sta (r0),y
         jsr DoDlgBox
         tsx                     ; the room given back
         txa
@@ -407,14 +399,12 @@ deskClass:      .byte "GU D"
 refuseName:     .byte "Configure"
 REFUSE_LEN      = * - refuseName
 dlgTemplate:    .byte DEF_DB_POS | 1
-                .byte DBTXTSTR, TXT_LN_X, TXT_LN_1_Y + 6, 0, >$0100
-                .byte DBTXTSTR, TXT_LN_X, TXT_LN_2_Y + 6, 0, >$0100
+                .byte DBTXTSTR, TXT_LN_X, TXT_LN_1_Y + 6
+                .word TX_BASE + T_REFUSED_1
+                .byte DBTXTSTR, TXT_LN_X, TXT_LN_2_Y + 6
+                .word TX_BASE + T_REFUSED_2
                 .byte OK, DBI_X_2, DBI_Y_2
                 .byte 0
-DLG_TEXT1       = * - dlgTemplate
-                .byte BOLDON, "Configure is not", 0
-DLG_TEXT2       = * - dlgTemplate
-                .byte "for GeoUltra", 0
 DLG_LEN         = * - dlgTemplate
 
         .segment "OVL55"                ; overlay module 55: FE_RUNSYS

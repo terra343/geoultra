@@ -46,6 +46,7 @@ Start:  lda r0L                 ; (before ClearBss: options is in BSS)
         sta options
         lda #ST_WR_FORE         ; (the background screen's memory is the
         sta dispBufferOn        ; picture buffer)
+        jsr Imprint             ; (ProcLoad read its records there)
         jsr Defaults            ; paper and look from SETTINGS.INI
         jsr Choose
         bcs @quit
@@ -53,8 +54,20 @@ Start:  lda r0L                 ; (before ClearBss: options is in BSS)
         bcs @quit
         jsr Busy                ; (the progress box: the user's hand test,
         jsr Write               ; 2026-11-21: nothing showed while it wrote)
+        jsr Imprint             ; (fonts and pictures were there)
         jsr Report
 @quit:  jmp EnterDeskTop
+
+; Imprint: the screen as it is into the background screen's memory, where
+; the kernal takes what was behind a box when the box closes; psw uses
+; that memory for its buffers (FONTBUF, PICBUF), so before each box that
+; follows such use. (The options box left the prolog's bytes on the
+; screen: the user, 2026-12-23.) Destroys A, X, Y, r0-r15.
+Imprint:
+        jsr i_ImprintRectangle
+        .byte 0, 199
+        .word 0, 319
+        rts
 
 ; Busy: a box in the middle of the screen, "Writing PostScript:", the
 ; document's name and the progress line ("reading", then ShowPage's

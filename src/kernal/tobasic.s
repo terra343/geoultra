@@ -9,6 +9,7 @@
 ; which stays RAM while the BASIC and Kernal ROMs are in.
 
         .include "geos.inc"
+        .include "texts.inc"
         .include "hw.inc"
 
         .export ToBASIC
@@ -519,13 +520,11 @@ BootNames:
 
 Dlg:    .byte DEF_DB_POS | 1
         .byte DBTXTSTR, TXT_LN_X, TXT_LN_1_Y + 6
-        .word fileHeader + (Txt1 - Dlg)
+        .word TX_BASE + T_OTHER_GEOS_1
         .byte DBTXTSTR, TXT_LN_X, TXT_LN_2_Y + 6
-        .word fileHeader + (Txt2 - Dlg)
+        .word TX_BASE + T_OTHER_GEOS_2
         .byte OK, DBI_X_0, DBI_Y_2
         .byte 0
-Txt1:   .byte "This starts another GEOS system,", 0
-Txt2:   .byte "so GeoUltra does not run it.", 0
 DlgEnd:
 
         .segment "OVL130"               ; overlay module 130: a program

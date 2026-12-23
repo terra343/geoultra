@@ -4,6 +4,7 @@
 ; GEOS jump table (and GeoUltra's extension table)
 guExtTable      = $C0E4         ; GeoUltra: the extension table
 guMouse2        = $C0E6         ; GeoUltra: the right mouse button (info.s)
+guTaskBack      = $C0FF         ; GeoUltra: $80, back from another task (info.s)
 guDrvFlags      = $C0E7         ; GeoUltra: drives A-D's flags (info.s)
 F_WBFAIL        = $20           ; their "write-back did not finish" (drvflags.inc)
 Rectangle       = $C124
@@ -252,3 +253,5 @@ OPEN_MOUNT      = $80           ; openReq: mount the cursor's disk image
 .define VERSION_TEXT .sprintf("%d.%d.%d", VERSION_MAJOR, VERSION_MINOR, VERSION_PATCH)
 VER_MAX         = 15            ; an older version= kept, at most (desktop.s
                                 ; oldVer: VER_MAX + 1; inifile.s VerCheck, note.s)
+
+PHRASE_LINE     = 40            ; list.s PhraseTo: a line's bytes
