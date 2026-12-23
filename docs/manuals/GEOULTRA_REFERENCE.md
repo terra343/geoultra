@@ -197,7 +197,7 @@ shown: the C64 cannot ask the Ultimate for it.
 
 ## gush in another language
 
-With Settings > System > Language > GeoUltra set to German, gush's
+With Settings > System > Language > Language set to Deutsch, gush's
 messages, questions and help are German; the commands, their options and
 the words of its scripts (`if`, `for`, `done` ...) stay as they are. A
 question takes the language's own letters, "(j/n/a)", and y, n and a as

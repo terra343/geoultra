@@ -210,7 +210,7 @@ Ultimate wird nicht gezeigt: Der C64 kann den Ultimate nicht danach fragen.
 
 ## gush in einer anderen Sprache
 
-Mit Einstellungen > System > Sprache > GeoUltra: Deutsch sind die Meldungen,
+Mit Einstellungen > System > Sprache > Language: Deutsch sind die Meldungen,
 Fragen und die Hilfe von gush deutsch; die Befehle, ihre Optionen und die
 Wörter der Skripte (`if`, `for`, `done` ...) bleiben, wie sie sind. Eine Frage
 nimmt die Buchstaben der Sprache, „(j/n/a)“, und ebenso y, n und a. Ein
