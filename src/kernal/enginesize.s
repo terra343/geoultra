@@ -16,13 +16,15 @@
         .include "engine.inc"
         .include "drvflags.inc"
 
-        .import SysRAMOp, backupAll
+        .import SysRAMOp, backupAll, wbPending, wbDelay
 
 SYS_BANK        = 1
 MIN_TRACKS      = 2             ; native: track 1 and one more at least
 BAM_PAGE        = $02           ; a native BAM: $0200 + track * 32 in the
                                 ; drive's first bank (blocks 1/2 on)
 LAST_TRACK      = $0208         ; its last track (1/2 $08)
+RESIZE_DELAY    = 100           ; frames until the write-back (reudrv.s
+                                ; WB_DELAY)
 
         .segment "OVL91"
         .scope Mod91
@@ -156,9 +158,14 @@ Resize: ldx #0
         sta r2L
         lda #0
         sta r2H
-        jsr DriveOp
-        lda #F_RESIZED | F_DIRTY ; (changed too: the file gets the new size at
-        sta mResz               ; the next write-back or FE_UMOUNT)
+        ldy #REU_STASH          ; (smaller: Y was the check loop's, and the
+        jsr DriveOp             ; byte kept the old size until 2026-12-23)
+        lda #1                  ; (changed too: the file gets the new size
+        sta wbPending           ; with a write-back soon, not only at the
+        lda #RESIZE_DELAY       ; next change: the user saw the old size on
+        sta wbDelay             ; the stick, 2026-12-23)
+        lda #F_RESIZED | F_DIRTY
+        sta mResz
         ldx #0
         rts
 

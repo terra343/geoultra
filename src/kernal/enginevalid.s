@@ -597,7 +597,8 @@ Vlir:   lda #VE_INDEX
 ; BAM freed (vFreed); the BAM written (PutDirHead). A 1571's track 53
 ; (its second side's BAM track, all used) is left as it is. A native
 ; drive: its BAM working copy (REU bank 1, the same layout as the map,
-; a set bit free) a track at a time. X = 0 or the error writing it.
+; a set bit free) a track at a time, and its last track as the drive
+; has. X = 0 or the error writing it.
 ; Destroys A, X, Y, r0-r8.
 OvNewBam:
         jsr GetDirHead          ; (the BAM as on the disk; X = 0 or the error)
@@ -718,6 +719,17 @@ Native: lda #1
         cmp vTracks
         beq @track
         bcc @track
+        lda vTracks             ; the BAM's last track (1/2 $08): a drive
+        sta diskBlkBuf+32       ; made smaller kept its old one until
+        sta dir2Head+8          ; 2026-12-23 (enginesize.s; r0 and r3 are
+        lda #8                  ; the loop's still)
+        sta r1L
+        lda #NAT_WORK
+        sta r1H
+        lda #1
+        sta r2L
+        ldy #REU_STASH
+        jsr SysRAMOp
         jmp PutDirHead          ; (writes the working copy to the image)
 
 ; Bytes: SysRAMOp's arguments for track vT's 32 bytes of the map (r1:

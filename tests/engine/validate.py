@@ -295,7 +295,11 @@ def body(g, cimg, dimg):
     check("D, in its folder: a link outside the disk", validate("d"),
           ["notes: the file is bad", "a link to 99/0, outside the disk", "the block before it: %d/%d" % (nt, ns)])
     block(11, nt, ns, orig)
-    good("d", dnp_used(dimg), "D checked again")
+    # the BAM's last track 100 (a drive made smaller kept the old one)
+    bam = dimg[noff(1, 2):noff(1, 2) + 256]
+    block(11, 1, 2, bam[:8] + b"\x64" + bam[9:])
+    good("d", dnp_used(dimg), "D checked again, its last track wrong")
+    check("D's BAM: the last track right again", block(11, 1, 2) == bam, True)
     g.stop()
 
 

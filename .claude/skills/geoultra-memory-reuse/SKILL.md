@@ -108,3 +108,21 @@ mark it (an owner flag) before reuse.
   always curDrive's.
 - Check: for each REU area shared by tasks, which RAM variable describes
   it, and who sets that in Resync? tests/engine/taskbam.py.
+
+## A test on "something is shown" that also stops its neighbours
+- Symptom: a file copied from drive E onto a DNP: its blocks free in the
+  target's map, the next file written over it (since Beta 1).
+- Cause: while E is shown (sysActive) the driver skipped the map's working
+  copy for every drive, meant only for E's own slot.
+- Rule: a global "mode" flag needs the drive it is about beside it
+  (sysSlot). A routine that writes what is in memory (PutDirHead) checks
+  whose it is: natLoaded, bamDrive (task.s OvCommit).
+- Check: tests/gush/g27.py, tests/engine/taskbam.py; after every test that
+  writes on a DNP, `problems(image)` of tests/drives/dnpmap.py.
+
+## A register the other path happened to set
+- Symptom: a DNP made smaller kept the old last track in its map.
+- Cause: SysRAMOp's command (Y) was only set on the way for "larger".
+- Rule: at a label that two paths reach, set every register the call
+  needs; test both paths by the result on the disk, not by the size shown.
+- Source: enginesize.s Resize, 2026-12-23; tests/desktop/d61u64.py.
