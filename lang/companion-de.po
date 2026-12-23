@@ -655,3 +655,13 @@ msgstr[1] "{n} verwendbare Dateien"
 #, python-brace-format
 msgid "Unexpected error in the Companion: {error}. Please report it: {page}"
 msgstr "Unerwarteter Fehler im Companion: {error}. Bitte melden: {page}"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "Looking in {folder}... Found so far: {n}"
+msgstr "Suche in {folder}... Bisher gefunden: {n}"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "Stopped. Folders with geoultra64.crt found: {n}"
+msgstr "Abgebrochen. Gefundene Ordner mit geoultra64.crt: {n}"

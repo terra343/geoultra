@@ -27,6 +27,7 @@ HTTP_PORT, FTP_PORT = 80, 21
 BLOCK = 16384
 ROOTS = ("/USB0", "/USB1", "/USB2", "/SD")      # where GeoUltra looks for its home folder
 RUNNING, STOPPED, UNSURE = "running", "stopped", "unsure"
+MOST_FOLDERS = 300                              # the start folder's search ends there
 
 
 # --- the REST interface ----------------------------------------------------
@@ -339,10 +340,12 @@ def home_and_version(stick):
     return home, version if re.fullmatch(r"[0-9A-Za-z.-]{1,20}", version) else ""
 
 
-def find_start_folders(stick, step=None, depth=3, most=300):
+def find_start_folders(stick, step=None, depth=3, most=MOST_FOLDERS, found=None):
     """The folders with a geoultra64.crt, at most DEPTH below a device and
-    MOST folders looked into (the devices' roots first)."""
-    found, todo, seen = [], [(r, 0) for r in ROOTS], 0
+    MOST folders looked into (the devices' roots first). FOUND: a list they
+    are added to as they are found."""
+    found = [] if found is None else found
+    todo, seen = [(r, 0) for r in ROOTS], 0
     while todo and seen < most:
         folder, level = todo.pop(0)
         seen += 1

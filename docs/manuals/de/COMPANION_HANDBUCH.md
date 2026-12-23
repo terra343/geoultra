@@ -91,6 +91,9 @@ Beispiel 192.168.1.64), dann auf **Suchen** klicken: Der Companion sucht den
 Ordner mit `geoultra64.crt`, den *Startordner*, auf den Sticks und der
 SD-Karte, bis zu drei Ordner tief. Der Ordner lässt sich auch eintippen, zum
 Beispiel `/USB0/GEOULTRA`.
+Auf einem vollen Stick dauert die Suche eine Weile; sie zeigt, wo sie gerade
+sucht, und gefundene Ordner stehen sofort in der Liste. **Abbrechen** beendet
+sie.
 
 **Mit der Suche:** auf **Suchen...** klicken, dann auf **Suchen**. Der
 Companion fragt jede Adresse des lokalen Netzwerks (die 254 Adressen, die so

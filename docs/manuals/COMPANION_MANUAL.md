@@ -85,6 +85,8 @@ then click **Find**: the Companion looks for the folder with
 `geoultra64.crt`, the *start folder*, on the sticks and the SD card, up
 to three folders deep. You can also type the folder, for example
 `/USB0/GEOULTRA`.
+On a full stick the search takes a while; it says where it is looking, and
+folders it has found are in the list at once. **Stop** ends it.
 
 **With the search:** click **Search...**, then **Search**. The Companion
 asks each address of your local network (the 254 addresses that begin as

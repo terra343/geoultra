@@ -7,6 +7,7 @@ Layout: grid with weights, labels that wrap at the width they have, and
 the smallest window size taken from the widgets, so that longer texts of
 another language fit (tests/companion/test_window.py checks it).
 """
+import contextlib
 import gc
 import os
 import queue
@@ -28,6 +29,12 @@ PAPER, INK, BAND = "#b2b2b2", "#4a4a4a", "#000000"      # as GeoUltra's start sc
 SPLASH_MS = 1500                        # the splash screen's shortest time
 
 
+def fault(error):
+    """The text for a fault of the program."""
+    return _("Unexpected error in the Companion: {error}. Please report it: {page}").format(
+        error="%s: %s" % (type(error).__name__, error), page=ISSUES)
+
+
 class Job(threading.Thread, upgrade.Ui):
     """WORK(job) in a thread; the window polls .events."""
 
@@ -43,9 +50,7 @@ class Job(threading.Thread, upgrade.Ui):
         except Exception as e:          # a fault of the program: shown, never swallowed
             import traceback
             traceback.print_exc()
-            self.events.put(("error", CompanionError(
-                _("Unexpected error in the Companion: {error}. Please report it: {page}")
-                .format(error="%s: %s" % (type(e).__name__, e), page=ISSUES))))
+            self.events.put(("error", CompanionError(fault(e))))
 
     # upgrade.Ui
     def say(self, text):
@@ -126,6 +131,7 @@ class App(tk.Tk):
         self.settings = settings.Settings.load()
         i18n.use(self.settings.language)
         self.job, self.passwords = None, {}
+        self.faulted = False            # (a fault's box is open)
         self.status = {}                # (address, folder) -> (model, version)
         self.release = self.found = None
         if self.tk.call("tk", "windowingsystem") == "x11":
@@ -392,24 +398,63 @@ class App(tk.Tk):
         self.log.configure(state="disabled")
         self.log.see("end")
 
+    def front(self):
+        """The dialogue that is open, else the window."""
+        boxes = [w for w in self.winfo_children() if isinstance(w, Box) and w.winfo_viewable()]
+        return boxes[-1] if boxes else self
+
+    @contextlib.contextmanager
+    def over_front(self):
+        """The parent for a box of the system: over an open dialogue it must
+        belong to that one, or it can open behind it, and its end leaves the
+        dialogue without its grab and the keyboard."""
+        parent = self.front()
+        try:
+            focus = self.focus_get()
+        except KeyError:                # (in a list that tkinter does not know)
+            focus = None
+        try:
+            yield parent
+        finally:
+            if parent is not self and parent.winfo_exists():
+                parent.grab_set()
+                if not (focus and focus.winfo_exists() and focus.winfo_toplevel() is parent):
+                    focus = parent
+                focus.focus_set()
+
     # (the boxes: methods, so that a test can answer them)
     def show_error(self, text):
-        messagebox.showerror("GeoUltra Companion", text, parent=self)
+        with self.over_front() as parent:
+            messagebox.showerror("GeoUltra Companion", text, parent=parent)
 
     def show_info(self, text):
-        messagebox.showinfo("GeoUltra Companion", text, parent=self)
+        with self.over_front() as parent:
+            messagebox.showinfo("GeoUltra Companion", text, parent=parent)
 
     def ask(self, text):
-        return messagebox.askyesno("GeoUltra Companion", text, icon="warning", default="no",
-                                   parent=self)
+        with self.over_front() as parent:
+            return messagebox.askyesno("GeoUltra Companion", text, icon="warning",
+                                       default="no", parent=parent)
 
     def ask_password(self, address):
-        return simpledialog.askstring(
-            _("Network password"),
-            _("The Ultimate at {address} has a network password. It is kept until the Companion "
-              "ends and never saved. The Ultimate's connections are not encrypted: the password "
-              "goes over the local network as plain text.").format(address=address),
-            show="*", parent=self)
+        with self.over_front() as parent:
+            return simpledialog.askstring(
+                _("Network password"),
+                _("The Ultimate at {address} has a network password. It is kept until the "
+                  "Companion ends and never saved. The Ultimate's connections are not encrypted: "
+                  "the password goes over the local network as plain text.")
+                .format(address=address), show="*", parent=parent)
+
+    def report_callback_exception(self, kind, error, trace):
+        """A fault in a click or a timer: tkinter only prints it, where
+        nobody may look; shown in a box, one at a time."""
+        super().report_callback_exception(kind, error, trace)
+        if not self.faulted:
+            self.faulted = True
+            try:
+                self.show_error(fault(error))
+            finally:
+                self.faulted = False
 
     # --- jobs --------------------------------------------------------------
 
@@ -427,6 +472,21 @@ class App(tk.Tk):
             self.bar_value["value"] = 0
             self.refresh()
 
+        def handle(what, value):
+            if what == "say":
+                self.say(value)
+                self.bar_value["value"] = 0
+            elif what == "progress":
+                self.bar_value["value"] = 1000 * value[0] // max(value[1], 1)
+                if progress:
+                    progress(*value)
+            else:
+                answer = False
+                try:
+                    answer = self.ask(value[0])
+                finally:                # (the job waits for it)
+                    value[1].put(answer)
+
         def poll():
             job = self.job
             while True:
@@ -435,15 +495,11 @@ class App(tk.Tk):
                 except queue.Empty:
                     self.after(50, poll)
                     return
-                if what == "say":
-                    self.say(value)
-                    self.bar_value["value"] = 0
-                elif what == "progress":
-                    self.bar_value["value"] = 1000 * value[0] // max(value[1], 1)
-                    if progress:
-                        progress(*value)
-                elif what == "ask":
-                    value[1].put(self.ask(value[0]))
+                if what in ("say", "progress", "ask"):
+                    try:                # (a fault here must not end the polling)
+                        handle(what, value)
+                    except Exception:
+                        self.report_callback_exception(*sys.exc_info())
                 elif what == "done":
                     end()
                     done(value)
@@ -770,6 +826,7 @@ class UltimateBox(Box):
     def __init__(self, app, index, entry):
         super().__init__(app, _("Ultimate"))
         self.index, self.entry = index, entry
+        self.searching = False
         self.name = tk.StringVar(self, entry["name"])
         self.address = tk.StringVar(self, entry["address"])
         self.folder = tk.StringVar(self, entry["folder"])
@@ -808,6 +865,8 @@ class UltimateBox(Box):
 
     def find(self):
         if self.app.job:
+            if self.searching:          # (the button says Stop)
+                self.app.stop()
             return
         try:
             address = ultimate.clean_address(self.address.get())
@@ -815,37 +874,50 @@ class UltimateBox(Box):
             self.problem(e)
             return
 
+        found, looked = [], []          # (filled by the job while it runs)
+
         def work(job):
-            def step(_folder):
+            def step(folder):
                 if job.cancelled():
                     raise Cancelled(_("Stopped."))
+                looked.append(folder)
+                job.progress(len(looked), ultimate.MOST_FOLDERS)
             with self.app.stick(address) as stick:
-                return ultimate.find_start_folders(stick, step)
+                return ultimate.find_start_folders(stick, step, found=found)
 
-        def done(found):
-            if not self.alive():
-                return
+        def progress(_done, _total):
+            if self.alive():
+                self.folders["values"] = list(found)
+                self.problem(_("Looking in {folder}... Found so far: {n}").format(
+                    folder=looked[-1], n=len(found)))
+
+        def end(text):
             self.set_busy(False)
-            self.folders["values"] = found
+            self.folders["values"] = list(found)
             if found:
                 self.folder.set(found[0])
-                self.problem(ngettext("{n} folder with geoultra64.crt found.",
-                                      "{n} folders with geoultra64.crt found; choose one in the "
-                                      "list.", len(found)).format(n=len(found)))
-            else:
-                self.problem(_("No geoultra64.crt found on this Ultimate."))
+            self.problem(text)
+
+        def done(_result):
+            if self.alive():
+                end(ngettext("{n} folder with geoultra64.crt found.",
+                             "{n} folders with geoultra64.crt found; choose one in the list.",
+                             len(found)).format(n=len(found))
+                    if found else _("No geoultra64.crt found on this Ultimate."))
 
         def failed(error):
             if self.alive():
-                self.set_busy(False)
-                self.problem(error)
+                end(_("Stopped. Folders with geoultra64.crt found: {n}").format(n=len(found))
+                    if isinstance(error, Cancelled) else str(error))
         self.problem(_("Looking for geoultra64.crt..."))
         self.set_busy(True)
-        self.app.run_job(work, done, address, failed)
+        self.app.run_job(work, done, address, failed, progress)
 
     def set_busy(self, busy):
-        for button in (self.find_button, self.ok_button):
-            button.state(["disabled" if busy else "!disabled"])
+        """While the search runs: Find is Stop, OK waits."""
+        self.searching = busy
+        self.find_button["text"] = _("Stop") if busy else _("Find")
+        self.ok_button.state(["disabled" if busy else "!disabled"])
 
     def ok(self):
         if self.app.job:

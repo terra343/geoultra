@@ -11,6 +11,7 @@ import os
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 
 from fakes import (NEW_CRT, OLD_CRT, RUNS, START, FakeUltimate, check, finish, members, zipped)
@@ -18,7 +19,7 @@ from companion import github, i18n, info, settings, ultimate
 
 try:
     import tkinter as tk
-    from tkinter import ttk
+    from tkinter import simpledialog, ttk
     tk.Tk().destroy()
 except (ImportError, RuntimeError) as e:
     print("skipped: no tkinter (%s)" % e)
@@ -225,6 +226,84 @@ def session(language, folder):
         app.leave()
 
 
+def dialogues(language, folder):
+    """Boxes over an open dialogue, faults in callbacks, the search's
+    progress and its Stop."""
+    t = language + ": "
+    os.environ["GEOULTRA_COMPANION_SETTINGS"] = os.path.join(folder, "dialogues.json")
+    with FakeUltimate() as u:
+        app = TestApp(u.ports)
+        app.add("127.0.0.1", "U64")
+        box = next(w for w in app.winfo_children() if isinstance(w, window.UltimateBox))
+        entry = [w for w in box.body.winfo_children() if w.winfo_class() == "TEntry"][1]
+
+        def typing(seen):
+            """Where the keys and the grab are while a dialogue of the system
+            over BOX is open, and after it."""
+            dialogue = [w for w in box.winfo_children() + app.winfo_children()
+                        if isinstance(w, simpledialog.Dialog)][0]
+            seen.append(dialogue.master is box)
+            dialogue.cancel()
+        entry.focus_force()
+        app.update()
+        seen = []
+        app.after(300, typing, seen)
+        window.App.ask_password(app, "127.0.0.1")
+        app.update()
+        check(t + "password box: belongs to the open dialogue", seen, [True])
+        check(t + "password box: the dialogue has the grab again", app.grab_current(), box)
+        check(t + "password box: the keys are where they were", app.focus_get(), entry)
+
+        real = window.messagebox.showerror
+        parents = []
+        window.messagebox.showerror = lambda title, text, parent: parents.append(parent)
+        try:
+            window.App.show_error(app, "x")
+        finally:
+            window.messagebox.showerror = real
+        check(t + "error box: over the open dialogue", parents, [box])
+
+        app.boxes.clear()
+        app.after_idle(lambda: 1 / 0)
+        app.update()
+        check(t + "a fault in a callback is shown",
+              [(b[0], "division by zero" in str(b[1])) for b in app.boxes],
+              [("exception", True), ("error", True)])
+
+        real = ultimate.find_start_folders
+        go = threading.Event()
+
+        def slow(stick, step=None, found=None):
+            step("/USB0")
+            found.append(START)
+            step("/USB0/deep")
+            go.wait(10)
+            step("/USB0/deeper")
+            return found
+        ultimate.find_start_folders = slow
+        try:
+            box.find_button.invoke()
+            end = time.monotonic() + 10
+            while "/USB0/deep" not in str(box.note["text"]) and time.monotonic() < end:
+                app.update()
+                time.sleep(0.01)
+            check(t + "search: says where it is", "/USB0/deep" in str(box.note["text"]))
+            check(t + "search: found ones at once", box.folders.cget("values"), (START,))
+            check(t + "search: Find is Stop", (box.find_button["text"],
+                  box.find_button.instate(["!disabled"])), (i18n._("Stop"), True))
+            box.find_button.invoke()
+            go.set()
+            check(t + "search: stops", app.wait())
+            check(t + "search: stopped, the found folder kept", (box.folder.get(),
+                  box.find_button["text"]), (START, i18n._("Find")))
+        finally:
+            go.set()
+            ultimate.find_start_folders = real
+        box.close()
+        app.update()
+        app.leave()
+
+
 def splash(language, folder):
     """The splash screen: its shortest time, a click, a fault in it."""
     t = language + ": splash: "
@@ -290,5 +369,6 @@ if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as temp:
         for code in i18n.LANGUAGES:
             session(code, temp)
+            dialogues(code, temp)
             splash(code, temp)
     finish()
