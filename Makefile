@@ -180,7 +180,7 @@ VERSION3 = $(VERSION_MAJOR).$(VERSION_MINOR).$(VERSION_PATCH)
 build/gen/texts.inc: lang/texts.txt tools/dev/mktexts.py
 	@mkdir -p build/gen
 	$(PYTHON) tools/dev/mktexts.py inc $< $@
-TEXTTOOLS = tools/dev/mktexts.py tools/mkfont.py $(wildcard tools/fonts/*.py) Makefile
+TEXTTOOLS = tools/dev/mktexts.py tools/dev/mkicons.py tools/mkfont.py $(wildcard tools/fonts/*.py) Makefile
 build/gen/texts_en.bin: lang/texts.txt $(TEXTTOOLS)
 	@mkdir -p build/gen
 	$(PYTHON) tools/dev/mktexts.py table $< en $(VERSION3) $@

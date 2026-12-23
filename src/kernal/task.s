@@ -15,6 +15,7 @@
 ; (idea only, docs/design/DESIGN.md).
 
         .include "geos.inc"
+        .include "texts.inc"
         .include "hw.inc"
 
         .import OvlCall, HibTick, RtcCheck, SysRAMOp, EnterDeskTop, DoDlgBox
@@ -462,9 +463,9 @@ Draw:   lda #<pointerPic        ; the pointer: the design while the popup
         jsr Rectangle
         lda #$FF
         jsr FrameRectangle
-        lda #<TitleT
+        lda #<(TX_BASE + T_TASK_TITLE)
         sta r0L
-        lda #>TitleT
+        lda #>(TX_BASE + T_TASK_TITLE)
         sta r0H
         lda #BOX_ROW * 8 + 10
         jsr TextAt
@@ -485,16 +486,16 @@ Draw:   lda #<pointerPic        ; the pointer: the design while the popup
         ldy #0                  ; an empty name: the desktop
         lda (r0),y
         bne @name
-        lda #<DeskT
-        ldx #>DeskT
+        lda #<(TX_BASE + T_TASK_DESKTOP)
+        ldx #>(TX_BASE + T_TASK_DESKTOP)
         bne @wset
 @word:  cmp #ITEM_NEW
         bne :+
-        lda #<NewT
-        ldx #>NewT
+        lda #<(TX_BASE + T_TASK_NEW)
+        ldx #>(TX_BASE + T_TASK_NEW)
         bne @wset
-:       lda #<CloseT
-        ldx #>CloseT
+:       lda #<(TX_BASE + T_TASK_CLOSE)
+        ldx #>(TX_BASE + T_TASK_CLOSE)
 @wset:  sta r0L
         stx r0H
 @name:  lda P_AT
@@ -574,10 +575,6 @@ Box:    lda #BOX_ROW * 8
         sta r4H
         rts
 
-TitleT:         .byte BOLDON, "Tasks", PLAINTEXT, 0
-DeskT:          .byte "Desktop", 0
-NewT:           .byte "new task", 0
-CloseT:         .byte "close task", 0
 MarkT:          .byte "*", 0
 
         .endscope
@@ -1277,25 +1274,17 @@ AskClose:
         bcc @name
         lda #0
         sta (r0),y
-@named: cpy #ASK_FIXED          ; empty: the desktop
-        bne @ptrs
-        ldx #0
-@desk:  lda DeskName,x
+@named: cpy #ASK_FIXED          ; empty: "the desktop", by its number as
+        beq @ask                ; the template has it
+        ldy #ASK_NAME           ; else its place in the copy (the block
+        clc                     ; ends at most at $01FF: no carry)
+        lda r0L
+        adc #ASK_FIXED
         sta (r0),y
-        beq @ptrs
-        inx
         iny
-        bne @desk
-@ptrs:  ldy #ASK_P1             ; the text pointers into the copy (the
-        lda #ASK_T1             ; block ends at most at $01FF: no carry)
-        jsr @ptr
-        ldy #ASK_P2
-        lda #ASK_FIXED
-        jsr @ptr
-        ldy #ASK_P3
-        lda #ASK_T3
-        jsr @ptr
-        jsr DoDlgBox
+        lda #>$0100
+        sta (r0),y
+@ask:   jsr DoDlgBox
         tsx                     ; the room given back
         txa
         clc
@@ -1314,31 +1303,20 @@ AskClose:
         sta RecoverVector
         cpx #YES
         rts
-@ptr:   clc
-        adc r0L
-        sta (r0),y
-        rts
 
 askTemplate:    .byte DEF_DB_POS | 1
                 .byte DBTXTSTR, TXT_LN_X, TXT_LN_1_Y + 6
-ASK_P1          = * - askTemplate
-                .byte 0, >$0100
+                .word TX_BASE + T_TASK_ASK_1
                 .byte DBTXTSTR, TXT_LN_X, TXT_LN_2_Y + 6
-ASK_P2          = * - askTemplate
-                .byte 0, >$0100
+ASK_NAME        = * - askTemplate
+                .word TX_BASE + T_TASK_ASK_DESK
                 .byte DBTXTSTR, TXT_LN_X, TXT_LN_3_Y + 6
-ASK_P3          = * - askTemplate
-                .byte 0, >$0100
+                .word TX_BASE + T_TASK_ASK_2
                 .byte YES, DBI_X_0, DBI_Y_2
                 .byte NO, DBI_X_2, DBI_Y_2
                 .byte 0
-ASK_T1          = * - askTemplate
-                .byte BOLDON, "Close this task?", PLAINTEXT, 0
-ASK_T3          = * - askTemplate
-                .byte "Changes not saved are lost.", 0
 ASK_FIXED       = * - askTemplate
 ASK_LEN         = ASK_FIXED + NAME_LEN + 1
-DeskName:       .byte "the desktop", 0
 
         .include "dlgcolour.inc"
 

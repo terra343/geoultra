@@ -327,3 +327,31 @@
 289 CTX_VALIDATE     102 "validate disk" ; context menu, submenu of disk
 290 CTX_FIT          102 "fit to files" ; context menu, submenu of disk: a DNP image made as small as its files allow
 291 CTX_SIZE         102 "size..." ; context menu, submenu of disk
+
+# The kernal's own texts, also seen in the programs of GEOS. The six buttons
+# (BTN_, their numbers in a row, the order of GEOS's icon numbers) are drawn by
+# mktexts.py into the language's table.
+1300 BTN_OK            40 "OK" ; dialogue button (a picture made from it by mktexts.py, for every program's dialogues)
+1301 BTN_CANCEL        40 "Cancel" ; dialogue button, as BTN_OK
+1302 BTN_YES           40 "Yes" ; dialogue button, as BTN_OK
+1303 BTN_NO            40 "No" ; dialogue button, as BTN_OK
+1304 BTN_OPEN          40 "Open" ; dialogue button, as BTN_OK
+1305 BTN_DISK          40 "Disk" ; dialogue button, as BTN_OK: another disk
+1306 BOX_READING      120 "reading... %1" ; file box of a program: a long folder; %1 the entries so far
+1307 BOX_FOLDER        50 "folder" ; file box of a program: the line below the names, for a folder
+1308 BOX_BLOCK         64 "%1 block" ; file box of a program: a file's size; %1 is 1
+1309 BOX_BLOCKS        64 "%1 blocks" ; file box of a program: a file's size; %1 is not 1
+1310 DESK_1           176 "{bold}Please mount a disk" ; the kernal's dialogue when no desktop is found; goes on in DESK_2
+1311 DESK_2           176 "with a desktop" ; the kernal's dialogue, line 2 (bold too)
+1312 PANIC            176 "{bold}System error near $%1" ; the kernal's dialogue when a program crashed; %1 four hex digits, an address
+1313 REFUSED_1        176 "{bold}Configure is not" ; the kernal's dialogue when GEOS's Configure is started; goes on in REFUSED_2
+1314 REFUSED_2        176 "for GeoUltra" ; the kernal's dialogue, line 2 (bold too)
+1315 TASK_TITLE        84 "{bold}Tasks{plain}" ; the task list (C= TAB): its title
+1316 TASK_DESKTOP      84 "Desktop" ; the task list: a task that shows the desktop
+1317 TASK_NEW          84 "new task" ; the task list: its item
+1318 TASK_CLOSE        84 "close task" ; the task list: its item
+1319 TASK_ASK_1       176 "{bold}Close this task?{plain}" ; dialogue; the next line names its program, or TASK_ASK_DESK
+1320 TASK_ASK_DESK    176 "the desktop" ; dialogue, below TASK_ASK_1: the task shows the desktop
+1321 TASK_ASK_2       176 "Changes not saved are lost." ; dialogue, line 3
+1322 OTHER_GEOS_1     176 "This starts another GEOS system," ; dialogue when another GEOS's boot program is started; goes on in OTHER_GEOS_2
+1323 OTHER_GEOS_2     176 "so GeoUltra does not run it." ; dialogue, line 2

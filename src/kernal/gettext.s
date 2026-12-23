@@ -18,11 +18,13 @@
 
         .import SysRAMOp, guLang, OvlCall, StringWidth
         .import SystemFont, FONT_ROOM, UseSystemFont, nationality
-        .export GetText, Numbered
+        .import SysIconOK, SysIconEnd
+        .export GetText, Numbered, textLine
 
 TX_INDEX        = $20           ; the table: 2048 words, a text's offset
 TX_FONTS        = $14           ; two fonts: offset, length (English, German
                                 ; character set of programs)
+TX_ICONS        = $1C           ; the system icons: offset, length
 
         .segment "IOCODE"
 
@@ -128,27 +130,38 @@ Numbered:
 ; LangFont (cold start): the system font with the letters of the language
 ; in use (codes 129 and up) from its table over SystemFont, the one for
 ; the programs' character set (nationality); nothing for a language that
-; needs none, or a font larger than its room (a pack). Destroys A, X, Y,
-; r0-r3; the system font in use.
+; needs none, or a font larger than its room (a pack). Then the dialogue
+; buttons (SysIconOK on) with the language's words, for every program.
+; Destroys A, X, Y, r0-r3; the system font in use.
 LangFontOv:
-        lda #<fetched           ; its place in the table and its length
+        lda #TX_ICONS
+        jsr Place
+        lda fetched             ; (none: the kernal's own, English)
+        ora fetched+1
+        beq @font
+        lda fetched+2           ; laid out as the kernal's, or left alone
+        cmp #<(SysIconEnd - SysIconOK)
+        bne @font
+        sta r2L
+        lda fetched+3
+        cmp #>(SysIconEnd - SysIconOK)
+        bne @font
+        sta r2H
+        lda #<SysIconOK
         sta r0L
-        lda #>fetched
+        lda #>SysIconOK
         sta r0H
-        lda nationality         ; (0 or 1)
+        lda fetched
+        sta r1L
+        lda fetched+1
+        sta r1H
+        ldy #REU_FETCH          ; (r3L its bank: Place)
+        jsr SysRAMOp
+@font:  lda nationality         ; (0 or 1)
         asl a
         asl a
         adc #TX_FONTS
-        sta r1L
-        lda #0
-        sta r1H
-        sta r2H
-        lda #4
-        sta r2L
-        lda guLang
-        sta r3L
-        ldy #REU_FETCH
-        jsr SysRAMOp
+        jsr Place
         lda fetched
         ora fetched+1
         beq @end
@@ -188,6 +201,23 @@ LangFontOv:
         sta CPU_PORT
         plp
 @end:   jmp UseSystemFont
+
+; Place: fetched = four bytes of the language's table from A on: a part's
+; offset and length. Destroys A, X, Y, r0-r3.
+Place:  sta r1L
+        lda #<fetched
+        sta r0L
+        lda #>fetched
+        sta r0H
+        lda #0
+        sta r1H
+        sta r2H
+        lda #4
+        sta r2L
+        lda guLang
+        sta r3L
+        ldy #REU_FETCH
+        jmp SysRAMOp
 
 KEY_ROOM        = 3
 

@@ -18,6 +18,9 @@ A table (one REU bank at most; all numbers low byte first):
   $0014  the system font with the language's letters (codes 129 and up,
          tools/fonts/letters.py): offset, length; offset 0: none needed
   $0018  the same for programs' German character set (charset=de)
+  $001C  the six system icons with this language's words (mkicons.py), laid
+         out as the kernal's from SysIconOK on: offset, length; offset 0: the
+         kernal's own, English
   $0020  2048 words: per number the text's offset, 0: not there
   $1020  the texts, each with a zero at its end
 """
@@ -26,8 +29,9 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-sys.path[:0] = [os.path.join(ROOT, "tools", "fonts"), os.path.join(ROOT, "tools")]
+sys.path[:0] = [os.path.join(ROOT, "tools", "fonts"), os.path.join(ROOT, "tools"), os.path.join(ROOT, "tools", "dev")]
 import letters  # noqa: E402
+import mkicons  # noqa: E402
 import mkfont  # noqa: E402
 import system9  # noqa: E402
 
@@ -184,6 +188,22 @@ def fonts(language):
     return out
 
 
+def buttons(texts, language):
+    """The kernal's system icons with this language's words, each in the
+    English one's place (SysIconOK on)."""
+    words = {name[4:]: text for _, name, _, text in texts if name.startswith("BTN_")}
+    if language == "en" or not words:
+        return b""
+    slots, mkicons.font = mkicons.slots(), letters.WithLetters(letters.EN, language)
+    out = b""
+    for (name, english), room in zip(mkicons.LABELS, slots):
+        data = bytes(mkicons.compact(mkicons.icon(encode(words.get(name, english), "BTN_" + name).decode("latin-1"))))
+        if len(data) > room:
+            fail("%s BTN_%s: its picture takes %d bytes, room for %d" % (language, name, len(data), room))
+        out += data.ljust(room, b"\0")
+    return out
+
+
 def table(texts, language, version):
     index, body, at = bytearray(2 * NUMBERS), bytearray(), {}
     for num, name, _, text in texts:
@@ -193,9 +213,9 @@ def table(texts, language, version):
             body += data
         index[2 * num:2 * num + 2] = at[data].to_bytes(2, "little")
     places = b""
-    for font in fonts(language) or [b"", b""]:
-        places += (TEXTS + len(body) if font else 0).to_bytes(2, "little") + len(font).to_bytes(2, "little")
-        body += font
+    for part in (fonts(language) or [b"", b""]) + [buttons(texts, language)]:
+        places += (TEXTS + len(body) if part else 0).to_bytes(2, "little") + len(part).to_bytes(2, "little")
+        body += part
     size = TEXTS + len(body)
     if size > 0x10000:
         fail("%s: %d bytes, more than a bank" % (language, size))

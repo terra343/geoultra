@@ -21,6 +21,7 @@
 ; Own code.
 
         .include "geos.inc"
+        .include "texts.inc"
         .include "sysdrive.inc"
         .include "hw.inc"
         .include "drvflags.inc"
@@ -384,16 +385,6 @@ OvRefused:
         sta (r0),y
         dey
         bpl @copy
-        clc                     ; the text pointers into the copy (the
-        lda r0L                 ; block ends at most at $01FF: no carry)
-        adc #DLG_TEXT1
-        ldy #4
-        sta (r0),y
-        clc
-        lda r0L
-        adc #DLG_TEXT2
-        ldy #9
-        sta (r0),y
         jsr DoDlgBox
         tsx                     ; the room given back
         txa
@@ -407,14 +398,12 @@ deskClass:      .byte "GU D"
 refuseName:     .byte "Configure"
 REFUSE_LEN      = * - refuseName
 dlgTemplate:    .byte DEF_DB_POS | 1
-                .byte DBTXTSTR, TXT_LN_X, TXT_LN_1_Y + 6, 0, >$0100
-                .byte DBTXTSTR, TXT_LN_X, TXT_LN_2_Y + 6, 0, >$0100
+                .byte DBTXTSTR, TXT_LN_X, TXT_LN_1_Y + 6
+                .word TX_BASE + T_REFUSED_1
+                .byte DBTXTSTR, TXT_LN_X, TXT_LN_2_Y + 6
+                .word TX_BASE + T_REFUSED_2
                 .byte OK, DBI_X_2, DBI_Y_2
                 .byte 0
-DLG_TEXT1       = * - dlgTemplate
-                .byte BOLDON, "Configure is not", 0
-DLG_TEXT2       = * - dlgTemplate
-                .byte "for GeoUltra", 0
 DLG_LEN         = * - dlgTemplate
 
         .segment "OVL55"                ; overlay module 55: FE_RUNSYS

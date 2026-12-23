@@ -1411,3 +1411,123 @@ msgstr "an Inhalt anpassen"
 msgctxt "CTX_SIZE"
 msgid "size..."
 msgstr "Größe..."
+
+#. dialogue button (a picture made from it by mktexts.py, for every program's dialogues)
+msgctxt "BTN_OK"
+msgid "OK"
+msgstr "OK"
+
+#. dialogue button, as BTN_OK
+msgctxt "BTN_CANCEL"
+msgid "Cancel"
+msgstr "Abbruch"
+
+#. dialogue button, as BTN_OK
+msgctxt "BTN_YES"
+msgid "Yes"
+msgstr "Ja"
+
+#. dialogue button, as BTN_OK
+msgctxt "BTN_NO"
+msgid "No"
+msgstr "Nein"
+
+#. dialogue button, as BTN_OK
+msgctxt "BTN_OPEN"
+msgid "Open"
+msgstr "Öffnen"
+
+#. dialogue button, as BTN_OK: another disk
+msgctxt "BTN_DISK"
+msgid "Disk"
+msgstr "Disk"
+
+#. file box of a program: a long folder; %1 the entries so far
+msgctxt "BOX_READING"
+msgid "reading... %1"
+msgstr "lese... %1"
+
+#. file box of a program: the line below the names, for a folder
+msgctxt "BOX_FOLDER"
+msgid "folder"
+msgstr "Ordner"
+
+#. file box of a program: a file's size; %1 is 1
+msgctxt "BOX_BLOCK"
+msgid "%1 block"
+msgstr "%1 Block"
+
+#. file box of a program: a file's size; %1 is not 1
+msgctxt "BOX_BLOCKS"
+msgid "%1 blocks"
+msgstr "%1 Blöcke"
+
+#. the kernal's dialogue when no desktop is found; goes on in DESK_2
+msgctxt "DESK_1"
+msgid "{bold}Please mount a disk"
+msgstr "{bold}Bitte eine Disk mit"
+
+#. the kernal's dialogue, line 2 (bold too)
+msgctxt "DESK_2"
+msgid "with a desktop"
+msgstr "einem Desktop einlegen"
+
+#. the kernal's dialogue when a program crashed; %1 four hex digits, an address
+msgctxt "PANIC"
+msgid "{bold}System error near $%1"
+msgstr "{bold}Systemfehler nahe $%1"
+
+#. the kernal's dialogue when GEOS's Configure is started; goes on in REFUSED_2
+msgctxt "REFUSED_1"
+msgid "{bold}Configure is not"
+msgstr "{bold}Configure ist nicht"
+
+#. the kernal's dialogue, line 2 (bold too)
+msgctxt "REFUSED_2"
+msgid "for GeoUltra"
+msgstr "für GeoUltra gedacht"
+
+#. the task list (C= TAB): its title
+msgctxt "TASK_TITLE"
+msgid "{bold}Tasks{plain}"
+msgstr "{bold}Tasks{plain}"
+
+#. the task list: a task that shows the desktop
+msgctxt "TASK_DESKTOP"
+msgid "Desktop"
+msgstr "Desktop"
+
+#. the task list: its item
+msgctxt "TASK_NEW"
+msgid "new task"
+msgstr "neuer Task"
+
+#. the task list: its item
+msgctxt "TASK_CLOSE"
+msgid "close task"
+msgstr "Task schließen"
+
+#. dialogue; the next line names its program, or TASK_ASK_DESK
+msgctxt "TASK_ASK_1"
+msgid "{bold}Close this task?{plain}"
+msgstr "{bold}Diesen Task schließen?{plain}"
+
+#. dialogue, below TASK_ASK_1: the task shows the desktop
+msgctxt "TASK_ASK_DESK"
+msgid "the desktop"
+msgstr "der Desktop"
+
+#. dialogue, line 3
+msgctxt "TASK_ASK_2"
+msgid "Changes not saved are lost."
+msgstr "Ungespeichertes geht verloren."
+
+#. dialogue when another GEOS's boot program is started; goes on in OTHER_GEOS_2
+msgctxt "OTHER_GEOS_1"
+msgid "This starts another GEOS system,"
+msgstr "Dies startet ein anderes GEOS,"
+
+#. dialogue, line 2
+msgctxt "OTHER_GEOS_2"
+msgid "so GeoUltra does not run it."
+msgstr "daher führt GeoUltra es nicht aus."
