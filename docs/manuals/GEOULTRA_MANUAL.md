@@ -216,6 +216,13 @@ auto-exec programs run, the system fonts and the serial numbers from
 Settings are used. If `MOUNTS.INI` or the Start page lists something you
 no longer want, change it after the first start.
 
+**DNP drives you copied to from drive E** (with the desktop or gush, any
+version before 0.9.4 Beta 5): run **disk > validate** on them in the new
+version before you write anything else to them. Those files' blocks were
+still marked as free, and a file written later could take them; validate
+marks them as used. A file that was overwritten already has to be copied
+again.
+
 **From 0.9.2 Beta 3 to 0.9.3 Beta 4:** the area for programs' own REU
 and the print queue grows from 4 MB to 6 MB, so the drives have 7.3 MB
 instead of 9.3 MB (see "The REU: its layout and settings"). If your

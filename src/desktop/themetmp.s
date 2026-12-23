@@ -54,6 +54,8 @@ Ov_ThemeTmp:
         jsr NextTmp             ; folder being read)
         bcs @end
         jsr NewName
+        jsr Empty
+        beq @stays
         lda #<path
         sta r0L
         lda #>path
@@ -65,9 +67,9 @@ Ov_ThemeTmp:
         lda #FE_RENAME
         jsr FileEngine
         txa
-        beq :+
-        inc skip                ; (stays: passed over from now on)
-:       inc tries
+        beq @done
+@stays: inc skip                ; (passed over from now on)
+@done:  inc tries
         ldx dirEnd
         lda #0                  ; (the folder's path again)
         sta path,x
@@ -77,8 +79,8 @@ Ov_ThemeTmp:
 @end:   rts
 
 ; NextTmp: name = the THEMES folder's .tmp file after the first `skip`
-; ones, its extension cut off, nameEnd = its length; empty files are not
-; counted. C set when there is none. Destroys A, X, Y, r0-r15.
+; ones, its extension cut off, nameEnd = its length. C set when there is
+; none. Destroys A, X, Y, r0-r15.
 NextTmp:
         lda skip
         sta left
@@ -109,9 +111,6 @@ NextTmp:
         jsr FileEngine
         txa
         bne @none               ; (the end, or an error: no more)
-        lda info + FI_SIZE
-        ora info + FI_SIZE + 1
-        beq @entry              ; (empty)
         jsr IsTmp
         bcs @entry
         dec left
@@ -124,6 +123,32 @@ NextTmp:
         lda #FE_CLOSE
         jsr FileEngine
         plp
+        rts
+
+; Empty: Z set when the file at path has no bytes, or cannot be looked at.
+; Asked file by file: an Ultimate's listing (FE_READDIR) gives no sizes, 0
+; there is "unknown". Destroys A, X, Y, r0-r15.
+Empty:  lda #<path
+        sta r0L
+        lda #>path
+        sta r0H
+        lda #<info
+        sta r1L
+        lda #>info
+        sta r1H
+        lda #0                  ; (no names wanted)
+        sta r2L
+        sta r2H
+        lda #FE_STAT
+        jsr FileEngine
+        txa
+        beq @size
+        lda #0
+        rts
+@size:  lda info + FI_SIZE
+        ora info + FI_SIZE + 1
+        ora info + FI_SIZE + 2
+        ora info + FI_SIZE + 3
         rts
 
 ; IsTmp: C clear when name ends in ".tmp" (any case) after at least one

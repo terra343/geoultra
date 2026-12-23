@@ -89,9 +89,19 @@ def main():
         for _ in range(30):                         # (up to 60 s)
             time.sleep(2)
             if bytes(u.read(0x0400, 32)) == desk:
-                time.sleep(6)
                 return True
         return False
+
+    def settled(done):
+        """Seconds until done(), 90 at most: the desktop's own start (the
+        drives, the themes) goes on after its code is in memory."""
+        begin = time.time()
+        while time.time() - begin < 90:
+            if done():
+                time.sleep(3)
+                return time.time() - begin
+            time.sleep(2)
+        return None
 
     cart = json.loads(rest("GET", CART))["C64 and Cartridge Settings"]["Cartridge"]["current"]
     kept = {n: fetch(HOME + n) for n in KEEP}
@@ -112,6 +122,8 @@ def main():
         store(THEME + ".ini", None)
         store(THEME + ".tmp", COLOURS)
         check("1: the desktop runs", start(), True)
+        took = settled(lambda: fetch(THEME + ".ini") is not None)
+        print("  the theme's .ini there after %s s" % (took and round(took)))
         check("drive D mounted (its type)", u.read(0x8491, 1)[0], 0x84)
         kern = [ln.split() for ln in open(os.path.join(ROOT, "build", "kernal64.lbl"))]
         design = next(int(p[1], 16) for p in kern if p[2] == ".ptrDesign")
@@ -126,6 +138,7 @@ def main():
         store(HOME + "MOUNTS.TMP", MOUNTS[:-6])
         store(THEME + ".tmp", COLOURS[:12])
         check("2: the desktop runs", start(), True)
+        time.sleep((took or 0) + 20)                # (nothing to wait for: longer than the first)
         check("drive D empty", u.read(0x8491, 1)[0], 0)
         check("no MOUNTS.INI, the cut MOUNTS.TMP as it was",
               (fetch(HOME + "MOUNTS.INI"), fetch(HOME + "MOUNTS.TMP")), (None, MOUNTS[:-6]))

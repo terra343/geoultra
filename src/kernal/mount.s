@@ -127,10 +127,12 @@ MountAll:
         jsr KeepDirty
         bcs @kept
         jsr ReadList
-        bcs @end
-        jsr ClearTable
+        php                     ; (no list: no drives, as after a power-on;
+        jsr ClearTable          ; the table of before a restart stayed, with
+        plp                     ; images that may have been replaced since)
+        bcs :+
         jsr ParseList
-        jsr StoreTable
+:       jsr StoreTable
 @end:   rts
 @none:  jsr OvlCall             ; no home folder (a fresh install) or no
         .byte 122, 6            ; Ultimate: Keep never runs, so the REU's
@@ -2208,8 +2210,15 @@ DOS_RENAME      = $0A
 ; written: half a path, or ",tracks=1" of 16). C set: nothing read
 ; (path then names the .TMP). Destroys A, X, Y, r0.
 TmpText:
-        lda statBuf                     ; "82", "83", "88": not there
-        cmp #'8'                        ; (engineult.s, Statuses)
+        lda statBuf                     ; not there: "FILE DOESN'T EXIST" from
+        cmp #'F'                        ; the firmware's file system ("FILE
+        bne @code                       ; EXISTS" is another), or "82", "83",
+        lda statBuf+5                   ; "88" (engineult.s, Statuses)
+        cmp #'D'
+        beq @tmp
+@no:    sec
+        rts
+@code:  cmp #'8'
         bne @no
         lda statBuf+1
         cmp #'2'
@@ -2217,9 +2226,7 @@ TmpText:
         cmp #'3'
         beq @tmp
         cmp #'8'
-        beq @tmp
-@no:    sec
-        rts
+        bne @no
 @tmp:   ldx pathLen
         ldy #2
 @ext:   lda TmpExt,y

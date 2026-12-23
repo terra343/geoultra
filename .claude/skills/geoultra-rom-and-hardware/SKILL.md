@@ -41,7 +41,14 @@ description: GeoUltra's known cartridge, ROM and Ultimate-hardware pitfalls - Me
 - Case: COPY (3.15a) writes the name up to the last "." and then the extension
   at most 3 characters in lower case: MANDEL01.UPIC became MANDEL01.upi (#22,
   a107d5b); fixed through GU.TMP.
-- Rule: check the firmware source (GideonZ/1541ultimate) before relying on a command.
+- Case: a missing file is "FILE DOESN'T EXIST" from the file system
+  (file_system.cc), a number ("82", "83", "88") only from dos.cc's own checks;
+  mount.s module 172 knew only the numbers (#94, 2026-12-23).
+- Case: READ_DIR has no sizes: FE_READDIR's FI_SIZE is 0 = unknown on an
+  Ultimate folder; themetmp.s took every file as empty (#94). FE_STAT for one file.
+- Rule: check the firmware source (GideonZ/1541ultimate) before relying on a
+  command; a VICE test that plays the Ultimate uses the firmware's own words;
+  a fix for the start or the stick is not done before its U64 test ran.
 
 ## $01 and interrupt state
 - Rule: `sei` ends with `plp` (or a deliberate `cli`); a changed $01 is given back

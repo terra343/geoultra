@@ -23,7 +23,7 @@ Module context; the project rules are in the root CLAUDE.md. Design: `docs/desig
 | OV9 | fontact.s, home.s, pickup.s, prnult.s, desktop.s geos-menu parts |
 | OV10 | infobox.s (Info, Validate) |
 
-Free bytes (build/desktop/desktop.map, 2026-12-23; recheck after every build before adding code): core 19 (BSS ends $4FEC); OV1 19, OV2 228, OV3 170, OV4 0, OV5 139, OV6 129, OV7 1187, OV8 2, OV9 6, OV10 1159. A new routine usually means moving another one out; say so in the commit.
+Free bytes (build/desktop/desktop.map, 2026-12-23; recheck after every build before adding code): core 13 (BSS ends $4FF2); OV1 19, OV2 228, OV3 170, OV4 0, OV5 139, OV6 129, OV7 1093, OV8 2, OV9 6, OV10 1159. A new routine usually means moving another one out; say so in the commit.
 
 ## Overlay rules (ovlcore.inc, ovl.s)
 - An overlay may call the core and the stubs of its own overlay, never another overlay's stub: the return would land in other code. Core code that an overlay calls must not call an overlay either.

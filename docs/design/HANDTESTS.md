@@ -15,6 +15,23 @@ The user's hand-test lists per release (moved out of DESIGN.md on 2026-12-09).
 
 ## For the user, at the computer
 
+**Beta 5 (0.9.4) hand tests** (the user, 2026-12-23, Ultimate 64-II; list
+`GeoUltra-handtests-2026-12-23.txt`, kept in the user's Downloads).
+Good: the start, settings, daily use (geoWrite, hibernate and resume),
+the menus. Found, and fixed the same day:
+- After a copy from drive E to a DNP drive and a change of its size,
+  files were damaged: the copy's blocks stayed free in the block map
+  (#97, since Beta 1), and "fit to files" left the old size in one byte.
+  The user's `geoultra-apps.dnp` had both; it was replaced by its sound
+  copy, the damaged one is kept as `geoultra-apps-damaged.dnp`.
+- A drive unmounted in one task stayed in the other task's sidebar and
+  windows; `turbo -s` alone gave an error. (Fixed; to be retested by the
+  user: `GeoUltra-retest-beta5.txt`.)
+- "18 tracks" refused by resize: right, a drive cannot be smaller than
+  its files.
+- PostScript (#86): no test document at hand; two were made with gwgen
+  (`styles.d81`), part of the retest.
+
 **Branch dnp-resize (after Beta 4) hand tests** (recorded 2026-12-17;
 d61u64.py did size..., fit and a paste onto a full drive on the U64):
 1. The context menu's **other pane >** and **disk >**: each opens its box

@@ -29,6 +29,8 @@ detail, the upgrade steps and the known problems. What is planned is in
   ([#96](https://github.com/xahmol/geoultra/issues/96)).
 - MOUNTS.INI and the themes: a save that was cut short is finished at the
   next start ([#94](https://github.com/xahmol/geoultra/issues/94)).
+- A restart without a MOUNTS.INI starts without drives, as a power-on does;
+  the drives of before the restart stayed mounted.
 - PostScript (GU PostScript on the C64 and `gwtool ps` on the PC):
   italic, outline and underlined text in bitmap fonts drawn as GEOS and
   GeoUltra's screen draw them, no longer plain; the files are smaller
@@ -45,7 +47,8 @@ detail, the upgrade steps and the known problems. What is planned is in
   kept its blocks marked as free, so files written later could end up in
   the same blocks (since Beta 1). Run validate on a DNP drive you copied
   to from drive E, before you write anything else to it: it marks the
-  blocks as used again.
+  blocks as used again
+  ([#97](https://github.com/xahmol/geoultra/issues/97)).
 - A DNP drive made smaller kept its old size in one byte of its block
   map, which other systems read (since Beta 1); validate puts it right.
 - After a switch between tasks each drive's own block map is used, and

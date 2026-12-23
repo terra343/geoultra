@@ -5,7 +5,7 @@ short (issue #94; src/kernal/mount.s ReadText, module 172), in VICE.
 VICE has no Ultimate, so this script plays it: stopped at MountAll, it
 calls ReadSettings, ReadList and HomeSwitch themselves and answers their
 two ways out with checkpoints, on a home folder kept here: ReadOnce (a
-file into TEXT, or status "82" with C set) and Simple (a command; a
+file into TEXT, or the firmware's "FILE DOESN'T EXIST" with C set) and Simple (a command; a
 rename onto a name in use is refused, as the firmware does):
 1. SETTINGS.INI there, an incomplete SETTINGS.TMP too: the .INI read,
    nothing renamed; the same when the .INI gives another error than
@@ -45,6 +45,7 @@ def main():
     g = Gush("initmp", 6685)
     check, v = g.check, g.v
     fs, status, log = {}, {}, []            # the folder; other errors; the renames asked for
+    missing = [b"FILE DOESN'T EXIST"]       # (a missing file: file_system.cc; "82" from dos.cc)
 
     def cstring(a):
         return bytes(v.mem_get(a, a + 63)).split(b"\0")[0].decode("latin1")
@@ -69,7 +70,7 @@ def main():
                 v.mem_set(k["textEnd"], bytes([end & 0xFF, end >> 8]))
                 ret(carry=False)
             else:
-                v.mem_set(k["statBuf"], status.get(name, b"82,FILE NOT FOUND") + b"\0")
+                v.mem_set(k["statBuf"], status.get(name, missing[0]) + b"\0")
                 ret(carry=True)
             return
         cmd = bytes(v.mem_get(k["cmdBuf"], k["cmdBuf"] + v.mem_get(k["cmdLen"], k["cmdLen"])[0] - 1))
@@ -134,6 +135,11 @@ def main():
         call("ReadSettings")
         check("SETTINGS.TMP alone: read, renamed", (pointer(), log, list(fs)),
               (2, [("SETTINGS.TMP", "SETTINGS.INI")], ["SETTINGS.INI"]))
+        missing[0] = b"82,FILE NOT FOUND"
+        folder(SETTINGS_TMP=SETTINGS % 2)
+        call("ReadSettings")
+        check("the same with the answer 82", (pointer(), log), (2, [("SETTINGS.TMP", "SETTINGS.INI")]))
+        missing[0] = b"FILE DOESN'T EXIST"
         folder(MOUNTS_INI=MOUNTS, MOUNTS_TMP=MOUNTS[:-9])
         c = call("ReadList")
         check("MOUNTS.INI and .TMP: the .INI read, no rename", (c, text() == MOUNTS, log), (0, True, []))
