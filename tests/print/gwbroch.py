@@ -63,7 +63,7 @@ def main():
               "223,98,p", "w:1", "223,98,r", "w:4",          # Drive: A
               "223,63,p", "w:1", "223,63,r", "w:20",         # Open "Brochure"
               "35,6,p", "w:2", "45,92,p", "w:3",             # file > print
-              "111,120,p", "w:1", "111,120,r", "w:600",      # OK: pages 1 to 5
+              "111,120,p", "w:1", "111,120,r", "q:600:" + raw,      # OK: pages 1 to 5
               "s:" + after, "h:" + post]
     r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "dev", "harness", "apprun.py"), "--wait", "15",
                         "--select", "/b/Writing/GEOWRITE", "--out", os.path.join(OUT, "gwbroch.png"), "GEOWRITE"]

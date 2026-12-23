@@ -620,6 +620,7 @@ test-engine: all
 	$(PYTHON) tests/engine/long.py
 	$(PYTHON) tests/engine/dst.py
 	$(PYTHON) tests/engine/validate.py
+	$(PYTHON) tests/engine/wblong.py
 	$(PYTHON) tests/engine/rdloads.py
 	$(PYTHON) tests/engine/compact.py
 	$(PYTHON) tests/engine/taskbam.py

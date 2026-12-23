@@ -23,11 +23,16 @@
         .import hibIdle, DrivePrep
         .export FreeNativeOvl, NativeOvl, NatBamOvl, NatSureOvl, Ovl1571, natLoaded
 
-path            = $9F70         ; the slot's scratch area (overlay.s; the
+cmdBuf          = $9F70         ; the slot's scratch area (overlay.s; the
                                 ; file engine's work area during its calls,
                                 ; engine.inc: FE_UMOUNT keeps it in the REU
                                 ; while it calls WriteBackNow, enginemount.s)
-cmdBuf          = $9FB0
+path            = $9FC0         ; (64 bytes, to $9FFF. After the commands: the
+                                ; backup copy's, up to 103 bytes with a long
+                                ; name, runs into its start, used by then,
+                                ; and Drive fetches it anew; the other way
+                                ; round it ran into the screen, issue #102)
+        .assert path + 64 = $A000, error, "writeback.s: the path past the scratch"
 TARGET_DOS      = $01
 DOS_OPEN        = $02
 DOS_CLOSE       = $03
@@ -200,6 +205,7 @@ Drive:  jsr FetchPath
         jsr PutBackup
         jsr Simple
         bne @end                ; no backup, no write
+        jsr FetchPath           ; (the command may have run into it)
         ldx slot
         lda drvFlags,x
         ora #F_BACKUP

@@ -15,6 +15,7 @@ signature:      .byte "GUHIB4"
 ; 2026-12-13, signature GUHIB4) (header + 8 to + 13 in the file).
 HP              = $9FA0
 HP_LEN          = 6
+        .assert HP >= $9F70 + 34, error, "hibshared.inc: HomeCD's command runs into HP"
 
 ; PutLong: the 32-bit value 0, X, A, 0 (low byte first).
 PutLong:

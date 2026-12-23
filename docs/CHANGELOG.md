@@ -17,6 +17,10 @@ detail, the upgrade steps and the known problems. What is planned is in
 - Settings: "SETTINGS.INI is full." appears when a change does not fit; it
   never did since Beta 1's Theme page
   ([#101](https://github.com/xahmol/geoultra/issues/101)).
+- The write-back of an image with a name longer than about 45 characters
+  no longer puts a few dots at the top left of the screen: the backup
+  copy's command had outgrown its buffer
+  ([#102](https://github.com/xahmol/geoultra/issues/102)).
 - `gwtool`: several files converted onto a new D64 or D81 at once: a
   sequential one (a scrap, a desk accessory) after a document kept only its
   first block (VICE's `c1541`); each file is now written in its own call.

@@ -137,7 +137,7 @@ def printout(raw, doc, wait=1500):
               "223,98,p", "w:1", "223,98,r", "w:4",          # Drive: A
               "223,63,p", "w:1", "223,63,r", "w:15",         # the document
               "35,6,p", "w:2", "45,92,p", "w:3",             # file > print
-              "111,120,p", "w:1", "111,120,r", "w:%d" % wait,  # OK
+              "111,120,p", "w:1", "111,120,r", "q:%d:%s" % (wait, raw),  # OK
               "s:" + os.path.join(OUT, "psref-after.png")]
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "dev", "harness", "apprun.py"), "--wait", "15",
                     "--select", "/b/Writing/GEOWRITE", "--bypass", "--out", os.path.join(OUT, "psref.png"),
