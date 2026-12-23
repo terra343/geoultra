@@ -61,12 +61,12 @@ DEPLOYDIR ?= /SD/geoultra/
         check-deploy clean
 GEOS_ORACLE ?= $(GEOS_DEV)/GEOS64-v2.0-unkeyed.d64
 
-all: build/geoultra64.crt build/geoultra64.cfg build/geoultra128.crt
+all: build/geoultra64.crt build/geoultra64.cfg build/geoultra128.crt build/geoultra128.cfg
 
 # The Ultimate settings for the cartridge, applied by firmware 3.15 when
 # the .crt is started from its file browser (docs/design/DESIGN.md "Ultimate
 # settings"); the kernal's start-up check covers the other ways.
-build/geoultra64.cfg: src/cfg/geoultra64.cfg
+build/%.cfg: src/cfg/%.cfg
 	@mkdir -p build
 	cp $< $@
 
