@@ -798,6 +798,10 @@ does since 2026-11-16).
   full (`$FF`-padded) plus an empty block (found in GeoUltra, 2026-10-29):
   pad a DA binary to whole 254-byte blocks before packing, so the end
   address covers what is loaded.
+- VICE 3.10's `c1541` with several `-geoswrite` in one call: a sequential
+  GEOS file (desk accessory, scrap) after a VLIR file gets only its first
+  block (link 0/255), without an error. One `c1541` call a file (found in
+  GeoUltra, 2026-12-23).
 
 ---
 
