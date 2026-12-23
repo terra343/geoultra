@@ -214,6 +214,7 @@ Smoke tests in `tests/smoke/` (`make smoke-vice`, `make smoke-u64`), run
 | gush on the Ultimate (2026-12-23, #90) | Pass on the U64-II (tests/gush/gu64.py): the new resize message, growing on y; the last check (n: "disk full" said, not grown) read from the screen, its comparison corrected afterwards and not run again. `free` (#88) in VICE only |
 | The write-back's scratch moved out of the screen's way (2026-12-23, #102) | Pass on the U64-II (tests/engine/backupu64.py, 11 checks); names up to the longest in VICE (tests/engine/wblong.py) |
 | GeoUltra in German (2026-12-23, #33) | On the U64-II with `language=de`, `dates=dot`: desktop, menus, dialogues, Settings and gush (`gufetch`, `ifconfig`, `turbo`, a question with j/n/a) looked at on the screen; the full texts are checked in VICE (`make test-lang`) |
+| The desktop's own buttons in German (2026-12-23, #33) | On the U64-II with build 815c338: Startbild, Pause and Schließen looked at on the screen; Ja für alle, Weiter and the clicks in VICE (tests/lang/buttons.py) |
 | The sidebar's right-click menu (2026-12-23, #75) | On the U64-II: a DNP drive's items, info with the image's path, unmount with its question, mount selected; remove stick and an Ultimate root's own items only in VICE (its line planted) |
 
 Still to check: on the C128, REU DMA from the external function ROM
