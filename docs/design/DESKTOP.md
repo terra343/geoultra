@@ -852,9 +852,9 @@ items; side.s SideMenu and SideDo in the core, which do them; desktop.s
 SideAt finds the line; test tests/desktop/d64.py): open, open in other
 pane, the lists' move up, move down, remove, go to its folder and clear
 list; a drive's mount selected (the image under the list's cursor),
-unmount, validate, fit and size; a root's remove stick. **Still to do**
-of the list below: a drive's info and "write back now", a root's info
-and "make this the home device". Empty drives have no line in the
+unmount, validate, fit, size and info (infobox.s DriveInfo); a root's
+remove stick. Checked on the U64 in German the same day. **Still to do**
+of the list below: a drive's "write back now", a root's info and "make this the home device". Empty drives have no line in the
 sidebar, so "mount selected" is on the drives that hold an image; an
 empty one is chosen in the mount dialogue.
 

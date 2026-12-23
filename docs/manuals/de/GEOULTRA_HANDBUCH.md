@@ -563,7 +563,7 @@ dem Mauszeiger, nur mit den Punkten, die dort etwas tun:
 
 | Zeile | Punkte |
 |---|---|
-| ein Laufwerk A-D | öffnen (open), im anderen Fenster (open in other pane), Auswahl einlegen (mount selected; wenn in der Liste ein Disk-Image ausgewählt ist: Es kommt in dieses Laufwerk), auswerfen... (unmount...; fragt vorher), überprüfen (validate disk); auf einem DNP-Laufwerk auch an Inhalt anpassen (fit to files) und Größe... (size...) |
+| ein Laufwerk A-D | öffnen (open), im anderen Fenster (open in other pane), Info (info; der Pfad des Images, Größe und freier Platz), Auswahl einlegen (mount selected; wenn in der Liste ein Disk-Image ausgewählt ist: Es kommt in dieses Laufwerk), auswerfen... (unmount...; fragt vorher), überprüfen (validate disk); auf einem DNP-Laufwerk auch an Inhalt anpassen (fit to files) und Größe... (size...) |
 | Laufwerk E | öffnen, im anderen Fenster |
 | ein Ordner des Ultimate (usb0, sd ...) | öffnen, im anderen Fenster, Stick entfernen... (remove stick...; wie geos > GeoUltra > Stick entfernen) |
 | ein Favorit | öffnen, im anderen Fenster, nach oben (move up), nach unten (move down), aus Liste entfernen (remove from list) |

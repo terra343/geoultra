@@ -521,7 +521,7 @@ pointer, with only the items that apply there:
 
 | Line | Items |
 |---|---|
-| a drive A-D | open, open in other pane, mount selected (when a disk image is selected in the list: it goes onto this drive), unmount... (asks first), validate disk; on a DNP drive also fit to files and size... |
+| a drive A-D | open, open in other pane, info (the image's path, the drive's size and free space), mount selected (when a disk image is selected in the list: it goes onto this drive), unmount... (asks first), validate disk; on a DNP drive also fit to files and size... |
 | drive E | open, open in other pane |
 | an Ultimate root (usb0, sd ...) | open, open in other pane, remove stick... (as geos > GeoUltra > remove stick) |
 | a favourite | open, open in other pane, move up, move down, remove from list |

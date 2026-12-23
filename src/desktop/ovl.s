@@ -95,6 +95,7 @@ OvlFail:
         Stub ThemeTmp, 7        ; (themetmp.s: a theme's save cut short)
         Stub TaskBack, 7        ; (taskback.s: back from another task)
         Stub Info, 10           ; overlay 10: infobox.s
+        Stub DriveInfo, 10
         Stub Validate, 10       ; (validate disk: the menu, the context menu)
         Stub GeosMenu, 9        ; (the geos menu, view > theme, geos >
         Stub ThemeMenu, 9       ; GeoUltra's actions: desktop.s)

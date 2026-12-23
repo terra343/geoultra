@@ -16,7 +16,7 @@ detail, the upgrade steps and the known problems. What is planned is in
   instead of asking "leave GeoUltra and run it?", and after `rm -f` or an
   answer "a" the PRG started without the question.
 - The desktop's sidebar has a right-click menu: drives (open, open in
-  other pane, mount the selected image, unmount, validate, a DNP's size),
+  other pane, info, mount the selected image, unmount, validate, a DNP's size),
   the Ultimate's roots (remove stick), favourites (move up and down,
   remove) and recent documents (go to its folder, remove, clear the
   list) ([#75](https://github.com/xahmol/geoultra/issues/75)).

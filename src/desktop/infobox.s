@@ -15,10 +15,11 @@
         .import px0, px1, py0, py1
         .import cur, count, Fetch, IsDotDot, path
         .import Busy, Idle, Refresh
-        .import Phrase0, TextAt, num1, num2, stBuf      ; (list.s)
+        .import Phrase0, TextAt, LetterAt, drivePath, num1, num2, stBuf      ; (list.s)
         .import DateText, DateCh, DateNum, DateNum2, DateEnd, dDay, dMon, dYear, dateBuf ; (dates.s)
         .import diskGiven       ; (side.s)
-        .export Ov_Info, Ov_Validate
+        .import MountInfo, mountPath    ; (mount.s)
+        .export Ov_Info, Ov_Validate, Ov_DriveInfo
 Ov_Info = Info
 
 LINE_LEN        = 40            ; an Info line, at most
@@ -200,6 +201,81 @@ FieldLine:
         jmp ToLine
 FieldEnd:
         rts
+
+; DriveInfo (the sidebar's menu; A = the drive's letter): the drive, its
+; image's path over up to three lines (PATH_COLS each: FE_MOUNTINFO's 63
+; characters fit) and its free space, in Info's dialog.
+PATH_COLS       = 28
+        .assert 3 * PATH_COLS >= 63, error, "DriveInfo: the path in three lines"
+Ov_DriveInfo:
+        sta dLetter
+        jsr Clear5
+        lda dLetter
+        jsr LetterAt            ; line 1: "Drive A"
+        lda #T_DRV_INFO
+        ldx #0
+        jsr ToLine
+        lda dLetter
+        sec
+        sbc #'a'
+        jsr MountInfo           ; (sets drivePath and r0 = it)
+        txa
+        bne @end
+        ldy #0                  ; the path: lines 2-4
+        ldx #1
+@line:  lda LineLo,x
+        sta r1L
+        lda LineHi,x
+        sta r1H
+        stx vI
+        ldx #0
+@ch:    lda mountPath,y
+        beq @free
+        sty dAt
+        pha
+        txa
+        tay
+        pla
+        sta (r1),y
+        iny
+        lda #0
+        sta (r1),y
+        ldy dAt
+        iny
+        inx
+        cpx #PATH_COLS
+        bcc @ch
+        ldx vI
+        inx
+        cpx #4
+        bcc @line
+@free:  lda #<drivePath
+        sta r0L
+        lda #>drivePath
+        sta r0H
+        lda #FE_DF              ; r1, r2 = its blocks free, in all
+        jsr FileEngine
+        txa
+        bne @show
+        ldx #1
+@num:   lda r1L,x
+        sta num1,x
+        lda r2L,x
+        sta num2,x
+        dex
+        bpl @num
+        ldx #2                  ; 256 bytes each: KB = / 4
+@kb:    lsr num1+1
+        ror num1
+        lsr num2+1
+        ror num2
+        dex
+        bne @kb
+        lda #T_DRV_FREE
+        ldx #4
+        jsr ToLine
+@show:  jmp Show
+@end:   rts
 
 ; ToLine: text A (T_*), its numbers and its name filled in (list.s
 ; Phrase: num1, num2, TextAt), to line X (0-5: line1 to line6), cut at
@@ -749,6 +825,8 @@ tmpX:   .res 1
 field:  .res FIELD_LEN + 1      ; FieldLine: the header's field
 vRep:   .res VR_LEN             ; Validate: FE_VALIDATE's report
 vErr:   .res 1                  ; Validate: FileEngine's error
+dLetter:        .res 1          ; DriveInfo: the drive
+dAt:    .res 1                  ; and the place in its path
 vI:     .res 1                  ; ToLine: the line
 info:   .res INFO_LEN
 line6:  .res LINE_LEN

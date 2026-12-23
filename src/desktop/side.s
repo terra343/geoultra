@@ -35,7 +35,7 @@
         .import ImgPath, ImgLocal, NameImg, AfterMount, Mount
         .import Open, TaskTake
         .import SidePop, SwapPane, TwoPanes, RootOf, Drive, Eject, MountOn, Validate
-        .import ResizeFit, ResizeSize, MRemove
+        .import ResizeFit, ResizeSize, MRemove, DriveInfo
         .export SideMenu, diskGiven
         .export text            ; (themefile.s reads and writes a theme in it)
         .export Setup, Slot, counts, which, at, wantTheme, wantView
@@ -491,6 +491,7 @@ SideMenu:
 @end:   rts
 SideDo: .word MOpen-1, MOther-1, MDrop-1, MUp-1, MDown-1, MGoto-1, MClear-1
         .word MValidate-1, Eject-1, MMount-1, ResizeFit-1, ResizeSize-1, MRemove-1
+        .word DriveInfo-1
         .assert (* - SideDo) / 2 = SA_N, error, "an action per SA_ code"
 
 ; MOpen: as a click on the line.

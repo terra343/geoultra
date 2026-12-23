@@ -25,6 +25,9 @@
 Ov_Mount = Mount                ; (ovl.s: the stubs Mount and Eject)
 Ov_Eject = Eject
 Ov_MountOn = MountOn
+MountInfo = Info                ; (infobox.s DriveInfo)
+mountPath = info
+        .export MountInfo, mountPath, drivePath
 
 DRIVES          = 4             ; A-D (E is the system drive: no image)
 LINE_LEN        = 12            ; a drive's line in the dialog: 11

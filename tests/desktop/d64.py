@@ -19,9 +19,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, os.path.join(ROOT, "tests", "lang"))
 from langvice import Lang  # noqa: E402
 
-ACTIONS = ("OPEN OTHER DROP UP DOWN GOTO CLEAR VALIDATE UNMOUNT MOUNT FIT SIZE STICK").split()  # (desktop.inc SA_*)
+ACTIONS = ("OPEN OTHER DROP UP DOWN GOTO CLEAR VALIDATE UNMOUNT MOUNT FIT SIZE STICK INFO").split()  # (desktop.inc SA_*)
 TEXTS = ("CTX_OPEN SM_OTHER SM_DROP SM_UP SM_DOWN SM_GOTO SM_CLEAR CTX_VALIDATE SM_UNMOUNT SM_MOUNT CTX_FIT "
-         "CTX_SIZE SM_STICK").split()
+         "CTX_SIZE SM_STICK CTX_INFO").split()
 YES, NO, OK = (92, 112), (220, 112), (220, 112)
 FAV, REC = 0x80, 0x90
 
@@ -123,7 +123,7 @@ def main():
         check("drive E", menu(ord("e")), ["OPEN", "OTHER"])
         shut()
         drive = menu(ord("a"), "drive")
-        check("drive A", [a for a in drive if a not in ("UNMOUNT", "FIT", "SIZE")], ["OPEN", "OTHER", "VALIDATE"])
+        check("drive A", [a for a in drive if a not in ("INFO", "UNMOUNT", "FIT", "SIZE")], ["OPEN", "OTHER", "VALIDATE"])
         print("  drive A:", drive)
         shut()
 
@@ -137,6 +137,11 @@ def main():
         check("a favourite opened", path(), "/b")
         choose(ord("e"), "OPEN", 6)
         check("drive E opened", path(), "/e")
+        if "INFO" in drive:                             # (VICE's drives have no path on an Ultimate)
+            choose(ord("a"), "INFO", 5)
+            g.png("d64-%s-info" % lang)
+            check("drive A's info", u.shown(u.says("DRV_INFO", 0, 0, "A").strip(b"\x18\x1b"), 64, 256, 32, 128), True)
+            click(*OK)
         choose(ord("a"), "VALIDATE", 12)
         g.png("d64-%s-validate" % lang)
         check("drive A validated: the title", u.shown(u.says("VAL_TITLE").strip(b"\x18\x1b"), 64, 256, 32, 128), True)

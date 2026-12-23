@@ -4042,3 +4042,11 @@ msgstr "kein Netz"
 msgctxt "SH_F_OTHER"
 msgid "drive"
 msgstr "Laufwerk"
+
+msgctxt "DRV_INFO"
+msgid "{bold}Drive %3{plain}"
+msgstr "{bold}Laufwerk %3{plain}"
+
+msgctxt "DRV_FREE"
+msgid "%1 KB free of %2 KB"
+msgstr "%1 KB von %2 KB frei"

@@ -189,7 +189,8 @@ SA_MOUNT        = 9             ; the disk image under the cursor, here
 SA_FIT          = 10
 SA_SIZE         = 11
 SA_STICK        = 12            ; remove stick
-SA_N            = 13
+SA_INFO         = 13            ; a drive's image, its size and free space
+SA_N            = 14
 CODE_FAV        = $80           ; sidebar codes: favourites (CODE_REC below)
 APP_SPARE       = $7F40         ; GEOS leaves $7F40-$7FFF to the application
                                 ; (above the background screen, $6000-$7F3F);

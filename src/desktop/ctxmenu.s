@@ -184,9 +184,11 @@ DriveHas:
 Applies:
         sta tmpY
         ldy #$80
+        cmp #SA_INFO            ; (a drive without an image: neither)
+        beq :+
         cmp #SA_UNMOUNT
-        bne :+
-        ldy hasImage
+        bne :++
+:        ldy hasImage
 :       cmp #SA_MOUNT
         bne :+
         ldy isImg
@@ -226,14 +228,14 @@ SG_FAV          = * - SideGroups
 SG_REC          = * - SideGroups
         .byte SA_OPEN, SA_GOTO, SA_DROP, SA_CLEAR, NONE
 SG_DRIVE        = * - SideGroups
-        .byte SA_OPEN, SA_OTHER, SA_MOUNT, SA_UNMOUNT, SA_VALIDATE, SA_FIT, SA_SIZE, NONE
+        .byte SA_OPEN, SA_OTHER, SA_INFO, SA_MOUNT, SA_UNMOUNT, SA_VALIDATE, SA_FIT, SA_SIZE, NONE
 SG_SYS          = * - SideGroups
         .byte SA_OPEN, SA_OTHER, NONE
 SG_ROOT         = * - SideGroups
         .byte SA_OPEN, SA_OTHER, SA_STICK, NONE
-SIDE_MAX        = 7             ; the longest group
+SIDE_MAX        = 8             ; the longest group
 
-.define SIDE_TEXTS TX_BASE + T_CTX_OPEN, TX_BASE + T_SM_OTHER, TX_BASE + T_SM_DROP, TX_BASE + T_SM_UP, TX_BASE + T_SM_DOWN, TX_BASE + T_SM_GOTO, TX_BASE + T_SM_CLEAR, TX_BASE + T_CTX_VALIDATE, TX_BASE + T_SM_UNMOUNT, TX_BASE + T_SM_MOUNT, TX_BASE + T_CTX_FIT, TX_BASE + T_CTX_SIZE, TX_BASE + T_SM_STICK
+.define SIDE_TEXTS TX_BASE + T_CTX_OPEN, TX_BASE + T_SM_OTHER, TX_BASE + T_SM_DROP, TX_BASE + T_SM_UP, TX_BASE + T_SM_DOWN, TX_BASE + T_SM_GOTO, TX_BASE + T_SM_CLEAR, TX_BASE + T_CTX_VALIDATE, TX_BASE + T_SM_UNMOUNT, TX_BASE + T_SM_MOUNT, TX_BASE + T_CTX_FIT, TX_BASE + T_CTX_SIZE, TX_BASE + T_SM_STICK, TX_BASE + T_CTX_INFO
 SideTextLo:     .lobytes SIDE_TEXTS
 SideTextHi:     .hibytes SIDE_TEXTS
         .assert SideTextHi - SideTextLo = SA_N, error, "a text per SA_ action"
