@@ -173,7 +173,7 @@ Our own choice, without a model there: Gehe (go; the user, 2026-12-23:
 Different on purpose: ausschneiden and einfügen; geoWrite of 1988 says
 "herausschneiden" and "einkleben", but for files today's words are clearer.
 
-## The rest of the design (2026-12-23, second round; of the points below 1 and 2 are built)
+## The rest of the design (2026-12-23, second round; all of the points below are built)
 
 The user's choices, interactive:
 - **First start in English**, no question and no key: German is chosen on
@@ -222,8 +222,15 @@ Worked out from these and from the code (technical, no choice of the user's):
    room at SystemFont is 872). `LangFont` (gettext.s, module 170) copies it over
    the resident font at the cold start; English changes nothing. It counts
    only once the language can be chosen (point 4).
-3. **Buttons with words:** drawn from a text at run time (frame and bold
-   text), not a picture per language: 1.7 KB of pictures go.
+3. **Buttons with words** (built 2026-12-23, otherwise than planned: not
+   drawn at run time): mktexts.py makes each picture from its word
+   (mkicons.py) and puts it into the language's table. The kernal's six
+   (`BTN_`) are copied over its own at the cold start (`LangFont`); the
+   desktop's (`PIC_`: Yes to all, splash, the print queue's window) lie in
+   the text's place, and GetText brings one like a text just before its
+   dialogue (desktop.inc `Picture`), in English when a pack lacks it. GU
+   PostScript's A4, Letter, Real and C64 stay the same in every language.
+   Test: tests/lang/buttons.py.
 4. **Keys in SETTINGS.INI**, `[system]` (built 2026-12-23): `language=de`,
    `dates=` dot, iso or us, `decimal=comma`; a missing or unknown value is
    the default (English, 12 Nov 1986, 1.5). Read at the cold start by
@@ -234,8 +241,8 @@ Worked out from these and from the code (technical, no choice of the user's):
    than two languages; choice.s ROW_LIST): with the packs of 1.1 the page
    adds each installed one to its table. The desktop shows its dates by
    `dates=` (src/desktop/dates.s: Info, the detailed list; the clock in the
-   menu bar has its own short form); nothing shows a number with a decimal
-   point yet, so `decimal=` waits. Tests:
+   menu bar has its own short form); Settings' REU page shows its megabytes
+   with the sign of `decimal=`. Tests:
    tests/settings/s1.py (the page), langu64.py (the start, on the U64).
 
 **Texts with numbers or names in them** (built 2026-12-23, desktop):

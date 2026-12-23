@@ -1590,12 +1590,12 @@ msgstr "Deutsch"
 #. Language page, option of Dates: an example; at most 80 pixels
 msgctxt "LANG_DATE_NAME"
 msgid "12 Nov 1986"
-msgstr "12. Nov 1986"
+msgstr "12 Nov 1986"
 
 #. Language page, note of up to 3 lines, part 1 of 2
 msgctxt "LANG_NOTE"
-msgid "Language and programs: from the next fresh start."
-msgstr "Sprache und Programme: ab dem nächsten Start ohne Sitzung."
+msgid "All of it from the next fresh start."
+msgstr "Alles ab dem nächsten Start ohne Sitzung."
 
 #. Language page, note, part 2
 msgctxt "LANG_NOTE2"

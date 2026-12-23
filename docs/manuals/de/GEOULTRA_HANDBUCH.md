@@ -393,7 +393,7 @@ Von oben nach unten:
   (top) und Ende (end).
 - **Seitenleiste**: Ein Klick auf ein Laufwerk oder ein Hauptverzeichnis des
   Ultimate geht dorthin; ein Klick auf einen Favoriten geht zu diesem Ordner
-  (mit gedrückter **C=**-Taste: „Aus den Favoriten entfernen?“, Remove from
+  (mit gedrückter **C=**-Taste: „Aus Favoriten entfernen?“, Remove from
   favourites?; Ja (Yes) nimmt ihn aus der Seitenleiste, der Ordner bleibt);
   ein Klick auf ein zuletzt benutztes Dokument öffnet es.
 - **Pfadzeile**: Ein Klick auf einen Teil des Pfads geht zu diesem Ordner.
@@ -614,15 +614,15 @@ Platz für ein größeres Laufwerk, sagt das eine Dialogbox, und das Laufwerk
 bleibt, wie es war. `resize` in gush macht dasselbe mit jeder Größe
 (`resize -t 40 /d` oder `resize /d` zum Anpassen; siehe das
 Referenzhandbuch), und auch Einstellungen > Speicher > Laufwerke (Settings >
-Storage > Drives) hat „Größe ändern“ (resize).
+Storage > Drives) hat „ändern“ (resize).
 
 Stellt sich beim Kopieren, Verschieben oder Einfügen heraus, dass ein
 DNP-Laufwerk voll ist, kommt die Frage „Laufwerk D ist voll. Um 16 Spuren
 vergrößern?“ (Drive D is full. Make it 16 tracks larger?): Ja vergrößert es
 um 16 Spuren (1 MB) und kopiert dann die Datei (mit erneuter Frage, wenn sie
 immer noch nicht passt), Nein lässt sie mit „Diskette voll“ (disk full) aus.
-`cp` und `mv` in gush fragen dasselbe: „add 16 tracks to the full drive /d?
-(y/n/a)“ (`-f` oder vorher ein „a“: beim ersten Mal ohne Frage; bei einem
+`cp` und `mv` in gush fragen dasselbe: „volles Laufwerk /d um 16 Spuren
+erweitern? (j/n/a)“ (`-f` oder vorher ein „a“: beim ersten Mal ohne Frage; bei einem
 Laufwerk, das wieder voll wird, kommt die Frage). Das Laufwerk, von dem gush
 läuft, wird nicht vergrößert. Von der Datei wird nichts geschrieben, bevor
 der Platz da ist.
@@ -833,8 +833,8 @@ die Sicherungskopien der Images, die PDF- und PostScript-Ausdrucke in
 `GEOULTRA/print`; siehe das Referenzhandbuch, „Dateien auf dem Stick“) liegt
 auf dem ersten von `/USB0`, `/USB1`, `/USB2` und `/SD` (die SD-Karte:
 Ultimate 64 und C64 Ultimate), auf dem es **schon einen gibt**. Gibt es auf
-keinem einen, fragt der Desktop „Kein GEOULTRA-Ordner gefunden. Einen neuen
-anlegen?“ (No GEOULTRA folder found. Make a new one?): **Ja** (Yes) legt ihn
+keinem einen, fragt der Desktop „Kein Ordner GEOULTRA da.
+Einen neuen anlegen?“ (No GEOULTRA folder found. Make a new one?): **Ja** (Yes) legt ihn
 auf dem ersten vorhandenen Gerät an und startet GeoUltra neu; **Nein** (No)
 macht ohne weiter (keine Einstellungen, keine eingelegten Images), sodass
 sich der richtige Stick einstecken und GeoUltra neu starten lässt.
@@ -884,7 +884,8 @@ enthalten. Sicher entfernen:
 **Ein Stick, der ohne „Stick entfernen“ gezogen wurde**: Änderungen auf
 einem Laufwerk, dessen Image darauf liegt, bleiben in der REU, und GeoUltra
 versucht es alle paar Sekunden wieder. Währenddessen meldet die Statuszeile
-des Desktops „Laufwerk A nicht zurückgeschrieben: fehlt der Stick?“ (Drive A
+des Desktops „Laufwerk A nicht gesichert: fehlt der
+Stick?“ (Drive A
 not written back: stick missing?); den Stick wieder in denselben Anschluss
 stecken, und die Warnung verschwindet, sobald die Änderungen geschrieben
 sind. Niemals ausschalten, solange diese Warnung zu sehen ist: Die
@@ -1111,16 +1112,16 @@ auf ihrer Seite.
 | Seite (Gruppe) | Was sie einstellt |
 | ------- | ------------------------------- |
 | **Desktop** (Aussehen) | die Ansicht, Symbolleiste, Uhr und zwei Fenster; die Sortierung (Name, Datum, Größe, Typ oder Diskette: die Reihenfolge der Diskette; name, date, size, type, disk); was geschieht, wenn eine kopierte Datei schon da ist (fragen, ersetzen, überspringen oder nur eine ältere ersetzen); ob vor dem Löschen gefragt wird; Icon-Farben nach Typ |
-| **Design** (Theme; Aussehen) | bearbeitet die Designs (siehe „Designs“): mit - und + eines wählen, „nutzen“ (use) macht es zu dem des Desktops, „kopieren“ (copy) beginnt damit ein neues; Stil, Zeichenfarbe (Ink) und Hintergrund (Paper) jedes Teils des Bildschirms, mit einer Vorschau; auf dem Ultimate 64 die Palette (die 16 Farben selbst) |
-| **System** (System) | der Turbo (volle Geschwindigkeit, aus oder eine mit - und + gewählte Stufe, in MHz gezeigt; er ändert sich sofort); die Programme, die mit 1 MHz laufen müssen (hinzufügen, entfernen); wie lange das System ohne Eingabe wartet, bevor es in den Ruhezustand geht (aus, 15 s, 30 s, 1 min, 5 min); **Standardwerte** (defaults): jede Einstellung zurück auf ihren Standard (die Seriennummern, die Favoriten und die Version bleiben; die alte Datei wird als `SETTINGS.OLD` aufbewahrt; GeoUltra neu starten, damit alle gelten) |
+| **Design** (Theme; Aussehen) | bearbeitet die Designs (siehe „Designs“): mit - und + eines wählen, „nutzen“ (use) macht es zu dem des Desktops, „Kopie“ (copy) beginnt damit ein neues; Stil, Zeichenfarbe (Ink) und Hintergrund (Paper) jedes Teils des Bildschirms, mit einer Vorschau; auf dem Ultimate 64 die Palette (die 16 Farben selbst) |
+| **System** (System) | der Turbo (volle Geschwindigkeit, aus oder eine mit - und + gewählte Stufe, in MHz gezeigt; er ändert sich sofort); die Programme, die mit 1 MHz laufen müssen (hinzufügen, entfernen); wie lange das System ohne Eingabe wartet, bevor es in den Ruhezustand geht (aus, 15 s, 30 s, 1 min, 5 min); **Standard** (defaults): jede Einstellung zurück auf ihren Standard (die Seriennummern, die Favoriten und die Version bleiben; die alte Datei wird als `SETTINGS.OLD` aufbewahrt; GeoUltra neu starten, damit alle gelten) |
 | **Zeit** (Time; System) | der Zeitserver (zum Eingeben auf die Box klicken); „jetzt“ (now) stellt die Uhr nach ihm; die Zeitzone in Viertelstunden; Sommerzeit nach der EU-Regel oder aus; Datum und Uhrzeit von Hand. Der Server stellt die Uhr auch bei jedem Start |
-| **Laufwerke** (Drives; Speicher) | die Laufwerke A-D mit ihren Images: „wählen“ (choose) durchsucht den Ultimate nach einem Image und legt es ein, „keins“ (none) wirft es aus; lange Namen ein oder aus pro Laufwerk; die Größe einer DNP mit „Größe ändern“ (resize); „neues Image“ (new image) erzeugt eine leere D64, D71, D81 oder DNP im zuletzt benutzten Ordner oder in einem mit „Ordner wählen“ (choose folder) gewählten |
+| **Laufwerke** (Drives; Speicher) | die Laufwerke A-D mit ihren Images: „wählen“ (choose) durchsucht den Ultimate nach einem Image und legt es ein, „keins“ (none) wirft es aus; lange Namen ein oder aus pro Laufwerk; die Größe einer DNP mit „ändern“ (resize); „neues Image“ (new image) erzeugt eine leere D64, D71, D81 oder DNP im zuletzt benutzten Ordner oder in einem mit „Ordner wählen“ (choose folder) gewählten |
 | **REU** (Speicher) | wie die 16 MB benutzt werden (eine Zelle pro 64 KB: das System, jedes Laufwerk, die eigene REU der Tasks, die Druckwarteschlange, frei); **Bereich** (Area): der Teil der REU für die eigene REU der Programme und die Druckwarteschlange, 4 bis 8 MB (Standard 6; die Laufwerke bekommen den Rest, daneben gezeigt); **Warteschlange** (Queue): der Teil der Druckwarteschlange, den Programme nie leihen, 128 KB bis 2 MB (Standard 1 MB). Gilt ab dem nächsten Start (siehe „Die REU: Aufteilung und Einstellungen“) |
 | **Tasks** (Speicher) | **Tasks**: wie viele Programme gleichzeitig laufen können, 1 bis 8 (4); **Eigene REU** (Own REU): die REU, die die Programme jedes Tasks als ihre eigene sehen, 512 KB bis 4 MB (512 KB); **Höchstens** (At most): die REU, die ein Programm insgesamt benutzen darf, indem es beim Laufen freie REU leiht, 512 KB bis 4 MB (2 MB). Die eigene REU der Tasks und der Teil der Warteschlange müssen in den Bereich passen. Gilt ab dem nächsten Start |
 | **Zeiger** (Pointer; Aussehen) | der Mauszeiger: ein klassischer Pfeil, ein großer Pfeil, eine Hand oder ein Fadenkreuz, und seine Farbe. Ein mit dem Preference Manager von GEOS 2.0 gezeichneter Zeiger oder der eigene eines Programms erscheint stattdessen, solange er gesetzt ist (bis zum nächsten Start oder zur nächsten Wahl hier) |
 | **Start** (System) | die Startprogramme (auto-exec), die der Kaltstart vor dem Desktop ausführt, der Reihe nach (von den Laufwerken hinzufügen, entfernen, auf, ab). SHIFT beim Einschalten gedrückt überspringt sie. Unter der Liste **GeoUltra-Ordner** (Home): das Gerät, dessen Ordner `GEOULTRA` benutzt wird (siehe „Sticks, die SD-Karte und das Entfernen eines Sticks“) |
 | **Drucken** (Printing; Drucken) | der Drucker (siehe „Drucken“); das Timing des seriellen Busses (Standard, schnell); die Zeichensätze in den Listen der Programme (alle oder nur die des Systems); Papier und Darstellung von GU PostScript |
-| **Sprache** (Language; System) | **Language**: die Sprache von GeoUltra selbst, **English** (Englisch) oder **Deutsch**: Desktop, Einstellungen, gush, GU PostScript, GU Folder und die Meldungen, ab dem nächsten Start ohne Sitzung (diese Zeile ist in jeder Sprache gleich, damit man sie wiederfindet); **Programme** (Programs): der Zeichencode der Programme, **Englisch** (English) oder **Deutsch** (German) (deutsche GEOS-Programme: die deutsche Tastatur und der Systemzeichensatz mit ä ö ü ß Ä Ö Ü § dort, wo das deutsche GEOS sie hat), ab dem nächsten Start ohne Sitzung; **Datum** (Dates): wie GeoUltra ein Datum schreibt (12 Nov 1986, 12.11.1986, 1986-11-12, 11/12/1986); **Zahlen** (Numbers): Punkt oder Komma in 1.5 |
+| **Sprache** (Language; System) | **Language**: die Sprache von GeoUltra selbst, **English** (Englisch) oder **Deutsch**: Desktop, Einstellungen, gush, GU PostScript, GU Folder und die Meldungen, ab dem nächsten Start ohne Sitzung (diese Zeile ist in jeder Sprache gleich, damit man sie wiederfindet); **Programme** (Programs): der Zeichencode der Programme, **Englisch** (English) oder **Deutsch** (German) (deutsche GEOS-Programme: die deutsche Tastatur und der Systemzeichensatz mit ä ö ü ß Ä Ö Ü § dort, wo das deutsche GEOS sie hat), ab dem nächsten Start ohne Sitzung; **Datum** (Dates): wie GeoUltra ein Datum schreibt (12 Nov 1986, 12.11.1986, 1986-11-12, 11/12/1986); **Zahlen** (Numbers): Punkt oder Komma in 1.5; beide auch ab dem nächsten Start ohne Sitzung |
 | **Kompatibilität** (Compatibility; Programme) | was alten Programmen beim Laufen hilft, ab dem nächsten Start ohne Sitzung: die Korrektur für das Jahr 2000 (ein, aus); die Sicherungskopie eines Images beim ersten Zurückschreiben (keine, kleine Images bis 2 MB: der Standard, alle); die Umgehung des Kopierschutzes für lizenzierte Kopien (aus, ein: siehe „Seriennummern“); der Installationsmodus, sofort und bis zum nächsten Start, um Programme von ihren Originaldisketten zu installieren (aus, ein: siehe „Programme von ihren Originaldisketten installieren“) |
 | **Seriennummern** (Serials; Programme) | die Seriennummer, die GeoUltra angibt, und die Seriennummern pro Anwendung (siehe „Seriennummern“) |
 
@@ -1316,12 +1317,12 @@ Qualität **Hoch** wählen, um über den gewählten GU-Treiber zu drucken.
 
 Programme drucken in eine Warteschlange in der REU und können sofort
 weitermachen; die Warteschlange sendet die Seiten im Hintergrund an den
-Drucker. Die Menüleiste zeigt „drucken 2/5, 45%“ (printing 2/5, 45%: Auftrag
+Drucker. Die Menüleiste zeigt „Druck 2/5, 45%“ (printing 2/5, 45%: Auftrag
 2 von 5, 45 % gedruckt) oder „Druck angehalten“ (print paused). Ein Klick
 darauf oder geos > GeoUltra > Druckaufträge (print queue) öffnet das Fenster
-der Warteschlange: eine Zeile pro Auftrag mit seinem Abbruch-Knopf, dem
-Programm, seinen Seiten und seinem Zustand, dazu anhalten (pause) oder
-fortsetzen (resume). Die Warteschlange übersteht den Ruhezustand; ihre Größe
+der Warteschlange: eine Zeile pro Auftrag mit seinem Knopf „Stopp“ (cancel), dem
+Programm, seinen Seiten und seinem Zustand, dazu „Pause“ (pause) oder
+„Weiter“ (resume). Die Warteschlange übersteht den Ruhezustand; ihre Größe
 wird auf der Seite REU eingestellt.
 
 Ein Programm übergibt seine Seiten an die Warteschlange, so schnell sie
@@ -1503,8 +1504,8 @@ auf sie.
 
 Wenn eine Anwendung den Start verweigert („Please reboot your system using
 the same GEOS disk...“), fragt der Desktop, nachdem sie geendet hat:
-„geoWrite verweigerte den Start (Seriennummer). In den Einstellungen
-eintragen?“ (geoWrite refused to run (its serial). Set it in Settings?).
+„geoWrite startet nicht (Seriennummer).
+Jetzt einstellen?“ (geoWrite refused to run (its serial). Set it in Settings?).
 **Ja** (Yes) öffnet die Seite Seriennummern und fragt nach der Nummer für
 diese Anwendung: der Seriennummer der Startdiskette, mit der sie installiert
 wurde. GeoUltra erkennt die Texte der Ablehnung, die es kennt (bisher die

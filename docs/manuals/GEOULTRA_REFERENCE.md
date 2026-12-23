@@ -15,6 +15,7 @@ subtitle: Version 0.9.4 (Beta 5), Ultimate 64 family
 <li><a href="#command-lines">Command lines</a></li>
 <li><a href="#control-flow-and-scripts">Control flow and scripts</a></li>
 <li><a href="#commands">Commands</a></li>
+<li><a href="#gush-in-another-language">gush in another language</a></li>
 <li><a href="#validate-checking-a-disk">validate: checking a disk</a></li>
 </ul></li>
 <li><a href="#files-on-the-stick">Files on the stick</a>
@@ -267,6 +268,10 @@ protection=bypass    (the bypass; leave out for off)
 y2k=off              (no year-2000 correction, see the user manual, "Limits and known problems"; on without it)
 backup=off           (no backup copy in BACKUP/ before an image's first write;
                       without the key: images up to 2 MB; backup=all: every image)
+language=de          (GeoUltra in German; English without it)
+charset=de           (programs' characters as in German GEOS; as in English GEOS without it)
+dates=dot            (12.11.1986; iso: 1986-11-12; us: 11/12/1986; without it 12 Nov 1986)
+decimal=comma        (1,5; a point without it)
 diskfonts=hide       (programs' font lists: only the system fonts)
 boxsort=off          (programs' file boxes in the disk's order; sorted without it)
 boxrows=5            (programs' file boxes with GEOS 2.0's 5 names; 8 and an info line without it)

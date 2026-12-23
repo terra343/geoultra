@@ -18,6 +18,7 @@ lang: de
 <li><a href="#befehlszeilen">Befehlszeilen</a></li>
 <li><a href="#ablaufsteuerung-und-skripte">Ablaufsteuerung und Skripte</a></li>
 <li><a href="#befehle">Befehle</a></li>
+<li><a href="#gush-in-einer-anderen-sprache">gush in einer anderen Sprache</a></li>
 <li><a href="#validate-eine-diskette-überprüfen">validate: eine Diskette überprüfen</a></li>
 </ul></li>
 <li><a href="#dateien-auf-dem-stick">Dateien auf dem Stick</a>
@@ -180,7 +181,7 @@ einem Skript ist `$0` sein Pfad, `$1`-`$9` seine Wörter, `$#` deren Anzahl;
 | `date [YYYY-MM-DD HH:MM[:SS]]` | die Uhr anzeigen oder stellen |
 | `ntp [server]` | die Uhr nach einem Zeitserver stellen |
 | `reboot` | die Laufwerke zurückschreiben und GeoUltra neu starten |
-| `ifconfig` | die Netzwerkschnittstellen des Ultimate (net0, net1, ... wie der Ultimate sie nennt): Adresse, Netzmaske, Gateway und MAC-Adresse oder „link down“ oder „disabled“ |
+| `ifconfig` | die Netzwerkschnittstellen des Ultimate (net0, net1, ... wie der Ultimate sie nennt): Adresse, Netzmaske, Gateway und MAC-Adresse oder „keine Verbindung“ (link down) oder „deaktiviert“ (disabled) |
 | `wget [-O name] http://host[:port]/path` | eine Datei über HTTP herunterladen (kein HTTPS) |
 | `echo [-n] words...` | die Wörter (`-n`: kein Zeilenende danach) |
 | `history` | die früher eingegebenen Zeilen, nummeriert, die älteste zuerst |
@@ -284,6 +285,10 @@ protection=bypass    (the bypass; leave out for off)
 y2k=off              (no year-2000 correction, see the user manual, "Limits and known problems"; on without it)
 backup=off           (no backup copy in BACKUP/ before an image's first write;
                       without the key: images up to 2 MB; backup=all: every image)
+language=de          (GeoUltra in German; English without it)
+charset=de           (programs' characters as in German GEOS; as in English GEOS without it)
+dates=dot            (12.11.1986; iso: 1986-11-12; us: 11/12/1986; without it 12 Nov 1986)
+decimal=comma        (1,5; a point without it)
 diskfonts=hide       (programs' font lists: only the system fonts)
 boxsort=off          (programs' file boxes in the disk's order; sorted without it)
 boxrows=5            (programs' file boxes with GEOS 2.0's 5 names; 8 and an info line without it)
@@ -330,8 +335,8 @@ Fehlernummern kommen von drei Stellen, jede mit ihrer eigenen Schreibweise:
   found.; „Laufwerk ist schreibgeschützt.“, The drive cannot be written
   to.), jeder andere als „fehlgeschlagen: Fehler $XX“ (failed: error $XX;
   hexadezimal, erste oder zweite Tabelle).
-- **gush**: Fehler in Worten („no such file or folder“), jeder andere als
-  „error N“ (dezimal: N = 5 ist \$05). `$?` enthält die Nummer der letzten
+- **gush**: Fehler in Worten („Datei oder Ordner fehlt“), jeder andere als
+  „Fehler N“ (dezimal: N = 5 ist \$05). `$?` enthält die Nummer der letzten
   Zeile.
 
 ## Diskettenfehler von GEOS
@@ -383,5 +388,5 @@ benutzen sie).
 | $53 | kein Platz für noch einen Task |
 | $54 | der Ordner enthält versteckte Dateien (Namen, die mit „.“ beginnen; `rmdir` in gush fragt, bevor es sie löscht) |
 
-Die eigenen Meldungen von gush („wrong words (see help)“, „no answer in
-time“ und die anderen) erscheinen immer in Worten.
+Die eigenen Meldungen von gush („falsche Angaben (siehe help)“,
+„keine rechtzeitige Antwort“ und die anderen) erscheinen immer in Worten.

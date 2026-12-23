@@ -12,6 +12,12 @@ detail, the upgrade steps and the known problems. What is planned is in
   System > Language; the manuals in German too. The texts are in one
   table a language, so more languages can follow
   ([#33](https://github.com/xahmol/geoultra/issues/33)).
+- Settings > System > Language: how GeoUltra writes a date (12 Nov 1986,
+  12.11.1986, 1986-11-12 or 11/12/1986) and a number (1.5 or 1,5), in
+  either language, from the next fresh start.
+- GeoUltra Companion, a program for the PC (first version, run from the
+  source with Python): upgrades GeoUltra over the network, the old version
+  kept, and fetches your prints, GU PostScript's turned into PDFs.
 - gush: a PRG's name typed after a command such as `test` or `date` hung
   instead of asking "leave GeoUltra and run it?", and after `rm -f` or an
   answer "a" the PRG started without the question.

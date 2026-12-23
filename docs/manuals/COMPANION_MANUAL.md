@@ -1,6 +1,6 @@
 ---
 title: GeoUltra Companion
-subtitle: "The PC program for GeoUltra: upgrading. Version 0.1"
+subtitle: "The PC program for GeoUltra: upgrading and prints. Version 0.1"
 ---
 
 <!-- toc -->
@@ -18,6 +18,8 @@ subtitle: "The PC program for GeoUltra: upgrading. Version 0.1"
 <li><a href="#what-it-changes-on-the-stick">What it changes on the stick</a></li>
 <li><a href="#going-back-to-the-old-version">Going back to the old version</a></li>
 </ul></li>
+<li><a href="#prints">Prints</a>
+</li>
 <li><a href="#when-something-goes-wrong">When something goes wrong</a>
 </li>
 <li><a href="#what-the-companion-keeps-and-sends">What the Companion keeps and sends</a>
@@ -29,11 +31,13 @@ subtitle: "The PC program for GeoUltra: upgrading. Version 0.1"
 
 GeoUltra Companion is a program with a window for a PC (Windows, macOS,
 Linux). It upgrades GeoUltra on your Ultimate over the network: the new
-version goes to the stick, is checked there, and the old one is kept.
+version goes to the stick, is checked there, and the old one is kept. And
+it fetches your prints from the Ultimate and makes PDFs of those GU
+PostScript wrote.
 
-This first version only upgrades an installed GeoUltra on a C64
-(Ultimate 64 family), one Ultimate at a time. Fetching prints and the PC
-tools in a window are planned. It cannot install GeoUltra for the first
+This first version works with an installed GeoUltra on a C64 (Ultimate 64
+family), one Ultimate at a time. The PC tools in a window are planned. It
+cannot install GeoUltra for the first
 time (the user manual, "Installing", describes that), and not the
 version for the C128, which does not exist yet.
 
@@ -162,6 +166,31 @@ release's archive in the Companion and upgrade to that; it notes that
 the version is older. The release notes say whether a version's settings
 can be used by an older one.
 
+# Prints
+
+GeoUltra's PDF drivers and GU PostScript write into the folder
+`GEOULTRA/print` on the stick. The tab **Prints** shows what the Companion
+fetched from the chosen Ultimate.
+
+- **Fetch** copies the new files to the PC: into "GeoUltra prints" in your
+  Documents folder, or the folder you choose under the list. The files stay
+  on the Ultimate. A file that is still being written is left for later.
+- A file from GU PostScript also gets a PDF beside it, made by the Companion
+  itself. Fonts it does not have are drawn with Times or Helvetica, lines
+  and words where they were; a message names them. PostScript of other
+  programs (geoLaser) is fetched without a PDF, and so are files written
+  by GeoUltra 0.9.3 Beta 4a and older: make those again in GeoUltra.
+- **Open** (or a double click) shows the file in your PC's own program,
+  **Print...** sends it to the PC's default printer, after a question.
+- **Delete from the Ultimate...** removes the file from the stick, after a
+  question. The copy on the PC stays; without one there the Companion does
+  not delete.
+- **Watch for new prints** looks again every few seconds; with it, new prints
+  can be opened or printed at once.
+
+A file on the PC is never written over by another one: the new one gets a
+number behind its name.
+
 # When something goes wrong
 
 **"GeoUltra (or GEOS) is running"**: nothing was changed. Leave
@@ -199,8 +228,9 @@ Please report problems as an issue on GitHub
 # What the Companion keeps and sends
 
 - Its settings are in `.geoultra-companion.json` in your home folder:
-  the list of Ultimates, the language, the folder for copies. No
-  passwords.
+  the list of Ultimates, the language, the folders for copies and
+  prints. No passwords. Which prints were fetched is in
+  `.geoultra-companion-prints.json` beside it.
 - It contacts the Ultimates in your list, your local network when you
   click **Search**, and GitHub when you click **Check for a release** or
   install from there. Nothing else.

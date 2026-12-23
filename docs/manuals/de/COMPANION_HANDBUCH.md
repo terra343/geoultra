@@ -1,6 +1,6 @@
 ---
 title: GeoUltra Companion
-subtitle: "Das PC-Programm zu GeoUltra: Aktualisieren. Version 0.1"
+subtitle: "Das PC-Programm zu GeoUltra: Aktualisieren und Ausdrucke. Version 0.1"
 lang: de
 ---
 
@@ -21,6 +21,8 @@ lang: de
 <li><a href="#was-sich-auf-dem-stick-ändert">Was sich auf dem Stick ändert</a></li>
 <li><a href="#zurück-zur-alten-version">Zurück zur alten Version</a></li>
 </ul></li>
+<li><a href="#ausdrucke">Ausdrucke</a>
+</li>
 <li><a href="#wenn-etwas-nicht-klappt">Wenn etwas nicht klappt</a>
 </li>
 <li><a href="#was-der-companion-aufbewahrt-und-sendet">Was der Companion aufbewahrt und sendet</a>
@@ -33,11 +35,12 @@ lang: de
 GeoUltra Companion ist ein Programm mit einem Fenster für den PC (Windows,
 macOS, Linux). Es aktualisiert GeoUltra auf dem Ultimate über das Netzwerk:
 Die neue Version kommt auf den Stick und wird dort geprüft, die alte wird
-aufbewahrt.
+aufbewahrt. Außerdem holt es die Ausdrucke vom Ultimate und macht aus denen
+von GU PostScript PDFs.
 
-Diese erste Version aktualisiert nur ein installiertes GeoUltra auf einem
-C64 (Ultimate-64-Familie), und immer nur einen Ultimate auf einmal. Das
-Abholen von Ausdrucken und die PC-Werkzeuge in einem Fenster sind geplant.
+Diese erste Version arbeitet mit einem installierten GeoUltra auf einem
+C64 (Ultimate-64-Familie), und immer nur mit einem Ultimate auf einmal. Die
+PC-Werkzeuge in einem Fenster sind geplant.
 Zum ersten Mal installieren kann sie GeoUltra nicht (das beschreibt das
 Benutzerhandbuch, „Installation“), und auch nicht die Version für den C128,
 die es noch nicht gibt.
@@ -172,6 +175,33 @@ Archiv des alten Release wählen und darauf aktualisieren; er weist darauf
 hin, dass die Version älter ist. Ob eine ältere Version die Einstellungen
 einer neueren benutzen kann, sagen die Versionshinweise.
 
+# Ausdrucke
+
+Die PDF-Treiber von GeoUltra und GU PostScript schreiben in den Ordner
+`GEOULTRA/print` auf dem Stick. Der Reiter **Ausdrucke** zeigt, was der
+Companion vom gewählten Ultimate geholt hat.
+
+- **Holen** kopiert die neuen Dateien auf den PC: in „GeoUltra prints“ im
+  Ordner Dokumente oder in den Ordner, der unter der Liste ausgewählt ist.
+  Auf dem Ultimate bleiben sie liegen. Eine Datei, die gerade noch
+  geschrieben wird, bleibt für später.
+- Eine Datei von GU PostScript bekommt daneben ein PDF, das der Companion
+  selbst macht. Zeichensätze, die er nicht hat, zeichnet er mit Times oder
+  Helvetica, Zeilen und Wörter an ihrem Platz; eine Meldung nennt sie.
+  PostScript anderer Programme (geoLaser) wird ohne PDF geholt, ebenso
+  Dateien von GeoUltra 0.9.3 Beta 4a und älter: diese in GeoUltra neu
+  erzeugen.
+- **Öffnen** (oder ein Doppelklick) zeigt die Datei im Programm des PCs,
+  **Drucken...** schickt sie nach einer Frage an den Standarddrucker des PCs.
+- **Auf dem Ultimate löschen...** entfernt die Datei nach einer Frage vom
+  Stick. Die Kopie auf dem PC bleibt; fehlt sie dort, löscht der Companion
+  nicht.
+- **Auf neue Ausdrucke warten** sieht alle paar Sekunden nach; neue Ausdrucke lassen sich
+  dabei sofort öffnen oder drucken.
+
+Eine Datei auf dem PC wird nie von einer anderen überschrieben: die neue
+bekommt eine Nummer hinter dem Namen.
+
 # Wenn etwas nicht klappt
 
 **„GeoUltra (oder GEOS) läuft auf ...“**: Es wurde nichts geändert. GeoUltra
@@ -213,8 +243,9 @@ Probleme bitte als Issue auf GitHub melden
 # Was der Companion aufbewahrt und sendet
 
 - Seine Einstellungen stehen in `.geoultra-companion.json` im
-  Benutzerordner des PCs: die Liste der Ultimates, die Sprache, der Ordner
-  für Kopien. Keine Passwörter.
+  Benutzerordner des PCs: die Liste der Ultimates, die Sprache, die Ordner
+  für Kopien und Ausdrucke. Keine Passwörter. Welche Ausdrucke geholt sind,
+  steht daneben in `.geoultra-companion-prints.json`.
 - Er nimmt Verbindung auf mit den Ultimates in der Liste, mit dem lokalen
   Netzwerk bei einem Klick auf **Suchen** und mit GitHub bei einem Klick auf
   **Nach Release suchen** oder beim Installieren von dort. Sonst mit nichts.

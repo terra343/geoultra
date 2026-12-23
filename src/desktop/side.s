@@ -10,7 +10,8 @@
 ; place (inifile.s). Without an Ultimate (VICE) the files cannot be read
 ; or written: the lists then live until the desktop starts again. A click on a favourite goes
 ; there, C=+click asks to remove it; a click on a recent document opens
-; it in its folder. SETTINGS.INI's [desktop] lines are kept the same
+; it in its folder; the right button opens a menu for the line (SideMenu,
+; its items chosen by ctxmenu.s SidePop; #75). SETTINGS.INI's [desktop] lines are kept the same
 ; way (a third list, not shown): theme=, view=, clock=. The
 ; files themselves are read and written by inifile.s (overlay 4); the
 ; lists live here. Own code.

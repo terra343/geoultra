@@ -41,7 +41,7 @@ samples/geoultra-samples.d81
 
 samples/de/
     The same in German, for German GEOS programs (Settings > System >
-    Programs: German), with the German GE fonts on the disk.
+    Language > Programs: German), with the German GE fonts on the disk.
 
 README.pdf, LICENSE
     About the project (with how AI is used in it) and its licence

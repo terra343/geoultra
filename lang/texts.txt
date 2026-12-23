@@ -372,7 +372,7 @@
 1065 LANG_ENGLISH       60  "English" ; Language page, option of Programs
 1066 LANG_GERMAN        60  "German" ; Language page, option of Programs
 1067 LANG_DATE_NAME     80  "12 Nov 1986" ; Language page, option of Dates: an example
-1068 LANG_NOTE          -   "Language and programs: from the next fresh start." ; Language page, note of up to 3 lines, part 1 of 2
+1068 LANG_NOTE          -   "All of it from the next fresh start." ; Language page, note of up to 3 lines, part 1 of 2
 1069 LANG_NOTE2         -   "Programs in German: German GEOS's keyboard and umlauts." ; Language page, note, part 2
 
 # The Compatibility page (pcompat.s).

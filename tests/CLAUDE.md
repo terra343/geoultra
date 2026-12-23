@@ -13,6 +13,7 @@ Module context. The project's conventions are in the root CLAUDE.md. Load the sk
 | gush/ | the shell (g1-g26, gtables), `gushvice.py` is the shared harness; `docpeek.s` helper | VICE; gu64 on the U64 |
 | desktop/ | GeoUltra's desktop (d1-d60) | VICE; `d*u64.py`, du64, tasku64, hib*u64 ... on the U64 |
 | settings/ | Settings pages (s1-s10, pages.py with the groups and tabs, ini.py with `initest.s`) | VICE; `s*u64.py` on the U64 |
+| lang/ | GeoUltra's texts in English and German, dot for dot on the screen: the tables (texts), menus, boxes, picture buttons, gush, Settings, GU PostScript and GU Folder (tools); `langvice.py` starts the desktop in a language and finds texts | VICE, `make test-lang` |
 | drives/ | drives, folders, file boxes and dialogs, ToBasic, 1581 and native images | VICE; `*u64.py` on the U64 |
 | fonts/, print/, spool/ | system fonts, printer drivers and PostScript/PDF output, the print spooler | VICE; `*u64.py` on the U64 |
 | apps/ | real GEOS applications through apprun.py (geoWrite, geoPaint, samples, German apps, y2k ...) | VICE; themeu64, geoludou64 on the U64 |
@@ -39,7 +40,7 @@ The `*u64.py` suffix means the test needs the Ultimate 64 (REST and FTP, UCI pat
 - Screens go to `build/harness/...`, never into the tree.
 
 ## make regression
-- `make regression` (`tools/dev/regression.py`) runs the suites in order, one `make` target each: conformance, conformance81, test-engine, test-fonts, test-native, test-d71, test-folders, test-filedialog, test-sysfont, test-gush, test-desktop, test-print, test-tobasic, test-settings, test-part81, test-desktop81, test-bypass, test-keys, test-c128. `SUITES="test-gush test-keys"` runs a subset.
+- `make regression` (`tools/dev/regression.py`) runs the suites in order, one `make` target each: conformance, conformance81, test-engine, test-lang, test-fonts, test-native, test-d71, test-folders, test-filedialog, test-sysfont, test-gush, test-desktop, test-print, test-tobasic, test-settings, test-part81, test-desktop81, test-bypass, test-keys, test-c128. `SUITES="test-gush test-keys"` runs a subset.
 - Each suite's full output is in `build/regression/<suite>.log`. The table shows ok or FAILED, passed and failed counts, time and at most 10 FAIL lines. A suite whose make fails without a FAIL line shows its last log lines.
 - About 3 hours. Run it through the `regression` agent (own git worktree), not in the main conversation.
 - The suites rebuild from `src/`: make no src edits in the main tree while a regression runs there; work in a scratch copy.

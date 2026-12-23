@@ -7,7 +7,9 @@
 ; (in the menu bar's colours, a frame round it), follows the pointer
 ; (the item under it inverted) and returns the item clicked; the core
 ; does it (most actions are overlay 2's: an overlay calls no other).
-; Info and validate disk: infobox.s (overlay 10). Own design and code.
+; SidePop is the same for a line of the sidebar (#75): the items that
+; apply to a drive, a root, a favourite or a recent document; side.s
+; SideMenu does them. Info and validate disk: infobox.s (overlay 10). Own design and code.
 
         .include "geos.inc"
         .include "desktop.inc"

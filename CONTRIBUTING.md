@@ -103,7 +103,9 @@ Every PR states which of these were run and their results:
    from HG2G, which pass before the routine counts as done.
 4. The drive and feature tests for the area you touched:
    `test-native`, `test-d71`, `test-folders`, `test-filedialog`,
-   `test-sysfont`, `test-bypass`; and an application run with
+   `test-sysfont`, `test-bypass`; `test-lang` for any text on the screen;
+   `test-c128` for the kernal and the drivers (their sources must keep
+   assembling for the C128); and an application run with
    `tools/dev/harness/apprun.py` where an application is affected.
 5. **Hardware:** VICE has no Ultimate Command Interface, so code that
    uses the UCI, the REU's size, turbo or the Ultimate's file system is
@@ -191,8 +193,8 @@ the language are very welcome.
 - **The easy way:** an issue with the form "Translation fix": where the
   text is, what it says, what it should say.
 - **As a pull request:** the program's texts are in `lang/<language>.po`
-  (German: `lang/de.po`), the format of gettext, which Poedit and other
-  editors read. Change only the `msgstr` lines. Keep `%1`, `%2` (the
+  (German: `lang/de.po`; the Companion's: `lang/companion-de.po`), the
+  format of gettext, which Poedit and other editors read. Change only the `msgstr` lines. Keep `%1`, `%2` (the
   program fills them in) and codes such as `{right}`, `{cbm}` and `{bold}`.
   Then run
 

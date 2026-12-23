@@ -16,13 +16,14 @@ Module context; the project rules are in the root CLAUDE.md. Before touching ove
 | init.s, mount.s (INIT part, OVL166), safe.s, autoexec.s, locale.s, localefont.s | cold start, boot mounts, SETTINGS.INI keys, safe start, auto-exec, German charset |
 | irq.s, process.s, keyboard.s, menu.s, icon.s, dialog.s, filebox.s, getstring.s, text.s, graphics.s, gstring.s, sprites.s, pointer.s, misc.s, time.s, y2k.s | GEOS 2.0 interface: interrupt, MainLoop, input, menus, icons, dialogs, file boxes, drawing, text, arithmetic, clock |
 | disk.s, files.s, filewrite.s, vlir.s, folders.s, rootmerge.s, drvlist.s, drvswap.s, docfold.s, sysdrive.s, sysenter.s | files, VLIR, native folders and 1581 partitions, extension jump table (`ExtTable`, `guExtTable`), drive E, drive letters |
+| gettext.s, textnum.s | texts by number (lang/texts.txt): GetText from the language's table in the REU, PutString's numbers (module 170), numbers and dates in them (174, 175) |
 | load.s, task.s, palette.s, lend.s, scrap.s, spool.s, reu.s, tobasic.s | loading and starting, tasks, REU for programs, scrap store, print spooler, RAM ops, ToBASIC |
 | engine.s, engine*.s | file engine `FileEngine` (ext table +30, `FE_*`); functions by path over GEOS drives and the Ultimate; module list in engine.s's header |
 | writeback.s, busy.s, hibernate.s, hibresume.s, speed.s | write-back to images, hourglass, hibernation (modules 8-10, 115), turbo per application |
 | bypass.s, serials.s | serial number per application (optional, `BYPASS=0` leaves module 4 out), `[serials]`, licensed copies only |
 
 ## Memory (`kernal64.cfg`, `build/kernal64.map` on 2026-12-23; recheck after every build)
-- Free bytes per memory area (area size minus the segment end): `$C000` KLO (RODATA, DATA, KSTATE, KCODE) 7; `$D000` KIO (IODATA, IOCODE, runs with `$01` = `$30`) 380; `$E000` KHI (CODE, to `$FE7F`) 1; `FE80` input driver 18; `$BF40` BFCODE 1; INIT (`$4E80-$5FFF`) 23; `$9000-$9C7F` driver area 1 (KEXT `$9A90-$9C7E`; DRVEXT full up to it).
+- Free bytes per memory area (area size minus the segment end): `$C000` KLO (RODATA, DATA, KSTATE, KCODE) 12; `$D000` KIO (IODATA, IOCODE, runs with `$01` = `$30`) 73; `$E000` KHI (CODE, to `$FE7F`) 8; `FE80` input driver 18; `$BF40` BFCODE 1; INIT (`$4E80-$5FFF`) 49; `$9000-$9C7F` driver area 1 (KEXT `$9A90-$9C7E`; DRVEXT full up to it).
 - The resident segments are nearly full. A new routine usually goes into an overlay module, or another resident one moves out; say so in the commit.
 - KCODE and CODE hold what interrupts, ToBASIC and the NMI may reach; the I/O area's code must not be called from the IRQ.
 - INIT is cold-start code run once from `$4E80`; applications overwrite it later. `$4000-$4E7F` holds mount.s buffers.

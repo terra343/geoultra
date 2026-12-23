@@ -206,8 +206,10 @@ disclaimer), all from the next fresh start; install mode (`FE_INSTALL`,
 the user's decision of 2026-12-11: at once, until the next fresh start,
 never in SETTINGS.INI; its row drawn by pcompat.s itself from the
 kernal's answer, a box with what it is for when switched on); the **Language** page (the
-same file) the programs' character set (`charset=de`, from the System
-page). Found on the way: the Theme
+same file) GeoUltra's own language (`language=`), the programs' character
+set (`charset=de`, from the System page), dates (`dates=`) and numbers
+(`decimal=`), the first three as lists that open, all from the next fresh
+start. Found on the way: the Theme
 page left the theme file's text in force for the next page, so a change
 on it went into the theme file (#42); DrawPage now gives every page
 SETTINGS.INI's text first.

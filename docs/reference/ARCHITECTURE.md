@@ -156,7 +156,7 @@ section 2). GeoUltra's own use of the system areas:
 | `$9D80-$9FFF` | the **overlay slot**: one overlay module at a time (src/kernal/overlay.s) |
 | `$9C80-$9D7F` | `dir3Head` (third BAM block of a 1581 image, as GEOS 2.0) |
 | `$BF40-$BFFF` | `BFCODE` (`build/kbf64.bin`): `PutDecimal`; GEOS 2.0's kernal starts here too, so applications leave it alone |
-| `$C000-$C0FF` | information block (`BootGEOS`, `ResetHandle`, `bootName`, `version` = `$20`, `c128Flag`, `dateCopy` at `$C018`, the reboot code, ToBASIC's buffers, `GU` signature, extension table pointer) |
+| `$C000-$C0FF` | information block (`BootGEOS`, `ResetHandle`, `bootName`, `version` = `$20`, `c128Flag`, `dateCopy` at `$C018`, the reboot code, ToBASIC's buffers, `GU` signature, extension table pointer; for texts by number `guText` `$C0EB` (GetText), `guLang` `$C0ED` (the table's bank), `guDates` `$C0EE`, `guDecimal` `$C0EF`) |
 | `$C100-$C2D6` | GEOS 2.0 jump table, 157 entries |
 | `$C2D7-$CFFF` | kernal tables (RODATA) and variables (DATA) |
 | `$D000-$DFFF` | RAM under I/O, as GEOS 2.0 uses it: the system font, the fill patterns (GEOS 2.0: `$D010`) and only those routines that GEOS 2.0 also keeps there (file, load and VLIR routines, `SetDevice`, `ReadByte`, the file list of `DBGETFILES`); see "Code under I/O" |
@@ -219,9 +219,10 @@ places (`@` §, `[ \ ]` Ä Ö Ü, `{ | }` ä ö ü, `~` ß) and German GEOS 64
 running kernal. It is built into modules 141-142 (data only,
 `localefont.s`); with `charset=de` the cold start's module 140 fetches
 it from the REU straight over `SystemFont` (two DMAs started with the
-`$FF00` write, all RAM visible). `SystemFont` has room for the larger
-German font (mkfont's room argument: 753 bytes), which fills the RAM
-under I/O to `$DFFF`. tests/kernal/keysde.py compares its header and
+`$FF00` write, all RAM visible). `SystemFont` has room for 872 bytes
+(mkfont's room argument): the German programs' font, or the system font
+with the letters of GeoUltra's own language at 129 and up (`LangFont`,
+gettext.s, module 170, from the language's table at the cold start). tests/kernal/keysde.py compares its header and
 index table with German GEOS 2.0's and calls `GetCharWidth`.
 
 ## Keyboard
@@ -294,7 +295,9 @@ one card right and down, runs the commands with r5-r10 kept, activates
 the collected icons and runs MainLoop; `RstrFrmDialogue` restores the
 state, recovers the area and returns from `DoDlgBox` with r0L =
 `sysDBData`. The system icons OK..DISK are GeoUltra's own
-(`tools/dev/mkicons.py`, 48 x 16, label centred by measured width). Not yet:
+(`tools/dev/mkicons.py`, 48 x 16, label centred by measured width); in
+another language the cold start copies that language's over them (module
+170). Not yet:
 `DBGETFILES` (the file system).
 
 ## File list in dialogs (DBGETFILES)
@@ -947,8 +950,8 @@ the stack resident, before the overlay call) and `CRC`.
 | 167 | the refusal note with its check byte, and its query (#87) | serials.s |
 | 168 | `FE_RESIZE`: a DNP drive at another size | engineresize.s |
 | 169 | the drives' banks moved together; a task's drives and BAM after a switch (#91, #95) | enginecompact.s |
-| 170 | a text by its number for PutString: `$D800` + the number for an address (docs/design/LOCALISATION.md) | gettext.s |
-| 171 | `[system]` `language=`, `dates=`, `decimal=` read into guLang, guDates, guDecimal (`$C0ED`-`$C0EF`) at the cold start | mount.s |
+| 170 | a text by its number for PutString: `$D800` + the number for an address; `LangFont` at the cold start: the language's font and dialogue buttons (docs/design/LOCALISATION.md) | gettext.s |
+| 171 | `[system]` `language=`, `dates=`, `decimal=` read into guLang, guDates, guDecimal (`$C0ED`-`$C0EF`) at the cold start; also `y2k=` and `charset=` | mount.s |
 | 172 | cold start: SETTINGS.INI or MOUNTS.INI missing, the .TMP of a save cut short read and renamed (#94) | mount.s |
 | 173 | a task switch: each task's current folder kept and put back; on to modules 97 and 169 | taskcwd.s |
 | 174 | texts with a number in them, for the kernal's dialogues | textnum.s |
@@ -1250,7 +1253,7 @@ CPU Speed=64
 | --- | --- |
 | 0 | GEOS 2.0-compatible kernal bank (reboot copy, `MoveData` scratch) |
 | 1 | System: bank allocation table, mount table, dirty bitmaps, config, boot signature |
-| 2-17 | ROM mirror (1 MB): kernal, all disk drivers resident, desktop, and a read-only system drive with tools, fonts and drivers as GEOS files |
+| 2-17 | ROM mirror (1 MB): kernal, all disk drivers resident, desktop, and a read-only system drive with tools, fonts and drivers as GEOS files; in it banks 9 and 10, the texts in English and German (`REU_TEXTS`, `REU_TEXTS_DE`: gettext.s, lang/texts.txt) |
 | 17 (low part) | Inside the mirror's last bank, below `[serials]` at `$F000`: programs' file box lists, 32 bytes an entry from `$0000`, at most 1700, then their sort index from `$D480` (2 bytes a place); the taller box's screen strip from `$E200` (up to 2880 bytes) and its block (rows, cards, stamp) at `$EFFB-$EFFF`; the generation byte at `$F1EF`, zeroed at the cold start with `SERIALS_REFUSED`; at `$FF00` the cold start's `fontsOn`, `guPrnFast` and `boxOpts` (`COLD_KEYS`) (filebox.s, #62, 2026-12-16). tools/dev/mkimage.py refuses a cartridge image that would reach this bank |
 | 18 | Desk accessory swap |
 | 19-26 | Task slots, one bank each: the whole 64 KB RAM of a suspended task (its chip registers in bank 1); count configurable |

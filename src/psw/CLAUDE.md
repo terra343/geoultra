@@ -20,9 +20,12 @@ Module context. The project's conventions are in the root CLAUDE.md. Load the sk
 | options.s | paper and look box, defaults from `[print]` |
 | out.s | output file through the file engine (FE_HOME, FE_MKDIR, FE_OPEN, FE_WRITE, FE_CLOSE), blocks of OUT_MAX 256, number formats |
 
+## Texts
+- By number, as everywhere (lang/texts.txt 1330-1343; psw.inc guText): options.s `Phrase` fetches into `rawText`, fills in %1 and leaves the line in `phrase`. The buttons A4, Letter, Real and C64 are compiled pictures, the same in every language.
+
 ## Memory (psw.cfg)
 - ZEROPAGE $90-$EF (size $60), APP $0400-$2E1F (size $2A20), BSS (VARS) $5AA0-$5FFF (size $0560), KWINIT at $7000 (size $0B40, record 2).
-- From `build/psw/psw.map` on 2026-12-23 (recheck): CODE ends $2B97, so 648 bytes free (the Type 3 fonts' procedures moved to the prolog record, #86); BSS ends $5FF1, so 15 bytes free; KWINIT $13B of $B40.
+- From `build/psw/psw.map` on 2026-12-23 (recheck): CODE ends $2B02, so 797 bytes free (the Type 3 fonts' procedures moved to the prolog record, #86); BSS ends $5FFD, so 2 bytes free; KWINIT $13B of $B40.
 - The page record sits at $2E20 (7 KB); FONTBUF $6000 (a font image, then a picture record) is in the background screen's place ($6000-$7F3F; the application draws on the foreground only, `dispBufferOn`). `ClearBss` at the start: BSS is not cleared by the loader.
 - `out.s` keeps GEOS's $8100-$84FF (1 KB, engine scratch and fileHeader) at $7B40 around every engine call.
 - Only one record file can be open: the document is closed after the first pass while fonts are searched, then reopened.
