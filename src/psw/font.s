@@ -11,7 +11,7 @@
         .include "psw.inc"
 
         .export FontInit, FindFont, SlotAX, UseSlot, LoadImage, Width, Height, Base
-        .export GlyphSetup, GlyphBits, glyphW, fHeight, fBase, curSlot
+        .export GlyphSetup, GlyphBits, imageW, fHeight, fBase, curSlot
         .import PutHex
 
 FindFTypes      = $C23B
@@ -517,13 +517,10 @@ Plus2:  pha
 
 ; GlyphSetup: character A's cell in style X (CELL_STYLES; a space without
 ; reverse) in the image in FONTBUF (the slot in use loaded), as gwps's
-; Font.cell: bold makes each column the font's bit or the one before
-; (the cell one wider); the underline row (baseline + 1) is the line
-; only, over the cell but its last column (all of it when bold); reverse
-; inverts the cell; outline adds two blank columns (drawn plain, as
-; GeoUltra's kernal). glyphW = the cell's width with them; GlyphBits
-; then writes the rows as hex, each padded to whole bytes. Destroy A,
-; X, Y, op.
+; Font.cell and the kernal's text.s draw it: imageW = the columns of its
+; rows, cellW = the cell's (its advance), cellB = the baseline's row,
+; cellH = its rows (outline: 2 more of each). GlyphBits then writes the
+; rows as hex, each padded to whole bytes. Destroy A, X, Y, op.
 GlyphSetup:
         sta code
         cmp #' '
@@ -533,21 +530,25 @@ GlyphSetup:
         tax
 :       stx style
         lda code
+        jsr Width
+        sta cellW
+        sta imageW
+        jsr Base
+        sta cellB
+        jsr Height
+        sta cellH
+        lda code
         ldx #0
         jsr Width               ; the font's own width (no style)
         sta glyphW0
-        sta cellW
-        lda style
-        and #BOLD
+        lda style               ; italic: the top row's slant more
+        and #ITALIC
         beq :+
-        inc cellW
-:       lda cellW
-        sta glyphW
-        lda style
-        and #OUTLINE
-        beq :+
-        inc glyphW
-        inc glyphW
+        lda #0
+        jsr Slant
+        clc
+        adc cellW
+        sta imageW
 :       lda FONTBUF + 4         ; the index table
         clc
         adc #<FONTBUF
@@ -565,108 +566,123 @@ GlyphSetup:
         iny
         lda (op),y
         sta first + 1
-        lda FONTBUF + 1
-        sta setW
-        lda FONTBUF + 2
-        sta setW + 1
+        rts
+
+; Slant: A = the columns row A of an italic cell is moved to the right,
+; (cellH - 1 - A) / 2.
+Slant:  clc
+        sbc cellH               ; (A - cellH - 1)
+        eor #$FF                ; (cellH - A)
+        sec
+        sbc #1
+        lsr a
         rts
 
 GlyphBits:
-        lda FONTBUF + 6         ; the bits
-        clc
-        adc #<FONTBUF
-        sta op
-        lda FONTBUF + 7
-        adc #>FONTBUF
-        sta op + 1
         lda #0
         sta row
 @row:   lda #0
-        sta prev
         sta col
         sta acc
         sta bits
-@col:   lda #0                  ; the font's bit (columns below its width)
-        ldx col
-        cpx glyphW0
-        bcs :+
-        jsr FontBit
-:       sta pix
-        lda style
-        and #BOLD
+        lda style               ; the row's first column in the cell: 0,
+        and #ITALIC             ; italic: 0 less its slant
         beq :+
-        lda pix
-        ldx prev
-        sta prev
-        txa
-        ora prev
-        sta pix
-:       lda style               ; the underline row: the line only
-        and #UNDERLINE
-        beq @rev
-        lda fBase
+        lda row
+        jsr Slant
+        eor #$FF
         clc
         adc #1
-        cmp row
-        bne @rev
-        ldx #2                  ; col + (1 bold, 2 plain) <= cellW
-        lda style
-        and #BOLD
+:       sta cellX
+@col:   lda #0
+        ldx cellX
+        cpx cellW               ; (outside the cell, below 0 too: blank)
+        bcs @put
+        jsr Pixel
+        sta pix
+        lda style               ; the row under the baseline inverted
+        and #UNDERLINE
         beq :+
-        dex
-:       txa
         clc
-        adc col
-        cmp cellW
-        beq :+
-        bcs @off
-:       lda #1
-        bne @set
-@off:   lda #0
-@set:   sta pix
-@rev:   lda style
+        lda cellB
+        adc #1
+        cmp row
+        bne :+
+        jsr Invert
+:       lda style
         and #REVERSE
         beq :+
-        lda pix
-        eor #1
-        sta pix
-:       jsr Shift               ; the cell's columns
+        jsr Invert
+:       lda pix
+@put:   jsr Shift
+        inc cellX
         inc col
         lda col
-        cmp cellW
+        cmp imageW
         bcc @col
-@pad:   lda col                 ; outline's two blank columns, then the row
-        cmp glyphW              ; to a whole byte
-        bcs @end
-        lda #0
-        sta pix
-        jsr Shift
-        inc col
-        bne @pad
-@end:   lda bits
+@fill:  lda bits                ; to a whole byte
         beq :+
-@fill:  lda #0
-        sta pix
+        lda #0
         jsr Shift
-        lda bits
-        bne @fill
-:       lda op                  ; the next row of the font
-        clc
-        adc setW
-        sta op
-        lda op + 1
-        adc setW + 1
-        sta op + 1
-        inc row
+        jmp @fill
+:       inc row
         lda row
-        cmp fHeight
-        bcs :+
-        jmp @row
-:       rts
+        cmp cellH
+        bcc @row
+        rts
 
-; Shift: pix into the byte being made; a full byte written as hex.
-Shift:  lda pix
-        lsr a
+Invert: lda pix
+        eor #1
+        sta pix
+        rts
+
+; Pixel: A = 0 or 1, the cell's pixel at column cellX of row `row` before
+; underline and reverse. Outline: the glyph a column right and a row down,
+; widened by a pixel all round, without the glyph itself.
+Pixel:  ldx cellX
+        ldy row
+        lda style
+        and #OUTLINE
+        beq Glyph
+        dex
+        dey
+        jsr Glyph               ; the glyph itself: blank
+        eor #1
+        beq @end
+        ldy row                 ; any of the 3 x 3 up and left of it?
+@y:     ldx cellX
+@x:     jsr Glyph
+        bne @end
+        dex
+        txa
+        clc
+        adc #3
+        cmp cellX               ; (three columns)
+        bne @x
+        dey
+        tya
+        clc
+        adc #3
+        cmp row
+        bne @y
+        lda #0
+@end:   rts
+
+; Glyph: A = 0 or 1 (Z set on 0), the font's bit at column X of row Y, or
+; the one before it when bold; 0 outside the glyph. Keeps X, Y.
+Glyph:  jsr FontBit
+        bne @end
+        lda style
+        and #BOLD
+        beq @end
+        dex
+        jsr FontBit
+        inx                     ; (Z from A again)
+        cmp #0
+@end:   rts
+
+; Shift: A (0 or 1) into the byte being made; a full byte written as hex.
+Shift:  lsr a
         rol acc
         inc bits
         lda bits
@@ -679,43 +695,60 @@ Shift:  lda pix
         sta acc
 :       rts
 
-; FontBit: A = the font's bit at column X of the glyph (first + X) in
-; the row at op. Keeps Y.
+; FontBit: A = 0 or 1 (Z set on 0), the font's bit at column X of the
+; glyph (from `first`) in row Y; 0 outside it. Keeps X, Y.
 FontBit:
-        tya
-        pha
+        cpx glyphW0
+        bcs @none
+        cpy fHeight
+        bcs @none
+        stx keep
+        sty keepY
         txa
-        clc
-        adc first
+        adc first               ; (C clear)
         sta pos
         lda first + 1
         adc #0
-        sta pos + 1
-        lda pos                 ; the byte: pos / 8
+        lsr a                   ; the byte in the row: pos / 8, and the
+        sta pos + 1             ; font's bits
+        lda pos
         and #7
         tax
+        lda pos
+        ror a
         lsr pos + 1
-        ror pos
+        ror a
         lsr pos + 1
-        ror pos
-        lsr pos + 1
-        ror pos
-        lda op
+        ror a
         clc
-        adc pos
+        adc FONTBUF + 6
         sta gp
-        lda op + 1
-        adc pos + 1
+        lda pos + 1
+        adc FONTBUF + 7
+        clc
+        adc #>FONTBUF
         sta gp + 1
-        ldy #0
+        .assert <FONTBUF = 0, error, "font.s: FONTBUF at a page"
+@row:   dey                     ; and Y rows of the set width
+        bmi @at
+        lda gp
+        clc
+        adc FONTBUF + 1
+        sta gp
+        lda gp + 1
+        adc FONTBUF + 2
+        sta gp + 1
+        bne @row
+@at:    iny                     ; (0)
         lda (gp),y
         and Mask,x
         beq :+
         lda #1
-:       sta keep
-        pla
-        tay
-        lda keep
+:       ldx keep
+        ldy keepY
+        cmp #0
+        rts
+@none:  lda #0
         rts
 
 Mask:   .byte $80, $40, $20, $10, $08, $04, $02, $01
@@ -735,18 +768,19 @@ name:   .res 17
 left:   .res 1
 fHeight: .res 1
 fBase:  .res 1
-setW:   .res 2
 keep:   .res 1
 keepY:  .res 1
 code:   .res 1
 style:  .res 1
 glyphW0: .res 1
+imageW: .res 1                  ; (four in a row: emit.s Type3)
 cellW:  .res 1
-glyphW: .res 1
+cellB:  .res 1
+cellH:  .res 1
+cellX:  .res 1
 first:  .res 2
 row:    .res 1
 col:    .res 1
-prev:   .res 1
 pix:    .res 1
 acc:    .res 1
 bits:   .res 1

@@ -298,8 +298,8 @@ makes a PDF of it; any PostScript printer prints it.
   in bold and italic where the document has them. Each word is placed
   where geoWrite puts it and fitted to geoWrite's width for it.
 - Every other font is drawn from its own bitmap glyphs, at 80 dots an
-  inch as on the C64's printer (bold, underline, reverse; italic and
-  outline plain in gwtool for now, though GeoUltra itself draws them). gwtool looks for the
+  inch as on the C64's printer, with bold, underline, reverse, italic
+  and outline as GEOS draws them. gwtool looks for the
   font files on IMAGE, then in `--fonts=DIR` (CVT files), then among
   GeoUltra's GU fonts (`build/fonts`, made by `make fonts`). A font
   found nowhere is drawn in the system font, with a warning.
@@ -365,9 +365,7 @@ its result with gwtool's, which is the same byte for byte.
 - The disk name of a new image is "converted".
 - `ps`: geoWrite's page number, date and time fields in the header and
   footer are not filled in yet; superscript and subscript are drawn on
-  the line; italic and outline are drawn plain in bitmap fonts (as
-  GeoUltra draws them), and as real italic and outline in the LW and GU
-  fonts.
+  the line.
 
 ## Sources
 

@@ -109,7 +109,7 @@ BOLD            = $40
 REVERSE         = $20
 ITALIC          = $10
 OUTLINE         = $08
-CELL_STYLES     = BOLD | UNDERLINE | REVERSE | OUTLINE   ; what a glyph cell shows
+CELL_STYLES     = BOLD | UNDERLINE | REVERSE | ITALIC | OUTLINE   ; what a glyph cell shows
 LEADING         = 2             ; dots under each line (gwps LEADING)
 PIC_DOWN        = 2             ; a picture 2 rows up into the line above
 

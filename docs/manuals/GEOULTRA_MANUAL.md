@@ -26,6 +26,7 @@ subtitle: Version 0.9.3 (Beta 4a), Ultimate 64 family
 <li><a href="#drag-and-drop">Drag and drop</a></li>
 <li><a href="#files-and-folders">Files and folders</a></li>
 <li><a href="#checking-a-disk">Checking a disk</a></li>
+<li><a href="#a-dnp-drives-size">A DNP drive&#x27;s size</a></li>
 <li><a href="#the-menus">The menus</a></li>
 <li><a href="#the-toolbar">The toolbar</a></li>
 <li><a href="#clipboard">Clipboard</a></li>
@@ -1232,7 +1233,7 @@ prints it.
   sharp at any size, the text searchable in a PDF) or **C64** (every font
   from its bitmaps, exactly as on a C64 printer). It starts with
   Settings' choice (Printing page). **OK** writes the file.
-- It handles any bitmap font, bold, underline, reverse and outline,
+- It handles any bitmap font, bold, underline, reverse, italic and outline,
   tab stops, all alignments and line spacings, pictures, header and
   footer. An 11-page document with pictures takes about a minute.
 - As geoWrite does when it prints, **DATE**, **TIME** and **PAGE** in

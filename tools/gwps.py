@@ -36,8 +36,8 @@ as real text at the GEOS size (their widths are the LaserWriter's;
 each word placed where geoWrite has it and scaled to geoWrite's width
 for it, a few percent at most); every other font is a Type 3
 font made from its own bitmap glyphs, drawn as GeoUltra's kernal draws
-them (src/kernal/text.s: bold, underline, reverse; italic and outline
-plain, as the kernal); ID 0 and 128 (BSW, BSW128) are GeoUltra's own
+them, as GEOS 2.0 does (src/kernal/text.s: bold, underline, reverse,
+italic, outline; Font.cell); ID 0 and 128 (BSW, BSW128) are GeoUltra's own
 system font (tools/fonts/system9.py). Pictures as image masks.
 Own code (GeoUltra, 2026).
 """
@@ -97,6 +97,18 @@ PROLOG = [
     "/BOX {4 2 roll moveto dup 0 exch rlineto exch 0 rlineto neg 0 exch rlineto closepath fill} bind def",
     "/PIC {/h exch def /w exch def /y exch def /x exch def /d exch def gsave x y translate w h scale "
     "w h true [w 0 0 h 0 0] {d} imagemask grestore} bind def",
+    # /name glyphs T3 (a font of bitmap glyphs begun), code image-width
+    # advance baseline height <bits> G (a glyph), T3E (the font's end)
+    "/BG {exch /Glyphs get exch get aload pop /d exch def /h exch def /b exch def /w exch def /i exch def",
+    " w 0 0 b neg i h b sub setcachedevice",
+    " i 0 gt h 0 gt and {gsave 0 b neg translate i h scale",
+    " i h true [i 0 0 h 0 0] {d} imagemask grestore} if} bind def",
+    "/BC {1 index /Encoding get exch get 1 index /BuildGlyph get exec} bind def",
+    "/T3 {9 dict dup begin exch /Glyphs exch dict def /FontType 3 def /FontMatrix [1 0 0 -1 0 0] def",
+    " /FontBBox [0 -64 640 64] def /Encoding 256 array def 0 1 255 {Encoding exch /.notdef put} for",
+    " Glyphs /.notdef [0 0 0 0 <>] put /BuildGlyph /BG load def /BuildChar /BC load def} bind def",
+    "/G {5 array astore exch dup 3 string cvs cvn exch Encoding exch 2 index put Glyphs 3 1 roll exch put} bind def",
+    "/T3E {end definefont pop} bind def",
     # /new vector /base size SG: SF in /new, made from /base with the
     # vector's places (code /glyph pairs) the first time
     "/SG {/sz exch def /bn exch def /ev exch def dup FontDirectory exch known not",
@@ -146,26 +158,36 @@ class Font:
         return self.rows[row][o >> 3] >> (7 - (o & 7)) & 1
 
     def cell(self, c, style):
-        """The character's cell as the kernal draws it (text.s DrawChar):
-        (width, rows of 0/1)."""
+        """The character as the kernal draws it (text.s, module 165; #52,
+        #86): (its advance, its rows of 0/1, its baseline's row). Bold:
+        a column more, each the font's or the one before. Outline: 2
+        columns and 2 rows more; the glyph a column right and a row down
+        in them, widened by a pixel all round, without the glyph itself.
+        Underline: the row under the baseline inverted; reverse: all of
+        the cell. Italic: the cell's row r of h moved (h - 1 - r) / 2 to
+        the right, so its rows are longer than the advance."""
         w = self.width(c)
         cw = w + (1 if style & BOLD else 0)
-        out = []
-        pad = 2 if style & OUTLINE else 0       # (drawn plain, as the kernal; its
-                                                # advance GetRealSize's)
+        glyph = []
         for r in range(self.height):
-            row, prev = [], 0
-            for col in range(cw):
-                b = self.bit(c, r, col) if col < w else 0
-                if style & BOLD:
-                    b, prev = b | prev, b
-                if style & UNDERLINE and r == self.base + 1:   # (the row is the
-                    b = 1 if col + (1 if style & BOLD else 2) <= cw else 0   # line only)
-                if style & REVERSE:
-                    b ^= 1
-                row.append(b)
-            out.append(row + [0] * pad)
-        return cw + pad, out
+            row = [self.bit(c, r, col) for col in range(w)] + [0] * (cw - w)
+            if style & BOLD:
+                row = [b | (row[k - 1] if k else 0) for k, b in enumerate(row)]
+            glyph.append(row)
+        base = self.base
+        if style & OUTLINE:
+            at = lambda r, x: glyph[r][x] if 0 <= r < self.height and 0 <= x < cw else 0
+            glyph = [[1 if not at(r - 1, x - 1) and any(at(r - k, x - j) for k in range(3) for j in range(3))
+                      else 0 for x in range(cw + 2)] for r in range(self.height + 2)]
+            cw, base = cw + 2, base + 2
+        h = len(glyph)
+        slant = (h - 1) // 2 if style & ITALIC else 0
+        out = []
+        for r, row in enumerate(glyph):
+            flip = bool(style & UNDERLINE and r == base + 1) != bool(style & REVERSE)
+            left = (h - 1 - r) // 2 if slant else 0
+            out.append([0] * left + [b ^ flip for b in row] + [0] * (slant - left))
+        return cw, out, base
 
 
 def system_font():
@@ -419,11 +441,11 @@ class Writer:
         self.paper = paper
         self.width, self.height = width, height
         self.type3 = {}                 # (fid, style) -> name; glyphs used
-        self.glyphs = {}                # name -> {code: (width, rows)}
+        self.glyphs = {}                # name -> {code: Font.cell}
         self.pages = []
 
     def type3_font(self, fid, style):
-        key = (fid if fid >> 6 not in SYSTEM_IDS else 9, style & (BOLD | UNDERLINE | REVERSE | OUTLINE))
+        key = (fid if fid >> 6 not in SYSTEM_IDS else 9, style & (BOLD | UNDERLINE | REVERSE | ITALIC | OUTLINE))
         if key not in self.type3:
             name = "G%d_%d_%d" % (key[0] >> 6, key[0] & 63, key[1])
             self.type3[key] = name
@@ -446,7 +468,7 @@ class Writer:
                     if c not in self.glyphs[name]:
                         f = self.fonts.get(fid)
                         cs = st & ~REVERSE if c == 0x20 else st
-                        self.glyphs[name][c] = (f.cell(c, cs), f.base)
+                        self.glyphs[name][c] = f.cell(c, cs)
 
     def piece_ops(self, ln, top):
         """PostScript for a line's text: each run of characters of one
@@ -470,7 +492,7 @@ class Writer:
                 for c in r["codes"]:
                     if c not in self.glyphs[name]:  # (a space without reverse:
                         cs = st & ~REVERSE if c == 0x20 else st     # geoWrite's
-                        self.glyphs[name][c] = (f.cell(c, cs), f.base)  # printout)
+                        self.glyphs[name][c] = f.cell(c, cs)            # printout)
                 ops.append("/%s 1 SF %d %d M %s S" % (name, r["x"], y, ps_string(r["codes"])))
         return ops
 
@@ -579,15 +601,10 @@ class Writer:
         """A Type 3 font of bitmap glyphs: units are dots, y downwards
         (the page's own space: FontMatrix identity under SF's flip, which
         a size of -1 undoes), the origin on the baseline."""
-        lines = ["/%s 9 dict dup begin" % name,
-                 "/FontType 3 def /FontMatrix [1 0 0 -1 0 0] def /FontBBox [0 -64 640 64] def",
-                 "/Encoding 256 array def 0 1 255 {Encoding exch /.notdef put} for",
-                 "/Glyphs %d dict def" % (len(glyphs) + 1),
-                 "Glyphs /.notdef [0 0 0 <>] put"]
-        for c, ((w, rows), base) in sorted(glyphs.items()):
-            gname = "g%d" % c
-            lines.append("Encoding %d /%s put" % (c, gname))
-            stride = (w + 7) // 8
+        lines = ["/%s %d T3" % (name, len(glyphs) + 1)]
+        for c, (w, rows, base) in sorted(glyphs.items()):
+            iw = len(rows[0]) if rows else w        # (italic: wider than the advance)
+            stride = (iw + 7) // 8
             data = bytearray()
             for row in rows:
                 v = 0
@@ -597,13 +614,8 @@ class Writer:
                     if k % 8 == 7:
                         data.append(v)
                         v = 0
-            lines.append("Glyphs /%s [%d %d %d <%s>] put" % (gname, w, base, len(rows), data.hex()))
-        lines += ["/BuildGlyph {exch /Glyphs get exch get aload pop /d exch def /h exch def /b exch def /w exch def",
-                  " w 0 0 b neg w h b sub setcachedevice",
-                  " w 0 gt h 0 gt and {gsave 0 b neg translate w h scale",
-                  " w h true [w 0 0 h 0 0] {d} imagemask grestore} if} bind def",
-                  "/BuildChar {1 index /Encoding get exch get 1 index /BuildGlyph get exec} bind def",
-                  "end definefont pop"]
+            lines.append("%d %d %d %d %d <%s> G" % (c, iw, w, base, len(rows), data.hex()))
+        lines.append("T3E")
         return lines
 
 

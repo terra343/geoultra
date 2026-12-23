@@ -74,9 +74,19 @@ def main():
     check("double spacing: twice the height and its leading", ls[0].height, 2 * (f.height + gwps.LEADING))
     ls = lines(ruler(0, 400) + card(style=gwps.BOLD) + b"ab\r", fonts)
     check("bold: one dot wider a character", ls[0].pieces[1][0], w("a") + 1)
-    width, rows = f.cell(ord("m"), gwps.UNDERLINE)
-    check("underline: the row below the baseline, the cell but its last column",
-          rows[f.base + 1], [1] * (width - 1) + [0])
+    # the styles as the kernal draws them since #52 (#86; tests/print/psref.py
+    # holds the whole pages against geoWrite's printout)
+    plain = f.cell(ord("g"), 0)[1]
+    rows = f.cell(ord("g"), gwps.UNDERLINE)[1]
+    check("underline: the row below the baseline inverted, no other",
+          rows, [[1 - b for b in r] if k == f.base + 1 else r for k, r in enumerate(plain)])
+    width, rows, base = f.cell(ord("l"), gwps.OUTLINE)
+    check("outline: 2 wider, 2 higher, the baseline 2 lower",
+          (width, len(rows), base), (f.width(ord("l")) + 2, f.height + 2, f.base + 2))
+    width, rows, base = f.cell(ord("l"), gwps.ITALIC)
+    plain = f.cell(ord("l"), 0)[1]
+    check("italic: the advance kept, the top row moved the most, the last two not",
+          (width, rows[0][(f.height - 1) // 2:][:width], rows[-2][:width]), (f.width(ord("l")), plain[0], plain[-2]))
     with tempfile.TemporaryDirectory() as d:
         page = (ruler(80, 560) + card() + b"Plain " + card(style=gwps.BOLD) + b"bold\r"
                 + card(27 << 6 | 12) + b"Times text\r")

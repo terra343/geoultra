@@ -70,6 +70,18 @@ def main():
         v.ping()
         check("geoWrite runs", bytes(v.mem_get(0x0400, 0x040F)), gw[:16])
         check("drives B and C swapped meanwhile", v.mem_get(kl["swapDrv"], kl["swapDrv"])[0], 10)
+        # The page drawn: under load geoWrite was still at it after the fixed
+        # wait (2026-12-23), and the screen before the box was an empty page.
+        page = (0xA000 + 9 * 320, 0xA000 + 12 * 320 - 1)
+        last = None
+        for _ in range(20):
+            now = bytes(v.mem_get(*page))
+            if now == last and any(now[k] != now[k % 8] for k in range(len(now))):
+                break
+            last = now
+            v.resume()
+            time.sleep(2)
+            v.ping()
         g.png("desktop-d30")
         ref = os.path.join(out, "desktop-d3doc.png")
         if os.path.exists(ref):
