@@ -373,7 +373,7 @@ class Prints:
 
     def delete(self, stick, address, key):
         """The fetched file KEY removed from the Ultimate. The copy on the PC
-        stays."""
+        stays; without one the file is not removed."""
         with self.lock:
             record = self.records.of(address).get(key)
             folder = print_folder(stick)
@@ -384,6 +384,9 @@ class Prints:
                 if entry.is_folder or (entry.size, entry.modify) != (record["size"],
                                                                      record["modify"]):
                     raise Refused(_("{name} has changed on the Ultimate since it was fetched. "
+                                    "Fetch it first.").format(name=record["name"]))
+                if not any(p and os.path.isfile(p) for p in (record["local"], record["pdf"])):
+                    raise Refused(_("There is no copy of {name} on this PC any more. "
                                     "Fetch it first.").format(name=record["name"]))
                 stick.delete_print(folder, entry.name)
             record["gone"] = True

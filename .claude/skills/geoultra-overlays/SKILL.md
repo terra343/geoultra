@@ -118,3 +118,14 @@ $9D80, from REU $020000, `jsr OvlCall / .byte module, entry`. Application overla
   own bytes (if it calls no other module meanwhile) or past the
   engine's work area (engine.inc's layout), never at $9F70 blindly.
 - Source: #87.
+
+## A table in an overlay changed in place
+- Symptom: buttons' click areas wander further at every click; the first
+  drawing looks right.
+- Cause: a routine adds to records in the overlay, counting on a fresh copy.
+  OvlGo fetches only when ANOTHER overlay is there: the changed records stay.
+- Rule: set values (constant + shift), or a flag next to the records in the
+  overlay (0 again with every fetch: pstart.s `placed`).
+- Check: read the records before and after three clicks, not the picture
+  (tests/lang/settings.py `areas`).
+- Source: sweep 28, 2026-12-23.

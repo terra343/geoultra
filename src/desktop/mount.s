@@ -173,6 +173,8 @@ Lines:  txa
 @none:  lda #T_FREE_DRIVE       ; "free"
         ldx #0
         jsr TextNo              ; (errors.s: to textBuf)
+        lda #0                  ; (cut to a line's room, whatever the language)
+        sta textBuf + LINE_LEN - 1
         jsr LineY
         ldx #0
 @f:     lda textBuf,x

@@ -736,6 +736,11 @@ msgstr "{name} wurde auf dem Ultimate seit dem Holen geändert. Bitte zuerst ern
 
 #: tools/companion/prints.py
 #, python-brace-format
+msgid "There is no copy of {name} on this PC any more. Fetch it first."
+msgstr "Auf diesem PC gibt es keine Kopie von {name} mehr. Bitte zuerst erneut holen."
+
+#: tools/companion/prints.py
+#, python-brace-format
 msgid "{name} is too large to fetch."
 msgstr "{name} ist zu groß zum Holen."
 

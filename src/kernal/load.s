@@ -684,8 +684,11 @@ deskDlg:
         .byte 0
 
 ; PanicMsg: r0 = the address of the BRK. Shows "System error near
-; $xxxx"; OK goes to the desktop.
+; $xxxx"; OK goes to the desktop. The BRK may have come with the I/O
+; area mapped; GetText lies under it.
 PanicMsg:
+        lda #RAM_ALL
+        sta CPU_PORT
         lda #<T_PANIC
         ldx #>T_PANIC
         jsr HexText             ; (textnum.s)

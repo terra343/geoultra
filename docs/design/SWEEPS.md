@@ -109,3 +109,25 @@ checked in the code before it was fixed. No release has the first two.
   so that one start runs with the defaults; gush scripts use what was
   read when a read fails halfway (issues #94, #95, #96).
 - Documentation (doc-sync agent): 37 stale statements, corrected.
+
+**Twenty-eighth sweep (2026-12-23, after German, the sidebar's menu, the
+Companion's prints and the C128 groundwork came together):** the code-sweep
+agent over v0.9.4-beta5..ca8a5b7, each finding checked in the code or in
+VICE before it was fixed. None of them was in a release.
+- **Fixed:** in German, Settings' Start page moved the click areas of
+  remove, up and down 20 dots further at every click (the drawn buttons
+  stayed): pstart.s Place changes records that stay in memory while its
+  overlay does. Test: tests/lang/settings.py reads the areas.
+- **Fixed:** "System error near" had no text, and odd colours, when the BRK
+  came with the I/O area mapped: the text routine lies under it (load.s
+  PanicMsg). Test: d45, which now breaks that way.
+- **Fixed, the Companion:** a second upgrade stopped by the user after one
+  that broke off between its last renames left a folder no third one
+  accepted; "Delete from the Ultimate" also worked without a copy on the PC,
+  although the question says that one stays.
+- **Fixed, for later languages:** the word for a free drive is cut to its
+  line in the mount dialog.
+- **Budgets:** full are the kernal's KOVL9, 22, 24, 102, 141 and KVEC, the
+  desktop's OV4 (OV8 9 bytes) and Settings' SPARE.
+- **Not looked at:** the Companion's github.py, info.py, i18n.py and
+  psmetrics.py; psread.py and window.py only in parts; boot128.s.

@@ -80,6 +80,7 @@ class Upgrade:
                                      **({"port": ports["ftp"]} if ports else {}))
         self.items = []
         self.old_version = self.home = ""
+        self.unfinished = False         # an earlier upgrade broke off: no cartridge there
         self.sure = False               # the first check said GeoUltra does not run
 
     def run(self):
@@ -151,6 +152,7 @@ class Upgrade:
                 _("There is no geoultra64.crt in {folder} on {name}. The Companion upgrades an "
                   "installed GeoUltra; the user manual describes the first installation.")
                 .format(folder=self.folder, name=self.ultimate["name"]))
+        self.unfinished = crt not in here
         self.home, started = home_and_version(stick)
 
         def old(name):
@@ -249,10 +251,14 @@ class Upgrade:
                 before += 2 * len(item.data)
 
     def clean_up(self):
-        """The .part files deleted, as far as the Ultimate still answers."""
+        """The .part files deleted, as far as the Ultimate still answers. The
+        cartridge's stays when there is no other: it is the sign that an
+        upgrade broke off here, which the next one finishes."""
         try:
             with self.connect() as stick:
                 for item in self.items:
+                    if self.unfinished and item.path == archive.CRT:
+                        continue
                     try:
                         stick.delete(item.path + PART)
                     except Refused:

@@ -465,7 +465,7 @@ class App(tk.Tk):
                                     for p in (record["pdf"], record["local"]))
         enable(self.print_buttons["open"], here)
         enable(self.print_buttons["print"], here)
-        enable(self.print_buttons["delete"], record and not record["gone"])
+        enable(self.print_buttons["delete"], here and not record["gone"])
         self.watch_box.state(["!disabled" if u or self.watch.get() else "disabled"])
         self.folder_button.state(["!disabled" if not busy else "disabled"])
         self.print_info["text"] = (

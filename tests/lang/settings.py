@@ -210,6 +210,21 @@ class Screens:
     def goto(self, page, t=3):
         pages.goto(lambda x, y, **kw: self.press(x, y, t), lambda a: self.v.mem_get(a, a)[0], self.s, page)
 
+    def areas(self, name):
+        """(x, width) of the button with this text on the page shown (its
+        BtnDefs record: x word, y, width, text word)."""
+        want = next(mktexts.BASE + num for num, n, _, _, _ in SOURCE if n == name)
+        self.v.ping()
+        for at in [int(l.split()[1], 16) for l in open(os.path.join(ROOT, "build", "settings", "settings.lbl"))
+                   if l.split()[2] == ".BtnDefs"]:         # (one per overlay)
+            for i in range(8):
+                r = bytes(self.v.mem_get(at + 6 * i, at + 6 * i + 5))
+                if r[4] | r[5] << 8 == want:
+                    self.v.resume()
+                    return r[0] | r[1] << 8, r[3]
+        self.v.resume()
+        return None
+
     def ini(self, theme=False):
         """SETTINGS.INI's or the theme file's text."""
         cur, n = self.byte("curText"), None
@@ -309,7 +324,16 @@ class Screens:
         press(*RIGHT)
         self.goto(7)
         view("start", rest("STA_", "STA_OPEN STA_CANCEL STA_CHOOSE"))
-        tap("usb1")
+        # (the click areas of the buttons right of a wide "add" are moved
+        # once, not at every click; the drawing alone does not show it)
+        areas = lambda: [self.areas(n) for n in ("STA_REMOVE", "STA_UP", "STA_DOWN")]
+        first = areas()
+        for _ in range(3):
+            tap("usb1")
+        self.check("%s start: the buttons' click areas after three clicks" % self.lang, areas(), first)
+        self.check("%s start: the areas lie on the words" % self.lang,
+                   [bool(self.find(self.text(n), (x, 150, x + w, 176)))
+                    for n, (x, w) in zip(("STA_REMOVE", "STA_UP", "STA_DOWN"), first)], [True] * 3)
         tap("STA_ADD", t=4)
         view("start-add", ["STA_CHOOSE", "STA_OPEN", "STA_CANCEL"])
         tap("STA_CANCEL")

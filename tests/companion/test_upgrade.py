@@ -141,6 +141,14 @@ def refusals():
         f = u.start_files()
         check("last rename refused: both versions whole",
               (f.get("geoultra64-0.9.3.crt"), f.get("geoultra64.crt.part")), (OLD_CRT, NEW_CRT))
+        u.ftp.deny = None
+        check("... the second try stopped", fails(u.upgrade(ui=Answers(stop_at="Copying")).run),
+              "Cancelled")
+        f = u.start_files()
+        check("... the old version and a .part still there",
+              (f.get("geoultra64-0.9.3.crt"), "geoultra64.crt.part" in f), (OLD_CRT, True))
+        check("... the third finishes", (fails(u.upgrade().run),
+                                         u.start_files().get("geoultra64.crt")), ("", NEW_CRT))
     with FakeUltimate(dict(USER_FILES)) as u:
         u.fs.folders.add(START)
         check("no GeoUltra in the folder", fails(u.upgrade().run), "CompanionError")

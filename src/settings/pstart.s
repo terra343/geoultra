@@ -157,9 +157,13 @@ ListPress:
 @end:   rts
 
 ; Place: the buttons right of "add" moved on when its text needs a wider
-; button (the records are fetched anew with the overlay: always from
-; their first places). Destroys A, X, Y, r0.
-Place:  lda #<(TX_BASE + T_STA_ADD)
+; button. Once per fetch of the overlay, which brings the records back to
+; their first places with `placed` = 0; the page may be drawn and clicked
+; many times in between. Destroys A, X, Y, r0.
+Place:  lda placed
+        bne @end
+        inc placed
+        lda #<(TX_BASE + T_STA_ADD)
         sta r0L
         lda #>(TX_BASE + T_STA_ADD)
         sta r0H
@@ -768,6 +772,7 @@ B_OPEN          = 4
 B_CANCEL        = 5
 B_PGUP          = 6
 B_PGDN          = 7
+placed:         .byte 0         ; (Place: the records are moved)
 BtnDefs:
         .word LIST_X
         .byte BTN_Y, ADD_W
