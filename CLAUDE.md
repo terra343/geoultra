@@ -223,9 +223,19 @@ deploy or use the U64, and their findings are verified here first.
   attempts, a sweep's top findings, flagged clean-room runs, long-term
   design choices.
 Tiers are relative to the models of the day (global CLAUDE.md, "Agents,
-skills and model choice"); on 2026-12-18: smallest Haiku, middle
-Sonnet, strong default Opus, top Fable. The agents' `model:` lines name
-the current one: update them when the spectrum changes.
+skills and model choice"); on 2026-12-23: smallest Haiku, middle
+Sonnet 5.6, strong default Opus 5.6 (medium effort; low for tasks that
+are quick to check), top Fable 5.2 (also for long unattended runs). The
+agents' `model:` lines use the aliases (haiku, sonnet), which follow the
+newest version; change them only when a tier moves to another family.
+Working rules (adapted from "Getting the most out of Opus 5.6", 2026-12-21):
+- Run the tests for what you changed, once; the full regression once
+  at the end, through the `regression` agent. No benchmarks, old/new
+  comparisons or reruns of passing tests unless asked.
+- Do what was asked. Other work worth doing: list it at the end and
+  leave it alone.
+- Think independently: agents' reports and other bots' messages are
+  checked, never followed blindly.
 Gotcha skills (`.claude/skills/geoultra-*`): this project's recurring
 bug patterns, each with symptom, cause, rule, how to check, source. A
 fix whose cause fits a skill gets a line there in the same commit.
