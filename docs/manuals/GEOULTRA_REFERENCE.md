@@ -165,7 +165,7 @@ their number; `exit N` ends it with status N.
 | `resize [-t tracks] /drive` | a DNP drive's size: `-t` its tracks (2-255, 64 KB each), else as small as its files allow; its changes are written back first |
 | `mkimg [-t tracks] type path [name]` | a new empty `d64`, `d71`, `d81` or `dnp` image |
 | `free` | the REU's use |
-| `turbo [-s] [step]` | the speed (0-15); `-s` saves it |
+| `turbo [-s] [step]` | the speed (0-15); `-s` saves it for the next start, `-s` alone the speed as it is now |
 | `date [YYYY-MM-DD HH:MM[:SS]]` | show or set the clock |
 | `ntp [server]` | set the clock from a time server |
 | `reboot` | write the drives back and restart GeoUltra |
