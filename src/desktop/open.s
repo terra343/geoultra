@@ -272,11 +272,10 @@ Launch: jsr Leave               ; (desktop.s: the panes kept, GEOS's colours;
         sta r0L
         jsr GetFile
 ; Back: the screen drawn again after GetFile came back (a desk accessory
-; ended, or the start failed), the menu bar too: Redraw clears it.
+; ended, or the start failed): Redraw, the menu bar too.
 Back:   jsr PalBack             ; (desktop.s: the theme's palette again)
         jsr ThemeBorder         ; (theme.s: and its border)
-        jsr Redraw
-        jmp ReDoMenu
+        jmp Redraw              ; (the menu bar too)
 
 ; RunE (ctxmenu.s MakePS): appName on drive E started with docShort of
 ; docDrive (FE_RUNDOC), as Launch for an application on E; resident,

@@ -6,6 +6,7 @@ the frame in a green border with a caption, a header with the idi8b logo
 (C64 colours), the name and version, and the repository URL.
 
 Usage: gen_collage.py OUT.png [--mask=N:x0,y0,x1,y1 ...] SHOT1 CAP1 SHOT2 CAP2 SHOT3 CAP3 SHOT4 CAP4
+  SHOT may also be a 384x272 frame of the VIC stream (shot.py)
   SHOT '-'   an empty tile ("screenshot to come")
   --mask     blurs a box of tile N's screenshot (0-3; coordinates in the
              1920x1080 capture), e.g. the network address in gufetch
@@ -32,6 +33,9 @@ def screen(path):
     for box in MASKS.get(path, []):     # network details blurred (strong enough
         part = im.crop(box)             # that the text cannot be read back)
         im.paste(part.filter(ImageFilter.GaussianBlur(9)), box[:2])
+    if im.size == (384, 272):           # a VIC stream frame (GeoUTools' shot.py)
+        im = im.crop((32, 35, 352, 235)).resize((TW * 2, TH * 2), Image.NEAREST)
+        return im.resize((TW, TH), Image.LANCZOS)
     # the C64's 320x200 screen inside the OBS frame (border cut off)
     return im.crop((362, 132, 1562, 932)).resize((TW, TH), Image.LANCZOS)
 

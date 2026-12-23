@@ -11,6 +11,11 @@ detail, the upgrade steps and the known problems. What is planned is in
   Printer) no longer leave an empty file "foreground buff" on the disk,
   and deleting one that is there already gives no error any more
   ([#80](https://github.com/xahmol/geoultra/issues/80)).
+- The desktop's menu bar is there at once: it was missing while a note
+  at the start waited for OK (after an upgrade, a safe start) and while a
+  slow folder was read.
+- Settings: "SETTINGS.INI is full." appears when a change does not fit; it
+  never did since Beta 1's Theme page.
 
 ## 0.9.4 Beta 5 (2026-12-23)
 

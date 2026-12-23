@@ -635,7 +635,7 @@ ThemesFull:
 ; NoRoom (choice.s): the INI text is full; the change is not made.
 NoRoom: lda #<RoomDlg
         ldx #>RoomDlg
-        ; (falls into Plain)
+        jmp Plain
 
 ; BarOn, BarOff (the Theme page's swatch rows, ptheme.s): a one-pixel
 ; frame round card row `row`'s 16 swatches drawn or taken away, just
