@@ -1,0 +1,67 @@
+# GeoUltra SDK: writing programs for GeoUltra (plan)
+
+Status: the user's wish of 2026-12-23, beside the full technical
+documentation: an SDK on the PC, with full support for AI and AI agents
+and a VS Code extension; programming on the U64 itself is nice to have
+and comes last. Nothing of it is built; the places on the roadmap below
+are a proposal.
+
+## What is there already
+
+- **The library for C:** geos-oscar64 (runtime and API for GEOS 64/128
+  with Oscar64, tested in VICE and on the U64). Its own repository, not
+  public yet: that comes first.
+- **Assembler:** the GeoUltra tools and drivers are built with ca65/ld65
+  and `tools/dev/geosapp.py`; the include files are `src/inc/`.
+- **Test bench:** `tools/dev/harness/` runs a program in VICE, clicks and
+  types, reads memory and takes a picture (`apprun.py`).
+- **References:** the GEOS guide and the API per routine
+  (`docs/reference/`), GeoUltra's own calls in ARCHITECTURE.md.
+- **PC tools:** CVT files, icons, fonts and disk images.
+
+What is missing: a stable, documented description of GeoUltra's own calls
+(FE_*, tasks, texts), a project to start from, a test bench that works
+outside this repository, and one command for all of it.
+
+## Parts
+
+1. **Documentation** (already on the roadmap: technical reference and
+   developer guide), with a list of the calls that stay as they are; the
+   others are marked internal. A program must be able to ask which
+   version of the calls it runs on, and still work on GEOS 2.0 when it
+   uses none of them.
+2. **SDK for the PC:** one command, `gusdk`: `new` (a project in C or
+   assembler, with menu, icon and texts by language), `build` (CVT and
+   disk image), `run` (VICE, or the U64 through the Companion's upload),
+   `test` (clicks, keys, the screen compared), `doc CALL`. Windows, macOS,
+   Linux; the compilers are fetched by the user, not packed in.
+3. **AI and agents:** the SDK's commands as an MCP server, sharing its
+   code with the Companion's (COMPANION.md); the calls as a file made for
+   reading by machine, from the same source as the reference; an
+   AGENTS.md and skills in every new project (known pitfalls, how to
+   build and test). An agent can then build, run in VICE, look at the
+   picture and correct, without a C64. On a real U64 only when the user
+   turns that on.
+4. **VS Code extension:** thin, over `gusdk`: build, run and test buttons,
+   errors in the editor, the calls' description at the pointer and when
+   typing, templates, the VICE picture beside the code. Debugging in the
+   source through VICE's monitor: later.
+5. **On the U64 (least priority):** gush has an editor and scripts
+   already; the next step would be a small assembler as a gush command. A
+   C compiler there is not planned.
+
+## Proposed place on the roadmap
+
+- 1.0: nothing extra, but no call documented as stable that is not.
+- 1.1: part 1, and geos-oscar64 public.
+- 1.2: parts 2 and 3 (the MCP server after the Companion's of 1.1).
+- 1.3: part 4.
+- Later, without a date: part 5.
+
+## To decide when it starts
+
+- One repository for the SDK, or part of this one.
+- The licence of the templates and of geos-oscar64, so that programs made
+  with them can have any licence.
+- Whether the test bench may use GEOS 2.0 as a comparison (the user's own
+  disk only, never packed in).
