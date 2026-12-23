@@ -61,6 +61,11 @@ Ubuntu, `sudo dnf install python3-tkinter` on Fedora.
 **As a program of its own**, without Python, for Windows, macOS and
 Linux: planned; there is no download yet.
 
+At the start a picture with the version is shown for a moment; a click
+or a key closes it at once. To start without it:
+
+    python3 tools/companion.py --no-splash
+
 The language is that of your PC, English or German; **Language** in the
 menu changes it. Corrections of the German texts are welcome as an issue
 on GitHub.
@@ -178,6 +183,10 @@ others.
 
 **GeoUltra does not start normally after the upgrade**: hold CTRL while
 it starts (the user manual, "Upgrading from an earlier version").
+
+**Help > Info about GeoUltra Companion** shows the version, the build and
+your system. **Copy** puts these lines on the clipboard, for a bug
+report; there are no names, folders or addresses of yours in them.
 
 Please report problems as an issue on GitHub
 (github.com/xahmol/geoultra/issues), with the text under **Messages**.

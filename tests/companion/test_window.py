@@ -14,7 +14,7 @@ import tempfile
 import time
 
 from fakes import (NEW_CRT, OLD_CRT, RUNS, START, FakeUltimate, check, finish, members, zipped)
-from companion import github, i18n, ultimate
+from companion import github, i18n, info, settings, ultimate
 
 try:
     import tkinter as tk
@@ -36,9 +36,9 @@ class TestApp(window.App):
     """The window with its boxes answered; what they said is kept."""
     __test__ = False
 
-    def __init__(self, ports):
+    def __init__(self, ports, splash=False):
         self.boxes, self.answer, self.password = [], True, "geheim"
-        super().__init__(ports)
+        super().__init__(ports, splash)
 
     def show_error(self, text):
         self.boxes.append(("error", text))
@@ -80,7 +80,7 @@ def cut_off(top):
     top.update()
     out = []
     for w in widgets(top):
-        if isinstance(w, (ttk.Label, ttk.Button, ttk.Checkbutton, ttk.Radiobutton)):
+        if isinstance(w, (tk.Label, ttk.Label, ttk.Button, ttk.Checkbutton, ttk.Radiobutton)):
             if (w.winfo_width() < w.winfo_reqwidth() or w.winfo_height() < w.winfo_reqheight()
                     or w.winfo_rootx() + w.winfo_width() > top.winfo_rootx() + top.winfo_width()
                     or w.winfo_rooty() + w.winfo_height() > top.winfo_rooty()
@@ -114,6 +114,18 @@ def session(language, folder):
         check(t + "empty window, nothing cut off", cut_off(app), [])
         check(t + "no upgrade without an Ultimate", app.start_button.instate(["disabled"]))
         shot(app, "companion-%s-empty" % language)
+
+        # Help > Info
+        app.about()
+        box = next(w for w in app.winfo_children() if isinstance(w, window.InfoBox))
+        check(t + "info, nothing cut off", cut_off(box), [])
+        check(t + "info: the logo", bool(box.picture))
+        box.copy_button.invoke()
+        check(t + "info: copied", app.clipboard_get(), info.text(box.tk_version))
+        check(t + "info: the copy has no Ultimate and no path",
+              [x for x in ("127.0.0.1", folder) if x in app.clipboard_get()], [])
+        shot(box, "companion-%s-info" % language)
+        box.destroy()
 
         # add an Ultimate, its start folder found
         app.list_buttons["add"].invoke()
@@ -209,10 +221,67 @@ def session(language, folder):
         app.leave()
 
 
+def splash(language, folder):
+    """The splash screen: its shortest time, a click, a fault in it."""
+    t = language + ": splash: "
+    os.environ["GEOULTRA_COMPANION_SETTINGS"] = os.path.join(folder, "splash.json")
+    kept = settings.Settings.load()
+    kept.language = language
+    kept.save()
+
+    def until_there(app, seconds=5):
+        end = time.monotonic() + seconds
+        while app.state() != "normal" and time.monotonic() < end:
+            app.update()
+            time.sleep(0.01)
+        app.update()
+        return time.monotonic()
+    before = time.monotonic()
+    app = TestApp(None, True)
+    check(t + "there, the window is not", (bool(app.splash), app.state()), (True, "withdrawn"))
+    check(t + "nothing cut off", cut_off(app.splash), [])
+    check(t + "the logo", bool(app.splash.picture))
+    middle = app.splash.winfo_rootx() + app.splash.winfo_width() / 2
+    check(t + "in the middle", abs(middle - app.winfo_screenwidth() / 2) <= 2)
+    shot(app.splash, "companion-%s-splash" % language)
+    took = until_there(app) - before
+    check(t + "1.5 seconds", 1.5 <= took < 4)
+    check(t + "gone, the window is there", (app.splash, app.state(),
+          [w for w in app.winfo_children() if isinstance(w, window.Splash)]), (None, "normal", []))
+    app.leave()
+
+    for event in ("<Button-1>", "<Key-space>"):
+        before = time.monotonic()
+        app = TestApp(None, True)
+        app.splash.focus_force()
+        app.update()
+        app.splash.event_generate(event)
+        check(t + "gone at once on " + event, until_there(app) - before < 1.4)
+        time.sleep(0.1)
+        app.update()
+        check(t + event + ": no fault", app.boxes, [])
+        app.leave()
+
+    real = window.logo
+    for title, fault in (("no picture", lambda *a: None), ("a fault", lambda *a: 1 / 0)):
+        window.logo = fault
+        try:
+            app = TestApp(None, True)
+            until_there(app)
+            check(t + title + ": the window opens", (app.state(), app.boxes), ("normal", []))
+            app.leave()
+        finally:
+            window.logo = real
+    app = TestApp(None)
+    check(t + "--no-splash", (app.splash, app.state()), (None, "normal"))
+    app.leave()
+
+
 if __name__ == "__main__":
     if SHOTS:
         os.makedirs(SHOTS, exist_ok=True)
     with tempfile.TemporaryDirectory() as temp:
         for code in i18n.LANGUAGES:
             session(code, temp)
+            splash(code, temp)
     finish()

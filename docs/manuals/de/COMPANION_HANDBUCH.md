@@ -67,6 +67,11 @@ Ubuntu, `sudo dnf install python3-tkinter` auf Fedora.
 **Als eigenständiges Programm**, ohne Python, für Windows, macOS und Linux:
 geplant; einen Download gibt es noch nicht.
 
+Beim Start erscheint kurz ein Bild mit der Version; ein Klick oder eine
+Taste schließt es sofort. Start ohne dieses Bild:
+
+    python3 tools/companion.py --no-splash
+
 Die Sprache ist die des PCs, Englisch oder Deutsch; **Sprache** im Menü
 ändert sie. Korrekturen der deutschen Texte sind als Issue auf GitHub
 willkommen.
@@ -190,6 +195,11 @@ Geräten ab; in anderen **Hinzufügen...** benutzen.
 
 **GeoUltra startet nach der Aktualisierung nicht normal**: beim Start CTRL
 gedrückt halten (Benutzerhandbuch, „Aktualisieren einer früheren Version“).
+
+**Hilfe > Info über GeoUltra Companion** zeigt die Version, den Build und
+das System des PCs. **Kopieren** legt diese Zeilen für einen Fehlerbericht
+in die Zwischenablage; Namen, Ordner oder Adressen des Benutzers stehen
+nicht darin.
 
 Probleme bitte als Issue auf GitHub melden
 (github.com/xahmol/geoultra/issues), mit dem Text unter **Meldungen**.

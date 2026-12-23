@@ -1,27 +1,33 @@
 """The Companion's other parts without a window: release archives (wrong,
 damaged and hostile ones), the releases on GitHub (a fake list, the
-HTTPS rules), the search of the network (fakes only), settings, texts.
+HTTPS rules), the search of the network (fakes only), settings, the build
+information, texts.
 
 Usage: tests/companion/test_parts.py   (or make test-companion)
 """
 import ast
+import getpass
 import hashlib
 import http.server
 import io
 import json
 import os
+import platform
 import re
 import shutil
 import ssl
 import stat
 import subprocess
+import sys
 import tempfile
 import threading
 import urllib.request
 import zipfile
+from pathlib import Path
+from unittest import mock
 
 from fakes import (NEW_CRT, ROOT, RUNS, FakeUltimate, check, crt, finish, members, release, zipped)
-from companion import archive, errors, github, i18n, settings, ultimate
+from companion import VERSION, archive, errors, github, i18n, info, settings, ultimate
 
 
 def error(work, *args, **options):
@@ -263,6 +269,70 @@ def settings_file():
         del os.environ["GEOULTRA_COMPANION_SETTINGS"]
 
 
+def build_information():
+    """A standalone build's file, git, neither; and nothing personal in the
+    lines for a bug report."""
+    def built(frozen, folder):
+        info._build.cache_clear()
+        with mock.patch.object(sys, "frozen", frozen, create=True), \
+                mock.patch.object(info, "root", lambda: folder):
+            return info.build()
+    i18n.use("en")
+    with tempfile.TemporaryDirectory() as folder:
+        # standalone: from the file
+        os.makedirs(os.path.join(folder, "tools", "companion"))
+        path = os.path.join(folder, "tools", "companion", info.BUILD_FILE)
+        check("build: standalone without the file", built(True, folder), "unknown")
+        for title, text, want in (
+                ("standalone", '{"date": "2026-12-24", "commit": "%s", "version": "0.1"}'
+                 % ("ab12" * 10), "2026-12-24, commit ab12ab12ab12"),
+                ("a damaged file", '{"date": ', "unknown"),
+                ("no date in the file", '{"commit": "ab12ab12"}', "unknown"),
+                ("another text in the file", '{"date": "/home/x", "commit": "x"}', "unknown"),
+                ("a list in the file", "[]", "unknown")):
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(text)
+            check("build: " + title, built(True, folder), want)
+        # from source, no checkout: git is not asked, the file does not count
+        check("build: from source, no checkout", built(False, folder), "from source")
+
+        # from source with git, and with a git that fails or hangs
+        if shutil.which("git"):
+            for args in (["init", "-q"], ["-c", "user.name=T", "-c", "user.email=t@example.org",
+                                          "-c", "commit.gpgsign=false", "commit", "-q",
+                                          "--allow-empty", "-m", "x",
+                                          "--date=2026-01-02T12:00:00+0000"]):
+                subprocess.run(["git", *args], cwd=folder, check=True, env={
+                    **os.environ, "GIT_COMMITTER_DATE": "2026-01-02T12:00:00+0000"})
+            head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=folder, check=True,
+                                  stdout=subprocess.PIPE, text=True).stdout.strip()
+            check("build: from source with git", built(False, folder),
+                  "from source, commit %s of 2026-01-02" % head[:12])
+        else:
+            os.mkdir(os.path.join(folder, ".git"))
+        check("build: no git on the PC", info.from_git(folder, os.path.join(folder, "none")), None)
+        for title, fault in (("hangs", subprocess.TimeoutExpired("git", 2)),
+                             ("fails", subprocess.CalledProcessError(128, "git"))):
+            with mock.patch.object(info.subprocess, "run", side_effect=fault) as run:
+                check("build: git " + title, info.from_git(folder, "git"), None)
+                check("build: git %s: has a time limit" % title,
+                      run.call_args.kwargs["timeout"] <= 5)
+    info._build.cache_clear()
+
+    lines = info.lines("8.6.14")
+    check("info: the lines", [what for what, _value in lines],
+          ["Version", "Build", "Python", "Tk", "Operating system", "Copyright", "Licence",
+           "Written with", "Project"])
+    # (the author's name and the project's address are meant to be there)
+    own = "\n".join(value for what, value in lines if what not in ("Copyright", "Project"))
+    for title, private in (("user name", getpass.getuser()), ("home folder", str(Path.home())),
+                           ("PC name", platform.node()), ("program folder", str(ROOT))):
+        check("info: no " + title, bool(private) and private.lower() in own.lower(), False)
+    check("info: no address", re.findall(r"\d+\.\d+\.\d+\.\d+", own), [])
+    check("info: as text", info.text("8.6.14").splitlines()[:2],
+          ["GeoUltra Companion", "Version: " + VERSION])
+
+
 def source_texts():
     """{text: plural or None} of every _() and ngettext() in the source."""
     out = {}
@@ -313,6 +383,6 @@ def texts():
 
 
 if __name__ == "__main__":
-    for part in (archives, releases, network, settings_file, texts):
+    for part in (archives, releases, network, settings_file, build_information, texts):
         part()
     finish()

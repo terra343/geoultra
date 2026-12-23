@@ -2,6 +2,7 @@
 
     errors.py    the errors, their texts meant for the user
     i18n.py      the texts in the chosen language (lang/companion-*.po)
+    info.py      version and build, the lines of Help > Info
     settings.py  the settings file in the user's home folder
     ultimate.py  one Ultimate: its REST interface, its FTP server, the search
     archive.py   a release archive, treated as untrusted

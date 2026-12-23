@@ -19,12 +19,15 @@ _texts = {}                             # msgid -> [msgstr, plural forms ...]
 _plural = _gettext.c2py("n != 1")
 
 
+def root():
+    """The repository, or the same folders in the standalone program."""
+    return getattr(sys, "_MEIPASS", None) or os.path.dirname(
+        os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+
 def folder():
-    """The lang folder: in the repository, or in the standalone program."""
-    base = getattr(sys, "_MEIPASS", None)
-    if base is None:
-        base = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    return os.path.join(base, "lang")
+    """The folder with the PO files."""
+    return os.path.join(root(), "lang")
 
 
 def read_po(path):

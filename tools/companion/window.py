@@ -12,17 +12,20 @@ import os
 import queue
 import sys
 import threading
+import time
 import tkinter as tk
 import tkinter.font
 import webbrowser
 from tkinter import filedialog, messagebox, simpledialog, ttk
 
-from . import VERSION, archive, github, i18n, settings, ultimate, upgrade
+from . import VERSION, archive, github, i18n, info, settings, ultimate, upgrade
 from .errors import Cancelled, CompanionError, NeedPassword
 from .i18n import _, ngettext
 
 PAD = 8
 ISSUES = "https://github.com/xahmol/geoultra/issues"
+DARK, LIGHT, DIM = "#101010", "#ebebeb", "#a0a0a0"      # behind the logo, texts on it
+SPLASH_MS = 1500                        # the splash screen's shortest time
 
 
 class Job(threading.Thread, upgrade.Ui):
@@ -67,8 +70,49 @@ def wrapping(parent, **options):
     return label
 
 
+def logo(master, times):
+    """The idi8b logo in the C64's colours, TIMES as large (PhotoImage.zoom
+    repeats the pixels, no colour is added); None when it cannot be read."""
+    try:
+        return tk.PhotoImage(master=master, file=os.path.join(
+            i18n.root(), "tools", "dev", "splash", "idi8b-logo.png")).zoom(times)
+    except tk.TclError:
+        return None
+
+
+class Splash(tk.Toplevel):
+    """The picture at the start; the App decides when it goes. SKIP is
+    called on a click or a key."""
+
+    def __init__(self, app, skip):
+        super().__init__(app, background=DARK, padx=40, pady=28, highlightthickness=1,
+                         highlightbackground=DIM)
+        self.withdraw()                 # (until it has its place)
+        self.overrideredirect(True)
+        self.picture = logo(self, 2)
+        if self.picture:
+            tk.Label(self, image=self.picture, background=DARK).pack(pady=(0, 20))
+        for text, size, colour in (
+                ("GeoUltra Companion", 18, LIGHT),
+                (_("Version {version}").format(version=VERSION), 11, LIGHT),
+                (info.build(), 9, DIM)):
+            font = tk.font.nametofont("TkDefaultFont").copy()
+            font.configure(size=size)
+            label = tk.Label(self, text=text, font=font, background=DARK, foreground=colour)
+            label.font = font           # (kept: a font goes with its last reference)
+            label.pack()
+        self.update_idletasks()
+        self.geometry("+%d+%d" % ((self.winfo_screenwidth() - self.winfo_reqwidth()) // 2,
+                                  (self.winfo_screenheight() - self.winfo_reqheight()) // 2))
+        self.bind("<Button>", skip)     # (also of its labels: they pass events up)
+        self.bind("<Key>", skip)
+        self.deiconify()
+        self.lift()
+        self.focus_force()
+
+
 class App(tk.Tk):
-    def __init__(self, ports=None):
+    def __init__(self, ports=None, splash=False):
         super().__init__(className="geoultra-companion")
         self.ports = ports              # (the tests' servers; None: the Ultimate's)
         self.settings = settings.Settings.load()
@@ -85,7 +129,47 @@ class App(tk.Tk):
         self.samples = tk.BooleanVar(self, False)
         self.pc_copy = tk.BooleanVar(self, False)
         self.protocol("WM_DELETE_WINDOW", self.leave)
+        self.splash, self.timer, self.begun, self.skipped = None, None, False, False
+        shown = time.monotonic()
+        if splash:
+            self.show_splash()
         self.build()
+        if self.splash and not self.skipped:
+            gone = int(1000 * (time.monotonic() - shown))
+            self.timer = self.after(max(SPLASH_MS - gone, 0), self.begin)
+        else:
+            self.begin()
+
+    # --- the start ---------------------------------------------------------
+
+    def show_splash(self):
+        """The splash screen instead of the window, until begin(). Whatever
+        goes wrong with it, the Companion starts without."""
+        def skip(_event):
+            self.skipped = True
+            if hasattr(self, "log"):    # (the window is built)
+                self.begin()
+        try:
+            self.withdraw()
+            self.splash = Splash(self, skip)
+            self.update()               # (on the screen before the window is built)
+        except Exception:
+            self.skipped = True
+
+    def begin(self):
+        """The splash screen away, the window there; once."""
+        if self.begun:
+            return
+        self.begun = True
+        if self.timer:
+            self.after_cancel(self.timer)
+        splash, self.splash = self.splash, None
+        try:
+            if splash:
+                splash.destroy()
+        except tk.TclError:
+            pass
+        self.deiconify()
         if self.settings.damaged:
             self.after_idle(lambda: self.show_error(
                 _("The settings file could not be read. It was renamed to {file}; the Companion "
@@ -96,7 +180,8 @@ class App(tk.Tk):
     def build(self):
         """Everything in the window, in the language in use."""
         for child in self.winfo_children():
-            child.destroy()
+            if child is not self.splash:
+                child.destroy()
         self.title("GeoUltra Companion")
         self.build_menu()
         top = ttk.Frame(self, padding=PAD)
@@ -124,7 +209,7 @@ class App(tk.Tk):
         about = tk.Menu(bar, tearoff=False)
         about.add_command(label=_("Releases on GitHub"),
                           command=lambda: webbrowser.open(github.PAGE))
-        about.add_command(label=_("About GeoUltra Companion"), command=self.about)
+        about.add_command(label=_("Info about GeoUltra Companion"), command=self.about)
         bar.add_cascade(label=_("Language"), menu=languages)
         bar.add_cascade(label=_("Help"), menu=about)
         self.bar = bar
@@ -402,12 +487,7 @@ class App(tk.Tk):
         self.build()
 
     def about(self):
-        self.show_info(_("GeoUltra Companion {version}\n\nThe PC program for GeoUltra, a "
-                         "GEOS-compatible system for the C64 with an Ultimate. By Xander Mol, "
-                         "written with AI (Claude by Anthropic). Licence: GPL-3.0.\n\n"
-                         "Python {python}, Tk {tk}").format(
-                             version=VERSION, python=sys.version.split()[0],
-                             tk=self.tk.call("info", "patchlevel")))
+        InfoBox(self)
 
     # --- the list of Ultimates ---------------------------------------------
 
@@ -630,6 +710,47 @@ class Box(tk.Toplevel):
         return bool(self.winfo_exists())
 
 
+class InfoBox(Box):
+    """Help > Info: what this program is, to copy for a bug report."""
+
+    def __init__(self, app):
+        super().__init__(app, _("Info about GeoUltra Companion"))
+        self.tk_version = self.tk.call("info", "patchlevel")
+        body = self.body
+        body.columnconfigure(1, weight=1)
+        top = tk.Frame(body, background=DARK, padx=24, pady=16)
+        top.grid(row=0, columnspan=2, sticky="ew", pady=(0, PAD))
+        self.picture = logo(self, 1)
+        if self.picture:
+            tk.Label(top, image=self.picture, background=DARK).pack()
+        tk.Label(top, text="GeoUltra Companion", background=DARK, foreground=LIGHT,
+                 pady=6).pack()
+        for row, (what, value) in enumerate(info.lines(self.tk_version), 1):
+            ttk.Label(body, text=what).grid(row=row, column=0, sticky="nw", padx=(0, 2 * PAD),
+                                            pady=2)
+            label = ttk.Label(body, text=value)
+            label.grid(row=row, column=1, sticky="w", pady=2)
+            if value == info.PROJECT:
+                label.configure(foreground="#0b57a4", cursor="hand2")
+                label.bind("<Button-1>", lambda e: webbrowser.open(info.PROJECT))
+        buttons = ttk.Frame(body)
+        buttons.grid(row=20, columnspan=2, sticky="e", pady=(PAD, 0))
+        self.copied = ttk.Label(buttons, text="")
+        self.copied.pack(side="left", padx=(0, PAD))
+        self.copy_button = ttk.Button(buttons, text=_("Copy"), command=self.copy)
+        self.copy_button.pack(side="left", padx=(0, PAD))
+        close = ttk.Button(buttons, text=_("Close"), command=self.destroy)
+        close.pack(side="left")
+        self.protocol("WM_DELETE_WINDOW", self.destroy)     # (a job of the window goes on)
+        self.bind("<Escape>", lambda e: self.destroy())
+        self.ready(close)
+
+    def copy(self):
+        self.clipboard_clear()
+        self.clipboard_append(info.text(self.tk_version))
+        self.copied["text"] = _("Copied")
+
+
 class UltimateBox(Box):
     """Name, address, start folder and computer of one Ultimate."""
 
@@ -785,8 +906,8 @@ class SearchBox(Box):
                 return
             self.found = found
             self.list.delete(0, "end")
-            for host, info in found:
-                self.list.insert("end", "%s   %s   %s" % (host, info.model, info.hostname))
+            for host, about in found:
+                self.list.insert("end", "%s   %s   %s" % (host, about.model, about.hostname))
             self.note["text"] = (ngettext("{n} Ultimate found.", "{n} Ultimates found.",
                                           len(found)).format(n=len(found)) if found else
                                  _("No Ultimate found. Is it switched on and connected to the same "
@@ -826,15 +947,19 @@ def self_test():
         app.update()
         if app.start_button["text"] == "Upgrade...":
             sys.exit("the German texts are missing")
+        if not logo(app, 1):
+            sys.exit("the logo is missing")
+        if info.build() == _("unknown"):
+            sys.exit("the build information is missing")
         app.destroy()
     github.newest(True)                 # (raises when the certificates are missing)
 
 
-def main():
+def main(splash=True):
     if sys.platform == "win32":
         try:                            # sharp text on screens with scaling
             import ctypes
             ctypes.windll.shcore.SetProcessDpiAwareness(1)
         except (AttributeError, OSError):
             pass
-    App().mainloop()
+    App(splash=splash).mainloop()

@@ -3,8 +3,9 @@
 #
 # NOT RUN YET: written 2026-12-23 without a way to try it here. Checked
 # locally only: the PyInstaller call on Linux (Python 3.12, PyInstaller
-# 6.22.3) and its --self-test. The Windows, macOS and AppImage parts are
-# untested until the first run by hand.
+# 6.22.3) and its --self-test, with the logo and build information. The
+# Windows, macOS and AppImage parts are untested until the first run by
+# hand.
 #
 # Runs only by hand (Actions > Companion > Run workflow) and publishes
 # nothing: the programs are kept with the run for a few days, to try them;
@@ -25,6 +26,8 @@ env:
   OPTIONS: >-
     --noconfirm --clean --windowed --paths tools
     --add-data lang/companion-de.po:lang
+    --add-data tools/dev/splash/idi8b-logo.png:tools/dev/splash
+    --add-data tools/companion/buildinfo.json:tools/companion
     --hidden-import certifi --collect-data certifi
 
 jobs:
@@ -41,6 +44,7 @@ jobs:
       - run: python -m pip install "$PYINSTALLER" "$CERTIFI"
       - run: python tests/companion/test_parts.py && python tests/companion/test_upgrade.py
       - run: python tests/companion/test_window.py
+      - run: python tools/dev/companionbuild.py
       - run: python -m PyInstaller $OPTIONS --onefile --name GeoUltra-Companion tools/companion.py
       - name: The program starts
         shell: pwsh                     # (a windowed program: wait for it, then its exit code)
@@ -63,6 +67,7 @@ jobs:
       - run: python -m pip install "$PYINSTALLER" "$CERTIFI"
       - run: python tests/companion/test_parts.py && python tests/companion/test_upgrade.py
       - run: python tests/companion/test_window.py
+      - run: python tools/dev/companionbuild.py
       # Not signed (docs/design/COMPANION.md): the manual explains the first start
       - run: python -m PyInstaller $OPTIONS --onedir --name "GeoUltra Companion" tools/companion.py
       - run: '"dist/GeoUltra Companion.app/Contents/MacOS/GeoUltra Companion" --self-test'
@@ -84,6 +89,7 @@ jobs:
       - run: python -m pip install "$PYINSTALLER" "$CERTIFI"
       - run: python tests/companion/test_parts.py && python tests/companion/test_upgrade.py
       - run: xvfb-run -a python tests/companion/test_window.py
+      - run: python tools/dev/companionbuild.py
       - run: python -m PyInstaller $OPTIONS --onedir --name geoultra-companion tools/companion.py
       - name: AppImage
         env:

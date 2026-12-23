@@ -263,8 +263,71 @@ msgid "Releases on GitHub"
 msgstr "Releases auf GitHub"
 
 #: tools/companion/window.py
-msgid "About GeoUltra Companion"
-msgstr "Über GeoUltra Companion"
+msgid "Info about GeoUltra Companion"
+msgstr "Info über GeoUltra Companion"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "Version {version}"
+msgstr "Version {version}"
+
+#: tools/companion/window.py
+msgid "Copy"
+msgstr "Kopieren"
+
+#: tools/companion/window.py
+msgid "Copied"
+msgstr "Kopiert"
+
+#: tools/companion/info.py
+#, python-brace-format
+msgid "{date}, commit {commit}"
+msgstr "{date}, Commit {commit}"
+
+#: tools/companion/info.py
+#, python-brace-format
+msgid "from source, commit {commit} of {date}"
+msgstr "aus dem Quelltext, Commit {commit} vom {date}"
+
+#: tools/companion/info.py
+msgid "from source"
+msgstr "aus dem Quelltext"
+
+#: tools/companion/info.py
+msgid "Version"
+msgstr "Version"
+
+#: tools/companion/info.py
+msgid "Build"
+msgstr "Build"
+
+#: tools/companion/info.py
+msgid "Operating system"
+msgstr "Betriebssystem"
+
+#: tools/companion/info.py
+msgid "Copyright"
+msgstr "Copyright"
+
+#: tools/companion/info.py
+msgid "Licence"
+msgstr "Lizenz"
+
+#: tools/companion/info.py
+msgid "GNU General Public License, version 3"
+msgstr "GNU General Public License, Version 3"
+
+#: tools/companion/info.py
+msgid "Written with"
+msgstr "Geschrieben mit"
+
+#: tools/companion/info.py
+msgid "AI (Claude by Anthropic)"
+msgstr "KI (Claude von Anthropic)"
+
+#: tools/companion/info.py
+msgid "Project"
+msgstr "Projekt"
 
 #: tools/companion/window.py
 msgid "Language"
@@ -424,11 +487,6 @@ msgstr "Version {version}"
 #, python-brace-format
 msgid "The Ultimate at {address} has a network password. It is kept until the Companion ends and never saved. The Ultimate's connections are not encrypted: the password goes over the local network as plain text."
 msgstr "Der Ultimate unter {address} hat ein Netzwerkpasswort. Es wird nur bis zum Ende des Companion behalten und nie gespeichert. Die Verbindungen des Ultimate sind nicht verschlüsselt: Das Passwort geht im Klartext über das lokale Netzwerk."
-
-#: tools/companion/window.py
-#, python-brace-format
-msgid "GeoUltra Companion {version}\n\nThe PC program for GeoUltra, a GEOS-compatible system for the C64 with an Ultimate. By Xander Mol, written with AI (Claude by Anthropic). Licence: GPL-3.0.\n\nPython {python}, Tk {tk}"
-msgstr "GeoUltra Companion {version}\n\nDas PC-Programm zu GeoUltra, einem GEOS-kompatiblen System für den C64 mit einem Ultimate. Von Xander Mol, geschrieben mit KI (Claude von Anthropic). Lizenz: GPL-3.0.\n\nPython {python}, Tk {tk}"
 
 #: tools/companion/window.py
 #, python-brace-format

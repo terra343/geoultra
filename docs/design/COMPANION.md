@@ -189,10 +189,22 @@ off by default and with a pairing code.
 - **Standalone programs:** `.github/workflows/companion.yml`, by hand
   only, publishes nothing; not run yet. The PyInstaller step was tried on
   Linux. They need certifi for GitHub's certificates.
+- **Splash screen** (`Splash` in `window.py`): at least 1.5 seconds, gone
+  on a click or a key; any fault in it is ignored and the window opens.
+  `--no-splash` leaves it out. The logo is
+  `tools/dev/splash/idi8b-logo.png`, only ever enlarged by whole factors.
+- **Build information** (`info.py`): a standalone program has
+  `buildinfo.json` (date, commit, version), written by
+  `tools/dev/companionbuild.py` before PyInstaller and not in git; from
+  source git is asked (two seconds at most, only when there is a
+  `.git`), otherwise "from source". Help > Info shows it, with a copy for
+  bug reports that has nothing personal in it.
 - **Tests:** `make test-companion` (fakes on localhost).
 
 Open:
 - A test with a real Ultimate, and on Windows and macOS.
+- The splash screen on macOS and Windows, and with a window manager.
+- LICENSE beside the standalone programs, once they are published.
 - A window icon; the AppImage has a plain square for now.
 - The C128 cartridge (type 1 subtype 2) is recognised in an archive and
   refused; the list already has the machine of each Ultimate.

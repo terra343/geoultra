@@ -8,6 +8,9 @@ build/
 # Local deployment config
 .env
 
+# The Companion's build information (tools/dev/companionbuild.py)
+tools/companion/buildinfo.json
+
 # Python
 __pycache__/
 
