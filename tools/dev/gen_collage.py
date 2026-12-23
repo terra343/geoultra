@@ -11,6 +11,7 @@ Usage: gen_collage.py OUT.png [--mask=N:x0,y0,x1,y1 ...] SHOT1 CAP1 SHOT2 CAP2 S
   --mask     blurs a box of tile N's screenshot (0-3; coordinates in the
              1920x1080 capture), e.g. the network address in gufetch
 VERSION in the environment sets the header's version (default below).
+TAGLINE the line under it.
 Made for 0.9.2 Beta 3 (2026-12-12).
 """
 import os
@@ -58,7 +59,7 @@ def main():
     x0 = M + logo.width + 40
     d.text((x0, 22), "GeoUltra", font=ft, fill=CYAN)
     d.text((x0 + d.textlength("GeoUltra ", font=ft), 40), os.environ.get("VERSION", "0.9.4 Beta 5"), font=fv, fill=YELLOW)
-    d.text((x0, 98), "GEOS for the Commodore 64 with an Ultimate", font=fc, fill=WHITE)
+    d.text((x0, 98), os.environ.get("TAGLINE", "GEOS for the Commodore 64 with an Ultimate"), font=fc, fill=WHITE)
     for i in range(4):
         shot, cap = args[2 * i], args[2 * i + 1]
         x = M + (i % 2) * (TW + GAP)
