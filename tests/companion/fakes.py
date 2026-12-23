@@ -103,11 +103,15 @@ USER_FILES = {
 }
 
 
+MODIFY = "20261223120000"
+
+
 class Fs:
     """Files by path; folders are the paths' heads and those in .folders."""
 
     def __init__(self, files):
         self.files, self.folders = dict(files), {"/USB0", "/SD"}
+        self.modify = {}                # path: its time; else MODIFY
 
     def all_folders(self):
         out = set(self.folders) | {"/"}
@@ -131,6 +135,9 @@ class Fs:
         out += [("dir", 0, p[len(head):]) for p in self.all_folders()
                 if p != "/" and p.startswith(head) and "/" not in p[len(head):]]
         return [e for e in out if not e[2].startswith(".")]     # (hidden: not listed)
+
+    def time(self, folder, name):
+        return self.modify.get(folder.rstrip("/") + "/" + name, MODIFY)
 
 
 class Cut(Exception):
@@ -220,8 +227,9 @@ class _Session(socketserver.StreamRequestHandler):
     def do_mlsd(self, _arg):
         with self.data() as con:
             for kind, size, name in self.server.fs.entries(self.cwd):
-                con.sendall(("type=%s;size=%d;modify=20261223120000; %s\r\n"
-                             % (kind, size, name)).encode("latin-1"))
+                con.sendall(("type=%s;size=%d;modify=%s; %s\r\n"
+                             % (kind, size, self.server.fs.time(self.cwd, name), name))
+                            .encode("latin-1"))
         return "226 Closing data connection."
 
     def do_retr(self, arg):
@@ -233,7 +241,15 @@ class _Session(socketserver.StreamRequestHandler):
             if self.silent:
                 con.sendall(data[:len(data) // 2])
                 raise Cut
+            s = self.server
+            if s.half and re.search(s.half, path):
+                if s.breaks:
+                    con.sendall(data[:len(data) // 2])
+                    raise Cut
+                data = data[:len(data) // 2]
             con.sendall(data)
+        if s.after_retr:
+            s.after_retr(path)
         return "226 Closing data connection."
 
     def do_stor(self, arg):
@@ -330,6 +346,8 @@ class FakeUltimate:
         self.ftp = _Ftp(("127.0.0.1", 0), _Session)
         self.ftp.fs, self.ftp.password = self.fs, password
         self.ftp.lose = self.ftp.deny = None
+        self.ftp.half = self.ftp.after_retr = None     # downloads that go wrong
+        self.ftp.breaks = False
         self.ftp.passive = socket.create_server(("127.0.0.1", 0))
         self.repair()
         self.web = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _Web)

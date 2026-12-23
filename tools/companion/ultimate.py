@@ -151,6 +151,7 @@ class Entry:
     name: str
     is_folder: bool
     size: int
+    modify: str = ""                    # the file's time, as listed (YYYYMMDDHHMMSS)
 
 
 class Stick:
@@ -158,6 +159,7 @@ class Stick:
 
     read and listing take absolute folders; write, rename, delete and
     make_folder take paths below the start folder, only the names in _OWN.
+    Outside those there is only delete_print (prints.py).
     """
 
     def __init__(self, host, folder="/", port=FTP_PORT, password="", timeout=20):
@@ -224,7 +226,8 @@ class Stick:
                     continue
                 size = facts.get("size", "0")
                 out[name.lower()] = Entry(name, facts.get("type", "").endswith("dir"),
-                                          int(size) if size.isdigit() else 0)
+                                          int(size) if size.isdigit() else 0,
+                                          printable(facts.get("modify", "")))
         return out
 
     def is_folder(self, folder):
@@ -290,6 +293,16 @@ class Stick:
 
     def delete(self, path):
         folder, name = self._own(path)
+        with self._errors(name):
+            self.ftp.cwd(folder)
+            self.ftp.delete(name)
+
+    def delete_print(self, folder, name):
+        """A print the user picked, in GeoUltra's print folder: nothing else
+        outside the Companion's own files can be deleted."""
+        if not (re.fullmatch(r"(/[^/]+)*/GEOULTRA/print", folder, re.IGNORECASE)
+                and re.fullmatch(r"[^/\\\x00-\x1f]+\.(pdf|ps)", name, re.IGNORECASE)):
+            raise AssertionError("not a print: %r %r" % (folder, name))
         with self._errors(name):
             self.ftp.cwd(folder)
             self.ftp.delete(name)

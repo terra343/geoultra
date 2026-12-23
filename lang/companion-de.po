@@ -670,3 +670,206 @@ msgstr "Abgebrochen. Gefundene Ordner mit geoultra64.crt: {n}"
 #, python-brace-format
 msgid "Last started version: {version}, as noted in {folder}."
 msgstr "Zuletzt gestartete Version: {version}, wie in {folder} vermerkt."
+
+#: tools/companion/prints.py
+msgid "There is no GEOULTRA folder on this Ultimate yet."
+msgstr "Auf diesem Ultimate gibt es noch keinen Ordner GEOULTRA."
+
+#: tools/companion/prints.py
+#, python-brace-format
+msgid "There are too many files named {name} in {folder}."
+msgstr "Es gibt zu viele Dateien mit dem Namen {name} in {folder}."
+
+#: tools/companion/prints.py
+#, python-brace-format
+msgid "{name} is not a print."
+msgstr "{name} ist kein Ausdruck."
+
+#: tools/companion/prints.py
+msgid "This file is not in the print folder of this Ultimate."
+msgstr "Diese Datei liegt nicht im Druckordner dieses Ultimate."
+
+#: tools/companion/prints.py
+#, python-brace-format
+msgid "The copy of {name} is no longer on this PC. Fetch brings it again, as long as it is on the Ultimate."
+msgstr "Die Kopie von {name} ist nicht mehr auf diesem PC. „Holen“ bringt sie zurück, solange sie auf dem Ultimate liegt."
+
+#: tools/companion/prints.py
+#, python-brace-format
+msgid "{name} is not what its name says; the Companion does not open it."
+msgstr "{name} ist nicht, was der Name sagt; der Companion öffnet die Datei nicht."
+
+#: tools/companion/prints.py
+#, python-brace-format
+msgid "{program} could not be run: {reason}"
+msgstr "{program} konnte nicht ausgeführt werden: {reason}"
+
+#: tools/companion/prints.py
+#, python-brace-format
+msgid "{name}: the end of the file was not recognised; it may not be whole."
+msgstr "{name}: Das Ende der Datei wurde nicht erkannt; sie ist vielleicht unvollständig."
+
+#: tools/companion/prints.py
+#, python-brace-format
+msgid "{name}: the PDF has {used} in place of {asked}; lines and words are where they were, the letters look different."
+msgstr "{name}: Im PDF steht {used} anstelle von {asked}; Zeilen und Wörter bleiben an ihrem Platz, die Buchstaben sehen anders aus."
+
+#: tools/companion/prints.py
+#, python-brace-format
+msgid "Windows could not do that with {name}: {reason}"
+msgstr "Windows konnte das mit {name} nicht ausführen: {reason}"
+
+#: tools/companion/prints.py
+#, python-brace-format
+msgid "The list of prints could not be saved: {reason}"
+msgstr "Die Liste der Ausdrucke konnte nicht gespeichert werden: {reason}"
+
+#: tools/companion/prints.py
+#, python-brace-format
+msgid "{name}: the PDF could not be made ({error})."
+msgstr "{name}: Das PDF konnte nicht erzeugt werden ({error})."
+
+#: tools/companion/prints.py
+#, python-brace-format
+msgid "{name} has changed on the Ultimate since it was fetched. Fetch it first."
+msgstr "{name} wurde auf dem Ultimate seit dem Holen geändert. Bitte zuerst erneut holen."
+
+#: tools/companion/prints.py
+#, python-brace-format
+msgid "{name} is too large to fetch."
+msgstr "{name} ist zu groß zum Holen."
+
+#: tools/companion/prints.py
+#, python-brace-format
+msgid "{name} could not be saved on this PC: {reason}"
+msgstr "{name} konnte auf diesem PC nicht gespeichert werden: {reason}"
+
+#: tools/companion/psread.py
+msgid "This is not GeoUltra's own PostScript (another program wrote it). No PDF was made."
+msgstr "Das ist nicht GeoUltras eigenes PostScript (ein anderes Programm hat es geschrieben). Es wurde kein PDF erzeugt."
+
+#: tools/companion/psread.py
+msgid "This PostScript was written by another version of GeoUltra than the Companion knows. No PDF was made."
+msgstr "Dieses PostScript stammt von einer Version von GeoUltra, die der Companion nicht kennt. Es wurde kein PDF erzeugt."
+
+#: tools/companion/psread.py
+#, python-brace-format
+msgid "This is not GeoUltra's own PostScript, or the file is damaged ({detail}). No PDF was made."
+msgstr "Das ist nicht GeoUltras eigenes PostScript, oder die Datei ist beschädigt ({detail}). Es wurde kein PDF erzeugt."
+
+#: tools/companion/window.py
+msgid "no longer on this PC"
+msgstr "nicht mehr auf diesem PC"
+
+#: tools/companion/window.py
+msgid "Prints"
+msgstr "Ausdrucke"
+
+#: tools/companion/window.py
+msgid "Date on the Ultimate"
+msgstr "Datum auf dem Ultimate"
+
+#: tools/companion/window.py
+msgid "Size"
+msgstr "Größe"
+
+#: tools/companion/window.py
+msgid "State"
+msgstr "Stand"
+
+#: tools/companion/window.py
+msgid "Watch for new prints"
+msgstr "Auf neue Ausdrucke warten"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "Saved on this PC in: {folder}"
+msgstr "Auf diesem PC gespeichert in: {folder}"
+
+#: tools/companion/window.py
+msgid "fetched as PostScript, no PDF"
+msgstr "als PostScript geholt, kein PDF"
+
+#: tools/companion/window.py
+msgid "being written"
+msgstr "wird geschrieben"
+
+#: tools/companion/window.py
+msgid "colours still being added"
+msgstr "Farben werden noch ergänzt"
+
+#: tools/companion/window.py
+msgid "not finished"
+msgstr "nicht fertig"
+
+#: tools/companion/window.py
+msgid "Fetch"
+msgstr "Holen"
+
+#: tools/companion/window.py
+msgid "Open"
+msgstr "Öffnen"
+
+#: tools/companion/window.py
+msgid "Print..."
+msgstr "Drucken..."
+
+#: tools/companion/window.py
+msgid "Delete from the Ultimate..."
+msgstr "Auf dem Ultimate löschen..."
+
+#: tools/companion/window.py
+msgid "While watching, open a new print at once"
+msgstr "Beim Warten einen neuen Ausdruck sofort öffnen"
+
+#: tools/companion/window.py
+msgid "While watching, print a new print at once"
+msgstr "Beim Warten einen neuen Ausdruck sofort drucken"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "The files in GEOULTRA/print on {name} ({address}). They stay there until you delete them."
+msgstr "Die Dateien in GEOULTRA/print auf {name} ({address}). Sie bleiben dort, bis sie gelöscht werden."
+
+#: tools/companion/window.py
+msgid "fetched, perhaps not whole"
+msgstr "geholt, vielleicht unvollständig"
+
+#: tools/companion/window.py
+msgid "fetched"
+msgstr "geholt"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "{state}; no longer on the Ultimate"
+msgstr "{state}; nicht mehr auf dem Ultimate"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "New print: {name}, saved as {file}"
+msgstr "Neuer Ausdruck: {name}, gespeichert als {file}"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "Print {name} on this PC's default printer?"
+msgstr "{name} auf dem Standarddrucker dieses PCs drucken?"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "{name} is deleted from the Ultimate."
+msgstr "{name} wurde auf dem Ultimate gelöscht."
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "{name}: no new prints."
+msgstr "{name}: keine neuen Ausdrucke."
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "Delete {name} from GEOULTRA/print on {ultimate}? The copy on this PC stays."
+msgstr "{name} aus GEOULTRA/print auf {ultimate} löschen? Die Kopie auf diesem PC bleibt."
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "{n} KB"
+msgstr "{n} KB"

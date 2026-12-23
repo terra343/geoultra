@@ -1,6 +1,7 @@
 """The Companion's settings: a small JSON file in the user's home folder.
 
     {"format": 1, "language": "", "betas": true, "pc_folder": "...",
+     "print_folder": "...", "open_new": false, "print_new": false,
      "ultimates": [{"name": "...", "address": "...", "folder": "/USB0/...",
                     "machine": "C64", "installed": {"version", "sha256"}}]}
 
@@ -43,6 +44,8 @@ class Settings:
         self.language = ""              # "": the PC's
         self.betas = True               # (until GeoUltra 1.0: there are only betas)
         self.pc_folder = ""
+        self.print_folder = ""          # "": prints.default_folder()
+        self.open_new = self.print_new = False  # what a new print gets
         self.ultimates = []
         self.damaged = None             # where a file that could not be read went
 
@@ -66,6 +69,9 @@ class Settings:
         self.language = _text(raw.get("language"))
         self.betas = raw.get("betas") is not False
         self.pc_folder = _text(raw.get("pc_folder"))
+        self.print_folder = _text(raw.get("print_folder"))
+        self.open_new = raw.get("open_new") is True
+        self.print_new = raw.get("print_new") is True
         entries = raw.get("ultimates")
         for entry in entries if isinstance(entries, list) else []:
             entry = _ultimate(entry)
@@ -79,6 +85,8 @@ class Settings:
         file = path()
         new = file.with_name(file.name + ".new")
         data = {"format": FORMAT, "language": self.language, "betas": self.betas,
-                "pc_folder": self.pc_folder, "ultimates": self.ultimates}
+                "pc_folder": self.pc_folder, "print_folder": self.print_folder,
+                "open_new": self.open_new, "print_new": self.print_new,
+                "ultimates": self.ultimates}
         new.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         os.replace(new, file)

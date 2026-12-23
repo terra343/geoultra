@@ -16,7 +16,7 @@ import time
 
 from fakes import (NEW_CRT, OLD_CRT, RUNS, START, FakeUltimate, check, finish, members, versioned,
                    zipped)
-from companion import github, i18n, info, settings, ultimate
+from companion import github, i18n, info, prints, psread, settings, ultimate
 
 try:
     import tkinter as tk
@@ -324,6 +324,100 @@ def versions(language, folder):
         app.leave()
 
 
+def prints_tab(language, folder):
+    """The Prints tab: Fetch, Open, Print, Delete and the watch switch."""
+    t = language + ": prints: "
+    os.environ["GEOULTRA_COMPANION_SETTINGS"] = os.path.join(folder, language + "-prints.json")
+    pc, home = os.path.join(folder, language + "-pc"), "/USB0/GEOULTRA/print/"
+    pdf = b"%PDF-1.4\npage\n%%EOF\n"
+    opened = []
+    real = prints.SETTLE, prints.open_file, prints.print_file, window.WATCH_MS
+    prints.SETTLE, window.WATCH_MS = 0.3, 100
+    prints.open_file = lambda path: opened.append(("open", os.path.basename(path)))
+    prints.print_file = lambda path: opened.append(("print", os.path.basename(path)))
+
+    def until(wanted, seconds=15):
+        end = time.monotonic() + seconds
+        while not wanted() and time.monotonic() < end:
+            app.update()
+            time.sleep(0.01)
+        return wanted()
+
+    def fetched(name):         # (a line while it is being written has no size)
+        return any(v[0] == name and v[2] for v in (
+            app.print_list.item(i, "values") for i in app.print_list.get_children()))
+
+    def rows():
+        return sorted(app.print_list.item(i, "values")[0] for i in app.print_list.get_children())
+    files = {START + "/geoultra64.crt": OLD_CRT, "/USB0/GEOULTRA/SETTINGS.INI": b"[system]\n",
+             home + "first.pdf": pdf, home + "doc.ps": psread.sample()}
+    try:
+        with FakeUltimate(files) as u:
+            app = TestApp(u.ports)
+            app.language.set(language)
+            app.change_language()
+            app.settings.ultimates, app.settings.print_folder = [], pc
+            app.keep(None, u.entry)
+            app.wait()
+            app.tabs.select(1)
+            app.update()
+            check(t + "empty, nothing cut off", cut_off(app), [])
+            check(t + "nothing to open yet", app.print_buttons["open"].instate(["disabled"]))
+            app.print_buttons["fetch"].invoke()
+            check(t + "fetch ends", app.wait())
+            check(t + "listed", rows(), ["doc.ps", "first.pdf"])
+            check(t + "saved, with the PDF", sorted(os.listdir(pc)),
+                  ["doc.pdf", "doc.ps", "first.pdf"])
+            check(t + "Fetch opens nothing by itself", opened, [])
+            check(t + "with prints, nothing cut off", cut_off(app), [])
+            shot(app, "companion-%s-prints" % language)
+
+            key = next(i for i in app.print_list.get_children()
+                       if app.print_list.item(i, "values")[0] == "doc.ps")
+            app.print_list.selection_set(key)
+            app.update()
+            app.print_buttons["open"].invoke()
+            app.print_buttons["print"].invoke()
+            check(t + "open and print use the PDF", opened,
+                  [("open", "doc.pdf"), ("print", "doc.pdf")])
+            app.answer = False
+            app.print_buttons["delete"].invoke()
+            app.wait()
+            check(t + "delete, answered no", home + "doc.ps" in u.fs.files)
+            app.answer = True
+            app.print_buttons["delete"].invoke()
+            app.wait()
+            check(t + "delete, answered yes",
+                  (home + "doc.ps" in u.fs.files, home + "first.pdf" in u.fs.files), (False, True))
+            check(t + "the copy stays", os.path.isfile(os.path.join(pc, "doc.pdf")))
+            check(t + "nothing left to delete there",
+                  app.print_buttons["delete"].instate(["disabled"]))
+
+            # watching: what is there already is fetched but not opened
+            del opened[:]
+            u.fs.files[home + "there.pdf"] = pdf
+            app.open_new.set(True)
+            app.change_auto()
+            app.watch_box.invoke()
+            check(t + "a file being written is listed", until(lambda: "there.pdf" in rows()))
+            check(t + "watch fetches", until(lambda: fetched("there.pdf")))
+            check(t + "what was there is not opened", opened, [])
+            u.fs.files[home + "new.pdf"] = pdf
+            check(t + "a new one is fetched", until(lambda: fetched("new.pdf")))
+            check(t + "and opened at once", opened, [("open", "new.pdf")])
+            check(t + "the window stays usable",
+                  app.print_buttons["fetch"].instate(["!disabled"]))
+            app.watch_box.invoke()
+            app.geometry("%dx%d" % app.minsize())
+            app.update()
+            check(t + "smallest size, nothing cut off", cut_off(app), [])
+            check(t + "no error box, no fault",
+                  [b for b in app.boxes if b[0] in ("error", "exception")], [])
+            app.leave()
+    finally:
+        prints.SETTLE, prints.open_file, prints.print_file, window.WATCH_MS = real
+
+
 def splash(language, folder):
     """The splash screen: its shortest time, a click, a fault in it."""
     t = language + ": splash: "
@@ -391,5 +485,6 @@ if __name__ == "__main__":
             session(code, temp)
             dialogues(code, temp)
             versions(code, temp)
+            prints_tab(code, temp)
             splash(code, temp)
     finish()

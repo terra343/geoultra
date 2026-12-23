@@ -3,9 +3,10 @@
 Status: designed 2026-12-18 (the user's idea: the upgrade tool, a PC
 print receiver and a window over the PC tools combined in one program
 instead of separate scripts). **Step 1 (upgrade) is built, 2026-12-23**,
-with the window, the list of Ultimates and the settings ("As built"
-below), tested against fakes on Linux only; steps 2 and 3 are not
-started. Nothing here changes the C64 side.
+with the window, the list of Ultimates and the settings, and **the 1.0 part
+of step 2 (prints)** is built too ("As built" below), tested against fakes
+on Linux only; the rest of step 2 and step 3 are not started. Nothing here
+changes the C64 side.
 
 ## Why one program
 
@@ -26,8 +27,8 @@ started. Nothing here changes the C64 side.
   the user's home folder (never in the repository).
 - Ghostscript, when installed, for PostScript to PDF; without it the
   `.ps` file is only fetched.
-- Every action that writes to the stick first checks that GeoUltra is
-  not running (as `tools/dev/geosup.py` does for `make deploy`): a disk
+- Every action that writes to the stick (but deleting a print, a plain
+  file) first checks that GeoUltra is not running (as `tools/dev/geosup.py` does for `make deploy`): a disk
   image mounted by a running GeoUltra would get the old copy's blocks
   written into the new file. The check reads the Ultimate's REST
   interface; when it is not reachable the companion asks.
@@ -232,7 +233,63 @@ off by default and with a pairing code.
   bug reports that has nothing personal in it.
 - **Tests:** `make test-companion` (fakes on localhost).
 
+## As built: step 2, the 1.0 part (2026-12-23)
+
+- **Files:** `prints.py` (fetching, delete, open, print), `psread.py` (the
+  PDF), `psmetrics.py` (widths, written by `tools/dev/mkpsmetrics.py`);
+  the window has two tabs now, Upgrade and Prints. `psread.py` imports
+  `tools/gwps.py` for the prolog and the font tables, not copies of them.
+- **The print folder** is `print` in the `GEOULTRA` folder GeoUltra uses
+  (as for the version: `home=` followed).
+- **A file is taken** when its size and time are the same over 4 s, it
+  ends with `%%EOF`, no `gupdf.tmp` holds a PDF back (one unchanged for
+  10 minutes counts no more), the copy has the listed length and the
+  listing is still the same after it. A `.ps` without `%%EOF` (perhaps
+  geoLaser's) is taken after 2 minutes without change, and marked. The
+  2 and 10 minutes are counted while the Companion looks (watching).
+- **A PDF that grows** (another page) is fetched again into the same file,
+  when the new one starts with all of the old one and the copy on the PC
+  is unchanged; other contents get `name-2`. Nothing else on the PC is
+  written over.
+- **What was fetched** is kept in `.geoultra-companion-prints.json` beside
+  the settings, so that a restart fetches nothing twice. A copy removed on
+  the PC comes back only with **Fetch**.
+- **Watch** (not kept over a restart): a look 5 s after the last one, in
+  the background. "Open / print a new print at once" (off by default,
+  kept) acts only on files that appeared or changed after watching began.
+- **Delete** asks, removes that one `.pdf` or `.ps` from `GEOULTRA/print`
+  (`Stick.delete_print` refuses any other place), and refuses when the file
+  changed since it was fetched.
+- **Saved** in `GeoUltra prints` in Documents (else the home folder), or a
+  folder chosen.
+- **Print** is `lp` on Linux and macOS, the "print" action of the file's
+  program on Windows, after a question.
+- **The PDF** is made of exactly the PostScript GeoUltra writes now: its
+  procedures are compared with `gwps.PROLOG`. PostScript of released
+  versions up to Beta 4a has its font procedures elsewhere and is refused
+  ("another version"), another program's too; the `.ps` is kept. Bitmap
+  fonts are Type 3 fonts (the text can be copied, German letters too),
+  pictures image masks. Times, Helvetica, Courier, Symbol and Zapf
+  Dingbats are PDF's base 14 fonts, not embedded; Palatino, Bookman, New
+  Century Schoolbook and Zapf Chancery are drawn with Times, Avant Garde
+  and Helvetica Narrow with Helvetica: every word keeps its place and
+  width, the letters differ, and the messages say so.
+- **Checked** with `tests/companion/test_psread.py` against Ghostscript
+  10.02: bitmap fonts and pictures the same pixel for pixel at 80 and
+  160 dpi (at other resolutions edges are rounded differently); real fonts
+  differ in under 0.5% of the inked pixels, and every word starts within
+  0.002 points of Ghostscript's (MuPDF).
+
 Open:
+- Prints with a real Ultimate: the times in its listings, a look while
+  GeoUltra is printing (does an FTP read of a PDF get in the way of the
+  driver's next append?), a large colour PDF.
+- The Prints tab has not been seen: no tkinter here; its test
+  (`test_window.py`) has run only against a stand-in for tkinter.
+  Layout, the window's height and German widths are unchecked.
+- `lp` and the Windows print action on real systems (a `.ps` without PDF
+  may not print on macOS).
+- The manual does not describe the prints yet.
 - A test with a real Ultimate, and on Windows and macOS.
 - The splash screen on macOS and Windows, and with a window manager.
 - LICENSE beside the standalone programs, once they are published.

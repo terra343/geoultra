@@ -19,7 +19,7 @@ import tkinter.font
 import webbrowser
 from tkinter import filedialog, messagebox, simpledialog, ttk
 
-from . import VERSION, archive, github, i18n, info, settings, ultimate, upgrade
+from . import VERSION, archive, github, i18n, info, prints, psread, settings, ultimate, upgrade
 from .errors import Cancelled, CompanionError, NeedPassword
 from .i18n import _, ngettext
 
@@ -27,6 +27,7 @@ PAD = 8
 ISSUES = "https://github.com/xahmol/geoultra/issues"
 PAPER, INK, BAND = "#b2b2b2", "#4a4a4a", "#000000"      # as GeoUltra's start screen
 SPLASH_MS = 1500                        # the splash screen's shortest time
+WATCH_MS = 5000                         # between two looks for new prints
 
 
 def fault(error):
@@ -148,6 +149,15 @@ class App(tk.Tk):
         self.manuals = tk.BooleanVar(self, False)
         self.samples = tk.BooleanVar(self, False)
         self.pc_copy = tk.BooleanVar(self, False)
+        self.prints = prints.Prints()
+        self.watch = tk.BooleanVar(self, False)
+        self.open_new = tk.BooleanVar(self, self.settings.open_new)
+        self.print_new = tk.BooleanVar(self, self.settings.print_new)
+        self.watcher, self.watch_timer = None, None     # the look's Job, the next one
+        self.watch_start = {}           # address: what was there when watching began
+        self.watch_said = ""
+        self.waiting = {}               # address: {name: why not fetched yet}
+        self.tab = 0
         self.protocol("WM_DELETE_WINDOW", self.leave)
         self.splash, self.timer, self.begun, self.skipped = None, None, False, False
         shown = time.monotonic()
@@ -212,7 +222,13 @@ class App(tk.Tk):
         top.rowconfigure(0, weight=1)
         top.rowconfigure(3, weight=1)
         self.build_list(top).grid(row=0, sticky="nsew")
-        self.build_upgrade(top).grid(row=1, sticky="ew", pady=PAD)
+        self.tabs = ttk.Notebook(top)
+        self.tabs.grid(row=1, sticky="ew", pady=PAD)
+        self.tabs.add(self.build_upgrade(self.tabs), text=_("Upgrade GeoUltra"))
+        self.tabs.add(self.build_prints(self.tabs), text=_("Prints"))
+        self.tabs.select(self.tab)
+        self.tabs.bind("<<NotebookTabChanged>>",
+                       lambda e: setattr(self, "tab", self.tabs.index("current")))
         self.build_progress(top).grid(row=2, sticky="ew")
         self.build_log(top).grid(row=3, sticky="nsew", pady=(PAD, 0))
         self.fill_list()
@@ -267,7 +283,7 @@ class App(tk.Tk):
         return box
 
     def build_upgrade(self, parent):
-        box = ttk.LabelFrame(parent, text=_("Upgrade GeoUltra"), padding=PAD)
+        box = ttk.Frame(parent, padding=PAD)
         box.columnconfigure(1, weight=1)
         ttk.Radiobutton(box, text=_("Newest release on GitHub"), value="github",
                         variable=self.source, command=self.refresh).grid(row=0, column=0, sticky="w")
@@ -296,19 +312,71 @@ class App(tk.Tk):
         self.pc_button.grid(row=6, column=2, sticky="ew")
         self.pc_info = wrapping(box)
         self.pc_info.grid(row=7, column=0, columnspan=3, sticky="ew", padx=(3 * PAD, 0))
+        last = ttk.Frame(box)
+        last.grid(row=8, column=0, columnspan=3, sticky="ew", pady=(PAD, 0))
+        last.columnconfigure(0, weight=1)
+        self.target = wrapping(last)
+        self.target.grid(row=0, column=0, sticky="ew")
+        self.start_button = ttk.Button(last, text=_("Upgrade..."), command=self.start)
+        self.start_button.grid(row=0, column=1, padx=(PAD, 0))
+        return box
+
+    def build_prints(self, parent):
+        box = ttk.Frame(parent, padding=PAD)
+        box.columnconfigure(0, weight=1)
+        box.rowconfigure(1, weight=1)
+        self.print_info = wrapping(box)
+        self.print_info.grid(row=0, column=0, columnspan=2, sticky="ew", pady=(0, PAD))
+        columns = (("name", _("Name"), 260), ("date", _("Date on the Ultimate"), 130),
+                   ("size", _("Size"), 70), ("status", _("State"), 260))
+        self.print_list = ttk.Treeview(box, columns=[c[0] for c in columns], show="headings",
+                                       height=5, selectmode="browse")
+        measure = tk.font.nametofont("TkDefaultFont").measure
+        for key, title, width in columns:
+            self.print_list.heading(key, text=title, anchor="w")
+            self.print_list.column(key, width=max(width, measure(title) + 24), minwidth=60,
+                                   stretch=key in ("name", "status"))
+        self.print_list.grid(row=1, column=0, sticky="nsew")
+        scroll = ttk.Scrollbar(box, command=self.print_list.yview)
+        scroll.grid(row=1, column=1, sticky="ns")
+        self.print_list.configure(yscrollcommand=scroll.set)
+        self.print_list.bind("<<TreeviewSelect>>", lambda e: self.refresh())
+        self.print_list.bind("<Double-1>", lambda e: (self.print_list.identify_row(e.y)
+                                                      and self.open_print()))
+        buttons = ttk.Frame(box)
+        buttons.grid(row=2, column=0, columnspan=2, sticky="w", pady=(PAD, 0))
+        self.print_buttons = {}
+        for i, (key, text, command) in enumerate((
+                ("fetch", _("Fetch"), self.fetch_prints), ("open", _("Open"), self.open_print),
+                ("print", _("Print..."), self.print_print),
+                ("delete", _("Delete from the Ultimate..."), self.delete_print))):
+            self.print_buttons[key] = ttk.Button(buttons, text=text, command=command)
+            self.print_buttons[key].grid(row=0, column=i, padx=(0, PAD))
+        self.watch_box = ttk.Checkbutton(buttons, text=_("Watch for new prints"),
+                                         variable=self.watch, command=self.change_watch)
+        self.watch_box.grid(row=0, column=4, padx=(PAD, 0))
+        for row, (text, variable) in enumerate((
+                (_("While watching, open a new print at once"), self.open_new),
+                (_("While watching, print a new print at once"), self.print_new)), 3):
+            ttk.Checkbutton(box, text=text, variable=variable, command=self.change_auto).grid(
+                row=row, column=0, columnspan=2, sticky="w", pady=(PAD if row == 3 else 0, 0))
+        last = ttk.Frame(box)
+        last.grid(row=5, column=0, columnspan=2, sticky="ew", pady=(PAD, 0))
+        last.columnconfigure(0, weight=1)
+        self.folder_info = wrapping(last)
+        self.folder_info.grid(row=0, column=0, sticky="ew")
+        self.folder_button = ttk.Button(last, text=_("Choose..."), command=self.choose_print_folder)
+        self.folder_button.grid(row=0, column=1, padx=(PAD, 0))
+        self.print_rows = None
         return box
 
     def build_progress(self, parent):
         box = ttk.Frame(parent)
         box.columnconfigure(0, weight=1)
-        self.target = wrapping(box)
-        self.target.grid(row=0, column=0, sticky="ew")
-        self.start_button = ttk.Button(box, text=_("Upgrade..."), command=self.start)
-        self.start_button.grid(row=0, column=1, padx=(PAD, 0))
-        self.stop_button = ttk.Button(box, text=_("Stop"), command=self.stop)
-        self.stop_button.grid(row=0, column=2, padx=(PAD, 0))
         self.bar_value = ttk.Progressbar(box, maximum=1000)
-        self.bar_value.grid(row=1, columnspan=3, sticky="ew", pady=(PAD, 0))
+        self.bar_value.grid(row=0, column=0, sticky="ew")
+        self.stop_button = ttk.Button(box, text=_("Stop"), command=self.stop)
+        self.stop_button.grid(row=0, column=1, padx=(PAD, 0))
         return box
 
     def build_log(self, parent):
@@ -390,6 +458,238 @@ class App(tk.Tk):
         enable(self.start_button, u and new)
         self.stop_button.state(["!disabled" if busy and not self.job.stop.is_set() else "disabled"])
         self.bar.entryconfigure(0, state="disabled" if busy else "normal")
+        self.fill_prints()
+        enable(self.print_buttons["fetch"], u)
+        record = self.chosen_print()
+        here = bool(record) and any(p and os.path.isfile(p)
+                                    for p in (record["pdf"], record["local"]))
+        enable(self.print_buttons["open"], here)
+        enable(self.print_buttons["print"], here)
+        enable(self.print_buttons["delete"], record and not record["gone"])
+        self.watch_box.state(["!disabled" if u or self.watch.get() else "disabled"])
+        self.folder_button.state(["!disabled" if not busy else "disabled"])
+        self.print_info["text"] = (
+            _("The files in GEOULTRA/print on {name} ({address}). They stay there until you "
+              "delete them.").format(name=u["name"], address=u["address"]) if u else
+            _("Add an Ultimate first: by its address, or with Search."))
+        self.folder_info["text"] = _("Saved on this PC in: {folder}").format(
+            folder=self.print_folder())
+
+    # --- the prints --------------------------------------------------------
+
+    def print_folder(self):
+        return self.settings.print_folder or prints.default_folder()
+
+    def chosen_print(self):
+        u, chosen = self.chosen(), self.print_list.selection()
+        if not u or not chosen:
+            return None
+        return next((r for r in self.prints.listed(u["address"]) if r["key"] == chosen[0]), None)
+
+    def print_state(self, r):
+        if not any(p and os.path.isfile(p) for p in (r["pdf"], r["local"])):
+            text = _("no longer on this PC")
+        elif r["note"] == "no_pdf":
+            text = _("fetched as PostScript, no PDF")
+        elif r["note"] == "no_end":
+            text = _("fetched, perhaps not whole")
+        else:
+            text = _("fetched")
+        return _("{state}; no longer on the Ultimate").format(state=text) if r["gone"] else text
+
+    def fill_prints(self):
+        """The list of the chosen Ultimate's prints; changed only when its
+        lines change, so that the choice and the scrolling stay."""
+        u = self.chosen()
+        rows = []
+        if u:
+            why = {prints.WRITING: _("being written"),
+                   prints.COLOUR: _("colours still being added"),
+                   prints.UNFINISHED: _("not finished")}
+            waiting = self.waiting.get(u["address"], {})
+            rows += [("wait:" + name, (name, "", "", why[w]))
+                     for name, w in sorted(waiting.items())]
+            for r in self.prints.listed(u["address"]):
+                when = r["modify"]
+                if len(when) >= 12 and when[:12].isdigit():
+                    when = "%s-%s-%s %s:%s" % (when[:4], when[4:6], when[6:8], when[8:10],
+                                               when[10:12])
+                rows.append((r["key"], (r["name"], when,
+                                        _("{n} KB").format(n=(r["size"] + 1023) // 1024),
+                                        self.print_state(r))))
+        if rows == self.print_rows:
+            return
+        chosen = self.print_list.selection()
+        self.print_list.delete(*self.print_list.get_children())
+        for key, values in rows:
+            if not self.print_list.exists(key):
+                self.print_list.insert("", "end", key, values=values)
+        if chosen and self.print_list.exists(chosen[0]):
+            self.print_list.selection_set(chosen[0])
+        self.print_rows = rows
+
+    def got_prints(self, address, look, auto):
+        """What a look brought: the messages, the list; AUTO: the new ones
+        that are to be opened or printed at once."""
+        self.waiting[address] = look.waiting
+        for text in look.messages:
+            self.say(text)
+        for r in look.new:
+            self.say(_("New print: {name}, saved as {file}").format(
+                name=r["name"], file=r["pdf"] or r["local"]))
+        self.refresh()
+        if look.new:
+            key = look.new[-1]["key"]
+            if self.print_list.exists(key):
+                self.print_list.selection_set(key)
+                self.print_list.see(key)
+        for r in auto:
+            for wanted, action in ((self.open_new.get(), prints.open_file),
+                                   (self.print_new.get(), prints.print_file)):
+                if wanted:
+                    try:
+                        action(prints.shown_file(r))
+                    except (CompanionError, OSError) as e:
+                        self.say(str(e))
+
+    def fetch_prints(self):
+        u, folder = self.chosen(), self.print_folder()
+        if not u or self.job:
+            return
+        address = u["address"]
+
+        def work(job):
+            def step(done, total):
+                if job.cancelled():
+                    raise Cancelled(_("Stopped."))
+                job.progress(done, total)
+            with self.stick(address) as stick:
+                return prints.fetch(self.prints, stick, address, folder, step=step,
+                                    cancelled=job.cancelled)
+
+        def done(look):
+            self.got_prints(address, look, [])
+            if not look.new and not look.waiting:
+                self.say(_("{name}: no new prints.").format(name=u["name"]))
+        self.run_job(work, done, address)
+
+    def change_watch(self):
+        """The switch: a look now and then every few seconds, or no more."""
+        if self.watch_timer:
+            self.after_cancel(self.watch_timer)
+            self.watch_timer = None
+        self.watch_start, self.watch_said = {}, ""
+        if self.watch.get():
+            self.watch_tick()
+        else:
+            if self.watcher:
+                self.watcher.stop.set()
+            self.waiting.clear()
+        self.refresh()
+
+    def watch_tick(self):
+        """One look in the background; it does not make the window busy."""
+        self.watch_timer = None
+        if not self.watch.get():
+            return
+        u = self.chosen()
+        if not u or self.job or self.watcher:
+            self.watch_timer = self.after(WATCH_MS, self.watch_tick)
+            return
+        address, folder = u["address"], self.print_folder()
+
+        def work(job):
+            def step(_done, _total):
+                if job.cancelled():
+                    raise Cancelled(_("Stopped."))
+            with self.stick(address) as stick:
+                return self.prints.look(stick, address, folder, step=step)
+        self.watcher = Job(work)
+        self.watcher.start()
+        self.after(50, lambda: self.watch_poll(address))
+
+    def watch_poll(self, address):
+        try:
+            what, value = self.watcher.events.get_nowait()
+        except queue.Empty:
+            self.after(50, lambda: self.watch_poll(address))
+            return
+        self.watcher = None
+        if not self.watch.get():
+            self.refresh()
+            return
+        try:
+            if what == "done":
+                self.watch_said = ""
+                # (what was there when watching began is not opened or printed)
+                first = self.watch_start.setdefault(address, value.present)
+                self.got_prints(address, value,
+                                [r for r in value.new
+                                 if (r["key"], r["size"], r["modify"]) not in first])
+            elif isinstance(value, NeedPassword):
+                self.watch.set(False)
+                password = self.ask_password(address)
+                if password:
+                    self.passwords[address] = password.strip()
+                    self.watch.set(True)
+                self.change_watch()
+                return
+            elif str(value) != self.watch_said:     # (said once, then tried again)
+                self.watch_said = str(value)
+                self.say(str(value))
+        finally:
+            if self.watch.get() and not self.watch_timer:
+                self.watch_timer = self.after(WATCH_MS, self.watch_tick)
+
+    def open_print(self):
+        self.use_print(prints.open_file)
+
+    def print_print(self):
+        record = self.chosen_print()
+        if record and self.ask(_("Print {name} on this PC's default printer?")
+                               .format(name=record["name"])):
+            self.use_print(prints.print_file)
+
+    def use_print(self, action):
+        record = self.chosen_print()
+        if not record:
+            return
+        try:
+            action(prints.shown_file(record))
+        except (CompanionError, OSError) as e:
+            self.say(str(e))
+            self.show_error(str(e))
+
+    def delete_print(self):
+        u, record = self.chosen(), self.chosen_print()
+        if not record or self.job or record["gone"] or not self.ask(_(
+                "Delete {name} from GEOULTRA/print on {ultimate}? The copy on this PC stays.")
+                .format(name=record["name"], ultimate=u["name"])):
+            return
+        address, key = u["address"], record["key"]
+
+        def work(job):
+            with self.stick(address) as stick:
+                self.prints.delete(stick, address, key)
+
+        def done(_result):
+            self.say(_("{name} is deleted from the Ultimate.").format(name=record["name"]))
+            self.refresh()
+        self.run_job(work, done, address)
+
+    def change_auto(self):
+        self.settings.open_new = self.open_new.get()
+        self.settings.print_new = self.print_new.get()
+        self.save()
+
+    def choose_print_folder(self):
+        folder = filedialog.askdirectory(parent=self, mustexist=True,
+                                         initialdir=self.print_folder()
+                                         if os.path.isdir(self.print_folder()) else None)
+        if folder:
+            self.settings.print_folder = folder
+            self.save()
+            self.refresh()
 
     def say(self, text):
         self.log_lines.append(text)
@@ -531,6 +831,11 @@ class App(tk.Tk):
                              "upgrade is always finished."))
             return
         self.save()
+        self.watch.set(False)
+        if self.watch_timer:
+            self.after_cancel(self.watch_timer)
+        if self.watcher:
+            self.watcher.stop.set()
         self.destroy()
 
     def save(self):
@@ -1051,7 +1356,11 @@ def self_test():
             sys.exit("a picture is missing")
         if info.build() == _("unknown"):
             sys.exit("the build information is missing")
+        if app.print_buttons["fetch"]["text"] == "Fetch":
+            sys.exit("the German texts of the prints are missing")
         app.destroy()
+    if psread.convert(psread.sample()).pages != 1:
+        sys.exit("the PostScript converter does not work")
     github.newest(True)                 # (raises when the certificates are missing)
 
 

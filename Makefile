@@ -611,10 +611,14 @@ companion-pictures:
 # GeoUltra Companion, the PC program (tools/companion/, docs/design/COMPANION.md):
 # against fake Ultimates on localhost, no real device and no VICE. The
 # window's test is skipped without a display or tkinter; COMPANION_SHOTS=
-# a folder for screenshots of it.
+# a folder for screenshots of it. test_psread.py compares its PDFs with
+# Ghostscript's drawing (skipped without gs; the words' places need mutool;
+# `make fonts` first, so that the GU fonts are in the test documents).
 test-companion:
 	$(PYTHON) tests/companion/test_parts.py
 	$(PYTHON) tests/companion/test_upgrade.py
+	$(PYTHON) tests/companion/test_prints.py
+	$(PYTHON) tests/companion/test_psread.py
 	$(PYTHON) tests/companion/test_window.py $(COMPANION_SHOTS)
 
 # The file engine, steps E1 (tests/engine/e1.py: paths, stat, listings,
