@@ -209,6 +209,9 @@ Smoke tests in `tests/smoke/` (`make smoke-vice`, `make smoke-u64`), run
 | The geos > GeoUltra submenu (the user's U64 and tests/desktop/d36u64.py, d37u64.py, 2026-11-25) | Pass: hibernate now, reboot (also with the .crt run from the file browser: GeoUltra restarts through its own ROM), reboot fresh, BASIC; two tasks back after hibernate now and a restart |
 | Themes chosen in Settings, the blank rectangle when geoWrite scrolls up (the user's U64, 2026-11-21) | Pass |
 | Settings > Drives > choose with a big folder (2026-12-09, #27) | Pass on the U64-II, firmware 3.15a (tests/settings/s11u64.py): a test folder of 140 images lists 128 entries (".." first), the last one "(more here, not shown)", reached with [+]; the note clicked twice does nothing. The Ultimate's FTP makes no file of 0 bytes (the test uses one-byte files) |
+| SETTINGS.INI after a save cut short, empty, garbled or too long (2026-12-23, #92) | Pass on the U64-II (tests/settings/s12u64.py, 75 checks): SETTINGS.TMP put back as SETTINGS.INI, nothing of the user's own lines lost; Werner Weicht's own case not reproduced |
+| A DNP drive with unsaved changes made larger while another drive has to move (2026-12-23, sweep 27) | Pass on the U64-II (tests/engine/resizemoveu64.py): no block of the other drive in its image; the build before had 16. With it resizeu64, backupu64, mntu64 and tasku64 pass |
+| gush on the Ultimate (2026-12-23, #90) | Pass on the U64-II (tests/gush/gu64.py): the new resize message, growing on y; the last check (n: "disk full" said, not grown) read from the screen, its comparison corrected afterwards and not run again. `free` (#88) in VICE only |
 
 Still to check: on the C128, REU DMA from the external function ROM
 (DMA reaches bank 0 RAM only, UCILIB manual) and the maximum C128

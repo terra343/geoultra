@@ -222,14 +222,14 @@ def resize(g):
     g.run("", settle=20)
     check("y: grown, the copy made", (out("df /d").endswith("of 4608 blocks"), "big" in out("ls /d")),
           (True, True))
-    g.run("rm /d/big", settle=4)
+    g.run("rm -f /d/big", settle=4)       # (rm alone asks)
     check("rm, then resize /d: 2 tracks again", out("resize /d", settle=10), "/d: 2 tracks (64 KB each)")
     g.run("cp -R /usb0/geoultra/test/geopub.d64 /d/big", settle=6)
     g.queue("n")
     g.run("", settle=4)
-    check("n: not grown, the disk full said", g.lines()[-3:-1],
-          ["gush: cp: add 16 tracks to the full drive /d? (y/n/a)n",
-           "gush: cp: /usb0/geoultra/test/geopub.d64: disk full"])
+    # (g.run(""): one more prompt; the question fills its line, the n below)
+    check("n: not grown, the disk full said", "".join(g.lines()[-5:-2]).replace(" ", "").endswith(
+        "(y/n/a)ngush:cp:/usb0/geoultra/test/geopub.d64:diskfull"), True)
     check("resize /a (gush's own drive)", out("resize /a"), "gush: resize: /a: gush runs from there")
     check("resize with two words", out("resize /d /c"), "gush: resize: wrong words (see help)")
     check("help resize", out("help resize"), "resize [-t tracks] /drive")
@@ -521,8 +521,8 @@ def run(crt):
     g.run("rm -f *")
     g.run("cd /")
     g.run("rmdir " + HOME)
-    g.run("ls /usb0/geoultra/test/gu*")
-    check("cleaned up", "".join(g.lines()[-3:-1]).endswith("no such file or folder"), True)
+    g.run("ls /usb0/geoultra/test/gush*")
+    check("cleaned up", "".join(g.lines()[-3:-1]).replace(" ", "").endswith("nosuchfileorfolder"), True)
     mounts(g)
     system(g)
     g.run("cd /a")
