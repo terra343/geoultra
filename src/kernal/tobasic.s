@@ -141,6 +141,7 @@ ToBASIC:
         sta saveVartab
         lda r7H
         sta saveVartab+1
+        PORT128 "ToBASIC: BASIC 7.0 and the 128 KERNAL (their addresses, variables, start)"
         lda #ROM_ALL
         sta CPU_PORT
         lda turboWant           ; the Ultimate 64's turbo off: BASIC and

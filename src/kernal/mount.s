@@ -91,10 +91,13 @@ MountAll:
         lda uciCmd
         cmp #UCI_ID
         beq @uci
+.if MACHINE = 64                ; (the C128 cartridge requires the
+                                ; interface: always mapped)
         lda #$AB                ; firmware 3.15: map the interface
         sta $D038               ; (only when it is not mapped yet)
         lda #$CD
         sta $D036
+.endif
         ldy #100                ; and wait for it, up to about 2 s (as the
 @wait:  lda uciCmd              ; Ultimate library's uii_wait_for_uci; one
         cmp #UCI_ID             ; check right after the unlock found no
@@ -1424,7 +1427,7 @@ Enter:  lda drive
 
 ; homeName in KCODE: INIT is full (the cold start still reads it there).
         .segment "KCODE"
-homeName:       .byte "GEOULTRA", 0
+homeName:       .byte HOME_NAME, 0
         .segment "INIT"
 
 ; StashHome: the home folder's path with a trailing "/" ("/USB0/GEOULTRA/",
@@ -1515,6 +1518,7 @@ zero:   .byte 0
 ; (file in /Temp, control $50, status "89" fine) is from the author's
 ; u64-bbcbasic (src/mos/ultctl.s, uc_apply). No turbo on an Ultimate II+
 ; or a C128 ($D031 stays $FF there, so $D030 is not touched).
+        PORT128 "TurboInit: $D031 reads $FF, so all turbo code stays off; 2 MHz in 80 columns"
 TurboInit:
         jsr SlowList            ; the 1 MHz list to the REU (speed.s)
         bit turboOff            ; SETTINGS.INI [system] turbo=off

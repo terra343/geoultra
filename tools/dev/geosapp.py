@@ -145,7 +145,10 @@ def main():
     hdr[0xA0:0xA0 + 96] = ascii_bytes(spec.get('info', ''), 95, 0, 'info') + b'\0'
 
     blocks = 1 + (len(data) + 253) // 254
-    now = datetime.datetime.now()
+    # The file's date: now, or a fixed moment for a build that can be
+    # compared byte for byte (SOURCE_DATE_EPOCH, seconds; the Makefile).
+    epoch = os.environ.get('SOURCE_DATE_EPOCH')
+    now = datetime.datetime.fromtimestamp(int(epoch)) if epoch else datetime.datetime.now()
 
     # Directory entry, 30 bytes (T/S fields are not meaningful in a CVT).
     entry = bytearray(30)

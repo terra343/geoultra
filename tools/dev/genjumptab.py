@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Generate the GEOS jump table ($C100) for the GeoUltra kernal.
 
-Usage: genjumptab.py jumptab.txt OUT.s SOURCE.s [SOURCE.s ...]
+Usage: genjumptab.py jumptab.txt[,jumptab128.txt] OUT.s SOURCE.s [SOURCE.s ...]
 
-jumptab.txt lists the entries in address order (# starts a comment).
+jumptab.txt lists the entries in address order (# starts a comment);
+jumptab128.txt those the C128 has after them.
 Every entry whose name a source exports (.export) becomes `jmp Name`;
 an entry written `Name = ($9016)` becomes `jmp ($9016)` (a disk driver
 vector), one written `Name = Other` becomes `jmp Other` (another routine); every other entry becomes `jsr Trap` (3 bytes too), which
@@ -18,7 +19,7 @@ EXPORT = re.compile(r"^\s*\.export\s+(.*?)\s*(;.*)?$", re.IGNORECASE)
 def main(argv):
     if len(argv) < 3:
         sys.exit(__doc__)
-    names = [l.split("#")[0].strip() for l in open(argv[1])]
+    names = [l.split("#")[0].strip() for table in argv[1].split(",") for l in open(table)]
     names = [n for n in names if n]
     vectors = dict(n.replace(" ", "").split("=") for n in names if "=" in n)
     names = [n.split("=")[0].strip() for n in names]

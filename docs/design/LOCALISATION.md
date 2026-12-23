@@ -330,7 +330,7 @@ PO file (CONTRIBUTING.md section 11).
   translated and corrected the same way (AI, Weblate), English and
   German in its first version, every later language pack covering both
   the C64 side and the Companion.
-- GeoUltra 128 (C128.md): the same tables; the 80-column layouts get
+- GeoUltra128 (C128.md): the same tables; the 80-column layouts get
   their own widths in the fit check.
 - The 2026-12-18 rule "optimisations must not make UI strings harder to
   localise" (no fragments glued together, no shared words across texts,

@@ -6,6 +6,7 @@ Module context. The project's conventions are in the root CLAUDE.md. Load the sk
 | Folder | Covers | Where it runs |
 |---|---|---|
 | conformance/ | kernal routines compared with GEOS 2.0 (case files, `CASES` list: name, routine, registers in, `compare` list); one file per area (dialog, disk, files, graphics, menu, text, vlir ...) | VICE, `make conformance` |
+| conformance128/ | the oracle for GeoUltra128: what GEOS 128 2.0 does, 40 and 80 columns (13 extra entries, SetNewMode, graphics); `expect` observed, `hg2g` the book (docs/design/C128.md "The oracle") | x128, `make conformance128` (not in the regression) |
 | conformance81/ | the same on 1581 images (alloc81, disk81) | VICE, `make conformance81` |
 | kernal/ | keyboard tables against GEOS 2.0 (keys, keysde), busy, REU lending (lend, lendcold) | VICE; lendu64 on the U64 |
 | engine/ | the file engine (e1-e5, long, serials, validate, rdloads, backup ...), `feharness.py`, `feu64.py` (U64 helper) | VICE; the `*u64.py` files on the U64 |
@@ -18,14 +19,15 @@ Module context. The project's conventions are in the root CLAUDE.md. Load the sk
 | bypass/ | answer to an application's first-run disk check (hook.py) | VICE, `make test-bypass` |
 | tools/ | PC tools (`geosdisk`, `resize`, docx/md/ps converters) | no VICE or U64 |
 | companion/ | GeoUltra Companion, the PC program (`tools/companion/`): `fakes.py` (an Ultimate's FTP and REST on localhost), test_parts, test_upgrade (a break at every FTP command), test_window (skipped without a display) | no VICE or U64, `make test-companion` (about 1 minute); not in `make regression` |
-| smoke/ | hardware smoke tests: `gusmoke.s` (Megabyter cartridge), `guseek.c`, `gud64.c` (Oscar64 UCI tests) | `make smoke-vice`, `make smoke-u64` |
+| smoke/ | hardware smoke tests: `gusmoke.s` (Megabyter cartridge), `guseek.c`, `gud64.c` (Oscar64 UCI tests); `c128.py`: the C128 boot ROM and its test screen | `make smoke-vice`, `make smoke-u64`; `make test-c128` (headless x128; also runs `make port128`: the kernal's sources assembled for the C128) |
 
 The `*u64.py` suffix means the test needs the Ultimate 64 (REST and FTP, UCI paths). Anything without it runs in headless VICE. VICE has no UCI, so UCI code paths are only checked on the U64.
 
 ## Harnesses (tools/dev/harness/)
-- `vicemon.py`: client for VICE's binary monitor (mem_get, mem_set, breakpoints, snapshot dump/undump).
+- `vicemon.py`: client for VICE's binary monitor (mem_get, mem_set, breakpoints, snapshot dump/undump, `screen_pixels()`: the VIC-II's screen, or in x128 the VDC's). `tests/smoke/c128.py` reads text from those pixels with the character ROM.
 - `harness.py`: conformance harness. Boots GEOS 2.0 and GeoUltra once each, saves snapshots in `build/harness/<system>.vsf` (reused unless `--rebuild`), then restores one per case, writes the inputs, calls the routine through a trampoline and compares the `compare` items. `--oracle wheels` compares with Wheels instead; `wheelsrun.py` runs programs on Wheels.
 - `apprun.py NAME [events]`: runs an application from drive B on GeoUltra and renders the screen. Events: `x,y,p`, `x,y,r`, `k:TEXT`, `w:S`, `s:PNG`, `h:FILE`. `APPRUN_PREHOOK` files (`germanhook.py`, `installhook.py`) run before the program starts. Its other `APPRUN_*` variables are listed in its docstring.
+- `harness128.py`: the same for GEOS 128 2.0 in x128 (GEOS_ORACLE128); both RAM blocks and VDC RAM; VICE's x128 snapshot lacks the VDC, which the harness saves and restores itself. `screen128.py`: screen reading shared with `tests/smoke/c128.py`.
 - `reumap.py` reads the REU bank numbers from `src/inc/reumap.inc`: use it, never a bare bank number.
 - `tests/gush/gushvice.py`: class `Gush(name, port, files, extra, disk)`. Boots with drive A the oracle disk and drive B a D81 built for the test (gush from `build/gush/gush.cvt`, plus `files`). `start()` runs gush from drive B with GetFile; `runsys()` starts a system application; `keys()`, `queue()`, `run()` and `click(x, y)` send input through keyVector (a one-shot appMain routine); `screen()` and `lines()` read gush's text shadow; `png(name)` writes `build/harness/gush/<name>.png`; `until()` waits on a condition; `check(title, got, want)`; `stop()`. `labels()` reads `build/gush/gush.lbl`. Desktop, Settings, drives and spool tests reuse it.
 - Oracle and application disks are the user's own and are never committed. They come from `.env` (keys in `.env.example`: GEOS_ORACLE, GEOS_ORACLE81, GEOS_WHEELS, GEOS_APPS_DISK, GEOS_NATIVE_DISK, GEOS_PAINT_IMAGE, GEOS_DE_* ...). Never write their values or paths into tracked files.
@@ -37,7 +39,7 @@ The `*u64.py` suffix means the test needs the Ultimate 64 (REST and FTP, UCI pat
 - Screens go to `build/harness/...`, never into the tree.
 
 ## make regression
-- `make regression` (`tools/dev/regression.py`) runs the suites in order, one `make` target each: conformance, conformance81, test-engine, test-fonts, test-native, test-d71, test-folders, test-filedialog, test-sysfont, test-gush, test-desktop, test-print, test-tobasic, test-settings, test-part81, test-desktop81, test-bypass, test-keys. `SUITES="test-gush test-keys"` runs a subset.
+- `make regression` (`tools/dev/regression.py`) runs the suites in order, one `make` target each: conformance, conformance81, test-engine, test-fonts, test-native, test-d71, test-folders, test-filedialog, test-sysfont, test-gush, test-desktop, test-print, test-tobasic, test-settings, test-part81, test-desktop81, test-bypass, test-keys, test-c128. `SUITES="test-gush test-keys"` runs a subset.
 - Each suite's full output is in `build/regression/<suite>.log`. The table shows ok or FAILED, passed and failed counts, time and at most 10 FAIL lines. A suite whose make fails without a FAIL line shows its last log lines.
 - About 3 hours. Run it through the `regression` agent (own git worktree), not in the main conversation.
 - The suites rebuild from `src/`: make no src edits in the main tree while a regression runs there; work in a scratch copy.

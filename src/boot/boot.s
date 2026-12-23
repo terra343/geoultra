@@ -9,6 +9,7 @@
 ; (tools/dev/splash/mksplash.py --boot).
 
         .include "hw.inc"
+        .assert MACHINE = 64, error, "boot.s: the C64's boot ROM (boot128.s: the C128's)"
         .include "image.inc"
         .include "splash.inc"
 

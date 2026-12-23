@@ -93,6 +93,7 @@ InterruptMain:
         jsr CheckMousePos
         jsr PosPointer
 @keys:  jsr KeyScan
+        PORT128 "InterruptMain: SetMouse after the keyboard scan"
         jsr PromptTick
         jsr ProcessTimers
         jsr SleepTick
@@ -103,6 +104,7 @@ InterruptMain:
 ; Position sprite 0 (the pointer) at mouseXPos/mouseYPos. The offsets'
 ; operands (PtrDX, PtrDY: 24 and 50, less the pointer design's hot spot)
 ; are set by pointer.s (module 86) and put back by sprites.s DrawSprite.
+        PORT128 "PosPointer: the soft pointer in 80 columns"
 PosPointer:
         lda mouseXPos
         clc

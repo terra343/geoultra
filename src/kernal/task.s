@@ -372,6 +372,7 @@ ScreenOp:
         lda #SYS_BANK
         sta r3L
         jsr SysRAMOp
+        PORT128 "task popup: the screen and colours from SCREEN_BASE and COLOR_MATRIX directly"
         lda #<(COLOR_MATRIX + BOX_ROW * 40)
         sta r0L
         lda #>(COLOR_MATRIX + BOX_ROW * 40)
@@ -663,6 +664,7 @@ FetchTo:
 ; Fetch (interrupts off): slot target's RAM fetched inline (a subroutine
 ; could not return: the stack changes under it), then its stack, its
 ; VIC registers, its flags and CPU port (Away's), back to its caller.
+        PORT128 "tasks: two RAM blocks a task, the VDC's registers and RAM"
 Fetch:  lda target
         clc
         adc #TASK_BANK

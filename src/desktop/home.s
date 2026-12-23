@@ -75,7 +75,7 @@ homeDlg:
         .byte YES, DBI_X_0, DBI_Y_2
         .byte NO, DBI_X_2, DBI_Y_2
         .byte 0
-UsbHome:        .byte "/usb0/GEOULTRA", 0
-SdHome:         .byte "/sd/GEOULTRA", 0
+UsbHome:        .byte "/usb0/", HOME_NAME, 0
+SdHome:         .byte "/sd/", HOME_NAME, 0
 homeDev:        .byte 0
 

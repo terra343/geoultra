@@ -25,8 +25,6 @@ todTenths       = $DC08
 todSeconds      = $DC09
 todMinutes      = $DC0A
 todHours        = $DC0B
-cia1CtrlA       = $DC0E
-cia1CtrlB       = $DC0F
 ALARM_BIT       = $04           ; CIA 1 interrupt control: TOD alarm
 sid             = $D400
 

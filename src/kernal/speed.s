@@ -26,6 +26,7 @@ SLOW_LEN        = SLOW_MAX * SLOW_NAME
 
 ; SpeedFor: the speed for the application whose header is in fileHeader.
 ; r0-r3 destroyed (OvAppGate keeps r0-r15).
+        PORT128 "speed per application: 1 or 2 MHz (vicSpeed), no U64 turbo"
 SpeedFor:
         lda turboWant
         cmp #$FF                ; no turbo registers, or turbo=off

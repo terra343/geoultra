@@ -1,7 +1,9 @@
-; GEOS 64 2.0 interface: zero page, system variables and constants that
+; GEOS 64 2.0 interface (with MACHINE = 128 GEOS 128 2.0's differences): zero page, system variables and constants that
 ; applications are compiled against. Addresses from HG2G2022 and
 ; inc/geossym.inc of the reassembled kernal (mist64/geos, Maciej
 ; Witkowiak); see docs/reference/ARCHITECTURE.md, "Attribution".
+
+        .include "machine.inc"
 
 ; Pseudo-registers r0-r15
 r0      = $02
@@ -108,7 +110,13 @@ SCREEN_BASE     = $A000
 BACK_SCR_BASE   = $6000
 SPRITE_PICS     = $8A00
 COLOR_MATRIX    = $8C00
+.if MACHINE = 64
 MOUSE_BASE      = $FE80
+.else
+MOUSE_BASE      = $FD00   ; to $FE7F: $FF00-$FF04 are the MMU's
+SetMouse        = MOUSE_BASE + 9        ; called each interrupt after the
+                                        ; keyboard scan (HG2G chapter 10)
+.endif
 InitMouse       = MOUSE_BASE
 SlowMouse       = MOUSE_BASE + 3
 UpdateMouse     = MOUSE_BASE + 6
@@ -205,7 +213,14 @@ TRUE            = $FF
 FALSE           = $00
 
 ; Icons
+.if MACHINE = 64
 IconDescVec     = $3F     ; word: active icon table (kernal internal)
+.else
+IconDescVec     = $41     ; ($3F is graphMode)
+graphMode       = $3F     ; GR_40 or GR_80
+GR_40           = $00
+GR_80           = $80
+.endif
 dblClickCount   = $8515
 MAX_ICONS       = 31
 CLICK_COUNT     = 30

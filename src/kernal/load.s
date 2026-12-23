@@ -123,6 +123,7 @@ LdFile: jsr GetFHdrInfo
 
 ; LdApplic: r9 = entry, r0L / r7 / r2 / r3 as GetFile. Loads and starts
 ; the application; returns only with an error or an own load address.
+        PORT128 "LdApplic: the header flags at $60 (40/80 columns) against graphMode, INCOMPATIBLE"
 LdApplic:
         jsr AppGate             ; (X <> 0: refused, sysdrive.s; the GEOS
         txa                     ; 2.0 deskTop calls LdApplic directly)
@@ -258,6 +259,7 @@ RepairJumpTab:
 ; LdDeskAcc: r9 = entry, r10L passed on. Saves what the accessory loads
 ; over and the kernal state to REU bank DA_BANK, runs it; returns when it
 ; calls RstrAppl. X = error.
+        PORT128 "LdDeskAcc: as LdApplic; desk accessories up to 24 KB"
 LdDeskAcc:
         lda r10L
         sta loadR10
@@ -385,6 +387,7 @@ InitEnv:
 ; ExtraColours: the colour bytes after the colour matrix ($8FE8-$8FF0)
 ; that the deskTop and the pad colour manager read, with GEOS 2.0's
 ; start values (measured).
+        PORT128 "colour matrix ($8C00): VDC attributes in 80 columns"
 ExtraColours:
         ldx #7
         lda #$BB
@@ -754,6 +757,7 @@ OvCRC:  lda #$FF
 ; hardware and GEOS variables to the warm-start state (VIC,
 ; CIAs, keyboard, vectors, environment; mouse off until the application
 ; starts it). Destroys A, X, Y, r0-r2.
+        PORT128 "InitMachine: the screen of graphMode, 2 MHz in 80 columns"
 OvInitMachine:
         lda #RAM_IO
         sta CPU_PORT

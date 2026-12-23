@@ -22,6 +22,7 @@ bit8:   .byte $01, $02, $04, $08, $10, $20, $40, $80
 ; A picture for sprite 0, the pointer, is the caller's own: its hot spot
 ; top left, as GEOS 2.0 places it (PosPointer's offsets put back; a
 ; pointer design's hot spot, pointer.s, no longer applies).
+        PORT128 "sprites: soft sprites in 80 columns (also TempHideMouse, SetMsePic, HideOnlyMouse)"
 DrawSprite:
         lda r3L
         bne :+

@@ -1007,6 +1007,7 @@ OvSaveState:
         jsr OvlCall             ; (the state saved: a refusal of the serial
         .byte 127, 3            ; number noted, serials.s; a tail call)
 
+        PORT128 "dialog state: soft sprites in 80 columns; boxes placed by graphMode"
 OvRestoreState:
         php
         sei

@@ -7,6 +7,8 @@ Module context; the project rules are in the root CLAUDE.md. Before touching ove
 - The disk driver (`DRIVER`, `DRVEXT`, `KEXT` at `$9000-$9C7F`) is `src/drivers/reudrv.s`; this folder's disk.s only selects devices.
 - Build: ca65 per source, `tools/dev/genjumptab.py` makes `build/gen/jumptab.s` from `jumptab.txt` (an unexported routine's entry jumps to a trap with its number), ld65 with `kernal64.cfg` writes `build/kernal64.map`. `mkimage.py` packs the images and the overlay modules into the system image, `src/boot/` is bank 0 and `mkcrt.py` makes `build/geoultra64.crt` (Megabyter). The boot ROM stashes the image into the REU at `$020000`, then fetches each image to its address and jumps to `ColdStart` at `$4E80`. Drive E's image is relocated by `tools/dev/sysreloc.py`.
 
+- Two machines, one source (`src/inc/machine.inc`, `docs/design/C128.md` "The MACHINE switch"): `.if MACHINE = 64` for code of one machine, `PORT128 "what"` for a place the C128 port still has to change (no bytes). New code that uses `$01` goes through `CPU_PORT` and `RAM_IO`/`RAM_ALL`/`ROM_IO`/`ROM_ALL` (never `#$35`); new VIC-II, sprite, bitmap or turbo code gets a mark. `make port128` must keep assembling.
+
 ## Source files
 | Files | Job |
 |---|---|

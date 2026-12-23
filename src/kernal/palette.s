@@ -120,6 +120,7 @@ Send:   lda #SET_PALETTE
         bne PalUci
 Reset:  lda #RESET_PALETTE
         ldx #2
+        PORT128 "palette: the VIC-II of an Ultimate 64 only; the VDC has none"
 PalUci: sta cmdBuf+1
         stx cmdLen
         ldx #DEV_NOT_FOUND
