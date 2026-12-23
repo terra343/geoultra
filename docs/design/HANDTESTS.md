@@ -25,15 +25,22 @@ the menus. Found, and fixed the same day:
   The user's `geoultra-apps.dnp` had both; it was replaced by its sound
   copy, the damaged one is kept as `geoultra-apps-damaged.dnp`.
 - A drive unmounted in one task stayed in the other task's sidebar and
-  windows; `turbo -s` alone gave an error. (Fixed; to be retested by the
-  user: `GeoUltra-retest-beta5.txt`.)
+  windows; `turbo -s` alone gave an error. (Fixed.)
 - In the retest: geoWrite's "Error I:02" for a document in the main
   folder with geoWrite in `Writing` (#98, a gap in #47's fix; fixed,
   `d56.py root`).
 - "18 tracks" refused by resize: right, a drive cannot be smaller than
   its files.
 - PostScript (#86): no test document at hand; two were made with gwgen
-  (`styles.d81`), part of the retest.
+  (`styles.d81`): the styles are right on both.
+Retest the same day (`GeoUltra-retest-beta5.txt`): the copy from drive E,
+validate, the sizes, two tasks, `turbo -s` and the Companion's typing are
+good; drive A's image had no fault afterwards. Found and fixed: #98
+(above); noise beside GU PostScript's progress box (its prolog record,
+longer since #86, lay where the kernal takes the screen behind a closed
+box; `psc64.py` checks it); the Companion's Find did not reach the SD
+card behind a full stick. `gush` on drive C still fails: `grow.dnp` was
+damaged before the fix, its blocks are gone.
 
 **Branch dnp-resize (after Beta 4) hand tests** (recorded 2026-12-17;
 d61u64.py did size..., fit and a paste onto a full drive on the U64):

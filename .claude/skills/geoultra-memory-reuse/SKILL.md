@@ -126,3 +126,12 @@ mark it (an owner flag) before reuse.
 - Rule: at a label that two paths reach, set every register the call
   needs; test both paths by the result on the disk, not by the size shown.
 - Source: enginesize.s Resize, 2026-12-23; tests/desktop/d61u64.py.
+
+## The background screen used as a buffer
+- Symptom: noise where a box was, after it closes.
+- Cause: the kernal takes what is behind a box from $6000-$7F3F, whatever
+  dispBufferOn says; psw's prolog record lay there and grew (#86).
+- Rule: an application that uses that memory calls ImprintRectangle for the
+  screen before a box that follows such use (psw.s Imprint).
+- Check: a screenshot just after the box closed (tests/print/psc64.py).
+- Source: the user's retest, 2026-12-23.

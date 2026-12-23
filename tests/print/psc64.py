@@ -88,6 +88,11 @@ while True:
         answer = (0, 0)
     elif f == 13 and string(zp(2)).upper().startswith("/USB0"):
         log.append("open %%s %%d" %% (string(zp(2)), v.mem_get(6, 6)[0]))
+        scr = bytes(v.mem_get(0xA000, 0xBF3F))      # where the options box was, above
+        cards = [scr[r * 320 + c * 8:r * 320 + c * 8 + 8] for r in (4, 5, 6) for c in range(8, 32)]
+        import apprun                               # the progress box
+        apprun.render(scr, bytes(v.mem_get(0x8C00, 0x8FE7)), %(openshot)r)
+        print("PSC64 behind %%d" %% len(set(cards)), flush=True)
         answer = (%(handle)d, 0)
     elif f == 15 and y == %(handle)d:                # FE_WRITE
         n = zp(6)
@@ -153,6 +158,7 @@ def main():
     if "--c64" in sys.argv:
         clicks.append((150, 104))           # C64 look (real text at 90)
     open(hook, "w").write(HOOK % {"raw": raw, "handle": HANDLE, "clicks": clicks,
+                                  "openshot": os.path.join(OUT, "psc64-open.png"),
                                   "busyshot": os.path.join(OUT, "psc64-busy.png"),
                                   "norec": "--norec" in sys.argv})
     env = dict(os.environ, GEOS_APPS_DISK=disk, PYTHONPATH=os.path.join(ROOT, "tools", "dev", "harness"))
@@ -196,6 +202,10 @@ def main():
     same = a == b
     print("%s GU PostScript's file and gwtool ps's: %d and %d bytes%s" % (
         "pass" if same else "FAIL", len(a), len(b), "" if same else first_diff(a, b)))
+    behind = next((int(l.split()[2]) for l in r.stdout.splitlines() if l.startswith("PSC64 behind")), 99)
+    clean = behind <= 24                            # (title and path: 15; noise: 71 of 72)
+    print("%s the screen behind the options box is back (psc64-open.png): %d different cards"
+          % ("pass" if clean else "FAIL", behind))
     busy = next((int(l.split()[2]) for l in r.stdout.splitlines() if l.startswith("PSC64 busy")), 0)
     shown = busy >= 20                              # (the frame's top line, line 64:
     if feat:                                        # x 72-247; looked at after 30000
@@ -203,7 +213,7 @@ def main():
     else:                                           # has fewer)
         print("%s the progress box while it writes (psc64-busy.png): %d of 22 cards of its"
               " frame" % ("pass" if shown else "FAIL", busy))
-    ok = same and shown
+    ok = same and shown and clean
     if feat:                                        # the German page (#32), as
         t = subprocess.run(["gs", "-q", "-dNOPAUSE", "-dBATCH", "-sDEVICE=txtwrite",    # ghostscript
                             "-sOutputFile=-", raw], capture_output=True, text=True).stdout    # reads it
