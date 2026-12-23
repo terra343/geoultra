@@ -847,7 +847,18 @@ colour is a property of an element, by name:
 
 ## The sidebar's right-click menu (#75; designed with the user, 2026-12-18)
 
-Room first: the desktop core has 28 bytes free (after the dnp-resize
+**Built 2026-12-23** (ctxmenu.s SidePop in overlay 7, which chooses the
+items; side.s SideMenu and SideDo in the core, which do them; desktop.s
+SideAt finds the line; test tests/desktop/d64.py): open, open in other
+pane, the lists' move up, move down, remove, go to its folder and clear
+list; a drive's mount selected (the image under the list's cursor),
+unmount, validate, fit and size; a root's remove stick. **Still to do**
+of the list below: a drive's info and "write back now", a root's info
+and "make this the home device". Empty drives have no line in the
+sidebar, so "mount selected" is on the drives that hold an image; an
+empty one is chosen in the mount dialogue.
+
+The plan as decided. Room first: the desktop core has 28 bytes free (after the dnp-resize
 merge: $0400-$4FE3 of $5000). **The error texts move to the REU** (489
 bytes in the core, errors.s; shown only when something fails): kept in
 an REU area and fetched into a small buffer when an error is shown,

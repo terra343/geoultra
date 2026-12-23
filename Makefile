@@ -763,6 +763,8 @@ test-lang: all
 	$(PYTHON) tests/lang/texts.py
 	$(PYTHON) tests/lang/menus.py en
 	$(PYTHON) tests/lang/menus.py de
+	$(PYTHON) tests/desktop/d64.py en
+	$(PYTHON) tests/desktop/d64.py de
 	$(PYTHON) tests/lang/boxes.py en
 	$(PYTHON) tests/lang/boxes.py de
 	$(PYTHON) tests/lang/tools.py en

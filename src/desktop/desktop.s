@@ -28,6 +28,7 @@
         .import SpoolPress, QueueWin
         .import PaneInit, DrawPanes, PaneSwitch, TwoPanes, PaneAt, panes, active
         .import CopyOther, MoveOther, CdPath, DrawOther
+        .export SideAt
         .export dropReq, dropPath, sideCount, sideTops, sideLetters
         .export dname
         .import text
@@ -125,25 +126,9 @@ Press:  lda mouseData
         jmp OpenReq             ; (its double click: opened here)
 :       lda panes               ; (two panes: no sidebar)
         bne @end
-        lda mouseXPos+1         ; the sidebar: x left of its line
-        bne @end
-        lda sideW
-        sec
-        sbc #1
-        sta tmp
-        lda mouseXPos
-        cmp tmp
+        jsr SideAt              ; (the sidebar's line there)
         bcs @end
-        ldx #0                  ; the line whose rows hold the pointer (as
-@line:  cpx sideCount           ; listin.s's SideLine for drops)
-        bcs @end
-        lda mouseYPos
-        sec
-        sbc sideTops,x
-        bcc @next
-        cmp rowH
-        bcs @next
-        lda sideLetters,x
+        tax
         bmi @lists
         cmp #'e'                ; A-D: on the eject icon (mount.s; a
         bcs @drive              ; drive without an image: entered)
@@ -162,9 +147,38 @@ Press:  lda mouseData
         jmp Eject
 @drive: jmp Drive
 @lists: jmp SidePress           ; (a favourite or recent document)
+@end:   rts
+
+; SideAt: C clear and A = the code of the sidebar's line under the pointer
+; (sideLetters: a drive's letter, an Ultimate root's digit or 's',
+; CODE_FAV, CODE_REC + the slot); C set: none there, or no sidebar.
+; Destroys A, X, tmp.
+SideAt: lda panes               ; (two panes: no sidebar)
+        ora mouseXPos+1         ; x left of its line
+        bne @none
+        lda sideW
+        sec
+        sbc #1
+        sta tmp
+        lda mouseXPos
+        cmp tmp
+        bcs @none
+        ldx #0                  ; the line whose rows hold the pointer (as
+@line:  cpx sideCount           ; listin.s's SideLine for drops)
+        bcs @none
+        lda mouseYPos
+        sec
+        sbc sideTops,x
+        bcc @next
+        cmp rowH
+        bcs @next
+        lda sideLetters,x
+        clc
+        rts
 @next:  inx
         bne @line
-@end:   rts
+@none:  sec
+        rts
 
 ; Key (keyVector): the actions' keys (C= + c, x, v, r, n, o, f; DEL),
 ; else the list's.
@@ -1082,7 +1096,7 @@ Marks:  sty at
         sta (mp),y              ; the item's text: there
         sta r0L
         iny
-        lda #>themeItems
+        lda MarkAtHi,x
         sta r0H
         sta (mp),y
         tya
@@ -1098,10 +1112,13 @@ Marks:  sty at
         iny
         lda #' '
         sta (r0),y
-        lda r0L                 ; (MarkAt: within a page)
+        lda r0L
         clc
         adc #2
         sta r0L
+        bcc :+
+        inc r0H
+:
         lda fitN
         inc fitN
         ldx #0
@@ -1123,8 +1140,8 @@ MarkLo:   .byte <viewsMenu, <toolbarMenu, <clockMenu
 MarkHi:   .byte >viewsMenu, >toolbarMenu, >clockMenu
 MarkText: .byte T_VIEWS_LIST, T_TOOLBAR_TWO, T_CLOCK_24
         .assert T_VIEWS_DETAILED = T_VIEWS_LIST + 2 && T_TOOLBAR_OFF = T_TOOLBAR_TWO + 2 && T_CLOCK_OFF = T_CLOCK_24 + 2, error, "Marks: numbers in a row"
-        .assert >themeItems = >(themeItems + 3 * MARK_ROOM - 1), error, "Marks: themeItems within a page"
-MarkAt: .byte <themeItems, <themeItems + MARK_ROOM, <themeItems + 2 * MARK_ROOM
+MarkAt:   .lobytes themeItems, themeItems + MARK_ROOM, themeItems + 2 * MARK_ROOM
+MarkAtHi: .hibytes themeItems, themeItems + MARK_ROOM, themeItems + 2 * MARK_ROOM
 
 ; RunDA (geos > an accessory; A = the item: 1 the first accessory): in
 ; GEOS's colours; the desktop drawn again when it ends.

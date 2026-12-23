@@ -31,6 +31,7 @@
         .import IconsForget, DrawCell, CellAt, step, tbMode, stripL, listR, paneR
         .import panes, paneDim
 PANE_DIV        = 159           ; two panes: the line between them
+        .import SideAt, SideMenu
         .export Frame, Place, SortNow, sortPending, RightPress, SwapPane
         .export PaneInit, FreeRead, PutWhole, FullSpan
         .export EntryUnder, pick, last, Modifiers, mods, ClearSel, Select
@@ -2065,7 +2066,10 @@ EntryUnder:
 ; then the context menu at the pointer (ctxmenu.s, overlay 7), and the
 ; item chosen done here (most actions are overlay 2's).
 RightPress:
-        jsr InList
+        jsr SideAt              ; (desktop.s: on a line of the sidebar:
+        bcs :+                  ; its own menu, side.s; #75)
+        jmp SideMenu
+:       jsr InList
         bcs @menu
         jsr EntryUnder
         bcs @menu

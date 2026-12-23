@@ -174,6 +174,23 @@ CTX_N           = 15            ; the context menu's items (ctxmenu.s):
                                 ; to files, size... (list.s CtxDo)
 PANE_ITEM       = 10            ; "other pane >"'s first (copy to other)
 DISK_ITEM       = 12            ; "disk >"'s first (validate)
+; The sidebar's menu (ctxmenu.s SidePop; #75): its actions, in the order
+; of side.s SideDo and ctxmenu.s SideTexts
+SA_OPEN         = 0
+SA_OTHER        = 1             ; open in the other pane
+SA_DROP         = 2             ; remove from the list
+SA_UP           = 3
+SA_DOWN         = 4
+SA_GOTO         = 5             ; a recent document's folder
+SA_CLEAR        = 6             ; the recent list emptied
+SA_VALIDATE     = 7
+SA_UNMOUNT      = 8
+SA_MOUNT        = 9             ; the disk image under the cursor, here
+SA_FIT          = 10
+SA_SIZE         = 11
+SA_STICK        = 12            ; remove stick
+SA_N            = 13
+CODE_FAV        = $80           ; sidebar codes: favourites (CODE_REC below)
 APP_SPARE       = $7F40         ; GEOS leaves $7F40-$7FFF to the application
                                 ; (above the background screen, $6000-$7F3F);
                                 ; nothing else in the desktop or the kernal

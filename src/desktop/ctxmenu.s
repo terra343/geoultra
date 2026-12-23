@@ -18,7 +18,8 @@
         .import px0, px1, py0, py1
         .import cur, count, Fetch, IsDotDot, IsImage, path, panes
         .import RunE, appName, docShort, docDrive, Busy, Idle, Refresh
-        .export Ov_Popup
+        .import HasImage, counts        ; (mount.s, side.s)
+        .export Ov_Popup, Ov_SidePop
 Ov_Popup = Popup
 
 ITEMS_N         = 12            ; the menu's own (CTX_* in desktop.inc: the
@@ -98,6 +99,144 @@ Close:  sta hover
         sta dispBufferOn
         lda hover
         rts
+
+; SidePop (side.s SideMenu): the sidebar's menu at the pointer (#75) for
+; the line with code A (SideAt): the items that go with it, each only
+; where it does something. A = the action chosen (SA_*), NONE without
+; one. DISK_PATH holds a drive's path for resize.s. Destroys A, X, Y,
+; r0-r11.
+Ov_SidePop:
+        sta sideCode
+        ldx #SG_FAV             ; its group: a favourite, a recent
+        cmp #CODE_REC           ; document, a drive, an Ultimate root
+        bcc :+
+        ldx #SG_REC
+        bne @group
+:       cmp #CODE_FAV
+        bcs @group
+        ldx #SG_SYS
+        cmp #'e'
+        beq @group
+        ldx #SG_ROOT
+        cmp #'s'
+        beq @group
+        cmp #'a'
+        bcc @group
+        jsr DriveHas            ; (a drive: hasImage, isNative, isImg)
+        ldx #SG_DRIVE
+@group: lda #0
+        sta nItems
+@item:  lda SideGroups,x        ; the group's actions, those that apply
+        bmi @show               ; (NONE ends it)
+        jsr Applies
+        bcs @next
+        ldy nItems
+        sta sideItems,y
+        inc nItems
+@next:  inx
+        bne @item
+@show:  lda dispBufferOn
+        sta bufSave
+        lda #ST_WR_FORE
+        sta dispBufferOn
+        lda mouseXPos           ; (in the sidebar: the box fits right of it)
+        sta x0
+        lda mouseYPos
+        sta tmpY
+        lda #$80
+        sta base
+        jsr PlaceAt
+        jsr Run
+        cmp #NONE
+        beq :+
+        tax
+        lda sideItems,x
+:       jmp Close
+
+; DriveHas: for drive sideCode ('a'-'d'): hasImage $80 when it holds a
+; disk image, isNative $80 when that is a DNP; isImg $80 when the list's
+; cursor is on a disk image on the Ultimate; DISK_PATH its path.
+DriveHas:
+        jsr IsPrinter           ; (isImg)
+        lda #0
+        sta hasImage
+        sta isNative
+        lda #'/'
+        sta DISK_PATH
+        lda sideCode
+        sta DISK_PATH + 1
+        lda #0
+        sta DISK_PATH + 2
+        lda sideCode
+        sec
+        sbc #'a'
+        jsr HasImage            ; (mount.s; r2L: the image's type)
+        bcs @end
+        lda #$80
+        sta hasImage
+        ldx r2L
+        cpx #DRV_NATIVE
+        bne @end
+        sta isNative
+@end:   rts
+
+; Applies: C clear when action A goes with the line. Keeps A, X.
+Applies:
+        sta tmpY
+        ldy #$80
+        cmp #SA_UNMOUNT
+        bne :+
+        ldy hasImage
+:       cmp #SA_MOUNT
+        bne :+
+        ldy isImg
+:       cmp #SA_FIT
+        beq :+
+        cmp #SA_SIZE
+        bne :++
+:       ldy isNative
+:       cmp #SA_UP              ; the first up, the last down: nothing
+        bne :+
+        lda sideCode
+        and #$0F
+        tay
+        beq @no
+        bne @yes
+:       cmp #SA_DOWN
+        bne @flag
+        lda sideCode
+        and #$0F
+        clc
+        adc #1
+        cmp counts + L_FAV
+        bcs @no
+        bcc @yes
+@flag:  tya
+        bpl @no
+@yes:   lda tmpY
+        clc
+        rts
+@no:    lda tmpY
+        sec
+        rts
+
+SideGroups:
+SG_FAV          = * - SideGroups
+        .byte SA_OPEN, SA_OTHER, SA_UP, SA_DOWN, SA_DROP, NONE
+SG_REC          = * - SideGroups
+        .byte SA_OPEN, SA_GOTO, SA_DROP, SA_CLEAR, NONE
+SG_DRIVE        = * - SideGroups
+        .byte SA_OPEN, SA_OTHER, SA_MOUNT, SA_UNMOUNT, SA_VALIDATE, SA_FIT, SA_SIZE, NONE
+SG_SYS          = * - SideGroups
+        .byte SA_OPEN, SA_OTHER, NONE
+SG_ROOT         = * - SideGroups
+        .byte SA_OPEN, SA_OTHER, SA_STICK, NONE
+SIDE_MAX        = 7             ; the longest group
+
+.define SIDE_TEXTS TX_BASE + T_CTX_OPEN, TX_BASE + T_SM_OTHER, TX_BASE + T_SM_DROP, TX_BASE + T_SM_UP, TX_BASE + T_SM_DOWN, TX_BASE + T_SM_GOTO, TX_BASE + T_SM_CLEAR, TX_BASE + T_CTX_VALIDATE, TX_BASE + T_SM_UNMOUNT, TX_BASE + T_SM_MOUNT, TX_BASE + T_CTX_FIT, TX_BASE + T_CTX_SIZE, TX_BASE + T_SM_STICK
+SideTextLo:     .lobytes SIDE_TEXTS
+SideTextHi:     .hibytes SIDE_TEXTS
+        .assert SideTextHi - SideTextLo = SA_N, error, "a text per SA_ action"
 
 ; The items with a submenu: the menu's item, the submenu's items (0:
 ; SubItems counts them), their first text and their first code.
@@ -250,20 +389,22 @@ PlaceSub:
         bcs @x
         lda #0
 @x:     sta x0
+PlaceAt:                        ; (SidePop: x0 set)
         lda tmpY
         sta y0
         jsr Corners
         lda y1                  ; below the screen: up by as much
         sec
         sbc #199
-        bcc @end
-        beq @end
+        bcc PlacedAt
+        beq PlacedAt
         eor #$FF                ; y0 -= y1 - 199
         sec
         adc y0
         sta y0
         jmp Corners
-@end:   rts
+PlacedAt:
+        rts
 
 ; DiskPath: the drive a disk action is for: r0 = the list's folder
 ; (path), DISK_PATH = "/" and its drive's letter ("/" alone in "/"); in
@@ -444,6 +585,8 @@ ItemText:
         sta r11L
         lda #0
         sta r11H
+        lda base                ; (the sidebar's menu: its own list)
+        bmi SideText
         lda at
         ldx base                ; (the menu itself, one pane: from "other
         bne :+                  ; pane >"'s place on, the next item's text)
@@ -495,6 +638,16 @@ ItemText:
         lda #>(TX_BASE + T_CTX_MOUNT)
         sta r0H
 @put:   jmp PutString
+
+; SideText: item `at` of the sidebar's menu.
+SideText:
+        ldx at
+        ldy sideItems,x
+        lda SideTextLo,y
+        sta r0L
+        lda SideTextHi,y
+        sta r0H
+        jmp PutString
 
 ; ItemTop: A = item A's top pixel row (y0 + 1 + A * ITEM_H).
 ItemTop:
@@ -600,3 +753,7 @@ isFont: .res 1                  ; IsPrinter: $80 a font, $C0 one in /f
 isWrite: .res 1                 ; IsPrinter: $80 a geoWrite 2.x document
 statBuf: .res 16                ; (IsWrite: FE_STAT's info)
 tmpY:   .res 1                  ; (PlaceSub: the submenu's row)
+sideCode:       .res 1          ; SidePop: the line's code
+sideItems:      .res SIDE_MAX   ; its menu's actions
+hasImage:       .res 1          ; DriveHas
+isNative:       .res 1

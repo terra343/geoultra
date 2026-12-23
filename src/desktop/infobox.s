@@ -17,6 +17,7 @@
         .import Busy, Idle, Refresh
         .import Phrase0, TextAt, num1, num2, stBuf      ; (list.s)
         .import DateText, DateCh, DateNum, DateNum2, DateEnd, dDay, dMon, dYear, dateBuf ; (dates.s)
+        .import diskGiven       ; (side.s)
         .export Ov_Info, Ov_Validate
 Ov_Info = Info
 
@@ -473,7 +474,20 @@ ClassLine:
 ; resident; the last call, as overlay code may not return into it).
 Ov_Validate:
         jsr GotoFirstMenu
-        jsr DiskPath
+        lda diskGiven           ; (side.s: the sidebar's menu names it)
+        beq :+
+        sta DISK_PATH + 1
+        lda #'/'
+        sta DISK_PATH
+        lda #0
+        sta DISK_PATH + 2
+        lda #<DISK_PATH
+        sta r0L
+        lda #>DISK_PATH
+        sta r0H
+        bne :++                 ; (always)
+:       jsr DiskPath
+:
         lda #<vRep
         sta r1L
         lda #>vRep

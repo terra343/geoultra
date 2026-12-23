@@ -742,3 +742,15 @@
 # GU Folder (src/tools/gufolder.s): beside its list of folders.
 1344 GUF_DRIVE         52 "Drive %1" ; %1 the drive's letter; at most 23 letters
 1345 GUF_NONE          52 "No folders" ; the drive has none
+# The desktop's sidebar: its right-click menu (ctxmenu.s SidePop, #75), 1350-1361;
+# "open", "validate disk", "fit to files" and "size..." are the context menu's (CTX_).
+1350 SM_OTHER         102 "open in other pane" ; sidebar menu: the folder in the other pane (two panes switched on)
+1351 SM_DROP          102 "remove from list" ; sidebar menu: a favourite or recent document out of its list; the file stays
+1352 SM_UP            102 "move up" ; sidebar menu: a favourite one place up
+1353 SM_DOWN          102 "move down" ; sidebar menu: a favourite one place down
+1354 SM_GOTO          102 "go to its folder" ; sidebar menu: a recent document's folder
+1355 SM_CLEAR         102 "clear list..." ; sidebar menu: the recent documents, all; asks first
+1356 SM_UNMOUNT       102 "unmount..." ; sidebar menu: a drive; asks first
+1357 SM_MOUNT         102 "mount selected" ; sidebar menu: the disk image selected in the list, on this drive
+1358 SM_STICK         102 "remove stick..." ; sidebar menu: a USB stick or SD card, as geos > GeoUltra > remove stick
+1359 SM_CLEAR_ASK     176 "{bold}Clear the recent list?{plain}" ; dialogue: Yes, No

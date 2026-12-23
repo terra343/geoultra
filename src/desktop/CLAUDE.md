@@ -18,12 +18,12 @@ Module context; the project rules are in the root CLAUDE.md. Design: `docs/desig
 | OV4 | inifile.s (all INI reads and writes) |
 | OV5 | tooldraw.s, spool.s drawing, desktop.s `Ov_Boot` |
 | OV6 | sort.s, appfind.s, imgpath.s, pnames.s |
-| OV7 | ctxmenu.s (Popup), resize.s, remove.s (remove stick), themetmp.s (a theme's save cut short) |
+| OV7 | ctxmenu.s (Popup; SidePop, the sidebar's menu, its actions in side.s SideDo), resize.s, remove.s (remove stick), themetmp.s (a theme's save cut short) |
 | OV8 | listin.s (ListPress, ListKey, ListEnd, SelAll, PaneLetters) |
 | OV9 | fontact.s, home.s, pickup.s, prnult.s, desktop.s geos-menu parts |
 | OV10 | infobox.s (Info, Validate) |
 
-Free bytes (build/desktop/desktop.map, 2026-12-23; recheck after every build before adding code): core 781 (BSS ends $4CF2); OV1 19, OV2 228, OV3 170, OV4 0, OV5 124, OV6 129, OV7 1698, OV8 2, OV9 6, OV10 1159. A new routine usually means moving another one out; say so in the commit.
+Free bytes (build/desktop/desktop.map, 2026-12-23; recheck after every build before adding code): core 353 (BSS ends $4E9E); OV1 19, OV2 228, OV3 170, OV4 0, OV5 124, OV6 129, OV7 1472, OV8 2, OV9 6, OV10 2662. A new routine usually means moving another one out; say so in the commit.
 
 ## Texts by number (docs/design/LOCALISATION.md)
 - The menus' texts are numbers in the tables (`TX_BASE + T_NAME`, lang/texts.txt), not strings; `Text` (errors.s) fetches one into `textBuf`, `TextR0` into a buffer at r0 (never one in $D000-$DFFF).

@@ -21,9 +21,10 @@
         .import Busy, Idle, Dialog
         .import Phrase0, LetterAt, stBuf, TextNo, textBuf       ; (list.s, errors.s)
         .import Dialog
-        .export Ov_Mount, Ov_Eject, HasImage, EjectIcon, IsImage, MountIcon
+        .export Ov_Mount, Ov_Eject, Ov_MountOn, HasImage, EjectIcon, IsImage, MountIcon
 Ov_Mount = Mount                ; (ovl.s: the stubs Mount and Eject)
 Ov_Eject = Eject
+Ov_MountOn = MountOn
 
 DRIVES          = 4             ; A-D (E is the system drive: no image)
 LINE_LEN        = 12            ; a drive's line in the dialog: 11
@@ -47,14 +48,7 @@ Mount:  jsr IsImage
         lda #>notDlg
         sta r0H
         jmp Dialog
-:
-        ldy #0                  ; full = path "/" entryName (actions.s:
-@p:     lda path,y              ; Append bounds it; the engine refuses a
-        sta full,y              ; path longer than it takes)
-        beq @join
-        iny
-        bne @p
-@join:  jsr Append
+:       jsr FullPath
         ldx #0                  ; each drive's line
 @line:  stx drv
         jsr Lines
@@ -69,7 +63,9 @@ Mount:  jsr IsImage
         jsr Dialog
         lda r0L
         cmp #OK                 ; (a drive button ends it with OK)
-        bne @end
+        bne NoMount
+; MountChoice: the image full mounted on drive choice (0-3).
+MountChoice:
         lda choice
         jsr Letter
         lda #<full
@@ -87,7 +83,28 @@ Mount:  jsr IsImage
         lda #<drivePath         ; the list at the drive's root
         ldx #>drivePath
         jmp Into
-@end:   rts
+NoMount:
+        rts
+
+; MountOn (side.s, the sidebar's menu): the disk image entryName (in the
+; current folder) mounted on drive A ('a'-'d'), without the question.
+MountOn:
+        sec
+        sbc #'a'
+        sta choice
+        jsr FullPath
+        jmp MountChoice
+
+; FullPath: full = path "/" entryName (actions.s: Append bounds it; the
+; engine refuses a path longer than it takes).
+FullPath:
+        ldy #0
+@p:     lda path,y
+        sta full,y
+        beq @join
+        iny
+        bne @p
+@join:  jmp Append
 
         .segment "CODE"
 

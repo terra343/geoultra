@@ -7,6 +7,11 @@ detail, the upgrade steps and the known problems. What is planned is in
 
 ## Next release
 
+- The desktop's sidebar has a right-click menu: drives (open, open in
+  other pane, mount the selected image, unmount, validate, a DNP's size),
+  the Ultimate's roots (remove stick), favourites (move up and down,
+  remove) and recent documents (go to its folder, remove, clear the
+  list) ([#75](https://github.com/xahmol/geoultra/issues/75)).
 - Desk accessories that can save the screen themselves (calendar, Change
   Printer) no longer leave an empty file "foreground buff" on the disk,
   and deleting one that is there already gives no error any more

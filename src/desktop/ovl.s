@@ -56,6 +56,7 @@ OvlFail:
         Stub TaskTake, 2
         Stub Mount, 3           ; overlay 3: mount.s
         Stub Eject, 3
+        Stub MountOn, 3         ; (the cursor's image on the drive given)
         Stub ClipShow, 3        ; (clip.s: the clipboard menu)
         Stub ClipSave, 3
         Stub ClipClear, 3
@@ -88,6 +89,7 @@ OvlFail:
         Stub NameImg, 6
         Stub AfterMount, 6
         Stub Popup, 7           ; overlay 7: ctxmenu.s
+        Stub SidePop, 7         ; (the sidebar's menu, #75)
         Stub ResizeFit, 7       ; (resize.s: "disk >"'s fit and size)
         Stub ResizeSize, 7
         Stub ThemeTmp, 7        ; (themetmp.s: a theme's save cut short)

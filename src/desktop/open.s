@@ -18,7 +18,7 @@
         .import FileEngine, ListRead, ListDraw, Fetch, entryInfo, entryName
         .import EntryR0
         .import cur, count, path, Redraw, RecentAdd, Mount, Leave, SideArrows
-        .export Open, Up, Drive, Into, Document, Back, StartR6
+        .export Open, Up, Drive, RootOf, Into, Document, Back, StartR6
         .import HistAdd, IsImage, Error, UsePrinter, PrnUlt, AppFind, AppGo, OpenHere, Fonts
         .export appName, appClass, docDrive, docShort, RunE, shortName, InImage
         .import RunPrg
@@ -105,21 +105,25 @@ Up:     lda path + 1
 
 ; Drive: A = a sidebar line's code: a drive letter ('a'-'e', its root)
 ; or an Ultimate root ('0' usb0, '1' usb1, '2' usb2, 's' sd).
-Drive:  cmp #'s'
+Drive:  jsr RootOf
+        jmp Into
+
+; RootOf: A/X = the path of the line with code A.
+RootOf: cmp #'s'
         beq @sd
         cmp #'9' + 1            ; (a digit: "/usb" and it; letters are above)
         bcs @drive
         sta UsbN + 4
         lda #<UsbN
         ldx #>UsbN
-        jmp Into
+        rts
 @drive: sta drivePath + 1
         lda #<drivePath
         ldx #>drivePath
-        jmp Into
+        rts
 @sd:    lda #<Sd
         ldx #>Sd
-        jmp Into
+        rts
 
 UsbN:   .byte "/usb0", 0        ; (its digit set by Drive)
 Sd:     .byte "/sd", 0

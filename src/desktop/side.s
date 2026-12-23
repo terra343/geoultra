@@ -34,15 +34,15 @@
         .export TaskOpen, Here, Join, work, docName, workLen, OpenHere
         .import ImgPath, ImgLocal, NameImg, AfterMount, Mount
         .import Open, TaskTake
+        .import SidePop, SwapPane, TwoPanes, RootOf, Drive, Eject, MountOn, Validate
+        .import ResizeFit, ResizeSize, MRemove
+        .export SideMenu, diskGiven
         .export text            ; (themefile.s reads and writes a theme in it)
         .export Setup, Slot, counts, which, at, wantTheme, wantView
         .export wantToolbar, wantPanes, sortMode, deskPrefs, sortPrev
         .import PanesOn
         .import tbMode, Derive
         .exportzp sp            ; (inifile.s, overlay 4, uses it)
-
-CODE_FAV        = $80           ; sidebar codes (desktop.s, Press; CODE_REC
-                                ; in desktop.inc): the base + the index
 
         .segment "ZEROPAGE"
 
@@ -417,14 +417,25 @@ SidePress:
         jsr Ask
         bne @end                ; (NO)
         ldx #L_FAV
-        jsr Setup
+        jmp Drop
+@recent:
+        jsr Split
+        bcs @end
+        jmp OpenAt
+@end:   rts
+
+; Drop: slot at of list X taken out, the sidebar drawn again (first: the
+; save takes a moment), the list saved.
+Drop:   jsr Setup
         lda at
         jsr Remove
-        jsr SideRedraw          ; shown first: the save takes a moment
-        ldx #L_FAV
+Shown:  jsr SideRedraw
+        ldx which
         jmp Save                ; (an error: kept until the next start)
-@recent:
-        ldx #L_REC
+
+; Split: recent document at: work = its folder, docName = its name. C set:
+; not a path.
+Split:  ldx #L_REC
         jsr Setup
         lda at
         jsr Slot
@@ -439,6 +450,7 @@ SidePress:
         sty last                ; (after the last "/"; sty sets no
         jmp @ch                 ; flags: Z is still cmp's)
 @split: ldy last
+        sec
         beq @end                ; (no folder: not a path)
         ldx #0
 @name:  lda (r6),y
@@ -453,8 +465,145 @@ SidePress:
         dey
 :       lda #0
         sta work,y
-        jmp OpenAt
+        clc
 @end:   rts
+
+; --- The sidebar's menu (#75) ---------------------------------------------
+
+; SideMenu (list.s RightPress: the right button on a line of the sidebar):
+; its menu (ctxmenu.s SidePop, overlay 7), the action chosen done here.
+; A = the line's code.
+SideMenu:
+        sta code
+        jsr SidePop
+        cmp #SA_N
+        bcs @end
+        asl a
+        tax
+        lda SideDo+1,x
+        pha
+        lda SideDo,x
+        pha
+        lda code                ; the slot of a favourite or document
+        and #$0F
+        sta at
+        lda code                ; (A = the code for the action)
+@end:   rts
+SideDo: .word MOpen-1, MOther-1, MDrop-1, MUp-1, MDown-1, MGoto-1, MClear-1
+        .word MValidate-1, Eject-1, MMount-1, ResizeFit-1, ResizeSize-1, MRemove-1
+        .assert (* - SideDo) / 2 = SA_N, error, "an action per SA_ code"
+
+; MOpen: as a click on the line.
+MOpen:  bpl :+                  ; (N: lda code)
+        jmp SidePress
+:       jmp Drive
+
+; MOther: the folder shown in the other pane (two panes switched on: the
+; list's folder stays in the left one).
+MOther: jsr MenuPath
+        jsr SwapPane            ; the other pane's folder set, then both
+        ldy #PATH_LEN - 1       ; read and drawn (panes.s)
+:       lda work,y
+        sta path,y
+        dey
+        bpl :-
+        jsr SwapPane
+        jmp TwoPanes
+
+; MenuPath: work = the path of the line `code`.
+MenuPath:
+        lda code
+        bpl @root
+        ldx #L_FAV
+        jsr Setup
+        lda at
+        jsr Slot
+        ldy #$FF
+:       iny
+        lda (r6),y
+        sta work,y
+        bne :-
+        rts
+@root:  jsr RootOf              ; (open.s: A/X = a drive's or root's path)
+        sta r6L
+        stx r6H
+        ldy #$FF
+:       iny
+        lda (r6),y
+        sta work,y
+        bne :-
+        rts
+
+; MDrop: taken out of its list (no question: easily added again).
+MDrop:  ldx #L_FAV
+        cmp #CODE_REC
+        bcc :+
+        inx
+:       jmp Drop
+
+; MUp, MDown: a favourite one place up or down: slots at - 1 and at
+; exchanged.
+MDown:  inc at
+MUp:    ldx #L_FAV
+        jsr Setup
+        lda at
+        jsr Slot
+        lda r6L
+        sta r7L
+        lda r6H
+        sta r7H
+        dec at
+        lda at
+        jsr Slot
+        ldy #PATH_LEN
+:       lda (r6),y
+        pha
+        lda (r7),y
+        sta (r6),y
+        pla
+        sta (r7),y
+        dey
+        bpl :-
+        jmp Shown
+
+; MGoto: a recent document's folder shown (inside a disk image not mounted
+; now: the folder the image is in).
+MGoto:  jsr Split
+        bcs @end
+        jsr ImgLocal            ; (imgpath.s: on the drive it is mounted on)
+        lda #<work
+        ldx #>work
+        jmp Into
+@end:   rts
+
+; MClear: the recent list emptied, after a question.
+MClear: lda #0                  ; (Ask's second line: nothing)
+        sta entryName
+        lda #<(TX_BASE + T_SM_CLEAR_ASK)
+        ldx #>(TX_BASE + T_SM_CLEAR_ASK)
+        jsr Ask
+        bne @end
+        ldx #L_REC
+        jsr Setup
+        lda #0
+        sta counts + L_REC
+        jmp Shown
+@end:   rts
+
+; MValidate: that drive's disk checked (infobox.s takes it from diskGiven).
+MValidate:
+        sta diskGiven
+        jsr Validate
+        lda #0
+        sta diskGiven
+        rts
+
+; MMount: the disk image under the list's cursor on that drive (mount.s).
+MMount: lda cur
+        ldx cur+1
+        jsr Fetch
+        lda code
+        jmp MountOn
 
 ; OpenHere (open.s InImage: a document inside a disk image gone into,
 ; whose drive slot is lent for one engine call only): the document
@@ -540,6 +689,7 @@ TaskOpen:
         bne @seek
 @end:   rts
 
+diskGiven:      .byte 0         ; (DATA would do: a drive's letter, 0 none)
 DefaultTheme:   .byte "GeoUltra", 0
 ListLo:         .byte <favs, <recents, <favs     ; ([desktop]: no list
 ListHi:         .byte >favs, >recents, >favs     ; of its own since 2026-11-13,

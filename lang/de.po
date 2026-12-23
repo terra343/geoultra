@@ -3217,3 +3217,43 @@ msgstr "Laufw. %1"
 msgctxt "GUF_NONE"
 msgid "No folders"
 msgstr "Kein Ordner"
+
+msgctxt "SM_OTHER"
+msgid "open in other pane"
+msgstr "auf anderer Seite"
+
+msgctxt "SM_DROP"
+msgid "remove from list"
+msgstr "aus Liste entfernen"
+
+msgctxt "SM_UP"
+msgid "move up"
+msgstr "nach oben"
+
+msgctxt "SM_DOWN"
+msgid "move down"
+msgstr "nach unten"
+
+msgctxt "SM_GOTO"
+msgid "go to its folder"
+msgstr "Ordner anzeigen"
+
+msgctxt "SM_CLEAR"
+msgid "clear list..."
+msgstr "Liste leeren..."
+
+msgctxt "SM_UNMOUNT"
+msgid "unmount..."
+msgstr "auswerfen..."
+
+msgctxt "SM_MOUNT"
+msgid "mount selected"
+msgstr "Auswahl einlegen"
+
+msgctxt "SM_STICK"
+msgid "remove stick..."
+msgstr "Stick entfernen..."
+
+msgctxt "SM_CLEAR_ASK"
+msgid "{bold}Clear the recent list?{plain}"
+msgstr "{bold}Liste \"Zuletzt\" leeren?{plain}"
