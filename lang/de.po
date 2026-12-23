@@ -4050,3 +4050,27 @@ msgstr "{bold}Laufwerk %3{plain}"
 msgctxt "DRV_FREE"
 msgid "%1 KB free of %2 KB"
 msgstr "%1 KB von %2 KB frei"
+
+msgctxt "PIC_YESALL"
+msgid "Yes to all"
+msgstr "Ja für alle"
+
+msgctxt "PIC_SPLASH"
+msgid "splash"
+msgstr "Startbild"
+
+msgctxt "PIC_CANCEL"
+msgid "cancel"
+msgstr "Stopp"
+
+msgctxt "PIC_PAUSE"
+msgid "pause"
+msgstr "Pause"
+
+msgctxt "PIC_RESUME"
+msgid "resume"
+msgstr "Weiter"
+
+msgctxt "PIC_CLOSE"
+msgid "close"
+msgstr "Schließen"

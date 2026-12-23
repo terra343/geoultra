@@ -273,3 +273,17 @@ VER_MAX         = 15            ; an older version= kept, at most (desktop.s
                                 ; oldVer: VER_MAX + 1; inifile.s VerCheck, note.s)
 
 PHRASE_LINE     = 40            ; list.s PhraseTo: a line's bytes
+
+; Picture place, number: the button picture PIC_... (lang/texts.txt) in the
+; language in use to place (PIC_ROOM bytes; errors.s TextR0). Before each
+; dialogue: a fresh overlay has the places empty. Destroys A, X, Y, r0, r2L.
+.macro Picture place, number
+        lda #<(place)
+        sta r0L
+        lda #>(place)
+        sta r0H
+        lda #<(number)
+        ldx #>(number)
+        ldy #PIC_ROOM
+        jsr TextR0
+.endmacro

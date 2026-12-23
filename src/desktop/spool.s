@@ -12,6 +12,7 @@
         .include "desktop.inc"
         .include "texts.inc"
 
+        .import TextR0          ; (errors.s; macro Picture)
         .import FileEngine, TextWidth, tMenu, clockMode, clockX
         .import MenuCells, ShadowCells, px0, px1, py0, py1, BusyPause, BusyResume
         .import SpoolDraw, QueueWin     ; (ovl.s: overlay 5, below)
@@ -441,8 +442,14 @@ QWin:   lda #0
 
 ; Build: the dialog's table (dlg) and its texts: the title (with
 ; "paused" or "printer error"), a line per job (its button, its text),
-; or "No print jobs."; pause or resume, close.
-Build:  ldy #0                  ; the title
+; or "No print jobs."; pause or resume, close; and the buttons' pictures.
+Build:  Picture CancelIcon, T_PIC_CANCEL
+        Picture CloseIcon, T_PIC_CLOSE
+        Picture PauseIcon, T_PIC_PAUSE
+        bit qState + 2
+        bpl :+
+        Picture PauseIcon, T_PIC_RESUME
+:       ldy #0                  ; the title
         lda #<title
         sta r5L
         lda #>title
@@ -714,7 +721,10 @@ Close:  lda #OK
         sta sysDBData
         jmp RstrFrmDialogue
 
-        .include "qicons.inc"
+; The buttons' pictures (Build: from the language's table).
+CancelIcon:     .res PIC_ROOM
+PauseIcon:      .res PIC_ROOM   ; (or resume's)
+CloseIcon:      .res PIC_ROOM
 
 ; DBUSRICON records: picture, x and y (from the table), width in cards,
 ; height, routine.
@@ -740,12 +750,12 @@ PauseRec:
         .byte 0, 0, 6, 16
         .word Pause
 ResumeRec:
-        .word ResumeIcon
+        .word PauseIcon
         .byte 0, 0, 6, 16
         .word Resume
 CloseRec:
         .word CloseIcon
-        .byte 0, 0, 6, 16
+        .byte 0, 0, 7, 16
         .word Close
 
 DlgHead:
@@ -762,13 +772,13 @@ NoJobs_n = * - NoJobs
 DlgTail:                        ; (running: pause; paused: resume)
         .byte DBUSRICON, 1, BTN_Y
         .word PauseRec
-        .byte DBUSRICON, 21, BTN_Y
+        .byte DBUSRICON, 20, BTN_Y
         .word CloseRec
         .byte 0
 DlgTail_n = * - DlgTail
         .byte DBUSRICON, 1, BTN_Y
         .word ResumeRec
-        .byte DBUSRICON, 21, BTN_Y
+        .byte DBUSRICON, 20, BTN_Y
         .word CloseRec
         .byte 0
 

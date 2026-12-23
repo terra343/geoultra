@@ -19,6 +19,7 @@
         .include "geos.inc"
         .include "desktop.inc"
 
+        .import TextR0          ; (errors.s; macro Picture)
         .import FileEngine, Error, Dialog, ProgressBlock
         .import Phrase0, TextAt, LetterAt, stBuf, num1, num2, progLen, StatusShow
         .include "texts.inc"
@@ -708,6 +709,7 @@ LastToEntry:
 ; "Yes to all", "No". A = YES, ANS_ALL or NO.
 Ask3:   sta qLine
         stx qLine+1
+        Picture YesAllIcon, T_PIC_YESALL
         lda #<ask3Dlg
         sta r0L
         lda #>ask3Dlg
@@ -738,7 +740,7 @@ yesAllRec:
         .word YesAll
 
 
-        .include "yesall.inc"
+YesAllIcon:     .res PIC_ROOM   ; (Ask3: from the language's table)
 
 ; The walk's state and paths (overlay data: kept while the walk runs,
 ; nothing else fetches an overlay meanwhile).

@@ -67,14 +67,15 @@ def main():
         g.queue("\r", settle=3)
         return got[:got.index(0)]
 
+    pictures = {n for n, name, _, _, _ in texts if name.startswith("PIC_")}    # (buttons.py)
     try:
         v.resume()
         time.sleep(14)
         v.ping()
         for lang, bank, want in (("English", ENGLISH, {n: t for n, _, _, t, _ in texts}), ("German", GERMAN, german)):
             v.mem_set(GU_LANG, bytes([bank]))
-            wrong = [n for n in want if text(n) != (mktexts.encode(want[n], ""), True)]
-            check("%s: all %d texts, r0-r3 kept" % (lang, len(want)), wrong, [])
+            wrong = [n for n in want if n not in pictures and text(n) != (mktexts.encode(want[n], ""), True)]
+            check("%s: all %d texts, r0-r3 kept" % (lang, len(want) - len(pictures)), wrong, [])
         check("a text cut at its buffer", text(1, 6), (b"Nicht", True))
         check("no such text: empty", text(2000), (b"", True))
         check("German error box (lang-de.png)", error(3, "lang-de"), mktexts.encode(german[1], ""))

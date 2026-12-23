@@ -4,7 +4,9 @@
 
         .include "geos.inc"
         .include "desktop.inc"
+        .include "texts.inc"
 
+        .import TextR0          ; (errors.s; macro Picture)
         .import Dialog, FileEngine, Back
         .export Ov_About
 Ov_About = About
@@ -64,6 +66,7 @@ About:  jsr GotoFirstMenu
         bcc @time
         lda #0
         jsr Put
+        Picture SplashIcon, T_PIC_SPLASH
         lda #<aboutDlg
         sta r0L
         lda #>aboutDlg
@@ -209,7 +212,7 @@ DevText:        .byte "Beta 5", 0     ; (the release: "Beta 4", none at 1.0)
 ByText:         .byte "(C) 2026 Xander Mol, idreamtin8bits", 0
 SplashPath:     .byte "/e/GU Splash", 0
 
-        .include "splashicon.inc"
+SplashIcon:     .res PIC_ROOM   ; (ShowAbout: from the language's table)
 
         .include "digits.inc"
 

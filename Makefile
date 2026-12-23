@@ -194,14 +194,10 @@ build/gen/texts_%.bin: lang/%.po lang/texts.txt $(TEXTTOOLS)
 
 # GeoUltra's desktop (docs/design/DESKTOP.md): src/desktop, on drive E.
 DESKSRCS = $(wildcard src/desktop/*.s)
-# The question's "Yes to all" button (64 pixels), drawn like the system icons.
 # The icon view's 24 x 21 generic icons (own drawings, text art in the tool).
 build/gen/bigicons.inc: tools/dev/mkbigicons.py
 	@mkdir -p build/gen
 	$(PYTHON) tools/dev/mkbigicons.py $@
-build/gen/yesall.inc: tools/dev/mkicons.py tools/fonts/system9.py
-	@mkdir -p build/gen
-	$(PYTHON) tools/dev/mkicons.py --icon $@ YesAllIcon "Yes to all" 64
 
 # The mount dialog's drive buttons, drawn like the system icons.
 DRVICONS = $(patsubst %,build/gen/drvicon_%.inc,A B C D)
@@ -209,20 +205,7 @@ build/gen/drvicon_%.inc: tools/dev/mkicons.py tools/fonts/system9.py
 	@mkdir -p build/gen
 	$(PYTHON) tools/dev/mkicons.py --icon $@ DriveIcon$* $*
 
-# The print queue window's buttons (src/desktop/spool.s).
-build/gen/qicons.inc: tools/dev/mkicons.py tools/fonts/system9.py
-	@mkdir -p build/gen
-	$(PYTHON) tools/dev/mkicons.py --icon $@.1 CancelIcon cancel 40
-	$(PYTHON) tools/dev/mkicons.py --icon $@.2 PauseIcon pause
-	$(PYTHON) tools/dev/mkicons.py --icon $@.3 ResumeIcon resume
-	$(PYTHON) tools/dev/mkicons.py --icon $@.4 CloseIcon close
-	cat $@.1 $@.2 $@.3 $@.4 > $@ && rm $@.1 $@.2 $@.3 $@.4
-
-build/gen/splashicon.inc: tools/dev/mkicons.py tools/fonts/system9.py
-	@mkdir -p build/gen
-	$(PYTHON) tools/dev/mkicons.py --icon $@ SplashIcon splash
-
-build/desktop/desktop.cvt: $(DESKSRCS) src/desktop/desktop.inc build/gen/texts.inc $(DRVICONS) $(APPICONS) build/gen/yesall.inc build/gen/splashicon.inc build/gen/qicons.inc build/gen/bigicons.inc src/desktop/desktop.cfg src/desktop/desktop.toml $(wildcard src/inc/*.inc)
+build/desktop/desktop.cvt: $(DESKSRCS) src/desktop/desktop.inc build/gen/texts.inc $(DRVICONS) $(APPICONS) build/gen/bigicons.inc src/desktop/desktop.cfg src/desktop/desktop.toml $(wildcard src/inc/*.inc)
 	@mkdir -p build/desktop
 	for f in $(DESKSRCS); do $(CA65) -g -I src/inc -I build/gen $(VERDEFS) -o build/desktop/$$(basename $$f .s).o $$f || exit 1; done
 	$(LD65) -C src/desktop/desktop.cfg -m build/desktop/desktop.map -Ln build/desktop/desktop.lbl -o build/desktop/desktop.bin build/desktop/desktop.o $(patsubst src/desktop/%.s,build/desktop/%.o,$(filter-out src/desktop/desktop.s,$(DESKSRCS)))
@@ -861,6 +844,8 @@ test-lang: all
 	$(PYTHON) tests/desktop/d64.py de
 	$(PYTHON) tests/lang/boxes.py en
 	$(PYTHON) tests/lang/boxes.py de
+	$(PYTHON) tests/lang/buttons.py en
+	$(PYTHON) tests/lang/buttons.py de
 	$(PYTHON) tests/lang/tools.py en
 	$(PYTHON) tests/lang/tools.py de
 	$(PYTHON) tests/lang/settings.py
