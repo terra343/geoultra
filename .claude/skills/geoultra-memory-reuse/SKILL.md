@@ -95,3 +95,16 @@ mark it (an owner flag) before reuse.
 - The same sweep: a task arriving after a switch kept a drive that
   another task had unmounted (Resync skipped empty entries).
 - Source: twenty-seventh sweep, 2026-12-23.
+
+## One copy in the REU, its owner's mark in each task's RAM
+- Symptom: after a task switch a DNP drive counts another drive's free
+  blocks; a write marks blocks in the wrong map, PutDirHead puts the wrong
+  header and map on the disk (#95).
+- Cause: a switch swaps all 64 KB of RAM, not REU bank 1: natLoaded (whose
+  BAM is in the working copy) came back as it was, the copy did not.
+- Rule: a RAM variable that says what an REU area (or chip) holds is
+  worthless after a switch: clear it, or read the area again, in Resync
+  (enginecompact.s). What the program had in memory is bamDrive's, not
+  always curDrive's.
+- Check: for each REU area shared by tasks, which RAM variable describes
+  it, and who sets that in Resync? tests/engine/taskbam.py.

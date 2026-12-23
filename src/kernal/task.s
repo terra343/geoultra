@@ -173,8 +173,7 @@ Popup:  pha                     ; the spooler's playback: a record each
 :       and #$40                ; FE_TASK's new task: at once (its path
         beq @menu               ; waits at REQ for the new desktop)
         jsr Names
-        jsr NewTask
-        jmp GetDirHead          ; (back in this task later)
+        jmp NewTask             ; (back in this task later)
 @menu:  ldx #$22                ; the drawing state kept ($22-$38: the
 @keep:  lda $00,x               ; pattern, the font, the mode, the
         pha                     ; window)
@@ -292,8 +291,7 @@ Popup:  pha                     ; the spooler's playback: a record each
         cmp #ITEM_NEW
         bne :+
         jsr NoReq               ; (from the popup: nothing to open)
-        jsr NewTask
-        jmp @fresh
+        jmp NewTask
 :       cmp #ITEM_CLOSE
         bne :+
         jsr Ask                 ; "Close this task?" (the user, 2026-11-25)
@@ -303,9 +301,8 @@ Popup:  pha                     ; the spooler's playback: a record each
         jmp EnterDeskTop        ; the last one: its program ended, the desktop
 :       cmp taskCur
         beq @done
-        jsr Switch
-@fresh: jmp GetDirHead          ; (back in this task: its drive's BAM read
-@done:  rts                     ; again, another task may have changed it)
+        jmp Switch              ; (back in this task: its BAM read again,
+@done:  rts                     ; Fetch's Resync)
 
 ; NoReq: no path waiting for the new task (REQ's first byte 0).
 NoReq:  lda #0
@@ -662,8 +659,8 @@ Fetch:  lda target
         plp
         pla
         sta CPU_PORT
-        jsr Resync              ; (the drives as they are now, #91)
-        jmp PalArrive           ; (and back to the caller)
+        jsr Resync              ; (the drives and the BAM as they are now,
+        jmp PalArrive           ; #91, #95; and back to the caller)
 
 ; Resync: module 169 (enginecompact.s): the drives' state from the REU
 ; mount table; this task's snapshot holds it as it was when it left, and

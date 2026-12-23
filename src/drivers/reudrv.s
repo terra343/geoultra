@@ -21,7 +21,7 @@
         .include "sysdrive.inc"
 
         .export DiskInit, saveFlag, WbCheck, WbTick, uciPresent, wbPending, wbDelay
-        .export drvTracks, drvFlags
+        .export drvTracks, drvFlags, bamDrive
         .import WriteBackNow, FreeNativeOvl, NativeOvl, NatBamOvl, NatSureOvl, Ovl1571
         .import ProtExecute, ProtStatus, InstNewDisk, SetGEOSDiskOvl, folderT, folderS
         .import Dir81, Patch81
@@ -1592,8 +1592,9 @@ natDir: .byte 0                 ; NatBam: $FF load, 0 save
 ; BAM in curDirHead: GetDirHead loads it (discarding changes not written),
 ; PutDirHead writes it to the image and marks those blocks for the
 ; write-back; a failed SaveFile therefore leaves the image's BAM as it
-; was. One copy, for the drive in natLoaded (GEOS 2.0 also has one
-; curDirHead).
+; was. One copy for all tasks, for the drive in natLoaded (GEOS 2.0 also
+; has one curDirHead). natLoaded is in RAM, so each task's snapshot has
+; its own: Resync (enginecompact.s) clears it when a task comes back (#95).
 NAT_WORK        = $A0           ; page in bank 1 ($A000-$BFFF)
 
 ; NatBam (GetDirHead / PutDirHead, after the header blocks; direction from
@@ -2123,7 +2124,8 @@ OvAddDirBlock:
         .endscope
 
 ; bamDrive: the drive whose BAM the last GetDirHead or PutDirHead left in
-; memory (curDirHead and on), 0 before the first (DirHead).
+; memory (curDirHead and on), 0 before the first (DirHead). Also for
+; Resync (enginecompact.s): the BAM to read again after a task switch.
         .segment "DRVEXT"
 bamDrive:       .byte 0
 
