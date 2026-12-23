@@ -33,15 +33,26 @@ def labels(*path):
 
 class Lang:
     def __init__(self, lang, name, port, **options):
-        self.lang = lang
+        self.words_of(lang, name)
         self.k, self.kern = labels("desktop", "desktop.lbl"), labels("kernal64.lbl")
+        self.g = Gush(name, port, [], **options)
+        self.v = self.g.v
+
+    def words_of(self, lang, name):
+        self.lang = lang
         self.texts = mktexts.source(os.path.join(ROOT, "lang", "texts.txt"))
         path = "en" if lang == "en" else os.path.join(ROOT, "lang", lang + ".po")
         self.words = {n: mktexts.encode(t, name) for n, name, _, t in mktexts.translated(self.texts, path)[0]}
         self.number = {name: n for n, name, _, _, _ in self.texts}
         self.font = gwps.Font(mkfont.build(letters.WithLetters(letters.EN, lang)))
-        self.g = Gush(name, port, [], **options)
-        self.v = self.g.v
+
+    @classmethod
+    def on(cls, g, lang="en"):
+        """The texts on the screen of a Gush that runs already."""
+        self = cls.__new__(cls)
+        self.words_of(lang, "on")
+        self.g, self.v = g, g.v
+        return self
 
     def start(self):
         """The desktop on the screen, in the language."""

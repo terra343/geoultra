@@ -1,5 +1,5 @@
 ; Texts of the kernal's own with a number in them, and the file box's
-; date (overlay modules 173, 174; docs/design/LOCALISATION.md). The text by its
+; date (overlay modules 174, 175; docs/design/LOCALISATION.md). The text by its
 ; number is put together in textLine (gettext.s, under the I/O area) and
 ; drawn from there in one piece: a sentence is never glued on the screen,
 ; other languages have another order. Own code.
@@ -25,16 +25,16 @@ CENTURY         = 80            ; a GEOS year from here on is 19yy
 ; text: the next one by number replaces it). Destroy A, X, Y, r0, r2L.
 TextNum:
         jsr OvlCall
-        .byte 173, 0
+        .byte 174, 0
 HexText:
         jsr OvlCall
-        .byte 173, 3
+        .byte 174, 3
 FileDate:                       ; (its description at Date below)
         jsr OvlCall
-        .byte 174, 0
+        .byte 175, 0
 
-        .segment "OVL173"
-        .scope Mod173
+        .segment "OVL174"
+        .scope Mod174
 
         jmp Number              ; entry 0
         jmp Hex                 ; entry 3
@@ -127,8 +127,8 @@ got:            .res GOT_LEN
 
         .endscope
 
-        .segment "OVL174"
-        .scope Mod174
+        .segment "OVL175"
+        .scope Mod175
 
 ; Date: gfEnt's date in the format of the user's choice (guDates) to
 ; infoBuf, zero-ended: the year in two digits (four in 1986-11-12). Its

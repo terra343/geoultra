@@ -171,6 +171,23 @@ class Gush:
             time.sleep(settle)
             v.ping()
 
+    def text_drawn(self, rows=(5, 7), timeout=60.0):
+        """The machine run until character rows ROWS show more than a
+        pattern and stay as they are for 3 s: a document's text is there.
+        (A fixed wait after keys(), which leaves VICE stopped, showed
+        geoWrite's empty page on a busy PC, 2026-12-23.)"""
+        v, last, since, end = self.v, None, time.time(), time.time() + timeout
+        while time.time() < end:
+            v.resume()
+            time.sleep(0.5)
+            v.ping()
+            now = bytes(v.mem_get(0xA000 + 320 * rows[0], 0xA000 + 320 * rows[1] - 1))
+            if now != last:
+                last, since = now, time.time()
+            elif len(set(now)) > 8 and time.time() - since >= 3:
+                return True
+        return False
+
     def taken(self, timeout=15.0):
         """Until MainLoop has taken a press or release (pressFlag's bit 5
         cleared): a release set before it took the press turned the click
