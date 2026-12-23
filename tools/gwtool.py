@@ -389,12 +389,13 @@ def output(files, out):
         return
     if ext in (".d64", ".d81"):
         tmp = tempfile.mkdtemp()
-        cmd = [C1541, "-format", "converted,gw", ext[1:], out]
-        for gf in files:
+        r = subprocess.run([C1541, "-format", "converted,gw", ext[1:], out], capture_output=True, text=True)
+        for gf in files:                # (a call for each file: after a VLIR file c1541
+            if r.returncode:            # writes only a sequential one's first block)
+                break
             p = os.path.join(tmp, gf.name.replace("/", "_") + ".cvt")
             write_cvt(gf, p)
-            cmd += ["-geoswrite", p]
-        r = subprocess.run(cmd, capture_output=True, text=True)
+            r = subprocess.run([C1541, out, "-geoswrite", p], capture_output=True, text=True)
         shutil.rmtree(tmp)
         if r.returncode or not os.path.exists(out):
             die("c1541: %s" % (r.stderr or r.stdout).strip()[-300:])
