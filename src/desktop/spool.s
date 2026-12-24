@@ -760,7 +760,7 @@ CloseRec:
 
 DlgHead:
         .byte SET_DB_POS | 1, WIN_TOP, WIN_BOT
-        .word WIN_L, WIN_R
+        .word WIN_L + BOX_LEFT, WIN_R + BOX_RIGHT
         .byte DBTXTSTR, 8, 14
         .word title
         .byte DB_USR_ROUT

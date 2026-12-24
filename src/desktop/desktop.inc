@@ -41,6 +41,8 @@ COLS80          = 0
         .global mouseUnits
   .endif
 .define mouseXPos mouseUnits
+BOX_LEFT        = $8000         ; a dialog's own place: x doubled (DOUBLE_W),
+BOX_RIGHT       = $A000         ; and one more (ADD1_W)
 .else
 Rectangle       = $C124
 FrameRectangle  = $C127
@@ -51,6 +53,8 @@ PutString       = $C148
 IsMseInRegion   = $C2B3
 HorizontalLine  = $C118
 VerticalLine    = $C121
+BOX_LEFT        = 0
+BOX_RIGHT       = 0
 .endif
 
 ; The file engine (docs/design/FILE_ENGINE.md): functions, flags, info block, kinds

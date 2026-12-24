@@ -787,7 +787,7 @@ infoDlg:
 fullDlg:
         .byte 1                 ; (its shadow's pattern; bit 7 clear: the
         .byte FULL_T, FULL_B    ; box's place follows)
-        .word FULL_L, FULL_R
+        .word FULL_L + BOX_LEFT, FULL_R + BOX_RIGHT
         .byte DB_USR_ROUT
         .word InfoArt
         .byte DBTXTSTR, 40, 14
