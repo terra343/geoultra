@@ -2,6 +2,7 @@
 
     {"format": 1, "language": "", "betas": true, "pc_folder": "...",
      "print_folder": "...", "open_new": false, "print_new": false,
+     "tab": "upgrade", "chosen": ["<address>", "<folder>"],
      "ultimates": [{"name": "...", "address": "...", "folder": "/USB0/...",
                     "machine": "C64", "installed": {"version", "sha256"}}]}
 
@@ -14,6 +15,7 @@ import pathlib
 
 FORMAT = 1
 MACHINES = ("C64", "C128")
+TABS = ("ultimates", "upgrade", "prints")      # of the window
 
 
 def path():
@@ -46,6 +48,8 @@ class Settings:
         self.pc_folder = ""
         self.print_folder = ""          # "": prints.default_folder()
         self.open_new = self.print_new = False  # what a new print gets
+        self.tab = "ultimates"          # the window's last one
+        self.chosen = []                # the last chosen Ultimate: [address, folder]
         self.ultimates = []
         self.damaged = None             # where a file that could not be read went
 
@@ -72,6 +76,11 @@ class Settings:
         self.print_folder = _text(raw.get("print_folder"))
         self.open_new = raw.get("open_new") is True
         self.print_new = raw.get("print_new") is True
+        if raw.get("tab") in TABS:
+            self.tab = raw["tab"]
+        chosen = raw.get("chosen")
+        if isinstance(chosen, list) and len(chosen) == 2:
+            self.chosen = [_text(c) for c in chosen]
         entries = raw.get("ultimates")
         for entry in entries if isinstance(entries, list) else []:
             entry = _ultimate(entry)
@@ -87,6 +96,7 @@ class Settings:
         data = {"format": FORMAT, "language": self.language, "betas": self.betas,
                 "pc_folder": self.pc_folder, "print_folder": self.print_folder,
                 "open_new": self.open_new, "print_new": self.print_new,
+                "tab": self.tab, "chosen": self.chosen,
                 "ultimates": self.ultimates}
         new.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         os.replace(new, file)

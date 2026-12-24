@@ -12,6 +12,8 @@ lang: de
 </li>
 <li><a href="#den-companion-starten">Den Companion starten</a>
 </li>
+<li><a href="#das-fenster">Das Fenster</a>
+</li>
 <li><a href="#am-ultimate">Am Ultimate</a>
 </li>
 <li><a href="#einen-ultimate-hinzufügen">Einen Ultimate hinzufügen</a>
@@ -79,6 +81,25 @@ Die Sprache ist die des PCs, Englisch oder Deutsch; **Sprache** im Menü
 ändert sie. Korrekturen der deutschen Texte sind als Issue auf GitHub
 willkommen.
 
+# Das Fenster
+
+Oben steht in einer Zeile der gewählte Ultimate, seine Adresse und die
+Version von GeoUltra darauf; ein Klick darauf führt zur Liste der Ultimates.
+Darunter sind drei Reiter:
+
+- **Ultimates**: sie suchen, hinzufügen, bearbeiten, prüfen und entfernen;
+  mit dem dort gewählten arbeiten **Aktualisieren** und **Ausdrucke**;
+- **Aktualisieren**: bringt eine neue Version von GeoUltra darauf;
+- **Ausdrucke**: holt seine Ausdrucke.
+
+Der Companion öffnet mit dem zuletzt benutzten Reiter und dem zuletzt
+gewählten Ultimate; steht keiner in der Liste, mit **Ultimates**. Mit der
+Tastatur geht Strg+Tab zum nächsten Reiter, ebenso die Pfeiltasten, wenn ein
+Reiter den Fokus hat.
+
+Unten steht die letzte Meldung; **Alle Meldungen** zeigt alle. Während der
+Companion arbeitet, steht darüber ein Fortschrittsbalken mit **Abbrechen**.
+
 # Am Ultimate
 
 Der Companion benutzt zwei Dienste des Ultimate, beide in dessen
@@ -87,6 +108,8 @@ Netzwerkeinstellungen: den **FTP**-Server, um Dateien zu kopieren, und den
 Der PC und der Ultimate müssen im selben Netzwerk sein.
 
 # Einen Ultimate hinzufügen
+
+Im Reiter **Ultimates**:
 
 **Über seine Adresse:** auf **Hinzufügen...** klicken, einen beliebigen
 Namen und die Adresse eingeben, die der Ultimate in seinem Menü anzeigt (zum
@@ -104,7 +127,8 @@ beginnen wie die des PCs), ob dort ein Ultimate ist. Einen aus der Liste
 wählen und auf **Hinzufügen...** klicken.
 
 Es lassen sich mehrere Ultimates hinzufügen. Jede Aktion gilt für den in der
-Liste gewählten und nennt seinen Namen. **Prüfen** fragt den gewählten nach
+Liste gewählten und nennt seinen Namen; die Zeile oben zeigt, welcher das
+ist. **Prüfen** fragt den gewählten nach
 seinem Modell und liest die Version der `geoultra64.crt` im Startordner (ohne
 „beta“ und deren Nummer, außer der Companion hat sie installiert). Die
 Meldungen nennen auch die von GeoUltra zuletzt gestartete Version, aus der
@@ -122,8 +146,8 @@ gehen im Klartext über das lokale Netzwerk.
    Computer aus- und einschalten und GeoUltra nicht starten: Solange es
    läuft, dürfen sich unter seinen eingelegten Disk-Images keine Dateien
    ändern.
-2. **Den Ultimate** in der Liste **wählen**.
-3. **Die neue Version wählen:**
+2. **Den Ultimate** im Reiter **Ultimates** **wählen**.
+3. **Die neue Version wählen**, im Reiter **Aktualisieren**:
     - *Neuestes Release auf GitHub*: auf **Nach Release suchen** klicken.
       **Auch Betas** ist angekreuzt: Bis GeoUltra 1.0 gibt es nur Betas,
       und ohne das Kreuz wird nichts gefunden. Der Companion sucht nie von
@@ -193,11 +217,22 @@ Companion vom gewählten Ultimate geholt hat.
   erzeugen.
 - **Öffnen** (oder ein Doppelklick) zeigt die Datei im Programm des PCs,
   **Drucken...** schickt sie nach einer Frage an den Standarddrucker des PCs.
-- **Auf dem Ultimate löschen...** entfernt die Datei nach einer Frage vom
-  Stick. Die Kopie auf dem PC bleibt; fehlt sie dort, löscht der Companion
-  nicht.
-- **Auf neue Ausdrucke warten** sieht alle paar Sekunden nach; neue Ausdrucke lassen sich
-  dabei sofort öffnen oder drucken.
+  Beides gilt für eine Datei auf einmal.
+- **Mehrere Dateien** lassen sich wählen: Strg+Klick nimmt eine dazu oder
+  weg, Umschalt+Klick alle bis dorthin, **Alle auswählen** (oder Strg+A)
+  alle. Sind Dateien gewählt, deren Kopie auf dem PC fehlt, holt **Holen**
+  nur diese erneut (ohne Auswahl: alle), außer den neuen.
+- **PDF erzeugen** macht das PDF zu den gewählten Dateien von GU PostScript,
+  die keines haben, zum Beispiel weil es auf dem PC gelöscht wurde.
+- **Löschen...** entfernt die gewählten Dateien vom Stick, **Alle
+  löschen...** alle geholten Dateien der Liste. Gefragt wird einmal, mit der
+  Zahl der Dateien und ihren Namen (eine lange Liste gekürzt). Die Kopien auf
+  dem PC bleiben; eine Datei ohne Kopie dort wird nicht gelöscht. Eine Datei,
+  die sich nicht löschen lässt, wird mit dem Grund genannt, die anderen
+  werden trotzdem gelöscht. Noch nicht geholte Dateien werden nie gelöscht.
+  **Abbrechen** beendet das nach der laufenden Datei.
+- **Auf neue Ausdrucke warten** sieht alle paar Sekunden nach; neue Ausdrucke
+  lassen sich dabei sofort öffnen oder drucken.
 
 Eine Datei auf dem PC wird nie von einer anderen überschrieben: die neue
 bekommt eine Nummer hinter dem Namen.
@@ -238,7 +273,7 @@ in die Zwischenablage; Namen, Ordner oder Adressen des Benutzers stehen
 nicht darin.
 
 Probleme bitte als Issue auf GitHub melden
-(github.com/xahmol/geoultra/issues), mit dem Text unter **Meldungen**.
+(github.com/xahmol/geoultra/issues), mit dem Text unter **Alle Meldungen**.
 
 # Was der Companion aufbewahrt und sendet
 

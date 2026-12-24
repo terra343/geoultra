@@ -86,12 +86,29 @@ def cut_off(top):
     top.update()
     out = []
     for w in widgets(top):
-        if isinstance(w, (tk.Label, ttk.Label, ttk.Button, ttk.Checkbutton, ttk.Radiobutton)):
+        # (what is on a tab behind, or hidden while idle, is not looked at)
+        if w.winfo_viewable() and isinstance(w, (tk.Label, ttk.Label, ttk.Button,
+                                                 ttk.Checkbutton, ttk.Radiobutton)):
             if (w.winfo_width() < w.winfo_reqwidth() or w.winfo_height() < w.winfo_reqheight()
                     or w.winfo_rootx() + w.winfo_width() > top.winfo_rootx() + top.winfo_width()
                     or w.winfo_rooty() + w.winfo_height() > top.winfo_rooty()
                     + top.winfo_height()):
                 out.append(str(w["text"]))
+    return out
+
+
+def tab(app, name):
+    app.tabs.select(window.TABS.index(name))
+    app.update()
+
+
+def all_tabs(app):
+    """cut_off() of every tab; the one shown before is shown again."""
+    before, out = app.tab, []
+    for name in window.TABS:
+        tab(app, name)
+        out += cut_off(app)
+    tab(app, before)
     return out
 
 
@@ -117,7 +134,12 @@ def session(language, folder):
         app.language.set(language)
         app.change_language()
         t = language + ": "
-        check(t + "empty window, nothing cut off", cut_off(app), [])
+        check(t + "empty window: starts on the Ultimates", app.tab, "ultimates")
+        check(t + "empty window: the line says none", app.chosen_line["text"],
+              i18n._("No Ultimate chosen. Add one on the Ultimates tab."))
+        check(t + "empty window, nothing cut off", all_tabs(app), [])
+        check(t + "idle: no progress line, no message box",
+              (app.progress_box.winfo_ismapped(), app.log_frame.winfo_ismapped()), (0, 0))
         check(t + "no upgrade without an Ultimate", app.start_button.instate(["disabled"]))
         shot(app, "companion-%s-empty" % language)
 
@@ -162,6 +184,28 @@ def session(language, folder):
         check(t + "search box, nothing cut off", cut_off(box), [])
         shot(box, "companion-%s-search" % language)
         box.close()
+
+        check(t + "the line: the chosen one and its version", app.chosen_line["text"],
+              i18n._("{name} ({address}): GeoUltra {version}").format(
+                  name="U64 (study)", address="127.0.0.1", version="0.9.3"))
+        tab(app, "upgrade")
+        app.chosen_line.invoke()
+        app.update()
+        check(t + "a click on the line: the Ultimates", app.tab, "ultimates")
+        app.log_button.invoke()
+        app.update()
+        check(t + "all messages on request", app.log_frame.winfo_ismapped(), 1)
+        check(t + "with messages, nothing cut off", cut_off(app), [])
+        app.log_button.invoke()
+        app.update()
+        shot(app, "companion-%s-ultimates" % language)
+
+        # the tabs by keyboard
+        app.tabs.focus_force()
+        app.update()
+        app.tabs.event_generate("<Key-Right>")
+        app.update()
+        check(t + "the arrow keys change the tab", app.tab, "upgrade")
 
         # an upgrade from an archive: refused while GeoUltra runs, then done
         app.source.set("file")
@@ -220,8 +264,18 @@ def session(language, folder):
 
         app.geometry("%dx%d" % app.minsize())
         app.update()
-        check(t + "smallest size, nothing cut off", cut_off(app), [])
+        check(t + "smallest size, nothing cut off", all_tabs(app), [])
+        for name in window.TABS:
+            tab(app, name)
+            shot(app, "companion-%s-narrow-%s" % (language, name))
         check(t + "no fault in a callback", [b for b in app.boxes if b[0] == "exception"], [])
+        tab(app, "prints")
+        app.leave()
+        app = TestApp(u.ports)
+        app.update()
+        check(t + "next start: the last tab and Ultimate", (app.tab, app.chosen()["name"]),
+              ("prints", "U64 (study)"))
+        tab(app, "ultimates")
         app.list_buttons["remove"].invoke()
         check(t + "removed from the list", app.settings.ultimates, [])
         app.leave()
@@ -359,8 +413,7 @@ def prints_tab(language, folder):
             app.settings.ultimates, app.settings.print_folder = [], pc
             app.keep(None, u.entry)
             app.wait()
-            app.tabs.select(1)
-            app.update()
+            tab(app, "prints")
             check(t + "empty, nothing cut off", cut_off(app), [])
             check(t + "nothing to open yet", app.print_buttons["open"].instate(["disabled"]))
             app.print_buttons["fetch"].invoke()
@@ -392,6 +445,67 @@ def prints_tab(language, folder):
             check(t + "the copy stays", os.path.isfile(os.path.join(pc, "doc.pdf")))
             check(t + "nothing left to delete there",
                   app.print_buttons["delete"].instate(["disabled"]))
+
+            # several at once
+            def key_of(name):
+                return next(i for i in app.print_list.get_children()
+                            if app.print_list.item(i, "values")[0] == name)
+            for n in range(12):
+                u.fs.files[home + "many%02d.pdf" % n] = pdf
+            u.fs.files[home + "other.ps"] = psread.sample()
+            app.print_buttons["fetch"].invoke()
+            app.wait()
+            os.remove(os.path.join(pc, "other.pdf"))
+            app.print_list.selection_set(key_of("other.ps"), key_of("first.pdf"))
+            app.update()
+            check(t + "two chosen: no single Open", app.print_buttons["open"].instate(["disabled"]))
+            check(t + "a .ps without its PDF: Make PDF",
+                  app.print_buttons["convert"].instate(["!disabled"]))
+            app.print_buttons["convert"].invoke()
+            check(t + "convert ends", app.wait())
+            check(t + "the PDF is there again", os.path.isfile(os.path.join(pc, "other.pdf")))
+            app.print_buttons["all"].invoke()
+            app.update()
+            check(t + "Select all", len(app.print_list.selection()),
+                  len(app.print_list.get_children()))
+            app.print_list.selection_set(())
+            app.print_list.focus_force()
+            app.update()
+            app.print_list.event_generate("<Control-a>")
+            app.update()
+            check(t + "Ctrl+A", len(app.print_list.selection()),
+                  len(app.print_list.get_children()))
+            shot(app, "companion-%s-prints-selected" % language)
+
+            app.print_list.selection_set(key_of("many00.pdf"), key_of("many01.pdf"))
+            app.update()
+            del app.boxes[:]
+            app.print_buttons["delete"].invoke()
+            app.wait()
+            asked = [b[1] for b in app.boxes if b[0] == "ask"]
+            check(t + "delete two: one question, with both names",
+                  (len(asked), "many00.pdf" in asked[0], "many01.pdf" in asked[0]),
+                  (1, True, True))
+            check(t + "delete two: those only", sorted(
+                n for n in ("many00", "many01", "many02") if home + n + ".pdf" in u.fs.files),
+                ["many02"])
+
+            # one that cannot be deleted (no copy on the PC): the others are
+            os.remove(os.path.join(pc, "many05.pdf"))
+            del app.boxes[:]
+            app.print_buttons["delete_all"].invoke()
+            app.wait()
+            asked = [b[1] for b in app.boxes if b[0] == "ask"]
+            check(t + "delete all: one question, the list shortened",
+                  (len(asked), i18n.ngettext("and {n} more", "and {n} more", 2).format(n=2)
+                   in asked[0] or "more" in asked[0] or "weitere" in asked[0]), (1, True))
+            check(t + "delete all: all but the one not copied",
+                  sorted(n for n in u.fs.files if n.startswith(home)), [home + "many05.pdf"])
+            errors = [b[1] for b in app.boxes if b[0] == "error"]
+            check(t + "delete all: the failure is told",
+                  (len(errors), "many05.pdf" in errors[0]), (1, True))
+            del app.boxes[:]
+            shot(app, "companion-%s-prints-deleted" % language)
 
             # watching: what is there already is fetched but not opened
             del opened[:]

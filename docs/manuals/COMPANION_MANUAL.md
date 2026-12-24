@@ -9,6 +9,8 @@ subtitle: "The PC program for GeoUltra: upgrading and prints. Version 0.1"
 </li>
 <li><a href="#starting-it">Starting it</a>
 </li>
+<li><a href="#the-window">The window</a>
+</li>
 <li><a href="#on-the-ultimate">On the Ultimate</a>
 </li>
 <li><a href="#adding-an-ultimate">Adding an Ultimate</a>
@@ -74,6 +76,25 @@ The language is that of your PC, English or German; **Language** in the
 menu changes it. Corrections of the German texts are welcome as an issue
 on GitHub.
 
+# The window
+
+At the top, one line names the chosen Ultimate, its address and the version
+of GeoUltra on it; a click on it goes to the list of Ultimates. Under it are
+three tabs:
+
+- **Ultimates**: find, add, edit, check and remove them; the one chosen
+  there is the one **Upgrade** and **Prints** work with;
+- **Upgrade**: puts a new version of GeoUltra on it;
+- **Prints**: fetches its prints.
+
+The Companion opens on the tab you used last, with the Ultimate you chose
+last; with no Ultimate in the list, on **Ultimates**. With the keyboard,
+Ctrl+Tab goes to the next tab, and the arrow keys do when a tab has the
+focus.
+
+At the bottom is the last message; **All messages** shows them all. While
+the Companion works there is a progress bar with **Stop** above it.
+
 # On the Ultimate
 
 The Companion uses two services of the Ultimate, both in its network
@@ -82,6 +103,8 @@ see what the device is and whether GeoUltra runs. The PC and the
 Ultimate must be in the same network.
 
 # Adding an Ultimate
+
+On the tab **Ultimates**:
 
 **With its address:** click **Add...**, type a name of your choice and
 the address the Ultimate shows in its menu (for example 192.168.1.64),
@@ -98,7 +121,8 @@ your PC's) whether it is an Ultimate. Choose one from the list and click
 **Add...**.
 
 You can add several Ultimates. Each action works on the one chosen in
-the list, and says its name. **Check** asks the chosen one for its model
+the list, and says its name; the line at the top shows which one that is.
+**Check** asks the chosen one for its model
 and reads the version of the `geoultra64.crt` in the start folder (without
 "beta" and its number, unless the Companion installed it). The messages
 also say which version GeoUltra last started, from `SETTINGS.INI` in the
@@ -115,8 +139,8 @@ your local network as plain text.
 1. **On the C64:** save your documents and leave GeoUltra. Best is to
    switch the computer off and on and not to start GeoUltra: while it
    runs, files must not change underneath its mounted disk images.
-2. **Choose the Ultimate** in the list.
-3. **Choose the new version:**
+2. **Choose the Ultimate** on the tab **Ultimates**.
+3. **Choose the new version** on the tab **Upgrade**:
     - *Newest release on GitHub*: click **Check for a release**. **Betas
       too** is ticked: until GeoUltra 1.0 there are only betas, and
       nothing is found without it. The Companion never looks for
@@ -181,10 +205,21 @@ fetched from the chosen Ultimate.
   programs (geoLaser) is fetched without a PDF, and so are files written
   by GeoUltra 0.9.3 Beta 4a and older: make those again in GeoUltra.
 - **Open** (or a double click) shows the file in your PC's own program,
-  **Print...** sends it to the PC's default printer, after a question.
-- **Delete from the Ultimate...** removes the file from the stick, after a
-  question. The copy on the PC stays; without one there the Companion does
-  not delete.
+  **Print...** sends it to the PC's default printer, after a question. Both
+  work on one file at a time.
+- **Several files** can be chosen: Ctrl+click adds or takes away one,
+  Shift+click takes all up to there, **Select all** (or Ctrl+A) takes all.
+  When files whose copy on the PC has gone are chosen, **Fetch** brings back
+  only those (with nothing chosen: all of them), besides the new ones.
+- **Make PDF** makes the PDF of the chosen GU PostScript files that have
+  none: when it was removed on the PC, for example.
+- **Delete...** removes the chosen files from the stick, **Delete all...**
+  every fetched file in the list. There is one question, with the number of
+  files and their names (a long list is shortened). The copies on the PC
+  stay; a file without one there is not deleted. A file that cannot be
+  deleted is named with the reason, and the others are still deleted. Files
+  not fetched yet are never deleted. **Stop** ends it after the file it is
+  at.
 - **Watch for new prints** looks again every few seconds; with it, new prints
   can be opened or printed at once.
 
@@ -223,7 +258,7 @@ your system. **Copy** puts these lines on the clipboard, for a bug
 report; there are no names, folders or addresses of yours in them.
 
 Please report problems as an issue on GitHub
-(github.com/xahmol/geoultra/issues), with the text under **Messages**.
+(github.com/xahmol/geoultra/issues), with the text under **All messages**.
 
 # What the Companion keeps and sends
 

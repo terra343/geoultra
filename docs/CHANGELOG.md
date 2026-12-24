@@ -17,7 +17,9 @@ detail, the upgrade steps and the known problems. What is planned is in
   either language, from the next fresh start.
 - GeoUltra Companion, a program for the PC (first version, run from the
   source with Python): upgrades GeoUltra over the network, the old version
-  kept, and fetches your prints, GU PostScript's turned into PDFs.
+  kept, and fetches your prints, GU PostScript's turned into PDFs. It has
+  tabs for the Ultimates, the upgrade and the prints; several prints can be
+  chosen, and deleted from the Ultimate together.
 - gush: a PRG's name typed after a command such as `test` or `date` hung
   instead of asking "leave GeoUltra and run it?", and after `rm -f` or an
   answer "a" the PRG started without the question.
