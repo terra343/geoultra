@@ -113,7 +113,8 @@ MountAll:
         beq @past
         dey
         bne @wait
-        beq @none               ; (no Ultimate: still no stale note)
+        jsr NoUci               ; (no Ultimate: the home path checked, and
+        jmp @none               ; still no stale note)
 @uci:   lda #$04                ; abort whatever an earlier run left
         sta uciCtrl
         lda #1                  ; the write-back can run
@@ -190,6 +191,8 @@ Quarter:
         .byte 166, 6
 NoHome: jsr OvlCall             ; (no home folder found; there too)
         .byte 166, 3
+NoUci:  jsr OvlCall             ; (no Ultimate interface; there too)
+        .byte 166, 9
 
 ; --- The REU mount table --------------------------------------------------
 
@@ -2151,6 +2154,7 @@ Chain:  sta ct
         jmp Switch                      ; entry 0
         jmp None                        ; entry 3 (NoHome)
         jmp QuarterOv                   ; entry 6 (FindHome)
+        jmp PathCheck                   ; entry 9 (NoUci)
 
 ; None: no home folder: an empty path at REU $01:0300 and an empty mount
 ; table (unless a drive in it has unsaved changes: KeepDirty). After a
@@ -2160,12 +2164,45 @@ None:   jsr KeepDirty
         bcs :+
         jsr ClearTable
         jsr StoreTable
+NoPath:
 :       lda #0
         sta path
         sta reuAddr
         lda #$03
         sta reuAddr+1
         jmp StashAt
+
+; PathCheck: no Ultimate interface (off, on a firmware that cannot switch it
+; on from here; or VICE): the home path in the REU stays when it is one (a
+; "/" first and an end within its 64 bytes: the tests put one there), else
+; it is power-on noise and becomes empty (the start hung as in #109).
+PathCheck:
+        lda #<path
+        sta reuC64
+        lda #>path
+        sta reuC64+1
+        lda #0
+        sta reuAddr
+        sta reuLen+1
+        sta reuCtrl
+        lda #$03
+        sta reuAddr+1
+        lda #SYS_BANK
+        sta reuAddr+2
+        lda #64
+        sta reuLen
+        lda #REU_FETCH
+        sta reuCmd
+        lda path
+        cmp #'/'
+        bne NoPath
+        ldx #63
+@z:     lda path,x
+        beq @ok
+        dex
+        bne @z
+        beq NoPath
+@ok:    rts
 
 Switch: ldx homeWant
         bmi @any                        ; (none, or first)

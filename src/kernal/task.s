@@ -1001,7 +1001,7 @@ Entry:  asl a
         sta r0H
         rts
 
-; Init: the table cleared, the current task the only one.
+; Init: the table cleared, the current task the only one, no request (REQ).
 Init:   ldx #TASKS_MAX * TBL_LEN - 1
         lda #0
 @z:     sta TBLBUF,x
@@ -1021,6 +1021,16 @@ Init:   ldx #TASKS_MAX * TBL_LEN - 1
         lda #>TABLE
         sta r1H
         lda #TASKS_MAX * TBL_LEN
+        sta r2L
+        ldy #REU_STASH
+        jsr TblOp
+        lda #0                  ; no path waiting for a new task either:
+        sta TBLBUF              ; after power-on the REU holds noise, and
+        lda #<REQ               ; the desktop took it for one (#55)
+        sta r1L
+        lda #>REQ
+        sta r1H
+        lda #1
         sta r2L
         ldy #REU_STASH
         jmp TblOp

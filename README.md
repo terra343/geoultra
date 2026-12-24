@@ -61,6 +61,8 @@ The pictures are taken on an Ultimate 64 (its video stream,
 </li>
 <li><a href="#building-from-source">Building from source</a>
 </li>
+<li><a href="#translations">Translations</a>
+</li>
 <li><a href="#related-projects">Related projects</a>
 </li>
 <li><a href="#serial-numbers-and-copy-protection">Serial numbers and copy protection</a>

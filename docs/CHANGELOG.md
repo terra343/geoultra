@@ -81,6 +81,9 @@ detail, the upgrade steps and the known problems. What is planned is in
 - The start could hang after switching on when no stick or no home folder
   was found within 10 seconds: random data in the REU was read as the home
   folder's path ([#109](https://github.com/xahmol/geoultra/issues/109)).
+- After switching on, the desktop could come up without its menu bar and
+  without the pointer: random data in the REU was taken for a path to open
+  in a new task ([#55](https://github.com/xahmol/geoultra/issues/55)).
 - Settings: "SETTINGS.INI is full." appears when a change does not fit; it
   never did since Beta 1's Theme page
   ([#101](https://github.com/xahmol/geoultra/issues/101)).
