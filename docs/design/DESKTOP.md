@@ -799,7 +799,7 @@ colour is a property of an element, by name:
   core asks `FE_SPOOL` once a second (SpoolTick, from ClockTick) and
   keeps the state; overlay 5 (with the clock, whose clearing covers the
   indicator) draws it. A click on it, or geos > print queue, opens the
-  queue window (x 48-271, y 24-167): the title (with "paused" or
+  queue window (x 24-271, y 24-167): the title (with "paused" or
   "printer error"), a line per job (5 at most) with its cancel button,
   its place, the program, its pages and its state (the percentage
   printed, or "printing" before the first page; paused, waiting,

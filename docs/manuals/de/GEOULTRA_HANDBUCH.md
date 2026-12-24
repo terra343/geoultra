@@ -225,7 +225,7 @@ wie er ist, damit sich das Problem nachstellen lässt.
 ist nichts zu tun; eine von Beta 5 im Ruhezustand gespeicherte Sitzung wird
 als `HIBERNAT.OLD` aufbewahrt. Geht die Uhr eine Stunde oder mehr falsch, bei
 Einstellungen > System > Zeit nachsehen: Mit einem Zeitserver zählen die
-Zeitzone und die Sommerzeit von dort; „vom Ultimate“ folgt der Uhr des
+dort eingestellte Zeitzone und Sommerzeit; „vom Ultimate“ folgt der Uhr des
 Ultimate selbst.
 
 **Von 0.9.3 Beta 4 oder 4a auf 0.9.4 Beta 5:** außer dem Ersetzen der beiden

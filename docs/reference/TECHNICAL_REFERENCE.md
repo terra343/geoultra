@@ -175,7 +175,7 @@ image on the Ultimate can be entered like a folder
 | 26 | `FE_HOME` | r1 = 32-byte buffer | the home folder's path |
 | 27 | `FE_SETTIME` | (GEOS's date and time set first) | the CIA clock set from them |
 | 28 | `FE_REBOOT` | Y = 0: a fresh start; 1: the session kept | drives written back and GeoUltra restarted; Y = 1 comes back after the restart with X = 0 |
-| 29 | `FE_NTP` | r0 = a server's name, or 0 for SETTINGS.INI's | GEOS's clock set from it |
+| 29 | `FE_NTP` | r0 = a server's name, or 0 for SETTINGS.INI's (none set: the Ultimate's own clock) | GEOS's clock set from it |
 | 30 | `FE_UCI` | r0 = a command for the Ultimate, r1L = its length (2-128), r2 = reply buffer, r3 = its size | r3 = the reply's length, r4 = the status's first two characters |
 | 31 | `FE_POINTER` | r2L = design (0-3), r2H = colour ($FF: as it is) | the pointer changed |
 | 32 | `FE_TASK` | Y = 0: count; 1: the task popup; 2: r0 = a path a new task opens; 3: r0 = 64-byte buffer | see the tasks section |

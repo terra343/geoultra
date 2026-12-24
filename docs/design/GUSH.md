@@ -230,7 +230,8 @@ GeoUltra's own desktop.
 - Zero page: gush's own `$80-$DF` (used to `$9F`), external commands'
   `$E0-$EF` (gush.cfg, src/cmds/cmd.cfg).
 - gush's application REU banks: 1 the history (128 lines), 2 `cp -r`,
-  3 the high area around desk accessories, 4 scripts, 5 typed lines and
+  3 the high area around desk accessories, else the names for cp, mv and
+  rm (globs.s), 4 scripts, 5 typed lines and
   pipelines, 6 pipes, 7 the overlays: all eight in use (bank 0 is
   MoveData's scratch).
 - `src/gush/*.s`, one ld65 configuration (the core to `gush.bin`, the
@@ -329,7 +330,8 @@ GeoUltra's own desktop.
   `reboot -u` (the Ultimate itself, decision 4) is not there: the
   Command Interface has no command for it (only the Ultimate's menu and
   its network interface can). `ntp [server]` (decision 6): the server
-  given, else SETTINGS.INI's `[time] ntp=`, with `[time] offset=`
+  given, else SETTINGS.INI's `[time] ntp=` (none set: the Ultimate's own
+  clock, since 2026-12-24), with `[time] offset=`
   seconds from UTC (signed; 0 without it, so a clock kept in local time
   needs it); the same at every cold start when `ntp=` is set. Tested on
   the U64 with the offset measured from the clock first, so the test
@@ -495,7 +497,8 @@ a name per line. Test g13.py. **3.3 (2026-11-05)**: scripts
 (script.s): a text file read whole into gush's REU (bank 4, 16 KB a
 script, 4 deep), its lines run as typed lines are; run by `source file
 [words]`, or by name: a plain file (CBM on a GEOS drive, or on the
-Ultimate) that is no program runs as a script (a GEOS document still
+Ultimate) that is no program runs as a script when it is text (IsText,
+since 2026-12-24; else "no text file"; a GEOS document still
 says "no program"), looked for in the current folder, the drives' roots,
 then along `PATH`; `$0` (its path), `$1`-`$9`, `$#`; `#` comments (a
 word starting with `#` ends the line); `exit N` ends a script with

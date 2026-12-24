@@ -31,7 +31,8 @@ detail, the upgrade steps and the known problems. What is planned is in
 - gush: `cp`, `mv` and `rm` take a pattern with any number of files up to
   1024 (`cp /a/* /d`); they stopped at 32 names with "too many words"
   ([#89](https://github.com/xahmol/geoultra/issues/89)). RUN/STOP ends the
-  whole command.
+  whole command. Several files onto something that is no folder are
+  refused: each went over the one before.
 - gush: a program or other data typed by its name on the stick was run as
   a script, line by line; now it says that it is no text file.
 - The desktop's sidebar has a right-click menu: drives (open, open in

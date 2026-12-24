@@ -14,7 +14,7 @@
         .export RunScript, CmdSource, ArgN, depth, exitReq, exitStatus
         .export RunRc
 
-SCRIPT_BANK     = 4             ; (1: history, 2: cp -r, 3: HIGH)
+SCRIPT_BANK     = 4             ; (1: history, 2: cp -r, 3: HIGH and globs.s)
 SCRIPT_MAX      = $4000         ; a script's bytes at most
 DEPTH_MAX       = 4
 ARGS_SIZE       = 256           ; a level's $0-$9, zero-ended one after
@@ -192,7 +192,8 @@ ArgN:   ldx depth
 
 ; Load: the file at path read into this level's REU area: len its
 ; bytes. C set: it does not open, cannot be read to its end (part of a
-; script is never run, #96), or is longer than SCRIPT_MAX (said).
+; script is never run, #96), is no text (#103), or is longer than
+; SCRIPT_MAX (said).
 Load:   lda path
         sta r0L
         lda path+1

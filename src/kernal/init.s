@@ -212,7 +212,7 @@ ColdStart:                      ; $4E80: the boot ROM jumps here
         jsr SaveJumpTab         ; the copy that StartAppl/EnterDeskTop restore
         cli
         lda #0                  ; SETTINGS.INI [time] ntp=: the clocks from
-        sta r0L                 ; that server (FE_NTP; nothing without one,
+        sta r0L                 ; that server (FE_NTP; without one the Ultimate's,
         sta r0H                 ; errors left: the Ultimate's clock stays)
         lda #FE_NTP
         jsr FileEngine

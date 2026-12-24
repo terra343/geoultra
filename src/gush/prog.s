@@ -22,7 +22,7 @@
 GetFile         = $C208         ; GEOS jump table
 StashRAM        = $C2C8
 FetchRAM        = $C2CB
-HIGH_BANK       = 3             ; (1: history, 2: cp -r, tree.s)
+HIGH_BANK       = 3             ; (1: history, 2: cp -r, tree.s; globs.s uses 3 too)
 FindFile        = $C20B
 ST_LD_DATA      = $80
 NO_DOC          = $FC           ; gush's own errors (cmds.s ErrCodes)

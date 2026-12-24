@@ -35,7 +35,7 @@ Module context. The project's conventions are in the root CLAUDE.md. Load the sk
 - `settings.cfg`: APP $0400-$4FFF (size $4C00), overlays OV1-OV8 each at $5000, size $1000, SPARE $7F40-$7FFF (`textBuf`; GEOS leaves it to the application, past the background screen).
 - Free bytes from `build/settings/settings.map` on 2026-12-23, after the texts moved to the tables. Recheck after every change; do not trust these numbers.
   - Core: ends at $4F88, so only 119 bytes are free. SPARE is full.
-  - OV1 2486, OV2 1310, OV3 2347, OV4 1094, OV5 645, OV6 1910, OV7 967, OV8 2450.
+  - OV1 2367, OV2 1310, OV3 2347, OV4 1079, OV5 645, OV6 1910, OV7 967, OV8 2450.
 - The core is nearly full. This is why theme parsing lives in chrome.s, and why the folder browser buffers are in the core.
 - Zero page $80-$9F is the module's own (ZEROPAGE segment).
 - Overlay code is only in place while its page is shown. A table handed to choice.s or widgets.s is read while that overlay is loaded.
@@ -44,14 +44,14 @@ Module context. The project's conventions are in the root CLAUDE.md. Load the sk
 - `iniText` (INI_MAX 2048), `themeText` (THEME_MAX 1024), `themeNames`, `themePath`, `themeTmp`.
 - `bpath` (128), `tpath` (146), `kinds` (NAMES_MAX 128), `names` (NAMES_MAX * NAME_LEN 48): the folder browser's buffers. They are used by pdrives.s and pstart.s.
 - `bOwner` (#76): 1 means `bpath` holds the Drives page's folder. pdrives.s (Home, BrowseStart) sets it. pstart.s clears it where it takes `bpath` for itself. The owner checks it before trusting the contents.
-- BSS is not cleared at the start. `Load` sets what must be zero: iniSkip, curText, bOwner, themeDirty, themeLoaded, dirty, noFile. A new BSS variable read before it is written must be set there too, with a comment saying why.
+- BSS is not cleared at the start. `Load` sets what must be zero: iniSkip, curText, bOwner, themeDirty, themeLoaded, langNew, dirty, noFile. A new BSS variable read before it is written must be set there too, with a comment saying why.
 
 ## Texts (docs/design/LOCALISATION.md)
 - Every text is a number (lang/texts.txt 300-499 and 1000-1199, German in lang/de.po). What is written into SETTINGS.INI and the theme files stays in the code, never a text by number.
 - `TX_BASE + T_*` goes to PutString, DBTXTSTR and `TextWidth` as an address. A text with %1-%3 goes through `Arg` and `Phrase` into `phraseBuf` (62 bytes, cut there). `Notes` breaks a page's notes into lines at their words.
 - `textBuf` is scratch: `Text`, `TextWidth` of a number, `Phrase` and `Notes` overwrite it. `phraseBuf` holds only the last `Phrase`: draw it before the next one.
 - choice.s `Layout` moves the options right where a longer language needs it, and back from the page's edge. Its tables are in `fileTrScTab` and live only inside one call.
-- OK, Cancel and Save share one empty frame 7 cards wide (x 152-319; the Makefile's `ButtonIcon`), their words drawn at run time.
+- OK, Cancel and Save share one empty frame 7 cards wide (from x 128, a card between them; the Makefile's `ButtonIcon`), their words drawn at run time.
 - A note or a row of options that grows in another language must end above the button line and before x 318: `tests/lang/settings.py` finds each text dot for dot, but look at the German screens too.
 
 ## INI text

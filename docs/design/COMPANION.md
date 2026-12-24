@@ -262,7 +262,7 @@ off by default and with a pairing code.
 
 - **Files:** `prints.py` (fetching, delete, open, print), `psread.py` (the
   PDF), `psmetrics.py` (widths, written by `tools/dev/mkpsmetrics.py`);
-  the window has two tabs now, Upgrade and Prints. `psread.py` imports
+  the window has three tabs: Ultimates, Upgrade and Prints. `psread.py` imports
   `tools/gwps.py` for the prolog and the font tables, not copies of them.
 - **The print folder** is `print` in the `GEOULTRA` folder GeoUltra uses
   (as for the version: `home=` followed).
@@ -282,8 +282,9 @@ off by default and with a pairing code.
 - **Watch** (not kept over a restart): a look 5 s after the last one, in
   the background. "Open / print a new print at once" (off by default,
   kept) acts only on files that appeared or changed after watching began.
-- **Delete** asks, removes that one `.pdf` or `.ps` from `GEOULTRA/print`
-  (`Stick.delete_print` refuses any other place), and refuses when the file
+- **Delete** (the selected ones) and **Delete all** ask once, then remove
+  each `.pdf` or `.ps` from `GEOULTRA/print` by itself
+  (`Stick.delete_print` refuses any other place), and refuse one that
   changed since it was fetched.
 - **Saved** in `GeoUltra prints` in Documents (else the home folder), or a
   folder chosen.

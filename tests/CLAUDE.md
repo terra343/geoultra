@@ -10,7 +10,7 @@ Module context. The project's conventions are in the root CLAUDE.md. Load the sk
 | conformance81/ | the same on 1581 images (alloc81, disk81) | VICE, `make conformance81` |
 | kernal/ | keyboard tables against GEOS 2.0 (keys, keysde), busy, REU lending (lend, lendcold) | VICE; lendu64 on the U64 |
 | engine/ | the file engine (e1-e5, long, serials, validate, rdloads, backup ...), `feharness.py`, `feu64.py` (U64 helper) | VICE; the `*u64.py` files on the U64 |
-| gush/ | the shell (g1-g26, gtables), `gushvice.py` is the shared harness; `docpeek.s` helper | VICE; gu64 on the U64 |
+| gush/ | the shell (g1-g28, gtables), `gushvice.py` is the shared harness; `docpeek.s` helper | VICE; gu64 on the U64 |
 | desktop/ | GeoUltra's desktop (d1-d60) | VICE; `d*u64.py`, du64, tasku64, hib*u64 ... on the U64 |
 | settings/ | Settings pages (s1-s10, pages.py with the groups and tabs, ini.py with `initest.s`) | VICE; `s*u64.py` on the U64 |
 | lang/ | GeoUltra's texts in English and German, dot for dot on the screen: the tables (texts), menus, boxes, picture buttons, gush, Settings, GU PostScript and GU Folder (tools); `langvice.py` starts the desktop in a language and finds texts | VICE, `make test-lang` |

@@ -23,7 +23,7 @@ Module context; the project rules are in the root CLAUDE.md. Design: `docs/desig
 | OV9 | fontact.s, home.s, pickup.s, prnult.s, desktop.s geos-menu parts |
 | OV10 | infobox.s (Info, Validate) |
 
-Free bytes (build/desktop/desktop.map, 2026-12-23; recheck after every build before adding code): core 345 (BSS ends $4EA6); OV1 19, OV2 495, OV3 904, OV4 0, OV5 382, OV6 146, OV7 1464, OV8 9, OV9 555, OV10 2515. A new routine usually means moving another one out; say so in the commit.
+Free bytes (build/desktop/desktop.map, 2026-12-23; recheck after every build before adding code): core 342 (BSS ends $4EA9); OV1 19, OV2 495, OV3 904, OV4 0, OV5 382, OV6 146, OV7 1464, OV8 9, OV9 555, OV10 2515. A new routine usually means moving another one out; say so in the commit.
 
 ## Texts by number (docs/design/LOCALISATION.md)
 - The menus' texts are numbers in the tables (`TX_BASE + T_NAME`, lang/texts.txt), not strings; `Text` (errors.s) fetches one into `textBuf`, `TextR0` into a buffer at r0 (never one in $D000-$DFFF).
