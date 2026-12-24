@@ -120,3 +120,13 @@ description: GeoUltra's known test-harness pitfalls - VICE and U64 tests in test
   through appMain (KEY_STUB), which runs from MainLoop.
 - Check: grep `0x78, 0x20` in tests/.
 - Source: tests/desktop/d5.py.
+
+## Suites side by side in one tree: shared work files
+- Symptom: a SyntaxError in a hook file, "0 bytes" or missing dots in
+  ep1, mp1, psent; they pass alone.
+- Cause: tests/print/ (and some others) write the same names under
+  build/harness/; a network namespace keeps the ports apart, not files.
+- Rule: tests/print/ep1, mp1 and psent one after another, or each in
+  its own tree. A fresh worktree also lacks `geos.vsf` (keys, keysde:
+  `make conformance` first) and `private/` (d44, y2k are skipped).
+- Source: 2026-12-24.
