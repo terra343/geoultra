@@ -339,8 +339,10 @@ Move:   lda d
 .if COLS80
         ; 80 columns: a line is 80 bytes of the background screen, 0 to 99
         ; from BACK_SCR_BASE, 100 to 199 from BACK_LOWER. All of it to the
-        ; REU (bank 0, as Keep), each line back from sh on, then the rows
-        ; from the background to the VDC.
+        ; REU (bank 0, as Keep), each line back from sh on; in the
+        ; VDC's own memory the VDC copies the line itself (CopyLine). From
+        ; the end that the rows move to, so that no line is lost.
+        jsr TempHideMouse       ; (until MainLoop draws it again)
         ldx #0
         ldy #<BACK_SCR_BASE
         lda #>BACK_SCR_BASE
@@ -362,7 +364,10 @@ Move:   lda d
         sbc lineX
         sta len
         lda firstY
-        sta lineY
+        bit d+1
+        bpl :+
+        lda lastY
+:       sta lineY
 @y:     bit d+1                 ; from line y + sh, or y - sh
         bmi @up
         clc
@@ -379,10 +384,14 @@ Move:   lda d
         bcc @skip
 @fetch: jsr LineAt
         sta r1L
+        sta from
         stx r1H
+        stx from+1
         lda lineY
         jsr LineAt
-        ldy lineY                 ; its place in memory
+        sta to
+        stx to+1
+        ldy lineY               ; its place in memory
         cpy #100
         bcc @upper
         clc
@@ -401,27 +410,20 @@ Move:   lda d
         sta r2H
         sta r3L
         jsr FetchRAM
-@skip:  inc lineY
-        lda lineY
+        jsr CopyLine
+@skip:  lda lineY
+        bit d+1
+        bmi @less
+        inc lineY
         cmp lastY
-        bcc @y
-        beq @y
-        lda firstY
-        sta r2L
-        lda lastY
-        sta r2H
-        lda listL
-        sta r3L
-        lda #0
-        sta r3H
-        ldx stripL+1
-        ldy stripL
-        bne :+
-        dex
-:       dey
-        sty r4L
-        stx r4H
-        jsr RecoverRectangle
+        bne @y1
+        beq @moved              ; (always)
+@less:  dec lineY
+        cmp firstY
+        beq @moved
+@y1:    lda lineY
+        jmp @y
+@moved:
 .else
         lda sh                  ; s = sh, or -sh (back)
         ldx #0
@@ -663,6 +665,56 @@ HalfOut:
         lda #>HALF_BYTES
         sta r2H
         jmp StashRAM
+; CopyLine: len bytes in the VDC's memory from `from` to `to`, by its block
+; copy. Interrupts off and the I/O visible meanwhile (vdc.inc's rule for
+; code outside the kernal). Destroys A, X, Y.
+CopyLine:
+        php
+        sei
+        lda MMU_CONFIG
+        pha
+        and #<~MMU_NO_IO
+        sta MMU_CONFIG
+        ldx #VDCR_CONTROL
+        jsr VdcAt
+        lda VDC_DATA
+        pha
+        ora #VDC_COPY
+        sta VDC_DATA
+        ldy #COPY_REGS - 1
+@reg:   ldx copyReg,y
+        jsr VdcAt
+        ldx copyVal,y
+        lda from,x
+        sta VDC_DATA
+        dey
+        bpl @reg
+        ldx #VDCR_CONTROL       ; (ready: the copy is done)
+        jsr VdcAt
+        pla
+        sta VDC_DATA
+        pla
+        sta MMU_CONFIG
+        plp
+        rts
+
+; VdcAt: the VDC's register X selected and ready. Destroys N, V, Z.
+VdcAt:  stx VDC_ADDR
+:       bit VDC_ADDR
+        bpl :-
+        rts
+
+TempHideMouse   = $C2D7         ; (GEOS 128's jump table)
+MMU_CONFIG      = $FF00
+MMU_NO_IO       = $01
+VDC_ADDR        = $D600         ; (hw128.inc, vdc.inc)
+VDC_DATA        = $D601
+VDCR_CONTROL    = 24
+VDC_COPY        = $80
+; The registers from the last to the first: to, from, the count (starts it)
+copyReg:        .byte 30, 33, 32, 19, 18
+COPY_REGS       = * - copyReg
+copyVal:        .byte len - from, 0, 1, to - from, to + 1 - from
 LineAt: sta at                  ; * 5
         ldx #0
         stx at+1
@@ -870,6 +922,8 @@ other:  .word 0                 ; and lines l0 to l1 - 1
 l0:     .byte 0
 l1:     .byte 0
 .if COLS80
+from:   .word 0                 ; CopyLine: in the VDC's memory
+to:     .word 0
 lineX:  .byte 0                 ; Move: the rows' first byte in a line
 lineY:  .byte 0                 ; the line
 .endif
