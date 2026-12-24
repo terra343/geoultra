@@ -42,6 +42,8 @@ settles what step 1 builds and how.
 </li>
 <li><a href="#step-3-plan-2026-11-05">Step 3 plan (2026-11-05)</a>
 </li>
+<li><a href="#scripts-in-pipes-2026-12-24">Scripts in pipes (2026-12-24)</a>
+</li>
 <li><a href="#ideas-from-geoshell-2026-12-18">Ideas from geoShell (2026-12-18)</a>
 <ul>
 <li><a href="#proposal-back-to-gush-after-a-program-81">Proposal: back to gush after a program (#81)</a></li>
@@ -210,7 +212,7 @@ GeoUltra's own desktop.
 ## Memory and build
 
 - gush is a VLIR file (since 2026-11-06, ovl.s). Record 0, the resident
-  core, at `$0400-$4FFF` (to `$4863`): console, line editor, history,
+  core, at `$0400-$4FFF` (to `$495B`): console, line editor, history,
   parser, executor, variables, scripts, redirection and pipes, starting
   programs and external commands (module.s, with the API table at
   `$0403`), and `cd`, `echo`, `pwd` and the other small commands.
@@ -248,7 +250,7 @@ GeoUltra's own desktop.
 - gush's application REU banks: 1 the history (128 lines), 2 `cp -r`,
   3 the high area around desk accessories, else the names for cp, mv and
   rm (globs.s), 4 scripts, 5 typed lines and
-  pipelines, 6 pipes, 7 the overlays: all eight in use (bank 0 is
+  pipelines (from `$8000` a third pipe area), 6 pipes, 7 the overlays: all eight in use (bank 0 is
   MoveData's scratch).
 - `src/gush/*.s`, one ld65 configuration (the core to `gush.bin`, the
   overlays to `gush.bin.1` and `.2`), made into a VLIR CVT by
@@ -549,7 +551,8 @@ one's output into gush's REU (bank 6, two areas of 32 KB used in turn:
 file or a pipe); a pipeline's text kept in bank 5 per script depth (a
 stage may run a script with pipelines of its own); conditions of `if`
 and `while` may be pipelines. A block cannot be a stage (`cat f | while
-read L; ...`): a stage is one statement. Fixed on the way: the
+read L; ...`): a stage is one statement (since 2026-12-24 a script as a
+stage works in every place, see below). Fixed on the way: the
 `sta`/`bne` trap (`sta` keeps the flags of the `cmp` before it) in the
 statement and stage scanners, which ended a quote as soon as it began;
 the 16-bit limit of a pipe read. Test g16.py. Memory: the executor's
@@ -623,6 +626,28 @@ usb1, sd; either case) goes back to the folder last used on that drive
 (drives.s: every successful cd keeps the folder in the application's
 REU bank 1 after the history, a page per drive). Tests g21.py, gu64.py
 (`usb0:`).
+
+## Scripts in pipes (2026-12-24)
+
+Until then `SCRIPT | cat` showed nothing: the script's own statements went
+through RunPiped too and left its `stage`, `more` and `srcAt` changed, so
+the pipeline ended after the script. These are now kept by script depth
+around each stage (flow.s; arrays, nothing on the stack). With that:
+
+- A script with an input (`x | SCRIPT`, `SCRIPT < file`) may have
+  pipelines of its own: the first stage reads the script's input, and
+  that input (where it had got to) is kept while the later stages have
+  theirs (redir.s PipeKeep, PipeBack).
+- A stage writes into a free one of three areas of 32 KB (bank 6, and the
+  free upper half of bank 5): not the one it reads, nor one that a script
+  around it still reads. None free: "no room in the REU", `$?` 1. That
+  takes three stages in a script inside a script, both with a pipe as
+  input, or a pipe in a third such script inside them.
+- As before, a script whose output goes into a pipe or file cannot
+  redirect or pipe its own lines ("one output redirection at a time");
+  such a line now also sets `$?` to 1.
+
+Tests: g16.py.
 
 ## Ideas from geoShell (2026-12-18)
 

@@ -34,11 +34,11 @@ Commands that live in `/e/bin` (wc, gufetch, info) are in `src/cmds/`, not here.
 ## Memory
 - `gush.cfg`: APP $0400-$4FFF (size $4C00); OV1-OV5 each at $5000, size $1000, files `%O.1`-`%O.5` (CVT by `tools/vlircvt.py`); HIGH $6000-$7F3F (size $1F40); ZP $80-$DF (`$E0-$EF` belong to external commands).
 - Free bytes from `build/gush/gush.map` on 2026-12-24, texts by number (area end minus segment end). Recheck after every change; do not trust these numbers.
-  - Core: CODE, DATA, BSS end at $4863, about 1,950 free.
+  - Core: CODE, DATA, BSS end at $495B, about 1,700 free.
   - Free: OV1 129, OV2 1,604, OV3 441, OV4 1,113, OV5 1,472; HIGHBSS ends at $7C72, about 717 free.
 - OV1 has the least room, then OV3 (alias.s, and docrun.s with appfind.inc's folder table): new commands go to OV5 or OV2 unless they must be resident.
 - Overlays: `OvlInit` reads each record once into REU bank `OVL_BANK` (7); a stub fetches the overlay when another one is in place. Overlay code may call the core and its own overlay's stubs, never another overlay's (the return would land in other code; `gtables.py` checks this). An overlay's DATA comes back as built with each fetch: scratch only. Without the records the stubs run `OvlFail` (the line fails, quietly).
-- REU banks of gush: 0 MoveData's scratch, 1 history and `b:` folders, 2 cp -r (`TREE_BANK`), 3 HIGH (`HIGH_BANK`, while a desk accessory runs; else globs.s's list), 4 scripts, 5 typed lines (`LINE_BANK`), 6 pipes, 7 overlays. A new bank use must be added to these comments in all files that name them.
+- REU banks of gush: 0 MoveData's scratch, 1 history and `b:` folders, 2 cp -r (`TREE_BANK`), 3 HIGH (`HIGH_BANK`, while a desk accessory runs; else globs.s's list), 4 scripts, 5 typed lines (`LINE_BANK`) and from $8000 the third pipe area, 6 pipes, 7 overlays. A new bank use must be added to these comments in all files that name them.
 - HIGHBSS (the screen shadow, words, file texts, paths) sits in the background screen buffer, which gush does not draw on.
 
 ## Commands
@@ -69,7 +69,7 @@ Commands that live in `/e/bin` (wc, gufetch, info) are in `src/cmds/`, not here.
 
 ## Shared state and BSS
 - BSS is not cleared at the start; HIGHBSS neither. Every variable that must start at zero is set in the init routines (`Begin`, `VarsInit`, `DrivesInit`, `ConInit`). A new variable read before written must be set there, with a comment saying why. See `.claude/skills/geoultra-memory-reuse/SKILL.md` (#76, #77).
-- Shared buffers: `sinkBuf` (redirection and pipes), `argc/argLo/argHi` and the `ARGBUF_SIZE` word bytes (also read by modules), `vars` (`VARS_SIZE`; aliases are entries there whose names start with `ALIAS_MARK`), the text shadow (the tests read it), `pwdBuf`. A redirection or script state belongs to its level (`sinkDepth`, `inDepth`, `DEPTH_MAX`): check what a nested script may find from its caller.
+- Shared buffers: `sinkBuf` (redirection and pipes), `argc/argLo/argHi` and the `ARGBUF_SIZE` word bytes (also read by modules), `vars` (`VARS_SIZE`; aliases are entries there whose names start with `ALIAS_MARK`), the text shadow (the tests read it), `pwdBuf`. RunPiped's `stage`, `more`, `srcAt` and the input around a pipeline (`keptIn`) are kept by depth, since a stage may run a script. A redirection or script state belongs to its level (`sinkDepth`, `inDepth`, `DEPTH_MAX`): check what a nested script may find from its caller.
 - Statements run inside `keyVector`: a command cannot wait for the next keyVector call, so questions read the key queue (`GetNextChar`, files.s).
 
 ## Tests

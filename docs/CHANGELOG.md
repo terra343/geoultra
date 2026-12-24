@@ -32,6 +32,9 @@ detail, the upgrade steps and the known problems. What is planned is in
   type and date, `cp -u` and `mv -u` for what is newer, `cat` and `more`
   for geoWrite documents and text scraps
   ([#84](https://github.com/xahmol/geoultra/issues/84)).
+- gush: a script before a `|` (`SCRIPT | cat`) lost its output; a script
+  can now stand anywhere in a pipe, and one that reads from a pipe or a
+  file can use pipes itself.
 - Settings > System > Time: "from the Ultimate" (the default) follows the
   Ultimate's own clock and time zone; "now" works with it too. A time
   server sends UTC, so with one of these the zone and summer time set here
