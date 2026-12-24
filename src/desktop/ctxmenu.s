@@ -38,7 +38,6 @@ BOX_W           = 112           ; ("install as system font", 2026-11-19)
 BOX_H           = ITEMS_N * ITEM_H + 2
 TEXT_DX         = 6             ; an item's text: from the box's left edge
 TEXT_DY         = 10            ; its baseline below the item's top
-KEY_ESC         = 27
 NONE            = $FF
 
 O_CLASS         = $4D           ; a file header's class (permanent name)

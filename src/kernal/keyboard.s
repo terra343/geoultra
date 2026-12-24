@@ -25,6 +25,12 @@ K_LSHIFT        = 15
 K_RSHIFT        = 52
 K_CTRL          = 58
 K_CBM           = 61
+K_EXTRA         = 64            ; the C128's 24 extra keys, from here on
+.if MACHINE = 128
+KEY_COLS        = 11
+.else
+KEY_COLS        = 8
+.endif
 MOD_SHIFT       = $01
 MOD_CBM         = $02
 MOD_CTRL        = $04
@@ -56,7 +62,6 @@ keyShifted = keyNormal + 64
 
 ; Interrupt level. Skips the frame when a port 1 device (mouse button,
 ; joystick) pulls lines low, as those share the keyboard rows.
-        PORT128 "keyboard: the C128 keys on vicKeyLines (HELP, ALT, ESC, TAB, keypad, cursor keys)"
 KeyScan:
         lda #$FF
         sta cia1PortA
@@ -67,9 +72,13 @@ KeyScan:
         sta modifiers
         sta column
 @col:   ldx column
+.if MACHINE = 64
         lda colSelect,x
         sta cia1PortA
         lda cia1PortB
+.else
+        jsr Rows
+.endif
         eor #$FF
         beq @nextCol
         ldy #0                  ; row
@@ -91,7 +100,7 @@ KeyScan:
 @nextCol:
         inc column
         lda column
-        cmp #8
+        cmp #KEY_COLS
         bne @col
         jsr Emit
 @restore:
@@ -146,11 +155,19 @@ Emit:   lda pressed
         lda #REPEAT_DELAY
         sta repeatCount
 @queue: ldx lastKey
+.if MACHINE = 128
+        cpx #K_EXTRA
+        bcs @extra              ; (SHIFT changes nothing there)
+.endif
         lda modifiers
         and #MOD_SHIFT
         beq @plain
         lda keyShifted,x
         jmp @code
+.if MACHINE = 128
+@extra: lda keyExtra - K_EXTRA,x
+        bne @code               ; (always)
+.endif
 @plain: lda keyNormal,x
 @code:  beq @none
         jsr KeyPost             ; (CTRL, C=: in DRVEXT)
@@ -213,6 +230,34 @@ KeyReset:
         rts
 
         .segment "DRVEXT"               ; resident (the kernal has no room)
+
+.if MACHINE = 128
+        .segment "CODEFF"               ; (no room elsewhere)
+; Rows (KeyScan): A = the rows of column X (0-7 the CIA's, 8-10 the lines
+; K0-K2 of the extra keys). Keeps X. Destroys Y.
+Rows:   cpx #K_EXTRA / 8
+        bcs @extra
+        lda colSelect,x
+        sta cia1PortA
+        lda cia1PortB
+        rts
+@extra: ldy #$FF                ; (no column of the CIA's)
+        sty cia1PortA
+        lda colSelect - K_EXTRA / 8,x
+        sta vicKeyLines
+        lda cia1PortB
+        sty vicKeyLines
+        rts
+
+        .segment "DRVEXT"
+; The C128's extra keys: what GEOS 128 2.0 gives a program for them
+; (observed in x128, tests/conformance128/keyboard.py): lines K0, K1, K2.
+keyExtra:
+        .byte KEY_HELP, "85", KEY_TAB, "2471"
+        .byte KEY_ESC, "+-", KEY_LF, KEY_ENTER, "693"
+        .byte KEY_ALT, "0.", KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_NOSCRL
+        .assert * - keyExtra = 24, error, "keyExtra: 24 keys"
+.endif
 
 ; KeyPost (Emit, interrupt level): A = the table's code (not 0) for the
 ; modifiers held. CTRL + a letter gives $01-$1A; C= sets bit 7 (SHORTCUT),
