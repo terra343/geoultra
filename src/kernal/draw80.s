@@ -205,10 +205,11 @@ B0_ShowVdc:
 ; shifted once, by VdcBitRows; with bold, underline and
 ; reverse in it, and drawn by VdcBitRows in one call (large ones in parts).
 
-CELL_BUF        = 99            ; (three of the widest rows)
+CELL_BUF        = 48            ; (a row of the widest)
 CELL_BYTES      = 33            ; a row's bytes at most (cellWidth 255)
 fontPtr         = r12           ; the font's row
-glyphPtr        = r13           ; the glyph's first byte in it
+                                ; (from CellSetup on: the glyph's byte)
+QUICK_BYTES     = 3             ; Quick: a glyph of so many bytes a row at most
 
         .assert SET_BOLD = $40, error, "BuildRow: bit currentMode"
 
@@ -256,7 +257,41 @@ B0_DrawRow80:
 Rows:   sta rowsLeft
         stx rowNo
         jsr CellSetup
-        bcs @end
+        bcc :+
+        rts
+:       lda currentMode         ; a plain glyph, its rows all in the window:
+        and #<~(SET_SUPERSCRIPT | SET_SUBSCRIPT | 1)    ; copied as it is
+        bne @slow
+        lda rowBytes
+        cmp #QUICK_BYTES + 1
+        bcs @slow
+        ldy rowsLeft
+        cpy #CELL_BUF / QUICK_BYTES + 1
+        bcs @slow
+        lda r10H
+        cmp windowTop
+        bcc @slow
+        sta bufLine
+        adc rowsLeft            ; (C set: the line behind the last, + 1)
+        bcs @slow
+        sbc #1                  ; (C clear: - 2)
+        cmp windowBottom
+        beq :+
+        bcs @slow
+:       sty bufRows
+        ldx #0
+@quick: ldy #0
+:       lda (fontPtr),y
+        sta cellBuf,x
+        inx
+        iny
+        cpy rowBytes
+        bne :-
+        jsr NextRow
+        dec rowsLeft
+        bne @quick
+        beq Flush               ; (always)
+@slow:  jsr GlyphMask
 @row:   lda rowsLeft
         beq @flush
         lda r10H
@@ -274,13 +309,7 @@ Rows:   sta rowsLeft
         bcc :+
         jsr Flush
 :       jsr BuildRow
-@next:  lda fontPtr
-        clc
-        adc curSetWidth
-        sta fontPtr
-        lda fontPtr+1
-        adc curSetWidth+1
-        sta fontPtr+1
+@next:  jsr NextRow
         inc rowNo
         inc r10H
         dec rowsLeft
@@ -288,6 +317,17 @@ Rows:   sta rowsLeft
 @flush: lda bufRows
         bne Flush
 @end:   rts
+
+; NextRow: fontPtr to the font's next row. Destroys A.
+NextRow:
+        lda fontPtr
+        clc
+        adc curSetWidth
+        sta fontPtr
+        lda fontPtr+1
+        adc curSetWidth+1
+        sta fontPtr+1
+        rts
 
 ; Flush: cellBuf's rows on the screen, the buffer empty. bufRows is not 0.
 ; Destroys A, X, Y, r2, r5-r8.
@@ -319,7 +359,7 @@ Flush:  lda clipLo              ; the first column drawn: its byte and bit
         .addr VdcBitRows
 
 ; CellSetup: r3, r4 = the first and last pixel drawn, r9 = rowBytes,
-; glyphPtr = the glyph's byte in a row, bitShift, glyphMask; the buffer
+; fontPtr on the glyph's byte in the row, bitShift, rowBytes; the buffer
 ; empty. Output: carry set: nothing to draw. Destroys A, X, Y.
 CellSetup:
         ldx clipEnd             ; the last column drawn: the cell's, or the
@@ -377,31 +417,35 @@ CellSetup:
         ror r9L
         lsr a
         ror r9L
-        sta glyphPtr+1
+        tax
         lda r9L
-        sta glyphPtr
-        lda cellWidth           ; (bitShift + cellWidth + 7) / 8: the sum has
-        clc                     ; nine bits
-        adc #7
-        bcs @nine
+        clc
+        adc fontPtr
+        sta fontPtr
+        txa
+        adc fontPtr+1
+        sta fontPtr+1
+        ldx cellWidth           ; (cellWidth - 1 + bitShift) / 8 + 1: the sum
+        dex                     ; has nine bits
+        txa
+        clc
         adc bitShift
         ror a
-        bcc @bytes              ; (C is of no use now)
-        bcs @bytes
-@nine:  adc bitShift            ; (C set: one too many ...
-        sec
-        sbc #1                  ; ... and no carry again)
-        sec
-        ror a
-@bytes:
         lsr a
         lsr a
+        clc
+        adc #1
         sta rowBytes
         sta r9L
         lda #0
         sta r9H
         sta bufUsed
         sta bufRows
+        clc
+        rts
+
+; GlyphMask: glyphMask for BuildRow. Destroys A, X, Y.
+GlyphMask:
         ldx #0                  ; glyphWidth ones from bit bitShift on:
         lda glyphWidth          ; those from the left, less the first
         clc
@@ -436,13 +480,12 @@ CellSetup:
         eor #$FF
         and glyphMask
         sta glyphMask
-        clc
         rts
 maskBits:
         .byte $00, $80, $C0, $E0, $F0, $F8, $FC, $FE
 
 ; BuildRow: row rowNo of the cell, from fontPtr, behind the others in
-; cellBuf. Destroys A, X, Y, r2, r5-r7.
+; cellBuf. Destroys A, X, Y, r5, r7.
 BuildRow:
         lda bufRows
         bne :+
@@ -464,17 +507,10 @@ BuildRow:
         lda invert
         eor #$FF
         sta invert
-@from:  lda fontPtr
-        clc
-        adc glyphPtr
-        sta r2L
-        lda fontPtr+1
-        adc glyphPtr+1
-        sta r2H
-        ldy #0
+@from:  ldy #0
         sty r7L                 ; (bold: the last bit of the byte before)
         ldx bufUsed
-@byte:  lda (r2),y
+@byte:  lda (fontPtr),y
         and glyphMask,y
         bit currentMode
         bvc @store
