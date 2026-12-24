@@ -24,6 +24,10 @@ detail, the upgrade steps and the known problems. What is planned is in
 - gush: a PRG's name typed after a command such as `test` or `date` hung
   instead of asking "leave GeoUltra and run it?", and after `rm -f` or an
   answer "a" the PRG started without the question.
+- VerWriteBlock, GEOS's routine that checks a block just written, returned
+  an error for a block that was right: programs that write and check their
+  blocks themselves could report a disk error
+  ([#106](https://github.com/xahmol/geoultra/issues/106)).
 - Settings > System > Time: "from the Ultimate" (the default) follows the
   Ultimate's own clock and time zone; "now" works with it too. A time
   server sends UTC, so with one of these the zone and summer time set here

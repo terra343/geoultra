@@ -268,9 +268,9 @@ WriteBlock:
         jsr DmaBlock
         jsr HeaderSwap          ; the caller's buffer as it was
         bit locSys
-        bvs @done               ; (the scrap store: no image's dirty map)
+        bvs BlkOk               ; (the scrap store: no image's dirty map)
         jsr MarkDirty
-@done:  ldx #0
+BlkOk:  ldx #0
         beq BlkEnd
 
 ; VerWriteBlock: WriteBlock, then an REU compare.
@@ -282,7 +282,7 @@ VerWriteBlock:
         ldy #REU_STASH | 3
         jsr DmaBlock
         and #$20                ; compare fault
-        beq BlkEnd
+        beq BlkOk               ; (X is the REU's status here)
         ldx #WR_VER_ERR
         bne BlkEnd
 
