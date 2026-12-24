@@ -46,6 +46,10 @@ detail, the upgrade steps and the known problems. What is planned is in
   Ultimate's own clock and time zone; "now" works with it too. A time
   server sends UTC, so with one of these the zone and summer time set here
   count; the manual says so now.
+- The desktop draws only the rows that change, and scrolls and clears its
+  lists through the REU, which is faster at 1 MHz
+  ([#12](https://github.com/xahmol/geoultra/issues/12),
+  [#20](https://github.com/xahmol/geoultra/issues/20)).
 - gush: `cp`, `mv` and `rm` take a pattern with any number of files up to
   1024 (`cp /a/* /d`); they stopped at 32 names with "too many words"
   ([#89](https://github.com/xahmol/geoultra/issues/89)). RUN/STOP ends the
