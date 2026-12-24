@@ -14,8 +14,11 @@ detail, the upgrade steps and the known problems. What is planned is in
   ([#33](https://github.com/xahmol/geoultra/issues/33)).
 - Settings > System > Language: how GeoUltra writes a date (12 Nov 1986,
   12.11.1986, 1986-11-12 or 11/12/1986) and a number (1.5 or 1,5), in
-  either language. Choosing a language sets these two and the programs'
-  character set with it; after saving, Settings asks "Reboot fresh now?".
+  either language, and the time with 24 or 12 hours, in the desktop's
+  clock, Info and gush's status line. The desktop's own clock option is
+  only on or off now; a 12-hour clock set before is taken over.
+  Choosing a language sets these two and the programs'
+  character set with it, and the time to 24 hours; after saving, Settings asks "Reboot fresh now?".
 - GeoUltra Companion, a program for the PC (first version, run from the
   source with Python): upgrades GeoUltra over the network, the old version
   kept, and fetches your prints, GU PostScript's turned into PDFs. It has
@@ -24,10 +27,29 @@ detail, the upgrade steps and the known problems. What is planned is in
 - gush: a PRG's name typed after a command such as `test` or `date` hung
   instead of asking "leave GeoUltra and run it?", and after `rm -f` or an
   answer "a" the PRG started without the question.
+- VerWriteBlock, GEOS's routine that checks a block just written, returned
+  an error for a block that was right: programs that write and check their
+  blocks themselves could report a disk error
+  ([#106](https://github.com/xahmol/geoultra/issues/106)).
+- gush: a document's name starts its program with it, and `info FILE`
+  shows what a file is, with what its GEOS header says
+  ([#83](https://github.com/xahmol/geoultra/issues/83)); `alias` and
+  `unalias`, the function keys F1-F8 bound to a line, `read -n 1 KEY` for
+  one key ([#82](https://github.com/xahmol/geoultra/issues/82)); `ls` by
+  type and date, `cp -u` and `mv -u` for what is newer, `cat` and `more`
+  for geoWrite documents and text scraps
+  ([#84](https://github.com/xahmol/geoultra/issues/84)).
+- gush: a script before a `|` (`SCRIPT | cat`) lost its output; a script
+  can now stand anywhere in a pipe, and one that reads from a pipe or a
+  file can use pipes itself.
 - Settings > System > Time: "from the Ultimate" (the default) follows the
   Ultimate's own clock and time zone; "now" works with it too. A time
   server sends UTC, so with one of these the zone and summer time set here
   count; the manual says so now.
+- The desktop draws only the rows that change, and scrolls and clears its
+  lists through the REU, which is faster at 1 MHz
+  ([#12](https://github.com/xahmol/geoultra/issues/12),
+  [#20](https://github.com/xahmol/geoultra/issues/20)).
 - gush: `cp`, `mv` and `rm` take a pattern with any number of files up to
   1024 (`cp /a/* /d`); they stopped at 32 names with "too many words"
   ([#89](https://github.com/xahmol/geoultra/issues/89)). RUN/STOP ends the
@@ -47,6 +69,18 @@ detail, the upgrade steps and the known problems. What is planned is in
 - The desktop's menu bar is there at once: it was missing while a note
   at the start waited for OK (after an upgrade, a safe start) and while a
   slow folder was read ([#100](https://github.com/xahmol/geoultra/issues/100)).
+- Switching on with a home folder on the SD card and another on a USB
+  stick: the stick, seconds later there, was not waited for, and GeoUltra
+  used the SD card's folder, without the drives and the settings. The
+  device named by `home=` is waited for now, up to 10 seconds,
+  and any stick up to 5 when the SD card's folder has no `home=`; the
+  choice no longer depends on which device is ready first
+  ([#108](https://github.com/xahmol/geoultra/issues/108)).
+  A box says so when it takes longer than a second: "Waiting for the
+  Ultimate's drives...".
+- The start could hang after switching on when no stick or no home folder
+  was found within 10 seconds: random data in the REU was read as the home
+  folder's path ([#109](https://github.com/xahmol/geoultra/issues/109)).
 - Settings: "SETTINGS.INI is full." appears when a change does not fit; it
   never did since Beta 1's Theme page
   ([#101](https://github.com/xahmol/geoultra/issues/101)).

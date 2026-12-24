@@ -4,6 +4,8 @@
 ; GEOS jump table (and GeoUltra's extension table)
 guExtTable      = $C0E4         ; GeoUltra: the extension table
 guMouse2        = $C0E6         ; GeoUltra: the right mouse button (info.s)
+c128Flag        = $C013         ; GEOS: bit 7 set on a C128
+graphMode       = $3F           ; (C128 only: bit 7, 80 columns)
 guTaskBack      = $C0FF         ; GeoUltra: $80, back from another task (info.s)
 guDrvFlags      = $C0E7         ; GeoUltra: drives A-D's flags (info.s)
 F_WBFAIL        = $20           ; their "write-back did not finish" (drvflags.inc)
@@ -12,6 +14,7 @@ FrameRectangle  = $C127
 InvertRectangle = $C12A
 RecoverRectangle = $C12D
 SetPattern      = $C139
+GetScanLine     = $C13C
 BitmapUp        = $C142
 PutString       = $C148
 UseSystemFont   = $C14B
@@ -157,6 +160,12 @@ ST_MARK         = 1             ; cursor: 0 dotted, 2 underline
 ST_THIN         = 1             ; scrollbar: 0 arrows
 ST_OFF          = 1             ; icons, status: 0 on
 
+; A row of the list as drawn (list.s RowLook, rowLook)
+LOOK_SEL        = 1             ; selected
+LOOK_CUR        = 2             ; the cursor's row
+STATUS_OTHER    = $FF           ; selShown+1: another text on the status line
+ROW_LOOKS       = 25            ; (more rows than fit on the screen)
+
 ; The view (theme.s viewMode) and the clock (clockMode)
 THM_STYLES      = 11            ; a theme record: style bytes, then colour
 THM_LEN         = 23            ; bytes (theme.s's record, themefile.s's)
@@ -243,9 +252,8 @@ COL_DATE        = 254           ; here, dates start here (their headings
                                 ; on the path line: a click sorts, listin.s)
 ARROW_ROOM      = 10            ; one list: the sort arrow's room at the
                                 ; path line's right end (list.s, listin.s)
-CLOCK_24        = 0
-CLOCK_12        = 1
-CLOCK_OFF       = 2
+CLOCK_ON        = 0             ; clockMode (12 or 24 hours: guHours)
+CLOCK_OFF       = 1
 FI_SIZE         = 4             ; 4 bytes: blocks (GEOS drives), bytes (Ultimate)
 FI_DATE         = 8             ; year, month, day, hour, minute (GEOS files)
 K_CBM           = 4

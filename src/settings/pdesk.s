@@ -58,10 +58,9 @@ Rows:   .byte 8
         .word COL3, TX_BASE + T_DSK_OFF, VOff
         .byte Y0 + 2 * DY                       ; the clock
         .word TX_BASE + T_DSK_CLOCK, SDesktop, KClock
-        .byte 3, 0
-        .word COL1, TX_BASE + T_DSK_24, V24
-        .word COL2, TX_BASE + T_DSK_12, V12
-        .word COL3, TX_BASE + T_DSK_OFF, VOff
+        .byte 2, 0                              ; (12 or 24 hours: Language)
+        .word COL1, TX_BASE + T_DSK_ON, 0
+        .word COL2, TX_BASE + T_DSK_OFF, VOff
         .byte Y0 + 3 * DY                       ; two panes
         .word TX_BASE + T_DSK_PANES, SDesktop, KPanes
         .byte 2, 0
@@ -166,7 +165,5 @@ VDetail:        .byte "detailed", 0
 V16:            .byte "16", 0
 V8:             .byte "8", 0
 VOff:           .byte "off", 0
-V24:            .byte "24", 0
-V12:            .byte "12", 0
 V1:             .byte "1", 0
 V2:             .byte "2", 0

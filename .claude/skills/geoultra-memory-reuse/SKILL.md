@@ -57,6 +57,10 @@ mark it (an owner flag) before reuse.
 - Cases: the lending table (2026-12-16: hibernation saved 6.4 MB); the
   file engine's state with its magic "FE" (2026-12-24: the desktop opened
   `/b`, no longer mounted; old handles open).
+  The other way round (#109, 2026-12-24): what is written only on the good
+  path is noise after a power-on (the home path and the mount table, when no
+  home folder was found: the start hung). Test the failing path with a
+  random REU too.
 - Rule: state in the REU that must not outlive the session is cleared in
   init.s LendClear, before HibResumeOvl (a resumed session brings its
   own bank 1). A magic number shows only that it was set up once.

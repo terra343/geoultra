@@ -8,7 +8,7 @@
 ; sorting the list (sort.s) and the panes' disk names (pnames.s), 7 the
 ; context menu (ctxmenu.s, resize.s, remove.s, themetmp.s,
 ; taskback.s), 10 Info and validate
-; disk (infobox.s), 8
+; disk (infobox.s) and the list's changes drawn (listshow.s), 8
 ; the list's mouse and key handling (listin.s), 9 the system fonts'
 ; install, uninstall and import (fontact.s), the geos menu's parts
 ; (desktop.s) and the Ultimate's printer set up (prnult.s, from overlay
@@ -95,6 +95,8 @@ OvlFail:
         Stub ThemeTmp, 7        ; (themetmp.s: a theme's save cut short)
         Stub TaskBack, 7        ; (taskback.s: back from another task)
         Stub Info, 10           ; overlay 10: infobox.s
+        Stub ListShow, 10       ; (listshow.s: the list's changes drawn)
+        Stub PaneFlip, 10       ; (and the other pane made active)
         Stub DriveInfo, 10
         Stub Validate, 10       ; (validate disk: the menu, the context menu)
         Stub GeosMenu, 9        ; (the geos menu, view > theme, geos >

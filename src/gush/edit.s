@@ -16,7 +16,7 @@
         .export histTop, histCount, histSlot, histBuf, Fetch, Keep
         .export linePos, prevKey, Show, InsCh, CmdHistory
         .import Print, Decimal, num
-        .import Complete, HistSave, KeysSetting
+        .import Complete, HistSave, KeysSetting, FnKey
 
 StashRAM        = $C2C8         ; GEOS jump table
 EnterDeskTop    = $C22C
@@ -183,7 +183,7 @@ EdKey:  lda #0                  ; the cursor off while the line changes
         dex
         bpl @key
         cmp #' '                ; else a character, if printable
-        bcc ToShow
+        bcc Function
         cmp #127
         bcs ToShow
         jmp Insert
@@ -195,6 +195,13 @@ EdKey:  lda #0                  ; the cursor off while the line changes
         lda KeyDo,x
         pha
         rts
+
+; Function: a function key's line (alias.s; its alias F1-F8), run or put in
+; at the cursor; any other key: nothing.
+Function:
+        jsr FnKey
+        bcc ToShow
+        jmp Enter
 
 Keys:   .byte CR, KEY_DELETE, KEY_INSERT, KEY_LEFT, KEY_RIGHT, KEY_HOME
         .byte KEY_CLEAR, KEY_UP, KEY_DOWN, KEY_STOP, KEY_LARROW

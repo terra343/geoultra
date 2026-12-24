@@ -13,6 +13,7 @@ Usage: tests/desktop/d16u64.py [build/geoultra64.crt]
 import ftplib
 import io
 import os
+import re
 import sys
 import time
 
@@ -23,8 +24,10 @@ from feu64 import U64  # noqa: E402
 HOME = "/USB0/GEOULTRA/"
 KEY_STUB = 0xC0A0
 PREF_SKIP, PREF_NOASK = 2, 4
-TEST = (b"[desktop]\r\ntheme=GeoUltra\r\nview=list\r\ntoolbar=16\r\nclock=24\r\npanes=1\r\nsort=name\r\n"
-        b"copy=skip\r\ndelete=now\r\n[system]\r\npointercolour=6\r\n")
+VERSION = tuple(int(n) for n in re.findall(r"^VERSION_(?:MAJOR|MINOR|PATCH)\s*:?=\s*(\d+)",
+                                              open(os.path.join(ROOT, "Makefile")).read(), re.M))
+TEST = (b"[desktop]\r\ntheme=GeoUltra\r\nview=list\r\ntoolbar=16\r\nclock=show\r\npanes=1\r\nsort=name\r\n"
+        b"copy=skip\r\ndelete=now\r\n[system]\r\npointercolour=6\r\nversion=%d.%d.%d\r\n[geoultra]\r\nformat=1\r\n" % VERSION)
 
 
 def labels(path):
@@ -90,6 +93,17 @@ def main():
               u.read(k["deskPrefs"], 1)[0], PREF_SKIP | PREF_NOASK)
         call(k["ViewSave"])
         check("the desktop's own save: the file as it was", get("SETTINGS.INI"), TEST)
+        put("HIBERNAT.BIN", None)                       # clock=12, as Beta 5 wrote it
+        put("SETTINGS.INI", TEST.replace(b"clock=show", b"clock=12"))
+        u.boot(crt)
+        time.sleep(25)
+        check("clock=12: the clock on, 12 hours", (u.read(k["clockMode"], 1)[0], u.read(0xC0F0, 1)[0]), (0, 0x80))
+        check("the file: clock=show and [system] hours=12",
+              sorted(get("SETTINGS.INI").split(b"\r\n")), sorted(TEST.replace(b"[geoultra]", b"hours=12\r\n[geoultra]").split(b"\r\n")))
+        put("HIBERNAT.BIN", None)
+        u.boot(crt)
+        time.sleep(25)
+        check("the next start: 12 hours from hours=12", (u.read(k["clockMode"], 1)[0], u.read(0xC0F0, 1)[0]), (0, 0x80))
     finally:
         for n, d in keep.items():
             put(n, d)

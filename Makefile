@@ -79,7 +79,7 @@ checkcfg: check-deploy
 # GeoUltra's own GEOS files, assembled at $0400 and packed as CVT by
 # tools/dev/geosapp.py (a copy of geos-oscar64 0.1.2's: it pads desk
 # accessories to whole blocks), written to a D64 with VICE's c1541.
-SYSFILES = build/tools/gufolder.cvt build/gush/gush.cvt build/cmds/wc.cvt build/cmds/gufetch.cvt build/desktop/desktop.cvt \
+SYSFILES = build/tools/gufolder.cvt build/gush/gush.cvt build/cmds/wc.cvt build/cmds/gufetch.cvt build/cmds/info.cvt build/desktop/desktop.cvt \
            build/settings/settings.cvt build/tools/splash.cvt build/fonts/.done \
            build/printer/epson.cvt build/printer/mps.cvt \
            build/printer/pdfa4.cvt build/printer/pdfa4data.cvt \
@@ -176,7 +176,7 @@ build/gush/gush.bin: $(GUSHOBJS) src/gush/gush.cfg
 
 build/gush/gush.cvt: build/gush/gush.bin src/gush/gush.toml tools/dev/vlircvt.py $(APPICONS)
 	$(PYTHON) $(GEOSAPP) src/gush/gush.toml $< build/gush/gush-seq.cvt
-	$(PYTHON) tools/dev/vlircvt.py build/gush/gush-seq.cvt $@ $<.1 $<.2 $<.3 $<.4
+	$(PYTHON) tools/dev/vlircvt.py build/gush/gush-seq.cvt $@ $<.1 $<.2 $<.3 $<.4 $<.5
 
 # GeoUltra's texts (docs/design/LOCALISATION.md): their numbers for the
 # sources, a table per language for the REU.
@@ -263,6 +263,7 @@ KOBJ     = build/kernal
 # kernal, drivers and boot ROM; the C128's boot ROM, and `make port128`.
 FOR64    = -D MACHINE=64
 FOR128   = -D MACHINE=128
+K128     = build/k128
 # BYPASS=0 builds without the serial-number-per-application module
 # (src/kernal/bypass.s, docs/design/DESIGN.md "Serial number").
 BYPASS  ?= 1
@@ -481,7 +482,6 @@ port128: $(GEN)/pointers.inc $(GEN)/texts.inc $(GEN)/sysfont_de.bin $(K128)/font
 # kernal128.cfg and what it shares with the C64's; build/system128.reu is an
 # REU image with the system in it, build/load128.bin the function ROM that
 # starts it from there (x128 has not the Ultimate's cartridge).
-K128     = build/k128
 K128OBJS = $(patsubst %.s,$(K128)/%.o,$(notdir $(PORT128SRCS))) $(K128)/jumptab.o $(K128)/sysfont.o $(K128)/sysicons.o \
            $(patsubst %,build/vdc/%.o,bitmap draw sprites vdc)
 $(K128)/jumptab.s: src/kernal/jumptab.txt src/kernal/jumptab128.txt tools/dev/genjumptab.py $(KSRCS) $(INPSRCS)
@@ -831,6 +831,11 @@ test-gush: all build/gush/docpeek.cvt
 	$(PYTHON) tests/gush/g26.py
 	$(PYTHON) tests/gush/g27.py
 	$(PYTHON) tests/gush/g28.py
+	$(PYTHON) tests/gush/g29.py
+	$(PYTHON) tests/gush/g29.py de
+	$(PYTHON) tests/gush/g30.py
+	$(PYTHON) tests/gush/g31.py
+	$(PYTHON) tests/gush/g32.py
 
 # gush on the U64 (tests/gush/gu64.py): the Ultimate's file system, a desk
 # accessory; gush written onto drive A's test copy first.
@@ -869,9 +874,10 @@ test-sysfont: all
 
 # The whole VICE regression set with short output (tools/dev/regression.py):
 # per suite ok/FAILED, counts and FAIL lines; full logs in build/regression/.
-# SUITES="test-gush test-keys" runs only those.
+# SUITES="test-gush test-keys" runs only those, JOBS=N so many test programs
+# at a time (half the processors without it).
 regression:
-	$(PYTHON) tools/dev/regression.py $(SUITES)
+	$(PYTHON) tools/dev/regression.py $(if $(JOBS),--jobs $(JOBS)) $(SUITES)
 
 # build/xref.txt: every symbol with address, defining file:line, segment
 # and callers (tools/dev/xref.py), for reading instead of searching src/.
@@ -1022,6 +1028,7 @@ test-desktop: all
 	$(PYTHON) tests/desktop/d60.py
 	$(PYTHON) tests/desktop/d62.py
 	$(PYTHON) tests/desktop/d63.py
+	$(PYTHON) tests/desktop/d65.py
 	$(PYTHON) tests/desktop/d31.py
 	$(PYTHON) tests/desktop/d33.py
 	$(PYTHON) tests/desktop/d35.py

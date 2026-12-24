@@ -18,15 +18,17 @@
 
         .import Run, Parse, Say, lineBuf, lineLen, argc, argLo, argHi
         .import status, failed, VarSet, varName, depth, exitReq
-        .import PipeOut, PipeIn
+        .import PipeOut, PipeIn, PipeKeep, PipeBack, outArea, prevArea
+        .import AliasExpand
         .export Exec, ExecLine, breakReq, cachePage, ScriptExec
+        .export pipeSrc, srcAt, aliasOn ; (alias.s)
 
 StashRAM        = $C2C8
 FetchRAM        = $C2CB
-LINE_BANK       = 5             ; a typed line's text (bank 4: scripts)
+LINE_BANK       = 5             ; a typed line's text, pages 0-5 (from page
+                                ; $80: redir.s's third pipe area)
 SCRIPT_BANK     = 4             ; (script.s)
 FR_MAX          = 16            ; open blocks, all levels together
-LEVELS          = 5             ; a typed line and four scripts
 STMT_MAX        = LINE_MAX
 
 FR_IF           = 1             ; frame kinds
@@ -190,8 +192,11 @@ Plain:  lda #<stmtBuf
 ; RunPiped: the statement at (restPtr) run (Run), its stages (split at
 ; an unquoted "|") one after the other, each one's output (redir.s,
 ; PipeOut) the next one's input (PipeIn). status: the last stage's. The
-; statement is kept in LINE_BANK at page 1 + depth meanwhile: a stage may
-; run a script, whose own statements use the buffers.
+; statement is kept in LINE_BANK at page 1 + depth meanwhile, and the stage,
+; more and srcAt by depth: a stage may run a script, whose own statements
+; use the buffers and come through here again. In a script that itself has
+; an input (x | SCRIPT, SCRIPT < file) the first stage reads that one; it is
+; kept (PipeKeep) while the later stages have theirs.
 RunPiped:
         ldy #0                  ; to pipeSrc, then to its REU page
 @copy:  lda (restPtr),y
@@ -206,27 +211,66 @@ RunPiped:
         sta srcAt
 @stage: ldy #1                  ; (fetch: a script may have used it)
         jsr Keep
+        jsr Aliases             ; (a typed line's)
+        bcs @bad                ; (said)
         jsr Segment             ; the next stage to lineBuf; more: C set
         lda #0
         rol
         sta more
-        beq @in                 ; (the last: its output as it is)
+        ldx #$FF                ; the area the stage before wrote
         lda stage
-        and #1
+        beq :+
+        ldx outArea
+:       stx prevArea
+        lda more
+        beq @in                 ; (the last: its output as it is)
         jsr PipeOut
-        bcs @end                ; (said)
+        bcs @bad                ; (said)
 @in:    lda stage               ; the stage before: its output as input
         beq @run
-        sec
-        sbc #1
-        and #1
-        jsr PipeIn
-@run:   jsr Run
+        cmp #1
+        bne :+
+        jsr PipeKeep            ; (a script's own input, for afterwards)
+:       jsr PipeIn
+@run:   ldx depth               ; (a script may run in it)
+        lda stage
+        sta keepStage,x
+        lda more
+        sta keepMore,x
+        lda srcAt
+        sta keepAt,x
+        jsr Run
+        ldx depth
+        lda keepAt,x
+        sta srcAt
+        lda keepMore,x
+        sta more
+        lda keepStage,x
+        sta stage
         inc stage
         lda breakReq
         bne @end
         lda more
         bne @stage
+@end:   jmp PipeBack
+@bad:   lda #1
+        sta status
+        bne @end                ; (always)
+
+; Aliases: the alias a typed line's stage at srcAt starts with replaced
+; (alias.s), the statement kept again. A script's lines are left as they are
+; (as in sh), so that a user's aliases change no script. C set: too long
+; (said). Destroys A, X, Y, r0-r3.
+Aliases:
+        lda depth
+        bne @no
+        lda aliasOn             ; (none ever set: no overlay fetched)
+        beq @no
+        jsr AliasExpand
+        bcs @end
+        ldy #0
+        jsr Keep
+@no:    clc
 @end:   rts
 
 ; Keep: Y = 0: pipeSrc to LINE_BANK, page 1 + depth; 1: back from there.
@@ -857,8 +901,12 @@ breakReq:       .byte 0
 stage:          .byte 0         ; RunPiped: the stage, more after it,
 more:           .byte 0         ; its place in pipeSrc
 srcAt:          .byte 0
+keepStage:      .res LEVELS     ; the same by depth, while a stage runs
+keepMore:       .res LEVELS
+keepAt:         .res LEVELS
 cachePage:      .byte $FF
 cacheBank:      .byte $FF
+aliasOn:        .byte 0         ; nonzero: an alias was set (alias.s)
 
         .segment "BSS"
 

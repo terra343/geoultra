@@ -633,7 +633,7 @@ A-D).
 | --- | --- |
 | theme | the themes; "*" marks the one in use; a click uses another |
 | view | list, icons or detailed (sizes and dates) |
-| clock | the menu bar's clock: 24-hour, 12-hour or off |
+| clock | the menu bar's clock on or off (24 or 12 hours: Settings > System > Language) |
 | toolbar | two lines, one line, or off |
 | two panes (C=P) | one list or two side by side |
 | refresh | reads the current folder again |
@@ -801,6 +801,12 @@ device's `SETTINGS.INI`, so set it there; choosing **first** later,
 on the other device, goes back. If the chosen device has no
 `GEOULTRA` folder at the start (the stick not in), GeoUltra stays
 with the first one.
+
+**After switching on**, a stick is ready some seconds later than the SD
+card. GeoUltra waits up to 10 seconds for the device chosen as home, and up
+to 5 for a stick when it finds a home folder on the SD card and none was
+chosen. If you use only the SD card, choose it as home in Settings: then
+there is no wait.
 
 **If the stick with the home folder is missing at the start**,
 GeoUltra finds no home folder and asks before it makes one (above):
@@ -1043,7 +1049,7 @@ so on their page.
 | **Pointer** (Look) | the mouse pointer: a classic arrow, a large arrow, a hand or a crosshair, and its colour. A pointer drawn in GEOS 2.0's Preference Manager, or a program's own pointer, shows instead while it is set (until the next start, or the next choice here) |
 | **Start** (System) | the auto-exec programs the cold start runs before the desktop, in order (add from the drives, remove, up, down). Holding SHIFT at power-on skips them. Below the list, **Home**: the device whose `GEOULTRA` folder is the home folder (see "Sticks, the SD card and removing a stick") |
 | **Printing** (Printing) | the printer (see "Printing"); the serial bus timing (standard, fast); the fonts in programs' lists (all, or system only); GU PostScript's paper and look |
-| **Language** (System) | **GeoUltra**: GeoUltra's own language, **English** or **Deutsch** (German): the desktop, Settings, gush, GU PostScript, GU Folder and the messages. Choosing it also sets the other three rows as that language has them; change any of them afterwards as you like. **Programs**: the character set of programs, **English** or **Deutsch** (German GEOS programs: the German keyboard, and the system font with ä ö ü ß Ä Ö Ü § where German GEOS has them); **Dates**: how GeoUltra writes a date (12 Nov 1986, 12.11.1986, 1986-11-12, 11/12/1986); **Numbers**: a point or a comma in 1.5. All of it works after **geos > GeoUltra > reboot fresh**, not after a plain reboot, which brings the session back as it was; after **OK** or **Save** Settings asks "Reboot fresh now?" |
+| **Language** (System) | **GeoUltra**: GeoUltra's own language, **English** or **Deutsch** (German): the desktop, Settings, gush, GU PostScript, GU Folder and the messages. Choosing it also sets the other four rows as that language has them; change any of them afterwards as you like. **Programs**: the character set of programs, **English** or **Deutsch** (German GEOS programs: the German keyboard, and the system font with ä ö ü ß Ä Ö Ü § where German GEOS has them); **Dates**: how GeoUltra writes a date (12 Nov 1986, 12.11.1986, 1986-11-12, 11/12/1986); **Numbers**: a point or a comma in 1.5; **Time**: 24 hours (21:42) or 12 (9:42 pm), in the desktop's clock, Info and gush's status line (24 when you choose a language; a 12-hour clock set in an earlier version is taken over at the desktop's first start). All of it works after **geos > GeoUltra > reboot fresh**, not after a plain reboot, which brings the session back as it was; after **OK** or **Save** Settings asks "Reboot fresh now?" |
 | **Compatibility** (Programs) | what helps old programs run, from the next fresh start: the year-2000 correction (on, off); the backup copy of an image at its first write-back (none, small images up to 2 MB: the default, all); the protection bypass for licensed copies (off, on: see "Serial numbers"); install mode, at once and until the next start, for installing programs from their original disks (off, on: see "Installing programs from their original disks") |
 | **Serials** (Programs) | the serial number GeoUltra gives and the serials per application (see "Serial numbers") |
 

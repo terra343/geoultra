@@ -26,7 +26,7 @@
         .import HistAdd, BigInit, Frame, Info, SelAll, HistBack, HistForward
         .import Refresh, TaskPress, TaskOpen, OpenTask, ClipShow, ClipSave, ClipClear, fontDue, StartNote
         .import SpoolPress, QueueWin
-        .import PaneInit, DrawPanes, PaneSwitch, TwoPanes, PaneAt, panes, active
+        .import ListAgain, PaneInit, DrawPanes, PaneSwitch, TwoPanes, PaneAt, panes, active
         .import CopyOther, MoveOther, CdPath, DrawOther
         .export SideAt
         .export dropReq, dropPath, sideCount, sideTops, sideLetters
@@ -352,22 +352,14 @@ DrawRest:
         lda panes               ; two panes: panes.s
         beq :+
         jmp DrawPanes
-:       jsr ListRead
+:       jsr ListAgain
         jsr Sidebar
         jmp ListDraw
 
 ; DrawBar: the screen cleared in the theme's colours, the line under the
 ; menu bar's row.
 DrawBar:
-        jsr PaintAll
-        lda #0
-        jsr SetPattern
-        lda #0
-        sta r2L
-        lda #199
-        sta r2H
-        jsr FullSpan           ; (r3-r4: x 0 to 319, list.s)
-        jsr Rectangle
+        jsr PaintAll            ; (theme.s: the bitmap cleared too)
         lda #MENU_BOTTOM
         sta r11L
         jsr FullSpan
@@ -1076,7 +1068,7 @@ ToolbarMenu:
 ClockMenu:
         ldy clockMode
         ldx #2
-; Marks: menu X of MarkLo (three items, their texts from MarkText on):
+; Marks: menu X of MarkLo (MarkN items, their texts from MarkText on):
 ; each text with "* " before it for item Y, "  " for the others, in
 ; themeItems (the theme menu's names, made anew by ThemeMenu each time:
 ; only one of these submenus is open); then r0 = the menu, its colours
@@ -1084,6 +1076,8 @@ ClockMenu:
 MARK_ROOM       = 2 * THEME_ITEM        ; a text's bytes there
         .assert 3 * MARK_ROOM <= THEMES_MAX * THEME_ITEM, error, "Marks: themeItems"
 Marks:  sty at
+        lda MarkN,x
+        sta markN
         lda MarkLo,x
         sta mp
         lda MarkHi,x
@@ -1131,15 +1125,17 @@ Marks:  sty at
         adc #4
         tay
         inx
-        cpx #3
+        cpx markN
         bcc @item
         lda mp
         ldx mp+1
         jmp MenuR0
 MarkLo:   .byte <viewsMenu, <toolbarMenu, <clockMenu
 MarkHi:   .byte >viewsMenu, >toolbarMenu, >clockMenu
-MarkText: .byte T_VIEWS_LIST, T_TOOLBAR_TWO, T_CLOCK_24
-        .assert T_VIEWS_DETAILED = T_VIEWS_LIST + 2 && T_TOOLBAR_OFF = T_TOOLBAR_TWO + 2 && T_CLOCK_OFF = T_CLOCK_24 + 2, error, "Marks: numbers in a row"
+MarkText: .byte T_VIEWS_LIST, T_TOOLBAR_TWO, T_CLOCK_ON
+MarkN:    .byte 3, 3, 2
+markN:    .byte 0
+        .assert T_VIEWS_DETAILED = T_VIEWS_LIST + 2 && T_TOOLBAR_OFF = T_TOOLBAR_TWO + 2 && T_CLOCK_OFF = T_CLOCK_ON + 1, error, "Marks: numbers in a row"
 MarkAt:   .lobytes themeItems, themeItems + MARK_ROOM, themeItems + 2 * MARK_ROOM
 MarkAtHi: .hibytes themeItems, themeItems + MARK_ROOM, themeItems + 2 * MARK_ROOM
 
@@ -1224,7 +1220,7 @@ Toolbar:
         jsr ToolbarSave
         jmp Back                ; (open.s: drawn again, the menu too)
 
-; Clock (view > clock > 24-hour, 12-hour, off; A = the item): saved,
+; Clock (view > clock > on, off; A = the item): saved,
 ; drawn again.
 Clock:  sta tmp
         jsr GotoFirstMenu
@@ -1447,13 +1443,10 @@ viewsMenu:
         .word View
 
 clockMenu:
-        .byte MENU_BOTTOM + 28, MENU_BOTTOM + 28 + 3 * 14
+        .byte MENU_BOTTOM + 28, MENU_BOTTOM + 28 + 2 * 14
         .word 110, 179
-        .byte VERTICAL | UN_CONSTRAINED | 3
-        .word TX_BASE + T_CLOCK_24
-        .byte MENU_ACTION
-        .word Clock
-        .word TX_BASE + T_CLOCK_12
+        .byte VERTICAL | UN_CONSTRAINED | 2
+        .word TX_BASE + T_CLOCK_ON
         .byte MENU_ACTION
         .word Clock
         .word TX_BASE + T_CLOCK_OFF

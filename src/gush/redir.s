@@ -17,14 +17,18 @@
 
         .import FileEngine, Fail, argc, argLo, argHi, depth
         .export Redirect, EndRedirect, SinkPut, sinkOn, sinkPause, inHandle
-        .export PipeOut, PipeIn, ReadIn, PIPE
-        .import Say
+        .export PipeOut, PipeIn, PipeKeep, PipeBack, ReadIn, PIPE, outArea, prevArea
+        .import Say, Gush, failed
 
 StashRAM        = $C2C8
 FetchRAM        = $C2CB
 PIPE            = $FE           ; the handle of a pipe (a stage's output in
-PIPE_BANK       = 6             ; the REU: two areas of PIPE_MAX in this
-PIPE_MAX        = $8000         ; bank, used in turn)
+AREAS           = 3             ; the REU: areas of PIPE_MAX bytes, two in
+PIPE_BANK       = 6             ; this bank and one in the free half of
+PIPE_BANK3      = 5             ; flow.s's LINE_BANK: a script in a pipe
+PIPE_MAX        = $8000         ; may have pipes of its own)
+NO_AREA         = $FF
+NO_INPUT        = $FF           ; inHandle: none
 
         .segment "CODE"
 
@@ -166,17 +170,46 @@ EndRedirect:
         sta inHandle
 @end:   rts
 
-; PipeOut: the output of this stage into pipe area A (its old bytes
-; dropped). C set when the output goes elsewhere already (said).
+; PipeOut: the output of this stage into a free pipe area (outArea; its old
+; bytes dropped): not the one the stage before wrote (prevArea), nor one a
+; script around this pipeline still reads from. C set when the output goes
+; elsewhere already, or no area is free (said). Destroys A, X, Y.
 PipeOut:
         bit sinkOn
-        bpl :+
-        ldx #ERR_ONE_REDIR
-        ldy #$FF
-        jsr Fail
+        bpl @find
+        ldtext T_SH_E_ONEREDIR
+@fail:  sta text                ; (no command's name: the stage is not
+        sty text+1              ; parsed yet)
+        inc failed
+        jsr Gush
+        lda text
+        ldy text+1
+        jsr Say
         sec
         rts
-:       sta outArea
+@find:  ldx #AREAS - 1
+@area:  cpx prevArea
+        beq @used
+        lda inHandle            ; the input as it is now
+        cmp #PIPE
+        bne :+
+        cpx inArea
+        beq @used
+:       ldy depth               ; and those kept (PipeKeep)
+@level: lda keptIn,y
+        cmp #PIPE
+        bne :+
+        txa
+        cmp keptIn + (inArea - inHandle) * LEVELS,y
+        beq @used
+:       dey
+        bpl @level
+        bmi @free               ; (always)
+@used:  dex
+        bpl @area
+        ldtext T_SH_E_NOROOM
+        jmp @fail
+@free:  stx outArea
         lda #PIPE
         sta outHandle
         lda #0
@@ -190,9 +223,46 @@ PipeOut:
         clc
         rts
 
-; PipeIn: the input of this stage from pipe area A (what the stage before
-; wrote).
-PipeIn: tax
+; PipeKeep (before a pipeline's second stage): the input around it, a
+; script's own (inHandle to inLenHi, read so far by the first stage), kept
+; by depth. PipeBack (after the pipeline): that input again, if any. Destroy
+; A, X, Y.
+PipeKeep:
+        ldx depth
+        ldy #0
+@byte:  lda inHandle,y          ; (a row of LEVELS bytes for each)
+        sta keptIn,x
+        txa
+        clc
+        adc #LEVELS
+        tax
+        iny
+        cpy #IN_STATE
+        bne @byte
+        rts
+PipeBack:
+        ldx depth
+        lda keptIn,x
+        cmp #NO_INPUT
+        beq @end                ; (none, or never kept)
+        ldy #0
+@byte:  lda keptIn,x
+        sta inHandle,y
+        txa
+        clc
+        adc #LEVELS
+        tax
+        iny
+        cpy #IN_STATE
+        bne @byte
+        ldx depth
+        lda #NO_INPUT
+        sta keptIn,x
+@end:   rts
+
+; PipeIn: the input of this stage from pipe area prevArea (what the stage
+; before wrote).
+PipeIn: ldx prevArea
         stx inArea
         lda availLo,x
         sta inLenLo
@@ -237,10 +307,9 @@ ReadIn: cpy #PIPE
         sta r1L
         lda inPosHi
         ldx inArea
-        beq :+
-        ora #>PIPE_MAX
-:       sta r1H
-        lda #PIPE_BANK
+        ora AreaHi,x
+        sta r1H
+        lda AreaBank,x
         sta r3L
         lda r2L
         ora r2H
@@ -312,10 +381,9 @@ Flush:  ldx #9
         sta r1L
         lda pipeLen+1
         ldx outArea
-        beq :+
-        ora #>PIPE_MAX
-:       sta r1H
-        lda #PIPE_BANK
+        ora AreaHi,x
+        sta r1H
+        lda AreaBank,x
         sta r3L
         jsr StashRAM
         lda pipeLen
@@ -339,26 +407,33 @@ Flush:  ldx #9
 
 sinkOn:         .byte 0         ; bit 7: output to the file
 sinkPause:      .byte 0         ; nonzero: this line to the screen
-inHandle:       .byte $FF       ; the input file's handle ($FF: none)
+inHandle:       .byte NO_INPUT  ; the input file's handle; from here to
+inDepth:        .byte 0         ; inLenHi kept together (PipeKeep)
+inArea:         .byte 0
+inPosLo:        .byte 0
+inPosHi:        .byte 0
+inLenLo:        .byte 0
+inLenHi:        .byte 0
+IN_STATE        = * - inHandle
+keptIn:         .res LEVELS, NO_INPUT   ; the same by depth: handles, then
+                .res (IN_STATE - 1) * LEVELS, 0 ; the rest, a row each
+AreaHi:         .byte 0, >PIPE_MAX, >PIPE_MAX
+AreaBank:       .byte PIPE_BANK, PIPE_BANK, PIPE_BANK3
+text:           .word 0         ; PipeOut: what is wrong
+prevArea:       .byte NO_AREA   ; the area the stage before wrote
 outHandle:      .byte 0
-sinkDepth:      .byte 0         ; the script level that opened them
-inDepth:        .byte 0
+sinkDepth:      .byte 0         ; the script level that opened it (inDepth)
 sinkLen:        .byte 0
 full:           .byte 0
 kind:           .byte 0
 at:             .byte 0
 outArea:        .byte 0
-inArea:         .byte 0
 pipeFull:       .byte 0
 pipeLen:        .word 0
-inPosLo:        .byte 0
-inPosHi:        .byte 0
-inLenLo:        .byte 0
-inLenHi:        .byte 0
 leftLo:         .byte 0
 leftHi:         .byte 0
-availLo:        .byte 0, 0      ; per area: the bytes written
-availHi:        .byte 0, 0
+availLo:        .res AREAS, 0   ; per area: the bytes written
+availHi:        .res AREAS, 0
 
 
         .segment "BSS"

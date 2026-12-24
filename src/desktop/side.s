@@ -52,12 +52,26 @@ sp:             .res 2          ; its section line ("[favourites]")
 
         .segment "CODE"
 
+DefPrinter:     .byte "GU Epson FX-80", 0
+DEF_PRN_LEN     = * - DefPrinter - 1
+
 ; SideLoad: the lists and the [desktop] wishes from the INI files
 ; (overlay 4, LoadAll), a theme's save that was cut short finished
 ; (overlay 7), THEMES made or listed (overlay 1), then the theme
 ; named there (GeoUltra when none) and its view, or the one named.
 ; Called here in turn: an overlay calls no other overlay.
 SideLoad:
+        lda PrntFilename        ; no printer yet: GU Epson FX-80 (drive E;
+        bne :+                  ; docs/design/DESIGN.md "Printing"), unless
+        ldx #DEF_PRN_LEN        ; printer= names another (LoadAll)
+@def:   lda DefPrinter,x
+        sta PrntFilename,x
+        dex
+        bpl @def
+:       lda #$FF                ; nothing asked for yet
+        sta wantView
+        sta wantToolbar
+        sta wantPanes
         jsr LoadAll
         jsr PrnUlt              ; (prnult.s: the Ultimate's printer set up
                                 ; for the printer LoadAll named)

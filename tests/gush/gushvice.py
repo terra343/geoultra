@@ -262,6 +262,21 @@ class Gush:
         time.sleep(settle)
         self.v.ping()
 
+    def answer(self, line, wait=60):
+        """A command line typed after a `clear`: its output's lines, once the
+        prompt is back (at most WAIT seconds; then with what is there)."""
+        self.run("clear", settle=0.3)
+        self.until(self.lines, ["$"])
+        self.run(line, settle=0.5)
+        end = time.time() + wait
+        rows = self.lines()
+        while (len(rows) < 2 or rows[-1] != "$") and time.time() < end:
+            self.v.resume()
+            time.sleep(0.5)
+            self.v.ping()
+            rows = self.lines()
+        return rows[1:-1]                       # (a long line typed scrolls in one row)
+
     def click(self, x, y, settle=2.0):
         """A mouse click at x, y (pointer moved, pressed, released)."""
         v = self.v

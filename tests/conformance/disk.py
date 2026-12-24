@@ -58,6 +58,13 @@ CASES = [
     dict(name="ReadLink 18/2", routine="ReadLink", r=blk(18, 2), mem={BUF: [0] * 256},
          pre=["EnterTurbo", "InitForIO"], after=[0x20, 0x5F, 0xC2],
          compare=["X", "mem:$4000-$4001"]),
+    # both X's to RES: a good compare is no error (X was the REU's status)
+    dict(name="WriteBlock and VerWriteBlock", writes=True, routine="WriteBlock", r=blk(35, 15),
+         pre=["EnterTurbo", "InitForIO"],
+         mem={BUF: [(i * 7 + 3) & 0xFF for i in range(256)], RES: [0xEE] * 2},
+         after=[0x8E, RES & 0xFF, RES >> 8, 0x20, 0x23, 0xC2,
+                0x8E, (RES + 1) & 0xFF, RES >> 8, 0x20, 0x5F, 0xC2],
+         compare=["mem:$4380-$4381"]),
     dict(name="PutBlock and GetBlock back", writes=True, routine="PutBlock", r=blk(35, 15),
          mem={BUF: [(i * 7 + 3) & 0xFF for i in range(256)], BUF2: [0] * 256},
          after=[0x8E, RES & 0xFF, RES >> 8,                       # stx RES

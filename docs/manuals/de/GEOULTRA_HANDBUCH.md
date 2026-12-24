@@ -686,7 +686,7 @@ der Laufwerke A-D).
 | --- | --- |
 | Design (theme) | die Designs; „\*“ markiert das benutzte; ein Klick wechselt zu einem anderen |
 | Ansicht (view) | Liste (list), Icons (icons) oder Details (detailed: Größe und Datum) |
-| Uhr (clock) | die Uhr der Menüleiste: 24 Stunden (24-hour), 12 Stunden (12-hour) oder aus (off) |
+| Uhr (clock) | die Uhr der Menüleiste ein (on) oder aus (off); 24 oder 12 Stunden: Einstellungen > System > Sprache |
 | Symbolleiste (toolbar) | zwei Zeilen (two lines), eine Zeile (one line) oder aus (off) |
 | zwei Fenster (two panes, C=P) | eine Liste oder zwei nebeneinander |
 | neu laden (refresh) | liest den aktuellen Ordner noch einmal |
@@ -862,6 +862,12 @@ der `SETTINGS.INI` des ersten Geräts, sie ist also dort zu treffen; später
 auf dem anderen Gerät **erstes** (first) zu wählen, geht zurück. Hat das
 gewählte Gerät beim Start keinen Ordner `GEOULTRA` (der Stick steckt nicht),
 bleibt GeoUltra beim ersten.
+
+**Nach dem Einschalten** ist ein Stick einige Sekunden später bereit als
+die SD-Karte. GeoUltra wartet bis zu 10 Sekunden auf das als GeoUltra-Ordner
+gewählte Gerät und bis zu 5 Sekunden auf einen Stick, wenn es einen Ordner
+auf der SD-Karte findet und keiner gewählt ist. Wer nur die SD-Karte nutzt,
+wählt sie in den Einstellungen als GeoUltra-Ordner: Dann entfällt das Warten.
 
 **Fehlt der Stick mit dem GeoUltra-Ordner beim Start**, findet GeoUltra
 keinen und fragt, bevor es einen anlegt (siehe oben): mit **Nein**
@@ -1128,7 +1134,7 @@ auf ihrer Seite.
 | **Zeiger** (Pointer; Aussehen) | der Mauszeiger: ein klassischer Pfeil, ein großer Pfeil, eine Hand oder ein Fadenkreuz, und seine Farbe. Ein mit dem Preference Manager von GEOS 2.0 gezeichneter Zeiger oder der eigene eines Programms erscheint stattdessen, solange er gesetzt ist (bis zum nächsten Start oder zur nächsten Wahl hier) |
 | **Start** (System) | die Startprogramme (auto-exec), die der Kaltstart vor dem Desktop ausführt, der Reihe nach (von den Laufwerken hinzufügen, entfernen, auf, ab). SHIFT beim Einschalten gedrückt überspringt sie. Unter der Liste **GeoUltra-Ordner** (Home): das Gerät, dessen Ordner `GEOULTRA` benutzt wird (siehe „Sticks, die SD-Karte und das Entfernen eines Sticks“) |
 | **Drucken** (Printing; Drucken) | der Drucker (siehe „Drucken“); das Timing des seriellen Busses (Standard, schnell); die Zeichensätze in den Listen der Programme (alle oder nur die des Systems); Papier und Darstellung von GU PostScript |
-| **Sprache** (Language; System) | **GeoUltra**: die Sprache von GeoUltra selbst, **English** (Englisch) oder **Deutsch**: Desktop, Einstellungen, gush, GU PostScript, GU Folder und die Meldungen (diese Zeile ist in jeder Sprache gleich, damit man sie wiederfindet). Mit ihr werden auch die anderen drei Zeilen so eingestellt, wie es zu der Sprache gehört; danach lässt sich jede einzeln ändern. **Programme** (Programs): der Zeichencode der Programme, **English** oder **Deutsch** (deutsche GEOS-Programme: die deutsche Tastatur und der Systemzeichensatz mit ä ö ü ß Ä Ö Ü § dort, wo das deutsche GEOS sie hat); **Datum** (Dates): wie GeoUltra ein Datum schreibt (12 Nov 1986, 12.11.1986, 1986-11-12, 11/12/1986); **Zahlen** (Numbers): Punkt oder Komma in 1.5. Alles gilt nach **geos > GeoUltra > kompletter Neustart** (reboot fresh), nicht nach einem einfachen Neustart, der die Sitzung so zurückbringt, wie sie war; nach **OK** oder **speichern** fragt Einstellungen: „Jetzt komplett neu starten?“ |
+| **Sprache** (Language; System) | **GeoUltra**: die Sprache von GeoUltra selbst, **English** (Englisch) oder **Deutsch**: Desktop, Einstellungen, gush, GU PostScript, GU Folder und die Meldungen (diese Zeile ist in jeder Sprache gleich, damit man sie wiederfindet). Mit ihr werden auch die anderen vier Zeilen so eingestellt, wie es zu der Sprache gehört; danach lässt sich jede einzeln ändern. **Programme** (Programs): der Zeichencode der Programme, **English** oder **Deutsch** (deutsche GEOS-Programme: die deutsche Tastatur und der Systemzeichensatz mit ä ö ü ß Ä Ö Ü § dort, wo das deutsche GEOS sie hat); **Datum** (Dates): wie GeoUltra ein Datum schreibt (12 Nov 1986, 12.11.1986, 1986-11-12, 11/12/1986); **Zahlen** (Numbers): Punkt oder Komma in 1.5; **Zeit** (Time): 24 Stunden (21:42) oder 12 (9:42 pm) in der Uhr des Desktops, in der Info und in der Statuszeile von gush (24, wenn eine Sprache gewählt wird; eine früher eingestellte 12-Stunden-Uhr wird beim ersten Start des Desktops übernommen). Alles gilt nach **geos > GeoUltra > kompletter Neustart** (reboot fresh), nicht nach einem einfachen Neustart, der die Sitzung so zurückbringt, wie sie war; nach **OK** oder **speichern** fragt Einstellungen: „Jetzt komplett neu starten?“ |
 | **Kompatibilität** (Compatibility; Programme) | was alten Programmen beim Laufen hilft, ab dem nächsten kompletten Neustart: die Korrektur für das Jahr 2000 (ein, aus); die Sicherungskopie eines Images beim ersten Zurückschreiben (keine, kleine Images bis 2 MB: der Standard, alle); die Umgehung des Kopierschutzes für lizenzierte Kopien (aus, ein: siehe „Seriennummern“); der Installationsmodus, sofort und bis zum nächsten Start, um Programme von ihren Originaldisketten zu installieren (aus, ein: siehe „Programme von ihren Originaldisketten installieren“) |
 | **Seriennummern** (Serials; Programme) | die Seriennummer, die GeoUltra angibt, und die Seriennummern pro Anwendung (siehe „Seriennummern“) |
 

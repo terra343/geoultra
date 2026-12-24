@@ -28,6 +28,9 @@ VIEW_LIST, VIEW_ICONS = 0, 1
 CELL_W, CELL_H, STRIP_LEFT = 40, 32, 312
 
 
+STATUS = 0xA000 + 24 * 320      # the status line, the left pane's half
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     files = []
@@ -135,9 +138,11 @@ def main():
         g.keys([0x80 | ord(" ")], settle=1)
         settle(3)
         check("the left pane kept /a", here(), "/a")
+        shown = bytes(v.mem_get(STATUS, STATUS + 159))
+        call(k["Status"], 0)
         free = bytes(v.mem_get(k["stBuf"], k["stBuf"] + 30))
-        check("the status line: drive A's free space (the active pane's)",
-              b"A:" in free or b"A: " in free, True)
+        check("the status line: drive A's free space (the active pane's), as drawn anew",
+              (b"A:" in free, shown == bytes(v.mem_get(STATUS, STATUS + 159))), (True, True))
         g.png("desktop-d13-b")
         # P5: copy and move to the other pane. The right pane into a new
         # folder /b/dst, the left to /b; F1 copied (C=T), F2 moved (C=M).

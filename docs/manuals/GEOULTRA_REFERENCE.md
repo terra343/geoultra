@@ -13,6 +13,7 @@ subtitle: Version 0.9.5 (Beta 6), Ultimate 64 family
 <li><a href="#the-screen-and-keys">The screen and keys</a></li>
 <li><a href="#paths">Paths</a></li>
 <li><a href="#command-lines">Command lines</a></li>
+<li><a href="#aliases-and-function-keys">Aliases and function keys</a></li>
 <li><a href="#control-flow-and-scripts">Control flow and scripts</a></li>
 <li><a href="#commands">Commands</a></li>
 <li><a href="#gush-in-another-language">gush in another language</a></li>
@@ -56,7 +57,7 @@ run as they would from the desktop.
   returns to the desktop.
 
 At its start gush runs `GEOULTRA/gushrc` if it exists (a script: set
-variables, `PATH`), and reads the history of earlier sessions from
+variables, `PATH`, aliases and function keys, see below), and reads the history of earlier sessions from
 `GEOULTRA/gush_history`.
 
 ## The screen and keys
@@ -79,6 +80,7 @@ current folder, the time and a close button.
 | CTRL+A / CTRL+E | the line's start / end |
 | CTRL+K / CTRL+U | cut the line after / before the cursor |
 | CTRL+C, RUN/STOP | drop the line; stop `ls`, `more`, a copy |
+| F1-F8 | the line set for that key ("Aliases and function keys" below) |
 
 A mouse click on the input line puts the cursor there.
 
@@ -130,6 +132,30 @@ photo album named `MONTH/YEAR`); in a path type it as `\/`:
 - **Pipes:** `a | b | c`, each command's output the next one's input
   (at most 32 KB per stage).
 
+## Aliases and function keys
+
+An alias is a short name for a longer line:
+
+```
+alias ll='ls -l' home='cd /a'
+ll /b
+```
+
+`alias` alone lists them, `alias ll` shows one, `unalias ll` removes it
+and `unalias -a` all of them. A name has at most 15 characters: letters,
+digits, `_`, `-` and `.`. What follows the name on the line goes behind
+the alias's text. An alias may name a command of its own name
+(`alias ls='ls -l'`) and may hold a pipe, but no `;`. In quotes (`'ls'`)
+the word is no alias, and the commands in a script never are, so a
+script works the same for everyone. Aliases last until gush ends: put
+the `alias` lines into `gushrc` to have them each time
+(`alias >> /usb0/GEOULTRA/gushrc` adds the present ones).
+
+An alias named F1 to F8 is what that key does: `alias F1='ls -l'` runs
+the line at once, in place of what was typed; with a space at the end of
+its text (`alias F3='cd '`) the text is put in at the cursor, to be
+typed on.
+
 ## Control flow and scripts
 
 ```
@@ -143,7 +169,8 @@ commands: their status decides (0 is true). `test EXPR`
 and `[ EXPR ]` take `-e`, `-f`, `-d path` (exists, file, folder), `-z`,
 `-n word` (empty, not empty), `a = b`, `a != b`, numbers with `-eq -ne
 -lt -le -gt -ge`, and `! EXPR`. `read NAME...` reads a line into
-variables.
+variables; `read -n 1 KEY` reads one key without RETURN, for a menu in a
+script (`-n 3`: three characters at most).
 
 A plain text file whose name is typed runs as a script; so does `source
 file [words]`. A program or other data is refused ("no text file"): a
@@ -156,13 +183,13 @@ their number; `exit N` ends it with status N.
 
 | Command | |
 | --- | --- |
-| `ls [-l] [path...]` | list; `-l` with type, size, date and the short name |
+| `ls [-l] [-t type] [-n date] [-o date] [path...]` | list; `-l` with type, size, date and the short name; `-t`, `-n`, `-o` only some of the files (below) |
 | `cd [path]`, `cd -`, `pwd` | change / show the current folder; `cd -` goes back to the previous one (kept in `OLDPWD`) |
-| `cp [-frR] source... target` | copy; asks before overwriting unless `-f`; `-r` folders; `-R` raw (no CVT); a full DNP drive: asks to add 16 tracks (`-f`: adds them once without asking, then asks) |
-| `mv [-fR] source... target` | move or rename |
+| `cp [-frRu] source... target` | copy; asks before overwriting unless `-f`; `-r` folders; `-u` only files that are newer than the one there, or not there yet (below); `-R` raw (no CVT); a full DNP drive: asks to add 16 tracks (`-f`: adds them once without asking, then asks) |
+| `mv [-fRu] source... target` | move or rename; `-u` as with `cp`: a file that is not newer stays where it is |
 | `rm [-fr] path...` | delete (asks unless `-f`); `-r` a folder with everything in it, hidden files on the stick included |
 | `mkdir [-p] [-t tracks] path...`, `rmdir [-f] path...` | folders (`-p`: the folders above made too, and no error when it is there already; `-t`: a 1581 partition's size; `rmdir` asks before it deletes a folder's hidden files on the Ultimate, `-f` without asking) |
-| `cat [path...]`, `more [path...]` | show files; `more` a page at a time |
+| `cat [path...]`, `more [path...]` | show files; `more` a page at a time; of a geoWrite document or a text scrap the text |
 | `df [path]` | free and total space |
 | `validate [path]` | check the disk of a drive and make its BAM anew (below) |
 | `mount`, `mount image /drive`, `umount /drive` | the drives' images; mount or unmount one |
@@ -178,19 +205,43 @@ their number; `exit N` ends it with status N.
 | `echo [-n] words...` | the words (`-n`: no new line after them) |
 | `history` | the lines typed before, numbered, the oldest first |
 | `clear`, `help [command]`, `exit [N]` | |
+| `alias [name[=text]...]`, `unalias -a`, `unalias name...` | short names for lines, the function keys |
 | `set`, `unset`, `source`, `test`, `[`, `read`, `true`, `false` | variables, scripts, conditions |
+
+**ls by type and date:** `-t` takes `app`, `auto` (auto-exec), `da`
+(desk accessory), `doc` (document), `font`, `printer`, `input` (GEOS
+files of that type), `geos` (any GEOS file), `seq`, `prg`, `usr`, `rel`
+(other files on a GEOS drive), `file` or `folder`. On the Ultimate only
+`file` and `folder` find something. `-n 2026-12-01` lists what was
+changed on that day or later, `-o 2026-12-01` what was changed before
+it; files without a date are left out then.
+
+**cp -u and dates:** a file without a date is always copied. On the
+stick a file has the date it was copied there, not the original's; so
+`cp -u /usb0/docs/* /a` after `cp /a/* /usb0/docs` may find the copies
+newer.
+
+**cat and more** show a geoWrite document's pages without the pictures,
+rulers, fonts, header and footer. On the screen long lines are divided
+between words; into a file or a pipe each paragraph is one line. A
+document's `.cvt` on the stick is not shown this way.
 
 A word that is no command is looked for as a program: by its path, in
 the current folder, the root of each drive A-D, and the folders in
 `PATH` (`/e/bin:/USB0/GEOULTRA/bin`). A GEOS application is started (a
-document after its name is passed to it: `geoWrite letter`); a desk
+document after its name is passed to it: `geoWrite letter`); a document
+starts the program it was made with (`letter`), the newest version on
+drives A-D, as on the desktop (in a folder of a D81, the program must be
+in the same folder or on another drive); a desk
 accessory runs and returns to gush; an external command (a GEOS file
 of class `gush cmd`) runs inside gush; a text file runs as a script.
 Your own external commands go into `GEOULTRA/bin`
 (docs/reference/GUSH_COMMANDS.md explains how to write them).
 
-Two external commands come with GeoUltra in `/e/bin`: `wc [files]`
-(lines, words and bytes) and `gufetch`, the system at a glance: a small
+Three external commands come with GeoUltra in `/e/bin`: `wc [files]`
+(lines, words and bytes); `info files...`: a file's kind, size and date,
+and for a GEOS file its class, author, the program a document was made
+with and the comment; and `gufetch`, the system at a glance: a small
 GU logo beside GeoUltra's version and build, the machine (the
 Ultimate's name for it), the speed, the REU, drives a-e with their
 images and free blocks, the tasks, the print queue, the desktop's
@@ -275,12 +326,14 @@ language=de          (GeoUltra in German; English without it)
 charset=de           (programs' characters as in German GEOS; as in English GEOS without it)
 dates=dot            (12.11.1986; iso: 1986-11-12; us: 11/12/1986; without it 12 Nov 1986)
 decimal=comma        (1,5; a point without it)
+hours=12             (9:42 pm; 21:42 without it)
 diskfonts=hide       (programs' font lists: only the system fonts)
 boxsort=off          (programs' file boxes in the disk's order; sorted without it)
 boxrows=5            (programs' file boxes with GEOS 2.0's 5 names; 8 and an info line without it)
 autoexec=/a/CONFIGURE (one line per auto-exec program, in order)
 home=usb1            (the home folder on that device: usb0-usb2, sd; first or
-                      without the key: the first device that has one)
+                      without the key: the first device that has one; that
+                      device is waited for, up to 10 s)
 reu=6                (the area for programs' REU and the print queue, MB: 4-8; default 6)
 legacy=1024          (each task's own REU, KB: 512-4096; default 512)
 reumax=2048          (a program's REU at most with what it borrows, KB: 512-4096; default 2048)
@@ -292,7 +345,7 @@ theme=GeoUltra
 view=list            (list, icons, detailed)
 sort=name            (name, date, size, type, off: the disk's own order;
                       "-" in front: reversed)
-clock=24             (24, 12, off)
+clock=show           (show, off; until Beta 5 also 24 and 12: 12 becomes hours=12 above)
 toolbar=16           (16: two lines, 8: one line, off)
 panes=1              (1: one list, 2: two panes)
 printer=GU Epson FX-80

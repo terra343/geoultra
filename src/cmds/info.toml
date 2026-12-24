@@ -1,0 +1,11 @@
+# info, what a file is: an external gush command (src/cmds/info.s), a GEOS
+# APPL_DATA file of class "gush cmd", its data at gush's transient area.
+[file]
+name = "info"
+type = "APPL_DATA"
+cbmtype = "USR"
+load = 0x5000
+class = "gush cmd"
+version = "V1.0"
+author = "Xander Mol"
+info = "What a file is, and what its GEOS header says: an external gush command."

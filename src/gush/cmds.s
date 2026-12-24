@@ -1,22 +1,23 @@
 ; gush: running a command line and the commands (docs/design/GUSH.md,
-; "Commands"): exit, clear, echo, pwd, cd, ls here; the file commands
-; in files.s. Own code.
+; "Commands"): exit, clear, echo, pwd, cd here; the file commands
+; in files.s, ls in ls.s. Own code.
 
         .include "geos.inc"
         .include "gush.inc"
 
-        .import ConPut, ConPuts, ConNewLine, ConClear, conCol
+        .import ConPut, ConPuts, ConNewLine, ConClear
         .import FileEngine, Status, pwdBuf, startDrive, RunPrg, KeysSetting
         .import Parse, argc, argLo, argHi
+        .import CmdLs, CmdAlias, CmdUnalias
         .import TextAt, SayPhrase, PhStr, PhNum
         .export PhWord
         .export Run, ArgR0, PutArg, Print, Say, Gush, Fail, FailPath, Decimal, num
         .import CmdCp, CmdMv, CmdRm, CmdMkdir, CmdRmdir, CmdCat, CmdMore, CmdDf
         .import CmdValidate
+        .import RunDoc, appName
         .import StartProgram, CmdMount, CmdUmount, CmdResize, CmdMkimg, CmdFree
         .import CmdTurbo, CmdDate, CmdReboot, CmdNtp, CmdSet, CmdUnset
         .import VarSet, varName, IsNameChar, Redirect, EndRedirect, sinkPause
-        .import sinkOn
         .export status, failed, Commands
         .import RunScript, CmdSource, depth, exitReq, exitStatus, prog
         .import CmdTest, CmdBracket, CmdRead, CmdTrue, CmdFalse, HistSave
@@ -25,13 +26,9 @@
 
 EnterDeskTop    = $C22C         ; GEOS jump table
 
-; Info block (docs/design/FILE_ENGINE.md, "Functions")
-END_OF_DIR      = $48
-
         .segment "ZEROPAGE"
 
 str:            .res 2          ; a text being printed
-pathAt:         .res 2          ; ls: the path being looked at
 cmdPtr:         .res 2          ; Run: the command table's entry
 
         .segment "CODE"
@@ -104,10 +101,12 @@ Line:   jsr Parse
 @unknown:
         jsr StartProgram        ; a program's name?
         txa
-        beq @end
-        cpy #1                  ; (the document's error)
-        beq @fail
-        cpx #IS_MODULE          ; an external command (module.s)
+        bne :+
+        rts
+:       cpy #1                  ; (the document's error)
+        bne :+
+        jmp Fail
+:       cpx #IS_MODULE          ; an external command (module.s)
         bne :+
         jmp RunModule
 :       cpx #IS_PRG             ; a PRG on a GEOS drive: in BASIC
@@ -123,6 +122,26 @@ Line:   jsr Parse
         jmp RunScript
 :       cpx #STRUCT_MISMAT
         bne @nf
+        jsr RunDoc              ; a document: with its program (prog.s)
+        bcs @nodoc
+        ldy #$FF                ; (it did not start)
+        cpx #FILE_NOT_FOUND     ; (gone, or in the root above a folder of a
+        bne @fail               ; D64-D81, where GEOS does not look for it;
+        jsr Gush                ; X = 0 does not occur: DocFind looks for
+        inc failed              ; applications only)
+        ldx #0
+        jsr PhWord
+        lda #<appName           ; its name
+        ldy #>appName
+        ldx #1
+        jsr PhStr
+        ldtext T_SH_NOAPP
+        jmp SayPhrase
+@nodoc: cpx #DOC_SAID           ; (no program for it)
+        beq @end
+        ldy #$FF                ; (about the document, word 0)
+        txa
+        bne @fail
         jsr Gush                ; there, but no program
         inc failed
         ldx #0
@@ -164,6 +183,10 @@ Commands:
         .word CmdMkdir
         .byte "rmdir", 0
         .word CmdRmdir
+        .byte "alias", 0
+        .word CmdAlias
+        .byte "unalias", 0
+        .word CmdUnalias
         .byte "cat", 0
         .word CmdCat
         .byte "history", 0
@@ -292,6 +315,10 @@ CmdHelp:
 @skip:  inc useNo               ; the next use
         lda useNo
         cmp #<(TX_BASE + T_SH_U_WGET + 1)
+        bne :+
+        lda #<(TX_BASE + T_SH_U_ALIAS)  ; (the uses since 2026-12-24)
+        sta useNo
+:       cmp #<(TX_BASE + T_SH_U_WC + 1)
         bne @line
         jsr Gush
         ldx #1
@@ -299,6 +326,7 @@ CmdHelp:
         ldtext T_SH_NOHELP
         jmp SayPhrase
         .assert >(TX_BASE + T_SH_U_CAT) = >(TX_BASE + T_SH_U_WGET + 1), error, "help: the uses in one page"
+        .assert >(TX_BASE + T_SH_U_CAT) = >(TX_BASE + T_SH_U_WC + 1), error, "help: the newer uses in that page"
         .assert >(TX_BASE + T_SH_HELP1) = >(TX_BASE + T_SH_HELP7 + 1), error, "help: its lines in one page"
 
 ; echo [-n] words...: the words, one space between; then a new line,
@@ -417,287 +445,6 @@ OldPwd: ldx #OldPwdLen
         rts
 OldPwdName:     .byte "OLDPWD", 0
 OldPwdLen       = * - OldPwdName - 1
-
-; ls [-l] [path...]: each folder listed (its names, or with -l one line
-; each: kind, type, size, date, name); a file: its own line.
-CmdLs:  lda #0
-        sta long
-        ldx #1                  ; options first
-@opt:   cpx argc
-        bcs @paths
-        jsr ArgStr
-        ldy #0
-        lda (str),y
-        cmp #'-'
-        bne @paths
-@flag:  iny
-        lda (str),y
-        beq @nextopt
-        cmp #'l'
-        bne @flag
-        sta long                ; (sta keeps cmp's flags: jmp)
-        jmp @flag
-@nextopt:
-        inx
-        bne @opt
-@paths:
-        cpx argc
-        bcc @each
-        lda #<Dot               ; none: "."
-        sta r0L
-        lda #>Dot
-        sta r0H
-        lda #$FF
-        sta argAt
-        jmp One
-@each:  stx argAt
-        jsr ArgR0
-        jsr One
-        ldx argAt
-        inx
-        cpx argc
-        bcc @each
-        rts
-
-; One: path r0 (word argAt, or $FF for "."): a folder listed, a file
-; shown.
-One:    lda r0L
-        sta pathAt
-        lda r0H
-        sta pathAt+1
-        lda #<info
-        sta r1L
-        lda #>info
-        sta r1H
-        lda #0
-        sta r2L
-        sta r2H
-        lda #FE_STAT
-        jsr FileEngine
-        txa
-        beq @stat
-        ldy argAt
-        jmp Fail
-@stat:  lda info + FI_KIND
-        cmp #K_GEOS
-        beq @file
-        cmp #K_CBM
-        beq @file
-        cmp #K_UFILE
-        beq @file
-        jmp List
-@file:  ldy #$FF                ; its own name: the path as given
-@nm:    iny
-        lda (pathAt),y
-        sta nameBuf,y
-        bne @nm
-        lda #0
-        sta shortBuf
-        jsr Entry
-        jmp EndList
-
-; List: the folder at pathAt, entry by entry.
-List:   lda pathAt
-        sta r0L
-        lda pathAt+1
-        sta r0H
-        lda #FE_OPENDIR
-        jsr FileEngine
-        sta handle
-        txa
-        beq @entry
-        ldy argAt
-        jmp Fail
-@entry: lda #<info
-        sta r1L
-        lda #>info
-        sta r1H
-        lda #<nameBuf
-        sta r2L
-        lda #>nameBuf
-        sta r2H
-        lda #<shortBuf
-        sta r3L
-        lda #>shortBuf
-        sta r3H
-        ldy handle
-        lda #FE_READDIR
-        jsr FileEngine
-        txa
-        bne @end
-        jsr Entry
-        jmp @entry
-@end:   ldy handle
-        lda #FE_CLOSE
-        jsr FileEngine
-; EndList: a line ended after the names.
-EndList:
-        lda conCol
-        beq :+
-        jmp ConNewLine
-:       rts
-
-; Entry: one name (nameBuf; shortBuf its short name, 0: none), with
-; its info (info) for ls -l.
-Entry:  lda long
-        bne Long
-        bit sinkOn              ; into a file: a name per line
-        bpl @screen
-        lda #<nameBuf
-        ldy #>nameBuf
-        jsr Print
-        jmp ConNewLine
-@screen:
-        ldy #$FF                ; the name's length; on the next line when
-@len:   iny                     ; it does not fit after the others
-        lda nameBuf,y
-        bne @len
-        tya
-        clc
-        adc conCol
-        cmp #COLS
-        bcc @put
-        lda conCol
-        beq @put
-        jsr ConNewLine
-@put:   lda #<nameBuf
-        ldy #>nameBuf
-        jsr Print
-        lda conCol              ; two spaces after it (not at a line's end)
-        beq @end
-        cmp #COLS - 2
-        bcs @nl
-        lda #' '
-        jsr ConPut
-        lda #' '
-        jmp ConPut
-@nl:    jmp ConNewLine
-@end:   rts
-
-; Long: "d/- type size  yy-mm-dd hh:mm  name [short]".
-Long:   ldx info + FI_KIND
-        lda KindChar,x
-        jsr ConPut
-        lda #' '
-        jsr ConPut
-        jsr Type
-        lda #' '
-        jsr ConPut
-        jsr Size
-        lda #' '
-        jsr ConPut
-        jsr Date
-        lda #' '
-        jsr ConPut
-        lda #<nameBuf
-        ldy #>nameBuf
-        jsr Print
-        lda shortBuf            ; the short name, when it differs
-        beq @nl
-        ldx #$FF
-@cmp:   inx
-        lda shortBuf,x
-        cmp nameBuf,x
-        bne @short
-        cmp #0
-        bne @cmp
-        beq @nl
-@short: lda #' '
-        jsr ConPut
-        lda #'('
-        jsr ConPut
-        lda #<shortBuf
-        ldy #>shortBuf
-        jsr Print
-        lda #')'
-        jsr ConPut
-@nl:    jmp ConNewLine
-
-KindChar:
-        .byte "/dd--fd"         ; root, drive, folder, GEOS, CBM, file, dir
-
-; Type: three characters for the kind and CBM type.
-Type:   ldx info + FI_KIND
-        cpx #K_GEOS
-        beq @geos
-        cpx #K_CBM
-        beq @cbm
-        lda #<Blank3
-        ldy #>Blank3
-        cpx #K_UFILE
-        bne :+
-        lda #<UltFile
-        ldy #>UltFile
-:       jmp Print
-@geos:  lda #<Geos
-        ldy #>Geos
-        jmp Print
-@cbm:   lda info + FI_CBM
-        and #$07
-        asl a
-        asl a
-        clc
-        adc #<CbmTypes
-        tax
-        lda #>CbmTypes
-        adc #0
-        tay
-        txa
-        jmp Print
-
-Geos:   .byte "geo", 0
-UltFile:
-        .byte "   ", 0
-Blank3: .byte "   ", 0
-CbmTypes:
-        .byte "del", 0, "seq", 0, "prg", 0, "usr", 0, "rel", 0, "cbm", 0, "dir", 0, "???", 0
-
-; Size: the size (4 bytes) in 8 columns, right-aligned.
-Size:   ldx #3
-@copy:  lda info + FI_SIZE,x
-        sta num,x
-        dex
-        bpl @copy
-        lda #8
-        jmp Decimal
-
-; Date: "yy-mm-dd hh:mm" (blanks for no date).
-Date:   lda info + FI_DATE + 1  ; (a month: a date)
-        bne @date
-        lda #<NoDate
-        ldy #>NoDate
-        jmp Print
-@date:  lda info + FI_DATE
-        jsr Two
-        lda #'-'
-        jsr ConPut
-        lda info + FI_DATE + 1
-        jsr Two
-        lda #'-'
-        jsr ConPut
-        lda info + FI_DATE + 2
-        jsr Two
-        lda #' '
-        jsr ConPut
-        lda info + FI_DATE + 3
-        jsr Two
-        lda #':'
-        jsr ConPut
-        lda info + FI_DATE + 4
-; Two: A (0-99) as two digits.
-Two:    ldy #'0' - 1
-        sec
-@ten:   iny
-        sbc #10
-        bcs @ten
-        adc #10 + '0'
-        pha
-        tya
-        jsr ConPut
-        pla
-        jmp ConPut
-
-NoDate: .byte "              ", 0
 
 ; Decimal: num (4 bytes) in decimal, right-aligned in A columns.
 Decimal:
@@ -909,7 +656,6 @@ ErrCodesEnd:
 
 GushColon:      .byte "gush: ", 0
 Colon:          .byte ": ", 0
-Dot:            .byte ".", 0
 
         .segment "DATA"
 
@@ -922,9 +668,6 @@ firstWord:      .byte 0
 useNo:          .byte 0         ; help: the text's low byte
 noNl:           .byte 0
 cdBack:         .byte 0
-argAt:          .byte 0
-long:           .byte 0
-handle:         .byte 0
 width:          .byte 0
 count:          .byte 0
 error:          .byte 0
@@ -932,12 +675,6 @@ errWord:        .byte 0
 errPath:        .word 0
 num:            .res 4
 digits:         .res 10
-
-        .segment "BSS"
-
-info:           .res 16
-nameBuf:        .res 64
-shortBuf:       .res 17
 
         .segment "HIGHBSS"
 

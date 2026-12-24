@@ -22,7 +22,7 @@
         .export cSideIconP, cAccentP, cSideAccentP
         .export sideW, listL, ejectCard, pathY, listTop, rowH, rows, bottom
         .export trackTop, trackBot, trackH, iconCard, nameX, sideTx, stY0, stY1
-        .export Paint, px0, px1, py0, py1, pcol, PaintAll, PaintSide, PaintList
+        .export Blank, Paint, px0, px1, py0, py1, pcol, PaintAll, PaintSide, PaintList
         .export Neutral, ThemeBorder, Dialog, MenuNeutral, Recover, ClockTick, MenuCells, ShadowCells
         .export TextWidth, boldOn, clockMode, viewMode, Ov_Derive
         .export lettersDue, rootsSeen, sortDue, cIconT, cDesk, tByType, cIconP
@@ -306,6 +306,7 @@ PaintAll:
         lda cDesk
         sta pcol
         jsr Paint
+        jsr Blank               ; (and the bitmap cleared)
         lda #1
         sta py1
         lda cMenu
@@ -315,7 +316,8 @@ PaintAll:
         lda panes               ; (two panes: no sidebar)
         bne :+
         jsr PaintSide
-:       jmp PaintList
+:       jsr ListCells
+        jmp ListRest
 
 ; PaintSide: the sidebar's cells (below the menu bar, to the bottom).
 PaintSide:
@@ -336,28 +338,16 @@ PaintSide:
         sta pcol
         jmp Paint
 
-; PaintList: the list area's cells (desk; the title bar's row, the icon
-; column), and the status line's row.
+; PaintList: the list area cleared (Blank), its cells (desk; the title
+; bar's row, the icon column), and the status line's row. ListRest: the
+; same after ListCells on an area in the desk's colour (PaintAll).
 PaintList:
-        lda listL
-        jsr Cells
-        sta px0
-        lda paneR+1             ; to the pane's right edge (a card)
-        lsr a
-        lda paneR
-        ror a
-        lsr a
-        lsr a
-        sta px1
-        lda topY
-        jsr Cells
-        sta py0
-        lda bottom
-        jsr Cells
-        sta py1
+        jsr ListCells
         lda cDesk
         sta pcol
         jsr Paint
+        jsr Blank
+ListRest:
         lda tTitle
         cmp #ST_NONE
         beq @icons
@@ -397,6 +387,105 @@ PaintList:
         sta pcol
         jmp Paint
 @end:   rts
+
+; ListCells: px0-px1, py0-py1 = the list area's cells, the scroll strip's
+; card and the bottom line's row with them.
+ListCells:
+        lda listL
+        jsr Cells
+        sta px0
+        lda paneR+1             ; to the pane's right edge (a card)
+        lsr a
+        lda paneR
+        ror a
+        lsr a
+        lsr a
+        sta px1
+        lda topY
+        jsr Cells
+        sta py0
+        lda bottom
+        jsr Cells
+        sta py1
+        rts
+
+; Blank: the bitmap under cells px0-px1 by py0-py1 cleared in both
+; screens (dispBufferOn as the desktop has it): the first row by the
+; CPU, the others by REU DMA from it, by way of the application's
+; bank 0 (MoveData's scratch area). As a Rectangle the list's area took
+; 14 frames at 1 MHz (#12), so about one. Destroys A, X, Y, r0-r3.
+Blank:  ldx py0
+        jsr RowAt               ; r0 = (X * 40 + px0) * 8 + SCREEN_BASE
+        lda cp
+        clc
+        adc px0
+        sta r0L
+        lda cp+1
+        adc #0                  ; (px0 < 40: C clear after it)
+        sbc #>COLOR_MATRIX - 1
+        ldx #3
+@mul:   asl r0L
+        rol a
+        dex
+        bne @mul
+        adc #>SCREEN_BASE       ; (C clear)
+        sta r0H
+        stx r1L                 ; (X = 0)
+        stx r1H
+        stx r3L
+        lda px1                 ; r2 = the cells * 8, at most 320
+        sec
+        sbc px0
+        adc #0                  ; (C set: + 1)
+        asl a
+        asl a
+        asl a
+        sta r2L
+        rol r2H                 ; (bit 8: 256 to 320)
+        lda #1
+        and r2H
+        sta r2H
+        tay                     ; the first row: a page when there is one,
+        lda #0                  ; then the rest
+        cpy #0
+        beq @rest
+        tay
+@page:  sta (r0),y
+        iny
+        bne @page
+        inc r0H
+@rest:  ldy r2L
+        beq :+                  ; (256 bytes: 32 cells)
+@byte:  dey
+        sta (r0),y
+        bne @byte
+:       ldy r2H
+        beq :+
+        dec r0H
+:       jsr StashRAM
+        lda py0
+        sta r3H
+@row:   jsr FetchRAM            ; (keeps r0-r3; the first row once more)
+        lda r0H
+        pha
+        sec
+        sbc #>(SCREEN_BASE - BACK_SCR_BASE)
+        sta r0H
+        jsr FetchRAM
+        pla
+        sta r0H
+        lda r0L                 ; the next row: + 320
+        clc
+        adc #<320
+        sta r0L
+        lda r0H
+        adc #>320
+        sta r0H
+        inc r3H
+        lda py1
+        cmp r3H
+        bcs @row
+        rts
 
 ; Cells: A = pixel A's cell (A / 8).
 Cells:  lsr a
@@ -714,7 +803,7 @@ bordSaved:      .byte 0
 lastMin:        .byte $FF
 clockX:         .word 200       ; the clock text's left edge (tooldraw.s,
                                 ; ClockDraw; 200 before a first text)
-clockMode:      .byte 0         ; the clock: 0 24-hour, 1 12-hour, 2 off
+clockMode:      .byte 0         ; the clock: CLOCK_ON, CLOCK_OFF
 viewMode:       .byte 0         ; the list: 0 list, 1 icons, 2 detailed
 tbMode:         .byte TB_TWO    ; the toolbar (TB_*; a view option)
 topY:           .byte 32        ; the content's top (under the toolbar)

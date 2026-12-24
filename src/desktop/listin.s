@@ -15,9 +15,8 @@
         .import Phrase0, LetterAt, stBuf        ; (list.s)
         .import EntryUnder, pick, last, Modifiers, mods, ClearSel, Select, cur
         .import SwapPane, IsDotDot
-        .import DrawRow, Status, RowY, RowBox, ry, RowEntry, Fetch, IsSelected, ListRCard
-        .import cDesk, cIconP, tIcons, iconCard, listL, stripL, viewMode, rows, row
-        .import Paint, px0, px1, py0, py1, pcol
+        .import RowY, RowBox, ry, RowEntry, Fetch, IsSelected, ListRCard
+        .import listL, stripL, viewMode, rows, row, ListShow
         .import ListDraw, count, ThumbRows, top, path, Up, Into, step
         .import rows, listL, listTop, pathY, bottom, topY, stY0, stY1, tScroll
         .import openReq, text, rowH, IsSelected, stripL, sel
@@ -991,7 +990,7 @@ ListPress:
         bcc @list
         jmp @strip
 @list:  jsr EntryUnder
-        bcs @done               ; (no entry there)
+        bcs @title              ; (no entry there: nothing)
         sta pick
         stx pick+1
         jsr IconHit             ; (a disk image's mount icon: mounted by
@@ -1010,8 +1009,7 @@ ListPress:
         bcs :+
         clc                     ; (a selected entry dragged)
         rts
-:       jsr SelSnap             ; (only the rows that change drawn: #12)
-        jsr Modifiers
+:       jsr Modifiers
         lda mods
         and #MOD_CBM
         bne @toggle
@@ -1036,12 +1034,10 @@ ListPress:
         sta cur
         lda pick+1
         sta cur+1
-        jsr SelDraw
-        lda #CLICK_COUNT        ; the double-click time starts once the
-        sta dblClickCount       ; click is drawn (at 1 MHz the drawing
-        clc                     ; took the whole half second: issue #7)
-        rts
-@done:  jsr ListDraw
+        ldx #CLICK_COUNT        ; the double-click time starts once the
+        jmp ListShow            ; click is drawn (at 1 MHz the drawing
+                                ; took the whole half second: issue #7);
+                                ; only the rows that change drawn (#12)
 @none:  clc
         rts
 @open:  lda pick                ; a double click: the entry opened (by
@@ -1080,9 +1076,8 @@ ListPress:
         jmp @redraw
 @up:    jsr PageUp
 @redraw:
-        jsr ListDraw
-        clc
-        rts
+        ldx #0
+        jmp ListShow            ; (overlay 10; C clear after it)
 
 
 ; LineUp, LineDown: top a row up or down (within the table; step
@@ -1269,9 +1264,8 @@ ListKey:
         ldy #1
         jsr Select
         jsr Follow
-@show:  jsr ListDraw
-        clc
-        rts
+@show:  ldx #0
+        jmp ListShow            ; (overlay 10; C clear after it)
 
 ; --- Drag and drop (two panes; the user's decisions of 2026-11-12)
 
@@ -1780,7 +1774,8 @@ ListEnd:
         ldy #1
         jsr Select
         jsr Follow
-        jmp ListDraw
+        ldx #0
+        jmp ListShow            ; (overlay 10: the last call)
 @end:   rts
 
 ; SelAll (the toolbar's select all): every entry selected but ".." (the
@@ -1825,7 +1820,8 @@ SelAll: jsr ClearSel
         tax
         tay
         jsr Select
-@draw:  jmp ListDraw
+@draw:  ldx #0
+        jmp ListShow            ; (overlay 10: the last call)
         .assert SEL_LEN <= 256, error, "SelAll: sel at most 256 bytes"
 
 ; Scratch (overlay data: fetched anew with the overlay)
@@ -1876,134 +1872,6 @@ IconHit:
 tmpCard:        .byte 0
 
         .segment "OV8"
-
-; --- Drawing after a click (issue #12) ---------------------------------
-
-; SelSnap: rowLook = each shown row's look (RowLook) before a click
-; changes the selection or the cursor, for SelDraw. Not in the icon view
-; (SelDraw draws it whole). Destroys A, X, Y, row.
-SelSnap:
-        lda viewMode
-        cmp #VIEW_ICONS
-        beq @end
-        lda #0
-        sta row
-@row:   lda row
-        cmp rows
-        bcs @end
-        cmp #ROW_LOOKS
-        bcs @end
-        jsr RowLook
-        ldx row
-        sta rowLook,x
-        inc row
-        bne @row
-@end:   rts
-
-; SelDraw: after a click only the rows whose look changed are drawn
-; again, then the status line ("2 selected"): a whole ListDraw per click
-; took most of a second at 1 MHz (issue #12; it also used up the
-; double-click time, #7). The icon view: ListDraw. Destroys A, X, Y,
-; r0-r15, row.
-SelDraw:
-        lda viewMode
-        cmp #VIEW_ICONS
-        bne :+
-        jmp ListDraw
-:       lda #0
-        sta row
-@row:   lda row
-        cmp rows
-        bcs @status
-        cmp #ROW_LOOKS
-        bcs @status
-        jsr RowLook
-        ldx row
-        cmp rowLook,x
-        beq @next
-        jsr RowRedraw
-@next:  inc row
-        bne @row
-@status:
-        jmp Status
-
-; RowLook: A = row `row`'s look: bit 0 selected, bit 1 the cursor's row;
-; 0 past the last entry. Destroys X, Y, tmp, tmpH.
-RowLook:
-        jsr RowEntry
-        bcs @none
-        ldy #0
-        cmp cur
-        bne :+
-        cpx cur+1
-        bne :+
-        ldy #2
-:       sty look
-        jsr IsSelected
-        beq :+
-        lda #1
-:       ora look
-        rts
-@none:  lda #0
-        rts
-
-; RowRedraw: row `row` cleared as ListDraw leaves it (its pixels from
-; listL to the strip, its colour cards: the desk's, the icon column's)
-; and drawn again (DrawRow). Destroys A, X, Y, r0-r15.
-RowRedraw:
-        lda row
-        jsr RowY
-        sta ry
-        lda #0
-        jsr SetPattern
-        jsr RowBox              ; (its lines; x as ListDraw clears)
-        lda listL               ; (the left pane starts at 0: the frame's
-        bne :+                  ; line there stays, ListDraw draws it again
-        lda #1                  ; after its clear, a row has no Frame)
-:       sta r3L
-        lda #0
-        sta r3H
-        lda stripL
-        sec
-        sbc #1
-        sta r4L
-        lda stripL+1
-        sbc #0
-        sta r4H
-        jsr Rectangle
-        lda listL               ; the colours, as PaintList
-        lsr a
-        lsr a
-        lsr a
-        sta px0
-        jsr ListRCard
-        sta px1
-        lda ry
-        lsr a
-        lsr a
-        lsr a
-        sta py0
-        sta py1
-        lda cDesk
-        sta pcol
-        jsr Paint
-        lda tIcons              ; (a row never shares a cell row with the
-        bne :+                  ; line under the path or the bottom line:
-        lda iconCard            ; Derive, theme.s; #35)
-        sta px0
-        sta px1
-        lda cIconP
-        sta pcol
-        jsr Paint
-:       jsr RowEntry
-        bcs @end
-        jsr Fetch
-        jmp DrawRow
-@end:   rts
-
-ROW_LOOKS       = 25            ; (more rows than fit on the screen)
-rowLook:        .res ROW_LOOKS  ; SelSnap: each shown row's look
-look:           .byte 0
 
 ; Follow: top moved so the cursor is on the screen (the core's until
 ; 2026-12-10; only this overlay calls it).

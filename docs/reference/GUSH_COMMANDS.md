@@ -128,6 +128,13 @@ from a GEOS drive), or the GEOS file on a GEOS drive.
   ntp=`). Each line stays within 38 columns, so it fits beside the
   14-column logo on gush's 53 columns. VICE test: tests/gush/g24.py.
 
+- `info` (`src/cmds/info.s`, 2026-12-24, issue #83): per file its kind,
+  size and date, and for a GEOS file its class, author, a document's
+  program and the comment, wrapped at words. One `FE_STAT` a file: it
+  leaves a GEOS file's header in `fileHeader` (copied at once: a `>`
+  file's writes use it too). The lines are the desktop's info box's
+  texts (`KIND_`, `SIZE_`, `INFO_`). VICE test: tests/gush/g29.py.
+
 ## Example: wc
 
 `src/cmds/wc.s` counts lines, words and bytes of the files named, or of

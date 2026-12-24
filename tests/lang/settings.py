@@ -49,10 +49,10 @@ PART_UP, TYPE_UP = (243, 50), (243, 99) # ptheme.s: [+] of the part, of the icon
 # What the choices below write, taken from the build before the texts moved
 # to the tables (c7ea9e5), where this test's English run gave these bytes.
 WANT_INI = (
-    b'[desktop]\r\nview=icons\r\ntoolbar=8\r\nclock=12\r\npanes=2\r\nsort=size\r\ncopy=skip\r\n'
+    b'[desktop]\r\nview=icons\r\ntoolbar=8\r\nclock=off\r\npanes=2\r\nsort=size\r\ncopy=skip\r\n'
     b'delete=now\r\niconcolours=on\r\nprinter=GU Commodore MPS\r\n[system]\r\npointer=3\r\n'
     b'pointercolour=6\r\nturbo=14\r\nhibernate=300\r\nhome=usb1\r\nlanguage=de\r\ncharset=de\r\n'
-    b'dates=iso\r\ndecimal=comma\r\ntasks=5\r\nreumax=4096\r\nreu=5\r\nspool=512\r\ndiskfonts=hide\r\nbackup=all\r\n'
+    b'dates=iso\r\ndecimal=comma\r\nhours=12\r\ntasks=5\r\nreumax=4096\r\nreu=5\r\nspool=512\r\ndiskfonts=hide\r\nbackup=all\r\n'
     b'y2k=off\r\nprotection=bypass\r\nboxrows=5\r\nboxsort=off\r\nserial=12AB\r\n[time]\r\n'
     b'ntp=pool.ntp.org\r\nsummer=eu\r\n[print]\r\nfastbus=on\r\npaper=letter\r\npslook=c64\r\n'
     b'[serials]\r\ngeoWrite=4321\r\ngeoCalc=58B5\r\n'
@@ -291,8 +291,9 @@ class Screens:
         # Look
         self.goto(1)
         view("desktop", frame + rest("TAB_LOOK_") + rest("DSK_"))
-        for n in "ICONS ONE_LINE 12 TWO_PANES SIZE SKIP AT_ONCE BY_TYPE".split():
-            tap("DSK_" + n, t=1)
+        for n in "ICONS ONE_LINE OFF TWO_PANES SIZE SKIP AT_ONCE BY_TYPE".split():
+            # (off: the clock's; the toolbar has one too)
+            tap("DSK_" + n, t=1, **({"area": (83, 60, 320, 80)} if n == "OFF" else {}))
         view("desktop-set", rest("DSK_"))
         self.goto(6)
         for n, colour in enumerate(COLOURS):
@@ -342,14 +343,14 @@ class Screens:
         view("language", rest("LANG_", "LANG_NOTE LANG_NOTE2 LANG_FRESH_1 LANG_FRESH_2 LANG_FRESH_BAD"), [("LANG_NOTE", "LANG_NOTE2")])
         tap("English", area=(83, 16, 320, 44))          # GeoUltra's own: the others follow it
         tap("Deutsch", area=(83, 44, 320, 176))
-        self.check("%s language: programs, dates and numbers follow" % self.lang,
-                   list(self.v.mem_get(self.s["sel"], self.s["sel"] + 3)), [1, 1, 1, 1])
+        self.check("%s language: programs, dates and numbers follow, 24 hours" % self.lang,
+                   list(self.v.mem_get(self.s["sel"], self.s["sel"] + 4)), [1, 1, 1, 1, 0])
         self.check("%s language: asked for a fresh start later" % self.lang, self.v.mem_get(self.s["langNew"], self.s["langNew"])[0], 1)
         self.look()
         tap("Deutsch", area=(83, 16, 320, 44))
         tap("English", area=(83, 44, 320, 176))
         self.check("%s language: back, and they too" % self.lang,
-                   list(self.v.mem_get(self.s["sel"], self.s["sel"] + 3)), [0, 0, 0, 0])
+                   list(self.v.mem_get(self.s["sel"], self.s["sel"] + 4)), [0, 0, 0, 0, 0])
         self.call(self.s["FreshAsk"], t=4)
         view("language-fresh", ["LANG_FRESH_1", "LANG_FRESH_2", "FRESH_2"])
         press(*RIGHT, t=4)                              # (no)
@@ -360,6 +361,7 @@ class Screens:
             tap(shown)                                  # a field above may say the same)
             view("language-" + choose.strip("LANG_").lower()[:7], [choose])
             tap(choose, area=below)
+        tap("LANG_12", t=1)
         # Storage
         self.goto(12)
         view("tasks", rest("TAB_STOR_") + rest("TSK_", "TSK_NOTE_OWN TSK_NOTE_OWN2 TSK_NOTE_OWN3 TSK_NOTE_START")

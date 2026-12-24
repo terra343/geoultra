@@ -8,14 +8,14 @@ its numbers and names in place, and on the screen dot for dot.
 2. validate disk: a good disk (one block freed, then none) and one with a
    link off the disk;
 3. the detailed list's date, the Info box's and the clock's in the four
-   formats of [system] dates=.
+   formats of [system] dates=, and Info's time with hours=12 (the clock's: d5.py).
 Screens: build/harness/gush/box-<language>-*.png.
 Usage: tests/lang/boxes.py [en|de]
 """
 import os
 import sys
 
-from langvice import GU_DATES, ROOT, Lang
+from langvice import GU_DATES, GU_HOURS, ROOT, Lang
 
 sys.path.insert(0, os.path.join(ROOT, "tests", "desktop"))
 import d52  # noqa: E402  (its two disks)
@@ -82,7 +82,7 @@ def test(lang):
         info(gush)
         blocks = open(disks[0], "rb").read()[d52.off(18, 1):][:256]
         e = next(blocks[i:i + 32] for i in range(0, 256, 32) if blocks[i + 2] and blocks[i + 24])
-        when = date(0, True) + b"  %d:%02d" % (h, mi)
+        when = date(0, True) + b"  %02d:%02d" % (h, mi)
         want = [says("KIND_APPL"), says("SIZE_BLOCKS", e[30] | e[31] << 8), says("INFO_DATE", 0, 0, when)]
         g.check("%s info of gush: its lines" % lang, lines()[1:4], want)
         author = line("line6")
@@ -127,8 +127,14 @@ def test(lang):
             g.png("box-%s-dates-%d" % (lang, style))
             info(gush)
             g.check("%s dates as %s: in the Info box" % (lang, name), lines()[3],
-                    says("INFO_DATE", 0, 0, date(style, True) + b"  %d:%02d" % (h, mi)))
+                    says("INFO_DATE", 0, 0, date(style, True) + b"  %02d:%02d" % (h, mi)))
             g.click(*FULL_OK)
+        v.mem_set(GU_HOURS, b"\x80")
+        info(gush)
+        g.check("%s hours=12: in the Info box" % lang, lines()[3],
+                says("INFO_DATE", 0, 0, date(3, True) + b"  %d:%02d " % (h % 12 or 12, mi)
+                     + says("CLOCK_PM" if h > 11 else "CLOCK_AM")))
+        g.click(*FULL_OK)
     finally:
         g.stop()
     return g.ok

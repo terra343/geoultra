@@ -144,6 +144,13 @@ for some, Oscar64, an Ultimate on the network or a GeoUTools checkout.
 Their settings are in the optional part of `.env.example`; the disk
 images are never part of the repository.
 
+## Translations
+
+GeoUltra and the Companion are translated on
+[Weblate](https://hosted.weblate.org/projects/geoultra/): corrections to
+the German texts are welcome there, without Git or a build. More in
+[CONTRIBUTING.md](CONTRIBUTING.md), section 11.
+
 ## Related projects
 
 - [GeoUTools](https://github.com/xahmol/GeoUTools): GEOS tools for the

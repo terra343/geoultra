@@ -15,7 +15,9 @@
         .include "gush.inc"
 
         .import FileEngine, Status, ConRedraw, argc, argLo, argHi
-        .export StartProgram, prog, RunPrg
+        .export StartProgram, prog, RunPrg, RunDoc
+        .export progInfo := info, docDrive, docShort, appName := short ; (docrun.s)
+        .import DocFind
         .import AskRun          ; (overlay 1, files.s: through its stub)
         .import VarFind, varName, HistSave, KeysEnglish, KeysSetting
 
@@ -219,10 +221,11 @@ Found:  jsr Doc
         jsr KeysEnglish         ; (gush goes on: its English keyboard)
         pla
         tax
-        jmp @end
+        ldy #$FF
+        rts
 :       ldy #0
         jsr High
-        jmp @start
+        jmp Launch
 @sel:   lda prog
         sta r0L
         lda prog+1
@@ -243,10 +246,10 @@ Found:  jsr Doc
         jsr HistSave
 :
         lda loadOpt             ; (before GetFile's registers: High uses
-        beq @start              ; r0-r3)
+        beq Launch              ; r0-r3)
         lda curDrive            ; one drive: the document in this folder?
         cmp docDrive            ; (the same file: its first block)
-        bne @pass
+        bne LaunchDoc
         jsr FindDoc
         ldx #OTHER_FOLDER
         bcs @other
@@ -255,10 +258,18 @@ Found:  jsr Doc
         bne @other
         lda dirEntryBuf + 2
         cmp docTS + 1
-        beq @pass
+        beq LaunchDoc
 @other: ldy #1
         rts
-@pass:  ldx docDrive            ; r2: its disk's name, r3: its name
+@end:   ldy #$FF
+        rts
+
+; LaunchDoc: `short` in the current folder started with the document
+; docShort of drive docDrive; Launch: started without one (loadOpt 0), or a
+; desk accessory run. $6000-$7F3F is in the REU already (High). Back: X = 0
+; or GetFile's error, Y = $FF.
+LaunchDoc:
+        ldx docDrive            ; r2: its disk's name, r3: its name
         lda DiskLo-8,x
         sta r2L
         lda DiskHi-8,x
@@ -267,7 +278,7 @@ Found:  jsr Doc
         sta r3L
         lda #>docShort
         sta r3H
-@start: jsr KeysSetting         ; (the program's or desk accessory's
+Launch: jsr KeysSetting         ; (the program's or desk accessory's
         lda #<short             ; keyboard: charset='s; gush.s)
         sta r6L
         lda #>short
@@ -286,8 +297,35 @@ Found:  jsr Doc
         jsr Status
         pla
         tax
-@end:   ldy #$FF
+        ldy #$FF
         rts
+
+; RunDoc (cmds.s: word 0 is a file, prog, but no program): a document
+; started with its own program (docrun.s finds it; #83). C clear: X = 0, or
+; the error of the start that came back; C set: X as DocFind's (0: no
+; document, 1: said, else the error). Destroys A, Y, r0-r15.
+RunDoc: jsr DocFind
+        bcs @end
+        ldy #0
+        jsr High
+        jsr HistSave            ; (gush ends)
+        lda #ST_LD_DATA
+        sta loadOpt
+        jsr LaunchDoc
+        txa                     ; (back: it did not start)
+        pha
+        lda #0                  ; what AppGo prepared for it taken back:
+        sta r0L                 ; the document's folder that waits, the
+        lda #FE_DOCFOLD         ; drives swapped
+        jsr FileEngine
+        lda #0
+        sta r0L
+        lda #FE_DRVSWAP
+        jsr FileEngine
+        pla
+        tax
+        clc
+@end:   rts
 
 ; OnE: C set when prog is on drive E ("/e/..."); then short = its last
 ; part (E's names are short names).
