@@ -93,7 +93,7 @@ def expected(data, colr, colour):
 
 
 def label(name):
-    for line in open(os.path.join(ROOT, "build", "kernal64.lbl")):
+    for line in open(os.path.join(ROOT, "build", os.environ.get("GEOULTRA_KERNAL", "kernal64") + ".lbl")):
         p = line.split()
         if p[2].lstrip(".") == name:
             return int(p[1], 16)

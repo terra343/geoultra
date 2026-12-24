@@ -3,7 +3,7 @@ import os
 # as Settings > Programs > Compatibility > Install does (FE_INSTALL with
 # r0L = 1; src/kernal/bypass.s). Used by tests/apps/installde.py.
 lbl = {}
-for line in open(os.path.join(harness.ROOT, "build", "kernal64.lbl")):
+for line in open(os.path.join(harness.ROOT, "build", os.environ.get("GEOULTRA_KERNAL", "kernal64") + ".lbl")):
     p = line.split()
     lbl.setdefault(p[2].lstrip("."), int(p[1], 16))
 fe = lbl["FileEngine"]

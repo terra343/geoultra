@@ -61,14 +61,14 @@ def reu_image():
     drive_a = os.environ.get("APPRUN_DRIVE_A", harness.ORACLE_DISK)
     drive_c = os.environ.get("APPRUN_DRIVE_C", "")
     drive_d = os.environ.get("APPRUN_DRIVE_D", "")
-    newest = max(os.path.getmtime(p) for p in (drive_a, APPS_DISK, __file__)
+    newest = max(os.path.getmtime(p) for p in (harness.SYSTEM128 if harness.C128 else __file__, drive_a, APPS_DISK, __file__)
                  + tuple(x for x in (drive_c, drive_d) if x))
     src = APPS_DISK + "|" + drive_a + "|" + drive_c + "|" + drive_d
     if (os.path.exists(REU_IMAGE) and os.path.getmtime(REU_IMAGE) > newest
             and open(REU_IMAGE + ".src").read() == src):
         return
     open(REU_IMAGE + ".src", "w").write(src)
-    reu = bytearray(16 << 20)
+    reu = bytearray(harness.empty_reu())
     reu[0x010100:0x010105] = b"GUMT\x01"
     first = harness.DRIVE_BANK
     bank_b = max(first + 9, first + (os.path.getsize(drive_a) + 0xFFFF) // 0x10000)
@@ -143,7 +143,7 @@ def main():
         def jsr(name):
             a = table[name]
             return [0x20, a & 0xFF, a >> 8]
-        lbl = open(os.path.join(harness.ROOT, "build", "kernal64.lbl")).read()
+        lbl = open(os.path.join(harness.ROOT, "build", os.environ.get("GEOULTRA_KERNAL", "kernal64") + ".lbl")).read()
 
         def label(name):
             return int(next(l.split()[1] for l in lbl.splitlines()

@@ -75,7 +75,7 @@ def main():
                         "drive %s,%s%s" % (k, k, k), "d64", p], capture_output=True)
         imgs.append(p)
     hook = os.path.join(OUT, "hook-e5.py")
-    open(hook, "w").write(HOOK % {"lbl": os.path.join(ROOT, "build", "kernal64.lbl")})
+    open(hook, "w").write(HOOK % {"lbl": os.path.join(ROOT, "build", os.environ.get("GEOULTRA_KERNAL", "kernal64") + ".lbl")})
     env = dict(os.environ, APPRUN_DRIVE_C=imgs[0], APPRUN_DRIVE_D=os.environ.get("E5_D", imgs[1]),
                PYTHONPATH=os.path.join(ROOT, "tools", "dev", "harness"))
     rimg = apprun.REU_IMAGE

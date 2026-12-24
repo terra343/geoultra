@@ -36,7 +36,7 @@ class U64:
         self.ip = env_ip()
         self.rest = "http://%s/v1" % self.ip
         labels = {}
-        for line in open(os.path.join(ROOT, "build", "kernal64.lbl")):
+        for line in open(os.path.join(ROOT, "build", os.environ.get("GEOULTRA_KERNAL", "kernal64") + ".lbl")):
             parts = line.split()
             labels[parts[2].lstrip(".")] = int(parts[1], 16)
         self.ext = labels["ExtTable"]

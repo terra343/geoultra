@@ -7,7 +7,7 @@ import os
 lbl = {}
 german = os.environ.get("DE_GERMAN", "1") != "0"   # (0: only the date, for an
                                                     # English run to compare)
-for line in open(os.path.join(harness.ROOT, "build", "kernal64.lbl")):
+for line in open(os.path.join(harness.ROOT, "build", os.environ.get("GEOULTRA_KERNAL", "kernal64") + ".lbl")):
     p = line.split()
     lbl.setdefault(p[2].lstrip("."), int(p[1], 16))
 old = bytes(v.mem_get(start, start + 120))

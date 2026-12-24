@@ -34,7 +34,7 @@ def main():
                     "--name=d63", "--tracks=4"], check=True, capture_output=True)
     os.environ["APPRUN_DRIVE_C"] = dnp
     k, kern = {}, {}
-    for name, labels in (("desktop/desktop.lbl", k), ("kernal64.lbl", kern)):
+    for name, labels in (("desktop/desktop.lbl", k), (os.environ.get("GEOULTRA_KERNAL", "kernal64") + ".lbl", kern)):
         for line in open(os.path.join(ROOT, "build", name)):
             p = line.split()
             labels.setdefault(p[2].lstrip("."), int(p[1], 16))

@@ -104,7 +104,7 @@ class Screens:
         self.font = gwps.Font(mkfont.build(letters.WithLetters(letters.EN, lang)))
         self.k = labels(os.path.join(ROOT, "build", "desktop", "desktop.lbl"))
         self.s = labels(os.path.join(ROOT, "build", "settings", "settings.lbl"))
-        self.kern = labels(os.path.join(ROOT, "build", "kernal64.lbl"))
+        self.kern = labels(os.path.join(ROOT, "build", os.environ.get("GEOULTRA_KERNAL", "kernal64") + ".lbl"))
         self.g = Gush("set-" + lang, PORT[lang], [])
         self.v, self.check, self.seen, self.rows = self.g.v, self.g.check, set(), None
 

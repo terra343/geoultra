@@ -34,7 +34,7 @@ def labels(*path):
 class Lang:
     def __init__(self, lang, name, port, **options):
         self.words_of(lang, name)
-        self.k, self.kern = labels("desktop", "desktop.lbl"), labels("kernal64.lbl")
+        self.k, self.kern = labels("desktop", "desktop.lbl"), labels(os.environ.get("GEOULTRA_KERNAL", "kernal64") + ".lbl")
         self.g = Gush(name, port, [], **options)
         self.v = self.g.v
 

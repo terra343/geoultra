@@ -88,7 +88,7 @@ def main():
     geosdisk("add", paths[0], os.path.join(ROOT, "build", "gush", "gush.cvt"))      # (any VLIR file)
     img_c, img_d = (open(p, "rb").read() for p in paths)
     kern = {}
-    for line in open(os.path.join(ROOT, "build", "kernal64.lbl")):
+    for line in open(os.path.join(ROOT, "build", os.environ.get("GEOULTRA_KERNAL", "kernal64") + ".lbl")):
         p = line.split()
         kern.setdefault(p[2].lstrip("."), int(p[1], 16))
     os.environ["APPRUN_DRIVE_C"], os.environ["APPRUN_DRIVE_D"] = paths

@@ -83,7 +83,7 @@ def main():
     used = (len(expect) + 65535) // 65536
     back = os.path.join(OUT, "FONTS-vice.bin")
     hook = os.path.join(OUT, "hook-f1.py")
-    open(hook, "w").write(HOOK % {"lbl": os.path.join(ROOT, "build", "kernal64.lbl"), "img": img, "used": used,
+    open(hook, "w").write(HOOK % {"lbl": os.path.join(ROOT, "build", os.environ.get("GEOULTRA_KERNAL", "kernal64") + ".lbl"), "img": img, "used": used,
                                   "bank": FONT_BANK, "tracks": 8, "back": back})
     sys.path.insert(0, os.path.join(ROOT, "tools", "dev", "harness"))
     import apprun

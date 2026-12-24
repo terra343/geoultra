@@ -22,7 +22,7 @@ APP_MAIN = 0x849B
 PROG_COLOURS = 0xC0F4
 BRK_AT = 0x033C                 # (the cassette buffer: free under GEOS)
 COLOR_MATRIX = 0x8C00
-with open(os.path.join(ROOT, "build", "kernal64.lbl")) as f:
+with open(os.path.join(ROOT, "build", os.environ.get("GEOULTRA_KERNAL", "kernal64") + ".lbl")) as f:
     TEXT_LINE = next(int(p[1], 16) for p in map(str.split, f) if p[2] == ".textLine")
 
 

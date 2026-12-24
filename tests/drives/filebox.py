@@ -48,7 +48,7 @@ ROWS = 8
 
 def main():
     kern = {}
-    for line in open(os.path.join(ROOT, "build", "kernal64.lbl")):
+    for line in open(os.path.join(ROOT, "build", os.environ.get("GEOULTRA_KERNAL", "kernal64") + ".lbl")):
         p = line.split()
         kern.setdefault(p[2].lstrip("."), int(p[1], 16))
     src = os.path.join(OUT, "filebox-files")

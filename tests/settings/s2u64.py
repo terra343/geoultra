@@ -84,7 +84,7 @@ def main():
         t = open(os.path.join(ROOT, "build", "gen", "pointers.inc")).read()
         data = bytes(int(x, 16) for x in re.findall(r"\$([0-9A-F]{2})", t.split("PointerHot:")[0]))
         kern = {}
-        for line in open(os.path.join(ROOT, "build", "kernal64.lbl")):
+        for line in open(os.path.join(ROOT, "build", os.environ.get("GEOULTRA_KERNAL", "kernal64") + ".lbl")):
             p = line.split()
             kern.setdefault(p[2].lstrip("."), int(p[1], 16))
         check("pointer=3: sprite 0 the crosshair", bytes(u.read(0x8A00, 63)) == data[3 * 63:4 * 63], True)

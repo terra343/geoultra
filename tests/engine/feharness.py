@@ -52,7 +52,7 @@ class Engine:
             os.remove(apprun.REU_IMAGE)
         apprun.reu_image()
         labels = {}
-        for line in open(os.path.join(ROOT, "build", "kernal64.lbl")):
+        for line in open(os.path.join(ROOT, "build", os.environ.get("GEOULTRA_KERNAL", "kernal64") + ".lbl")):
             parts = line.split()
             labels[parts[2].lstrip(".")] = int(parts[1], 16)
         self.ext, self.folder_t, self.folder_s = labels["ExtTable"], labels["folderT"], labels["folderS"]

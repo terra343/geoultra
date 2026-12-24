@@ -119,7 +119,7 @@ def use_disk_set(name):
     }
 
 
-C128 = False
+C128 = os.environ.get("GEOULTRA_KERNAL") == "kernal128"  # (also for gushvice.py's tests)
 
 
 def use_c128():
@@ -225,6 +225,12 @@ def jumptab():
     return table
 
 
+def empty_reu():
+    """16 MB of REU without drives: zeros (the cartridge fills in the
+    system), or for the C128 with the system in it (load128.s)."""
+    return open(SYSTEM128, "rb").read() if C128 else bytes(16 << 20)
+
+
 def prepare_disks():
     """The oracle disk copy (fresh each run) and GeoUltra's REU image."""
     shutil.copyfile(ORACLE_DISK, ORACLE_COPY)
@@ -233,7 +239,7 @@ def prepare_disks():
             and not (C128 and os.path.getmtime(SYSTEM128) > os.path.getmtime(REU_IMAGE))):
         return
     image = open(ORACLE_DISK, "rb").read()[:DISK_SET["size"]]
-    reu = bytearray(open(SYSTEM128, "rb").read() if C128 else 16 << 20)
+    reu = bytearray(empty_reu())
     table = 0x010100
     reu[table:table + 5] = b"GUMT\x01"
     reu[table + 0x20:table + 0x24] = bytes([DISK_SET["type"], DRIVE_BANK, 0, 0])   # drive A

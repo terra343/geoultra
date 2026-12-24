@@ -61,7 +61,7 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     k = labels(os.path.join(ROOT, "build", "desktop", "desktop.lbl"))
     s = labels(os.path.join(ROOT, "build", "settings", "settings.lbl"))
-    kern = labels(os.path.join(ROOT, "build", "kernal64.lbl"))
+    kern = labels(os.path.join(ROOT, "build", os.environ.get("GEOULTRA_KERNAL", "kernal64") + ".lbl"))
     g = Gush("settings-s9", 6744, [])
     check = g.check
     v = g.v
@@ -139,7 +139,7 @@ def main():
         check("backup: none (backup=off)", b"backup=off\r\n" in settings_text(), True)
         press(212 + 3, y_bk, t=3)                           # small images: the default
         check("backup: small images (no key)", b"backup=" in settings_text(), False)
-        inst = next(int(l.split()[1], 16) for l in open(os.path.join(ROOT, "build", "kernal64.lbl"))
+        inst = next(int(l.split()[1], 16) for l in open(os.path.join(ROOT, "build", os.environ.get("GEOULTRA_KERNAL", "kernal64") + ".lbl"))
                     if l.split()[2] == ".installOn")
         before = settings_text()
         press(236 + 3, 16 + 20 + 3 * 20 - 3, t=3)           # install mode: on

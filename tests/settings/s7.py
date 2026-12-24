@@ -58,7 +58,7 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     k = labels(os.path.join(ROOT, "build", "desktop", "desktop.lbl"))
     s = labels(os.path.join(ROOT, "build", "settings", "settings.lbl"))
-    kern = labels(os.path.join(ROOT, "build", "kernal64.lbl"))
+    kern = labels(os.path.join(ROOT, "build", os.environ.get("GEOULTRA_KERNAL", "kernal64") + ".lbl"))
     import subprocess
     sys.path.insert(0, os.path.join(ROOT, "tests", "engine"))
     import autou64

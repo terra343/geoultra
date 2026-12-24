@@ -37,7 +37,7 @@ def main():
         open(path, "wb").write(b"x\r")
         files.append(path)
     k = labels("desktop/desktop.lbl")
-    kern = labels("kernal64.lbl")
+    kern = labels(os.environ.get("GEOULTRA_KERNAL", "kernal64") + ".lbl")
     g = Gush("desktop-d2", 6635, files)
     check = g.check
     v = g.v

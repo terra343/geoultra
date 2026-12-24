@@ -125,7 +125,7 @@ def main():
         took = settled(lambda: fetch(THEME + ".ini") is not None)
         print("  the theme's .ini there after %s s" % (took and round(took)))
         check("drive D mounted (its type)", u.read(0x8491, 1)[0], 0x84)
-        kern = [ln.split() for ln in open(os.path.join(ROOT, "build", "kernal64.lbl"))]
+        kern = [ln.split() for ln in open(os.path.join(ROOT, "build", os.environ.get("GEOULTRA_KERNAL", "kernal64") + ".lbl"))]
         design = next(int(p[1], 16) for p in kern if p[2] == ".ptrDesign")
         print("  ptrDesign $%04X: %d (2, unless a program overwrote the start's code)" % (design, u.read(design, 1)[0]))
         check("MOUNTS.INI, MOUNTS.TMP", (fetch(HOME + "MOUNTS.INI"), fetch(HOME + "MOUNTS.TMP")), (MOUNTS, None))

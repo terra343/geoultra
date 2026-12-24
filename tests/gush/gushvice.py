@@ -16,7 +16,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, os.path.join(ROOT, "tools", "dev", "harness"))
 import apprun  # noqa: E402
 import harness  # noqa: E402
-from vicemon import Vice, RESP_CHECKPOINT  # noqa: E402
+from vicemon import Vice, Vice128, RESP_CHECKPOINT  # noqa: E402
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "tools"))
 import localcfg  # noqa: E402
 
@@ -24,6 +24,8 @@ OUT = os.path.join(ROOT, "build", "harness", "gush")
 C1541 = localcfg.C1541
 COLS, ROWS_TEXT = 53, 24
 KEY_STUB = 0xC0A0               # unused bytes in GeoUltra's information block
+if harness.C128:                # (GEOULTRA_KERNAL=kernal128: the C128's kernal in
+    KEY_STUB = 0x02D0           # x128, which calls the program's below $C000)
 NAME = 0x4F00
 HOME_PATH = 0x010300            # in the REU (src/kernal/enginesys.s)
 
@@ -76,12 +78,31 @@ class Gush:
                 f.seek(HOME_PATH)
                 f.write(home.encode("latin1") + b"\0")
         self.lbl = labels()
-        cmd = [harness.VICE, "-default", "+sound", "-sounddev", "dummy", "-warp", "-binarymonitor",
+        cmd = [localcfg.X128_HEADLESS if harness.C128 else harness.VICE, "-default", "+sound", "-sounddev", "dummy", "-warp", "-binarymonitor",
                "-binarymonitoraddress", "127.0.0.1:%d" % port,
-               "-cartcrt", os.path.join(ROOT, "build", "geoultra64.crt"),
-               "-reu", "-reusize", "16384", "-reuimage", apprun.REU_IMAGE, "-reuimagerw"] + list(extra)
+               "-reu", "-reusize", "16384", "-reuimage", apprun.REU_IMAGE, "-reuimagerw"]
+        cmd += ["-40col"] if harness.C128 else ["-cartcrt", os.path.join(ROOT, "build", "geoultra64.crt")]
+        extra, ports = list(extra), []
+        for n in (1, 2):        # x128's simulated port has lines 5-7 low, at the
+            option = "-controlport%ddevice" % n         # start C= held and so C64
+            if harness.C128 and option in extra:        # mode: attached later
+                at = extra.index(option)
+                del extra[at:at + 2]
+                ports.append(n)
+        cmd += extra
         self.proc = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        self.v = Vice(port=port)
+        if harness.C128:
+            import start128
+            self.v = Vice128(port=port)
+            start128.start(self.v)
+            for n in ports:
+                self.v.resource_set("JoyPort%dDevice" % n, 37)
+                self.v.joyport_set(n - 1, 0xFF)
+            self.v.resume()     # (the C64 is past its cold start here too)
+            time.sleep(3)
+            self.v.ping()
+        else:
+            self.v = Vice(port=port)
 
     def start(self, wait=4):
         """Up to MainLoop, then gush from drive B."""
@@ -125,7 +146,7 @@ class Gush:
         v.wait_event(RESP_CHECKPOINT)
         v.delete_checkpoint(cid)
         k = {}
-        for line in open(os.path.join(ROOT, "build", "kernal64.lbl")):
+        for line in open(os.path.join(ROOT, "build", os.environ.get("GEOULTRA_KERNAL", "kernal64") + ".lbl")):
             parts = line.split()
             k[parts[2].lstrip(".")] = int(parts[1], 16)
         fe = k["ExtTable"] + 30
@@ -216,7 +237,7 @@ class Gush:
         """Keys into GEOS's key queue (a command's question reads them with
         GetNextChar; idle, MainLoop hands them to keyVector)."""
         k = {}
-        for line in open(os.path.join(ROOT, "build", "kernal64.lbl")):
+        for line in open(os.path.join(ROOT, "build", os.environ.get("GEOULTRA_KERNAL", "kernal64") + ".lbl")):
             parts = line.split()
             k[parts[2].lstrip(".")] = int(parts[1], 16)
         v = self.v

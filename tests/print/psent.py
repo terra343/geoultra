@@ -113,7 +113,7 @@ def main():
                 g.run('"/e/GU PostScript" "/b/%s"' % NAME, settle=2)
             else:
                 k = labels(os.path.join(ROOT, "build", "desktop", "desktop.lbl"))
-                kern = labels(os.path.join(ROOT, "build", "kernal64.lbl"))
+                kern = labels(os.path.join(ROOT, "build", os.environ.get("GEOULTRA_KERNAL", "kernal64") + ".lbl"))
                 v = g.v
                 fe = kern["ExtTable"] + 30
                 start = harness.TRAMPOLINE

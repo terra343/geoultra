@@ -64,7 +64,7 @@ def main():
     subprocess.run([localcfg.C1541, disk, "-geoswrite", c],
                    check=True, capture_output=True)
     hook = os.path.join(OUT, "hook-sp4.py")
-    open(hook, "w").write(HOOK % {"lbl": os.path.join(ROOT, "build", "kernal64.lbl"), "rows": ROWS, "wait": 120})
+    open(hook, "w").write(HOOK % {"lbl": os.path.join(ROOT, "build", os.environ.get("GEOULTRA_KERNAL", "kernal64") + ".lbl"), "rows": ROWS, "wait": 120})
     r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "dev", "harness", "apprun.py"),
                         "--wait", "10", "--out", os.path.join(OUT, "sp4.png"), "GEOWRITE", "h:" + hook],
                        env=dict(os.environ, GEOS_APPS_DISK=disk, PYTHONPATH=os.path.join(ROOT, "tools", "dev", "harness")),

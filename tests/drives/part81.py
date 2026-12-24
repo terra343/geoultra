@@ -125,7 +125,7 @@ def main():
     apprun.REU_IMAGE = apprun.REU_IMAGE.replace("reu-apps", "reu-part81")
     apprun.reu_image()
     ext = None
-    for line in open(os.path.join(ROOT, "build", "kernal64.lbl")):
+    for line in open(os.path.join(ROOT, "build", os.environ.get("GEOULTRA_KERNAL", "kernal64") + ".lbl")):
         if line.strip().endswith(".ExtTable"):
             ext = int(line.split()[1], 16)
     cmd = [harness.VICE, "-default", "+sound", "-sounddev", "dummy", "-warp", "-binarymonitor",

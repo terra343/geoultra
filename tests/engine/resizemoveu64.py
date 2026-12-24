@@ -37,7 +37,7 @@ def labels(path):
 
 def main():
     crt = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "build", "geoultra64.crt")
-    k = labels(os.path.join(os.path.dirname(crt), "kernal64.lbl"))
+    k = labels(os.path.join(os.path.dirname(crt), os.environ.get("GEOULTRA_KERNAL", "kernal64") + ".lbl"))
     u = U64()
     ok = True
 

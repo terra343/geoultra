@@ -76,7 +76,7 @@ def main():
                           'files = ["g:GEOWRITE"]\n' % harness.ORACLE_DISK)
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "mkappsdnp.py"), toml], cwd=OUT,
                    check=True, capture_output=True)
-    k = labels(os.path.join(ROOT, "build", "kernal64.lbl"))
+    k = labels(os.path.join(ROOT, "build", os.environ.get("GEOULTRA_KERNAL", "kernal64") + ".lbl"))
     from gushvice import Gush
     ok = True
     for name, row in DOCS + (("Brochure", None),):

@@ -35,7 +35,7 @@ FILE_TAB = 0x8300                               # fileTrScTab: the list's names
 
 
 def label(name):
-    for line in open(os.path.join(ROOT, "build", "kernal64.lbl")):
+    for line in open(os.path.join(ROOT, "build", os.environ.get("GEOULTRA_KERNAL", "kernal64") + ".lbl")):
         if line.strip().endswith("." + name):
             return int(line.split()[1], 16)
     raise SystemExit("no label " + name)

@@ -22,7 +22,7 @@ NATIONALITY = 0xC010
 
 
 def system_font():
-    for line in open(os.path.join(ROOT, "build", "kernal64.lbl")):
+    for line in open(os.path.join(ROOT, "build", os.environ.get("GEOULTRA_KERNAL", "kernal64") + ".lbl")):
         p = line.split()
         if p[2] == ".SystemFont":
             return int(p[1], 16)

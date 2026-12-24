@@ -147,7 +147,7 @@ def helpers(g):
     g.start()
     t = harness.jumptab()
     mainloop = 0
-    for line in open(os.path.join(ROOT, "build", "kernal64.lbl")):
+    for line in open(os.path.join(ROOT, "build", os.environ.get("GEOULTRA_KERNAL", "kernal64") + ".lbl")):
         p = line.split()
         if p[2].lstrip(".") == "MainLoop":
             mainloop = int(p[1], 16)

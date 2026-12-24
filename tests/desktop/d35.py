@@ -34,7 +34,7 @@ def labels(path):
 
 
 def main():
-    kern = labels(os.path.join(ROOT, "build", "kernal64.lbl"))
+    kern = labels(os.path.join(ROOT, "build", os.environ.get("GEOULTRA_KERNAL", "kernal64") + ".lbl"))
     s = labels(os.path.join(ROOT, "build", "settings", "settings.lbl"))
     jt = harness.jumptab()
     g = Gush("desktop-d35", 6735, [])

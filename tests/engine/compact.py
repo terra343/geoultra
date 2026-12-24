@@ -44,7 +44,7 @@ C_BANK, C_TRACKS = 100, 5
 def labels():
     out = {}
     root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    for line in open(os.path.join(root, "build", "kernal64.lbl")):
+    for line in open(os.path.join(root, "build", os.environ.get("GEOULTRA_KERNAL", "kernal64") + ".lbl")):
         parts = line.split()
         out[parts[2].lstrip(".")] = int(parts[1], 16)
     return out

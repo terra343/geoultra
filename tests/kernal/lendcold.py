@@ -28,7 +28,7 @@ BUF, RES = 0x5000, 0x5200
 
 def main():
     kern = {}
-    for line in open(os.path.join(ROOT, "build", "kernal64.lbl")):
+    for line in open(os.path.join(ROOT, "build", os.environ.get("GEOULTRA_KERNAL", "kernal64") + ".lbl")):
         p = line.split()
         kern.setdefault(p[2].lstrip("."), int(p[1], 16))
     made = gushvice.apprun.reu_image

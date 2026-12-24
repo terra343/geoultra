@@ -26,7 +26,7 @@ INI = (b"[system]\r\nserial=1234\r\n[serials]\r\ngeoWrite=4321\r\nTest App=1a2B\
 
 def labels():
     out = {}
-    for line in open(os.path.join(ROOT, "build", "kernal64.lbl")):
+    for line in open(os.path.join(ROOT, "build", os.environ.get("GEOULTRA_KERNAL", "kernal64") + ".lbl")):
         p = line.split()
         out.setdefault(p[2].lstrip("."), int(p[1], 16))
     return out

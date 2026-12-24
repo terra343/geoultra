@@ -90,7 +90,7 @@ def main():
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "dev", "sysreloc.py"), img, rel, "237", "8"],
                    check=True, capture_output=True)
     hook = os.path.join(OUT, "hook-f3.py")
-    open(hook, "w").write(HOOK % {"lbl": os.path.join(ROOT, "build", "kernal64.lbl"), "img": rel, "fonts": reumap.FONTS})
+    open(hook, "w").write(HOOK % {"lbl": os.path.join(ROOT, "build", os.environ.get("GEOULTRA_KERNAL", "kernal64") + ".lbl"), "img": rel, "fonts": reumap.FONTS})
     sys.path.insert(0, os.path.join(ROOT, "tools", "dev", "harness"))
     import apprun
     for p in (apprun.REU_IMAGE, apprun.REU_IMAGE + ".src"):

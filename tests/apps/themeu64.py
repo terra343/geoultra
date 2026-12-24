@@ -34,7 +34,7 @@ def main():
     crt = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "build", "geoultra64.crt")
     theme = sys.argv[2] if len(sys.argv) > 2 else "Night"
     kern = {}
-    for line in open(os.path.join(ROOT, "build", "kernal64.lbl")):
+    for line in open(os.path.join(ROOT, "build", os.environ.get("GEOULTRA_KERNAL", "kernal64") + ".lbl")):
         p = line.split()
         kern.setdefault(p[2].lstrip("."), int(p[1], 16))
     os.makedirs(OUT, exist_ok=True)

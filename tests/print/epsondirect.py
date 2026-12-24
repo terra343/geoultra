@@ -35,7 +35,7 @@ def labels(path):
 
 def main():
     mode = sys.argv[1] if len(sys.argv) > 1 else "empty"
-    kern = labels(os.path.join(ROOT, "build", "kernal64.lbl"))
+    kern = labels(os.path.join(ROOT, "build", os.environ.get("GEOULTRA_KERNAL", "kernal64") + ".lbl"))
     u = U64()
 
     def setting(key, value, cat=CFG):

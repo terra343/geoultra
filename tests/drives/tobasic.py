@@ -39,7 +39,7 @@ PORT = 6527
 CMD, ENTRY, RES = 0x5000, 0x5100, 0x02F0
 FILE_HEADER = 0x8100
 REFUSAL = (0xD800 + 1322, 0xD800 + 1323)        # TX_BASE + T_OTHER_GEOS_1, _2 (lang/texts.txt)
-with open(os.path.join(ROOT, "build", "kernal64.lbl")) as f:
+with open(os.path.join(ROOT, "build", os.environ.get("GEOULTRA_KERNAL", "kernal64") + ".lbl")) as f:
     TEXT_LINE = next(int(p[1], 16) for p in map(str.split, f) if p[2] == ".textLine")
 BIG_END = 0x9F00
 

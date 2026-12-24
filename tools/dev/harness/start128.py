@@ -54,7 +54,7 @@ def start(v):
     run, _, size = (int(x, 16) for x in row.groups())
     at = rom.index(LOADER_HEAD)
     v.mem_set(run, rom[at:at + size], "ram00")
-    v.regs_set({"PC": run, "SP": 0xFF})
+    vicemon.Vice.regs_set(v, {"PC": run, "SP": 0xFF})   # (not Vice128's: from block 0)
 
 
 @contextlib.contextmanager

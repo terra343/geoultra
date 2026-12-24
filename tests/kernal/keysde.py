@@ -77,7 +77,7 @@ def main():
     a = en.find(SPECIAL)
     en_tab = norm(en[a + 18 + 8:a + 18 + 8 + 128])
 
-    k = labels(os.path.join(ROOT, "build", "kernal64.lbl"))
+    k = labels(os.path.join(ROOT, "build", os.environ.get("GEOULTRA_KERNAL", "kernal64") + ".lbl"))
     fe = k["ExtTable"] + 30
     g = Gush("keysde", 6673)
     try:

@@ -24,7 +24,7 @@ PORT = 6509
 
 
 def label(name):
-    for line in open(os.path.join(ROOT, "build", "kernal64.lbl")):
+    for line in open(os.path.join(ROOT, "build", os.environ.get("GEOULTRA_KERNAL", "kernal64") + ".lbl")):
         if line.strip().endswith("." + name):
             return int(line.split()[1], 16)
     return None

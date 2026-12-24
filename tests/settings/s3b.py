@@ -50,7 +50,7 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     k = labels(os.path.join(ROOT, "build", "desktop", "desktop.lbl"))
     s = labels(os.path.join(ROOT, "build", "settings", "settings.lbl"))
-    kern = labels(os.path.join(ROOT, "build", "kernal64.lbl"))
+    kern = labels(os.path.join(ROOT, "build", os.environ.get("GEOULTRA_KERNAL", "kernal64") + ".lbl"))
     g = Gush("settings-s3b", 6699, [])
     check = g.check
     v = g.v

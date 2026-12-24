@@ -120,7 +120,7 @@ def main():
     gush = open(os.path.join(ROOT, "build", "gush", "gush.bin"), "rb").read()[:32]
     sett = open(os.path.join(ROOT, "build", "settings", "settings.bin"), "rb").read()[:32]
     kern = {}
-    for line in open(os.path.join(ROOT, "build", "kernal64.lbl")):
+    for line in open(os.path.join(ROOT, "build", os.environ.get("GEOULTRA_KERNAL", "kernal64") + ".lbl")):
         p = line.split()
         kern.setdefault(p[2].lstrip("."), int(p[1], 16))
     u = U64()

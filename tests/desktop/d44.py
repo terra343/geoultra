@@ -81,7 +81,7 @@ def main():
             time.sleep(4)
         check("in /b/Graphics/Samples", path(), "/b/Graphics/Samples")
         kl = {}
-        for line in open(os.path.join(ROOT, "build", "kernal64.lbl")):
+        for line in open(os.path.join(ROOT, "build", os.environ.get("GEOULTRA_KERNAL", "kernal64") + ".lbl")):
             p = line.split()
             kl.setdefault(p[2].lstrip("."), int(p[1], 16))
         g.keys([KEY_HOME, KEY_DOWN], settle=0.5)               # the picture,

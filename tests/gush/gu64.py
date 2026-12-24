@@ -74,7 +74,7 @@ class GushU64:
         after the last write). A reset would not do: the cold start keeps
         a drive with unsaved changes in the REU and writes it back later."""
         k = {}
-        for line in open(os.path.join(ROOT, "build", "kernal64.lbl")):
+        for line in open(os.path.join(ROOT, "build", os.environ.get("GEOULTRA_KERNAL", "kernal64") + ".lbl")):
             p = line.split()
             k[p[2].lstrip(".")] = int(p[1], 16)
         clean, end = 0, time.time() + 120
@@ -115,7 +115,7 @@ class GushU64:
 
     def queue(self, text, settle=1.5):
         k = {}
-        for line in open(os.path.join(ROOT, "build", "kernal64.lbl")):
+        for line in open(os.path.join(ROOT, "build", os.environ.get("GEOULTRA_KERNAL", "kernal64") + ".lbl")):
             p = line.split()
             k[p[2].lstrip(".")] = int(p[1], 16)
         for c in text:

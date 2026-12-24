@@ -67,7 +67,7 @@ print("SP3 progress " + v.mem_get(0x4F13, 0x4F15).hex())
 
 def run(tag, on, wait):
     hook = os.path.join(OUT, "hook-sp3-%s.py" % tag)
-    open(hook, "w").write(HOOK % {"lbl": os.path.join(ROOT, "build", "kernal64.lbl"), "on": on, "wait": wait})
+    open(hook, "w").write(HOOK % {"lbl": os.path.join(ROOT, "build", os.environ.get("GEOULTRA_KERNAL", "kernal64") + ".lbl"), "on": on, "wait": wait})
     env = dict(os.environ, GEOS_APPS_DISK=os.path.join(OUT, "apps.d64"),
                PYTHONPATH=os.path.join(ROOT, "tools", "dev", "harness"))
     r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "dev", "harness", "apprun.py"),

@@ -85,7 +85,7 @@ def main():
         fetch = [0xA9, 0, 0x85, 2, 0x85, 4, 0x85, 5, 0xA9, 0x60, 0x85, 3, 0xA9, 0x40, 0x85, 6, 0xA9, 0x10, 0x85, 7,
                  0xA9, GERMAN, 0x85, 8, 0xA0, 0x90]
         v.mem_set(REGS, b"\0")
-        op = labels(os.path.join(ROOT, "build", "kernal64.lbl"))["SysRAMOp"]
+        op = labels(os.path.join(ROOT, "build", os.environ.get("GEOULTRA_KERNAL", "kernal64") + ".lbl"))["SysRAMOp"]
         call(fetch + [0x4C, op & 0xFF, op >> 8])
         check("a pack's text", text(1), (b"Geen plaats op het station.", True))
         check("one it lacks: in English", text(2), (b"The directory is full.", True))

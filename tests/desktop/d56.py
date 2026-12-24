@@ -57,7 +57,7 @@ def main():
     _, gw = entries(harness.ORACLE_DISK)
     from gushvice import Gush
     k, kl = {}, {}
-    for lbl, d in (("desktop/desktop.lbl", k), ("kernal64.lbl", kl)):
+    for lbl, d in (("desktop/desktop.lbl", k), (os.environ.get("GEOULTRA_KERNAL", "kernal64") + ".lbl", kl)):
         for line in open(os.path.join(ROOT, "build", lbl)):
             p = line.split()
             d.setdefault(p[2].lstrip("."), int(p[1], 16))

@@ -58,7 +58,7 @@ rec = {"answer": g("drvAnswer")[0], "tog": int.from_bytes(g("drvTog", 2), "littl
        "entry": entry}
 old = json.load(open(%r)) if __import__("os").path.exists(%r) else []
 json.dump(old + [rec], open(%r, "w"))
-''' % (os.path.join(ROOT, "build", "kernal64.lbl"), STATE, STATE, STATE)
+''' % (os.path.join(ROOT, "build", os.environ.get("GEOULTRA_KERNAL", "kernal64") + ".lbl"), STATE, STATE, STATE)
 
 ok = True
 

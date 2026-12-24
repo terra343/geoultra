@@ -79,7 +79,7 @@ def one(k, cmd, g, title, path):
 
 def main():
     k = {}
-    for line in open(os.path.join(ROOT, "build", "kernal64.lbl")):
+    for line in open(os.path.join(ROOT, "build", os.environ.get("GEOULTRA_KERNAL", "kernal64") + ".lbl")):
         p = line.split()
         k.setdefault(p[2].lstrip("."), int(p[1], 16))
     text = open(os.path.join(ROOT, "src", "kernal", "writeback.s")).read()

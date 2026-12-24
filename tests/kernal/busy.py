@@ -45,7 +45,7 @@ def hourglass():
 
 
 def main():
-    k = labels(os.path.join(ROOT, "build", "kernal64.lbl"))
+    k = labels(os.path.join(ROOT, "build", os.environ.get("GEOULTRA_KERNAL", "kernal64") + ".lbl"))
     g = Gush("busy", 6674)
     try:
         body(g, k)

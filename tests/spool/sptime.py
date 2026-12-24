@@ -79,7 +79,7 @@ def main():
     subprocess.run([localcfg.C1541, disk, "-geoswrite", c],
                    check=True, capture_output=True)
     hook = os.path.join(OUT, "hook-sptime.py")
-    open(hook, "w").write(HOOK % {"lbl": os.path.join(ROOT, "build", "kernal64.lbl"), "rows": ROWS, "wait": 300,
+    open(hook, "w").write(HOOK % {"lbl": os.path.join(ROOT, "build", os.environ.get("GEOULTRA_KERNAL", "kernal64") + ".lbl"), "rows": ROWS, "wait": 300,
                                     "noapp": int(os.environ.get("SPTIME_NOAPP", "0"))})
     r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "dev", "harness", "apprun.py"),
                         "--wait", "10", "--out", os.path.join(OUT, "sptime.png"), "GEOWRITE", "h:" + hook],

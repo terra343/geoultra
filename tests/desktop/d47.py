@@ -25,7 +25,7 @@ OTHER = 0x0340                  # (the cassette buffer: free under GEOS)
 
 def main():
     k = {}
-    for line in open(os.path.join(ROOT, "build", "kernal64.lbl")):
+    for line in open(os.path.join(ROOT, "build", os.environ.get("GEOULTRA_KERNAL", "kernal64") + ".lbl")):
         p = line.split()
         k.setdefault(p[2].lstrip("."), int(p[1], 16))
     g = Gush("desktop-d47", 6794)

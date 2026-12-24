@@ -33,7 +33,7 @@ def language(g, lang):
     v = g.v
     v.ping()
     v.mem_set(GU_LANG, bytes([BANK[lang]]))
-    app, ovl = bytes(v.mem_get(0x849B, 0x849C)), labels("kernal64.lbl")["OvlCall"]
+    app, ovl = bytes(v.mem_get(0x849B, 0x849C)), labels(os.environ.get("GEOULTRA_KERNAL", "kernal64") + ".lbl")["OvlCall"]
     sub = KEY_STUB + 13
     v.mem_set(KEY_STUB, bytes([0xA9, app[0], 0x8D, 0x9B, 0x84, 0xA9, app[1], 0x8D, 0x9C, 0x84,
                                0x4C, sub & 0xFF, sub >> 8, 0x20, ovl & 0xFF, ovl >> 8, 170, 3]))

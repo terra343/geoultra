@@ -45,7 +45,7 @@ def main():
     crt = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "build", "geoultra64.crt")
     u = U64()
     ok = True
-    font = next(int(p[1], 16) for p in map(str.split, open(os.path.join(ROOT, "build", "kernal64.lbl")))
+    font = next(int(p[1], 16) for p in map(str.split, open(os.path.join(ROOT, "build", os.environ.get("GEOULTRA_KERNAL", "kernal64") + ".lbl")))
                 if p[2] == ".SystemFont")
 
     def check(title, got, want):

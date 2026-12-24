@@ -230,6 +230,11 @@ class Vice:
         I/O simulation)."""
         self.request(0xA2, struct.pack("<HH", port, value))
 
+    def resource_set(self, name, number):
+        """VICE's resource NAME set to NUMBER."""
+        value = struct.pack("<I", number)
+        self.request(0x52, bytes([1, len(name)]) + name.encode() + bytes([len(value)]) + value)
+
     def resume(self):
         self.request(CMD_EXIT)
 
@@ -255,6 +260,11 @@ class Vice:
 class Vice128(Vice):
     """x128 with GeoUltra's C128 kernal: "ram" is what a program sees, the
     zero page and the stack of RAM block 0 and the rest of block 1."""
+
+    def regs_set(self, values):
+        if values.get("PC", 0xFFFF) < 0xC000:   # a test's program: I/O visible
+            super().mem_set(0xD500, b"\x7E", "io")
+        super().regs_set(values)
 
     def mem_get(self, start, end, bank="ram"):
         if bank != "ram":

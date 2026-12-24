@@ -32,7 +32,7 @@ PROGRAMS = [("Publishing/GEOPUBLISH", None), ("calendar", "cal10"), ("DeskPack/c
 LOAD5 = r'''
 import json, os
 kl = {}
-for line in open(os.path.join(harness.ROOT, "build", "kernal64.lbl")):
+for line in open(os.path.join(harness.ROOT, "build", os.environ.get("GEOULTRA_KERNAL", "kernal64") + ".lbl")):
     p = line.split(); kl.setdefault(p[2].lstrip("."), int(p[1], 16))
 t = harness.jumptab()
 jsr = lambda n: [0x20, t[n] & 0xFF, t[n] >> 8]
@@ -78,7 +78,7 @@ json.dump(out, open(os.environ["Y2K_RESULT"], "w"))
 '''
 OFF = r'''
 import os
-for line in open(os.path.join(harness.ROOT, "build", "kernal64.lbl")):
+for line in open(os.path.join(harness.ROOT, "build", os.environ.get("GEOULTRA_KERNAL", "kernal64") + ".lbl")):
     p = line.split()
     if p[2] == ".y2kOff":
         v.mem_set(int(p[1], 16), b"\x80")
