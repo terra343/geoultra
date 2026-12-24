@@ -658,7 +658,11 @@ GfBoxRect:
         lda gfLeft
         sta r3L
         clc
+.if MACHINE = 64
         adc #124
+.else
+        adc gfW
+.endif
         sta r4L
         lda gfLeft+1
         sta r3H
@@ -766,6 +770,11 @@ gfC:            .byte 0
 gfSmall:        .byte 0         ; 1: the shift through gfEnt (FindFTypes'
                                 ; names are in fileTrScTab), else fileTrScTab
 infoBuf:        .res 12         ; module 160: the taller box's date text
+.if MACHINE = 128
+        .export gfW, gfArX, BoxX
+gfW:            .byte 0         ; the list's width: 124, or 248 (bit 7) in
+gfArX:          .word 0         ; 80 columns when doubled; the arrows' x
+.endif
 gfArrows:       .byte 0         ; 1: the list's arrows drawn (module 152;
                                 ; module 161 takes presses on them)
 gfTyped:        .res 3          ; module 162: the letters typed (upper case)
@@ -786,6 +795,7 @@ arrowPic:
         .byte $38, $9F, $21, $08, $8E, $27, $C8, $E2, $10, $8E, $20, $08
         .byte $8E, $2F, $E8, $E2, $00, $84, $2F, $E8, $80, $20, $08, $02
         .byte $00, $80, $20, $08, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $F8
+        .assert * - arrowPic = 98, error, "arrowPic: filebox.s ARROW_BYTES"
 
         .segment "KEXT"                 ; space: see ARCHITECTURE.md
 

@@ -20,7 +20,7 @@ KNOWN = [
     (r"PutChar A past x 319$", None, "rightMargin as our desktop leaves it (319)"),
     (r"(dialog with the six system icons|custom box with DOUBLE_W, (drawn|press at x (60|100|204|388|776)))$",
      ["screen", "bg"], "the buttons' lettering is our own"),
-    (r"64 dialog: DBGETFILES", None, "the taller file box, with drive letters and sorting (#62)"),
+    (r"64 dialog: DBGETFILES", None, "the taller file box, with drive letters and sorting (#62); its frame is compared in ui128.py"),
     (r"(the arrow, drawn by MainLoop|SetMsePic ARROW after a block)$", ["box"], "our own arrow"),
     (r"(GetRandom from )", None, "another random generator"),
     (r"(BRK through BRKVector)", None, "what lies below the program on the stack"),

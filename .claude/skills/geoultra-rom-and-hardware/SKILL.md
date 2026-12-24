@@ -115,3 +115,13 @@ description: GeoUltra's known cartridge, ROM and Ultimate-hardware pitfalls - Me
   in tests broke (7706775); a new build's BUILD_ID makes HIBERNAT.OLD (#24).
 - Rule: use `src/inc/reumap.inc`; one image mounted twice gives two REU copies
   that overwrite each other (FE_MOUNT, sweep 2026-11-14).
+
+## A picture under the I/O area (C128, 80 columns)
+- Symptom: a bitmap is garbled in 80 columns, right in 40 (the file box's
+  arrows).
+- Cause: its data lies at $D000-$DFFF (IODATA); the VDC's bitmap routines read
+  the program's memory with the I/O visible.
+- Rule: pictures for BitmapUp outside $D000-$DFFF, or copied to the modules'
+  scratch ($9F70) first.
+- Check: the label's address in build/kernal128.lbl for every BitmapUp caller.
+- Source: src/kernal/filebox.s module 152, 2026-12-24.

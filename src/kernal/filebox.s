@@ -23,6 +23,7 @@
         .include "geos.inc"
 .if MACHINE = 128
         .import CallOut
+        .import gfW, gfArX, BoxX
 .endif
         .include "texts.inc"
         .include "kcalls.inc"
@@ -46,6 +47,8 @@
 
 OFF_FNAME       = 3             ; the name in a directory entry
 OFF_DATE        = 23            ; year, month, day, hour, minute
+SCRATCH         = $9F70         ; the modules' scratch (overlay.s)
+ARROW_BYTES     = 98            ; arrowPic's length (dialog.s)
 ARROW_CARD      = 7             ; the arrows' card from the box's left card
 ARROW_PARTS     = 6             ; top, page up, up, down, page down, end
 ARROW_PART      = 10            ; a part's width in pixels
@@ -65,6 +68,7 @@ OvGetFiles:
         lda #0
         jsr DlgRect
         ldy dbIndex
+.if MACHINE = 64
         clc
         lda (DBoxDesc),y
         adc r3L
@@ -72,6 +76,19 @@ OvGetFiles:
         lda #0
         adc r3H
         sta gfLeft+1
+.else
+        lda #124                ; twice as wide when the box is, as GEOS
+        jsr BoxX                ; 128's (observed: its x and its width)
+        sta gfW
+        lda (DBoxDesc),y
+        jsr BoxX
+        clc
+        adc r3L
+        sta gfLeft
+        txa
+        adc r3H
+        sta gfLeft+1
+.endif
         iny
         clc
         lda (DBoxDesc),y
@@ -137,6 +154,7 @@ OvGetFiles:
         beq @press
 @arrows:
         jsr GfBoxRect           ; x card: left / 8 + ARROW_CARD; y bottom - 14
+.if MACHINE = 64
         lda r3H                 ; (a picture, not an icon: an icon flashes
         lsr                     ; whole, the user's U64 2026-12-16; the
         lda r3L                 ; press routine finds the part, module 161)
@@ -146,15 +164,57 @@ OvGetFiles:
         clc
         adc #ARROW_CARD
         sta r1L
+.else
+        jsr Shifts              ; (doubled: cards of 16 pixels)
+        lda r3H
+@card:  lsr a
+        ror r3L
+        dex
+        bne @card
+        lda r3L
+        clc
+        adc #ARROW_CARD
+        sta r1L
+        sta gfArX               ; and its pixel, for module 161
+        jsr Shifts
+        lda #0
+@pixel: asl gfArX
+        rol a
+        dex
+        bne @pixel
+        sta gfArX+1
+        lda gfW
+        and #$80                ; (DOUBLE_B: place and width)
+        pha
+        ora r1L
+        sta r1L
+.endif
         sec
         lda r2H
         sbc #14
         sta r1H
+.if MACHINE = 128
+        ldx #ARROW_BYTES        ; (it lies at $D000-$DFFF, where the
+@copy:  lda arrowPic-1,x        ; bitmap routines find the I/O: a copy in
+        sta SCRATCH-1,x         ; the modules' scratch)
+        dex
+        bne @copy
+        lda #<SCRATCH
+        sta r0L
+        lda #>SCRATCH
+        sta r0H
+.else
         lda #<arrowPic
         sta r0L
         lda #>arrowPic
         sta r0H
+.endif
+.if MACHINE = 64
         lda #8                  ; (64 pixels: six parts and 4 blank)
+.else
+        pla
+        ora #8
+.endif
         sta r2L
         lda #12
         sta r2H
@@ -174,6 +234,16 @@ OvGetFiles:
 @sel:   jsr GfFindSel
         jsr GfCopy
         jmp GfDraw
+
+.if MACHINE = 128
+; Shifts: X = 3, or 4 when the list is doubled. Destroys A.
+Shifts: lda gfW
+        asl a                   ; (C: doubled)
+        lda #3
+        adc #0
+        tax
+        rts
+.endif
 
 ; OvGfOpen (DbCommand on OPEN, RETURN, DEL): with a file list on the
 ; screen and a folder row selected, into that folder (".." up) and the
@@ -1049,6 +1119,10 @@ rowsKey:        .byte "BOXROWS=5", 0
 ; (GEOS 2.0's box). Destroys A, X, Y, r0-r4.
 Plan:   lda #0
         sta dbGrow
+.if ::MACHINE = 128
+        bit graphMode           ; 80 columns: GEOS 2.0's box (the strip
+        bmi @end                ; below it is saved from the VIC-II's screen)
+.endif
         bit boxOpts             ; (bit 6: boxrows=5)
         bvs @end
         lda #0
@@ -1567,6 +1641,12 @@ OvGfArrow:
         sbc r0H
         bne @no
         txa
+.if ::MACHINE = 128
+        bit gfW
+        bpl :+
+        lsr a
+:
+.endif
         cmp #ARROW_PART * ARROW_PARTS
         bcs @no
         ldx #$FF
@@ -1613,6 +1693,7 @@ Hold:   jsr Step
 ; Left: r0 = the arrows' left x ((the box's left / 8 + ARROW_CARD) * 8),
 ; r2-r4 the box (GfBoxRect).
 Left:   jsr GfBoxRect
+.if ::MACHINE = 64
         lda r3H
         lsr
         lda r3L
@@ -1630,6 +1711,12 @@ Left:   jsr GfBoxRect
         asl r0L
         rol
         sta r0H
+.else
+        lda gfArX               ; (module 152)
+        sta r0L
+        lda gfArX+1
+        sta r0H
+.endif
         rts
 
 ; Invert: the inside of part gfHold of the arrows inverted (9 x 10, its
@@ -1650,7 +1737,9 @@ Invert: jsr Left
         clc
         adc #ARROW_PART
         bne @m                  ; (always)
-@x:     sec                     ; (+ 1: inside the part's left line)
+@x:
+.if ::MACHINE = 64
+        sec                     ; (+ 1: inside the part's left line)
         adc r0L
         sta r3L
         lda r0H
@@ -1659,6 +1748,25 @@ Invert: jsr Left
         clc
         lda r3L
         adc #ARROW_PART - 2
+.else
+        tax                     ; (+ 1: inside the part's left line; twice
+        inx                     ; as far and as wide when doubled)
+        txa
+        ldx #ARROW_PART - 2
+        bit gfW
+        bpl :+
+        asl a
+        ldx #2 * (ARROW_PART - 1) - 1
+:       clc
+        adc r0L
+        sta r3L
+        lda r0H
+        adc #0
+        sta r3H
+        clc
+        txa
+        adc r3L
+.endif
         sta r4L
         lda r3H
         adc #0

@@ -49,6 +49,13 @@ for mode, factor in (("40", 1), ("80", 2)):
         dlg("custom box with DOUBLE_W, press at x %d" % (x * factor), CUSTOM,
             click(x * factor, 98), modes=(mode,))
 
+# the file box: its list's frame and rows (a type no disk has: empty), without
+# the strip below (GeoUltra's drive letters) and the buttons
+for mode, factor in (("40", 1), ("80", 2)):
+    dlg("file box: the empty list's frame", [0x81, 16, 4, 4, 5, 17, 16, 0], [dict(x=300, y=190)], modes=(mode,),
+        r={"r0": DLG, "r5": TEXT + 0x40, "r7L": 13, "r10": 0}, area=(64 * factor, 32, 195 * factor, 104),
+        compare=["box"])
+
 # --- menus ----------------------------------------------------------------
 COUNT = [0x8D, RESULT & 0xFF, RESULT >> 8, 0x60]        # sta RESULT: the item
 

@@ -172,5 +172,9 @@ routine that calls CallRoutine (gate128.s; the kernal has no room for a clean
 fix yet); the information panel's Sleep may wake in a desk accessory started
 within half a second of a cursor move (wide.s PanelTick; not traced through);
 the C64's cartridge carries the C128's fonts, 8 KB nothing reads there.
-Not looked at: the file box in a doubled dialogue, programs not made for 80
-columns.
+The file box in 80 columns, which the agent had left out, was checked after
+it: the list was 124 pixels wide in the doubled dialogue (GEOS 128 doubles it:
+now the same frame, a case in tests/conformance128/ui128.py), and its arrows
+were garbled (the picture lies at `$D000`, where the VDC's routines see the
+I/O; filebox.s). The comparison had not told: known.py excused every file box
+case for the taller box. Not looked at: programs not made for 80 columns.
