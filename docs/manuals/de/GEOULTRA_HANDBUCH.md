@@ -327,7 +327,7 @@ Zurückschreiben dauert einige Sekunden); bei eingeschaltetem Ruhezustand
 warten, bis die Sitzung gespeichert ist.
 
 Dasselbe Untermenü enthält **Neustart** (reboot; GeoUltra startet neu und
-macht an derselben Stelle weiter), **Neustart ohne Sitzung** (reboot fresh;
+macht an derselben Stelle weiter), **kompletter Neustart** (reboot fresh;
 es beginnt neu, wie mit gedrückter C=-Taste; andere Tasks und die
 gespeicherte Sitzung gehen verloren: vorher wird gefragt) und **BASIC** (die
 Laufwerke werden zurückgeschrieben, dann BASIC wie nach dem Einschalten;
@@ -651,7 +651,7 @@ der Laufwerke A-D).
 | Ruhezustand (hibernate now) | die Laufwerke zurückgeschrieben, die Sitzung gespeichert: „Sie können jetzt ausschalten“ (You can switch off now); OK macht weiter |
 | Stick entfernen (remove stick) | die Laufwerke zurückgeschrieben, die Sitzung gespeichert, dann eine Box, bis der Stick wieder da ist (siehe „Sticks, die SD-Karte und das Entfernen eines Sticks“) |
 | Neustart (reboot) | GeoUltra startet neu und macht an derselben Stelle weiter |
-| Neustart ohne Sitzung (reboot fresh) | beginnt neu, wie mit gedrückter C=-Taste; andere Tasks und die gespeicherte Sitzung gehen verloren (vorher wird gefragt) |
+| kompletter Neustart (reboot fresh) | beginnt neu, wie mit gedrückter C=-Taste; andere Tasks und die gespeicherte Sitzung gehen verloren (vorher wird gefragt) |
 | BASIC | die Laufwerke zurückgeschrieben, dann BASIC wie nach dem Einschalten (vorher wird gefragt); ein Reset bringt GeoUltra zurück |
 
 ![Das Menü Datei (file).](../../images/menu-file.png)
@@ -987,7 +987,7 @@ Beides wird auf der Seite Dateiauswahl (File boxes) der Einstellungen
 eingestellt (in der Gruppe Programme, Programs): „Größe: 8 Namen / 5 Namen“
 (Size: 8 names / 5 names) und „Reihenfolge: nach Namen / wie auf Diskette“
 (Order: by name / as on disk) (`boxrows=5` und `boxsort=off` in `[system]`
-der SETTINGS.INI), ab dem nächsten Start ohne Sitzung.
+der SETTINGS.INI), ab dem nächsten kompletten Neustart.
 
 In der Dateiauswahl eines Programms erscheinen im unteren Streifen kleine
 Laufwerksbuchstaben A-D für die Laufwerke mit einem Image; ein Klick auf
@@ -1114,15 +1114,15 @@ auf ihrer Seite.
 | **Desktop** (Aussehen) | die Ansicht, Symbolleiste, Uhr und zwei Fenster; die Sortierung (Name, Datum, Größe, Typ oder Diskette: die Reihenfolge der Diskette; name, date, size, type, disk); was geschieht, wenn eine kopierte Datei schon da ist (fragen, ersetzen, überspringen oder nur eine ältere ersetzen); ob vor dem Löschen gefragt wird; Icon-Farben nach Typ |
 | **Design** (Theme; Aussehen) | bearbeitet die Designs (siehe „Designs“): mit - und + eines wählen, „nutzen“ (use) macht es zu dem des Desktops, „Kopie“ (copy) beginnt damit ein neues; Stil, Zeichenfarbe (Ink) und Hintergrund (Paper) jedes Teils des Bildschirms, mit einer Vorschau; auf dem Ultimate 64 die Palette (die 16 Farben selbst) |
 | **System** (System) | der Turbo (volle Geschwindigkeit, aus oder eine mit - und + gewählte Stufe, in MHz gezeigt; er ändert sich sofort); die Programme, die mit 1 MHz laufen müssen (hinzufügen, entfernen); wie lange das System ohne Eingabe wartet, bevor es in den Ruhezustand geht (aus, 15 s, 30 s, 1 min, 5 min); **Standard** (defaults): jede Einstellung zurück auf ihren Standard (die Seriennummern, die Favoriten und die Version bleiben; die alte Datei wird als `SETTINGS.OLD` aufbewahrt; GeoUltra neu starten, damit alle gelten) |
-| **Zeit** (Time; System) | der Zeitserver (zum Eingeben auf die Box klicken); „jetzt“ (now) stellt die Uhr nach ihm; die Zeitzone in Viertelstunden; Sommerzeit nach der EU-Regel oder aus; Datum und Uhrzeit von Hand. Der Server stellt die Uhr auch bei jedem Start |
+| **Zeit** (Time; System) | woher die Zeit kommt. **vom Ultimate** (from the Ultimate; die Vorgabe): die Uhr des Ultimate selbst, mit der Zeitzone aus seinem Menü. Oder ein Zeitserver aus der Liste oder ein eingegebener: GeoUltra fragt ihn bei jedem Start, und dann zählen die **Zeitzone** (in Viertelstunden) und die **Sommerzeit** (nach der EU-Regel oder aus) von hier; ein Server sendet UTC, darum beide einstellen, sonst geht die Uhr eine Stunde oder mehr falsch. **jetzt** (now) stellt die Uhr sofort. Datum und Uhrzeit lassen sich auch von Hand einstellen |
 | **Laufwerke** (Drives; Speicher) | die Laufwerke A-D mit ihren Images: „wählen“ (choose) durchsucht den Ultimate nach einem Image und legt es ein, „keins“ (none) wirft es aus; lange Namen ein oder aus pro Laufwerk; die Größe einer DNP mit „ändern“ (resize); „neues Image“ (new image) erzeugt eine leere D64, D71, D81 oder DNP im zuletzt benutzten Ordner oder in einem mit „Ordner wählen“ (choose folder) gewählten |
 | **REU** (Speicher) | wie die 16 MB benutzt werden (eine Zelle pro 64 KB: das System, jedes Laufwerk, die eigene REU der Tasks, die Druckwarteschlange, frei); **Bereich** (Area): der Teil der REU für die eigene REU der Programme und die Druckwarteschlange, 4 bis 8 MB (Standard 6; die Laufwerke bekommen den Rest, daneben gezeigt); **Warteschlange** (Queue): der Teil der Druckwarteschlange, den Programme nie leihen, 128 KB bis 2 MB (Standard 1 MB). Gilt ab dem nächsten Start (siehe „Die REU: Aufteilung und Einstellungen“) |
 | **Tasks** (Speicher) | **Tasks**: wie viele Programme gleichzeitig laufen können, 1 bis 8 (4); **Eigene REU** (Own REU): die REU, die die Programme jedes Tasks als ihre eigene sehen, 512 KB bis 4 MB (512 KB); **Höchstens** (At most): die REU, die ein Programm insgesamt benutzen darf, indem es beim Laufen freie REU leiht, 512 KB bis 4 MB (2 MB). Die eigene REU der Tasks und der Teil der Warteschlange müssen in den Bereich passen. Gilt ab dem nächsten Start |
 | **Zeiger** (Pointer; Aussehen) | der Mauszeiger: ein klassischer Pfeil, ein großer Pfeil, eine Hand oder ein Fadenkreuz, und seine Farbe. Ein mit dem Preference Manager von GEOS 2.0 gezeichneter Zeiger oder der eigene eines Programms erscheint stattdessen, solange er gesetzt ist (bis zum nächsten Start oder zur nächsten Wahl hier) |
 | **Start** (System) | die Startprogramme (auto-exec), die der Kaltstart vor dem Desktop ausführt, der Reihe nach (von den Laufwerken hinzufügen, entfernen, auf, ab). SHIFT beim Einschalten gedrückt überspringt sie. Unter der Liste **GeoUltra-Ordner** (Home): das Gerät, dessen Ordner `GEOULTRA` benutzt wird (siehe „Sticks, die SD-Karte und das Entfernen eines Sticks“) |
 | **Drucken** (Printing; Drucken) | der Drucker (siehe „Drucken“); das Timing des seriellen Busses (Standard, schnell); die Zeichensätze in den Listen der Programme (alle oder nur die des Systems); Papier und Darstellung von GU PostScript |
-| **Sprache** (Language; System) | **Language**: die Sprache von GeoUltra selbst, **English** (Englisch) oder **Deutsch**: Desktop, Einstellungen, gush, GU PostScript, GU Folder und die Meldungen, ab dem nächsten Start ohne Sitzung (diese Zeile ist in jeder Sprache gleich, damit man sie wiederfindet); **Programme** (Programs): der Zeichencode der Programme, **Englisch** (English) oder **Deutsch** (German) (deutsche GEOS-Programme: die deutsche Tastatur und der Systemzeichensatz mit ä ö ü ß Ä Ö Ü § dort, wo das deutsche GEOS sie hat), ab dem nächsten Start ohne Sitzung; **Datum** (Dates): wie GeoUltra ein Datum schreibt (12 Nov 1986, 12.11.1986, 1986-11-12, 11/12/1986); **Zahlen** (Numbers): Punkt oder Komma in 1.5; beide auch ab dem nächsten Start ohne Sitzung |
-| **Kompatibilität** (Compatibility; Programme) | was alten Programmen beim Laufen hilft, ab dem nächsten Start ohne Sitzung: die Korrektur für das Jahr 2000 (ein, aus); die Sicherungskopie eines Images beim ersten Zurückschreiben (keine, kleine Images bis 2 MB: der Standard, alle); die Umgehung des Kopierschutzes für lizenzierte Kopien (aus, ein: siehe „Seriennummern“); der Installationsmodus, sofort und bis zum nächsten Start, um Programme von ihren Originaldisketten zu installieren (aus, ein: siehe „Programme von ihren Originaldisketten installieren“) |
+| **Sprache** (Language; System) | **GeoUltra**: die Sprache von GeoUltra selbst, **English** (Englisch) oder **Deutsch**: Desktop, Einstellungen, gush, GU PostScript, GU Folder und die Meldungen (diese Zeile ist in jeder Sprache gleich, damit man sie wiederfindet). Mit ihr werden auch die anderen drei Zeilen so eingestellt, wie es zu der Sprache gehört; danach lässt sich jede einzeln ändern. **Programme** (Programs): der Zeichencode der Programme, **English** oder **Deutsch** (deutsche GEOS-Programme: die deutsche Tastatur und der Systemzeichensatz mit ä ö ü ß Ä Ö Ü § dort, wo das deutsche GEOS sie hat); **Datum** (Dates): wie GeoUltra ein Datum schreibt (12 Nov 1986, 12.11.1986, 1986-11-12, 11/12/1986); **Zahlen** (Numbers): Punkt oder Komma in 1.5. Alles gilt nach **geos > GeoUltra > kompletter Neustart** (reboot fresh), nicht nach einem einfachen Neustart, der die Sitzung so zurückbringt, wie sie war; nach **OK** oder **speichern** fragt Einstellungen: „Jetzt komplett neu starten?“ |
+| **Kompatibilität** (Compatibility; Programme) | was alten Programmen beim Laufen hilft, ab dem nächsten kompletten Neustart: die Korrektur für das Jahr 2000 (ein, aus); die Sicherungskopie eines Images beim ersten Zurückschreiben (keine, kleine Images bis 2 MB: der Standard, alle); die Umgehung des Kopierschutzes für lizenzierte Kopien (aus, ein: siehe „Seriennummern“); der Installationsmodus, sofort und bis zum nächsten Start, um Programme von ihren Originaldisketten zu installieren (aus, ein: siehe „Programme von ihren Originaldisketten installieren“) |
 | **Seriennummern** (Serials; Programme) | die Seriennummer, die GeoUltra angibt, und die Seriennummern pro Anwendung (siehe „Seriennummern“) |
 
 Alles steht in `GEOULTRA/SETTINGS.INI` auf dem Stick, einer einfachen
@@ -1191,7 +1191,7 @@ geben je eine Farbe an; ein Typ ohne Zeile behält die Farbe von desk.
 GeoUltra braucht die REU mit 16 MB und teilt sie in Teile auf. Die Seite REU
 der Einstellungen (Speicher > REU, Storage > REU) zeigt sie als Karte, eine
 Zelle pro 64 KB, und die Seite Tasks daneben stellt ein, wie Programme ihren
-Teil benutzen. Alles hier gilt ab dem nächsten Start ohne Sitzung.
+Teil benutzen. Alles hier gilt ab dem nächsten kompletten Neustart.
 
 ## Die Teile
 
@@ -1320,7 +1320,7 @@ weitermachen; die Warteschlange sendet die Seiten im Hintergrund an den
 Drucker. Die Menüleiste zeigt „Druck 2/5, 45%“ (printing 2/5, 45%: Auftrag
 2 von 5, 45 % gedruckt) oder „Druck angehalten“ (print paused). Ein Klick
 darauf oder geos > GeoUltra > Druckaufträge (print queue) öffnet das Fenster
-der Warteschlange: eine Zeile pro Auftrag mit seinem Knopf „Stopp“ (cancel), dem
+der Warteschlange: eine Zeile pro Auftrag mit seinem Knopf „Abbrechen“ (cancel), dem
 Programm, seinen Seiten und seinem Zustand, dazu „Pause“ (pause) oder
 „Weiter“ (resume). Die Warteschlange übersteht den Ruhezustand; ihre Größe
 wird auf der Seite REU eingestellt.
@@ -1575,7 +1575,7 @@ den **Installationsmodus** (install mode):
 4. Das Programm von diesem Laufwerk öffnen. Es installiert sich selbst
    („geoWrite 2.1 installiert“) unter **der Seriennummer von GeoUltra**. Mit
    den anderen Programmen auf dieser Diskette ebenso verfahren.
-5. GeoUltra neu beginnen: **geos > GeoUltra > Neustart ohne Sitzung**
+5. GeoUltra neu beginnen: **geos > GeoUltra > kompletter Neustart**
    (reboot fresh) oder aus- und einschalten. Der Installationsmodus ist dann
    wieder aus.
 6. Die installierten Programme auf die Arbeitsdiskette kopieren (eine D81,
@@ -1629,7 +1629,7 @@ bei GEOS 2.0.
   Diskette werden nicht geändert. Wie bei den Y2K-Patches von Werner Weicht
   zeigt ein solches Programm dann das Jahr 1988 einer alten Datei als 2088.
   `y2k=off` in `[system]` der SETTINGS.INI schaltet die Korrektur aus, ab
-  dem nächsten Start ohne Sitzung (geos > GeoUltra > Neustart ohne Sitzung,
+  dem nächsten kompletten Neustart (geos > GeoUltra > kompletter Neustart,
   reboot fresh); ein einfacher Neustart behält die Sitzung, wie sie war.
 - **BASIC-Programme** müssen zwischen $0801 und $9FFF laden, um von einem
   Laufwerk von GeoUltra zu starten (siehe „BASIC-Programme“).

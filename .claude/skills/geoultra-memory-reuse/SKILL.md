@@ -153,3 +153,24 @@ mark it (an owner flag) before reuse.
   used": old programs still read them.
 - Check: put a wrong value in the register on the way (tests/desktop/d46.py).
 - Source: #80, 2026-12-23.
+
+## A list's selector changed by the redraw
+- Symptom: the favourites' new order was gone after reboot fresh.
+- Cause: `which` (side.s) says which of two lists a routine works on; the
+  redraw between the change and the save walks both and leaves it on the
+  other, so the recent list was saved instead.
+- Rule: a shared selector is kept over any call that draws, or passed on.
+- Again the same day: Settings' language row asked `row` after the page was
+  drawn (pcompat.s Ov_LangPress); it compares the choice itself now.
+- Check: read the file that was saved, not the screen (tests/desktop/d64.py).
+- Source: the user's hand test, 2026-12-24.
+
+## A flag tested after a compare in between
+- Symptom: `cp` of 40 files copied none and said nothing.
+- Cause: `lda name,y / cmp #'/' / ... / beq @end`: the end of the text was
+  asked after the compare, whose Z it then was.
+- Rule: test for the end right after the load; a `sta` keeps the flags, a
+  `cmp` does not. A loop that cannot fail silently says so when it does.
+- Check: a test that looks at the files, not only at "no message"
+  (tests/gush/g28.py).
+- Source: #89, 2026-12-24.

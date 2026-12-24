@@ -118,7 +118,9 @@ photo album named `MONTH/YEAR`); in a path type it as `\/`:
 - **Words** are separated by spaces. `"..."` and `'...'` keep spaces;
   `\` takes the next character as it is.
 - **Wildcards** `*` and `?` in a word's last part are replaced by the
-  matching names.
+  matching names. A line holds at most 32 words; only `cp`, `mv` and `rm`
+  take more files from a pattern (`cp /a/* /d`: up to 1024, one after the
+  other; RUN/STOP ends it).
 - **Variables:** `NAME=value` sets one; `$NAME` or `${NAME}` uses it,
   also inside `"..."` but not inside `'...'`. `set` lists them, `unset
   NAME` removes one. `$?` is the last status: 0 when the line worked.
@@ -144,7 +146,8 @@ and `[ EXPR ]` take `-e`, `-f`, `-d path` (exists, file, folder), `-z`,
 variables.
 
 A plain text file whose name is typed runs as a script; so does `source
-file [words]`. A program file (PRG) on a GEOS drive typed by its name
+file [words]`. A program or other data is refused ("no text file"): a
+PRG on the stick does not run from there, copy it to a GEOS drive first. A program file (PRG) on a GEOS drive typed by its name
 runs in BASIC, after a question (see the user manual, "BASIC programs"; `-f` does not
 ask). In a script `$0` is its path, `$1`-`$9` its words, `$#`
 their number; `exit N` ends it with status N.
@@ -168,7 +171,7 @@ their number; `exit N` ends it with status N.
 | `free` | the REU's use |
 | `turbo [-s] [step]` | the speed (0-15); `-s` saves it for the next start, `-s` alone the speed as it is now |
 | `date [YYYY-MM-DD HH:MM[:SS]]` | show or set the clock |
-| `ntp [server]` | set the clock from a time server |
+| `ntp [server]` | set the clock from a time server; without `server`: the one in Settings, else the Ultimate's own clock |
 | `reboot` | write the drives back and restart GeoUltra |
 | `ifconfig` | the Ultimate's network interfaces (net0, net1, ... as the Ultimate names them): address, netmask, gateway and MAC address, or "link down" or "disabled" |
 | `wget [-O name] http://host[:port]/path` | download a file over HTTP (no HTTPS) |

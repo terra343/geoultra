@@ -14,13 +14,24 @@ detail, the upgrade steps and the known problems. What is planned is in
   ([#33](https://github.com/xahmol/geoultra/issues/33)).
 - Settings > System > Language: how GeoUltra writes a date (12 Nov 1986,
   12.11.1986, 1986-11-12 or 11/12/1986) and a number (1.5 or 1,5), in
-  either language, from the next fresh start.
+  either language. Choosing a language sets these two and the programs'
+  character set with it; after saving, Settings asks "Reboot fresh now?".
 - GeoUltra Companion, a program for the PC (first version, run from the
   source with Python): upgrades GeoUltra over the network, the old version
   kept, and fetches your prints, GU PostScript's turned into PDFs.
 - gush: a PRG's name typed after a command such as `test` or `date` hung
   instead of asking "leave GeoUltra and run it?", and after `rm -f` or an
   answer "a" the PRG started without the question.
+- Settings > System > Time: "from the Ultimate" (the default) follows the
+  Ultimate's own clock and time zone; "now" works with it too. A time
+  server sends UTC, so with one of these the zone and summer time set here
+  count; the manual says so now.
+- gush: `cp`, `mv` and `rm` take a pattern with any number of files up to
+  1024 (`cp /a/* /d`); they stopped at 32 names with "too many words"
+  ([#89](https://github.com/xahmol/geoultra/issues/89)). RUN/STOP ends the
+  whole command.
+- gush: a program or other data typed by its name on the stick was run as
+  a script, line by line; now it says that it is no text file.
 - The desktop's sidebar has a right-click menu: drives (open, open in
   other pane, info, mount the selected image, unmount, validate, a DNP's size),
   the Ultimate's roots (remove stick), favourites (move up and down,

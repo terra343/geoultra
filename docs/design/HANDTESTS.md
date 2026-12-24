@@ -15,6 +15,34 @@ The user's hand-test lists per release (moved out of DESIGN.md on 2026-12-09).
 
 ## For the user, at the computer
 
+**Towards Beta 6: German and the sidebar** (the user, 2026-12-24, Ultimate
+64-II, build 20261223-2255; list `GeoUltra-handtests-2026-12-24.txt`, kept
+in the user's Downloads). Good: gush, GU PostScript and GU Folder in
+German, a German geoWrite with its umlauts, back to English; the sidebar's
+menus for recent documents, drives, roots and "mount selected"; no
+"foreground buff" any more; the Companion's prints as PDF. Found, and
+changed for Beta 6:
+- The order of the favourites was lost at reboot fresh (kept at a plain
+  reboot): SideRedraw changed `which`, and the recent list was saved
+  instead of the favourites.
+- Settings: OK, Cancel and Save too close together, the last over the
+  border; the Programs row said "German", now "Deutsch"; "reboot fresh"
+  not clear enough, so Settings now asks for it and the note and manuals
+  name the menu item.
+- gush: a PRG's name typed on the stick ran the file as a script, line by
+  line; it is refused now (#103). Running a PRG from the stick itself is
+  on the roadmap.
+- `cp`, `mv` and `rm` with more than 32 names (#89): before 1.0, done.
+- Words: "kompletter Neustart", "C64-Optik", "Abbrechen" for a print job.
+- The Companion: tabs on top, several prints at once; its full design
+  later, with the file browser.
+Not needed after all (#75): "write back now", "make this the home device".
+Not tested for want of an image: a write-back with a very long name. The
+clock an hour behind (H3.4) stays open: the user takes it for the summer
+time bug of firmware 3.15a. Read on 2026-12-24, 01:15: the Ultimate's own
+clock was right (zone "Western Europe"); SETTINGS.INI has
+`ntp=time.google.com`, `offset=0` and no `summer=`, which is UTC.
+
 **Beta 5 (0.9.4) hand tests** (the user, 2026-12-23, Ultimate 64-II; list
 `GeoUltra-handtests-2026-12-23.txt`, kept in the user's Downloads).
 Good: the start, settings, daily use (geoWrite, hibernate and resume),

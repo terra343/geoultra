@@ -15,11 +15,13 @@ record, [docs/design/DESIGN.md](design/DESIGN.md).
 In the main branch (build from source); in the next release.
 
 - GeoUltra in German: desktop, Settings, gush, GU PostScript, GU Folder, the boxes and all messages, and the manuals ([#33](https://github.com/xahmol/geoultra/issues/33)); other languages follow as packs after 1.0
-- A right-click menu in the desktop's sidebar: drives, the Ultimate's roots, favourites, recent documents ([#75](https://github.com/xahmol/geoultra/issues/75)); still to come: write back now, make this the home device
+- A right-click menu in the desktop's sidebar: drives, the Ultimate's roots, favourites, recent documents ([#75](https://github.com/xahmol/geoultra/issues/75))
 - Desk accessories no longer leave an empty file "foreground buff" (reported by Bruce Thomas; [#80](https://github.com/xahmol/geoultra/issues/80))
 - The desktop's menu bar is there at once, also while a note waits for OK ([#100](https://github.com/xahmol/geoultra/issues/100))
 - Settings says when SETTINGS.INI is full ([#101](https://github.com/xahmol/geoultra/issues/101))
 - No dots at the top left of the screen when an image with a long name is written back ([#102](https://github.com/xahmol/geoultra/issues/102))
+- gush: `cp`, `mv` and `rm` with a pattern of more than 32 files ([#89](https://github.com/xahmol/geoultra/issues/89)); a program or data file is no longer run as a script ([#103](https://github.com/xahmol/geoultra/issues/103))
+- The clock follows the Ultimate's own clock and time zone unless a time server is chosen
 
 ## Fixed in 0.9.4 Beta 5 (released 2026-12-23)
 
@@ -169,6 +171,7 @@ After 1.0:
 - Text and PostScript files that keep a GEOS header link (Wrong Is Write's output) copied to the Ultimate as plain files, and a way to make such a file plain on its drive
 - GeoUltra Companion on the PC, after its first version (below, before 1.0). In 1.1: PDFs of other PostScript files (geoLaser) with Ghostscript, when installed, and more to print from: geoWrite documents and geoPaint pictures without starting GEOS, and the pages of the Ultimate's virtual printer; then a file manager for disk images (D64, D71, D81 and DNP made, filled and changed), the same functions as commands and as an MCP server for AI agents, and gush scripts sent from the PC; in 1.2 a live gush console from the PC. geoPublish documents once their format is known well enough. Design in [COMPANION.md](design/COMPANION.md)
 - Extra programs as an image each on the stick (`GEOULTRA/apps`), listed on the desktop under Programs, with one place and one way for every program to keep its settings and files; GUlliver and GUru are the first. Design in [PROGRAMS.md](design/PROGRAMS.md)
+- A PRG on the stick started from there, in the desktop and in gush, without copying it to a drive first (1.1; [#103](https://github.com/xahmol/geoultra/issues/103))
 - The desktop's sidebar: sections that fold with a click on their heading (1.1)
 - For developers: the full technical documentation (1.1); an SDK for programs in assembler, with examples and guidance for AI agents (1.2); an extension for VS Code (1.3); later developing on the Ultimate 64 itself. C follows when the C library for it is ready. Plan in [SDK.md](design/SDK.md)
 - gush, ideas from Maurice Randall's geoShell (suggested by Bruce Thomas; ideas only, no code): with start=gush a program that ends returns to gush instead of the desktop; gushrc with a first-start part and a key that skips it at the start ([#81](https://github.com/xahmol/geoultra/issues/81))

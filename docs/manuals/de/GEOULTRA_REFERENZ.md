@@ -128,7 +128,9 @@ unverändert.
 - **Wörter** werden durch Leerzeichen getrennt. `"..."` und `'...'` behalten
   Leerzeichen; `\` nimmt das nächste Zeichen, wie es ist.
 - **Platzhalter** `*` und `?` im letzten Teil eines Worts werden durch die
-  passenden Namen ersetzt.
+  passenden Namen ersetzt. Eine Zeile fasst höchstens 32 Wörter; nur `cp`,
+  `mv` und `rm` nehmen mehr Dateien aus einem Muster (`cp /a/* /d`: bis zu
+  1024, eine nach der anderen; RUN/STOP beendet es).
 - **Variablen:** `NAME=value` setzt eine; `$NAME` oder `${NAME}` benutzt
   sie, auch innerhalb von `"..."`, aber nicht innerhalb von `'...'`. `set`
   listet sie auf, `unset NAME` entfernt eine. `$?` ist der letzte Status: 0,
@@ -154,7 +156,9 @@ Ordner), `-z`, `-n word` (leer, nicht leer), `a = b`, `a != b`, Zahlen mit
 Variablen.
 
 Eine einfache Textdatei, deren Name eingegeben wird, läuft als Skript;
-ebenso `source file [words]`. Eine Programmdatei (PRG) auf einem
+ebenso `source file [words]`. Ein Programm oder andere Daten lehnt gush ab
+(„keine Textdatei“): Ein PRG auf dem Stick läuft nicht von dort, zuerst auf
+ein GEOS-Laufwerk kopieren. Eine Programmdatei (PRG) auf einem
 GEOS-Laufwerk, deren Name eingegeben wird, läuft nach einer Rückfrage in
 BASIC (siehe das Benutzerhandbuch, „BASIC-Programme“; `-f` fragt nicht). In
 einem Skript ist `$0` sein Pfad, `$1`-`$9` seine Wörter, `$#` deren Anzahl;
@@ -179,7 +183,7 @@ einem Skript ist `$0` sein Pfad, `$1`-`$9` seine Wörter, `$#` deren Anzahl;
 | `free` | die Belegung der REU |
 | `turbo [-s] [step]` | die Geschwindigkeit (0-15); `-s` speichert sie |
 | `date [YYYY-MM-DD HH:MM[:SS]]` | die Uhr anzeigen oder stellen |
-| `ntp [server]` | die Uhr nach einem Zeitserver stellen |
+| `ntp [server]` | die Uhr nach einem Zeitserver stellen; ohne `server` nach dem aus den Einstellungen, sonst nach der Uhr des Ultimate |
 | `reboot` | die Laufwerke zurückschreiben und GeoUltra neu starten |
 | `ifconfig` | die Netzwerkschnittstellen des Ultimate (net0, net1, ... wie der Ultimate sie nennt): Adresse, Netzmaske, Gateway und MAC-Adresse oder „keine Verbindung“ (link down) oder „deaktiviert“ (disabled) |
 | `wget [-O name] http://host[:port]/path` | eine Datei über HTTP herunterladen (kein HTTPS) |

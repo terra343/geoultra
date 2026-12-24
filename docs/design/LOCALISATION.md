@@ -320,11 +320,12 @@ moving the texts frees less room than hoped. Before a text moves:
 - **1.1:** the pack format; then the other languages as packs.
 
 **Weblate, what it needs:** `lang/*.po` as they are (gettext PO, one file
-a language), `lang/geoultra.pot` as the template for new languages
-(`mktexts.py pot`, to be committed), and both in the main branch, so after
-Beta 5. The user makes the account and the project on Hosted Weblate (free
-for open source, on request) and links the repository; its corrections come
-as pull requests, checked by the build (`mktexts.py check`: widths,
+a language), `lang/geoultra.pot` and `lang/companion.pot` as the templates
+for new languages (`mktexts.py pot`; made again when texts change), all in
+the main branch. The user has an account on Hosted Weblate (2026-12-24;
+free for open source, on request); two components, GeoUltra and Companion,
+split by a language filter as their files share `lang/`. Its corrections
+come as pull requests, checked by the build (`mktexts.py check`: widths,
 placeholders, letters) and merged by the user. Until then, and for those
 who prefer it: the issue form "Translation fix" and a pull request on the
 PO file (CONTRIBUTING.md section 11).
