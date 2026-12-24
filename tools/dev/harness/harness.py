@@ -2,7 +2,12 @@
 """Conformance harness: run kernal routines on GEOS 2.0 and on GeoUltra in
 VICE and compare the results (docs/reference/ARCHITECTURE.md, DESIGN.md).
 
-Usage: harness.py [--rebuild] [--keep] [--oracle wheels] CASEFILE.py ...
+Usage: harness.py [--rebuild] [--keep] [--oracle wheels] [--c128] CASEFILE.py ...
+
+--c128 runs the same cases with the C128's kernal (make system128) in
+x128, 40 columns, as GeoUltra's side: a program there runs with I/O
+visible ($FF00 = $7E); zero page and stack are RAM block 0's, the rest is
+block 1's.
 
 --oracle wheels compares with Wheels 64 instead of GEOS 2.0 (the user's
 suggestion of 2026-12-17: a Wheels reference): Wheels from the master
@@ -49,6 +54,8 @@ Case files define CASES, a list of dicts:
   writes   True when the case writes to the disk: such cases run after
            all others, and each on a fresh copy of the oracle disk (GEOS
            2.0's disk keeps the changes; GeoUltra's REU is restored)
+  not128   why the case is left out with --c128 (a deliberate or known
+           difference of the C128)
   mask     optional: pixel rectangles (x0, y0, x1, y1) left out of "fore"
            (GeoUltra's deliberate additions, e.g. the file box's letters)
   compare  list of: "fore", "back" (screen buffers), "A", "X", "Y",
@@ -68,12 +75,12 @@ import sys
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from vicemon import Vice, RESP_CHECKPOINT  # noqa: E402
+from vicemon import Vice, Vice128, RESP_CHECKPOINT  # noqa: E402
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))), "tools"))
 import localcfg  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
-OUT = os.path.join(ROOT, "build", "harness")
+OUT = os.environ.get("HARNESS_OUT") or os.path.join(ROOT, "build", "harness")
 # Headless VICE 3.10 (no window, no sound) when built, else the GTK one.
 VICE = os.environ.get("VICE_HARNESS") or next(
     (p for p in (localcfg.X64SC_HEADLESS,
@@ -112,9 +119,22 @@ def use_disk_set(name):
     }
 
 
+C128 = False
+
+
+def use_c128():
+    """GeoUltra's side is the C128's kernal (--c128)."""
+    global C128, REU_IMAGE
+    C128 = True
+    os.environ["GEOULTRA_KERNAL"] = "kernal128"      # (whose labels the cases read)
+    REU_IMAGE = REU_IMAGE.replace(".bin", "-128.bin")
+    SYSTEMS["geoultra"] = ["-40col", "-reu", "-reusize", "16384", "-reuimage", REU_IMAGE, "+reuimagerw"]
+
+
 WHEELS_DISK = localcfg.disk("GEOS_WHEELS", "WHEELS1.D64")
 WHEELS_COPY = os.path.join(OUT, "wheels.d64")
 use_disk_set("d64")
+SYSTEM128 = os.path.join(ROOT, "build", "system128.reu")
 PORTS = {"geos": 6502, "geoultra": 6503, "wheels": 6504}
 ORACLES = ("geos", "wheels")            # the reference systems (--oracle)
 REF_NAME = "geos"                       # (describe's label; main sets it)
@@ -153,6 +173,7 @@ BSW_DATA = 0xD2DC
 # GeoUltra's (tools/dev/mkicons.py) at ICONS_AT and points GEOS 2.0's table
 # of the six system icons (found by its layout) at them.
 ICONS_AT = 0x5C00
+ICON_VEC = "mem:$003F-$0040"
 PATTERN_BUF = 0x0380
 FORE = (0xA000, 0xBF3F)
 BACK = (0x6000, 0x7F3F)
@@ -208,10 +229,11 @@ def prepare_disks():
     """The oracle disk copy (fresh each run) and GeoUltra's REU image."""
     shutil.copyfile(ORACLE_DISK, ORACLE_COPY)
     if (os.path.exists(REU_IMAGE) and os.path.getmtime(REU_IMAGE) > os.path.getmtime(ORACLE_DISK)
-            and os.path.getmtime(REU_IMAGE) > os.path.getmtime(__file__)):
+            and os.path.getmtime(REU_IMAGE) > os.path.getmtime(__file__)
+            and not (C128 and os.path.getmtime(SYSTEM128) > os.path.getmtime(REU_IMAGE))):
         return
     image = open(ORACLE_DISK, "rb").read()[:DISK_SET["size"]]
-    reu = bytearray(16 << 20)
+    reu = bytearray(open(SYSTEM128, "rb").read() if C128 else 16 << 20)
     table = 0x010100
     reu[table:table + 5] = b"GUMT\x01"
     reu[table + 0x20:table + 0x24] = bytes([DISK_SET["type"], DRIVE_BANK, 0, 0])   # drive A
@@ -237,11 +259,13 @@ class CaseHang(Exception):
 class System:
     def __init__(self, name, rebuild):
         self.name = name
-        self.snapshot = os.path.join(OUT, name + DISK_SET["suffix"] + ".vsf")
-        self.log = open(os.path.join(OUT, name + DISK_SET["suffix"] + ".log"), "w")
+        self.c128 = C128 and name == "geoultra"
+        label = name + ("128" if self.c128 else "") + DISK_SET["suffix"]
+        self.snapshot = os.path.join(OUT, label + ".vsf")
+        self.log = open(os.path.join(OUT, label + ".log"), "w")
         self.disk_written = False
         self.may_not_return = False             # (key_event; run_once sets it)
-        crt = os.path.join(ROOT, "build", "geoultra64.crt")
+        crt = SYSTEM128 if self.c128 else os.path.join(ROOT, "build", "geoultra64.crt")
         stale = (name == "geoultra" and os.path.exists(self.snapshot)
                  and max(os.path.getmtime(crt), os.path.getmtime(REU_IMAGE))
                  > os.path.getmtime(self.snapshot))
@@ -265,6 +289,9 @@ class System:
     def make_snapshot(self):
         """Let the system boot, then stop at the top of its MainLoop."""
         v = self.vice
+        if self.c128:
+            import start128
+            start128.start(v)
         for _ in range(60):
             v.resume()
             time.sleep(2)
@@ -346,6 +373,8 @@ class System:
         # clv: V as the snapshots left it differs between systems (cases
         # that compare P after the call saw it)
         code = [0xB8, 0x78, 0xA9, 0x35, 0x85, 0x01, 0xAD, 0x08, 0xDC, 0xA9, 0x30, 0x85, 0x01]
+        if self.c128:                           # (I/O on, the normal state there)
+            code = [0xB8, 0x78, 0xA9, 0x7E, 0x8D, 0x00, 0xFF, 0xAD, 0x08, 0xDC]
         if "events" in case:
             v.mem_set(CLEAN_AT, bytes(CLEAN_CODE))
             v.mem_set(0x4F7F, bytes([0x60]))
@@ -431,6 +460,8 @@ class System:
                 out[item] = v.mem_get(*BACK)
             elif item in ("A", "X", "Y"):
                 out[item] = cpu[item]
+            elif self.c128 and item == ICON_VEC:    # ($3F is graphMode there)
+                out[item] = v.mem_get(0x41, 0x42)
             elif item.startswith(("mem:", "io:")):
                 bank, rng = item.split(":")
                 lo, hi = rng.replace("$", "").split("-")
@@ -502,10 +533,10 @@ class System:
                              % (self.name, PORTS[self.name]))
         finally:
             probe.close()
-        args = [VICE, "-default", "+sound", "-sounddev", "dummy", "-warp", "-binarymonitor",
+        args = [localcfg.X128_HEADLESS if self.c128 else VICE, "-default", "+sound", "-sounddev", "dummy", "-warp", "-binarymonitor",
                 "-binarymonitoraddress", "127.0.0.1:%d" % PORTS[self.name]] + SYSTEMS[self.name]
         self.proc = subprocess.Popen(args, stdout=self.log, stderr=subprocess.STDOUT)
-        self.vice = Vice(port=PORTS[self.name])
+        self.vice = (Vice128 if self.c128 else Vice)(port=PORTS[self.name])
 
     def fresh_disk(self):
         """GEOS 2.0 keeps disk writes: a write case after another one gets
@@ -569,6 +600,11 @@ def load_cases(paths):
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
         cases += mod.CASES
+    if C128:
+        for c in cases:
+            if "not128" in c:
+                print("left out %s: %s" % (c["name"], c["not128"]))
+        cases = [c for c in cases if "not128" not in c]
     # Cases that write to the disk run last: GEOS 2.0's disk copy keeps
     # their changes for the rest of the run (GeoUltra's REU is restored).
     return sorted(cases, key=lambda c: bool(c.get("writes")))
@@ -587,9 +623,12 @@ def main():
                     help="the reference: geos (GEOS 2.0) or wheels (Wheels 64)")
     ap.add_argument("--set", default="d64", choices=sorted(DISK_SETS),
                     help="disk set: d64 (1541) or d81 (1581, tests/conformance81)")
+    ap.add_argument("--c128", action="store_true", help="GeoUltra's side: the C128's kernal in x128")
     ap.add_argument("casefiles", nargs="+")
     args = ap.parse_args()
     use_disk_set(args.set)
+    if args.c128:
+        use_c128()
     os.makedirs(OUT, exist_ok=True)
     prepare_disks()
     cases = load_cases(args.casefiles)

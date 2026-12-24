@@ -89,6 +89,7 @@ GetString:
 ; Default fault routine: the buffer is full at this length (the character
 ; that did not fit is dropped).
 StringFault:
+        GATED
         lda stringLen
         sta stringMaxLen
         dec stringLen
@@ -96,6 +97,7 @@ StringFault:
 
 ; keyVector during input: one key in keyData.
 StringKey:
+        GATED
         jsr PromptOff
         lda stringX
         sta r11L

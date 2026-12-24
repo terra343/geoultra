@@ -250,3 +250,23 @@ class Vice:
         except (ViceError, OSError):
             pass
         self.sock.close()
+
+
+class Vice128(Vice):
+    """x128 with GeoUltra's C128 kernal: "ram" is what a program sees, the
+    zero page and the stack of RAM block 0 and the rest of block 1."""
+
+    def mem_get(self, start, end, bank="ram"):
+        if bank != "ram":
+            return super().mem_get(start, end, bank)
+        low = super().mem_get(start, min(end, 0x1FF), "ram00") if start < 0x200 else b""
+        return low + (super().mem_get(max(start, 0x200), end, "ram01") if end >= 0x200 else b"")
+
+    def mem_set(self, start, data, bank="ram"):
+        if bank != "ram":
+            return super().mem_set(start, data, bank)
+        split = max(0, 0x200 - start)
+        if data[:split]:
+            super().mem_set(start, data[:split], "ram00")
+        if data[split:]:
+            super().mem_set(start + split, data[split:], "ram01")

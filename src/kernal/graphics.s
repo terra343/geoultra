@@ -468,13 +468,12 @@ RectOp: sta kPat
 @done:  rts
 
 ; INLCALL: a drawing routine, from the inline variants (in block 1 on the
-; C128, where they find the caller's return address).
+; C128, where they find the caller's return address): there through a stub.
 .macro  INLCALL name
     .if ::MACHINE = 64
         jsr name
     .else
-        jsr FarToB0
-        .addr name - 1
+        jsr .ident(.concat("In", .string(name)))
     .endif
 .endmacro
         .segment "CODE"
@@ -500,6 +499,19 @@ i_FrameRectangle:
         lda (r5),y              ; r5 = inlinePtr after InlineRect
         INLCALL FrameRectangle
         jmp InlineReturn
+
+.if MACHINE = 128
+.macro  INLSTUB name            ; (its return is the stub's caller's)
+.ident(.concat("In", .string(name))):
+        jsr FarToB0
+        .addr name - 1
+.endmacro
+        INLSTUB Rectangle
+        INLSTUB RecoverRectangle
+        INLSTUB ImprintRectangle
+        INLSTUB FrameRectangle
+        INLSTUB BitmapUp
+.endif
 
 ; Read the six rectangle bytes after the caller's jsr into r2-r4.
 InlineRect:

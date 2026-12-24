@@ -121,7 +121,7 @@ LETTERS = (68 + 3, 36 + 74, 68 + 3 + 3 * 13 + 10, 36 + 74 + 10)
 # GeoUltra's side only).
 def kernal_label(name):
     path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
-                        "build", "kernal64.lbl")
+                        "build", os.environ.get("GEOULTRA_KERNAL", "kernal64") + ".lbl")
     for line in open(path):
         p = line.split()
         if p[2].lstrip(".") == name:

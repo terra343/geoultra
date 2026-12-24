@@ -518,6 +518,12 @@ conformance81: build/geoultra64.crt
 	$(PYTHON) tools/dev/harness/harness.py --set d81 $(if $(CONF_REBUILD),--rebuild) \
 		tests/conformance81/*.py
 
+# The same cases with the C128's kernal in x128 (40 columns), against GEOS
+# 2.0 (docs/design/C128.md, "The kernal's gates").
+conformance-c128k: system128
+	$(PYTHON) tools/dev/harness/harness.py --c128 $(if $(CONF_REBUILD),--rebuild) tests/conformance/*.py
+.PHONY: conformance-c128k
+
 # The oracle for GeoUltra128: what GEOS 128 2.0's kernal does, in x128, 40
 # and 80 columns (docs/design/C128.md, "The oracle"; your own GEOS 128 2.0
 # disk: GEOS_ORACLE128, default $(GEOS_DEV)/GEOS128.D64; CONF_REBUILD=1

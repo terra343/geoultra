@@ -260,6 +260,7 @@ PosDone:
 ; level, except for a constrained menu when the pointer did not leave it
 ; through the side of its parent.
 DefFaultVector:
+        GATED
         lda mouseOn
         and #MOUSEON_BIT | MENUON_BIT
         cmp #MOUSEON_BIT | MENUON_BIT
@@ -285,6 +286,7 @@ DefFaultVector:
 ; on an icon (icons on); other presses and all releases go to
 ; otherPressVec.
 DefMouseVector:
+        GATED
         lda mouseData
         bmi @other
         lda mouseOn

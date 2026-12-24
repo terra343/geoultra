@@ -111,7 +111,11 @@ InitForIO:
         sei
         lda CPU_PORT
         sta ioPort
+.if MACHINE = 64
         lda #ROM_IO             ; Kernal ROM and I/O, BASIC out
+.else                           ; (as GEOS 128: the ROM is reached through
+        lda #RAM_IO             ; stubs at $FF81 up, or the jump table would
+.endif                          ; be under it; mist64/geos, behaviour only)
         sta CPU_PORT
         lda vicIrqMask
         sta ioIrqMask

@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""start128.py - the C128 system in VICE's x128: build/load128.bin as the
-function ROM and build/system128.reu in the REU (make system128). Shows
+"""start128.py - the C128 system in VICE's x128: build/system128.reu in the
+REU and the loader put into RAM (make system128): x128's snapshots leave
+the REU out while a function ROM is attached. Shows
 where it is after a while and saves the 40-column screen.
 
 Usage: start128.py [SECONDS] [OUT.png]
 """
 import contextlib
 import os
+import re
 import subprocess
 import sys
 import time
@@ -16,6 +18,7 @@ sys.path[:0] = [os.path.join(ROOT, "tools"), os.path.dirname(os.path.abspath(__f
 import localcfg                                             # noqa: E402
 import vicemon                                              # noqa: E402
 
+LOADER_HEAD = bytes([0x78, 0xA9, 0x3E, 0x8D, 0x00, 0xFF])     # Program: sei, RAM0_IO to $FF00
 PORT = int(os.environ.get("C128_PORT", "6877"))
 
 
@@ -33,6 +36,27 @@ def near(table, addr):
     return "%s+%d" % (last[-1][1], addr - last[-1][0]) if last else "?"
 
 
+def start(v):
+    """The C128 at BASIC's READY: the loader (load128.s, at $2000 in block 0)
+    put there and started."""
+    for _ in range(100):
+        v.resume()
+        time.sleep(0.1)
+        v.ping()
+        if b"READY."[1:] in bytes(c + 64 if 0 < c < 27 else c
+                                  for c in v.mem_get(0x400, 0x7E7, "ram00")):
+            break
+    else:
+        raise SystemExit("x128: no READY.")
+    rom = open(os.path.join(ROOT, "build", "load128.bin"), "rb").read()
+    row = re.search(r"^PROGRAM +(\w+) +(\w+) +(\w+)",
+                    open(os.path.join(ROOT, "build", "load128.map")).read().split("Segment list")[1], re.M)
+    run, _, size = (int(x, 16) for x in row.groups())
+    at = rom.index(LOADER_HEAD)
+    v.mem_set(run, rom[at:at + size], "ram00")
+    v.regs_set({"PC": run, "SP": 0xFF})
+
+
 @contextlib.contextmanager
 def system128(options=(), port=PORT, warp=True):
     """x128 starting the system; its monitor."""
@@ -42,11 +66,12 @@ def system128(options=(), port=PORT, warp=True):
         [localcfg.X128_HEADLESS, "-default", "+sound", "-sounddev", "dummy"]
         + (["-warp"] if warp else []) +
         ["-binarymonitor", "-binarymonitoraddress", "127.0.0.1:%d" % port, "-40col",
-         "-cartfrom", os.path.join(ROOT, "build", "load128.bin"),
          "-reu", "-reusize", "16384", "-reuimage", os.path.join(ROOT, "build", "system128.reu")]
         + list(options), stdout=open(os.path.join(out, "start.log"), "w"), stderr=subprocess.STDOUT)
     try:
-        yield vicemon.Vice(port=port)
+        v = vicemon.Vice(port=port)
+        start(v)
+        yield v
     finally:
         vice.kill()
         vice.wait()

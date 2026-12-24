@@ -24,7 +24,7 @@
 
 .if MACHINE = 128
 
-        .export IoGate, IoGateInline, OvlGate, FarToB0, FarToB1, CallOut, CallOutAX
+        .export VecGate, IoGate, IoGateInline, OvlGate, FarToB0, FarToB1, CallOut, CallOutAX
         .export InlineLeave, InlineLeaveRts, B0ReadBuff, B0WriteBuff, B0Get1st, B0GetNxt
         .import JumpTable, JumpShadow, OvlCall
 
@@ -60,6 +60,22 @@ IoGate: php
         sta gTo
         pla
         adc #>(JumpShadow - JumpTable - 3)
+        sta gTo+1
+        lda #RAM_B1
+        bne Go                  ; (always)
+
+; VecGate: `jsr VecGate` (macro GATED) at the start of a kernal routine that
+; programs find in a vector (keyVector, mouseVector ...) and call with I/O
+; visible: what follows runs with all RAM.
+VecGate:
+        php
+        sei
+        sta gA
+        pla
+        sta gP
+        pla
+        sta gTo
+        pla
         sta gTo+1
         lda #RAM_B1
 

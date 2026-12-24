@@ -89,7 +89,8 @@ CASES = [
     get("GetFile VLIR auto-exec at r7 (record 0)", "CONFIGURE", 1, 0x4000,
         ["r7", "mem:$4000-$48FF"]),
     get("GetFile not found", "NOPE", 0, 0, []),
-    dict(name="StartAppl warm state", routine="StartAppl", noreturn=True,
+    dict(name="StartAppl warm state", not128="the gate's frame is on the stack: SP 3 lower",
+         routine="StartAppl", noreturn=True,
          r={"r7": APP, "r0L": 0x80, "r2": NAME, "r3": NAME + 0x20, "r10L": 0x5A},
          mem={APP: APP_CODE, NAME: text("DataDisk") + [0] * 23, NAME + 0x20: text("DataFile")
               + [0] * 23, RES: [0xEE] * 0x80},
@@ -147,7 +148,8 @@ CASES += [
 # (banner, READY., the command, its output, READY.) compared, the cursor
 # line after them not (it blinks).
 CASES += [
-    dict(name="ToBASIC runs PRINT 7*6", routine="ToBASIC", noreturn=3,
+    dict(name="ToBASIC runs PRINT 7*6", not128="not ported yet",
+         routine="ToBASIC", noreturn=3,
          r={"r0": NAME, "r5": 0, "r7": 0x0803}, mem={NAME: text("PRINT 7*6"), 0x0800: [0, 0, 0]},
          compare=["mem:$0400-$0567"]),
 ]

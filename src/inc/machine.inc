@@ -68,4 +68,12 @@ MACHINE         = 64
         .warning .concat("port: ", what)
     .endif
 .endmacro
+; GATED: at the start of a kernal routine in a vector that programs may
+; call themselves (gate128.s VecGate).
+.macro  GATED
+    .if ::MACHINE = 128
+        .import VecGate
+        jsr VecGate
+    .endif
+.endmacro
 .endif

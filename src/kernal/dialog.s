@@ -364,7 +364,9 @@ DbCommand:                      ; (GfPress: a double click, A = OPEN)
 ; geoWrite's) its OPEN (the user's hand test of 2026-12-18: RETURN did
 ; nothing there). keyVector of a dialog with OK or a file list
 ; (filebox.s, OvGetFiles).
-DbKey:  jsr GfKeys               ; a file list's keys first (module 162:
+DbKey:
+        GATED
+        jsr GfKeys               ; a file list's keys first (module 162:
         bcs @end                ; C set when taken; RETURN on a folder row)
         lda keyData
         cmp #CR
@@ -451,6 +453,7 @@ DbGetString:
         sta r1L
         jmp GetString
 DbStringDone:
+        GATED
         lda #DBGETSTRING
         sta sysDBData
         jmp RstrFrmDialogue
@@ -728,6 +731,7 @@ arrowPic:
 ; RstrFrmDialogue leave through the dialog's stack, which an overlay's
 ; frame must not be on).
 GfPress:
+        GATED
         jsr GfPressOv
         beq @end                ; (nothing)
         bmi @drive
@@ -793,6 +797,7 @@ DbSysOpv:
         sta otherPressVec+1
         rts
 DbOtherPress:
+        GATED
         lda mouseData
         bmi @end
         lda #DBSYSOPV
