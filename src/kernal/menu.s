@@ -13,6 +13,9 @@
 
         .include "geos.inc"
 .if MACHINE = 128
+        .import scrRight
+.endif
+.if MACHINE = 128
         .import CallOut
 .endif
         .include "hw.inc"
@@ -468,9 +471,9 @@ LoadMenu:
         sta mouseLeft+1
         lda #SC_PIX_HEIGHT - 1
         sta mouseBottom
-        lda #<(SC_PIX_WIDTH - 1)
+        lda SCR_RIGHT
         sta mouseRight
-        lda #>(SC_PIX_WIDTH - 1)
+        lda SCR_RIGHT_HI
         sta mouseRight+1
 @end:   rts
 

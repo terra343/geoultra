@@ -4,6 +4,9 @@
 ; overwrite it later), so cold-start-only code costs no kernal space.
 
         .include "geos.inc"
+.if MACHINE = 128
+        .import scrRight
+.endif
         .include "hw.inc"
 
         .import InterruptMain, DefMouseVector, DefFaultVector
@@ -63,7 +66,6 @@ ColdStart:                      ; $4E80: the boot ROM jumps here
         inx
         bne @vars
 
-        PORT128 "cold start: the screen of the display key (graphMode, VDC); VIC-II in RAM block 1 (mmuRam)"
         lda cia2DdrA            ; VIC-II bank 2 ($8000-$BFFF)
         ora #$03
         sta cia2DdrA
@@ -112,15 +114,22 @@ ColdStart:                      ; $4E80: the boot ROM jumps here
         lda #$01
         sta vicSprEnable
 
+.if MACHINE = 128
+        lda #RAM_ALL            ; the display key's screen (after the VIC-II's
+        sta CPU_PORT            ; registers: it blanks the VIC-II in 80 columns)
+        jsr StartScreen
+        lda #RAM_IO
+        sta CPU_PORT
+.endif
         lda #0                  ; mouse limits: the whole screen
         sta mouseTop
         sta mouseLeft
         sta mouseLeft+1
         lda #SC_PIX_HEIGHT - 1
         sta mouseBottom
-        lda #<(SC_PIX_WIDTH - 1)
+        lda SCR_RIGHT
         sta mouseRight
-        lda #>(SC_PIX_WIDTH - 1)
+        lda SCR_RIGHT_HI
         sta mouseRight+1
         jsr InitMouse
         lda #MOUSEON_BIT
@@ -164,9 +173,9 @@ ColdStart:                      ; $4E80: the boot ROM jumps here
         sta r3H
         lda #SC_PIX_HEIGHT - 1
         sta r2H
-        lda #<(SC_PIX_WIDTH - 1)
+        lda SCR_RIGHT
         sta r4L
-        lda #>(SC_PIX_WIDTH - 1)
+        lda SCR_RIGHT_HI
         sta r4H
         jsr Rectangle
         lda #RAM_IO
@@ -199,9 +208,9 @@ ColdStart:                      ; $4E80: the boot ROM jumps here
         sta currentMode
         lda #SC_PIX_HEIGHT - 1
         sta windowBottom
-        lda #<(SC_PIX_WIDTH - 1)
+        lda SCR_RIGHT
         sta rightMargin
-        lda #>(SC_PIX_WIDTH - 1)
+        lda SCR_RIGHT_HI
         sta rightMargin+1
         jsr UseSystemFont
         jsr DiskInit            ; drives from the REU mount table
@@ -283,3 +292,11 @@ LendClear:
 FE_MAGIC        = $C000         ; (engine.inc)
 lendZero:       .res 16, 0
         .assert LEND_LEN = 16, lderror, "init.s: lendZero is not lend.s's table length"
+
+.if MACHINE = 128
+        .segment "INIT"
+        .import FarToB0, B0_StartScreen
+StartScreen:
+        jsr FarToB0
+        .addr B0_StartScreen - 1
+.endif

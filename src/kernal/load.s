@@ -14,6 +14,9 @@
 
         .include "geos.inc"
 .if MACHINE = 128
+        .import scrRight
+.endif
+.if MACHINE = 128
         .import CallOut
 .endif
         .include "texts.inc"
@@ -675,9 +678,9 @@ Background:
         sta r3H
         lda #SC_PIX_HEIGHT - 1
         sta r2H
-        lda #<(SC_PIX_WIDTH - 1)
+        lda SCR_RIGHT
         sta r4L
-        lda #>(SC_PIX_WIDTH - 1)
+        lda SCR_RIGHT_HI
         sta r4H
         jmp Rectangle
 
@@ -772,7 +775,7 @@ OvCRC:  lda #$FF
 ; hardware and GEOS variables to the warm-start state (VIC,
 ; CIAs, keyboard, vectors, environment; mouse off until the application
 ; starts it). Destroys A, X, Y, r0-r2.
-        PORT128 "InitMachine: the screen of graphMode, 2 MHz in 80 columns"
+        PORT128 "InitMachine: 2 MHz in 80 columns"
 OvInitMachine:
         lda #RAM_IO
         sta CPU_PORT
@@ -789,6 +792,12 @@ OvInitMachine:
         ora #$01
         sta cia2PortA
         lda #$3B                ; bitmap mode, raster IRQ in the lower border
+.if MACHINE = 128
+        bit graphMode           ; (80 columns: the VIC-II's picture stays off)
+        bpl :+
+        lda #$2B
+:
+.endif
         sta vicCtrl1
         lda #$08
         sta vicCtrl2

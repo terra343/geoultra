@@ -40,6 +40,7 @@ MACHINE         = 64
 .define SEG_DLG         "IOCODE"
 .define SEG_EXT         "KEXT"
 .define SEG_BF          "BFCODE"
+.define SEG_CLIP        "KCODE"
 .else
 .define SEG_B0_IO       "B0CODE"
 .define SEG_B0_HI       "B0CODE"
@@ -50,6 +51,17 @@ MACHINE         = 64
 .define SEG_DLG         "CODE"
 .define SEG_EXT         "CODE"
 .define SEG_BF          "CODE"
+.define SEG_CLIP        "CODE"
+.endif
+
+; SCR_RIGHT, SCR_RIGHT_HI: the screen's last pixel, for lda, cmp ...: the
+; C128's kernal has it in scrRight (screen80.s), 319 or 639.
+.if MACHINE = 64
+.define SCR_RIGHT       #<319
+.define SCR_RIGHT_HI    #>319
+.else
+.define SCR_RIGHT       scrRight
+.define SCR_RIGHT_HI    scrRight+1
 .endif
 
 ; CALLOUT vector: jmp (vector) to a routine of the program, or of the

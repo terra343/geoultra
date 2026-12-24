@@ -21,7 +21,7 @@ DOUBLE_B        = $80
 PACK_UNIQUE     = 128           ; COUNT from here on: a run of single bytes
 PACK_BIG        = 220           ; and from here: a repeated group
 
-        .segment "VDCDATA"
+        .segment "VDCLODATA"
 
 bmOther:        .res 1          ; $FF: BitOtherClip (data from r13)
 bmCount:        .res 1          ; bytes left in the current packet
@@ -40,13 +40,13 @@ bmLeft:         .res 1          ; the window: bytes left and right of it
 bmAfter:        .res 1
 bmAbove:        .res 2          ; lines above it
 
-        .segment "VDCRODATA"
+        .segment "VDCLORODATA"
 
 ; a nibble with each pixel twice
 twice:  .byte $00, $03, $0C, $0F, $30, $33, $3C, $3F
         .byte $C0, $C3, $CC, $CF, $F0, $F3, $FC, $FF
 
-        .segment "VDCCODE"
+        .segment "VDCLOCODE"
 
 ; VdcBitmapUp: r0 = compacted bitmap, r1L = x in cards, r1H = y, r2L = width
 ; in cards, r2H = height; DOUBLE_B in r1L doubles x, in r2L the width: each

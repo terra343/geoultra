@@ -22,7 +22,7 @@ MONO_COLORS     = $E0           ; the ground light grey, the pixels black
 OFF_COLORS      = $00           ; black on black
 MONO_CARD       = $0E           ; the same as a colour card
 
-        .segment "VDCDATA"
+        .segment "VDCLODATA"
 
 vdcBusy:        .res 1          ; not 0: the VDC is in use (vdc.inc)
 vdc64K:         .res 1          ; $80: 64 KB of VDC RAM, 0: 16 KB
@@ -31,7 +31,7 @@ hscroll:        .res 1          ; VDCR_HSCROLL without colour
 cardColor:      .res 1
 cardLast:       .res 1
 
-        .segment "VDCCODE"
+        .segment "VDCLOCODE"
 
 ; VdcEnter: start of a drawing routine: the VDC taken, the pointer and the
 ; sprites off the screen. Destroys A, X.
@@ -379,7 +379,7 @@ CardRow:
         bne @shift
 @end:   rts
 
-        .segment "VDCRODATA"
+        .segment "VDCLORODATA"
 
 ; By colour mode
 cardShifts:     .byte 0, 3, 3, 2, 1             ; line to card

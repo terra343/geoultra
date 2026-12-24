@@ -15,6 +15,9 @@
 
         .include "geos.inc"
 .if MACHINE = 128
+        .import scrRight
+.endif
+.if MACHINE = 128
         .import CallOut
 .endif
         .include "texts.inc"
@@ -1116,9 +1119,9 @@ OvInitGEOEnv:
         sta IconDescVec+1
         lda #SC_PIX_HEIGHT - 1
         sta windowBottom
-        lda #<(SC_PIX_WIDTH - 1)
+        lda SCR_RIGHT
         sta rightMargin
-        lda #>(SC_PIX_WIDTH - 1)
+        lda SCR_RIGHT_HI
         sta rightMargin+1
         ldx #37                 ; globals: all zero, then the defaults
         lda #0
@@ -1145,9 +1148,9 @@ OvInitGEOEnv:
         sta iconSelFlag
         lda #SC_PIX_HEIGHT - 1
         sta mouseBottom
-        lda #<(SC_PIX_WIDTH - 1)
+        lda SCR_RIGHT
         sta mouseRight
-        lda #>(SC_PIX_WIDTH - 1)
+        lda SCR_RIGHT_HI
         sta mouseRight+1
         plp
         rts

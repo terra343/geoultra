@@ -18,15 +18,15 @@
         .export DrawPoint, TestPoint, DrawLine
         .import OvlCall, SysRAMOp
         .export JtRamOp
-.else                           ; (in RAM block 0; the others and the inline
-        .export B0_GetScanLine = GetScanLine, B0_SetPattern = SetPattern, B0_HorizontalLine = HorizontalLine
-        .export B0_VerticalLine = VerticalLine, B0_Rectangle = Rectangle, B0_FrameRectangle = FrameRectangle
-        .export B0_InvertLine = InvertLine, B0_RecoverLine = RecoverLine, B0_InvertRectangle = InvertRectangle
-        .export B0_RecoverRectangle = RecoverRectangle, B0_ImprintRectangle = ImprintRectangle, B0_BitmapUp = BitmapUp
-        .export B0_BitmapClip = BitmapClip, B0_BitOtherClip = BitOtherClip, B0_DrawPoint = DrawPoint
-        .export B0_TestPoint = TestPoint, B0_DrawLine = DrawLine
+.else                           ; (in RAM block 0, entered by draw80.s; the inline
+        .export B0_SetPattern = SetPattern, CallInput, CallSync
+        .export G_GetScanLine = GetScanLine, G_HorizontalLine = HorizontalLine, G_VerticalLine = VerticalLine, G_Rectangle = Rectangle
+        .export G_FrameRectangle = FrameRectangle, G_InvertLine = InvertLine, G_RecoverLine = RecoverLine, G_InvertRectangle = InvertRectangle
+        .export G_RecoverRectangle = RecoverRectangle, G_ImprintRectangle = ImprintRectangle, G_BitmapUp = BitmapUp, G_BitmapClip = BitmapClip
+        .export G_BitOtherClip = BitOtherClip, G_DrawPoint = DrawPoint, G_TestPoint = TestPoint, G_DrawLine = DrawLine
         .export rowLo, rowHi    ; variants below reach them by gate128.s's stubs)
         .import InlineLeaveRts
+        .import B0_Rectangle, B0_RecoverRectangle, B0_ImprintRectangle, B0_FrameRectangle, B0_BitmapUp
 .endif
         .export i_Rectangle, i_FrameRectangle, i_RecoverRectangle
         .export i_ImprintRectangle, i_BitmapUp, InlineArgs, InlineReturn
@@ -504,7 +504,7 @@ i_FrameRectangle:
 .macro  INLSTUB name            ; (its return is the stub's caller's)
 .ident(.concat("In", .string(name))):
         jsr FarToB0
-        .addr name - 1
+        .addr .ident(.concat("B0_", .string(name))) - 1
 .endmacro
         INLSTUB Rectangle
         INLSTUB RecoverRectangle

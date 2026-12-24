@@ -482,7 +482,8 @@ port128: $(GEN)/pointers.inc $(GEN)/texts.inc $(GEN)/sysfont_de.bin
 # REU image with the system in it, build/load128.bin the function ROM that
 # starts it from there (x128 has not the Ultimate's cartridge).
 K128     = build/k128
-K128OBJS = $(patsubst %.s,$(K128)/%.o,$(notdir $(PORT128SRCS))) $(K128)/jumptab.o $(KOBJ)/sysfont.o $(KOBJ)/sysicons.o
+K128OBJS = $(patsubst %.s,$(K128)/%.o,$(notdir $(PORT128SRCS))) $(K128)/jumptab.o $(KOBJ)/sysfont.o $(KOBJ)/sysicons.o \
+           $(patsubst %,build/vdc/%.o,bitmap draw sprites vdc)
 $(K128)/jumptab.s: src/kernal/jumptab.txt src/kernal/jumptab128.txt tools/dev/genjumptab.py $(KSRCS) $(INPSRCS)
 	@mkdir -p $(K128)
 	$(PYTHON) tools/dev/genjumptab.py --c128 src/kernal/jumptab.txt,src/kernal/jumptab128.txt $@ $(KSRCS) $(INPSRCS)
@@ -495,7 +496,7 @@ $(filter-out $(K128)/jumptab.o,$(filter $(K128)/%,$(K128OBJS))): $(K128)/%.o: %.
 $(K128)/kernal128.cfg: src/kernal/kernal64.cfg src/kernal/kernal128.cfg tools/dev/mkcfg128.py
 	@mkdir -p $(K128)
 	$(PYTHON) tools/dev/mkcfg128.py src/kernal/kernal64.cfg src/kernal/kernal128.cfg $@
-K128BINS = $(patsubst %,build/%128.bin,reudrv init kbf overlays) $(patsubst %,build/kernal128%.bin,lo hi ff b0)
+K128BINS = $(patsubst %,build/%128.bin,reudrv init kbf overlays) $(patsubst %,build/kernal128%.bin,lo hi ff b0 b0l)
 $(K128BINS) &: $(K128OBJS) $(K128)/kernal128.cfg tools/dev/chkblock0.py
 	$(PYTHON) tools/dev/chkblock0.py $(PORT128SRCS)
 	$(LD65) -C $(K128)/kernal128.cfg -m build/kernal128.map -Ln build/kernal128.lbl $(K128OBJS)
@@ -504,7 +505,7 @@ build/overlays128s.bin: build/overlays128.bin
 $(K128)/image128.bin $(K128)/image128.inc &: $(K128BINS) build/overlays128s.bin build/sysdrive.dnp $(GEN)/texts_en.bin $(GEN)/texts_de.bin tools/dev/mkimage.py
 	$(PYTHON) tools/dev/mkimage.py $(K128)/image128.bin $(K128)/image128.inc build/overlays128s.bin@REU \
 		build/kbf128.bin@BF40 build/kernal128lo.bin@C000 build/kernal128hi.bin@E000 \
-		build/reudrv128.bin@9000 build/init128.bin@4E80 build/kernal128ff.bin@FF05 build/kernal128b0.bin@E000 \
+		build/reudrv128.bin@9000 build/init128.bin@4E80 build/kernal128ff.bin@FF05 build/kernal128b0l.bin@C100 build/kernal128b0.bin@E000 \
 		build/sysdrive.dnp@BANK4 $(GEN)/texts_en.bin@BANK9 $(GEN)/texts_de.bin@BANKA
 $(K128)/load128.o: src/boot/load128.s $(K128)/image128.inc $(INCS)
 	$(CA65) -g -I src/inc -I $(K128) $(FOR128) -o $@ $<

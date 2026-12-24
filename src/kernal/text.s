@@ -7,7 +7,8 @@
 
         .include "geos.inc"
 .if MACHINE = 128
-        .import CallOut
+        .import CallOut, FarToB0, B0_DrawCell80, B0_DrawRow80
+        .export glyphWidth, cellWidth, rowNo, clipLo, clipEnd
 .endif
 
         .export LoadCharSet, UseSystemFont, GetCharWidth, GetRealSize
@@ -237,11 +238,22 @@ DrawChar:
         iny
         lda (curIndexTable),y
         sta r9H
+.if MACHINE = 128
+        bit graphMode
+        bmi DrawCell
+.endif
         jsr FastSetup           ; (a plain glyph inside the margins: by bytes)
 
 ; Draw the cell (glyphWidth bits of the glyph at r9, cellWidth columns)
 ; row by row in currentMode.
 DrawCell:
+.if MACHINE = 128
+        bit graphMode
+        bpl :+
+        jsr FarToB0
+        .addr B0_DrawCell80 - 1
+:
+.endif
         lda r1H                 ; top above the screen: nothing is drawn (as
         cmp baselineOffset      ; GEOS 2.0, measured: not even the rows
         bcs @top                ; below line 0; tests/conformance/text.py)
@@ -708,8 +720,15 @@ WideRows:
 ; One pixel row of the character: font row at r4, glyph at bit r9.
 SC_BYTE_LEN     = 8000          ; a bitmap's bytes (its end: base | $1F40)
         .assert <SCREEN_BASE = 0 && <BACK_SCR_BASE = 0 && (>SCREEN_BASE & $1F) = 0 && (>BACK_SCR_BASE & $1F) = 0, error, "DrawRow: bitmaps on 8 KB boundaries"
-        PORT128 "text: glyph rows into the VDC bitmap in 80 columns; the wider system font"
+        PORT128 "text: the wider system font in 80 columns"
 DrawRow:
+.if MACHINE = 128
+        bit graphMode
+        bpl :+
+        jsr FarToB0
+        .addr B0_DrawRow80 - 1
+:
+.endif
         ldx r10H
         jsr GetScanLine
         lda r5H                 ; r12 = the end of r5's bitmap ($A000 or
@@ -877,7 +896,7 @@ DrawRow:
 ; Signed 16-bit (r11 may be a little negative). Destroys A, X, Y.
 ; Own code from HG2G's description of SmallPutChar and GEOS 2.0's
 ; behaviour measured in the conformance harness (tests/conformance/text.py).
-        .segment "KCODE"
+        .segment SEG_CLIP
 ClipCols:
         lda leftMargin          ; leftMargin - x
         sec

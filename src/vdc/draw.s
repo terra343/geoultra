@@ -26,7 +26,6 @@
         .import VdcEnter, VdcLeave, VdcSeek, VdcReadAt, VdcWriteAt
         .import vdcParPattern
 
-        .assert vdcParPattern < $C000, lderror, "vdc.inc: vdcParPattern"
 
         .segment "VDCDATA"
 

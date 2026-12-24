@@ -53,7 +53,7 @@ vicSprDoubleX   = $D01D
         sta mmuConfig
 .endmacro
 
-        .segment "VDCDATA"
+        .segment "VDCLODATA"
 
 sprShown:       .res 1          ; bit n: object n is on the screen
 sprNew:         .res 1          ; not 0: a picture has changed
@@ -86,7 +86,7 @@ picLine:        .res 3
 picShifted:     .res SPR_BYTES
 ptrPicture:     .res 2 * 2 * PTR_LINES
 
-        .segment "VDCRODATA"
+        .segment "VDCLORODATA"
 
 ; Mask (0: cleared, white) and picture (1: set) of the arrow, two bytes a
 ; line: GeoUltra's own drawing, its point top left, with a white edge.
@@ -104,7 +104,7 @@ bufHi:  .byte >mouseSave
         .endrepeat
 objBit: .byte $01, $02, $04, $08, $10, $20, $40, $80
 
-        .segment "VDCCODE"
+        .segment "VDCLOCODE"
 
 ; VdcSpriteInit (VdcInit): nothing on the screen, the arrow as the pointer.
 ; Destroys A, X, Y, r0.

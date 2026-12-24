@@ -4,7 +4,7 @@ REU and the loader put into RAM (make system128): x128's snapshots leave
 the REU out while a function ROM is attached. Shows
 where it is after a while and saves the 40-column screen.
 
-Usage: start128.py [SECONDS] [OUT.png]
+Usage: start128.py [--80] [SECONDS] [OUT.png]
 """
 import contextlib
 import os
@@ -36,7 +36,7 @@ def near(table, addr):
     return "%s+%d" % (last[-1][1], addr - last[-1][0]) if last else "?"
 
 
-def start(v):
+def start(v, columns=40):
     """The C128 at BASIC's READY: the loader (load128.s, at $2000 in block 0)
     put there and started."""
     for _ in range(100):
@@ -54,11 +54,12 @@ def start(v):
     run, _, size = (int(x, 16) for x in row.groups())
     at = rom.index(LOADER_HEAD)
     v.mem_set(run, rom[at:at + size], "ram00")
+    v.resource_set("C128ColumnKey", 1 if columns == 40 else 0)    # the 40/80 DISPLAY key
     vicemon.Vice.regs_set(v, {"PC": run, "SP": 0xFF})   # (not Vice128's: from block 0)
 
 
 @contextlib.contextmanager
-def system128(options=(), port=PORT, warp=True):
+def system128(options=(), port=PORT, warp=True, columns=40):
     """x128 starting the system; its monitor."""
     out = os.path.join(ROOT, "build", "harness", "c128")
     os.makedirs(out, exist_ok=True)
@@ -70,7 +71,7 @@ def system128(options=(), port=PORT, warp=True):
         + list(options), stdout=open(os.path.join(out, "start.log"), "w"), stderr=subprocess.STDOUT)
     try:
         v = vicemon.Vice(port=port)
-        start(v)
+        start(v, columns)
         yield v
     finally:
         vice.kill()
@@ -78,10 +79,11 @@ def system128(options=(), port=PORT, warp=True):
 
 
 def main(argv):
+    argv80, argv = argv, [a for a in argv if a != "--80"]
     seconds = float(argv[1]) if len(argv) > 1 else 5
     shot = argv[2] if len(argv) > 2 else os.path.join(ROOT, "build", "harness", "c128", "start.png")
     table = labels()
-    with system128() as v:
+    with system128(columns=80 if "--80" in argv80 else 40) as v:
         v.resume()
         time.sleep(seconds)
         r = v.regs_get()
@@ -97,7 +99,11 @@ def main(argv):
             if a >= 0x9000 or 0x4E80 <= a < 0x6000:
                 print("  %02X: %04X %s" % (i, a + 1, near(table, a + 1)))
         with contextlib.suppress(Exception):
-            v.display(shot)
+            if "--80" in argv80:
+                import screen128
+                screen128.save_png(v.screen_pixels(vdc=True), shot, True)
+            else:
+                v.display(shot)
             print("screen:", shot)
 
 

@@ -209,8 +209,21 @@ MainLoop:
         jsr RunProcesses
         jsr WakeSleepers
         jsr TimeUpdate
+.if MACHINE = 128
+        jsr Sprites80           ; (the soft pointer)
+.endif
         jsr TaskCheck           ; (the task popup; then RtcCheck, WbCheck)
         jmp MainLoop
+
+.if MACHINE = 128
+        .import FarToB0, B0_Sprites80
+Sprites80:
+        bit graphMode
+        bpl :+
+        jsr FarToB0
+        .addr B0_Sprites80 - 1
+:       rts
+.endif
 
 CallApp:
         CALLOUT appMain

@@ -1,8 +1,8 @@
 ; load128.s - the C128 system's loader (docs/design/C128.md, "The kernal's
 ; gates"): the program of the cartridge's start-up (boot128.s), run from RAM
 ; block 0. The system image is in the REU from $020000 (mkimage.py): here
-; each part is fetched to its address in RAM block 1, the last one (the
-; kernal's part for block 0) to block 0, then the kernal starts.
+; each part is fetched to its address in RAM block 1, the last two (the
+; kernal's parts for block 0) to block 0, then the kernal starts.
 ;
 ; For x128 so far: VICE gets an REU with the image in it (tests/c128/).
 ; Copying the image from the cartridge's ROM banks to the REU comes with
@@ -20,9 +20,9 @@ RAM_B0          = %00000000     ; common RAM; in block 0
 IMG_ROW         = 7             ; a row of the table: REU, address, length
 COLD_START      = $4E80         ; init.s
 TRAMPOLINE      = $0100         ; (the stack page: the same in both blocks)
-FF_ROW          = (IMG_COUNT - 2) * IMG_ROW     ; the page of the interrupt
+FF_ROW          = (IMG_COUNT - 3) * IMG_ROW     ; the page of the interrupt
                                 ; entry: for block 1 and for block 0
-B0_ROW          = (IMG_COUNT - 1) * IMG_ROW
+B0_ROW          = (IMG_COUNT - 2) * IMG_ROW     ; block 0's own two
 
         .segment "PROGRAM"
 
@@ -46,6 +46,8 @@ Program:
 @block0:
         lda #RAM_B0
         sta mmuRam
+        jsr Fetch
+        ldx #B0_ROW + IMG_ROW
         jsr Fetch
         ldx #FF_ROW
         jsr Fetch

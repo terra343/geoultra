@@ -316,6 +316,8 @@ CallOutAX:
 name:   jsr FarToB0
         .addr .ident(.concat("B0_", .string(name))) - 1
 .endmacro
+        .segment "IOCODE"       ; the file routines': under I/O, for callers
+                                ; with all RAM only (the gate, the kernal)
         INB0 OpenRecordFile
         INB0 CloseRecordFile
         INB0 UpdateRecordFile
@@ -344,6 +346,20 @@ name:   jsr FarToB0
         INB0 RenameFile
         INB0 FreeChain
         INB0 CopyDate
+        INB0 TempHideMouse      ; (screen80.s)
+        INB0 HideOnlyMouse
+        INB0 SetMsePic
+        INB0 SetNewMode
+        INB0 NormalizeX
+        INB0 ColorCard
+        INB0 ColorRectangle
+        INB0 DoBOp
+        INB0 MoveBData
+        INB0 SwapBData
+        INB0 VerifyBData
+        INB0 AccessCache
+        .segment "CODE"
+        INB0 SetColorMode
         INB0 GetText
         INB0 SetPattern
         INB0 HorizontalLine
