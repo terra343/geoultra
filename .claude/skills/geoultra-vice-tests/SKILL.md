@@ -130,3 +130,14 @@ description: GeoUltra's known test-harness pitfalls - VICE and U64 tests in test
   its own tree. A fresh worktree also lacks `geos.vsf` (keys, keysde:
   `make conformance` first) and `private/` (d44, y2k are skipped).
 - Source: 2026-12-24.
+
+## A press written into pressFlag is lost
+- Symptom: once in some fifty runs a click does nothing (a list stays
+  open), the steps after it fail, and keys typed on then crash the program.
+- Cause: the monitor stops VICE anywhere, also inside the kernal's
+  `sei` / lda pressFlag / and / sta; what the test writes there is
+  overwritten by the sta. Hardware cannot do this: interrupts are off.
+- Rule: `Vice.quiet()` (on until the I flag is clear) before writing
+  pressFlag or the key queue; `mem_set` does it itself for mouseData
+  ($8505), so write that before pressFlag.
+- Source: tests/lang/settings.py, Time page, 2026-12-24.

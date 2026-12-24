@@ -221,6 +221,7 @@ class Gush:
             k[parts[2].lstrip(".")] = int(parts[1], 16)
         v = self.v
         for c in ([ord(ch) for ch in text] if isinstance(text, str) else text):
+            v.quiet()
             head = v.mem_get(k["qHead"], k["qHead"])[0]
             v.mem_set(k["keyQueue"] + head, bytes([c]))
             v.mem_set(k["qHead"], bytes([(head + 1) & 15]))

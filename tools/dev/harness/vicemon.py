@@ -143,7 +143,19 @@ class Vice:
         length = struct.unpack_from("<H", data)[0]
         return data[2:2 + length]
 
+    def quiet(self):
+        """Run on until interrupts are allowed (at most 10,000 instructions):
+        the kernal changes pressFlag with them off (GetNextChar, ClearMouse:
+        lda, and, sta), and a press that a test wrote between the lda and
+        the sta was lost (2026-12-24)."""
+        for _ in range(400):
+            if not self.regs_get()["FL"] & 4:
+                return
+            self.advance(25)
+
     def mem_set(self, start, data, bank="ram"):
+        if start == 0x8505:                     # mouseData: a test's click, the
+            self.quiet()                        # flag in pressFlag right after it
         body = struct.pack("<BHHBH", 0, start, start + len(data) - 1, 0,
                            self.banks[bank]) + bytes(data)
         self.request(CMD_MEM_SET, body)
