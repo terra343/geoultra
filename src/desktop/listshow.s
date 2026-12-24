@@ -44,9 +44,6 @@ Ov_ListShow:
         rts
 
 Show:
-.if COLS80
-        jmp ListDraw            ; (Move and Changed write into the 40-column
-.endif                          ; bitmap; 80 columns: the whole list, so far)
         jsr Seen
         bcs AllList
         lda top                 ; d = the rows to go on (or back)
@@ -339,6 +336,93 @@ Move:   lda d
         dex
         bne @end
         sta lastY
+.if COLS80
+        ; 80 columns: a line is 80 bytes of the background screen, 0 to 99
+        ; from BACK_SCR_BASE, 100 to 199 from BACK_LOWER. All of it to the
+        ; REU (bank 0, as Keep), each line back from sh on, then the rows
+        ; from the background to the VDC.
+        ldx #0
+        ldy #<BACK_SCR_BASE
+        lda #>BACK_SCR_BASE
+        jsr HalfOut
+        ldx #>HALF_BYTES
+        ldy #<BACK_LOWER
+        lda #>BACK_LOWER
+        jsr HalfOut
+        lda listL               ; the rows' bytes: two pixels a unit
+        lsr a
+        lsr a
+        sta lineX
+        lda stripL+1
+        lsr a
+        lda stripL
+        ror a
+        lsr a
+        sec
+        sbc lineX
+        sta len
+        lda firstY
+        sta lineY
+@y:     bit d+1                 ; from line y + sh, or y - sh
+        bmi @up
+        clc
+        adc sh
+        bcs @skip
+        cmp lastY
+        beq @fetch
+        bcs @skip
+        bcc @fetch              ; (always)
+@up:    sec
+        sbc sh
+        bcc @skip
+        cmp firstY
+        bcc @skip
+@fetch: jsr LineAt
+        sta r1L
+        stx r1H
+        lda lineY
+        jsr LineAt
+        ldy lineY                 ; its place in memory
+        cpy #100
+        bcc @upper
+        clc
+        adc #<(BACK_LOWER - HALF_BYTES)
+        sta r0L
+        txa
+        adc #>(BACK_LOWER - HALF_BYTES)
+        bcc @both               ; (always)
+@upper: sta r0L
+        txa
+        adc #>BACK_SCR_BASE     ; (C clear)
+@both:  sta r0H
+        lda len
+        sta r2L
+        lda #0
+        sta r2H
+        sta r3L
+        jsr FetchRAM
+@skip:  inc lineY
+        lda lineY
+        cmp lastY
+        bcc @y
+        beq @y
+        lda firstY
+        sta r2L
+        lda lastY
+        sta r2H
+        lda listL
+        sta r3L
+        lda #0
+        sta r3H
+        ldx stripL+1
+        ldy stripL
+        bne :+
+        dex
+:       dey
+        sty r4L
+        stx r4H
+        jsr RecoverRectangle
+.else
         lda sh                  ; s = sh, or -sh (back)
         ldx #0
         bit d+1
@@ -497,6 +581,7 @@ Move:   lda d
         inc card
         cmp last
         bcc @card
+.endif
         lda top
         sta shownTop
         lda top+1
@@ -557,6 +642,49 @@ Looks:  bit d+1
         bpl @cur
         rts
 
+.if COLS80
+; HalfOut (Move): a half of the background screen, at Y/A, to the REU's
+; bank 0, page X. LineAt: A/X = line A's first byte of the rows, from the
+; screen's start. Destroys Y (as StashRAM does).
+HALF_BYTES      = 8000
+BACK_LOWER      = $A040         ; (vdc.inc)
+HalfOut:
+        sta r0H
+        sty r0L
+        stx r1H
+        lda #0
+        sta r3L
+        cpx #0
+        beq :+
+        lda #<HALF_BYTES
+:       sta r1L
+        lda #<HALF_BYTES
+        sta r2L
+        lda #>HALF_BYTES
+        sta r2H
+        jmp StashRAM
+LineAt: sta at                  ; * 5
+        ldx #0
+        stx at+1
+        asl a
+        rol at+1
+        asl a
+        rol at+1
+        adc at                  ; (C clear)
+        bcc :+
+        inc at+1
+:       ldx #4                  ; * 16
+@m:     asl a
+        rol at+1
+        dex
+        bne @m
+        adc lineX                  ; (C clear)
+        ldx at+1
+        bcc :+
+        inx
+        clc
+:       rts
+.else
 ; Keep (Move): the foreground's card rows from listTop's to bottom's to
 ; the application's REU, bank 0 (MoveData's scratch area), each at its
 ; offset in the bitmap.
@@ -635,6 +763,7 @@ Source: clc
         sta r2H
         sta r3L
         rts
+.endif
 
 ; Ov_PaneFlip (panes.s PaneSwitch, two panes): the other pane made the
 ; active one, its folder the file engine's: the selection of the one
@@ -740,6 +869,10 @@ base:   .word 0                 ; from a byte to its source: most lines
 other:  .word 0                 ; and lines l0 to l1 - 1
 l0:     .byte 0
 l1:     .byte 0
+.if COLS80
+lineX:  .byte 0                 ; Move: the rows' first byte in a line
+lineY:  .byte 0                 ; the line
+.endif
 firstY: .byte 0                 ; the rows' first and last line
 lastY:  .byte 0
 card:   .byte 0                 ; the card row, the last one

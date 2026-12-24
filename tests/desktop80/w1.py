@@ -66,14 +66,18 @@ class Desk:
         self.mouse(x, y)
         self.mouse(x, y, up=True)
 
-    def key(self, code):
+    def key(self, code, s=1.5):
         """The desktop's key routine once from MainLoop."""
+        self.call("Key", [0xA9, code, 0x8D, 0x04, 0x85], s)
+
+    def call(self, name, before=(), s=1.5):
+        """A routine of the desktop's core once from MainLoop."""
         old = self.v.mem_get(0x849B, 0x849C, APP)
-        k = self.lbl["Key"]
+        k = self.lbl[name]
         self.v.mem_set(STUB, bytes([0xA9, old[0], 0x8D, 0x9B, 0x84, 0xA9, old[1], 0x8D, 0x9C, 0x84,
-                                    0xA9, code, 0x8D, 0x04, 0x85, 0x20, k & 255, k >> 8, 0x60]), APP)
+                                    *before, 0x20, k & 255, k >> 8, 0x60]), APP)
         self.v.mem_set(0x849B, bytes([STUB & 255, STUB >> 8]), APP)
-        self.on(1.5)
+        self.on(s)
 
     def picture(self):
         """The 640 x 200 colours, the clock left out; twice the same, so
