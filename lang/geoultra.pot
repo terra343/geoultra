@@ -278,13 +278,8 @@ msgid "off"
 msgstr ""
 
 #. view > clock
-msgctxt "CLOCK_24"
-msgid "24-hour"
-msgstr ""
-
-#. view > clock
-msgctxt "CLOCK_12"
-msgid "12-hour"
+msgctxt "CLOCK_ON"
+msgid "on"
 msgstr ""
 
 #. view > clock
@@ -662,14 +657,9 @@ msgctxt "DSK_CLOCK"
 msgid "Clock"
 msgstr ""
 
-#. Desktop page, option of Clock; at most 51 pixels
-msgctxt "DSK_24"
-msgid "24 hours"
-msgstr ""
-
-#. Desktop page, option of Clock; at most 51 pixels
-msgctxt "DSK_12"
-msgid "12 hours"
+#. Desktop page, option of Clock; at most 30 pixels
+msgctxt "DSK_ON"
+msgid "on"
 msgstr ""
 
 #. Desktop page, label: one list or two side by side; at most 52 pixels
@@ -1602,6 +1592,11 @@ msgctxt "LANG_FRESH_BAD"
 msgid "Not started: a drive is not saved."
 msgstr ""
 
+#. Language page, label: the time of day with 24 or 12 hours; at most 60 pixels
+msgctxt "LANG_TIME"
+msgid "Time"
+msgstr ""
+
 #. Compatibility page, label; at most 70 pixels
 msgctxt "CMP_Y2K"
 msgid "Year 2000"
@@ -1700,6 +1695,16 @@ msgstr ""
 #. Compatibility page, dialogue box, next line
 msgctxt "CMP_INST_MANUAL"
 msgid "see the manual before normal work."
+msgstr ""
+
+#. Language page, option of Time: an example; at most 60 pixels
+msgctxt "LANG_24"
+msgid "21:42"
+msgstr ""
+
+#. Language page, option of Time: an example, with CLOCK_PM's word; at most 60 pixels
+msgctxt "LANG_12"
+msgid "9:42 pm"
 msgstr ""
 
 #. Serials page, label; at most 60 pixels

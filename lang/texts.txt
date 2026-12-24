@@ -70,9 +70,8 @@
 56  TOOLBAR_TWO     -   "two lines" ; view > toolbar
 57  TOOLBAR_ONE     -   "one line" ; view > toolbar
 58  TOOLBAR_OFF     -   "off" ; view > toolbar
-59  CLOCK_24        -   "24-hour" ; view > clock
-60  CLOCK_12        -   "12-hour" ; view > clock
-61  CLOCK_OFF       -   "off" ; view > clock
+59  CLOCK_ON        -   "on" ; view > clock
+60  CLOCK_OFF       -   "off" ; view > clock
 62  GO_BACK         -   "back" ; go menu
 63  GO_FORWARD      -   "forward" ; go menu
 64  GO_UP           -   "up" ; go menu: the folder above
@@ -167,8 +166,7 @@
 336  DSK_ONE_LINE       51  "one line" ; Desktop page, option of Toolbar
 337  DSK_OFF            30  "off" ; Desktop page, option of Toolbar, Clock, Colours
 338  DSK_CLOCK          52  "Clock" ; Desktop page, label
-339  DSK_24             51  "24 hours" ; Desktop page, option of Clock
-340  DSK_12             51  "12 hours" ; Desktop page, option of Clock
+339  DSK_ON             30  "on" ; Desktop page, option of Clock
 341  DSK_PANES          52  "Panes" ; Desktop page, label: one list or two side by side
 342  DSK_ONE_LIST       51  "one list" ; Desktop page, option of Panes
 343  DSK_TWO_PANES      60  "two panes" ; Desktop page, option of Panes
@@ -375,6 +373,7 @@
 1068 LANG_NOTE          -   "All of it after geos > GeoUltra > reboot fresh." ; Language page, note of up to 4 lines, part 1 of 2; the menu's own words (GEOS, SYS_FRESH)
 1069 LANG_NOTE2         -   "Programs in German: German GEOS's keyboard and umlauts." ; Language page, note, part 2
 1070 LANG_FRESH_BAD     176 "Not started: a drive is not saved." ; dialog: reboot fresh stopped, a drive could not be written back to its image
+1071 LANG_TIME          60  "Time" ; Language page, label: the time of day with 24 or 12 hours
 
 # The Compatibility page (pcompat.s).
 1072 CMP_Y2K            70  "Year 2000" ; Compatibility page, label
@@ -397,6 +396,8 @@
 1089 CMP_INST_FOR2      -   "from their original disk images (D64)." ; Compatibility page, dialogue box, part 2
 1090 CMP_INST_AFTER     -   "Start GeoUltra afresh afterwards;" ; Compatibility page, dialogue box, next line
 1091 CMP_INST_MANUAL    -   "see the manual before normal work." ; Compatibility page, dialogue box, next line
+1092 LANG_24            60  "21:42" ; Language page, option of Time: an example
+1093 LANG_12            60  "9:42 pm" ; Language page, option of Time: an example, with CLOCK_PM's word
 
 # The Serials page (pser.s).
 1096 SER_LABEL          60  "Serial" ; Serials page, label

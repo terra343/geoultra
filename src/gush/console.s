@@ -408,15 +408,33 @@ ConStatus:
         inx
         iny
         bne @chars
-@time:  lda hour
-        ldx #COLS - 8
+@time:  lda hour                ; "21:42", or "9:42p" (hours=, guHours)
+        bit GU_HOURS
+        bpl @hour
+        sec
+        sbc #12
+        bcs :+
+        adc #12
+:       bne @hour
+        lda #12
+@hour:  ldx #COLS - 9
         jsr Two
-        lda #':'
-        ldx #COLS - 6
+        bit GU_HOURS
+        bpl @colon
+        lda #'a'
+        ldx hour
+        cpx #12
+        bcc :+
+        lda #'p'
+:       ldx #COLS - 4
+        ldy #0
+        jsr ConCell
+@colon: lda #':'
+        ldx #COLS - 7
         ldy #0
         jsr ConCell
         lda minutes
-        ldx #COLS - 5
+        ldx #COLS - 6
         jsr Two
         lda #'x'                ; the close button (edit.s EdPress)
         ldx #CLOSE_COL
@@ -445,7 +463,7 @@ Two:    ldy #'0' - 1
         jmp ConCell
 
 Name:   .byte "gush", 0
-        .assert STATUS_FROM + STATUS_PATH + 9 = COLS, error, "ConStatus: the columns"
+        .assert STATUS_FROM + STATUS_PATH + 10 = COLS, error, "ConStatus: the columns"
 
 ; Tables: each row's first bitmap byte; each column's byte offset and
 ; pixel shift (column * 6 pixels).

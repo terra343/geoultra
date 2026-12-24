@@ -222,7 +222,7 @@ def main():
         # sweep it ran 2 bytes into curName, the theme in use.
         name = bytes(v.mem_get(k["curName"], k["curName"] + 14))
         v.mem_set(0x8516, bytes([26, 11, 11, 12, 42]))     # year .. minutes
-        v.mem_set(k["clockMode"], b"\x01")
+        v.mem_set(0xC0F0, b"\x80")                 # (guHours: hours=12)
         tramp = harness.TRAMPOLINE
         cd = k["ClockDraw"]
         v.mem_set(tramp, bytes([0x78, 0xA9, 0x30, 0x85, 0x01,        # (the port as programs have it: the
@@ -233,6 +233,15 @@ def main():
         settle(2)
         text = bytes(v.mem_get(k["dateBuf"], k["dateBuf"] + 31)).split(b"\0")[0]
         check("the 12-hour clock's longest text", text, b"Wed 11 Nov 2026  12:42 pm")
+        for hours, at, want in ((0x80, (0, 5), b"12:05 am"), (0x80, (9, 42), b"9:42 am"),
+                                (0x80, (12, 0), b"12:00 pm"), (0x80, (23, 59), b"11:59 pm"), (0, (9, 5), b"09:05")):
+            v.mem_set(0x8519, bytes(at))
+            v.mem_set(0xC0F0, bytes([hours]))
+            v.regs_set({"PC": tramp})
+            v.resume()
+            settle(1)
+            text = bytes(v.mem_get(k["dateBuf"], k["dateBuf"] + 31)).split(b"\0")[0]
+            check("the clock at %02d:%02d, guHours $%02X" % (*at, hours), text, b"Wed 11 Nov 2026  " + want)
         check("the theme's name untouched by it", bytes(v.mem_get(k["curName"], k["curName"] + 14)), name)
         # The right mouse button (the 1351's "up" line on port 1) reaches
         # only guMouse2 ($C0E6): bit 7 clear while held, bit 6 at a press.

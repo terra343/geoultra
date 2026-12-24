@@ -9,7 +9,7 @@
         .export Trap, sysFlgCopy, BootGEOS, basicBuf, guMouse2, ptrColour
         .export progColours, guClockFresh, guPrnFast, guHibOld, guSafe, guTaskBack
         .export nationality             ; (mount.s: charset=de, #32)
-        .export guNoHome, guLang, guDates, guDecimal, driveLimit
+        .export guNoHome, guLang, guDates, guDecimal, guHours, driveLimit
         .import GetText
 
         .segment "INFO"
@@ -68,6 +68,8 @@ guDates:        .byte 0                 ; $C0EE: how dates are shown (dates=):
                                         ; 0 12 Nov 1986, 1 12.11.1986,
                                         ; 2 1986-11-12, 3 11/12/1986
 guDecimal:      .byte '.'               ; $C0EF: the sign in 1.5 (decimal=)
+guHours:        .byte 0                 ; $C0F0: how times are shown (hours=):
+                                        ; 0 21:42, $80 9:42 pm
                 .res $C0F1 - *, 0
 trapAddress:    .word 0                 ; $C0F1: entry hit by Trap
 ptrColour:      .byte 6                 ; $C0F3: the pointer's colour (blue;

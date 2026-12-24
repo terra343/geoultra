@@ -16,8 +16,8 @@ You run GeoUltra's VICE regression and report the result briefly.
    `build/samples`, and test-print's gwbroch.py fails without it
    (2026-12-18).
 2. Run `make regression` there (or `SUITES="..." make regression` when
-   suites are named), with output to a log file. It takes up to about
-   3 hours: run it in the background, never under `timeout`.
+   suites are named), with output to a log file. It takes about
+   45 minutes: run it in the background, never under `timeout`.
 3. Report, at most one screen:
    - the commit, the suites run, the total line;
    - every suite's line (ok/FAILED, counts, time);

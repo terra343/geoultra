@@ -283,14 +283,9 @@ msgid "off"
 msgstr "aus"
 
 #. view > clock
-msgctxt "CLOCK_24"
-msgid "24-hour"
-msgstr "24 Stunden"
-
-#. view > clock
-msgctxt "CLOCK_12"
-msgid "12-hour"
-msgstr "12 Stunden"
+msgctxt "CLOCK_ON"
+msgid "on"
+msgstr "ein"
 
 #. view > clock
 msgctxt "CLOCK_OFF"
@@ -667,15 +662,10 @@ msgctxt "DSK_CLOCK"
 msgid "Clock"
 msgstr "Uhr"
 
-#. Desktop page, option of Clock; at most 51 pixels
-msgctxt "DSK_24"
-msgid "24 hours"
-msgstr "24 Stunden"
-
-#. Desktop page, option of Clock; at most 51 pixels
-msgctxt "DSK_12"
-msgid "12 hours"
-msgstr "12 Stunden"
+#. Desktop page, option of Clock
+msgctxt "DSK_ON"
+msgid "on"
+msgstr "ein"
 
 #. Desktop page, label: one list or two side by side; at most 52 pixels
 msgctxt "DSK_PANES"
@@ -1581,6 +1571,21 @@ msgstr "Zahlen"
 msgctxt "LANG_FRESH_BAD"
 msgid "Not started: a drive is not saved."
 msgstr "Kein Neustart: Laufwerk ungesichert."
+
+#. Language page, label: the time of day with 24 or 12 hours
+msgctxt "LANG_TIME"
+msgid "Time"
+msgstr "Zeit"
+
+#. Language page, option of Time: an example
+msgctxt "LANG_24"
+msgid "21:42"
+msgstr "21:42"
+
+#. Language page, option of Time: an example, with CLOCK_PM's word
+msgctxt "LANG_12"
+msgid "9:42 pm"
+msgstr "9:42 pm"
 
 #. dialog after saving another language, line 1
 msgctxt "LANG_FRESH_1"

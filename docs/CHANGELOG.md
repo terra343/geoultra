@@ -14,8 +14,11 @@ detail, the upgrade steps and the known problems. What is planned is in
   ([#33](https://github.com/xahmol/geoultra/issues/33)).
 - Settings > System > Language: how GeoUltra writes a date (12 Nov 1986,
   12.11.1986, 1986-11-12 or 11/12/1986) and a number (1.5 or 1,5), in
-  either language. Choosing a language sets these two and the programs'
-  character set with it; after saving, Settings asks "Reboot fresh now?".
+  either language, and the time with 24 or 12 hours, in the desktop's
+  clock, Info and gush's status line. The desktop's own clock option is
+  only on or off now; a 12-hour clock set before is taken over.
+  Choosing a language sets these two and the programs'
+  character set with it, and the time to 24 hours; after saving, Settings asks "Reboot fresh now?".
 - GeoUltra Companion, a program for the PC (first version, run from the
   source with Python): upgrades GeoUltra over the network, the old version
   kept, and fetches your prints, GU PostScript's turned into PDFs. It has

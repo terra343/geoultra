@@ -139,7 +139,7 @@ def main():
               [any(screen[r * 320 + 12 * 8:r * 320 + 39 * 8]) for r in (16, 17, 18)], [True] * 3)
 
         def keys():
-            return [l for l in ini().split(b"\r\n") if l.partition(b"=")[0] in (b"language", b"charset", b"dates", b"decimal")]
+            return [l for l in ini().split(b"\r\n") if l.partition(b"=")[0] in (b"language", b"charset", b"dates", b"decimal", b"hours")]
 
         def field(row):                                     # a list's field, its arrow left out
             data = bytes(v.mem_get(0xA000, 0xA000 + 7999))
@@ -171,6 +171,12 @@ def main():
         press(LANG_X2 + 3, LANG_Y + 60 - 3)
         check("numbers 1,5: [system] decimal=comma", sorted(keys()),
               [b"charset=de", b"dates=us", b"decimal=comma", b"language=de"])
+        press(LANG_X2 + 3, LANG_Y + 80 - 3)
+        check("time 9:42 pm: [system] hours=12", b"hours=12" in keys(), True)
+        pick(0, 0)
+        check("another language: 24 hours again", b"hours=12" in keys(), False)
+        pick(0, 1)
+        press(LANG_X2 + 3, LANG_Y + 80 - 3)
         g.png("settings-s1-language")
         press(LANG_X + 40, LANG_Y + 40 - 3)
         g.png("settings-s1-list")
@@ -178,6 +184,7 @@ def main():
         for row in range(3):
             pick(row, 0)
         press(LANG_X + 3, LANG_Y + 60 - 3)
+        press(LANG_X + 3, LANG_Y + 80 - 3)
         check("the first choices again: the keys out, the page as before", (keys(), page() == was), ([], True))
         goto(press, lambda a: v.mem_get(a, a)[0], s, PAGE_PRINTING)  # from the fourth tab
         line = [v.mem_get(a, a)[0] for a in range(0xA000 + 320 + 11 * 8 + 7, 0xA000 + 320 + 39 * 8, 8)]
