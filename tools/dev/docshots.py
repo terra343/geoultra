@@ -206,6 +206,7 @@ def main():
         u.boot(os.path.join(ROOT, "build", "geoultra64.crt"))
         time.sleep(20)
         # --- the start, the Ultimate's files, mounting
+        side(ord("a"))                                  # (it starts at the top, "/")
         shot("start", pointer=(300, 190))
         side(0x80)                                      # the favourite: the demo folder
         shot("mount-icons", pointer=(300, 190))

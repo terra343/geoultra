@@ -54,6 +54,10 @@ detail, the upgrade steps and the known problems. What is planned is in
   no longer puts a few dots at the top left of the screen: the backup
   copy's command had outgrown its buffer
   ([#102](https://github.com/xahmol/geoultra/issues/102)).
+- After a fresh start without switching the Ultimate off, the desktop
+  opened the last session's folder, also when its drive was no longer
+  mounted (an empty list), and files the last session had open still
+  counted as open. It starts at the top, "/", now.
 - `gwtool`: several files converted onto a new D64 or D81 at once: a
   sequential one (a scrap, a desk accessory) after a document kept only its
   first block (VICE's `c1541`); each file is now written in its own call.

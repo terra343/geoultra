@@ -255,7 +255,7 @@ FE_NTP          = 29
 ; a reboot on the Ultimate (VICE starts with it empty), so an earlier
 ; session's entries looked lent: hibernation saved almost the whole
 ; area, 6.4 MB instead of 1.5 (hibtasku64 on the U64, 2026-12-16), and
-; Lend found that room taken. Destroys A, Y, r0-r3.
+; Lend found that room taken. FE_MAGIC the same way. Destroys A, Y, r0-r3.
 LendClear:
         lda #<lendZero
         sta r0L
@@ -272,6 +272,13 @@ LendClear:
         lda #1                  ; (the system bank)
         sta r3L
         ldy #REU_STASH
+        jsr SysRAMOp            ; (r0-r3 kept)
+        lda #<FE_MAGIC          ; the file engine's state too, made anew at
+        sta r1L                 ; its first call: the last session's folder
+        lda #>FE_MAGIC          ; was opened, on a drive no longer mounted,
+        sta r1H                 ; and its files were still open (2026-12-24)
+        ldy #REU_STASH
         jmp SysRAMOp
+FE_MAGIC        = $C000         ; (engine.inc)
 lendZero:       .res 16, 0
         .assert LEND_LEN = 16, lderror, "init.s: lendZero is not lend.s's table length"

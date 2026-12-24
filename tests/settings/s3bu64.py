@@ -134,6 +134,9 @@ def main():
             if up == k["ClockTick"]:
                 break
         check("a start without a server comes to the desktop", up == k["ClockTick"], True)
+        time.sleep(3)
+        check("and opens the top, not the last session's folder",
+              bytes(u.read(k["path"], 16)).split(b"\0")[0], b"/")
     finally:
         u.stop()                                    # (no running GeoUltra writes over it)
         store(keep)

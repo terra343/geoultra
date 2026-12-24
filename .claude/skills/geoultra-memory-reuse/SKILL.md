@@ -51,6 +51,17 @@ mark it (an owner flag) before reuse.
 - Rule: a change to a shared setting redraws both panes (Other, Plain,
   Other) or both from memory.
 
+## The REU keeps its contents over a reboot
+- Symptom: a fresh start on the U64 finds the last session's state; in
+  VICE all is well (its REU starts empty).
+- Cases: the lending table (2026-12-16: hibernation saved 6.4 MB); the
+  file engine's state with its magic "FE" (2026-12-24: the desktop opened
+  `/b`, no longer mounted; old handles open).
+- Rule: state in the REU that must not outlive the session is cleared in
+  init.s LendClear, before HibResumeOvl (a resumed session brings its
+  own bank 1). A magic number shows only that it was set up once.
+- Check: for each table in reumap.inc: who clears it at the cold start?
+
 ## Leftovers in the C64's own areas
 - Symptom: a ROM routine waits for ever, or behaves as if a device
   were busy.
