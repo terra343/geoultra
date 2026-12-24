@@ -802,6 +802,12 @@ on the other device, goes back. If the chosen device has no
 `GEOULTRA` folder at the start (the stick not in), GeoUltra stays
 with the first one.
 
+**After switching on**, a stick is ready some seconds later than the SD
+card. GeoUltra waits up to 10 seconds for the device chosen as home, and up
+to 5 for a stick when it finds a home folder on the SD card and none was
+chosen. If you use only the SD card, choose it as home in Settings: then
+there is no wait.
+
 **If the stick with the home folder is missing at the start**,
 GeoUltra finds no home folder and asks before it makes one (above):
 answer **No**, put the stick in and choose **geos > GeoUltra >

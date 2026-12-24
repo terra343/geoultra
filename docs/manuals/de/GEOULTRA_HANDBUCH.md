@@ -863,6 +863,12 @@ auf dem anderen Gerät **erstes** (first) zu wählen, geht zurück. Hat das
 gewählte Gerät beim Start keinen Ordner `GEOULTRA` (der Stick steckt nicht),
 bleibt GeoUltra beim ersten.
 
+**Nach dem Einschalten** ist ein Stick einige Sekunden später bereit als
+die SD-Karte. GeoUltra wartet bis zu 10 Sekunden auf das als GeoUltra-Ordner
+gewählte Gerät und bis zu 5 Sekunden auf einen Stick, wenn es einen Ordner
+auf der SD-Karte findet und keiner gewählt ist. Wer nur die SD-Karte nutzt,
+wählt sie in den Einstellungen als GeoUltra-Ordner: Dann entfällt das Warten.
+
 **Fehlt der Stick mit dem GeoUltra-Ordner beim Start**, findet GeoUltra
 keinen und fragt, bevor es einen anlegt (siehe oben): mit **Nein**
 antworten, den Stick einstecken und **geos > GeoUltra > Neustart** (reboot)

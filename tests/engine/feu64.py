@@ -117,6 +117,16 @@ class U64:
             self._req("PUT", self.rest + self.CART + "?value=geoultra64.crt")
             atexit.register(self.cart_back)
 
+    def cart_none(self):
+        """No start cartridge until the test ends: a reboot goes to BASIC
+        and not into the user's own GeoUltra (for tests that send their
+        cartridge with run_crt). Not saved to flash."""
+        got = json.loads(self._req("GET", self.rest + self.CART))
+        self.cart_kept = got["C64 and Cartridge Settings"]["Cartridge"]["current"]
+        if self.cart_kept:
+            self._req("PUT", self.rest + self.CART + "?value=")
+            atexit.register(self.cart_back)
+
     def cart_back(self):
         """The user's Cartridge setting again (not saved to flash: it is
         the setting of the session)."""

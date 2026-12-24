@@ -69,6 +69,16 @@ detail, the upgrade steps and the known problems. What is planned is in
 - The desktop's menu bar is there at once: it was missing while a note
   at the start waited for OK (after an upgrade, a safe start) and while a
   slow folder was read ([#100](https://github.com/xahmol/geoultra/issues/100)).
+- Switching on with a home folder on the SD card and another on a USB
+  stick: the stick, seconds later there, was not waited for, and GeoUltra
+  used the SD card's folder, without the drives and the settings. The
+  device named by `home=` is waited for now, up to 10 seconds,
+  and any stick up to 5 when the SD card's folder has no `home=`; the
+  choice no longer depends on which device is ready first
+  ([#108](https://github.com/xahmol/geoultra/issues/108)).
+- The start could hang after switching on when no stick or no home folder
+  was found within 10 seconds: random data in the REU was read as the home
+  folder's path ([#109](https://github.com/xahmol/geoultra/issues/109)).
 - Settings: "SETTINGS.INI is full." appears when a change does not fit; it
   never did since Beta 1's Theme page
   ([#101](https://github.com/xahmol/geoultra/issues/101)).

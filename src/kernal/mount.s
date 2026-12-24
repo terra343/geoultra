@@ -124,7 +124,7 @@ MountAll:
         lda #'N'
         sta LOG+3
         jsr FindHome            ; always: the write-back needs the home path
-        bcs @none
+        bcs @nohome
         jsr ReadSettings        ; (in the home folder)
         jsr HomeSwitch          ; (home= another device: its folder)
         jsr LoadFonts           ; (there too; TEXT free until ReadList)
@@ -138,6 +138,8 @@ MountAll:
         jsr ParseList
 :       jsr StoreTable
 @end:   rts
+@nohome:
+        jsr NoHome              ; (its path and the table: none, not noise)
 @none:  jsr OvlCall             ; no home folder (a fresh install) or no
         .byte 122, 6            ; Ultimate: Keep never runs, so the REU's
         rts                     ; power-on bytes are no refusal (module 122)
@@ -180,6 +182,8 @@ LoadFonts:
 HomeSwitch:
         jsr OvlCall
         .byte 166, 0
+NoHome: jsr OvlCall             ; (no home folder found; there too)
+        .byte 166, 3
 
 ; --- The REU mount table --------------------------------------------------
 
@@ -2146,15 +2150,59 @@ Chain:  sta ct
         .scope Mod166
 
         jmp Switch                      ; entry 0
+        jmp None                        ; entry 3 (NoHome)
+
+; None: no home folder: an empty path at REU $01:0300 and an empty mount
+; table (unless a drive in it has unsaved changes: KeepDirty). After a
+; power-on both are noise: FE_HOME gave 32 random bytes, and the start
+; hung looking for the path's end (autoexec.s; #109).
+None:   jsr KeepDirty
+        bcs :+
+        jsr ClearTable
+        jsr StoreTable
+:       lda #0
+        sta path
+        sta reuAddr
+        lda #$03
+        sta reuAddr+1
+        jmp StashAt
 
 Switch: ldx homeWant
-        bmi @end                        ; (none, or first: as found)
+        bmi @any                        ; (none, or first)
         cpx drive
         beq @end
         lda drive
         sta first
-        jsr Read                        ; (X: the named device)
-        bne @back
+        lda #HOME_TRIES                 ; waited for, up to 10 s: at power-on
+        sta tries                       ; the SD card is there seconds before
+@try:   ldx homeWant                    ; a stick, and an old home folder on
+        jsr Read                        ; it was taken (its home=usb0 tried
+        beq @read                       ; once), without the drives and the
+        jsr Quarter                     ; settings (#108; the user,
+        dec tries                       ; 2026-12-24)
+        bne @try
+        beq @back
+@any:   lda drive                       ; the SD card's folder, and nothing
+        cmp #DEV_N - 1                  ; says that it is the one: a stick's
+        bne @end                        ; goes before it, and may come later
+        sta first                       ; (5 s; the user, 2026-12-24;
+        lda #HOME_TRIES / 2             ; home=sd: no wait)
+        sta tries
+@round: ldx #0
+@dev:   jsr Read
+        beq @read
+        ldx drive
+        inx
+        cpx #DEV_N - 1
+        bne @dev
+        jsr Quarter
+        dec tries
+        bne @round
+        beq @back
+@read:  lda drive                       ; a device before the one found: as
+        cmp first                       ; if FindHome had found it, so the
+        bcc Switch                      ; choice is the same however late it
+                                        ; came (two homes naming each other)
         lda homeWant                    ; the new home's own key: first,
         cmp #HOME_FIRST                 ; or the first device by name
         beq @back                       ; (Settings there offers "usb0":
@@ -2163,6 +2211,19 @@ Switch: ldx homeWant
 @back:  ldx first
         jmp Read
 @end:   rts
+
+; Quarter: about a quarter second, as FindHome's. Destroys A, Y.
+Quarter:
+        ldy #12
+@frame: lda $D012
+        cmp #248
+        bne @frame
+@past:  lda $D012
+        cmp #248
+        beq @past
+        dey
+        bne @frame
+        rts
 
 ; Read: device X the home folder (its GEOULTRA folder current, its path
 ; stashed) and its SETTINGS.INI read; Z clear when it has no folder
@@ -2189,6 +2250,7 @@ Read:   stx drive
 first           = $9F70         ; (the slot's scratch: ReadSettings may
                                 ; call module 172, and this one's own
                                 ; bytes come back new)
+tries           = first + 1
 
         .endscope
 
