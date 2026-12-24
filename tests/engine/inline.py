@@ -19,8 +19,11 @@ def main():
     for path in sorted(glob.glob(ROOT + "/src/**/*.s", recursive=True) + glob.glob(ROOT + "/src/**/*.inc", recursive=True)):
         lines = [l.split(";")[0].rstrip() for l in open(path, encoding="utf-8", errors="replace")]
         code = [(n, l) for n, l in enumerate(lines, 1) if l.strip()]
+        macro = False               # (a macro's text is no code; its uses are)
         for i, (n, l) in enumerate(code):
-            if re.search(r"\bjsr\s+OvlCall\b", l):
+            if re.match(r"\s*\.(end)?mac(ro)?\b", l):
+                macro = ".end" not in l
+            if not macro and re.search(r"\bjsr\s+OvlCall\b|\bEXTCALL\b", l) and ".macro" not in l:
                 calls += 1
                 after = code[i + 2][1] if i + 2 < len(code) else ""
                 if re.match(r"\s+(?!rts\b)[a-z]{3}\b", after):

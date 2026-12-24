@@ -68,10 +68,14 @@ def main():
 
     try:
         tick = k["ClockTick"]                       # the desktop up: its appMain
-        for _ in range(60):                         # (a fixed wait failed now
-            settle(0.5)                             # and then)
+        for _ in range(240):                        # (each look stops VICE: on
             if int.from_bytes(bytes(v.mem_get(0x849B, 0x849C)), "little") == tick:
-                break
+                break                               # again after it, or the
+            v.resume()                              # desktop never comes up)
+            settle(0.5)
+        else:
+            check("the desktop up within its time", False, True)
+        v.resume()
         settle(2)
         ver = bytes(v.mem_get(0xC0E2, 0xC0E3))
         b = bytes(v.mem_get(0xC0F5, 0xC0FA))
