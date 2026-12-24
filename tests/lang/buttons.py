@@ -65,8 +65,12 @@ def test(lang):
         press(button("PIC_SPLASH", "about"))
         g.check("%s: the splash after a click on it" % lang, find("PIC_SPLASH"), None)
         g.png("btn-%s-splash" % lang)
-        g.click(300, 100)
-        settle(4)
+        splash = bytes(v.mem_get(0xA000, 0xBF3F))
+        for _ in range(4):                              # (a click can be lost on a busy PC)
+            g.click(300, 100)
+            settle(4)
+            if bytes(v.mem_get(0xA000, 0xBF3F)) != splash:
+                break
         # Yes to all: Ask3 in overlay 2, asked from a stub of our own
         go, ask = k["OvlGo"], k["Ask3"]
         v.mem_set(STUB, bytes([0xA9, k["path"] & 0xFF, 0xA2, k["path"] >> 8,

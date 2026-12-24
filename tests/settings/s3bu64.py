@@ -111,7 +111,19 @@ def main():
         check("now: GEOS's clock is UTC + 1 h (+ 1 h in EU summer time), within 2 minutes",
               diff <= 120, True)
         print("  GEOS %s, expected about %s" % (got, local.strftime("%Y-%m-%d %H:%M")))
+        press(200, 36 - 3)                          # the list: from the Ultimate
+        press(200, 40 + 6)
+        c = u.read(0x8516, 5)
+        u.write(0x8519, bytes([(c[3] + 5) % 24]))   # (GEOS's clock made wrong)
+        press(*NOW_XY, t=8)
+        c = u.read(0x8516, 5)
+        got = datetime.datetime(2000 + c[0], c[1], c[2], c[3], c[4])
+        here = datetime.datetime.now()              # (the Ultimate's zone is this computer's)
+        check("now, from the Ultimate: its own clock, within 2 minutes",
+              abs((got - here).total_seconds()) <= 150, True)
+        print("  GEOS %s, this computer %s; SETTINGS.INI %r" % (got, here.strftime("%Y-%m-%d %H:%M"), fetch()))
     finally:
+        u.stop()                                    # (no running GeoUltra writes over it)
         store(keep)
         check("the user's SETTINGS.INI back as it was", fetch() == keep, True)
     sys.exit(0 if ok else 1)

@@ -15,9 +15,10 @@
         .import OvlInit, DeskDraw, DeskPress, PtrDraw, PtrPress, SysDraw, SysPress
         .import TimeDraw, TimePress, ThemeDraw, ThemePress, ThemeAsk, ReuDraw, ReuPress
         .import DriveDraw, DrivePress, StartDraw, StartPress, PrintDraw, PrintPress
-        .import SerDraw, SerPress, SerFor, CompatDraw, CompatPress, LangDraw, LangPress, BoxDraw, BoxPress
+        .import SerDraw, SerPress, SerFor, CompatDraw, CompatPress, LangDraw, LangPress, FreshAsk, BoxDraw, BoxPress
         .import TasksDraw, TasksPress
         .import TextWidth, Phrase, Arg, phraseBuf
+        .export langNew
         .export FileEngine, dirty, NoRoom, Write, UseSettings, UseTheme, themeDirty
         .export themeLoaded, themeNo, themeCount, themePart, themeNames
         .export themePath, themeTmp, noFile, DrawPage, page, group, repaint, BarOn, BarOff, ThemesFull, Ask2
@@ -127,6 +128,7 @@ Load:   lda #0
         sta bOwner              ; (bpath: BSS's leftovers, #76)
         sta themeDirty
         sta themeLoaded
+        sta langNew
         jsr UseSettings
         lda #0
         sta dirty
@@ -533,12 +535,16 @@ PressTab:
 DoOk:   jsr ThemeAsk        ; (the theme shown, not used: asked; ptheme.s)
         jsr Write
         bcs :+
+        jsr FreshAsk            ; (another language: a fresh start?)
         jmp EnterDeskTop
 :       rts
 
 ; DoSave: the settings written, the application stays.
 DoSave: jsr ThemeAsk
-        jmp Write
+        jsr Write
+        bcs :+
+        jmp FreshAsk
+:       rts
 
 ; DoCancel: back to the desktop without writing; asked first when
 ; something was changed.
@@ -814,29 +820,32 @@ IniName:        .byte "SETTINGS.INI", 0
 TmpName:        .byte "SETTINGS.TMP", 0
 
 Buttons:        .byte 3                 ; DoIcons: three, the pointer on OK
-                .word BUTTON_OK_X * 8 + BUTTON_STEP / 2
+                .word BUTTON_OK_X * 8 + BUTTON_W / 2
                 .byte BUTTON_Y + 8
                 .word ButtonIcon
                 .byte BUTTON_OK_X, BUTTON_Y, BUTTON_CARDS, 16
                 .word DoOk
                 .word ButtonIcon
-                .byte BUTTON_OK_X + BUTTON_CARDS, BUTTON_Y, BUTTON_CARDS, 16
+                .byte BUTTON_OK_X + STEP_CARDS, BUTTON_Y, BUTTON_CARDS, 16
                 .word DoCancel
                 .word ButtonIcon
-                .byte BUTTON_OK_X + 2 * BUTTON_CARDS, BUTTON_Y, BUTTON_CARDS, 16
+                .byte BUTTON_OK_X + 2 * STEP_CARDS, BUTTON_Y, BUTTON_CARDS, 16
                 .word DoSave
-; Three buttons of 7 cards up to the right edge (6 until the texts moved to
-; the tables: the German "speichern" is 48 pixels in bold).
+; Three buttons of 7 cards (6 until the texts moved to the tables: the
+; German "speichern" is 48 pixels in bold), a card between them and one free
+; at the right edge (the user, 2026-12-24: they touched, and Save's shadow
+; broke the window's frame).
 BUTTON_CARDS    = 7                     ; (the Makefile's ButtonIcon: as wide)
-BUTTON_STEP     = BUTTON_CARDS * 8
-BUTTON_W        = BUTTON_STEP - 2       ; (mkicons.py: the frame, the shadow)
+STEP_CARDS      = BUTTON_CARDS + 1
+BUTTON_STEP     = STEP_CARDS * 8
+BUTTON_W        = BUTTON_CARDS * 8 - 2       ; (mkicons.py: the frame, the shadow)
 BUTTON_BASE     = 9                     ; the word's baseline
 WordLo:         .byte <(TX_BASE + T_SET_OK), <(TX_BASE + T_SET_CANCEL), <(TX_BASE + T_SET_SAVE)
 WordHi:         .byte >(TX_BASE + T_SET_OK), >(TX_BASE + T_SET_CANCEL), >(TX_BASE + T_SET_SAVE)
 WordX:          .byte <(BUTTON_OK_X * 8), <(BUTTON_OK_X * 8 + BUTTON_STEP), <(BUTTON_OK_X * 8 + 2 * BUTTON_STEP)
 WordXH:         .byte >(BUTTON_OK_X * 8), >(BUTTON_OK_X * 8 + BUTTON_STEP), >(BUTTON_OK_X * 8 + 2 * BUTTON_STEP)
-BUTTON_OK_X     = 19                    ; (cards: OK 19, Cancel 26, Save 33)
-        .assert BUTTON_OK_X + 3 * BUTTON_CARDS <= 40, error, "settings.s: the buttons past the screen"
+BUTTON_OK_X     = 16                    ; (cards: OK 16, Cancel 24, Save 32)
+        .assert BUTTON_OK_X + 3 * STEP_CARDS <= 40, error, "settings.s: the buttons past the screen"
 
 LeaveDlg:       .byte DEF_DB_POS | 1
                 .byte DBTXTSTR, TXT_LN_X, TXT_LN_1_Y + 6
@@ -880,6 +889,7 @@ startOpts:      .res 1          ; Start's r0L
 at:             .res 1
 wordW:          .res 1          ; ButtonTexts: a word's width
 failHex:        .res 3          ; Write: the error's two digits
+langNew:        .res 1          ; the Language page changed, not asked yet (pcompat.s)
 dirty:          .res 1          ; something changed since the last write
 noFile:         .res 1          ; nothing to write (no Ultimate)
 iniText:        .res INI_MAX + 1 ; SETTINGS.INI's text and its zero

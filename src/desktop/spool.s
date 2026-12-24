@@ -36,13 +36,13 @@ J_PAGES         = 2
 J_NAME          = 3
 ROWS            = 5             ; the window's job lines
 ROW_LEN         = 44            ; one's text
-WIN_TOP         = 24            ; the window: x 48-271, y 24-167
+WIN_TOP         = 24            ; the window: x 24-271, y 24-167
 WIN_BOT         = 167
-WIN_L           = 48
+WIN_L           = 24            ; (48 until the German "Abbrechen", 2026-12-24)
 WIN_R           = 271
 ROW0            = 22            ; the first job line's button (from the top)
 ROW_STEP        = 18            ; buttons 16 high, 2 apart
-TEXT_X          = 52            ; a line's text, right of its button
+TEXT_X          = 76            ; a line's text, right of its button
 TEXT_DY         = 11            ; its baseline below the button's top
 BTN_Y           = 122           ; pause or resume, close
 COL_NAME        = 112           ; the columns (screen x): the program,
@@ -730,19 +730,19 @@ CloseIcon:      .res PIC_ROOM
 ; height, routine.
 CancelRecs:
         .word CancelIcon
-        .byte 0, 0, 5, 16
+        .byte 0, 0, 8, 16
         .word Cancel0
         .word CancelIcon
-        .byte 0, 0, 5, 16
+        .byte 0, 0, 8, 16
         .word Cancel1
         .word CancelIcon
-        .byte 0, 0, 5, 16
+        .byte 0, 0, 8, 16
         .word Cancel2
         .word CancelIcon
-        .byte 0, 0, 5, 16
+        .byte 0, 0, 8, 16
         .word Cancel3
         .word CancelIcon
-        .byte 0, 0, 5, 16
+        .byte 0, 0, 8, 16
         .word Cancel4
         .assert ROWS = 5, error, "CancelRecs: one per line"
 PauseRec:
@@ -772,13 +772,13 @@ NoJobs_n = * - NoJobs
 DlgTail:                        ; (running: pause; paused: resume)
         .byte DBUSRICON, 1, BTN_Y
         .word PauseRec
-        .byte DBUSRICON, 20, BTN_Y
+        .byte DBUSRICON, 23, BTN_Y
         .word CloseRec
         .byte 0
 DlgTail_n = * - DlgTail
         .byte DBUSRICON, 1, BTN_Y
         .word ResumeRec
-        .byte DBUSRICON, 20, BTN_Y
+        .byte DBUSRICON, 23, BTN_Y
         .word CloseRec
         .byte 0
 

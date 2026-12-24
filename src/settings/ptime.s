@@ -60,10 +60,15 @@ Ov_TimeDraw:
         inx
         cpx #BUTTONS
         bcc @btn
+        jsr NtpKey              ; beside "now": from the server, or, without
+        jsr IniFind             ; one, from the Ultimate
         lda #<(TX_BASE + T_TIM_FROM_SERVER)
-        sta r0L
-        lda #>(TX_BASE + T_TIM_FROM_SERVER)
-        sta r0H
+        ldx #>(TX_BASE + T_TIM_FROM_SERVER)
+        bcc :+
+        lda #<(TX_BASE + T_TIM_NONE)
+        ldx #>(TX_BASE + T_TIM_NONE)
+:       sta r0L
+        stx r0H
         lda #<(NOW_X + NOW_W + 6)
         sta r11L
         lda #>(NOW_X + NOW_W + 6)
@@ -136,7 +141,7 @@ Ov_TimePress:
 ; --- the server
 
 ; ServerDraw: the server's box cleared and framed, ntp='s value in it
-; (or "none").
+; (or "from the Ultimate").
 ServerDraw:
         jsr ServerBox
         lda #0
@@ -221,10 +226,10 @@ EditServer:
 :       jsr AdjClear            ; (a server: its time counts, no adjust=)
 @done:  lda #1
         sta dirty
-        jmp ServerDraw
+        jmp DrawPage
 @end:   rts
 
-; ServerMenu: a click on the server's box: a list under it (none, three
+; ServerMenu: a click on the server's box: a list under it (from the Ultimate, three
 ; well-known servers as in UBoot-v2, custom...) with the item under the
 ; pointer inverted; a click picks one (custom: typed), a click outside
 ; or RUN/STOP closes it. Its own loop, as the desktop's context menu
@@ -287,9 +292,10 @@ ServerMenu:
         cmp #NONE
         beq @draw
         jsr NtpKey
-        lda hover               ; none: ntp= out
+        lda hover               ; from the Ultimate: ntp= out
         bne @set
-        jsr IniDel
+        jsr IniDel              ; (from the Ultimate: its clock counts, no
+        jsr AdjClear            ; adjust= of before)
         jmp @dirty
 @set:   tax
         lda ItemLo,x

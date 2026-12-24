@@ -52,7 +52,7 @@ WANT_INI = (
     b'[desktop]\r\nview=icons\r\ntoolbar=8\r\nclock=12\r\npanes=2\r\nsort=size\r\ncopy=skip\r\n'
     b'delete=now\r\niconcolours=on\r\nprinter=GU Commodore MPS\r\n[system]\r\npointer=3\r\n'
     b'pointercolour=6\r\nturbo=14\r\nhibernate=300\r\nhome=usb1\r\nlanguage=de\r\ncharset=de\r\n'
-    b'dates=iso\r\ntasks=5\r\nreumax=4096\r\nreu=5\r\nspool=512\r\ndiskfonts=hide\r\nbackup=all\r\n'
+    b'dates=iso\r\ndecimal=comma\r\ntasks=5\r\nreumax=4096\r\nreu=5\r\nspool=512\r\ndiskfonts=hide\r\nbackup=all\r\n'
     b'y2k=off\r\nprotection=bypass\r\nboxrows=5\r\nboxsort=off\r\nserial=12AB\r\n[time]\r\n'
     b'ntp=pool.ntp.org\r\nsummer=eu\r\n[print]\r\nfastbus=on\r\npaper=letter\r\npslook=c64\r\n'
     b'[serials]\r\ngeoWrite=4321\r\ngeoCalc=58B5\r\n'
@@ -339,8 +339,21 @@ class Screens:
         tap("STA_CANCEL")
         self.time()
         self.goto(11)
-        view("language", rest("LANG_", "LANG_NOTE LANG_NOTE2 LANG_GERMAN"), [("LANG_NOTE", "LANG_NOTE2")])
-        for shown, choose in (("English", "Deutsch"), ("LANG_ENGLISH", "LANG_GERMAN"), ("LANG_DATE_NAME", "1986-11-12")):
+        view("language", rest("LANG_", "LANG_NOTE LANG_NOTE2 LANG_FRESH_1 LANG_FRESH_2"), [("LANG_NOTE", "LANG_NOTE2")])
+        tap("English", area=(83, 16, 320, 44))          # GeoUltra's own: the others follow it
+        tap("Deutsch", area=(83, 44, 320, 176))
+        self.check("%s language: programs, dates and numbers follow" % self.lang,
+                   list(self.v.mem_get(self.s["sel"], self.s["sel"] + 3)), [1, 1, 1, 1])
+        self.check("%s language: asked for a fresh start later" % self.lang, self.v.mem_get(self.s["langNew"], self.s["langNew"])[0], 1)
+        self.look()
+        tap("Deutsch", area=(83, 16, 320, 44))
+        tap("English", area=(83, 44, 320, 176))
+        self.check("%s language: back, and they too" % self.lang,
+                   list(self.v.mem_get(self.s["sel"], self.s["sel"] + 3)), [0, 0, 0, 0])
+        self.call(self.s["FreshAsk"], t=4)
+        view("language-fresh", ["LANG_FRESH_1", "LANG_FRESH_2", "FRESH_2"])
+        press(*RIGHT, t=4)                              # (no)
+        for shown, choose in (("English", "Deutsch"), ("12.11.1986", "1986-11-12")):
             self.look()
             at = self.find(self.text(shown), (83, 16, 320, 176))
             below = (83, at[0][1] + 10 if at else 16, 320, 176)     # (the opened list:
@@ -555,6 +568,7 @@ class Screens:
         press(271, 185, t=3)                            # Save: the shown theme is not the one in use
         view("use-theme", [[("THM_USE_ASK", "Mine"), ("THM_USE_ASK", "GeoUltra")], "THM_USE_ASK2"])
         press(*RIGHT, t=4)                              # (no)
+        press(*RIGHT, t=4)                              # (the language changed: reboot fresh now? no)
         self.poke("dirty", 1)
         press(230, 185, t=3)                            # Cancel
         view("leave", ["SET_LEAVE"])

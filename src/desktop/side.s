@@ -430,8 +430,11 @@ SidePress:
 Drop:   jsr Setup
         lda at
         jsr Remove
-Shown:  jsr SideRedraw
-        ldx which
+Shown:  lda which               ; (SideRedraw's SideLists sets it anew: the
+        pha                     ; recent list was saved instead, 2026-12-24)
+        jsr SideRedraw
+        pla
+        tax
         jmp Save                ; (an error: kept until the next start)
 
 ; Split: recent document at: work = its folder, docName = its name. C set:

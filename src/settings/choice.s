@@ -29,6 +29,7 @@
         .include "texts.inc"
 
         .import IniFind, IniSet, IniDel, dirty, NoRoom, DrawPage, TextWidth
+        .export Choose
         .export ChoiceDraw, ChoicePress, ChoiceHit, sel
 
 ROW_Y           = 0

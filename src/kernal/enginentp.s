@@ -16,7 +16,7 @@
         .include "kcalls.inc"
         .include "engine.inc"
 
-        .import OvlCall, SysRAMOp
+        .import OvlCall, SysRAMOp, uciPresent
 
 U_NET           = 3             ; the network target
 N_UDP           = $08           ; its commands: UDP connect, close, read,
@@ -54,9 +54,9 @@ Clocks: jsr OvlCall             ; (module 78: the date, the clocks; a stub)
 
 ; FE_NTP: r0 = a server's name (zero-ended), or 0: SETTINGS.INI's [time]
 ; ntp=. Its time, with [time] offset= (seconds from UTC, signed; else
-; 0), to GEOS's clock, the CIA's time of day and the Ultimate's clock.
-; X = 0, or FILE_NOT_FOUND (no server: none given, none set), or the
-; Ultimate's error (no network, no answer: FE_ULTIMATE). Tried twice:
+; 0), to GEOS's clock and the CIA's time of day. No server given and none
+; set: the time from the Ultimate's own clock (RtcClock). X = 0, or
+; FILE_NOT_FOUND (no server and no Ultimate), or the Ultimate's error (no network, no answer: FE_ULTIMATE). Tried twice:
 ; one lost reply happens (gu64.py, 2026-11-11).
 OvNtp:  jsr Settings
         txa
@@ -75,9 +75,8 @@ OvNtp:  jsr Settings
         bne @copy
         lda #0
         sta nHost,y
-@which: ldx #FILE_NOT_FOUND
-        lda nHost
-        beq @end
+@which: lda nHost
+        beq @own
         lda #NTP_ROUNDS         ; the whole exchange, once more after a
 @round: pha                     ; failed one (a lost reply; the count on the
         jsr Connect             ; stack: module variables are reloaded after
@@ -102,6 +101,15 @@ OvNtp:  jsr Settings
         bne @round
         rts
 @ok:    jmp Clocks
+@own:   ldx #FILE_NOT_FOUND     ; no server: the Ultimate's own clock again
+        lda uciPresent
+        beq @end
+        php
+        sei
+        jsr OvlCall             ; (hibernate.s RtcClock)
+        .byte 10, 3
+        plp
+        ldx #0
 @end:   rts
 
 ; Connect: a UDP socket to nHost, port NTP_PORT: nSock. Z set when it

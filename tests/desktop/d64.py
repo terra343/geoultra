@@ -129,10 +129,12 @@ def main():
 
         choose(FAV, "DOWN")
         check("move down", lists()[0], ["/b", "/a", "/e"])
+        check("... and that list saved, not the documents'", byte("which"), 0)
         choose(FAV + 2, "UP")
         check("move up", lists()[0], ["/b", "/e", "/a"])
         choose(FAV + 1, "DROP")
         check("a favourite removed", lists()[0], ["/b", "/a"])
+        check("... and that list saved", byte("which"), 0)
         choose(FAV, "OPEN", 6)
         check("a favourite opened", path(), "/b")
         choose(ord("e"), "OPEN", 6)

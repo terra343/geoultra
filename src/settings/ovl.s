@@ -31,6 +31,7 @@ OvlFail:
         Stub CompatPress, 1
         Stub LangDraw, 1        ; (pcompat.s, the Language page)
         Stub LangPress, 1
+        Stub FreshAsk, 1
         Stub BoxDraw, 1         ; (pdesk.s, the File boxes page)
         Stub BoxPress, 1
         Stub PtrDraw, 2         ; overlay 2: pptr.s

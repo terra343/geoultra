@@ -16,8 +16,9 @@
         .include "texts.inc"
         .include "engine.inc"
 
-        .import ChoiceDraw, ChoicePress, IniFind, Plain, FileEngine, Notes
-        .export Ov_CompatDraw, Ov_CompatPress, Ov_LangDraw, Ov_LangPress
+        .import ChoiceDraw, ChoicePress, IniFind, Plain, FileEngine, Notes, dirty, langNew
+        .import row, sel, Choose, DrawPage
+        .export Ov_CompatDraw, Ov_CompatPress, Ov_LangDraw, Ov_LangPress, Ov_FreshAsk
 
         .segment "OV1"
 
@@ -191,6 +192,8 @@ InstPress:
 ; fourth tab; docs/design/LOCALISATION.md, the user's decisions of
 ; 2026-12-23): GeoUltra's own language, the programs' character set
 ; (charset=de, #32), how dates and numbers are shown.
+; LangRows: option n of the first four rows belongs to language n
+; (Ov_LangPress sets the others with the language).
 ; Its own list has each language in that language ("English", "Deutsch":
 ; not translated), found by who reads no other.
 Ov_LangDraw:
@@ -201,9 +204,68 @@ Ov_LangDraw:
         ldx #>LangNotes
         jmp Notes
 Ov_LangPress:
+        lda dirty               ; (a change here: asked for a fresh start
+        pha                     ; once it is saved, Ov_FreshAsk)
+        lda #0
+        sta dirty
+        lda sel
+        sta langOpt
         lda #<LangRows
         ldx #>LangRows
-        jmp ChoicePress
+        jsr ChoicePress
+        lda dirty
+        beq @same
+        sta langNew
+        lda sel                 ; another language: programs, dates and
+        cmp langOpt             ; numbers as it has them (the user,
+        beq @same               ; 2026-12-24); each can be changed after it.
+        sta langOpt             ; (Not by `row`: the page drawn after a
+        lda #0                  ; list's choice has changed it.)
+        sta row
+@follow:
+        inc row                 ; (LangRows: the same option in each)
+        lda langOpt
+        jsr Choose
+        lda row
+        cmp #3
+        bcc @follow
+        jsr DrawPage
+@same:  pla
+        ora dirty
+        sta dirty
+        rts
+langOpt:        .byte 0
+
+; Ov_FreshAsk (settings.s DoOk, DoSave: SETTINGS.INI written): something
+; of the Language page changed: "Reboot fresh now?" (the user,
+; 2026-12-24: a plain reboot brings the session back in the old
+; language). Yes: a fresh start, as geos > GeoUltra > reboot fresh.
+Ov_FreshAsk:
+        lda langNew
+        beq @end
+        lda #0
+        sta langNew
+        lda #<FreshDlg
+        ldx #>FreshDlg
+        jsr Plain
+        cmp #YES
+        bne @end
+        ldy #0
+        lda #FE_REBOOT
+        jmp FileEngine
+@end:   rts
+
+FreshDlg:
+        .byte DEF_DB_POS | 1
+        .byte DBTXTSTR, TXT_LN_X, TXT_LN_1_Y + 6
+        .word TX_BASE + T_LANG_FRESH_1
+        .byte DBTXTSTR, TXT_LN_X, TXT_LN_2_Y + 6
+        .word TX_BASE + T_LANG_FRESH_2
+        .byte DBTXTSTR, TXT_LN_X, TXT_LN_3_Y + 6
+        .word TX_BASE + T_FRESH_2
+        .byte YES, DBI_X_0, DBI_Y_2
+        .byte NO, DBI_X_2, DBI_Y_2
+        .byte 0
 
 LCOL2           = 248
 LIST            = $80           ; (choice.s ROW_LIST)
@@ -217,8 +279,8 @@ LangRows:
         .byte ROW0 + DY                 ; programs' characters (#32)
         .word TX_BASE + T_LANG_PROGRAMS, SSystem, KChar
         .byte 2, LIST
-        .word COL1, TX_BASE + T_LANG_ENGLISH, 0
-        .word COL1, TX_BASE + T_LANG_GERMAN, VGerman
+        .word COL1, TEnglish, 0
+        .word COL1, TDeutsch, VGerman
         .byte ROW0 + 2 * DY             ; dates
         .word TX_BASE + T_LANG_DATES, SSystem, KDates
         .byte 4, LIST

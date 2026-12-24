@@ -166,7 +166,7 @@ def main():
         check("colour - twice: green (5)", (ini(), colours()),
               (b"[system]\r\npointer=0\r\npointercolour=5\r\n", (5, 5)))
         g.png("settings-s2-colour")
-        press(21 * 8 + 24, 188, t=12)                       # OK: the desktop again
+        press(16 * 8 + 24, 188, t=12)                       # OK: the desktop again
         check("OK, back in the desktop: the colour kept (module 0 at its start)",
               colours(), (5, 5))
     finally:

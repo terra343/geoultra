@@ -161,6 +161,7 @@ def main():
            b"[time]\r\noffset=-900\r\nsummer=eu\r\nntp=time.google.com\r\n")
         press(200, SERVER_Y - 3, t=3)
         press(200, LIST_Y + 4 * 12 + 6, t=4)                # custom...: typed
+        g.png("settings-s3b-custom")
         g.keys([KEY_DELETE] * 20, settle=0.1)
         g.keys("pool.ntp.org\r", settle=0.3)
         settle(3)
@@ -186,6 +187,11 @@ def main():
         g.png("settings-s3b-baddate")
         check("a 13th month refused: the clock kept", bytes(v.mem_get(0x8516, 0x8518)), bytes([27, 1, 2]))
         press(*OK_XY, t=3)
+        press(200, SERVER_Y - 3, t=3)
+        press(200, LIST_Y + 0 * 12 + 6, t=4)                # from the Ultimate
+        ck("from the Ultimate: neither ntp= nor adjust=",
+           lambda: (b"ntp=" in ini(), b"adjust=" in ini()), (False, False))
+        g.png("settings-s3b-own")
         press(160, NOW_Y + 5, t=12)                         # now: no network
         g.png("settings-s3b-now")
         press(*OK_XY, t=3)

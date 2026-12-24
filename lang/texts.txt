@@ -340,7 +340,7 @@
 1030 TIM_OFF            30  "off" ; Time page, option of Summer
 1031 TIM_NOW            30  "now" ; Time page, button: the clock set by the server
 1032 TIM_SET            40  "set..." ; Time page, button: date and time by hand
-1033 TIM_NONE           140 "none" ; Time page, the servers' list
+1033 TIM_NONE           140 "from the Ultimate" ; Time page, the servers' list: no server, the Ultimate's own clock
 1034 TIM_CUSTOM         140 "custom..." ; Time page, the servers' list: one to type in
 1035 TIM_FROM_SERVER    100 "from the server" ; Time page, beside the button now
 1036 TIM_SERVER_ASK     170 "{bold}Time server:{plain}" ; Time page, dialogue box
@@ -369,10 +369,10 @@
 1062 LANG_PROGRAMS      60  "Programs" ; Language page, label: the character set of programs
 1063 LANG_DATES         60  "Dates" ; Language page, label
 1064 LANG_NUMBERS       60  "Numbers" ; Language page, label
-1065 LANG_ENGLISH       60  "English" ; Language page, option of Programs
-1066 LANG_GERMAN        60  "German" ; Language page, option of Programs
+1065 LANG_FRESH_1       176 "{bold}Reboot fresh now?{plain}" ; dialog after saving another language, line 1
+1066 LANG_FRESH_2       176 "Then it is in the new language." ; dialog, line 2; line 3 is FRESH_2
 1067 LANG_DATE_NAME     80  "12 Nov 1986" ; Language page, option of Dates: an example
-1068 LANG_NOTE          -   "All of it from the next fresh start." ; Language page, note of up to 3 lines, part 1 of 2
+1068 LANG_NOTE          -   "All of it after geos > GeoUltra > reboot fresh." ; Language page, note of up to 4 lines, part 1 of 2; the menu's own words (GEOS, SYS_FRESH)
 1069 LANG_NOTE2         -   "Programs in German: German GEOS's keyboard and umlauts." ; Language page, note, part 2
 
 # The Compatibility page (pcompat.s).
@@ -807,7 +807,7 @@
 601  SH_NOHELP        53  "no help for %1" ; gush: about the command line; %1 a word of it
 602  SH_NOTFOUND      53  "%1: not found" ; gush: about the command line; %1 a word of it
 603  SH_NOPROG        53  "%1: no program" ; gush: about the command line; %1 a word of it
-604  SH_TOOMANY       53  "gush: too many words" ; gush: about the command line; %1 a word of it
+604  SH_TOOMANY       53  "gush: too many words (32 at most)" ; gush: about the command line; %1 a word of it
 606  SH_E_SPACE       53  "disk full" ; gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
 607  SH_E_NOTFOUND    53  "no such file or folder" ; gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
 608  SH_E_DRIVE       53  "no such drive" ; gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
@@ -849,6 +849,9 @@
 644  SH_STOPPED       53  "^C (stopped)" ; gush: scripts and control flow; keywords stay
 645  SH_VARSFULL      53  "gush: no room for more variables" ; gush: scripts and control flow; keywords stay
 646  SH_PIPEFULL      53  "gush: pipe full (32 KB): the rest left out" ; gush: scripts and control flow; keywords stay
+718  SH_NOTTEXT       53  "%1: no text file, not run as a script" ; gush: a name typed or "source": the file is a program or other data
+719  SH_PRGWHERE      53  "a PRG runs from a GEOS drive: cp it there" ; gush: the line after SH_NOTTEXT, for a file named .prg
+720  SH_MANYNAMES     53  "gush: more than 1024 names for one pattern" ; gush: cp, mv, rm: too many files match a * or ?
 647  SH_NOTREAD       53  "%1: the script could not be read and was not run" ; gush: scripts and control flow; keywords stay
 648  SH_Q_OVERWRITE   53  "overwrite %1? (y/n/a) " ; gush: a question; %1 a name or path. The keys: SH_YNA
 649  SH_Q_REMOVE      53  "remove %1? (y/n/a) " ; gush: a question; %1 a name or path. The keys: SH_YNA
@@ -924,7 +927,7 @@
 # width: the button's, a multiple of 8; the word in bold needs 6 less.
 1360 PIC_YESALL        64 "Yes to all" ; button: the question before a file is replaced or a folder deleted, between Yes and No
 1361 PIC_SPLASH        48 "splash" ; button: GeoUltra info, shows the start picture
-1362 PIC_CANCEL        40 "cancel" ; button: the print queue's window, takes one job out of the queue
+1362 PIC_CANCEL        64 "cancel" ; button: the print queue's window, takes one job out of the queue
 1363 PIC_PAUSE         48 "pause" ; button: the print queue's window, printing waits
 1364 PIC_RESUME        48 "resume" ; button: the print queue's window, printing goes on
 1365 PIC_CLOSE         56 "close" ; button: the print queue's window

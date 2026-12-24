@@ -213,6 +213,10 @@ start. Found on the way: the Theme
 page left the theme file's text in force for the next page, so a change
 on it went into the theme file (#42); DrawPage now gives every page
 SETTINGS.INI's text first.
+Since 2026-12-24 (the user) choosing GeoUltra's language sets the other
+three rows as that language has them, and OK or Save after a change on this
+page asks "Reboot fresh now?" (`langNew`, pcompat.s Ov_FreshAsk): a plain
+reboot brings the session back in the old language.
 
 ## Behaviour
 
@@ -332,6 +336,11 @@ SETTINGS.INI's text first.
   adjust=` (minutes from the Ultimate's clock, within 21 days), which
   the desktop adds after every cold start (the kernal's mark at $C0FB);
   "now" takes it out. Tests: s3b.py (13 checks), s3cu64.py (U64).
+  **Changed 2026-12-24 (the user, after a clock an hour behind: a server
+  with offset=0 is UTC):** the list's first item, no server, is called
+  "from the Ultimate" and is the default: the Ultimate's own clock, with
+  its own time zone. Choosing it takes adjust= out; "now" (and gush's `ntp`)
+  without a server reads that clock again (FE_NTP, module 76 to module 10).
 - **S4, the Theme page:** the theme editor (themefile.s's parsing
   shared, the mock preview, palettes).
 - **S5, the Drives page:** MOUNTS.INI, DNP sizes, long names, new

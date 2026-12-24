@@ -150,7 +150,7 @@ msgstr "Neustart"
 #. geos > GeoUltra: without the saved session
 msgctxt "SYS_FRESH"
 msgid "reboot fresh"
-msgstr "Neustart ohne Sitzung"
+msgstr "kompletter Neustart"
 
 #. geos > GeoUltra
 msgctxt "SYS_BASIC"
@@ -815,7 +815,7 @@ msgstr "5, wenn die Box keinen Platz hat."
 #. File boxes page, note of up to 2 lines (broken at its words)
 msgctxt "BOX_NOTE_ORDER"
 msgid "Folders always come first. From the next fresh start."
-msgstr "Ordner stehen immer zuerst. Ab dem nächsten Start ohne Sitzung."
+msgstr "Ordner immer zuerst. Ab dem nächsten kompletten Neustart."
 
 #. Pointer page: an arrow; at most 50 pixels
 msgctxt "PTR_CLASSIC"
@@ -1454,8 +1454,8 @@ msgstr "stellen..."
 
 #. Time page, the servers' list; at most 140 pixels
 msgctxt "TIM_NONE"
-msgid "none"
-msgstr "keiner"
+msgid "from the Ultimate"
+msgstr "vom Ultimate"
 
 #. Time page, the servers' list: one to type in; at most 140 pixels
 msgctxt "TIM_CUSTOM"
@@ -1577,15 +1577,15 @@ msgctxt "LANG_NUMBERS"
 msgid "Numbers"
 msgstr "Zahlen"
 
-#. Language page, option of Programs; at most 60 pixels
-msgctxt "LANG_ENGLISH"
-msgid "English"
-msgstr "Englisch"
+#. dialog after saving another language, line 1
+msgctxt "LANG_FRESH_1"
+msgid "{bold}Reboot fresh now?{plain}"
+msgstr "{bold}Jetzt komplett neu starten?{plain}"
 
-#. Language page, option of Programs; at most 60 pixels
-msgctxt "LANG_GERMAN"
-msgid "German"
-msgstr "Deutsch"
+#. dialog, line 2; line 3 is FRESH_2
+msgctxt "LANG_FRESH_2"
+msgid "Then it is in the new language."
+msgstr "Dann gilt die neue Sprache."
 
 #. Language page, option of Dates: an example; at most 80 pixels
 msgctxt "LANG_DATE_NAME"
@@ -1594,8 +1594,8 @@ msgstr "12 Nov 1986"
 
 #. Language page, note of up to 3 lines, part 1 of 2
 msgctxt "LANG_NOTE"
-msgid "All of it from the next fresh start."
-msgstr "Alles ab dem nächsten Start ohne Sitzung."
+msgid "All of it after geos > GeoUltra > reboot fresh."
+msgstr "Alles nach geos > GeoUltra > kompletter Neustart."
 
 #. Language page, note, part 2
 msgctxt "LANG_NOTE2"
@@ -1650,7 +1650,7 @@ msgstr "alle"
 #. Compatibility page, note of 2 lines
 msgctxt "CMP_NOTE_START"
 msgid "The first three: from the next fresh start."
-msgstr "Die ersten drei: ab dem nächsten Start ohne Sitzung."
+msgstr "Die ersten drei: ab dem nächsten kompletten Neustart."
 
 #. Compatibility page, note of 2 lines, part 1 of 2
 msgctxt "CMP_NOTE_BYPASS"
@@ -1695,7 +1695,7 @@ msgstr "originalen Disk-Images (D64) zu installieren."
 #. Compatibility page, dialogue box, next line
 msgctxt "CMP_INST_AFTER"
 msgid "Start GeoUltra afresh afterwards;"
-msgstr "GeoUltra danach ganz neu starten;"
+msgstr "Danach ein kompletter Neustart;"
 
 #. Compatibility page, dialogue box, next line
 msgctxt "CMP_INST_MANUAL"
@@ -2030,7 +2030,7 @@ msgstr "bis 'Höchstens' in allem (REU: Bereich)."
 #. Tasks page, note of 1 line
 msgctxt "TSK_NOTE_START"
 msgid "From the next fresh start."
-msgstr "Ab dem nächsten Start ohne Sitzung."
+msgstr "Ab dem nächsten kompletten Neustart."
 
 #. Printing page, label; at most 60 pixels
 msgctxt "PRN_PRINTER"
@@ -2735,7 +2735,7 @@ msgstr "ein Laufwerk war nicht beschreibbar."
 #. dialog, line 1
 msgctxt "FRESH_1"
 msgid "{bold}Reboot fresh?{plain}"
-msgstr "{bold}Ganz neu starten?{plain}"
+msgstr "{bold}Kompletter Neustart?{plain}"
 
 #. dialog, line 2: what is lost
 msgctxt "FRESH_2"
@@ -3172,7 +3172,7 @@ msgstr "Papier A4, echter Text"
 
 msgctxt "PSW_A4_C64"
 msgid "Paper A4, C64 look"
-msgstr "Papier A4, C64-Aussehen"
+msgstr "Papier A4, C64-Optik"
 
 msgctxt "PSW_LETTER_REAL"
 msgid "Paper Letter, real text"
@@ -3180,7 +3180,7 @@ msgstr "Papier Letter, echter Text"
 
 msgctxt "PSW_LETTER_C64"
 msgid "Paper Letter, C64 look"
-msgstr "Papier Letter, C64-Aussehen"
+msgstr "Papier Letter, C64-Optik"
 
 msgctxt "PSW_WRITING"
 msgid "Writing PostScript:"
@@ -3500,8 +3500,8 @@ msgstr "%1: kein Programm"
 
 #. gush: about the command line; %1 a word of it
 msgctxt "SH_TOOMANY"
-msgid "gush: too many words"
-msgstr "gush: zu viele Wörter"
+msgid "gush: too many words (32 at most)"
+msgstr "gush: zu viele Wörter (höchstens 32)"
 
 #. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
 msgctxt "SH_E_SPACE"
@@ -3707,6 +3707,21 @@ msgstr "gush: kein Platz für weitere Variablen"
 msgctxt "SH_PIPEFULL"
 msgid "gush: pipe full (32 KB): the rest left out"
 msgstr "gush: Pipe voll (32 KB): der Rest fehlt"
+
+#. gush: a name typed or "source": the file is a program or other data
+msgctxt "SH_NOTTEXT"
+msgid "%1: no text file, not run as a script"
+msgstr "%1: keine Textdatei, kein Skript"
+
+#. gush: the line after SH_NOTTEXT, for a file named .prg
+msgctxt "SH_PRGWHERE"
+msgid "a PRG runs from a GEOS drive: cp it there"
+msgstr "PRGs laufen von einem GEOS-Laufwerk: mit cp kopieren"
+
+#. gush: cp, mv, rm: too many files match a * or ?
+msgctxt "SH_MANYNAMES"
+msgid "gush: more than 1024 names for one pattern"
+msgstr "gush: mehr als 1024 Namen für ein Muster"
 
 #. gush: scripts and control flow; keywords stay
 msgctxt "SH_NOTREAD"
@@ -4061,7 +4076,7 @@ msgstr "Startbild"
 
 msgctxt "PIC_CANCEL"
 msgid "cancel"
-msgstr "Stopp"
+msgstr "Abbrechen"
 
 msgctxt "PIC_PAUSE"
 msgid "pause"
