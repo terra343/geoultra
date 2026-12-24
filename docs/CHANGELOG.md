@@ -39,6 +39,11 @@ detail, the upgrade steps and the known problems. What is planned is in
   type and date, `cp -u` and `mv -u` for what is newer, `cat` and `more`
   for geoWrite documents and text scraps
   ([#84](https://github.com/xahmol/geoultra/issues/84)).
+- With `start=gush`, a program that ends returns to gush; `exit` gives the
+  desktop until gush is started again. In `gushrc`, `$FIRST` is 1 at the
+  first start only, and SHIFT held skips it. An auto-exec list is followed
+  by gush too, no longer by the desktop
+  ([#81](https://github.com/xahmol/geoultra/issues/81)).
 - gush: a script before a `|` (`SCRIPT | cat`) lost its output; a script
   can now stand anywhere in a pipe, and one that reads from a pipe or a
   file can use pipes itself.
@@ -81,6 +86,9 @@ detail, the upgrade steps and the known problems. What is planned is in
 - The start could hang after switching on when no stick or no home folder
   was found within 10 seconds: random data in the REU was read as the home
   folder's path ([#109](https://github.com/xahmol/geoultra/issues/109)).
+- Without a `GEOULTRA` folder, mounting a disk image could say "Not found"
+  though the image was mounted: only the list of mounted images could not be
+  written ([#55](https://github.com/xahmol/geoultra/issues/55)).
 - After switching on, the desktop could come up without its menu bar and
   without the pointer: random data in the REU was taken for a path to open
   in a new task ([#55](https://github.com/xahmol/geoultra/issues/55)).

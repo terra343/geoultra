@@ -15,12 +15,13 @@
 ; (idea only, docs/design/DESIGN.md).
 
         .include "geos.inc"
+        .include "shell.inc"
         .include "texts.inc"
         .include "hw.inc"
 
         .import OvlCall, HibTick, RtcCheck, SysRAMOp, EnterDeskTop, DoDlgBox
         .import LendFree, legacyBase, legacyFirst, taskSlots, SysFindFile, indexTS, vlirDrive, bamDrive
-        .import progColours
+        .import progColours, guSafe
         .include "kcalls.inc"
         .include "engine.inc"
 UpdateRecordFile = $C295        ; (jump table)
@@ -786,17 +787,18 @@ NewTask:
 @none:  jmp PalArrive
 @got:   stx target
         jsr Away
-        lda #0                  ; (the new one: no file open)
-        sta indexTS
+        lda #0                  ; (the new one: no file open, no name, no
+        sta indexTS             ; palette of its own: its desktop sets the
+        sta taskName            ; theme's)
+        sta taskPal
         lda base                 ; its own legacy REU area (reu.s)
         sta legacyBase
-        lda target              ; the new one: used, no name, no palette
-        sta taskCur             ; of its own (its desktop sets the theme's)
-        lda #0
-        sta taskName
-        sta taskPal
-        lda target
+        lda target              ; the new one: used
+        sta taskCur
         jsr NameOp
+        lda guSafe              ; (its desktop, also with start=gush; #81)
+        and #$FF - SHELL_ON
+        sta guSafe
         cli
         jmp EnterDeskTop
 

@@ -9,6 +9,9 @@
 
         .include "geos.inc"
         .include "desktop.inc"
+.if COLS80
+        .import MouseUnits
+.endif
         .include "texts.inc"
         .include "hw.inc"
 
@@ -1314,7 +1317,11 @@ Drag:   lda pick
         bpl :+
 @click: sec
         rts
-:       lda mouseYPos
+:
+.if COLS80
+        jsr MouseUnits          ; (a loop of its own: the pointer in units anew)
+.endif
+        lda mouseYPos
         sec
         sbc dy
         jsr Far
@@ -1335,9 +1342,22 @@ Drag:   lda pick
 :       jsr Sprite              ; the entry's icon at the pointer
         lda #0
         sta hover
-@track: jsr Hover               ; (the target under the pointer marked)
+@track:
+.if COLS80
+        jsr MouseUnits          ; (a loop of its own: the pointer in units anew)
+.endif
+        jsr Hover               ; (the target under the pointer marked)
         lda #DRAG_SPR
         sta r3L
+.if COLS80
+        lda $3A                 ; (a sprite's place is in pixels)
+        clc
+        adc #8
+        sta r4L
+        lda $3B
+        adc #0
+        sta r4H
+.else
         lda mouseXPos
         clc
         adc #8
@@ -1345,6 +1365,7 @@ Drag:   lda pick
         lda mouseXPos+1
         adc #0
         sta r4H
+.endif
         lda mouseYPos
         clc
         adc #8

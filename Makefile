@@ -57,7 +57,7 @@ DEPLOYDIR ?= /SD/geoultra/
 # kernal64.bin that make took as up to date; 2026-12-02).
 .DELETE_ON_ERROR:
 
-.PHONY: pot doctoc all docs samples release test-lang test-samples test-keys regression xref checkcfg vice vice-shot deploy conformance conformance81 conformance128 test-settings test-bypass test-c128 test-vdc vice128 port128 test-native test-tobasic test-d71 test-folders test-filedialog test-sysfont test-fonts test-print fonts test-desktop81 test-desktop test-desktop-u64 test-upgrade-u64 test-part81 test-companion companion-pictures test-engine test-engine-u64 test-gush test-gush-u64 smoke smoke-vice smoke-u64 smoke-u64-d64 smoke-u64-restore \
+.PHONY: test-desktop80 pot doctoc all docs samples release test-lang test-samples test-keys regression xref checkcfg vice vice-shot deploy conformance conformance81 conformance128 test-settings test-bypass test-c128 test-vdc vice128 port128 test-native test-tobasic test-d71 test-folders test-filedialog test-sysfont test-fonts test-print fonts test-desktop81 test-desktop test-desktop-u64 test-upgrade-u64 test-part81 test-companion companion-pictures test-engine test-engine-u64 test-gush test-gush-u64 smoke smoke-vice smoke-u64 smoke-u64-d64 smoke-u64-restore \
         check-deploy clean
 GEOS_ORACLE ?= $(GEOS_DEV)/GEOS64-v2.0-unkeyed.d64
 
@@ -549,6 +549,10 @@ vice128: build/boot128.bin
 # The same unattended: both screens, 40 and 80 columns, with and without
 # an REU (tests/smoke/c128.py), and the .crt's layout; then the memory map
 # (switch128.s).
+# The C128's desktop for 80 columns, in x128 (no GEOS disk needed).
+test-desktop80: system128
+	$(PYTHON) tests/desktop80/w1.py
+
 test-c128: build/geoultra128.crt build/switch128.bin port128
 	$(PYTHON) tests/smoke/c128.py
 
@@ -851,6 +855,7 @@ test-gush: all build/gush/docpeek.cvt
 	$(PYTHON) tests/gush/g30.py
 	$(PYTHON) tests/gush/g31.py
 	$(PYTHON) tests/gush/g32.py
+	$(PYTHON) tests/gush/g33.py
 
 # gush on the U64 (tests/gush/gu64.py): the Ultimate's file system, a desk
 # accessory; gush written onto drive A's test copy first.

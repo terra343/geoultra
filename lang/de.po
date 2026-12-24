@@ -4113,6 +4113,16 @@ msgctxt "SH_NOAPP"
 msgid "%1: its program %2 was not found"
 msgstr "%1: Programm %2 nicht gefunden"
 
+#. gush: the start, SHIFT held; gushrc is the start script's name
+msgctxt "SH_RCSKIP"
+msgid "gushrc skipped (SHIFT held)"
+msgstr "gushrc übersprungen (SHIFT gehalten)"
+
+#. gush: the start script names a program, and gush is back after a program; %1 its name
+msgctxt "SH_RCHELD"
+msgid "gushrc: %1 starts the first time only"
+msgstr "gushrc: %1 startet nur beim ersten Mal"
+
 msgctxt "DRV_INFO"
 msgid "{bold}Drive %3{plain}"
 msgstr "{bold}Laufwerk %3{plain}"

@@ -269,7 +269,9 @@ Lines:  jsr OvlCall             ; (module 70: the text written)
 ; first, which then takes MOUNTS.INI's place, so a failed write leaves
 ; the old list. X = 0 or the error.
 OvIni:  jsr Home                ; (fehome.inc)
-        txa
+        lda diskBlkBuf          ; no home folder (its path is empty): no
+        beq @none               ; list to write, the mount itself is fine
+        txa                     ; (it was "Not found" on the image: #55)
         bne @end
         lda #U_OPEN
         jsr UBegin
@@ -303,6 +305,7 @@ OvIni:  jsr Home                ; (fehome.inc)
         ldx #IniName - Names
         jsr Name
         jmp Send
+@none:  tax                     ; (0)
 @end:   rts
 
 ; Name: the name at Names + X (zero-ended) to uCmd.

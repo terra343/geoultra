@@ -56,15 +56,33 @@ gestartete Programme laufen wie vom Desktop aus.
 - Vom Desktop aus: geos > GeoUltra > gush (C=G) oder der letzte Knopf der
   Symbolleiste.
 - Aus jeder Anwendung: der gush-Knopf von GU Folder.
-- Beim Start anstelle des Desktops: `start=gush` im Abschnitt `[system]` der
-  `SETTINGS.INI`.
+- Anstelle des Desktops: `start=gush` im Abschnitt `[system]` der
+  `SETTINGS.INI`. GeoUltra startet dann mit gush, und ein Programm, das
+  endet, kehrt zu gush zurück.
 - `exit` oder ein Klick auf das „x“ rechts in seiner Statuszeile kehrt zum
-  Desktop zurück.
+  Desktop zurück. Mit `start=gush` kehren dann auch Programme zum Desktop
+  zurück, bis Sie gush wieder starten. Ein neuer Task beginnt immer mit dem
+  Desktop.
 
 Beim Start führt gush `GEOULTRA/gushrc` aus, wenn es vorhanden ist (ein
 Skript: Variablen, `PATH`, Aliase und Funktionstasten setzen, siehe unten),
 und liest den Verlauf früherer Sitzungen
-aus `GEOULTRA/gush_history`.
+aus `GEOULTRA/gush_history`. Mit gedrückter SHIFT-Taste beim Start von gush
+wird `gushrc` übersprungen.
+
+Mit `start=gush` startet gush nach jedem Programm neu, und `gushrc` läuft
+jedes Mal. Die Variable `FIRST` ist beim ersten Start, nachdem GeoUltra selbst
+gestartet ist, 1 und danach 0, für alles, was nur einmal geschehen soll:
+
+```
+if [ $FIRST = 1 ]
+then
+echo Guten Morgen
+fi
+```
+
+Ein GEOS-Programm in `gushrc` wird nur beim ersten Mal gestartet: sonst kämen
+Sie nie zur Eingabezeile.
 
 ## Der Bildschirm und die Tasten
 
@@ -337,7 +355,7 @@ sie; am PC lassen sie sich bearbeiten, während GeoUltra nicht läuft):
 
 ```
 [system]
-start=gush           (gush instead of the desktop)
+start=gush           (gush instead of the desktop, also after a program)
 serial=12AB          (none: the boot disk's; 4755: GeoUltra's own)
 protection=bypass    (the bypass; leave out for off)
 y2k=off              (no year-2000 correction, see the user manual, "Limits and known problems"; on without it)

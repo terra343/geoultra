@@ -17,7 +17,7 @@
         .import FileEngine, Status, ConRedraw, argc, argLo, argHi
         .export StartProgram, prog, RunPrg, RunDoc
         .export progInfo := info, docDrive, docShort, appName := short ; (docrun.s)
-        .import DocFind
+        .import DocFind, SayPhrase, PhStr, rcHold
         .import AskRun          ; (overlay 1, files.s: through its stub)
         .import VarFind, varName, HistSave, KeysEnglish, KeysSetting
 
@@ -187,7 +187,13 @@ Try1:   lda r0L
 ; document, since 2026-11-19: GU PostScript), a desk accessory through
 ; GetFile by its name (GetFile falls back to drive E; it takes no
 ; document).
-Found:  jsr Doc
+Found:  lda info + FI_GTYPE
+        cmp #APPLICATION
+        bne :+
+        lda rcHold              ; (gushrc, gush back after a program: not
+        beq :+                  ; started once more)
+        jmp Held
+:       jsr Doc
         bcc :+
         ldy #1                  ; (about the document)
         rts
@@ -264,6 +270,17 @@ Found:  jsr Doc
 @end:   ldy #$FF
         rts
 
+; Held: a program named in gushrc is not started when gush comes back after
+; one (start=gush): gush would never get to its prompt (#81). Said; X = 0.
+Held:   ldx #0
+        lda argLo
+        ldy argHi
+        jsr PhStr
+        ldtext T_SH_RCHELD
+        jsr SayPhrase
+        ldx #0
+        rts
+
 ; LaunchDoc: `short` in the current folder started with the document
 ; docShort of drive docDrive; Launch: started without one (loadOpt 0), or a
 ; desk accessory run. $6000-$7F3F is in the REU already (High). Back: X = 0
@@ -306,7 +323,12 @@ Launch: jsr KeysSetting         ; (the program's or desk accessory's
 ; document, 1: said, else the error). Destroys A, Y, r0-r15.
 RunDoc: jsr DocFind
         bcs @end
-        ldy #0
+        lda rcHold              ; (as Found)
+        beq :+
+        jsr Held
+        clc
+        rts
+:        ldy #0
         jsr High
         jsr HistSave            ; (gush ends)
         lda #ST_LD_DATA

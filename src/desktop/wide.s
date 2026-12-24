@@ -19,6 +19,8 @@ WIDE_SELF       = 1
         .export HorizontalLine, VerticalLine, BitmapUp, PutString, IsMseInRegion
         .export mouseUnits, MouseUnits, Blank, Paint, WideStrip, HalfWidth
         .export WideCols, WideHeads, MenuCells, ShadowCells, ColourMode, MonoMode, RecoverPixels
+        .export RecoverUnits, MenuUnits
+        .import Recover
         .import cMenu, shadow
         .importzp shp
 
@@ -311,6 +313,44 @@ ShadowRow:
 VdcInk: .byte 0, 15, 8, 7, 10, 4, 2, 13, 12, 12, 9, 0, 1, 5, 3, 14
 VdcPaper:
         .byte 0, 15, 8, 7, 10, 4, 2, 13, 12, 12, 9, 1, 14, 5, 3, 14
+
+; RecoverUnits, MenuUnits: theme.s's Recover and MenuNeutral for the desktop's
+; own boxes (context menu, drive list), whose x are in units: those two take
+; pixels, as the kernal's menus and dialogues give them.
+RecoverUnits:
+        asl r3L
+        rol r3H
+        sec
+        rol r4L
+        rol r4H
+        jmp Recover
+MenuUnits:
+        ldy #0
+        lda (r0),y
+        jsr Eighth
+        sta py0
+        iny
+        lda (r0),y
+        jsr Eighth
+        sta py1
+        iny
+        lda (r0),y              ; (x < 256, as in MenuNeutral)
+        jsr Eighth
+        sta px0
+        ldy #5
+        lda (r0),y
+        lsr a
+        dey
+        lda (r0),y
+        ror a
+        lsr a
+        lsr a
+        sta px1
+        jmp MenuCells
+Eighth: lsr a
+        lsr a
+        lsr a
+        rts
 
 ; RecoverPixels (theme.s Recover, from the kernal: x in pixels): the
 ; rectangle back, px0 and px1 its cells.

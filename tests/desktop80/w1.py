@@ -1,0 +1,195 @@
+#!/usr/bin/env python3
+"""The desktop for 80 columns (src/desktop/wide.s) in x128: the wide list's
+colours, a heading click sorts and a second one reverses, a selection, a
+menu, the Info box, the context menu and two panes. Whatever
+opens is closed again, and the picture must then be as before: all 640 x 200
+pixels in the VDC's colours, but for the clock.
+Usage: tests/desktop80/w1.py [folder for pictures]
+"""
+import os
+import sys
+import time
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path[:0] = [os.path.join(ROOT, "tools", "dev", "harness"), os.path.join(ROOT, "tools")]
+import screen128  # noqa: E402
+import start128  # noqa: E402
+
+LEFT, TOP = 112, 39                     # the picture's corner in VICE's 856 x 288
+CLOCK = (470, 13)                       # the clock: right of x, above y
+REST = (620, 185)                       # the pointer's place for a picture
+STUB = 0xC0A0
+VAR, APP = "ram00", "ram01"             # GEOS's zero page; its variables, the program
+RETURN, DOWN, INFO, PANES = 13, 17, 0x80 + ord("i"), 0x80 + ord("p")
+
+
+def table(*path):
+    out = {}
+    for line in open(os.path.join(ROOT, "build", *path)):
+        p = line.split()
+        out.setdefault(p[2].lstrip("."), int(p[1], 16))
+    return out
+
+
+class Desk:
+    def __init__(self, v):
+        self.v, self.ok, self.lbl = v, True, table("desktop80", "desktop.lbl")
+
+    def check(self, title, got, want):
+        good = got == want
+        self.ok = self.ok and good
+        print("%s %s: %s" % ("pass" if good else "FAIL", title,
+                             got if good else "%s, expected %s" % (got, want)), flush=True)
+
+    def byte(self, name):
+        return self.v.mem_get(self.lbl[name], self.lbl[name], APP)[0]
+
+    def on(self, s=1.0):
+        self.v.resume()
+        time.sleep(s)
+        self.v.ping()
+
+    def move(self, x, y):
+        self.v.mem_set(0x3A, bytes([x & 255, x >> 8, y]), VAR)
+
+    def mouse(self, x, y, up=False, s=1.0):
+        self.move(x, y)
+        self.v.mem_set(0x8505, bytes([0x80 if up else 0]), APP)
+        self.v.mem_set(0x39, bytes([self.v.mem_get(0x39, 0x39, VAR)[0] | 0x20]), VAR)
+        self.on(s)
+
+    def click(self, x, y):
+        self.mouse(x, y)
+        self.mouse(x, y, up=True)
+
+    def key(self, code):
+        """The desktop's key routine once from MainLoop."""
+        old = self.v.mem_get(0x849B, 0x849C, APP)
+        k = self.lbl["Key"]
+        self.v.mem_set(STUB, bytes([0xA9, old[0], 0x8D, 0x9B, 0x84, 0xA9, old[1], 0x8D, 0x9C, 0x84,
+                                    0xA9, code, 0x8D, 0x04, 0x85, 0x20, k & 255, k >> 8, 0x60]), APP)
+        self.v.mem_set(0x849B, bytes([STUB & 255, STUB >> 8]), APP)
+        self.on(1.5)
+
+    def picture(self):
+        """The 640 x 200 colours, the clock left out; twice the same, so
+        nothing is being drawn."""
+        last = None
+        for _ in range(30):
+            self.move(*REST)
+            self.on(0.7)
+            w, _, pix = self.v.screen_pixels(vdc=True)
+            rows = [bytearray(pix[(TOP + y) * w + LEFT:(TOP + y) * w + LEFT + 640]) for y in range(200)]
+            for y in range(CLOCK[1]):
+                rows[y][CLOCK[0]:] = bytes(640 - CLOCK[0])
+            now = b"".join(rows)
+            if now == last:
+                return now
+            last = now
+        return last
+
+    def save(self, name):
+        if len(sys.argv) > 1:
+            screen128.save_png(self.v.screen_pixels(vdc=True), os.path.join(sys.argv[1], name + ".png"), True)
+
+
+def grounds(pic, x0, y0, x1, y1):
+    """The commonest colour in a part of the picture."""
+    part = b"".join(pic[y * 640 + x0:y * 640 + x1] for y in range(y0, y1))
+    return max(set(part), key=part.count)
+
+
+def differ(a, b):
+    """Where two pictures differ: (left, top, right, bottom), or None."""
+    at = [i for i in range(len(a)) if a[i] != b[i]]
+    if not at:
+        return None
+    xs = [i % 640 for i in at]
+    return min(xs), at[0] // 640, max(xs), at[-1] // 640
+
+
+def main():
+    with start128.system128(options=["-VDC64KB"], columns=80) as v:
+        d = Desk(v)
+        check = d.check
+        for _ in range(60):
+            d.on(1)
+            if int.from_bytes(bytes(v.mem_get(0x849B, 0x849C, APP)), "little") == d.lbl["ClockTick"]:
+                break
+        d.key(RETURN)                                   # drive E opened
+        first = d.picture()
+        d.save("w1-list")
+        check("the wide list: view", d.byte("viewMode"), 2)
+        check("colours: menu bar, list, status bar, the sidebar's heading",
+              [grounds(first, *a) for a in ((190, 2, 460, 12), (170, 55, 620, 185), (100, 192, 300, 199),
+                                            (62, 33, 150, 38))], [14, 14, 1, 15])
+        sort = d.byte("sortMode")
+
+        d.click(475, 45)
+        check("Size clicked: sorted by it", d.byte("sortMode") & 0x7F, 2)
+        by_size = d.picture()
+        check("the list in another order", by_size != first, True)
+        way = d.byte("sortMode") & 0x80
+        d.click(475, 45)
+        check("clicked again: reversed", (d.byte("sortMode") & 0x7F, d.byte("sortMode") & 0x80 != way), (2, True))
+        check("the list changed", d.picture() != by_size, True)
+        d.click(344, 45)
+        check("Type clicked", d.byte("sortMode") & 0x7F, 3)
+        d.click(578, 45)
+        check("Time clicked: by date", d.byte("sortMode") & 0x7F, 1)
+        d.click(578, 45)
+        d.click(578, 45)
+        check("a third time: by name", d.byte("sortMode"), sort)
+        again = d.picture()                             # (names alike in their first letters
+        same = differ(first, again)                     # may change places: "GU PDF ...")
+        check("by name again: the picture as at first, but for names alike", same is None or same[1] > 150, True)
+        first = again
+
+        d.mouse(80, 6)                                  # view, held where it opens
+        d.on(1)
+        w, _, pix = v.screen_pixels(vdc=True)
+        d.save("w1-menu")
+        inside = pix[(TOP + 60) * w + LEFT + 70:(TOP + 60) * w + LEFT + 150]
+        check("a menu: open", inside != first[60 * 640 + 70:60 * 640 + 150], True)
+        d.move(400, 150)
+        d.on(1)
+        check("left with the pointer: the picture as before", differ(first, d.picture()), None)
+
+        d.click(300, 78)                                # the third row: GeoUltra Desktop
+        chosen = d.picture()
+        check("a row clicked: selected", chosen != first, True)
+        d.key(INFO)
+        box = d.picture()
+        d.save("w1-info")
+        check("Info: its box from x 64 to 591", differ(chosen, box)[0] in range(64, 72)
+              and differ(chosen, box)[2] in range(584, 592), True)
+        d.click(495, 160)
+        check("OK: the picture as before", differ(chosen, d.picture()), None)
+
+        v.mem_set(0xC0E6, b"\x40", APP)                 # the right button (guMouse2)
+        d.move(400, 78)
+        d.on(2)
+        check("the right button: the context menu", d.picture() != chosen, True)
+        d.save("w1-context")
+        d.click(60, 150)                                # (beside "favourite")
+        check("a click beside it: the picture as before", differ(chosen, d.picture()), None)
+
+        d.mouse(300, 78)                                # the row dragged over the list and back
+        for x, y in ((330, 90), (420, 120), (300, 22)):
+            d.move(x, y)
+            d.on(1)
+        d.save("w1-drag")
+        d.mouse(300, 22, up=True)                       # (the toolbar's edge: nothing done)
+        check("a row held, the pointer moved, let go beside a target: as before", differ(chosen, d.picture()), None)
+
+        d.click(286, 22)                                # the toolbar's two panes
+        check("two panes", d.byte("panes"), 1)
+        d.save("w1-panes")
+        d.click(286, 22)
+        check("one again", d.byte("panes"), 0)
+    print("all pass" if d.ok else "FAILED")
+    sys.exit(0 if d.ok else 1)
+
+
+if __name__ == "__main__":
+    main()

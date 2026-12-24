@@ -51,14 +51,31 @@ run as they would from the desktop.
 
 - From the desktop: geos > GeoUltra > gush (C=G), or the toolbar's last button.
 - From any application: GU Folder's gush button.
-- At the start instead of the desktop: `start=gush` in the `[system]`
-  section of `SETTINGS.INI`.
+- Instead of the desktop: `start=gush` in the `[system]` section of
+  `SETTINGS.INI`. GeoUltra then starts with gush, and a program that ends
+  returns to gush.
 - `exit`, or a click on the "x" at the right of its status line,
-  returns to the desktop.
+  returns to the desktop. With `start=gush`, programs then return to the
+  desktop too, until you start gush again. A new task always starts with
+  the desktop.
 
 At its start gush runs `GEOULTRA/gushrc` if it exists (a script: set
 variables, `PATH`, aliases and function keys, see below), and reads the history of earlier sessions from
-`GEOULTRA/gush_history`.
+`GEOULTRA/gush_history`. Hold SHIFT while gush starts to skip `gushrc`.
+
+With `start=gush`, gush starts again after every program, and `gushrc` runs
+each time. The variable `FIRST` is 1 at the first start after GeoUltra
+itself started, and 0 after that, for what should happen only once:
+
+```
+if [ $FIRST = 1 ]
+then
+echo Good morning
+fi
+```
+
+A GEOS program named in `gushrc` is started the first time only: otherwise
+you would never get to the prompt.
 
 ## The screen and keys
 
@@ -316,7 +333,7 @@ them on a PC while GeoUltra is not running):
 
 ```
 [system]
-start=gush           (gush instead of the desktop)
+start=gush           (gush instead of the desktop, also after a program)
 serial=12AB          (none: the boot disk's; 4755: GeoUltra's own)
 protection=bypass    (the bypass; leave out for off)
 y2k=off              (no year-2000 correction, see the user manual, "Limits and known problems"; on without it)

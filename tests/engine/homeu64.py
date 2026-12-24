@@ -111,6 +111,35 @@ def case(u, crt, title, usb, sd, late, want):
     print("%s %s: %s" % ("pass" if good else "FAIL", title, got), flush=True)
 
 
+def no_home(u, crt):
+    """The stick there, no home folder, "Make a new one?" No: an image is
+    mounted without an error (Beta 5 after a power-on: "Not found", as it
+    could not write MOUNTS.INI; #55) and no MOUNTS.INI lies beside it."""
+    global ok
+    image = "/USB0/" + AWAY + "/w.d64"
+
+    def make(f):
+        clean(f)
+        f.mkd("/USB0/" + AWAY)
+        f.storbinary("STOR " + image, io.BytesIO(bytes(174848)))
+    u._req("PUT", u.rest + "/machine:reboot")
+    time.sleep(4)
+    ftp(u, make)
+    u._req("POST", u.rest + "/runners:run_crt", crt)
+    time.sleep(28)
+    u.write(0x3A, bytes([212, 0, 112]))         # (a click on No)
+    for data in (0, 0x80):
+        u.write(0x8505, bytes([data]))
+        u.write(0x39, b"\x20")
+        time.sleep(0.4)
+    time.sleep(4)
+    x = u.fe(17, s0="/a", s1=image, timeout=20)[0]         # (FE_MOUNT)
+    got = (x, u.read(0x848E, 1)[0] & 15, ftp(u, lambda f: f.nlst("/USB0/" + AWAY)))
+    good = got == (0, 1, ["w.d64"])
+    ok = ok and good
+    print("%s no home folder: an image mounted, no MOUNTS.INI beside it: %s" % ("pass" if good else "FAIL", got), flush=True)
+
+
 def no_device(u, crt):
     """No stick and no SD card in time after a power-on (#109): the REU
     full of noise, and a kernal that looks for devices that do not exist."""
@@ -152,6 +181,7 @@ def main():
     try:
         for _ in range(2):
             no_device(u, crt)
+        no_home(u, crt)
         case(u, crt, "both name each other, the stick late", "sd", "usb0", 4, "/USB0/")
         case(u, crt, "both name each other, the stick there", "sd", "usb0", 0, "/USB0/")
         case(u, crt, "the SD card names the stick, which is late", None, "usb0", 4, "/USB0/")
@@ -167,4 +197,5 @@ def main():
     sys.exit(0 if ok else 1)
 
 
-main()
+if __name__ == "__main__":
+    main()

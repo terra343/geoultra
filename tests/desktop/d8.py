@@ -157,7 +157,11 @@ def main():
         g.keys([CR], settle=0.5)
         settle(3)
         g.keys([C | ord("v")], settle=0.5)
-        settle(20)
+        settle(15)
+        for _ in range(9):                                   # (longer on a busy computer)
+            if len(names()) > 1:
+                break
+            settle(5)
         check("SRC moved into MOVED", sorted(n.lower() for n in names()), ["..", "src"])
         g.keys([KEY_LEFT], settle=0.5)
         settle(3)

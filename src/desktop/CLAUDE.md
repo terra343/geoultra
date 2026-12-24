@@ -61,3 +61,8 @@ Free bytes (build/desktop/desktop.map, 2026-12-24; recheck after every build bef
 - **A text with a number or a name in it** (#33): list.s `Phrase` (`Phrase0` from the start of stBuf): A = T_*, num1 and num2 for `%1` and `%2`, TextAt for `%3`; it uses errors.s's textBuf. `%4` = textAt4 (a second name), `%%` a percent sign; `LetterAt` (A = a drive's letter) makes it the `%3`, in capitals. A box that shows several filled texts at once gives each a line of PHRASE_LINE bytes and calls `PhraseTo` (A = T_*, X/Y = the line). Text numbers for Phrase are below 256. Never glue pieces of a sentence: other languages have another order (docs/design/LOCALISATION.md).
 - Dates: dates.s `DateText` (dDay, dMon, dYear) into dateBuf, in the format of `guDates`; nothing else writes a date.
 - Tests of texts: tests/lang/langvice.py (class `Lang`), menus.py, boxes.py, `en` and `de`.
+
+## 80 columns (C128, `COLS80`, wide.s)
+- The same sources, built twice; x is in units of two pixels, `mouseXPos` is `mouseUnits`, which `MouseUnits` refreshes at a press and in ClockTick. A loop of its own (context menu, dragging) must call it each round, or the pointer stands still sideways (found by tests/desktop80/w1.py, 2026-12-24).
+- `Recover` and `MenuNeutral` take the kernal's pixels; the desktop's own boxes use `RecoverUnits` and `MenuUnits`.
+- Test: `make test-desktop80` (x128; pictures before and after must be equal). Rules and to-do: docs/design/C128.md.

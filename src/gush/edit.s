@@ -12,14 +12,14 @@
 
         .import ConPut, ConNewLine, ConClear, ConSet, ConCursor, conCol, conRow
         .import ExecLine
-        .export EdKey, EdPress, Prompt, lineBuf, lineLen, testCtrl
+        .export EdKey, EdPress, Prompt, lineBuf, lineLen, testCtrl, testShift, Shift
+        .import ToDesktop
         .export histTop, histCount, histSlot, histBuf, Fetch, Keep
         .export linePos, prevKey, Show, InsCh, CmdHistory
         .import Print, Decimal, num
         .import Complete, HistSave, KeysSetting, FnKey
 
 StashRAM        = $C2C8         ; GEOS jump table
-EnterDeskTop    = $C22C
 FetchRAM        = $C2CB
 
 PROMPT_W        = 2             ; "$ "
@@ -108,9 +108,7 @@ EdPress:
         lda mouseXPos
         cmp #<((CLOSE_COL - 1) * 6)
         bcc @end
-        jsr HistSave            ; (as cmds.s CmdExit)
-        jsr KeysSetting
-        jmp EnterDeskTop
+        jmp ToDesktop           ; (cmds.s: as exit)
 @line:  lda mouseYPos           ; its row: 8 pixels each
         lsr a
         lsr a
@@ -487,6 +485,43 @@ RamOp:  lda #0
 
 ; --- CTRL --------------------------------------------------------------------
 
+; Shift: C set when a SHIFT key is held (the matrix: column 1, row 7 and
+; column 6, row 4), or when a test set testShift. Destroys A.
+Shift:  lda testShift
+        bne @yes
+        php
+        sei
+        lda CPU_PORT
+        pha
+        lda #RAM_IO
+        sta CPU_PORT
+        lda $DC00
+        pha
+        lda #$FD
+        sta $DC00
+        lda $DC01
+        eor #$FF
+        and #$80
+        sta ctrlBit
+        lda #$BF
+        sta $DC00
+        lda $DC01
+        eor #$FF
+        and #$10
+        ora ctrlBit
+        sta ctrlBit
+        pla
+        sta $DC00
+        pla
+        sta CPU_PORT
+        plp
+        lda ctrlBit
+        beq @no
+@yes:   sec
+        rts
+@no:    clc
+        rts
+
 ; Ctrl: C set when CTRL is held (the keyboard matrix: row 7, bit 2), or
 ; when a test set testCtrl. A kept.
 Ctrl:   pha
@@ -534,6 +569,7 @@ histSlot:       .byte 0
 histLeft:       .byte 0         ; history: lines still to show
 histNo:         .byte 0         ; history: the number shown
 ctrlBit:        .byte 0
+testShift:      .byte 0                 ; (tests: nonzero = SHIFT held)
 testCtrl:       .byte 0                 ; (tests: nonzero = CTRL held)
 
         .segment "BSS"

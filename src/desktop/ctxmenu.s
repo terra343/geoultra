@@ -13,6 +13,11 @@
 
         .include "geos.inc"
         .include "desktop.inc"
+.if COLS80
+        .import MouseUnits
+.define Recover RecoverUnits
+.define MenuNeutral MenuUnits
+.endif
         .include "texts.inc"
 
         .import MenuNeutral, Recover, Dialog, FileEngine, entryInfo, entryName
@@ -667,7 +672,11 @@ ItemTop:
 @end:   rts
 
 ; Under: A = the item under the pointer, NONE when it is outside.
-Under:  lda mouseXPos+1
+Under:
+.if COLS80
+        jsr MouseUnits          ; (a loop of its own: the pointer in units anew)
+.endif
+        lda mouseXPos+1
         cmp x1+1                ; x0 <= x < x1 (x0 < 256)
         bcc :+
         bne @none

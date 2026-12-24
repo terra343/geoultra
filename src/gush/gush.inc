@@ -14,6 +14,8 @@ ARGS_MAX        = 32            ; words of a command line (after * and ?)
 ARGBUF_SIZE     = 1024          ; their bytes
 
 hour            = $8519         ; GEOS's clock (year at $8516)
+GU_SAFE         = $C0FE         ; the kernal's guSafe (info.s): the shell's bits
+        .include "shell.inc"
 GU_HOURS        = $C0F0         ; the kernal's guHours (info.s): 0 21:42, $80 9:42 pm
 minutes         = $851A
 

@@ -10,7 +10,7 @@
         .import Parse, argc, argLo, argHi
         .import CmdLs, CmdAlias, CmdUnalias
         .import TextAt, SayPhrase, PhStr, PhNum
-        .export PhWord
+        .export PhWord, ToDesktop
         .export Run, ArgR0, PutArg, Print, Say, Gush, Fail, FailPath, Decimal, num
         .import CmdCp, CmdMv, CmdRm, CmdMkdir, CmdRmdir, CmdCat, CmdMore, CmdDf
         .import CmdValidate
@@ -244,6 +244,12 @@ Commands:
 CmdExit:
         lda depth
         bne :+
+; ToDesktop: gush ends (exit, the status line's "x"): the desktop, also with
+; start=gush, until gush is started again (#81). No return.
+ToDesktop:
+        lda GU_SAFE
+        and #$FF - SHELL_ON
+        sta GU_SAFE
         jsr HistSave            ; (hist.s)
         jsr KeysSetting         ; (charset='s keyboard back, gush.s)
         jmp EnterDeskTop

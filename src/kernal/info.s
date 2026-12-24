@@ -107,7 +107,11 @@ guHibOld:       .byte 0                 ; $C0FD: bit 7: a hibernated session
 guSafe:         .byte 0                 ; $C0FE: bit 7: a safe start (CTRL
                                         ; held at the cold start, module 139:
                                         ; defaults for this session); bit 6:
-                                        ; the desktop said so (note.s)
+                                        ; the desktop said so (note.s); then
+                                        ; #81 (shell.inc SHELL_*; a task
+                                        ; has its own): bit 5 start=gush, bit
+                                        ; 4 EnterDeskTop starts gush, bit 3
+                                        ; gush ran since the cold start
 guTaskBack:     .byte 0                 ; $C0FF: $80 set when a task switch
                                         ; comes back to this task (module 169,
                                         ; Resync): drives may be others now;

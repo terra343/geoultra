@@ -46,7 +46,7 @@ settles what step 1 builds and how.
 </li>
 <li><a href="#ideas-from-geoshell-2026-12-18">Ideas from geoShell (2026-12-18)</a>
 <ul>
-<li><a href="#proposal-back-to-gush-after-a-program-81">Proposal: back to gush after a program (#81)</a></li>
+<li><a href="#back-to-gush-after-a-program-81">Back to gush after a program (#81)</a></li>
 </ul></li>
 </ul>
 <!-- /toc -->
@@ -671,7 +671,7 @@ user's choice, 2026-12-18):
    ls filters by type and date, `cp -u`.
 
 Done in VICE on 2026-12-24, not yet on the U64: 2, 3, and 4 without `lp`
-(issues #82, #83, #84). A proposal for 1 (#81) is at the end.
+(issues #82, #83, #84). 1 (#81) is built too, at the end.
 
 **Aliases (alias.s, overlay 3).** An alias is an entry of the table of
 variables whose name starts with the byte 1, which no typed name can
@@ -706,71 +706,29 @@ drive and the Ultimate gets (`.cvt` added or taken off). No date: copied.
 The Ultimate writes its own date to a new file, so there "newer" means
 newer than the copy was made; not testable in VICE.
 
-### Proposal: back to gush after a program (#81)
+### Back to gush after a program (#81)
 
-Not decided, no code yet.
+Built 2026-12-24, as decided by the user that day: a variable in gushrc (no
+second file), `exit` counts until gush is started again, a new task shows the
+desktop.
 
-What happens today: `start=gush` counts once, at the cold start (init.s:
-`startGush`, then `FE_RUNSYS "gush"`). Every program that ends calls
-EnterDeskTop, whose module 0 (load.s) runs the next auto-exec
-(`AutoNext`) and then `FE_RUNSYS "GeoUltra Desktop"`. gush's own `exit`
-is the same EnterDeskTop.
+**State.** Three bits of the information block's `guSafe` (`$C0FE`; names in
+`src/inc/shell.inc`; the safe start has bits 7 and 6): `SHELL_SET`,
+`start=gush` (init.s, after the auto-exec list was read; not in a safe
+start); `SHELL_ON`, EnterDeskTop starts gush; `SHELL_RAN`, gush ran since the
+cold start. A task's snapshot is all 64 KB, the block included, so every task
+has its own, and a hibernated session keeps them.
 
-**State.** One byte in the information block, `guShell` at `$C0F0` (the
-free one after `guDecimal`), so that kernal, gush and desktop read it
-without a new engine function:
+**EnterDeskTop** (load.s, module 0): after the auto-execs, "gush" from drive E
+when `SHELL_ON` is set; when it cannot start, the desktop. The cold start only
+sets the bits, so with an auto-exec list gush now comes after it (before, the
+desktop did). `exit` and the status line's "x" (cmds.s `ToDesktop`) and a new
+task (task.s) clear `SHELL_ON`; gush's start sets it again when `SHELL_SET`
+is.
 
-- bit 7: `start=gush` is set (init.s, after the settings are read; a
-  safe start with CTRL leaves it 0),
-- bit 6: the desktop was asked for (`exit`, the status line's "x"),
-- bit 5: gush has run since the cold start.
-
-**EnterDeskTop.** Module 0 takes the name "gush" instead of the
-desktop's when bit 7 is set and bit 6 is not. When gush cannot start,
-FE_RUNSYS returns and the desktop's name is tried, then GEOS 2.0's
-deskTop as now. About 25 bytes with the name; module 0 has 61 free.
-Auto-execs are not affected: AutoNext runs before the choice.
-
-**Leaving.** `exit` and the "x" set bit 6, then EnterDeskTop: the
-desktop starts, and programs started from it return to it. gush clears
-bit 6 at its start, so starting gush again from the desktop makes it the
-shell again (only with `start=gush`; without it nothing changes).
-
-**gushrc.** Three ways:
-
-1. (recommended) a variable: gush sets `FIRST` to 1 at the first start
-   after the cold start, else to 0, before gushrc runs:
-   `if test $FIRST = 1; then ...; fi`. No new file or syntax, about 40
-   bytes in the core (1,948 free). Against: a gushrc of today runs whole
-   each time, so a program started from it would start again and again;
-   the manual and the release notes must say so.
-2. a second file, `gushrc.first`, run before gushrc at the first start
-   only. For: nothing to explain about conditions, an old gushrc cannot
-   loop if its program lines are moved there. Against: a second file to
-   know, and a second search on the stick at the start.
-3. a marked part inside gushrc. Against: a new syntax in scripts.
-
-**A loop.** gushrc that ends in a program's name would, with every way,
-never reach the prompt. So gush ignores a program (not a desk accessory
-or external command) named in gushrc when `FIRST` is 0 and says so.
-
-**The key.** SHIFT held while gush starts skips gushrc, at every start:
-the key that already skips the auto-exec list at the cold start, so one
-key means "without my start files" in both. (C= is taken by the resume,
-CTRL by the safe start.) Read from the keyboard matrix as edit.s reads
-CTRL; about 30 bytes, and a new text "gushrc skipped (SHIFT)".
-
-**Tasks.** A new task starts through EnterDeskTop too (task.s), so with
-bit 7 set it would show gush. Recommended: yes, the same shell
-everywhere; but `exit` must then count per task, or it changes the others
-too. The information block is one for all, so bit 6 would have to go into
-the task's own state. To be looked at in task.s before the work starts.
-
-**Order of work.** (a) the byte, EnterDeskTop and `exit`; (b) `FIRST`,
-the loop guard and SHIFT; (c) tasks; tests in VICE by planting the byte
-(VICE has no SETTINGS.INI), the cold start and hibernation on the U64: a
-resumed session has to keep the byte.
-
-**To decide by the user:** variable or second file; whether new tasks
-show gush; whether `exit` counts until gush is started again (proposed)
-or for one program only.
+**gushrc.** `VarsInit` sets `FIRST` to 1 or 0. When gush comes back after a
+program (`SHELL_ON` and `SHELL_RAN` set), `rcHold` keeps gushrc from starting
+a GEOS program or document (prog.s `Held`), or gush would never reach its
+prompt; without `start=gush` a program in gushrc starts each time, as before.
+SHIFT held skips gushrc, as it does the auto-exec list. Test:
+tests/gush/g33.py.

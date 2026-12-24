@@ -11,7 +11,7 @@
         .import FileEngine, Say, ConPut, ConNewLine, Fail, argc
         .import argLo, argHi
         .export VarFind, VarSet, VarDel, VarsInit, varName, IsNameChar
-        .export CmdSet, CmdUnset
+        .export CmdSet, CmdUnset, rcHold
         .export VarNext := Next, vars, varsEnd  ; (alias.s)
         .exportzp varPtr
 
@@ -81,7 +81,31 @@ VarsInit:
         bne @pc
 @path:  ldx #PathName - Names
         jsr NameOf
-        lda #<valBuf
+        jsr SetVal
+        ldx #'1'                ; FIRST: 1 at the first start since the
+        lda #0                  ; cold start, else 0 (for gushrc; #81)
+        sta rcHold
+        sta valBuf+1
+        lda GU_SAFE
+        and #SHELL_RAN
+        beq @first
+        dex
+        lda GU_SAFE             ; gush back after a program: none started
+        and #SHELL_ON           ; by gushrc again (prog.s Held)
+        beq @first
+        sta rcHold
+@first: stx valBuf
+        lda GU_SAFE
+        ora #SHELL_RAN
+        sta GU_SAFE
+        and #SHELL_SET          ; (start=gush: gush is the shell again after
+        beq :+                  ; exit)
+        lda GU_SAFE
+        ora #SHELL_ON
+        sta GU_SAFE
+:       ldx #FirstName - Names
+        jsr NameOf
+SetVal: lda #<valBuf
         sta r0L
         lda #>valBuf
         sta r0H
@@ -321,6 +345,7 @@ CmdUnset:
 Names:
 HomeName:       .byte "HOME", 0
 PathName:       .byte "PATH", 0
+FirstName:      .byte "FIRST", 0
 PathPre:        .byte "/e/bin:", 0
 PathPost:       .byte "/bin", 0
 
@@ -332,6 +357,7 @@ word:           .byte 0
 
         .segment "BSS"
 
+rcHold:         .res 1          ; not 0: gushrc runs, programs in it do not
 varName:        .res NAME_MAX + 1
 valBuf:         .res VALUE_MAX + 1
 homeBuf:        .res 33

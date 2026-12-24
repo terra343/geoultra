@@ -42,7 +42,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 SUITES = ["conformance", "conformance81", "test-engine", "test-lang", "test-fonts", "test-native",
           "test-d71", "test-folders", "test-filedialog", "test-sysfont", "test-gush",
           "test-desktop", "test-print", "test-tobasic", "test-settings", "test-part81",
-          "test-desktop81", "test-bypass", "test-keys", "test-c128"]
+          "test-desktop81", "test-bypass", "test-keys", "test-c128", "test-desktop80"]
 LOGS = os.path.join(ROOT, "build", "regression")
 TIMES = os.path.join(LOGS, "times.json")        # seconds per job, the last time: the longest start first
 HARNESS = "tools/dev/harness/harness.py"

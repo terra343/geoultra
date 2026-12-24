@@ -13,6 +13,8 @@
 ; the same addresses in that bank.
 
         .include "geos.inc"
+        .include "shell.inc"
+        .import guSafe
 .if MACHINE = 128
         .import scrRight
 .endif
@@ -618,26 +620,29 @@ OvEnterDeskTop:
         sta taskName
         jsr AutoNext            ; the cold start's auto-execs: the next one
                                 ; (no return while one starts; module 92)
-        bit ownDesk             ; GeoUltra's desktop (sysdrive.s ownDesk)
+        lda guSafe              ; start=gush, and the desktop not asked for
+        and #SHELL_ON           ; (#81): gush; back when it cannot start
+        beq @desk
+        ldx #GUSH_LEN
+@gush:  lda gushName,x
+        sta APP_RAM,x
+        dex
+        bpl @gush
+        jsr RunSys
+@desk:  bit ownDesk             ; GeoUltra's desktop (sysdrive.s ownDesk)
         bpl @old                ; from drive E (FE_RUNSYS); back only
         ldx #OWN_LEN            ; when it cannot start: then GEOS 2.0's
 @name:  lda ownName,x           ; deskTop of the boot disk as a last
-                                ; resort (no option any more). The name goes
 .if MACHINE = 128
         bit graphMode           ; (80 columns: the desktop made for them,
         bpl :+                  ; src/desktop/wide.s)
         lda ownName80,x
 :
 .endif
-        sta APP_RAM,x           ; to application memory first: this
-        dex                     ; module's bytes are gone once the engine's
-        bpl @name               ; modules use the slot (and the
-        lda #<APP_RAM           ; application area is free here: a new
-        sta r0L                 ; one is about to load)
-        lda #>APP_RAM
-        sta r0H
-        lda #FE_RUNSYS
-        jsr FileEngine
+        sta APP_RAM,x           ; resort (no option any more)
+        dex
+        bpl @name
+        jsr RunSys
 @old:   lda curDrive
         sta dtDrive
 @try:   lda dtDrive             ; the current drive first, then 8-11
@@ -662,6 +667,17 @@ OvEnterDeskTop:
         sta r0H
         jsr DoDlgBox
         jmp @try
+
+; RunSys: the program at APP_RAM started from drive E; back only with an
+; error. (The name is in application memory: this module's bytes are gone
+; once the engine's modules use the slot, and the area is free here: a new
+; program is about to load.)
+RunSys: lda #<APP_RAM
+        sta r0L
+        lda #>APP_RAM
+        sta r0H
+        lda #FE_RUNSYS
+        jmp FileEngine
 
 ; DrvBack: drive B and a document's drive swapped back when a program
 ; started with a document ran with them swapped (module 118).
@@ -722,6 +738,9 @@ Background:
 
 deskName:
         .byte "DESK TOP", 0
+gushName:
+        .byte "gush", 0
+GUSH_LEN        = * - gushName - 1
 ownName:
         .byte "GeoUltra Desktop", 0
 OWN_LEN         = * - ownName - 1

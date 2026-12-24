@@ -930,6 +930,8 @@
 726  SH_ALIAS_NAME    53  "%1: no name for an alias" ; gush: about the command line; %1 a word of it
 727  SH_ALIAS_LONG    53  "line too long with its aliases" ; gush: about the command line
 728  SH_NOAPP         53  "%1: its program %2 was not found" ; gush: a document's name typed; %2 its program's class (geoWrite)
+729  SH_RCSKIP        53  "gushrc skipped (SHIFT held)" ; gush: the start, SHIFT held; gushrc is the start script's name
+730  SH_RCHELD        53  "gushrc: %1 starts the first time only" ; gush: the start script names a program, and gush is back after a program; %1 its name
 78 DRV_INFO         150 "{bold}Drive %3{plain}" ; sidebar menu, info on a drive, line 1; %3 its letter
 79 DRV_FREE         170 "%1 KB free of %2 KB" ; the same, last line
 
