@@ -3167,6 +3167,11 @@ msgctxt "OTHER_GEOS_2"
 msgid "so GeoUltra does not run it."
 msgstr ""
 
+#. a box at the start, on the empty screen, when the USB stick with GeoUltra's folder is not ready yet (up to 10 seconds); at most 196 pixels
+msgctxt "WAIT_DRIVES"
+msgid "Waiting for the Ultimate's drives..."
+msgstr ""
+
 #. the options' box: its title; %1 the document's name (at most 16 letters); at most 31 letters without it; at most 170 pixels
 msgctxt "PSW_TITLE"
 msgid "PostScript of %1"

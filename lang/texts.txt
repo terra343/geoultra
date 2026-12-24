@@ -726,6 +726,7 @@
 1321 TASK_ASK_2       176 "Changes not saved are lost." ; dialogue, line 3
 1322 OTHER_GEOS_1     176 "This starts another GEOS system," ; dialogue when another GEOS's boot program is started; goes on in OTHER_GEOS_2
 1323 OTHER_GEOS_2     176 "so GeoUltra does not run it." ; dialogue, line 2
+1324 WAIT_DRIVES      196 "Waiting for the Ultimate's drives..." ; a box at the start, on the empty screen, when the USB stick with GeoUltra's folder is not ready yet (up to 10 seconds)
 # GU PostScript (src/psw), 1330-1343: the box with its options, the progress box,
 # the report. Its buttons A4, Letter, Real and C64 are pictures, the same in
 # every language.

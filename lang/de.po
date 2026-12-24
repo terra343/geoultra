@@ -1885,7 +1885,7 @@ msgstr "(hier ist noch mehr)"
 #. Drives page, the form's label; at most 36 pixels
 msgctxt "DRV_TYPE"
 msgid "Type"
-msgstr "Art"
+msgstr "Typ"
 
 #. Drives page, the form's label; at most 36 pixels
 msgctxt "DRV_NAME"
@@ -3085,7 +3085,7 @@ msgstr "Disk"
 #. file box of a program: a long folder; %1 the entries so far
 msgctxt "BOX_READING"
 msgid "reading... %1"
-msgstr "lese... %1"
+msgstr "lesen... %1"
 
 #. file box of a program: the line below the names, for a folder
 msgctxt "BOX_FOLDER"
@@ -3171,6 +3171,11 @@ msgstr "Dies startet ein anderes GEOS,"
 msgctxt "OTHER_GEOS_2"
 msgid "so GeoUltra does not run it."
 msgstr "daher führt GeoUltra es nicht aus."
+
+#. a box at the start, on the empty screen, when the USB stick with GeoUltra's folder is not ready yet (up to 10 seconds)
+msgctxt "WAIT_DRIVES"
+msgid "Waiting for the Ultimate's drives..."
+msgstr "Warten auf die Laufwerke des Ultimate..."
 
 msgctxt "PSW_TITLE"
 msgid "PostScript of %1"

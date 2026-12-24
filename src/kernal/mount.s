@@ -24,6 +24,7 @@
         .include "hw.inc"
         .include "drvflags.inc"
         .include "kcalls.inc"
+        .include "texts.inc"            ; (Waiting: T_WAIT_DRIVES)
         .include "sysdrive.inc"
         .include "filebox.inc"
 
@@ -38,6 +39,8 @@
         .import y2kOff, nationality, backupOff, backupAll, legacyFirst, legacyBase
         .import ownBanks, maxBanks
         .import guNoHome
+        .import SetPattern, i_Rectangle, FrameRectangle, UseSystemFont, StringWidth
+        .import PutString, Numbered     ; (Waiting)
         .import uciPresent, wbPending, serialNumber, hibLimit, SetDevice, FindFile
         .import GetFHdrInfo, fontsOn, guPrnFast
 
@@ -182,6 +185,9 @@ LoadFonts:
 HomeSwitch:
         jsr OvlCall
         .byte 166, 0
+Quarter:
+        jsr OvlCall
+        .byte 166, 6
 NoHome: jsr OvlCall             ; (no home folder found; there too)
         .byte 166, 3
 
@@ -307,6 +313,7 @@ TableDma:
 mountSig:       .byte "GUMT"
 HOME_TRIES      = 40            ; FindHome: 10 s for the devices to appear
 homeTries:      .byte 0
+homeFirst:      .byte 0         ; (module 166's: the device found first)
 
 ; --- Home folder ------------------------------------------------------------
 
@@ -339,16 +346,8 @@ FindHome:
         bne @try
         dec homeTries
         beq @none
-        ldy #12                 ; about a quarter second (raster line
-@frame: lda $D012               ; 248 comes once a frame)
-        cmp #248
-        bne @frame
-@past:  lda $D012
-        cmp #248
-        beq @past
-        dey
-        bne @frame
-        beq @round
+        jsr Quarter             ; about a quarter second
+        jmp @round
 @none:  ldx #0                  ; none: is any device there?
 @dev:   stx drive
         jsr DevicePath          ; "/USB0/" etc.
@@ -2151,6 +2150,7 @@ Chain:  sta ct
 
         jmp Switch                      ; entry 0
         jmp None                        ; entry 3 (NoHome)
+        jmp QuarterOv                   ; entry 6 (FindHome)
 
 ; None: no home folder: an empty path at REU $01:0300 and an empty mount
 ; table (unless a drive in it has unsaved changes: KeepDirty). After a
@@ -2172,22 +2172,22 @@ Switch: ldx homeWant
         cpx drive
         beq @end
         lda drive
-        sta first
+        sta homeFirst
         lda #HOME_TRIES                 ; waited for, up to 10 s: at power-on
-        sta tries                       ; the SD card is there seconds before
+        sta homeTries                       ; the SD card is there seconds before
 @try:   ldx homeWant                    ; a stick, and an old home folder on
         jsr Read                        ; it was taken (its home=usb0 tried
         beq @read                       ; once), without the drives and the
         jsr Quarter                     ; settings (#108; the user,
-        dec tries                       ; 2026-12-24)
+        dec homeTries                       ; 2026-12-24)
         bne @try
         beq @back
 @any:   lda drive                       ; the SD card's folder, and nothing
         cmp #DEV_N - 1                  ; says that it is the one: a stick's
         bne @end                        ; goes before it, and may come later
-        sta first                       ; (5 s; the user, 2026-12-24;
+        sta homeFirst                       ; (5 s; the user, 2026-12-24;
         lda #HOME_TRIES / 2             ; home=sd: no wait)
-        sta tries
+        sta homeTries
 @round: ldx #0
 @dev:   jsr Read
         beq @read
@@ -2195,26 +2195,34 @@ Switch: ldx homeWant
         inx
         cpx #DEV_N - 1
         bne @dev
-        jsr Quarter
-        dec tries
+        jsr QuarterOv
+        dec homeTries
         bne @round
         beq @back
 @read:  lda drive                       ; a device before the one found: as
-        cmp first                       ; if FindHome had found it, so the
+        cmp homeFirst                       ; if FindHome had found it, so the
         bcc Switch                      ; choice is the same however late it
                                         ; came (two homes naming each other)
         lda homeWant                    ; the new home's own key: first,
         cmp #HOME_FIRST                 ; or the first device by name
         beq @back                       ; (Settings there offers "usb0":
-        cmp first                       ; the user's hand test of
+        cmp homeFirst                       ; the user's hand test of
         bne @end                        ; 2026-12-18, #74)
-@back:  ldx first
+@back:  ldx homeFirst
         jmp Read
 @end:   rts
 
-; Quarter: about a quarter second, as FindHome's. Destroys A, Y.
-Quarter:
-        ldy #12
+; QuarterOv: about a quarter second (raster line 248 comes once a frame).
+; When homeTries says that a second has gone by (of 10 or of 5), the
+; waiting box first. Destroys A, X, Y, r0-r12.
+QuarterOv:
+        lda homeTries
+        cmp #HOME_TRIES - WAIT_SAID
+        beq @say
+        cmp #HOME_TRIES / 2 - WAIT_SAID
+        bne @wait
+@say:   jsr Waiting
+@wait:  ldy #12
 @frame: lda $D012
         cmp #248
         bne @frame
@@ -2247,10 +2255,59 @@ Read:   stx drive
         lda #0                          ; (Z set: read)
 @end:   rts
 
-first           = $9F70         ; (the slot's scratch: ReadSettings may
-                                ; call module 172, and this one's own
-                                ; bytes come back new)
-tries           = first + 1
+; Waiting: a box in the middle of the empty screen, "Waiting for the
+; Ultimate's drives..." (the user, 2026-12-24): the start went on for up to
+; 10 seconds without a sign. In English until a SETTINGS.INI has been read.
+; The font lies under the I/O chips; the text's window is set here, the
+; cold start sets it only after the mounts. Destroys A, X, Y, r0-r12.
+Waiting:
+        lda CPU_PORT
+        pha
+        lda #RAM_ALL
+        sta CPU_PORT
+        lda #0
+        sta windowTop
+        sta leftMargin
+        sta leftMargin+1
+        sta currentMode
+        jsr SetPattern                  ; (0: white)
+        lda #SC_PIX_HEIGHT - 1
+        sta windowBottom
+        lda #<(SC_PIX_WIDTH - 1)
+        sta rightMargin
+        lda #>(SC_PIX_WIDTH - 1)
+        sta rightMargin+1
+        jsr UseSystemFont
+        jsr i_Rectangle
+        .byte WAIT_Y, WAIT_Y + 23
+        .word WAIT_X, SC_PIX_WIDTH - 1 - WAIT_X
+        lda #$FF
+        jsr FrameRectangle
+        lda #<(TX_BASE + T_WAIT_DRIVES)
+        sta r0L
+        lda #>(TX_BASE + T_WAIT_DRIVES)
+        sta r0H
+        jsr Numbered                    ; r0 = the text itself
+        jsr StringWidth                 ; r2: its width; centred
+        lda #<SC_PIX_WIDTH
+        sec
+        sbc r2L
+        sta r11L
+        lda #>SC_PIX_WIDTH
+        sbc r2H
+        lsr a
+        sta r11H
+        ror r11L
+        lda #WAIT_Y + 15                ; the baseline
+        sta r1H
+        jsr PutString
+        pla
+        sta CPU_PORT
+        rts
+
+WAIT_SAID       = 4                     ; quarter seconds before the box
+WAIT_X          = 56
+WAIT_Y          = 88
 
         .endscope
 

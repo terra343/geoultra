@@ -190,7 +190,10 @@ screenshot where useful.
 The translations are drafted with AI; corrections from people who speak
 the language are very welcome.
 
-- **The easy way:** an issue with the form "Translation fix": where the
+- **In the browser:** on [Weblate](https://hosted.weblate.org/projects/geoultra/),
+  where each text has a note saying where it is shown; the corrections
+  arrive here as pull requests.
+- **Without an account there:** an issue with the form "Translation fix": where the
   text is, what it says, what it should say.
 - **As a pull request:** the program's texts are in `lang/<language>.po`
   (German: `lang/de.po`; the Companion's: `lang/companion-de.po`), the

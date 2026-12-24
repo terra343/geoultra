@@ -76,6 +76,8 @@ detail, the upgrade steps and the known problems. What is planned is in
   and any stick up to 5 when the SD card's folder has no `home=`; the
   choice no longer depends on which device is ready first
   ([#108](https://github.com/xahmol/geoultra/issues/108)).
+  A box says so when it takes longer than a second: "Waiting for the
+  Ultimate's drives...".
 - The start could hang after switching on when no stick or no home folder
   was found within 10 seconds: random data in the REU was read as the home
   folder's path ([#109](https://github.com/xahmol/geoultra/issues/109)).
