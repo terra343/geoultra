@@ -453,7 +453,7 @@ class Screens:
         tap, view, press = self.tap, self.view, self.press
         self.goto(3)
         view("time", ["TIM_SERVER", "TIM_CLOCK", "TIM_ZONE", "TIM_SUMMER", "TIM_DATE", "TIM_EU", "TIM_OFF", "TIM_NOW", "TIM_SET",
-                      "TIM_NONE", "TIM_FROM_SERVER"])
+                      "TIM_NONE"])
         tap("TIM_NONE")
         view("time-list", ["TIM_CUSTOM"])
         tap("TIM_CUSTOM", t=3)
@@ -462,6 +462,7 @@ class Screens:
         tap("TIM_NOW", t=6)
         view("time-now", ["TIM_NO_TIME"])
         press(*LEFT, t=3)
+        view("time-served", ["TIM_FROM_SERVER"])
         tap("TIM_SET", t=3)
         view("time-date", ["TIM_DATE_ASK", "TIM_DATE_HINT"])
         self.g.keys([29] * 20, settle=0.1)

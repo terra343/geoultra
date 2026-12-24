@@ -17,7 +17,7 @@
         .include "engine.inc"
 
         .import ChoiceDraw, ChoicePress, IniFind, Plain, FileEngine, Notes, dirty, langNew
-        .import row, sel, Choose, DrawPage
+        .import choiceRow, sel, Choose, DrawPage
         .export Ov_CompatDraw, Ov_CompatPress, Ov_LangDraw, Ov_LangPress, Ov_FreshAsk
 
         .segment "OV1"
@@ -221,12 +221,12 @@ Ov_LangPress:
         beq @same               ; 2026-12-24); each can be changed after it.
         sta langOpt             ; (Not by `row`: the page drawn after a
         lda #0                  ; list's choice has changed it.)
-        sta row
+        sta choiceRow
 @follow:
-        inc row                 ; (LangRows: the same option in each)
+        inc choiceRow           ; (LangRows: the same option in each)
         lda langOpt
         jsr Choose
-        lda row
+        lda choiceRow
         cmp #3
         bcc @follow
         jsr DrawPage

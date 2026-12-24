@@ -129,3 +129,15 @@ $9D80, from REU $020000, `jsr OvlCall / .byte module, entry`. Application overla
 - Check: read the records before and after three clicks, not the picture
   (tests/lang/settings.py `areas`).
 - Source: sweep 28, 2026-12-23.
+
+## An import that names another overlay's variable
+- Symptom: Settings' language did not set the other rows; bytes of the
+  overlay in memory changed.
+- Cause: pcompat.s imported `row`, meaning choice.s's, which did not export
+  it; ptheme.s did, a variable in overlay 5. The linker is content, the
+  address lies in whatever overlay is loaded.
+- Rule: a name imported across modules is checked in build/xref.txt (its
+  segment: core, or the importer's own overlay); a common name (`row`, `at`)
+  is exported under one of its own (`choiceRow := row`).
+- Check: `grep -n "export.*NAME" src/PROGRAM/*.s` before importing.
+- Source: the language page, 2026-12-24.
