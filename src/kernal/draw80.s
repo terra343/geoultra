@@ -34,8 +34,10 @@ goY:            .res 1
 ; ToVdc: `jsr ToVdc`, `.addr routine` with the caller's status on the stack
 ; below: the routine of src/vdc/ in the place of this jsr's routine, with
 ; I/O and 16 KB of common RAM meanwhile. All registers and flags go through,
-; both ways. Not from an interrupt (goA, goY).
-ToVdc:  sta goA
+; both ways. Also from an interrupt (the prompt's PosSprite): interrupts off
+; around goA, goY and @to; the one after plp comes only behind the jsr.
+ToVdc:  sei
+        sta goA
         sty goY
         pla
         sta @from+1
@@ -55,6 +57,7 @@ ToVdc:  sta goA
         plp
 @to:    jsr $FFFF
         php
+        sei
         sta goA
         lda #RAM_B0_8K
         sta mmuRam

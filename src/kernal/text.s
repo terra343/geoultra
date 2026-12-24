@@ -742,8 +742,27 @@ DrawRow:
 .if MACHINE = 128
         bit graphMode
         bpl :+
-        jsr FarToB0
+        jmp DrawRow80
+        .segment "KCODE"
+; DrawRow80: r8 and rowNo kept, which StyledOv has its state in.
+DrawRow80:
+        lda r8L
+        pha
+        lda r8H
+        pha
+        lda rowNo
+        pha
+        jsr @draw
+        pla
+        sta rowNo
+        pla
+        sta r8H
+        pla
+        sta r8L
+        rts
+@draw:  jsr FarToB0
         .addr B0_DrawRow80 - 1
+        .segment "CODE"
 :
 .endif
         ldx r10H

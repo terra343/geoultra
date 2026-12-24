@@ -38,6 +38,7 @@ class WithLetters:
     def __init__(self, base, language, shapes=SHAPES):
         extra = LETTERS[language]
         self.HEIGHT, self.BASELINE = base.HEIGHT, base.BASELINE
+        self.SET_WIDTH = getattr(base, "SET_WIDTH", 0)
         self.WIDTHS = list(base.WIDTHS) + [shapes[c][0] for c in extra]
         self.GLYPHS = dict(base.GLYPHS)
         self.GLYPHS.update((chr(FIRST + i), shapes[c][1]) for i, c in enumerate(extra))

@@ -261,7 +261,11 @@ DbSysIcon:
         sta r5L
         lda sysIconHi-1,x
         sta r5H
+.if MACHINE = 64
         lda #SYSDBI_WIDTH
+.else
+        lda #SYSDBI_WIDTH | $80 ; (DOUBLE_B: twice as wide in 80 columns)
+.endif
         sta r6L
         lda #SYSDBI_HEIGHT
         sta r6H
@@ -317,8 +321,16 @@ AddIcon:
         lsr
         lsr
         ldy dbIndex
+.if MACHINE = 64
         clc
         adc (DBoxDesc),y
+.else
+        sta r8L
+        lda (DBoxDesc),y
+        jsr BoxX
+        clc
+        adc r8L
+.endif
         sta r8L
         iny
         lda r2L
@@ -423,18 +435,56 @@ DbVarStr:
         sta r0H
         jmp PutString
 
+.if MACHINE = 128
+; BoxX: A = an x offset in the box; out: A, X (high) = the same on this
+; screen: doubled in 80 columns in a box with DOUBLE_W (the default one has
+; it). Keeps Y.
+        .segment SEG_SMALL
+BoxX:   ldx #0
+        bit graphMode
+        bpl @end
+        pha
+        tya
+        pha
+        ldy #0
+        lda (DBoxDesc),y
+        bmi @wide
+        ldy #4                  ; the left side's high byte
+        lda (DBoxDesc),y
+@wide:  asl a                   ; (C: doubled)
+        pla
+        tay
+        pla
+        bcc @end
+        asl a
+        bcc @end
+        inx
+@end:   rts
+        .segment "CODE"
+.endif
+
 ; r11 = left + x, r1H = top + y of the command; Y after them.
 TextPos:
         lda #0
         jsr DlgRect
         ldy dbIndex
         lda (DBoxDesc),y
+.if MACHINE = 64
         clc
         adc r3L
         sta r11L
         lda r3H
         adc #0
         sta r11H
+.else
+        jsr BoxX
+        clc
+        adc r3L
+        sta r11L
+        txa
+        adc r3H
+        sta r11H
+.endif
         iny
         lda (DBoxDesc),y
         clc

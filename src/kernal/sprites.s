@@ -70,8 +70,13 @@ PosSprite:
         bpl :+
         jsr FarToB0
         .addr B0_PosSprite - 1
-:       ldx #r4                 ; (DOUBLE_W)
+:       lda r4H                 ; DOUBLE_W (bits 15 and 14 differ)
+        asl a
+        eor r4H
+        bpl :+
+        ldx #r4
         jsr NormalizeX
+:
 .endif
         php
         sei

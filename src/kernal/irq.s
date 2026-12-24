@@ -217,12 +217,14 @@ MainLoop:
 
 .if MACHINE = 128
         .import FarToB0, B0_Sprites80
+        .segment "KCODE"
 Sprites80:
         bit graphMode
         bpl :+
         jsr FarToB0
         .addr B0_Sprites80 - 1
 :       rts
+        .segment "CODE"
 .endif
 
 CallApp:
