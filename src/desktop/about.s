@@ -6,6 +6,9 @@
         .include "desktop.inc"
         .include "texts.inc"
 
+.if COLS80
+        .import LoopMouse
+.endif
         .import TextR0          ; (errors.s; macro Picture)
         .import Dialog, FileEngine, Back
         .export Ov_About
@@ -112,7 +115,11 @@ ShowSplash:
         ldy handle
         jsr FileEngine
         jsr Unpress             ; (the press on the button: not the end)
-@wait:  jsr GetNextChar
+@wait:
+.if COLS80
+        jsr LoopMouse
+.endif
+        jsr GetNextChar
         bne @back
         lda pressFlag
         and #MOUSE_BIT

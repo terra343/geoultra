@@ -43,9 +43,10 @@ IconUp: sty r1H
         jmp $C142               ; BitmapUp
 
         .include "icons80.inc"  ; (tools/dev/mkicons80.py)
+        .export Icons80
 Icons80:
         LIST80
-        .assert ICONS80_N = IC_ARROW + 1, error, "mkicons80.py: an icon per IC_"
+        .assert ICONS80_N = IC_EJECT80 + 1, error, "mkicons80.py: an icon per IC_"
 .else
 IconUp: stx r1L
         sty r1H

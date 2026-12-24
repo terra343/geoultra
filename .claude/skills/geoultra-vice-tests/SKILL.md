@@ -141,3 +141,14 @@ description: GeoUltra's known test-harness pitfalls - VICE and U64 tests in test
   pressFlag or the key queue; `mem_set` does it itself for mouseData
   ($8505), so write that before pressFlag.
 - Source: tests/lang/settings.py, Time page, 2026-12-24.
+
+## appMain written while the C128 reads it
+- Symptom: about one run in six, a "System error" box in the middle of a
+  C128 test, the steps after it fail; other runs pass.
+- Cause: the C128's kernal reads the vector in two instructions (gate128.s
+  CallOut); a monitor write between them gives the old low byte with the new
+  high one. The C64's `jmp (vector)` is one instruction: safe.
+- Rule: write appMain with the CPU stopped at MainLoop (w1.py
+  `at_mainloop`).
+- Check: a checkpoint on IrqBrk shows the BRK's address.
+- Source: tests/desktop80/w2.py, 2026-12-24.

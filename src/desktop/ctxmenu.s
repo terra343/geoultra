@@ -14,7 +14,7 @@
         .include "geos.inc"
         .include "desktop.inc"
 .if COLS80
-        .import MouseUnits
+        .import LoopMouse
 .define Recover RecoverUnits
 .define MenuNeutral MenuUnits
 .endif
@@ -674,7 +674,7 @@ ItemTop:
 ; Under: A = the item under the pointer, NONE when it is outside.
 Under:
 .if COLS80
-        jsr MouseUnits          ; (a loop of its own: the pointer in units anew)
+        jsr LoopMouse           ; (a loop of its own: the pointer drawn, in units)
 .endif
         lda mouseXPos+1
         cmp x1+1                ; x0 <= x < x1 (x0 < 256)

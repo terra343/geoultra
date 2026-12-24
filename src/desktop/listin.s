@@ -10,7 +10,7 @@
         .include "geos.inc"
         .include "desktop.inc"
 .if COLS80
-        .import MouseUnits
+        .import LoopMouse
 .endif
         .include "texts.inc"
         .include "hw.inc"
@@ -24,7 +24,7 @@
         .import rows, listL, listTop, pathY, bottom, topY, stY0, stY1, tScroll
         .import openReq, text, rowH, IsSelected, stripL, sel
 .if COLS80
-        .import colShift, noCols, paneR
+        .import colShift, noCols, paneR, Icons80
 .endif
         .import panes, active, PaneAt, dropReq, Fetch, entryInfo, IconFor, Icons
         .import Cards, TB_DELETE, tbMode
@@ -885,6 +885,9 @@ ItemTop:
 
 ; RootUnder: A = the item under the pointer, $FF outside the list.
 RootUnder:
+.if COLS80
+        jsr LoopMouse           ; (a loop of its own: the pointer drawn, in units)
+.endif
         jsr MenuBox
         jsr IsMseInRegion
         beq @none
@@ -1336,7 +1339,7 @@ Drag:   lda pick
         rts
 :
 .if COLS80
-        jsr MouseUnits          ; (a loop of its own: the pointer in units anew)
+        jsr LoopMouse           ; (a loop of its own: the pointer drawn, in units)
 .endif
         lda mouseYPos
         sec
@@ -1361,7 +1364,7 @@ Drag:   lda pick
         sta hover
 @track:
 .if COLS80
-        jsr MouseUnits          ; (a loop of its own: the pointer in units anew)
+        jsr LoopMouse           ; (a loop of its own: the pointer drawn, in units)
 .endif
         jsr Hover               ; (the target under the pointer marked)
         lda #DRAG_SPR
@@ -1705,6 +1708,21 @@ Sprite: lda pick
         ldx pick+1
         jsr Fetch
         jsr IconFor             ; A = its icon
+.if COLS80
+        sta dx                  ; r4 = its rows: Icons80 + A * 15 + 1
+        asl a
+        asl a
+        asl a
+        asl a
+        sec
+        sbc dx
+        clc
+        adc #<(Icons80 + 1)
+        sta r4L
+        lda #>(Icons80 + 1)
+        adc #0
+        sta r4H
+.else
         sta dx                  ; r4 = its rows: Icons + A * 9 + 1
         asl a
         asl a
@@ -1715,11 +1733,25 @@ Sprite: lda pick
         lda #>(Icons + 1)
         adc #0
         sta r4H
+.endif
         ldx #63                 ; the image: 8 rows in its first column
         lda #0
 @clr:   sta sprite,x
         dex
         bpl @clr
+.if COLS80
+        ldy #13                 ; (7 rows in its first two)
+@byte:  tya                     ; (row * 3 + column)
+        lsr a
+        sty dy
+        clc
+        adc dy
+        tax
+        lda (r4),y
+        sta sprite,x
+        dey
+        bpl @byte
+.else
         ldy #7
 @row:   lda (r4),y
         pha
@@ -1732,6 +1764,7 @@ Sprite: lda pick
         sta sprite,x
         dey
         bpl @row
+.endif
         lda #DRAG_SPR
         sta r3L
         lda #<sprite

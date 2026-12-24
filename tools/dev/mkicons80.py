@@ -5,7 +5,7 @@ one has 16 x 8 finer ones. Own drawings, from the mock-ups of 2026-12-24.
 
 Usage: mkicons80.py OUT.inc
 Writes the macros LIST80 (icons.s: the order of desktop.inc's IC_*, to
-IC_ARROW; seven rows each, as packets for BitmapUp) and TOOLS80
+IC_ARROW, then the eject icon; seven rows each, as packets for BitmapUp) and TOOLS80
 (tooldraw.s: the order of its Icons; eight rows each, 14 pixels wide).
 """
 import sys
@@ -107,6 +107,14 @@ LIST = [
 ....####........
 ....##..........
 ................"""),
+    ("eject", """
+......##........
+....######......
+..##########....
+##############..
+................
+##############..
+##############.."""),
 ]
 
 TOOLS = [

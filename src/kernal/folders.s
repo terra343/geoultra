@@ -96,6 +96,10 @@ RemoveDir:      EXTCALL         ; +25 r0 = name of an empty folder: removed
         .byte 13, 3
 FileEngine:     EXTCALL         ; +30 the file engine: A = function
         .byte 22, 0             ;     (engine.s, docs/design/FILE_ENGINE.md)
+.if MACHINE = 128
+        .import Sprites80       ; +35 the soft pointer and sprites drawn, for
+        jmp Sprites80           ;     a loop of a program's own (irq.s)
+.endif
 
 SetGEOSDiskOvl:                 ; the driver's SetGEOSDisk (module 13)
         jsr OvlCall

@@ -21,7 +21,10 @@
         .import Busy, Idle, Dialog
         .import Phrase0, LetterAt, stBuf, TextNo, textBuf       ; (list.s, errors.s)
         .import Dialog
-        .export Ov_Mount, Ov_Eject, Ov_MountOn, HasImage, EjectIcon, IsImage, MountIcon
+        .export Ov_Mount, Ov_Eject, Ov_MountOn, HasImage, IsImage, MountIcon
+.if COLS80 = 0
+        .export EjectIcon
+.endif
 Ov_Mount = Mount                ; (ovl.s: the stubs Mount and Eject)
 Ov_Eject = Eject
 Ov_MountOn = MountOn
@@ -334,6 +337,7 @@ RootPath:       .byte "/", 0
 
 ; EjectIcon: the sidebar's eject icon, 8 x 8 (one card), own drawing,
 ; GEOS compacted bitmap (8 unique bytes).
+.if COLS80 = 0
 EjectIcon:
         .byte $80 + 8
         .byte %00010000
@@ -344,6 +348,7 @@ EjectIcon:
         .byte %11111110
         .byte %11111110
         .byte %00000000
+.endif
 
 ; MountIcon: the list's mount icon on a disk image's line (list.s
 ; ImgIcon; the user, 2026-11-18), 8 x 8, own drawing: a thin arrow down

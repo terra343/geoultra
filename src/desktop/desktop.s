@@ -40,7 +40,10 @@ dropPath = text + 1024           ; a drop's target folder (listin.s; text's
         .export openReq, verNew, oldVer, SSys, KVersion, VerText, SGeo, KFormat
         .import TaskOrMount
         .import Root, Home, Top, ListEnd, Up, Fonts
-        .import Eject, HasImage, EjectIcon, IconUp
+        .import Eject, HasImage, IconUp
+.if COLS80 = 0
+        .import EjectIcon
+.endif
         .import ThemeName, Paint, px0, px1, py0, py1, pcol
         .import ThemeUse, themeNames, themeCount, curName, PalAway
         .import PaintAll, PaintSide, Neutral, MenuNeutral, Recover
@@ -891,6 +894,12 @@ SideLine:
 
 ; EjectUp: the eject icon on the sidebar line at sideY.
 EjectUp:
+.if COLS80
+        lda #IC_EJECT80
+        ldx ejectCard
+        ldy sideY
+        jmp IconUp
+.else
         lda #<EjectIcon
         sta r0L
         lda #>EjectIcon
@@ -904,6 +913,7 @@ EjectUp:
         lda #8
         sta r2H
         jmp BitmapUp
+.endif
 
 ; SideText: the text at A/X at x tx, baseline Y, clipped at clip.
 SideText:
@@ -1568,6 +1578,7 @@ driveLine:      .byte "A", 0
 
 dropReq:        .byte 0         ; listin.s: a drop (DROP_*), done by DropDo
 openReq:        .byte 0         ; listin.s: open the entry under the cursor
+        .export feVec
 feVec:          .word 0
 sideY:          .byte 0         ; the next sidebar line's top
 drv:            .byte 0

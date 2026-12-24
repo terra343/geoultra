@@ -156,6 +156,7 @@ IC_RAM          = 8
 IC_USB          = 9
 IC_SD           = 10
 IC_ARROW        = 11
+IC_EJECT80      = IC_ARROW + 1  ; (80 columns: mkicons80.py)
 IC_UP           = 12
 IC_DOWN         = 13
 

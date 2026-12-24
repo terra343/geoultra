@@ -17,7 +17,7 @@ WIDE_SELF       = 1
 
         .export Rectangle, FrameRectangle, InvertRectangle, RecoverRectangle
         .export HorizontalLine, VerticalLine, BitmapUp, PutString, IsMseInRegion
-        .export mouseUnits, MouseUnits, Blank, Paint, WideStrip, HalfWidth
+        .export mouseUnits, MouseUnits, LoopMouse, Blank, Paint, WideStrip, HalfWidth
         .export WideCols, WideHeads, MenuCells, ShadowCells, ColourMode, MonoMode, RecoverPixels
         .export RecoverUnits, MenuUnits, PutChar, InSide
         .import sideW, panes, viewMode, sortPending, cur, Panel
@@ -237,6 +237,23 @@ MouseUnits:
         ror a
         sta mouseUnits
         rts
+
+; LoopMouse: the same in a loop of our own, where MainLoop does not come by
+; to draw the pointer and the dragged icon: the kernal's extension + 35
+; does (folders.s). Destroys A, X, Y.
+LoopMouse:
+        lda feVec
+        clc
+        adc #SPRITES80 - FE_ENTRY
+        sta @draw+1
+        lda feVec+1
+        adc #0
+        sta @draw+2
+@draw:  jsr $FFFF
+        jmp MouseUnits
+FE_ENTRY        = 30            ; (feVec: guExtTable + 30)
+SPRITES80       = 35
+        .import feVec
 
 ; The colours: the VDC's attributes, 8 x 8 pixels each, so two for a cell
 ; of the layout (px0-px1 by py0-py1, as on the C64); the shadow holds the

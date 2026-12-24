@@ -35,6 +35,7 @@ def table(*path):
 class Desk:
     def __init__(self, v):
         self.v, self.ok, self.lbl = v, True, table("desktop80", "desktop.lbl")
+        self.kernal = table("kernal128.lbl")
 
     def check(self, title, got, want):
         good = got == want
@@ -70,8 +71,26 @@ class Desk:
         """The desktop's key routine once from MainLoop."""
         self.call("Key", [0xA9, code, 0x8D, 0x04, 0x85], s)
 
+    def at_mainloop(self):
+        """The CPU stopped at the start of MainLoop. The C128's kernal reads
+        appMain in two instructions (gate128.s CallOut): written between
+        them, it jumped to the old low byte with the new high one, and a
+        System error box came up (about 1 run of w2 in 6, 2026-12-24)."""
+        main = self.kernal["MainLoop"]
+        cid = self.v.checkpoint(main, temporary=False)
+        for _ in range(100):
+            self.v.resume()
+            time.sleep(0.02)
+            self.v.ping()
+            if self.v.regs_get()["PC"] == main:
+                break
+        else:
+            self.check("MainLoop reached", False, True)
+        self.v.delete_checkpoint(cid)
+
     def call(self, name, before=(), s=1.5):
         """A routine of the desktop's core once from MainLoop."""
+        self.at_mainloop()
         old = self.v.mem_get(0x849B, 0x849C, APP)
         k = self.lbl[name]
         self.v.mem_set(STUB, bytes([0xA9, old[0], 0x8D, 0x9B, 0x84, 0xA9, old[1], 0x8D, 0x9C, 0x84,
@@ -250,6 +269,22 @@ def main():
         d.click(300, 78)
         same = differ(chosen, d.picture())              # (names alike: as above)
         check("the wide list again, nothing of the panel left", same is None or same[1] > 150, True)
+
+        # a row dragged (a loop of the desktop's own): the pointer and the icon at it
+        still = d.picture()
+        d.mouse(300, 96, s=0.4)
+        d.move(420, 100)
+        d.on(0.5)
+        d.move(440, 120)
+        d.on(1.5)
+        w, _, pix = v.screen_pixels(vdc=True)
+        held = b"".join(pix[(TOP + y) * w + LEFT:(TOP + y) * w + LEFT + 640] for y in range(200))
+        d.save("w1-drag")
+        moved = [box for box in ((440, 120, 447, 127), (448, 128, 463, 135))
+                 if any(held[y * 640 + x] != still[y * 640 + x] for y in range(box[1], box[3]) for x in range(box[0], box[2]))]
+        check("dragging: the pointer and the entry's icon are drawn", len(moved), 2)
+        d.move(300, 6)                                  # (let go on the menu bar: nothing done)
+        d.mouse(300, 6, up=True)
     print("all pass" if d.ok else "FAILED")
     sys.exit(0 if d.ok else 1)
 
