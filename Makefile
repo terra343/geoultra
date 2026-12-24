@@ -410,9 +410,9 @@ $(SPLASH) &: tools/dev/splash/mksplash.py tools/dev/splash/idi8b-logo.png tools/
 	GU_KERNAL=build/kernal64.bin $(PYTHON) tools/dev/splash/mksplash.py --boot $(SPLASH)
 
 # The splash comes first: the boot ROM copies it with the CPU (--cpu 2).
-$(GEN)/image.bin $(GEN)/image.inc: build/kernal64.bin build/reudrv64.bin build/init64.bin build/kbf64.bin \
+$(GEN)/image.bin $(GEN)/image.inc &: build/kernal64.bin build/reudrv64.bin build/init64.bin build/kbf64.bin \
 		build/overlays64s.bin build/sysdrive.dnp \
-		$(GEN)/texts_en.bin $(GEN)/texts_de.bin \
+		$(GEN)/texts_en.bin $(GEN)/texts_de.bin $(K128)/fonts128.bin \
 		$(SPLASH) tools/dev/mkimage.py
 	@mkdir -p $(GEN)
 	$(PYTHON) tools/dev/mkimage.py --cpu 2 $(GEN)/image.bin $(GEN)/image.inc build/overlays64s.bin@REU \
