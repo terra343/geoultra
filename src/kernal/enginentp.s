@@ -106,11 +106,19 @@ OvNtp:  jsr Settings
         beq @end
         php
         sei
-        jsr OvlCall             ; (hibernate.s RtcClock)
-        .byte 10, 3
+        lda CPU_PORT            ; (RtcClock wants the I/O on: without it, it
+        pha                     ; waits for ever for an answer from the RAM)
+        lda #RAM_IO
+        sta CPU_PORT
+        jsr RtcClock
+        pla
+        sta CPU_PORT
         plp
         ldx #0
 @end:   rts
+RtcClock:                       ; (hibernate.s; a stub: OvlCall written in
+        jsr OvlCall             ; the middle would return from OvNtp)
+        .byte 10, 3
 
 ; Connect: a UDP socket to nHost, port NTP_PORT: nSock. Z set when it
 ; worked, else X = the error.

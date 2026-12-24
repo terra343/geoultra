@@ -122,6 +122,18 @@ def main():
         check("now, from the Ultimate: its own clock, within 2 minutes",
               abs((got - here).total_seconds()) <= 150, True)
         print("  GEOS %s, this computer %s; SETTINGS.INI %r" % (got, here.strftime("%Y-%m-%d %H:%M"), fetch()))
+        goto(press, lambda a: u.read(a, 1)[0], s, 0)  # (it hung here, the time set: 2026-12-24)
+        check("Settings goes on: its first page opened", u.read(s["page"], 1)[0], 0)
+        store(b"[desktop]\r\ntheme=GeoUltra\r\n")    # a start without a time server
+        u.stop()
+        u.boot(crt)
+        up = 0
+        for _ in range(12):
+            time.sleep(3)
+            up = int.from_bytes(u.read(0x849B, 2), "little")
+            if up == k["ClockTick"]:
+                break
+        check("a start without a server comes to the desktop", up == k["ClockTick"], True)
     finally:
         u.stop()                                    # (no running GeoUltra writes over it)
         store(keep)

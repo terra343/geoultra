@@ -707,6 +707,7 @@ test-companion:
 # part81 reference D81 as drive B (the GEOS 2.0 disk as drive A, only
 # read); the real 1581 DOS reads it back.
 test-engine: all
+	$(PYTHON) tests/engine/inline.py
 	$(PYTHON) tests/engine/e1.py
 	$(PYTHON) tests/engine/e2.py
 	$(PYTHON) tests/engine/long.py

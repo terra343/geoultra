@@ -106,9 +106,13 @@ $9D80, from REU $020000, `jsr OvlCall / .byte module, entry`. Application overla
 - Rule: a mid-routine call goes through its own stub routine
   (`Name: jsr OvlCall / .byte m, e`, then `jsr Name`); inline only as a
   deliberate tail call, marked "(a tail call)".
-- Check: scan src/ for `jsr OvlCall` whose `.byte` line is followed by
-  more code and no label (script in the #87 fix's commit message).
-- Source: ab3fdbd (introduced), #87 (fixed).
+  With something on the stack (`php`, `pha`) it is worse: OvlCall
+  returns to that value and the machine hangs.
+- Check: `tests/engine/inline.py` (in `make test-engine`).
+- Source: ab3fdbd (introduced), #87 (fixed); again in FE_NTP without a
+  server (2026-12-24; it also lacked the I/O: RtcClock needs
+  `CPU_PORT` = RAM_IO). VICE has no Ultimate: a new path behind
+  `uciPresent` is only tested by a start on the U64.
 
 ## The $9F70 scratch is the file engine's during an engine call
 - Symptom: a module called through the file engine (FE_*) returns
