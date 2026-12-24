@@ -16,7 +16,7 @@
         .import CallInput, CallSync
         .import glyphWidth, cellWidth, rowNo, clipLo, clipEnd   ; (text.s)
         .import VdcNormalizeX
-        .import VdcBitRows, VdcInit, VdcShow, VdcSprites
+        .import VdcBitRows, VdcInit, VdcShow, VdcPointer
         .export vdcParPattern, VdcAppCall13, VdcAppCall14, ToVdc
         .export B0_DrawCell80, B0_DrawRow80, B0_Sprites80, B0_InitVdc, B0_ShowVdc
 
@@ -179,11 +179,12 @@ Block0: pha
         pla
         rts
 
-; B0_Sprites80 (MainLoop): the soft pointer and sprites. Destroys A, X, Y.
+; B0_Sprites80 (MainLoop): the soft pointer and sprites; A not 0: another
+; pointer first (VP_..., hw128.inc). Destroys A, X, Y.
 B0_Sprites80:
         php
         jsr ToVdc
-        .addr VdcSprites
+        .addr VdcPointer
 
 ; B0_InitVdc (cold start): the VDC set up, its picture off. Destroys A, X,
 ; Y, r5.

@@ -1701,6 +1701,10 @@ ProgressBlock:
         lda #T_PROG_BLOCKS
         jsr Phrase
         jsr StatusShow
+.if COLS80
+        .import LoopMouse
+        jsr LoopMouse           ; (drawing takes the pointer, the hourglass now,
+.endif                          ; off the screen: back)
         jsr Stopped             ; (C set: RUN/STOP held)
         pla
         sta CPU_PORT

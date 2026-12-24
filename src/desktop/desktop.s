@@ -47,7 +47,7 @@ dropPath = text + 1024           ; a drop's target folder (listin.s; text's
         .import ThemeName, Paint, px0, px1, py0, py1, pcol
         .import ThemeUse, themeNames, themeCount, curName, PalAway
         .import PaintAll, PaintSide, Neutral, MenuNeutral, Recover
-        .import ClockDraw, ClockTick, TextWidth, boldOn, clockMode, viewMode
+        .import lastMin, ClockDraw, ClockTick, TextWidth, boldOn, clockMode, viewMode
         .import tHead, tIcons, cHeadP, cSide, cSideIconP, cSideAccentP
         .import sideW, ejectCard, sideTx, rowH, bottom
         .export FileEngine, Redraw, SideRedraw, SideHeading, SideItem, SideGap
@@ -393,6 +393,7 @@ DrawBar:
         sta r11L
         jsr FullSpan
         lda #$FF
+        sta lastMin             ; (ClockDraw: the date too)
         jmp HorizontalLine
 
 ; Sidebar: its colours and its line (x sideW - 1), "DRIVES" with a line

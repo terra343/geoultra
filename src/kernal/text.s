@@ -1023,11 +1023,8 @@ i_PutString:
         bne @put
         inc r0H
 @put:   jsr PutString
-        lda r0H                 ; return to the byte after the NULL
-        pha
-        lda r0L
-        pha
-        rts
+        .import InlineR0
+        jmp InlineR0            ; (gstring.s: to the byte after the NULL)
 
         .segment SEG_BF         ; $BF40-$BFFF (GEOS 2.0's kernal starts there too)
 

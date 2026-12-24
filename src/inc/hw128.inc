@@ -61,3 +61,7 @@ c128RamBank     = $DF7E         ; bank of the 128 bytes RAM at c128Ram
 c128Ram         = $DF80
 C128_RAM_BYTES  = $80
 c128RomBank     = $DF7F         ; ROM bank (firmware 3.14d: 5 bits, 3.15a: 7)
+
+; The busy pointer in 80 columns (src/vdc/sprites.s VdcPointer, irq.s Pointer80)
+VP_GLASS        = 1             ; VdcPointer's A: the pointer an hourglass,
+VP_OWN          = $FF           ; the program's own picture again

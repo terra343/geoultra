@@ -7,7 +7,7 @@
 
         .include "geos.inc"
 
-        .export GraphicsString, i_GraphicsString
+        .export GraphicsString, i_GraphicsString, InlineR0
         .import DrawLine, Rectangle, FrameRectangle, SetPattern, PutString
         .import OvlCall
 
@@ -50,6 +50,14 @@ i_GraphicsString:
         bne @dec
         dec r0H
 @dec:   dec r0L
+
+; InlineR0 (jmp; i_PutString's end too): out of an inline routine, to the
+; byte after r0. Destroys A.
+InlineR0:
+.if MACHINE = 128
+        .import InlineLeaveRts
+        jsr InlineLeaveRts      ; (the caller's configuration, gate128.s)
+.endif
         lda r0H
         pha
         lda r0L

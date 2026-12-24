@@ -11,7 +11,7 @@
         .include "texts.inc"
 
         .import tbMode, topY, Cards
-        .import bigOk, tMenu, clockMode, lastMin, clockX, TextWidth
+        .import bigOk, tMenu, clockMode, lastMin, lastDay, clockX, TextWidth
         .import DateText, DateCh, DateNum, DateNum2, DateWord, DateEnd, TimeText  ; (dates.s)
         .import dDay, dMon, dYear, dateBuf
         .import spShown, spX, QPut, QDraw0      ; (spool.s: the print queue)
@@ -338,21 +338,42 @@ Icons:  .byte $00, $20, $60, $FE, $60, $20, $00, $00    ; back
 
 ; ClockDraw: "Wed 11 Nov 2026  21:42" right in the menu bar (menubar
 ; style clock; the user's format, 2026-11-11), from GEOS's date and time,
-; the date in the format and language in use (dates.s). The weekday is
-; right for the years 2000-2079. Destroys r0-r15's usual ones.
+; the date in the format and language in use (dates.s). A new minute
+; (ClockTick) draws the time only, over the old one: wiped and written
+; again whole it flickered (the user's C128, 2026-12-25), and the date
+; moved, as a "1" is narrower. All of it when the bar was painted (lastMin
+; $FF: desktop.s DrawBar), on another day, with the print queue's indicator
+; shown, or when called without a new minute (the menu). Destroys
+; r0-r15's usual ones.
 ClockDraw:
         lda tMenu
         cmp #ST_CLOCK
         beq :+
         jmp QDraw0              ; (no clock: the print queue's indicator)
-:       lda minutes
-        sta lastMin
-        jsr ClockClear
+:       lda lastMin
+        ldx minutes
+        stx lastMin
+        cmp #$FF
+        beq @all
+        cmp minutes
+        beq @all
+        lda clockMode
+        cmp #CLOCK_OFF
+        beq @all
+        lda day
+        cmp lastDay
+        bne @all
+        lda spShown
+        beq ClockTime
+@all:   jsr ClockClear
+        lda day
+        sta lastDay
         lda clockMode
         cmp #CLOCK_OFF
         bne :+
         jmp QPut
-:       jsr Weekday             ; the text
+:       jsr ClockField
+        jsr Weekday             ; the date, up to the time's place
         ldy #0
         clc
         adc #T_DAY_SUN
@@ -370,60 +391,141 @@ ClockDraw:
         lda #' '
         jsr DateCh
         jsr DateCh
+        ldx #<fieldX
+        jsr ClockPlace
+        lda r11L
+        sta clockX              ; (ClockClear's left edge next time)
+        lda r11H
+        sta clockX+1
+        jsr ClockPut
+        jsr ClockTime
+        jmp QPut                ; (the indicator left of it: its place was
+                                ; cleared with the clock's)
+
+; ClockTime: the time, to the bar's right edge; what an older, wider one
+; had left of it in its place cleared.
+ClockTime:
+        jsr ClockField
         lda hour
         ldx minutes
-        jsr TimeText
-        jsr DateEnd
-        lda #<dateBuf
-        sta r0L
-        lda #>dateBuf
-        sta r0H
-        jsr TextWidth
-        lda #<316               ; right-aligned at x 316
-        sec
-        sbc r2L
-        sta r11L
-        sta clockX              ; (ClockClear's left edge next time)
-        lda #>316
-        sbc r2H
+        jsr TimeAt
+        lda r11L
+        pha
+        lda r11H
+        pha
+        sta r4H                 ; (up to the first column of the new one,
+        lda r11L                ; which goes over it)
+        sta r4L
+        lda fieldX
+        sta r3L
+        lda fieldX+1
+        sta r3H
+        jsr ClockWipe           ; (Rectangle destroys r11)
+.if COLS80
+        lda #<315               ; (its end may be half a unit further left)
+        sta r3L
+        sta r4L
+        lda #>315
+        sta r3H
+        sta r4H
+        jsr ClockWipe
+.endif
+        pla
         sta r11H
-        sta clockX+1
+        pla
+        sta r11L
+        ; (falls into ClockPut)
+
+; ClockPut: dateBuf drawn at r11.
+ClockPut:
         lda #10
         sta r1H
         lda #<dateBuf
         sta r0L
         lda #>dateBuf
         sta r0H
-        jsr PutString
-        jmp QPut                ; (the indicator left of it: its place was
-                                ; cleared with the clock's)
+        jmp PutString
+
+; ClockField: fieldX = the left edge of the time's place, that of the widest
+; time: "00:00" or "10:00 pm" (in the system fonts 0 is as wide as any digit,
+; 1, 2, 3 and 5 are narrower).
+ClockField:
+        lda #0
+        bit GU_HOURS
+        bpl :+
+        lda #22
+:       ldx #0
+        jsr TimeAt
+        lda r11L
+        sta fieldX
+        lda r11H
+        sta fieldX+1
+        rts
+
+; TimeAt: the time A, X (minutes) in dateBuf, r11 = its left edge, ending at
+; x 316.
+TimeAt: ldy #0
+        jsr TimeText
+        ldx #<rightX
+; ClockPlace: dateBuf (ended here, at Y) and r11 = its left edge when it ends
+; at the word X points to (fieldX or rightX: in one page).
+        .assert >fieldX = >rightX, lderror, "ClockPlace: one page"
+ClockPlace:
+        txa
+        pha
+        jsr DateEnd
+        lda #<dateBuf
+        sta r0L
+        lda #>dateBuf
+        sta r0H
+        jsr TextWidth
+        pla
+        sta r0L
+        lda #>rightX
+        sta r0H
+        ldy #0
+        lda (r0),y
+        sec
+        sbc r2L
+        sta r11L
+        iny
+        lda (r0),y
+        sbc r2H
+        sta r11H
+        rts
+
+rightX:         .word 316
+fieldX:         .word 0
+
+GU_HOURS        = $C0F0         ; guHours (dates.s): $80 9:42 pm
 CLOCK_X0        = 200           ; the clear's left edge before a first text
 
 ; ClockClear: the clock's place in the menu bar cleared, from the last
 ; text's left edge (clockX: a wider text starts left of CLOCK_X0) to the
 ; edge.
 ClockClear:
+        lda #<318
+        sta r4L
+        lda #>318
+        sta r4H
+        lda clockX
+        sta r3L
+        lda clockX+1
+        sta r3H
+        lda spShown             ; the print queue's indicator too (left of
+        beq ClockWipe           ; the clock, spool.s)
+        lda spX
+        sta r3L
+        lda spX+1
+        sta r3H
+; ClockWipe: the bar from r3 to r4.
+ClockWipe:
         lda #0
         jsr SetPattern
         lda #1
         sta r2L
         lda #12
         sta r2H
-        lda clockX
-        sta r3L
-        lda clockX+1
-        sta r3H
-        lda spShown             ; the print queue's indicator too (left of
-        beq :+                  ; the clock, spool.s)
-        lda spX
-        sta r3L
-        lda spX+1
-        sta r3H
-:
-        lda #<318
-        sta r4L
-        lda #>318
-        sta r4H
         jmp Rectangle
 
 ; Weekday: A = the day of the week of GEOS's date (0 Sunday), for 2000

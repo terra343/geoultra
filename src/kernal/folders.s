@@ -80,8 +80,8 @@ Patch81:
 .endif
 
 ; Extension jump table (guExtTable): one entry of 5 bytes per call, in
-; this order; each returns X = 0 or an error (+35, only on the C128, is a
-; plain jmp and returns nothing).
+; this order; each returns X = 0 or an error (+35 and +40, only on the C128,
+; are a plain jmp and return nothing).
 ExtTable:
 GetCurDir:      EXTCALL         ; +0  r1 = the current folder (0/0: no
         .byte 12, 0             ;     folders on this drive)
@@ -100,6 +100,9 @@ FileEngine:     EXTCALL         ; +30 the file engine: A = function
 .if MACHINE = 128
         .import Sprites80       ; +35 the soft pointer and sprites drawn, for
         jmp Sprites80           ;     a loop of a program's own (irq.s)
+        .res 2
+        .import Pointer80       ; +40 the same, A = 1: the pointer an
+        jmp Pointer80           ;     hourglass, $FF: its own picture again
 .endif
 
 SetGEOSDiskOvl:                 ; the driver's SetGEOSDisk (module 13)

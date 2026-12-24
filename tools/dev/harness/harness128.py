@@ -608,6 +608,7 @@ class GeoUltra(Oracle):
         self.mode = mode
         self.name = "geoultra128-" + mode
         self.snapshot = os.path.join(OUT, self.name + ".vsf")
+        os.makedirs(OUT, exist_ok=True)         # (a fresh checkout)
         self.log = open(os.path.join(OUT, self.name + tag + ".log"), "w")
         self.disk_written = False
         self.copy = os.path.join(OUT, self.name + tag + ".reu")

@@ -43,7 +43,7 @@
         .import TaskBack, FontImport
         .export fontDue
         .import PaneLetters, PaneNames
-        .export lastMin, clockX, stripL, listR, paneR
+        .export lastMin, lastDay, clockX, stripL, listR, paneR
         .import ClockDraw       ; (ovl.s: overlay 5, tooldraw.s)
         .import SpoolTick       ; (spool.s: the print queue's indicator)
         .export tbMode, topY, titleEnd
@@ -855,7 +855,8 @@ trackH:         .byte 137
 boldOn:         .byte 0         ; TextWidth: 1 with SET_BOLD
 origBorder:     .byte 0
 bordSaved:      .byte 0
-lastMin:        .byte $FF
+lastMin:        .byte $FF       ; the minute shown ($FF: the bar just painted)
+lastDay:        .byte 0         ; the day shown (ClockDraw)
 clockX:         .word 200       ; the clock text's left edge (tooldraw.s,
                                 ; ClockDraw; 200 before a first text)
 clockMode:      .byte 0         ; the clock: CLOCK_ON, CLOCK_OFF

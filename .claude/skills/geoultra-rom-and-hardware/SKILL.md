@@ -125,3 +125,23 @@ description: GeoUltra's known cartridge, ROM and Ultimate-hardware pitfalls - Me
   scratch ($9F70) first.
 - Check: the label's address in build/kernal128.lbl for every BitmapUp caller.
 - Source: src/kernal/filebox.s module 152, 2026-12-24.
+
+## A routine that returns past the C128's gate
+- Symptom: geoPaint opened with a document waited for the VDC for ever
+  (`bit $D600` read RAM); without one it worked, as a dialogue box came first.
+- Cause: a program of GEOS 128 runs with I/O visible; the jump table's gate
+  shows all RAM and puts I/O back in the shared exit (InlineReturn,
+  DoInlineReturn). i_GraphicsString and i_PutString returned by a push and
+  rts of their own.
+- Rule: an inline routine leaves through InlineReturn, DoInlineReturn or
+  InlineR0; any other own way back to the program calls InlineLeaveRts.
+- Check: tests/kernal/inline128.py has a case for every i_ routine.
+- Source: the user's C128, 2026-12-25.
+
+## The pointer in 80 columns is not sprite 0
+- Cause: the soft pointer has a picture of its own (SetMsePic, 16 x 8);
+  msePicPtr and SPRITE_PICS change only the 40-column one. It is drawn by
+  MainLoop, and any drawing takes it off the screen.
+- Rule: Pointer80 (extension + 40) for the hourglass; after drawing in a
+  long job, extension + 35 (the desktop's LoopMouse).
+- Check: tests/desktop80/g1.py. Source: the same.

@@ -17,7 +17,7 @@
         .include "vdc.inc"
 
         .export VdcTempHideMouse, VdcHideOnlyMouse, VdcSetMsePic, VdcPosSprite, VdcDrawSprite
-        .export VdcSprites, VdcSpriteInit, sprShown
+        .export VdcSprites, VdcPointer, VdcSpriteInit, sprShown
         .import VdcSeek, RowVdc, VdcNormalizeX, vdcBusy, spCol1, row, twice
 
 OBJECTS         = 8
@@ -84,7 +84,16 @@ nibbleY:        .res 1
 putCount:       .res 1
 picLine:        .res 3
 picShifted:     .res SPR_BYTES
-ptrPicture:     .res 2 * 2 * PTR_LINES
+; The busy pointer: an hourglass (own drawing), as the arrow. The program's
+; own picture (ptrPicture) stays for the time after it.
+glass:  .dbyt $0000, $8001, $E007, $F81F, $F81F, $E007, $8001, $0000
+        .dbyt $FFFF, $300C, $0E70, $03C0, $0240, $0990, $37EC, $FFFF
+        .assert * - glass = 2 * 2 * PTR_LINES, error, "glass"
+ptrPicture:     .res 2 * 2 * PTR_LINES  ; (right after glass: Shift's Y)
+
+pictures        = glass         ; Shift's: + 0 the hourglass,
+PTR_OWN         = ptrPicture - pictures ; + PTR_OWN the program's
+        .assert PTR_OWN + 2 * 2 * PTR_LINES <= 256, error, "Shift: Y"
 
         .segment "VDCLORODATA"
 
@@ -105,6 +114,20 @@ bufHi:  .byte >mouseSave
 objBit: .byte $01, $02, $04, $08, $10, $20, $40, $80
 
         .segment "VDCLOCODE"
+
+; VdcPointer: A = 0: as VdcSprites; VP_GLASS: the pointer an hourglass,
+; VP_OWN: its own picture again; drawn at once. Destroys A, X, Y.
+VdcPointer:
+        cmp #0
+        beq :+
+        pha
+        jsr VdcHideOnlyMouse
+        ldy #0
+        pla
+        bpl @shift
+        ldy #<PTR_OWN
+@shift: jsr Shift
+:       jmp VdcSprites
 
 ; VdcSpriteInit (VdcInit): nothing on the screen, the arrow as the pointer.
 ; Destroys A, X, Y, r0.
@@ -733,19 +756,21 @@ SetPicture:
         sta ptrPicture,y
         dey
         bpl @copy
-        inc vdcBusy             ; (no VdcSprites from half a picture)
+        ldy #<PTR_OWN
+; Shift: the pointer's buffers from the 32 bytes at pictures + Y. Destroys
+; A, X, Y.
+Shift:  inc vdcBusy             ; (no VdcSprites from half a picture)
         Block0On
         ldx #0                  ; not shifted: three bytes a line
-        ldy #0
-@line:  lda ptrPicture,y
+@line:  lda pictures,y
         sta softZeros,x
-        lda ptrPicture+1,y
+        lda pictures+1,y
         sta softZeros+1,x
         lda #$FF
         sta softZeros+2,x
-        lda ptrPicture + 2 * PTR_LINES,y
+        lda pictures + 2 * PTR_LINES,y
         sta softOnes,x
-        lda ptrPicture + 2 * PTR_LINES + 1,y
+        lda pictures + 2 * PTR_LINES + 1,y
         sta softOnes+1,x
         lda #0
         sta softOnes+2,x
@@ -756,30 +781,27 @@ SetPicture:
         inx
         cpx #PTR_SHIFTED
         bne @line
-@shift: sec                     ; each of the other seven from the one
-        lda softZeros - PTR_SHIFTED,x           ; before it
+@zeros: sec                     ; each of the other seven from the one
+        ldy #PTR_BYTES          ; before it
+:       lda softZeros - PTR_SHIFTED,x
         ror
         sta softZeros,x
-        lda softZeros - PTR_SHIFTED + 1,x
-        ror
-        sta softZeros+1,x
-        lda softZeros - PTR_SHIFTED + 2,x
-        ror
-        sta softZeros+2,x
-        lda softOnes - PTR_SHIFTED,x
-        lsr
-        sta softOnes,x
-        lda softOnes - PTR_SHIFTED + 1,x
-        ror
-        sta softOnes+1,x
-        lda softOnes - PTR_SHIFTED + 2,x
-        ror
-        sta softOnes+2,x
         inx
-        inx
-        inx
+        dey
+        bne :-
         cpx #8 * PTR_SHIFTED
-        bne @shift
+        bne @zeros
+        ldx #PTR_SHIFTED
+@ones:  clc
+        ldy #PTR_BYTES
+:       lda softOnes - PTR_SHIFTED,x
+        ror
+        sta softOnes,x
+        inx
+        dey
+        bne :-
+        cpx #8 * PTR_SHIFTED
+        bne @ones
         Block1On
         dec vdcBusy
         rts

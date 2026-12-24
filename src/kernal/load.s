@@ -903,6 +903,11 @@ OvInitEnv:
         sta msePicPtr
         lda #>mousePicData
         sta msePicPtr+1
+.if MACHINE = 128
+        .import glassTill       ; (an hourglass the last program left:
+        lda #1                  ; its end at MainLoop, irq.s Sprites80)
+        sta glassTill
+.endif
         lda #<Panic
         sta BRKVector
         lda #>Panic

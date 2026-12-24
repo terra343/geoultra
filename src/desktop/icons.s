@@ -162,6 +162,35 @@ BusyOut:
         plp
         rts
 
+.if COLS80
+; Glass, Arrow: the soft pointer an hourglass, or its own picture again: the
+; kernal's extension + 40 (folders.s), which draws it at once. Keep X, Y.
+        .import feVec
+Glass:  lda #1
+        bne Show                ; (always)
+Arrow:  lda #$FF
+Show:   sta @what+1
+        txa
+        pha
+        tya
+        pha
+        lda feVec
+        clc
+        adc #POINTER80 - FE_ENTRY
+        sta @call+1
+        lda feVec+1
+        adc #0
+        sta @call+2
+@what:  lda #0
+@call:  jsr $FFFF
+        pla
+        tay
+        pla
+        tax
+        rts
+FE_ENTRY        = 30            ; (feVec: guExtTable + 30)
+POINTER80       = 40
+.else
 ; Glass, Arrow: msePicPtr to the hourglass or to mousePicData (the
 ; pointer the kernal keeps: the design, or the Preference Manager's),
 ; and that picture in sprite 0 now. Keep X, Y.
@@ -189,6 +218,7 @@ Hourglass:
         .include "hourglass.inc"
 SPRITE_LEN      = 63
         .res SPRITE_LEN - (* - Hourglass), 0    ; (a whole picture: msePicPtr)
+.endif
 
 ; The icons, rows top to bottom, bit 7 left (the mock-up's drawings).
 Icons:  .byte $88, $00, $70, $8F, $81, $81, $81, $FF, $00     ; folder

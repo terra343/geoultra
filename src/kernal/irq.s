@@ -272,9 +272,22 @@ MainLoop:
 
 .if MACHINE = 128
         .import FarToB0, B0_Sprites80
-        .export Sprites80
+        .export Sprites80, Pointer80, glassTill
+        .segment "DATA"
+glassTill:      .byte 0         ; 1: the kernal's hourglass (busy.s KGlass)
+                                ; until MainLoop runs again
+
         .segment "KCODE"
+; Sprites80 (MainLoop, and the extension + 35): the soft pointer and sprites
+; as they have to be now. Pointer80 (+ 40): that, with A = VP_GLASS or VP_OWN
+; (hw128.inc): the pointer an hourglass, or its own picture again. In 40
+; columns nothing. Destroy A, X, Y.
 Sprites80:
+        lda #0
+        lsr glassTill
+        bcc Pointer80
+        lda #VP_OWN
+Pointer80:
         bit graphMode
         bpl :+
         jsr FarToB0

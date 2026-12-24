@@ -37,7 +37,8 @@
 ;              VdcBitRows (not GEOS's: the lines of a glyph, for text)
 ;   bitmap.s   VdcBitmapUp, VdcBitmapClip, VdcBitOtherClip
 ;   sprites.s  VdcSprites (from MainLoop, or an interrupt), VdcTempHideMouse,
-;              VdcHideOnlyMouse, VdcSetMsePic, VdcDrawSprite, VdcPosSprite.
+;              VdcHideOnlyMouse, VdcSetMsePic, VdcDrawSprite, VdcPosSprite;
+;              VdcPointer (not GEOS's: the busy pointer, VP_... in hw128.inc).
 ;              Enabling, doubling: the VIC-II's registers, as on the C64.
 ; Block 0's $133B-$1CEC are sprites.s's buffers.
 ;

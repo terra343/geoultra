@@ -566,8 +566,12 @@ vice128: build/boot128.bin
 # The C128's desktop for 80 columns, in x128 (no GEOS disk needed).
 test-desktop80: system128
 	$(PYTHON) tests/kernal/keys128.py
+	$(PYTHON) tests/kernal/inline128.py 80
+	$(PYTHON) tests/kernal/inline128.py 40
 	$(PYTHON) tests/desktop80/w1.py
 	$(PYTHON) tests/desktop80/n1.py
+	$(PYTHON) tests/desktop80/c1.py
+	$(PYTHON) tests/desktop80/g1.py
 	$(PYTHON) tests/desktop80/w2.py wide
 	$(PYTHON) tests/desktop80/w2.py panel
 	$(PYTHON) tests/desktop80/w2.py panes

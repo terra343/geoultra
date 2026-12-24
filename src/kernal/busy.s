@@ -8,6 +8,9 @@
 ; disk driver, before KEXT). Own code.
 
         .include "geos.inc"
+.if MACHINE = 128
+        .include "hw.inc"
+.endif
         .include "drvflags.inc"
 
         .export KGlass, DrivePrep, backupOff, backupAll
@@ -37,6 +40,16 @@ KGlass: txa
 :       sta SPRITE_PICS,x
         dex
         bpl @copy
+.if MACHINE = 128               ; the soft pointer too, until MainLoop runs
+        .import Pointer80, glassTill    ; again (irq.s Sprites80)
+        tya
+        pha
+        lda #VP_GLASS
+        sta glassTill           ; (1)
+        jsr Pointer80
+        pla
+        tay
+.endif
         pla
         tax
         rts
