@@ -122,6 +122,21 @@ BOOT_LIMIT = 180                        # seconds
 TICK = 50000
 
 
+# GEOS 128's system fonts' bitstreams (cardDataPntr after UseSystemFont), in
+# RAM block 0
+FONT_DATA = {"40": 0xC1CC, "80": 0xC4B4}
+
+
+def our_glyphs(mode):
+    """The bitstream of GeoUltra's system font for a mode, without the C=
+    sign behind character 127 (GEOS 128's own stays: row by row)."""
+    import mkfont
+    font = mkfont.load(os.path.join(ROOT, "tools", "fonts",
+                                    "system9.py" if mode == "40" else "system9w.py"))
+    blob = mkfont.build(font)
+    return blob[blob[6] | blob[7] << 8:]
+
+
 class Events:
     """Addresses of the event cases' stubs (RAM block 1), as harness.py."""
     CLEAN = harness.CLEAN_AT
@@ -215,6 +230,7 @@ class Oracle(harness.System):
                 self.make_snapshot()
             self.vdc = open(self.snapshot + ".vdc", "rb").read()
             self.regs = open(self.snapshot + ".regs", "rb").read()
+            self.glyphs = our_glyphs(mode)
         except BaseException:
             if hasattr(self, "proc"):
                 self.proc.kill()
@@ -311,6 +327,13 @@ class Oracle(harness.System):
         for n, value in zip(VDC_REGS, self.regs):
             table += [n, value]
         self.write("front", REG_TABLE, table + [0xFF])
+        self.our_font()
+
+    def our_font(self):
+        """GeoUltra's glyphs over those of GEOS 128's system font, whose
+        widths, height and set width are the same: so its text can be
+        compared with GeoUltra's (as harness.py does for GEOS 2.0)."""
+        self.write("back", FONT_DATA[self.mode], self.glyphs)
 
     def pictures(self, name):
         for vdc, tag in ((False, "vic"), (True, "vdc")):
@@ -648,6 +671,9 @@ class GeoUltra(Oracle):
 
     def fresh_disk(self):
         """(The REU is in the snapshot.)"""
+
+    def our_font(self):
+        """(It is there.)"""
 
 
 # What the cases do not reach, printed with every result.

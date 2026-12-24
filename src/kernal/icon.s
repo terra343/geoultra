@@ -195,6 +195,7 @@ FindIcon:
         ora (IconDescVec),y
         beq @next
         iny                     ; OFF_I_X
+.if MACHINE = 64
         lda r1L
         sec
         sbc (IconDescVec),y
@@ -203,6 +204,21 @@ FindIcon:
         iny                     ; OFF_I_WIDTH
         cmp (IconDescVec),y
         bcs @next
+.else
+        jsr CardAt
+        sta r1H
+        lda r1L
+        sec
+        sbc r1H
+        bcc @next
+        sta r1H
+        iny
+        iny                     ; OFF_I_WIDTH
+        jsr CardAt
+        cmp r1H
+        beq @next
+        bcc @next
+.endif
         dey                     ; OFF_I_Y
         lda mouseYPos
         sec
@@ -225,18 +241,40 @@ FindIcon:
         clc
         rts
 
+.if MACHINE = 128
+; CardAt: A = the entry's byte Y, an x or a width in cards, on this screen
+; (DOUBLE_B: bit 7, twice as many in 80 columns).
+        .segment SEG_SMALL
+CardAt: lda (IconDescVec),y
+        bpl @end
+        and #$7F
+        bit graphMode
+        bpl @end
+        asl a
+@end:   rts
+        .segment "CODE"
+.endif
+
 ; Invert the selected icon's rectangle on the foreground screen.
 InvertIcon:
         ldy entry
         iny
         iny                     ; OFF_I_X
+.if MACHINE = 64
         lda (IconDescVec),y
+.else
+        jsr CardAt
+.endif
         sta r3L
         iny
         lda (IconDescVec),y     ; OFF_I_Y
         sta r2L
         iny
+.if MACHINE = 64
         lda (IconDescVec),y     ; OFF_I_WIDTH
+.else
+        jsr CardAt
+.endif
         clc
         adc r3L
         sta r4L

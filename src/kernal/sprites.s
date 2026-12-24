@@ -7,6 +7,9 @@
 
         .export DrawSprite, PosSprite, EnablSprite, DisablSprite
         .import PtrDX, PtrDY
+.if MACHINE = 128
+        .import FarToB0, B0_DrawSprite, B0_PosSprite, NormalizeX
+.endif
 
         .segment "DATA"
 
@@ -22,8 +25,14 @@ bit8:   .byte $01, $02, $04, $08, $10, $20, $40, $80
 ; A picture for sprite 0, the pointer, is the caller's own: its hot spot
 ; top left, as GEOS 2.0 places it (PosPointer's offsets put back; a
 ; pointer design's hot spot, pointer.s, no longer applies).
-        PORT128 "sprites: soft sprites in 80 columns (also TempHideMouse, SetMsePic, HideOnlyMouse)"
 DrawSprite:
+.if MACHINE = 128
+        bit graphMode           ; 80 columns: soft sprites (src/vdc/)
+        bpl :+
+        jsr FarToB0
+        .addr B0_DrawSprite - 1
+:
+.endif
         lda r3L
         bne :+
         lda #24
@@ -56,6 +65,14 @@ DrawSprite:
 ; PosSprite: r3L = sprite, r4 = x, r5L = y (GEOS coordinates).
 ; Destroys A, X, Y, r6.
 PosSprite:
+.if MACHINE = 128
+        bit graphMode
+        bpl :+
+        jsr FarToB0
+        .addr B0_PosSprite - 1
+:       ldx #r4                 ; (DOUBLE_W)
+        jsr NormalizeX
+.endif
         php
         sei
         jsr IoOn

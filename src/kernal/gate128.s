@@ -362,6 +362,7 @@ name:   jsr FarToB0
         INB0 SetColorMode
         INB0 GetText
         INB0 SetPattern
+        INB0 GetScanLine        ; (block 1 has its own for 40 columns, text.s)
         INB0 HorizontalLine
         INB0 VerticalLine
         INB0 Rectangle

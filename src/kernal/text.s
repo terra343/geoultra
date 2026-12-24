@@ -17,8 +17,8 @@
 .if MACHINE = 64
         .import GetScanLine
 .else
+        .import NormalizeX
         .import rowLo, rowHi    ; (scanline.inc, at the end)
-        .export GetScanLine
 LAST_ROW        = 25
 .endif
         .import SystemFont, GraphicsString, OvlCall, Numbered
@@ -145,6 +145,11 @@ PutChar:
         bcs @print
         jmp Escape
 @print: pha
+.if MACHINE = 128
+        jsr NormR11
+        pla
+        pha
+.endif
         ldx currentMode
         jsr GetRealSize
         sty lastWidth
@@ -239,6 +244,18 @@ DrawChar:
         lda (curIndexTable),y
         sta r9H
 .if MACHINE = 128
+        .segment "KCODE"
+; NormR11: r11 as a pixel of this screen when it has DOUBLE_W (bits 15 and
+; 14 differ). Destroys A, X.
+NormR11:
+        lda r11H
+        asl a
+        eor r11H
+        bpl :+
+        ldx #r11
+        jmp NormalizeX
+:       rts
+        .segment "CODE"
         bit graphMode
         bmi DrawCell
 .endif

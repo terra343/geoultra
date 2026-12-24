@@ -143,7 +143,8 @@ LoSetColorMode:
         bit graphMode
         bpl :+
         jmp VdcSetColorMode
-:       rts
+:       sta vdcClrMode
+        rts
 
 ; LoColorCard: r3 = x, r11L = y; carry set: A to the card, clear: A = the
 ; card. In 40 columns the VIC-II's colour matrix. Destroys A, X, Y, r5.
@@ -254,6 +255,8 @@ cardFirst40:    .res 1
 cardLast40:     .res 1
 cardRows:       .res 1
 bopPages:       .res 1          ; r2H's pages still to do
+bopMode:        .res 1          ; DoBOp's Y
+cacheA:         .res 1          ; AccessCache: what A gets besides
 bopOther:       .res 1          ; OpVerify: the second side's byte
 bopEnd:         .res 1          ; this page: Y to stop at
 
@@ -289,16 +292,10 @@ LoDoBOp:
         pla
         lda blockConf,x
 @conf2: sta conf2+1
+        sty bopMode
         cpy #BOP_BACK
         bne @op
-        ldx r0L
-        lda r1L
-        sta r0L
-        stx r1L
-        ldx r0H
-        lda r1H
-        sta r0H
-        stx r1H
+        jsr SwapSides
         ldy #BOP_MOVE
 @op:    lda opLo,y
         sta bopJump+1
@@ -331,9 +328,24 @@ LoDoBOp:
         sta r1H
         pla
         sta r0H
+        lda bopMode             ; r0 and r1 come back as they were
+        cmp #BOP_BACK
+        bne @result
+        jsr SwapSides
 @result:
         lda #0
         tax
+        rts
+
+SwapSides:
+        ldx r0L
+        lda r1L
+        sta r0L
+        stx r1L
+        ldx r0H
+        lda r1H
+        sta r0H
+        stx r1H
         rts
 
 ; Bytes: from Y = 0 up to bopEnd: a byte of each side in A (the first's) and
@@ -422,7 +434,12 @@ LoAccessCache:
         lda #1
         sta r3H
         ldy #BOP_MOVE
-@go:    jsr LoDoBOp
+        lda #$7F                ; (A after a read, always, as GEOS 128)
+        .byte $2C               ; bit abs: skips the next lda
+@go:    lda #0
+        sta cacheA
+        jsr LoDoBOp
+        ora cacheA
         tay
         ldx #0
 @rest:  pla

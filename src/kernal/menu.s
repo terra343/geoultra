@@ -132,6 +132,10 @@ StartMouseMode:
         lda r11L
         ora r11H
         beq @vectors
+.if MACHINE = 128
+        ldx #r11                ; (GEOS 128: DOUBLE_W)
+        jsr NormalizeX
+.endif
         lda r11L
         sta mouseXPos
         lda r11H
@@ -154,6 +158,9 @@ StartMouseMode:
 ; IsMseInRegion: r2L/r2H = y1/y2, r3/r4 = x1/x2. Returns A = TRUE or
 ; FALSE (flags set accordingly).
 IsMseInRegion:
+.if MACHINE = 128
+        jsr NormR3R4
+.endif
         lda mouseYPos
         cmp r2L
         bcc @no
@@ -463,6 +470,9 @@ LoadMenu:
         sta menuTop,y
         dey
         bpl @copy
+.if MACHINE = 128
+        jsr NormMenu
+.endif
         bit menuAttr
         bvs @end
         lda #0
@@ -476,6 +486,30 @@ LoadMenu:
         lda SCR_RIGHT_HI
         sta mouseRight+1
 @end:   rts
+
+.if MACHINE = 128
+; NormMenu (LoadMenu): the menu's sides (DOUBLE_W) as pixels of this screen,
+; also in the mouse limits. NormR3R4: r3, r4. Destroy A, X (r2-r4).
+        .segment SEG_SMALL
+        .import NormalizeX
+        .export NormR3R4
+NormMenu:
+        jsr CopyMenuRect
+        jsr NormR3R4
+        ldx #3
+:       lda r3,x
+        sta menuLeft,x
+        sta mouseLeft,x
+        dex
+        bpl :-
+        rts
+NormR3R4:
+        ldx #r3
+        jsr NormalizeX
+        ldx #r4
+        jmp NormalizeX
+        .segment "CODE"
+.endif
 
 ; r2-r4 = rectangle of the current level.
 CopyMenuRect:

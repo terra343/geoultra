@@ -138,11 +138,14 @@ LdFile: jsr GetFHdrInfo
 
 ; LdApplic: r9 = entry, r0L / r7 / r2 / r3 as GetFile. Loads and starts
 ; the application; returns only with an error or an own load address.
-        PORT128 "LdApplic: the header flags at $60 (40/80 columns) against graphMode, INCOMPATIBLE"
 LdApplic:
         jsr AppGate             ; (X <> 0: refused, sysdrive.s; the GEOS
         txa                     ; 2.0 deskTop calls LdApplic directly)
         bne @end
+.if MACHINE = 128
+        jsr ModeGate
+        bne @end
+.endif
         jsr SaveArgs
         lda #0                  ; (no century scan while it loads, until
         sta y2kOn               ; Y2kApp knows the program)
@@ -168,6 +171,29 @@ LdApplic:
                                 ; left the desktop's task named geoPaint)
 
         .segment "KCODE"
+
+.if MACHINE = 128
+; ModeGate: r9 = a program's entry: X = 0 when its header lets it run on this
+; screen, else INCOMPATIBLE (or the disk's error); Z as X. r1 as GetFHdrInfo.
+; Flags at $60: bit 7 not in 40 columns (or not on a C128), bit 6 also in 80.
+O_128_FLAGS     = $60
+INCOMPATIBLE    = 14
+ModeGate:
+        jsr GetFHdrInfo
+        txa
+        bne @end
+        lda fileHeader + O_128_FLAGS
+        bit graphMode
+        bpl @narrow
+        asl a                   ; 80 columns: bit 6 set
+        eor #$80
+@narrow:
+        and #$80
+        beq @end
+        ldx #INCOMPATIBLE
+@end:   txa
+        rts
+.endif
 
 ; SaveArgs: keep r0L, r10L, r7; with bit 7 or 6 of r0L the data disk and
 ; file names (r2, r3) to dataDiskName and dataFileName.
@@ -278,8 +304,12 @@ RepairJumpTab:
 LdDeskAcc:
         lda r10L
         sta loadR10
+.if MACHINE = 64
         jsr GetFHdrInfo
         txa
+.else
+        jsr ModeGate            ; (that, and its flags)
+.endif
         bne @end
         lda r1L                 ; data start
         pha

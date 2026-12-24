@@ -97,7 +97,11 @@ cmdHi:  .byte >DbSysIcon, >DbSysIcon, >DbSysIcon, >DbSysIcon, >DbSysIcon, >DbSys
 LAST_CMD        = DB_USR_ROUT
 defaultPos:
         .byte DEF_DB_TOP, DEF_DB_BOT
+.if MACHINE = 64
         .word DEF_DB_LEFT, DEF_DB_RIGHT
+.else                           ; ($8000: DOUBLE_W)
+        .word $8000 | DEF_DB_LEFT, $8000 | DEF_DB_RIGHT
+.endif
 
         .segment "CODE"
 
@@ -228,7 +232,13 @@ DlgRect:
         sta r4L
         bcc @end
         inc r4H
-@end:   rts
+@end:
+.if MACHINE = 128
+        .import NormR3R4
+        jmp NormR3R4            ; (GEOS 128: DOUBLE_W; the default box's too)
+.else
+        rts
+.endif
 
 ; --- Commands: entered with Y = dbIndex at the command's first data byte
 

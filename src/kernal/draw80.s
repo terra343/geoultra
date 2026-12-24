@@ -15,6 +15,7 @@
         .include "vdc.inc"
         .import CallInput, CallSync
         .import glyphWidth, cellWidth, rowNo, clipLo, clipEnd   ; (text.s)
+        .import VdcNormalizeX
         .import VdcBitRows, VdcInit, VdcShow, VdcSprites
         .export vdcParPattern, VdcAppCall13, VdcAppCall14, ToVdc
         .export B0_DrawCell80, B0_DrawRow80, B0_Sprites80, B0_InitVdc, B0_ShowVdc
@@ -63,8 +64,45 @@ ToVdc:  sta goA
         plp
         rts
 
-; The GEOS routines: G_name (graphics.s) or Vdcname.
-.macro  DRAWS name
+; Norm34, Norm3, Norm4: the special bits (DOUBLE_W, ADD1_W) out of the x
+; words r3, r4 in 40 columns (src/vdc/ does it itself in 80); NormCards:
+; DOUBLE_B out of a bitmap's x and width (r1L, r2L). A, X, Y kept.
+        .segment "KCODE"        ; (in block 1, seen from here; no room in block 0)
+Norm34: jsr Norm3
+Norm4:  stx goY
+        ldx #r4
+        bne Norm                ; (always)
+Norm3:  stx goY
+        ldx #r3
+Norm:   sta goA
+        jsr VdcNormalizeX
+        lda goA
+        ldx goY
+        rts
+NormCards:
+        asl r1L
+        lsr r1L
+        asl r2L
+        lsr r2L
+        rts
+
+; Rect40: G_Rectangle, r3 and r4 left as they came (GEOS 128).
+Rect40: lda r3H
+        pha
+        lda r4H
+        pha
+        jsr Norm34
+        jsr G_Rectangle
+        pla
+        sta r4H
+        pla
+        sta r3H
+        rts
+        .segment "B0CODE"
+
+; The GEOS routines: G_name (graphics.s) or Vdcname; NORM: what 40 columns
+; need first.
+.macro  DRAWS name, norm
         .local @vdc
         .import .ident(.concat("G_", .string(name))), .ident(.concat("Vdc", .string(name)))
         .export .ident(.concat("B0_", .string(name)))
@@ -72,26 +110,29 @@ ToVdc:  sta goA
         php
         bit graphMode
         bmi @vdc
+    .ifnblank norm
+        jsr norm
+    .endif
         plp
         jmp .ident(.concat("G_", .string(name)))
 @vdc:   jsr ToVdc
         .addr .ident(.concat("Vdc", .string(name)))
 .endmacro
         DRAWS GetScanLine
-        DRAWS HorizontalLine
-        DRAWS VerticalLine
-        DRAWS FrameRectangle
-        DRAWS InvertLine
-        DRAWS RecoverLine
-        DRAWS InvertRectangle
-        DRAWS RecoverRectangle
-        DRAWS ImprintRectangle
-        DRAWS BitmapUp
-        DRAWS BitmapClip
-        DRAWS BitOtherClip
-        DRAWS DrawPoint
-        DRAWS TestPoint
-        DRAWS DrawLine
+        DRAWS HorizontalLine, Norm34
+        DRAWS VerticalLine, Norm4
+        DRAWS FrameRectangle, Norm34
+        DRAWS InvertLine, Norm34
+        DRAWS RecoverLine, Norm34
+        DRAWS InvertRectangle, Norm34
+        DRAWS RecoverRectangle, Norm34
+        DRAWS ImprintRectangle, Norm34
+        DRAWS BitmapUp, NormCards
+        DRAWS BitmapClip, NormCards
+        DRAWS BitOtherClip, NormCards
+        DRAWS DrawPoint, Norm3
+        DRAWS TestPoint, Norm3
+        DRAWS DrawLine, Norm34
 
 ; Rectangle: the pattern is copied first: src/vdc/ does not see it.
         .import G_Rectangle, VdcRectangle
@@ -99,7 +140,7 @@ ToVdc:  sta goA
 B0_Rectangle:
         bit graphMode
         bmi @vdc
-        jmp G_Rectangle
+        jmp Rect40
 @vdc:   ldy #7
 @copy:  lda (curPattern),y
         sta vdcParPattern,y
