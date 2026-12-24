@@ -565,6 +565,7 @@ vice128: build/boot128.bin
 # (switch128.s).
 # The C128's desktop for 80 columns, in x128 (no GEOS disk needed).
 test-desktop80: system128
+	$(PYTHON) tests/kernal/keys128.py
 	$(PYTHON) tests/desktop80/w1.py
 	$(PYTHON) tests/desktop80/w2.py wide
 	$(PYTHON) tests/desktop80/w2.py panel
@@ -934,6 +935,7 @@ xref: all
 # Also the system's hourglass and backup=off (busy.py, #17).
 test-keys: all
 	$(PYTHON) tests/kernal/keys.py
+	$(PYTHON) tests/kernal/rollover.py
 	$(PYTHON) tests/kernal/keysde.py
 	$(PYTHON) tests/kernal/busy.py
 	$(PYTHON) tests/kernal/initmp.py

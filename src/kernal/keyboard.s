@@ -35,17 +35,27 @@ MOD_SHIFT       = $01
 MOD_CBM         = $02
 MOD_CTRL        = $04
 
+; The queue and the rows are where GEOS 2.0's kernal has its own keyboard
+; variables ($87DA-$880D: private to the kernal, no program's; ColdStart
+; clears them), as the kernal's DATA has no room.
+keyQueue        = $87DA         ; QUEUE_SIZE bytes
+rowsNow         = keyQueue + QUEUE_SIZE ; a column's rows, a bit set = held:
+                                ; this scan
+rowsWas         = rowsNow + KEY_COLS    ; the scan before
+rowsSeen        = rowsWas + KEY_COLS    ; what has been dealt with
+        .assert rowsSeen + KEY_COLS <= $880E, error, "keyboard variables"
+
         .segment "DATA"
 
-keyQueue:       .res QUEUE_SIZE
 qHead:          .byte 0         ; next free slot (written by the IRQ)
 qTail:          .byte 0         ; next key to read (MainLoop)
-lastKey:        .byte $FF
+lastKey:        .byte $FF       ; matrix index of the key pressed last ($FF:
+                                ; none, or released): it repeats
 repeatCount:    .byte 0
-pressed:        .byte $FF       ; matrix index of the key found this scan
-tmpRow:         .byte 0
 modifiers:      .byte 0
-column:         .byte 0
+newKeys:        .byte 0         ; KeyScan: the keys of a column not yet seen
+column:         .byte 0         ; KeyScan: the loops' places (NewKey
+row:            .byte 0         ; destroys X and Y)
 
         .segment "RODATA"
 
@@ -60,18 +70,21 @@ keyShifted = keyNormal + 64
 
         .segment "CODE"
 
-; Interrupt level. Skips the frame when a port 1 device (mouse button,
-; joystick) pulls lines low, as those share the keyboard rows.
+; Interrupt level. Every key that goes down counts at once, also while
+; others are held (fast typing overlaps: until 2026-12-25 only the first
+; held key was seen, and one pressed and released meanwhile was lost). A
+; column counts when two scans in a row read the same (contacts bounce).
+; The key pressed last repeats as long as it is held. As GEOS 2.0
+; (tests/kernal/rollover.py). Skips the frame when a port 1 device (mouse
+; button, joystick) pulls lines low, as those share the keyboard rows.
 KeyScan:
         lda #$FF
         sta cia1PortA
         lda cia1PortB
         cmp #$FF
         bne @restore
-        lda #0
-        sta modifiers
-        sta column
-@col:   ldx column
+        ldx #KEY_COLS - 1
+@read:
 .if MACHINE = 64
         lda colSelect,x
         sta cia1PortA
@@ -80,81 +93,109 @@ KeyScan:
         jsr Rows
 .endif
         eor #$FF
+        sta rowsNow,x
+        dex
+        bpl @read
+        jsr Modifiers
+        ldx #KEY_COLS - 1
+@col:   lda rowsNow,x
+        cmp rowsWas,x
+        sta rowsWas,x
+        bne @nextCol
+        eor rowsSeen,x
         beq @nextCol
-        ldy #0                  ; row
-@row:   lsr
+        and rowsNow,x           ; (changed and held: new)
+        sta newKeys
+        lda rowsNow,x
+        sta rowsSeen,x
+        stx column
+        ldy #7
+@row:   asl newKeys
         bcc @nextRow
-        pha
-        txa                     ; index = column * 8 + row
-        asl
-        asl
-        asl
-        sty tmpRow
-        ora tmpRow
-        jsr Classify
-        pla
+        sty row
+        lda column              ; index = column * 8 + row
+        asl a
+        asl a
+        asl a
+        ora row
+        ldx #REPEAT_DELAY
+        jsr NewKey
+        ldy row
 @nextRow:
-        iny
-        cpy #8
-        bne @row
+        dey
+        bpl @row
+        ldx column
 @nextCol:
-        inc column
-        lda column
-        cmp #KEY_COLS
-        bne @col
-        jsr Emit
+        dex
+        bpl @col
+        jsr Repeat
 @restore:
         lda #POT_SELECT
         sta cia1PortA
         rts
 
-; A = matrix index of a pressed key: note a modifier or keep the first
-; other key in pressed.
-Classify:
-        cmp #K_LSHIFT
-        beq @shift
-        cmp #K_RSHIFT
-        beq @shift
-        cmp #K_CBM
-        beq @cbm
-        cmp #K_CTRL
-        beq @ctrl
-        ldx pressed
-        cpx #$FF
-        bne @end
-        sta pressed
-@end:   ldx column
+; Modifiers (KeyScan): modifiers from rowsNow. Destroys A.
+Modifiers:
+        lda rowsNow + K_RSHIFT / 8
+        and #1 << (K_RSHIFT & 7)
+        asl a
+        asl a
+        asl a                   ; (as the left one's bit 7)
+        .assert K_RSHIFT & 7 = 4 && K_LSHIFT & 7 = 7, error, "KeyScan: SHIFT"
+        ora rowsNow + K_LSHIFT / 8
+        asl a
+        lda #0
+        rol a                   ; MOD_SHIFT
+        sta modifiers
+        lda rowsNow + K_CBM / 8
+        and #1 << (K_CBM & 7)
+        lsr a
+        lsr a
+        lsr a
+        lsr a                   ; MOD_CBM
+        .assert 1 << (K_CBM & 7) = MOD_CBM << 4, error, "KeyScan: C="
+        ora modifiers
+        sta modifiers
+        lda rowsNow + K_CTRL / 8
+        and #1 << (K_CTRL & 7)  ; MOD_CTRL
+        .assert 1 << (K_CTRL & 7) = MOD_CTRL, error, "KeyScan: CTRL"
+        ora modifiers
+        sta modifiers
         rts
-@shift: lda modifiers
-        ora #MOD_SHIFT
-        sta modifiers
-        jmp @end
-@cbm:   lda modifiers
-        ora #MOD_CBM
-        sta modifiers
-        jmp @end
-@ctrl:  lda modifiers
-        ora #MOD_CTRL
-        sta modifiers
-        jmp @end
 
-; Compare the pressed key with the last one; queue new keys and repeats.
-Emit:   lda pressed
-        cmp lastKey
-        bne @new
+; Repeat (KeyScan): the key pressed last, when it is still held and its
+; time has come; released: none.
+Repeat: lda lastKey
         cmp #$FF
-        beq @none
+        beq RepeatEnd
+        pha
+        and #7
+        tay
+        pla
+        lsr a
+        lsr a
+        lsr a
+        tax
+        lda rowsSeen,x
+@bit:   lsr a
+        dey
+        bpl @bit
+        lda #$FF
+        bcc @none
         dec repeatCount
-        bne @none
-        lda #REPEAT_RATE
-        sta repeatCount
-        jmp @queue
-@new:   sta lastKey
-        cmp #$FF
-        beq @none
-        lda #REPEAT_DELAY
-        sta repeatCount
-@queue: ldx lastKey
+        bne RepeatEnd
+        lda lastKey
+        ldx #REPEAT_RATE
+        bne NewKey              ; (always)
+@none:  sta lastKey
+RepeatEnd:
+        rts
+
+; NewKey: A = a key's matrix index: its code queued (none: a modifier); it
+; repeats in X scans. Destroys A, X, Y.
+NewKey: sta lastKey
+        stx repeatCount
+        tax
 .if MACHINE = 128
         cpx #K_EXTRA
         bcs @extra              ; (SHIFT changes nothing there)
@@ -182,9 +223,7 @@ Emit:   lda pressed
         lda pressFlag
         ora #KEYPRESS_BIT
         sta pressFlag
-@none:  lda #$FF
-        sta pressed
-        rts
+@none:  rts
 
 ; GetNextChar: returns A = next key from the queue, 0 if none (Z set
 ; accordingly); clears KEYPRESS_BIT when the queue is empty. Destroys X.
@@ -216,7 +255,7 @@ GetNextChar:
         lda #0
         rts
 
-        .segment "CODE"
+        .segment "KCODE"
 
 ; KeyReset: empty queue, no key held (warm start).
 KeyReset:
@@ -226,7 +265,6 @@ KeyReset:
         sta repeatCount
         lda #$FF
         sta lastKey
-        sta pressed
         rts
 
         .segment "DRVEXT"               ; resident (the kernal has no room)

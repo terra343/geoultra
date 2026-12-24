@@ -6,7 +6,7 @@ CIA's rows ($DC01) is stopped, and the 8502 gets the rows of the keys that
 count as held, for the columns selected at that moment ($DC00, and $D02F for
 the 24 extra keys). GEOS 128 2.0 is a black box here (harness128.py).
 
-Usage: tests/conformance128/keyboard.py [--geos] [--part I/N] [--idle]
+Usage: tests/kernal/keys128.py [--geos] [--part I/N] [--idle]
        --geos: GEOS 128 itself, else GeoUltra128 (compared with EXPECT)
        --idle: only what the scan reads with no key held
 """
@@ -28,6 +28,10 @@ BUDGET = 160                                    # reads of the rows for a key at
 IDLE = "--idle" in sys.argv
 LSHIFT, CTRL, CBM, ALT = 15, 58, 61, 80         # matrix positions
 EXTRA = range(64, 88)
+# What GEOS 128 2.0 gave for the 24 extra keys (2026-12-24); SHIFT and CTRL
+# change nothing, C= sets bit 7 (and the keypad's minus becomes "_")
+EXPECT = [0x19, 0x38, 0x35, 0x09, 0x32, 0x34, 0x37, 0x31, 0x1B, 0x2B, 0x2D, 0x0A, 0x0B, 0x36, 0x39, 0x33,
+          0x1A, 0x30, 0x2E, 0x10, 0x11, 0x08, 0x1E, 0x07]
 N, V, U, Z, C = 0x80, 0x40, 0x20, 0x02, 0x01
 
 
@@ -102,7 +106,16 @@ def cases():
     return out
 
 
+def expected(name, key):
+    """GEOS 128's code, or None where this test has no reference."""
+    if key < 64 or name not in ("", "shift", "ctrl", "cbm"):
+        return None
+    code = EXPECT[key - 64]
+    return code if name != "cbm" else 0x5F if code == 0x2D else code | 0x80
+
+
 def main():
+    bad = 0
     ap = argparse.ArgumentParser()
     ap.add_argument("--geos", action="store_true")
     ap.add_argument("--idle", action="store_true")
@@ -121,9 +134,14 @@ def main():
             return
         for name, held in cases()[i::n]:
             code = k.key(held)
-            print("%-9s %2d %s" % (name or "alone", held[-1], "none" if code is None else "$%02X" % code), flush=True)
+            want = expected(name, held[-1])
+            word = "" if want is None else "pass " if code == want else "FAIL "
+            bad += word == "FAIL "
+            print("%s%-9s %2d %s%s" % (word, name or "alone", held[-1], "none" if code is None else "$%02X" % code,
+                                       ", GEOS 128: $%02X" % want if word == "FAIL " else ""), flush=True)
     finally:
         system.close()
+    sys.exit(1 if bad else 0)
 
 
 if __name__ == "__main__":
