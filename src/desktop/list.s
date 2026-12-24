@@ -34,7 +34,10 @@
         .import lettersDue
         .import IconsForget, DrawCell, CellAt, step, tbMode, stripL, listR, paneR
         .import panes, paneDim
-PANE_DIV        = 159           ; two panes: the line between them
+.if COLS80
+        .import active
+.endif
+PANE_DIV        = PANE_LEFT + PANE_W - 1          ; two panes: the line between them
         .import SideAt, SideMenu
         .export Frame, Place, SortNow, sortPending, RightPress, SwapPane
         .export PaneInit, FreeRead, PutWhole, FullSpan
@@ -1454,6 +1457,10 @@ Status: lda tStatus
         lda #4                  ; (two panes: in the pane's half)
         ldx panes
         beq :+
+.if COLS80
+        ldx active              ; (the left one's from the screen's edge)
+        beq :+
+.endif
         clc
         adc listL
 :       sta textX
@@ -1585,13 +1592,21 @@ StatusSpan:
         jsr FullSpan
         lda panes
         beq @end
+.if COLS80
+        lda active              ; (the left pane's: the sidebar's too)
+        beq :+
+.endif
         lda listL
         sta r3L
-        lda paneR
+:       lda paneR
         sta r4L
         lda paneR+1
         sta r4H
+.if COLS80
+        lda active
+.else
         lda listL               ; a gap in the middle (the user: a divider):
+.endif
         beq :+                  ; the right half from x 161, the left one to
         inc r3L                 ; x 158
         rts

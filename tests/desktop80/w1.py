@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """The desktop for 80 columns (src/desktop/wide.s) in x128: the wide list's
 colours, a heading click sorts and a second one reverses, a selection, a
-menu, the Info box, the context menu and two panes. Whatever
+menu, the Info box, the context menu, two panes beside the sidebar and the
+icon view. Whatever
 opens is closed again, and the picture must then be as before: all 640 x 200
 pixels in the VDC's colours, but for the clock.
 Usage: tests/desktop80/w1.py [folder for pictures]
@@ -43,6 +44,9 @@ class Desk:
 
     def byte(self, name):
         return self.v.mem_get(self.lbl[name], self.lbl[name], APP)[0]
+
+    def text(self, name):
+        return bytes(self.v.mem_get(self.lbl[name], self.lbl[name] + 60, APP)).split(b"\0")[0].decode("latin1")
 
     def on(self, s=1.0):
         self.v.resume()
@@ -97,6 +101,15 @@ def grounds(pic, x0, y0, x1, y1):
     """The commonest colour in a part of the picture."""
     part = b"".join(pic[y * 640 + x0:y * 640 + x1] for y in range(y0, y1))
     return max(set(part), key=part.count)
+
+
+def colours(pic, x0, y0, x1, y1):
+    return set(b"".join(pic[y * 640 + x0:y * 640 + x1] for y in range(y0, y1)))
+
+
+def ink(pic, *box):
+    """Two colours in a part of the picture: something is drawn there."""
+    return len(colours(pic, *box)) > 1
 
 
 def differ(a, b):
@@ -184,9 +197,29 @@ def main():
 
         d.click(286, 22)                                # the toolbar's two panes
         check("two panes", d.byte("panes"), 1)
+        two = d.picture()
         d.save("w1-panes")
+        check("the sidebar 128 pixels wide beside them", (d.byte("sideW"), d.byte("listL")), (64, 64))
+        check("the drive letter E in both path lines, the left pane's inverted",
+              [ink(two, x, 32, x + 10, 40) for x in (365, 621)], [True, True])
+        d.click(600, 150)
+        check("the right pane clicked: active", (d.byte("active"), d.byte("listL")), (1, 192))
+        d.click(40, 43)                                 # drive E in the sidebar
+        d.picture()
+        check("a drive in the sidebar clicked: in the active pane", (d.byte("active"), d.text("path")), (1, "/e"))
+        d.save("w1-panes-e")
         d.click(286, 22)
-        check("one again", d.byte("panes"), 0)
+        check("one again", (d.byte("panes"), d.byte("sideW")), (0, 80))
+
+        for _ in range(3):                              # the toolbar's view, to the icons
+            if d.byte("viewMode") == 1:
+                break
+            d.click(254, 22)
+        icons = d.picture()
+        d.save("w1-icons")
+        check("the icon view: five in a row, three rows", (d.byte("viewMode"), d.byte("gridCols"), d.byte("gridRows")),
+              (1, 5, 3))
+        check("no list icon's colour left in it", len(colours(icons, 162, 50, 620, 188)), 2)
     print("all pass" if d.ok else "FAILED")
     sys.exit(0 if d.ok else 1)
 

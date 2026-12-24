@@ -24,6 +24,7 @@
         .import PanesSave, PaneFlip, ListAgain, keepList
         .export Other
         .import Copy, Cut, Paste
+        .import SideArrows
         .import gridCard, gridMargin ; (iconview.s: the icon grid, #77)
 
 
@@ -77,7 +78,11 @@ PaneSwitch:
         lda #0                  ; (no double click across the panes: the
         sta dblClickCount       ; entry numbers are the other pane's)
         jsr PaneFlip            ; (listshow.s, overlay 10: only what
+.if COLS80
+        bcc @side               ; changes drawn; C set: all of it, here)
+.else
         bcc @end                ; changes drawn; C set: all of it, here)
+.endif
         jsr Other
         jsr CdPath
         jsr FreeRead            ; (list.s: the status line's free space is
@@ -85,7 +90,12 @@ PaneSwitch:
         jsr Other               ; the one that was active: drawn plainly
         jsr Plain
         jsr Other
+.if COLS80
+        jsr ListDraw
+@side:  jmp SideArrows          ; (the sidebar's arrow: the active pane's
+.else                           ; drive)
         jmp ListDraw
+.endif
 @end:   rts
 
 ; DrawPanes (desktop.s, Draw): both panes read and drawn: the active
@@ -248,16 +258,16 @@ ToOther:
 PaneAt: lda mouseXPos+1
         bne @right
         lda mouseXPos
-        cmp #PANE_W
+        cmp #PANE_LEFT + PANE_W
         bcs @right
         lda #0
         rts
 @right: lda #1
         rts
 
-PaneL:  .byte 0, PANE_W
-StripLo:.byte <(PANE_W - 8), <(2 * PANE_W - 8), <STRIP_LEFT
-StripHi:.byte >(PANE_W - 8), >(2 * PANE_W - 8), >STRIP_LEFT
+PaneL:  .byte PANE_LEFT, PANE_LEFT + PANE_W
+StripLo:.byte <(PANE_LEFT + PANE_W - 8), <(PANE_LEFT + 2 * PANE_W - 8), <STRIP_LEFT
+StripHi:.byte >(PANE_LEFT + PANE_W - 8), >(PANE_LEFT + 2 * PANE_W - 8), >STRIP_LEFT
 
         .segment "DATA"
 

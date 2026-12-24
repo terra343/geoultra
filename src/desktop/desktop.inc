@@ -24,7 +24,6 @@ SetDevice       = $C2B0
 RstrFrmDialogue = $C2BF
 StashRAM        = $C2C8
 FetchRAM        = $C2CB
-PutChar         = $C145
 GetNextChar     = $C2A7
 SwapRAM         = $C2CE
 
@@ -38,7 +37,7 @@ COLS80          = 0
   .ifndef WIDE_SELF
         .global Rectangle, FrameRectangle, InvertRectangle, RecoverRectangle
         .global HorizontalLine, VerticalLine, BitmapUp, PutString, IsMseInRegion
-        .global mouseUnits
+        .global mouseUnits, PutChar, InSide
   .endif
 .define mouseXPos mouseUnits
 BOX_LEFT        = $8000         ; a dialog's own place: x doubled (DOUBLE_W),
@@ -50,6 +49,7 @@ InvertRectangle = $C12A
 RecoverRectangle = $C12D
 BitmapUp        = $C142
 PutString       = $C148
+PutChar         = $C145
 IsMseInRegion   = $C2B3
 HorizontalLine  = $C118
 VerticalLine    = $C121
@@ -232,8 +232,21 @@ DISK_PATH       = APP_SPARE     ; and between the context menu and the
                                 ; action (a box open, a menu item's run, one
                                 ; paste), and actions do not nest; a new
                                 ; user must keep to that (sweep, 2026-12-19)
-PANE_W          = 160           ; a pane: x 0-159 or 160-319 (panes.s,
-                                ; listin.s's letters)
+.if COLS80                      ; two panes: x 64-191 and 192-319, beside the
+PANE_LEFT       = 64            ; sidebar at its narrow width
+PANE_W          = 128
+.else
+PANE_LEFT       = 0             ; two panes: x 0-159 and 160-319 (panes.s,
+PANE_W          = 160           ; listin.s's letters), no sidebar
+.endif
+; LDA_NOSIDE: Z clear when there is no sidebar (two panes in 40 columns).
+.macro  LDA_NOSIDE
+.if COLS80
+        lda #0
+.else
+        lda panes
+.endif
+.endmacro
 PANE_BANK       = 5             ; the other pane's state (list.s SwapPane):
 PANE_PAGE       = $FC           ; after the clipboard (actions.s), 4 pages
 PREF_COPY       = $03           ; deskPrefs (side.s; SETTINGS.INI [desktop],

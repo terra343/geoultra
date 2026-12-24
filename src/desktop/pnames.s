@@ -84,7 +84,7 @@ OnePane:
         beq :+
         lda #PANE_W
 :       clc
-        adc #PATH_X + NAME_GAP
+        adc #PANE_LEFT + PATH_X + NAME_GAP
         adc r2L
         sta r11L
         lda #0
@@ -203,6 +203,9 @@ Clip:   ldy #2                  ; the arrow and E
         tax
         lda #0
         sta clip + 1
+.if PANE_LEFT
+        lda #PANE_LEFT
+.endif
 @w:     clc
         adc #<PANE_W
         bcc :+

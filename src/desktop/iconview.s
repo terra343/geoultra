@@ -23,14 +23,20 @@
         .export IconLayout, DrawCell, CellAt, IconsForget, step, bigOk
         .export gridCard, gridMargin
 
+.if COLS80                      ; (units of two pixels:) 88 pixels, so that
+CELL_W          = 44            ; five fit beside the sidebar, and a second
+CELL_H          = 40            ; line for the names that need it (a quarter
+NAME_LINE       = 9             ; of those on the applications disks)
+.else
 CELL_CARDS      = 5             ; a cell: 5 cards wide (the icon on 1-3)
 CELL_W          = CELL_CARDS * 8
 CELL_H          = 32            ; the icon (21 rows), the name, a gap
+.endif
 ICON_W          = 3             ; cards
 ICON_ROWS       = 21
 ICON_LEN        = 1 + ICON_W * ICON_ROWS ; a BitmapUp packet: $BF, 63
 ICON_PACKET     = $80 + ICON_W * ICON_ROWS ; (unique bytes, compacted)
-NAME_BASE       = 30            ; the name's baseline in a cell
+NAME_BASE       = 30 - 2 * COLS80 ; the name's baseline in a cell
 CACHE_BANK      = 6             ; (ovl.s: overlays $0000-$9FFF, history
 CACHE_PAGE      = $B0           ; $A000-$AFFF; the icons from $B000)
 CACHE_N         = (BIG_PAGE * 256 - CACHE_PAGE * 256) / 64 ; entries whose
@@ -62,6 +68,17 @@ IconLayout:
         sec
         sbc first
         ldx #0
+.if COLS80
+        asl a                   ; (in half cards)
+@col:   cmp #CELL_W / 4
+        bcc :+
+        sbc #CELL_W / 4
+        inx
+        bne @col
+:       stx gridCols
+        stx step
+        lsr a
+.else
 @col:   cmp #CELL_CARDS
         bcc :+
         sbc #CELL_CARDS
@@ -69,6 +86,7 @@ IconLayout:
         bne @col
 :       stx gridCols
         stx step
+.endif
         lsr a                   ; the cards left over: half on each side
         sta gridMargin          ; (kept: panes.s SetGeom puts the grid in
         clc                     ; the active pane, #77)
@@ -115,6 +133,18 @@ DrawCell:
         inx
         bne @div
 :       sta col
+.if COLS80
+        asl a                   ; in half cards: gridCard * 2 + col * 11
+        asl a
+        adc col
+        adc gridCard
+        asl a
+        adc col
+        sta card
+        sta cellX
+        lda #0
+        sta cellX+1
+.else
         asl a                   ; its card: gridCard + col * 5
         asl a
         adc col
@@ -125,16 +155,23 @@ DrawCell:
         sta cellX+1
         asl cellX
         rol cellX+1
+.endif
         asl cellX
         rol cellX+1
         asl cellX
         rol cellX+1
-        txa                     ; its top: gridTop + row * 32
+        txa                     ; its top: gridTop + row * CELL_H
         asl a
         asl a
         asl a
+.if COLS80
+        sta cellY
+.endif
         asl a
         asl a
+.if COLS80
+        adc cellY
+.endif
         adc gridTop
         sta cellY
         jsr Tint
@@ -145,15 +182,28 @@ DrawCell:
         sta r0H
         ldx card
         inx
+.if COLS80
+        inx                     ; (a half card is a card of the screen)
+.endif
         stx r1L
         ldx cellY
-        inx
+.if COLS80 = 0                  ; (80 columns: from the cell's first line, for
+        inx                     ; the room of the name's second line)
+.endif
         stx r1H
+.if COLS80
+        lda #ICON_W | $80       ; DOUBLE_B: only its pixels doubled, not
+        sta r2L                 ; its place
+        lda #ICON_ROWS
+        sta r2H
+        jsr $C142               ; BitmapUp
+.else
         lda #ICON_W
         sta r2L
         lda #ICON_ROWS
         sta r2H
         jsr BitmapUp
+.endif
         jsr Name
         lda row                 ; selected: the cell inverted
         jsr RowEntry
@@ -216,12 +266,25 @@ Tint:   ldy #1                  ; (documents)
         asl a
         ora pcol
 :       sta pcol
+.if COLS80
+        lda card                ; (half cards card + 2 to card + 7: from an
+        clc                     ; odd one half a colour cell more on both
+        adc #2                  ; sides, empty there)
+        lsr a
+        sta px0
+        lda card
+        clc
+        adc #7
+        lsr a
+        sta px1
+.else
         ldx card
         inx
         stx px0
         inx
         inx
         stx px1
+.endif
         lda cellY
         lsr a
         lsr a
@@ -237,6 +300,144 @@ Tint:   ldy #1                  ; (documents)
 ; printer, input, disk driver, boot, temporary, auto-exec, input 128.
 TypeGroup:      .byte 1, 1, 1, 1, 3, 2, 0, 1, 3, 3, 3, 3, 3, 3, 0, 3
 
+.if COLS80
+; Name: entryName under the icon, centred (the icon is in the middle of the
+; cell's first 40 units); one that is wider than the cell on two lines:
+; broken after the last space, "-", "_", "." or "/" that leaves a first
+; line that fits, else where the cell ends. The second is cut there.
+Name:   lda #NAME_BASE
+        sta tmp2                ; (the baseline)
+        jsr NameR0
+        jsr TextWidth
+        jsr Fits
+        bcs :+
+        jmp @all
+:       ldy #0                  ; the longest beginning that fits, and the
+        sty breakAt             ; last good place in it
+@try:   lda entryName,y
+        beq @cut                ; (not reached: the whole does not fit)
+        sty bits
+        lda entryName + 1,y     ; the text up to and with character y
+        pha
+        lda #0
+        sta entryName + 1,y
+        jsr NameR0
+        jsr TextWidth
+        ldy bits
+        pla
+        sta entryName + 1,y
+        jsr Fits
+        bcs @cut
+        lda entryName,y
+        ldx #BREAKS_N - 1
+@good:  cmp Breaks,x
+        beq @here
+        dex
+        bpl @good
+        bmi @more               ; (always)
+@here:  iny
+        sty breakAt
+        dey
+@more:  iny
+        bne @try                ; (always)
+@cut:   tya                     ; Y = the second line's first character
+        beq @all                ; (not even one: as it is)
+        lda breakAt
+        beq @two
+        pha                     ; the good place, unless what is after it is
+        tya                     ; too wide for the second line
+        pha
+        lda breakAt
+        jsr NameFrom
+        jsr TextWidth
+        pla
+        tay
+        pla
+        jsr Fits
+        bcs @two
+        tay
+@two:   tya
+        pha
+        lda entryName,y
+        pha
+        lda #0
+        sta entryName,y
+        sty bits
+        jsr NameR0
+        jsr Line
+        ldy bits
+        pla
+        sta entryName,y
+        lda #NAME_BASE + NAME_LINE
+        sta tmp2
+        pla
+        jsr NameFrom
+        jmp Line
+@all:   jsr NameR0
+
+; Line: the text at r0 centred, at most to the cell's right edge, its
+; baseline tmp2 in the cell.
+Line:   lda r0L
+        pha
+        lda r0H
+        pha
+        jsr TextWidth
+        lda #0
+        ldx r2H
+        bne :+
+        lda #40                 ; (40 - width) / 2, not left of the cell
+        sec
+        sbc r2L
+        bcs @half
+        lda #0
+@half:  lsr a
+:       sec                     ; (and one from its edge)
+        adc cellX
+        sta r11L
+        lda cellX+1
+        adc #0
+        sta r11H
+        lda cellX
+        clc
+        adc #CELL_W - 1
+        sta rightMargin
+        lda cellX+1
+        adc #0
+        sta rightMargin+1
+        lda cellY
+        clc
+        adc tmp2
+        sta r1H
+        pla
+        sta r0H
+        pla
+        sta r0L
+        jmp PutWhole            ; (list.s: and the whole width again)
+
+; NameR0: r0 = entryName. Fits: C clear when r2 units fit in a cell.
+; NameFrom: r0 = entryName + A. Both keep X and Y, and Fits A too.
+NameR0: lda #0
+NameFrom:
+        clc
+        adc #<entryName
+        sta r0L
+        lda #0
+        adc #>entryName
+        sta r0H
+        rts
+Fits:   pha
+        lda r2H
+        cmp #1
+        bcs :+
+        lda r2L
+        cmp #CELL_W - 1
+:       pla                     ; (C kept)
+        rts
+
+Breaks: .byte " -_./"
+BREAKS_N        = * - Breaks
+
+.else
 ; Name: entryName centred under the icon (from the cell's left edge when
 ; it is wider than the cell, cut at its right edge).
 Name:   lda #<entryName
@@ -281,6 +482,7 @@ Name:   lda #<entryName
         lda #>entryName
         sta r0H
         jmp PutWhole            ; (list.s: and the whole width again)
+.endif
 
 ; Box: r2-r4 = the cell's rectangle.
 Box:    lda cellY
@@ -611,6 +813,9 @@ mask:           .res 1
 tmp:            .res 1
 tmp2:           .res 1
 bits:           .res 1
+.if COLS80
+breakAt:        .res 1          ; Name: the second line's first character
+.endif
 wide:           .res 3
 cached:         .res CACHE_N / 8
         .assert ICON_LEN <= 64, error, "a cache slot holds 64 bytes"

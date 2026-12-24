@@ -303,8 +303,8 @@ PaneEnd:
         lda EndHi,x
         sta r4H
         rts
-EndLo:  .byte <(PANE_W - 2), <(2 * PANE_W - 2)
-EndHi:  .byte >(PANE_W - 2), >(2 * PANE_W - 2)
+EndLo:  .byte <(PANE_LEFT + PANE_W - 2), <(PANE_LEFT + 2 * PANE_W - 2)
+EndHi:  .byte >(PANE_LEFT + PANE_W - 2), >(PANE_LEFT + 2 * PANE_W - 2)
 
 ; LetX: r11 = slot li's glyph x (pane lpane): end - (ln - li) * pitch + 2.
 LetX:   jsr PaneEnd
@@ -1404,7 +1404,12 @@ Drag:   lda pick
         sta dropReq
         clc
         rts
-@list:  lda panes               ; the other pane?
+@list:
+.if COLS80
+        jsr InSide
+        bcc @side
+.endif
+        lda panes               ; the other pane?
         beq @side
         jsr PaneAt
         cmp active
@@ -1589,7 +1594,7 @@ SideLine:
 ; pointer marked (MarkTo): a sidebar drive or favourite line with one
 ; list, or a folder of this pane's list that is not selected (the list
 ; and detailed views; the icon view gets no mark).
-Hover:  lda panes
+Hover:  LDA_NOSIDE
         bne @list
         jsr SideLine
         bcs @list

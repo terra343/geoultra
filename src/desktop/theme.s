@@ -78,6 +78,9 @@ DeriveOv:                       ; (overlay 1: the core calls the stub Derive)
         sta rowH
         ldx #80                 ; sidebar width
         lda tSide
+.if COLS80
+        ora panes               ; (two panes: the narrow one)
+.endif
         beq :+
         ldx #64
 :       stx sideW
@@ -330,7 +333,7 @@ PaintAll:
         sta pcol
         jsr Paint
         jsr ToolPaint           ; (toolbar.s: its rows, when it is on)
-        lda panes               ; (two panes: no sidebar)
+        LDA_NOSIDE              ; (two panes: no sidebar)
         bne :+
         jsr PaintSide
 :       jsr ListCells
@@ -375,7 +378,10 @@ ListRest:
         lda cTitleP
         sta pcol
         jsr Paint
-@icons: lda tIcons              ; the icon column: the list's cell rows
+@icons: lda viewMode            ; the icon column (not in the icon view: it
+        cmp #VIEW_ICONS         ; colours its own cells): the list's cell rows
+        beq @status
+        lda tIcons
         bne @status             ; (on whole cells, Derive), not the
         lda iconCard            ; bottom line's (one ink per cell: the
         sta px0                 ; line would turn blue; #35)

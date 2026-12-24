@@ -127,6 +127,10 @@ Press:
         bcc @end
         lda panes               ; two panes: the pane clicked made active
         beq @list
+.if COLS80
+        jsr InSide
+        bcc @list
+.endif
         jsr PaneAt
         cmp active
         beq @list
@@ -135,7 +139,7 @@ Press:
         bcs :+
         jsr DropDo              ; (its drag: dropped here)
         jmp OpenReq             ; (its double click: opened here)
-:       lda panes               ; (two panes: no sidebar)
+:       LDA_NOSIDE              ; (two panes: no sidebar)
         bne @end
         jsr SideAt              ; (the sidebar's line there)
         bcs @end
@@ -164,7 +168,7 @@ Press:
 ; (sideLetters: a drive's letter, an Ultimate root's digit or 's',
 ; CODE_FAV, CODE_REC + the slot); C set: none there, or no sidebar.
 ; Destroys A, X, tmp.
-SideAt: lda panes               ; (two panes: no sidebar)
+SideAt: LDA_NOSIDE              ; (two panes: no sidebar)
         ora mouseXPos+1         ; x left of its line
         bne @none
         lda sideW
@@ -366,7 +370,13 @@ DrawRest:
         jsr ToolDraw            ; (toolbar.s; nothing when it is off)
         lda panes               ; two panes: panes.s
         beq :+
+.if COLS80
+        jsr DrawPanes
+        jsr Sidebar
+        jmp Frame
+.else
         jmp DrawPanes
+.endif
 :       jsr ListAgain
         jsr Sidebar
         jmp ListDraw
@@ -385,7 +395,7 @@ DrawBar:
 ; per drive (A-D that are there, then E, the system drive), the
 ; Ultimate's roots, favourites and recent documents.
 Sidebar:
-        lda panes               ; (two panes: no sidebar)
+        LDA_NOSIDE              ; (two panes: no sidebar)
         beq :+
         rts
 :       jsr PaintSide
@@ -556,7 +566,7 @@ Ultimate:
 ; SideRedraw: the sidebar cleared and drawn again (side.s, mount.s); the
 ; current drive put back.
 SideRedraw:
-        lda panes               ; (two panes: no sidebar)
+        LDA_NOSIDE              ; (two panes: no sidebar)
         bne SideNone
         lda #0
         jsr SetPattern
@@ -583,7 +593,7 @@ SideNone:
 ; root the list is in now (open.s, Into; side.s): column 0 of each
 ; sidebar line cleared, the arrow drawn on the one that matches.
 SideArrows:
-        lda panes               ; (two panes: no sidebar)
+        LDA_NOSIDE              ; (two panes: no sidebar)
         bne SideNone
         jsr OpenCode
         ldx #0

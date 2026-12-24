@@ -19,7 +19,8 @@ WIDE_SELF       = 1
         .export HorizontalLine, VerticalLine, BitmapUp, PutString, IsMseInRegion
         .export mouseUnits, MouseUnits, Blank, Paint, WideStrip, HalfWidth
         .export WideCols, WideHeads, MenuCells, ShadowCells, ColourMode, MonoMode, RecoverPixels
-        .export RecoverUnits, MenuUnits
+        .export RecoverUnits, MenuUnits, PutChar, InSide
+        .import sideW
         .import Recover
         .import cMenu, shadow
         .importzp shp
@@ -109,10 +110,27 @@ BitmapUp:
         sta r2L
         jmp $C142
 
-; PutString: r11 and rightMargin in units; the margin afterwards the whole
-; width in units again, as the callers leave it.
+; PutString, PutChar: r11 and rightMargin in units; the margin afterwards the
+; whole width in units again, as the callers leave it, and r11 where the
+; text ended.
 PutString:
-        lda r11H
+        jsr TextIn
+        jsr $C148
+        jmp TextOut
+PutChar:
+        pha
+        jsr TextIn
+        pla
+        jsr $C145
+TextOut:
+        lda #<SCREEN_RIGHT
+        sta rightMargin
+        lda #>SCREEN_RIGHT
+        sta rightMargin+1
+        lsr r11H
+        ror r11L
+        rts
+TextIn: lda r11H
         ora #DOUBLE_W
         sta r11H
         lda rightMargin         ; * 2 + 1
@@ -120,14 +138,15 @@ PutString:
         rol a
         sta rightMargin
         rol rightMargin+1
-        jsr $C148
-        lda #<SCREEN_RIGHT
-        sta rightMargin
-        lda #>SCREEN_RIGHT
-        sta rightMargin+1
-        lsr r11H                ; (where the text ended)
-        ror r11L
         rts
+
+; InSide: C clear when the pointer is on the sidebar. Destroys A.
+InSide: lda mouseUnits+1
+        cmp #1
+        bcs :+
+        lda mouseUnits
+        cmp sideW
+:       rts
 
 ; HalfWidth: r2 = a text's pixels: its units, rounded up. (theme.s
 ; TextWidth.) Destroys A.
