@@ -194,6 +194,11 @@ build/gen/texts_%.bin: lang/%.po lang/texts.txt $(TEXTTOOLS)
 
 # GeoUltra's desktop (docs/design/DESKTOP.md): src/desktop, on drive E.
 DESKSRCS = $(wildcard src/desktop/*.s)
+# The small icons of the 80-column desktop (own drawings, text art in the tool).
+build/gen/icons80.inc: tools/dev/mkicons80.py
+	@mkdir -p build/gen
+	$(PYTHON) tools/dev/mkicons80.py $@
+
 # The icon view's 24 x 21 generic icons (own drawings, text art in the tool).
 build/gen/bigicons.inc: tools/dev/mkbigicons.py
 	@mkdir -p build/gen
@@ -213,7 +218,7 @@ build/desktop/desktop.cvt: $(DESKSRCS) src/desktop/desktop.inc build/gen/texts.i
 	$(PYTHON) tools/dev/vlircvt.py build/desktop/desktop-seq.cvt $@ build/desktop/desktop.bin.1 build/desktop/desktop.bin.2 build/desktop/desktop.bin.3 build/desktop/desktop.bin.4 build/desktop/desktop.bin.5 build/desktop/desktop.bin.6 build/desktop/desktop.bin.7 build/desktop/desktop.bin.8 build/desktop/desktop.bin.9 build/desktop/desktop.bin.10
 
 # The same for 80 columns (the C128's; src/desktop/wide.s, docs/design/C128.md).
-build/desktop80/desktop.cvt: $(DESKSRCS) src/desktop/desktop.inc build/gen/texts.inc $(DRVICONS) $(APPICONS) build/gen/bigicons.inc src/desktop/desktop.cfg src/desktop/desktop.toml $(wildcard src/inc/*.inc)
+build/desktop80/desktop.cvt: $(DESKSRCS) src/desktop/desktop.inc build/gen/texts.inc $(DRVICONS) $(APPICONS) build/gen/icons80.inc build/gen/bigicons.inc src/desktop/desktop.cfg src/desktop/desktop.toml $(wildcard src/inc/*.inc)
 	@mkdir -p build/desktop80
 	sed -e 's/"GeoUltra Desktop"/"GeoUltra Desk 80"/; s|\.\./\.\./build|..|' src/desktop/desktop.toml > build/desktop80/desktop.toml
 	for f in $(DESKSRCS); do $(CA65) -g -I src/inc -I build/gen $(VERDEFS) -D COLS80=1 -o build/desktop80/$$(basename $$f .s).o $$f || exit 1; done
@@ -418,7 +423,7 @@ $(GEN)/image.bin $(GEN)/image.inc &: build/kernal64.bin build/reudrv64.bin build
 	$(PYTHON) tools/dev/mkimage.py --cpu 2 $(GEN)/image.bin $(GEN)/image.inc build/overlays64s.bin@REU \
 		$(GEN)/splash.bin@A000 $(GEN)/splash_col.bin@8C00 build/kbf64.bin@BF40 build/kernal64.bin@C000 \
 		build/reudrv64.bin@9000 build/init64.bin@4E80 build/sysdrive.dnp@BANK4 \
-		$(GEN)/texts_en.bin@BANK9 $(GEN)/texts_de.bin@BANKA $(K128)/fonts128.bin@BANKB
+		$(GEN)/texts_en.bin@BANKC $(GEN)/texts_de.bin@BANKD $(K128)/fonts128.bin@BANKE
 
 build/boot.o: src/boot/boot.s $(GEN)/image.inc $(SPLASH) $(INCS)
 	$(CA65) -I src/inc -I $(GEN) --bin-include-dir $(GEN) $(FOR64) -o $@ $<
@@ -533,7 +538,7 @@ $(K128)/image128.bin $(K128)/image128.inc &: $(K128BINS) build/overlays128s.bin 
 	$(PYTHON) tools/dev/mkimage.py $(K128)/image128.bin $(K128)/image128.inc build/overlays128s.bin@REU \
 		build/kbf128.bin@BF40 build/kernal128lo.bin@C000 build/kernal128hi.bin@E000 \
 		build/reudrv128.bin@9000 build/init128.bin@4E80 build/kernal128ff.bin@FF05 build/kernal128b0l.bin@C100 build/kernal128b0.bin@E000 \
-		build/sysdrive128.dnp@BANK4 $(GEN)/texts_en.bin@BANK9 $(GEN)/texts_de.bin@BANKA $(K128)/fonts128.bin@BANKB
+		build/sysdrive128.dnp@BANK4 $(GEN)/texts_en.bin@BANKC $(GEN)/texts_de.bin@BANKD $(K128)/fonts128.bin@BANKE
 $(K128)/load128.o: src/boot/load128.s $(K128)/image128.inc $(INCS)
 	$(CA65) -g -I src/inc -I $(K128) $(FOR128) -o $@ $<
 build/load128.bin: build/boot128.o $(K128)/load128.o src/boot/boot128.cfg

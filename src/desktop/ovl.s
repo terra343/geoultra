@@ -95,6 +95,9 @@ OvlFail:
         Stub ThemeTmp, 7        ; (themetmp.s: a theme's save cut short)
         Stub TaskBack, 7        ; (taskback.s: back from another task)
 .if COLS80
+        Stub ViewsMenu, 9       ; (the view menu's: core code on the C64)
+        Stub ToolbarMenu, 9
+        Stub ClockMenu, 9
         Stub Panel, 10          ; (the information panel)
 .endif
         Stub Info, 10           ; overlay 10: infobox.s

@@ -18,6 +18,35 @@ ICON_BYTES      = 9             ; the packet's count byte and 8 rows
 
 ; IconUp: icon A drawn at card X, pixel row Y (both screens, as
 ; dispBufferOn says). Destroys A, X, Y, r0-r2 and BitmapUp's.
+.if COLS80                      ; (drawn for 80 columns: 16 x 7 pixels)
+IconUp: sty r1H
+        sta r0L                 ; Icons80 + A * 15
+        asl a
+        asl a
+        asl a
+        asl a
+        sec
+        sbc r0L
+        clc
+        adc #<Icons80
+        sta r0L
+        lda #0
+        adc #>Icons80
+        sta r0H
+        txa
+        ora #$80                ; DOUBLE_B: its place, not its width
+        sta r1L
+        lda #2
+        sta r2L
+        lda #7
+        sta r2H
+        jmp $C142               ; BitmapUp
+
+        .include "icons80.inc"  ; (tools/dev/mkicons80.py)
+Icons80:
+        LIST80
+        .assert ICONS80_N = IC_ARROW + 1, error, "mkicons80.py: an icon per IC_"
+.else
 IconUp: stx r1L
         sty r1H
         sta r0L                 ; Icons + A * ICON_BYTES
@@ -37,6 +66,7 @@ IconUp: stx r1L
         lda #8
         sta r2H
         jmp BitmapUp
+.endif
 
 ; IconFor: A = the icon for the entry in entryInfo/entryName.
 IconFor:

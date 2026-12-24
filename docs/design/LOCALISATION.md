@@ -118,9 +118,9 @@ way GeoUltra's own texts are stored changes (below).
 - **Table:** the same for the cartridge and for a pack: a header (layout
   number, language by name, version, length, checksum, the place of its
   extra letters), an index of 2048 words, the texts. At most one bank.
-- **REU:** bank 9 English, bank 10 German (`REU_TEXTS`, reumap.inc), in
+- **REU:** bank 12 English, bank 13 German (`REU_TEXTS`, reumap.inc), in
   the cartridge's mirror, so no bank is taken from the drives. A pack can
-  be loaded over bank 10 at the start.
+  be loaded over bank 13 at the start.
 - **GetText** (`src/kernal/gettext.s`, through `guText` at `$C0EB`): text
   A/X to a buffer of r2L bytes at r0; r0-r15 kept. Resident under the I/O
   area, not in an overlay module as decided at first: it fitted there, and

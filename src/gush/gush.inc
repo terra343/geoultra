@@ -124,7 +124,7 @@ TRANS_SIZE      = $1000
         .include "texts.inc"
 guText          = $C0EB         ; the kernal's info block: GetText
 guLang          = $C0ED         ; and the bank of the language in use
-REU_TEXTS_EN    = 9             ; (reumap.inc REU_TEXTS)
+REU_TEXTS_EN    = 12            ; (reumap.inc REU_TEXTS)
 
 .macro ldtext name              ; A/Y = that text, for Print, Say, Phrase
         lda #<(TX_BASE + name)

@@ -21,7 +21,7 @@ from gushvice import Gush, OUT, ROOT  # noqa: E402
 GEOSDISK = os.path.join(ROOT, "tools", "geosdisk.py")
 PEEK = 0x5000
 GU_LANG = 0xC0ED
-BANK_DE = 10                    # (reumap.inc REU_TEXTS_DE)
+BANK_DE = 13                    # (reumap.inc REU_TEXTS_DE)
 LANG = sys.argv[1] if len(sys.argv) > 1 else "en"
 COMMENT = ("A note about this document, long enough to need more than one line "
            "of the console.\rAnd a second")

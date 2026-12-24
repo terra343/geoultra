@@ -608,8 +608,13 @@ KindIcon:
         jsr Generic
         bcs :+
         rts
-:       jsr IconFor             ; (icons.s: none drawn big; three times)
+:
+.if COLS80 = 0
+        jsr IconFor             ; (icons.s: none drawn big; three times)
         jmp Big
+.else
+        rts                     ; (BigFor has one for each)
+.endif
 
 ; Generic: icon = the entry's 24 x 21 generic icon (tooldraw.s put them
 ; into the REU at the start), C clear; C set when it has none (or they
@@ -653,8 +658,15 @@ Generic:
 @none:  sec
         rts
 
-; BigFor: the big icon for each 8 x 8 icon (icons.s's order), $FF none.
-BigFor: .byte BIG_FOLDER, $FF, BIG_FILE, $FF, $FF, BIG_IMAGE, BIG_FILE
+; BigFor: the big icon for each 8 x 8 icon (icons.s's order), $FF none (a
+; GEOS program, accessory or font without an icon of its own; 80 columns: as
+; a file, for the core's room).
+.if COLS80
+NO_BIG = BIG_FILE
+.else
+NO_BIG = $FF
+.endif
+BigFor: .byte BIG_FOLDER, NO_BIG, BIG_FILE, NO_BIG, NO_BIG, BIG_IMAGE, BIG_FILE
         .byte BIG_DRIVE, BIG_DRIVE, BIG_USB, BIG_SD
 BIG_FOLDER      = 0             ; (tools/dev/mkbigicons.py's order)
 BIG_PARENT      = 1
@@ -730,6 +742,7 @@ IconsForget:
         bpl @clr
         rts
 
+.if COLS80 = 0
 ; Big: icon = small icon A (icons.s) three times as big: each of its
 ; first 7 rows three times (21 rows), each pixel three wide (24).
 Big:    sta tmp                 ; r4 = its rows: Icons + A * 9 + 1
@@ -787,6 +800,7 @@ Triple: sta tmp2
         dec bits
         bne @bit
         rts
+.endif
 
 ; Scratch in the end of side.s's text buffer: free while the list is
 ; drawn (its other users, the INI and theme files and the paths built
@@ -821,6 +835,8 @@ bits:           .res 1
 .if COLS80
 breakAt:        .res 1          ; Name: the second line's first character
 .endif
+.if COLS80 = 0
 wide:           .res 3
+.endif
 cached:         .res CACHE_N / 8
         .assert ICON_LEN <= 64, error, "a cache slot holds 64 bytes"

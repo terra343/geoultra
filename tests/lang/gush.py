@@ -27,7 +27,7 @@ import mktexts  # noqa: E402
 import letters  # noqa: E402  (tools/fonts, found by mktexts)
 
 LANG = sys.argv[1] if len(sys.argv) > 1 else "en"
-BANK = {"en": 9, "de": 10}                      # (reumap.inc REU_TEXTS, REU_TEXTS_DE)
+BANK = {"en": 12, "de": 13}                      # (reumap.inc REU_TEXTS, REU_TEXTS_DE)
 GU_LANG = 0xC0ED
 STUB = 0x7F42                                   # (free RAM above gush's HIGHBSS)
 BATCH = 16

@@ -78,6 +78,9 @@ ToolDraw:
         jsr Make
         ldx at
         lda Cards,x
+.if COLS80
+        ora #$80                ; DOUBLE_B: its place, not its width
+.endif
         sta r1L
         lda #TB_Y
         sta r1H
@@ -85,14 +88,14 @@ ToolDraw:
         sta r0L
         lda #>bits
         sta r0H
-        lda #2
+        lda #2 + 2 * COLS80
         sta r2L
         lda #FRAME_ROWS
         ldx tbMode
         beq :+
         lda #FLAT_ROWS
 :       sta r2H
-        jsr BitmapUp
+        jsr $C142               ; BitmapUp
         inc at
         lda at
         cmp #TB_BUTTONS
@@ -136,6 +139,73 @@ DrawPoint1:
         lda #0
         jmp DrawPoint
 
+.if COLS80
+; Make (80 columns): bits = button `at`'s compacted bitmap, four bytes a row:
+; two lines, the frame and the icon 6 pixels in (rows 3-10); one line, the
+; icon alone, as far in. Destroys A, X, Y, r4.
+Make:   lda #$80 + 4 * FRAME_ROWS
+        ldx tbMode
+        beq :+
+        lda #$80 + 4 * FLAT_ROWS
+:       sta bits
+        ldx #4 * FRAME_ROWS - 1 ; the frame (or zeros)
+@t:     lda Frame,x
+        ldy tbMode
+        beq :+
+        lda #0
+:       sta bits + 1,x
+        dex
+        bpl @t
+        inx
+        stx r4H                 ; r4 = the icon: Icons + at * 16
+        lda at
+        asl a
+        asl a
+        asl a
+        asl a
+        rol r4H
+        clc
+        adc #<Icons
+        sta r4L
+        lda r4H
+        adc #>Icons
+        sta r4H
+        ldx #4 * ICON_ROW       ; its first row's left byte in the frame
+        lda tbMode
+        beq :+
+        ldx #0
+:       ldy #0
+@row:   lda (r4),y
+        sta shift
+        iny
+        lda #0
+        sta shift + 2
+        lda (r4),y
+        iny
+        sty tmp
+        ldy #6
+@bit:   lsr shift
+        ror a
+        ror shift + 2
+        dey
+        bne @bit
+        ora bits + 2,x
+        sta bits + 2,x
+        lda shift
+        ora bits + 1,x
+        sta bits + 1,x
+        lda shift + 2
+        ora bits + 3,x
+        sta bits + 3,x
+        inx
+        inx
+        inx
+        inx
+        ldy tmp
+        cpy #16
+        bcc @row
+        rts
+.else
 ; Make: bits = button `at`'s compacted bitmap: two lines, the frame
 ; template and the icon 3 pixels in (rows 3-10); one line, the icon
 ; alone, 4 pixels in. Destroys A, X, Y, r4.
@@ -193,6 +263,7 @@ Make:   lda #$80 + 2 * FRAME_ROWS  ; (a unique packet: its length)
         cpy #8
         bcc @row
         rts
+.endif
 
 ; Across: r3-r4 = x 0 to 319.
 Across: lda #0
@@ -207,6 +278,22 @@ Across: lda #0
 GROUPS_N = 5
 GroupLine:      .byte 9, 14, 21, 34     ; the gaps' cards (flat: dots)
 
+.if COLS80
+; The frame (26 x 12 pixels, a shadow right and below) and the icons
+; (tools/dev/mkicons80.py: 14 x 8).
+Frame:  .byte $00, $00, $00, $00
+        .byte $FF, $FF, $FF, $C0
+        .byte $C0, $00, $00, $C0
+        .repeat 9
+        .byte $C0, $00, $00, $F0
+        .endrepeat
+        .byte $FF, $FF, $FF, $F0
+        .byte $1F, $FF, $FF, $F0
+        .assert * - Frame = 4 * FRAME_ROWS, error, "the frame's rows"
+        .include "icons80.inc"
+Icons:  TOOLS80
+        .assert * - Icons = 16 * TB_BUTTONS, error, "an icon per button"
+.else
 ; The frame (16 x 14: rounded corners, a shadow right and below).
 Frame:  .byte $00, $00, $7F, $F8, $80, $06, $80, $06, $80, $06, $80, $06
         .byte $80, $06, $80, $06, $80, $06, $80, $06, $80, $06, $80, $06
@@ -231,6 +318,7 @@ Icons:  .byte $00, $20, $60, $FE, $60, $20, $00, $00    ; back
         .byte $60, $FE, $60, $00, $0C, $FE, $0C, $00    ; settings: two sliders
         .byte $00, $40, $20, $10, $20, $4E, $00, $00    ; gush: a ">_" prompt
         .assert * - Icons = 8 * TB_BUTTONS, error, "an icon per button"
+.endif
 
 
 ; --- The clock (moved from theme.s; called from ClockTick, Draw and the
@@ -362,7 +450,7 @@ MonthOff:       .byte 0, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4
         .assert BIG_N * 64 <= $1C0, error, "big icons: into the palette kept at $FFC0 (themefile.s PalKeep)"
 
 ; Scratch while drawing (overlay data: fetched anew with the overlay).
-bits:           .res 1 + 2 * FRAME_ROWS ; a button's compacted bitmap
-shift:          .res 2
+bits:           .res 1 + (2 + 2 * COLS80) * FRAME_ROWS ; a button's compacted bitmap
+shift:          .res 2 + COLS80
 at:             .res 1
 tmp:            .res 1

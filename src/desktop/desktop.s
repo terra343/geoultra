@@ -1085,6 +1085,13 @@ SubLo:  .byte <themeMenu, <viewsMenu, <clockMenu, <toolbarMenu
 SubHi:  .byte >themeMenu, >viewsMenu, >clockMenu, >toolbarMenu
 SUBS_N  = * - SubHi
 
+.if COLS80                      ; (80 columns: overlay 9, for the core's room)
+        .segment "OV9"
+        .export Ov_ViewsMenu, Ov_ToolbarMenu, Ov_ClockMenu
+.define ViewsMenu Ov_ViewsMenu
+.define ToolbarMenu Ov_ToolbarMenu
+.define ClockMenu Ov_ClockMenu
+.endif
 ; ViewsMenu (view > view), ClockMenu (view > clock): "*" before the
 ; choice in use.
 ViewsMenu:
@@ -1175,6 +1182,13 @@ markN:    .byte 0
         .assert T_VIEWS_DETAILED = T_VIEWS_LIST + 2 && T_TOOLBAR_OFF = T_TOOLBAR_TWO + 2 && T_CLOCK_OFF = T_CLOCK_ON + 1, error, "Marks: numbers in a row"
 MarkAt:   .lobytes themeItems, themeItems + MARK_ROOM, themeItems + 2 * MARK_ROOM
 MarkAtHi: .hibytes themeItems, themeItems + MARK_ROOM, themeItems + 2 * MARK_ROOM
+.if COLS80
+.undefine ViewsMenu
+.undefine ToolbarMenu
+.undefine ClockMenu
+        .import ViewsMenu, ToolbarMenu, ClockMenu
+        .segment "CODE"
+.endif
 
 ; RunDA (geos > an accessory; A = the item: 1 the first accessory): in
 ; GEOS's colours; the desktop drawn again when it ends.
