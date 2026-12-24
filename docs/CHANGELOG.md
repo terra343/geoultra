@@ -24,6 +24,14 @@ detail, the upgrade steps and the known problems. What is planned is in
 - gush: a PRG's name typed after a command such as `test` or `date` hung
   instead of asking "leave GeoUltra and run it?", and after `rm -f` or an
   answer "a" the PRG started without the question.
+- gush: a document's name starts its program with it, and `info FILE`
+  shows what a file is, with what its GEOS header says
+  ([#83](https://github.com/xahmol/geoultra/issues/83)); `alias` and
+  `unalias`, the function keys F1-F8 bound to a line, `read -n 1 KEY` for
+  one key ([#82](https://github.com/xahmol/geoultra/issues/82)); `ls` by
+  type and date, `cp -u` and `mv -u` for what is newer, `cat` and `more`
+  for geoWrite documents and text scraps
+  ([#84](https://github.com/xahmol/geoultra/issues/84)).
 - Settings > System > Time: "from the Ultimate" (the default) follows the
   Ultimate's own clock and time zone; "now" works with it too. A time
   server sends UTC, so with one of these the zone and summer time set here

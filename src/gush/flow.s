@@ -19,7 +19,9 @@
         .import Run, Parse, Say, lineBuf, lineLen, argc, argLo, argHi
         .import status, failed, VarSet, varName, depth, exitReq
         .import PipeOut, PipeIn
+        .import AliasExpand
         .export Exec, ExecLine, breakReq, cachePage, ScriptExec
+        .export pipeSrc, srcAt, aliasOn ; (alias.s)
 
 StashRAM        = $C2C8
 FetchRAM        = $C2CB
@@ -206,6 +208,8 @@ RunPiped:
         sta srcAt
 @stage: ldy #1                  ; (fetch: a script may have used it)
         jsr Keep
+        jsr Aliases             ; (a typed line's)
+        bcs @bad                ; (said)
         jsr Segment             ; the next stage to lineBuf; more: C set
         lda #0
         rol
@@ -227,6 +231,25 @@ RunPiped:
         bne @end
         lda more
         bne @stage
+@end:   rts
+@bad:   lda #1
+        sta status
+        rts
+
+; Aliases: the alias a typed line's stage at srcAt starts with replaced
+; (alias.s), the statement kept again. A script's lines are left as they are
+; (as in sh), so that a user's aliases change no script. C set: too long
+; (said). Destroys A, X, Y, r0-r3.
+Aliases:
+        lda depth
+        bne @no
+        lda aliasOn             ; (none ever set: no overlay fetched)
+        beq @no
+        jsr AliasExpand
+        bcs @end
+        ldy #0
+        jsr Keep
+@no:    clc
 @end:   rts
 
 ; Keep: Y = 0: pipeSrc to LINE_BANK, page 1 + depth; 1: back from there.
@@ -859,6 +882,7 @@ more:           .byte 0         ; its place in pipeSrc
 srcAt:          .byte 0
 cachePage:      .byte $FF
 cacheBank:      .byte $FF
+aliasOn:        .byte 0         ; nonzero: an alias was set (alias.s)
 
         .segment "BSS"
 

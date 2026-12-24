@@ -43,7 +43,9 @@ settles what step 1 builds and how.
 <li><a href="#step-3-plan-2026-11-05">Step 3 plan (2026-11-05)</a>
 </li>
 <li><a href="#ideas-from-geoshell-2026-12-18">Ideas from geoShell (2026-12-18)</a>
-</li>
+<ul>
+<li><a href="#proposal-back-to-gush-after-a-program-81">Proposal: back to gush after a program (#81)</a></li>
+</ul></li>
 </ul>
 <!-- /toc -->
 
@@ -151,21 +153,21 @@ through `DoRAMOp`), so gush's own memory stays free.
 
 | Command | What it does |
 | --- | --- |
-| `ls [-l] [path...]` | listing; `-l` with type, size, date, and the short name when it differs |
+| `ls [-l] [-t type] [-n date] [-o date] [path...]` | listing; `-l` with type, size, date, and the short name when it differs; `-t`, `-n`, `-o`: by type and date (issue #84, below) |
 | `cd [path]` | the current directory (none: the drive the system started from; `-`: the one before, kept in `OLDPWD`, and said; issue #67) |
 | `pwd` | the current directory |
-| `cp [-f] [-r] source... target` | copy (several sources: the target is a folder); asks before overwriting unless `-f`; raw between GEOS drives and the Ultimate (CVT in step 2); `-r` copies folders, made by gush from listings |
-| `mv [-f] source... target` | move or rename |
+| `cp [-f] [-r] [-u] source... target` | copy (several sources: the target is a folder); asks before overwriting unless `-f`; raw between GEOS drives and the Ultimate (CVT in step 2); `-r` copies folders, made by gush from listings |
+| `mv [-f] [-u] source... target` | move or rename (`-u`: only what is newer, as `cp -u`, issue #84) |
 | `rm [-f] [-r] path...` | delete; asks unless `-f` (decision: every delete asks); `-r` a folder with everything in it, asked once (tree.s through treewalk.inc, as `cp -r`; a folder on the Ultimate with hidden files: FE_RMHIDDEN; issue #67) |
 | `mkdir path...`, `rmdir [-f] path...` | folders (`mkdir -p`: each folder above made first, errors left to the path's own; one there already no error; issue #67; on a 1581 the partition's size: `mkdir -t N`; `rmdir` asks before it deletes the hidden files of a folder on the Ultimate, `-f` without asking: FE_HIDDEN, FE_RMHIDDEN, issue #53) |
-| `cat path...`, `more path...` | a sequential file's bytes as text (ASCII as GEOS shows it); `more` a page at a time; VLIR files (GEOS documents) refused for now |
+| `cat path...`, `more path...` | a sequential file's bytes as text (ASCII as GEOS shows it); `more` a page at a time; geoWrite documents and text scraps as text (issue #84); other VLIR files refused |
 | `df [path]` | free and total blocks (GEOS drives) |
 | `echo [-n] words...` | the words (`-n`: no new line; the prompt then starts a line of its own; issue #67) |
 | `history` | the history lines, numbered from the oldest (edit.s; issue #67) |
 | `clear` | the screen |
 | `help [command]` | the commands, or one command's use |
 | `exit` | back to the desktop |
-| a program's name | a GEOS application started (below) |
+| a program's or document's name | a GEOS application started (below) |
 
 `rm` and an overwriting `cp`/`mv` ask `y/n` (`a`: all) per file.
 `cp` and `mv` show a progress line for files of more than 20 blocks
@@ -184,6 +186,18 @@ too since 2026-11-19 (the engine's `FE_RUNDOC`): `"/e/GU PostScript"
 "/b/letter"` writes the document as PostScript (docs/reference/PSW.md). Desk accessories run on top of
 gush and come back to it.
 
+A document's name alone starts its program (issue #83; docrun.s in
+overlay 3, `RunDoc` in prog.s): the class in the document's header, and
+the desktop's search for the newest application of it on drives A-D
+(`src/inc/appfind.inc`, shared with the desktop: the drives C/D swap and
+the waiting folder of a document elsewhere on the drive go with it).
+`FE_RUNDOC` serves only applications on drive E, so the start is
+`GetFile` as in the desktop. A start that comes back takes the swap and
+the waiting folder back. Known, the same in the desktop: on a D64-D81 a
+document in a folder below the program's does not start it, since the
+kernal's search of the folders above (rootmerge.s) is for native drives
+only; gush says that the program was not found.
+
 ## Where gush lives
 
 On drive E (the system drive in the cartridge) as `gush` and in
@@ -196,17 +210,19 @@ GeoUltra's own desktop.
 ## Memory and build
 
 - gush is a VLIR file (since 2026-11-06, ovl.s). Record 0, the resident
-  core, at `$0400-$4FFF` (to `$480E`): console, line editor, history,
+  core, at `$0400-$4FFF` (to `$4863`): console, line editor, history,
   parser, executor, variables, scripts, redirection and pipes, starting
   programs and external commands (module.s, with the API table at
-  `$0403`), and `cd`, `ls`, `echo`, `pwd` and the other small commands.
-  Records 1-4, the overlays, linked at the **transient area**
+  `$0403`), and `cd`, `echo`, `pwd` and the other small commands.
+  Records 1-5, the overlays, linked at the **transient area**
   `$5000-$5FFF` (4 KB): overlay 1 the file commands (`cp`, `mv`, `rm`,
-  `mkdir`, `rmdir`, `cat`, `more`, `df`, `cp -r`), the system commands
+  `mkdir`, `rmdir`, `df`, `cp -r`), the system commands
   (`mount`, `umount`, `resize`, `mkimg`, `free`, `reboot`) and the history file
-  (3.3 KB); overlay 2 `turbo`, `date`, `ntp` and `test`, `[`, `read`,
-  `true`, `false` (2.4 KB); overlay 3 completion (0.9 KB); overlay 4
-  `ifconfig` and `wget` (2.9 KB). At its start gush reads the records
+  (3.9 KB); overlay 2 `turbo`, `date`, `ntp` and `test`, `[`, `read`,
+  `true`, `false` (2.4 KB); overlay 3 completion,
+  `validate`, aliases and a document's program (3.6 KB); overlay 4
+  `ifconfig` and `wget` (2.9 KB); overlay 5 `ls`, `cat` and `more`
+  (2.6 KB, since 2026-12-24). At its start gush reads the records
   once (its index block from its own directory entry, which GetFile
   leaves in `dirEntryBuf`; drive E's blocks are reachable from every
   drive) into its REU bank 7, 4 KB each; a stub in the core (`jsr OvlGo
@@ -628,3 +644,108 @@ user's choice, 2026-12-18):
 3. A document's name starts its program (FE_RUNDOC); `info FILE`.
 4. Viewers (cat and more for geoWrite documents and text scraps), `lp`,
    ls filters by type and date, `cp -u`.
+
+Done in VICE on 2026-12-24, not yet on the U64: 2, 3, and 4 without `lp`
+(issues #82, #83, #84). A proposal for 1 (#81) is at the end.
+
+**Aliases (alias.s, overlay 3).** An alias is an entry of the table of
+variables whose name starts with the byte 1, which no typed name can
+hold: one table (1,536 bytes for both since then), and `set`, `$NAME`
+and `unset` never meet one. RunPiped (flow.s) has the first word of each
+stage of a typed line replaced, again and again until it is no alias; an
+alias in use is marked (byte 2), so it is not used twice (sh's rule). A
+script's commands are left alone, as in sh, so a user's aliases change
+no script. A value may hold `|` but not `;`: statements are parted
+before. An alias named F1-F8 is that key's line: run at once, or put in
+at the cursor when it ends with a space. `read -n N NAME` ends after N
+characters, without RETURN.
+
+**cat and more (view.s, overlay 5).** A geoWrite document (class "Write
+Image", VLIR) is read block by block with `GetBlock` (the engine's
+streams refuse VLIR): pages 0-60, not the header, footer and pictures. A
+1.x page starts with a ruler without an escape (20 bytes skipped). A
+text scrap is a stream with its length first. The escapes (16 a picture,
+17 a ruler, 23 a font) are skipped also over a block's end. On the
+screen lines wrap between words; redirected text keeps its paragraphs
+whole, so `cat letter > /usb0/letter.txt` makes a plain text file. The
+document's drive keeps the document's folder as its current one. A
+document's `.cvt` on the Ultimate is refused as before.
+
+**ls filters (ls.s, overlay 5).** `-t` by kind, GEOS type or CBM type,
+`-n` changed on or after a date, `-o` before it; type names are not
+translated (scripts use them). Files without a date fit neither.
+
+**cp -u, mv -u (newer.s, overlay 1).** Skipped when the target has the
+same date or a later one; also tried with the name a copy between a GEOS
+drive and the Ultimate gets (`.cvt` added or taken off). No date: copied.
+The Ultimate writes its own date to a new file, so there "newer" means
+newer than the copy was made; not testable in VICE.
+
+### Proposal: back to gush after a program (#81)
+
+Not decided, no code yet.
+
+What happens today: `start=gush` counts once, at the cold start (init.s:
+`startGush`, then `FE_RUNSYS "gush"`). Every program that ends calls
+EnterDeskTop, whose module 0 (load.s) runs the next auto-exec
+(`AutoNext`) and then `FE_RUNSYS "GeoUltra Desktop"`. gush's own `exit`
+is the same EnterDeskTop.
+
+**State.** One byte in the information block, `guShell` at `$C0F0` (the
+free one after `guDecimal`), so that kernal, gush and desktop read it
+without a new engine function:
+
+- bit 7: `start=gush` is set (init.s, after the settings are read; a
+  safe start with CTRL leaves it 0),
+- bit 6: the desktop was asked for (`exit`, the status line's "x"),
+- bit 5: gush has run since the cold start.
+
+**EnterDeskTop.** Module 0 takes the name "gush" instead of the
+desktop's when bit 7 is set and bit 6 is not. When gush cannot start,
+FE_RUNSYS returns and the desktop's name is tried, then GEOS 2.0's
+deskTop as now. About 25 bytes with the name; module 0 has 61 free.
+Auto-execs are not affected: AutoNext runs before the choice.
+
+**Leaving.** `exit` and the "x" set bit 6, then EnterDeskTop: the
+desktop starts, and programs started from it return to it. gush clears
+bit 6 at its start, so starting gush again from the desktop makes it the
+shell again (only with `start=gush`; without it nothing changes).
+
+**gushrc.** Three ways:
+
+1. (recommended) a variable: gush sets `FIRST` to 1 at the first start
+   after the cold start, else to 0, before gushrc runs:
+   `if test $FIRST = 1; then ...; fi`. No new file or syntax, about 40
+   bytes in the core (1,948 free). Against: a gushrc of today runs whole
+   each time, so a program started from it would start again and again;
+   the manual and the release notes must say so.
+2. a second file, `gushrc.first`, run before gushrc at the first start
+   only. For: nothing to explain about conditions, an old gushrc cannot
+   loop if its program lines are moved there. Against: a second file to
+   know, and a second search on the stick at the start.
+3. a marked part inside gushrc. Against: a new syntax in scripts.
+
+**A loop.** gushrc that ends in a program's name would, with every way,
+never reach the prompt. So gush ignores a program (not a desk accessory
+or external command) named in gushrc when `FIRST` is 0 and says so.
+
+**The key.** SHIFT held while gush starts skips gushrc, at every start:
+the key that already skips the auto-exec list at the cold start, so one
+key means "without my start files" in both. (C= is taken by the resume,
+CTRL by the safe start.) Read from the keyboard matrix as edit.s reads
+CTRL; about 30 bytes, and a new text "gushrc skipped (SHIFT)".
+
+**Tasks.** A new task starts through EnterDeskTop too (task.s), so with
+bit 7 set it would show gush. Recommended: yes, the same shell
+everywhere; but `exit` must then count per task, or it changes the others
+too. The information block is one for all, so bit 6 would have to go into
+the task's own state. To be looked at in task.s before the work starts.
+
+**Order of work.** (a) the byte, EnterDeskTop and `exit`; (b) `FIRST`,
+the loop guard and SHIFT; (c) tasks; tests in VICE by planting the byte
+(VICE has no SETTINGS.INI), the cold start and hibernation on the U64: a
+resumed session has to keep the byte.
+
+**To decide by the user:** variable or second file; whether new tasks
+show gush; whether `exit` counts until gush is started again (proposed)
+or for one program only.

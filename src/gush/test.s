@@ -371,22 +371,53 @@ Number: ldy #0
 @bad:   sec
         rts
 
-; read NAME...: a line in (the < file, else the keyboard, shown), a word
+; read [-n N] NAME...: a line in (the < file, else the keyboard, shown; with
+; -n: ended after N characters too, without RETURN: read -n 1 KEY), a word
 ; to each NAME, the rest of the line to the last. Nothing more in the
 ; file: false.
 CmdRead:
-        lda argc
-        cmp #2
-        bcs :+
-        ldx #ERR_WORDS
-        ldy #$FF
-        jmp Fail
-:       jsr Line
+        lda #READ_MAX
+        sta most
+        ldx #1
+        cpx argc
+        bcs @bad
+        jsr Word                ; -n N
+        ldy #0
+        lda (wp),y
+        cmp #'-'
+        bne @read
+        iny
+        lda (wp),y
+        cmp #'n'
+        bne @bad
+        iny
+        lda (wp),y
+        bne @bad
+        ldx #3                  ; (N, and a name after it)
+        cpx argc
+        bcs @bad
+        dex
+        jsr Word
+        jsr Number
+        bcs @bad
+        lda num+1               ; (1 to READ_MAX)
+        bne @bad
+        lda num
+        beq @bad
+        cmp #READ_MAX + 1
+        bcs @bad
+        sta most
+        ldx #3
+@read:  stx firstName
+        jsr Line
         bcc :+
         lda #1                  ; (the file's end)
         sta failed
         rts
-:       ldx #1                  ; the words to the names
+@bad:   ldx #ERR_WORDS
+        ldy #$FF
+        jmp Fail
+:       ldx firstName           ; the words to the names
         lda #0
         sta at
 @name:  stx word
@@ -469,7 +500,12 @@ Line:   ldx #0
         cmp #10
         beq @done
         jsr Keep
-        jmp @file
+        lda at                  ; (-n: enough; else the whole line, what
+        cmp most                ; is past READ_MAX left out)
+        bcc @file
+        cmp #READ_MAX
+        bcs @file
+        bcc @done               ; (always)
 @eof:   lda at                  ; nothing read: the end
         beq @end
 @done:  ldx at
@@ -497,7 +533,12 @@ Line:   ldx #0
         jsr ConPut
         pla
         jsr Keep
-        jmp @key
+        lda at
+        cmp most                ; (-n: enough, else READ_MAX: RETURN ends)
+        bcc @key
+        cmp #READ_MAX
+        bcs @key
+        bcc @enter              ; (always)
 @del:   ldx at
         beq @key
         dec at
@@ -526,6 +567,8 @@ op:             .byte 0
 opNo:           .byte 0
 cmpRes:         .byte 0
 minus:          .byte 0
+most:           .byte 0         ; read: the characters at most, the word of
+firstName:      .byte 0         ; its first name
 at:             .byte 0
 word:           .byte 0
 from:           .byte 0

@@ -1,5 +1,5 @@
 ; gush: the file commands (docs/design/GUSH.md, "Commands"): cp, mv, rm, mkdir,
-; rmdir, cat, more, df. Questions (y, n, a: all) before an overwrite or
+; rmdir, df (cat and more: view.s). Questions (y, n, a: all) before an overwrite or
 ; a delete unless -f, read from GEOS's key queue (GetNextChar: a command
 ; runs inside keyVector, so it cannot wait for the next keyVector call);
 ; a progress line for copies from 20 blocks on; RUN/STOP stops them. Own
@@ -10,8 +10,8 @@
 
         .import ConPut, ConNewLine, conCol
         .import FileEngine, argc, argLo, argHi
-        .import ArgR0, PutArg, Print, Say, Fail, FailPath, Decimal, num
-        .import CopyTree, DeleteTree, sinkOn, inHandle, ReadIn
+        .import ArgR0, PutArg, Print, Say, Fail, FailPath
+        .import CopyTree, DeleteTree, Newer
         .import pwdBuf, startDrive
         .import FilesOf, NextFile, stopped, Stat
         .importzp filePtr
@@ -21,8 +21,6 @@
         .export Ov_CmdRm := CmdRm
         .export Ov_CmdMkdir := CmdMkdir
         .export Ov_CmdRmdir := CmdRmdir
-        .export Ov_CmdCat := CmdCat
-        .export Ov_CmdMore := CmdMore
         .export Ov_CmdDf := CmdDf
         .export Ov_AskRun, AskPath, Copy1, func, Options, firstArg, tracks
 
@@ -37,18 +35,18 @@ FE_IS_FOLDER    = $4B
 FE_NOT_FOLDER   = $4A
 FE_CANCELLED    = $47
 PROGRESS_FROM   = 20            ; blocks: from here a progress line
-MORE_ROWS       = ROWS_TEXT - 1 ; more: a page, then the question
 
         .segment "ZEROPAGE"
 
-text:           .res 2          ; cat: the bytes being shown
+text:           .res 2          ; str2: a word looked at
 
         .segment "OV1"                 ; (overlay 1, ovl.s)
 
 ; --- Options -----------------------------------------------------------------
 
 ; Options: the words after the command that start with "-": their letters
-; set flagF (f), flagR (r), flagRaw (R: no CVT), flagP (p: parents),
+; set flagF (f), flagR (r), flagRaw (R: no CVT), flagP (p: parents), flagU
+; (u: only when newer),
 ; tracks (t: the next word a number);
 ; X = the first other word. C set: an unknown option (said).
 Options:
@@ -57,6 +55,7 @@ Options:
         sta flagR
         sta flagRaw
         sta flagP
+        sta flagU
         sta tracks
         sta stopped
         sta grown               ; (Grow: none yet in this command)
@@ -86,6 +85,10 @@ Options:
 :       cmp #'p'
         bne :+
         sta flagP
+        jmp @ch
+:       cmp #'u'
+        bne :+
+        sta flagU
         jmp @ch
 :       cmp #'t'
         bne @bad
@@ -317,7 +320,7 @@ FailFile:
 ; Copy1: func (FE_COPY, FE_MOVE) of the path at r0 to the one at r1,
 ; with the progress line; there already: asked (unless -f), then again
 ; with FC_OVERWRITE. Errors said, except FE_IS_FOLDER (X, for cp -r).
-; X = the error (0: done, or answered no).
+; X = the error (0: done, answered no, or with -u nothing newer).
 Copy1:  lda r0L
         sta src
         sta askName
@@ -328,7 +331,12 @@ Copy1:  lda r0L
         sta dst
         lda r1H
         sta dst+1
-        lda #0
+        lda flagU               ; -u: only a newer one (newer.s)
+        beq :+
+        jsr Newer
+        ldx #0
+        bcs @end
+:       lda #0
         sta overwrite
 @again: lda src
         sta r0L
@@ -674,170 +682,6 @@ Parents:
         sta r0H
         rts
 
-; --- cat, more ---------------------------------------------------------------
-
-; cat path...; more path... (a page at a time: SPACE a page, RETURN a
-; line, q stops; not when the output goes to a file). Without a path:
-; the input file (< file), if any.
-CmdMore:
-        lda #1
-        bit sinkOn
-        bpl Show
-CmdCat: lda #0
-Show:   sta paging
-        lda #0
-        sta pageRows
-        lda argc
-        cmp #2
-        bcs @paths
-        lda inHandle            ; no path: the input (none: nothing)
-        cmp #$FF
-        beq @end
-        sta handle
-        jsr ShowHandle
-        jmp @end
-@paths: ldx #1
-@each:  cpx argc
-        bcs @end
-        stx srcAt
-        jsr ArgR0
-        lda #FO_READ
-        sta r2L
-        lda #FE_OPEN
-        jsr FileEngine
-        sta handle
-        txa
-        beq @read
-        ldy srcAt
-        jsr Fail
-        jmp @next
-@read:  jsr ShowHandle
-        ldy handle
-        lda #FE_CLOSE
-        jsr FileEngine
-@next:  ldx srcAt
-        inx
-        bne @each
-@end:   lda conCol
-        beq :+
-        jmp ConNewLine
-:       rts
-
-; ShowHandle: the open file `handle` shown to its end (or q).
-ShowHandle:
-@read:  lda #<readBuf
-        sta r1L
-        lda #>readBuf
-        sta r1H
-        lda #0
-        sta r2L
-        lda #1
-        sta r2H
-        ldy handle              ; (a file, or a pipe: redir.s)
-        jsr ReadIn
-        txa
-        bne @close
-        lda r2L                 ; (the bytes read: at most 256)
-        sta count
-        lda r2H
-        beq :+
-        lda #0                  ; (256: all of the buffer)
-        sta count
-        lda #1
-:       ora count
-        beq @close              ; nothing more
-        jsr Bytes
-        bcs @close              ; (q)
-        lda r2H
-        bne @read
-        lda r2L
-        bne @read
-@close: rts
-
-; Bytes: count bytes of readBuf (0: 256) shown: CR a new line, LF and
-; other control characters left out, TAB a space, beyond ASCII a dot. C
-; set: stop (more: q).
-Bytes:  ldy #0
-@byte:  sty pos
-        lda readBuf,y
-        cmp #CR
-        beq @nl
-        cmp #9
-        bne :+
-        lda #' '
-:       cmp #' '
-        bcc @skip
-        cmp #127
-        bcc @put
-        beq @dot
-        cmp #129 + 7            ; a language's letters (129 up, its own
-        bcs @dot                ; output in a file among them): shown when
-        ldx guLang              ; that language is in use
-        cpx #REU_TEXTS_EN
-        bne @put
-@dot:   lda #'.'
-@put:   ldx conCol              ; (a full row: a new line, counted)
-        cpx #COLS - 1
-        bcc :+
-        jsr ConPut
-        jsr Page
-        bcs @end
-        jmp @skip
-:       jsr ConPut
-        jmp @skip
-@nl:    jsr ConNewLine
-        jsr Page
-        bcs @end
-@skip:  ldy pos
-        iny
-        cpy count
-        bne @byte
-        clc
-@end:   rts
-
-; Page: more: after MORE_ROWS lines the question; C set for q.
-Page:   lda paging
-        beq @go
-        inc pageRows
-        lda pageRows
-        cmp #MORE_ROWS
-        bcc @go
-        ldtext T_SH_MORE
-        jsr Print
-        lda conCol              ; (its columns, to wipe it)
-        sta moreLen
-@key:   jsr GetNextChar
-        cmp #' '
-        beq @page
-        cmp #CR
-        beq @line
-        cmp #'q'
-        beq @quit
-        cmp #KEY_STOP
-        beq @quit
-        bne @key
-@page:  lda #0
-        sta pageRows
-        beq @clear
-@line:  lda #MORE_ROWS - 1
-        sta pageRows
-@clear: lda #0                  ; the question off its line
-        sta conCol
-        ldx moreLen
-@sp:    lda #' '
-        stx pos2
-        jsr ConPut
-        ldx pos2
-        dex
-        bne @sp
-        lda #0
-        sta conCol
-@go:    clc
-        rts
-@quit:  jsr ConNewLine
-        sec
-        rts
-
 ; --- df ----------------------------------------------------------------------
 
 ; df [path]: blocks free and in all (GEOS drives).
@@ -890,6 +734,7 @@ flagF:          .byte 0
 flagR:          .byte 0
 flagRaw:        .byte 0
 flagP:          .byte 0
+flagU:          .byte 0
 partEnd:        .byte 0
 tracks:         .byte 0
 optAt:          .byte 0
@@ -905,14 +750,3 @@ targetAt:       .byte 0
 srcAt:          .byte 0
 overwrite:      .byte 0
 shown:          .byte 0
-paging:         .byte 0
-pageRows:       .byte 0
-handle:         .byte 0
-count:          .byte 0
-pos:            .byte 0
-pos2:           .byte 0
-moreLen:        .byte 0         ; (the question's columns)
-
-        .segment "BSS"
-
-readBuf:        .res 256

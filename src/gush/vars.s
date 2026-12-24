@@ -12,8 +12,10 @@
         .import argLo, argHi
         .export VarFind, VarSet, VarDel, VarsInit, varName, IsNameChar
         .export CmdSet, CmdUnset
+        .export VarNext := Next, vars, varsEnd  ; (alias.s)
+        .exportzp varPtr
 
-VARS_SIZE       = 1024
+VARS_SIZE       = 1536          ; (with the aliases, alias.s)
 NAME_MAX        = 16
 VALUE_MAX       = 250
 FE_HOME         = 26
@@ -252,7 +254,8 @@ IsNameChar:
 @yes:   sec
         rts
 
-; set: every variable, "NAME=value".
+; set: every variable, "NAME=value" (not the aliases in the table, whose
+; names start with ALIAS_MARK, alias.s).
 CmdSet: lda #<vars
         sta varPtr
         lda #>vars
@@ -262,7 +265,13 @@ CmdSet: lda #<vars
         lda varPtr+1
         sbc varsEnd+1
         bcs @end
-        jsr Show                ; the name
+        ldy #0
+        lda (varPtr),y
+        cmp #ALIAS_MARK
+        bne :+
+        jsr Next
+        jmp @entry
+:       jsr Show                ; the name
         lda #'='
         jsr ConPut
         jsr Show                ; the value

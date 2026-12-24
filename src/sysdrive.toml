@@ -38,4 +38,4 @@ files = ["tools:gufolder.cvt", "gush:gush.cvt", "desktop:desktop.cvt", "settings
 
 [[folder]]
 path = "bin"
-files = ["cmds:wc.cvt", "cmds:gufetch.cvt"]
+files = ["cmds:wc.cvt", "cmds:gufetch.cvt", "cmds:info.cvt"]
