@@ -20,7 +20,7 @@ starts with all of it, and only when that copy was not changed on the PC).
 
 Names from the Ultimate are untrusted (local_name); a file on the PC with
 other contents is never written over. On the Ultimate only delete() changes
-anything: one fetched file in <home>/print, on the user's request.
+anything: fetched files in <home>/print, on the user's request.
 """
 import hashlib
 import json
@@ -34,7 +34,7 @@ import time
 from dataclasses import dataclass, field
 
 from . import psread, settings
-from .errors import Cancelled, CompanionError, Refused
+from .errors import Cancelled, CompanionError, NeedPassword, NotReachable, Refused
 from .i18n import _
 from .ultimate import home_and_version, printable
 
@@ -152,6 +152,12 @@ def grow(path, old_sha, data):
     return True
 
 
+def can_convert(record):
+    """A fetched .ps that has no PDF beside it (any more)."""
+    return (record["local"].lower().endswith(".ps") and os.path.isfile(record["local"])
+            and not (record["pdf"] and os.path.isfile(record["pdf"])))
+
+
 def ends_whole(data):
     return data[-64:].rstrip(b"\r\n \t\x00\x04").endswith(b"%%EOF")
 
@@ -198,6 +204,15 @@ class Records:
 # --- the looks --------------------------------------------------------------
 
 @dataclass
+class Deleted:
+    """What delete_many did; names, as on the Ultimate."""
+    deleted: list = field(default_factory=list)
+    failed: list = field(default_factory=list)      # (name, why)
+    left: list = field(default_factory=list)        # not tried
+    done: set = field(default_factory=set)          # the keys dealt with
+
+
+@dataclass
 class Look:
     folder: str = ""                    # <home>/print
     new: list = field(default_factory=list)         # the records fetched now
@@ -242,7 +257,8 @@ class Prints:
 
     def look(self, stick, address, pc_folder, again=False, step=None):
         """One look into <home>/print: what is new and whole is fetched.
-        AGAIN: also what is no longer on the PC. STEP(done, total) of a
+        AGAIN: also what is no longer on the PC (True: all of it; a set: of
+        these keys). STEP(done, total) of a
         copy, may raise Cancelled."""
         with self.lock:
             out = Look(print_folder(stick))
@@ -260,7 +276,8 @@ class Prints:
                     quiet = self._quiet(address, key, entry)
                     record = records.get(key)
                     if record and (record["size"], record["modify"]) == (entry.size, entry.modify):
-                        if not again or os.path.isfile(record["local"]):
+                        if (not (again is True or again and key in again)
+                                or os.path.isfile(record["local"])):
                             continue
                     if entry.size > MAX_PRINT:
                         self._once(out, key, _("{name} is too large to fetch.")
@@ -370,6 +387,69 @@ class Prints:
             out.messages.append(_("{name}: the PDF has {used} in place of {asked}; lines and "
                                   "words are where they were, the letters look different.")
                                 .format(name=name, used=used, asked=asked))
+
+    def convert(self, address, keys, step=lambda done, total: None,
+                cancelled=lambda: False):
+        """PDFs for the fetched .ps files of KEYS that have none. How many
+        were made, and the messages."""
+        out, made = Look(), 0
+        with self.lock:
+            records = self.records.of(address)
+            try:
+                for n, key in enumerate(keys):
+                    if cancelled():
+                        raise Cancelled(_("Stopped."))
+                    step(n, len(keys))
+                    record = records.get(key)
+                    if not record or not can_convert(record):
+                        continue
+                    data = _contents(record["local"])
+                    if data is None:
+                        out.messages.append(_("{name}: the copy on this PC cannot be read.")
+                                            .format(name=record["name"]))
+                        continue
+                    record["note"] = ""
+                    try:
+                        self._convert(out, record, data)
+                    except (CompanionError, OSError) as e:
+                        out.messages.append("%s: %s" % (record["name"], e))
+                        continue
+                    made += bool(record["pdf"])
+            finally:
+                self._save()
+        return made, out.messages
+
+    def delete_many(self, open_stick, address, keys, report, step=lambda done, total: None,
+                    cancelled=lambda: False):
+        """delete() for each of KEYS, each over a connection of its own, so
+        that one that fails does not stop the others; what happened goes into
+        REPORT (a Deleted). When the Ultimate does not answer any more, or on
+        Stop, the rest is left alone. NeedPassword is passed on: called again
+        with the same REPORT, it goes on where it was."""
+        todo = [k for k in keys if k not in report.done]
+        for n, key in enumerate(todo):
+            record = self.records.of(address).get(key)
+            name = record["name"] if record else key.rpartition("/")[2]
+            unreachable = False
+            if not cancelled():
+                step(len(report.done), len(keys))
+                try:
+                    with open_stick() as stick:
+                        self.delete(stick, address, key)
+                    report.deleted.append(name)
+                except NeedPassword:
+                    raise
+                except CompanionError as e:
+                    report.failed.append((name, str(e)))
+                    unreachable = isinstance(e, NotReachable)
+                report.done.add(key)
+            if cancelled() or unreachable:
+                for rest in todo[n:]:
+                    if rest not in report.done:
+                        r = self.records.of(address).get(rest)
+                        report.left.append(r["name"] if r else rest.rpartition("/")[2])
+                        report.done.add(rest)
+                return
 
     def delete(self, stick, address, key):
         """The fetched file KEY removed from the Ultimate. The copy on the PC

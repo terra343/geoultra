@@ -275,6 +275,54 @@ def sessions(temp):
     check("records damaged: kept aside", (Path(temp) / "s-prints.json.damaged").read_text(), "{")
 
 
+def several(temp):
+    """delete_many and convert: each file by itself."""
+    os.environ["GEOULTRA_COMPANION_SETTINGS"] = os.path.join(temp, "m.json")
+    files = {"/USB0/GEOULTRA/SETTINGS.INI": b"[system]\n", PRINT + "/a.pdf": PDF,
+             PRINT + "/b.pdf": PDF, PRINT + "/c.pdf": PDF, PRINT + "/d.ps": psread.sample()}
+    with FakeUltimate(files) as u:
+        s = Session(u, os.path.join(temp, "pc"))
+        s.look()
+        s.look()
+        keys = {r["name"]: r["key"] for r in s.prints.listed(ADDRESS)}
+
+        os.remove(os.path.join(s.folder, "d.pdf"))
+        record = next(r for r in s.prints.listed(ADDRESS) if r["name"] == "d.ps")
+        check("convert: a .ps without PDF", prints.can_convert(record))
+        check("convert: made", s.prints.convert(ADDRESS, [keys["d.ps"], keys["a.pdf"]]),
+              (1, []))
+        check("convert: the file", "d.pdf" in s.saved())
+
+        def stick():
+            return ultimate.Stick(ADDRESS, port=u.ports["ftp"])
+        os.remove(os.path.join(s.folder, "b.pdf"))
+        report = prints.Deleted()
+        s.prints.delete_many(stick, ADDRESS, [keys[n] for n in ("a.pdf", "b.pdf", "c.pdf")],
+                             report)
+        check("delete many: the others although one fails",
+              (report.deleted, [n for n, _why in report.failed], report.left),
+              (["a.pdf", "c.pdf"], ["b.pdf"], []))
+        check("delete many: that one is still there", PRINT + "/b.pdf" in u.fs.files)
+
+        report = prints.Deleted()
+        s.prints.delete_many(stick, ADDRESS, [keys["d.ps"]], report, cancelled=lambda: True)
+        check("delete many: stopped, nothing deleted",
+              (report.deleted, report.left, PRINT + "/d.ps" in u.fs.files), ([], ["d.ps"], True))
+
+        def gone():
+            raise errors.NotReachable("x")
+        report = prints.Deleted()
+        s.prints.delete_many(gone, ADDRESS, [keys["d.ps"], keys["b.pdf"]], report)
+        check("delete many: no answer, the rest is not tried",
+              ([n for n, _why in report.failed], report.left), (["d.ps"], ["b.pdf"]))
+
+        # only the chosen ones come back
+        os.remove(os.path.join(s.folder, "d.ps"))
+        check("Fetch with others chosen: left", s.look(again={keys["b.pdf"]}).new[0]["name"],
+              "b.pdf")
+        check("Fetch with it chosen: back", fetched(s.look(again={keys["d.ps"]})), ["d.ps"])
+
+
 def no_geoultra(temp):
     os.environ["GEOULTRA_COMPANION_SETTINGS"] = os.path.join(temp, "n.json")
     with FakeUltimate({"/USB0/x": b"x"}) as u:
@@ -331,7 +379,7 @@ def kept(temp):
 
 if __name__ == "__main__":
     names()
-    for part in (saving, sessions, no_geoultra, commands, kept):
+    for part in (saving, sessions, several, no_geoultra, commands, kept):
         with tempfile.TemporaryDirectory() as temp:
             part(temp)
     finish()

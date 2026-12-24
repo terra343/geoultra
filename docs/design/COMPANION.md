@@ -35,6 +35,31 @@ changes the C64 side.
 - UI text in sentence case, in English and German (gettext, as
   LOCALISATION.md).
 
+## The window (the user, 2026-12-24, after the first hand test)
+
+The first window had the list of Ultimates always on top and two small
+ttk tabs under it: the tabs were easy to miss and the list took half of
+the screen. Now:
+
+1. One narrow line at the top: the chosen Ultimate, its address and the
+   GeoUltra version on it (or that none is chosen); a click goes to the
+   list.
+2. Large tabs over the full width: **Ultimates** (the list and its
+   buttons), **Upgrade**, **Prints**; room for **Files** and **Backup**.
+   The chosen Ultimate applies to Upgrade and Prints. It starts on
+   Ultimates while there is none, else on the last used tab.
+3. Progress and Stop only while something runs; of the messages only the
+   last one, all on request.
+4. Prints: several can be chosen; fetch, make PDF and delete work on all
+   of them; one question for a delete, each file by itself.
+
+As built: a `ttk.Notebook` with a style of its own. The Windows and macOS
+themes take no colours for tabs, so the tab's elements come from the theme
+"clam" (not yet seen on either system). The window gets a fixed starting
+size, since the tabs are spread over its width.
+
+The full design session follows with the file browser in 1.1.
+
 ## Step 1: upgrade
 
 - Choose a release archive (`geoultra-<version>-crt.zip`) or let the
@@ -284,12 +309,10 @@ Open:
 - Prints with a real Ultimate: the times in its listings, a look while
   GeoUltra is printing (does an FTP read of a PDF get in the way of the
   driver's next append?), a large colour PDF.
-- The Prints tab has not been seen: no tkinter here; its test
-  (`test_window.py`) has run only against a stand-in for tkinter.
-  Layout, the window's height and German widths are unchecked.
+- The window has been seen on Linux only (a virtual X display); the
+  tabs on the Windows and macOS themes not yet.
 - `lp` and the Windows print action on real systems (a `.ps` without PDF
   may not print on macOS).
-- The manual does not describe the prints yet.
 - A test with a real Ultimate, and on Windows and macOS.
 - The splash screen on macOS and Windows, and with a window manager.
 - LICENSE beside the standalone programs, once they are published.

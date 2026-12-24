@@ -366,10 +366,6 @@ msgid "Version"
 msgstr "Version"
 
 #: tools/companion/window.py
-msgid "Upgrade GeoUltra"
-msgstr "GeoUltra aktualisieren"
-
-#: tools/companion/window.py
 msgid "Check for a release"
 msgstr "Nach Release suchen"
 
@@ -388,10 +384,6 @@ msgstr "Aktualisieren..."
 #: tools/companion/window.py
 msgid "Stop"
 msgstr "Abbrechen"
-
-#: tools/companion/window.py
-msgid "Messages"
-msgstr "Meldungen"
 
 #: tools/companion/window.py
 msgid "no folder chosen"
@@ -820,10 +812,6 @@ msgid "Print..."
 msgstr "Drucken..."
 
 #: tools/companion/window.py
-msgid "Delete from the Ultimate..."
-msgstr "Auf dem Ultimate löschen..."
-
-#: tools/companion/window.py
 msgid "While watching, open a new print at once"
 msgstr "Beim Warten einen neuen Ausdruck sofort öffnen"
 
@@ -861,20 +849,102 @@ msgstr "{name} auf dem Standarddrucker dieses PCs drucken?"
 
 #: tools/companion/window.py
 #, python-brace-format
-msgid "{name} is deleted from the Ultimate."
-msgstr "{name} wurde auf dem Ultimate gelöscht."
-
-#: tools/companion/window.py
-#, python-brace-format
 msgid "{name}: no new prints."
 msgstr "{name}: keine neuen Ausdrucke."
 
 #: tools/companion/window.py
 #, python-brace-format
-msgid "Delete {name} from GEOULTRA/print on {ultimate}? The copy on this PC stays."
-msgstr "{name} aus GEOULTRA/print auf {ultimate} löschen? Die Kopie auf diesem PC bleibt."
-
-#: tools/companion/window.py
-#, python-brace-format
 msgid "{n} KB"
 msgstr "{n} KB"
+
+#: tools/companion/window.py
+msgid "Upgrade"
+msgstr "Aktualisieren"
+
+#: tools/companion/window.py
+msgid "All messages"
+msgstr "Alle Meldungen"
+
+#: tools/companion/window.py
+msgid "Hide messages"
+msgstr "Meldungen ausblenden"
+
+#: tools/companion/window.py
+msgid "Delete..."
+msgstr "Löschen..."
+
+#: tools/companion/window.py
+msgid "Delete all..."
+msgstr "Alle löschen..."
+
+#: tools/companion/window.py
+msgid "Select all"
+msgstr "Alle auswählen"
+
+#: tools/companion/window.py
+msgid "Make PDF"
+msgstr "PDF erzeugen"
+
+#: tools/companion/window.py
+msgid "Files that are not fetched yet are not deleted."
+msgstr "Noch nicht geholte Dateien werden nicht gelöscht."
+
+#: tools/companion/window.py
+msgid "No Ultimate chosen. Add one on the Ultimates tab."
+msgstr "Kein Ultimate gewählt. Im Reiter „Ultimates“ einen hinzufügen."
+
+#: tools/companion/window.py
+msgid "Not deleted:"
+msgstr "Nicht gelöscht:"
+
+#: tools/companion/window.py
+msgid "Not tried:"
+msgstr "Nicht versucht:"
+
+#: tools/companion/window.py
+msgid "{name} ({address}): GeoUltra {version}"
+msgstr "{name} ({address}): GeoUltra {version}"
+
+#: tools/companion/window.py
+msgid "{name} ({address}): GeoUltra {version}, installed by the Companion"
+msgstr "{name} ({address}): GeoUltra {version}, vom Companion installiert"
+
+#: tools/companion/window.py
+msgid "{name} ({address}): GeoUltra version unknown"
+msgstr "{name} ({address}): GeoUltra-Version unbekannt"
+
+#: tools/companion/window.py
+msgid "{name} ({address}): GeoUltra version not checked"
+msgstr "{name} ({address}): GeoUltra-Version nicht geprüft"
+
+#: tools/companion/window.py
+msgid "{name} ({address}): no answer"
+msgstr "{name} ({address}): keine Antwort"
+
+#: tools/companion/prints.py
+msgid "{name}: the copy on this PC cannot be read."
+msgstr "{name}: Die Kopie auf diesem PC lässt sich nicht lesen."
+
+#: tools/companion/window.py
+msgid "Delete {n} file from GEOULTRA/print on {ultimate}? The copy on this PC stays."
+msgid_plural "Delete {n} files from GEOULTRA/print on {ultimate}? The copies on this PC stay."
+msgstr[0] "{n} Datei aus GEOULTRA/print auf {ultimate} löschen? Die Kopie auf diesem PC bleibt."
+msgstr[1] "{n} Dateien aus GEOULTRA/print auf {ultimate} löschen? Die Kopien auf diesem PC bleiben."
+
+#: tools/companion/window.py
+msgid "and {n} more"
+msgid_plural "and {n} more"
+msgstr[0] "und {n} weitere"
+msgstr[1] "und {n} weitere"
+
+#: tools/companion/window.py
+msgid "{n} PDF made."
+msgid_plural "{n} PDFs made."
+msgstr[0] "{n} PDF erzeugt."
+msgstr[1] "{n} PDFs erzeugt."
+
+#: tools/companion/window.py
+msgid "{n} file deleted from the Ultimate."
+msgid_plural "{n} files deleted from the Ultimate."
+msgstr[0] "{n} Datei auf dem Ultimate gelöscht."
+msgstr[1] "{n} Dateien auf dem Ultimate gelöscht."

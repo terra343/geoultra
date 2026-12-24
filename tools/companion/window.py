@@ -3,7 +3,11 @@
 is used in the main thread alone. Everything the actions do is in the
 other modules.
 
-Layout: grid with weights, labels that wrap at the width they have, and
+Layout (docs/design/COMPANION.md, "The window"): one line with the chosen
+Ultimate, large tabs under it (Ultimates, Upgrade, Prints), then progress and
+messages, which take little or no room while nothing happens.
+
+Grid with weights, labels that wrap at the width they have, and
 the smallest window size taken from the widgets, so that longer texts of
 another language fit (tests/companion/test_window.py checks it).
 """
@@ -28,6 +32,11 @@ ISSUES = "https://github.com/xahmol/geoultra/issues"
 PAPER, INK, BAND = "#b2b2b2", "#4a4a4a", "#000000"      # as GeoUltra's start screen
 SPLASH_MS = 1500                        # the splash screen's shortest time
 WATCH_MS = 5000                         # between two looks for new prints
+TABS = settings.TABS                    # ("ultimates", "upgrade", "prints")
+SHOWN_NAMES = 10                        # of the files a question names
+# the tabs: the chosen one dark blue, the others grey, in every system's theme
+LAST_LINE = 150                         # characters of the last message shown
+TAB_ON, TAB_OFF, TAB_OVER, TAB_PAD = "#0b57a4", "#c9c9c9", "#dbe6f2", 18
 
 
 def fault(error):
@@ -99,6 +108,23 @@ def picture_label(parent, image, text=""):
     return label
 
 
+def shortened(text):
+    """TEXT in one paragraph of two lines at most; all of it is in the box."""
+    text = " ".join(text.split())
+    if len(text) <= LAST_LINE:
+        return text
+    return text[:LAST_LINE].rsplit(" ", 1)[0] + " ..."
+
+
+def names_list(names):
+    """NAMES one below the other, a long list shortened."""
+    lines = names[:SHOWN_NAMES]
+    rest = len(names) - len(lines)
+    if rest:
+        lines.append(ngettext("and {n} more", "and {n} more", rest).format(n=rest))
+    return "\n".join(lines)
+
+
 class Splash(tk.Toplevel):
     """The picture at the start, like GeoUltra's own start screen; the App
     decides when it goes. SKIP is called on a click or a key."""
@@ -157,7 +183,11 @@ class App(tk.Tk):
         self.watch_start = {}           # address: what was there when watching began
         self.watch_said = ""
         self.waiting = {}               # address: {name: why not fetched yet}
-        self.tab = 0
+        # the tab to start on: the last one, the Ultimates when there is none
+        self.tab = self.settings.tab if self.settings.ultimates else "ultimates"
+        self.show_log = False
+        self.sized = False              # (the window has no size of its own yet)
+        self.tab_pad = TAB_PAD
         self.protocol("WM_DELETE_WINDOW", self.leave)
         self.splash, self.timer, self.begun, self.skipped = None, None, False, False
         shown = time.monotonic()
@@ -214,27 +244,109 @@ class App(tk.Tk):
                 child.destroy()
         self.title("GeoUltra Companion")
         self.build_menu()
+        self.tab_style()
         top = ttk.Frame(self, padding=PAD)
         top.grid(sticky="nsew")
         self.columnconfigure(0, weight=1)
         self.rowconfigure(0, weight=1)
         top.columnconfigure(0, weight=1)
-        top.rowconfigure(0, weight=1)
-        top.rowconfigure(3, weight=1)
-        self.build_list(top).grid(row=0, sticky="nsew")
-        self.tabs = ttk.Notebook(top)
-        self.tabs.grid(row=1, sticky="ew", pady=PAD)
-        self.tabs.add(self.build_upgrade(self.tabs), text=_("Upgrade GeoUltra"))
-        self.tabs.add(self.build_prints(self.tabs), text=_("Prints"))
-        self.tabs.select(self.tab)
-        self.tabs.bind("<<NotebookTabChanged>>",
-                       lambda e: setattr(self, "tab", self.tabs.index("current")))
-        self.build_progress(top).grid(row=2, sticky="ew")
+        top.rowconfigure(1, weight=1)
+        # the chosen Ultimate, on every tab; a click goes to the list
+        self.chosen_line = ttk.Button(top, style="Chosen.TButton",
+                                      command=self.show_ultimates)
+        self.chosen_line.grid(row=0, sticky="ew", pady=(0, PAD))
+        self.tabs = ttk.Notebook(top, style="Big.TNotebook")
+        self.tabs.grid(row=1, sticky="nsew")
+        self.tab_titles = (_("Ultimates"), _("Upgrade"), _("Prints"))
+        for page, title in zip((self.build_list(self.tabs), self.build_upgrade(self.tabs),
+                                self.build_prints(self.tabs)), self.tab_titles):
+            self.tabs.add(page, text=title)
+        self.tabs.select(TABS.index(self.tab))
+        self.tabs.enable_traversal()    # (Ctrl+Tab; the arrows work on a tab)
+        self.tabs.bind("<<NotebookTabChanged>>", lambda e: self.tab_changed())
+        self.tabs.bind("<Configure>", self.spread_tabs)
+        self.progress_box = self.build_progress(top)
+        self.progress_box.grid(row=2, sticky="ew", pady=(PAD, 0))
         self.build_log(top).grid(row=3, sticky="nsew", pady=(PAD, 0))
+        keys = ["Control"] + (["Command"] if self.tk.call("tk", "windowingsystem") == "aqua"
+                              else [])
+        for key in keys:
+            for letter in ("a", "A"):
+                self.bind("<%s-%s>" % (key, letter), self.select_all_key)
         self.fill_list()
+        self.smallest()
+
+    def smallest(self):
+        """The smallest window: what the widgets ask for, the progress line
+        included, which is not there while nothing happens. The window then
+        gets a size of its own (kept when it has one): it must not follow
+        what its widgets ask for, or the tabs, spread over its width, would
+        make it wider, be spread again, and so on without end."""
+        self.progress_box.grid()
+        self.pad_tabs(TAB_PAD)
+        self.update_idletasks()
+        width, height = self.winfo_reqwidth(), self.winfo_reqheight()
+        if not self.show_log:           # (room for a message of two lines)
+            height += 2 * tk.font.nametofont("TkDefaultFont").metrics("linespace")
+        self.minsize(width, height)
+        if not self.sized:
+            self.sized = True
+            self.geometry("%dx%d" % (width, height))
         self.refresh()
         self.update_idletasks()
-        self.minsize(self.winfo_reqwidth(), self.winfo_reqheight())
+        self.spread_tabs()
+
+    # --- the tabs ----------------------------------------------------------
+
+    def tab_style(self):
+        """Large tabs that look like tabs. The systems' own themes (Windows,
+        macOS) take no colours, so the tab's parts come from the theme
+        "clam", which does, whatever theme the rest has."""
+        style = ttk.Style(self)
+        for name, part in (("Big.tab", "Notebook.tab"), ("Big.padding", "Notebook.padding"),
+                           ("Big.label", "Notebook.label")):
+            with contextlib.suppress(tk.TclError):      # (there already)
+                style.element_create(name, "from", "clam", part)
+        style.layout("Big.TNotebook.Tab", [("Big.tab", {"sticky": "nswe", "children": [
+            ("Big.padding", {"side": "top", "sticky": "nswe", "children": [
+                ("Big.label", {"side": "top", "sticky": ""})]})]})])
+        base = tk.font.nametofont("TkDefaultFont").actual()
+        # (a tuple, no Font object: that would be freed from any thread)
+        self.tab_font = (base["family"], int(base["size"] * 1.3), "bold")
+        style.configure("Big.TNotebook", tabposition="nw", tabmargins=(0, 0, 0, 0))
+        style.configure("Big.TNotebook.Tab", font=self.tab_font, focuscolor="white")
+        style.map("Big.TNotebook.Tab",
+                  background=[("selected", TAB_ON), ("active", TAB_OVER), ("!selected", TAB_OFF)],
+                  foreground=[("selected", "#ffffff"), ("!selected", "#000000")],
+                  lightcolor=[("selected", TAB_ON), ("!selected", TAB_OFF)])
+        self.pad_tabs(self.tab_pad)
+        style.configure("Chosen.TButton", anchor="w", padding=(PAD, 4))
+
+    def pad_tabs(self, pad):
+        style = ttk.Style(self)
+        self.tab_pad = pad
+        # (the map too: a theme may give the chosen tab a padding of its own)
+        style.configure("Big.TNotebook.Tab", padding=(pad, 10))
+        style.map("Big.TNotebook.Tab", padding=[("selected", (pad, 10))],
+                  expand=[("selected", (0, 0, 0, 0))])
+
+    def spread_tabs(self, _event=None):
+        """The tabs over the whole width."""
+        width = self.tabs.winfo_width()
+        if width <= 1:                  # (not on the screen yet)
+            return
+        text = sum(int(self.tk.call("font", "measure", self.tab_font, t))
+                   for t in self.tab_titles)
+        pad = max(TAB_PAD, (width - text) // (2 * len(TABS)) - 4)
+        if pad != self.tab_pad:
+            self.pad_tabs(pad)
+
+    def tab_changed(self):
+        self.tab = self.settings.tab = TABS[self.tabs.index("current")]
+
+    def show_ultimates(self):
+        self.tabs.select(TABS.index("ultimates"))
+        self.tree.focus_set()
 
     def build_menu(self):
         bar = tk.Menu(self, tearoff=False)
@@ -252,14 +364,14 @@ class App(tk.Tk):
         self.configure(menu=bar)
 
     def build_list(self, parent):
-        box = ttk.LabelFrame(parent, text=_("Ultimates"), padding=PAD)
+        box = ttk.Frame(parent, padding=PAD)
         box.columnconfigure(0, weight=1)
         box.rowconfigure(0, weight=1)
         columns = (("name", _("Name"), 130), ("address", _("Address"), 115),
                    ("folder", _("Start folder"), 170), ("machine", _("Computer"), 80),
                    ("model", _("Model"), 200), ("version", _("Version"), 120))
         self.tree = ttk.Treeview(box, columns=[c[0] for c in columns], show="headings",
-                                 height=4, selectmode="browse")
+                                 height=6, selectmode="browse")
         measure = tk.font.nametofont("TkDefaultFont").measure
         for key, title, width in columns:
             self.tree.heading(key, text=title, anchor="w")
@@ -269,7 +381,7 @@ class App(tk.Tk):
         scroll = ttk.Scrollbar(box, command=self.tree.yview)
         scroll.grid(row=0, column=1, sticky="ns")
         self.tree.configure(yscrollcommand=scroll.set)
-        self.tree.bind("<<TreeviewSelect>>", lambda e: self.refresh())
+        self.tree.bind("<<TreeviewSelect>>", lambda e: self.chose())
         self.tree.bind("<Double-1>", lambda e: self.tree.identify_row(e.y) and self.edit())
         buttons = ttk.Frame(box)
         buttons.grid(row=1, column=0, columnspan=2, sticky="w", pady=(PAD, 0))
@@ -330,7 +442,7 @@ class App(tk.Tk):
         columns = (("name", _("Name"), 260), ("date", _("Date on the Ultimate"), 130),
                    ("size", _("Size"), 70), ("status", _("State"), 260))
         self.print_list = ttk.Treeview(box, columns=[c[0] for c in columns], show="headings",
-                                       height=5, selectmode="browse")
+                                       height=6, selectmode="extended")
         measure = tk.font.nametofont("TkDefaultFont").measure
         for key, title, width in columns:
             self.print_list.heading(key, text=title, anchor="w")
@@ -346,15 +458,20 @@ class App(tk.Tk):
         buttons = ttk.Frame(box)
         buttons.grid(row=2, column=0, columnspan=2, sticky="w", pady=(PAD, 0))
         self.print_buttons = {}
-        for i, (key, text, command) in enumerate((
-                ("fetch", _("Fetch"), self.fetch_prints), ("open", _("Open"), self.open_print),
-                ("print", _("Print..."), self.print_print),
-                ("delete", _("Delete from the Ultimate..."), self.delete_print))):
+        for row, column, key, text, command in (
+                (0, 0, "fetch", _("Fetch"), self.fetch_prints),
+                (0, 1, "open", _("Open"), self.open_print),
+                (0, 2, "print", _("Print..."), self.print_print),
+                (0, 3, "convert", _("Make PDF"), self.convert_prints),
+                (1, 0, "all", _("Select all"), self.select_all),
+                (1, 1, "delete", _("Delete..."), self.delete_print),
+                (1, 2, "delete_all", _("Delete all..."), self.delete_all)):
             self.print_buttons[key] = ttk.Button(buttons, text=text, command=command)
-            self.print_buttons[key].grid(row=0, column=i, padx=(0, PAD))
+            self.print_buttons[key].grid(row=row, column=column, sticky="ew", padx=(0, PAD),
+                                         pady=(0, PAD // 2))
         self.watch_box = ttk.Checkbutton(buttons, text=_("Watch for new prints"),
                                          variable=self.watch, command=self.change_watch)
-        self.watch_box.grid(row=0, column=4, padx=(PAD, 0))
+        self.watch_box.grid(row=0, column=4, sticky="w", padx=(PAD, 0))
         for row, (text, variable) in enumerate((
                 (_("While watching, open a new print at once"), self.open_new),
                 (_("While watching, print a new print at once"), self.print_new)), 3):
@@ -380,25 +497,62 @@ class App(tk.Tk):
         return box
 
     def build_log(self, parent):
+        """The last message in one line; all of them on request."""
         old = getattr(self, "log_lines", [])
-        box = ttk.LabelFrame(parent, text=_("Messages"), padding=PAD)
+        box = ttk.Frame(parent)
         box.columnconfigure(0, weight=1)
-        box.rowconfigure(0, weight=1)
-        self.log = tk.Text(box, height=8, width=40, wrap="word", state="disabled",
+        box.rowconfigure(1, weight=1)
+        self.parent_of_log = parent
+        self.last_line = wrapping(box)
+        self.last_line.grid(row=0, column=0, sticky="ew")
+        self.log_button = ttk.Button(box, command=self.toggle_log)
+        self.log_button.grid(row=0, column=1, sticky="ne", padx=(PAD, 0))
+        self.log_frame = ttk.Frame(box)
+        self.log_frame.grid(row=1, column=0, columnspan=2, sticky="nsew", pady=(PAD, 0))
+        self.log_frame.columnconfigure(0, weight=1)
+        self.log_frame.rowconfigure(0, weight=1)
+        self.log = tk.Text(self.log_frame, height=8, width=40, wrap="word", state="disabled",
                            font="TkDefaultFont", relief="flat")
         self.log.grid(row=0, column=0, sticky="nsew")
-        scroll = ttk.Scrollbar(box, command=self.log.yview)
+        scroll = ttk.Scrollbar(self.log_frame, command=self.log.yview)
         scroll.grid(row=0, column=1, sticky="ns")
         self.log.configure(yscrollcommand=scroll.set)
         self.log_lines = []
+        self.place_log()
         for line in old:
             self.say(line)
         return box
+
+    def place_log(self):
+        if self.show_log:
+            self.log_frame.grid()
+            self.last_line.grid_remove()
+            self.log_button["text"] = _("Hide messages")
+        else:
+            self.log_frame.grid_remove()
+            self.last_line.grid()
+            self.log_button["text"] = _("All messages")
+        self.parent_of_log.rowconfigure(3, weight=1 if self.show_log else 0)
+
+    def toggle_log(self):
+        """The window grows by the messages, and shrinks again."""
+        self.update_idletasks()
+        width, height = self.winfo_width(), self.winfo_height()
+        self.show_log = not self.show_log
+        self.place_log()
+        self.update_idletasks()
+        more = self.log_frame.winfo_reqheight() + PAD
+        self.smallest()
+        self.geometry("%dx%d" % (width, height + more if self.show_log else height - more))
+        self.log.see("end")
 
     # --- what is shown -----------------------------------------------------
 
     def fill_list(self, select=None):
         chosen = select if select is not None else self.chosen_index()
+        if chosen is None:              # (at the start: the one of last time)
+            chosen = next((i for i, u in enumerate(self.settings.ultimates)
+                           if [u["address"], u["folder"]] == self.settings.chosen), None)
         self.tree.delete(*self.tree.get_children())
         for i, u in enumerate(self.settings.ultimates):
             model, version = self.status.get((u["address"], u["folder"]),
@@ -408,6 +562,14 @@ class App(tk.Tk):
         count = len(self.settings.ultimates)
         if count:
             self.tree.selection_set(str(min(chosen or 0, count - 1)))
+            self.tree.see(str(min(chosen or 0, count - 1)))
+        self.refresh()
+
+    def chose(self):
+        """An Ultimate chosen in the list: kept for the next start."""
+        u = self.chosen()
+        if u:
+            self.settings.chosen = [u["address"], u["folder"]]
         self.refresh()
 
     def chosen_index(self):
@@ -426,6 +588,11 @@ class App(tk.Tk):
 
         def enable(widget, on):
             widget.state(["!disabled" if on and not busy else "disabled"])
+        self.chosen_line["text"] = self.chosen_text(u)
+        if busy:
+            self.progress_box.grid()
+        else:
+            self.progress_box.grid_remove()
         enable(self.list_buttons["add"], True)
         enable(self.list_buttons["search"], True)
         for key in ("edit", "remove", "check"):
@@ -460,12 +627,17 @@ class App(tk.Tk):
         self.bar.entryconfigure(0, state="disabled" if busy else "normal")
         self.fill_prints()
         enable(self.print_buttons["fetch"], u)
-        record = self.chosen_print()
+        records = self.chosen_prints()
+        record = records[0] if len(records) == 1 else None
         here = bool(record) and any(p and os.path.isfile(p)
                                     for p in (record["pdf"], record["local"]))
         enable(self.print_buttons["open"], here)
         enable(self.print_buttons["print"], here)
-        enable(self.print_buttons["delete"], here and not record["gone"])
+        enable(self.print_buttons["convert"], any(map(prints.can_convert, records)))
+        listed = self.prints.listed(u["address"]) if u else []
+        enable(self.print_buttons["all"], listed)
+        enable(self.print_buttons["delete"], any(not r["gone"] for r in records))
+        enable(self.print_buttons["delete_all"], any(not r["gone"] for r in listed))
         self.watch_box.state(["!disabled" if u or self.watch.get() else "disabled"])
         self.folder_button.state(["!disabled" if not busy else "disabled"])
         self.print_info["text"] = (
@@ -475,16 +647,49 @@ class App(tk.Tk):
         self.folder_info["text"] = _("Saved on this PC in: {folder}").format(
             folder=self.print_folder())
 
+    def chosen_text(self, u):
+        """The line at the top: the chosen Ultimate and its GeoUltra."""
+        if not u:
+            return _("No Ultimate chosen. Add one on the Ultimates tab.")
+        model, version = self.status.get((u["address"], u["folder"]), ("", None))
+        if version == _("unknown"):
+            text = _("{name} ({address}): GeoUltra version unknown")
+        elif version:
+            text = _("{name} ({address}): GeoUltra {version}")
+        elif version == "":
+            text = _("{name} ({address}): no answer")
+        elif u["installed"]:            # (not looked yet: what was put there)
+            text = _("{name} ({address}): GeoUltra {version}, installed by the Companion")
+            version = u["installed"]["version"]
+        else:
+            text = _("{name} ({address}): GeoUltra version not checked")
+        return text.format(name=u["name"], address=u["address"], version=version)
+
     # --- the prints --------------------------------------------------------
 
     def print_folder(self):
         return self.settings.print_folder or prints.default_folder()
 
-    def chosen_print(self):
-        u, chosen = self.chosen(), self.print_list.selection()
+    def chosen_prints(self):
+        """The records of the chosen lines (a file not fetched yet has none)."""
+        u, chosen = self.chosen(), set(self.print_list.selection())
         if not u or not chosen:
-            return None
-        return next((r for r in self.prints.listed(u["address"]) if r["key"] == chosen[0]), None)
+            return []
+        return [r for r in self.prints.listed(u["address"]) if r["key"] in chosen]
+
+    def chosen_print(self):
+        """The record when exactly one line is chosen."""
+        records = self.chosen_prints()
+        return records[0] if len(records) == 1 else None
+
+    def select_all(self):
+        self.print_list.selection_set(self.print_list.get_children())
+        self.refresh()
+
+    def select_all_key(self, _event):
+        if self.tab == "prints" and not self.job:
+            self.select_all()
+            return "break"
 
     def print_state(self, r):
         if not any(p and os.path.isfile(p) for p in (r["pdf"], r["local"])):
@@ -524,8 +729,7 @@ class App(tk.Tk):
         for key, values in rows:
             if not self.print_list.exists(key):
                 self.print_list.insert("", "end", key, values=values)
-        if chosen and self.print_list.exists(chosen[0]):
-            self.print_list.selection_set(chosen[0])
+        self.print_list.selection_set([k for k in chosen if self.print_list.exists(k)])
         self.print_rows = rows
 
     def got_prints(self, address, look, auto):
@@ -538,7 +742,8 @@ class App(tk.Tk):
             self.say(_("New print: {name}, saved as {file}").format(
                 name=r["name"], file=r["pdf"] or r["local"]))
         self.refresh()
-        if look.new:
+        # (the newest is chosen, but several chosen by the user stay)
+        if look.new and len(self.print_list.selection()) < 2:
             key = look.new[-1]["key"]
             if self.print_list.exists(key):
                 self.print_list.selection_set(key)
@@ -557,6 +762,8 @@ class App(tk.Tk):
         if not u or self.job:
             return
         address = u["address"]
+        # with lines chosen, only those come back when their copy is gone
+        again = {r["key"] for r in self.chosen_prints()} or True
 
         def work(job):
             def step(done, total):
@@ -564,7 +771,7 @@ class App(tk.Tk):
                     raise Cancelled(_("Stopped."))
                 job.progress(done, total)
             with self.stick(address) as stick:
-                return prints.fetch(self.prints, stick, address, folder, step=step,
+                return prints.fetch(self.prints, stick, address, folder, again=again, step=step,
                                     cancelled=job.cancelled)
 
         def done(look):
@@ -660,21 +867,70 @@ class App(tk.Tk):
             self.say(str(e))
             self.show_error(str(e))
 
-    def delete_print(self):
-        u, record = self.chosen(), self.chosen_print()
-        if not record or self.job or record["gone"] or not self.ask(_(
-                "Delete {name} from GEOULTRA/print on {ultimate}? The copy on this PC stays.")
-                .format(name=record["name"], ultimate=u["name"])):
+    def convert_prints(self):
+        keys = [r["key"] for r in self.chosen_prints() if prints.can_convert(r)]
+        u = self.chosen()
+        if not keys or self.job:
             return
-        address, key = u["address"], record["key"]
+        address = u["address"]
 
         def work(job):
-            with self.stick(address) as stick:
-                self.prints.delete(stick, address, key)
+            return self.prints.convert(address, keys, job.progress, job.cancelled)
 
-        def done(_result):
-            self.say(_("{name} is deleted from the Ultimate.").format(name=record["name"]))
+        def done(result):
+            made, messages = result
+            for text in messages:
+                self.say(text)
+            self.say(ngettext("{n} PDF made.", "{n} PDFs made.", made).format(n=made))
             self.refresh()
+        self.run_job(work, done, address)
+
+    def delete_print(self):
+        self.delete_prints(self.chosen_prints(), everything=False)
+
+    def delete_all(self):
+        u = self.chosen()
+        if u:
+            self.delete_prints(self.prints.listed(u["address"]), everything=True)
+
+    def delete_prints(self, records, everything):
+        """One question, then each file by itself: one that fails is reported,
+        the others are still deleted."""
+        u = self.chosen()
+        records = [r for r in records if not r["gone"]]
+        if not records or self.job:
+            return
+        question = ngettext(
+            "Delete {n} file from GEOULTRA/print on {ultimate}? The copy on this PC stays.",
+            "Delete {n} files from GEOULTRA/print on {ultimate}? The copies on this PC stay.",
+            len(records)).format(n=len(records), ultimate=u["name"])
+        question += "\n\n" + names_list([r["name"] for r in records])
+        if everything:
+            question += "\n\n" + _("Files that are not fetched yet are not deleted.")
+        if not self.ask(question):
+            return
+        address, keys = u["address"], [r["key"] for r in records]
+        report = prints.Deleted()       # (kept: the job runs again after a password)
+
+        def work(job):
+            self.prints.delete_many(lambda: self.stick(address), address, keys, report,
+                                    job.progress, job.cancelled)
+            return report
+
+        def done(result):
+            self.refresh()
+            lines = [ngettext("{n} file deleted from the Ultimate.",
+                              "{n} files deleted from the Ultimate.",
+                              len(result.deleted)).format(n=len(result.deleted))]
+            if result.failed:
+                lines.append(_("Not deleted:") + "\n" + names_list(
+                    ["%s: %s" % failure for failure in result.failed]))
+            if result.left:
+                lines.append(_("Not tried:") + "\n" + names_list(result.left))
+            for line in lines:
+                self.say(line)
+            if result.failed or result.left:
+                self.show_error("\n\n".join(lines))
         self.run_job(work, done, address)
 
     def change_auto(self):
@@ -697,6 +953,7 @@ class App(tk.Tk):
         self.log.insert("end", text + "\n")
         self.log.configure(state="disabled")
         self.log.see("end")
+        self.last_line["text"] = shortened(text)
 
     def front(self):
         """The dialogue that is open, else the window."""
