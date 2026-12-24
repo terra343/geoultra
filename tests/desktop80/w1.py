@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """The desktop for 80 columns (src/desktop/wide.s) in x128: the wide list's
 colours, a heading click sorts and a second one reverses, a selection, a
-menu, the Info box, the context menu, two panes beside the sidebar and the
-icon view. Whatever
+menu, the Info box, the context menu, two panes beside the sidebar,
+the information panel and the icon view. Whatever
 opens is closed again, and the picture must then be as before: all 640 x 200
 pixels in the VDC's colours, but for the clock.
 Usage: tests/desktop80/w1.py [folder for pictures]
@@ -211,6 +211,24 @@ def main():
         d.click(286, 22)
         check("one again", (d.byte("panes"), d.byte("sideW")), (0, 80))
 
+        d.click(254, 22)                                # the toolbar's view: the panel
+        d.click(300, 78)                                # GeoUltra Desktop
+        d.on(1.5)
+        panel = d.picture()
+        d.save("w1-panel")
+        check("the information panel: the list's right edge, the entry", (d.byte("viewMode"), d.byte("paneR"),
+              d.byte("panelCur") == d.byte("cur")), (0, 231, True))
+        rows = [any(ink(panel, 530, y, 636, y + 1) for y in range(top, top + 7)) for top in (70, 80, 90, 100, 110)]
+        check("kind, size, date, author and class", rows, [True] * 5)
+        check("one line of comment, nothing under it", (ink(panel, 474, 126, 630, 136), ink(panel, 474, 140, 612, 180)),
+              (True, False))
+        old = d.byte("panelCur")
+        d.key(DOWN)
+        d.on(1.5)
+        check("the cursor down: the panel follows", (d.byte("panelCur"), d.picture() != panel), (old + 1, True))
+        d.click(560, 150)
+        check("a click in the panel: nothing", d.byte("cur"), old + 1)
+
         for _ in range(3):                              # the toolbar's view, to the icons
             if d.byte("viewMode") == 1:
                 break
@@ -220,6 +238,10 @@ def main():
         check("the icon view: five in a row, three rows", (d.byte("viewMode"), d.byte("gridCols"), d.byte("gridRows")),
               (1, 5, 3))
         check("no list icon's colour left in it", len(colours(icons, 162, 50, 620, 188)), 2)
+        d.click(254, 22)
+        d.click(300, 78)
+        same = differ(chosen, d.picture())              # (names alike: as above)
+        check("the wide list again, nothing of the panel left", same is None or same[1] > 150, True)
     print("all pass" if d.ok else "FAILED")
     sys.exit(0 if d.ok else 1)
 

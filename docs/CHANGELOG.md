@@ -108,6 +108,9 @@ detail, the upgrade steps and the known problems. What is planned is in
 - `gwtool`: several files converted onto a new D64 or D81 at once: a
   sequential one (a scrap, a desk accessory) after a document kept only its
   first block (VICE's `c1541`); each file is now written in its own call.
+- Desktop: Info on a font no longer shows "Author:" with a stray character;
+  with the narrow sidebar or two panes, the icon view's names no longer
+  have a letter in the list icons' colour.
 
 ## 0.9.4 Beta 5 (2026-12-23)
 

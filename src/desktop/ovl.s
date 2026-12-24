@@ -94,6 +94,9 @@ OvlFail:
         Stub ResizeSize, 7
         Stub ThemeTmp, 7        ; (themetmp.s: a theme's save cut short)
         Stub TaskBack, 7        ; (taskback.s: back from another task)
+.if COLS80
+        Stub Panel, 10          ; (the information panel)
+.endif
         Stub Info, 10           ; overlay 10: infobox.s
         Stub ListShow, 10       ; (listshow.s: the list's changes drawn)
         Stub PaneFlip, 10       ; (and the other pane made active)

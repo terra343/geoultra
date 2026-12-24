@@ -139,8 +139,7 @@ Press:
         bcs :+
         jsr DropDo              ; (its drag: dropped here)
         jmp OpenReq             ; (its double click: opened here)
-:       LDA_NOSIDE              ; (two panes: no sidebar)
-        bne @end
+:       NOSIDE_BNE @end         ; (two panes: no sidebar)
         jsr SideAt              ; (the sidebar's line there)
         bcs @end
         tax
@@ -168,8 +167,10 @@ Press:
 ; (sideLetters: a drive's letter, an Ultimate root's digit or 's',
 ; CODE_FAV, CODE_REC + the slot); C set: none there, or no sidebar.
 ; Destroys A, X, tmp.
-SideAt: LDA_NOSIDE              ; (two panes: no sidebar)
-        ora mouseXPos+1         ; x left of its line
+SideAt: lda mouseXPos+1         ; x left of its line
+.if COLS80 = 0
+        ora panes               ; (two panes: no sidebar)
+.endif
         bne @none
         lda sideW
         sec
@@ -395,10 +396,13 @@ DrawBar:
 ; per drive (A-D that are there, then E, the system drive), the
 ; Ultimate's roots, favourites and recent documents.
 Sidebar:
-        LDA_NOSIDE              ; (two panes: no sidebar)
+.if COLS80 = 0
+        lda panes               ; (two panes: no sidebar)
         beq :+
         rts
-:       jsr PaintSide
+:
+.endif
+        jsr PaintSide
         ldx topY                ; (from the line above the content: under
         dex                     ; the menu bar's, or the toolbar's)
         stx r3L
@@ -566,8 +570,7 @@ Ultimate:
 ; SideRedraw: the sidebar cleared and drawn again (side.s, mount.s); the
 ; current drive put back.
 SideRedraw:
-        LDA_NOSIDE              ; (two panes: no sidebar)
-        bne SideNone
+        NOSIDE_BNE SideNone     ; (two panes: no sidebar)
         lda #0
         jsr SetPattern
         lda topY
@@ -593,8 +596,7 @@ SideNone:
 ; root the list is in now (open.s, Into; side.s): column 0 of each
 ; sidebar line cleared, the arrow drawn on the one that matches.
 SideArrows:
-        LDA_NOSIDE              ; (two panes: no sidebar)
-        bne SideNone
+        NOSIDE_BNE SideNone     ; (two panes: no sidebar)
         jsr OpenCode
         ldx #0
 @line:  cpx sideCount
@@ -1144,6 +1146,13 @@ Marks:  sty at
         lda fitN
         inc fitN
         ldx #0
+.if COLS80
+        cmp #T_VIEWS_LIST       ; (the plain list's place: the panel)
+        bne :+
+        lda #<T_VIEWS_PANEL
+        ldx #>T_VIEWS_PANEL
+:
+.endif
         ldy #MARK_ROOM - 2
         jsr TextR0
         pla

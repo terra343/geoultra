@@ -4154,3 +4154,7 @@ msgstr "Weiter"
 msgctxt "PIC_CLOSE"
 msgid "close"
 msgstr "Schließen"
+
+msgctxt "VIEWS_PANEL"
+msgid "information panel"
+msgstr "Informationsfeld"

@@ -20,6 +20,7 @@
         .import EntryR0, EntryBack
         .import FileEngine, text, IsDotDot, stripL
         .import Paint, px0, px1, py0, py1, pcol, cIconT, cDesk, tByType, deskPrefs
+        .export KindIcon, icon
         .export IconLayout, DrawCell, CellAt, IconsForget, step, bigOk
         .export gridCard, gridMargin
 
@@ -599,12 +600,16 @@ GetIcon:
         sta cached,x
         jsr Regs
         jmp StashRAM
-@small: jsr Generic
+@end:   rts
+@small:
+; KindIcon (also the information panel's, infobox.s): icon = the entry's
+; (entryInfo, entryName) by its kind.
+KindIcon:
+        jsr Generic
         bcs :+
         rts
 :       jsr IconFor             ; (icons.s: none drawn big; three times)
         jmp Big
-@end:   rts
 
 ; Generic: icon = the entry's 24 x 21 generic icon (tooldraw.s put them
 ; into the REU at the start), C clear; C set when it has none (or they

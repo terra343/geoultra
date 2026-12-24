@@ -23,6 +23,9 @@
         .import ListDraw, count, ThumbRows, top, path, Up, Into, step
         .import rows, listL, listTop, pathY, bottom, topY, stY0, stY1, tScroll
         .import openReq, text, rowH, IsSelected, stripL, sel
+.if COLS80
+        .import colShift, noCols, paneR
+.endif
         .import panes, active, PaneAt, dropReq, Fetch, entryInfo, IconFor, Icons
         .import Cards, TB_DELETE, tbMode
         .import dropPath, entryName, path, sideW, sideCount, sideTops, sideLetters, Setup, Slot
@@ -369,12 +372,16 @@ SortUnder:
         sbc r3H
         bcc @cols
         jmp SortFlip
-@cols:  lda viewMode
-        cmp #VIEW_DETAILED
+@cols:  COLS_Q
         bne @no
         lda mouseXPos+1
         bne @date
         lda mouseXPos
+.if COLS80
+        clc                     ; (as if in the wide list)
+        adc colShift
+        bcs @date
+.endif
         cmp #COL_DATE - 2
         bcs @date
         cmp #COL_SIZE - SIZE_HEAD
@@ -382,6 +389,8 @@ SortUnder:
         bcs @size
         cmp #COL_TYPE - 2
         bcc @no
+        lda colShift            ; (the panel's list has no type)
+        bne @no
         lda #SORT_TYPE
         jmp SortCol
 @size:
@@ -962,7 +971,15 @@ ListPress:
         lda mouseXPos
         cmp listL
         bcc @out                ; (the sidebar)
-:       lda mouseYPos
+:
+.if COLS80
+        lda paneR               ; (right of the list: its panel)
+        cmp mouseXPos
+        lda paneR+1
+        sbc mouseXPos+1
+        bcc @title
+.endif
+        lda mouseYPos
         cmp topY
         bcc @out
         cmp listTop
@@ -1594,8 +1611,7 @@ SideLine:
 ; pointer marked (MarkTo): a sidebar drive or favourite line with one
 ; list, or a folder of this pane's list that is not selected (the list
 ; and detailed views; the icon view gets no mark).
-Hover:  LDA_NOSIDE
-        bne @list
+Hover:  NOSIDE_BNE @list
         jsr SideLine
         bcs @list
         txa

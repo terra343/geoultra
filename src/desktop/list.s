@@ -35,7 +35,11 @@
         .import IconsForget, DrawCell, CellAt, step, tbMode, stripL, listR, paneR
         .import panes, paneDim
 .if COLS80
-        .import active
+        .import active, statR, colShift, noCols, panelDue, PaneSize
+        .export SizeText, RightAtSize
+STAT_R          = statR         ; the status line's right edge
+.else
+STAT_R          = paneR
 .endif
 PANE_DIV        = PANE_LEFT + PANE_W - 1          ; two panes: the line between them
         .import SideAt, SideMenu
@@ -318,8 +322,8 @@ ListDraw:
         sta textX
         lda panes               ; one list: the sort arrow at the line's
         bne :+                  ; right end (two panes: in the letters,
-        lda viewMode            ; listin.s), the path clipped before it
-        cmp #VIEW_DETAILED      ; (detailed: clipped before the columns)
+        COLS_Q                  ; listin.s), the path clipped before it
+                                ; (detailed: clipped before the columns)
         beq :+
         lda listR
         sec
@@ -362,6 +366,9 @@ ListDraw:
         jsr Status
         lda #1                  ; (listshow.s: from here on only what
         sta listSeen            ; changes needs drawing)
+.if COLS80
+        sta panelDue            ; (wide.s: the panel too)
+.endif
         ; (falls into Frame)
 
 ; Frame (ListDraw; desktop.s, SideRedraw): the lines that box the
@@ -554,13 +561,17 @@ RowTexts:
         lda #<entryName
         ldx #>entryName
         jsr Text
-        lda viewMode            ; the detailed view: size and date
-        cmp #VIEW_DETAILED
-        bne :+
+        COLS_Q                  ; the detailed view: size and date
 .if COLS80
+        beq @cols
+        jmp PaneSize            ; (two panes)
+@cols:
         jsr Columns
+        lda viewMode
+        beq :+                  ; (VIEW_PANEL)
         jmp WideCols            ; (type and time)
 .else
+        bne :+
         jmp Columns
 .endif
 :       rts
@@ -710,8 +721,16 @@ DrawRow:
 NameClip:
         lda listR
         ldx listR+1
+.if COLS80
+        sec                     ; (two panes: before the sizes)
+        sbc #PANE_SIZE_ROOM
+        bcs :+
+        dex
+:       ldy noCols
+.else
         ldy viewMode
         cpy #VIEW_DETAILED
+.endif
         bne :+
         lda #COL_NAME_END
         ldx #0
@@ -721,8 +740,7 @@ NameClip:
 
 ; Header: "Size" and "Date" over the detailed view's columns, on the
 ; path line's right.
-Header: lda viewMode
-        cmp #VIEW_DETAILED
+Header: COLS_Q
         bne @end
         lda #SORT_SIZE          ; (the sort's column in bold: a click on
         jsr HeadBold            ; it sorts, listin.s)
@@ -736,11 +754,18 @@ Header: lda viewMode
         lda #T_COL_DATE
         jsr Phrase0
         lda #COL_DATE
+.if COLS80
+        sec
+        sbc colShift
+.endif
         sta textX
         ldy pathY
         jsr ColText
 .if COLS80
+        lda viewMode
+        beq :+                  ; (VIEW_PANEL)
         jsr WideHeads           ; ("Type" and "Time")
+:
 .endif
         lda #0
         sta currentMode
@@ -821,21 +846,8 @@ SortArrow:
 ; Columns: the entry's size (KB or MB; not for folders and drives) right-
 ; aligned at COL_SIZE, its date (GEOS files) at COL_DATE, on row ry.
 Columns:
-        jsr SizeKB
+        jsr SizeText
         bcs @date
-        ldy #0
-        jsr Dec16
-        lda #' '
-        sta stBuf,y
-        iny
-        lda unit
-        sta stBuf,y
-        iny
-        lda #'B'
-        sta stBuf,y
-        iny
-        lda #0
-        sta stBuf,y
         jsr RightAtSize
         jsr RowBase
         jsr ColText
@@ -856,11 +868,35 @@ Columns:
         jsr DateText
         jsr DateEnd
         lda #COL_DATE
+.if COLS80
+        sec
+        sbc colShift
+.endif
         sta textX
         jsr RowBase
         lda #<dateBuf
         ldx #>dateBuf
         jmp ColTextAt
+@end:   rts
+
+; SizeText: stBuf = the entry's size, "12 KB"; C set: it has none.
+SizeText:
+        jsr SizeKB
+        bcs @end
+        ldy #0
+        jsr Dec16
+        lda #' '
+        sta stBuf,y
+        iny
+        lda unit
+        sta stBuf,y
+        iny
+        lda #'B'
+        sta stBuf,y
+        iny
+        lda #0
+        sta stBuf,y
+        clc
 @end:   rts
 
 ; RightAtSize: textX = COL_SIZE - the width of stBuf.
@@ -873,6 +909,10 @@ RightAtSize:
         lda #COL_SIZE
         sec
         sbc r2L
+.if COLS80
+        sec
+        sbc colShift
+.endif
         sta textX
         rts
 
@@ -1495,11 +1535,11 @@ Status: lda tStatus
         lda #>stBuf
         sta r0H
         jsr TextWidth
-        lda paneR               ; x = the right edge - 3 - the width
+        lda STAT_R              ; x = the right edge - 3 - the width
         sec
         sbc #3
         sta r11L
-        lda paneR+1
+        lda STAT_R+1
         sbc #0
         sta r11H
         lda r11L
@@ -1535,10 +1575,10 @@ TaskWords:
         inx
         stx taskOn
         ldy #0
-        lda paneR+1
+        lda STAT_R+1
         cmp #>SCREEN_RIGHT
         bne @end
-        lda paneR
+        lda STAT_R
         cmp #<SCREEN_RIGHT
         bne @end
         lda #FE_TASK

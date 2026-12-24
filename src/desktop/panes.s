@@ -24,7 +24,9 @@
         .import PanesSave, PaneFlip, ListAgain, keepList
         .export Other
         .import Copy, Cut, Paste
-        .import SideArrows
+.if COLS80
+        .import SideArrows, statR, colShift, noCols
+.endif
         .import gridCard, gridMargin ; (iconview.s: the icon grid, #77)
 
 
@@ -180,7 +182,24 @@ CdPath: lda #FE_CD
 SetGeom:
         ldx #2                  ; (one list: entry 2)
         lda panes
+.if COLS80
+        sta noCols              ; (two panes: no columns)
+        bne @two
+        sta colShift            ; (0)
+        ldy viewMode
+        bne @wide
+        inx                     ; (with the information panel: entry 3)
+        lda #PANEL_SHIFT
+        sta colShift
+        bne :+                  ; (always)
+@wide:  dey                     ; (the icon view: no columns)
+        bne :+
+        inc noCols
+        bne :+                  ; (always)
+@two:
+.else
         beq :+
+.endif
         ldx active
         lda PaneL,x
         sta listL
@@ -202,6 +221,17 @@ SetGeom:
         lda stripL+1
         adc #0
         sta paneR+1
+.if COLS80
+        ldx panes               ; the status line's right end: the pane's, or
+        bne :+                  ; the screen's
+        lda #>SCREEN_RIGHT
+:       sta statR+1
+        lda paneR
+        cpx #0
+        bne :+
+        lda #<SCREEN_RIGHT
+:       sta statR
+.endif
         lda listL               ; the icon column and the names (as Derive)
         lsr a
         lsr a
@@ -267,7 +297,13 @@ PaneAt: lda mouseXPos+1
 
 PaneL:  .byte PANE_LEFT, PANE_LEFT + PANE_W
 StripLo:.byte <(PANE_LEFT + PANE_W - 8), <(PANE_LEFT + 2 * PANE_W - 8), <STRIP_LEFT
+.if COLS80
+        .byte PANEL_STRIP
+.endif
 StripHi:.byte >(PANE_LEFT + PANE_W - 8), >(PANE_LEFT + 2 * PANE_W - 8), >STRIP_LEFT
+.if COLS80
+        .byte 0
+.endif
 
         .segment "DATA"
 

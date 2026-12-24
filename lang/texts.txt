@@ -944,3 +944,6 @@
 1363 PIC_PAUSE         48 "pause" ; button: the print queue's window, printing waits
 1364 PIC_RESUME        48 "resume" ; button: the print queue's window, printing goes on
 1365 PIC_CLOSE         56 "close" ; button: the print queue's window
+
+# The desktop in 80 columns (GeoUltra128; wide.s).
+1366 VIEWS_PANEL    -   "information panel" ; view > view, in 80 columns in the place of "list": the list with a panel beside it that shows what is known of the entry

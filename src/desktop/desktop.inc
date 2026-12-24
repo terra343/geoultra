@@ -239,12 +239,27 @@ PANE_W          = 128
 PANE_LEFT       = 0             ; two panes: x 0-159 and 160-319 (panes.s,
 PANE_W          = 160           ; listin.s's letters), no sidebar
 .endif
-; LDA_NOSIDE: Z clear when there is no sidebar (two panes in 40 columns).
-.macro  LDA_NOSIDE
+.if COLS80                      ; the list with the information panel beside it
+VIEW_PANEL      = VIEW_LIST     ; (in 80 columns the plain list's place; with
+PANEL_STRIP     = 224           ; two panes: the plain list): its strip, the
+PANE_SIZE_ROOM  = 26            ; (two panes: the sizes' room)
+PANEL_LEFT      = 232           ; panel's line and how far the size and date
+PANEL_SHIFT     = 60            ; columns are to the left of the wide list's
+.endif
+; COLS_Q: Z set when the list has columns (size, date). Destroys A.
+.macro  COLS_Q
 .if COLS80
-        lda #0
+        lda noCols
 .else
+        lda viewMode
+        cmp #VIEW_DETAILED
+.endif
+.endmacro
+; NOSIDE_BNE: to `there` when there is no sidebar (two panes in 40 columns).
+.macro  NOSIDE_BNE there
+.if COLS80 = 0
         lda panes
+        bne there
 .endif
 .endmacro
 PANE_BANK       = 5             ; the other pane's state (list.s SwapPane):

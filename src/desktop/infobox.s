@@ -20,6 +20,10 @@
         .import diskGiven       ; (side.s)
         .import MountInfo, mountPath    ; (mount.s)
         .export Ov_Info, Ov_Validate, Ov_DriveInfo
+.if COLS80
+        .import KindIcon, icon, Paint, Blank, pcol, cDesk, topY, bottom, titleEnd, Frame, boldOn, TextWidth
+        .export Ov_Panel
+.endif
 Ov_Info = Info
 
 LINE_LEN        = 40            ; an Info line, at most
@@ -53,7 +57,8 @@ VE_RECORD       = 6
 NAME_SHOWN      = 26            ; Info's name: its first characters (bold,
                                 ; within the dialog's 176 pixels)
 O_CLASS         = $4D           ; a file header's class (permanent name)
-APPL_DATA       = 7             ; GEOS file type
+APPL_DATA       = 7             ; GEOS file types
+FONT_FILE       = 8
 line1           = infoLine1     ; the dialog's lines, in APP_SPARE (desktop.inc;
 line2           = infoLine2     ; the segment SPARE, desktop.cfg; line6 is the
 line3           = infoLine3     ; overlay's); their labels named apart from
@@ -70,14 +75,34 @@ line5           = infoLine5
 ; the full box (#60) with its icon, author or program and comment, from
 ; the header FE_STAT left in fileHeader. Nothing for ".." or an empty
 ; folder.
-Info:   lda count
+Info:   jsr Gather
+        bcs @end
+        lda info + FI_KIND
+        cmp #K_GEOS
+        bne :+
+        lda vErr                ; (FE_STAT failed: fileHeader is another
+        beq Full                ; file's, the small box)
+:       lda #<infoDlg
+        sta r0L
+        lda #>infoDlg
+        sta r0H
+        jmp Dialog
+@end:   rts
+
+; Gather: the entry under the cursor: info, vErr (0: info and, for a GEOS
+; file, fileHeader are FE_STAT's), line1-line5; C set for "..", in an
+; empty folder: nothing.
+Gather: lda count
         ora count+1
-        beq @end
+        beq @none
         lda cur
         ldx cur+1
         jsr Fetch
         jsr IsDotDot
-        beq @end
+        bne :+
+@none:  sec
+        rts
+:
         ldx #0                  ; line1: the name in bold (cut to fit)
         lda #BOLDON
         sta line1
@@ -113,23 +138,20 @@ Info:   lda count
         jsr SizeLine
         jsr DateLine
         jsr ClassLine
-        lda info + FI_KIND
-        cmp #K_GEOS
-        bne :+
-        lda vErr                ; (FE_STAT failed: fileHeader is another
-        beq Full                ; file's, the small box)
-:       lda #<infoDlg
-        sta r0L
-        lda #>infoDlg
-        sta r0H
-        jmp Dialog
-@end:   rts
+        clc
+        rts
 
 ; Full: a GEOS file's full Info box (#60): the lines above, line6 its
 ; author (an application's, header $61) or its program (a document's,
 ; $75), the comment wrapped (Wrap); the box larger than DEF_DB_POS, its
 ; colour cells as theme.s Dialog sets them for that one.
 Full:   jsr ByLine
+.if COLS80
+        lda #COM_W
+        sta comW
+        lda #COM_LINES
+        sta comN
+.endif
         jsr Wrap
         lda #FULL_L / 8
         sta px0
@@ -162,6 +184,9 @@ Full:   jsr ByLine
 ; it); empty when the field is.
 ByLine: lda #0
         sta line6
+        lda info + FI_GTYPE     ; (a font: its sizes are there)
+        cmp #FONT_FILE
+        beq FieldEnd
         ldx #HDR_AUTHOR
         ldy #T_INFO_AUTHOR
         lda info + FI_GTYPE
@@ -350,7 +375,11 @@ Wrap:   ldx #COM_LINES - 1      ; no lines yet
         clc
         adc ww
         bcs @break
+.if COLS80
+        cmp comW
+.else
         cmp #COM_W
+.endif
         bcs @break
         sta ww
         inx
@@ -368,16 +397,31 @@ Wrap:   ldx #COM_LINES - 1      ; no lines yet
         inx
         inc wl
         lda wl
+.if COLS80
+        cmp comN
+.else
         cmp #COM_LINES
+.endif
         bcc @line
         rts
 
 ; StoreLs: line wl starts at fileHeader + ls. Store: at A/Y. Keeps X.
 StoreLs:
+.if COLS80
+        stx tmpX
+        ldx wl
+        lda ls
+        sta comAt,x             ; (the panel's)
+        ldx tmpX
+.endif
         lda ls
         ldy #>fileHeader
 Store:  stx tmpX                ; (X kept: through tmpX)
         ldx wl
+.if COLS80
+        cpx #COM_LINES
+        bcs @end
+.endif
         pha
         lda ComOff,x
         tax
@@ -385,7 +429,7 @@ Store:  stx tmpX                ; (X kept: through tmpX)
         sta fullDlg,x
         tya
         sta fullDlg + 1,x
-        ldx tmpX
+@end:   ldx tmpX
         rts
 
 ; InfoArt (fullDlg's DB_USR_ROUT): the file's icon at the box's top left
@@ -422,6 +466,291 @@ InfoArt:
         sta r4H
         lda #$FF
         jmp FrameRectangle
+
+.if COLS80
+; Panel (wide.s PanelTick): the information panel right of the list: the
+; entry under the cursor: its name, icon, kind, size, date, author or
+; program, class and comment, from the same lines as Info's.
+PANEL_X         = PANEL_LEFT + 4 ; units: the labels, the texts after them
+PANEL_TX        = PANEL_LEFT + 30
+PANEL_R         = SCREEN_RIGHT - 1
+PANEL_MID       = (PANEL_LEFT + SCREEN_RIGHT + 1) / 2
+PANEL_DY        = 10
+PANEL_COM_W     = (PANEL_R - PANEL_X) * 2 ; pixels
+
+Ov_Panel:
+        lda #PANEL_LEFT / 8
+        sta px0
+        lda #39
+        sta px1
+        lda topY
+        jsr Eighth
+        sta py0
+        lda bottom
+        jsr Eighth
+        sta py1
+        lda cDesk
+        sta pcol
+        jsr Paint
+        jsr Blank
+        lda topY
+        sta r3L
+        lda bottom
+        sta r3H
+        lda #PANEL_LEFT
+        sta r4L
+        lda #0
+        sta r4H
+        lda #$FF
+        jsr VerticalLine
+        jsr Gather
+        bcc :+
+        jmp Frame               ; (nothing: empty)
+:       lda #0
+        sta line6
+        ldx #PANEL_COMS - 1
+@none:  sta comAt,x
+        dex
+        bpl @none
+        lda info + FI_KIND
+        cmp #K_GEOS
+        bne @kind
+        lda vErr
+        bne @kind
+        jsr ByLine
+        lda #PANEL_COM_W
+        sta comW
+        lda #PANEL_COMS
+        sta comN
+        jsr Wrap
+        lda #<(fileHeader + HDR_ICON)
+        ldx #>(fileHeader + HDR_ICON)
+        ldy fileHeader + HDR_ICON
+        cpy #$BF
+        beq @icon
+@kind:  jsr KindIcon
+        lda #<icon
+        ldx #>icon
+@icon:  sta r0L
+        stx r0H
+        lda #PANEL_MID / 8 - 1
+        sta r1L
+        lda topY
+        clc
+        adc #13
+        sta r1H
+        adc #21 + 14
+        sta pY
+        lda #3
+        sta r2L
+        lda #21
+        sta r2H
+        jsr BitmapUp
+        jsr PanelName
+        ldx #0
+@line:  stx pI
+        ldy PanelLines,x
+        jsr PanelLine
+        ldx pI
+        inx
+        cpx #PANEL_N
+        bcc @line
+        lda comAt               ; the comment under a line
+        beq @end
+        lda pY
+        sec
+        sbc #4
+        sta r11L
+        lda #<PANEL_X
+        sta r3L
+        lda #>PANEL_X
+        sta r3H
+        lda #<PANEL_R
+        sta r4L
+        lda #>PANEL_R
+        sta r4H
+        lda #$FF
+        jsr HorizontalLine
+        lda pY
+        clc
+        adc #7
+        sta pY
+        ldx #0
+@com:   stx pI
+        lda comAt,x
+        beq @end
+        ldy #>fileHeader
+        ldx #<PANEL_X
+        jsr PanelText
+        jsr PanelNext
+        ldx pI
+        inx
+        cpx #PANEL_COMS
+        bcc @com
+@end:   jmp Frame               ; (list.s: the lines round the areas)
+
+; PanelLine: line Y (LineLo) at pY, what is after its ": " at PANEL_TX;
+; pY a line down. Nothing for an empty one.
+PanelLine:
+        lda LineLo,y
+        sta pp
+        lda LineHi,y
+        sta pp+1
+        sta r0H
+        lda pp
+        sta r0L
+        ldy #0
+        lda (r0),y
+        beq PanelEnd
+@find:  lda (r0),y
+        beq @whole
+        iny
+        cmp #':'
+        bne @find
+        lda (r0),y              ; (its space)
+        beq @whole
+        lda #0
+        sta (r0),y
+        iny
+        tya
+        pha
+        jsr @whole
+        lda pY                  ; (@whole went on)
+        sec
+        sbc #PANEL_DY
+        sta pY
+        pla
+        clc
+        adc pp
+        sta pp
+        bcc :+
+        inc pp+1
+:       ldx #<PANEL_TX
+        .byte $2C               ; (bit abs: skips the next ldx)
+@whole: ldx #<PANEL_X
+        lda pp
+        ldy pp+1
+        jsr PanelText
+PanelNext:
+        lda pY
+        clc
+        adc #PANEL_DY
+        sta pY
+PanelEnd:
+        rts
+
+; PanelText: the text at A/Y at x X (+ the panel's page), baseline pY, cut
+; at the panel's right.
+PanelText:
+        sta r0L
+        sty r0H
+        stx r11L
+        lda pY
+        sta r1H
+PanelPut:
+        lda #0
+        cpx #PANEL_LEFT         ; (x from 256: a low byte below that)
+        bcs :+
+        lda #1
+:       sta r11H
+        lda #<PANEL_R
+        sta rightMargin
+        lda #>PANEL_R
+        sta rightMargin+1
+        jmp PutString
+
+; PanelName: the name in bold in the middle of the title row's stripes.
+PanelName:
+        lda #<PANEL_R
+        sta r4L
+        lda #>PANEL_R
+        sta r4H
+        lda #0
+        sta r3H
+        lda #PANEL_X
+        sta r3L
+        ldx topY
+@row:   stx r11L
+        stx tmpX
+        lda #$FF
+        jsr HorizontalLine
+        ldx tmpX
+        inx
+        inx
+        cpx titleEnd
+        bcc @row
+        lda #<line1
+        sta r0L
+        lda #>line1
+        sta r0H
+        lda #1
+        sta boldOn
+        jsr TextWidth
+        lda #0
+        sta boldOn
+        lda r2L                 ; (at most the panel's)
+        cmp #PANEL_R - PANEL_X
+        bcc :+
+        lda #PANEL_R - PANEL_X
+:       lsr a
+        sta tmpX                ; half its width
+        lda #<PANEL_MID         ; the gap: 3 more on both sides
+        sec
+        sbc tmpX
+        sta pI
+        lda #>PANEL_MID
+        sbc #0
+        sta pp
+        lda pI
+        sec
+        sbc #3
+        sta r3L
+        lda pp
+        sbc #0
+        sta r3H
+        lda #<(PANEL_MID + 3)
+        clc
+        adc tmpX
+        sta r4L
+        lda #>(PANEL_MID + 3)
+        adc #0
+        sta r4H
+        lda topY
+        sta r2L
+        ldx titleEnd
+        dex
+        stx r2H
+        lda #0
+        jsr SetPattern
+        jsr Rectangle
+        lda #<line1
+        sta r0L
+        lda #>line1
+        sta r0H
+        ldx pI
+        stx r11L
+        lda topY
+        clc
+        adc #6
+        sta r1H
+        jmp PanelPut
+Eighth: lsr a
+        lsr a
+        lsr a
+        rts
+
+PanelLines:     .byte 1, 2, 3, 5, 4 ; kind, size, date, author or program, class
+PANEL_N         = * - PanelLines
+PANEL_COMS      = 6             ; lines of the comment, at most
+
+pY:     .res 1                  ; the baseline
+pI:     .res 1
+pp:     .res 2
+comW:   .res 1                  ; Wrap: a line's pixels, the lines
+comN:   .res 1
+comAt:  .res PANEL_COMS         ; and each line's start in fileHeader (0: none)
+
+.endif
 
 ; KindLine: line2 = the entry's kind (GEOS files: by their GEOS type),
 ; its number after T_KIND_ROOT: the kinds 0-6, the types 1-15.

@@ -20,7 +20,9 @@ WIDE_SELF       = 1
         .export mouseUnits, MouseUnits, Blank, Paint, WideStrip, HalfWidth
         .export WideCols, WideHeads, MenuCells, ShadowCells, ColourMode, MonoMode, RecoverPixels
         .export RecoverUnits, MenuUnits, PutChar, InSide
-        .import sideW
+        .import sideW, panes, viewMode, sortPending, cur, Panel
+        .import SizeText, RightAtSize, stBuf
+        .export PaneSize, PanelTick, panelDue, statR, colShift, noCols
         .import Recover
         .import cMenu, shadow
         .importzp shp
@@ -147,6 +149,72 @@ InSide: lda mouseUnits+1
         lda mouseUnits
         cmp sideW
 :       rts
+
+; PanelTick (theme.s ClockTick, each MainLoop): the information panel
+; (infobox.s) drawn when the list was (panelDue), and once the cursor has
+; been on another entry for half a second: Sleep only looks and marks, as
+; it may wake in a dialog, where appMain and so this does not run. Not
+; under an open menu. The entries' low bytes are enough: from one to
+; another 256 further the list is drawn.
+PanelTick:
+        lda viewMode            ; (VIEW_PANEL, one list)
+        ora panes
+        ora menuNumber
+        ora sortPending
+        bne @end
+        lda panelDue
+        bne @draw
+        lda panelWait
+        bne @end
+        lda cur
+        cmp panelCur
+        beq @end
+        inc panelWait           ; (one Sleep at a time)
+@sleep: lda cur
+        sta seen
+        lda #PANEL_DELAY
+        sta r0L
+        lda #0
+        sta r0H
+        jsr Sleep               ; (back to the caller; from here later)
+        lda cur
+        cmp seen
+        bne @sleep              ; (moved on: the same again)
+        lsr panelWait           ; (1: 0)
+        inc panelDue
+@end:   rts
+@draw:  lda #0
+        sta panelDue
+        lda cur
+        sta panelCur
+        jmp Panel               ; (overlay 10)
+
+; PaneSize (list.s RowTexts, two panes): the entry's size at the right end
+; of row ry.
+PaneSize:
+        jsr SizeText
+        bcs @end
+        jsr RightAtSize         ; r2 = its width
+        lda listR
+        sec
+        sbc r2L
+        sta r11L
+        lda listR+1
+        sbc #0
+        sta r11H
+        lda ry
+        clc
+        adc #BASELINE
+        sta r1H
+        lda #<stBuf
+        sta r0L
+        lda #>stBuf
+        sta r0H
+        jmp PutString
+@end:   rts
+
+PANEL_DELAY     = 30            ; jiffies
+Sleep           = $C199
 
 ; HalfWidth: r2 = a text's pixels: its units, rounded up. (theme.s
 ; TextWidth.) Destroys A.
@@ -572,9 +640,19 @@ TypeAt1:                        ; (r0L set, A = r0H)
         sta rightMargin
         jmp PutString
 
+        .segment "DATA"
+
+panelDue:       .byte 0         ; 1: to be drawn
+panelWait:      .byte 0         ; 1: a Sleep runs
+
         .segment "BSS"
 
 mouseUnits:     .res 2
+panelCur:       .res 1          ; the panel's entry
+seen:           .res 1          ; the cursor when Sleep began
+noCols:         .res 1          ; not 0: the list without columns (COLS_Q)
+statR:          .res 2          ; the status line's right end (panes.s SetGeom)
+colShift:       .res 1          ; the columns' places: that much to the left
 run:            .res 1          ; Run: its colour, cells, row
 runL:           .res 1
 runR:           .res 1

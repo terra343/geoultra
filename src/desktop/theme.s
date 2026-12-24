@@ -23,7 +23,7 @@
         .export sideW, listL, ejectCard, pathY, listTop, rowH, rows, bottom
         .export trackTop, trackBot, trackH, iconCard, nameX, sideTx, stY0, stY1
 .if COLS80
-        .import Blank, Paint, HalfWidth, MouseUnits, MenuCells, ShadowCells
+        .import Blank, Paint, HalfWidth, MouseUnits, MenuCells, ShadowCells, PanelTick
         .import RecoverPixels
         .export shadow
 .else
@@ -333,10 +333,9 @@ PaintAll:
         sta pcol
         jsr Paint
         jsr ToolPaint           ; (toolbar.s: its rows, when it is on)
-        LDA_NOSIDE              ; (two panes: no sidebar)
-        bne :+
+        NOSIDE_BNE @list        ; (two panes: no sidebar)
         jsr PaintSide
-:       jsr ListCells
+@list:  jsr ListCells
         jmp ListRest
 
 ; PaintSide: the sidebar's cells (below the menu bar, to the bottom).
@@ -703,6 +702,7 @@ Recover:
 ClockTick:
 .if COLS80
         jsr MouseUnits
+        jsr PanelTick
 .endif
         bit fontDue             ; (the first pass after the start:
         bpl :+                  ; fontact.s's import, its question over
