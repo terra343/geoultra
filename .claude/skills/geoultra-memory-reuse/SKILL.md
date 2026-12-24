@@ -61,6 +61,12 @@ mark it (an owner flag) before reuse.
   path is noise after a power-on (the home path and the mount table, when no
   home folder was found: the start hung). Test the failing path with a
   random REU too.
+  And the request of "open in new task" (#55, 2026-12-24): only the popup
+  cleared it, so after a power-on the desktop took noise for a path and
+  searched for its end for ever (no menu bar, no pointer). A search for a
+  zero byte in data from the REU always gets a limit. Random bytes alone
+  hid it (a zero came soon): test with a REU and a RAM without any zero
+  byte (tests/desktop/d66.py).
 - Rule: state in the REU that must not outlive the session is cleared in
   init.s LendClear, before HibResumeOvl (a resumed session brings its
   own bank 1). A magic number shows only that it was set up once.

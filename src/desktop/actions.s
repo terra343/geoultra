@@ -522,10 +522,12 @@ TaskTake:
 @ch:    lda work,y
         beq @split
         iny
-        cmp #'/'
+        cpy #PATH_LEN + 1       ; no end within the path's room: not a path
+        bcs @no                 ; (noise from the REU: searched on for ever,
+        cmp #'/'                ; no menu bar and no pointer, #55)
         bne @ch
         sty last
-        jmp @ch
+        beq @ch                 ; (always)
 @split: ldy last
         beq @no
         ldx #0
