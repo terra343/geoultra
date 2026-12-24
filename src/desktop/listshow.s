@@ -16,7 +16,7 @@
         .import viewMode, tStatus, tSel, tCur, tIcons, rows, rowH, listTop, bottom
         .import listL, stripL, paneR, iconCard, cDesk, cIconP, pathY
         .import Blank, Paint, px0, px1, py0, py1, pcol, FullSpan, text
-        .import NameClip, paneDim, Other, CdPath, FreeRead, lettersDue, freeOK, freeVal, freeMB
+        .import nameX, NameClip, paneDim, Other, CdPath, FreeRead, lettersDue, freeOK, freeVal, freeMB
 .if COLS80
         .import BackOnly, RowShow
 .endif
@@ -141,7 +141,9 @@ Wipe:   lda #0
         lda listL
         bne :+
         lda #1
-:       sta r3L
+:
+WipeFrom:                       ; (A = the first x, r3H = 0, the pattern set)
+        sta r3L
         lda stripL
         sec
         sbc #1
@@ -432,7 +434,21 @@ Move:   lda d
         beq @moved
 @y1:    lda lineY
         jmp @y
-@moved:
+@moved: bit d+1
+        bmi :+
+        lda firstY              ; (what the row that is gone left
+        sta r2L                 ; there: the line above, and the first one,
+        sta r2H                 ; where the icon has its top, from the
+        jsr Wipe                ; names on)
+        ldx firstY
+        inx
+        stx r2L
+        stx r2H
+        lda #0
+        jsr SetPattern
+        lda nameX
+        jsr WipeFrom
+:
 .else
         lda sh                  ; s = sh, or -sh (back)
         ldx #0
@@ -643,7 +659,20 @@ Looks:  bit d+1
         bit d+1                 ; the first (back: the one that was)
         bpl :+
         ldx n
+.if COLS80
+        bne :++                 ; (always)
+:       ldy rowH                ; on, 9-pixel rows: only two lines above its
+        cpy #9                  ; own letters are the gone one's: Move wipes
+        bne :+                  ; them, unless a selection covers them
+        ldy rowLook
+        beq @first
 :       sta rowLook,x
+@first: ldy rows
+        dey
+        lda #DIRTY
+.else
+:       sta rowLook,x
+.endif
 @cur:   lda rowLook,y           ; and the cursor's
         and #LOOK_CUR
         beq :+

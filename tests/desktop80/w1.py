@@ -78,6 +78,10 @@ class Desk:
                                     *before, 0x20, k & 255, k >> 8, 0x60]), APP)
         self.v.mem_set(0x849B, bytes([STUB & 255, STUB >> 8]), APP)
         self.on(s)
+        for _ in range(40):                     # (still busy with the one before)
+            if self.v.mem_get(0x849B, 0x849C, APP) != bytes([STUB & 255, STUB >> 8]):
+                break
+            self.on(0.3)
 
     def picture(self):
         """The 640 x 200 colours, the clock left out; twice the same, so
