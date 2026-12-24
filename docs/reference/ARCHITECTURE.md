@@ -589,6 +589,8 @@ extension table; overlay modules 12-14 with the shared helpers in
   first directory block); `RemoveDir` frees them through the BAM's
   working copy, so a refused one changes nothing. +30 `FileEngine` (A =
   function: files by path, [FILE_ENGINE.md](../design/FILE_ENGINE.md)).
+  On the C128 only, +35 draws the soft pointer and sprites, for a loop of a
+  program's own.
 - `SetGEOSDisk` moved to module 13 (driver room), now also on native
   drives (border block from 1/0); `SaveState`/`RestoreState` moved to
   module 11 (room in CODE for the table).
@@ -673,8 +675,8 @@ DESIGN.md "System drive": drive E (device 12), read-only, outside A-D.
   directory, own block, parent and border fields; folder entries;
   directory chains; files' data, GEOS header, VLIR index and record
   chains; the BAM is read by position and stays) up by `SYSDRV_TRACK`
-  (247): `build/sysdrive.dnp`, cut after its last used track (1 track,
-  64 KB today), which `mkimage.py` places at REU bank 4 (`FILE@BANK4`).
+  (247): `build/sysdrive.dnp`, cut after its last used track (5 tracks,
+  320 KB, on 2026-12-24; at most 8, banks 4-11), which `mkimage.py` places at REU bank 4 (`FILE@BANK4`).
   Constants in `src/inc/sysdrive.inc`.
 - High tracks: the driver's `Locate` reads tracks 248-255 of every drive
   from bank 4 as a native image (block (track - 248) * 256 + sector);
@@ -1253,7 +1255,7 @@ CPU Speed=64
 | --- | --- |
 | 0 | GEOS 2.0-compatible kernal bank (reboot copy, `MoveData` scratch) |
 | 1 | System: bank allocation table, mount table, dirty bitmaps, config, boot signature |
-| 2-17 | ROM mirror (1 MB): kernal, all disk drivers resident, desktop, and a read-only system drive with tools, fonts and drivers as GEOS files; in it banks 12 and 13, the texts in English and German (`REU_TEXTS`, `REU_TEXTS_DE`: gettext.s, lang/texts.txt) |
+| 2-17 | ROM mirror (1 MB): kernal, all disk drivers resident, desktop, and a read-only system drive with tools, fonts and drivers as GEOS files; in it banks 12 and 13, the texts in English and German (`REU_TEXTS`, `REU_TEXTS_DE`: gettext.s, lang/texts.txt), and bank 14, the C128's system fonts (`REU_SYSFONTS`, font128.s) |
 | 17 (low part) | Inside the mirror's last bank, below `[serials]` at `$F000`: programs' file box lists, 32 bytes an entry from `$0000`, at most 1700, then their sort index from `$D480` (2 bytes a place); the taller box's screen strip from `$E200` (up to 2880 bytes) and its block (rows, cards, stamp) at `$EFFB-$EFFF`; the generation byte at `$F1EF`, zeroed at the cold start with `SERIALS_REFUSED`; at `$FF00` the cold start's `fontsOn`, `guPrnFast` and `boxOpts` (`COLD_KEYS`) (filebox.s, #62, 2026-12-16). tools/dev/mkimage.py refuses a cartridge image that would reach this bank |
 | 18 | Desk accessory swap |
 | 19-26 | Task slots, one bank each: the whole 64 KB RAM of a suspended task (its chip registers in bank 1); count configurable |

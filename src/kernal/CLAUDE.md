@@ -20,6 +20,7 @@ Module context; the project rules are in the root CLAUDE.md. Before touching ove
 | load.s, task.s, palette.s, lend.s, scrap.s, spool.s, reu.s, tobasic.s | loading and starting, tasks, REU for programs, scrap store, print spooler, RAM ops, ToBASIC |
 | engine.s, engine*.s | file engine `FileEngine` (ext table +30, `FE_*`); functions by path over GEOS drives and the Ultimate; module list in engine.s's header |
 | writeback.s, busy.s, hibernate.s, hibresume.s, speed.s | write-back to images, hourglass, hibernation (modules 8-10, 115), turbo per application |
+| gate128.s, screen80.s, draw80.s, font128.s, kernal128.cfg, ../vdc/ | the C128: gates between programs and the kernal's two RAM blocks, 80 columns (docs/design/C128.md); a new REU DMA uses `REU_RUN` (hw.inc: 1 MHz) |
 | bypass.s, serials.s | serial number per application (optional, `BYPASS=0` leaves module 4 out), `[serials]`, licensed copies only |
 
 ## Memory (`kernal64.cfg`, `build/kernal64.map` on 2026-12-23; recheck after every build)
@@ -39,7 +40,7 @@ Module context; the project rules are in the root CLAUDE.md. Before touching ove
 - Adding a module: a new `OVLn` segment and `KOVLn` area in `kernal64.cfg`, the next free number, a comment at both ends.
 
 ## Extension jump table and engine
-- `ExtTable` (folders.s, 5 bytes a call) is reached through `guExtTable` in the info block: folders (+0 to +25) and `FileEngine` (+30).
+- `ExtTable` (folders.s, 5 bytes a call) is reached through `guExtTable` in the info block: folders (+0 to +25), `FileEngine` (+30) and, on the C128, +35 (a plain `jmp Sprites80`: the soft pointer and sprites drawn, for a loop of a program's own).
 - `FileEngine`: A = `FE_*` function (engine.inc), arguments in r0-r4, Y = handle; X = 0 or an error. The `Funcs` table in engine.s maps a function to (module, entry). A new function: add `FE_*` in engine.inc, the table row in the right order, its module, FILE_ENGINE.md, and conformance or engine tests.
 - Engine calls destroy r5-r15, diskBlkBuf, fileHeader, fileTrScTab and dirEntryBuf, and reopen the caller's drive at the end.
 

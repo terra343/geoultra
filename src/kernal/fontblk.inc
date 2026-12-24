@@ -49,5 +49,5 @@ FDma:   sta fdCmd
         lda #1
         sta reuLen+1
         lda fdCmd
-        sta reuCmd
+        REU_RUN                 ; (1 MHz on the C128: the cold start is at 2)
         rts

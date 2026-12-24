@@ -64,7 +64,8 @@ them.
   switcher.
 - **The default since 2026-11-11 (user):** `EnterDeskTop` starts it
   from drive E, and the cold start ends in `EnterDeskTop` (the kernal's
-  temporary banner is gone). `start=gush` still starts gush instead.
+  temporary banner is gone). `start=gush` still starts gush instead,
+  also after each program (#81).
   Until 2026-11-11 it was opt-in (`desktop=geoultra`); from 2026-11-13
   `desktop=` is not read at all (the user: no choice of GEOS 2.0's
   deskTop; it only starts when GeoUltra's cannot).

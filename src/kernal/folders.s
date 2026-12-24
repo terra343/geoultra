@@ -80,7 +80,8 @@ Patch81:
 .endif
 
 ; Extension jump table (guExtTable): one entry of 5 bytes per call, in
-; this order; each returns X = 0 or an error.
+; this order; each returns X = 0 or an error (+35, only on the C128, is a
+; plain jmp and returns nothing).
 ExtTable:
 GetCurDir:      EXTCALL         ; +0  r1 = the current folder (0/0: no
         .byte 12, 0             ;     folders on this drive)

@@ -1,7 +1,8 @@
 ; GeoUltra Desktop: the list's changes drawn (overlay 10; issues #12,
 ; #20: at 1 MHz a whole ListDraw takes about a second). ListShow after
 ; the cursor, the selection or the first entry shown changed: a list
-; scrolled a few rows is moved on the screen by REU DMA, then only the
+; scrolled a few rows is moved on the screen by REU DMA (in 80 columns the
+; background by the REU, the picture by the VDC's block copy), then only the
 ; rows that look otherwise than they were drawn (rowLook, list.s) are
 ; drawn again. PaneFlip: the other pane made active in the same way.
 ; What is on the screen afterwards is what ListDraw would have drawn,

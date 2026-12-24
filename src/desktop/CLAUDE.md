@@ -11,7 +11,7 @@ Module context; the project rules are in the root CLAUDE.md. Design: `docs/desig
 ## Segments
 | Segment | Contents |
 |---|---|
-| core CODE/DATA/BSS | desktop.s, list.s, dates.s, panes.s, iconview.s (drawing), icons.s, side.s, toolbar.s, open.s, history.s, errors.s, spool.s, theme.s (not Derive), ovl.s, mount.s (resident parts), actions.s/tree.s BSS |
+| core CODE/DATA/BSS | desktop.s, list.s, dates.s, panes.s, iconview.s (drawing), icons.s, side.s, toolbar.s, open.s, history.s, errors.s, spool.s, theme.s (not Derive), wide.s (80 columns only), ovl.s, mount.s (resident parts), actions.s/tree.s BSS |
 | OV1 | themefile.s, theme.s `Derive`, iconview.s `IconLayout`, makeps.s |
 | OV2 | actions.s, tree.s (Copy, Cut, Paste, Delete, Rename, NewFolder, Ask, Grow, tasks) |
 | OV3 | mount.s (Mount, Eject), clip.s, note.s, about.s |
@@ -20,10 +20,10 @@ Module context; the project rules are in the root CLAUDE.md. Design: `docs/desig
 | OV6 | sort.s, appfind.s, imgpath.s, pnames.s |
 | OV7 | ctxmenu.s (Popup; SidePop, the sidebar's menu, its actions in side.s SideDo), resize.s, remove.s (remove stick), themetmp.s (a theme's save cut short) |
 | OV8 | listin.s (ListPress, ListKey, ListEnd, SelAll, PaneLetters) |
-| OV9 | fontact.s, home.s, pickup.s, prnult.s, desktop.s geos-menu parts |
-| OV10 | infobox.s (Info, Validate), listshow.s (ListShow, PaneFlip: only the list's changes drawn) |
+| OV9 | fontact.s, home.s, pickup.s, prnult.s, desktop.s geos-menu parts; in 80 columns also the view, toolbar and clock menus |
+| OV10 | infobox.s (Info, Validate; `Panel` in 80 columns), listshow.s (ListShow, PaneFlip: only the list's changes drawn) |
 
-Free bytes (build/desktop/desktop.map, 2026-12-24; recheck after every build before adding code): core 180 (BSS ends $4F4B); OV1 19, OV2 495, OV3 904, OV4 0, OV5 382, OV6 146, OV7 1464, OV8 285, OV9 555, OV10 1078. A new routine usually means moving another one out; say so in the commit.
+Free bytes (build/desktop/desktop.map, 2026-12-24; recheck after every build before adding code): core 51 (BSS ends $4FCC); OV1 19, OV2 492, OV3 904, OV4 5, OV5 438, OV6 146, OV7 1464, OV8 285, OV9 555, OV10 1070. build/desktop80: core 17 (BSS ends $4FEE); OV1 14, OV2 492, OV3 901, OV4 5, OV5 237, OV6 144, OV7 1454, OV8 224, OV9 400, OV10 561. A new routine usually means moving another one out; say so in the commit.
 
 ## Texts by number (docs/design/LOCALISATION.md)
 - The menus' texts are numbers in the tables (`TX_BASE + T_NAME`, lang/texts.txt), not strings; `Text` (errors.s) fetches one into `textBuf`, `TextR0` into a buffer at r0 (never one in $D000-$DFFF).
@@ -38,10 +38,10 @@ Free bytes (build/desktop/desktop.map, 2026-12-24; recheck after every build bef
 
 ## List and views
 - list.s (core) reads a folder through FE_OPENDIR/FE_READDIR into the REU entry table (bank ENTRY_BANK, or ENTRY_BANK2 for the other pane), `Fetch` gets an entry; listin.s (OV8) handles mouse and keys. An entry is opened by setting `openReq`; the core's Press/Key open it after the overlay call.
-- `viewMode`: VIEW_LIST 0, VIEW_ICONS 1, VIEW_DETAILED 2; one setting for both panes. A change must redraw both (`DrawOther`, #77). Switching two panes on sets the list view (the view menu still offers list or icons then) and switching off restores the earlier view (`viewSave`, `titleSave`).
+- `viewMode`: VIEW_LIST 0, VIEW_ICONS 1, VIEW_DETAILED 2 (in 80 columns VIEW_LIST is VIEW_PANEL, the list with the information panel; test for columns with `COLS_Q`); one setting for both panes. A change must redraw both (`DrawOther`, #77). Switching two panes on sets the list view (the view menu still offers list or icons then) and switching off restores the earlier view (`viewSave`, `titleSave`).
 - `Derive` (theme.s, OV1) computes the geometry from the theme (sidebar, row height, `rows`, edges); in the icon view `IconLayout` (iconview.s) sets `rows` and `step`. `IconLayout` keeps `gridMargin`; `SetGeom` sets `gridCard` per pane (#77). Cells are CELL_W x CELL_H; icons are cached in REU bank 6 from $B000.
 - Drawing (#12, #20): `ListDraw` draws the whole list and records what is on the screen: `listSeen` (per pane), `shownTop`, `rowLook` (a row's selection and cursor; written by `DrawRow`), `selShown` (the status line's count). After a cursor, selection or scroll change end with `ldx #0`, `jmp ListShow` (listshow.s, OV10, the last call): it moves the rows on the screen by REU DMA and draws only the rows that differ. Whatever paints over the list, or changes entries or geometry, must call `ListDraw` (or clear `listSeen`); another text on the status line goes through `StatusShow`. A name's last two lines lie in the next row's band (`Tail`). tests/desktop/d65.py compares each step with a whole new drawing.
-- `Blank` (theme.s) clears bitmap cells in both screens by REU DMA through the application's bank 0; `PaintList` and `PaintAll` call it, so no Rectangle is needed after them.
+- `Blank` (theme.s) clears bitmap cells in both screens by REU DMA through the application's bank 0; `PaintList` and `PaintAll` call it, so no Rectangle is needed after them. In 80 columns wide.s has its own `Blank` (a Rectangle), `Paint` (the VDC's attributes) and `WideStrip`.
 
 ## Two panes (panes.s)
 - list.s keeps the active pane's state; `PANE_VARS` (count to entryBank in list.s BSS) is exchanged with the other pane's copy in the REU by `SwapPane`. `PaneInit` sets the other pane to "/".
@@ -63,6 +63,6 @@ Free bytes (build/desktop/desktop.map, 2026-12-24; recheck after every build bef
 - Tests of texts: tests/lang/langvice.py (class `Lang`), menus.py, boxes.py, `en` and `de`.
 
 ## 80 columns (C128, `COLS80`, wide.s)
-- The same sources, built twice; x is in units of two pixels, `mouseXPos` is `mouseUnits`, which `MouseUnits` refreshes at a press and in ClockTick. A loop of its own (context menu, dragging) must call it each round, or the pointer stands still sideways (found by tests/desktop80/w1.py, 2026-12-24).
+- The same sources, built twice; x is in units of two pixels, `mouseXPos` is `mouseUnits`, which `MouseUnits` refreshes at a press, a key and in ClockTick. A loop of its own (context menu, dragging, the path list, the splash) must call `LoopMouse` each round: it has the kernal draw the pointer and sprites (extension table + 35), which only MainLoop does otherwise, and refreshes `mouseUnits` (found by tests/desktop80/w1.py, 2026-12-24).
 - `Recover` and `MenuNeutral` take the kernal's pixels; the desktop's own boxes use `RecoverUnits` and `MenuUnits`.
 - Test: `make test-desktop80` (x128; pictures before and after must be equal). Rules and to-do: docs/design/C128.md.
