@@ -21,7 +21,8 @@
         .import paneR, iconCard, nameX, tIcons, Back, FreeRead
         .export SetGeom, DrawPanes, Reread, PaneSwitch, TwoPanes, PaneAt, panes, active
         .export paneDim, CopyOther, MoveOther, CdPath, PanesOn, DrawOther
-        .import PanesSave
+        .import PanesSave, PaneFlip, ListAgain, keepList
+        .export Other
         .import Copy, Cut, Paste
         .import gridCard, gridMargin ; (iconview.s: the icon grid, #77)
 
@@ -44,6 +45,9 @@ TwoPanes:
         sta tTitle
 @draw:  jsr PanesSave           ; (SETTINGS.INI's panes=; overlay 4)
         jsr Derive
+        lda sortPending         ; the active pane's list is in memory: not
+        eor #1                  ; read again (ListAgain; unless it is still
+        sta keepList            ; to be sorted: DrawPanes sorts the other)
         jmp Back
 
 ; PanesOn (TwoPanes; side.s SideLoad for "panes=2"): two panes on, not
@@ -72,6 +76,8 @@ PaneSwitch:
         beq @end
         lda #0                  ; (no double click across the panes: the
         sta dblClickCount       ; entry numbers are the other pane's)
+        jsr PaneFlip            ; (listshow.s, overlay 10: only what
+        bcc @end                ; changes drawn; C set: all of it, here)
         jsr Other
         jsr CdPath
         jsr FreeRead            ; (list.s: the status line's free space is
@@ -99,7 +105,7 @@ DrawPanes:
         jsr Plain
         jsr Other
         jsr CdPath
-        jsr ListRead
+        jsr ListAgain
         jmp ListDraw            ; (waits for the sort: SortNow draws it)
 
 ; Reread (actions.s, after a change in the current folder: paste,

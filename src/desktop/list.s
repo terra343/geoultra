@@ -36,6 +36,9 @@ PANE_DIV        = 159           ; two panes: the line between them
         .export PaneInit, FreeRead, PutWhole, FullSpan
         .export EntryUnder, pick, last, Modifiers, mods, ClearSel, Select
         .export DrawRow, Status
+        .export NameClip, RowLook, rowLook, RowTexts, Rows, Strip, listSeen, shownTop, selShown, SelCount
+        .import ListShow, Icons
+        .export freeOK, freeVal, freeMB, ListAgain, keepList
         .import wbShown
         .export TaskOrMount, ListRCard
         .export ThumbRows, SortArrow
@@ -100,6 +103,26 @@ ListRead:
 :       inc sortPending
         jmp IdleKeep            ; (the hourglass until SortNow has drawn it)
 :       jmp Idle
+
+; ListAgain (DrawRest, DrawPanes: the active pane's list): ListRead, or
+; after TwoPanes (keepList) only what it does to a list that is in
+; memory, read and sorted: at 1 MHz about 35 frames less (#12).
+ListAgain:
+        lsr keepList            ; (only ever 1: C, and cleared)
+        bcc ListRead
+        jsr IconsForget
+        ; (falls into FromTop)
+
+; FromTop: the list from its first entry, nothing selected, to be drawn
+; whole. Destroys A, X, Y as ClearSel.
+FromTop:
+        lda #0
+        sta top
+        sta top+1
+        sta cur
+        sta cur+1
+        sta listSeen
+        jmp ClearSel
 
 ; FontsEntry (ReadList, ".." placed): in drive E's root ("/e"), when the
 ; file engine has /f (the system fonts, FONTS.DNP), an entry "installed
@@ -169,11 +192,7 @@ ReadList:
         lda #0                  ; held, which the listing below then reads)
         sta count
         sta count+1
-        sta top
-        sta top+1
-        sta cur
-        sta cur+1
-        jsr ClearSel
+        jsr FromTop
         lda path + 1            ; below "/": ".." first
         beq @read
         ldx #INFO_LEN - 1
@@ -284,25 +303,7 @@ ListDraw:
         beq :+
         rts
 :       jsr AlignTop            ; (the icon view: a whole row of cells)
-        jsr PaintList
-        lda #0
-        jsr SetPattern
-        lda topY                ; title, path and rows cleared
-        sta r2L
-        lda bottom
-        sta r2H
-        lda listL
-        sta r3L
-        lda #0
-        sta r3H
-        lda stripL              ; (to the strip: stripL - 1)
-        sec
-        sbc #1
-        sta r4L
-        lda stripL+1
-        sbc #0
-        sta r4H
-        jsr Rectangle
+        jsr PaintList           ; (its colours, and the bitmap cleared)
         jsr Title
         jsr NameClip
         lda listL               ; the path line, a line under it
@@ -350,20 +351,12 @@ ListDraw:
         sta r4H
         lda #$FF
         jsr HorizontalLine
-        lda #0
-        sta row
-@row:   lda row
-        cmp rows
-        bcs @strip
-        jsr RowEntry            ; (C set: past the end)
-        bcs @strip
-        jsr Fetch
-        jsr DrawEntry
-        inc row
-        bne @row
-@strip: jsr Strip
+        jsr Rows
+        jsr Strip
         jsr Status
-        jmp Frame
+        lda #1                  ; (listshow.s: from here on only what
+        sta listSeen            ; changes needs drawing)
+        ; (falls into Frame)
 
 ; Frame (ListDraw; desktop.s, SideRedraw): the lines that box the
 ; desktop's areas (the user, 2026-11-11): the screen's left and right
@@ -446,13 +439,38 @@ PaneMark:
         jmp InvertRectangle
 @end:   rts
 
+; Rows (ListDraw; listshow.s, a page): the entries from top drawn on
+; the cleared area; shownTop and rowLook as they are on the screen then.
+; Destroys A, X, Y, r0-r15, row.
+Rows:   lda top
+        sta shownTop
+        lda top+1
+        sta shownTop+1
+        ldx #ROW_LOOKS - 1
+        lda #0
+        sta row
+@look:  sta rowLook,x
+        dex
+        bpl @look
+@row:   lda row
+        cmp rows
+        bcs @end
+        jsr RowEntry            ; (C set: past the end)
+        bcs @end
+        jsr Fetch
+        jsr DrawEntry
+        inc row
+        bne @row
+@end:   rts
+
 ; DrawEntry: row `row` drawn as a row of the list or a cell of the
 ; icon view (iconview.s).
 DrawEntry:
         lda viewMode
         cmp #VIEW_ICONS
-        bne DrawRow
-        jmp DrawCell
+        beq :+
+        jmp DrawRow
+:       jmp DrawCell
 
 ; AlignTop: top a multiple of step (the icon view's columns; 1 in the
 ; list, nothing to do).
@@ -494,16 +512,59 @@ ListSpan:
         sta r4H
         rts
 
+; RowLook: A = row `row`'s look as it should be: LOOK_SEL selected,
+; LOOK_CUR the cursor's row; 0 past the last entry. Destroys X, Y, tmp,
+; tmpH.
+RowLook:
+        jsr RowEntry
+        bcs @none
+        ldy #0
+        cmp cur
+        bne :+
+        cpx cur+1
+        bne :+
+        ldy #LOOK_CUR
+:       sty look
+        jsr IsSelected
+        beq :+
+        lda #LOOK_SEL
+:       ora look
+        rts
+@none:  lda #0
+        rts
+
+; RowTexts: the fetched entry's name at row ry ("/" after a folder
+; without icons, and "../" with them too), in the detailed view its size
+; and date. (listshow.s: a row's letters that hang into the next one.)
+RowTexts:
+        lda tIcons
+        bne @mark
+        jsr IsDotDot            ; ("..", two dots: "../" with the icon too)
+        bne @name
+@mark:  jsr Mark
+@name:  lda nameX
+        sta textX
+        jsr RowBase
+        lda #<entryName
+        ldx #>entryName
+        jsr Text
+        lda viewMode            ; the detailed view: size and date
+        cmp #VIEW_DETAILED
+        bne :+
+        jmp Columns
+:       rts
+
 ; DrawRow: row `row`, its entry fetched: the selection's colour bar,
 ; the icon (or "/" after a folder without icons), the name, the
-; selection inverted or framed, the cursor.
+; selection inverted or framed, the cursor. Its look into rowLook.
 DrawRow:
         lda row
         jsr RowY
         sta ry
-        lda row
-        jsr RowEntry
-        jsr IsSelected
+        jsr RowLook
+        ldx row
+        sta rowLook,x
+        and #LOOK_SEL
         sta selNow
         beq @icon
         lda tSel
@@ -526,28 +587,13 @@ DrawRow:
         sta pcol
         jsr Paint
 @icon:  lda tIcons
-        bne @mark
+        bne :+
         jsr IconFor
         ldx iconCard
         ldy ry
         jsr IconUp
-        jsr IsDotDot            ; ("..", two dots: "../" with the icon too)
-        bne @name
-@mark:  jsr Mark
-@name:  lda nameX
-        sta textX
-        lda ry
-        clc
-        adc #BASELINE
-        tay
-        lda #<entryName
-        ldx #>entryName
-        jsr Text
-        lda viewMode            ; the detailed view: size and date
-        cmp #VIEW_DETAILED
-        bne :+
-        jsr Columns
-:       jsr ImgIcon             ; (a disk image: the mount icon)
+:       jsr RowTexts
+        jsr ImgIcon             ; (a disk image: the mount icon)
         lda selNow
         beq @cursor
         jsr RowBox
@@ -560,13 +606,11 @@ DrawRow:
         jmp @cursor
 @inv:   jsr InvertRectangle
 @cursor:
-        lda row
-        jsr RowEntry
-        cmp cur
-        bne @none
-        cpx cur+1
-        beq :+
-@none:  rts
+        ldx row
+        lda rowLook,x
+        and #LOOK_CUR
+        bne :+
+        rts
 :       lda tCur
         beq @dotted
         cmp #ST_MARK
@@ -1156,107 +1200,98 @@ TitleName:
         sta r0H
         rts
 
-; Strip: the scroll strip (x stripL to paneR, stY0-stY1): arrows in
-; boxes and a grey thumb, or a thin line with a black one. Any x: the
-; strip's place is a variable (stripL, theme.s: a pane's or the list's).
-Strip:  lda #0
-        jsr SetPattern
-        jsr StripRect
-        jsr Rectangle
-        lda stripL+1            ; its card: stripL / 8 (stripL < 512)
-        lsr a
-        lda stripL
-        ror a
-        lsr a
-        lsr a
-        sta card
-        lda tScroll
-        bne @thin
-        lda #IC_UP
-        ldx card
-        ldy stY0
-        iny
-        jsr IconUp
-        lda stY1
-        sec
-        sbc #8
-        tay
-        lda #IC_DOWN
-        ldx card
-        jsr IconUp
-        jsr StripRect           ; the frame, the arrows' boxes
-        lda #$FF
-        jsr FrameRectangle
-        jsr StripRect
-        lda stY0
-        clc
-        adc #8
-        sta r2H
-        lda #$FF
-        jsr FrameRectangle
-        jsr StripRect
-        lda stY1
-        sec
-        sbc #8
-        sta r2L
-        lda #$FF
-        jsr FrameRectangle
-        lda #2                  ; the thumb: grey, x + 1 to x + 6
-        ldx #1
-        ldy #6
-        bne @thumb
-@thin:  lda stY0                ; a line in the middle (x + 4)
-        sta r3L
-        lda stY1
-        sta r3H
-        lda #4
-        jsr StripX
-        lda r3L                 ; (StripX: r3; VerticalLine wants r4 for x)
-        pha
-        lda r3H
-        pha
-        lda stY0
-        sta r3L
-        lda stY1
-        sta r3H
-        pla
-        sta r4H
-        pla
-        sta r4L
-        lda #$FF
-        jsr VerticalLine
-        lda #1                  ; the thumb: black, x + 3 to x + 5
-        ldx #3
-        ldy #5
-@thumb: sta tmp                 ; (its pattern), the offsets of its sides
-        stx thumbX0
-        sty thumbX1
-        lda count
+; Strip: the scroll strip (x stripL to paneR, one card, stY0-stY1):
+; arrows in boxes and a grey thumb, or a thin line with a black one,
+; written a byte a line (as rectangles, frames and icons it took 7 of a
+; list's 68 frames at 1 MHz, #12). Its right edge is the screen's or
+; the panes' line (Frame): kept. Destroys A, X, Y, r2, r5, r6.
+Strip:  lda count
         ora count+1
-        beq @end                ; (nothing listed: no thumb)
-        jsr ThumbRows           ; (r2: its rows)
-        lda thumbX1             ; r4 = stripL + x1
-        jsr StripX
-        lda r3L
-        sta r4L
-        lda r3H
-        sta r4H
-        lda thumbX0             ; r3 = stripL + x0
-        jsr StripX
-        lda tmp
+        beq :+                  ; (nothing listed: no thumb)
+        jsr ThumbRows
+        bne :++                 ; (always: a pixel row below the top)
+:       sta r2H                 ; (0: no line is a thumb's)
+        lda #$FF
+        sta r2L
+:       lda #2                  ; (the thumb's grey)
         jsr SetPattern
-        jsr Rectangle
-        lda #0
-        jmp SetPattern
-@end:   rts
-
-; StripX: r3 = stripL + A.
-StripX: clc
+        ldx stY0
+@addr:  jsr GetScanLine         ; r5, r6 = line X's byte, at the start and
+        lda r5L                 ; in each card row
+        clc
         adc stripL
-        sta r3L
-        lda stripL+1
-        adc #0
-        sta r3H
+        sta r5L
+        sta r6L                 ; (the screens lie $4000 apart)
+        lda r5H
+        adc stripL+1
+        sta r5H
+        sec
+        sbc #>(SCREEN_BASE - BACK_SCR_BASE)
+        sta r6H
+@line:  jsr StripByte
+        ldy #0
+        sta (r5),y
+        sta (r6),y
+        cpx stY1
+        bcs @end
+        inc r5L                 ; (within a card: no carry)
+        inc r6L
+        inx
+        txa
+        and #7
+        bne @line
+        beq @addr
+@end:   lda #0
+        jmp SetPattern
+
+; StripByte: A = the strip's 8 pixels in line X (r2: the thumb's lines,
+; the pattern its grey). Keeps X; destroys Y.
+StripByte:
+        cpx r2L
+        bcc @no
+        cpx r2H
+        beq @thumb
+        bcs @no
+@thumb: lda tScroll             ; x + 1 to x + 6 grey, or x + 3 to x + 5
+        bne @black
+        txa
+        and #7
+        tay
+        lda (curPattern),y
+        and #$7E
+@box:   ora #$81
+        rts
+@black: lda #$1D
+        rts
+@no:    lda tScroll             ; no thumb: the thin line (x + 4),
+        beq @arrow
+        lda #$09
+        rts
+@arrow: txa                     ; or the arrows, in boxes of 9 lines at
+        sec                     ; the top and the end
+        sbc stY0
+        beq @full
+        cmp #8
+        beq @full
+        bcs @low
+        tay
+        lda Icons + IC_UP * 9,y
+        bcc @box                ; (always)
+@low:   stx r2L + 2             ; (r3L)
+        lda stY1
+        sbc r2L + 2             ; (C set)
+        beq @full
+        cmp #8
+        beq @full
+        bcs @side
+        eor #$FF                ; 9 - A
+        adc #10                 ; (C clear)
+        tay
+        lda Icons + IC_DOWN * 9,y
+        jmp @box
+@side:  lda #0
+        beq @box                ; (always)
+@full:  lda #$FF
         rts
 
 ; ListRCard: A = the list's right edge's card (listR / 8; listR < 512).
@@ -1267,22 +1302,6 @@ ListRCard:
         ror a
         lsr a
         lsr a
-        rts
-
-; StripRect: r2-r4 = the strip.
-StripRect:
-        lda stY0
-        sta r2L
-        lda stY1
-        sta r2H
-        lda stripL
-        sta r3L
-        lda stripL+1
-        sta r3H
-        lda paneR
-        sta r4L
-        lda paneR+1
-        sta r4H
         rts
 
 ; ThumbRows: r2L/r2H = the thumb's first and last pixel row: the
@@ -1403,6 +1422,8 @@ Status: lda tStatus
 @sel:   jsr SelCount
         sta num2
         stx num2+1
+        sta selShown            ; (listshow.s: drawn anew when it changes)
+        stx selShown+1
         ora num2+1
         beq @text
         iny                     ; (with ", 2 selected")
@@ -1597,8 +1618,12 @@ ProgressBlock:
         rts
 
 ; StatusShow: stBuf on the status line (with two panes the active
-; pane's half), in its colours, inverted as the status line is.
+; pane's half), in its colours, inverted as the status line is. The
+; list's next change draws the status line itself again (selShown:
+; listshow.s Count, PaneFlip).
 StatusShow:
+        lda #STATUS_OTHER
+        sta selShown+1
         lda #0
         jsr SetPattern
         lda #STATUS_Y
@@ -2086,7 +2111,8 @@ RightPress:
         sta cur
         lda pick+1
         sta cur+1
-        jsr ListDraw
+        ldx #0
+        jsr ListShow
 @menu:  jsr Popup
         cmp #CTX_N
         bcs @end
@@ -2287,6 +2313,7 @@ PaneInit:
         sta top+1
         sta cur
         sta cur+1
+        sta listSeen
         sta freeOK              ; (its free space not known yet)
         jsr ClearSel
         lda #ENTRY_BANK2
@@ -2309,15 +2336,18 @@ count:          .word 0         ; entries in the table
 top:            .word 0         ; the first shown
 cur:            .word 0         ; the cursor
 entryBank:      .byte ENTRY_BANK ; the entry table's first bank (the pane's)
+listSeen:       .byte 0         ; 1: the list is on the screen as shownTop and
+                                ; rowLook say (ListDraw; 0 from ListRead on)
+shownTop:       .word 0         ; the first entry drawn
 PANE_VARS = * - count           ; count to entryBank: a pane's (SwapPane)
 pick:           .word 0
 last:           .word $FFFF         ; the entry clicked last
 handle:         .byte 0
 row:            .byte 0
 tmp:            .byte 0
-card:           .byte 0         ; Strip: its card
-thumbX0:        .byte 0         ; and its thumb's sides (from stripL)
-thumbX1:        .byte 0
+look:           .byte 0         ; RowLook
+keepList:       .byte 0         ; 1: ListAgain does not read (TwoPanes)
+selShown:       .word 0         ; the selected entries the status line shows
 tmpH:           .byte 0
 mode:           .byte 0
 mods:           .byte 0
@@ -2360,4 +2390,5 @@ path:           .res 256
 entryInfo:      .res INFO_LEN
 entryName:      .res NAME_LEN + 2
 sel:            .res SEL_LEN
+rowLook:        .res ROW_LOOKS  ; each shown row's look (RowLook), as drawn
 stBuf:          .res ST_BUF_LEN ; the status line's text
