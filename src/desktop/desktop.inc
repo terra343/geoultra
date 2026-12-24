@@ -4,19 +4,11 @@
 ; GEOS jump table (and GeoUltra's extension table)
 guExtTable      = $C0E4         ; GeoUltra: the extension table
 guMouse2        = $C0E6         ; GeoUltra: the right mouse button (info.s)
-c128Flag        = $C013         ; GEOS: bit 7 set on a C128
-graphMode       = $3F           ; (C128 only: bit 7, 80 columns)
 guTaskBack      = $C0FF         ; GeoUltra: $80, back from another task (info.s)
 guDrvFlags      = $C0E7         ; GeoUltra: drives A-D's flags (info.s)
 F_WBFAIL        = $20           ; their "write-back did not finish" (drvflags.inc)
-Rectangle       = $C124
-FrameRectangle  = $C127
-InvertRectangle = $C12A
-RecoverRectangle = $C12D
 SetPattern      = $C139
 GetScanLine     = $C13C
-BitmapUp        = $C142
-PutString       = $C148
 UseSystemFont   = $C14B
 DoMenu          = $C151
 MoveData        = $C17E
@@ -33,9 +25,33 @@ RstrFrmDialogue = $C2BF
 StashRAM        = $C2C8
 FetchRAM        = $C2CB
 PutChar         = $C145
-IsMseInRegion   = $C2B3
 GetNextChar     = $C2A7
 SwapRAM         = $C2CE
+
+; 80 columns (COLS80 = 1: build/desktop80, the C128's; wide.s): the entries
+; that take an x are wide.s's, which double it, and the pointer's x is in
+; the layout's units.
+.ifndef COLS80
+COLS80          = 0
+.endif
+.if COLS80
+  .ifndef WIDE_SELF
+        .global Rectangle, FrameRectangle, InvertRectangle, RecoverRectangle
+        .global HorizontalLine, VerticalLine, BitmapUp, PutString, IsMseInRegion
+        .global mouseUnits
+  .endif
+.define mouseXPos mouseUnits
+.else
+Rectangle       = $C124
+FrameRectangle  = $C127
+InvertRectangle = $C12A
+RecoverRectangle = $C12D
+BitmapUp        = $C142
+PutString       = $C148
+IsMseInRegion   = $C2B3
+HorizontalLine  = $C118
+VerticalLine    = $C121
+.endif
 
 ; The file engine (docs/design/FILE_ENGINE.md): functions, flags, info block, kinds
 NAME_SLASH      = $1F           ; in a path: a "/" of a name (engine.inc; #26)
@@ -141,9 +157,7 @@ IC_DOWN         = 13
 
 ; More file engine functions
 FE_DF           = 16
-HorizontalLine  = $C118
 DrawPoint       = $C133
-VerticalLine    = $C121
 
 ; Theme styles (theme.s; the mock-up's buttons in order, 0 the first)
 THEMES_N        = 7             ; built-in themes
@@ -242,14 +256,31 @@ TB_BUTTONS      = 17            ; (toolbar.s, tooldraw.s)
 VIEW_LIST       = 0
 VIEW_ICONS      = 1
 VIEW_DETAILED   = 2
+THEME_VIEW      = VIEW_LIST + COLS80 * (VIEW_DETAILED - VIEW_LIST)
+                                ; a theme without columns= (80 columns: the
+                                ; wide list, the user, 2026-12-24)
 SORT_REV        = $80           ; sortMode: the order reversed (sort=-date;
 SORT_KEYS       = $7F           ; the user, 2026-11-13), the rest the key
 SORT_DATE       = 1             ; (0 name, 3 type)
 SORT_SIZE       = 2
+SORT_TYPE       = 3
 SORT_OFF        = 4             ; the disk's own order (sort=off, #54)
+.if COLS80                      ; the wide list (units of two pixels): name,
+COL_NAME_END    = 162           ; type, size, date, time (wide.s)
+COL_TYPE        = 165
+COL_TYPE_END    = 217
+COL_SIZE        = 240
+COL_DATE        = 246
+COL_TIME        = 282
+.else
+COL_NAME_END    = 202           ; names are clipped here
 COL_SIZE        = 246           ; the detailed view (list.s): sizes end
 COL_DATE        = 254           ; here, dates start here (their headings
                                 ; on the path line: a click sorts, listin.s)
+.endif
+KINDS_N         = 7             ; FE_STAT's kinds: 0 root, 1 drive, 2 folder, 3 GEOS file,
+                                ; ... (infobox.s: their texts from T_KIND_ROOT)
+GTYPES_N        = 16            ; the GEOS file types (HG2G: 0 non-GEOS ... 15 INPUT_128)
 ARROW_ROOM      = 10            ; one list: the sort arrow's room at the
                                 ; path line's right end (list.s, listin.s)
 CLOCK_ON        = 0             ; clockMode (12 or 24 hours: guHours)

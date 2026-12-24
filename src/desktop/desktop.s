@@ -24,6 +24,9 @@
         .import SideLoad, SideLists, SidePress, FavAdd, ThemeSave, ClockSave
         .import ViewSave, ToolbarSave, ToolDraw, ToolPress, tbMode, topY, Derive
         .import HistAdd, BigInit, Frame, Info, SelAll, HistBack, HistForward
+.if COLS80
+        .import MouseUnits
+.endif
         .import Refresh, TaskPress, TaskOpen, OpenTask, ClipShow, ClipSave, ClipClear, fontDue, StartNote
         .import SpoolPress, QueueWin
         .import ListAgain, PaneInit, DrawPanes, PaneSwitch, TwoPanes, PaneAt, panes, active
@@ -105,7 +108,11 @@ Start:  jsr OvlInit             ; (ovl.s: the overlays into the REU, while
 
 ; Press (otherPressVec): a press (not a release) in the list, else on a
 ; sidebar line (its drive's root; on a drive's eject icon its unmount).
-Press:  lda mouseData
+Press:
+.if COLS80
+        jsr MouseUnits
+.endif
+        lda mouseData
         bmi @out
         jsr SpoolPress          ; (C clear: on the print queue's indicator)
         bcs :+
@@ -182,7 +189,11 @@ SideAt: lda panes               ; (two panes: no sidebar)
 
 ; Key (keyVector): the actions' keys (C= + c, x, v, r, n, o, f; DEL),
 ; else the list's.
-Key:    lda keyData
+Key:
+.if COLS80
+        jsr MouseUnits
+.endif
+        lda keyData
         ldx #KeyActs_n - 1
 @k:     cmp KeyActs,x
         beq @act
@@ -1038,6 +1049,9 @@ ItemWidth:
         jsr Text                ; (r0: textBuf)
 @string:
         jsr TextWidth
+.if COLS80                      ; (menus are not doubled: pixels again)
+        asl r2L
+.endif
         ldy #$FF
 @key:   iny
         lda (r0),y

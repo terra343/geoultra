@@ -623,6 +623,12 @@ OvEnterDeskTop:
         ldx #OWN_LEN            ; when it cannot start: then GEOS 2.0's
 @name:  lda ownName,x           ; deskTop of the boot disk as a last
                                 ; resort (no option any more). The name goes
+.if MACHINE = 128
+        bit graphMode           ; (80 columns: the desktop made for them,
+        bpl :+                  ; src/desktop/wide.s)
+        lda ownName80,x
+:
+.endif
         sta APP_RAM,x           ; to application memory first: this
         dex                     ; module's bytes are gone once the engine's
         bpl @name               ; modules use the slot (and the
@@ -719,6 +725,11 @@ deskName:
 ownName:
         .byte "GeoUltra Desktop", 0
 OWN_LEN         = * - ownName - 1
+.if MACHINE = 128
+ownName80:
+        .byte "GeoUltra Desk 80", 0
+        .assert * - ownName80 = OWN_LEN + 1, error, "both names as long"
+.endif
 deskDlg:
         .byte DEF_DB_POS | 1
         .byte DBTXTSTR, TXT_LN_X, TXT_LN_1_Y + 6

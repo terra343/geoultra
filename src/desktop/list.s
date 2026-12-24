@@ -20,6 +20,10 @@
         .import IconUp, IconFor, TextWidth, Paint, PaintList, px0, px1, py0, py1, pcol
         .import tTitle, tIcons, tSel, tCur, tScroll, tStatus, cSel, cAccentP
         .import listL, iconCard, nameX, pathY, listTop, rowH, rows, bottom
+.if COLS80
+        .import WideStrip, WideCols, WideHeads
+        .export StripByte, HeadBold
+.endif
         .import stY0, stY1, trackTop, trackBot, trackH, viewMode
         .export ListRead, ListDraw, path, count
         .export TaskPress, Status
@@ -67,7 +71,6 @@ ST_BUF_LEN      = 80            ; stBuf: a status line in any language, its
                                 ; zero (Phrase stops there)
 R_LEN           = 32            ; r0-r15
 RAM_ALL         = $30
-COL_NAME_END    = 202           ; names are clipped here
 ARROW_DROP      = 5             ; the sort arrow's top above the baseline
 
 ; The entry table
@@ -551,7 +554,12 @@ RowTexts:
         lda viewMode            ; the detailed view: size and date
         cmp #VIEW_DETAILED
         bne :+
+.if COLS80
+        jsr Columns
+        jmp WideCols            ; (type and time)
+.else
         jmp Columns
+.endif
 :       rts
 
 ; DrawRow: row `row`, its entry fetched: the selection's colour bar,
@@ -728,6 +736,9 @@ Header: lda viewMode
         sta textX
         ldy pathY
         jsr ColText
+.if COLS80
+        jsr WideHeads           ; ("Type" and "Time")
+.endif
         lda #0
         sta currentMode
         sta boldOn
@@ -1215,11 +1226,10 @@ Strip:  lda count
         sta r2L
 :       lda #2                  ; (the thumb's grey)
         jsr SetPattern
+.if COLS80
+        jmp WideStrip           ; (wide.s)
+.else
         ldx stY0
-        bit c128Flag            ; 80 columns: these bytes would land in the
-        bpl @addr               ; C128's kernal; no strip there until its own
-        bit graphMode           ; desktop draws one (docs/design/C128.md)
-        bmi @end
 @addr:  jsr GetScanLine         ; r5, r6 = line X's byte, at the start and
         lda r5L                 ; in each card row
         clc
@@ -1247,6 +1257,7 @@ Strip:  lda count
         beq @addr
 @end:   lda #0
         jmp SetPattern
+.endif
 
 ; StripByte: A = the strip's 8 pixels in line X (r2: the thumb's lines,
 ; the pattern its grey). Keeps X; destroys Y.

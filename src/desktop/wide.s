@@ -1,0 +1,335 @@
+; GeoUltra Desktop in 80 columns (C128; docs/design/C128.md, "The 80-column
+; desktop"): the layer between the desktop's layout and the kernal. The
+; layout keeps the C64's units, 0 to 319 across; one unit is two pixels of
+; the VDC's screen (GEOS 128's DOUBLE_W, ADD1_W), so the sidebar's 80 are
+; 160 pixels, and 128 with two panes. Text is not doubled: its width in
+; units is half its pixels, which gives the room for the wide list. Only
+; assembled into build/desktop80 (COLS80 = 1, desktop.inc: the names below
+; are then these routines instead of the jump table's entries).
+
+WIDE_SELF       = 1
+
+        .include "geos.inc"
+        .include "desktop.inc"
+        .include "texts.inc"
+
+.if COLS80
+
+        .export Rectangle, FrameRectangle, InvertRectangle, RecoverRectangle
+        .export HorizontalLine, VerticalLine, BitmapUp, PutString, IsMseInRegion
+        .export mouseUnits, MouseUnits, Blank, Paint, WideStrip, HalfWidth
+        .export WideCols, WideHeads
+        .import entryInfo, ry, listR, pathY, HeadBold, TextNo, TimeText, DateEnd
+        .import textBuf, dateBuf
+        .import px0, px1, py0, py1, pcol, stripL, stY0, stY1, StripByte
+
+DOUBLE_W        = $80           ; in a word's high byte: x doubled
+ADD1_W          = $20           ; and one more (a right edge)
+DOUBLE_B        = $80           ; the same in a byte (cards)
+
+        .segment "CODE"
+
+; Spans: r3 doubled, r4 doubled and one more: the unit's second pixel; the
+; units kept for Units. Keeps A, X, Y (the line routines' pattern in A).
+Spans:  pha
+        lda r3L
+        sta units
+        lda r3H
+        sta units+1
+        ora #DOUBLE_W
+        sta r3H
+        lda r4L
+        sta units+2
+        lda r4H
+        sta units+3
+        ora #DOUBLE_W | ADD1_W
+        sta r4H
+        pla
+        rts
+
+; Units: r3 and r4 in units again (callers go on with them). Keeps A, X,
+; Y and the flags.
+Units:  php
+        pha
+        lda units
+        sta r3L
+        lda units+1
+        sta r3H
+        lda units+2
+        sta r4L
+        lda units+3
+        sta r4H
+        pla
+        plp
+        rts
+
+Rectangle:
+        jsr Spans
+        jsr $C124
+        jmp Units
+FrameRectangle:
+        jsr Spans
+        jsr $C127
+        jmp Units
+InvertRectangle:
+        jsr Spans
+        jsr $C12A
+        jmp Units
+RecoverRectangle:
+        jsr Spans
+        jsr $C12D
+        jmp Units
+HorizontalLine:
+        jsr Spans
+        jsr $C118
+        jmp Units
+VerticalLine:
+        jsr Spans
+        jsr $C121
+        jmp Units
+IsMseInRegion:
+        jsr Spans
+        jsr $C2B3
+        jmp Units
+
+; BitmapUp: at the unit's card, each pixel doubled (until the icons drawn
+; for 80 columns are there).
+BitmapUp:
+        lda r1L
+        ora #DOUBLE_B
+        sta r1L
+        lda r2L
+        ora #DOUBLE_B
+        sta r2L
+        jmp $C142
+
+; PutString: r11 and rightMargin in units; the margin afterwards the whole
+; width in units again, as the callers leave it.
+PutString:
+        lda r11H
+        ora #DOUBLE_W
+        sta r11H
+        lda rightMargin         ; * 2 + 1
+        sec
+        rol a
+        sta rightMargin
+        rol rightMargin+1
+        jsr $C148
+        lda #<SCREEN_RIGHT
+        sta rightMargin
+        lda #>SCREEN_RIGHT
+        sta rightMargin+1
+        lsr r11H                ; (where the text ended)
+        ror r11L
+        rts
+
+; HalfWidth: r2 = a text's pixels: its units, rounded up. (theme.s
+; TextWidth.) Destroys A.
+HalfWidth:
+        lsr r2H
+        ror r2L
+        bcc :+
+        inc r2L
+        bne :+
+        inc r2H
+:       rts
+
+; MouseUnits: mouseUnits = the pointer's x in units; called where the
+; kernal comes in: a press, a key, MainLoop (appMain). Destroys A.
+MouseUnits:
+        lda $3B                 ; mouseXPos
+        lsr a
+        sta mouseUnits+1
+        lda $3A
+        ror a
+        sta mouseUnits
+        rts
+
+; Paint: the cells' colours (not yet: the VDC's attributes).
+Paint:  rts
+
+; Blank: cells px0-px1 by py0-py1 cleared. Destroys what Rectangle does.
+Blank:  lda #0
+        jsr SetPattern
+        lda py0
+        asl a
+        asl a
+        asl a
+        sta r2L
+        lda py1
+        asl a
+        asl a
+        asl a
+        ora #7
+        sta r2H
+        lda #0
+        sta r3H
+        sta r4H
+        lda px0
+        asl a
+        asl a
+        asl a
+        rol r3H
+        sta r3L
+        lda px1
+        asl a
+        asl a
+        asl a
+        rol r4H
+        ora #7
+        sta r4L
+        jmp Rectangle
+
+; WideStrip (list.s Strip: r2 the thumb's lines, its pattern set): the
+; strip's lines, 8 pixels wide, in the right half of its card.
+WideStrip:
+        ldx stY0
+@line:  stx r11L
+        jsr StripByte
+        pha
+        txa
+        pha
+        lda stripL
+        clc
+        adc #4
+        sta r3L
+        lda stripL+1
+        adc #0
+        sta r3H
+        lda stripL
+        clc
+        adc #7
+        sta r4L
+        lda stripL+1
+        adc #0
+        sta r4H
+        pla
+        tax
+        pla
+        jsr HorizontalLine      ; (keeps r2; destroys X)
+        ldx r11L
+        cpx stY1
+        inx
+        bcc @line
+        lda #0
+        jmp SetPattern
+
+; WideCols (list.s RowTexts, after Columns): an entry's type at COL_TYPE,
+; a GEOS file's time at COL_TIME, on row ry. Destroys A, X, Y, r0-r2, r11,
+; textBuf, dateBuf.
+WideCols:
+        lda entryInfo + FI_KIND
+        cmp #K_GEOS
+        bne @kind
+        lda entryInfo + FI_GTYPE
+        beq @geos
+        cmp #GTYPES_N
+        bcs @geos
+        adc #KINDS_N - 1        ; (C clear; as infobox.s KindLine)
+        bne @text
+@geos:  lda #K_GEOS
+@kind:  cmp #KINDS_N
+        bcc @text
+        lda #KINDS_N - 1
+@text:  clc
+        adc #<T_KIND_ROOT
+        tay
+        lda #0
+        adc #>T_KIND_ROOT
+        tax
+        tya
+        jsr TextNo
+        ldx #0                  ; ("Kind: folder", the info box's: what is
+@colon: lda textBuf,x           ; after its colon and space; without one
+        beq @whole              ; the whole text)
+        inx
+        cmp #':'
+        bne @colon
+        inx
+        bne :+                  ; (always)
+@whole: ldx #0
+:       lda ry
+        clc
+        adc #BASELINE
+        sta r1H
+        txa
+        clc
+        adc #<textBuf
+        sta r0L
+        lda #>textBuf
+        adc #0
+        jsr TypeAt1
+        lda entryInfo + FI_KIND
+        cmp #K_GEOS
+        bne @end
+        lda entryInfo + FI_DATE + 1
+        beq @end                ; (no date: no time)
+        cmp #13
+        bcs @end
+        ldy #0
+        lda entryInfo + FI_DATE + 3
+        ldx entryInfo + FI_DATE + 4
+        jsr TimeText
+        jsr DateEnd
+        lda ry
+        clc
+        adc #BASELINE
+        sta r1H
+        lda #<dateBuf
+        ldx #>dateBuf
+        bne TimeAt              ; (always)
+@end:   rts
+
+; WideHeads (list.s Header): "Type" and "Time" on the path line; Type is
+; bold when the list is sorted by it.
+WideHeads:
+        lda #SORT_TYPE
+        jsr HeadBold
+        lda #<T_THM_TYPE
+        ldx #>T_THM_TYPE
+        jsr TextNo
+        lda pathY
+        sta r1H
+        jsr TypeAt
+        lda #SORT_DATE
+        jsr HeadBold
+        lda #<T_LANG_TIME
+        ldx #>T_LANG_TIME
+        jsr TextNo
+        lda pathY
+        sta r1H
+        lda #<textBuf
+        ldx #>textBuf
+; TimeAt: the text at A/X at COL_TIME, baseline r1H, clipped at the
+; list's right edge. TypeAt: textBuf at COL_TYPE.
+TimeAt: sta r0L
+        stx r0H
+        lda #<COL_TIME
+        sta r11L
+        lda #>COL_TIME
+        sta r11H
+        lda listR
+        sta rightMargin
+        lda listR+1
+        sta rightMargin+1
+        jmp PutString
+TypeAt: lda #<textBuf
+        sta r0L
+        lda #>textBuf
+TypeAt1:                        ; (r0L set, A = r0H)
+        sta r0H
+        lda #COL_TYPE
+        sta r11L
+        lda #0
+        sta r11H
+        sta rightMargin+1
+        lda #COL_TYPE_END
+        sta rightMargin
+        jmp PutString
+
+        .segment "BSS"
+
+mouseUnits:     .res 2
+units:          .res 4          ; Spans: r3 and r4
+
+.endif

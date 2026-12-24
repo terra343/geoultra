@@ -212,6 +212,15 @@ build/desktop/desktop.cvt: $(DESKSRCS) src/desktop/desktop.inc build/gen/texts.i
 	$(PYTHON) $(GEOSAPP) src/desktop/desktop.toml build/desktop/desktop.bin build/desktop/desktop-seq.cvt
 	$(PYTHON) tools/dev/vlircvt.py build/desktop/desktop-seq.cvt $@ build/desktop/desktop.bin.1 build/desktop/desktop.bin.2 build/desktop/desktop.bin.3 build/desktop/desktop.bin.4 build/desktop/desktop.bin.5 build/desktop/desktop.bin.6 build/desktop/desktop.bin.7 build/desktop/desktop.bin.8 build/desktop/desktop.bin.9 build/desktop/desktop.bin.10
 
+# The same for 80 columns (the C128's; src/desktop/wide.s, docs/design/C128.md).
+build/desktop80/desktop.cvt: $(DESKSRCS) src/desktop/desktop.inc build/gen/texts.inc $(DRVICONS) $(APPICONS) build/gen/bigicons.inc src/desktop/desktop.cfg src/desktop/desktop.toml $(wildcard src/inc/*.inc)
+	@mkdir -p build/desktop80
+	sed -e 's/"GeoUltra Desktop"/"GeoUltra Desk 80"/; s|\.\./\.\./build|..|' src/desktop/desktop.toml > build/desktop80/desktop.toml
+	for f in $(DESKSRCS); do $(CA65) -g -I src/inc -I build/gen $(VERDEFS) -D COLS80=1 -o build/desktop80/$$(basename $$f .s).o $$f || exit 1; done
+	$(LD65) -C src/desktop/desktop.cfg -m build/desktop80/desktop.map -Ln build/desktop80/desktop.lbl -o build/desktop80/desktop.bin build/desktop80/desktop.o $(patsubst src/desktop/%.s,build/desktop80/%.o,$(filter-out src/desktop/desktop.s,$(DESKSRCS)))
+	$(PYTHON) $(GEOSAPP) build/desktop80/desktop.toml build/desktop80/desktop.bin build/desktop80/desktop-seq.cvt
+	$(PYTHON) tools/dev/vlircvt.py build/desktop80/desktop-seq.cvt $@ build/desktop80/desktop.bin.1 build/desktop80/desktop.bin.2 build/desktop80/desktop.bin.3 build/desktop80/desktop.bin.4 build/desktop80/desktop.bin.5 build/desktop80/desktop.bin.6 build/desktop80/desktop.bin.7 build/desktop80/desktop.bin.8 build/desktop80/desktop.bin.9 build/desktop80/desktop.bin.10
+
 # GeoUltra Settings (docs/design/SETTINGS.md): src/settings, on drive E; the
 # frame of its OK, Cancel and Save buttons drawn like the system icons (their
 # words are texts, lang/texts.txt).
@@ -254,6 +263,12 @@ SYSDRV_TRACKS := $(shell sed -n 's/^SYSDRV_TRACKS *= *\([0-9]*\).*/\1/p' src/inc
 build/sysdrive.dnp: $(SYSFILES) src/sysdrive.toml src/inc/sysdrive.inc tools/mkappsdnp.py tools/dev/sysreloc.py
 	$(PYTHON) tools/mkappsdnp.py src/sysdrive.toml
 	$(PYTHON) tools/dev/sysreloc.py build/sysdrive-plain.dnp $@ $(SYSDRV_TRACK) $(SYSDRV_TRACKS)
+
+# The C128's has the desktop for 80 columns too (load.s ownName80).
+build/sysdrive128.dnp: $(SYSFILES) build/desktop80/desktop.cvt src/sysdrive.toml src/inc/sysdrive.inc tools/mkappsdnp.py tools/dev/sysreloc.py
+	sed -e 's|sysdrive-plain|sysdrive128-plain|; s|^desktop = .*|&\ndesktop80 = "../build/desktop80"|; s|"desktop:desktop.cvt"|&, "desktop80:desktop.cvt"|' src/sysdrive.toml > build/sysdrive128.toml
+	$(PYTHON) tools/mkappsdnp.py build/sysdrive128.toml
+	$(PYTHON) tools/dev/sysreloc.py build/sysdrive128-plain.dnp $@ $(SYSDRV_TRACK) $(SYSDRV_TRACKS)
 
 # --- System -----------------------------------------------------------
 
@@ -514,11 +529,11 @@ $(K128BINS) &: $(K128OBJS) $(K128)/kernal128.cfg tools/dev/chkblock0.py
 	$(LD65) -C $(K128)/kernal128.cfg -m build/kernal128.map -Ln build/kernal128.lbl $(K128OBJS)
 build/overlays128s.bin: build/overlays128.bin
 	$(PYTHON) -c "import sys; d=open(sys.argv[1],'rb').read(); n=len(d)//0x1F0; assert len(d)==n*0x1F0; open(sys.argv[2],'wb').write(b''.join(d[i*0x1F0:(i+1)*0x1F0]+bytes(0x10) for i in range(n)))" $< $@
-$(K128)/image128.bin $(K128)/image128.inc &: $(K128BINS) build/overlays128s.bin build/sysdrive.dnp $(GEN)/texts_en.bin $(GEN)/texts_de.bin $(K128)/fonts128.bin tools/dev/mkimage.py
+$(K128)/image128.bin $(K128)/image128.inc &: $(K128BINS) build/overlays128s.bin build/sysdrive128.dnp $(GEN)/texts_en.bin $(GEN)/texts_de.bin $(K128)/fonts128.bin tools/dev/mkimage.py
 	$(PYTHON) tools/dev/mkimage.py $(K128)/image128.bin $(K128)/image128.inc build/overlays128s.bin@REU \
 		build/kbf128.bin@BF40 build/kernal128lo.bin@C000 build/kernal128hi.bin@E000 \
 		build/reudrv128.bin@9000 build/init128.bin@4E80 build/kernal128ff.bin@FF05 build/kernal128b0l.bin@C100 build/kernal128b0.bin@E000 \
-		build/sysdrive.dnp@BANK4 $(GEN)/texts_en.bin@BANK9 $(GEN)/texts_de.bin@BANKA $(K128)/fonts128.bin@BANKB
+		build/sysdrive128.dnp@BANK4 $(GEN)/texts_en.bin@BANK9 $(GEN)/texts_de.bin@BANKA $(K128)/fonts128.bin@BANKB
 $(K128)/load128.o: src/boot/load128.s $(K128)/image128.inc $(INCS)
 	$(CA65) -g -I src/inc -I $(K128) $(FOR128) -o $@ $<
 build/load128.bin: build/boot128.o $(K128)/load128.o src/boot/boot128.cfg

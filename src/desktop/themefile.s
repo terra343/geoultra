@@ -334,7 +334,7 @@ ThemeUse:
 :       lda cProgs              ; its programs' colours (programs=): GEOS's
         sta screencolors        ; screen colours now, and the kernal's for
         sta PROG_COLOURS        ; FirstInit (info.s)
-        lda #VIEW_LIST
+        lda #THEME_VIEW
         ldx tCols
         beq :+
         lda #VIEW_DETAILED
@@ -1074,7 +1074,7 @@ ThemeSet:
         bpl @t
         inx                     ; (X 0: icons-bytype on)
         stx tByType
-        lda #VIEW_LIST          ; the theme's view (its columns style)
+        lda #THEME_VIEW         ; the theme's view (its columns style)
         ldx tCols
         beq :+
         lda #VIEW_DETAILED

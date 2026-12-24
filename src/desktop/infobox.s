@@ -760,9 +760,7 @@ DiskPath:
         sta DISK_PATH + 2
         rts
 
-KINDS_N         = 7             ; FE_STAT's kinds: 0 root, 1 drive, 2 folder, 3 GEOS file,
                                 ; 4 CBM file, 5 Ultimate file, 6 Ultimate folder
-GTYPES_N        = 16            ; the GEOS file types (HG2G: 0 non-GEOS ... 15 INPUT_128)
         .assert T_KIND_INPUT128 = T_KIND_ROOT + KINDS_N + GTYPES_N - 2, error, "infobox.s: the kinds in lang/texts.txt"
         .assert T_KIND_GEOS = T_KIND_ROOT + K_GEOS, error, "infobox.s: a GEOS file's kind"
 

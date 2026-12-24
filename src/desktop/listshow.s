@@ -43,7 +43,11 @@ Ov_ListShow:
 :       clc
         rts
 
-Show:   jsr Seen
+Show:
+.if COLS80
+        jmp ListDraw            ; (Move and Changed write into the 40-column
+.endif                          ; bitmap; 80 columns: the whole list, so far)
+        jsr Seen
         bcs AllList
         lda top                 ; d = the rows to go on (or back)
         sec

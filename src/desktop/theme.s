@@ -22,7 +22,12 @@
         .export cSideIconP, cAccentP, cSideAccentP
         .export sideW, listL, ejectCard, pathY, listTop, rowH, rows, bottom
         .export trackTop, trackBot, trackH, iconCard, nameX, sideTx, stY0, stY1
-        .export Blank, Paint, px0, px1, py0, py1, pcol, PaintAll, PaintSide, PaintList
+.if COLS80
+        .import Blank, Paint, HalfWidth, MouseUnits
+.else
+        .export Blank, Paint
+.endif
+        .export px0, px1, py0, py1, pcol, PaintAll, PaintSide, PaintList
         .export Neutral, ThemeBorder, Dialog, MenuNeutral, Recover, ClockTick, MenuCells, ShadowCells
         .export TextWidth, boldOn, clockMode, viewMode, Ov_Derive
         .export lettersDue, rootsSeen, sortDue, cIconT, cDesk, tByType, cIconP
@@ -243,6 +248,7 @@ ThemeName:
 
 ; --- Colours -------------------------------------------------------------
 
+.if COLS80 = 0                   ; (80 columns: wide.s)
 ; Paint: cells px0-px1 (columns) by py0-py1 (rows) get colour pcol, in
 ; the colour matrix and its shadow. Destroys A, X, Y.
 Paint:  ldx py0
@@ -292,6 +298,8 @@ RowAt:  lda #0
         adc #>COLOR_MATRIX
         sta cp+1
         rts
+
+.endif
 
 ; PaintAll: the whole screen in the desk's colours, the menu bar's rows
 ; in the menu's, the sidebar and the list area as theirs.
@@ -409,6 +417,7 @@ ListCells:
         sta py1
         rts
 
+.if COLS80 = 0                   ; (80 columns: wide.s)
 ; Blank: the bitmap under cells px0-px1 by py0-py1 cleared in both
 ; screens (dispBufferOn as the desktop has it): the first row by the
 ; CPU, the others by REU DMA from it, by way of the application's
@@ -487,6 +496,8 @@ Blank:  ldx py0
         bcs @row
         rts
 
+.endif
+
 ; Cells: A = pixel A's cell (A / 8).
 Cells:  lsr a
         lsr a
@@ -531,6 +542,7 @@ ThemeBorder:
 ; the desktop's dialogs (the user, 2026-11-11: themed, with any palette;
 ; desk accessories and programs keep GEOS's, Neutral).
 MenuCells:
+.if COLS80 = 0                   ; (80 columns: no colours yet)
         ldx py0
 @row:   jsr RowAt
         ldy px0
@@ -543,10 +555,12 @@ MenuCells:
         cpx py1
         beq @row
         bcc @row
+.endif
         rts
 
 ; ShadowCells: cells px0-px1 by py0-py1 back from the shadow.
 ShadowCells:
+.if COLS80 = 0                   ; (80 columns: no colours yet)
         ldx py0
 @row:   jsr RowAt
         ldy px0
@@ -559,6 +573,7 @@ ShadowCells:
         cpx py1
         beq @row
         bcc @row
+.endif
         rts
 
 ; Dialog: DoDlgBox (r0 = the dialog) with the menu bar's colours under
@@ -654,6 +669,9 @@ Recover:
 ; again); a list waiting to be sorted sorted (list.s, SortNow); the
 ; clock drawn again when the minute changed.
 ClockTick:
+.if COLS80
+        jsr MouseUnits
+.endif
         bit fontDue             ; (the first pass after the start:
         bpl :+                  ; fontact.s's import, its question over
         lsr fontDue             ; the drawn desktop)
@@ -720,7 +738,12 @@ TextWidth:
 :       ldy tmp
 @next:  iny
         bne @ch
-@end:   rts
+@end:
+.if COLS80
+        jmp HalfWidth           ; (in the layout's units)
+.else
+        rts
+.endif
 
 BarH:           .byte 16, 8, 0  ; the toolbar's height by tbMode
 
@@ -804,7 +827,7 @@ lastMin:        .byte $FF
 clockX:         .word 200       ; the clock text's left edge (tooldraw.s,
                                 ; ClockDraw; 200 before a first text)
 clockMode:      .byte 0         ; the clock: CLOCK_ON, CLOCK_OFF
-viewMode:       .byte 0         ; the list: 0 list, 1 icons, 2 detailed
+viewMode:       .byte COLS80 * VIEW_DETAILED ; the list: 0 list, 1 icons, 2 detailed
 tbMode:         .byte TB_TWO    ; the toolbar (TB_*; a view option)
 topY:           .byte 32        ; the content's top (under the toolbar)
 titleEnd:       .byte 40        ; the title bar's end (topY + 8)
@@ -828,7 +851,9 @@ pcol:           .byte 0
 
         .segment "BSS"
 
+.if COLS80 = 0
 shadow:         .res 1000       ; the desktop's colours (Paint)
+.endif
 
         .segment "BSS"
 

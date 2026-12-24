@@ -375,7 +375,16 @@ SortUnder:
         cmp #COL_DATE - 2
         bcs @date
         cmp #COL_SIZE - SIZE_HEAD
+.if COLS80
+        bcs @size
+        cmp #COL_TYPE - 2
         bcc @no
+        lda #SORT_TYPE
+        jmp SortCol
+@size:
+.else
+        bcc @no
+.endif
         lda #SORT_SIZE
         jmp SortCol
 @date:  lda #SORT_DATE
