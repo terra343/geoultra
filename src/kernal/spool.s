@@ -38,6 +38,9 @@
 ; the desktop the state, the jobs, pause, resume and cancel.
 
         .include "geos.inc"
+.if MACHINE = 128
+        .import CallOut
+.endif
         .include "engine.inc"
         .include "hw.inc"
 
@@ -170,7 +173,7 @@ PCT_ROWS        = 94            ; a page's rows for the progress (GEOS's
         .assert hdr + Q_LEN <= entry, error, "spool.s: hdr runs into entry"
 SPOOL_MAX       = 2 + REU_AREA_MAX * 16 ; all the area can give (reumap.inc)
 
-        .segment "KEXT"
+        .segment SEG_EXT
 
 ; SpoolInit (module 92, the cold start): A, X = spool='s first and
 ; fourth character (0: no spool=). Also an empty queue.
@@ -874,7 +877,7 @@ Run:    jsr SwapIn
         pla
         tax
         rts
-Call:   jmp (vec)
+Call:   CALLOUT vec
 SwapIn: jsr OvlCall             ; (module 111)
         .byte 111, 0
 SwapOut:

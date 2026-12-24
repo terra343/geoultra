@@ -26,6 +26,43 @@ MACHINE         = 64
 .define HOME_NAME       "GEOULTRA128"
 .endif
 
+; Segments whose place differs (src/kernal/kernal64.cfg, kernal128.cfg):
+; SEG_B0_IO, SEG_B0_HI: files' code that the C64 has under I/O or above
+; $E000 and the C128 in RAM block 0; SEG_FE, SEG_FF: kernal code that fills
+; the C128's room beside the MMU's registers.
+.if MACHINE = 64
+.define SEG_B0_IO       "IOCODE"
+.define SEG_B0_HI       "CODE"
+.define SEG_B0_POINTS   "KCODE"
+.define SEG_FE          "CODE"
+.define SEG_FF          "CODE"
+.define SEG_SMALL       "IOCODE"
+.define SEG_DLG         "IOCODE"
+.define SEG_EXT         "KEXT"
+.define SEG_BF          "BFCODE"
+.else
+.define SEG_B0_IO       "B0CODE"
+.define SEG_B0_HI       "B0CODE"
+.define SEG_B0_POINTS   "B0CODE"
+.define SEG_FE          "CODEFE"
+.define SEG_FF          "CODEFF"
+.define SEG_SMALL       "KCODE"
+.define SEG_DLG         "CODE"
+.define SEG_EXT         "CODE"
+.define SEG_BF          "CODE"
+.endif
+
+; CALLOUT vector: jmp (vector) to a routine of the program, or of the
+; kernal; on the C128 with I/O visible for the program's (gate128.s).
+.macro  CALLOUT vector
+    .if ::MACHINE = 64
+        jmp (vector)
+    .else
+        jsr CallOut
+        .addr vector
+    .endif
+.endmacro
+
 .macro  PORT128 what
     .if ::MACHINE = 128
         .warning .concat("port: ", what)

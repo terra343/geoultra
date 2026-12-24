@@ -6,11 +6,21 @@
 ; which builds each styled row and draws it through DrawRow.
 
         .include "geos.inc"
+.if MACHINE = 128
+        .import CallOut
+.endif
 
         .export LoadCharSet, UseSystemFont, GetCharWidth, GetRealSize
         .export PutChar, SmallPutChar, PutString, i_PutString, PutDecimal
         .export StringWidth, DeleteChar
-        .import SystemFont, GetScanLine, GraphicsString, OvlCall, Numbered
+.if MACHINE = 64
+        .import GetScanLine
+.else
+        .import rowLo, rowHi    ; (scanline.inc, at the end)
+        .export GetScanLine
+LAST_ROW        = 25
+.endif
+        .import SystemFont, GraphicsString, OvlCall, Numbered
         .include "texts.inc"            ; (TX_BASE)
 
         .segment "DATA"
@@ -173,7 +183,7 @@ StringFault:
         lda StringFaultVec
         ora StringFaultVec+1
         beq @none
-        jmp (StringFaultVec)
+        CALLOUT StringFaultVec
 @none:  rts
 
 ; r11 += lastWidth
@@ -964,7 +974,7 @@ i_PutString:
         pha
         rts
 
-        .segment "BFCODE"       ; $BF40-$BFFF (GEOS 2.0's kernal starts there too)
+        .segment SEG_BF         ; $BF40-$BFFF (GEOS 2.0's kernal starts there too)
 
 ; PutDecimal: A = format, r0 = number, r11 = x, r1H = y.
 PutDecimal:
@@ -1541,3 +1551,8 @@ GRow:   tax
 @end:   rts
 
         .endscope
+
+.if MACHINE = 128
+        .segment "CODE"
+        .include "scanline.inc"
+.endif

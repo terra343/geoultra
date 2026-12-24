@@ -5,16 +5,32 @@
 ; Destroys); checked against GEOS 2.0 with the conformance harness.
 
         .include "geos.inc"
+.if MACHINE = 128
+        .import CallOut, FarToB0
+.endif
 
+.if MACHINE = 64
         .export GetScanLine, SetPattern, HorizontalLine, VerticalLine
         .export Rectangle, FrameRectangle
         .export InvertLine, RecoverLine, InvertRectangle, RecoverRectangle
-        .export ImprintRectangle, i_Rectangle, i_FrameRectangle
-        .export i_RecoverRectangle, i_ImprintRectangle, BitmapUp, i_BitmapUp
+        .export ImprintRectangle, BitmapUp
         .export BitmapClip, BitOtherClip
-        .export DrawPoint, TestPoint, DrawLine, InlineArgs, InlineReturn
-        .import patterns, OvlCall, SysRAMOp
+        .export DrawPoint, TestPoint, DrawLine
+        .import OvlCall, SysRAMOp
         .export JtRamOp
+.else                           ; (in RAM block 0; the others and the inline
+        .export B0_GetScanLine = GetScanLine, B0_SetPattern = SetPattern, B0_HorizontalLine = HorizontalLine
+        .export B0_VerticalLine = VerticalLine, B0_Rectangle = Rectangle, B0_FrameRectangle = FrameRectangle
+        .export B0_InvertLine = InvertLine, B0_RecoverLine = RecoverLine, B0_InvertRectangle = InvertRectangle
+        .export B0_RecoverRectangle = RecoverRectangle, B0_ImprintRectangle = ImprintRectangle, B0_BitmapUp = BitmapUp
+        .export B0_BitmapClip = BitmapClip, B0_BitOtherClip = BitOtherClip, B0_DrawPoint = DrawPoint
+        .export B0_TestPoint = TestPoint, B0_DrawLine = DrawLine
+        .export rowLo, rowHi    ; variants below reach them by gate128.s's stubs)
+        .import InlineLeaveRts
+.endif
+        .export i_Rectangle, i_FrameRectangle, i_RecoverRectangle
+        .export i_ImprintRectangle, i_BitmapUp, InlineArgs, InlineReturn
+        .import patterns
 
         .segment "DATA"
 
@@ -61,62 +77,9 @@ rightMask:
 bitMask:
         .byte $80, $40, $20, $10, $08, $04, $02, $01
 
-        .segment "CODE"
+        .segment SEG_B0_HI
 
-; GetScanLine: X = y. Returns r5/r6 = line addresses in the foreground
-; and background screen as selected by dispBufferOn. Destroys A.
-        PORT128 "graphics: NormalizeX, and the VDC bitmap (80 bytes a line) in 80 columns"
-GetScanLine:
-        tya
-        pha
-        txa
-        lsr
-        lsr
-        lsr
-        tay
-        cpy #LAST_ROW           ; (past the screen: row 25, as GEOS 2.0)
-        bcc :+
-        ldy #LAST_ROW
-:       txa
-        and #7
-        clc
-        adc rowLo,y
-        sta r5L
-        sta r6L
-        lda rowHi,y
-        adc #0
-        pha
-        clc
-        adc #>BACK_SCR_BASE
-        sta r6H
-        pla
-        clc
-        adc #>SCREEN_BASE
-        sta r5H
-        bit dispBufferOn
-        bpl @noFore
-        bvs @done               ; both: r5 foreground, r6 background
-        lda r5L                 ; foreground only
-        sta r6L
-        lda r5H
-        sta r6H
-        bne @done               ; (always: a high byte of the screen)
-@noFore:
-        bvc @none
-        lda r6L                 ; background only
-        sta r5L
-        lda r6H
-        sta r5H
-        bne @done               ; (always)
-@none:  lda #<(SCREEN_BASE + 12 * 320 + 160)
-        sta r5L
-        sta r6L
-        lda #>(SCREEN_BASE + 12 * 320 + 160)
-        sta r5H
-        sta r6H
-@done:  pla
-        tay
-        rts
+        .include "scanline.inc"
 
 ; SetPattern: A = system pattern 0-31; curPattern points to its 8 bytes.
 SetPattern:
@@ -504,26 +467,38 @@ RectOp: sta kPat
         jmp @loop
 @done:  rts
 
+; INLCALL: a drawing routine, from the inline variants (in block 1 on the
+; C128, where they find the caller's return address).
+.macro  INLCALL name
+    .if ::MACHINE = 64
+        jsr name
+    .else
+        jsr FarToB0
+        .addr name - 1
+    .endif
+.endmacro
+        .segment "CODE"
+
 ; Inline variants: the parameters follow the jsr (.byte y1, y2,
 ; .word x1, x2, and for i_FrameRectangle a pattern byte).
 i_Rectangle:
         jsr InlineRect
-        jsr Rectangle
+        INLCALL Rectangle
         jmp InlineReturn
 i_RecoverRectangle:
         jsr InlineRect
-        jsr RecoverRectangle
+        INLCALL RecoverRectangle
         jmp InlineReturn
 i_ImprintRectangle:
         jsr InlineRect
-        jsr ImprintRectangle
+        INLCALL ImprintRectangle
         jmp InlineReturn
 i_FrameRectangle:
         jsr InlineRect
         inc inlineLen
         ldy #7
         lda (r5),y              ; r5 = inlinePtr after InlineRect
-        jsr FrameRectangle
+        INLCALL FrameRectangle
         jmp InlineReturn
 
 ; Read the six rectangle bytes after the caller's jsr into r2-r4.
@@ -562,6 +537,9 @@ InlineArgs:
 ; Return to the byte after the inline data (rts to its address - 1,
 ; which is the last data byte).
 InlineReturn:
+.if MACHINE = 128
+        jsr InlineLeaveRts      ; (the caller's configuration)
+.endif
         lda inlinePtr
         clc
         adc inlineLen
@@ -578,7 +556,7 @@ inlineSelf:     .res 2
 inlinePtr:      .res 2
 inlineLen:      .res 1
 
-        .segment "CODE"
+        .segment SEG_B0_HI
 
 ; BitmapUp: r0 = compacted bitmap, r1L = x in cards, r1H = y, r2L =
 ; width in cards, r2H = height in lines; drawn per dispBufferOn.
@@ -610,18 +588,26 @@ BitmapUp:
 ; correction, y2k.s): stubs entered like the routines. Their state
 ; (bmOther, bmCount, bmBig) is resident, so BitOtherClip's calls into the
 ; application (r13, r14) may load other modules in between.
+.if MACHINE = 64
 BitmapClip:
         jsr OvlCall
         .byte 135, 0
 BitOtherClip:
         jsr OvlCall
         .byte 135, 3
+.endif
 
+.if MACHINE = 64
         .segment "OVL135"
 
         jmp OvBitmapClip
         jmp OvBitOtherClip
         jmp OvDrawLine          ; entry 6 (DrawLine, issue #12: room)
+.else                           ; (block 0 has room: no module)
+BitmapClip      = OvBitmapClip
+BitOtherClip    = OvBitOtherClip
+DrawLine        = OvDrawLine
+.endif
 
 OvBitmapClip:
         lda #0
@@ -668,7 +654,7 @@ Skip:   tax
         bne @byte
 @end:   rts
 
-        .segment "CODE"
+        .segment SEG_B0_HI
 
 ; BitmapLine: r2L bytes of the stream to line r1H from card r1L.
 ; Uses r3H (bytes left), r5/r6 (GetScanLine's line bases, moved on by a
@@ -719,6 +705,7 @@ blSame:  tay
 ; then BitmapLine's two stores as built, so that geoBASIC's change
 ; (above; it leaves the second store on r5 when it quits) does not stay
 ; for the next program or the desktop. X from SysRAMOp; destroys A, Y.
+.if MACHINE = 64
 JtRamOp:
         jsr SysRAMOp
         lda #$91                ; sta (zp),y
@@ -726,6 +713,7 @@ JtRamOp:
         lda #r6
         sta bmStore2+1
         rts
+.endif
 
 ; Next byte of the compacted stream at r0.
 BitmapByte:
@@ -814,15 +802,16 @@ StreamByte:
 @end:   rts
 
 CallInput:
-        jmp (r13)
+        CALLOUT r13
 CallSync:
-        jmp (r14)
+        CALLOUT r14
 
 ; i_BitmapUp: .word data, .byte x, y, width, height follow the jsr.
+        .segment "CODE"
 i_BitmapUp:
         ldx #r0
         jsr InlineArgs
-        jsr BitmapUp
+        INLCALL BitmapUp
         jmp InlineReturn
 
         .segment "DATA"
@@ -835,7 +824,7 @@ bmBigLeft:      .res 1
 bmBigStart:     .res 2
 bmBigEnd:       .res 2
 
-        .segment "KCODE"                ; points and lines: low kernal area
+        .segment SEG_B0_POINTS                ; points and lines: low kernal area
 
 ; Pixel address in r5/r6 (per dispBufferOn, or both buffers when kOp is
 ; OP_RECOVER) and bit mask in ptMask for r3/r11L.
@@ -942,12 +931,14 @@ TestPoint:
 ; GraphicsString call it, with registers only, so nothing it reads can
 ; lie in the overlay slot; a call costs two module loads, little against
 ; a line's points.
-        .segment "CODE"
+        .segment SEG_B0_HI
+.if MACHINE = 64
 DrawLine:
         jsr OvlCall
         .byte 135, 6
 
         .segment "OVL135"
+.endif
 OvDrawLine:
         php
         bmi @any

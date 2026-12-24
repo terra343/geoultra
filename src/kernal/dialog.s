@@ -14,6 +14,9 @@
 ; only; own code and own arrow icon.
 
         .include "geos.inc"
+.if MACHINE = 128
+        .import CallOut
+.endif
         .include "texts.inc"
         .include "hw.inc"
         .include "filebox.inc"
@@ -467,7 +470,7 @@ DbGrphStr:
 ; FILEBOX.md): the box is set up, read and drawn by the modules; what
 ; stays resident: the entry, the vectors' stubs (a vector never points
 ; into a module), the helpers the modules share, and the variables.
-        .segment "IOCODE"               ; (runs with $01 = $30, as the
+        .segment SEG_DLG               ; (runs with $01 = $30, as the
                                         ; dialog's commands)
 DbGetFiles:
         jsr OvlCall
@@ -813,13 +816,20 @@ DbOpVec:
 DbUsrRout:
         ldy dbIndex
         lda (DBoxDesc),y
-        sta @call+1
+        sta usrRout
         iny
         lda (DBoxDesc),y
-        sta @call+2
+        sta usrRout+1
         inc dbIndex
         inc dbIndex
-@call:  jmp $FFFF
+.if MACHINE = 64
+usrRout = * + 1
+        jmp $FFFF
+.else
+        jsr CallOut
+        .addr usrRout
+usrRout:        .word 0
+.endif
 
 ; --- State --------------------------------------------------------------
 
@@ -944,7 +954,7 @@ Recover:
         jsr SetPattern
         jmp Rectangle
 @vector:
-        jmp (RecoverVector)
+        CALLOUT RecoverVector
 
 
 ; Save zero page $22-$38, the globals $849B-$84C0, the icon table, the

@@ -6,6 +6,9 @@
 ; checked with tests/conformance/misc.py.
 
         .include "geos.inc"
+.if MACHINE = 128
+        .import CallOutAX, InlineLeave
+.endif
 
         .export DShiftLeft, DShiftRight, BBMult, BMult, DMult, Ddiv, DSdiv
         .export Dabs, Dnegate, Ddec, ClearRam, FillRam, i_FillRam, InitRam
@@ -361,9 +364,13 @@ CallRoutine:
         bne @call
         cpx #0
         beq @end
+.if MACHINE = 64
 @call:  sta @jmp+1
         stx @jmp+2
 @jmp:   jmp $FFFF
+.else
+@call:  jmp CallOutAX           ; (I/O visible for the program's: gate128.s)
+.endif
 @end:   rts
 
 ; DoInlineReturn (entered with jmp): A = inline data bytes + 1, the
@@ -375,7 +382,11 @@ DoInlineReturn:
         sta returnAddress
         bcc @plp
         inc returnAddress+1
-@plp:   plp
+@plp:
+.if MACHINE = 128
+        jsr InlineLeave         ; (the caller's configuration)
+.endif
+        plp
         jmp (returnAddress)
 
 ; --- Random and serial ---------------------------------------------------

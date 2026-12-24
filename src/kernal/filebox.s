@@ -21,6 +21,9 @@
 ; resident (dialog.s, IODATA: gfFound ... gfEnt).
 
         .include "geos.inc"
+.if MACHINE = 128
+        .import CallOut
+.endif
         .include "texts.inc"
         .include "kcalls.inc"
 
@@ -1305,7 +1308,7 @@ Strip:  jsr Block
         jsr SetPattern
         jmp Rectangle
 @vector:
-        jmp (RecoverVector)
+        CALLOUT RecoverVector
 
 ; Card8: A = a card -> A/X = its x (A * 8).
 Card8:  ldx #0

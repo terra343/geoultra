@@ -44,7 +44,7 @@ y2kOn:          .byte 0         ; $80: the running program is listed (its
 y2kFrom:        .word 0         ; ReadFile's buffer at its start
 y2kOff:         .byte 0         ; $80: SETTINGS.INI [system] y2k=off (mount.s)
 
-        .segment "CODE"
+        .segment SEG_FF
 
 ; LoadScan (ReadFile while y2kOn, Y2kApp): what was just loaded
 ; (y2kFrom..r7) scanned for the century and the drive switch (module 163).

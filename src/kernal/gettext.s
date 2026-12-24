@@ -19,14 +19,33 @@
         .import SysRAMOp, guLang, OvlCall, StringWidth
         .import SystemFont, FONT_ROOM, UseSystemFont, nationality
         .import SysIconOK, SysIconEnd
-        .export GetText, Numbered, textLine
+.if MACHINE = 64
+        .export GetText
+.else                           ; (GetText in RAM block 0: gate128.s)
+        .export B0_GetText = GetText
+        .import B0SysRAMOp
+.endif
+        .export Numbered, textLine
 
 TX_INDEX        = $20           ; the table: 2048 words, a text's offset
 TX_FONTS        = $14           ; two fonts: offset, length (English, German
                                 ; character set of programs)
 TX_ICONS        = $1C           ; the system icons: offset, length
 
-        .segment "IOCODE"
+.macro  RAMOP                   ; SysRAMOp, from where GetText is
+    .if ::MACHINE = 64
+        jsr SysRAMOp
+    .else
+        jsr B0SysRAMOp
+    .endif
+.endmacro
+
+.if MACHINE = 128
+        .segment "DATA"
+found:  .word 0                 ; Find's word (the DMA reaches RAM block 1,
+.endif                          ; the zero page is block 0's)
+
+        .segment SEG_B0_IO
 
 ; GetText: A/X = a text's number (low, high; below 2048), r0 = a buffer,
 ; r2L = its size (2-255): the text, zero-ended, cut when it is longer
@@ -58,7 +77,7 @@ GetText:
         lda tRegs+4
         sta r2L
         ldy #REU_FETCH          ; (r2H 0, r3L its bank: Find)
-        jsr SysRAMOp
+        RAMOP
         ldy tRegs+4             ; a zero in the last one
         dey
         .byte $2C               ; (bit abs: skips the ldy)
@@ -86,15 +105,29 @@ Find:   sta r3L
         lda tAt+1
         adc #0
         sta r1H
+.if MACHINE = 64
         lda #r1L
         sta r0L
         lda #0
         sta r0H
+.else
+        lda #<found
+        sta r0L
+        lda #>found
+        sta r0H
+        lda #0
+.endif
         sta r2H
         lda #2
         sta r2L
         ldy #REU_FETCH
-        jsr SysRAMOp
+        RAMOP
+.if MACHINE = 128
+        lda found
+        sta r1L
+        lda found+1
+        sta r1H
+.endif
         lda r1L
         ora r1H
         rts

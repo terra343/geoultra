@@ -12,6 +12,9 @@
 ; (tests/conformance/menu.py). Own code and data layout.
 
         .include "geos.inc"
+.if MACHINE = 128
+        .import CallOut
+.endif
         .include "hw.inc"
 
         .export DoMenu, ReDoMenu, DoPreviousMenu, GotoFirstMenu
@@ -302,7 +305,7 @@ DefMouseVector:
 @other: lda otherPressVec
         ora otherPressVec+1
         beq @none
-        jmp (otherPressVec)
+        CALLOUT otherPressVec
 @none:  rts
 
 ; --- Menus ------------------------------------------------------------
@@ -424,7 +427,7 @@ RecoverMenu:
         jsr SetPattern
         jmp Rectangle
 @vector:
-        jmp (RecoverVector)
+        CALLOUT RecoverVector
 
 ; RecoverAllMenus: recover every open level; menuNumber ends at 0.
 RecoverAllMenus:
@@ -843,12 +846,19 @@ ItemPointer:
 ; Call the routine in r0 with A = the selected item of the current level.
 CallItem:
         lda r0L
-        sta @call+1
+        sta itemRout
         lda r0H
-        sta @call+2
+        sta itemRout+1
         ldx menuNumber
         lda mSel,x
-@call:  jmp $FFFF
+.if MACHINE = 64
+itemRout = * + 1
+        jmp $FFFF
+.else
+        jsr CallOut
+        .addr itemRout
+itemRout:       .word 0
+.endif
 
 ; Called on every MainLoop pass: the selection flash of an action
 ; (selectionFlash frames inverted back, the same again inverted, then the

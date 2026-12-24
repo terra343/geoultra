@@ -10,6 +10,9 @@
 ; src/kernal/hibernate.s, module 10).
 
         .include "geos.inc"
+.if MACHINE = 128
+        .import CallOut
+.endif
         .include "hw.inc"
 
         .export ClockInit, TodMode, TimeUpdate, AlarmTick
@@ -141,7 +144,7 @@ TimeUpdate:
         ora alarmTmtVector+1
         beq @beep
         plp
-        jmp (alarmTmtVector)
+        CALLOUT alarmTmtVector
 @beep:  bit alarmSetFlag
         bvc @end
         jsr Beep

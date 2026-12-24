@@ -10,17 +10,35 @@
 ; set-up per block: kernal code at $D000-$FFFF cannot run between
 ; InitForIO and DoneWithIO (the C64 Kernal ROM is then mapped).
 
+        .include "machine.inc"
+.if MACHINE = 128
+IN_BLOCK0       = 1             ; (this file's code: RAM block 0, gate128.s)
+.endif
         .include "geos.inc"
         .include "kcalls.inc"
 
-        .import SysFTypes
-        .import LoadScan, y2kOn, y2kFrom
+        .import y2kOn, y2kFrom
+.if MACHINE = 64
+        .import SysFTypes, LoadScan
+.else
+        .import B0SysFTypes, B0LoadScan, B0Get1st, B0GetNxt
+SysFTypes       = B0SysFTypes
+LoadScan        = B0LoadScan
+Get1stDirEntry  = B0Get1st
+GetNxtDirEntry  = B0GetNxt
+.endif
+.if MACHINE = 64
         .export FindFile, ReadFile, ReadByte, FollowChain, GetFHdrInfo
         .export FindFTypes, DirName, ClassMatch
+.else                           ; (the others reach them by gate128.s's stubs)
+        .export B0_FindFile = FindFile, B0_ReadFile = ReadFile, B0_ReadByte = ReadByte
+        .export B0_FollowChain = FollowChain, B0_GetFHdrInfo = GetFHdrInfo, B0_FindFTypes = FindFTypes
+        .export B0_DirName = DirName, B0_ClassMatch = ClassMatch
+.endif
 
 OFF_FNAME       = 3
 
-        .segment "IOCODE"
+        .segment SEG_B0_IO
 
 ; FindFile: r6 = NULL-terminated name. The entry to dirEntryBuf; r5 = the
 ; entry in diskBlkBuf, r1 = that block. X = 0 or FILE_NOT_FOUND.
@@ -91,7 +109,7 @@ DirName:
         sta r4H
         rts
 
-        .segment "CODE"         ; (not under I/O: GEOS 2.0 allows it with I/O on)
+        .segment SEG_B0_HI         ; (not under I/O: GEOS 2.0 allows it with I/O on)
 
 ; ReadFile: r1 = first block, r7 = buffer, r2 = its size. Follows the
 ; chain into the buffer; fileTrScTab+2 on gets the blocks. Returns X = 0
@@ -164,7 +182,7 @@ ReadFile:
 :       ldx #0
 @end:   rts
 
-        .segment "IOCODE"
+        .segment SEG_B0_IO
 
 ; ReadByte: the next byte of a chain in A. First call: r1 = first block,
 ; r4 = a block buffer, r5 = 0. Returns X = 0, or BFR_OVERFLOW after the

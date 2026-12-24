@@ -28,7 +28,10 @@ guMouse2        = $C0E6         ; (info.s: GeoUltra's right button)
         jmp DrvInit                     ; InitMouse
         jmp DrvSlow                     ; SlowMouse
         jmp DrvUpdate                   ; UpdateMouse
-        PORT128 "input driver: SetMouse at MOUSE_BASE + 9; speed at 2 MHz"
+.if MACHINE = 128
+        jmp DrvSlow                     ; SetMouse: (the pots are read by
+.endif                                  ; UpdateMouse)
+        PORT128 "input driver: speed at 2 MHz"
 
 oldX:   .byte 0
 oldY:   .byte 0

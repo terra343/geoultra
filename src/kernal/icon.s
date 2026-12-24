@@ -6,6 +6,9 @@
 ; reference only. Own code; checked with tests/conformance/icon.py.
 
         .include "geos.inc"
+.if MACHINE = 128
+        .import CallOut
+.endif
 
         .export DoIcons, IconPress, IconTick
         .import BitmapUp, InvertRectangle, StartMouseMode, frameCount
@@ -157,11 +160,18 @@ CallIcon:
         iny
         iny
         lda (IconDescVec),y
-        sta @call+1
+        sta iconRout
         iny
         lda (IconDescVec),y
-        sta @call+2
-@call:  jmp $FFFF
+        sta iconRout+1
+.if MACHINE = 64
+iconRout = * + 1
+        jmp $FFFF
+.else
+        jsr CallOut
+        .addr iconRout
+iconRout:       .word 0
+.endif
 
 ; Find the enabled icon under the pointer (card of x within x..x+w-1,
 ; line within y..y+h-1). Returns carry set, A = icon, Y = entry offset.

@@ -1,6 +1,9 @@
 ; Interrupt handler, InterruptMain and MainLoop.
 
         .include "geos.inc"
+.if MACHINE = 128
+        .import CallOut
+.endif
         .include "hw.inc"
 
         .export IrqEntry, NmiEntry, InterruptMain, MainLoop, frameCount
@@ -24,6 +27,7 @@ ptrOffY:        .byte 50, 50    ; than the design (hot spot top left, as
 
         .segment "CODE"
 
+.if MACHINE = 64
 ; Hardware IRQ (raster, once per frame). Saves A, X, Y, the CPU port and
 ; r0-r15, calls intTopVector (InterruptMain) and intBotVector.
 IrqEntry:
@@ -47,6 +51,58 @@ IrqEntry:
         sta CPU_PORT
         lda vicIrq
         sta vicIrq
+.else
+        .segment "IRQ128"
+
+; The C128's interrupt entry ($FF05), the same bytes in both RAM blocks:
+; whatever was visible, block 1 and I/O for the handler, and back.
+IrqEntry:
+        pha
+        txa
+        pha
+        tya
+        pha
+        lda CPU_PORT
+        pha
+        lda #RAM_IO
+        sta CPU_PORT
+        lda mmuRam
+        pha
+        lda #%01000000          ; no common RAM: block 1 from here on
+        sta mmuRam
+        jmp IrqMain
+IrqExit:
+        pla
+        sta mmuRam              ; (perhaps block 0 from here on)
+        pla
+        sta CPU_PORT
+        pla
+        tay
+        pla
+        tax
+        pla
+NmiEntry:
+        rti
+
+        .segment "CODE"
+
+IrqBrk: pla                     ; BRK: as the C64's, the configuration the
+        pla                     ; program's
+        pla
+        tay
+        pla
+        tax
+        pla
+        pla
+        jmp (BRKVector)
+IrqMain:
+        tsx
+        lda $0106,x             ; the pushed status: BRK?
+        and #$10
+        bne IrqBrk
+        lda vicIrq
+        sta vicIrq
+.endif
         ldx #31
 @save:  lda r0,x
         sta irqSaveRegs,x
@@ -62,6 +118,7 @@ IrqEntry:
         sta r0,x
         dex
         bpl @load
+.if MACHINE = 64
         lda irqSavePort
         sta CPU_PORT
         pla
@@ -71,6 +128,9 @@ IrqEntry:
         pla
 NmiEntry:
         rti
+.else
+        jmp IrqExit
+.endif
 
 CallTop:
         jmp (intTopVector)
@@ -134,6 +194,10 @@ MainLoopCall:
         jsr CallRoutine
 MainLoop:
         cli
+.if MACHINE = 128
+        lda #RAM_ALL            ; (entered from a program: I/O visible)
+        sta CPU_PORT
+.endif
         lda appMain
         ora appMain+1
         beq @input
@@ -149,7 +213,7 @@ MainLoop:
         jmp MainLoop
 
 CallApp:
-        jmp (appMain)
+        CALLOUT appMain
 
 ; Dispatch the events the interrupt level flagged in pressFlag.
 HandleInput:
@@ -192,9 +256,9 @@ HandleInput:
 @end:   rts
 
 CallKey:
-        jmp (keyVector)
+        CALLOUT keyVector
 CallFault:
-        jmp (mouseFaultVec)
+        CALLOUT mouseFaultVec
 
 ; pressFlag &= A, safe against the IRQ setting other bits meanwhile.
 ClearPress:
@@ -206,9 +270,9 @@ ClearPress:
         rts
 
 CallInput:
-        jmp (inputVector)
+        CALLOUT inputVector
 CallMouse:
-        jmp (mouseVector)
+        CALLOUT mouseVector
 
         .segment "CODE"
 
@@ -243,7 +307,7 @@ SafeStart:
         jsr OvlCall
         .byte 139, 0
 
-        .segment "IOCODE"
+        .segment SEG_SMALL
 
 PtrCopy:
         ldx #1                  ; (1: the design, until a byte differs)

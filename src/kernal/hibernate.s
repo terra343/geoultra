@@ -102,7 +102,38 @@ RtcCheck:
         .segment "DATA"
 rtcRetry:       .byte 0         ; $80: the Ultimate's clock not set yet
 rtcMinute:      .byte $FF
+.if MACHINE = 128
+hibWord:        .res 2
+.endif
         .segment "CODE"
+
+.if MACHINE = 128
+; HibHead (Suspend; reuAddr+1 and dmaCmd set): header + 6 the fingerprint
+; r2, + 14 the release. Not from the zero page, as the C64 does: DMA
+; reaches RAM block 1 and the zero page is block 0's; and no room there.
+HibHead:
+        lda r2L
+        sta hibWord
+        lda r2H
+        sta hibWord+1
+        lda #<(HEADER + 6)
+        sta reuAddr
+        lda #<hibWord
+        ldx #>hibWord
+        ldy #2
+        jsr DmaGo
+        lda #<(HEADER + 14)
+        ldx #<GU_VERSION
+        ldy #2
+        jsr @ver
+        lda #<(HEADER + 16)
+        ldx #<GU_PATCH
+        ldy #1
+@ver:   sta reuAddr
+        txa
+        ldx #>GU_VERSION
+        jmp DmaGo
+.endif
 
         .segment "BFCODE"       ; $BF40 area (not after the RAM copy)
 
@@ -232,7 +263,13 @@ Suspend:
         php
         sei
         jsr Snap
+.if MACHINE = 64
         bne Resumed
+.else
+        beq :+
+        jmp Resumed
+:
+.endif
         plp
         lda #WR_VER_ERR         ; until the file is complete
         sta hibErr
@@ -245,18 +282,23 @@ Suspend:
         ldx #>signature
         ldy #6
         jsr DmaGo
+.if MACHINE = 64
         lda #<(HEADER + 6)
         sta reuAddr
         lda #<r2
         ldx #>r2
         ldy #2
         jsr DmaGo
+.else
+        jsr HibHead             ; (with the release, below)
+.endif
         lda #<(HEADER + 8)      ; the parts' sizes: header + 8 to + 12
         sta reuAddr
         lda #<HP
         ldx #>HP
         ldy #HP_LEN
         jsr DmaGo
+.if MACHINE = 64
         lda GU_VERSION          ; the release (major, minor, patch) at
         sta r2L                 ; header + 14 to + 16 (issue #24: an old
         lda GU_VERSION+1        ; session's version for a note; the
@@ -269,6 +311,7 @@ Suspend:
         ldx #>r2
         ldy #3
         jsr DmaGo
+.endif
         jsr HomeCD
         bne @fail
         lda #DOS_OPEN

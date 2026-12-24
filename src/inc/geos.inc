@@ -331,8 +331,10 @@ _NxtBlkAlloc    = $9028
 _BlkAlloc       = $902A
 _ChkDkGEOS      = $902C
 _SetGEOSDisk    = $902E
+.ifndef IN_BLOCK0                ; (else gate128.s's, for block 0)
 Get1stDirEntry  = $9030
 GetNxtDirEntry  = $9033
+.endif
 ReadLink        = $904B
 
 FILE_NOT_FOUND  = 5

@@ -39,7 +39,7 @@ DIR_NOT_EMPTY   = $41           ; RemoveDir)
 INSUFF_SPACE    = 3             ; (as the disk driver)
 DIR_TRACK       = 18
 
-        .segment "CODE"
+        .segment SEG_FF
 
 ; Current folder per drive (header T/S; 1/1: the root). Kept in RAM, so a
 ; hibernated session keeps it.
@@ -68,22 +68,33 @@ Patch81:
         sta t1581+8
 @end:   rts
 
+.macro  EXTCALL                 ; (a program calls it: I/O visible on the
+    .if ::MACHINE = 64          ; C128, gate128.s)
+        jsr OvlCall
+    .else
+        jsr OvlGate
+    .endif
+.endmacro
+.if MACHINE = 128
+        .import OvlGate
+.endif
+
 ; Extension jump table (guExtTable): one entry of 5 bytes per call, in
 ; this order; each returns X = 0 or an error.
 ExtTable:
-GetCurDir:      jsr OvlCall     ; +0  r1 = the current folder (0/0: no
+GetCurDir:      EXTCALL         ; +0  r1 = the current folder (0/0: no
         .byte 12, 0             ;     folders on this drive)
-SetCurDir:      jsr OvlCall     ; +5  r0 = name of a folder in it: enter
+SetCurDir:      EXTCALL         ; +5  r0 = name of a folder in it: enter
         .byte 12, 3
-DirUp:          jsr OvlCall     ; +10 to the parent folder
+DirUp:          EXTCALL         ; +10 to the parent folder
         .byte 12, 6
-DirRoot:        jsr OvlCall     ; +15 to the root
+DirRoot:        EXTCALL         ; +15 to the root
         .byte 12, 9
-MakeDir:        jsr OvlCall     ; +20 r0 = name: a new folder in it
+MakeDir:        EXTCALL         ; +20 r0 = name: a new folder in it
         .byte 14, 0
-RemoveDir:      jsr OvlCall     ; +25 r0 = name of an empty folder: removed
+RemoveDir:      EXTCALL         ; +25 r0 = name of an empty folder: removed
         .byte 13, 3
-FileEngine:     jsr OvlCall     ; +30 the file engine: A = function
+FileEngine:     EXTCALL         ; +30 the file engine: A = function
         .byte 22, 0             ;     (engine.s, docs/design/FILE_ENGINE.md)
 
 SetGEOSDiskOvl:                 ; the driver's SetGEOSDisk (module 13)

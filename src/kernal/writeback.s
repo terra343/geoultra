@@ -44,7 +44,7 @@ DOS_MKDIR       = $16
 DOS_SAVE_REU    = $22
 SYS_BANK        = 1
 
-        .segment "CODE"
+        .segment SEG_FE
 
 WriteBackNow:
         jsr OvlCall
@@ -352,8 +352,7 @@ FetchPath:
         cmp #'/'
         bne @scan
         stx nameAt
-        beq @scan
-        bne @scan
+        beq @scan               ; (always: Z from the cmp)
 @end:   rts
 
         .segment "DRVEXT"               ; resident: after the disk driver

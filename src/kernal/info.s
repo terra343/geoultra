@@ -10,7 +10,12 @@
         .export progColours, guClockFresh, guPrnFast, guHibOld, guSafe, guTaskBack
         .export nationality             ; (mount.s: charset=de, #32)
         .export guNoHome, guLang, guDates, guDecimal, driveLimit
+.if MACHINE = 64
         .import GetText
+.else
+        .import GetTextGate
+GetText         = GetTextGate           ; (the jump table's last entry)
+.endif
 
         .segment "INFO"
         .org $C000                      ; fixed addresses in this block

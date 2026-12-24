@@ -13,6 +13,9 @@
 ; the same addresses in that bank.
 
         .include "geos.inc"
+.if MACHINE = 128
+        .import CallOut
+.endif
         .include "texts.inc"
         .include "hw.inc"
         .include "kcalls.inc"
@@ -24,10 +27,19 @@
         .export SleepTick, WakeSleepers, InitMachine, ExtraColours, SaveJumpTab
 
 JT_START        = $C100         ; the GEOS 2.0 jump table
+.if MACHINE = 64
 JT_SIZE         = $01D7
+.else
+JT_SIZE         = $0201         ; (GEOS 128's entries and GetTextGate)
+.endif
 JT_COPY         = $1000         ; its copy in REU bank 1
         .import FindFile, ReadFile, GetFHdrInfo, CopyFString
-        .import SysRAMOp, SaveState, RestoreState, InitGEOEnv, JtRamOp
+        .import SysRAMOp, SaveState, RestoreState, InitGEOEnv
+.if MACHINE = 64
+        .import JtRamOp
+.else
+JtRamOp         = SysRAMOp      ; (geoBASIC's change is the C64's)
+.endif
         .import UseSystemFont, MainLoopCall, KeyReset, DoDlgBox, SetDevice, ovCur, Lend
         .import IrqEntry, NmiEntry, SetPattern, Rectangle, TodMode, OvlCall
         .import OvInitGEOEnv
@@ -254,7 +266,7 @@ RepairJumpTab:
         sta r3L
         jmp JtRamOp             ; (graphics.s: also BitmapUp's stores back)
 
-        .segment "IOCODE"       ; (under I/O, as in GEOS 2.0)
+        .segment SEG_DLG         ; (under I/O, as in GEOS 2.0)
 
 ; LdDeskAcc: r9 = entry, r10L passed on. Saves what the accessory loads
 ; over and the kernal state to REU bank DA_BANK, runs it; returns when it
@@ -478,7 +490,7 @@ WakeSleepers:
         pla
         tax
         jmp @each
-@call:  jmp (r0)
+@call:  CALLOUT r0
 @end:   rts
 
 ; --- Overlay module 0 stubs (src/kernal/overlay.s) -----------------------

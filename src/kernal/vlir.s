@@ -9,13 +9,33 @@
 ; kernal/files/files10.s, read as behaviour reference only. Own code;
 ; checked with tests/conformance/vlir.py.
 
+        .include "machine.inc"
+.if MACHINE = 128
+IN_BLOCK0       = 1             ; (this file's code: RAM block 0, gate128.s)
+.endif
         .include "geos.inc"
         .include "kcalls.inc"
 
-        .export OpenRecordFile, CloseRecordFile, UpdateRecordFile
-        .export NextRecord, PreviousRecord, PointRecord, DeleteRecord
-        .export InsertRecord, AppendRecord, ReadRecord, WriteRecord
+.if MACHINE = 64
+        .export OpenRecordFile, CloseRecordFile, UpdateRecordFile, NextRecord, PreviousRecord
+        .export PointRecord, DeleteRecord, InsertRecord, AppendRecord, ReadRecord
+        .export WriteRecord
+.else                           ; (the others reach them by gate128.s's stubs)
+        .export B0_OpenRecordFile = OpenRecordFile, B0_CloseRecordFile = CloseRecordFile, B0_UpdateRecordFile = UpdateRecordFile
+        .export B0_NextRecord = NextRecord, B0_PreviousRecord = PreviousRecord, B0_PointRecord = PointRecord
+        .export B0_DeleteRecord = DeleteRecord, B0_InsertRecord = InsertRecord, B0_AppendRecord = AppendRecord
+        .export B0_ReadRecord = ReadRecord, B0_WriteRecord = WriteRecord
+.endif
+.if MACHINE = 64
         .import TaskFind, ReadFile, WriteFile, FreeChain, CopyDate
+.else
+        .import B0TaskFind, B0_ReadFile, B0_WriteFile, B0_FreeChain, B0_CopyDate
+TaskFind        = B0TaskFind
+ReadFile        = B0_ReadFile
+WriteFile       = B0_WriteFile
+FreeChain       = B0_FreeChain
+CopyDate        = B0_CopyDate
+.endif
         .export indexTS, vlirDrive
 
 MAX_RECORDS     = 127
@@ -28,7 +48,7 @@ vlirDrive:      .byte 0         ; the file's drive (the program may make
 dirTS:          .word 0         ; directory block with the entry
 dirOffset:      .word 0         ; the entry in diskBlkBuf
 
-        .segment "IOCODE"
+        .segment SEG_B0_IO
 
 ; OpenRecordFile: r0 = name of a VLIR file (USR, structure VLIR). Index
 ; to fileHeader, usedRecords counted, curRecord 0 ($FF when empty).
@@ -108,7 +128,7 @@ Closed: lda #0
 ; size, and the BAM to disk. X = error. Destroys A, Y, r1, r4, r5. (In
 ; CODE since 2026-11-25, for IOCODE's room; like NextRecord it needs I/O
 ; off, and CODE the KERNAL ROM off, which GEOS has whenever I/O is off.)
-        .segment "CODE"
+        .segment SEG_B0_HI
 UpdateRecordFile:
         ldx #0
         lda fileWritten
@@ -144,7 +164,7 @@ UpdateRecordFile:
         lda #0
         sta fileWritten
 @end:   rts
-        .segment "IOCODE"
+        .segment SEG_B0_IO
 
 ; IndexBlock: r1 = the index block, r4 = fileHeader; X = UNOPENED_VLIR
 ; when no file is open.
@@ -167,13 +187,13 @@ IndexBlock:
 ; track (0: empty), r1 = its first block. (NextRecord in CODE: IOCODE was
 ; full, 2026-11-25; it needs I/O off like the rest, CODE the KERNAL ROM
 ; off, which GEOS has whenever I/O is off.)
-        .segment "CODE"
+        .segment SEG_B0_HI
 NextRecord:
         lda curRecord
         clc
         adc #1
         jmp PointRecord
-        .segment "IOCODE"
+        .segment SEG_B0_IO
 PreviousRecord:
         lda curRecord
         sec

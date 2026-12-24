@@ -7,6 +7,9 @@
 ; Own code; checked with tests/conformance/getstring.py.
 
         .include "geos.inc"
+.if MACHINE = 128
+        .import CallOut
+.endif
         .include "hw.inc"
 
         .export GetString, InitTextPrompt, PromptOn, PromptOff, PromptTick, OvTextPrompt
@@ -173,7 +176,7 @@ Done:   php
         lda r0L
         ora r0H
         beq @none
-        jmp (r0)
+        CALLOUT r0
 @none:  rts
 
 ; PromptOn: show the prompt (sprite 1) at stringX/stringY.

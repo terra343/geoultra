@@ -58,7 +58,7 @@ nextS           = $9FC1
 left            = $9FC2         ; (word) bytes still to write
         .assert mapBuf + 4 + MAP_LEN <= tmpT, error, "scrap.s: the map overlaps"
 
-        .segment "KEXT"
+        .segment SEG_EXT
 
 ; The jump table's entries (src/kernal/jumptab.txt).
 ScrapFind:

@@ -4,6 +4,9 @@
 ; descriptions.
 
         .include "geos.inc"
+.if MACHINE = 128
+        .import CallOut
+.endif
 
         .export InitProcesses, RestartProcess, EnableProcess
         .export BlockProcess, UnblockProcess, FreezeProcess, UnfreezeProcess
@@ -163,11 +166,24 @@ RunProcesses:
         sta pFlags,x
         cli
         lda pEventLo,x
+.if MACHINE = 64
         sta @call+1
         lda pEventHi,x
         sta @call+2
 @call:  jsr $FFFF                       ; patched with the event routine
+.else
+        sta evRout
+        lda pEventHi,x
+        sta evRout+1
+        jsr CallEvent
+.endif
 @next:  cli
         inc runIndex
         bne @loop
 @end:   rts
+.if MACHINE = 128
+CallEvent:
+        jsr CallOut
+        .addr evRout
+evRout: .word 0
+.endif

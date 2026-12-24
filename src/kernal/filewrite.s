@@ -9,16 +9,34 @@
 ; tests/conformance/filewrite.py. GEOS 2.0 writes every file twice (then
 ; with verify); an REU image needs one pass.
 
+        .include "machine.inc"
+.if MACHINE = 128
+IN_BLOCK0       = 1             ; (this file's code: RAM block 0, gate128.s)
+.endif
         .include "geos.inc"
         .include "kcalls.inc"
 
+.if MACHINE = 64
         .export WriteFile, SaveFile, SetGDirEntry, BldGDirEntry, FreeFile
         .export DeleteFile, FastDelFile, RenameFile, FreeChain, CopyDate
-        .import FindFile, DirName, saveFlag
+.else                           ; (the others reach them by gate128.s's stubs)
+        .export B0_WriteFile = WriteFile, B0_SaveFile = SaveFile, B0_SetGDirEntry = SetGDirEntry
+        .export B0_BldGDirEntry = BldGDirEntry, B0_FreeFile = FreeFile, B0_DeleteFile = DeleteFile
+        .export B0_FastDelFile = FastDelFile, B0_RenameFile = RenameFile, B0_FreeChain = FreeChain
+        .export B0_CopyDate = CopyDate
+.endif
+        .import saveFlag
+.if MACHINE = 64
+        .import FindFile, DirName
+.else
+        .import B0_FindFile, B0_DirName
+FindFile        = B0_FindFile
+DirName         = B0_DirName
+.endif
 
 OFF_FNAME       = 3
 
-        .segment "CODE"
+        .segment SEG_B0_HI
 
 ; WriteFile: r6 = track/sector table (ended by track 0), r7 = the data.
 ; Every block gets the next table entry as its link and 254 bytes from
@@ -73,7 +91,7 @@ BufPtr: lda #<diskBlkBuf
         sta r4H
         rts
 
-        .segment "IOCODE"       ; (under I/O, as in GEOS 2.0)
+        .segment SEG_B0_IO       ; (under I/O, as in GEOS 2.0)
 
 ; SaveFile: r9 = file header (its first word points to the name), r10L =
 ; directory page to start at. Allocates the header block, a VLIR index

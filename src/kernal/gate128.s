@@ -1,0 +1,376 @@
+; The C128's switches between the program's view of the memory and the
+; kernal's (docs/design/C128.md, "The kernal's gates"). Empty for the C64.
+;
+; A C64 program runs with all RAM visible (CPU_PORT = RAM_ALL), and so does
+; the kernal: its patterns, its system font and some of its code lie under
+; the I/O area. A program of GEOS 128 runs with I/O visible (RAM_IO). So:
+;   - in: an entry of the jump table is `jsr IoGate` (genjumptab.py); the
+;     gate shows all RAM of block 1, goes on at the same place of the
+;     second table (JumpShadow: `jmp routine`) and gives the caller's
+;     configuration back at the end. Inline routines (i_...): IoGateInline
+;     and DoInlineReturn (misc.s), because they read their return address.
+;   - out: a routine of the program is called through CALLOUT (kernal.inc)
+;     with I/O visible again; one of the kernal ($C000 and up) as it is.
+; Kernal code in RAM block 0 ($E000-$FEFF, segment B0CODE) sees the program
+; and block 1 below $E000, but not block 1's code above (common RAM, 8 KB
+; at the top). It is reached through FarToB0 and calls routines of block 1
+; through FarToB1, or through the jump table, whose gate shows block 1.
+;
+; All registers and flags go through, both ways. The work bytes are used
+; with interrupts off only: any of this may be called in an interrupt.
+
+        .include "geos.inc"
+        .include "hw.inc"
+
+.if MACHINE = 128
+
+        .export IoGate, IoGateInline, OvlGate, FarToB0, FarToB1, CallOut, CallOutAX
+        .export InlineLeave, InlineLeaveRts, B0ReadBuff, B0WriteBuff, B0Get1st, B0GetNxt
+        .import JumpTable, JumpShadow, OvlCall
+
+RAM_B1          = %01000000     ; mmuRam: no common RAM, VIC-II in block 1
+RAM_B0_TOP      = %01001010     ; 8 KB common at the top: block 0's
+KERNAL_PAGE     = $C0           ; routines from here on are the kernal's
+
+        .segment "DATA"
+
+gA:     .byte 0
+gY:     .byte 0
+gP:     .byte 0
+gTo:    .word 0                 ; where to go, less 1 (for rts)
+gRam:   .byte 0                 ; mmuRam there
+outA:   .byte 0
+outY:   .byte 0
+outP:   .byte 0
+inlPort:.byte 0                 ; the caller's configuration (0: none)
+inlSP:  .byte 0                 ; the stack when its inline routine ends
+inlX:   .byte 0
+
+        .segment "KCODE"
+
+; IoGate: the entry of a jump table routine (`jsr IoGate` there).
+IoGate: php
+        sei
+        sta gA
+        pla
+        sta gP
+        pla                     ; the entry + 2; its place in the shadow
+        clc                     ; table less 1
+        adc #<(JumpShadow - JumpTable - 3)
+        sta gTo
+        pla
+        adc #>(JumpShadow - JumpTable - 3)
+        sta gTo+1
+        lda #RAM_B1
+
+; Go: to gTo + 1 with mmuRam = A and all RAM; its rts comes to Back.
+Go:     sta gRam
+        jsr Frame
+        lda gTo+1
+        pha
+        lda gTo
+        pha
+Leave:  lda gP
+        pha
+        lda gRam
+        sta mmuRam
+        lda #RAM_ALL
+        sta CPU_PORT
+        lda gA
+        plp
+        rts
+
+; Frame: the caller's configuration and Back's address on the stack; I/O
+; visible. Destroys A.
+Frame:  pla
+        sta frLo+1
+        pla
+        sta frHi+1
+        lda CPU_PORT
+        pha
+        lda #RAM_IO
+        sta CPU_PORT
+        lda mmuRam
+        pha
+        lda #>(Back - 1)
+        pha
+        lda #<(Back - 1)
+        pha
+frHi:   lda #0
+        pha
+frLo:   lda #0
+        pha
+        rts
+
+Back:   php
+        sei
+        sta gA
+        pla
+        sta gP
+        lda #RAM_IO
+        sta CPU_PORT
+        pla
+        sta mmuRam
+        pla
+        sta CPU_PORT
+        lda gP
+        pha
+        lda gA
+        plp
+        rts
+
+; FarToB0, FarToB1: `jsr FarToB0`, `.addr routine - 1`: the routine in
+; block 0 (in block 1, from block 0) in the place of this jsr's routine.
+FarToB1:
+        php
+        sei
+        sta gA
+        lda #RAM_B1
+        bne Far                 ; (always)
+FarToB0:
+        php
+        sei
+        sta gA
+        lda #RAM_B0_TOP
+Far:    sta gRam
+        sty gY
+        pla
+        sta gP
+        pla
+        sta @from+1
+        pla
+        sta @from+2
+        ldy #2
+@from:  lda $FFFF,y
+        sta gTo-1,y
+        dey
+        bne @from
+        ldy gY
+        lda gRam
+        jmp Go
+
+; OvlGate: as OvlCall (overlay.s), for the extension jump table: the
+; program calls it with I/O visible.
+OvlGate:
+        php
+        sei
+        sta gA
+        pla
+        sta gP
+        pla
+        sta gTo
+        pla
+        sta gTo+1
+        jsr Frame
+        lda gTo+1               ; the stub's address, which OvlCall reads
+        pha
+        lda gTo
+        pha
+        lda #>(OvlCall - 1)
+        pha
+        lda #<(OvlCall - 1)
+        pha
+        lda #RAM_B1
+        sta gRam
+        jmp Leave
+
+; IoGateInline: the entry of an inline routine (i_...): all RAM, and the
+; caller's configuration kept for DoInlineReturn.
+IoGateInline:
+        php
+        sei
+        sta gA
+        stx inlX
+        pla
+        sta gP
+        pla
+        clc
+        adc #<(JumpShadow - JumpTable - 3)
+        sta gTo
+        pla
+        adc #>(JumpShadow - JumpTable - 3)
+        sta gTo+1
+        tsx                     ; the stack without the caller's address
+        inx
+        inx
+        stx inlSP
+        ldx inlX
+        lda CPU_PORT
+        sta inlPort
+        lda gTo+1
+        pha
+        lda gTo
+        pha
+        lda gP
+        pha
+        lda #RAM_ALL
+        sta CPU_PORT
+        lda gA
+        plp
+        rts
+
+; InlineLeave (DoInlineReturn, jsr with the status below the return
+; address), InlineLeaveRts (graphics.s's InlineReturn: no status): the
+; configuration back when this is the inline routine that came through the
+; gate. Destroys A.
+InlineLeave:
+        stx inlX
+        tsx
+        inx                     ; (the status)
+        bne Leaving             ; (always)
+InlineLeaveRts:
+        stx inlX
+        tsx
+Leaving:
+        inx                     ; (the jsr)
+        inx
+        lda inlPort
+        beq @other
+        cpx inlSP
+        bne @other
+        sta CPU_PORT
+        lda #0
+        sta inlPort
+@other: ldx inlX
+        rts
+
+; CallOut: `jsr CallOut`, `.addr vector`: the routine whose address is in
+; the vector, in the place of this jsr's routine, with I/O visible when it
+; is the program's. MainLoop level only.
+CallOut:
+        sta outA
+        sty outY
+        pla
+        sta @from+1
+        pla
+        sta @from+2
+        ldy #1
+@from:  lda $FFFF,y             ; the vector's address
+        sta @low+1-1,y
+        cpy #2
+        iny
+        bcc @from
+        ldy #1
+        lda @low+2
+        sta @high+2
+        lda @low+1
+        sta @high+1
+@low:   lda $FFFF
+        sta outTo+1
+@high:  lda $FFFF,y
+        sta outTo+2
+        ldy outY
+        cmp #KERNAL_PAGE
+        lda outA
+        bcs outTo               ; the kernal's own: as it is
+Out:    lda CPU_PORT
+        pha
+        lda #RAM_IO
+        sta CPU_PORT
+        lda outA
+        jsr outTo
+        php
+        sta outA
+        pla
+        sta outP
+        pla
+        sta CPU_PORT
+        lda outP
+        pha
+        lda outA
+        plp
+        rts
+outTo:  jmp $FFFF
+
+; CallOutAX (CallRoutine): the routine at A/X.
+CallOutAX:
+        sta outTo+1
+        sta outA
+        stx outTo+2
+        cpx #KERNAL_PAGE
+        bcc Out
+        bcs outTo
+
+        .segment "CODE"
+
+; The routines in block 0, for block 1: a stub each.
+.macro  INB0 name
+        .import .ident(.concat("B0_", .string(name)))
+        .export name
+name:   jsr FarToB0
+        .addr .ident(.concat("B0_", .string(name))) - 1
+.endmacro
+        INB0 OpenRecordFile
+        INB0 CloseRecordFile
+        INB0 UpdateRecordFile
+        INB0 NextRecord
+        INB0 PreviousRecord
+        INB0 PointRecord
+        INB0 DeleteRecord
+        INB0 InsertRecord
+        INB0 AppendRecord
+        INB0 ReadRecord
+        INB0 WriteRecord
+        INB0 FindFile
+        INB0 ReadFile
+        INB0 ReadByte
+        INB0 FollowChain
+        INB0 GetFHdrInfo
+        INB0 FindFTypes
+        INB0 ClassMatch
+        INB0 WriteFile
+        INB0 SaveFile
+        INB0 SetGDirEntry
+        INB0 BldGDirEntry
+        INB0 FreeFile
+        INB0 DeleteFile
+        INB0 FastDelFile
+        INB0 RenameFile
+        INB0 FreeChain
+        INB0 CopyDate
+        INB0 GetText
+        INB0 SetPattern
+        INB0 HorizontalLine
+        INB0 VerticalLine
+        INB0 Rectangle
+        INB0 FrameRectangle
+        INB0 InvertLine
+        INB0 RecoverLine
+        INB0 InvertRectangle
+        INB0 RecoverRectangle
+        INB0 ImprintRectangle
+        INB0 BitmapUp
+        INB0 BitmapClip
+        INB0 BitOtherClip
+        INB0 DrawPoint
+        INB0 TestPoint
+        INB0 DrawLine
+
+        .segment "B0CODE"
+
+; Routines of block 1, for the code in block 0.
+.macro  INB1 name, routine
+        .import routine
+name:   jsr FarToB1
+        .addr routine - 1
+.endmacro
+        .export B0TaskFind, B0SysFTypes, B0LoadScan, B0SysRAMOp
+        INB1 B0TaskFind, TaskFind
+        INB1 B0SysFTypes, SysFTypes
+        INB1 B0LoadScan, LoadScan
+        INB1 B0SysRAMOp, SysRAMOp
+
+; The disk driver's own entries, for the code in block 0 (kcalls.inc).
+B0ReadBuff:
+        jsr FarToB1
+        .addr $903C - 1
+B0WriteBuff:
+        jsr FarToB1
+        .addr $903F - 1
+B0Get1st:
+        jsr FarToB1
+        .addr $9030 - 1
+B0GetNxt:
+        jsr FarToB1
+        .addr $9033 - 1
+.endif
