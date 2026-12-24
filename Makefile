@@ -57,7 +57,7 @@ DEPLOYDIR ?= /SD/geoultra/
 # kernal64.bin that make took as up to date; 2026-12-02).
 .DELETE_ON_ERROR:
 
-.PHONY: pot doctoc all docs samples release test-lang test-samples test-keys regression xref checkcfg vice vice-shot deploy conformance conformance81 conformance128 test-settings test-bypass test-c128 vice128 port128 test-native test-tobasic test-d71 test-folders test-filedialog test-sysfont test-fonts test-print fonts test-desktop81 test-desktop test-desktop-u64 test-upgrade-u64 test-part81 test-companion companion-pictures test-engine test-engine-u64 test-gush test-gush-u64 smoke smoke-vice smoke-u64 smoke-u64-d64 smoke-u64-restore \
+.PHONY: pot doctoc all docs samples release test-lang test-samples test-keys regression xref checkcfg vice vice-shot deploy conformance conformance81 conformance128 test-settings test-bypass test-c128 test-vdc vice128 port128 test-native test-tobasic test-d71 test-folders test-filedialog test-sysfont test-fonts test-print fonts test-desktop81 test-desktop test-desktop-u64 test-upgrade-u64 test-part81 test-companion companion-pictures test-engine test-engine-u64 test-gush test-gush-u64 smoke smoke-vice smoke-u64 smoke-u64-d64 smoke-u64-restore \
         check-deploy clean
 GEOS_ORACLE ?= $(GEOS_DEV)/GEOS64-v2.0-unkeyed.d64
 
@@ -437,6 +437,27 @@ build/switch128.o: tests/smoke/switch128.s src/inc/machine.inc src/inc/hw.inc sr
 
 build/switch128.bin: build/boot128.o build/switch128.o src/boot/boot128.cfg
 	$(LD65) -C src/boot/boot128.cfg -m build/switch128.map -Ln build/switch128.lbl -o $@ build/boot128.o build/switch128.o
+
+# The 80-column drawing (src/vdc/, interface src/inc/vdc.inc) with its test
+# ROM for x128, and `make test-vdc`: its cases against a Python model and
+# against GEOS 128 2.0 (your own disk, as conformance128; without one only
+# the model). VDC_PORT: the first of the 4 monitor ports.
+VDCOBJS = $(patsubst src/vdc/%.s,build/vdc/%.o,$(sort $(wildcard src/vdc/*.s)))
+VDCINCS = src/inc/vdc.inc src/inc/geos.inc src/inc/machine.inc src/inc/hw.inc src/inc/hw128.inc
+$(VDCOBJS): build/vdc/%.o: src/vdc/%.s $(VDCINCS) Makefile
+	@mkdir -p build/vdc
+	$(CA65) -g -I src/inc $(FOR128) -o $@ $<
+
+build/vdc/vdctest.o: tests/vdc/vdctest.s $(VDCINCS) Makefile
+	@mkdir -p build/vdc
+	$(CA65) -g -I src/inc $(FOR128) -o $@ $<
+
+build/vdc/vdctest.bin: build/boot128.o build/vdc/vdctest.o $(VDCOBJS) tests/vdc/vdctest.cfg
+	$(LD65) -C tests/vdc/vdctest.cfg -m build/vdc/vdctest.map -Ln build/vdc/vdctest.lbl -o $@ \
+		build/boot128.o build/vdc/vdctest.o $(VDCOBJS)
+
+test-vdc: build/vdc/vdctest.bin
+	$(PYTHON) tests/vdc/vdc.py
 
 build/geoultra128.crt: build/boot128.bin tools/dev/mkcrt.py
 	$(PYTHON) tools/dev/mkcrt.py --c128 $@ "GEOULTRA128" $< --pattern-at $(PATTERN128)
