@@ -293,7 +293,7 @@ msgstr "aus dem Quelltext, Commit {commit} vom {date}"
 msgid "from source"
 msgstr "aus dem Quelltext"
 
-#: tools/companion/info.py
+#: tools/companion/info.py tools/companion/window.py
 msgid "Version"
 msgstr "Version"
 
@@ -360,10 +360,6 @@ msgstr "Rechner"
 #: tools/companion/window.py
 msgid "Model"
 msgstr "Modell"
-
-#: tools/companion/window.py
-msgid "Version"
-msgstr "Version"
 
 #: tools/companion/window.py
 msgid "Check for a release"

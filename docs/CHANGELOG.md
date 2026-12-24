@@ -5,7 +5,7 @@ The changes in each release, newest first. Each release's notes on
 detail, the upgrade steps and the known problems. What is planned is in
 [ROADMAP.md](ROADMAP.md).
 
-## Next release
+## 0.9.5 Beta 6 (not released yet)
 
 - GeoUltra in German: the desktop, Settings, gush, GU PostScript, GU
   Folder, the kernal's boxes and all messages, chosen in Settings >

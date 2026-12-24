@@ -1,6 +1,6 @@
 ---
 title: GeoUltra reference manual
-subtitle: Version 0.9.4 (Beta 5), Ultimate 64 family
+subtitle: Version 0.9.5 (Beta 6), Ultimate 64 family
 ---
 
 <!-- toc -->

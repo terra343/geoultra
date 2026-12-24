@@ -58,7 +58,7 @@ def main():
     ft, fv, fc, fu = (ImageFont.truetype(FONT, s) for s in (64, 40, 30, 28))
     x0 = M + logo.width + 40
     d.text((x0, 22), "GeoUltra", font=ft, fill=CYAN)
-    d.text((x0 + d.textlength("GeoUltra ", font=ft), 40), os.environ.get("VERSION", "0.9.4 Beta 5"), font=fv, fill=YELLOW)
+    d.text((x0 + d.textlength("GeoUltra ", font=ft), 40), os.environ.get("VERSION", "0.9.5 Beta 6"), font=fv, fill=YELLOW)
     d.text((x0, 98), os.environ.get("TAGLINE", "GEOS for the Commodore 64 with an Ultimate"), font=fc, fill=WHITE)
     for i in range(4):
         shot, cap = args[2 * i], args[2 * i + 1]

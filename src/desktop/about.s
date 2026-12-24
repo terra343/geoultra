@@ -208,7 +208,7 @@ splashRec:
         .word SplashBtn
 
 NameText:       .byte BOLDON, "GeoUltra", PLAINTEXT, 0
-DevText:        .byte "Beta 5", 0     ; (the release: "Beta 4", none at 1.0)
+DevText:        .byte "Beta 6", 0     ; (the release: "Beta 4", none at 1.0)
 ByText:         .byte "(C) 2026 Xander Mol, idreamtin8bits", 0
 SplashPath:     .byte "/e/GU Splash", 0
 

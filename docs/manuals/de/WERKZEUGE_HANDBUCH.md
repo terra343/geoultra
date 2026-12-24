@@ -1,10 +1,10 @@
 ---
 title: GeoUltra-PC-Werkzeuge
-subtitle: "Version 0.9.4 (Beta 5): geosdisk, gwtool, gwgen, gptool, mkappsdnp, mkgeosfont"
+subtitle: "Version 0.9.5 (Beta 6): geosdisk, gwtool, gwgen, gptool, mkappsdnp, mkgeosfont"
 lang: de
 ---
 
-*Diese Übersetzung des englischen Handbuchs (TOOLS_MANUAL) wurde mit KI (Claude) erstellt; maßgeblich ist das englische Original. Sie gehört zu Version 0.9.4 (Beta 5).*
+*Diese Übersetzung des englischen Handbuchs (TOOLS_MANUAL) wurde mit KI (Claude) erstellt; maßgeblich ist das englische Original. Sie gehört zu Version 0.9.5 (Beta 6).*
 
 <!-- toc -->
 <ul>

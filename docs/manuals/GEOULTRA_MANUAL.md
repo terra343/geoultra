@@ -1,6 +1,6 @@
 ---
 title: GeoUltra user manual
-subtitle: Version 0.9.4 (Beta 5), Ultimate 64 family
+subtitle: Version 0.9.5 (Beta 6), Ultimate 64 family
 ---
 
 <!-- toc -->
@@ -207,6 +207,12 @@ which you can repair the settings. If that does not help either, please
 report it as an issue on GitHub (github.com/xahmol/geoultra/issues)
 and keep the `GEOULTRA` folder as it is, so the problem can be
 replayed.
+
+**From 0.9.4 Beta 5 to 0.9.5 Beta 6:** nothing to do beyond replacing the
+two files; a session hibernated by Beta 5 is kept as `HIBERNAT.OLD`. If
+the clock is an hour or more off, look at Settings > System > Time: with
+a time server the time zone and summer time set there count; "from the
+Ultimate" follows the Ultimate's own clock.
 
 **From 0.9.3 Beta 4 or 4a to 0.9.4 Beta 5:** nothing to do beyond
 replacing the two files; a session hibernated by the older version is

@@ -1447,9 +1447,9 @@ msgctxt "TIM_SET"
 msgid "set..."
 msgstr ""
 
-#. Time page, the servers' list; at most 140 pixels
+#. Time page, the servers' list: no server, the Ultimate's own clock; at most 140 pixels
 msgctxt "TIM_NONE"
-msgid "none"
+msgid "from the Ultimate"
 msgstr ""
 
 #. Time page, the servers' list: one to type in; at most 140 pixels

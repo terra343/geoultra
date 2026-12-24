@@ -4,6 +4,7 @@
 Usage: mktexts.py inc lang/texts.txt OUT.inc
        mktexts.py table lang/texts.txt en|FILE.po VERSION OUT.bin
        mktexts.py pot lang/texts.txt OUT.pot
+       mktexts.py strip lang/companion-de.po OUT.pot (the Companion's template)
        mktexts.py check lang/texts.txt FILE.po
 
 inc: the numbers as constants (T_NAME). table: a language's table, the same
@@ -248,7 +249,24 @@ def table(texts, language, version):
     return head.ljust(INDEX, b"\0") + index + body
 
 
+def strip(po, out):
+    """OUT: the PO file PO without its translations, as a template."""
+    text = open(po, encoding="utf-8").read()
+    entries = [e for e in re.split(r"\n\s*\n", text.strip()) if 'msgid ""\nmsgstr' not in e]
+    ids = [re.search(r"^msgid .*(?:\n\".*)*", e, re.M).group(0) for e in entries]
+    for i in sorted({i for i in ids if ids.count(i) > 1}):
+        fail("%s: twice: %s" % (po, i))                 # (gettext tools and Weblate refuse it)
+    with open(out, "w", encoding="utf-8") as f:
+        f.write('msgid ""\nmsgstr ""\n"Content-Type: text/plain; charset=UTF-8\\n"\n'
+                '"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\\n"\n')
+        for e in entries:
+            e = re.sub(r'^(msgstr(?:\[\d\])?) ".*"(?:\n".*")*', r'\1 ""', e, flags=re.M)
+            f.write("\n" + e + "\n")
+
+
 def main(argv):
+    if len(argv) == 4 and argv[1] == "strip":
+        return strip(argv[2], argv[3])
     if len(argv) < 4:
         sys.exit(__doc__)
     what, texts = argv[1], source(argv[2])

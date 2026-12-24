@@ -1,10 +1,10 @@
 ---
 title: GeoUltra-Benutzerhandbuch
-subtitle: Version 0.9.4 (Beta 5), Ultimate-64-Familie
+subtitle: Version 0.9.5 (Beta 6), Ultimate-64-Familie
 lang: de
 ---
 
-*Diese Übersetzung des englischen Handbuchs (GEOULTRA_MANUAL) wurde mit KI (Claude) erstellt; maßgeblich ist das englische Original. Sie gehört zu Version 0.9.4 (Beta 5).*
+*Diese Übersetzung des englischen Handbuchs (GEOULTRA_MANUAL) wurde mit KI (Claude) erstellt; maßgeblich ist das englische Original. Sie gehört zu Version 0.9.5 (Beta 6).*
 
 <!-- toc -->
 <ul>
@@ -220,6 +220,13 @@ Standardwerten, aus dem heraus sich die Einstellungen reparieren lassen.
 Hilft auch das nicht, das Problem bitte als Issue auf GitHub melden
 (github.com/xahmol/geoultra/issues) und den Ordner `GEOULTRA` aufbewahren,
 wie er ist, damit sich das Problem nachstellen lässt.
+
+**Von 0.9.4 Beta 5 auf 0.9.5 Beta 6:** außer dem Ersetzen der beiden Dateien
+ist nichts zu tun; eine von Beta 5 im Ruhezustand gespeicherte Sitzung wird
+als `HIBERNAT.OLD` aufbewahrt. Geht die Uhr eine Stunde oder mehr falsch, bei
+Einstellungen > System > Zeit nachsehen: Mit einem Zeitserver zählen die
+Zeitzone und die Sommerzeit von dort; „vom Ultimate“ folgt der Uhr des
+Ultimate selbst.
 
 **Von 0.9.3 Beta 4 oder 4a auf 0.9.4 Beta 5:** außer dem Ersetzen der beiden
 Dateien ist nichts zu tun; eine von der älteren Version im Ruhezustand
