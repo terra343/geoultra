@@ -13,7 +13,9 @@ Files larger than a bank fill several consecutive banks.
 
 --pattern N appends N banks filled with the test pattern (byte 0 = bank
 number, then (i ^ (i >> 8) ^ bank * 37) & 0xFF); --pattern-at puts it in
-the banks named, and leaves out the banks between.
+the banks named, and leaves out the banks between. With --c128 a pattern
+bank has bank 0's first BANK_COMMON bytes and its vectors: the autostart
+header and the way back to bank 0 (src/boot/boot128.s).
 
 CRT layout from the VICE manual (crt format) and the Ultimate firmware's
 c64_crt.cc: 64-byte header, then one CHIP packet per bank. That source
@@ -24,6 +26,8 @@ import struct
 import sys
 
 LOAD_ADDRESS = 0x8000
+BANK_COMMON = 0x20          # boot128.s, BANK_COMMON
+VECTORS = 6
 
 
 class Kind:
@@ -106,6 +110,9 @@ def main(argv):
         if b in banks:
             sys.exit("bank %d is used twice" % b)
         banks[b] = pattern(kind, b)
+        if kind is C128_ULTIMATE:
+            banks[b] = (banks[0][:BANK_COMMON] + banks[b][BANK_COMMON:-VECTORS]
+                        + banks[0][-VECTORS:])
     with open(out, "wb") as f:
         f.write(header(kind, name))
         for n in sorted(banks):

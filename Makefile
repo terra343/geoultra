@@ -429,6 +429,15 @@ $(BOOT128OBJS): build/%.o: src/boot/%.s src/inc/machine.inc src/inc/hw.inc src/i
 build/boot128.bin: $(BOOT128OBJS) src/boot/boot128.cfg
 	$(LD65) -C src/boot/boot128.cfg -m build/boot128.map -Ln build/boot128.lbl -o $@ $(BOOT128OBJS)
 
+# The decided memory map tried out (tests/smoke/switch128.s): a function ROM
+# for x128 only, with the cartridge's own start-up.
+build/switch128.o: tests/smoke/switch128.s src/inc/machine.inc src/inc/hw.inc src/inc/hw128.inc Makefile
+	@mkdir -p build
+	$(CA65) -g -I src/inc $(FOR128) -o $@ $<
+
+build/switch128.bin: build/boot128.o build/switch128.o src/boot/boot128.cfg
+	$(LD65) -C src/boot/boot128.cfg -m build/switch128.map -Ln build/switch128.lbl -o $@ build/boot128.o build/switch128.o
+
 build/geoultra128.crt: build/boot128.bin tools/dev/mkcrt.py
 	$(PYTHON) tools/dev/mkcrt.py --c128 $@ "GEOULTRA128" $< --pattern-at $(PATTERN128)
 
@@ -436,7 +445,7 @@ build/geoultra128.crt: build/boot128.bin tools/dev/mkcrt.py
 # comes after 1.0), so that MACHINE = 128 keeps assembling, and the list of
 # the places still to do, their PORT128 marks: build/port128/list.txt.
 PORT128SRCS = $(KSRCS) $(DRVSRCS) $(INPSRCS)
-port128: $(GEN)/pointers.inc $(GEN)/sysfont_de.bin
+port128: $(GEN)/pointers.inc $(GEN)/texts.inc $(GEN)/sysfont_de.bin
 	@mkdir -p build/port128
 	@$(PYTHON) tools/dev/genjumptab.py src/kernal/jumptab.txt,src/kernal/jumptab128.txt build/port128/jumptab.s $(KSRCS) $(INPSRCS)
 	@(for f in $(PORT128SRCS) build/port128/jumptab.s; do \
@@ -451,8 +460,9 @@ vice128: build/boot128.bin
 	$(X128) -default +sound -cartfrom $< -reu -reusize 16384
 
 # The same unattended: both screens, 40 and 80 columns, with and without
-# an REU (tests/smoke/c128.py), and the .crt's layout.
-test-c128: build/geoultra128.crt port128
+# an REU (tests/smoke/c128.py), and the .crt's layout; then the memory map
+# (switch128.s).
+test-c128: build/geoultra128.crt build/switch128.bin port128
 	$(PYTHON) tests/smoke/c128.py
 
 vice: build/geoultra64.crt

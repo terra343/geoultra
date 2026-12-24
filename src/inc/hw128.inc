@@ -57,5 +57,7 @@ CHARROM_LOWER   = $D800
 ; The Ultimate's C128 cartridge (CRT type 1, subtype 2): external function
 ; ROM in banks of 32 KB at $8000-$FFFF. Write-only registers: a read gives
 ; the cartridge ROM's byte at that place.
-c128RamBank     = $DF7E         ; bank of the 128 bytes RAM at $DF80
+c128RamBank     = $DF7E         ; bank of the 128 bytes RAM at c128Ram
+c128Ram         = $DF80
+C128_RAM_BYTES  = $80
 c128RomBank     = $DF7F         ; ROM bank (firmware 3.14d: 5 bits, 3.15a: 7)
