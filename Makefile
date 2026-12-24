@@ -475,7 +475,8 @@ $(K128)/kernal128.cfg: src/kernal/kernal64.cfg src/kernal/kernal128.cfg tools/de
 	@mkdir -p $(K128)
 	$(PYTHON) tools/dev/mkcfg128.py src/kernal/kernal64.cfg src/kernal/kernal128.cfg $@
 K128BINS = $(patsubst %,build/%128.bin,reudrv init kbf overlays) $(patsubst %,build/kernal128%.bin,lo hi ff b0)
-$(K128BINS) &: $(K128OBJS) $(K128)/kernal128.cfg
+$(K128BINS) &: $(K128OBJS) $(K128)/kernal128.cfg tools/dev/chkblock0.py
+	$(PYTHON) tools/dev/chkblock0.py $(PORT128SRCS)
 	$(LD65) -C $(K128)/kernal128.cfg -m build/kernal128.map -Ln build/kernal128.lbl $(K128OBJS)
 build/overlays128s.bin: build/overlays128.bin
 	$(PYTHON) -c "import sys; d=open(sys.argv[1],'rb').read(); n=len(d)//0x1F0; assert len(d)==n*0x1F0; open(sys.argv[2],'wb').write(b''.join(d[i*0x1F0:(i+1)*0x1F0]+bytes(0x10) for i in range(n)))" $< $@

@@ -22,7 +22,8 @@
 .if MACHINE = 64
         .export GetText
 .else                           ; (GetText in RAM block 0: gate128.s)
-        .export B0_GetText = GetText
+        .export B0_GetText
+        .import GetText         ; (its stub, for block 1's code below)
         .import B0SysRAMOp
 .endif
         .export Numbered, textLine
@@ -53,7 +54,11 @@ found:  .word 0                 ; Find's word (the DMA reaches RAM block 1,
 ; there). In the language in use (guLang, its bank); a text it
 ; lacks in English; none at all: an empty one. The buffer's bytes after
 ; the text's zero are changed too. Keeps r0-r15; destroys A, X, Y.
+.if MACHINE = 64
 GetText:
+.else
+B0_GetText:
+.endif
         asl a                   ; tAt = the index's word for it
         sta tAt
         txa
