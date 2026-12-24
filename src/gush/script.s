@@ -227,9 +227,18 @@ Load:   lda path
         lda r2L
         ora r2H
         beq @close              ; (the end)
+        lda len                 ; its start: text?
+        ora len+1
+        bne :+
+        jsr IsText
+        bcc :+
+        jmp @data
+:
         lda len+1               ; room for it?
         cmp #>SCRIPT_MAX
-        bcs @long
+        bcc :+
+        jmp @long
+:
         lda r2L                 ; this level's area + len
         sta count
         lda r2H
@@ -258,7 +267,8 @@ Load:   lda path
         adc count+1
         sta len+1
         lda count+1             ; a full 256: more may come
-        bne @chunk
+        beq @close
+        jmp @chunk
 @close: ldy handle
         lda #FE_CLOSE
         jsr FileEngine
@@ -277,6 +287,23 @@ Load:   lda path
         jsr SayPhrase
         sec
         rts
+@data:  ldy handle              ; a program or other data (a PRG on the
+        lda #FE_CLOSE           ; stick ran as a script: the user's hand
+        jsr FileEngine          ; test, 2026-12-24)
+        inc failed
+        jsr Gush
+        lda path
+        ldy path+1
+        ldx #0
+        jsr PhStr
+        ldtext T_SH_NOTTEXT
+        jsr SayPhrase
+        jsr IsPrg
+        bcc :+
+        ldtext T_SH_PRGWHERE
+        jsr Say
+:       sec
+        rts
 @long:  ldy handle
         lda #FE_CLOSE
         jsr FileEngine
@@ -285,6 +312,54 @@ Load:   lda path
         jsr Fail
         sec
         rts
+
+; IsText: C clear when the r2 bytes (1 to 256) at chunk are text: no
+; control code but TAB, LF, FF and CR. A PRG has its load address or its
+; line links there. r2 kept. Destroys A, X, Y.
+IsText: ldy #0
+@ch:    lda chunk,y
+        cmp #' '
+        bcs @next
+        ldx #TextCodesEnd - TextCodes - 1
+@code:  cmp TextCodes,x
+        beq @next
+        dex
+        bpl @code
+        sec
+        rts
+@next:  iny
+        beq @text               ; (256 looked at)
+        cpy r2L                 ; (r2L 0: 256 bytes)
+        bne @ch
+@text:  clc
+        rts
+TextCodes:      .byte 9, 10, 12, CR
+TextCodesEnd:
+
+; IsPrg: C set when the path ends in ".prg" (any case). Destroys A, X, Y, r0.
+IsPrg:  lda path
+        sta r0L
+        lda path+1
+        sta r0H
+        ldy #$FF
+@end:   iny
+        lda (r0),y
+        bne @end
+        cpy #5
+        bcc @no
+        ldx #3
+@ch:    dey
+        lda (r0),y
+        ora #$20
+        cmp PrgExt,x
+        bne @no
+        dex
+        bpl @ch
+        sec
+        rts
+@no:    clc
+        rts
+PrgExt:         .byte ".prg"
 
 ; Area: r1H = this level's REU page base (depth * SCRIPT_MAX / 256),
 ; r3L = SCRIPT_BANK.

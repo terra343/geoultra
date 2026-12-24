@@ -13,6 +13,8 @@
         .import ArgR0, PutArg, Print, Say, Fail, FailPath, Decimal, num
         .import CopyTree, DeleteTree, sinkOn, inHandle, ReadIn
         .import pwdBuf, startDrive
+        .import FilesOf, NextFile, stopped
+        .importzp filePtr
         .import TextAt, Phrase, SayPhrase, PhStr, PhNum, phW, txBuf
         .export Ov_CmdCp := CmdCp
         .export Ov_CmdMv := CmdMv
@@ -55,6 +57,7 @@ Options:
         sta flagRaw
         sta flagP
         sta tracks
+        sta stopped
         sta grown               ; (Grow: none yet in this command)
         ldx #1
 @word:  cpx argc
@@ -199,7 +202,7 @@ AskPath:
         cmp #CR
         beq @no
         cmp #KEY_STOP
-        beq @no
+        beq @stop
         cmp #'a'
         beq @all
         cmp txBuf
@@ -213,6 +216,7 @@ AskPath:
         jsr ConNewLine
         clc
         rts
+@stop:  sta stopped             ; (RUN/STOP: the files after it neither)
 @no:    lda #'n'
         jsr ConPut
         jsr ConNewLine
@@ -242,37 +246,51 @@ CopyMove:
         stx targetAt
         ldx firstArg
 @each:  stx srcAt
-        jsr ArgR0               ; one source: copied or moved
-        ldx targetAt
+        jsr FilesOf             ; one source (a pattern's files, globs.s):
+        bcs @next               ; copied or moved
+@file:  ldx targetAt
         lda argLo,x
         sta r1L
         lda argHi,x
         sta r1H
         jsr Copy1
         cpx #FE_IS_FOLDER       ; a folder: with -r, cp copies it whole
-        bne @next
+        bne @more
         lda flagR
         beq @fail
         lda func
         cmp #FE_COPY
         bne @fail
-        ldx srcAt
-        jsr ArgR0
+        jsr FileR0
         ldx targetAt
         lda argLo,x
         sta r1L
         lda argHi,x
         sta r1H
         jsr CopyTree
-        jmp @next
+        jmp @more
 @fail:  ldx #FE_IS_FOLDER
-        ldy srcAt
-        jsr Fail
+        jsr FailFile
+@more:  jsr NextFile
+        bcc @file
 @next:  ldx srcAt
         inx
+        lda stopped
+        bne @end
         cpx targetAt
         bcc @each
 @end:   rts
+
+; FileR0: r0 = the file at hand (globs.s). FailFile: error X about it said.
+FileR0: lda filePtr
+        sta r0L
+        lda filePtr+1
+        sta r0H
+        rts
+FailFile:
+        lda filePtr
+        ldy filePtr+1
+        jmp FailPath
 
 ; Copy1: func (FE_COPY, FE_MOVE) of the path at r0 to the one at r1,
 ; with the progress line; there already: asked (unless -f), then again
@@ -330,7 +348,10 @@ Copy1:  lda r0L
         lda #1
         sta overwrite
         bne @again
-@fail:  cpx #INSUFF_SPACE       ; the target drive full: a DNP drive
+@fail:  cpx #FE_CANCELLED       ; RUN/STOP: the files after it neither
+        bne :+
+        stx stopped
+:       cpx #INSUFF_SPACE       ; the target drive full: a DNP drive
         bne :+                  ; grown when the user says so, and tried
         jsr Grow                ; again (nothing was written: FE_COPY
         bcc @again              ; checks the room first)
@@ -510,28 +531,34 @@ CmdRm:  jsr Options
 @each:  cpx argc
         bcs @end
         stx srcAt
-        ldtext T_SH_Q_REMOVE
-        jsr Ask
+        jsr FilesOf             ; (a pattern's files, globs.s)
         bcs @next
-        ldx srcAt
-        jsr ArgR0
+@file:  lda filePtr
+        sta askName
+        lda filePtr+1
+        sta askName+1
+        ldtext T_SH_Q_REMOVE
+        jsr AskPath
+        bcs @more
+        jsr FileR0
         lda #FE_DELETE
         jsr FileEngine
         cpx #FE_IS_FOLDER       ; a folder: with -r, everything in it
         bne @said
         lda flagR
         beq @said
-        ldx srcAt
-        jsr ArgR0
+        jsr FileR0
         jsr DeleteTree          ; (its errors said as they come)
-        jmp @next
+        jmp @more
 @said:  txa
-        beq @next
-        ldy srcAt
-        jsr Fail
+        beq @more
+        jsr FailFile
+@more:  jsr NextFile
+        bcc @file
 @next:  ldx srcAt
         inx
-        bne @each
+        lda stopped
+        beq @each
 @end:   rts
 
 ; mkdir [-p] [-t N] path...: folders (on a 1581: partitions of N

@@ -11,7 +11,7 @@
         .include "geos.inc"
         .include "gush.inc"
 
-        .import FileEngine, FailPath, Copy1
+        .import FileEngine, FailPath, Copy1, stopped
         .export CopyTree, DeleteTree
 
 StashRAM        = $C2C8         ; GEOS jump table
@@ -106,8 +106,9 @@ WalkFile:
         sta r1L
         lda #>tDst
         sta r1H
-        jsr Copy1
-        clc
+        jsr Copy1               ; (RUN/STOP: the walk stops)
+        lda stopped
+        cmp #1
         rts
 ; WalkSkip: error X about the entry said, the walk goes on.
 WalkSkip:

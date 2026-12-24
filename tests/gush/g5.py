@@ -39,7 +39,8 @@ def main():
         check("help for nothing", g.lines()[-2], "gush: no help for frob")
         g.run("cd /b")
         g.run("ALPHA")
-        check("a plain file: run as a script (3.3; these bytes: nothing)", g.lines()[-2], "$ ALPHA")
+        check("a plain file with other bytes than text: no script", g.lines()[-2],
+              "gush: ALPHA: no text file, not run as a script")
         g.run("frob")
         check("an unknown name", g.lines()[-2], "gush: frob: not found")
         g.run("gush", settle=5)

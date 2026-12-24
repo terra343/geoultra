@@ -4,7 +4,9 @@
 ; '...'; a value is not split into words). An unquoted >, >> or < is a
 ; word of its own: a marker byte (gush.inc REDIR_*; redir.s). A word with an unquoted * or ? is replaced by the names that
 ; match (the file engine's FE_OPENDIR pattern in its last part), with the
-; word's folder part in front; none: the word stays. Own code.
+; word's folder part in front; none: the word stays. For cp, mv and rm a
+; pattern with more than GLOB_WORDS matches stays one word, GLOB_MARK in
+; front: these take its files one by one (globs.s; #89). Own code.
 
         .include "geos.inc"
         .include "gush.inc"
@@ -275,8 +277,11 @@ Out:    ldy #0
         rts                     ; (C set: at the end)
 
 ; Expand: word argc (just stored) replaced by its matches, each a word;
-; none: kept, one word. C set when they do not fit.
-Expand: ldx argc                ; the pattern to patBuf
+; none: kept, one word. C set when they do not fit (cp, mv, rm: the
+; pattern kept instead, marked).
+Expand: jsr GlobMax
+        ldx argc                ; the pattern to patBuf
+        stx patAt
         lda argLo,x
         sta r1L
         lda argHi,x
@@ -324,8 +329,8 @@ Expand: ldx argc                ; the pattern to patBuf
         beq :+
         jmp @close
 :       ldx argc                ; a word: the folder part, the name
-        cpx #ARGS_MAX
-        bcs @overflow
+        cpx globMax
+        bcs @full
         lda argOut
         sta argLo,x
         lda argOut+1
@@ -336,7 +341,7 @@ Expand: ldx argc                ; the pattern to patBuf
         lda patBuf,y
         sty pos
         jsr Out
-        bcs @overflow
+        bcs @full
         ldy pos
         iny
         bne @dir
@@ -347,14 +352,23 @@ Expand: ldx argc                ; the pattern to patBuf
         bne :+
         lda #NAME_SLASH
 :       jsr Out
-        bcs @overflow
+        bcs @full
         ldy pos
         iny
         lda nameBuf-1,y
         bne @nm
         inc argc
         inc found
-        jmp @entry
+        lda globMax             ; cp, mv, rm: room left in argBuf for the
+        cmp #ARGS_MAX           ; words after the pattern
+        beq @more
+        lda argOut
+        cmp #<(argBuf + ARGBUF_SIZE / 2)
+        lda argOut+1
+        sbc #>(argBuf + ARGBUF_SIZE / 2)
+        bcs @full
+@more:  jmp @entry
+@full:  jmp @many
 @close: ldy handle
         lda #FE_CLOSE
         jsr FileEngine
@@ -378,12 +392,55 @@ Expand: ldx argc                ; the pattern to patBuf
 @keep:  inc argc
         clc
         rts
+@many:  lda globMax
+        cmp #ARGS_MAX
+        beq @overflow
+        ldy handle              ; the matches so far off again, the pattern
+        lda #FE_CLOSE           ; as one word
+        jsr FileEngine
+        ldx patAt
+        stx argc
+        lda argLo,x
+        sta argOut
+        lda argHi,x
+        sta argOut+1
+        lda #GLOB_MARK
+        jsr Out
+        ldy #$FF
+        jmp @back
 @overflow:
         ldy handle
         lda #FE_CLOSE
         jsr FileEngine
         sec
         rts
+
+; GlobMax: globMax = the words a pattern may fill: ARGS_MAX, or GLOB_WORDS
+; when word 0 is cp, mv or rm. Destroys A, X.
+GlobMax:
+        lda #ARGS_MAX
+        sta globMax
+        lda argc
+        beq @end
+        lda argBuf + 2          ; (word 0 is at argBuf: two letters)
+        bne @end
+        ldx #4
+@cmd:   lda argBuf
+        cmp GlobCmds,x
+        bne @next
+        lda argBuf + 1
+        cmp GlobCmds + 1,x
+        beq @is
+@next:  dex
+        dex
+        bpl @cmd
+@end:   rts
+@is:    lda #GLOB_WORDS
+        sta globMax
+        rts
+GlobCmds:       .byte "cp", "mv", "rm"
+GLOB_WORDS      = 16            ; (the words after it still fit)
+        .assert GLOB_WORDS < ARGS_MAX - 8, error, "parse.s: a pattern's words"
 
         .segment "DATA"
 
@@ -395,6 +452,8 @@ quote:          .byte 0
 glob:           .byte 0
 folder:         .byte 0
 found:          .byte 0
+globMax:        .byte 0
+patAt:          .byte 0         ; the pattern's word
 handle:         .byte 0
 pos:            .byte 0
 

@@ -136,7 +136,10 @@ through `DoRAMOp`), so gush's own memory stays free.
 - `*` and `?` in the last part of an argument: replaced by the matching
   names (the engine's `FE_OPENDIR` patterns: on GEOS drives exact and
   case-sensitive, on the Ultimate case-insensitive), in listing order;
-  none: the word stays as it is (as in `sh`).
+  none: the word stays as it is (as in `sh`). A line holds 32 words
+  (`ARGS_MAX`); for `cp`, `mv` and `rm` a pattern with more than 16 matches
+  stays one marked word, and the command takes its files one by one from a
+  list in the REU, at most 1024 (globs.s; #89, 2026-12-24).
 - Paths as the engine takes them: `/a/...`, relative to the current
   directory, `.` and `..`; long names and short names both work.
 - Options as single letters after `-` (`-l`, `-f`, `-r`), before the

@@ -62,6 +62,8 @@ NAME_SLASH      = $1F           ; a "/" of a name in a path (engine.inc; #26):
 REDIR_OUT       = 1
 REDIR_ADD       = 2
 REDIR_IN        = 3
+GLOB_MARK       = 4             ; a pattern with many matches, left as one word
+                                ; for cp, mv and rm (parse.s Expand, globs.s)
 
 IS_SCRIPT       = $F2           ; prog.s: a plain file, a script (no error)
 IS_MODULE       = $F1           ; prog.s: an external command (module.s)
