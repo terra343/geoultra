@@ -195,3 +195,13 @@ mark it (an owner flag) before reuse.
 - Check: a test that looks at the files, not only at "no message"
   (tests/gush/g28.py).
 - Source: #89, 2026-12-24.
+
+## A pointer in r2-r9 handed to a dialogue past another call
+- Symptom: New folder began with an old path, and OK found an empty name.
+- Cause: DBGETSTRING read its line's address from r5; `Dialog` first
+  colours the box's area, which in 80 columns destroys r2-r5.
+- Rule: a dialogue table names a zero page variable of the program's own
+  (`nameInput`), not r5, unless DoDlgBox is the very next call.
+- Check: grep the tables for `, r[0-9]`; the string pointer ($24) while the
+  box is open (tests/desktop80/n1.py).
+- Source: the user's C128, 2026-12-25.

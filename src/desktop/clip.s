@@ -38,6 +38,10 @@ PIC_H           = 40
 ESC_CARDSET     = $17           ; (geoWrite's escapes: ESC_RULER and
                                 ; ESC_GRAPHICS from geos.inc)
 
+        .segment "ZEROPAGE"
+saveInput:      .res 2          ; SaveOne's line (DBGETSTRING: not r5, which
+                                ; Dialog's colours destroy in 80 columns)
+
         .segment "OV3"
 
 ; ClipShow: the clipboard in a dialog: the text scrap's size and first
@@ -222,9 +226,9 @@ SaveOne:
         lda #0
         sta input+2,y
         lda #<input
-        sta r5L
+        sta saveInput
         lda #>input
-        sta r5H
+        sta saveInput+1
         lda #<nameDlg
         sta r0L
         lda #>nameDlg
@@ -594,7 +598,7 @@ nameDlg:
         .byte DEF_DB_POS | 1
         .byte DBTXTSTR, TXT_LN_X, TXT_LN_1_Y + 6
         .word TX_BASE + T_CLIP_SAVE_AS
-        .byte DBGETSTRING, TXT_LN_X, TXT_LN_2_Y, r5, 16
+        .byte DBGETSTRING, TXT_LN_X, TXT_LN_2_Y, saveInput, 16
         .byte OK, DBI_X_0, DBI_Y_2
         .byte CANCEL, DBI_X_2, DBI_Y_2
         .byte 0

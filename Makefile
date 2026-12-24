@@ -567,6 +567,7 @@ vice128: build/boot128.bin
 test-desktop80: system128
 	$(PYTHON) tests/kernal/keys128.py
 	$(PYTHON) tests/desktop80/w1.py
+	$(PYTHON) tests/desktop80/n1.py
 	$(PYTHON) tests/desktop80/w2.py wide
 	$(PYTHON) tests/desktop80/w2.py panel
 	$(PYTHON) tests/desktop80/w2.py panes

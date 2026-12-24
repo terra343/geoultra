@@ -262,6 +262,8 @@ Rows:   sta rowsLeft
 :       lda currentMode         ; a plain glyph, its rows all in the window:
         and #<~(SET_SUPERSCRIPT | SET_SUBSCRIPT | 1)    ; copied as it is
         bne @slow
+        lda glyphWidth          ; (an empty cell: not the font's bits;
+        beq @slow               ; DeleteChar)
         lda rowBytes
         cmp #QUICK_BYTES + 1
         bcs @slow
@@ -313,7 +315,7 @@ Rows:   sta rowsLeft
         inc rowNo
         inc r10H
         dec rowsLeft
-        jmp @row
+        bne @row
 @flush: lda bufRows
         bne Flush
 @end:   rts

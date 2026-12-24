@@ -54,6 +54,8 @@ NAME_MAX        = 40            ; an input line's characters
 
 askLine:        .res 2          ; (DBVARSTR: zero page pointers)
 nameLine:       .res 2
+nameInput:      .res 2          ; AskName's line (DBGETSTRING: not r5, which
+                                ; Dialog's colours destroy in 80 columns)
 
         .segment "OV2"
 
@@ -416,9 +418,9 @@ AskName:
         sta nameLine
         stx nameLine+1
         lda #<input
-        sta r5L
+        sta nameInput
         lda #>input
-        sta r5H
+        sta nameInput+1
         lda #<nameDlg
         sta r0L
         lda #>nameDlg
@@ -450,7 +452,7 @@ askDlg: .byte DEF_DB_POS | 1
 nameDlg:
         .byte DEF_DB_POS | 1
         .byte DBVARSTR, TXT_LN_X, TXT_LN_1_Y + 6, nameLine
-        .byte DBGETSTRING, TXT_LN_X, TXT_LN_2_Y, r5, NAME_MAX
+        .byte DBGETSTRING, TXT_LN_X, TXT_LN_2_Y, nameInput, NAME_MAX
         .byte OK, DBI_X_0, DBI_Y_2
         .byte CANCEL, DBI_X_2, DBI_Y_2
         .byte 0
