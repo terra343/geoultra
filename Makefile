@@ -402,7 +402,7 @@ $(GEN)/image.bin $(GEN)/image.inc: build/kernal64.bin build/reudrv64.bin build/i
 	$(PYTHON) tools/dev/mkimage.py --cpu 2 $(GEN)/image.bin $(GEN)/image.inc build/overlays64s.bin@REU \
 		$(GEN)/splash.bin@A000 $(GEN)/splash_col.bin@8C00 build/kbf64.bin@BF40 build/kernal64.bin@C000 \
 		build/reudrv64.bin@9000 build/init64.bin@4E80 build/sysdrive.dnp@BANK4 \
-		$(GEN)/texts_en.bin@BANK9 $(GEN)/texts_de.bin@BANKA
+		$(GEN)/texts_en.bin@BANK9 $(GEN)/texts_de.bin@BANKA $(K128)/fonts128.bin@BANKB
 
 build/boot.o: src/boot/boot.s $(GEN)/image.inc $(SPLASH) $(INCS)
 	$(CA65) -I src/inc -I $(GEN) --bin-include-dir $(GEN) $(FOR64) -o $@ $<
@@ -466,11 +466,11 @@ build/geoultra128.crt: build/boot128.bin tools/dev/mkcrt.py
 # comes after 1.0), so that MACHINE = 128 keeps assembling, and the list of
 # the places still to do, their PORT128 marks: build/port128/list.txt.
 PORT128SRCS = $(KSRCS) $(DRVSRCS) $(INPSRCS)
-port128: $(GEN)/pointers.inc $(GEN)/texts.inc $(GEN)/sysfont_de.bin
+port128: $(GEN)/pointers.inc $(GEN)/texts.inc $(GEN)/sysfont_de.bin $(K128)/fonts128.inc
 	@mkdir -p build/port128
 	@$(PYTHON) tools/dev/genjumptab.py --c128 src/kernal/jumptab.txt,src/kernal/jumptab128.txt build/port128/jumptab.s $(KSRCS) $(INPSRCS)
 	@(for f in $(PORT128SRCS) build/port128/jumptab.s; do \
-		$(CA65) -g -I src/inc -I $(GEN) --bin-include-dir $(GEN) $(BUILDDATE) $(KDEFS) \
+		$(CA65) -g -I src/inc -I $(GEN) -I $(K128) --bin-include-dir $(GEN) $(BUILDDATE) $(KDEFS) \
 			$(FOR128) -D BUILD_ID=$(BUILD_ID) -o build/port128/$$(basename $$f .s).o $$f || exit 1; \
 	done) 2> build/port128/ca65.txt || { cat build/port128/ca65.txt; exit 1; }
 	@sed -n 's/^\([^ ]*\): Warning: .*port: /\1 /p' build/port128/ca65.txt > build/port128/list.txt
@@ -482,17 +482,29 @@ port128: $(GEN)/pointers.inc $(GEN)/texts.inc $(GEN)/sysfont_de.bin
 # REU image with the system in it, build/load128.bin the function ROM that
 # starts it from there (x128 has not the Ultimate's cartridge).
 K128     = build/k128
-K128OBJS = $(patsubst %.s,$(K128)/%.o,$(notdir $(PORT128SRCS))) $(K128)/jumptab.o $(KOBJ)/sysfont.o $(KOBJ)/sysicons.o \
+K128OBJS = $(patsubst %.s,$(K128)/%.o,$(notdir $(PORT128SRCS))) $(K128)/jumptab.o $(K128)/sysfont.o $(K128)/sysicons.o \
            $(patsubst %,build/vdc/%.o,bitmap draw sprites vdc)
 $(K128)/jumptab.s: src/kernal/jumptab.txt src/kernal/jumptab128.txt tools/dev/genjumptab.py $(KSRCS) $(INPSRCS)
 	@mkdir -p $(K128)
 	$(PYTHON) tools/dev/genjumptab.py --c128 src/kernal/jumptab.txt,src/kernal/jumptab128.txt $@ $(KSRCS) $(INPSRCS)
 $(K128)/jumptab.o: $(K128)/jumptab.s
 	$(CA65) -g -o $@ $<
-vpath %.s src/kernal src/drivers src/input
-$(filter-out $(K128)/jumptab.o,$(filter $(K128)/%,$(K128OBJS))): $(K128)/%.o: %.s $(INCS) $(GEN)/pointers.inc $(GEN)/texts.inc $(GEN)/sysfont_de.bin Makefile
+# The fonts of both screens (font128.s), room for the largest at SystemFont;
+# the dialogue buttons in RAM block 0, where the drawing is in 80 columns.
+$(K128)/fonts128.bin $(K128)/fonts128.inc &: tools/dev/mkfonts128.py tools/mkfont.py $(wildcard tools/fonts/system9*.py) tools/fonts/letters.py
 	@mkdir -p $(K128)
-	$(CA65) -g -W0 -I src/inc -I $(GEN) --bin-include-dir $(GEN) $(BUILDDATE) $(KDEFS) $(FOR128) -D BUILD_ID=$(BUILD_ID) -o $@ $<
+	$(PYTHON) tools/dev/mkfonts128.py $(K128)/fonts128.bin $(K128)/fonts128.inc
+$(K128)/sysfont.o: tools/fonts/system9.py tools/mkfont.py $(K128)/fonts128.inc
+	$(PYTHON) tools/mkfont.py $< $(K128)/sysfont.s SystemFont --room=$$(sed -n 's/^FONT128_ROOM = //p' $(K128)/fonts128.inc)
+	$(CA65) -o $@ $(K128)/sysfont.s
+$(K128)/sysicons.o: $(GEN)/sysicons.s
+	sed 's/"RODATA"/"B0CODE"/' $< > $(K128)/sysicons.s
+	$(CA65) -o $@ $(K128)/sysicons.s
+$(K128)/font128.o: $(K128)/fonts128.inc
+vpath %.s src/kernal src/drivers src/input
+$(filter-out $(addprefix $(K128)/,jumptab.o sysfont.o sysicons.o),$(filter $(K128)/%,$(K128OBJS))): $(K128)/%.o: %.s $(INCS) $(GEN)/pointers.inc $(GEN)/texts.inc $(GEN)/sysfont_de.bin Makefile
+	@mkdir -p $(K128)
+	$(CA65) -g -W0 -I src/inc -I $(GEN) -I $(K128) --bin-include-dir $(GEN) $(BUILDDATE) $(KDEFS) $(FOR128) -D BUILD_ID=$(BUILD_ID) -o $@ $<
 $(K128)/kernal128.cfg: src/kernal/kernal64.cfg src/kernal/kernal128.cfg tools/dev/mkcfg128.py
 	@mkdir -p $(K128)
 	$(PYTHON) tools/dev/mkcfg128.py src/kernal/kernal64.cfg src/kernal/kernal128.cfg $@
@@ -502,11 +514,11 @@ $(K128BINS) &: $(K128OBJS) $(K128)/kernal128.cfg tools/dev/chkblock0.py
 	$(LD65) -C $(K128)/kernal128.cfg -m build/kernal128.map -Ln build/kernal128.lbl $(K128OBJS)
 build/overlays128s.bin: build/overlays128.bin
 	$(PYTHON) -c "import sys; d=open(sys.argv[1],'rb').read(); n=len(d)//0x1F0; assert len(d)==n*0x1F0; open(sys.argv[2],'wb').write(b''.join(d[i*0x1F0:(i+1)*0x1F0]+bytes(0x10) for i in range(n)))" $< $@
-$(K128)/image128.bin $(K128)/image128.inc &: $(K128BINS) build/overlays128s.bin build/sysdrive.dnp $(GEN)/texts_en.bin $(GEN)/texts_de.bin tools/dev/mkimage.py
+$(K128)/image128.bin $(K128)/image128.inc &: $(K128BINS) build/overlays128s.bin build/sysdrive.dnp $(GEN)/texts_en.bin $(GEN)/texts_de.bin $(K128)/fonts128.bin tools/dev/mkimage.py
 	$(PYTHON) tools/dev/mkimage.py $(K128)/image128.bin $(K128)/image128.inc build/overlays128s.bin@REU \
 		build/kbf128.bin@BF40 build/kernal128lo.bin@C000 build/kernal128hi.bin@E000 \
 		build/reudrv128.bin@9000 build/init128.bin@4E80 build/kernal128ff.bin@FF05 build/kernal128b0l.bin@C100 build/kernal128b0.bin@E000 \
-		build/sysdrive.dnp@BANK4 $(GEN)/texts_en.bin@BANK9 $(GEN)/texts_de.bin@BANKA
+		build/sysdrive.dnp@BANK4 $(GEN)/texts_en.bin@BANK9 $(GEN)/texts_de.bin@BANKA $(K128)/fonts128.bin@BANKB
 $(K128)/load128.o: src/boot/load128.s $(K128)/image128.inc $(INCS)
 	$(CA65) -g -I src/inc -I $(K128) $(FOR128) -o $@ $<
 build/load128.bin: build/boot128.o $(K128)/load128.o src/boot/boot128.cfg

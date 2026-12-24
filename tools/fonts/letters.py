@@ -34,10 +34,10 @@ SHAPES = dict((c, (DE.WIDTHS[ord(d) - 32], DE.GLYPHS[d]))
 
 
 class WithLetters:
-    """BASE (EN or DE) with LANGUAGE's letters, for mkfont.build."""
-    def __init__(self, base, language):
+    """BASE (EN or DE) with LANGUAGE's letters (SHAPES), for mkfont.build."""
+    def __init__(self, base, language, shapes=SHAPES):
         extra = LETTERS[language]
         self.HEIGHT, self.BASELINE = base.HEIGHT, base.BASELINE
-        self.WIDTHS = list(base.WIDTHS) + [SHAPES[c][0] for c in extra]
+        self.WIDTHS = list(base.WIDTHS) + [shapes[c][0] for c in extra]
         self.GLYPHS = dict(base.GLYPHS)
-        self.GLYPHS.update((chr(FIRST + i), SHAPES[c][1]) for i, c in enumerate(extra))
+        self.GLYPHS.update((chr(FIRST + i), shapes[c][1]) for i, c in enumerate(extra))

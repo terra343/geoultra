@@ -2,9 +2,11 @@
 ; hardware vectors. Patterns and pointer are GeoUltra's own designs.
 
         .export patterns, pointerPic
+        .include "machine.inc"
         .import IrqEntry, NmiEntry, ColdStart
 
-        .segment "IODATA"       ; under I/O, as GEOS 2.0's (at $D010)
+;       (their place: machine.inc SEG_PATTERNS)
+        .segment SEG_PATTERNS
 
 patterns:
         ; GeoUltra's own designs; at each number the same kind of pattern

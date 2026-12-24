@@ -41,6 +41,7 @@ MACHINE         = 64
 .define SEG_EXT         "KEXT"
 .define SEG_BF          "BFCODE"
 .define SEG_CLIP        "KCODE"
+.define SEG_PATTERNS    "IODATA"        ; under I/O, as GEOS 2.0's (at $D010)
 .else
 .define SEG_B0_IO       "B0CODE"
 .define SEG_B0_HI       "B0CODE"
@@ -52,6 +53,7 @@ MACHINE         = 64
 .define SEG_EXT         "CODE"
 .define SEG_BF          "CODE"
 .define SEG_CLIP        "CODE"
+.define SEG_PATTERNS    "RODATA"        ; seen with I/O, as GEOS 128's
 .endif
 
 ; SCR_RIGHT, SCR_RIGHT_HI: the screen's last pixel, for lda, cmp ...: the

@@ -3,10 +3,10 @@
 128 2.0 in headless x128, record what they do (registers, both RAM blocks,
 VDC RAM, the screens) and check it against the case files' expectations
 (docs/design/C128.md, "The oracle"). The kernal is a black box: only its
-inputs and outputs are looked at. There is no GeoUltra128 kernal yet; when
-there is, it is compared with these records.
+inputs and outputs are looked at. --geoultra runs the same cases with
+GeoUltra128's kernal (make system128) and compares with these records.
 
-Usage: harness128.py [--rebuild] [--record] [--mode 40|80] [--only TEXT]
+Usage: harness128.py [--geoultra] [--rebuild] [--record] [--mode 40|80] [--only TEXT]
                      [--jobs N] CASEFILE.py ...
 
 --jobs N runs the cases in N VICEs at once (half of them for each display
@@ -189,6 +189,8 @@ def changed(before, after, base, skip=()):
 
 class Oracle(harness.System):
     """GEOS 128 2.0 in x128; launch() and close() are harness.System's."""
+
+    c128 = False                        # (harness.System.launch: GeoUltra's)
 
     def __init__(self, mode, rebuild, tag=""):
         self.mode = mode
@@ -574,8 +576,82 @@ class Oracle(harness.System):
         return int.from_bytes(self.read("zp", a, a + size - 1), "little")
 
 
+class GeoUltra(Oracle):
+    """GeoUltra128's kernal in x128 (make system128), with the oracle's boot
+    disk as drive A in the REU. The same cases; compared with what GEOS 128
+    did (its records, and `expect`)."""
+
+    def __init__(self, mode, rebuild, tag=""):
+        self.mode = mode
+        self.name = "geoultra128-" + mode
+        self.snapshot = os.path.join(OUT, self.name + ".vsf")
+        self.log = open(os.path.join(OUT, self.name + tag + ".log"), "w")
+        self.disk_written = False
+        self.copy = os.path.join(OUT, self.name + tag + ".reu")
+        self.make_reu()
+        harness.VICE = localcfg.X128_HEADLESS
+        harness.PORTS[self.name] = PORTS[mode]
+        harness.SYSTEMS[self.name] = ["-40col", "-VDC64KB", "-reu", "-reusize", "16384",
+                                      "-reuimage", self.copy]
+        stale = (not os.path.exists(self.snapshot)
+                 or max(os.path.getmtime(p) for p in (harness.SYSTEM128, __file__))
+                 > os.path.getmtime(self.snapshot))
+        try:
+            self.launch()
+            if rebuild or stale or not os.path.exists(self.snapshot + ".regs"):
+                self.make_snapshot()
+            self.vdc = open(self.snapshot + ".vdc", "rb").read()
+            self.regs = open(self.snapshot + ".regs", "rb").read()
+        except BaseException:
+            if hasattr(self, "proc"):
+                self.proc.kill()
+            raise
+
+    def make_reu(self):
+        reu = bytearray(open(harness.SYSTEM128, "rb").read())
+        image, bank = open(DISK, "rb").read()[:683 * 256], harness.DRIVE_BANK
+        reu[0x010100:0x010105] = b"GUMT\x01"
+        reu[0x010120:0x010124] = bytes([1, bank, 0, 0])
+        reu[bank << 16:(bank << 16) + len(image)] = image
+        with open(self.copy, "wb") as f:
+            f.write(reu)
+
+    def make_snapshot(self):
+        import start128
+        v = self.vice
+        start128.start(v, int(self.mode))
+        v.resume()
+        time.sleep(6)
+        v.ping()
+        main = self.main_address()
+        self.run_to(main)
+        v.dump(self.snapshot)
+        with open(self.snapshot + ".vdc", "wb") as f:
+            f.write(self.read("vdc", 0, VDC_SIZE - 1))
+        print("%s: snapshot at MainLoop $%04X" % (self.name, main))
+        self.pictures(self.name)
+        v.mem_set(0xD500, b"\x7E", "io")
+        self.save_registers()
+
+    def restore(self):
+        super().restore()
+        self.vice.mem_set(0xD500, b"\x7E", "io")    # as a program calls: I/O visible
+
+    def restart(self):
+        try:
+            self.close()
+        except (OSError, TimeoutError, vicemon.ViceError):
+            self.proc.kill()
+        self.make_reu()
+        self.disk_written = False
+        self.launch()
+
+    def fresh_disk(self):
+        """(The REU is in the snapshot.)"""
+
+
 # What the cases do not reach, printed with every result.
-NOT_RUN = ("a comparison with GeoUltra128 (no kernal yet); 16 KB VDC RAM and NTSC; "
+NOT_RUN = ("16 KB VDC RAM and NTSC; "
            "1571/1581 and RAM disks; ToBASIC; printing; a real input driver (events "
            "are put into the variables); colour in the pictures; GEOS 64 programs "
            "under GEOS 128")
@@ -596,10 +672,11 @@ def spread(args):
     part of each mode; their output, and the sums."""
     modes = (args.mode,) if args.mode else MODES
     for mode in modes:
-        Oracle(mode, args.rebuild).close()
+        (GeoUltra if args.geoultra else Oracle)(mode, args.rebuild).close()
     parts = max(1, args.jobs // len(modes))
     base = [sys.executable, os.path.abspath(__file__)]
     base += ["--record"] if args.record else []
+    base += ["--geoultra"] if args.geoultra else []
     base += ["--only", args.only] if args.only else []
     workers = []
     for mode in modes:
@@ -634,6 +711,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--rebuild", action="store_true", help="boot again for new snapshots")
     ap.add_argument("--record", action="store_true", help="replace the records")
+    ap.add_argument("--geoultra", action="store_true",
+                    help="run GeoUltra128's kernal, compare with GEOS 128's records")
     ap.add_argument("--mode", choices=MODES, help="only this display mode")
     ap.add_argument("--only", help="only cases whose name contains this")
     ap.add_argument("--jobs", type=int, default=1, help="VICEs at once (2 or 4)")
@@ -659,7 +738,7 @@ def main():
             part, parts = (int(n) for n in args.part.split("/"))
             mine, tag = mine[part::parts], "-%d" % part
             PORTS[mode] += 10 * part
-        system = Oracle(mode, args.rebuild, tag)
+        system = (GeoUltra if args.geoultra else Oracle)(mode, args.rebuild, tag)
         fresh = {}
         try:
             for case in mine:
@@ -697,7 +776,7 @@ def main():
                         differ += 1
                         print("     differs from HG2G: %s is %s, HG2G %s"
                               % (k, show(got.get(k)), show(book)), flush=True)
-                if not old or args.record:
+                if (not old or args.record) and not args.geoultra:
                     fresh[case["name"]] = got
         finally:
             system.close()

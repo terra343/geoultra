@@ -12,7 +12,7 @@
 .if MACHINE = 128
         .include "vdc.inc"
         .export scrRight, B0_SetNewMode, B0_StartScreen, B0_NormalizeX
-        .import ToVdc, FarToB1, UseSystemFont
+        .import ToVdc, FarToB1, ScreenFont
         .import VdcNormalizeX, VdcInit, VdcShow
 
         .segment "DATA"
@@ -60,7 +60,17 @@ B0_NormalizeX = VdcNormalizeX
 B0_SetNewMode:
         jsr ApplyMode
         jsr FarToB1
-        .addr UseSystemFont - 1
+        .addr ScreenFont - 1
+
+; B0_BlockTo: diskBlkBuf to r0, in this RAM block. Destroys A, Y.
+        .export B0_BlockTo
+B0_BlockTo:
+        ldy #0
+:       lda diskBlkBuf,y
+        sta (r0),y
+        iny
+        bne :-
+        rts
 
 ; B0_StartScreen (cold start): the VDC set up, graphMode from the display
 ; key, its picture on. Destroys A, X, Y, r5.

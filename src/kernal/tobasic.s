@@ -44,7 +44,7 @@ basicBank       = basicBuf + 58 ; none (BASIC_BUF_LEN in info.s: 59)
 .if MACHINE = 64
         .segment "KCODE"
 .else
-        .segment "B0CODE"       ; (not used yet: PORT128 below; no room)
+        .segment "VDCLOCODE"    ; (not used yet: PORT128 below; no room)
 .endif
 
 ; ToBASIC: r0 = command (NULL-terminated, at most 40 characters), r5 =

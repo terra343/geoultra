@@ -193,9 +193,17 @@ LangFontOv:
         sta r1L
         lda fetched+1
         sta r1H
+.if MACHINE = 64
         ldy #REU_FETCH          ; (r3L its bank: Place)
         jsr SysRAMOp
-@font:  lda nationality         ; (0 or 1)
+.else
+        jsr Icons128
+.endif
+@font:
+.if MACHINE = 128
+        jmp ScreenFont          ; (font128.s)
+.else
+        lda nationality         ; (0 or 1)
         asl a
         asl a
         adc #TX_FONTS
@@ -239,6 +247,45 @@ LangFontOv:
         sta CPU_PORT
         plp
 @end:   jmp UseSystemFont
+.endif
+
+.if MACHINE = 128
+; Icons128: r2 bytes from the REU (r1, bank r3L) to r0 in RAM block 0, where
+; the icons are on the C128: through diskBlkBuf, DMA reaches block 1 only.
+; Destroys A, X, Y, r0-r2.
+        .import ScreenFont, FarToB0, B0_BlockTo
+        .assert <(SysIconEnd - SysIconOK) = 0, lderror, "gettext.s: the icons in whole pages"
+Icons128:
+        lda r0L
+        pha
+        lda r0H
+        pha
+        lda r2H
+        pha
+        lda #<diskBlkBuf
+        sta r0L
+        lda #>diskBlkBuf
+        sta r0H
+        lda #1
+        sta r2H
+        ldy #REU_FETCH
+        jsr SysRAMOp
+        pla
+        sta r2H
+        pla
+        sta r0H
+        pla
+        sta r0L
+        jsr ToBlock0
+        inc r0H
+        inc r1H
+        dec r2H
+        bne Icons128
+        rts
+ToBlock0:
+        jsr FarToB0
+        .addr B0_BlockTo - 1
+.endif
 
 ; Place: fetched = four bytes of the language's table from A on: a part's
 ; offset and length. Destroys A, X, Y, r0-r3.
