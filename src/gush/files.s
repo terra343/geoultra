@@ -13,7 +13,7 @@
         .import ArgR0, PutArg, Print, Say, Fail, FailPath, Decimal, num
         .import CopyTree, DeleteTree, sinkOn, inHandle, ReadIn
         .import pwdBuf, startDrive
-        .import FilesOf, NextFile, stopped
+        .import FilesOf, NextFile, stopped, Stat
         .importzp filePtr
         .import TextAt, Phrase, SayPhrase, PhStr, PhNum, phW, txBuf
         .export Ov_CmdCp := CmdCp
@@ -34,6 +34,7 @@ INSUFF_SPACE    = 3             ; (the disk driver's: the disk full)
 GROW_TRACKS     = 16            ; Grow: the step (GrowText says it)
 FE_BAD_PATH     = $49
 FE_IS_FOLDER    = $4B
+FE_NOT_FOLDER   = $4A
 FE_CANCELLED    = $47
 PROGRESS_FROM   = 20            ; blocks: from here a progress line
 MORE_ROWS       = ROWS_TEXT - 1 ; more: a page, then the question
@@ -244,7 +245,22 @@ CopyMove:
 :       ldx argc
         dex
         stx targetAt
-        ldx firstArg
+        dex                     ; several files (words, or a pattern's): only
+        cpx firstArg            ; into a folder, or each goes over the one
+        bne @many               ; before (mv -f: only the last kept)
+        jsr ArgR0
+        ldy #0
+        lda (r0),y
+        cmp #GLOB_MARK
+        bne @start
+@many:  ldx targetAt
+        jsr ArgR0
+        jsr Stat
+        bcs @start
+        ldx #FE_NOT_FOLDER
+        ldy targetAt
+        jmp Fail
+@start: ldx firstArg
 @each:  stx srcAt
         jsr FilesOf             ; one source (a pattern's files, globs.s):
         bcs @next               ; copied or moved

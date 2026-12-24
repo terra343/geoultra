@@ -12,6 +12,7 @@
         .include "gush.inc"
 
         .import FileEngine, FailPath, Copy1, stopped
+        .export Stat
         .export CopyTree, DeleteTree
 
 StashRAM        = $C2C8         ; GEOS jump table
