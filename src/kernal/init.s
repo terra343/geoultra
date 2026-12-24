@@ -186,6 +186,7 @@ ColdStart:                      ; $4E80: the boot ROM jumps here
         jsr TurboInit           ; the U64 at full speed
         jsr LendClear           ; (before a resume, which brings its own)
         jsr HibResumeOvl        ; a hibernated session: resumed (no return)
+        jsr LendClear           ; (again: a broken file's bank 1 may be in)
         jsr RtcClockOvl         ; the date and time from the Ultimate
         jsr PointerInit         ; SETTINGS.INI's pointer design (mount.s)
         lda #RAM_ALL            ; from here on the font under I/O is visible

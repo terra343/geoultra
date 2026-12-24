@@ -484,7 +484,7 @@ class App(tk.Tk):
         self.folder_info.grid(row=0, column=0, sticky="ew")
         self.folder_button = ttk.Button(last, text=_("Choose..."), command=self.choose_print_folder)
         self.folder_button.grid(row=0, column=1, padx=(PAD, 0))
-        self.print_rows = None
+        self.print_rows = self.shown_print = None
         return box
 
     def build_progress(self, parent):
@@ -748,6 +748,7 @@ class App(tk.Tk):
             if self.print_list.exists(key):
                 self.print_list.selection_set(key)
                 self.print_list.see(key)
+                self.shown_print = key          # (chosen here, not by the user)
         for r in auto:
             for wanted, action in ((self.open_new.get(), prints.open_file),
                                    (self.print_new.get(), prints.print_file)):
@@ -762,8 +763,11 @@ class App(tk.Tk):
         if not u or self.job:
             return
         address = u["address"]
-        # with lines chosen, only those come back when their copy is gone
-        again = {r["key"] for r in self.chosen_prints()} or True
+        # with lines chosen, only those come back when their copy is gone (not
+        # when the only one is the newest, which got_prints chose)
+        again = {r["key"] for r in self.chosen_prints()}
+        if not again or again == {self.shown_print}:
+            again = True
 
         def work(job):
             def step(done, total):

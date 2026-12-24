@@ -1577,6 +1577,11 @@ msgctxt "LANG_NUMBERS"
 msgid "Numbers"
 msgstr "Zahlen"
 
+#. dialog: reboot fresh stopped, a drive could not be written back to its image
+msgctxt "LANG_FRESH_BAD"
+msgid "Not started: a drive is not saved."
+msgstr "Kein Neustart: Laufwerk ungesichert."
+
 #. dialog after saving another language, line 1
 msgctxt "LANG_FRESH_1"
 msgid "{bold}Reboot fresh now?{plain}"

@@ -58,6 +58,8 @@ detail, the upgrade steps and the known problems. What is planned is in
   opened the last session's folder, also when its drive was no longer
   mounted (an empty list), and files the last session had open still
   counted as open. It starts at the top, "/", now.
+- Settings > System > Time: after Save's question the time zone's + and -
+  counted from UTC instead of from the zone set.
 - `gwtool`: several files converted onto a new D64 or D81 at once: a
   sequential one (a scrap, a desk accessory) after a document kept only its
   first block (VICE's `c1541`); each file is now written in its own call.

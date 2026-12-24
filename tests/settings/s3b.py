@@ -133,6 +133,10 @@ def main():
             press(*PLUS_XY, t=2)
         ck("the zone 4 quarters up: offset=3600, the clock an hour on (adjust=60)", ini,
            b"[time]\r\nadjust=60\r\noffset=3600\r\n")
+        v.mem_set(s["zone"], b"\0")                         # (as after another overlay, Save's
+        press(*PLUS_XY, t=2)                                # question say: read from the text again)
+        ck("a step on with the page's own copy gone: 4500", noadj, b"[time]\r\noffset=4500\r\n")
+        press(*MINUS_XY, t=2)
         setclock("2026-12-31 23:55")                        # a year's end (set..., as by hand)
         press(*PLUS_XY, t=2)                                # (one step: VICE's warp moves the
         ck("a step on: the clock 15 minutes on, into 2027-01-01",  # minutes on meanwhile)

@@ -64,6 +64,7 @@ def main():
         check("... removed", files("DST"), [])
         check("many into one file: refused", last("cp F* ONE"), ["gush: cp: ONE: not a folder"])
         check("... also as words", last("mv -f F01 F02 ONE"), ["gush: mv: ONE: not a folder"])
+        check("a pattern of many as the target: refused", last("cp ONE F*"), ['gush: a source and a target, please'])
         check("... nothing written or gone", (last("ls ONE")[0][-22:], files(".")), ("no such file or folder", names))
         g.run("clear")
         g.run("cp F* DST", settle=3)

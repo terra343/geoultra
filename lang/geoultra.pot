@@ -1597,6 +1597,11 @@ msgctxt "LANG_NOTE2"
 msgid "Programs in German: German GEOS's keyboard and umlauts."
 msgstr ""
 
+#. dialog: reboot fresh stopped, a drive could not be written back to its image; at most 176 pixels
+msgctxt "LANG_FRESH_BAD"
+msgid "Not started: a drive is not saved."
+msgstr ""
+
 #. Compatibility page, label; at most 70 pixels
 msgctxt "CMP_Y2K"
 msgid "Year 2000"

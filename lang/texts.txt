@@ -374,6 +374,7 @@
 1067 LANG_DATE_NAME     80  "12 Nov 1986" ; Language page, option of Dates: an example
 1068 LANG_NOTE          -   "All of it after geos > GeoUltra > reboot fresh." ; Language page, note of up to 4 lines, part 1 of 2; the menu's own words (GEOS, SYS_FRESH)
 1069 LANG_NOTE2         -   "Programs in German: German GEOS's keyboard and umlauts." ; Language page, note, part 2
+1070 LANG_FRESH_BAD     176 "Not started: a drive is not saved." ; dialog: reboot fresh stopped, a drive could not be written back to its image
 
 # The Compatibility page (pcompat.s).
 1072 CMP_Y2K            70  "Year 2000" ; Compatibility page, label

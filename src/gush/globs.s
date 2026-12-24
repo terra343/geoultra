@@ -7,7 +7,7 @@
         .include "geos.inc"
         .include "gush.inc"
 
-        .import FileEngine, argLo, argHi, Say, failed
+        .import FileEngine, argLo, argHi, Say, failed, FailPath
         .export FilesOf, NextFile, stopped
         .exportzp filePtr
 
@@ -17,6 +17,7 @@ GLOB_BANK       = 3             ; the REU: prog.s's HIGH_BANK, which is in
                                 ; use only while a desk accessory runs
 NAME_LEN        = 64            ; a name's room there: 1024 in the bank
 NAMES_HI        = 4             ; 1024 / 256
+FE_END_OF_DIR   = $48           ; (engine.inc)
 
         .segment "ZEROPAGE"
 
@@ -85,7 +86,13 @@ FilesOf:
         bne @entry
         inc left+1
         bne @entry              ; (always)
-@close: jsr Close
+@close: txa                     ; (a listing broken off: nothing done
+        pha                     ; with half of it)
+        jsr Close
+        pla
+        tax
+        cpx #FE_END_OF_DIR
+        bne @broken
         lda #0                  ; from the first
         sta next
         sta next+1
@@ -96,6 +103,12 @@ FilesOf:
         ldtext T_SH_MANYNAMES
         jsr Say
 @none:  sec
+        rts
+@broken:
+        lda #<globPath
+        ldy #>globPath
+        jsr FailPath
+        sec
         rts
 
 Close:  ldy handle

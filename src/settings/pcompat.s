@@ -252,8 +252,17 @@ Ov_FreshAsk:
         bne @end
         ldy #0
         lda #FE_REBOOT
-        jmp FileEngine
+        jsr FileEngine          ; (back only with an error: a drive that
+        lda #<BadDlg            ; could not be written back)
+        ldx #>BadDlg
+        jmp Plain
 @end:   rts
+
+BadDlg: .byte DEF_DB_POS | 1
+        .byte DBTXTSTR, TXT_LN_X, TXT_LN_1_Y + 6
+        .word TX_BASE + T_LANG_FRESH_BAD
+        .byte OK, DBI_X_0, DBI_Y_2
+        .byte 0
 
 FreshDlg:
         .byte DEF_DB_POS | 1

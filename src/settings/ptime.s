@@ -102,7 +102,8 @@ Ov_TimePress:
 :       jsr OnServer
         bcs :+
         jmp ServerMenu
-:       lda #<Minus
+:       jsr ReadZone            ; (this overlay's own byte: 0 again after
+        lda #<Minus             ; another one ran, Save's question say)
         ldx #>Minus
         jsr OnButton
         bcs :+

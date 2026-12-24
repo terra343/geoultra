@@ -240,11 +240,17 @@ CopyMove:
         sbc firstArg
         cmp #2
         bcs :+
-        ldtext T_SH_CP_ARGS
+@args:  ldtext T_SH_CP_ARGS
         jmp Say
 :       ldx argc
         dex
         stx targetAt
+        jsr ArgR0               ; (a pattern as the target: too many matches
+        ldy #0                  ; for one folder; ArgR0 keeps X)
+        lda (r0),y
+        cmp #GLOB_MARK
+        beq @args
+        ldx targetAt
         dex                     ; several files (words, or a pattern's): only
         cpx firstArg            ; into a folder, or each goes over the one
         bne @many               ; before (mv -f: only the last kept)

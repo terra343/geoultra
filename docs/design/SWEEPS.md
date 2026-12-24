@@ -131,3 +131,28 @@ VICE before it was fixed. None of them was in a release.
   desktop's OV4 (OV8 9 bytes) and Settings' SPARE.
 - **Not looked at:** the Companion's github.py, info.py, i18n.py and
   psmetrics.py; psread.py and window.py only in parts; boot128.s.
+
+**Twenty-ninth sweep (2026-12-24, before the Beta 6 candidate):** two faults
+found while the manuals' screenshots were taken on the U64, then the
+code-sweep agent over c5a2c6b..718b7eb with these two in mind; each finding
+checked in the code before it was fixed. VICE has no Ultimate and starts with
+an empty REU: neither fault can show there.
+- **Fixed, new that night:** the start hung without a time server: FE_NTP
+  called the Ultimate's clock inline and without the I/O area.
+  `tests/engine/inline.py` finds such calls, s3bu64.py starts without a server.
+- **Fixed, since the file engine:** a fresh start without a power-off opened
+  the last session's folder, on a drive no longer mounted, with that
+  session's files still open: the engine's state in the REU is cleared at
+  the cold start (init.s LendClear), and again when a resume breaks off.
+- **Fixed, gush:** a pattern of many files as the target of cp or mv is
+  refused; a folder whose listing breaks off gives an error, not half of it.
+- **Fixed, Settings:** the time zone's buttons started from UTC again after
+  Save's question (a variable in an overlay); "Reboot fresh now?" says so
+  when a drive could not be written back.
+- **Fixed, the Companion:** Fetch brought back only the newest print's copy
+  when that line was the one the Companion had chosen itself.
+- **Open, not seen to happen:** without a GEOULTRA folder the last session's
+  home path, mount table and serials may still be in the REU (`$0300`,
+  `$0100` in bank 1, bank 17 `$F000`); the task request `$E600` is not
+  cleared.
+- Documentation (doc-sync agent): 21 stale statements, corrected.
