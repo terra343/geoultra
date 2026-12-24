@@ -8,7 +8,7 @@ flag cleared (a retry that worked), the usual status line is back.
 Then part 3 (home.s): with guNoHome set (a device without a GEOULTRA
 folder, mount.s FindHome) HomeNote asks "No GEOULTRA folder found";
 No: the flag cleared, the desktop carries on; without the flag,
-nothing is asked. The Wheels theme (view > theme's seventh item): its
+nothing is asked; Yes: GEOULTRA on each device. The Wheels theme (view > theme's seventh item): its
 colours.
 VICE has no Ultimate, so the flag is set by hand as the kernal's
 write-back sets it (busy.s DrivePrep) and clears it (writeback.s).
@@ -24,6 +24,8 @@ sys.path.insert(0, os.path.join(ROOT, "tests", "gush"))
 from gushvice import Gush, KEY_STUB  # noqa: E402
 sys.path.insert(0, os.path.join(ROOT, "tests", "lang"))
 from langvice import Lang  # noqa: E402
+sys.path.insert(0, os.path.join(ROOT, "tests", "desktop80"))
+from h1 import LOG, RECORDER, YES_X, YES_Y, paths, recorder  # noqa: E402
 
 GU_DRV_FLAGS = 0xC0E7
 F_WBFAIL = 0x20
@@ -101,6 +103,19 @@ def main():
         g.png("desktop-d60-home-no")
         check("No: the desktop carries on (the box gone)", bytes(v.mem_get(0xA000 + 4 * 320, 0xA000 + 17 * 320 - 1))
               == screen[4 * 320:17 * 320], True)
+        # Yes: the C64's folder on each device (the C128's: h1.py, whose
+        # recorder in the file engine's vector refuses each)
+        vec = k["feVec"]
+        engine = bytes(v.mem_get(vec, vec + 1))
+        v.mem_set(RECORDER, recorder(int.from_bytes(engine, "little")))
+        v.mem_set(LOG - 1, bytes(0x80))
+        v.mem_set(vec, bytes([RECORDER & 0xFF, RECORDER >> 8]))
+        v.mem_set(GU_NO_HOME, b"\x01")
+        call(k["HomeNote"])
+        press(YES_X, YES_Y)
+        check("Yes: the folders asked for", paths(bytes(v.mem_get(LOG - 1, LOG + 0x7E)), 5),
+              ["/usb0/GEOULTRA", "/usb1/GEOULTRA", "/usb2/GEOULTRA", "/sd/GEOULTRA", ""])
+        v.mem_set(vec, engine)
 
         # The Wheels theme (the user, 2026-12-17; themefile.s, the seventh
         # built-in): view > theme's seventh item (no THEMES folder in VICE:

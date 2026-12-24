@@ -10,6 +10,7 @@
 
 GU_NO_HOME      = $C0E9         ; (info.s guNoHome: 1 when a device was
                                 ; there without a GEOULTRA folder)
+C128_FLAG       = $C013         ; (info.s c128Flag; GEOS's own)
 
         .segment "OV9"
 
@@ -35,7 +36,12 @@ Ov_HomeNote:
         lda r0L
         cmp #YES
         bne @end
-        ldx #0
+        bit C128_FLAG           ; (bit 7: a C128)
+        bmi :+
+        lda #0
+        sta UsbHome128
+        sta SdHome128
+:       ldx #0
 @dev:   stx homeDev
         cpx #3
         beq @sd
@@ -75,7 +81,12 @@ homeDlg:
         .byte YES, DBI_X_0, DBI_Y_2
         .byte NO, DBI_X_2, DBI_Y_2
         .byte 0
-UsbHome:        .byte "/usb0/", HOME_NAME, 0
-SdHome:         .byte "/sd/", HOME_NAME, 0
+; The C128's folder: this program runs on both (the C64's desktop is the
+; C128's in 40 columns), so its own MACHINE does not say which; on the C64
+; the names end before the "128" (Ov_HomeNote).
+UsbHome:        .byte "/usb0/GEOULTRA"
+UsbHome128:     .byte "128", 0
+SdHome:         .byte "/sd/GEOULTRA"
+SdHome128:      .byte "128", 0
 homeDev:        .byte 0
 

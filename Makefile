@@ -564,6 +564,8 @@ test-desktop80: system128
 	$(PYTHON) tests/desktop80/t1.py 40 close
 	$(PYTHON) tests/desktop80/t1.py 80 switch
 	$(PYTHON) tests/desktop80/t1.py 80 close
+	$(PYTHON) tests/desktop80/h1.py 40
+	$(PYTHON) tests/desktop80/h1.py 80
 
 test-c128: build/geoultra128.crt build/switch128.bin port128
 	$(PYTHON) tests/smoke/c128.py
