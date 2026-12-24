@@ -6,6 +6,10 @@
 ; (docs/design/C128.md "Cartridge start"). So nothing of the KERNAL is
 ; used, and we never return: this part sets the MMU, the port and the
 ; chips itself, copies the program to RAM and starts it there.
+; The first BANK_COMMON bytes and the vectors are the same in every ROM bank
+; that can be selected (tools/dev/mkcrt.py copies them): the C128's reset
+; button leaves the bank register as it is, so the KERNAL may start any of
+; them, and the way back selects bank 0.
 ; For now the program is the test screen (probe128.s); the loader of the
 ; system comes in its place after 1.0.
 
@@ -27,11 +31,35 @@ VIC_TEXT_LOWER  = $17           ; screen $0400, characters $1800 (ROM)
 src             = $FB           ; pointers of the copy
 dst             = $FD
 
+BANK_COMMON     = $20           ; bytes from $8000 (mkcrt.py, BANK_COMMON)
+
         .segment "HEADER"
-        jmp Cold                ; cold start (called through JSRFAR)
-        jmp Cold                ; warm start
+header: jmp Back                ; cold start (called through JSRFAR)
+        jmp Back                ; warm start
         .byte AUTOSTART
         .byte "CBM"             ; ($43 $42 $4D)
+
+; Back: from any ROM bank to the start in bank 0. The write changes the
+; bank under us: the jmp is read from bank 0, where the same bytes are.
+Back:   sei
+        lda #MMU_CART           ; (I/O and the cartridge visible)
+        sta mmuConfig
+        lda #0
+        sta c128RomBank
+        jmp Cold
+
+; Interrupts while the cartridge is at $C000-$FFFF take their vectors from
+; it. RESTORE's NMI goes back at once. An IRQ can only be one that was
+; waiting when the KERNAL called us, and it comes before Back's sei: at
+; power-on BASIC runs until the Ultimate is ready and resets the C128,
+; which leaves the VIC-II's raster interrupt on, and JSRFAR calls with
+; interrupts allowed. Going back would let it in again for ever (the
+; C128's hang after power-on, 2026-12-23), so it goes to Back, and Cold
+; switches every source off. (A BRK comes here too: a fresh start.)
+CartNmi:
+        rti
+        .assert * - header <= BANK_COMMON, error, "boot128.s: BANK_COMMON"
+        .res BANK_COMMON - (* - header), $FF
 
         .segment "STARTUP"
 
@@ -113,16 +141,5 @@ Cold:   sei
         bne @copy
         jmp Program
 
-; Interrupts while the cartridge is at $C000-$FFFF take their vectors from
-; it. RESTORE's NMI goes back at once. An IRQ can only be one that was
-; waiting when the KERNAL called us, and it comes before Cold's sei: at
-; power-on BASIC runs until the Ultimate is ready and resets the C128,
-; which leaves the VIC-II's raster interrupt on, and JSRFAR calls with
-; interrupts allowed. Going back would let it in again for ever (the
-; C128's hang after power-on, 2026-12-23), so it goes to Cold, which
-; switches every source off. (A BRK comes here too: a fresh start.)
-CartNmi:
-        rti
-
         .segment "VECTORS"
-        .word CartNmi, Cold, Cold       ; NMI, reset, IRQ and BRK
+        .word CartNmi, Back, Back       ; NMI, reset, IRQ and BRK

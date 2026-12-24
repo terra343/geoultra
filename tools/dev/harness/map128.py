@@ -4,7 +4,7 @@
 (harness128.py; run "make conformance128" first). GEOS is a black box:
 memory and registers are looked at, nothing is disassembled.
 
-Usage: map128.py boot|mmu|reu|used|fill [--mode 40|80] [--part I/N]
+Usage: map128.py boot|mmu|reu|used|fill|printer [--mode 40|80] [--part I/N]
        map128.py report
 
 boot  registers and vectors at MainLoop, and in the application's hooks
@@ -14,6 +14,11 @@ used  run every oracle case and unite the bytes that differ from the
       snapshot after it (writes build/harness128/used-<mode>-<part>.bin)
 fill  fill areas that look free with a pattern, run cases, see whether the
       pattern and the results stay
+printer  who writes to RAM block 1 $D000-$DFFF, where the deskTop keeps the
+      printer driver: booting (sysRAMFlg bit 4 left alone, and cleared after
+      every store), another printer chosen, the deskTop started again,
+      GetFile of the driver, and (80 columns, with GEOS_APPS128) geoWrite
+      printing; 1 to 2 minutes
 report  the ranges of the used-*.bin files
 
 Everything goes to build/harness128/ (never committed)."""
@@ -21,8 +26,11 @@ import argparse
 import glob
 import json
 import os
+import shutil
 import struct
+import subprocess
 import sys
+import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import harness                                  # noqa: E402
@@ -198,29 +206,38 @@ def mmu_states(mode):
         system.close()
 
 
+def fresh(mode, tag, disk, args):
+    """x128 just started with a copy of `disk`, which it will boot; the REU
+    and other options are in args. (No snapshot is used or replaced but
+    its own.)"""
+    system = h.Oracle.__new__(h.Oracle)
+    system.mode, system.name = mode, "map-%s-%s" % (tag, mode)
+    system.snapshot = os.path.join(h.OUT, system.name + ".vsf")
+    system.log = open(os.path.join(h.OUT, system.name + ".log"), "w")
+    system.copy = os.path.join(h.OUT, system.name + ".d64")
+    system.disk_written = False
+    shutil.copyfile(disk, system.copy)
+    harness.VICE = localcfg.X128_HEADLESS
+    harness.PORTS[system.name] = h.PORTS[mode] + 7
+    harness.SYSTEMS[system.name] = (
+        ["-%scol" % mode, "-VDC64KB", "-drive8truedrive", "-drive8type", "1542",
+         "+autostart-delay-random", "-autostart-delay", "3"] + args
+        + ["-autostart", system.copy])
+    system.launch()
+    return system
+
+
 def reu(mode):
     """Boot afresh with an empty REU image of 512K (kept by VICE on quit),
     then without an REU."""
     out = {}
     for label, args in (("512K", ["-reu", "-reusize", "512"]), ("16M", ["-reu", "-reusize", "16384"]),
                         ("none", ["+reu"])):
-        system = h.Oracle.__new__(h.Oracle)
-        system.mode, system.name = mode, "map-reu-%s-%s" % (label, mode)
-        system.snapshot = os.path.join(h.OUT, system.name + ".vsf")
-        system.log = open(os.path.join(h.OUT, system.name + ".log"), "w")
-        copy = os.path.join(h.OUT, system.name + ".d64")
-        with open(copy, "wb") as f:
-            f.write(open(h.DISK, "rb").read())
-        image = os.path.join(h.OUT, system.name + ".reu")
         size = {"512K": 512, "16M": 16384, "none": 0}[label] * 1024
+        image = os.path.join(h.OUT, "map-reu-%s-%s.reu" % (label, mode))
         open(image, "wb").write(bytes(size))
-        harness.VICE = localcfg.X128_HEADLESS
-        harness.PORTS[system.name] = h.PORTS[mode] + 7
-        harness.SYSTEMS[system.name] = (
-            ["-%scol" % mode, "-VDC64KB", "-drive8truedrive", "-drive8type", "1542",
-             "+autostart-delay-random", "-autostart-delay", "3"] + args
-            + (["-reuimage", image, "-reuimagerw"] if size else []) + ["-autostart", copy])
-        system.launch()
+        system = fresh(mode, "reu-" + label, h.DISK,
+                       args + (["-reuimage", image, "-reuimagerw"] if size else []))
         try:
             system.make_snapshot()
             got = {"ramExpSize, sysRAMFlg, firstBoot": system.read("front", 0x88C3, 0x88C5).hex(" ")}
@@ -234,6 +251,237 @@ def reu(mode):
                 "%06X-%06X" % (int(a, 16) << 8, (int(b, 16) << 8) + 255)
                 for a, b in (r.split("-") if "-" in r else (r, r) for r in ranges(pages).split()))
         out[label] = got
+    return out
+
+
+# --- printer: RAM block 1 under the I/O area ---------------------------
+IO_RAM, IO_RAM_END = 0xD000, 0xDFFF
+CACHE = 0xD8C0                  # seen: the driver's header block, then ...
+CACHE_DRIVER = 0xD9C0           # ... $0640 bytes of driver up to $DFFF
+SYS_RAM_FLG, SYS_FLG_COPY = 0x88C4, 0xC012
+PRINTER_BIT = 0x10
+PRNT_FILE_NAME = 0x8465
+PRNT_CODE = 0x7900
+PLANT = 0xA5
+APPS = localcfg.disk("GEOS_APPS128", "APPS128.D64")
+
+
+def io_ram(system):
+    return system.read("front", IO_RAM, IO_RAM_END)
+
+
+def io_ram_changed(system, old):
+    return ranges([p != q for p, q in zip(old, io_ram(system))], IO_RAM, 16) or "none"
+
+
+def plant(system):
+    """A pattern over the driver's place; the RAM as it then is."""
+    system.write("front", CACHE, [PLANT] * (IO_RAM_END + 1 - CACHE))
+    return io_ram(system)
+
+
+def set_flag(system, value):
+    system.write("front", SYS_RAM_FLG, [value])
+    system.write("front", SYS_FLG_COPY, [value])
+
+
+def stores(system, addresses, seconds, clear=False, until=None, call=None):
+    """Run for so many seconds (or until until() is true, asked when nothing
+    was stored for a while) and note each different store to one of the
+    addresses: the PC after it, the MMU, sysRAMFlg, r0-r2. clear: bit 4 of
+    sysRAMFlg is taken away again after each store to it. call: also the
+    calls of this kernal entry with a target (r1) in the I/O area's RAM."""
+    v = system.vice
+    cps = {}
+    for a in addresses:
+        _, data = v.request(0x12, struct.pack("<HHBBBB", a, a, 1, 1, OP_STORE, 0))
+        cps[struct.unpack_from("<I", data)[0]] = a
+    if call:
+        cps[v.checkpoint(call, temporary=False)] = call
+    seen, quiet, end = [], 0, time.time() + seconds
+    while time.time() < end:
+        v.events.clear()
+        v.resume()
+        time.sleep(0.02 if quiet < 5 else 0.5)
+        v.ping()                        # (stops it, if no store did)
+        hits = [d for t, d in v.events if t == RESP_CHECKPOINT]
+        if not hits:
+            quiet += 1
+            if until and quiet > 8 and until():
+                break
+            continue
+        quiet = 0
+        a = cps[struct.unpack_from("<I", hits[0])[0]]
+        flag = system.read("front", SYS_RAM_FLG, SYS_RAM_FLG)[0]
+        r = [int.from_bytes(system.read("zp", 2 + 2 * i, 3 + 2 * i), "little") for i in range(3)]
+        if a == call and not IO_RAM <= r[1] <= IO_RAM_END:
+            continue
+        line = "$%04X stored, PC $%04X, FF00 %02X, D506 %02X, sysRAMFlg %02X, r0-r2 %04X %04X %04X" % (
+            (a, v.regs_get()["PC"], v.mem_get(0xFF00, 0xFF00, "cpu")[0], mmu(v)[6], flag, *r))
+        if a == call:
+            line = line.replace("stored", "called") + ", banks r3 %s" % (
+                system.read("zp", 8, 9).hex(" "))
+        if line not in seen:
+            seen.append(line)
+        if clear and a == SYS_RAM_FLG and flag & PRINTER_BIT:
+            system.write("front", SYS_RAM_FLG, [flag & ~PRINTER_BIT])
+    for c in cps:
+        v.delete_checkpoint(c)
+    return seen
+
+
+WATCHED = (CACHE, IO_RAM_END - 0x1FF, SYS_RAM_FLG)      # ($DE00: nothing but RAM there)
+
+
+def printer_boot(mode, clear):
+    system = fresh(mode, "printer", h.DISK, ["-reu", "-reusize", "512"])
+    v = system.vice
+    try:
+        got = {"stores": stores(system, WATCHED, 60, clear,
+                                lambda: v.mem_get(0xC1C3, 0xC1C3, "cpu")[0] == 0x4C)}
+        ram = io_ram(system)
+        # The driver's own bytes in the file, wherever they are in the RAM
+        got["driver at $7900 found at"] = "$%04X" % (
+            IO_RAM + ram.find(system.read("front", PRNT_CODE, PRNT_CODE + 0xFF)))
+        got["sysRAMFlg at the end"] = "%02X" % system.read("front", SYS_RAM_FLG, SYS_RAM_FLG)[0]
+        return got
+    finally:
+        system.close()
+
+
+def click(system, x, y, wait, times=1):
+    for _ in range(times):
+        for button in ("press", "release"):
+            system.mouse_event({"x": x, "y": y, "button": button, "ticks": 3})
+    system.vice.advance(h.TICK, wait)
+
+
+def printer_choose(system, table, wide):
+    """deskTop: geos menu, select printer, the second name, OK."""
+    click(system, 5, 6, 10)
+    click(system, 30, 62, 40)
+    click(system, 110 * wide, 60, 10)
+    click(system, 223 * wide, 114, 0)
+    return stores(system, WATCHED, 6, call=table["MoveBData"])
+
+
+def printer_desktop(system, table, wide):
+    """EnterDeskTop: the deskTop loaded and started again (its memory is
+    wiped first, so that it can only be the one from the disk)."""
+    del wide
+    system.write("front", 0x0400, [0] * 0x4000)
+    a = table["EnterDeskTop"]
+    system.write("front", h.TRAMPOLINE, [0x58, 0x4C, a & 0xFF, a >> 8])
+    system.vice.regs_set({"PC": h.TRAMPOLINE})
+    system.vice.advance(h.TICK, 200)
+
+
+def printer_none(system, table, wide):
+    """The same without a printer's name, as on a first start."""
+    system.write("front", PRNT_FILE_NAME, [0] * 17)
+    printer_desktop(system, table, wide)
+
+
+def printer_getfile(system, table, wide):
+    """GetFile of the printer driver as an application does it (HG2G): the
+    name PrntFileName, r0L = 0."""
+    del wide
+    system.write("front", PRNT_CODE, [0] * 0x100)
+    code = system.call_code({"routine": "GetFile", "zp": {
+        2: 0, 14: PRNT_FILE_NAME & 0xFF, 15: PRNT_FILE_NAME >> 8}}, table)
+    end = h.TRAMPOLINE + len(code)
+    system.write("front", h.TRAMPOLINE, code + [0x4C, end & 0xFF, end >> 8])
+    system.vice.regs_set({"PC": h.TRAMPOLINE})
+    system.run_to(end)
+
+
+def printer_print(mode):
+    """The deskTop's "print" of a geoWrite document (APPS): the driver's
+    code once taken from the planted pattern, once printed with."""
+    out = {}
+    disk = os.path.join(h.OUT, "map-geowrite.d64")
+    shutil.copyfile(h.DISK, disk)
+    for name in ("GEOWRITE 128", "ReadMe128"):          # (the last page of the pad)
+        cvt = os.path.join(h.OUT, "map-geowrite.cvt")
+        if os.path.exists(cvt):
+            os.remove(cvt)
+        for args in ([APPS, "-geosread", name, cvt], [disk, "-geoswrite", cvt]):
+            subprocess.run([localcfg.C1541] + args, check=True, capture_output=True)
+    paper = os.path.join(h.OUT, "map-geowrite.raw")
+    if os.path.exists(paper):
+        os.remove(paper)
+    system = fresh(mode, "geowrite", disk,
+                   ["-reu", "-reusize", "512", "-devicebackend4", "1", "-busdevice4", "-pr4drv", "raw",
+                    "-pr4output", "text", "-pr4txtdev", "1", "-prtxtdev2", paper])
+    try:
+        system.make_snapshot()
+        system.vdc = open(system.snapshot + ".vdc", "rb").read()
+        system.regs = open(system.snapshot + ".regs", "rb").read()
+        driver = system.read("front", CACHE_DRIVER, CACHE_DRIVER + 7)
+        for label, planted, flag in (("bit 4 set, pattern", True, 0x50), ("bit 4 clear, pattern", True, 0x40),
+                                     ("printed", False, 0x50)):
+            system.restore()
+            old = plant(system) if planted else io_ram(system)
+            set_flag(system, flag)
+            system.key_event({"key": ord("3")}, {"name": "page 3"})
+            system.vice.advance(h.TICK, 30)
+            click(system, 215, 58, 20)                  # ReadMe128
+            click(system, 49, 6, 10)                    # file
+            click(system, 55, 75, 360)                  # print: geoWrite's box
+            code = system.read("front", PRNT_CODE, PRNT_CODE + 7)
+            got = {"driver code at $7900 from": "the RAM under I/O" if code == bytes([PLANT] * 8)
+                   else "disk or cache (the real driver)" if code == driver else code.hex(),
+                   "changed": io_ram_changed(system, old)}
+            if not planted:
+                click(system, 222, 120, 0)              # OK
+                got["stores while printing and after it"] = stores(system, WATCHED, 12)
+                got["changed"] = io_ram_changed(system, old)
+                got["bytes printed"] = os.path.getsize(paper) if os.path.exists(paper) else 0
+            out[label] = got
+    finally:
+        system.close()
+    return out
+
+
+def printer(mode):
+    out = {"boot": printer_boot(mode, False),
+           "boot, bit 4 cleared after every store": printer_boot(mode, True)}
+    system = h.Oracle(mode, False, "-map")
+    table = h.jumptab()
+    try:
+        for label, action in (("another printer chosen", printer_choose),
+                              ("EnterDeskTop", printer_desktop),
+                              ("EnterDeskTop without a printer's name", printer_none),
+                              ("GetFile", printer_getfile)):
+            for flag in (0x50, 0x40):
+                if action is printer_choose:        # (the deskTop also writes the
+                    system.fresh_disk()             # disk: the chosen one comes first)
+                system.restore()
+                name = system.read("front", PRNT_FILE_NAME, PRNT_FILE_NAME + 15)
+                old = plant(system)
+                set_flag(system, flag)
+                seen = action(system, table, 2 if mode == "80" else 1)
+                now = system.read("front", PRNT_FILE_NAME, PRNT_FILE_NAME + 15)
+                got = {"changed": io_ram_changed(system, old),
+                       "sysRAMFlg after": "%02X" % system.read("front", SYS_RAM_FLG, SYS_RAM_FLG)[0]}
+                if action in (printer_desktop, printer_none):
+                    got["deskTop loaded"] = any(system.read("front", 0x0400, 0x43FF))
+                if action in (printer_choose, printer_none):
+                    got["PrntFileName before, after"] = [
+                        n.split(b"\0")[0].rstrip(b"\xa0").decode("ascii", "replace")
+                        for n in (name, now)]
+                if seen:
+                    got["stores and MoveBData calls"] = seen
+                if action is printer_getfile:
+                    got["X"] = system.vice.regs_get()["X"]
+                    got["$7900"] = system.read("front", PRNT_CODE, PRNT_CODE + 7).hex(" ")
+                out["%s, sysRAMFlg %02X before" % (label, flag)] = got
+    finally:
+        system.close()
+    if mode == "80" and os.path.exists(APPS):
+        out["geoWrite 128 prints"] = printer_print(mode)
+    else:
+        out["geoWrite 128 prints"] = "not run (80 columns and GEOS_APPS128 needed)"
     return out
 
 
@@ -379,7 +627,7 @@ def fill(mode, part, parts):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("what", choices=("boot", "mmu", "reu", "used", "fill", "report"))
+    ap.add_argument("what", choices=("boot", "mmu", "reu", "used", "fill", "printer", "report"))
     ap.add_argument("--mode", choices=h.MODES, default="40")
     ap.add_argument("--part", default="0/1")
     args = ap.parse_args()
@@ -389,7 +637,7 @@ def main():
     if args.what in ("used", "fill"):
         out = {"used": used, "fill": fill}[args.what](args.mode, part, parts)
     else:
-        out = {"boot": boot, "mmu": mmu_states, "reu": reu}[args.what](args.mode)
+        out = {"boot": boot, "mmu": mmu_states, "reu": reu, "printer": printer}[args.what](args.mode)
     text = json.dumps(out, indent=1)
     with open(os.path.join(h.OUT, "map-%s-%s-%d.json" % (args.what, args.mode, part)), "w") as f:
         f.write(text)
