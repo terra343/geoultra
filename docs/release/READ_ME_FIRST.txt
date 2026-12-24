@@ -32,6 +32,15 @@ TOOLS_MANUAL.pdf
     PC tools for GEOS disk images, geoWrite documents and geoPaint
     pictures (in the source repository's tools folder).
 
+COMPANION_MANUAL.pdf
+    GeoUltra Companion, a program for the PC (first version, run from
+    the source with Python): upgrades GeoUltra over the network and
+    fetches your prints.
+
+de/
+    The four manuals in German. GeoUltra itself in German: Settings >
+    System > Language.
+
 samples/geoultra-samples.d81
     Sample documents: a brochure, a quick start guide and a letter
     (geoWrite 2.1) and the GeoUltra logo (geoPaint). Copy it to the

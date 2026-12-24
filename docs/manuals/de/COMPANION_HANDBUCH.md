@@ -49,10 +49,11 @@ die es noch nicht gibt.
 
 *Der Companion und dieses Handbuch wurden mit KI geschrieben (Claude von
 Anthropic, unter der Leitung von Xander Mol); wie KI in GeoUltra eingesetzt
-wird, steht in der README unter „Use of AI“.* Getestet wurde der Companion
-bisher mit simulierten Ultimates auf einem PC mit Linux, noch nicht mit
-einem echten: Bei der Benutzung deshalb die Kopie des Ordners `GEOULTRA`
-anlegen lassen (siehe unten).
+wird, steht in der README unter „Use of AI“.* Das Suchen des Ultimate und
+das Abholen von Drucken wurden unter Windows mit einem echten Ultimate 64
+ausprobiert, die Aktualisierung bisher nur mit simulierten Ultimates auf
+einem PC mit Linux: Bei der Benutzung deshalb die Kopie des Ordners
+`GEOULTRA` anlegen lassen (siehe unten).
 
 ![Das Fenster des Companion, bereit für eine Aktualisierung.](../../images/companion-de.png)
 

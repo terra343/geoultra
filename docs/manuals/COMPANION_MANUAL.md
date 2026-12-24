@@ -45,9 +45,10 @@ version for the C128, which does not exist yet.
 
 *The Companion and this manual were written with AI (Claude by
 Anthropic, at Xander Mol's direction); the README's "Use of AI" tells
-how AI is used in GeoUltra.* So far it was tested against simulated
-Ultimates on a PC with Linux, not yet with a real one: make the copy of
-the `GEOULTRA` folder (below) when you use it.
+how AI is used in GeoUltra.* Finding the Ultimate and fetching
+prints were tried on Windows with a real Ultimate 64; the upgrade so far
+only with simulated Ultimates on a PC with Linux: make the copy of the
+`GEOULTRA` folder (below) when you use it.
 
 ![The Companion's window, ready for an upgrade.](../images/companion.png)
 
