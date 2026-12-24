@@ -12,6 +12,7 @@ FrameRectangle  = $C127
 InvertRectangle = $C12A
 RecoverRectangle = $C12D
 SetPattern      = $C139
+GetScanLine     = $C13C
 BitmapUp        = $C142
 PutString       = $C148
 UseSystemFont   = $C14B
@@ -156,6 +157,12 @@ ST_FRAME        = 2
 ST_MARK         = 1             ; cursor: 0 dotted, 2 underline
 ST_THIN         = 1             ; scrollbar: 0 arrows
 ST_OFF          = 1             ; icons, status: 0 on
+
+; A row of the list as drawn (list.s RowLook, rowLook)
+LOOK_SEL        = 1             ; selected
+LOOK_CUR        = 2             ; the cursor's row
+STATUS_OTHER    = $FF           ; selShown+1: another text on the status line
+ROW_LOOKS       = 25            ; (more rows than fit on the screen)
 
 ; The view (theme.s viewMode) and the clock (clockMode)
 THM_STYLES      = 11            ; a theme record: style bytes, then colour

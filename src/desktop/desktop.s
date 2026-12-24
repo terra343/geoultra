@@ -26,7 +26,7 @@
         .import HistAdd, BigInit, Frame, Info, SelAll, HistBack, HistForward
         .import Refresh, TaskPress, TaskOpen, OpenTask, ClipShow, ClipSave, ClipClear, fontDue, StartNote
         .import SpoolPress, QueueWin
-        .import PaneInit, DrawPanes, PaneSwitch, TwoPanes, PaneAt, panes, active
+        .import ListAgain, PaneInit, DrawPanes, PaneSwitch, TwoPanes, PaneAt, panes, active
         .import CopyOther, MoveOther, CdPath, DrawOther
         .export SideAt
         .export dropReq, dropPath, sideCount, sideTops, sideLetters
@@ -352,22 +352,14 @@ DrawRest:
         lda panes               ; two panes: panes.s
         beq :+
         jmp DrawPanes
-:       jsr ListRead
+:       jsr ListAgain
         jsr Sidebar
         jmp ListDraw
 
 ; DrawBar: the screen cleared in the theme's colours, the line under the
 ; menu bar's row.
 DrawBar:
-        jsr PaintAll
-        lda #0
-        jsr SetPattern
-        lda #0
-        sta r2L
-        lda #199
-        sta r2H
-        jsr FullSpan           ; (r3-r4: x 0 to 319, list.s)
-        jsr Rectangle
+        jsr PaintAll            ; (theme.s: the bitmap cleared too)
         lda #MENU_BOTTOM
         sta r11L
         jsr FullSpan
