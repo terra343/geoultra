@@ -37,7 +37,7 @@ PORT = {"en": 6745, "de": 6746}
 BLOCKS = (range(300, 500), range(1000, 1200))
 # Texts VICE cannot show: no Ultimate (its errors, a mounted image), no
 # second theme file, no empty drive to mount on.
-UNSEEN = {"DRV_MOUNT", "DRV_MORE", "DRV_E_ROOM", "DRV_E_SIZE", "DRV_E_EXISTS", "DRV_E_ULTIMATE", "DRV_E_MOUNTED",
+UNSEEN = {"LANG_FRESH_BAD", "DRV_MOUNT", "DRV_MORE", "DRV_E_ROOM", "DRV_E_SIZE", "DRV_E_EXISTS", "DRV_E_ULTIMATE", "DRV_E_MOUNTED",
           "SPG_DEF_DONE", "SER_NO_BOOT", "SER_NO_BOOT2", "SET_THEMES_MAX", "SET_THEMES_DEL"}
 # The dialogues' buttons: the one at the left (YES, or an OK alone at the
 # left), the one at the right (NO, CANCEL, or an OK there), and the drive
@@ -339,7 +339,7 @@ class Screens:
         tap("STA_CANCEL")
         self.time()
         self.goto(11)
-        view("language", rest("LANG_", "LANG_NOTE LANG_NOTE2 LANG_FRESH_1 LANG_FRESH_2"), [("LANG_NOTE", "LANG_NOTE2")])
+        view("language", rest("LANG_", "LANG_NOTE LANG_NOTE2 LANG_FRESH_1 LANG_FRESH_2 LANG_FRESH_BAD"), [("LANG_NOTE", "LANG_NOTE2")])
         tap("English", area=(83, 16, 320, 44))          # GeoUltra's own: the others follow it
         tap("Deutsch", area=(83, 44, 320, 176))
         self.check("%s language: programs, dates and numbers follow" % self.lang,
