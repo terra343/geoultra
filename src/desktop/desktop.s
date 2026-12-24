@@ -25,7 +25,7 @@
         .import ViewSave, ToolbarSave, ToolDraw, ToolPress, tbMode, topY, Derive
         .import HistAdd, BigInit, Frame, Info, SelAll, HistBack, HistForward
 .if COLS80
-        .import MouseUnits
+        .import MouseUnits, ColourMode
 .endif
         .import Refresh, TaskPress, TaskOpen, OpenTask, ClipShow, ClipSave, ClipClear, fontDue, StartNote
         .import SpoolPress, QueueWin
@@ -81,7 +81,11 @@ mp:             .res 2          ; a menu table (FitMenu, MoveMenu, Marks)
 ; the screen drawn, the menu installed, the clock ticking (appMain);
 ; back to MainLoop. What needs no other overlay is Boot's (overlay 5);
 ; the steps that load overlays stay here, in turn.
-Start:  jsr OvlInit             ; (ovl.s: the overlays into the REU, while
+Start:
+.if COLS80
+        jsr ColourMode
+.endif
+        jsr OvlInit             ; (ovl.s: the overlays into the REU, while
         jsr BigInit             ; dirEntryBuf still holds our entry; the
                                 ; icon view's icons, tooldraw.s)
         jsr Boot                ; (overlay 5: vectors, variables, the

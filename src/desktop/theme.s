@@ -23,12 +23,21 @@
         .export sideW, listL, ejectCard, pathY, listTop, rowH, rows, bottom
         .export trackTop, trackBot, trackH, iconCard, nameX, sideTx, stY0, stY1
 .if COLS80
-        .import Blank, Paint, HalfWidth, MouseUnits
+        .import Blank, Paint, HalfWidth, MouseUnits, MenuCells, ShadowCells
+        .import RecoverPixels
+        .export shadow
 .else
         .export Blank, Paint
 .endif
         .export px0, px1, py0, py1, pcol, PaintAll, PaintSide, PaintList
-        .export Neutral, ThemeBorder, Dialog, MenuNeutral, Recover, ClockTick, MenuCells, ShadowCells
+        .export Neutral, ThemeBorder, Dialog, MenuNeutral, Recover, ClockTick
+.if COLS80 = 0
+        .export MenuCells, ShadowCells
+.else
+        .exportzp shp
+        .export cMenu
+        .import MonoMode, ColourMode
+.endif
         .export TextWidth, boldOn, clockMode, viewMode, Ov_Derive
         .export lettersDue, rootsSeen, sortDue, cIconT, cDesk, tByType, cIconP
         .import TaskBack, FontImport
@@ -508,6 +517,9 @@ Cells:  lsr a
 ; GEOS's border, for a desk accessory or a program (the shadow keeps the
 ; desktop's for its return).
 Neutral:
+.if COLS80
+        jsr MonoMode            ; (programs start in monochrome, as in GEOS)
+.endif
         ldx #0
         lda screencolors
 @c:     sta COLOR_MATRIX,x
@@ -534,15 +546,18 @@ SetBorder:
         plp
         rts
 ThemeBorder:
+.if COLS80
+        jsr ColourMode          ; (back from a program: Redraw paints)
+.endif
         lda cBorder
         jmp SetBorder
 
+.if COLS80 = 0                   ; (80 columns: wide.s)
 ; MenuCells: cells px0-px1 by py0-py1 in the menu bar's colours (the
 ; matrix only: the shadow keeps the desktop's), under a menu or one of
 ; the desktop's dialogs (the user, 2026-11-11: themed, with any palette;
 ; desk accessories and programs keep GEOS's, Neutral).
 MenuCells:
-.if COLS80 = 0                   ; (80 columns: no colours yet)
         ldx py0
 @row:   jsr RowAt
         ldy px0
@@ -555,12 +570,10 @@ MenuCells:
         cpx py1
         beq @row
         bcc @row
-.endif
         rts
 
 ; ShadowCells: cells px0-px1 by py0-py1 back from the shadow.
 ShadowCells:
-.if COLS80 = 0                   ; (80 columns: no colours yet)
         ldx py0
 @row:   jsr RowAt
         ldy px0
@@ -573,8 +586,9 @@ ShadowCells:
         cpx py1
         beq @row
         bcc @row
-.endif
         rts
+
+.endif
 
 ; Dialog: DoDlgBox (r0 = the dialog) with the menu bar's colours under
 ; it (a DEF_DB_POS box and its shadow); the desktop's back afterwards. r0L =
@@ -621,6 +635,9 @@ MenuNeutral:
         iny
         lda (r0),y              ; (x < 256 for the desktop's menus)
         jsr Cells
+.if COLS80
+        lsr a                   ; (menus are in pixels, a cell has 16)
+.endif
         sta px0
         ldy #4
         lda (r0),y
@@ -632,6 +649,9 @@ MenuNeutral:
         ror a
         lsr a
         lsr a
+.if COLS80
+        lsr a
+.endif
         sta px1
         jmp MenuCells
 
@@ -645,6 +665,7 @@ Recover:
         lda r2H
         jsr Cells
         sta py1
+.if COLS80 = 0
         lda r3H
         lsr a
         lda r3L
@@ -659,7 +680,12 @@ Recover:
         lsr a
         lsr a
         sta px1
+.endif
+.if COLS80
+        jsr RecoverPixels       ; (wide.s: x in pixels; px0, px1 too)
+.else
         jsr RecoverRectangle
+.endif
         jmp ShadowCells
 
 ; --- The clock ------------------------------------------------------------
@@ -851,7 +877,9 @@ pcol:           .byte 0
 
         .segment "BSS"
 
-.if COLS80 = 0
+.if COLS80
+shadow          = COLOR_MATRIX  ; (the VIC-II's, not shown in 80 columns)
+.else
 shadow:         .res 1000       ; the desktop's colours (Paint)
 .endif
 

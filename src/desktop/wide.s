@@ -18,7 +18,11 @@ WIDE_SELF       = 1
         .export Rectangle, FrameRectangle, InvertRectangle, RecoverRectangle
         .export HorizontalLine, VerticalLine, BitmapUp, PutString, IsMseInRegion
         .export mouseUnits, MouseUnits, Blank, Paint, WideStrip, HalfWidth
-        .export WideCols, WideHeads
+        .export WideCols, WideHeads, MenuCells, ShadowCells, ColourMode, MonoMode, RecoverPixels
+        .import cMenu, shadow
+        .importzp shp
+
+VDC_CLR2        = 2             ; 640 x 200, a colour for 8 x 8 pixels (vdc.inc)
         .import entryInfo, ry, listR, pathY, HeadBold, TextNo, TimeText, DateEnd
         .import textBuf, dateBuf
         .import px0, px1, py0, py1, pcol, stripL, stY0, stY1, StripByte
@@ -145,8 +149,190 @@ MouseUnits:
         sta mouseUnits
         rts
 
-; Paint: the cells' colours (not yet: the VDC's attributes).
-Paint:  rts
+; The colours: the VDC's attributes, 8 x 8 pixels each, so two for a cell
+; of the layout (px0-px1 by py0-py1, as on the C64); the shadow holds the
+; desktop's colours in the C64's numbers, as there.
+
+; ColourMode: 80 columns in colour (with 64 KB of VDC RAM; else the kernal
+; stays in monochrome and the colours do nothing). Destroys A, X, Y, r5.
+ColourMode:
+        lda #VDC_CLR2
+        bne :+                  ; (always)
+MonoMode:
+        lda #0
+:       jmp $C2F5               ; SetColorMode
+
+; Paint: the cells in colour pcol, and in the shadow. MenuCells: in the
+; menu bar's colours, the shadow kept. ShadowCells: back from the shadow.
+; Destroy A, X, Y, r2-r5, r11L.
+Paint:  ldx py0
+@row:   jsr ShadowRow
+        ldy px0
+@cell:  lda pcol
+        sta (shp),y
+        cpy px1
+        iny
+        bcc @cell
+        inx
+        cpx py1
+        bcc @row
+        beq @row
+        lda pcol
+        bcs PaintAs             ; (always)
+MenuCells:
+        lda cMenu
+PaintAs:
+        sta run
+        lda px0
+        sta runL
+        lda px1
+        sta runR
+        lda py0
+        ldx py1
+        jmp Run
+ShadowCells:
+        lda py0
+        sta runY
+@row:   ldx runY
+        jsr ShadowRow
+        ldy px0
+@start: sty runL                ; a run of cells with one colour
+        lda (shp),y
+        sta run
+@next:  sty runR
+        iny
+        cpy px1
+        beq @same
+        bcs @put
+@same:  lda (shp),y
+        cmp run
+        beq @next
+@put:   tya
+        pha
+        lda runY
+        tax
+        jsr Run
+        ldx runY
+        jsr ShadowRow
+        pla
+        tay
+        cpy px1
+        bcc @start
+        beq @start
+        inc runY
+        lda py1
+        cmp runY
+        bcs @row
+        rts
+
+; Run: cells runL-runR in the cell rows A to X get colour run.
+Run:    asl a
+        asl a
+        asl a
+        sta r2L
+        txa
+        asl a
+        asl a
+        asl a
+        ora #7
+        sta r2H
+        lda runL
+        jsr Sixteen
+        sta r3L
+        stx r3H
+        lda runR
+        jsr Sixteen
+        ora #15
+        sta r4L
+        stx r4H
+        lda run
+        lsr a
+        lsr a
+        lsr a
+        lsr a
+        tax
+        lda VdcInk,x
+        asl a
+        asl a
+        asl a
+        asl a
+        sta runL
+        lda run
+        and #$0F
+        tax
+        lda VdcPaper,x
+        ora runL
+        jmp $C2FB               ; ColorRectangle
+
+; Sixteen: A/X (low, high) = A * 16.
+Sixteen:
+        pha
+        lsr a
+        lsr a
+        lsr a
+        lsr a
+        tax
+        pla
+        asl a
+        asl a
+        asl a
+        asl a
+        rts
+
+; ShadowRow: shp = the shadow of cell row X (X * 40). Destroys A.
+ShadowRow:
+        lda #0
+        sta shp+1
+        txa
+        asl a
+        asl a
+        asl a
+        sta shp
+        asl a
+        rol shp+1
+        asl a
+        rol shp+1
+        clc
+        adc shp
+        sta shp
+        bcc :+
+        inc shp+1
+:       lda shp
+        clc
+        adc #<shadow
+        sta shp
+        lda shp+1
+        adc #>shadow
+        sta shp+1
+        rts
+
+; The C64's sixteen colours on the VDC's (RGBI). As ink, dark grey is
+; black: on the VDC's two greys text in it is hard to read.
+VdcInk: .byte 0, 15, 8, 7, 10, 4, 2, 13, 12, 12, 9, 0, 1, 5, 3, 14
+VdcPaper:
+        .byte 0, 15, 8, 7, 10, 4, 2, 13, 12, 12, 9, 1, 14, 5, 3, 14
+
+; RecoverPixels (theme.s Recover, from the kernal: x in pixels): the
+; rectangle back, px0 and px1 its cells.
+RecoverPixels:
+        ldx #2
+@x:     lda r3H,x               ; (r3, then r4 at + 2)
+        and #$03
+        lsr a
+        sta runL
+        lda r3L,x
+        ror a
+        lsr runL
+        ror a
+        lsr a
+        lsr a
+        cpx #0
+        beq :+
+        sta px1
+        ldx #0
+        beq @x                  ; (always)
+:       sta px0
+        jmp $C12D
 
 ; Blank: cells px0-px1 by py0-py1 cleared. Destroys what Rectangle does.
 Blank:  lda #0
@@ -330,6 +516,10 @@ TypeAt1:                        ; (r0L set, A = r0H)
         .segment "BSS"
 
 mouseUnits:     .res 2
+run:            .res 1          ; Run: its colour, cells, row
+runL:           .res 1
+runR:           .res 1
+runY:           .res 1
 units:          .res 4          ; Spans: r3 and r4
 
 .endif
