@@ -84,7 +84,7 @@ table routine gets cases there, written from HG2G, and must pass before
 it counts as done. The GEOS 2.0 oracle disk is the user's own
 (`GEOS_ORACLE`), never committed.
 
-`make regression` runs every VICE suite (about 3 hours) and prints only
+`make regression` runs every VICE suite (about 45 minutes; `JOBS=` test programs at a time) and prints only
 each suite's result and FAIL lines, full logs in `build/regression/`
 (`SUITES="test-gush test-keys"` for a subset); use it, not the suites one
 by one with their long output. `make xref` writes `build/xref.txt`: every

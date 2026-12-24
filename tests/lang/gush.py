@@ -214,8 +214,14 @@ def main():
         g.until(lambda: len(g.lines()) == 2, True, 40)
         s.language()
         check("the hello line", s.rows()[0], t("SH_HELLO"))
-        g.run("cd /b", settle=0.5)
-        s.prompt()
+        for _ in range(3):                      # (all below needs /b: once, under
+            g.run("cd /b", settle=0.5)          # load, every file was missing)
+            s.prompt()
+            where = s.out("pwd")
+            if where == ["/b"]:
+                break
+            print("  cd /b, then pwd said", where, "screen", s.rows(), flush=True)
+        check("in /b", where, ["/b"])
 
         is_said("help", *[t("SH_HELP%d" % n) for n in range(1, 8)])
         uses = [name for name in names if name.startswith("SH_U_")]

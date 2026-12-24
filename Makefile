@@ -791,9 +791,10 @@ test-sysfont: all
 
 # The whole VICE regression set with short output (tools/dev/regression.py):
 # per suite ok/FAILED, counts and FAIL lines; full logs in build/regression/.
-# SUITES="test-gush test-keys" runs only those.
+# SUITES="test-gush test-keys" runs only those, JOBS=N so many test programs
+# at a time (half the processors without it).
 regression:
-	$(PYTHON) tools/dev/regression.py $(SUITES)
+	$(PYTHON) tools/dev/regression.py $(if $(JOBS),--jobs $(JOBS)) $(SUITES)
 
 # build/xref.txt: every symbol with address, defining file:line, segment
 # and callers (tools/dev/xref.py), for reading instead of searching src/.
