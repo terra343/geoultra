@@ -46,6 +46,7 @@ B0_NormalizeX = VdcNormalizeX
         jsr ToVdc
         .addr .ident(.concat("Lo", .string(name)))
 .endmacro
+        LOWERS Show             ; (task128.s)
         LOWERS SetColorMode
         LOWERS ColorCard
         LOWERS ColorRectangle

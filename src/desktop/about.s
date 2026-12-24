@@ -6,9 +6,6 @@
         .include "desktop.inc"
         .include "texts.inc"
 
-.if COLS80
-        .import LoopMouse
-.endif
         .import TextR0          ; (errors.s; macro Picture)
         .import Dialog, FileEngine, Back
         .export Ov_About
@@ -69,17 +66,24 @@ About:  jsr GotoFirstMenu
         bcc @time
         lda #0
         jsr Put
+.if !COLS80
         Picture SplashIcon, T_PIC_SPLASH
+.endif
         lda #<aboutDlg
         sta r0L
         lda #>aboutDlg
         sta r0H
+.if COLS80
+        jmp Dialog              ; (no splash there: it is a VIC-II picture)
+.else
         jsr Dialog
         lda sysDBData
         cmp #ANS_SPLASH
         beq ShowSplash
         rts
+.endif
 
+.if !COLS80
 ; SplashBtn (DBUSRICON): the dialog ended with ANS_SPLASH.
 SplashBtn:
         lda #ANS_SPLASH
@@ -116,9 +120,6 @@ ShowSplash:
         jsr FileEngine
         jsr Unpress             ; (the press on the button: not the end)
 @wait:
-.if COLS80
-        jsr LoopMouse
-.endif
         jsr GetNextChar
         bne @back
         lda pressFlag
@@ -144,6 +145,7 @@ ReadTo: sta r1L
         jsr FileEngine
         txa
         rts
+.endif
 
 ; Unpress: the mouse bit of pressFlag cleared (safe against the IRQ).
 Unpress:
@@ -206,20 +208,26 @@ aboutDlg:
         .byte DBTXTSTR, TXT_LN_X, ABOUT_Y + 4 * ABOUT_DY
         .word ByText
         .byte OK, DBI_X_0, DBI_Y_2
+.if !COLS80
         .byte DBUSRICON, DBI_X_2, DBI_Y_2
         .word splashRec
+.endif
         .byte 0
+.if !COLS80
 splashRec:
         .word SplashIcon
         .byte 0, 0, 6, 16
         .word SplashBtn
+.endif
 
 NameText:       .byte BOLDON, "GeoUltra", PLAINTEXT, 0
 DevText:        .byte "Beta 6", 0     ; (the release: "Beta 4", none at 1.0)
 ByText:         .byte "(C) 2026 Xander Mol, idreamtin8bits", 0
+.if !COLS80
 SplashPath:     .byte "/e/GU Splash", 0
 
 SplashIcon:     .res PIC_ROOM   ; (ShowAbout: from the language's table)
+.endif
 
         .include "digits.inc"
 
@@ -234,4 +242,6 @@ digits: .res 6
 about:  .res LINE_B             ; About's version line
 tmpX2:  .res 1
 tmpY2:  .res 1
+.if !COLS80
 handle: .res 1                  ; ShowSplash: the file
+.endif

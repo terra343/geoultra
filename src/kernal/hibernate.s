@@ -22,10 +22,17 @@
         .include "kcalls.inc"
         .include "sysdrive.inc"
 
-        .export HibSuspend, HibResumeOvl, Resume, hibSP, hibResumed, HibTick
-        .export hibState, RtcClockOvl, hibLimit, RtcCheck, hibBank, hibIdle
+        .export HibSuspend, HibResumeOvl, HibTick, hibResumed
+        .export hibState, RtcClockOvl, hibLimit, RtcCheck, hibIdle
+.if MACHINE = 64                ; (the C128: task128.s)
+        .export Resume, hibSP, hibBank
+.else
+        .include "task128.inc"
+.endif
         .import taskCur, taskReq
+.if MACHINE = 64
 hibBank         = ramBank + 1   ; RamSetup's bank: 19 + the current task
+.endif
         .import guClockFresh, guPrnFast    ; (info.s, $C0FB, $C0FC)
         .import fontsOn, boxOpts       ; (boxOpts: dialog.s, the file boxes)
         .import WbTick, wbPending
@@ -53,12 +60,16 @@ DOS_CD          = $11
 DOS_LOAD_REU    = $21
 DOS_SAVE_REU    = $22
 DOS_GET_TIME    = $26
+.if MACHINE = 64                ; (the C128: task128.inc)
 REU_STASH_FF00  = $80           ; execute on a write to $FF00, C64 -> REU
+.endif
 BUF             = $4000         ; cold start: free (TEXT of mount.s)
 
         .segment "DATA"
 
+.if MACHINE = 64
 hibSP:          .byte 0         ; stack pointer inside Snap
+.endif
 hibResumed:     .byte 0         ; 1 after Resume
 hibState:       .byte 0         ; bit 7: changed since the last save,
                                 ; bit 6: a save is due (module 1)
@@ -135,6 +146,7 @@ HibHead:
         jmp DmaGo
 .endif
 
+.if MACHINE = 64
         .segment "BFCODE"       ; $BF40 area (not after the RAM copy)
 
 ; Snap: RAM -> REU bank hibBank (the current task's: 19 + taskCur). Returns A = 0; after a resume it returns
@@ -156,7 +168,6 @@ RamDma: jsr RamSetup
         lda #RAM_IO
         sta CPU_PORT
         rts
-        PORT128 "hibernation: two RAM blocks, the VDC RAM, the MMU"
 RamSetup:
         lda #RAM_IO
         sta CPU_PORT
@@ -172,6 +183,7 @@ ramBank:                        ; (hibBank: the operand, set by modules
         lda #RAM_ALL
         sta CPU_PORT
         rts
+.endif
 
         .segment "KCODE"
 
@@ -206,6 +218,7 @@ HibTick:
         sta wbPending
 @wb:    jmp WbTick
 
+.if MACHINE = 64
         .segment "KEXT"         ; (these bytes run on after the RAM copy:
                                 ; the same build, checked by BUILD_ID)
 
@@ -222,6 +235,7 @@ Resume: sei
         lda #1
         sta hibResumed
         rts                     ; from Snap, in the restored session
+.endif
 
         .segment "OVL8"
 
@@ -242,6 +256,16 @@ SpoolPlan:                      ; (module 115: HP + 3)
         .byte 115, 3
 
 hibErr:         .byte 0
+.if MACHINE = 128
+SnapOut:                        ; (task128.s; this module is new after each)
+        jsr OvlCall
+        .byte 177, 0
+PicOut: jsr OvlCall
+        .byte 176, 0
+PicArrive:
+        jsr OvlCall
+        .byte 176, 6
+.endif
 
 ; Suspend: X = 0, or DEV_NOT_FOUND (no Ultimate) / an error of the file.
 Suspend:
@@ -262,10 +286,15 @@ Suspend:
         jsr ChipDma
         php
         sei
-        jsr Snap
 .if MACHINE = 64
+        jsr Snap
         bne Resumed
 .else
+        jsr PicOut              ; (the 80-column picture, then the memory;
+        lda #0
+        sta hibResumed
+        lda taskCur             ; a resume returns here with 1)
+        jsr SnapOut
         beq :+
         jmp Resumed
 :
@@ -333,6 +362,10 @@ Suspend:
 ; before Snap on the stack): chips back, clock read anew, back to the
 ; caller of Suspend with X = 0.
 Resumed:
+.if MACHINE = 128
+        lda #1                  ; (the C64's Resume does it)
+        sta hibResumed
+.endif
         lda #$7F
         sta $DC0D
         sta $DD0D
@@ -374,6 +407,9 @@ Resumed:
         beq @speed
         sta $D031
 @speed: jsr RtcClockOvl         ; (else the session's)
+.if MACHINE = 128
+        jsr PicArrive           ; (its screen, 40 or 80 columns)
+.endif
         plp
         pla
         sta CPU_PORT
@@ -401,9 +437,11 @@ Parts:  jsr TaskMany
         jsr SpoolPlan
         lda taskCur
         sta HP
+.if MACHINE = 64
         clc
         adc #HIB_RAM
         sta hibBank
+.endif
         rts
 
 
@@ -588,6 +626,9 @@ Parts:  sta cmd
         sta partBank + 4
         lda HP + 1
         sta partCount + 2
+.if ::MACHINE = 128
+        sta partCount + 7
+.endif
         lda HP + 2
         sta partCount + 4
         lda HP + 3
@@ -682,10 +723,17 @@ PartCmd:
 
 ; REU bank, number of banks (the task banks, the legacy REU and the
 ; queue's extra banks set from HP), file offset (in 64 KB units: Parts).
+.if ::MACHINE = 64
 partBank:       .byte SYS_BANK, 29, HIB_RAM, 18, REU_LEGACY, SPOOL_BANK, 0
 partCount:      .byte 1, 2, 1, 1, 8, 2, 0
 partAt:         .byte 0, 0, 0, 0, 0, 0, 0
 PARTS           = 7
+.else                           ; (the last: the slots' second banks)
+partBank:       .byte SYS_BANK, 29, HIB_RAM, 18, REU_LEGACY, SPOOL_BANK, 0, TASK_BANK_B
+partCount:      .byte 1, 2, 1, 1, 8, 2, 0, 1
+partAt:         .byte 0, 0, 0, 0, 0, 0, 0, 0
+PARTS           = 8
+.endif
 cmd:            .byte 0
 partIdx:        .byte 0
 qPos:           .res 6          ; the queue's head, tail

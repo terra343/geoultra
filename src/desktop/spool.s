@@ -460,9 +460,9 @@ Build:  Picture CancelIcon, T_PIC_CANCEL
         bpl @title
         lda #GOTOX
         jsr Char
-        lda #<TITLE_STATE
+        lda #<(TITLE_STATE * (1 + COLS80))
         jsr Char
-        lda #>TITLE_STATE
+        lda #>(TITLE_STATE * (1 + COLS80))
         jsr Char
         lda #T_Q_SHORT_PAUSED
         ldx qErr
@@ -649,13 +649,22 @@ Line:   txa
         tax
         rts
 
-; GoX: GOTOX to screen x A (< 256).
+; GoX: GOTOX to screen x A (< 256; 80 columns: units, GOTOX has pixels).
 GoX:    pha
         lda #GOTOX
         jsr Char
         pla
+.if COLS80
+        asl a
+        php
         jsr Char
         lda #0
+        plp
+        rol a
+.else
+        jsr Char
+        lda #0
+.endif
         jmp Char
 
 ; QStart (the dialog's DB_USR_ROUT): QTick as appMain while it is open

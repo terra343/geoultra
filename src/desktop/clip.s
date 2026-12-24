@@ -127,8 +127,8 @@ DrawPic:
         sta r0L
         lda #>(BUF + 3)
         sta r0H
-        lda #PIC_X
-        sta r1L
+        lda #PIC_X | (COLS80 * $80)     ; (80 columns: DOUBLE_B, place and
+        sta r1L                 ; pixels doubled)
         lda #PIC_Y
         sta r1H
         lda BUF                 ; width: up to PIC_W cards, the rest skipped
@@ -139,7 +139,15 @@ DrawPic:
         lda BUF
         sec
         sbc r2L
+.if COLS80
+        asl a                   ; (its cards count on the screen)
+.endif
         sta r11H
+.if COLS80
+        lda r2L
+        ora #$80
+        sta r2L
+.endif
         lda #0
         sta r11L
         sta r12L

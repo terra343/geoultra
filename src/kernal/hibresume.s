@@ -4,7 +4,10 @@
         .include "hw.inc"
         .include "kcalls.inc"
 
-        .import uciPresent, Resume, Begin, Put, Simple, cmdLen, dmaCmd, DmaGo, hibBank, OvlCall
+        .import uciPresent, Begin, Put, Simple, cmdLen, dmaCmd, DmaGo, OvlCall
+.if MACHINE = 64
+        .import Resume, hibBank
+.endif
         .import guHibOld, guSafe
 
 HIB_RAM         = 19
@@ -58,10 +61,12 @@ HibResume:
         sta HP,x
         dex
         bpl @hp
+.if MACHINE = 64
         lda HP
         clc
         adc #HIB_RAM
         sta hibBank             ; Resume: the saved task's RAM
+.endif
         lda #DOS_LOAD_REU       ; (module 115)
         jsr Parts
         txa
@@ -72,7 +77,14 @@ HibResume:
         lda #DOS_DELETE         ; used once: an old state never comes back
         ldx #0
         jsr NameCmd
+.if MACHINE = 64
         jmp Resume
+.else
+        sei
+        lda HP                  ; (the saved task: scratch, still there)
+        jsr OvlCall             ; (task128.s SnapIn: no return)
+        .byte 177, 3
+.endif
 @fail:  sta oldBuild             ; ($80 from Parts: another split, as
 @close: lda #DOS_CLOSE          ; another build's; an error below $80 not)
         jsr Begin

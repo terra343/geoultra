@@ -147,7 +147,7 @@ LdApplic:
         jsr SaveArgs
 .if MACHINE = 128
         jsr ModeGate            ; (after SaveArgs: GetFHdrInfo sets r7)
-        bne @end
+        bne @fail
 .endif
         lda #0                  ; (no century scan while it loads, until
         sta y2kOn               ; Y2kApp knows the program)

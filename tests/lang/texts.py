@@ -17,8 +17,11 @@ sys.path.insert(0, os.path.join(ROOT, "tests", "gush"))
 sys.path.insert(0, os.path.join(ROOT, "tools", "dev"))
 from gushvice import Gush, KEY_STUB  # noqa: E402
 import mktexts  # noqa: E402
+import reumap  # noqa: E402  (tools/dev/harness: src/inc/reumap.inc)
 
-BUF, REGS, ENGLISH, GERMAN = 0x7F42, 0x7FC0, 9, 10
+BUF, REGS = 0x7F42, 0x7FC0
+ENGLISH = reumap.TEXTS                              # (German the bank after it)
+GERMAN = ENGLISH + 1
 GU_TEXT, GU_LANG = 0xC0EB, 0xC0ED
 
 

@@ -12,6 +12,42 @@ DLGC_CARD       = 8
 DLGC_CARDS      = 25
 
 DlgColours:
+.if ::MACHINE = 128             ; either screen (the VDC: its black on light
+        .import ColorRectangle  ; grey); r2-r5 and r11L kept
+        ldx #r5 - r2 + 1
+@push:  lda r2,x
+        pha
+        dex
+        bpl @push
+        lda r11L
+        pha
+        ldx #7 - 2
+@box:   lda @area,x
+        sta r2,x
+        dex
+        bpl @box
+        lda progColours
+        bit graphMode
+        bpl @fill
+        asl r3L                 ; (twice as wide)
+        rol r3H
+        sec
+        rol r4L
+        rol r4H
+        lda #$0E
+@fill:  jsr ColorRectangle
+        pla
+        sta r11L
+        ldx #0
+@pull:  pla
+        sta r2,x
+        inx
+        cpx #r5 - r2 + 2
+        bne @pull
+        rts
+@area:  .byte DLGC_ROW * 8, (DLGC_ROW + DLGC_ROWS) * 8 - 1
+        .word DLGC_CARD * 8, (DLGC_CARD + DLGC_CARDS) * 8 - 1
+.else
         lda #<(COLOR_MATRIX + DLGC_ROW * 40 + DLGC_CARD)
         sta r1L
         lda #>(COLOR_MATRIX + DLGC_ROW * 40 + DLGC_CARD)
@@ -31,3 +67,4 @@ DlgColours:
 :       dex
         bne @row
         rts
+.endif

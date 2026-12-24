@@ -18,6 +18,7 @@ def _read():
 
 
 _M = _read()
+TEXTS = _M["REU_TEXTS"]
 FONTS = _M["REU_FONTS"]
 LISTINGS = _M["REU_LISTINGS"]
 DRIVES_FIRST = _M["REU_DRIVES_FIRST"]

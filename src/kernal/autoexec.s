@@ -17,6 +17,11 @@
         .include "kcalls.inc"
         .include "engine.inc"
 
+.if MACHINE = 64
+TASKS_MOST      = 8             ; (task.s TASKS_MAX)
+.else
+TASKS_MOST      = 4
+.endif
         .import SysRAMOp, autoIdx, FileEngine, GetFile, OvlCall, taskSlots, SpoolInit, guSafe
 
 firstBoot       = $88C5         ; GEOS: FALSE while the boot runs auto-execs
@@ -122,7 +127,7 @@ Parse:  lda #0
         lda (r0),y
         sec
         sbc #'1'
-        cmp #8
+        cmp #TASKS_MOST
         bcs @skip
         adc #1
         sta taskSlots

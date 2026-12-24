@@ -136,8 +136,20 @@ ToolDraw:
 ; DrawPoint1: a black point at r3 (x), r11L (y). Keeps r3, r11L.
 DrawPoint1:
         sec                     ; (C set: drawn; N clear: in black)
+.if COLS80
+        lda r3H
+        pha
+        ora #$80                ; DOUBLE_W: the unit's first pixel
+        sta r3H
+        lda #0                  ; (C still set)
+        jsr DrawPoint
+        pla
+        sta r3H
+        rts
+.else
         lda #0
         jmp DrawPoint
+.endif
 
 .if COLS80
 ; Make (80 columns): bits = button `at`'s compacted bitmap, four bytes a row:

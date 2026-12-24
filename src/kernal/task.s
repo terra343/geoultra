@@ -31,7 +31,16 @@ UpdateRecordFile = $C295        ; (jump table)
         .export TaskTick, TaskCheck, TaskFind, taskName, taskCur, taskReq, taskPal
 
 TASK_BANK       = 19            ; slot n's RAM: REU bank 19 + n (ARCHITECTURE.md "REU map")
+.if ::MACHINE = 64
 TASKS_MAX       = 8
+.else
+TASKS_MAX       = 4             ; (two banks each: task128.s)
+        .include "task128.inc"
+        .import NormalizeX, ColorRectangle
+BOX_DOUBLE      = $80           ; high byte of an x: DOUBLE_W, ADD1_W (GEOS
+BOX_ADD1        = $20           ; 128): twice the pixels in 80 columns
+BOX_80          = $0E           ; the VDC's black on light grey
+.endif
         .include "reumap.inc"
 TABLE           = $1E00         ; REU bank 1: per slot TBL_LEN bytes: used,
 TBL_LEN         = 16            ; the name (NAME_LEN, zero-ended)
@@ -63,7 +72,9 @@ COLOUR_SAVE     = $E100         ; and their colour cells (after the
                                 ; map: docs/reference/ARCHITECTURE.md ($A000-$BFFF
                                 ; is the native BAM's working copy)
 SYS_BANK        = 1
+.if MACHINE = 64                ; (the C128: task128.inc)
 REU_STASH_FF00  = $80           ; execute on a write to $FF00, C64 -> REU (as hibernate.s)
+.endif
 
         .segment "KEXT"
 
@@ -307,6 +318,14 @@ Popup:  pha                     ; the spooler's playback: a record each
         jmp Switch              ; (back in this task: its BAM read again,
 @done:  rts                     ; Fetch's Resync)
 
+.if ::MACHINE = 128
+PicOut: jsr OvlCall             ; (task128.s: the 80-column picture put away
+        .byte 176, 0            ; and back)
+PicIn:  jsr OvlCall
+        .byte 176, 3
+NoReq:  jsr OvlCall
+        .byte 176, 9
+.else
 ; NoReq: no path waiting for the new task (REQ's first byte 0).
 NoReq:  lda #0
         sta P_TMP
@@ -326,12 +345,24 @@ NoReq:  lda #0
         sta r3L
         ldy #REU_STASH
         jmp SysRAMOp
+.endif
 
 ; ItemUnder: A = the item under the pointer (C clear); C set: none.
 ItemUnder:
         lda mouseXPos+1
+.if ::MACHINE = 128
+        bit graphMode           ; (80 columns: the box is twice as wide)
+        bpl :+
+        lsr a
         bne @no
         lda mouseXPos
+        ror a
+        jmp @x
+:       cmp #0
+.endif
+        bne @no
+        lda mouseXPos
+@x:
         cmp #BOX_CARD * 8
         bcc @no
         cmp #(BOX_CARD + BOX_W) * 8
@@ -357,6 +388,14 @@ ItemUnder:
 ; ScreenOp: Y = REU command: the popup's card rows of the bitmap and of
 ; the colour matrix <-> REU bank 1.
 ScreenOp:
+.if ::MACHINE = 128
+        bit graphMode
+        bpl :+
+        cpy #REU_STASH
+        beq PicOut
+        bne PicIn               ; (always)
+:
+.endif
         sty P_TMP
         lda #<($A000 + BOX_ROW * 320)
         sta r0L
@@ -373,7 +412,6 @@ ScreenOp:
         lda #SYS_BANK
         sta r3L
         jsr SysRAMOp
-        PORT128 "task popup: the screen and colours from SCREEN_BASE and COLOR_MATRIX directly"
         lda #<(COLOR_MATRIX + BOX_ROW * 40)
         sta r0L
         lda #>(COLOR_MATRIX + BOX_ROW * 40)
@@ -475,6 +513,18 @@ Draw:   lda #<pointerPic        ; the pointer: the design while the popup
         lda #>pointerPic        ; pencil, has its point elsewhere; the
         sta msePicPtr+1         ; popup keeps msePicPtr with $22-$38 and
         jsr PtrCopy             ; gives it back; irq.s PtrPic)
+.if ::MACHINE = 128
+        jsr Box                 ; the colours of either screen
+        ldx #r3
+        jsr NormalizeX
+        ldx #r4
+        jsr NormalizeX
+        lda #$BF
+        bit graphMode
+        bpl :+
+        lda #BOX_80
+:       jsr ColorRectangle
+.else
         lda #<(COLOR_MATRIX + BOX_ROW * 40 + BOX_CARD)
         sta r0L
         lda #>(COLOR_MATRIX + BOX_ROW * 40 + BOX_CARD)
@@ -493,6 +543,7 @@ Draw:   lda #<pointerPic        ; the pointer: the design while the popup
         inc r0H
 :       dex
         bne @cr
+.endif
         lda #0
         jsr SetPattern
         jsr Box
@@ -567,6 +618,13 @@ TextX:  sta r1H
         stx r11L
         lda #0
         sta r11H
+.if ::MACHINE = 128
+        bit graphMode
+        bpl :+
+        asl r11L
+        rol r11H
+:
+.endif
         jmp PutString
 
 ; ItemY: A = item A's baseline.
@@ -592,9 +650,16 @@ ItemBox:
         sta r3L
         lda #(BOX_CARD + BOX_W) * 8 - 3
         sta r4L
+.if ::MACHINE = 64
         lda #0
         sta r3H
         sta r4H
+.else
+        lda #BOX_DOUBLE         ; (80 columns: twice the pixels)
+        sta r3H
+        lda #BOX_DOUBLE | BOX_ADD1
+        sta r4H
+.endif
         rts
 
 ; Box: r2-r4 = the popup.
@@ -606,9 +671,16 @@ Box:    lda #BOX_ROW * 8
         sta r3L
         lda #(BOX_CARD + BOX_W) * 8 - 1
         sta r4L
+.if ::MACHINE = 64
         lda #0
         sta r3H
         sta r4H
+.else
+        lda #BOX_DOUBLE         ; (80 columns: twice the pixels)
+        sta r3H
+        lda #BOX_DOUBLE | BOX_ADD1
+        sta r4H
+.endif
         rts
 
 MarkT:          .byte "*", 0
@@ -633,6 +705,7 @@ MarkT:          .byte "*", 0
 ; Ultimate's own while this task is away (PalLeave), the arriving task's
 ; own after Fetch (PalArrive). PalLeave and Commit first: a nested
 ; overlay call fetches this module's bytes anew, target included.
+.if ::MACHINE = 64
 Switch: jsr PalLeave            ; (A kept)
         pha
         jsr Commit
@@ -640,6 +713,63 @@ Switch: jsr PalLeave            ; (A kept)
         sta target
         jsr Away
         jmp Fetch
+.else
+; The C128's: what a task is, is put away and fetched by the modules 176
+; and 177 (task128.s). SnapOut returns 0, and 1 once more when another task
+; has switched back to this one. The target is on the stack: nested overlay
+; calls fetch this module's variables anew.
+Switch: jsr PalLeave            ; (A kept)
+        pha
+        jsr Commit
+        lda CPU_PORT
+        pha
+        php
+        sei
+        jsr Away
+        bne Back
+        jsr Target
+        ; (falls into SnapIn)
+
+SnapIn: jsr OvlCall             ; (slot A's session; no return here)
+        .byte 177, 3
+SnapOut:
+        jsr OvlCall
+        .byte 177, 0
+PicOut: jsr OvlCall
+        .byte 176, 0
+PicArrive:
+        jsr OvlCall
+        .byte 176, 6
+
+; Target: A = the slot below the flags, the CPU port and a return address.
+Target: tsx
+        lda $0105,x
+        rts
+
+; Back: this task again: its VIC-II registers, its screen, its flags and
+; CPU port, then as on the C64.
+Back:   lda taskCur
+        ldy #REU_FETCH
+        jsr VicOp
+        jsr PicArrive
+        plp
+        pla
+        sta CPU_PORT
+        pla
+        jsr Resync
+        jmp PalArrive
+
+; Away: this task's name to its table entry, its VIC-II registers, picture
+; and memory to its slot. A (and Z): SnapOut's. Interrupts off.
+Away:   lda taskCur
+        jsr NameOp
+        lda taskCur
+        ldy #REU_STASH
+        jsr VicOp
+        jsr PicOut
+        lda taskCur
+        jmp SnapOut
+.endif
 
 PalLeave:
         jsr OvlCall             ; (module 149, palette.s)
@@ -658,6 +788,10 @@ Commit: jsr OvlCall
 ; this task is not stashed (no return).
 FetchTo:
         jsr PalLeave            ; (the closed task's palette away; A kept)
+.if ::MACHINE = 128
+        sei
+        jmp SnapIn
+.else
         sta target
         sei
         ; (falls into Fetch)
@@ -665,7 +799,6 @@ FetchTo:
 ; Fetch (interrupts off): slot target's RAM fetched inline (a subroutine
 ; could not return: the stack changes under it), then its stack, its
 ; VIC registers, its flags and CPU port (Away's), back to its caller.
-        PORT128 "tasks: two RAM blocks a task, the VDC's registers and RAM"
 Fetch:  lda target
         clc
         adc #TASK_BANK
@@ -697,6 +830,7 @@ Fetch:  lda target
         sta CPU_PORT
         jsr Resync              ; (the drives and the BAM as they are now,
         jmp PalArrive           ; #91, #95; and back to the caller)
+.endif
 
 ; Resync: module 173 (taskcwd.s: this task's current folder back), which
 ; goes on to module 169 (enginecompact.s): the drives' state from the REU
@@ -705,6 +839,7 @@ Fetch:  lda target
 Resync: jsr OvlCall
         .byte 173, 3
 
+.if ::MACHINE = 64
 ; Away: this task's name to its table entry; its CPU port and flags
 ; pushed and its stack pointer kept (Fetch takes them back), its VIC
 ; registers and RAM stashed to its slot. Interrupts off from here.
@@ -751,6 +886,7 @@ Away:   pla                     ; (our return address: kept across)
         lda ret
         pha
         rts
+.endif
 
 ; NewTask: a free slot (the table in TBLBUF, Names done by module 95)
 ; used: this task stashed, the desktop started in the new one (no
@@ -785,8 +921,29 @@ NewTask:
         cpx #TASKS_MAX
         bcc @f
 @none:  jmp PalArrive
-@got:   stx target
+@got:
+.if ::MACHINE = 64
+        stx target
         jsr Away
+.else
+        txa                     ; (as Switch; P_TMP outlives the calls)
+        pha
+        lda base
+        sta P_TMP
+        lda CPU_PORT
+        pha
+        php
+        sei
+        jsr Away
+        beq :+
+        jmp Back
+:       jsr Target
+        sta target
+        lda P_TMP
+        sta base
+        lda #RAM_ALL            ; (the kernal's own configuration)
+        sta CPU_PORT
+.endif
         lda #0                  ; (the new one: no file open, no name, no
         sta indexTS             ; palette of its own: its desktop sets the
         sta taskName            ; theme's)
@@ -878,7 +1035,9 @@ VicOp:  sty tmp
         rts
 
 target:         .byte 0
+.if ::MACHINE = 64
 ret:            .word 0
+.endif
 tmp:            .byte 0
 base:           .byte 0         ; (NewTask: the slot's legacy area)
 nameBuf:        .res ::TBL_LEN
@@ -1375,6 +1534,17 @@ ASK_LEN         = ASK_FIXED + NAME_LEN + 1
 ; 135). Destroys A, X, r0-r3.
 DLG_ROW         = 4
 DlgScreen:
+.if ::MACHINE = 128
+        bit graphMode
+        bpl :++
+        cpy #REU_STASH
+        bne :+
+        jsr OvlCall             ; (task128.s: the whole picture)
+        .byte 176, 0
+:       jsr OvlCall
+        .byte 176, 3
+:
+.endif
         sty P_TMP
         lda #<($A000 + DLG_ROW * 320)
         sta r0L

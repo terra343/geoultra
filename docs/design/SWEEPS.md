@@ -156,3 +156,21 @@ an empty REU: neither fault can show there.
   `$0100` in bank 1, bank 17 `$F000`); the task request `$E600` is not
   cleared.
 - Documentation (doc-sync agent): 21 stale statements, corrected.
+
+**Thirtieth sweep, 2026-12-24** (branch c128-80, 69af7f6..5d93915: the
+80-column desktop; first pass by the code-sweep agent, each finding checked
+in the code before it was fixed). No accidental change for the C64 found.
+Fixed: the DMA that relocates the fonts ran at 2 MHz at a cold start in 80
+columns (fontblk.inc); a program refused for the screen mode left its name on
+the desktop's task (load.s); in 80 columns: the print queue's columns at half
+their place (spool.s), the photo scrap's preview over the box's text
+(clip.s), the "splash" button of GeoUltra info showing nothing (left out
+there: a VIC-II picture), the dots of the one-line toolbar (tooldraw.s), and
+the vertical line's wrapper doubling its bottom line (wide.s; no caller was
+hit). Open, low: `CallOut`'s own variables are shared with an interrupt
+routine that calls CallRoutine (gate128.s; the kernal has no room for a clean
+fix yet); the information panel's Sleep may wake in a desk accessory started
+within half a second of a cursor move (wide.s PanelTick; not traced through);
+the C64's cartridge carries the C128's fonts, 8 KB nothing reads there.
+Not looked at: the file box in a doubled dialogue, programs not made for 80
+columns.

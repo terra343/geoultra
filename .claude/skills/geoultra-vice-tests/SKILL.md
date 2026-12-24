@@ -9,7 +9,8 @@ description: GeoUltra's known test-harness pitfalls - VICE and U64 tests in test
 - Symptom: a test reads or writes the wrong variable; value from another module.
 - Cause: overlay labels all lie in $5000-$5FFF; a `.lbl` holds several with one name.
 - Rule: read labels with `out.setdefault(...)` (first one wins) or check the
-  file; core labels are safe. Gush helper took the last of two `lineLen` (the
+  file; core labels are safe. (Also 2026-12-24: `Unpress`, in four overlays,
+  called from tests/desktop80/t1.py: a jump into another overlay's code.) Gush helper took the last of two `lineLen` (the
   module's over the editor's): sweep 2026-11-06 (3).
 - Source: src/settings/CLAUDE.md; sweep 2026-11-06.
 

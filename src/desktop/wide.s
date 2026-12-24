@@ -94,6 +94,10 @@ HorizontalLine:
         jmp Units
 VerticalLine:
         jsr Spans
+        pha
+        lda units+1             ; (r3 is the lines here, not an x)
+        sta r3H
+        pla
         jsr $C121
         jmp Units
 IsMseInRegion:
