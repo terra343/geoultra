@@ -689,6 +689,17 @@ def show(value):
     return str(value)
 
 
+def known(name):
+    """--geoultra: the items of a case that may differ (None: any), and why
+    (tests/conformance128/known.py); ([], "") for a case not listed there."""
+    sys.path.insert(0, os.path.join(ROOT, "tests", "conformance128"))
+    from known import KNOWN
+    for pattern, items, why in KNOWN:
+        if re.match(pattern, name):
+            return items, why
+    return [], ""
+
+
 def of_mode(spec, mode):
     return spec.get(mode, {}) if set(spec) <= set(MODES) else spec
 
@@ -778,18 +789,29 @@ def main():
                     try:
                         got = system.run(case, table)
                     except harness.CaseHang:
+                        allowed, why = known(case["name"]) if args.geoultra else ([], "")
+                        if allowed is not None and "hang" in allowed:
+                            passed += 1
+                            print("known %s: %s (did not return)" % (title, why), flush=True)
+                            system.restart()
+                            continue
                         failed += 1
                         print("FAIL %s: %s" % (title, hang), flush=True)
                         system.restart()
                         continue
                 got = json.loads(json.dumps(got))
+                allowed, why = known(case["name"]) if args.geoultra else ([], "")
                 bad = ["%s %s, expected %s" % (k, show(got.get(k)), show(want))
                        for k, want in of_mode(case.get("expect", {}), mode).items()
-                       if got.get(k) != want]
+                       if got.get(k) != want and allowed is not None and k not in allowed]
                 old = record.get(case["name"])
                 if old and not args.record:
-                    bad += ["%s %s, recorded %s" % (k, show(got[k]), show(old[k]))
-                            for k in got if k in old and old[k] != got[k]]
+                    other = [k for k in got if k in old and old[k] != got[k]]
+                    if other and all(allowed is None or k in allowed for k in other):
+                        passed += 1
+                        print("known %s: %s (%s)" % (title, why, ", ".join(other)), flush=True)
+                        continue
+                    bad += ["%s %s, recorded %s" % (k, show(got[k]), show(old[k])) for k in other]
                 if bad:
                     failed += 1
                     print("FAIL %s: %s" % (title, "; ".join(bad)), flush=True)

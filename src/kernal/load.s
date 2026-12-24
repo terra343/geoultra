@@ -142,11 +142,11 @@ LdApplic:
         jsr AppGate             ; (X <> 0: refused, sysdrive.s; the GEOS
         txa                     ; 2.0 deskTop calls LdApplic directly)
         bne @end
+        jsr SaveArgs
 .if MACHINE = 128
-        jsr ModeGate
+        jsr ModeGate            ; (after SaveArgs: GetFHdrInfo sets r7)
         bne @end
 .endif
-        jsr SaveArgs
         lda #0                  ; (no century scan while it loads, until
         sta y2kOn               ; Y2kApp knows the program)
         jsr LdFile
