@@ -456,6 +456,15 @@ build/switch128.o: tests/smoke/switch128.s src/inc/machine.inc src/inc/hw.inc sr
 	@mkdir -p build
 	$(CA65) -g -I src/inc $(FOR128) -o $@ $<
 
+# What damages RAM at 2 MHz on a real C128? (tests/smoke/speed128.s)
+build/speed128.o: tests/smoke/speed128.s src/inc/machine.inc src/inc/hw.inc src/inc/hw128.inc Makefile
+	@mkdir -p build
+	$(CA65) -g -I src/inc $(FOR128) -o $@ $<
+build/speed128.bin: build/boot128.o build/speed128.o src/boot/boot128.cfg
+	$(LD65) -C src/boot/boot128.cfg -m build/speed128.map -Ln build/speed128.lbl -o $@ build/boot128.o build/speed128.o
+build/speed128.crt: build/speed128.bin tools/dev/mkcrt.py
+	$(PYTHON) tools/dev/mkcrt.py --c128 $@ "SPEED128" $<
+
 build/switch128.bin: build/boot128.o build/switch128.o src/boot/boot128.cfg
 	$(LD65) -C src/boot/boot128.cfg -m build/switch128.map -Ln build/switch128.lbl -o $@ build/boot128.o build/switch128.o
 
