@@ -16,7 +16,7 @@ In the main branch (build from source); in the next release.
 
 - gush: alias, function keys bound to commands, a one-key read for menu scripts ([#82](https://github.com/xahmol/geoultra/issues/82))
 - gush: a document's name starts its program with it; `info FILE` shows the GEOS header ([#83](https://github.com/xahmol/geoultra/issues/83))
-- gush: viewers for geoWrite documents and text scraps (cat, more), `lp` to print a document or a command's output, ls filters by type and date, `cp -u` ([#84](https://github.com/xahmol/geoultra/issues/84))
+- gush: geoWrite documents and text scraps in `cat` and `more`, `ls` filters by type and date, `cp -u` ([#84](https://github.com/xahmol/geoultra/issues/84))
 - The desktop draws only the rows that change, and scrolls and clears through the REU: faster lists at 1 MHz ([#12](https://github.com/xahmol/geoultra/issues/12), [#20](https://github.com/xahmol/geoultra/issues/20))
 - Times with 24 or 12 hours, chosen in Settings > System > Language
 - GeoUltra in German: desktop, Settings, gush, GU PostScript, GU Folder, the boxes and all messages, and the manuals ([#33](https://github.com/xahmol/geoultra/issues/33)); other languages follow as packs after 1.0
@@ -180,6 +180,7 @@ After 1.0:
 - The desktop's sidebar: sections that fold with a click on their heading (1.1)
 - For developers: the full technical documentation (1.1); an SDK for programs in assembler, with examples and guidance for AI agents (1.2); an extension for VS Code (1.3); later developing on the Ultimate 64 itself. C follows when the C library for it is ready. Plan in [SDK.md](design/SDK.md)
 - gush, ideas from Maurice Randall's geoShell (suggested by Bruce Thomas; ideas only, no code): with start=gush a program that ends returns to gush instead of the desktop; gushrc with a first-start part and a key that skips it at the start ([#81](https://github.com/xahmol/geoultra/issues/81))
+- gush: `lp`, to print a document or a command's output ([#84](https://github.com/xahmol/geoultra/issues/84))
 - A new document on another drive or folder: the name box of a program's "Create" (geoWrite, geoPaint ...) with drive letters and a folder choice, as the file boxes have them ([#70](https://github.com/xahmol/geoultra/issues/70))
 - The mouse wheel: the Ultimate's "Mouse + Wheel" mode (MicroMys pulses on control port 1, firmware 3.15a) read by the 1351 driver; GeoUltra's own lists scroll with it, other programs perhaps through cursor keys ([#69](https://github.com/xahmol/geoultra/issues/69))
 - More programs tested: geoProgrammer 2.1 (assembler, linker, debugger), Wrong Is Write, programs built with Bo Zimmerman's geoModules, Bruce Thomas's GEOS games collection (104 games on five D81s), the Ultimate GEOS boot set's M64DBL (right button double-clicks)
