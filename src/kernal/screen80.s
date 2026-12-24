@@ -119,13 +119,17 @@ LoStart:
 @pal:   lda #1
 @init:  jmp VdcInit
 
-; LoShow: the picture of graphMode on, the other one off. Destroys A, X.
-LoShow: lda vicCtrl1
+; LoShow: the picture of graphMode on, the other one off; 2 MHz in 80 columns
+; (the VIC-II shows nothing then). Destroys A, X.
+LoShow: ldx #1
+        lda vicCtrl1
         and #<~($80 | VIC_ON)
         bit graphMode
         bmi :+
+        dex
         ora #VIC_ON
 :       sta vicCtrl1
+        stx vicSpeed
         lda graphMode
         and #GR_80
         jmp VdcShow

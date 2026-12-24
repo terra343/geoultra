@@ -135,7 +135,7 @@ OvlLoad:
         lda #0
         sta reuCtrl
         lda #REU_FETCH
-        sta reuCmd
+        REU_RUN
         pla
         sta CPU_PORT
         plp

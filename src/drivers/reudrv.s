@@ -545,7 +545,7 @@ Dma:    php
         bpl @par
         lda #0
         sta reuCtrl
-        sty reuCmd
+        REU_RUN_Y
         ldx reuStatus
         pla
         sta CPU_PORT

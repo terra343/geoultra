@@ -278,7 +278,7 @@ ClearTable:
         lda #1
         sta reuLen+1
         lda #REU_STASH
-        sta reuCmd
+        REU_RUN
         ldx #3
 @sig:   lda mountSig,x
         sta TABLE,x
@@ -310,7 +310,7 @@ TableDma:
         lda #0
         sta reuLen+1
         sta reuCtrl
-        sty reuCmd
+        REU_RUN_Y
         rts
 
 mountSig:       .byte "GUMT"
@@ -1232,7 +1232,7 @@ ResizeThen:
         lda #0
         sta reuCtrl
         lda #REU_STASH
-        sta reuCmd
+        REU_RUN
         lda #F_RESIZED
         sta resized
 @done:  clc
@@ -1265,7 +1265,7 @@ BamDma: pha
         lda #0
         sta reuLen+1
         sta reuCtrl
-        sty reuCmd
+        REU_RUN_Y
         rts
 
 wantTracks:     .byte 0         ; MOUNTS.INI ",tracks=N" (0: the file's)
@@ -1479,7 +1479,7 @@ StashAt:
         lda #SYS_BANK
         sta reuAddr+2
         lda #REU_STASH
-        sta reuCmd
+        REU_RUN
         rts
 
 ; ClearMap: the drive's dirty map ($01:2000 + $2000 * drive) to zeros.
@@ -1507,7 +1507,7 @@ ClearMap:
         lda #$80                ; the same C64 byte for every REU byte
         sta reuCtrl
         lda #REU_STASH
-        sta reuCmd
+        REU_RUN
         lda #0
         sta reuCtrl
         rts
@@ -1609,7 +1609,7 @@ SlowList:
         sta reuLen+1
         sta reuCtrl
         lda #REU_STASH
-        sta reuCmd
+        REU_RUN
         rts
 
 SLOW_LIST       = $FF00
@@ -1973,7 +1973,7 @@ Keep:   lda fontsOn
         sta reuLen+1
         sta reuCtrl
         lda #REU_STASH
-        sta reuCmd
+        REU_RUN
         jsr NoNote
         lda #<TEXT              ; [serials] from the same text (serials.s
         sta r2L                 ; module 126)
@@ -2005,7 +2005,7 @@ NoNote: lda #<Zero              ; no refusal noted (serials.s, SERIALS_REFUSED:
         sta reuLen+1
         sta reuCtrl
         lda #REU_STASH
-        sta reuCmd
+        REU_RUN
         rts
 Zero:   .byte 0, 0
         .assert GF_GEN + 1 = SERIALS_REFUSED && GF_BANK = SERIALS_BANK, error, "mount.s Keep: the generation byte just below SERIALS_REFUSED"
@@ -2192,7 +2192,7 @@ PathCheck:
         lda #64
         sta reuLen
         lda #REU_FETCH
-        sta reuCmd
+        REU_RUN
         lda path
         cmp #'/'
         bne NoPath

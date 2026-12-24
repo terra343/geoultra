@@ -79,3 +79,36 @@ REU_FETCH       = $91     ; execute now, REU -> C64
 REU_VERIFY      = $93     ; execute now, compare (writes nothing)
 REU_FETCH_FF00  = $81     ; execute on a write to $FF00, REU -> C64
 REU_TRIGGER     = $FF00
+
+; REU_RUN, REU_RUN_Y: the command in A or Y to the REU, which runs it at once
+; (I/O visible); REU_RUN_FF00: A with the DMA under the I/O area (all RAM
+; visible for it, I/O afterwards; destroys A and C). The C128's DMA works at
+; 1 MHz only, and with 80 columns it runs at 2: irq.s ReuGo.
+.macro  REU_RUN
+.if ::MACHINE = 64
+        sta reuCmd
+.else
+        .import ReuGo
+        jsr ReuGo
+.endif
+.endmacro
+.macro  REU_RUN_Y
+.if ::MACHINE = 64
+        sty reuCmd
+.else
+        tya
+        REU_RUN
+.endif
+.endmacro
+.macro  REU_RUN_FF00
+.if ::MACHINE = 64
+        sta reuCmd
+        lda #RAM_ALL
+        sta CPU_PORT
+        lda REU_TRIGGER
+        sta REU_TRIGGER
+.else
+        .import ReuGoFF00
+        jsr ReuGoFF00
+.endif
+.endmacro

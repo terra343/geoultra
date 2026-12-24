@@ -424,7 +424,7 @@ Clear:  lda #0
         lda #$80                ; the C64 address fixed
         sta reuCtrl
         lda #REU_STASH
-        sta reuCmd
+        REU_RUN
         lda #0
         sta reuCtrl
         pla

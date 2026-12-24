@@ -100,8 +100,7 @@ IrqMain:
         lda $0106,x             ; the pushed status: BRK?
         and #$10
         bne IrqBrk
-        lda vicIrq
-        sta vicIrq
+        jsr IrqSlow
 .endif
         ldx #31
 @save:  lda r0,x
@@ -129,7 +128,63 @@ IrqMain:
 NmiEntry:
         rti
 .else
+        jmp IrqFast
+
+        .export ReuGo, ReuGoFF00
+        .segment "DATA"
+irqSpeed:       .byte 0         ; vicSpeed of what was interrupted
+
+; 2 MHz in 80 columns (screen80.s LoShow), as GEOS 128 has it (mist64/geos,
+; behaviour only): 1 MHz for interrupts, the REU and the serial bus (reudrv.s
+; InitForIO).
+        .segment "KCODE"
+
+; IrqSlow, IrqFast (IrqMain): the raster interrupt seen, 1 MHz; and as it was.
+IrqSlow:
+        lda vicIrq
+        sta vicIrq
+        lda vicSpeed
+        sta irqSpeed
+        lda #0
+        sta vicSpeed
+        rts
+IrqFast:
+        lda irqSpeed
+        sta vicSpeed
         jmp IrqExit
+
+; ReuGo (REU_RUN, hw.inc): A to the REU's command register at 1 MHz.
+; Destroys nothing, the flags neither.
+ReuGo:  php
+        pha
+        lda vicSpeed
+        lsr a                   ; C = 2 MHz
+        lda #0
+        sta vicSpeed
+        pla
+        sta reuCmd
+        bcc :+
+        inc vicSpeed            ; (reads $FC: bit 1, the VIC's test, stays 0)
+:       plp
+        rts
+
+; ReuGoFF00 (REU_RUN_FF00): the same for a DMA under the I/O area, which the
+; write to $FF00 that hides it starts. Destroys A, C.
+ReuGoFF00:
+        sta reuCmd
+        lda vicSpeed
+        lsr a
+        lda #0
+        sta vicSpeed
+        lda #RAM_ALL
+        sta CPU_PORT
+        lda #RAM_IO
+        sta CPU_PORT
+        bcc :+
+        inc vicSpeed
+:       rts
+
+        .segment "CODE"
 .endif
 
 CallTop:

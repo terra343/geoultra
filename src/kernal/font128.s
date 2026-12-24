@@ -65,11 +65,7 @@ OvScreenFont:
         lda #>FONT128_ROOM
         sta reuLen+1
         lda #REU_FETCH_FF00
-        sta reuCmd
-        lda #RAM_ALL
-        sta CPU_PORT
-        lda REU_TRIGGER
-        sta REU_TRIGGER
+        REU_RUN_FF00
         pla
         sta CPU_PORT
         plp

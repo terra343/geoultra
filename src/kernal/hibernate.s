@@ -359,7 +359,7 @@ Resumed:
         sta reuAddr+2
         lda #REU_FETCH
         sta dmaCmd
-        sta reuCmd
+        REU_RUN
         lda coldKeys
         sta fontsOn
         lda coldKeys+1

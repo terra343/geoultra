@@ -110,7 +110,7 @@ DmaGo:  sta reuC64
         lda #SYS_BANK
         sta reuAddr+2
         lda dmaCmd
-        sta reuCmd
+        REU_RUN
         rts
 
         .segment "DATA"
@@ -585,7 +585,7 @@ ClearMap:
         lda #SYS_BANK
         sta reuAddr+2
         lda #REU_STASH
-        sta reuCmd
+        REU_RUN
         lda #0
         sta reuCtrl
         rts

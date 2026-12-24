@@ -215,6 +215,6 @@ PageDma:
         lda #1
         sta reuAddr+1
         lda #REU_FETCH
-        sta reuCmd
+        REU_RUN
         rts
 

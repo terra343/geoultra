@@ -103,7 +103,7 @@ Xfer:   sta bank
         sta reuLen+1
         lda #0
         sta reuCtrl
-        sty reuCmd
+        REU_RUN_Y
         lda reuStatus
         and #$60
         ldx port
