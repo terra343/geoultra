@@ -4,6 +4,7 @@
 ; overwrite it later), so cold-start-only code costs no kernal space.
 
         .include "geos.inc"
+        .include "shell.inc"
         .include "hw.inc"
 
         .import InterruptMain, DefMouseVector, DefFaultVector
@@ -17,7 +18,7 @@
         .import SysRAMOp, LEND_TABLE
         .importzp LEND_LEN
         .export ColdStart
-        .import startGush, FileEngine
+        .import startGush, FileEngine, guSafe
 
 DEFAULT_COLORS  = $BF             ; dark grey pixels on light grey
 DEFAULT_BORDER  = $0F             ; light grey
@@ -219,20 +220,13 @@ ColdStart:                      ; $4E80: the boot ROM jumps here
         jsr FileEngine
         jsr TaskInit            ; (task.s: this the only task)
         jsr AutoStart           ; SETTINGS.INI autoexec=: run first, then the
-        lda autoIdx             ; desktop (module 92; EnterDeskTop goes on
-        bpl @loop               ; with them)
-        bit startGush           ; SETTINGS.INI start=gush: gush from drive
-        bpl @loop               ; E (FE_RUNSYS); back only when it failed
-        lda #<gushName
-        sta r0L
-        lda #>gushName
-        sta r0H
-        lda #FE_RUNSYS
-        jsr FileEngine
+        bit startGush           ; desktop (module 92; EnterDeskTop goes on
+        bpl @loop               ; with them); start=gush: gush instead of
+        lda guSafe              ; the desktop, now and after a program
+        ora #SHELL_SET | SHELL_ON ; (#81; load.s; after AutoStart, which
+        sta guSafe              ; takes guSafe as "SHIFT held")
 @loop:  jmp EnterDeskTop          ; (no return)
 
-gushName:
-        .byte "gush", 0
 AutoStart:
         jsr OvlCall
         .byte 92, 0
@@ -245,7 +239,6 @@ LangFont:                       ; (gettext.s, module 170)
 LocaleGerman:                   ; (locale.s, module 140: the German keyboard)
         jsr OvlCall
         .byte 140, 0
-FE_RUNSYS       = 22            ; (engine.inc)
 FE_NTP          = 29
 
 

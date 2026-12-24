@@ -13,6 +13,7 @@
         .import failed, VarFind, varName, Exec, ScriptExec
         .export RunScript, CmdSource, ArgN, depth, exitReq, exitStatus
         .export RunRc
+        .import Shift, rcHold
 
 SCRIPT_BANK     = 4             ; (1: history, 2: cp -r, 3: HIGH and globs.s)
 SCRIPT_MAX      = $4000         ; a script's bytes at most
@@ -377,8 +378,18 @@ Area:   lda depth
         rts
         .assert SCRIPT_MAX = $4000 && DEPTH_MAX <= 4, error, "Area: four levels of $4000"
 
-; RunRc: HOME/gushrc run as a script when it is there (gush's start).
-RunRc:  lda #<HomeName
+; RunRc: HOME/gushrc run as a script when it is there (gush's start); not
+; with SHIFT held (as autoexec= at the cold start). rcHold (vars.s) counts
+; until its end.
+RunRc:  jsr Shift
+        bcs @skip
+        jsr @run
+        lda #0
+        sta rcHold
+        rts
+@skip:  ldtext T_SH_RCSKIP
+        jmp Say
+@run:   lda #<HomeName
         sta r0L
         lda #>HomeName
         sta r0H

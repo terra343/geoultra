@@ -15,12 +15,13 @@
 ; (idea only, docs/design/DESIGN.md).
 
         .include "geos.inc"
+        .include "shell.inc"
         .include "texts.inc"
         .include "hw.inc"
 
         .import OvlCall, HibTick, RtcCheck, SysRAMOp, EnterDeskTop, DoDlgBox
         .import LendFree, legacyBase, legacyFirst, taskSlots, SysFindFile, indexTS, vlirDrive, bamDrive
-        .import progColours
+        .import progColours, guSafe
         .include "kcalls.inc"
         .include "engine.inc"
 UpdateRecordFile = $C295        ; (jump table)
@@ -797,6 +798,9 @@ NewTask:
         sta taskPal
         lda target
         jsr NameOp
+        lda guSafe              ; (its desktop, also with start=gush; #81)
+        and #$FF - SHELL_ON
+        sta guSafe
         cli
         jmp EnterDeskTop
 
