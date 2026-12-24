@@ -16,6 +16,7 @@ lang: de
 <li><a href="#der-bildschirm-und-die-tasten">Der Bildschirm und die Tasten</a></li>
 <li><a href="#pfade">Pfade</a></li>
 <li><a href="#befehlszeilen">Befehlszeilen</a></li>
+<li><a href="#aliase-und-funktionstasten">Aliase und Funktionstasten</a></li>
 <li><a href="#ablaufsteuerung-und-skripte">Ablaufsteuerung und Skripte</a></li>
 <li><a href="#befehle">Befehle</a></li>
 <li><a href="#gush-in-einer-anderen-sprache">gush in einer anderen Sprache</a></li>
@@ -61,7 +62,8 @@ gestartete Programme laufen wie vom Desktop aus.
   Desktop zurück.
 
 Beim Start führt gush `GEOULTRA/gushrc` aus, wenn es vorhanden ist (ein
-Skript: Variablen setzen, `PATH`), und liest den Verlauf früherer Sitzungen
+Skript: Variablen, `PATH`, Aliase und Funktionstasten setzen, siehe unten),
+und liest den Verlauf früherer Sitzungen
 aus `GEOULTRA/gush_history`.
 
 ## Der Bildschirm und die Tasten
@@ -84,6 +86,7 @@ Ordner, der Uhrzeit und einem Schließknopf.
 | CTRL+A / CTRL+E | Anfang / Ende der Zeile |
 | CTRL+K / CTRL+U | die Zeile nach / vor dem Cursor abschneiden |
 | CTRL+C, RUN/STOP | die Zeile verwerfen; `ls`, `more`, einen Kopiervorgang abbrechen |
+| F1-F8 | die Zeile, die für diese Taste gesetzt ist („Aliase und Funktionstasten“ unten) |
 
 Ein Mausklick auf die Eingabezeile setzt den Cursor dorthin.
 
@@ -140,6 +143,30 @@ unverändert.
 - **Pipes:** `a | b | c`, die Ausgabe jedes Befehls ist die Eingabe des
   nächsten (höchstens 32 KB pro Stufe).
 
+## Aliase und Funktionstasten
+
+Ein Alias ist ein kurzer Name für eine längere Zeile:
+
+```
+alias ll='ls -l' home='cd /a'
+ll /b
+```
+
+`alias` allein listet sie auf, `alias ll` zeigt einen, `unalias ll` entfernt
+ihn und `unalias -a` alle. Ein Name hat höchstens 15 Zeichen: Buchstaben,
+Ziffern, `_`, `-` und `.`. Was in der Zeile auf den Namen folgt, kommt hinter
+den Text des Alias. Ein Alias darf einen Befehl gleichen Namens enthalten
+(`alias ls='ls -l'`) und auch eine Pipe, aber kein `;`. In Anführungszeichen
+(`'ls'`) ist das Wort kein Alias, und die Befehle in einem Skript sind es
+nie, sodass ein Skript bei jedem gleich läuft. Aliase gelten, bis gush endet:
+Mit den `alias`-Zeilen in `gushrc` sind sie jedes Mal da
+(`alias >> /usb0/GEOULTRA/gushrc` fügt die jetzigen hinzu).
+
+Ein Alias mit dem Namen F1 bis F8 ist das, was diese Taste tut:
+`alias F1='ls -l'` führt die Zeile sofort aus, anstelle des Eingegebenen;
+endet der Text mit einem Leerzeichen (`alias F3='cd '`), wird er am Cursor
+eingefügt und lässt sich weiterschreiben.
+
 ## Ablaufsteuerung und Skripte
 
 ```
@@ -153,7 +180,8 @@ for F in *.cvt; do cp $F /a; done
 `test EXPR` und `[ EXPR ]` kennen `-e`, `-f`, `-d path` (vorhanden, Datei,
 Ordner), `-z`, `-n word` (leer, nicht leer), `a = b`, `a != b`, Zahlen mit
 `-eq -ne -lt -le -gt -ge` und `! EXPR`. `read NAME...` liest eine Zeile in
-Variablen.
+Variablen; `read -n 1 KEY` liest eine Taste ohne RETURN, für ein Menü in einem
+Skript (`-n 3`: höchstens drei Zeichen).
 
 Eine einfache Textdatei, deren Name eingegeben wird, läuft als Skript;
 ebenso `source file [words]`. Ein Programm oder andere Daten lehnt gush ab
@@ -168,13 +196,13 @@ einem Skript ist `$0` sein Pfad, `$1`-`$9` seine Wörter, `$#` deren Anzahl;
 
 | Befehl | |
 | --- | --- |
-| `ls [-l] [path...]` | auflisten; `-l` mit Typ, Größe, Datum und dem kurzen Namen |
+| `ls [-l] [-t type] [-n date] [-o date] [path...]` | auflisten; `-l` mit Typ, Größe, Datum und dem kurzen Namen; `-t`, `-n`, `-o` nur einen Teil der Dateien (siehe unten) |
 | `cd [path]`, `cd -`, `pwd` | den aktuellen Ordner wechseln / anzeigen; `cd -` geht zum vorigen zurück (gemerkt in `OLDPWD`) |
-| `cp [-frR] source... target` | kopieren; fragt vor dem Überschreiben, außer mit `-f`; `-r` Ordner; `-R` unverändert (kein CVT); ein volles DNP-Laufwerk: fragt, ob 16 Spuren dazukommen sollen (`-f`: fügt sie einmal ohne Frage hinzu, fragt danach) |
-| `mv [-fR] source... target` | verschieben oder umbenennen |
+| `cp [-frRu] source... target` | kopieren; fragt vor dem Überschreiben, außer mit `-f`; `-r` Ordner; `-u` nur Dateien, die neuer sind als die vorhandene oder dort noch fehlen (siehe unten); `-R` unverändert (kein CVT); ein volles DNP-Laufwerk: fragt, ob 16 Spuren dazukommen sollen (`-f`: fügt sie einmal ohne Frage hinzu, fragt danach) |
+| `mv [-fRu] source... target` | verschieben oder umbenennen; `-u` wie bei `cp`: eine Datei, die nicht neuer ist, bleibt, wo sie ist |
 | `rm [-fr] path...` | löschen (fragt, außer mit `-f`); `-r` einen Ordner mit allem darin, auch den versteckten Dateien auf dem Stick |
 | `mkdir [-p] [-t tracks] path...`, `rmdir [-f] path...` | Ordner (`-p`: die Ordner darüber werden mit angelegt, und kein Fehler, wenn es ihn schon gibt; `-t`: die Größe einer 1581-Partition; `rmdir` fragt, bevor es die versteckten Dateien eines Ordners auf dem Ultimate löscht, `-f` ohne Frage) |
-| `cat [path...]`, `more [path...]` | Dateien anzeigen; `more` seitenweise |
+| `cat [path...]`, `more [path...]` | Dateien anzeigen; `more` seitenweise; von einem geoWrite-Dokument oder einem Textscrap den Text |
 | `df [path]` | freier und gesamter Platz |
 | `validate [path]` | die Diskette eines Laufwerks überprüfen und ihre BAM neu anlegen (siehe unten) |
 | `mount`, `mount image /drive`, `umount /drive` | die Images der Laufwerke; eines einlegen oder auswerfen |
@@ -190,20 +218,46 @@ einem Skript ist `$0` sein Pfad, `$1`-`$9` seine Wörter, `$#` deren Anzahl;
 | `echo [-n] words...` | die Wörter (`-n`: kein Zeilenende danach) |
 | `history` | die früher eingegebenen Zeilen, nummeriert, die älteste zuerst |
 | `clear`, `help [command]`, `exit [N]` | |
+| `alias [name[=text]...]`, `unalias -a`, `unalias name...` | kurze Namen für Zeilen, die Funktionstasten |
 | `set`, `unset`, `source`, `test`, `[`, `read`, `true`, `false` | Variablen, Skripte, Bedingungen |
+
+**ls nach Typ und Datum:** `-t` nimmt `app` (Anwendung), `auto` (Auto-Exec),
+`da` (Hilfsmittel), `doc` (Dokument), `font` (Zeichensatz), `printer`
+(Druckertreiber), `input` (Eingabetreiber), `geos` (jede GEOS-Datei), `seq`,
+`prg`, `usr`, `rel` (andere Dateien auf einem GEOS-Laufwerk), `file` (Datei)
+oder `folder` (Ordner). Auf dem Ultimate finden nur `file` und `folder`
+etwas. `-n 2026-12-01` listet auf, was an diesem Tag oder später geändert
+wurde, `-o 2026-12-01`, was davor geändert wurde; Dateien ohne Datum fehlen
+dann.
+
+**cp -u und das Datum:** Eine Datei ohne Datum wird immer kopiert. Auf dem
+Stick hat eine Datei das Datum, an dem sie dorthin kopiert wurde, nicht das
+des Originals; daher kann `cp -u /usb0/docs/* /a` nach
+`cp /a/* /usb0/docs` die Kopien für neuer halten.
+
+**cat und more** zeigen die Seiten eines geoWrite-Dokuments ohne Bilder,
+Lineale, Zeichensätze, Kopf- und Fußzeile. Auf dem Bildschirm werden lange
+Zeilen zwischen den Wörtern geteilt; in einer Datei oder einer Pipe ist jeder
+Absatz eine Zeile. Die `.cvt`-Datei eines Dokuments auf dem Stick wird so
+nicht gezeigt.
 
 Ein Wort, das kein Befehl ist, wird als Programm gesucht: über seinen Pfad,
 im aktuellen Ordner, im Hauptverzeichnis jedes Laufwerks A-D und in den
 Ordnern in `PATH` (`/e/bin:/USB0/GEOULTRA/bin`). Eine GEOS-Anwendung wird
 gestartet (ein Dokument hinter ihrem Namen wird ihr übergeben:
-`geoWrite letter`); ein Hilfsmittel läuft und kehrt zu gush zurück; ein
+`geoWrite letter`); ein Dokument startet das Programm, mit dem es gemacht
+wurde (`letter`), in der neuesten Version auf den Laufwerken A-D, wie auf dem
+Desktop (in einem Ordner einer D81 muss das Programm im selben Ordner oder
+auf einem anderen Laufwerk sein); ein Hilfsmittel läuft und kehrt zu gush zurück; ein
 externer Befehl (eine GEOS-Datei der Klasse `gush cmd`) läuft innerhalb von
 gush; eine Textdatei läuft als Skript. Eigene externe Befehle kommen nach
 `GEOULTRA/bin` (docs/reference/GUSH_COMMANDS.md erklärt, wie sie geschrieben
 werden).
 
-Zwei externe Befehle kommen mit GeoUltra in `/e/bin`: `wc [files]` (Zeilen,
-Wörter und Bytes) und `gufetch`, das System auf einen Blick: ein kleines
+Drei externe Befehle kommen mit GeoUltra in `/e/bin`: `wc [files]` (Zeilen,
+Wörter und Bytes); `info files...`: Art, Größe und Datum einer Datei, bei
+einer GEOS-Datei auch Klasse, Autor, das Programm, mit dem ein Dokument
+gemacht wurde, und der Kommentar; und `gufetch`, das System auf einen Blick: ein kleines
 GU-Logo neben Version und Build von GeoUltra, der Computer (der Name, den
 der Ultimate für ihn hat), die Geschwindigkeit, die REU, die Laufwerke a-e
 mit ihren Images und freien Blöcken, die Tasks, die Druckwarteschlange, das

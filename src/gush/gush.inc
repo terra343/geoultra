@@ -8,6 +8,7 @@ STATUS_FROM     = 6             ; the status line: "gush", the path from
 STATUS_PATH     = 38            ; column 6 (at most 38 columns), the time,
 CLOSE_COL       = COLS - 2      ; the close "x" (a click there: exit; the
                                 ; user, 2026-11-13)
+LEVELS          = 5             ; a typed line and four scripts (script.s)
 LINE_MAX        = 254           ; an input line, without its zero
 ARGS_MAX        = 32            ; words of a command line (after * and ?)
 ARGBUF_SIZE     = 1024          ; their bytes
@@ -53,10 +54,14 @@ FE_RUNDOC       = 35            ; (an application on E with a document)
 FE_NOT_SUPPORTED = $4E          ; (engine.inc)
 FE_UCI          = 30
 FE_KEYS         = 38            ; the keyboard: English or the setting's (engine.inc, locale.s)
+FE_DRVSWAP      = 34            ; drive B and r0L swapped; 0: back (drvswap.s)
+FE_DOCFOLD      = 42            ; the document's folder for the next start (docfold.s)
 FE_VALIDATE     = 39            ; a disk checked, its BAM made anew (engine.inc, enginevalid.s)
 
 ; Redirection markers: Parse makes an unquoted >, >> or < a word of one
 ; of these bytes (redir.s)
+ALIAS_MARK      = $01           ; the first byte of an alias's name in the
+ALIAS_BUSY      = $02           ; table of variables (alias.s); being replaced
 NAME_SLASH      = $1F           ; a "/" of a name in a path (engine.inc; #26):
                                 ; typed as \/, made by globbing and completion
 REDIR_OUT       = 1
@@ -65,6 +70,8 @@ REDIR_IN        = 3
 GLOB_MARK       = 4             ; a pattern with many matches, left as one word
                                 ; for cp, mv and rm (parse.s Expand, globs.s)
 
+DOC_NONE        = 0             ; docrun.s DocFind: no document,
+DOC_SAID        = $7F           ; or no program for it (said)
 IS_SCRIPT       = $F2           ; prog.s: a plain file, a script (no error)
 IS_MODULE       = $F1           ; prog.s: an external command (module.s)
 IS_PRG          = $F3           ; prog.s: a PRG on a GEOS drive (run in BASIC)
@@ -88,6 +95,7 @@ ERR_TRACKS      = $EC           ; resize: no DNP, or a size it cannot have
 ; The file engine's info block (FE_STAT, FE_READDIR; FILE_ENGINE.md):
 FI_KIND         = 0             ; the kind (K_*)
 FI_CBM          = 1             ; the CBM file type
+FI_STRUCT       = 2             ; the GEOS structure (1: VLIR)
 FI_GTYPE        = 3             ; the GEOS file type
 FI_SIZE         = 4             ; blocks (Ultimate: bytes), 32 bits
 FI_DATE         = 8

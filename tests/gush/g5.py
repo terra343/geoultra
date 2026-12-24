@@ -26,15 +26,19 @@ def main():
     try:
         g.start()
         g.run("help")
-        check("help", g.lines()[-8:-1], ["commands: [ cat cd clear cp date df echo exit false",
-                                          "free help history ifconfig ls mkdir mkimg more",
+        check("help", g.lines()[-8:-1], ["commands: [ alias cat cd clear cp date df echo exit",
+                                          "false free help history ifconfig ls mkdir mkimg more",
                                           "mount mv ntp pwd read reboot resize rm rmdir set",
-                                          "source test true turbo umount unset validate wget;",
-                                          "if/while/for; NAME=value, $NAME;",
-                                          "a program's or a script's name starts it.",
-                                          "help NAME: a command's use."])
+                                          "source test true turbo umount unalias unset validate",
+                                          "wget; in /e/bin: gufetch info wc;",
+                                          "if/while/for; NAME=value, $NAME; help NAME: its use.",
+                                          "a program's, document's or script's name starts it."])
         g.run("help cp")
-        check("help cp", g.lines()[-2], "cp [-frR] source... target")
+        check("help cp", g.lines()[-2], "cp [-frRu] source... target")
+        for name, use in (("wget", "wget [-O name] http://host[:port]/path"), ("alias", "alias [name[=text]...]"),
+                          ("wc", "wc [path...]")):
+            g.run("help " + name)               # (the ends of the uses' two rows)
+            check("help " + name, g.lines()[-2], use)
         g.run("help frob")
         check("help for nothing", g.lines()[-2], "gush: no help for frob")
         g.run("cd /b")

@@ -3299,12 +3299,12 @@ msgstr ""
 
 #. gush: help; command names stay; at most 52 pixels
 msgctxt "SH_HELP1"
-msgid "commands: [ cat cd clear cp date df echo exit false"
+msgid "commands: [ alias cat cd clear cp date df echo exit"
 msgstr ""
 
 #. gush: help; command names stay; at most 52 pixels
 msgctxt "SH_HELP2"
-msgid "free help history ifconfig ls mkdir mkimg more"
+msgid "false free help history ifconfig ls mkdir mkimg more"
 msgstr ""
 
 #. gush: help; command names stay; at most 52 pixels
@@ -3314,22 +3314,22 @@ msgstr ""
 
 #. gush: help; command names stay; at most 52 pixels
 msgctxt "SH_HELP4"
-msgid "source test true turbo umount unset validate wget;"
+msgid "source test true turbo umount unalias unset validate"
 msgstr ""
 
 #. gush: help; command names stay; at most 52 pixels
 msgctxt "SH_HELP5"
-msgid "if/while/for; NAME=value, $NAME;"
+msgid "wget; in /e/bin: gufetch info wc;"
 msgstr ""
 
 #. gush: help; command names stay; at most 52 pixels
 msgctxt "SH_HELP6"
-msgid "a program's or a script's name starts it."
+msgid "if/while/for; NAME=value, $NAME; help NAME: its use."
 msgstr ""
 
 #. gush: help; command names stay; at most 52 pixels
 msgctxt "SH_HELP7"
-msgid "help NAME: a command's use."
+msgid "a program's, document's or script's name starts it."
 msgstr ""
 
 #. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
@@ -3354,7 +3354,7 @@ msgstr ""
 
 #. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
 msgctxt "SH_U_CP"
-msgid "cp [-frR] source... target"
+msgid "cp [-frRu] source... target"
 msgstr ""
 
 #. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
@@ -3399,7 +3399,7 @@ msgstr ""
 
 #. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
 msgctxt "SH_U_LS"
-msgid "ls [-l] [path...]"
+msgid "ls [-l] [-t type] [-n date] [-o date] [path...]"
 msgstr ""
 
 #. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
@@ -3424,7 +3424,7 @@ msgstr ""
 
 #. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
 msgctxt "SH_U_MV"
-msgid "mv [-fR] source... target"
+msgid "mv [-fRu] source... target"
 msgstr ""
 
 #. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
@@ -3439,7 +3439,7 @@ msgstr ""
 
 #. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
 msgctxt "SH_U_READ"
-msgid "read name..."
+msgid "read [-n count] name..."
 msgstr ""
 
 #. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
@@ -4080,6 +4080,46 @@ msgstr ""
 #. gufetch: a line's value, beside the logo and a label (38 columns less the label's 9); at most 29 pixels
 msgctxt "SH_F_OTHER"
 msgid "drive"
+msgstr ""
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_ALIAS"
+msgid "alias [name[=text]...]"
+msgstr ""
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_UNALIAS"
+msgid "unalias -a | name..."
+msgstr ""
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_GUFETCH"
+msgid "gufetch [-s]"
+msgstr ""
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_INFO"
+msgid "info path..."
+msgstr ""
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_WC"
+msgid "wc [path...]"
+msgstr ""
+
+#. gush: about the command line; %1 a word of it; at most 53 pixels
+msgctxt "SH_ALIAS_NAME"
+msgid "%1: no name for an alias"
+msgstr ""
+
+#. gush: about the command line; at most 53 pixels
+msgctxt "SH_ALIAS_LONG"
+msgid "line too long with its aliases"
+msgstr ""
+
+#. gush: a document's name typed; %2 its program's class (geoWrite); at most 53 pixels
+msgctxt "SH_NOAPP"
+msgid "%1: its program %2 was not found"
 msgstr ""
 
 #. sidebar menu, info on a drive, line 1; %3 its letter; at most 150 pixels

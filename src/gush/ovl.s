@@ -22,7 +22,7 @@ StashRAM        = $C2C8         ; GEOS jump table
 FetchRAM        = $C2CB
 OVL_BANK        = 7             ; (1-6: history, cp -r, HIGH, scripts,
                                 ; lines, pipes; the last free bank)
-OVL_N           = 4             ; overlay records
+OVL_N           = 5             ; overlay records
 
         .segment "CODE"
 
@@ -40,8 +40,6 @@ OvlFail:
         Stub CmdRm, 1
         Stub CmdMkdir, 1
         Stub CmdRmdir, 1
-        Stub CmdCat, 1
-        Stub CmdMore, 1
         Stub CmdDf, 1
         Stub CmdMount, 1
         Stub CmdUmount, 1
@@ -62,6 +60,14 @@ OvlFail:
         Stub CmdFalse, 2
         Stub Complete, 3        ; overlay 3: complete.s, valid.s
         Stub CmdValidate, 3
+        Stub CmdAlias, 3        ; (alias.s)
+        Stub CmdUnalias, 3
+        Stub AliasExpand, 3
+        Stub FnKey, 3
+        Stub DocFind, 3         ; (docrun.s)
         Stub CmdIfconfig, 4     ; overlay 4: net.s
         Stub CmdWget, 4
+        Stub CmdLs, 5           ; overlay 5: ls.s, view.s
+        Stub CmdCat, 5
+        Stub CmdMore, 5
 

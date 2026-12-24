@@ -3280,13 +3280,13 @@ msgstr "Systembefehle, test und read schlagen fehl."
 
 #. gush: help; command names stay
 msgctxt "SH_HELP1"
-msgid "commands: [ cat cd clear cp date df echo exit false"
-msgstr "Befehle: [ cat cd clear cp date df echo exit false"
+msgid "commands: [ alias cat cd clear cp date df echo exit"
+msgstr "Befehle: [ alias cat cd clear cp date df echo exit"
 
 #. gush: help; command names stay
 msgctxt "SH_HELP2"
-msgid "free help history ifconfig ls mkdir mkimg more"
-msgstr "free help history ifconfig ls mkdir mkimg more"
+msgid "false free help history ifconfig ls mkdir mkimg more"
+msgstr "false free help history ifconfig ls mkdir mkimg more"
 
 #. gush: help; command names stay
 msgctxt "SH_HELP3"
@@ -3295,23 +3295,23 @@ msgstr "mount mv ntp pwd read reboot resize rm rmdir set"
 
 #. gush: help; command names stay
 msgctxt "SH_HELP4"
-msgid "source test true turbo umount unset validate wget;"
-msgstr "source test true turbo umount unset validate wget;"
+msgid "source test true turbo umount unalias unset validate"
+msgstr "source test true turbo umount unalias unset validate"
 
 #. gush: help; command names stay
 msgctxt "SH_HELP5"
-msgid "if/while/for; NAME=value, $NAME;"
-msgstr "if/while/for; NAME=Wert, $NAME;"
+msgid "wget; in /e/bin: gufetch info wc;"
+msgstr "wget; in /e/bin: gufetch info wc;"
 
 #. gush: help; command names stay
 msgctxt "SH_HELP6"
-msgid "a program's or a script's name starts it."
-msgstr "der Name eines Programms oder Skripts startet es."
+msgid "if/while/for; NAME=value, $NAME; help NAME: its use."
+msgstr "if/while/for; NAME=Wert, $NAME; help NAME: Aufruf."
 
 #. gush: help; command names stay
 msgctxt "SH_HELP7"
-msgid "help NAME: a command's use."
-msgstr "help NAME: Verwendung eines Befehls."
+msgid "a program's, document's or script's name starts it."
+msgstr "Programme, Dokumente, Skripte starten mit dem Namen."
 
 #. gush: help NAME; starts with the command's name, which stays
 msgctxt "SH_U_CAT"
@@ -3335,8 +3335,8 @@ msgstr "clear"
 
 #. gush: help NAME; starts with the command's name, which stays
 msgctxt "SH_U_CP"
-msgid "cp [-frR] source... target"
-msgstr "cp [-frR] Quelle... Ziel"
+msgid "cp [-frRu] source... target"
+msgstr "cp [-frRu] Quelle... Ziel"
 
 #. gush: help NAME; starts with the command's name, which stays
 msgctxt "SH_U_DF"
@@ -3380,8 +3380,8 @@ msgstr "ifconfig"
 
 #. gush: help NAME; starts with the command's name, which stays
 msgctxt "SH_U_LS"
-msgid "ls [-l] [path...]"
-msgstr "ls [-l] [Pfad...]"
+msgid "ls [-l] [-t type] [-n date] [-o date] [path...]"
+msgstr "ls [-l] [-t Typ] [-n Datum] [-o Datum] [Pfad...]"
 
 #. gush: help NAME; starts with the command's name, which stays
 msgctxt "SH_U_MKDIR"
@@ -3405,8 +3405,8 @@ msgstr "mount [Image /Laufwerk]"
 
 #. gush: help NAME; starts with the command's name, which stays
 msgctxt "SH_U_MV"
-msgid "mv [-fR] source... target"
-msgstr "mv [-fR] Quelle... Ziel"
+msgid "mv [-fRu] source... target"
+msgstr "mv [-fRu] Quelle... Ziel"
 
 #. gush: help NAME; starts with the command's name, which stays
 msgctxt "SH_U_NTP"
@@ -3420,8 +3420,8 @@ msgstr "pwd"
 
 #. gush: help NAME; starts with the command's name, which stays
 msgctxt "SH_U_READ"
-msgid "read name..."
-msgstr "read Name..."
+msgid "read [-n count] name..."
+msgstr "read [-n Anzahl] Name..."
 
 #. gush: help NAME; starts with the command's name, which stays
 msgctxt "SH_U_REBOOT"
@@ -4062,6 +4062,46 @@ msgstr "kein Netz"
 msgctxt "SH_F_OTHER"
 msgid "drive"
 msgstr "Laufwerk"
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_ALIAS"
+msgid "alias [name[=text]...]"
+msgstr "alias [Name[=Text]...]"
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_UNALIAS"
+msgid "unalias -a | name..."
+msgstr "unalias -a | Name..."
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_GUFETCH"
+msgid "gufetch [-s]"
+msgstr "gufetch [-s]"
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_INFO"
+msgid "info path..."
+msgstr "info Pfad..."
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_WC"
+msgid "wc [path...]"
+msgstr "wc [Pfad...]"
+
+#. gush: about the command line; %1 a word of it
+msgctxt "SH_ALIAS_NAME"
+msgid "%1: no name for an alias"
+msgstr "%1: kein Name für einen Alias"
+
+#. gush: about the command line
+msgctxt "SH_ALIAS_LONG"
+msgid "line too long with its aliases"
+msgstr "Zeile mit ihren Aliasen zu lang"
+
+#. gush: a document's name typed; %2 its program's class (geoWrite)
+msgctxt "SH_NOAPP"
+msgid "%1: its program %2 was not found"
+msgstr "%1: Programm %2 nicht gefunden"
 
 msgctxt "DRV_INFO"
 msgid "{bold}Drive %3{plain}"

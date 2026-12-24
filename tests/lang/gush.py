@@ -250,6 +250,12 @@ def main():
         is_said("for", t("SH_BADFOR"))
         is_said("; ".join(["if true; then"] * 17), t("SH_BLOCKDEEP"), t("SH_OPEN"))
         is_said("source s4", "gush: " + t("SH_NOTREAD", "s4"))
+        # aliases (tests/gush/g30.py has the rest)
+        is_said("alias =x", "gush: " + t("SH_ALIAS_NAME", "=x"))
+        s.out("alias big='echo %s'; alias t='big %s'" % ("z" * 80, "y" * 80), 60)
+        is_said("t " + "w" * 90, "gush: " + t("SH_ALIAS_LONG"))
+        s.out("unalias -a")
+
         got = s.out("source FILL", 60)
         check("variables full", t("SH_VARSFULL") if t("SH_VARSFULL") in got else got[-3:], t("SH_VARSFULL"))
 
