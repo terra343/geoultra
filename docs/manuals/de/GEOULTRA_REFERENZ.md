@@ -293,6 +293,7 @@ language=de          (GeoUltra in German; English without it)
 charset=de           (programs' characters as in German GEOS; as in English GEOS without it)
 dates=dot            (12.11.1986; iso: 1986-11-12; us: 11/12/1986; without it 12 Nov 1986)
 decimal=comma        (1,5; a point without it)
+hours=12             (9:42 pm; ohne die Zeile 21:42)
 diskfonts=hide       (programs' font lists: only the system fonts)
 boxsort=off          (programs' file boxes in the disk's order; sorted without it)
 boxrows=5            (programs' file boxes with GEOS 2.0's 5 names; 8 and an info line without it)
@@ -310,7 +311,7 @@ theme=GeoUltra
 view=list            (list, icons, detailed)
 sort=name            (name, date, size, type, off: the disk's own order;
                       "-" in front: reversed)
-clock=24             (24, 12, off)
+clock=show           (show, off; bis Beta 5 auch 24 und 12: aus 12 wird oben hours=12)
 toolbar=16           (16: two lines, 8: one line, off)
 panes=1              (1: one list, 2: two panes)
 printer=GU Epson FX-80

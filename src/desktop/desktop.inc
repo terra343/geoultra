@@ -243,9 +243,8 @@ COL_DATE        = 254           ; here, dates start here (their headings
                                 ; on the path line: a click sorts, listin.s)
 ARROW_ROOM      = 10            ; one list: the sort arrow's room at the
                                 ; path line's right end (list.s, listin.s)
-CLOCK_24        = 0
-CLOCK_12        = 1
-CLOCK_OFF       = 2
+CLOCK_ON        = 0             ; clockMode (12 or 24 hours: guHours)
+CLOCK_OFF       = 1
 FI_SIZE         = 4             ; 4 bytes: blocks (GEOS drives), bytes (Ultimate)
 FI_DATE         = 8             ; year, month, day, hour, minute (GEOS files)
 K_CBM           = 4

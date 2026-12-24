@@ -18,6 +18,10 @@ $9D80, from REU $020000, `jsr OvlCall / .byte module, entry`. Application overla
   another overlay is the last call (`jmp`), never one to return from:
   actions.s ends with `jmp Reread` (Reread can fetch OV6 SortList).
 - Check: grep each new `jsr` target in `build/xref.txt`: core or same overlay.
+- Case: Settings' "Reboot fresh now?" (pcompat.s Ov_FreshAsk, asked over any
+  page) used Plain, which ends in DrawPage and so fetches the shown page's
+  overlay: it returned into that one, and hung or not by the bytes there
+  (#107). An overlay's question over another page: Ask2, then `jmp DrawPage`.
 - Source: ovlcore.inc header, src/desktop/CLAUDE.md, 7973127.
 
 ## Core code that calls an overlay's routine without a stub

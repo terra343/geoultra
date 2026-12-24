@@ -17,7 +17,7 @@
         .include "engine.inc"
 
         .import ChoiceDraw, ChoicePress, IniFind, Plain, FileEngine, Notes, dirty, langNew
-        .import choiceRow, sel, Choose, DrawPage
+        .import choiceRow, sel, Choose, DrawPage, Ask2
         .export Ov_CompatDraw, Ov_CompatPress, Ov_LangDraw, Ov_LangPress, Ov_FreshAsk
 
         .segment "OV1"
@@ -229,6 +229,9 @@ Ov_LangPress:
         lda choiceRow
         cmp #3
         bcc @follow
+        inc choiceRow           ; (24 hours: every language so far)
+        lda #0
+        jsr Choose
         jsr DrawPage
 @same:  pla
         ora dirty
@@ -240,6 +243,8 @@ langOpt:        .byte 0
 ; of the Language page changed: "Reboot fresh now?" (the user,
 ; 2026-12-24: a plain reboot brings the session back in the old
 ; language). Yes: a fresh start, as geos > GeoUltra > reboot fresh.
+; Asked while any page is shown, and drawing it anew fetches that page's
+; overlay over this one: so Ask2, not Plain, and DrawPage as the last call.
 Ov_FreshAsk:
         lda langNew
         beq @end
@@ -247,15 +252,16 @@ Ov_FreshAsk:
         sta langNew
         lda #<FreshDlg
         ldx #>FreshDlg
-        jsr Plain
+        jsr Ask2
         cmp #YES
-        bne @end
+        bne @draw
         ldy #0
         lda #FE_REBOOT
         jsr FileEngine          ; (back only with an error: a drive that
         lda #<BadDlg            ; could not be written back)
         ldx #>BadDlg
-        jmp Plain
+        jsr Ask2
+@draw:  jmp DrawPage
 @end:   rts
 
 BadDlg: .byte DEF_DB_POS | 1
@@ -279,7 +285,7 @@ FreshDlg:
 LCOL2           = 248
 LIST            = $80           ; (choice.s ROW_LIST)
 LangRows:
-        .byte 4
+        .byte 5
         .byte ROW0                      ; GeoUltra's own texts (#33; the packs
         .word LLang, SSystem, KLang     ; of 1.1 come into this list)
         .byte 2, LIST
@@ -302,7 +308,12 @@ LangRows:
         .byte 2, 0
         .word COL1, TNPoint, 0
         .word LCOL2, TNComma, VComma
-LNOTE           = ROW0 + 4 * DY + 4
+        .byte ROW0 + 4 * DY             ; the time of day (the user, 2026-12-24)
+        .word TX_BASE + T_LANG_TIME, SSystem, KHours
+        .byte 2, 0
+        .word COL1, TX_BASE + T_LANG_24, 0
+        .word LCOL2, TX_BASE + T_LANG_12, V12
+LNOTE           = ROW0 + 5 * DY + 4
         .assert LNOTE + 22 <= PAGE_BOTTOM, error, "pcompat.s: the Language page's notes below the page"
 LangNotes:
         .byte NOTE_X, LNOTE, 11, 3
@@ -385,6 +396,8 @@ TNPoint:        .byte "1.5", 0
 TNComma:        .byte "1,5", 0
 KLang:          .byte "language", 0
 KDates:         .byte "dates", 0
+KHours:         .byte "hours", 0
+V12:            .byte "12", 0
 KDecimal:       .byte "decimal", 0
 VDot:           .byte "dot", 0
 VIso:           .byte "iso", 0

@@ -347,7 +347,7 @@ MainLoop enables interrupts on every pass, as GEOS 2.0: routines such as
   and the geos-oscar64 runtime rely on it).
 - Raster IRQ once per frame (line 250, in the lower border).
 - Unimplemented jump table entries end in a trap: border colour cycling,
-  the entry number at `$C0F0` (readable through the monitor or REST).
+  the entry's address at `$C0F1` (readable through the monitor or REST).
 
 ## Disk driver
 
@@ -951,7 +951,7 @@ the stack resident, before the overlay call) and `CRC`.
 | 168 | `FE_RESIZE`: a DNP drive at another size | engineresize.s |
 | 169 | the drives' banks moved together; a task's drives and BAM after a switch (#91, #95) | enginecompact.s |
 | 170 | a text by its number for PutString: `$D800` + the number for an address; `LangFont` at the cold start: the language's font and dialogue buttons (docs/design/LOCALISATION.md) | gettext.s |
-| 171 | `[system]` `language=`, `dates=`, `decimal=` read into guLang, guDates, guDecimal (`$C0ED`-`$C0EF`) at the cold start; also `y2k=` and `charset=` | mount.s |
+| 171 | `[system]` `language=`, `dates=`, `decimal=`, `hours=` read into guLang, guDates, guDecimal, guHours (`$C0ED`-`$C0F0`) at the cold start; also `y2k=` and `charset=` | mount.s |
 | 172 | cold start: SETTINGS.INI or MOUNTS.INI missing, the .TMP of a save cut short read and renamed (#94) | mount.s |
 | 173 | a task switch: each task's current folder kept and put back; on to modules 97 and 169 | taskcwd.s |
 | 174 | texts with a number in them, for the kernal's dialogues | textnum.s |

@@ -444,7 +444,8 @@ Out:    lda #FE_WRITE
 
 ; --- The desktop's settings in SETTINGS.INI [desktop] ----------------------
 ; theme= a built-in theme's name (theme.s); view= list, icons or
-; detailed; clock= 24, 12 or off (24 the default; user, 2026-11-11).
+; detailed; clock= show (the default) or off (12 or 24 hours: [system]
+; hours=, the kernal's guHours; the user, 2026-12-24).
 ; Each a line of the [desktop] list (L_DESK); other lines there stay as
 ; they are. A value is known by its first letter or digit.
 
@@ -453,20 +454,9 @@ Out:    lda #FE_WRITE
 ; view (VIEW_*, $FF: none), clockMode = the clock (when named). The core
 ; then uses the theme (overlay 1: an overlay calls no other).
 DeskRead:
-        lda PrntFilename        ; no printer yet: GU Epson FX-80 (drive E;
-        bne :+                  ; docs/design/DESIGN.md "Printing"), unless
-        ldx #DEF_PRN_LEN        ; printer= names another
-@def:   lda DefPrinter,x
-        sta PrntFilename,x
-        dex
-        bpl @def
-:       lda #0
-        sta wantTheme
-        lda #$FF
-        sta wantView
-        sta wantToolbar
-        sta wantPanes
-        lda #0                  ; (sort=: by name unless named; copy=ask,
+        lda #0
+        sta wantTheme           ; (wantView, wantToolbar, wantPanes: SideLoad)
+                                ; (sort=: by name unless named; copy=ask,
         sta sortMode            ; delete=ask)
         sta deskPrefs
         bit GU_SAFE             ; (a safe start: the defaults, nothing
@@ -505,7 +495,11 @@ DeskRead:
         ldx #ClockFirst - First
         jsr Pick
         bcs @bar
-        sta clockMode
+        cmp #CLOCK_OFF + 1
+        bcc :+
+        jsr OldClock            ; (clock=12, until Beta 5)
+        lda #CLOCK_ON
+:       sta clockMode
 @bar:   ldx #KEY_TOOLBAR
         jsr KeyVal
         bcs @panes
@@ -1042,7 +1036,22 @@ VerCheck:
         jmp SetIn
 @same:  rts
 
-; KeyRegs: r0 = "desktop" ("system" for KEY_VERSION), r1 = key X's
+; OldClock (DeskRead: clock=12, as GeoUltra wrote it until Beta 5): the
+; clock on, and hours=12 in [system], where the Language page has it now.
+; Only once: the line is not there any more then. (Not written: this
+; session has it all the same.)
+OldClock:
+        lda #$80
+        sta GU_HOURS
+        lda #<PanesFirst        ; ("12")
+        ldy #>PanesFirst
+        sta valPtr
+        sty valPtr+1
+        ldx #KEY_HOURS
+        jsr SetIn
+        jmp ClockSave           ; (clockMode is still 0, CLOCK_ON)
+
+; KeyRegs: r0 = "desktop" ("system" from KEY_VERSION on), r1 = key X's
 ; name. Keeps X.
 KeyRegs:
         lda #<SDesk
@@ -1070,12 +1079,14 @@ KEY_COPY        = 7
 KEY_DEL         = 8
 KEY_ICOLS       = 9
 KEY_PRINTER     = 10
-KEY_VERSION     = 11            ; ([system]: KeyRegs; the last)
+KEY_VERSION     = 11            ; ([system] from here on: KeyRegs)
+KEY_HOURS       = 12
+GU_HOURS        = $C0F0         ; the kernal's info block (info.s guHours)
 GU_SAFE         = $C0FE         ; the kernal's info block (info.s guSafe)
 KeyLo:  .byte <KTheme, <KView, <KClock, <KToolbar, <KPanes, <KPane2, <KSort, <KCopy, <KDel
-        .byte <KIcols, <KPrinter, <KVersion
+        .byte <KIcols, <KPrinter, <KVersion, <KHours
 KeyHi:  .byte >KTheme, >KView, >KClock, >KToolbar, >KPanes, >KPane2, >KSort, >KCopy, >KDel
-        .byte >KIcols, >KPrinter, >KVersion
+        .byte >KIcols, >KPrinter, >KVersion, >KHours
 SDesk:          .byte "desktop", 0
 STime:          .byte "time", 0
 KAdjust:        .byte "adjust", 0
@@ -1090,19 +1101,19 @@ KCopy:          .byte "copy", 0
 KDel:           .byte "delete", 0
 KIcols:         .byte "iconcolours", 0
 KPrinter:       .byte "printer", 0
-DefPrinter:     .byte "GU Epson FX-80", 0
-DEF_PRN_LEN     = * - DefPrinter - 1
+KHours:         .byte "hours", 0
 First:                                  ; a value's first character
 ViewFirst:      .byte "lid", 0          ; list, icons, detailed
-ClockFirst:     .byte "21o", 0          ; 24, 12, off
+ClockFirst:     .byte "so1", 0          ; show (also without the key, and
+                                        ; 24, until Beta 5), off, 12
 ToolbarFirst:   .byte "18o", 0          ; 16, 8, off (its height in pixels)
-PanesFirst:     .byte "12", 0           ; one list, two panes
+PanesFirst:     .byte "12", 0           ; one list, two panes (OldClock too)
 SortFirst:      .byte "ndsto", 0        ; name, date, size, type, off
 CopyFirst:      .byte "arsn", 0         ; ask, replace, skip, newer
 DelFirst:       .byte "an", 0           ; ask, now
 Words:
 ViewWords:      .byte "list", 0, "icons", 0, "detailed", 0
-ClockWords:     .byte "24", 0, "12", 0, "off", 0
+ClockWords:     .byte "show", 0, "off", 0
 ToolbarWords:   .byte "16", 0, "8", 0, "off", 0
 PanesWords:     .byte "1", 0, "2", 0
 SortWords:      .byte "namedatesizetypeoff", 0 ; (sort=, SortSave: four each)

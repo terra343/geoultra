@@ -350,7 +350,7 @@ colour is a property of an element, by name:
   sentence case** ("Drives", "21 entries, 2 selected", "1 entry",
   "B: 766 KB free"), not the mock-up's capitals. Settings in
   SETTINGS.INI `[desktop]`: `theme=` a theme's name, `view=` list,
-  icons or detailed, `clock=` 24, 12 or off (side.s keeps the
+  icons or detailed, `clock=` show or off (side.s keeps the
   section's other lines). Tests: test-desktop (VICE) with the layout
   read from the desktop's memory; d6u64.py on the U64; the themes
   checked by screenshots in VICE and on the U64.

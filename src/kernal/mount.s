@@ -34,7 +34,7 @@
 .ifdef BYPASS
         .import bypassOn        ; (the serial bypass module: BYPASS=1 only)
 .endif
-        .import guLang, guDates, guDecimal
+        .import guLang, guDates, guDecimal, guHours
         .import y2kOff, nationality, backupOff, backupAll, legacyFirst, legacyBase
         .import ownBanks, maxBanks
         .import guNoHome
@@ -520,8 +520,11 @@ ReadSettings:
         jsr KeyBack
         ldx #homeKey - keys     ; "OME=" the home folder's device (HomeDev)
         jsr Match
-        bne @skip0
-        jsr HomeDev
+        beq @home
+        jsr KeyBack             ; "OURS=": module 171
+        lda #'H'
+        jmp @sys
+@home:  jsr HomeDev
         jmp @skip
 :
         jsr Decimal
@@ -2172,6 +2175,7 @@ Read:   stx drive
         lda #0
         sta slowCount
         sta guDates
+        sta guHours
         lda #$FF
         sta homeWant
         lda #REU_TEXTS
@@ -2362,6 +2366,9 @@ Table:  .byte "LANGUAGE=DE", 0
         .byte "DATES=US", 0
         .word guDates
         .byte 3
+        .byte "HOURS=12", 0
+        .word guHours
+        .byte $80
         .byte "DECIMAL=COMMA", 0
         .word guDecimal
         .byte ','

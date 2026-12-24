@@ -16,7 +16,7 @@
         .import cur, count, Fetch, IsDotDot, path
         .import Busy, Idle, Refresh
         .import Phrase0, TextAt, LetterAt, drivePath, num1, num2, stBuf      ; (list.s)
-        .import DateText, DateCh, DateNum, DateNum2, DateEnd, dDay, dMon, dYear, dateBuf ; (dates.s)
+        .import DateText, DateCh, DateNum, DateNum2, DateEnd, TimeText, dDay, dMon, dYear, dateBuf ; (dates.s)
         .import diskGiven       ; (side.s)
         .import MountInfo, mountPath    ; (mount.s)
         .export Ov_Info, Ov_Validate, Ov_DriveInfo
@@ -508,12 +508,9 @@ DateLine:
         lda #' '
         jsr DateCh
         jsr DateCh
-        lda info + FI_DATE + 3  ; hour, minute
-        jsr DateNum
-        lda #':'
-        jsr DateCh
-        lda info + FI_DATE + 4
-        jsr DateNum2
+        lda info + FI_DATE + 3
+        ldx info + FI_DATE + 4
+        jsr TimeText
         jsr DateEnd
         lda #<dateBuf
         ldx #>dateBuf

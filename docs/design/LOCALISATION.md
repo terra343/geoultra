@@ -232,16 +232,18 @@ Worked out from these and from the code (technical, no choice of the user's):
    PostScript's A4, Letter, Real and C64 stay the same in every language.
    Test: tests/lang/buttons.py.
 4. **Keys in SETTINGS.INI**, `[system]` (built 2026-12-23): `language=de`,
-   `dates=` dot, iso or us, `decimal=comma`; a missing or unknown value is
-   the default (English, 12 Nov 1986, 1.5). Read at the cold start by
-   module 171 (mount.s SysKeys) into guLang, guDates and guDecimal
-   (`$C0ED`-`$C0EF`); chosen on the Language page, beside `charset=`.
+   `dates=` dot, iso or us, `decimal=comma`, `hours=12` (2026-12-24); a missing or unknown value is
+   the default (English, 12 Nov 1986, 1.5, 21:42). Read at the cold start by
+   module 171 (mount.s SysKeys) into guLang, guDates, guDecimal
+   and guHours (`$C0ED`-`$C0F0`); chosen on the Language page, beside `charset=`.
    GeoUltra's language, the programs' characters and the dates are
    **lists that open** (the user, 2026-12-23: with packs there are more
    than two languages; choice.s ROW_LIST): with the packs of 1.1 the page
    adds each installed one to its table. The desktop shows its dates by
    `dates=` (src/desktop/dates.s: Info, the detailed list; the clock in the
-   menu bar has its own short form); Settings' REU page shows its megabytes
+   menu bar), its times by `hours=` (dates.s TimeText: the clock, Info; gush's
+   status line). Until Beta 5 12 hours was the desktop's own `clock=12`:
+   inifile.s OldClock turns that into `hours=12` once; test d16u64.py); Settings' REU page shows its megabytes
    with the sign of `decimal=`. Tests:
    tests/settings/s1.py (the page), langu64.py (the start, on the U64).
 

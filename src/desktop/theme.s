@@ -714,7 +714,7 @@ bordSaved:      .byte 0
 lastMin:        .byte $FF
 clockX:         .word 200       ; the clock text's left edge (tooldraw.s,
                                 ; ClockDraw; 200 before a first text)
-clockMode:      .byte 0         ; the clock: 0 24-hour, 1 12-hour, 2 off
+clockMode:      .byte 0         ; the clock: CLOCK_ON, CLOCK_OFF
 viewMode:       .byte 0         ; the list: 0 list, 1 icons, 2 detailed
 tbMode:         .byte TB_TWO    ; the toolbar (TB_*; a view option)
 topY:           .byte 32        ; the content's top (under the toolbar)

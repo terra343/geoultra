@@ -12,7 +12,7 @@
 
         .import tbMode, topY, Cards
         .import bigOk, tMenu, clockMode, lastMin, clockX, TextWidth
-        .import DateText, DateCh, DateNum, DateNum2, DateWord, DateEnd  ; (dates.s)
+        .import DateText, DateCh, DateNum, DateNum2, DateWord, DateEnd, TimeText  ; (dates.s)
         .import dDay, dMon, dYear, dateBuf
         .import spShown, spX, QPut, QDraw0      ; (spool.s: the print queue)
         .export Ov_ToolDraw, Ov_BigInit, Ov_ClockDraw
@@ -25,7 +25,6 @@ FLAT_ROWS       = 8
 ICON_ROW        = 3             ; the icon's first row in a frame
 DOT_ROWS        = 4             ; a flat group line: 4 dots, 2 px apart
 
-        .assert T_CLOCK_PM = T_CLOCK_AM + 1 && T_CLOCK_PM < 256, error, "tooldraw.s: am, pm"
         .assert T_DAY_SAT = T_DAY_SUN + 6 && T_DAY_SAT < 256, error, "tooldraw.s: the weekdays"
 
         .segment "OV5"
@@ -271,29 +270,10 @@ ClockDraw:
         lda #' '
         jsr DateCh
         jsr DateCh
-        lda clockMode           ; 12-hour: "9:42 pm", 0 and 12 as 12
-        bne @h12
         lda hour
-        jsr DateNum2
-        jsr Minutes
-        jmp @end
-@h12:   lda hour
-        sec
-        sbc #12
-        bcs :+
-        adc #12                 ; (am: the hour as it is)
-:       bne :+
-        lda #12
-:       jsr DateNum
-        jsr Minutes
-        lda #' '
-        jsr DateCh
-        lda hour
-        cmp #12
-        lda #T_CLOCK_AM
-        adc #0                  ; (C set from 12 on: T_CLOCK_PM)
-        jsr DateWord
-@end:   jsr DateEnd
+        ldx minutes
+        jsr TimeText
+        jsr DateEnd
         lda #<dateBuf
         sta r0L
         lda #>dateBuf
@@ -345,13 +325,6 @@ ClockClear:
         lda #>318
         sta r4H
         jmp Rectangle
-
-; Minutes: ":" and the minutes (two digits) added to dateBuf at Y.
-Minutes:
-        lda #':'
-        jsr DateCh
-        lda minutes
-        jmp DateNum2
 
 ; Weekday: A = the day of the week of GEOS's date (0 Sunday), for 2000
 ; to 2099: (y + y / 4 + Month[m] + d) mod 7 with y one less in January

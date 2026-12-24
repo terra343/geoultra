@@ -18,7 +18,7 @@ import letters  # noqa: E402  (tools/fonts, by mktexts)
 import mkfont  # noqa: E402
 import mktexts  # noqa: E402
 
-GU_LANG, GU_DATES, ENTER_DESKTOP = 0xC0ED, 0xC0EE, 0xC22C
+GU_LANG, GU_DATES, GU_HOURS, ENTER_DESKTOP = 0xC0ED, 0xC0EE, 0xC0F0, 0xC22C
 BANK = {"en": 9, "de": 10}                      # (reumap.inc REU_TEXTS, REU_TEXTS_DE)
 
 
