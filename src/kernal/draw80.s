@@ -201,13 +201,16 @@ B0_ShowVdc:
 ; --- Text in 80 columns -------------------------------------------------------------
 ;
 ; A character's cell is built here, its rows one after the other in cellBuf,
-; the first column in bit 7 of a row's first byte, with bold, underline and
+; the first column in the bit it has in the font (bitShift), so that it is
+; shifted once, by VdcBitRows; with bold, underline and
 ; reverse in it, and drawn by VdcBitRows in one call (large ones in parts).
 
-CELL_BUF        = 128
+CELL_BUF        = 99            ; (three of the widest rows)
 CELL_BYTES      = 33            ; a row's bytes at most (cellWidth 255)
 fontPtr         = r12           ; the font's row
 glyphPtr        = r13           ; the glyph's first byte in it
+
+        .assert SET_BOLD = $40, error, "BuildRow: bit currentMode"
 
         .segment "VDCDATA"
 
@@ -220,7 +223,6 @@ bufRows:        .res 1          ; rows
 bufLine:        .res 1          ; the first one's line on the screen
 rowsLeft:       .res 1
 invert:         .res 1          ; this row: $FF or 0
-fontNext:       .res 1          ; BuildRow: the next font byte
 
         .segment "B0CODE"
 
@@ -290,7 +292,9 @@ Rows:   sta rowsLeft
 ; Flush: cellBuf's rows on the screen, the buffer empty. bufRows is not 0.
 ; Destroys A, X, Y, r2, r5-r8.
 Flush:  lda clipLo              ; the first column drawn: its byte and bit
-        lsr a
+        clc
+        adc bitShift
+        ror a
         lsr a
         lsr a
         clc
@@ -307,6 +311,8 @@ Flush:  lda clipLo              ; the first column drawn: its byte and bit
 @draw:  ldx bufLine
         ldy bufRows
         lda clipLo
+        clc
+        adc bitShift
         and #7
         php
         jsr ToVdc
@@ -374,10 +380,20 @@ CellSetup:
         sta glyphPtr+1
         lda r9L
         sta glyphPtr
-        lda cellWidth           ; (cellWidth + 7) / 8
-        clc
+        lda cellWidth           ; (bitShift + cellWidth + 7) / 8: the sum has
+        clc                     ; nine bits
         adc #7
+        bcs @nine
+        adc bitShift
         ror a
+        bcc @bytes              ; (C is of no use now)
+        bcs @bytes
+@nine:  adc bitShift            ; (C set: one too many ...
+        sec
+        sbc #1                  ; ... and no carry again)
+        sec
+        ror a
+@bytes:
         lsr a
         lsr a
         sta rowBytes
@@ -386,8 +402,18 @@ CellSetup:
         sta r9H
         sta bufUsed
         sta bufRows
-        ldx #0                  ; glyphWidth ones from the left
-        ldy glyphWidth
+        ldx #0                  ; glyphWidth ones from bit bitShift on:
+        lda glyphWidth          ; those from the left, less the first
+        clc
+        adc bitShift
+        tay
+        bcc @mask
+        lda #$FF                ; (256 and more: one byte done)
+        sta glyphMask
+        inx
+        tya
+        sbc #8                  ; (C set)
+        tay
 @mask:  cpy #8
         bcc @part
         lda #$FF
@@ -405,7 +431,12 @@ CellSetup:
         lda #0
         inx
         bne @rest               ; (always)
-@done:  clc
+@done:  ldy bitShift
+        lda maskBits,y
+        eor #$FF
+        and glyphMask
+        sta glyphMask
+        clc
         rts
 maskBits:
         .byte $00, $80, $C0, $E0, $F0, $F8, $FC, $FE
@@ -443,41 +474,19 @@ BuildRow:
         ldy #0
         sty r7L                 ; (bold: the last bit of the byte before)
         ldx bufUsed
-        lda (r2),y
-        sta fontNext
-@byte:  lda fontNext            ; 8 columns of the glyph
-        sta r5L
-        iny
-        lda (r2),y
-        sta fontNext
-        sty r5H
-        ldy bitShift
-        beq @got
-:       asl a
-        rol r5L
-        dey
-        bne :-
-@got:   ldy r5H
-        lda r5L
-        and glyphMask - 1,y
-        sta r5L
-        lda currentMode
-        and #SET_BOLD
-        beq @store
-        lsr r7L                 ; bold: each column also one to the right
-        lda r5L
+@byte:  lda (r2),y
+        and glyphMask,y
+        bit currentMode
+        bvc @store
+        sta r5L                 ; bold: each column also one to the right
+        lsr r7L
         ror a
-        ror r7L                 ; (its last bit, for the next byte: bit 7)
+        rol r7L                 ; (its last bit, for the next byte)
         ora r5L
-        sta r5L
-        asl r7L
-        lda #0
-        rol a
-        sta r7L
-@store: lda r5L
-        eor invert
+@store: eor invert
         sta cellBuf,x
         inx
+        iny
         cpy rowBytes
         bcc @byte
         stx bufUsed

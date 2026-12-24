@@ -681,12 +681,12 @@ RowInvert:
         dex
         bne @byte
 @right: lda spR
-        beq LineOut
+        beq @out
         VdcWait
         lda vdcData
         eor spR
         sta vdcLine,y
-        jmp LineOut
+@out:   jmp LineOut
 @backOnly:
         bvc @end
         ldy #0
@@ -714,30 +714,43 @@ RowInvert:
 ; background (or the only) screen, per dispBufferOn. LineOut: without that.
 RowBits:
         ldy #0
-        lda spL
+        bit dispBufferOn
+        bvc @fore
+        lda spL                 ; (new = old ^ ((old ^ new) & mask))
         beq @right
-        jsr @old
+        lda vdcLine
+        eor (r6),y
+        and spL
+        eor (r6),y
+        sta vdcLine
+@right: lda spR
+        beq @line
+        ldy spLast
+        lda vdcLine,y
+        eor (r6),y
+        and spR
+        eor (r6),y
+        sta vdcLine,y
+@line:  jmp LineOut
+@fore:  bpl LineOut             ; (no screen)
+        lda spL
+        beq @right2
+        jsr VdcReadAt
+        sta old
         eor vdcLine
         and spL
         eor old
         sta vdcLine
-@right: lda spR
+@right2:
+        lda spR
         beq LineOut
         ldy spLast
-        jsr @old
+        jsr VdcReadAt
+        sta old
         eor vdcLine,y
         and spR
         eor old
         sta vdcLine,y
-        jmp LineOut
-@old:   bit dispBufferOn        ; old = A = the source's byte
-        bvs @back
-        bpl @store              ; (no screen: any)
-        jsr VdcReadAt
-        .byte $2C               ; bit abs: skips the next lda
-@back:  lda (r6),y
-@store: sta old
-        rts
 
 LineOut:
         bit dispBufferOn

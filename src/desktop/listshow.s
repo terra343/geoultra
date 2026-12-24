@@ -17,6 +17,9 @@
         .import listL, stripL, paneR, iconCard, cDesk, cIconP, pathY
         .import Blank, Paint, px0, px1, py0, py1, pcol, FullSpan, text
         .import NameClip, paneDim, Other, CdPath, FreeRead, lettersDue, freeOK, freeVal, freeMB
+.if COLS80
+        .import BackOnly, RowShow
+.endif
         .export Ov_ListShow, Ov_PaneFlip
 
 ST_UNDERLINE    = 2             ; tCur: the cursor a line under the name
@@ -280,7 +283,13 @@ Tail:   lda row
         jsr RowEntry
         bcs :+
         jsr Fetch
+.if COLS80
+        jsr BackOnly
         jsr RowTexts
+        jsr RowShow
+.else
+        jsr RowTexts
+.endif
 :       inc row
         lda #0
         sta windowTop

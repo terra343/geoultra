@@ -579,7 +579,15 @@ RowTexts:
 ; DrawRow: row `row`, its entry fetched: the selection's colour bar,
 ; the icon (or "/" after a folder without icons), the name, the
 ; selection inverted or framed, the cursor. Its look into rowLook.
+; 80 columns: on the background screen, then shown (RowShow): much faster
+; than each letter into the VDC, and the inversion need not read from it.
 DrawRow:
+.if COLS80
+        jsr BackOnly
+        jsr @draw
+        jmp RowShow
+@draw:
+.endif
         lda row
         jsr RowY
         sta ry
@@ -1003,6 +1011,24 @@ SizeKB: lda entryInfo + FI_KIND
         ldx numH
         clc
         rts
+
+.if COLS80
+        .export BackOnly, RowShow
+; BackOnly: drawing goes to the background screen only, until RowShow: both
+; again, and the row at ry copied to the picture, with the two lines below
+; it that its letters hang into. Destroy A, X, Y, r2-r8, r11.
+BackOnly:
+        lda #ST_WR_BACK
+        sta dispBufferOn
+        rts
+RowShow:
+        lda #ST_WR_FORE | ST_WR_BACK
+        sta dispBufferOn
+        jsr RowBox
+        inc r2H
+        inc r2H
+        jmp RecoverRectangle
+.endif
 
 ; RowBox: r2-r4 = row ry's box: from the gap above it on 9-pixel rows to
 ; its last line, x listL + 2 to LIST_RIGHT - 1.

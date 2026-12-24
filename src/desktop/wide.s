@@ -496,36 +496,49 @@ Blank:  lda #0
 ; WideStrip (list.s Strip: r2 the thumb's lines, its pattern set): the
 ; strip's lines, 8 pixels wide, in the right half of its card.
 WideStrip:
-        ldx stY0
-@line:  stx r11L
-        jsr StripByte
-        pha
-        txa
-        pha
+        ldx stY0                ; on the background screen, then shown: a
+@addr:  jsr GetScanLine         ; byte a line at r6, from the screen's start
+        lda stripL+1            ; and at its second part
+        lsr a
         lda stripL
-        clc
-        adc #4
-        sta r3L
-        lda stripL+1
-        adc #0
-        sta r3H
-        lda stripL
-        clc
-        adc #7
-        sta r4L
-        lda stripL+1
-        adc #0
-        sta r4H
-        pla
-        tax
-        pla
-        jsr HorizontalLine      ; (keeps r2; destroys X)
-        ldx r11L
-        cpx stY1
-        inx
+        ror a
+        lsr a
+        sec                     ; (+ 1: the card's right half)
+        adc r6L
+        sta r6L
         bcc @line
+        inc r6H
+@line:  jsr StripByte
+        ldy #0
+        sta (r6),y
+        cpx stY1
+        bcs @show
+        inx
+        cpx #BACK_SPLIT
+        beq @addr
+        lda r6L
+        clc
+        adc #SCREEN_BYTES
+        sta r6L
+        bcc @line
+        inc r6H
+        bcs @line               ; (always)
+@show:  stx r2H
+        lda stY0
+        sta r2L
+        ldy stripL+1
+        lda stripL
+        ora #4                  ; (a multiple of 8)
+        sta r3L
+        sty r3H
+        ora #3
+        sta r4L
+        sty r4H
+        jsr RecoverRectangle
         lda #0
         jmp SetPattern
+BACK_SPLIT      = 100           ; the background screen's second part
+SCREEN_BYTES    = 80            ; a line
 
 ; WideCols (list.s RowTexts, after Columns): an entry's type at COL_TYPE,
 ; a GEOS file's time at COL_TIME, on row ry. Destroys A, X, Y, r0-r2, r11,
