@@ -926,6 +926,15 @@ Protection", and the user's disks.)
   offset `$BE`. Later runs compare it (via `CallRoutine`) and on mismatch
   show "Please reboot your system using the same GEOS disk" and exit.
   Unkeyed copies (stored serial 0) install again.
+- geoWrite's install (github.com/mist64/geowrite, `checkSerialOrInstall`,
+  C64 version; read and tried 2026-12-25) goes to a track and sector fixed
+  when it was built, not to where its file is. On an image of the original
+  disk it changes its own block and the disk header at `$BE`; copied to
+  another disk, German geoWrite 2.1 refused and wrote nothing. geoWrite 128
+  2.1 keeps its number the same way, in record 1 XOR `$DE`.
+- GEOS 128's kernal has the same two traps in mist64/geos (`bsw128`); the
+  copy of the serial's high byte is made in another routine there
+  (`load2.s`, not UseSystemFont).
 - Sabotage on mismatch: the deskTop compares the high byte and increments
   the `LdDeskAcc` vector ($C218); other applications break the system in
   other ways.
