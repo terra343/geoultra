@@ -1,0 +1,9 @@
+[file]
+icon = "../../build/icons/splash.icon"     # tools/dev/mkappicon.py
+name    = "GU Splash 80"
+type    = "APPL_DATA"
+class   = "GU splash"
+version = "V1.0"
+author  = "GeoUltra"
+info    = "The boot splash, shown by GeoUltra info in 80 columns"
+mode    = "40"

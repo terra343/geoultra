@@ -46,9 +46,12 @@ def banks():
 
 class Machine:
     """The C128 as the loader sees it. REU: its size (0: none); spoil: numbers
-    of the stashes whose first byte arrives wrong; keeps: False: never right."""
+    of the stashes whose first byte arrives wrong; keeps: False: never right;
+    skip: the fetch that leaves a byte as it was; key: down from that read of the
+    keyboard on (0: never)."""
 
-    def __init__(self, rom, reu=1 << 24, bank=0, spoil=(), keeps=True, vdc=1 << 16):
+    def __init__(self, rom, reu=1 << 24, bank=0, spoil=(), keeps=True, vdc=1 << 16, skip=0, key=0):
+        self.skip, self.key, self.scans = skip, key, 0
         self.vdc, self.vreg, self.vat, self.vlast = bytearray(vdc), bytearray(64), 0, 0
         self.rom, self.bank, self.spoil, self.keeps = rom, bank, set(spoil), keeps
         self.ram = [bytearray(0x10000), bytearray(0x10000)]
@@ -57,7 +60,7 @@ class Machine:
         self.config, self.mmuram = 0x2A, 0x04
         self.reg = bytearray(16)
         self.waiting = None
-        self.stashes = self.verifies = self.reads = 0
+        self.stashes = self.verifies = self.fetches = self.reads = 0
         self.wrong_rom = 0
 
     def visible(self, a):
@@ -80,6 +83,9 @@ class Machine:
             self.reads += 1
             line = self.reads // 2 % 312
             return (line >> 8) << 7 if a == 0xD011 else line & 0xFF
+        if a == 0xDC01:
+            self.scans += 1
+            return 0x7F if self.key and self.scans >= self.key else 0xFF
         if a == 0xD600:
             return 0x81
         if a == 0xD601 and self.vat == 31:
@@ -126,7 +132,12 @@ class Machine:
                 for i, b in enumerate(data):
                     self.reu[(addr + i) % len(self.reu)] = b
         elif kind == 1:
-            self.ram[self.mmuram >> 6 & 1][c64:c64 + n] = bytes(self.reu[(addr + i) % len(self.reu)] for i in range(n))
+            data = bytearray(self.reu[(addr + i) % len(self.reu)] for i in range(n))
+            ram = self.ram[self.mmuram >> 6 & 1]
+            self.fetches += 1
+            if self.fetches == self.skip:                   # (seen on a real C128: one byte is not written)
+                data[0x177] = ram[c64 + 0x177]
+            ram[c64:c64 + n] = data
         else:
             self.verifies += 1
             same = all(self.visible(c64 + i) == self.reu[(addr + i) % len(self.reu)] for i in range(n))
@@ -236,6 +247,13 @@ def main():
         check("VDC with %d KB: the start picture, Starting" % kb, m.vdc[:16000] == picture(kb == 16, n["MSG_STARTING"]))
         check("VDC with %d KB: bitmap%s" % (kb, " and colours" if kb == 64 else ""),
               m.vreg[25] & 0xC0 == (0xC0 if kb == 64 else 0x80) and (kb == 16 or m.vdc[0x4000:0x47D0] == want[16000:]))
+    for skip in (1 + 2, 1 + 2 * 512):                       # (ReuSize fetches once first)
+        m = Machine(rom, skip=skip)
+        check("a skipped byte in fetch %d: it waits" % skip, m.run(), None)
+        check("the message: " + m.text(), "PHI2 edge recovery" in m.text())
+        check("the picture says so", m.vdc[:16000] == picture(False, n["MSG_SKIPS"]))
+        m = Machine(rom, skip=skip, key=2000)
+        check("a key: started all the same", m.run())
     m = Machine(rom, reu=0)
     m.run()
     check("no REU: the picture says so", m.vdc[:16000] == picture(False, n["MSG_NO_REU"]))

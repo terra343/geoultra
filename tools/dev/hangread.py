@@ -8,13 +8,18 @@ counter and the return addresses, with the nearest kernal labels.
 
 Only after RESTORE was pressed on such a build: at 2 MHz a read through the
 Ultimate damages the C128's memory.
-Tried in x128 (2026-12-25), not yet on a real C128: the stack is in RAM block 0
-there, and it is not known which block the Ultimate reads then; "not stopped"
-after a RESTORE can mean that it reads block 1.
+The Ultimate reads RAM block 1 (seen on the real C128, 2026-12-25), the stack is
+in block 0: the build copies the zero page and the stack to $7000 when it stops.
+It also stops by itself before a REU copy that would run past $FFFF (ReuChk):
+r2 is then the length asked for.
+"Not stopped" after a RESTORE: the C128's ROM has the machine.
 """
 import os
 import sys
 import urllib.request
+
+
+COPY = 0x7000                   # irq.s HANG_COPY
 
 
 def labels(path):
@@ -32,17 +37,20 @@ def near(table, addr):
 def report(read, table):
     """The lines about the stop; READ(address, length) gives memory."""
     by_name = {n: a for a, n in table}
-    stack = read(0x0100, 256)
-    back = by_name["IrqBrk"] + 7
-    at = stack.rfind(bytes([back & 255, back >> 8]))
-    if at < 0 or at + 10 > 256:
+    zero, stack, sp = read(COPY, 256), read(COPY + 256, 256), read(COPY + 512, 1)[0]
+    at = sp + 1
+    if at + 8 > 256 or stack[at + 6] | stack[at + 7] << 8 < 0x0200 or zero == stack:
         return ["not stopped: no RESTORE, or not a NMISTOP build"]
-    ram, cr, y, x, a, p, lo, hi = stack[at + 2:at + 10]
+    ram, cr, y, x, a, p, lo, hi = stack[at:at + 8]
     pc = lo | hi << 8
     how = "BRK" if p & 0x10 else "decimal mode, perhaps no RESTORE" if p & 8 else "interrupts off" if p & 4 else "interrupts on"
     out = ["stopped: " + how,
            "PC $%04X %s  A %02X X %02X Y %02X P %02X  MMU $FF00 %02X RAM %02X" % (pc, near(table, pc), a, x, y, p, cr, ram)]
-    rest = stack[at + 10:]
+    chk = by_name.get("ReuChk", -1)
+    if chk < pc <= chk + 24:
+        out.append("before a REU copy with a wrong length")
+    out.append("r0-r7 " + " ".join("%04X" % int.from_bytes(zero[2 + 2 * i:4 + 2 * i], "little") for i in range(8)))
+    rest = stack[at + 8:]
     for i in range(len(rest) - 1):      # every pair after a jsr
         ret = rest[i] | rest[i + 1] << 8
         if ret >= 0x0402 and read(ret - 2, 1)[0] == 0x20:

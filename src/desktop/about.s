@@ -16,6 +16,11 @@ guVersion       = $C0E2         ; GeoUltra's info block (kernal info.s):
 guBuild         = $C0F5         ; major, minor; patch, then the build's
                                 ; year (from 2000), month, day, hour,
                                 ; minute
+.if COLS80
+vdcClrMode      = $88BE         ; GEOS 128: the colour mode, 0 none
+ColorRectangle  = $C2FB
+KBitmapUp       = $C142         ; (the kernal's: wide.s BitmapUp doubles)
+.endif
 ANS_SPLASH      = 21            ; About: the splash button
 LINE_B          = 32            ; About: the version line's room
 ABOUT_Y         = 14            ; About: the first line's baseline
@@ -67,24 +72,17 @@ About:  jsr GotoFirstMenu
         bcc @time
         lda #0
         jsr Put
-.if !COLS80
         Picture SplashIcon, T_PIC_SPLASH
-.endif
         lda #<aboutDlg
         sta r0L
         lda #>aboutDlg
         sta r0H
-.if COLS80
-        jmp Dialog              ; (no splash there: it is a VIC-II picture)
-.else
         jsr Dialog
         lda sysDBData
         cmp #ANS_SPLASH
         beq ShowSplash
         rts
-.endif
 
-.if !COLS80
 ; SplashBtn (DBUSRICON): the dialog ended with ANS_SPLASH.
 SplashBtn:
         lda #ANS_SPLASH
@@ -94,7 +92,9 @@ SplashBtn:
 ; ShowSplash: drive E's "GU Splash" (8000 bytes of bitmap, 1000 of colours,
 ; src/tools/splash.toml) straight onto the screen until a key or a
 ; click, then the desktop drawn again. A file that cannot be read: the
-; desktop again at once.
+; desktop again at once. In 80 columns "GU Splash 80", another picture and
+; format (mksplash128.py, info): 200 lines of 80 bytes, then the coloured
+; areas; without colours a line stands for the black band, as at the start.
 ShowSplash:
         lda #<SplashPath
         sta r0L
@@ -107,6 +107,19 @@ ShowSplash:
         sta handle              ; (A: the handle; txa would lose it)
         txa
         bne @back
+.if COLS80
+        lda dispBufferOn
+        pha
+        lda #ST_WR_FORE
+        sta dispBufferOn
+        jsr Lines
+        bne :+
+        jsr Areas
+:       pla
+        sta dispBufferOn
+        txa
+        bne @close
+.else
         lda #<SCREEN_BASE
         ldx #>SCREEN_BASE
         ldy #<8000
@@ -116,6 +129,7 @@ ShowSplash:
         ldx #>COLOR_MATRIX
         ldy #<1000
         jsr ReadTo
+.endif
 @close: lda #FE_CLOSE           ; (its own error: nothing more to do)
         ldy handle
         jsr FileEngine
@@ -131,6 +145,104 @@ ShowSplash:
         bmi @wait               ; (a release: on)
 @back:  jmp Back
 
+.if COLS80
+SP_LINE         = 80            ; bytes in a line of the picture
+SP_LINES        = 200
+SP_BAND         = 174           ; the line above the band (BAND_LINE)
+SP_AREA         = 5             ; an area's bytes: colour, lines from and to,
+SP_END          = $FF           ; cells from and to; the end's line "from"
+BMP_PLAIN       = $80           ; BitmapUp's packing: so many bytes as they are
+
+; Lines: the picture's lines from the file to the screen. X = 0 and Z set, or
+; an error. Destroys A, Y, r0-r2.
+Lines:  lda #0
+        sta spLine
+@line:  ldy #SP_LINE
+        jsr ReadSome
+        bne @end
+        lda spLine
+        cmp #SP_BAND
+        bne @put
+        lda vdcClrMode
+        bne @put
+        ldx #SP_LINE - 1
+        lda #$FF
+@set:   sta spBuf,x
+        dex
+        bpl @set
+@put:   lda #<spPacked
+        sta r0L
+        lda #>spPacked
+        sta r0H
+        lda #0
+        sta r1L
+        lda spLine
+        sta r1H
+        lda #SP_LINE
+        sta r2L
+        lda #1
+        sta r2H
+        jsr KBitmapUp
+        inc spLine
+        lda spLine
+        cmp #SP_LINES
+        bne @line
+        ldx #0
+@end:   rts
+
+; Areas: the colours, one area after the other. X as Lines.
+; Destroys A, Y, r0-r5, r11L.
+Areas:  ldy #SP_AREA
+        jsr ReadSome
+        bne @end
+        lda spBuf+1
+        cmp #SP_END
+        beq @done
+        sta r2L
+        lda spBuf+2
+        sta r2H
+        lda spBuf+3
+        jsr CellX
+        sta r3L
+        stx r3H
+        lda spBuf+4
+        jsr CellX
+        ora #7
+        sta r4L
+        stx r4H
+        lda spBuf
+        jsr ColorRectangle
+        jmp Areas
+@done:  ldx #0
+@end:   rts
+
+; CellX: A/X (low, high) = the left edge of cell A (0-79).
+CellX:  ldx #0
+        stx tmpX
+        asl a
+        asl a
+        rol tmpX
+        asl a
+        rol tmpX
+        ldx tmpX
+        rts
+
+; ReadSome: Y bytes of the file to spBuf. X = 0 and Z set, or an error.
+; Destroys A, Y, r1, r2.
+ReadSome:
+        lda #<spBuf
+        sta r1L
+        lda #>spBuf
+        sta r1H
+        sty r2L
+        lda #0
+        sta r2H
+        lda #FE_READ
+        ldy handle
+        jsr FileEngine
+        txa
+        rts
+.else
 ; ReadTo: FE_READ of the splash file into A/X, Y = the length's low byte
 ; (8000 or 1000: the high byte from the low one). Z set when it went well.
 ReadTo: sta r1L
@@ -211,27 +323,24 @@ aboutDlg:
         .byte DBTXTSTR, TXT_LN_X, ABOUT_Y + 9 * ABOUT_DY / 2
         .word SiteText
         .byte OK, DBI_X_0, DBI_Y_2
-.if !COLS80
         .byte DBUSRICON, DBI_X_2, DBI_Y_2
         .word splashRec
-.endif
         .byte 0
-.if !COLS80
 splashRec:
         .word SplashIcon
         .byte 0, 0, 6, 16
         .word SplashBtn
-.endif
 
 NameText:       .byte BOLDON, "GeoUltra", PLAINTEXT, 0
 DevText:        .byte "Beta 6", 0     ; (the release: "Beta 4", none at 1.0)
 ByText:         .byte "(C) ", YEARS, " Xander Mol", 0 ; (years.inc: Makefile)
 SiteText:       .byte "idreamtin8bits", 0
-.if !COLS80
+.if COLS80
+SplashPath:     .byte "/e/GU Splash 80", 0
+.else
 SplashPath:     .byte "/e/GU Splash", 0
-
-SplashIcon:     .res PIC_ROOM   ; (ShowAbout: from the language's table)
 .endif
+SplashIcon:     .res PIC_ROOM   ; (ShowAbout: from the language's table)
 
         .include "digits.inc"
 
@@ -246,6 +355,10 @@ digits: .res 6
 about:  .res LINE_B             ; About's version line
 tmpX2:  .res 1
 tmpY2:  .res 1
-.if !COLS80
 handle: .res 1                  ; ShowSplash: the file
+.if COLS80
+spLine: .res 1                  ; the picture's line
+spPacked:
+        .byte BMP_PLAIN + SP_LINE       ; (BitmapUp's data: one run)
+spBuf:  .res SP_LINE
 .endif

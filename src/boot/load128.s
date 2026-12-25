@@ -49,6 +49,11 @@ IMG_PAGES       = IMG_BANKS * $20
 IMG_REU         = $020000
 TRIES           = 5
 REU_FAULT       = %00100000     ; reuStatus: a verify found a difference
+CHECK_ROUNDS    = 512           ; ReuCheck: about 1 second (a multiple of 256)
+CHECK_MODULE    = IMG_REU + 39 * $0200  ; the overlay module that failed,
+CHECK_OTHER     = IMG_REU + 28 * $0200  ; what is there before it,
+CHECK_LEN       = $01F0         ; their length (overlay.s OVL_SIZE)
+CHECK_RAM       = $5D80         ; and where (free; the slot is $9D80)
 
 romBank         = $20           ; zero page beside screens128.inc's
 reuTo           = $21           ; word: the REU address's upper two bytes
@@ -279,6 +284,69 @@ ReuSize:
         sta reuCmd
         rts
 
+; ReuCheck: C clear when copies from the REU leave bytes out. Seen on a C128
+; (PAL) with an Ultimate II+ and firmware 3.14d, 2026-12-25: 1 copy of module
+; 39 in about 240 left the byte at $0177 as it was, and GeoUltra128 hung later;
+; never with "PHI2 edge recovery" on. So: another module, that one over it, and
+; the REU compares. Destroys A, X, Y.
+ReuCheck:
+        .assert <CHECK_ROUNDS = 0 && <CHECK_MODULE = 0 && <CHECK_OTHER = 0, error, "ReuCheck: low bytes"
+        .assert ^CHECK_MODULE = ^CHECK_OTHER, error, "ReuCheck: one bank"
+        lda #0
+        sta left
+        lda #>CHECK_ROUNDS
+        sta left+1
+@round: lda #>CHECK_OTHER
+        ldy #REU_FETCH
+        jsr @dma
+        lda #>CHECK_MODULE
+        ldy #REU_FETCH
+        jsr @dma
+        bit reuStatus           ; (reading it clears its bits)
+        lda #>CHECK_MODULE
+        ldy #REU_VERIFY
+        jsr @dma
+        lda reuStatus
+        and #REU_FAULT
+        clc
+        bne @end
+        dec left
+        bne @round
+        dec left+1
+        bne @round
+        sec
+@end:   rts
+@dma:   sta reuAddr+1           ; command Y for the module at page A
+        lda #0
+        sta reuAddr
+        sta reuCtrl
+        lda #^CHECK_MODULE
+        sta reuAddr+2
+        lda #<CHECK_RAM
+        sta reuC64
+        lda #>CHECK_RAM
+        sta reuC64+1
+        lda #<CHECK_LEN
+        sta reuLen
+        lda #>CHECK_LEN
+        sta reuLen+1
+        sty reuCmd
+        rts
+
+; AnyKey: until no key is down, then until one is. Destroys A.
+AnyKey: lda #$FF
+        sta $DC02               ; CIA 1: every column low, the rows read
+        lda #0
+        sta $DC03
+        sta $DC00
+@up:    lda $DC01
+        cmp #$FF
+        bne @up
+@down:  lda $DC01
+        cmp #$FF
+        beq @down
+        rts
+
 ; CopyRom: the image from the ROM banks, from 1 on, to the REU, each part
 ; compared after it was copied (and copied again when it differs: the II+'s
 ; DMA was seen to damage bytes on some machines). C set when it is all right.
@@ -413,7 +481,17 @@ Program:
         Say ROW_WORK, COL_TEXT, "The REU does not keep the system."
         jmp @halt
 @copied:
-        lda #MSG_STARTING
+        jsr ReuCheck
+        bcs @good
+        lda #MSG_SKIPS          ; (it may work all the same: a key goes on)
+        jsr Status
+        Say ROW_WORK, COL_TEXT, "Copies from the REU skip bytes:  "
+        Say ROW_WORK + 1, COL_TEXT, "GeoUltra may hang. Turn on"
+        Say ROW_WORK + 2, COL_TEXT, "PHI2 edge recovery in the"
+        Say ROW_WORK + 3, COL_TEXT, "Ultimate's menu."
+        Say ROW_WORK + 5, COL_TEXT, "Start with any key."
+        jsr AnyKey
+@good:  lda #MSG_STARTING
         jsr Status
         Say ROW_WORK, COL_TEXT, "Starting GeoUltra ...            "
 .endif

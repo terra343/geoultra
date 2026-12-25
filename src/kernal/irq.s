@@ -58,7 +58,7 @@ IrqEntry:
 ; whatever was visible, block 1 and I/O for the handler, and back.
 ; `make NMISTOP=1` (a build for tests, a tree of its own): RESTORE comes here
 ; too, with the decimal flag as its mark, and IrqMain stands still at 1 MHz
-; (after a BRK too), where the memory can be read through the Ultimate: where
+; (after a BRK, or before a REU copy with a wrong length: ReuChk), where the memory can be read through the Ultimate: where
 ; was a program that hangs? (tools/dev/hangread.py) A program that is
 ; interrupted while it calculates in decimal stops as well.
 .ifdef NMISTOP
@@ -100,11 +100,48 @@ NmiEntry:
 ; BRK, as the C64's. BRKVector's handler gets block 1 with the I/O area, a
 ; GEOS program's usual view, whatever was set at the BRK (dropped here), and
 ; not the frame GEOS 128 leaves on the stack (docs/design/C128.md).
-.ifdef NMISTOP                  ; (as long as the other one)
-IrqBrk: lda #0
+.ifdef NMISTOP                  ; (the stack and the zero page to where the
+        .export ReuChk          ; Ultimate sees them, HANG_COPY; its room and
+IrqBrk: lda #0                  ; ReuChk's: hibernate.s HibTick is short then)
         sta vicSpeed
-        jsr @stop               ; (hangread.py finds this address)
+        jmp IrqDump
+        .segment "KCODE"
+IrqDump:
+        lda #RAM_ALL
+        sta CPU_PORT
+        jmp HangCopy
+IrqStop:                        ; (hangread.py finds the copy, not this)
+        lda #RAM_IO
+        sta CPU_PORT
 @stop:  jmp @stop
+
+; ReuChk (ReuGo): a copy that would run past $FFFF stops the machine before it
+; starts (the rubbish at $0000-$063F, 2026-12-25). C = 2 MHz. Destroys A.
+ReuChk: clc
+        lda reuC64
+        adc reuLen
+        lda reuC64+1
+        adc reuLen+1
+        bcc :+
+        brk
+:       lda vicSpeed
+        lsr a
+        rts
+
+        .segment "IOCODE"
+HANG_COPY       = $7000         ; zero page, stack, stack pointer
+HangCopy:
+        tsx
+        stx HANG_COPY + $0200
+        ldx #0
+@copy:  lda $00,x
+        sta HANG_COPY,x
+        lda $0100,x
+        sta HANG_COPY + $0100,x
+        inx
+        bne @copy
+        jmp IrqStop
+        .segment "CODE"
 .else
 IrqBrk: pla
         pla
@@ -193,8 +230,12 @@ IrqFast:
 ; Destroys nothing, the flags neither.
 ReuGo:  php
         pha
+.ifdef NMISTOP
+        jsr ReuChk
+.else
         lda vicSpeed
         lsr a                   ; C = 2 MHz
+.endif
         lda #0
         sta vicSpeed
         pla

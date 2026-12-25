@@ -194,6 +194,7 @@ ramBank:                        ; (hibBank: the operand, set by modules
 ; from MainLoop (WbCheck, module 1). Destroys A.
 IDLE_HI         = 6             ; 6 * 256 frames: about 30 s (PAL)
 HibTick:
+.ifndef NMISTOP                 ; (that build has no automatic saves: irq.s)
         lda pressFlag           ; keys and buttons (pointer moves alone
         and #KEYPRESS_BIT | MOUSE_BIT   ; change nothing; the 1351 jitters)
         beq @quiet
@@ -216,7 +217,9 @@ HibTick:
         lda #$40                ; due (no longer counting)
         sta hibState
         sta wbPending
-@wb:    jmp WbTick
+@wb:
+.endif
+        jmp WbTick
 
 .if MACHINE = 64
         .segment "KEXT"         ; (these bytes run on after the RAM copy:

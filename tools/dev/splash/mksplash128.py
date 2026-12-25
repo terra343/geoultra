@@ -53,6 +53,7 @@ MESSAGES = [
     ("MSG_NO_REU", "No REU found: enable the REU (16 MB) in the Ultimate's menu."),
     ("MSG_SMALL_REU", "The REU is too small: set it to 16 MB in the Ultimate's menu."),
     ("MSG_BAD_REU", "The REU does not keep the system."),
+    ("MSG_SKIPS", "REU copies skip bytes: turn on PHI2 edge recovery. Start with any key."),
 ]
 BAND_ROW = 22                           # cell rows 22-24
 STATUS_BASE = BAND_ROW * 8 + 20
@@ -64,6 +65,7 @@ class Screen:
         self.pix = [[0] * 640 for _ in range(200)]
         self.ink = [[ink] * 80 for _ in range(25)]
         self.paper = [[paper] * 80 for _ in range(25)]
+        self.areas = [(0, 0, 80, 25)]   # what was coloured, in this order
 
     def put(self, x, y, v=1):
         if 0 <= x < 640 and 0 <= y < 200:
@@ -87,6 +89,7 @@ class Screen:
                     self.rect(x + c * sx, y + r * sy, sx, sy, ch == "#")
 
     def colour(self, cx, cy, cw, ch, ink=None, paper=None):
+        self.areas.append((cx, cy, cw, ch))
         for yy in range(cy, cy + ch):
             for xx in range(cx, cx + cw):
                 if ink is not None:
@@ -179,7 +182,7 @@ def logo_colours(mono=None):
     return [mono if mono is not None else LOGO[c] for c, _, _ in S.logo()[0]]
 
 
-def band(s, colour, row=BAND_ROW):
+def band(s, colour, row=BAND_ROW, status=MESSAGES[0][1]):
     """The black band with the idi8b logo, the version and the status."""
     if colour:
         s.colour(0, row, 80, 3, LGREY, BLACK)
@@ -189,11 +192,11 @@ def band(s, colour, row=BAND_ROW):
         end = s.logo(2, row * 8 + 2, logo_colours(s.ink[0][0]))
     x = (end + 2) * 8
     s.text(S.VERSION, x, row * 8 + 9)
-    s.text(MESSAGES[0][1], x, STATUS_BASE)
+    s.text(status, x, STATUS_BASE)
     return x // 8
 
 
-def design(colour):
+def design(colour, status=MESSAGES[0][1]):
     """Side by side: picture left, the name and what it is right."""
     s = Screen(DGREY if colour else BLACK, LGREY)
     s.u(32, 24)
@@ -212,7 +215,7 @@ def design(colour):
         for cx, c in ((4, RED), (15, BLUE), (26, PURPLE)):
             s.colour(cx, 13, 8, 3, c)
         s.colour(66, 5, 14, 3, BLUE)
-    s.status_col = band(s, colour)
+    s.status_col = band(s, colour, status=status)
     return s
 
 
@@ -257,7 +260,31 @@ def messages(col):
     return b"".join(d[y * 80 + col:y * 80 + col + cells] for d in screens for y in range(top, end)), cells, top, end - top
 
 
+def info(out, png, status):
+    """The picture for the desktop's GeoUltra info (src/desktop/about.s): 200
+    lines of 80 bytes, then the coloured areas for ColorRectangle: the VDC's
+    colour byte, first and last line, left and right edge in cells; $FF $FF
+    ends. An area's colour is that of its first cell when it was painted."""
+    s = design(True, status)
+    seen = {}
+    areas = []
+    for i, (x, y, w, h) in enumerate(s.areas):
+        for cy in range(y, y + h):
+            for cx in range(x, x + w):
+                seen[cx, cy] = i
+    for i, (x, y, w, h) in enumerate(s.areas):
+        colours = {s.ink[cy][cx] << 4 | s.paper[cy][cx] for (cx, cy), n in seen.items() if n == i}
+        if len(colours) > 1:
+            sys.exit("mksplash128.py: an area with more than one colour")
+        if colours:
+            areas.append(bytes((colours.pop(), y * 8, (y + h) * 8 - 1, x, x + w - 1)))
+    open(out, "wb").write(bitmap(s) + b"".join(areas) + b"\xff" * 5)
+    s.image().save(png)
+
+
 def main():
+    if len(sys.argv) == 5 and sys.argv[1] == "--info":
+        return info(*sys.argv[2:])
     if len(sys.argv) < 4:
         sys.exit(__doc__)
     colour, mono = design(True), design(False)

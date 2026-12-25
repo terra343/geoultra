@@ -193,3 +193,13 @@ exit with "Destroys" in GEOS_API_REFERENCE.md. Check: a conformance case with
   $0400 (COMMON_TOP) goes by the CPU, or through a buffer above it.
 - Check: "MoveData to/from the zero page" in tests/conformance128/extra.py.
 - Source: geoWrite 128 in x128, 2026-12-25.
+
+## A real C128's REU copy can leave a byte out
+- Symptom: GeoUltra128 hangs now and then on the real machine (80 to 40
+  columns), never in x128.
+- Cause: a fetch leaves one byte as it was (module 39, offset $0177, about 1 in
+  240) while the Ultimate's "PHI2 edge recovery" is off.
+- Rule: a copy test writes over *different* contents, else it sees nothing; the
+  Ultimate's REST reads RAM block 1 only, and only at 1 MHz.
+- Check: load128.s ReuCheck; tests/smoke/load128.py (a skipped byte).
+- Source: the user's C128 (Ultimate II+, 3.14d), 2026-12-25, #124.
