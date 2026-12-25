@@ -28,7 +28,7 @@
         .include "texts.inc"
         .include "kcalls.inc"
 
-        .import TextNum, FileDate       ; (textnum.s)
+        .import TextNum                 ; (textnum.s)
         .import SysRAMOp, OvlCall, IsMseInRegion, InvertRectangle
         .import PutString, PutDecimal, SetPattern, Rectangle, FrameRectangle
 .if MACHINE = 128
@@ -1706,6 +1706,14 @@ Pos:    lda r0L
         pla
         sta r0L
         rts
+
+.if ::MACHINE = 64
+        .import FileDate
+.else
+FileDate:                               ; (textnum.s; a stub may lie in the
+        jsr OvlCall                     ; module that calls it)
+        .byte 175, 0
+.endif
 
 ; Date: the date, in the format the user chose (FileDate) in
 ; infoBuf, drawn with its right end 2 pixels inside the row. Only for a

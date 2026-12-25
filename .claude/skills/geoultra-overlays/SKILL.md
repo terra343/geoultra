@@ -138,6 +138,14 @@ $9D80, from REU $020000, `jsr OvlCall / .byte module, entry`. Application overla
   (tests/lang/settings.py `areas`).
 - Source: sweep 28, 2026-12-23.
 
+## A stub that only one module calls needs no resident memory
+- When the resident segments are full: a kernal stub (`jsr OvlCall`, two
+  bytes) may lie in the module that calls it: OvlCall reads the two bytes
+  before it fetches, and fetches the module back afterwards.
+- Check: all users of the name in build/xref.txt are in that one segment, and
+  no test calls it by its label.
+- Source: the C128's KCODE, 2026-12-25 (LendFree, TallPlan ...).
+
 ## An import that names another overlay's variable
 - Symptom: Settings' language did not set the other rows; bytes of the
   overlay in memory changed.

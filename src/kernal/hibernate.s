@@ -39,7 +39,7 @@ hibBank         = ramBank + 1   ; RamSetup's bank: 19 + the current task
         .import KGlass
         .import OvlCall, uciPresent, WriteBackNow, TodMode, WbCheck, turboNow
         .import Begin, Put, Simple, cmdLen, dmaCmd, DmaGo
-        .import imgFlags, spoolBase, spoolExtra, SysRAMOp, legacyFirst, LendTop
+        .import imgFlags, spoolBase, spoolExtra, SysRAMOp, legacyFirst
 
 WR_VER_ERR      = $25           ; (as the disk driver: write failed)
 
@@ -425,6 +425,14 @@ Resumed:
 
 coldKeys:       .res COLD_N     ; (Resumed: COLD_KEYS read; no nested call
                                 ; before they are used)
+
+.if ::MACHINE = 64
+        .import LendTop
+.else
+LendTop:                                ; (lend.s; a stub may lie in the module
+        jsr OvlCall                     ; that calls it)
+        .byte 151, 6
+.endif
 
 ; Parts: the tasks in use (module 98): the snapshot into the current
 ; task's bank, the file's parts and header bytes for every slot up to

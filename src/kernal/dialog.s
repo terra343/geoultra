@@ -853,6 +853,7 @@ sStamp:         .byte 0         ; the stamp of the strip this dialog saved
 ; The taller box (modules 158, 159), from module 11: Plan and Save at
 ; the dialog's drawing (dbGrow, the strip saved), Strip after its
 ; recovery.
+.if ::MACHINE = 64                      ; (C128: in module 11, below)
 TallPlan:
         jsr OvlCall
         .byte 158, 0
@@ -862,6 +863,7 @@ TallSave:
 TallStrip:
         jsr OvlCall
         .byte 159, 3
+.endif
 
 ; DBSYSOPV: a press outside the icons ends the dialog with DBSYSOPV.
 DbSysOpv:
@@ -1035,6 +1037,17 @@ GrowRect:
         adc dbGrow
         sta r2H
         rts
+.if ::MACHINE = 128
+TallPlan:
+        jsr OvlCall
+        .byte 158, 0
+TallSave:
+        jsr OvlCall
+        .byte 159, 0
+TallStrip:
+        jsr OvlCall
+        .byte 159, 3
+.endif
 
 Recover:
         lda RecoverVector

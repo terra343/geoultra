@@ -19,7 +19,10 @@
         .include "hw.inc"
         .include "reumap.inc"
 
-        .export Lend, LendFree, LendTop, LEND_TABLE, LEND_LEN
+        .export Lend, LEND_TABLE, LEND_LEN
+.if MACHINE = 64
+        .export LendFree, LendTop
+.endif
         .import OvlCall, SysRAMOp, taskCur, taskSlots, legacyFirst
         .import ownBanks, maxBanks, lentBase, spoolExtra, spoolBase, spoolMin
 
@@ -38,12 +41,14 @@ LEND_LEN        = TASKS_MAX * 2 ; (init.s clears it at the cold start)
 ; nested overlay call would lose (SysRAMOp is resident).
 Lend:   jsr OvlCall
         .byte 151, 0
+.if MACHINE = 64                        ; (C128: in the module that calls it, no room in KCODE)
 LendFree:
         jsr OvlCall
         .byte 151, 3
 LendTop:
         jsr OvlCall
         .byte 151, 6
+.endif
 
         .segment "OVL151"
         .scope Mod151

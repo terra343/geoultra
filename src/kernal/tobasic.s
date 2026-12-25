@@ -265,12 +265,14 @@ ToBASIC:                                ; (the module goes on by itself)
 BasicLoad:
         jsr OvlCall
         .byte 128, 0
+.if MACHINE = 64
 GuardBoot:
         jsr OvlCall
         .byte 129, 0
 StageFile:
         jsr OvlCall
         .byte 130, 0
+.endif
 
 ; State in basicBuf (the information block: outside the modules, whose
 ; own bytes do not survive their calls to each other and FindFile's).
@@ -298,6 +300,12 @@ NAME_MAX        = 16
         bne @desk
         jsr OvlCall             ; (does not return)
         .byte 178, 0
+GuardBoot:                              ; (their stubs in this module: no
+        jsr OvlCall                     ; room in KCODE)
+        .byte 129, 0
+StageFile:
+        jsr OvlCall
+        .byte 130, 0
 .endif
 
 ; OvBasicLoad (ToBASIC's start): r0 = command, r5 = entry or 0, r7.

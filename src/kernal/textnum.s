@@ -11,7 +11,7 @@
 
         .import GetText, OvlCall, PutString, textLine
         .import gfEnt, infoBuf
-        .export TextNum, HexText, FileDate
+        .export TextNum, HexText
 
 GU_DATES        = $C0EE         ; guDates (info.s): 0 12 Nov 1986, 1
                                 ; 12.11.1986, 2 1986-11-12, 3 11/12/1986
@@ -29,9 +29,12 @@ TextNum:
 HexText:
         jsr OvlCall
         .byte 174, 3
-FileDate:                       ; (its description at Date below)
-        jsr OvlCall
+.if MACHINE = 64
+        .export FileDate
+FileDate:                       ; (its description at Date below; C128: in
+        jsr OvlCall             ; filebox.s, module 160, no room here)
         .byte 175, 0
+.endif
 
         .segment "OVL174"
         .scope Mod174

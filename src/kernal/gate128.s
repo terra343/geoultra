@@ -25,7 +25,7 @@
 .if MACHINE = 128
 
         .export VecGate, IoGate, IoGateInline, OvlGate, FarToB0, FarToB1, CallOut, CallOutAX
-        .export InlineLeave, InlineLeaveRts, B0ReadBuff, B0WriteBuff, B0Get1st, B0GetNxt
+        .export InlineLeave, InlineLeaveRts, inlPort, inlSP, B0ReadBuff, B0WriteBuff, B0Get1st, B0GetNxt
         .import JumpTable, JumpShadow, OvlCall
 
 RAM_B1          = %01000000     ; mmuRam: no common RAM, VIC-II in block 1
@@ -42,6 +42,7 @@ gRam:   .byte 0                 ; mmuRam there
 outA:   .byte 0
 outY:   .byte 0
 outP:   .byte 0
+outTo:  .word 0
 inlPort:.byte 0                 ; the caller's configuration (0: none)
 inlSP:  .byte 0                 ; the stack when its inline routine ends
 inlX:   .byte 0
@@ -250,12 +251,21 @@ Leaving:
 @other: ldx inlX
         rts
 
-; CallOut: `jsr CallOut`, `.addr vector`: the routine whose address is in
-; the vector, in the place of this jsr's routine, with I/O visible when it
-; is the program's. MainLoop level only.
+; CallOut: `jsr CallOut`, `.addr vector` (CALLOUT): the routine whose address
+; is in `vector` is called as `jsr` would (a tail call), a program's with I/O
+; visible, one of the kernal ($C000 and up) as it is; it returns to CALLOUT's
+; caller. All registers and flags go through, both ways. The frame's interrupt
+; comes through here too: the work bytes are used with interrupts off, and the
+; routine is reached by an rti from the stack (until 2026-12-25 an interrupt
+; in between could change the address: the wrong routine ran). An inline
+; routine's pair (inlPort, inlSP): irq.s IrqMain keeps it.
 CallOut:
+        php
+        sei
         sta outA
         sty outY
+        pla
+        sta outP
         pla
         sta @from+1
         pla
@@ -272,20 +282,31 @@ CallOut:
         lda @low+1
         sta @high+1
 @low:   lda $FFFF
-        sta outTo+1
+        sta outTo
 @high:  lda $FFFF,y
-        sta outTo+2
-        ldy outY
+Out:    sta outTo+1
         cmp #KERNAL_PAGE
-        lda outA
-        bcs outTo               ; the kernal's own: as it is
-Out:    lda CPU_PORT
+        bcs @jump
+        lda CPU_PORT
         pha
         lda #RAM_IO
         sta CPU_PORT
+        lda #>(OutBack - 1)
+        pha
+        lda #<(OutBack - 1)
+        pha
+@jump:  lda outTo+1
+        pha
+        lda outTo
+        pha
+        lda outP
+        pha
+        ldy outY
         lda outA
-        jsr outTo
+        rti
+OutBack:
         php
+        sei
         sta outA
         pla
         sta outP
@@ -296,16 +317,18 @@ Out:    lda CPU_PORT
         lda outA
         plp
         rts
-outTo:  jmp $FFFF
 
 ; CallOutAX (CallRoutine): the routine at A/X.
 CallOutAX:
-        sta outTo+1
+        php
+        sei
+        sta outTo
         sta outA
-        stx outTo+2
-        cpx #KERNAL_PAGE
-        bcc Out
-        bcs outTo
+        sty outY
+        pla
+        sta outP
+        txa
+        jmp Out
 
         .segment "CODE"
 

@@ -83,6 +83,32 @@ def main():
         bad += not ok
         print("%s %s columns: GetString at a doubled x: stringX %s, MainLoop %s"
               % ("pass" if ok else "FAIL", mode, bytes(got).hex(), "runs" if runs else "is gone"), flush=True)
+        # The program's interrupt routine (intTopVector) uses an inline routine
+        # too: each time inside the main program's, which must come back as before
+        s.restore()
+        old = bytes(s.read("front", 0x849D, 0x849E))
+        times, wrong, irqs, there = RESULT + 1, RESULT + 2, RESULT + 3, STUB + 0x100
+        fill = bytes([0x20, 0xB4, 0xC1, 4, 0, BUFFER + 32 & 255, BUFFER >> 8, 0xAA])        # i_FillRam
+        keep = b"".join(bytes([0xA5, 2 + n, 0x48]) for n in range(5))                      # r0-r2L
+        back = b"".join(bytes([0x68, 0x85, 2 + n]) for n in reversed(range(5)))
+        s.write("front", there, keep + fill + back + bytes([0xEE, irqs & 255, irqs >> 8, 0x4C]) + old)
+        big = bytes([20, 180, 16, 0, 40, 1])
+        s.write("front", STUB, bytes([0xA9, there & 255, 0x8D, 0x9D, 0x84, 0xA9, there >> 8, 0x8D, 0x9E, 0x84,
+                                      0xA9, RAM_IO, 0x8D, 0x00, 0xFF, 0x20, 0x9F, 0xC1]) + big
+                + bytes([0xAD, 0x00, 0xFF, 0xC9, RAM_IO, 0xF0, 3, 0xEE, wrong & 255, wrong >> 8,
+                         0xCE, times & 255, times >> 8, 0xD0, 0xE3, 0xEE, RESULT & 255, RESULT >> 8, 0x4C, 0xC3, 0xC1]))
+        s.write("front", RESULT, [0, 100, 0, 0])
+        s.vice.regs_set({"PC": STUB, "FL": 0x20})
+        end = time.time() + 40
+        while s.read("front", RESULT, RESULT)[0] == 0 and time.time() < end:
+            s.vice.resume()
+            time.sleep(0.2)
+        done, left, off, seen = s.read("front", RESULT, irqs)
+        ok = done == 1 and off == 0 and seen > 0
+        bad += not ok
+        print("%s %s columns: 100 times i_Rectangle, i_FillRam in the interrupt (%d seen): %s"
+              % ("pass" if ok else "FAIL", mode, seen,
+                 "%d back with another configuration" % off if done else "%d left, it hangs" % left), flush=True)
     finally:
         s.close()
     sys.exit(bad > 0)

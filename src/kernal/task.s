@@ -20,7 +20,7 @@
         .include "hw.inc"
 
         .import OvlCall, HibTick, RtcCheck, SysRAMOp, EnterDeskTop, DoDlgBox
-        .import LendFree, legacyBase, legacyFirst, taskSlots, SysFindFile, indexTS, vlirDrive, bamDrive
+        .import legacyBase, legacyFirst, taskSlots, SysFindFile, indexTS, vlirDrive, bamDrive
         .import progColours, guSafe
         .include "kcalls.inc"
         .include "engine.inc"
@@ -1088,6 +1088,14 @@ Close:  sta target
         jsr Free
         pla
         jmp FetchTo
+
+.if ::MACHINE = 64
+        .import LendFree
+.else
+LendFree:                               ; (lend.s; a stub may lie in the module
+        jsr OvlCall                     ; that calls it)
+        .byte 151, 3
+.endif
 
 ; Free: slot A's used byte 0 in the table; what its program borrowed
 ; back to the pool (lend.s, a nested overlay call: module variables set

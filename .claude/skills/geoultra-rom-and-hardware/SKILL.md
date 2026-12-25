@@ -135,8 +135,12 @@ description: GeoUltra's known cartridge, ROM and Ultimate-hardware pitfalls - Me
   rts of their own.
 - Rule: an inline routine leaves through InlineReturn, DoInlineReturn or
   InlineR0; any other own way back to the program calls InlineLeaveRts.
-- Check: tests/kernal/inline128.py has a case for every i_ routine.
-- Source: the user's C128, 2026-12-25.
+- Also: what the gate notes for one routine (`inlPort`, `inlSP`, `CallOut`'s
+  address) is one set. An interrupt that comes the same way must save it
+  (IrqMain) or find interrupts off (CallOut).
+- Check: tests/kernal/inline128.py has a case for every i_ routine, and one
+  with an inline call in the interrupt inside each of the main program's.
+- Source: the user's C128, 2026-12-25; sweeps 30 and 31.
 
 ## The pointer in 80 columns is not sprite 0
 - Cause: the soft pointer has a picture of its own (SetMsePic, 16 x 8);

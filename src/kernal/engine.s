@@ -218,7 +218,11 @@ OvFileEngine:
 ; curDirHead (FE_TOUCH_DRIVE: FE_READDIR on a plain drive, enginedir.s;
 ; issue #28: at 1 MHz an OpenDisk per entry of the desktop's lists).
 ; Resident, in the low kernal area.
+.if ::MACHINE = 64
         .segment "KCODE"
+.else
+        .segment "CODEFE"               ; (KCODE is full)
+.endif
 Reopen: lda feTouched
         cmp #FE_TOUCH_DRIVE
         beq :+

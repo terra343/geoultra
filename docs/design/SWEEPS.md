@@ -196,9 +196,11 @@ statements corrected).
 - **Open, rare:** the inline routines' gate keeps one return configuration
   (`inlPort`, `inlSP`, gate128.s): an `i_` routine called from an interrupt
   vector or a fault handler while another one runs gives the program back with
-  the I/O area hidden. A fix that saves both exists; it is 27 bytes too large
-  for KCODE, so it waits for room. ToVdc's scratch bytes in draw80.s are also
+  the I/O area hidden. Fixed the same night, with the thirtieth sweep's
+  `CallOut` item: `IrqMain` keeps the pair, `CallOut` works with interrupts
+  off, and the room came from seven stubs that only one module calls and that
+  now lie in that module (C128 only). ToVdc's scratch bytes in draw80.s are also
   used without `sei` by the normalising of coordinates (theoretical).
-- **Full:** the C128's block 0 `$E000-$FEFF`, VDCLODATA (1 byte), CODE, KCODE
-  (6).
+- **Full:** the C128's block 0 `$E000-$FEFF`, VDCLODATA (1 byte), CODE (7),
+  KCODE (22).
 - **Not looked at:** the loader and the build tools changed during the sweep.

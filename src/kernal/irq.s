@@ -104,6 +104,10 @@ IrqMain:
         and #$10
         bne IrqBrk
         jsr IrqSlow
+        lda inlPort             ; (an inline routine interrupted, gate128.s:
+        pha                     ; the program's interrupt routine may call
+        lda inlSP               ; another one)
+        pha
 .endif
         ldx #31
 @save:  lda r0,x
@@ -131,8 +135,13 @@ IrqMain:
 NmiEntry:
         rti
 .else
+        pla
+        sta inlSP
+        pla
+        sta inlPort
         jmp IrqFast
 
+        .import inlPort, inlSP
         .export ReuGo, ReuGoFF00
         .segment "DATA"
 irqSpeed:       .byte 0         ; vicSpeed of what was interrupted
