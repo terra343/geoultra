@@ -3,18 +3,27 @@
 127.0.0.1, with VICE's x64sc and an emulated Ultimate behind them
 (vicestick.py). The U64 tests (tests/*/*u64.py) run against it unchanged.
 
-Usage: tests/uci/standin.py [--keep] NAME TEST.py [arguments]
+Usage: tests/uci/standin.py [--keep] [--real] [--40 | --80] NAME TEST.py [arguments]
 NAME: the stick, build/uci/NAME (--keep: as the last run left it). It runs
 in a network of its own (unshare -rn): ports 80 and 21 are free there and
 no real machine can be reached.
 
+--40, --80: x128 with GeoUltra128 (build/system128.reu) in 40 or 80 columns in
+place of the U64. The test is the same one, read with its paths and labels
+changed to the C128's (Translate): the home folder GEOULTRA128, kernal128.
+Only for tests that go by the file engine, not by the 40-column screen.
+
 What the tests use is there: machine:readmem, writemem, reboot, reset;
 runners:run_crt, run_prg; the Cartridge setting. Another request gets a 501
-and is named on the screen. VICE runs in warp mode.
+and is named on the screen. VICE runs in warp mode;
+--real: at a C64's own speed, for a test in which something comes late
+(homeu64.py: the stick).
 """
 import http.server
+import importlib.machinery
 import json
 import os
+import re
 import shutil
 import socket
 import subprocess
@@ -28,6 +37,7 @@ from vicestick import BIN, ROOT, options, stick
 
 import localcfg  # noqa: E402  (tools)
 import vicemon  # noqa: E402  (tools/dev/harness)
+from w1 import APP  # noqa: E402  (tests/desktop80)
 
 PORT = 6910
 
@@ -46,20 +56,23 @@ def real(root, path):
 
 class Machine:
     """x64sc; one request at a time, running again after each."""
+    warp = ["-warp"]
+
     def __init__(self, root):
         self.root, self.lock, self.proc, self.v = root, threading.RLock(), None, None
         self.cartridge = ""
-        self.log = open(os.path.join(ROOT, "build", "uci", "vice.log"), "w")
+        self.log = open(root + ".vice.log", "w")
 
     def start(self, crt=None, prg=None):
         with self.lock:
             self.stop()
-            cmd = [os.path.join(BIN, "x64sc"), "-default", "+sound", "-sounddev", "dummy", "-warp",
+            cmd = [os.path.join(BIN, "x64sc"), "-default", "+sound", "-sounddev", "dummy", *self.warp,
                    "-binarymonitor", "-binarymonitoraddress", "127.0.0.1:%d" % PORT,
                    "-reu", "-reusize", "16384", *options(self.root)]
             if crt:
                 cmd += ["-cartcrt", crt]
-            if prg:
+            if prg:                     # (in warp mode always: BASIC's LOAD)
+                cmd += ["-warp"] if not self.warp else []
                 cmd += ["-autostartprgmode", "1", "-autostart", prg]
             self.proc = subprocess.Popen(cmd, stdout=self.log, stderr=subprocess.STDOUT)
             self.v = vicemon.Vice(port=PORT)
@@ -71,6 +84,8 @@ class Machine:
             self.proc.wait()
             self.proc = None
 
+    # (Each start is a new VICE with an empty REU: a test that fills it with
+    # one program for the next one, homeu64.py's noise, sees no noise here.)
     def reboot(self):
         crt = real(self.root, "/Flash/carts/" + self.cartridge) if self.cartridge else None
         self.start(crt if crt and os.path.isfile(crt) else None)
@@ -98,6 +113,58 @@ class Machine:
             self.v.resume()
 
 
+class Machine128(Machine):
+    """x128; a cartridge sent or set starts GeoUltra128 (the build here)."""
+    columns = 40
+
+    def start(self, crt=None, prg=None):
+        with self.lock:
+            self.stop()
+            if prg:
+                raise SystemExit("standin.py: no run_prg on the C128")
+            if not crt:
+                return
+            build = os.path.join(ROOT, "build")
+            self.proc = subprocess.Popen(
+                [os.path.join(BIN, "x128"), "-default", "+sound", "-sounddev", "dummy", *self.warp,
+                 "-binarymonitor", "-binarymonitoraddress", "127.0.0.1:%d" % PORT, "-VDC64KB",
+                 "-%dcol" % self.columns, "-reu", "-reusize", "16384",
+                 "-reuimage", os.path.join(build, "system128.reu"),
+                 "-cartfrom", os.path.join(build, "load128.bin"), *options(self.root)],
+                stdout=self.log, stderr=subprocess.STDOUT)
+            self.v = vicemon.Vice(port=PORT)
+            self.v.resume()
+
+    @staticmethod
+    def parts(addr, n):
+        for a, s, bank in Machine.parts(addr, n):   # (block 1: the applications')
+            yield a, s, APP if bank == "ram" else bank
+
+
+class Translate(importlib.machinery.SourceFileLoader):
+    """A U64 test's source for the C128."""
+    def get_data(self, path):
+        data = super().get_data(path)
+        if not path.endswith(".py"):
+            raise OSError                           # (no .pyc of either kind)
+        data = re.sub(rb"(?i)(/(?:usb0|sd)/geoultra)(?!128)", rb"\g<1>128", data)
+        return data.replace(b'"kernal64"', b'"kernal128"')
+
+    def set_data(self, path, data, **kwargs):
+        pass
+
+
+def run128(test, args):
+    """TEST.py as the main program, with the tests' modules, for the C128."""
+    folder = os.path.dirname(os.path.abspath(test))
+    sys.path[:0] = [folder, os.path.join(ROOT, "tests", "engine")]
+    sys.path_hooks.insert(0, importlib.machinery.FileFinder.path_hook((Translate, [".py"])))
+    sys.path_importer_cache.clear()
+    sys.argv = [test, *args]
+    code = compile(Translate("__main__", test).get_data(os.path.abspath(test)), test, "exec")
+    exec(code, {"__name__": "__main__", "__file__": os.path.abspath(test)})
+
+
 class Rest(http.server.BaseHTTPRequestHandler):
     machine = None
 
@@ -123,7 +190,7 @@ class Rest(http.server.BaseHTTPRequestHandler):
             m.reboot()
         elif path in ("/v1/runners:run_crt", "/v1/runners:run_prg"):
             kind = path[-3:]
-            name = os.path.join(ROOT, "build", "uci", "sent." + kind)
+            name = m.root + ".sent." + kind
             with open(name, "wb") as f:
                 f.write(body)
             m.start(**{kind: name})
@@ -232,6 +299,14 @@ def ftp(root):
         threading.Thread(target=ftp_client, args=(conn, root), daemon=True).start()
 
 
+def version():
+    """GeoUltra's version, which it stamps into a SETTINGS.INI without it."""
+    with open(os.path.join(ROOT, "Makefile")) as f:
+        text = f.read()
+    return ".".join(re.search(r"^VERSION_%s\s*=\s*(\d+)" % part, text, re.M).group(1)
+                    for part in ("MAJOR", "MINOR", "PATCH"))
+
+
 def fill(home):
     """The home folder as the tests expect it on the user's U64: GEOS disks
     (the user's own, GEOS_DEV; copies) on A and B, and a DNP."""
@@ -245,13 +320,15 @@ def fill(home):
     # As GeoUltra writes it. The DNP (128 banks) is not mounted: with reu=6 the
     # drives have 117, and a test that mounts something would drop its line.
     with open(os.path.join(home, "MOUNTS.INI"), "w", newline="") as f:
-        f.write("[geoultra]\r\nformat=1\r\n[drives]\r\nA=/USB0/GEOULTRA/test/GEOS64.D81\r\n"
-                "B=/USB0/GEOULTRA/test/neos.d64\r\n")
+        f.write("[geoultra]\r\nformat=1\r\n[drives]\r\nA=/USB0/%s/test/GEOS64.D81\r\n"
+                "B=/USB0/%s/test/neos.d64\r\n" % ((os.path.basename(home),) * 2))
     with open(os.path.join(home, "SETTINGS.INI"), "w", newline="") as f:
-        f.write("[geoultra]\r\nformat=1\r\n[system]\r\n")
+        f.write("[geoultra]\r\nformat=1\r\n[system]\r\nversion=%s\r\n" % version())
 
 
 def main(args):
+    if args[0] == "--run128":
+        return run128(args[1], args[2:])
     if os.environ.get("STANDIN") != "1":        # a network of its own
         vicestick.look()
         os.environ["STANDIN"] = "1"
@@ -259,18 +336,24 @@ def main(args):
                               sys.executable, os.path.abspath(__file__), *args])
     keep = args[0] == "--keep"
     args = args[1:] if keep else args
+    if args[0] == "--real":
+        Machine.warp = []
+        args = args[1:]
+    columns = int(args.pop(0)[2:]) if args[0] in ("--40", "--80") else 0
+    home = "GEOULTRA128" if columns else "GEOULTRA"
     root = os.path.join(ROOT, "build", "uci", args[0])
     if not keep:
         stick(args[0])
-        for d in ("Flash/carts", "Usb0/GEOULTRA/test"):
+        for d in ("Flash/carts", "Usb0/%s/test" % home, "SD"):
             os.makedirs(os.path.join(root, d), exist_ok=True)
-        fill(os.path.join(root, "Usb0", "GEOULTRA"))
-    machine = Rest.machine = Machine(root)
+        fill(os.path.join(root, "Usb0", home))
+    Machine128.columns = columns
+    machine = Rest.machine = (Machine128 if columns else Machine)(root)
     threading.Thread(target=http.server.ThreadingHTTPServer(("127.0.0.1", 80), Rest).serve_forever,
                      daemon=True).start()
     threading.Thread(target=ftp, args=(root,), daemon=True).start()
     try:
-        return subprocess.run([sys.executable, *args[1:]], env={**os.environ, "GEOULTRA_U64": "127.0.0.1"}).returncode
+        return subprocess.run([sys.executable, *([os.path.abspath(__file__), "--run128"] if columns else []), *args[1:]], env={**os.environ, "GEOULTRA_U64": "127.0.0.1"}).returncode
     finally:
         machine.stop()
 

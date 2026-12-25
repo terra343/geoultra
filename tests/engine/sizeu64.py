@@ -83,7 +83,10 @@ def main():
 
     def info():
         x, _, r = u.fe(FE_MOUNTINFO, s0="/d", r1=BUF)
-        return x, r[3] & 0xFF, r[3] >> 8
+        # (F_RESIZED goes when the idle write-back has written the image in its
+        # new size: an emulated C128 in warp mode is there before this call)
+        written = r[3] & 0xFF == len(get(IMG) or b"") // 65536
+        return x, r[3] & 0xFF, r[3] >> 8 | (F_RESIZED if written else 0)
 
     ini = get(HOME + "/MOUNTS.INI")
     hib = get(HOME + "/HIBERNAT.BIN")

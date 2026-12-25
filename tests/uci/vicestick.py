@@ -23,9 +23,14 @@ BIN = localcfg.get("VICE_UCI_BIN", os.path.expanduser("~/.local/opt/vice-uci/bin
 def stick(name, usb=("Usb0",)):
     """A new, empty file system for one test; its folder."""
     root = os.path.join(ROOT, "build", "uci", name)
-    shutil.rmtree(root, ignore_errors=True)
+    if os.path.exists(root):
+        shutil.rmtree(root, ignore_errors=True)
+        try:
+            os.makedirs(os.path.join(root, "Flash"))
+        except OSError:             # (make regression's layer over build/ cannot
+            root += "-%d" % os.getpid()     # make a folder again that lies below it)
     for d in ("Flash", "Temp", *usb):
-        os.makedirs(os.path.join(root, d))
+        os.makedirs(os.path.join(root, d), exist_ok=True)
     return root
 
 

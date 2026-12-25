@@ -43,6 +43,10 @@ SUITES = ["conformance", "conformance81", "test-engine", "test-lang", "test-font
           "test-d71", "test-folders", "test-filedialog", "test-sysfont", "test-gush",
           "test-desktop", "test-print", "test-tobasic", "test-settings", "test-part81",
           "test-desktop81", "test-bypass", "test-keys", "test-c128", "test-desktop80"]
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import localcfg                                             # noqa: E402
+if os.path.exists(os.path.join(localcfg.get("VICE_UCI_BIN", os.path.expanduser("~/.local/opt/vice-uci/bin")), "x128")):
+    SUITES.append("test-uci")                   # (only where that VICE is installed)
 LOGS = os.path.join(ROOT, "build", "regression")
 TIMES = os.path.join(LOGS, "times.json")        # seconds per job, the last time: the longest start first
 HARNESS = "tools/dev/harness/harness.py"
@@ -75,7 +79,7 @@ def jobs_of(suite):
     """The suite's test programs; the whole suite as one job when its recipe
     does anything else."""
     # (-o: a rule that always runs, FORCE, would have everything built again)
-    text = make("-n", "-o", "build/kernal/.bypass", suite).stdout.replace("\\\n", " ")
+    text = make("-n", "-o", "build/kernal/.bypass", "-o", "build/gen/years.inc", suite).stdout.replace("\\\n", " ")
     lines = [shlex.split(x) for x in text.splitlines() if x.strip()]
     lines = [["env"] + x if "=" in x[0] else x for x in lines]      # (NAME=value before the program)
     if not lines or not all(os.path.basename(next(w for w in x if "=" not in w and w != "env")).startswith("python")

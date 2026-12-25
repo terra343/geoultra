@@ -57,7 +57,7 @@ DEPLOYDIR ?= /SD/geoultra/
 # kernal64.bin that make took as up to date; 2026-12-02).
 .DELETE_ON_ERROR:
 
-.PHONY: test-desktop80 test-images pot doctoc all docs samples release test-lang test-samples test-keys regression xref checkcfg vice vice-shot deploy conformance conformance81 conformance128 test-settings test-bypass test-c128 test-vdc vice128 port128 test-native test-tobasic test-d71 test-folders test-filedialog test-sysfont test-fonts test-print fonts test-desktop81 test-desktop test-desktop-u64 test-upgrade-u64 test-part81 test-companion companion-pictures test-engine test-engine-u64 test-gush test-gush-u64 smoke smoke-vice smoke-u64 smoke-u64-d64 smoke-u64-restore \
+.PHONY: test-uci test-desktop80 test-images pot doctoc all docs samples release test-lang test-samples test-keys regression xref checkcfg vice vice-shot deploy conformance conformance81 conformance128 test-settings test-bypass test-c128 test-vdc vice128 port128 test-native test-tobasic test-d71 test-folders test-filedialog test-sysfont test-fonts test-print fonts test-desktop81 test-desktop test-desktop-u64 test-upgrade-u64 test-part81 test-companion companion-pictures test-engine test-engine-u64 test-gush test-gush-u64 smoke smoke-vice smoke-u64 smoke-u64-d64 smoke-u64-restore \
         check-deploy clean
 GEOS_ORACLE ?= $(GEOS_DEV)/GEOS64-v2.0-unkeyed.d64
 
@@ -623,6 +623,45 @@ vice128: build/boot128.bin
 # (switch128.s).
 # The C128's desktop for 80 columns and its printing, in x128 (no GEOS disk
 # needed; build/samples/geoultra-samples*.d81 from "make samples" first).
+# The file engine's U64 tests on an emulated Ultimate (tests/uci/standin.py:
+# VICE with a UCI, VICE_UCI_BIN), for GeoUltra and for GeoUltra128 in 40 and
+# 80 columns; GeoUltra128's hibernation. Best with make regression
+# SUITES=test-uci: one after the other they take half an hour.
+test-uci: build/geoultra64.crt system128
+	$(PYTHON) tests/uci/standin.py engine-e3 tests/engine/e3u64.py build/geoultra64.crt
+	$(PYTHON) tests/uci/standin.py engine-e4 tests/engine/e4u64.py build/geoultra64.crt
+	$(PYTHON) tests/uci/standin.py engine-long tests/engine/longu64.py build/geoultra64.crt
+	$(PYTHON) tests/uci/standin.py engine-size tests/engine/sizeu64.py build/geoultra64.crt
+	$(PYTHON) tests/uci/standin.py engine-img tests/engine/imgu64.py build/geoultra64.crt
+	$(PYTHON) tests/uci/standin.py engine-mnt tests/engine/mntu64.py build/geoultra64.crt
+	$(PYTHON) tests/uci/standin.py engine-imgcopy tests/engine/imgcopyu64.py build/geoultra64.crt
+	$(PYTHON) tests/uci/standin.py engine-resizemove tests/engine/resizemoveu64.py build/geoultra64.crt
+	$(PYTHON) tests/uci/standin.py engine-hidden tests/engine/hiddenu64.py build/geoultra64.crt
+	$(PYTHON) tests/uci/standin.py engine-auto tests/engine/autou64.py build/geoultra64.crt
+	$(PYTHON) tests/uci/standin.py --40 engine-e3--40 tests/engine/e3u64.py build/geoultra64.crt
+	$(PYTHON) tests/uci/standin.py --40 engine-e4--40 tests/engine/e4u64.py build/geoultra64.crt
+	$(PYTHON) tests/uci/standin.py --40 engine-long--40 tests/engine/longu64.py build/geoultra64.crt
+	$(PYTHON) tests/uci/standin.py --40 engine-size--40 tests/engine/sizeu64.py build/geoultra64.crt
+	$(PYTHON) tests/uci/standin.py --40 engine-img--40 tests/engine/imgu64.py build/geoultra64.crt
+	$(PYTHON) tests/uci/standin.py --40 engine-mnt--40 tests/engine/mntu64.py build/geoultra64.crt
+	$(PYTHON) tests/uci/standin.py --40 engine-imgcopy--40 tests/engine/imgcopyu64.py build/geoultra64.crt
+	$(PYTHON) tests/uci/standin.py --40 engine-resizemove--40 tests/engine/resizemoveu64.py build/geoultra64.crt
+	$(PYTHON) tests/uci/standin.py --40 engine-hidden--40 tests/engine/hiddenu64.py build/geoultra64.crt
+	$(PYTHON) tests/uci/standin.py --40 engine-auto--40 tests/engine/autou64.py build/geoultra64.crt
+	$(PYTHON) tests/uci/standin.py --80 engine-e3--80 tests/engine/e3u64.py build/geoultra64.crt
+	$(PYTHON) tests/uci/standin.py --80 engine-e4--80 tests/engine/e4u64.py build/geoultra64.crt
+	$(PYTHON) tests/uci/standin.py --80 engine-long--80 tests/engine/longu64.py build/geoultra64.crt
+	$(PYTHON) tests/uci/standin.py --80 engine-size--80 tests/engine/sizeu64.py build/geoultra64.crt
+	$(PYTHON) tests/uci/standin.py --80 engine-img--80 tests/engine/imgu64.py build/geoultra64.crt
+	$(PYTHON) tests/uci/standin.py --80 engine-mnt--80 tests/engine/mntu64.py build/geoultra64.crt
+	$(PYTHON) tests/uci/standin.py --80 engine-imgcopy--80 tests/engine/imgcopyu64.py build/geoultra64.crt
+	$(PYTHON) tests/uci/standin.py --80 engine-resizemove--80 tests/engine/resizemoveu64.py build/geoultra64.crt
+	$(PYTHON) tests/uci/standin.py --80 engine-hidden--80 tests/engine/hiddenu64.py build/geoultra64.crt
+	$(PYTHON) tests/uci/standin.py --80 engine-auto--80 tests/engine/autou64.py build/geoultra64.crt
+	$(PYTHON) tests/uci/standin.py --real engine-home tests/engine/homeu64.py build/geoultra64.crt
+	$(PYTHON) tests/uci/h1.py 40
+	$(PYTHON) tests/uci/h1.py 80
+
 test-desktop80: system128
 	$(PYTHON) tests/kernal/keys128.py
 	$(PYTHON) tests/kernal/inline128.py 80
