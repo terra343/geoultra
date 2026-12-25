@@ -1662,7 +1662,8 @@ bei GEOS 2.0.
   Disk-Images für alle eingelegten Laufwerke zusammen (117 Bänke zu 64 KB;
   von 5,3 MB bei einem Bereich von 8 MB bis 9,3 MB bei 4 MB, Einstellungen >
   Speicher > REU, Settings > Storage > REU). Ein Image, das nicht passt,
-  wird nicht eingelegt.
+  wird nicht eingelegt. Seine Zeile in `MOUNTS.INI` bleibt, es kommt also
+  bei einem Start mit genug Platz zurück.
 - Von einem Programm, das noch druckt, lässt sich nicht wegwechseln. Die
   Druckwarteschlange ist klein, wenn die eigene REU der Tasks den größten
   Teil des Bereichs für Programme einnimmt (siehe „Die

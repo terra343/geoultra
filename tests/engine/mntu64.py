@@ -14,6 +14,7 @@ Usage: tests/engine/mntu64.py [build/geoultra64.crt]
 import os
 import subprocess
 import sys
+import tempfile
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -34,7 +35,9 @@ INFO, NAME, BUF, DATA = 0x5300, 0x5320, 0x5400, 0x6000
 TEST = "/USB0/GEOULTRA/test"
 INI = "/USB0/GEOULTRA/MOUNTS.INI"
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-OUT = os.path.join(ROOT, "build", "harness", "engine")
+os.makedirs(os.path.join(ROOT, "build", "harness", "engine"), exist_ok=True)
+SCRATCH = tempfile.TemporaryDirectory(dir=os.path.join(ROOT, "build", "harness", "engine"), prefix="mnt-")
+OUT = SCRATCH.name                              # (its own: the C64's and the C128's run at the same time)
 D64, DNP = "geopub.d64", "gumnt.dnp"           # (DNP: build/sysdrive-plain.dnp, 8
                                                 # tracks, put there and removed: room
                                                 # in the REU beside an 8 MB drive C)

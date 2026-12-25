@@ -61,6 +61,10 @@ detail, the upgrade steps and the known problems. What is planned is in
 - BlackJack from DeskPack Plus: "Alter" (another bet) no longer hangs; the
   bet can be typed or clicked and the hand is played
   ([#9](https://github.com/xahmol/geoultra/issues/9)).
+- An image that cannot be mounted at the start (no room in the REU, or its
+  stick is not in) keeps its line in MOUNTS.INI until the drive gets another
+  image; mounting on any other drive dropped it
+  ([#116](https://github.com/xahmol/geoultra/issues/116)).
 - The desktop's list: the text stands in the middle of the selection's bar
   (one line higher in rows of nine).
 - GeoUltra128, the version for the C128, is in development in the main

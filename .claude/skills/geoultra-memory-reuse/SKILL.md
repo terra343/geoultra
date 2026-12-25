@@ -217,3 +217,10 @@ mark it (an owner flag) before reuse.
   the flag's owner left to it; look at each place that clears it.
 - Check: `grep -n "sta sortPending" src/desktop/*.s`; tests/desktop80/p1.py.
 - Source: src/desktop/panes.s, 2026-12-25 (also in Beta 5).
+
+- **An overlay called from INIT code changes r0-r15.** Symptom: of the images
+  in MOUNTS.INI only the first was mounted. Cause: a module called at the end
+  of a mount used `r1`, ParseList's place in the text. Rule: before calling a
+  module from mount.s or init.s, look which of r0-r15 its callers hold; the
+  module saves them. Check: tests/engine/mntu64.py ("A and B as they were").
+  Source: #116, 2026-12-25.

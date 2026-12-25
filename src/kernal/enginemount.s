@@ -166,14 +166,63 @@ Lower:  cmp #'A'
 
         jmp OvUmount            ; entry 0
         jmp Unmount             ; entry 3
+        jmp Clean               ; entry 6
+
+        .import mntDrive        ; (mount.s: the drive at the cold start)
 
         .include "fereu.inc"
         .include "femount.inc"
         .include "fedrive.inc"
         .include "fework.inc"
 
-Ini:    jsr OvlCall             ; (module 67: MOUNTS.INI anew; a stub)
-        .byte 67, 0
+Gone:   jsr OvlCall             ; (module 67: its line forgotten, MOUNTS.INI
+        .byte 67, 3             ; anew; a stub)
+
+; Clean (mount.s Enter, at the cold start): the drive was mounted from its
+; line in MOUNTS.INI, which is in MOUNT_PATHS (module 67): only the path stays
+; there, zeros from the comma of ",tracks=N" and the like on (they are in
+; drvTracks, drvFlags). r1 kept: ParseList's place in the text.
+Clean:  lda r1L
+        pha
+        lda r1H
+        pha
+        ldy #REU_FETCH
+        jsr @path
+        ldx #0
+@find:  lda diskBlkBuf,x
+        beq @zero
+        inx
+        cmp #','
+        bne @find
+        dex
+        lda #0
+@zero:  sta diskBlkBuf,x
+        inx
+        cpx #64
+        bcc @zero
+        ldy #REU_STASH
+        jsr @path
+        pla
+        sta r1H
+        pla
+        sta r1L
+        rts
+@path:  lda mntDrive            ; MOUNT_PATHS + 64 * drive
+        lsr a
+        ror a
+        ror a
+        sta r1L
+        lda #>MOUNT_PATHS
+        sta r1H
+        lda #<diskBlkBuf
+        sta r0L
+        sta r2H
+        .assert <diskBlkBuf = 0, error, "Clean: r2H"
+        lda #>diskBlkBuf
+        sta r0H
+        lda #64
+        sta r2L
+        jmp ReuOp
 
 ; FE_UMOUNT: r0 = a drive ("/a"-"/d"): its image written back and the
 ; drive emptied; MOUNTS.INI written anew. X = 0 or the error
@@ -191,7 +240,7 @@ OvUmount:
 :       jsr Unmount
         txa
         bne @end
-        jmp Ini
+        jmp Gone
 @end:   rts
 
 ; Unmount: drive mSlot's changes written back (every drive's: the
@@ -254,6 +303,7 @@ Unmount:
         .scope Mod67
 
         jmp OvIni               ; entry 0
+        jmp Forget              ; entry 3
 
         .include "fereu.inc"
         .include "feult.inc"
@@ -262,13 +312,104 @@ Unmount:
 Lines:  jsr OvlCall             ; (module 70: the text written)
         .byte 70, 0
 
+; The paths of the four drives in REU bank 1 (MOUNT_PATHS) are MOUNTS.INI's
+; lines: a mounted drive's image, and for an empty drive the whole line of
+; an image that could not be mounted at the cold start (no room in the REU,
+; its stick not in), which stays until the drive gets another image or is
+; unmounted by hand (issue #116).
+
+; Forget (module 66): drive mSlot unmounted by hand; then OvIni.
+Forget: ldy #REU_FETCH
+        jsr Paths
+        lda mSlot
+        jsr At
+        jsr Empty
+        jsr Keep
+        jmp OvIni
+
+; Empty: zeros in the path at r0.
+Empty:  ldy #63
+        lda #0
+@z:     sta (r0),y
+        dey
+        bpl @z
+        rts
+Keep:   ldy #REU_STASH
+
+; Paths: the four paths <-> diskBlkBuf. Y = the REU command.
+Paths:  lda #<diskBlkBuf
+        sta r0L
+        sta r1L
+        sta r2L
+        .assert <diskBlkBuf = 0 && <MOUNT_PATHS = 0, error, "Paths: pages"
+        lda #>diskBlkBuf
+        sta r0H
+        lda #>MOUNT_PATHS
+        sta r1H
+        lda #1
+        sta r2H
+        jmp ReuOp
+
+; At: r0 = the path of drive A in diskBlkBuf.
+At:     lsr a
+        ror a
+        ror a
+        sta r0L
+        lda #>diskBlkBuf
+        sta r0H
+        rts
+
+; Twice: the line of an empty drive whose image another drive has by now goes:
+; at the next start both would be mounted, and write over each other.
+Twice:  ldy #REU_FETCH
+        jsr Paths
+        ldx #3
+@line:  stx mIdx
+        lda driveType,x
+        and #$0F
+        bne @next
+        txa
+        jsr At
+        ldx #3
+@drive: stx mTmp
+        lda driveType,x
+        and #$0F
+        beq @other
+        txa                     ; r1 = its path
+        lsr a
+        ror a
+        ror a
+        sta r1L
+        lda r0H
+        sta r1H
+        ldy #$FF
+@c:     iny
+        lda (r0),y
+        cmp #','                ; (the line's options)
+        bne :+
+        lda #0
+:       eor (r1),y
+        and #$DF                ; (any case)
+        bne @other
+        lda (r1),y
+        bne @c
+        jsr Empty
+@other: ldx mTmp
+        dex
+        bpl @drive
+@next:  ldx mIdx
+        dex
+        bpl @line
+        bmi Keep                ; (always)
+
 ; OvIni: MOUNTS.INI in the home folder written anew from the mounted
-; drives: "[geoultra]" and "format=1" (issue #24), "[drives]", then "A=path" per drive (",tracks=N" for a native
+; drives and the lines kept (above): "[geoultra]" and "format=1" (issue #24), "[drives]", then "A=path" per drive (",tracks=N" for a native
 ; drive of another size than its file). Only the [drives] section is
 ; written: other lines in the file are lost. Written as MOUNTS.TMP
 ; first, which then takes MOUNTS.INI's place, so a failed write leaves
 ; the old list. X = 0 or the error.
-OvIni:  jsr Home                ; (fehome.inc)
+OvIni:  jsr Twice
+        jsr Home                ; (fehome.inc)
         lda diskBlkBuf          ; no home folder (its path is empty): no
         beq @none               ; list to write, the mount itself is fine
         txa                     ; (it was "Not found" on the image: #55)
@@ -641,13 +782,9 @@ Lines:  jsr Begin
         bne @head
         lda #0
         sta mSlot
-@drive: ldx mSlot
-        lda driveType,x
-        and #$0F
-        beq @next
-        jsr Line
+@drive: jsr Line
         bne @end
-@next:  inc mSlot
+        inc mSlot
         lda mSlot
         cmp #4
         bne @drive
@@ -658,8 +795,9 @@ Lines:  jsr Begin
 @done:  ldx #0
 @end:   rts
 
-; Line: "X=path" for drive mSlot, ",tracks=N" when resized, CR LF. Z set
-; when it worked, else X = the error.
+; Line: "X=path" for drive mSlot, ",tracks=N" when resized, CR LF; nothing
+; without a path; an empty drive's path is its whole line (module 67). Z
+; set when it worked, else X = the error.
 Line:   lda #<diskBlkBuf        ; its path
         sta r0L
         lda #>diskBlkBuf
@@ -680,6 +818,8 @@ Line:   lda #<diskBlkBuf        ; its path
         sta r2H
         ldy #REU_FETCH
         jsr ReuOp
+        lda diskBlkBuf
+        beq @end
         lda mSlot
         clc
         adc #'A'

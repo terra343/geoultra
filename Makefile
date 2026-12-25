@@ -669,6 +669,7 @@ test-uci: build/geoultra64.crt system128
 	$(PYTHON) tests/uci/standin.py engine-size tests/engine/sizeu64.py build/geoultra64.crt
 	$(PYTHON) tests/uci/standin.py engine-img tests/engine/imgu64.py build/geoultra64.crt
 	$(PYTHON) tests/uci/standin.py engine-mnt tests/engine/mntu64.py build/geoultra64.crt
+	$(PYTHON) tests/uci/standin.py engine-keep tests/engine/keepu64.py build/geoultra64.crt
 	$(PYTHON) tests/uci/standin.py engine-imgcopy tests/engine/imgcopyu64.py build/geoultra64.crt
 	$(PYTHON) tests/uci/standin.py engine-resizemove tests/engine/resizemoveu64.py build/geoultra64.crt
 	$(PYTHON) tests/uci/standin.py engine-hidden tests/engine/hiddenu64.py build/geoultra64.crt
@@ -679,6 +680,7 @@ test-uci: build/geoultra64.crt system128
 	$(PYTHON) tests/uci/standin.py --40 engine-size--40 tests/engine/sizeu64.py build/geoultra64.crt
 	$(PYTHON) tests/uci/standin.py --40 engine-img--40 tests/engine/imgu64.py build/geoultra64.crt
 	$(PYTHON) tests/uci/standin.py --40 engine-mnt--40 tests/engine/mntu64.py build/geoultra64.crt
+	$(PYTHON) tests/uci/standin.py --40 engine-keep--40 tests/engine/keepu64.py build/geoultra64.crt
 	$(PYTHON) tests/uci/standin.py --40 engine-imgcopy--40 tests/engine/imgcopyu64.py build/geoultra64.crt
 	$(PYTHON) tests/uci/standin.py --40 engine-resizemove--40 tests/engine/resizemoveu64.py build/geoultra64.crt
 	$(PYTHON) tests/uci/standin.py --40 engine-hidden--40 tests/engine/hiddenu64.py build/geoultra64.crt
@@ -689,6 +691,7 @@ test-uci: build/geoultra64.crt system128
 	$(PYTHON) tests/uci/standin.py --80 engine-size--80 tests/engine/sizeu64.py build/geoultra64.crt
 	$(PYTHON) tests/uci/standin.py --80 engine-img--80 tests/engine/imgu64.py build/geoultra64.crt
 	$(PYTHON) tests/uci/standin.py --80 engine-mnt--80 tests/engine/mntu64.py build/geoultra64.crt
+	$(PYTHON) tests/uci/standin.py --80 engine-keep--80 tests/engine/keepu64.py build/geoultra64.crt
 	$(PYTHON) tests/uci/standin.py --80 engine-imgcopy--80 tests/engine/imgcopyu64.py build/geoultra64.crt
 	$(PYTHON) tests/uci/standin.py --80 engine-resizemove--80 tests/engine/resizemoveu64.py build/geoultra64.crt
 	$(PYTHON) tests/uci/standin.py --80 engine-hidden--80 tests/engine/hiddenu64.py build/geoultra64.crt

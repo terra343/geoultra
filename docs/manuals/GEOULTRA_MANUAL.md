@@ -1523,7 +1523,8 @@ only install from a 1541 or 1571 disk, as on GEOS 2.0.
 - The REU holds about 7.3 MB of disk images for all mounted drives
   together with the default area for programs (117 banks of 64 KB;
   from 5.3 MB with an area of 8 MB to 9.3 MB with 4 MB, Settings >
-  Storage > REU). An image that does not fit is not mounted.
+  Storage > REU). An image that does not fit is not mounted. Its line in
+  `MOUNTS.INI` stays, so it comes back at a start with enough room.
 - A program that is still printing cannot be switched away from. The
   print queue is small when the tasks' own REU takes most of the area
   for programs (see "The print queue").

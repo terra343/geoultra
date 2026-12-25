@@ -75,7 +75,9 @@ statBuf:        .res 32
 path:           .res 64
 pathLen:        .byte 0
 slashPos:       .byte 0
-drive:          .byte 0
+drive:
+mntDrive:       .byte 0         ; (enginemount.s, Clean)
+        .export mntDrive
 nextBank:       .byte 0
 keyAt:          .word 0         ; ReadSettings: a key's start
 startGush:      .byte 0         ; $80: [system] start=gush (init.s)
@@ -912,6 +914,8 @@ ParseList:
         cmp #'='
         bne @skip
         jsr ReadPath
+        jsr StashPath           ; the whole line: it stays when the image
+                                ; cannot be mounted (enginemount.s, Clean)
         jsr SizeOption          ; ",tracks=N" after a DNP's path
         jsr Mount
         jmp @line
@@ -1014,7 +1018,6 @@ Mount:  lda drive
         sta LOG+$10,x
         jsr ImageType           ; by the extension
         bcs @end
-        jsr StashPath           ; the whole path, for the write-back
         ldx slashPos            ; the folder: path up to the last "/"
         beq @file
         lda path,x
@@ -1433,7 +1436,8 @@ Enter:  lda drive
         sta LOG+$15,x
         lda nextBank
         sta LOG+$16,x
-        rts
+        jsr OvlCall             ; its path alone, for the write-back
+        .byte 66, 6             ; (enginemount.s, Clean)
 
 ; homeName in KCODE: INIT is full (the cold start still reads it there).
         .segment "KCODE"

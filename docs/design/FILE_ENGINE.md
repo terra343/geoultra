@@ -172,7 +172,7 @@ C callers (geos-oscar64) get a thin wrapper per function later.
 | 15 | `FE_WRITE` | Y = handle, r1 = buffer, r2 = length | |
 | 16 | `FE_DF` | r0 = path on a drive | r1 = free, r2 = total (blocks; Ultimate: KB) |
 | 17 | `FE_MOUNT` | r0 = drive path (`/a`-`/d`), r1 = an image on the Ultimate (`.d64`, `.d71`, `.d81`, `.dnp`; its path at most 63 characters) | the drive's old image unmounted (written back), the new one loaded into free REU banks, the drive at its root; MOUNTS.INI written anew (`INSUFF_SPACE`: no room in the REU); the image path may end in `,tracks=N` (a DNP mounted at N tracks, as MOUNTS.INI; module 91, 2026-11-14: larger, the new tracks free; smaller, refused when files lie after them; the drive F_RESIZED and changed, so the file gets the size at its write-back) |
-| 18 | `FE_UMOUNT` | r0 = drive path | written back, the drive emptied; MOUNTS.INI anew (`DEV_NOT_FOUND`: no image; `FE_ULTIMATE`: the write-back failed, the drive stays) |
+| 18 | `FE_UMOUNT` | r0 = drive path | written back, the drive emptied; MOUNTS.INI anew (an empty drive whose image could not be mounted at the start keeps its line there, #116) (`DEV_NOT_FOUND`: no image; `FE_ULTIMATE`: the write-back failed, the drive stays) |
 | 19 | `FE_GETLONG` | r0 = path, r1 = 61-byte buffer | the long name, else the short one |
 | 20 | `FE_SETLONG` | as `FE_RENAME` | (the same function) |
 | 21 | `FE_SELECT` | r0 = a file on a GEOS drive, r1 = 17-byte buffer | its drive and folder made the caller's current ones (not put back); its short name in r1's buffer (for `GetFile`) |

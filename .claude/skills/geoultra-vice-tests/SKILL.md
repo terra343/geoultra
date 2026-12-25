@@ -213,3 +213,7 @@ description: GeoUltra's known test-harness pitfalls - VICE and U64 tests in test
 - **A new test's file name already exists.** tests/desktop80/s2.py was
   overwritten by a new test; its neighbour's import failed. Rule: `ls` before
   writing a new file. Source: 2026-12-25.
+- **Parallel runs share a file.** Symptom: `mnt-ini` empty or missing now and
+  then. Cause: the C64's and both C128 runs of one test wrote the same names in
+  build/harness/engine. Rule: a folder of its own per run (mntu64.py, SCRATCH).
+  Source: 2026-12-25.
