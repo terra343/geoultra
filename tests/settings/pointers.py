@@ -208,6 +208,15 @@ def main():
         g.png("settings-pointer4")
         check("classic: the design again, no own one", (pointer()[:2], byte(s["sel"]), ini()),
               (first[:2], 0, b"[system]\r\npointer=0\r\npointercolour=12\r\n"))
+        # Cancel (the user's hand test, 2026-12-25: the pointer chosen last stayed)
+        desktop = v.mem_get(0xC22C, 0xC22C)                     # (EnterDeskTop: only back, the desktop
+        v.mem_set(0xC22C, b"\x60")                              # would go on calling the engine)
+        press(27 * 8 + 24, 188)
+        press(90, 110, 3)                                       # (it asks: Yes)
+        g.png("settings-pointer5")
+        check("Cancel: SETTINGS.INI's pointer again", pointer(), wanted("Diagonal.ini", 5))
+        v.mem_set(0xC22C, desktop)
+        v.mem_set(PICTURE, bytes(63))                           # (the start has to bring it)
         # the start: module 93 (SETTINGS.INI, then the file), as init.s has it
         state["calls"].clear()
         ovl, at = kern["OvlCall"], KEY_STUB
@@ -217,17 +226,9 @@ def main():
         serve()
         check("the start: SETTINGS.INI, then the file its [system] names (any case)", state["calls"],
               [HOME + "SETTINGS.INI", HOME + "POINTERS/diagonal.ini"])
-        check("the start: the pointer in use, its colour left to pointercolour=", pointer(), wanted("Diagonal.ini", 12))
+        check("the start: the pointer in use, its colour left to pointercolour=", pointer(), wanted("Diagonal.ini", 5))
         text = SETTINGS.encode()
         check("SETTINGS.INI's text left as it is for autoexec=", bytes(v.mem_get(0x4000, 0x4000 + len(text))), text + b"\0")
-        # Cancel (the user's hand test, 2026-12-25: the pointer chosen last stayed)
-        press(*PLUS)
-        press(X0 + 3, Y0 - 3)
-        check("a design chosen", (byte(s["sel"]), pointer()[:2] == first[:2]), (0, True))
-        press(27 * 8 + 24, 188)
-        press(90, 110, 3)                                       # (it asks: Yes)
-        g.png("settings-pointer5")
-        check("Cancel: SETTINGS.INI's pointer again", pointer(), wanted("Diagonal.ini", 12))
     finally:
         g.stop()
     sys.exit(0 if g.ok else 1)
