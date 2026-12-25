@@ -365,6 +365,7 @@ MESSAGES = [
     ("MSG_COPYING", "Copying the system to the REU ..."),
     ("MSG_STARTING", "Starting GeoUltra ..."),
     ("MSG_NO_REU", "No REU found: enable the REU (16 MB)"),
+    ("MSG_SMALL_REU", "The REU is too small: set it to 16 MB"),
 ]
 STATUS = sys.argv[4] if len(sys.argv) > 4 and not sys.argv[1].startswith("--") \
     else MESSAGES[0][1]

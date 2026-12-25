@@ -283,7 +283,8 @@ build/settings/settings.cvt: $(SETSRCS) src/settings/settings.inc build/gen/text
 	$(PYTHON) $(GEOSAPP) src/settings/settings.toml build/settings/settings.bin build/settings/settings-seq.cvt
 	$(PYTHON) tools/dev/vlircvt.py build/settings/settings-seq.cvt $@ build/settings/settings.bin.1 build/settings/settings.bin.2 build/settings/settings.bin.3 build/settings/settings.bin.4 build/settings/settings.bin.5 build/settings/settings.bin.6 build/settings/settings.bin.7 build/settings/settings.bin.8
 
-# The same for the C128's 80 columns ("GU Set 80"; src/settings/wide.s).
+# The same for the C128's 80 columns (src/settings/wide.s), a part of the one
+# program build/settings128/settings.cvt.
 build/settings80/settings.cvt: $(SETSRCS) $(wildcard src/settings/*.inc) build/gen/texts.inc build/gen/buttonicon.inc $(APPICONS) build/gen/pointers.inc src/settings/settings.cfg src/settings/settings.toml $(wildcard src/inc/*.inc)
 	@mkdir -p build/settings80
 	for f in $(SETSRCS); do $(CA65) -g -D COLS80=1 -I src/inc -I src/settings -I build/gen -o build/settings80/$$(basename $$f .s).o $$f || exit 1; done
@@ -1052,6 +1053,7 @@ test-companion:
 # part81 reference D81 as drive B (the GEOS 2.0 disk as drive A, only
 # read); the real 1581 DOS reads it back.
 test-engine: all
+	$(PYTHON) tests/smoke/reu64.py
 	$(PYTHON) tests/engine/inline.py
 	$(PYTHON) tests/engine/e1.py
 	$(PYTHON) tests/engine/e2.py

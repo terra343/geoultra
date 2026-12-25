@@ -16,6 +16,7 @@
         .import __LOADER_LOAD__, __LOADER_RUN__
 
 IOINIT  = $FDA3
+HALF    = $80                   ; REU bank: the second half of 16 MB
 KERNAL  = $4E80                 ; ColdStart, loaded with the system (segment
                                 ; INIT; BootGEOS / ResetHandle reboot from ROM)
 IMG_ROW = 7                     ; table row: REU address, C64 address, length
@@ -45,6 +46,8 @@ Cold:   sei
         sta __LOADER_RUN__,x
         lda __LOADER_LOAD__+$100,x
         sta __LOADER_RUN__+$100,x
+        lda __LOADER_LOAD__+$200,x
+        sta __LOADER_RUN__+$200,x
         inx
         bne @copy
         jmp Loader
@@ -77,10 +80,12 @@ Loader: ldx #0                  ; the splash: CPU copies from the ROM
         cmp reuC64
         beq @reu
 @none:  lda #MSG_NO_REU
-        jsr Status
+@error: jsr Status
         jsr StatusError
 @halt:  jmp @halt
-@reu:
+@reu:   jsr ReuSize
+        lda #MSG_SMALL_REU
+        bcc @error
 
         lda #1                  ; ROM bank n -> REU $020000 + (n-1) * $2000
         sta bank
@@ -157,6 +162,63 @@ Loader: ldx #0                  ; the splash: CPU copies from the ROM
         cpx #IMG_COUNT * IMG_ROW
         bne @load
         jmp KERNAL
+
+; ReuSize: C set when the REU has 16 MB. In a smaller one the banks from HALF
+; on are the lower ones again: a mark in bank 0's first byte is seen there
+; too, twice, each time another. The byte is put back, and nothing is written
+; to bank HALF: a mounted drive's data may be there (a reboot). As the C128's
+; (load128.s). Destroys A, X, Y.
+ReuSize:
+        ldy #0
+        lda #REU_FETCH
+        jsr ReuByte
+        lda tmp
+        pha
+        ldx #$55
+        jsr @seen
+        bcs @end
+        ldx #$AA
+        jsr @seen
+@end:   pla
+        sta tmp
+        php
+        ldy #0
+        lda #REU_STASH
+        jsr ReuByte
+        plp
+        rts
+@seen:  stx tmp
+        ldy #0
+        lda #REU_STASH
+        jsr ReuByte
+        ldy #HALF
+        lda #REU_FETCH
+        jsr ReuByte
+        cpx tmp
+        clc
+        beq @same
+        sec
+@same:  rts
+
+; ReuByte: command A for the byte at 0 of REU bank Y, from or to tmp. Keeps
+; X, Y.
+ReuByte:
+        pha
+        lda #0
+        sta reuAddr
+        sta reuAddr+1
+        sta reuLen+1
+        sta reuCtrl
+        sty reuAddr+2
+        lda #<tmp
+        sta reuC64
+        lda #>tmp
+        sta reuC64+1
+        lda #1
+        sta reuLen
+        pla
+        sta reuCmd
+        rts
 
 ; Copy image table row X from the cartridge ROM with the CPU. Its REU
 ; address gives the place in the ROM: offset = address - $020000, bank =

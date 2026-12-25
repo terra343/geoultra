@@ -53,6 +53,8 @@ detail, the upgrade steps and the known problems. What is planned is in
   fresh" too, with up to four tasks.
 - GeoUltra128 in 40 columns: the 80-column screen says so; it was black. The
   desktop, Settings and gush are one program each for 40 and 80 columns.
+- An REU smaller than 16 MB is noticed at the start: the start picture says
+  "The REU is too small: set it to 16 MB"; before, GeoUltra did not check.
 - GeoUltra128 has a start picture of its own on the 80-column screen, in
   colour with 64 KB of video memory and in black on grey with 16 KB; it
   says what it is doing, and when the REU is missing or too small.
