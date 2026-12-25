@@ -608,7 +608,7 @@ class GeoUltra(Oracle):
         self.mode = mode
         self.name = "geoultra128-" + mode
         self.snapshot = os.path.join(OUT, self.name + ".vsf")
-        os.makedirs(OUT, exist_ok=True)         # (a fresh checkout)
+        os.makedirs(SCREENS, exist_ok=True)     # (a fresh checkout)
         self.log = open(os.path.join(OUT, self.name + tag + ".log"), "w")
         self.disk_written = False
         self.copy = os.path.join(OUT, self.name + tag + ".reu")
@@ -644,9 +644,16 @@ class GeoUltra(Oracle):
         import start128
         v = self.vice
         start128.start(v, int(self.mode))
-        v.resume()
-        time.sleep(6)
-        v.ping()
+        last = None                             # (a busy PC: 6 s was too short)
+        for _ in range(40):
+            v.resume()
+            time.sleep(3)
+            v.ping()
+            now = self.screen()
+            if (v.mem_get(0xC1C3, 0xC1C3, "cpu")[0] == 0x4C and any(self.read("front", 0x849B, 0x849C))
+                    and now == last):
+                break
+            last = now
         main = self.main_address()
         self.run_to(main)
         v.dump(self.snapshot)

@@ -1017,7 +1017,8 @@ test-lang: all
 	$(PYTHON) tests/lang/buttons.py de
 	$(PYTHON) tests/lang/tools.py en
 	$(PYTHON) tests/lang/tools.py de
-	$(PYTHON) tests/lang/settings.py
+	$(PYTHON) tests/lang/settings.py en
+	$(PYTHON) tests/lang/settings.py de
 	$(PYTHON) tests/lang/gush.py en
 	$(PYTHON) tests/lang/gush.py de
 

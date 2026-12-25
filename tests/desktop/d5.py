@@ -217,9 +217,9 @@ def main():
                   (top, top + 10))
             if item == 1:
                 g.png("desktop-d5-oneline")
-        # The clock's longest text (12-hour, "Wed 11 Nov 2026  12:42 pm",
-        # 25 characters and its zero) stays in dateBuf (dates.s): before the eighth
-        # sweep it ran 2 bytes into curName, the theme in use.
+        # The clock's texts (the date, then the time in its own place; both
+        # on the screen: tests/lang/boxes.py) stay in dateBuf (dates.s): before
+        # the eighth sweep the longest ran 2 bytes into curName, the theme in use.
         name = bytes(v.mem_get(k["curName"], k["curName"] + 14))
         v.mem_set(0x8516, bytes([26, 11, 11, 12, 42]))     # year .. minutes
         v.mem_set(0xC0F0, b"\x80")                 # (guHours: hours=12)
@@ -232,7 +232,7 @@ def main():
         v.resume()
         settle(2)
         text = bytes(v.mem_get(k["dateBuf"], k["dateBuf"] + 31)).split(b"\0")[0]
-        check("the 12-hour clock's longest text", text, b"Wed 11 Nov 2026  12:42 pm")
+        check("the 12-hour clock's longest text", text, b"12:42 pm")     # (drawn after the date)
         for hours, at, want in ((0x80, (0, 5), b"12:05 am"), (0x80, (9, 42), b"9:42 am"),
                                 (0x80, (12, 0), b"12:00 pm"), (0x80, (23, 59), b"11:59 pm"), (0, (9, 5), b"09:05")):
             v.mem_set(0x8519, bytes(at))
@@ -241,7 +241,7 @@ def main():
             v.resume()
             settle(1)
             text = bytes(v.mem_get(k["dateBuf"], k["dateBuf"] + 31)).split(b"\0")[0]
-            check("the clock at %02d:%02d, guHours $%02X" % (*at, hours), text, b"Wed 11 Nov 2026  " + want)
+            check("the clock at %02d:%02d, guHours $%02X" % (*at, hours), text, want)
         check("the theme's name untouched by it", bytes(v.mem_get(k["curName"], k["curName"] + 14)), name)
         # The right mouse button (the 1351's "up" line on port 1) reaches
         # only guMouse2 ($C0E6): bit 7 clear while held, bit 6 at a press.
