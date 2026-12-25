@@ -825,6 +825,10 @@ does since 2026-11-16).
 
 ---
 
+- **C128: `ColorRectangle` (`$C2FB`) also destroys r5** (it calls `ColorCard`,
+  which does); HG2G2022 lists only a, x, y, r11L (reported as HG2G2022 issue
+  2, 2026-12-25). Save r5 when it holds a DBGETSTRING/DBGETFILES buffer.
+
 ## 17c. geoPaint and geoWrite picture files written by tools
 
 Measured 2026-11-20 (GeoUltra, VICE with genuine GEOS 2.0, geoPaint 2.0,
