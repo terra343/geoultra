@@ -127,8 +127,9 @@ erzeugen.
   neuer oder ein **Commodore 64 Ultimate** mit Firmware **1.2.0** oder neuer
   (der C64 Ultimate nummeriert seine Firmware selbst; 1.2.0 entspricht
   3.15). Ältere Firmware kennt den Modultyp von GeoUltra (Megabyter) nicht
-  und antwortet „This command is not supported on this architecture“. (Die
-  Versionen für den Ultimate II+ und den C128 sind geplant.)
+  und antwortet „This command is not supported on this architecture“. (Der
+  Ultimate II+ an einem C64 ist geplant; für den C128 gibt es GeoUltra128, in
+  Entwicklung, mit eigenem Handbuch.)
 - Die **REU** des Ultimate auf **16 MB** gestellt und sein **Command
   Interface** eingeschaltet. Die Konfigurationsdatei, die mit GeoUltra
   kommt, stellt beides ein (siehe unten).
@@ -147,9 +148,12 @@ Release-Seite; die Archive „Source code“, die GitHub hinzufügt, sind der
 Quelltext, nicht das System) enthält:
 
 - `geoultra64.crt` und `geoultra64.cfg`: das System;
-- `GEOULTRA_MANUAL.pdf` (das englische Original dieses Handbuchs),
-  `GEOULTRA_REFERENCE.pdf` (gush, die Dateien auf dem Stick, Fehlernummern;
-  auf Englisch) und `TOOLS_MANUAL.pdf` (die PC-Werkzeuge, auf Englisch);
+- `de/`: die vier Handbücher auf Deutsch: dieses, `GEOULTRA_REFERENZ.pdf`
+  (gush, die Dateien auf dem Stick, Fehlernummern),
+  `WERKZEUGE_HANDBUCH.pdf` (die PC-Werkzeuge) und `COMPANION_HANDBUCH.pdf`
+  (GeoUltra Companion);
+- `GEOULTRA_MANUAL.pdf`, `GEOULTRA_REFERENCE.pdf`, `TOOLS_MANUAL.pdf` und
+  `COMPANION_MANUAL.pdf`: dieselben auf Englisch;
 - `samples/geoultra-samples.d81`: Beispieldokumente für geoWrite (eine
   Broschüre, eine Schnellstart-Anleitung, ein Brief) und das GeoUltra-Logo
   als geoPaint-Bild; `samples/brochure.pdf` und `samples/quickstart.pdf`
@@ -1623,7 +1627,8 @@ bei GEOS 2.0.
 # Grenzen und bekannte Probleme
 
 - **Nur die Ultimate-64-Familie** in dieser Version. Der Ultimate II+ (an
-  einem C64) und der C128 folgen später.
+  einem C64) folgt später; der C128 hat eine eigene Version, GeoUltra128, in
+  Entwicklung.
 - **Noch keine echten Diskettenlaufwerke** am seriellen Bus; GEOS-Laufwerke
   sind Disk-Images.
 - **Nicht jede GEOS-Anwendung läuft.** Siehe „Was getestet wurde“.

@@ -781,7 +781,7 @@ DOCPDFS = README.pdf docs/manuals/GEOULTRA_MANUAL.pdf docs/manuals/GEOULTRA_REFE
           docs/manuals/TOOLS_MANUAL.pdf docs/manuals/COMPANION_MANUAL.pdf \
           docs/manuals/GEOULTRA128_MANUAL.pdf $(DOCPDFS_DE)
 # The manuals in German (translated from the English ones, which stay the
-# source); not in the release archive.
+# source); in the release archive's de/, but for the C128's.
 DOCPDFS_DE = docs/manuals/de/GEOULTRA_HANDBUCH.pdf docs/manuals/de/GEOULTRA_REFERENZ.pdf \
              docs/manuals/de/WERKZEUGE_HANDBUCH.pdf \
              docs/manuals/de/COMPANION_HANDBUCH.pdf docs/manuals/de/GEOULTRA128_HANDBUCH.pdf

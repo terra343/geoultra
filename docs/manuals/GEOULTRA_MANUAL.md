@@ -123,7 +123,8 @@ fonts.
   (the C64 Ultimate numbers its firmware itself; 1.2.0 matches 3.15).
   Older firmware does not know GeoUltra's cartridge type (Megabyter) and
   answers "This command is not supported on this architecture". (The
-  Ultimate II+ and the C128 versions are planned.)
+  Ultimate II+ on a C64 is planned; for the C128 there is GeoUltra128, in
+  development, with a manual of its own.)
 - The Ultimate's **REU** set to **16 MB** and its **Command
   Interface** enabled. The configuration file that comes with
   GeoUltra sets both (below).
@@ -143,8 +144,9 @@ not the system) holds:
 
 - `geoultra64.crt` and `geoultra64.cfg`: the system;
 - `GEOULTRA_MANUAL.pdf` (this manual), `GEOULTRA_REFERENCE.pdf` (gush,
-  the files on the stick, error numbers) and `TOOLS_MANUAL.pdf` (the PC
-  tools);
+  the files on the stick, error numbers), `TOOLS_MANUAL.pdf` (the PC
+  tools) and `COMPANION_MANUAL.pdf` (GeoUltra Companion); in `de/` the
+  four in German;
 - `samples/geoultra-samples.d81`: sample geoWrite documents (a
   brochure, a quick start guide, a letter) and the GeoUltra logo as a
   geoPaint picture; `samples/brochure.pdf` and `samples/quickstart.pdf`
@@ -1489,7 +1491,8 @@ only install from a 1541 or 1571 disk, as on GEOS 2.0.
 # Limits and known problems
 
 - **Ultimate 64 family only** in this version. The Ultimate II+ (on a
-  C64) and the C128 follow later.
+  C64) follows later; the C128 has a version of its own, GeoUltra128, in
+  development.
 - **No real disk drives** on the serial bus yet; GEOS drives are disk
   images.
 - **Not every GEOS application runs.** See "What was tested".

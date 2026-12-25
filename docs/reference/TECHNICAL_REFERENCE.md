@@ -108,6 +108,8 @@ called with `jsr`. Each returns X = 0 or an error.
 | +20 | `MakeDir` | r0 = name | a new, empty folder (X = `$40` when the name exists) |
 | +25 | `RemoveDir` | r0 = name of an empty folder | removed (X = `$41` when it is not empty) |
 | +30 | `FileEngine` | A = function, the rest per function | the file engine (below) |
+| +35 | | | C128 only: the soft pointer and sprites drawn, for a program's own loop that does not pass MainLoop |
+| +40 | | A = 1 or $FF | C128 only: as +35, the pointer an hourglass (1) or its own picture again ($FF) |
 
 Folders exist on native drives (CMD native format, DNP images) and as
 partitions on 1581 drives. The current folder is kept per drive.

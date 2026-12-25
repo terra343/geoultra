@@ -44,6 +44,9 @@ detail, the upgrade steps and the known problems. What is planned is in
   ([#9](https://github.com/xahmol/geoultra/issues/9)).
 - The desktop's list: the text stands in the middle of the selection's bar
   (one line higher in rows of nine).
+- GeoUltra128, the version for the C128, is in development in the main
+  branch: 40 and 80 columns, with its own desktop, gush and Settings for 80
+  ([its manual](manuals/GEOULTRA128_MANUAL.md)).
 - docs/SECURITY.md: how to report a security problem, and what GeoUltra
   sends and stores.
 - Programs that call the C64's own KERNAL (its OPEN, CHKIN, CHROUT) find it

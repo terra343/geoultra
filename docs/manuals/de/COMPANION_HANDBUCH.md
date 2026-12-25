@@ -44,8 +44,8 @@ Diese erste Version arbeitet mit einem installierten GeoUltra auf einem
 C64 (Ultimate-64-Familie), und immer nur mit einem Ultimate auf einmal. Die
 PC-Werkzeuge in einem Fenster sind geplant.
 Zum ersten Mal installieren kann sie GeoUltra nicht (das beschreibt das
-Benutzerhandbuch, „Installation“), und auch nicht die Version für den C128,
-die es noch nicht gibt.
+Benutzerhandbuch, „Installation“), und noch nicht GeoUltra128, die Version
+für den C128 (in Entwicklung).
 
 *Der Companion und dieses Handbuch wurden mit KI geschrieben (Claude von
 Anthropic, unter der Leitung von Xander Mol); wie KI in GeoUltra eingesetzt

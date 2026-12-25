@@ -227,7 +227,7 @@ einem Skript ist `$0` sein Pfad, `$1`-`$9` seine Wörter, `$#` deren Anzahl;
 | `resize [-t tracks] /drive` | die Größe eines DNP-Laufwerks: `-t` seine Spuren (2-255, je 64 KB), sonst so klein, wie seine Dateien es erlauben; seine Änderungen werden zuerst zurückgeschrieben |
 | `mkimg [-t tracks] type path [name]` | ein neues leeres Image vom Typ `d64`, `d71`, `d81` oder `dnp` |
 | `free` | die Belegung der REU |
-| `turbo [-s] [step]` | die Geschwindigkeit (0-15); `-s` speichert sie |
+| `turbo [-s] [step]` | die Geschwindigkeit (0-15); `-s` speichert sie für den nächsten Start, `-s` allein die jetzige |
 | `date [YYYY-MM-DD HH:MM[:SS]]` | die Uhr anzeigen oder stellen |
 | `ntp [server]` | die Uhr nach einem Zeitserver stellen; ohne `server` nach dem aus den Einstellungen, sonst nach der Uhr des Ultimate |
 | `reboot` | die Laufwerke zurückschreiben und GeoUltra neu starten |

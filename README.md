@@ -139,7 +139,7 @@ is not on the PATH, or to deploy to an Ultimate, copy `.env.example` to
 `.env` and set VICE's folder and the Ultimate's address (`.env` is never
 committed).
 
-    make                 # build/geoultra64.crt and build/geoultra64.cfg
+    make                 # the C64's and the C128's cartridge and .cfg file (build/)
     make vice            # run it in VICE 3.10
     make conformance     # kernal routines against GEOS 2.0 (your own GEOS 2.0 disk: GEOS_ORACLE)
     make docs            # the PDFs of the README and the manuals
@@ -261,7 +261,8 @@ through steps he decided on, testing, committing and pushing each one,
 and he reviews the result afterwards (the commits and docs/design/GUSH.md say
 what was done and tested).
 The manuals (docs/manuals/GEOULTRA_MANUAL.md, docs/manuals/GEOULTRA_REFERENCE.md,
-docs/manuals/TOOLS_MANUAL.md) are written
+docs/manuals/TOOLS_MANUAL.md, docs/manuals/COMPANION_MANUAL.md,
+docs/manuals/GEOULTRA128_MANUAL.md) are written
 by the AI from the code, its tests and Xander's design decisions, and
 checked against the code where it states a fact (keys, settings, file
 names); Xander reviews them. The sample documents (`samples/`: the

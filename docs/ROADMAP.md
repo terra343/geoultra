@@ -28,6 +28,14 @@ In the main branch (build from source); in the next release.
 - gush: `lp`, to print text, a command's output or a document's text ([#84](https://github.com/xahmol/geoultra/issues/84))
 - gush: `cp`, `mv` and `rm` with a pattern of more than 32 files ([#89](https://github.com/xahmol/geoultra/issues/89)); a program or data file is no longer run as a script ([#103](https://github.com/xahmol/geoultra/issues/103))
 - The clock follows the Ultimate's own clock and time zone unless a time server is chosen
+- GeoUltra Companion on the PC, first version: upgrading over the network with the old version kept, and prints fetched, GU PostScript's turned into PDFs
+- gush, ideas from Maurice Randall's geoShell (suggested by Bruce Thomas; ideas only, no code): with start=gush a program that ends returns to gush; a first-start part in gushrc ([#81](https://github.com/xahmol/geoultra/issues/81))
+- Fast typing: every key counts as it goes down, also while the one before is still held
+- After switching on, GeoUltra waits for the Ultimate's drives ([#108](https://github.com/xahmol/geoultra/issues/108), [#109](https://github.com/xahmol/geoultra/issues/109))
+- BlackJack from DeskPack Plus: "Alter" no longer hangs ([#9](https://github.com/xahmol/geoultra/issues/9)); the German geoLaser and geoPubLaser write 2026 ([#10](https://github.com/xahmol/geoultra/issues/10))
+- The desktop's disk order, reversed, is right at once ([#54](https://github.com/xahmol/geoultra/issues/54))
+- VerWriteBlock no longer reports an error for a block that was right ([#106](https://github.com/xahmol/geoultra/issues/106))
+- GeoDOS 64, LogiTron and geoDex 2.1 start
 
 ## Fixed in 0.9.4 Beta 5 (released 2026-12-23)
 
@@ -139,6 +147,7 @@ In the main branch (build from source); in the next release.
 
 ## In progress
 
+- The C128: GeoUltra128 on a C128 with an Ultimate II+, in the main branch (build from source): 40 and 80 columns, GEOS 128 and 64 programs, its own 80-column desktop, gush and Settings ([manual](manuals/GEOULTRA128_MANUAL.md)); design in [C128.md](design/C128.md)
 - Speed at 1 MHz: the rest of the desktop and the kernal measured action by action, and every unnecessary redraw removed ([#12](https://github.com/xahmol/geoultra/issues/12), [#20](https://github.com/xahmol/geoultra/issues/20))
 
 ## Planned
@@ -161,11 +170,9 @@ full, shrinking to what is used (done in Beta 5). Then:
 - The technical reference and the developer guide completed: GeoUltra's extension calls and file engine functions, with examples
 - Pointers of your own: pointer files in GEOULTRA/POINTERS (text, also editable on a PC), chosen on Settings > Look > Pointer and read at the start; a PC tool that turns a PNG into one ([#43](https://github.com/xahmol/geoultra/issues/43))
 
-- GeoUltra Companion on the PC, first version: one program with a window for Windows, macOS and Linux; upgrading (a new version copied to the stick, the old one kept) and prints (the files in GEOULTRA/print fetched, GU PostScript's turned into PDFs without other software, opened, and deleted when you say so)
 
 After 1.0:
 
-- The C128: GeoUltra128 on a C128 with an Ultimate II+ (40 and 80 columns, GEOS 128 and 64 programs, its own 80-column desktop); the groundwork (both cartridges built, machine switches, a first boot test) before 1.0, the rest after; design in [C128.md](design/C128.md)
 - Further languages as language packs on the stick: Dutch, French, Swedish and Spanish ([#33](https://github.com/xahmol/geoultra/issues/33)); design in [LOCALISATION.md](design/LOCALISATION.md). Before that, in 1.0: corrections to the German texts through Weblate
 - GU Pointer, an editor for your own mouse pointers (from Settings > Look > Pointer and the desktop): draw, the hot spot, try it at once; imports from geoPaint (copy and paste), SpritePad and raw sprite files, and GEOS 2.0 Preference Manager's pointer ([#43](https://github.com/xahmol/geoultra/issues/43))
 - Epson printing: a choice between true proportions (80 dpi) and the page height GEOS 2.0 prints
@@ -175,12 +182,11 @@ After 1.0:
 - Real drives on the serial bus (SD2IEC, 1541/1571/1581, CMD HD) beside the disk images ([#56](https://github.com/xahmol/geoultra/issues/56))
 - PostScript printing from geoPublish
 - Text and PostScript files that keep a GEOS header link (Wrong Is Write's output) copied to the Ultimate as plain files, and a way to make such a file plain on its drive
-- GeoUltra Companion on the PC, after its first version (below, before 1.0). In 1.1: PDFs of other PostScript files (geoLaser) with Ghostscript, when installed, and more to print from: geoWrite documents and geoPaint pictures without starting GEOS, and the pages of the Ultimate's virtual printer; then a file manager for disk images (D64, D71, D81 and DNP made, filled and changed), the same functions as commands and as an MCP server for AI agents, and gush scripts sent from the PC; in 1.2 a live gush console from the PC. geoPublish documents once their format is known well enough. Design in [COMPANION.md](design/COMPANION.md)
+- GeoUltra Companion on the PC, after its first version. In 1.1: PDFs of other PostScript files (geoLaser) with Ghostscript, when installed, and more to print from: geoWrite documents and geoPaint pictures without starting GEOS, and the pages of the Ultimate's virtual printer; then a file manager for disk images (D64, D71, D81 and DNP made, filled and changed), the same functions as commands and as an MCP server for AI agents, and gush scripts sent from the PC; in 1.2 a live gush console from the PC. geoPublish documents once their format is known well enough. Design in [COMPANION.md](design/COMPANION.md)
 - Extra programs as an image each on the stick (`GEOULTRA/apps`), listed on the desktop under Programs, with one place and one way for every program to keep its settings and files; GUlliver and GUru are the first. Design in [PROGRAMS.md](design/PROGRAMS.md)
 - A PRG on the stick started from there, in the desktop and in gush, without copying it to a drive first (1.1; [#103](https://github.com/xahmol/geoultra/issues/103))
 - The desktop's sidebar: sections that fold with a click on their heading (1.1)
 - For developers: the full technical documentation (1.1); an SDK for programs in assembler, with examples and guidance for AI agents (1.2); an extension for VS Code (1.3); later developing on the Ultimate 64 itself. C follows when the C library for it is ready. Plan in [SDK.md](design/SDK.md)
-- gush, ideas from Maurice Randall's geoShell (suggested by Bruce Thomas; ideas only, no code): with start=gush a program that ends returns to gush instead of the desktop; gushrc with a first-start part and a key that skips it at the start ([#81](https://github.com/xahmol/geoultra/issues/81))
 - A new document on another drive or folder: the name box of a program's "Create" (geoWrite, geoPaint ...) with drive letters and a folder choice, as the file boxes have them ([#70](https://github.com/xahmol/geoultra/issues/70))
 - The mouse wheel: the Ultimate's "Mouse + Wheel" mode (MicroMys pulses on control port 1, firmware 3.15a) read by the 1351 driver; GeoUltra's own lists scroll with it, other programs perhaps through cursor keys ([#69](https://github.com/xahmol/geoultra/issues/69))
 - More programs tested: geoProgrammer 2.1 (assembler, linker, debugger), Wrong Is Write, programs built with Bo Zimmerman's geoModules, Bruce Thomas's GEOS games collection (104 games on five D81s), the Ultimate GEOS boot set's M64DBL (right button double-clicks)

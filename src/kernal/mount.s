@@ -1,5 +1,6 @@
 ; Boot mounts through the Ultimate Command Interface (cold start only,
-; segment INIT): find the GEOULTRA home folder, read MOUNTS.INI and load
+; segment INIT): find the home folder (HOME_NAME; its device
+; waited for), read MOUNTS.INI and load
 ; each listed disk image whole into the REU, then write the mount table
 ; that DiskInit reads (docs/design/DESIGN.md, "Mount list", "Drives A-D").
 ;

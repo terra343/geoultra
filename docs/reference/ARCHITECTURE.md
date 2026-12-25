@@ -115,7 +115,10 @@ to date as the code grows.
    `boot128.cfg` give bank 0 (32 KB), and `mkcrt.py --c128 --image` makes
    `build/geoultra128.crt` of it and the system image; `build/test128.crt`
    is the test screen (`probe128.s`). `make system128` makes the loader
-   without the ROM copy and an REU file, for x128.
+   without the ROM copy and an REU file, for x128. Its drive E also holds
+   "GeoUltra Desk 80", "gush 80" and "GU Set 80", the same sources built
+   with `COLS80=1`; `FE_RUNSYS` takes the last two for "gush" and "GU
+   Settings" on the 80-column screen (sysdrive.s).
 
 `SOURCE_DATE_EPOCH=<seconds>` fixes every date in the build (the version's
 time stamp, `BUILD_ID`, the GEOS files' dates): after a `make clean` two

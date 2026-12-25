@@ -277,10 +277,9 @@ This works in VICE; it has not been tried on a real C128 yet.
 
 GeoUltra128's own drivers are on the system drive E, as on the C64: **GU
 Epson FX-80** and **GU Commodore MPS** for a printer with device number 4,
-the Ultimate's virtual printer included, and the PDF and PostScript drivers,
-which write files into `GEOULTRA128/print` (see "Printing" in the GeoUltra
+the Ultimate's virtual printer included, and the PDF drivers, which write files into `GEOULTRA128/print` (see "Printing" in the GeoUltra
 user manual). In VICE geoWrite 128 printed a document through the Epson
-driver; the PDF and PostScript drivers, and the Ultimate's virtual printer,
+driver; the PDF drivers, GU PostScript, and the Ultimate's virtual printer,
 have not been tried on a C128 yet.
 
 With firmware 3.14d choosing a driver does not set the virtual printer:
@@ -309,7 +308,7 @@ that starts by itself, the switch between the screens and opening a
 program of the other screen.
 
 **In VICE 3.10** (x128, with an REU of 16 MB): the kernal's routines are
-compared with GEOS 128 2.0 in 1103 cases, in 40 and in 80 columns.
+compared with GEOS 128 2.0 in 1129 cases, in 40 and in 80 columns.
 geoWrite 128, geoSpell 128 and geoPaint 128 start, geoWrite 128 opens and prints a
 document, geoSpell 128 changes between four drives, and a game of
 GeoLudo starts in both screens. That is a check that they start, not that all of each program

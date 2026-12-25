@@ -23,8 +23,8 @@ Module context; the project rules are in the root CLAUDE.md. Before touching ove
 | gate128.s, screen80.s, draw80.s, font128.s, kernal128.cfg, ../vdc/ | the C128: gates between programs and the kernal's two RAM blocks, 80 columns (docs/design/C128.md); a new REU DMA uses `REU_RUN` (hw.inc: 1 MHz) |
 | bypass.s, serials.s | serial number per application (optional, `BYPASS=0` leaves module 4 out), `[serials]`, licensed copies only |
 
-## Memory (`kernal64.cfg`, `build/kernal64.map` on 2026-12-23; recheck after every build)
-- Free bytes per memory area (area size minus the segment end): `$C000` KLO (RODATA, DATA, KSTATE, KCODE) 11; `$D000` KIO (IODATA, IOCODE, runs with `$01` = `$30`) 73; `$E000` KHI (CODE, to `$FE7F`) 32; `FE80` input driver 18; `$BF40` BFCODE 1; INIT (`$4E80-$5FFF`) 32; `$9000-$9C7F` driver area 1 (KEXT `$9A90-$9C7E`; DRVEXT full up to it).
+## Memory (`kernal64.cfg`, `build/kernal64.map` on 2026-12-25; recheck after every build)
+- Free bytes per memory area (area size minus the segment end): `$C000` KLO (RODATA, DATA, KSTATE, KCODE) 4; `$D000` KIO (IODATA, IOCODE, runs with `$01` = `$30`) 73; `$E000` KHI (CODE, to `$FE7F`) 10; `FE80` input driver 18; `$BF40` BFCODE 1; INIT (`$4E80-$5FFF`) 6; `$9000-$9C7F` driver area 1 (KEXT `$9A90-$9C7E`; DRVEXT full up to it).
 - The resident segments are nearly full. A new routine usually goes into an overlay module, or another resident one moves out; say so in the commit.
 - KCODE and CODE hold what interrupts, ToBASIC and the NMI may reach; the I/O area's code must not be called from the IRQ.
 - INIT is cold-start code run once from `$4E80`; applications overwrite it later. `$4000-$4E7F` holds mount.s buffers.
