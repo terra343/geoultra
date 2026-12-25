@@ -538,9 +538,11 @@ $(K128)/sysicons.o: $(GEN)/sysicons.s
 	$(CA65) -o $@ $(K128)/sysicons.s
 $(K128)/font128.o: $(K128)/fonts128.inc
 vpath %.s src/kernal src/drivers src/input
-$(filter-out $(addprefix $(K128)/,jumptab.o sysfont.o sysicons.o),$(filter $(K128)/%,$(K128OBJS))): $(K128)/%.o: %.s $(INCS) $(GEN)/pointers.inc $(GEN)/texts.inc $(GEN)/sysfont_de.bin Makefile
+$(filter-out $(addprefix $(K128)/,jumptab.o sysfont.o sysicons.o),$(filter $(K128)/%,$(K128OBJS))): $(K128)/%.o: %.s $(INCS) $(GEN)/pointers.inc $(GEN)/texts.inc $(GEN)/sysfont_de.bin $(KOBJ)/.bypass Makefile
 	@mkdir -p $(K128)
 	$(CA65) -g -W0 -I src/inc -I $(GEN) -I $(K128) --bin-include-dir $(GEN) $(BUILDDATE) $(KDEFS) $(FOR128) -D BUILD_ID=$(BUILD_ID) -o $@ $<
+# (the build ID and the build's date: new with every kernal change, as the C64's)
+$(K128)/hibernate.o $(K128)/hibresume.o $(K128)/info.o: $(PORT128SRCS) $(wildcard src/vdc/*.s) src/inc/vdc.inc
 $(K128)/kernal128.cfg: src/kernal/kernal64.cfg src/kernal/kernal128.cfg tools/dev/mkcfg128.py
 	@mkdir -p $(K128)
 	$(PYTHON) tools/dev/mkcfg128.py src/kernal/kernal64.cfg src/kernal/kernal128.cfg $@
@@ -608,6 +610,7 @@ test-desktop80: system128
 	$(PYTHON) tests/desktop80/b1.py 40
 	$(PYTHON) tests/desktop80/b2.py 40
 	$(PYTHON) tests/desktop80/b2.py 80
+	$(PYTHON) tests/desktop80/t2.py
 	$(PYTHON) tests/print/ep128.py 80 epson
 	$(PYTHON) tests/print/ep128.py 40 epson
 	$(PYTHON) tests/print/ep128.py 80 mps

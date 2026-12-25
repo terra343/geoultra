@@ -118,7 +118,7 @@ Set the C128's **40/80 DISPLAY** key first: down for 80 columns, up for 40. Then
 select `geoultra128.crt` in the Ultimate's file browser and run it.
 
 A few lines of text show while the system is copied into the REU, then the
-desktop appears. "No REU found" means that step 3 above was not done.
+desktop appears. "No REU found" and "The REU is too small" mean that step 3 above was not done.
 
 The first time, GeoUltra128 asks for a **home folder**. With **Yes** it
 makes `GEOULTRA128` on the stick; your settings, the list of mounted

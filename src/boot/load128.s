@@ -53,6 +53,45 @@ reuTo           = $21           ; word: the REU address's upper two bytes
 left            = $23           ; word: pages still to copy
 pages           = $25
 tries           = $26
+mark            = $27           ; ReuSize's byte
+HALF            = $80           ; REU bank: the second half of 16 MB
+
+; ReuSize: C set when the REU has 16 MB. In a smaller one the banks from HALF
+; on are the lower ones again: a mark in bank 0 (free until the kernal's
+; start) is seen there too, twice, each time another. Nothing is written to
+; bank HALF: after a reboot a drive's data may still be there. Destroys A, X, Y.
+ReuSize:
+        ldx #$55
+        jsr @seen
+        bcs @end
+        ldx #$AA
+@seen:  stx mark
+        ldy #0
+        lda #REU_STASH
+        jsr @byte
+        ldy #HALF
+        lda #REU_FETCH
+        jsr @byte
+        cpx mark
+        clc
+        beq @end
+        sec
+@end:   rts
+@byte:  pha                     ; command A for the byte at 0 of bank Y
+        lda #0
+        sta reuAddr
+        sta reuAddr+1
+        sta reuC64+1
+        sta reuLen+1
+        sta reuCtrl
+        sty reuAddr+2
+        lda #<mark
+        sta reuC64
+        lda #1
+        sta reuLen
+        pla
+        sta reuCmd
+        rts
 
 ; CopyRom: the image from the ROM banks, from 1 on, to the REU, each part
 ; compared after it was copied (and copied again when it differs: the II+'s
@@ -168,7 +207,12 @@ Program:
 @noreu: Say ROW_WORK, COL_TEXT, "No REU found: enable the REU"
         Say ROW_WORK + 1, COL_TEXT, "(16 MB) in the Ultimate's menu."
 @halt:  jmp @halt
-@reu:   Say ROW_WORK, COL_TEXT, "Copying the system to the REU ..."
+@reu:   jsr ReuSize
+        bcs @size
+        Say ROW_WORK, COL_TEXT, "The REU is too small: set it to"
+        Say ROW_WORK + 1, COL_TEXT, "16 MB in the Ultimate's menu."
+        jmp @halt
+@size:  Say ROW_WORK, COL_TEXT, "Copying the system to the REU ..."
         jsr CopyRom
         bcs @copied
         Say ROW_WORK, COL_TEXT, "The REU does not keep the system."

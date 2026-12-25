@@ -15,7 +15,8 @@
         .import __VDCDATA_LOAD__, __VDCDATA_SIZE__, __VDCLODATA_LOAD__, __VDCLODATA_SIZE__
 
 ; Bank B
-PIC             = $A000         ; the bitmap, VDC $0000-$3EFF
+PIC             = $A000         ; the bitmap, VDC $0000-$3FFF (the last page:
+                                ; pages, below)
 PIC_CARDS       = $DF00         ; the colour cards, VDC $4000 up (8,000 at most)
 B_DATA          = $FE40         ; the variables of block 0's kernal
 B_LODATA        = $FF20
@@ -82,7 +83,7 @@ In:     lda #REU_FETCH
         bne :+
         ldy vdcClrMode
         lda cardPages,y
-        beq @done               ; (monochrome, or mode 1: in the first 16 KB)
+        beq @done               ; (monochrome, or mode 1: in the first two)
 :       sta count
         lda way
         cmp #REU_STASH
@@ -216,10 +217,13 @@ PIECES          = 3
 PIECE_CARDS     = 2
 vdcHi:          .byte $00, $20, $40
 picHi:          .byte >PIC, >PIC + $20, >PIC_CARDS
-pages:          .byte $20, $1F, 0
+pages:          .byte $20, $20, 0      ; (the second: with mode 1's last cells,
+                                        ; to $3F5F; its last page in bank B is
+                                        ; the cards' first, in the other modes
+                                        ; written over by them)
 cardPages:      .byte 0, 0, 8, 16, 32           ; by colour mode, rounded up
 cardRest:       .byte 0, 0, <2000, <4000, <8000 ; bytes in the last page
-        .assert <PIC = 0 && <PIC_CARDS = 0 && <BUF = 0, error, "task128.s: whole pages"
+        .assert PIC_CARDS = PIC + $3F00 && <PIC = 0 && <PIC_CARDS = 0 && <BUF = 0, error, "task128.s: whole pages"
         .assert BUF_PAGES >= $20, error, "task128.s: BUF"
 way:            .byte 0         ; REU_STASH: out, REU_FETCH: in
 piece:          .byte 0

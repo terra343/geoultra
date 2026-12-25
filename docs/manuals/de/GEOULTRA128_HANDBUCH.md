@@ -125,7 +125,8 @@ Zeichen, oben für 40. Dann im Dateibrowser des Ultimate `geoultra128.crt`
 auswählen und starten.
 
 Einige Zeilen Text (auf Englisch) erscheinen, während das System in die REU
-kopiert wird, danach der Desktop. „No REU found“ bedeutet, dass Schritt 3
+kopiert wird, danach der Desktop. „No REU found“ und
+„The REU is too small“ bedeuten, dass Schritt 3
 von oben fehlt.
 
 Beim ersten Mal fragt GeoUltra128 nach seinem **Ordner**. Mit **Ja** legt

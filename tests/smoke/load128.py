@@ -7,7 +7,7 @@ configuration ($FF00) and RAM blocks, the REU's DMA from what the CPU sees,
 into the VIC-II's RAM block. Checked: the image is in the REU whole, each part
 at its address in its RAM block, and nowhere more than there; a start with any
 ROM bank selected; a DMA that damages a byte is done again; no REU, and an
-REU that keeps nothing: a message, no start.
+REU that keeps nothing or is smaller than 16 MB: a message, no start.
 
 Usage: tests/smoke/load128.py      (make test-c128)
 """
@@ -95,12 +95,16 @@ class Machine:
             self.stashes += 1
             if self.stashes in self.spoil or not self.keeps:
                 data[0] ^= 1
-            self.reu[addr:addr + n] = data
+            if len(self.reu) == 1 << 24:
+                self.reu[addr:addr + n] = data
+            else:                                           # (a smaller one: its banks come round again)
+                for i, b in enumerate(data):
+                    self.reu[(addr + i) % len(self.reu)] = b
         elif kind == 1:
-            self.ram[self.mmuram >> 6 & 1][c64:c64 + n] = self.reu[addr:addr + n]
+            self.ram[self.mmuram >> 6 & 1][c64:c64 + n] = bytes(self.reu[(addr + i) % len(self.reu)] for i in range(n))
         else:
             self.verifies += 1
-            same = all(self.visible(c64 + i) == self.reu[addr + i] for i in range(n))
+            same = all(self.visible(c64 + i) == self.reu[(addr + i) % len(self.reu)] for i in range(n))
             self.reg[0] |= 0x40 if same else 0x20
 
     def __getitem__(self, a):
@@ -168,7 +172,8 @@ def main():
     m = Machine(rom)
     check("the kernal is started", m.run())
     check("the image is in the REU whole", m.reu[IMG_REU:IMG_REU + len(image)] == image)
-    check("nothing after it, nothing before it", any(m.reu[:IMG_REU]) or any(m.reu[IMG_REU + len(image):]), False)
+    check("nothing after it, before it only ReuSize's mark",
+          any(m.reu[1:IMG_REU]) or any(m.reu[IMG_REU + len(image):]), False)
     for i, (reu, at, n) in enumerate(rows):
         block = 0 if i >= len(rows) - 2 else 1
         check("part %d at $%04X in RAM block %d" % (i, at, block),
@@ -184,6 +189,8 @@ def main():
     m = Machine(rom, spoil=(1, 2, 9, clean))
     check("a damaged DMA is done again", m.run() is True and m.reu[IMG_REU:IMG_REU + len(image)] == image)
     for title, args, word in (("no REU", dict(reu=0), "No REU found"),
+                              ("an REU of 512 KB", dict(reu=1 << 19), "too small"),
+                              ("an REU of 8 MB", dict(reu=1 << 23), "too small"),
                               ("an REU that keeps nothing", dict(keeps=False), "does not keep")):
         m = Machine(rom, **args)
         check("%s: it stays at a message" % title, m.run(), False)

@@ -233,4 +233,20 @@ unbalanced stack found.
   call: besides BlackJack only CallRoutine, TestPoint, Ddec, CmpString and
   CmpFString, whose carry is GEOS 2.0's. (A branch later on, or in packed
   code, is not found this way.)
-- **Not looked at:** the boot code, vdc.s and draw80.s, tools/.
+- **Third part** (main..abaca57: the boot code, src/vdc, draw80.s, screen80.s,
+  tools/, the Makefile's rules for the C128). No change found that the C64
+  build did not ask for.
+  - **Fixed:** the C128's hibernate.o and hibresume.o kept their build ID when
+    another kernal file changed (Makefile), so a session of an older build
+    could have been resumed; the VDC's colour mode 1 lost its last 96 cells
+    over a task switch or hibernation (task128.s, tests/desktop80/t2.py); an
+    REU smaller than 16 MB is refused by the C128's loader, with a message
+    (load128.s ReuSize); apprun.py's REU image told the machines not apart.
+  - **As GEOS 128 2.0:** a program that leaves bit 7 of VDC register 24 (copy)
+    set turns the kernal's fills into copies; GEOS 128 sets that register only
+    when the screen is switched, too.
+  - **Open:** the C64's loader does not notice an REU smaller than 16 MB (it is
+    509 of 512 bytes; the `.cfg` file sets the size).
+- **geoDex 2.1**, tried after BlackJack: GEOS 128's entries `$C2D7`-`$C2E3`
+  called on a C64 (data.s, Entries128).
+- **Not looked at:** probe128.s, draw.s's lines and points, module 177 in full.

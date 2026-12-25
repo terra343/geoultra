@@ -63,7 +63,7 @@ def reu_image():
     drive_d = os.environ.get("APPRUN_DRIVE_D", "")
     newest = max(os.path.getmtime(p) for p in (harness.SYSTEM128 if harness.C128 else __file__, drive_a, APPS_DISK, __file__)
                  + tuple(x for x in (drive_c, drive_d) if x))
-    src = APPS_DISK + "|" + drive_a + "|" + drive_c + "|" + drive_d
+    src = APPS_DISK + "|" + drive_a + "|" + drive_c + "|" + drive_d + ("|c128" if harness.C128 else "")
     if (os.path.exists(REU_IMAGE) and os.path.getmtime(REU_IMAGE) > newest
             and open(REU_IMAGE + ".src").read() == src):
         return
