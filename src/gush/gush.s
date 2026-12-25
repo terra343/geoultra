@@ -12,6 +12,7 @@
         .import OvlInit, ovlOk, Print, Say, Fail, ArgR0, DrivesInit, Remember
         .import ApiArgc, ApiGetVar, ApiSetVar, ApiReadIn, ApiDecimal, ApiKey
         .export FileEngine, Status, pwdBuf, startDrive
+        .export shownMinute
         .export KeysEnglish, KeysSetting
 
 EnterDeskTop    = $C22C         ; GEOS jump table

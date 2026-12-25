@@ -2,7 +2,8 @@
 ; 6x8 cells drawn straight into the hi-res bitmap with gush's own font
 ; (tools/fonts/gush6.py); row 0 the status line (inverted), rows 1-24
 ; text that scrolls. A text copy of rows 1-24 (shadow) for redrawing and
-; for the tests. Own code.
+; for the tests. The C128's 80 columns (COLS80): cells of 8 x 8, drawn into
+; the VDC's memory (console80.inc). Own code.
 
         .include "geos.inc"
         .include "gush.inc"
@@ -13,6 +14,11 @@
         .export ConCursor, ConStatus, conCol, conRow, shadow
 
 MoveData        = $C17E         ; GEOS jump table
+.if COLS80
+INVERTED        = $FF           ; conInv: a cell's pixels
+.else
+INVERTED        = $FC
+.endif
 
         .segment "ZEROPAGE"     ; (first: the code addresses them as such)
 
@@ -25,6 +31,10 @@ shPtr:          .res 2          ; a row of the shadow
 ; ConInit: colours (screencolors), the screen cleared, the cursor home.
 ; Destroys A, X, Y, r0-r2.
 ConInit:
+.if COLS80
+        lda #0                  ; (the keys' line to be drawn)
+        sta keysShown
+.else
         ldx #0
         lda screencolors
 @col:   sta COLOR_MATRIX,x
@@ -33,9 +43,13 @@ ConInit:
         sta COLOR_MATRIX + $2E8,x
         inx
         bne @col
+.endif
 ; ConClear: rows 1-24 and their shadow cleared, the cursor at row 1,
 ; column 0.
 ConClear:
+.if COLS80
+        jsr VdcClear
+.else
         lda #<(SCREEN_BASE + 320)
         sta r0L
         lda #>(SCREEN_BASE + 320)
@@ -54,6 +68,7 @@ ConClear:
         sta (r0),y
         iny
         bne @rest
+.endif
 @shadow:
         lda #<shadow
         sta r0L
@@ -82,6 +97,10 @@ ConClear:
 ; ConRedraw: rows 1-24 drawn again from the shadow (after a desk
 ; accessory used the screen). Destroys A, X, Y.
 ConRedraw:
+.if COLS80
+        lda #0                  ; (the keys' line too)
+        sta keysShown
+.endif
         lda #1
         sta setRow
 @row:   ldx setRow
@@ -175,6 +194,9 @@ Scroll: lda r0L                 ; (r0-r2 kept: callers print from r0)
         pha
         lda r2H
         pha
+.if COLS80
+        jsr VdcScroll
+.else
         lda #<(SCREEN_BASE + 640)
         sta r0L
         lda #>(SCREEN_BASE + 640)
@@ -188,6 +210,7 @@ Scroll: lda r0L                 ; (r0-r2 kept: callers print from r0)
         lda #>((ROWS_TEXT - 1) * 320)
         sta r2H
         jsr MoveData
+.endif
         lda #<(shadow + COLS)
         sta r0L
         lda #>(shadow + COLS)
@@ -201,12 +224,15 @@ Scroll: lda r0L                 ; (r0-r2 kept: callers print from r0)
         lda #>((ROWS_TEXT - 1) * COLS)
         sta r2H
         jsr MoveData
+.if COLS80
+.else
         ldx #0                  ; the last row cleared
         lda #0
 @bits:  sta SCREEN_BASE + ROWS_LAST * 320,x
         sta SCREEN_BASE + ROWS_LAST * 320 + 64,x
         inx
         bne @bits
+.endif
         lda #' '
         ldx #COLS - 1
 @chars: sta shadow + (ROWS_TEXT - 1) * COLS,x
@@ -254,7 +280,7 @@ ConSet: sta setChar
 ; (A = 0), from the shadow. Destroys A, X, Y.
 ConCursor:
         beq :+
-        lda #$FC
+        lda #INVERTED
 :       sta conInv
         ldx conRow
         jsr ShadowAt
@@ -276,7 +302,7 @@ ConCellA:
         sta conInv
         pla
 ; ConCell: character A (32-127) in column X, row Y, its pixels XORed
-; with conInv ($FC: inverted). Destroys A, X, Y.
+; with conInv (INVERTED or 0). Destroys A, X, Y.
 ConCell:
         sec                     ; the glyph: Font + (A - 32) * 8
         sbc #32
@@ -298,6 +324,10 @@ ConCell:
         lda glyph+1
         adc #>Font
         sta glyph+1
+.if COLS80
+        jmp VdcCell             ; (console80.inc)
+
+.else
         lda rowLo,y             ; the cell's first byte in the bitmap
         clc
         adc colLo,x
@@ -349,10 +379,11 @@ ConCell:
         bpl @line
         rts
 
+.endif
 ; ConStatus: row 0 inverted: "gush", the text at (r0) cut from the left to
 ; fit, the time (hour, minutes), the close "x". Destroys A, X, Y, r0.
 ConStatus:
-        lda #$FC
+        lda #INVERTED
         sta conInv
         ldx #COLS - 1           ; all of it blank (inverted) first
 @blank: txa
@@ -408,6 +439,9 @@ ConStatus:
         inx
         iny
         bne @chars
+.if COLS80
+@time:  jsr DateTime
+.else
 @time:  lda hour                ; "21:42", or "9:42p" (hours=, guHours)
         bit GU_HOURS
         bpl @hour
@@ -436,14 +470,23 @@ ConStatus:
         lda minutes
         ldx #COLS - 6
         jsr Two
+.endif
         lda #'x'                ; the close button (edit.s EdPress)
         ldx #CLOSE_COL
         ldy #0
         jsr ConCell
+.if COLS80
+        lda keysShown
+        bne :+
+        jsr KeyLine
+:
+.endif
         lda #0
         sta conInv
         rts
 
+.if COLS80
+.else
 ; Two: A (0-99) as two digits in row 0 from column X.
 Two:    ldy #'0' - 1
         sec
@@ -462,11 +505,14 @@ Two:    ldy #'0' - 1
         ldy #0
         jmp ConCell
 
+.endif
 Name:   .byte "gush", 0
-        .assert STATUS_FROM + STATUS_PATH + 10 = COLS, error, "ConStatus: the columns"
+        .assert COLS80 || STATUS_FROM + STATUS_PATH + 10 = COLS, error, "ConStatus: the columns"
 
 ; Tables: each row's first bitmap byte; each column's byte offset and
 ; pixel shift (column * 6 pixels).
+.if COLS80
+.else
 rowLo:
         .repeat ROWS, r
         .byte <(SCREEN_BASE + r * 320)
@@ -487,6 +533,7 @@ colShift:
         .repeat COLS, c
         .byte (c * 6) .mod 8
         .endrepeat
+.endif
 shRowLo:
         .repeat ROWS_TEXT, r
         .byte <(shadow + r * COLS)
@@ -497,7 +544,12 @@ shRowHi:
         .endrepeat
 
 Font:
+.if COLS80
+        .include "gushfont80.inc"
+        .include "console80.inc"
+.else
         .include "gushfont.inc"
+.endif
 
         .segment "DATA"
 

@@ -1,11 +1,25 @@
 ; gush (docs/design/GUSH.md): constants shared by its sources.
 
+; 80 columns (COLS80 = 1: build/gush80, the C128's "gush 80"; console80.inc):
+; 8-pixel cells on 640 pixels, and the last row for the function keys.
+.ifndef COLS80
+COLS80          = 0
+.endif
+.if COLS80
+COLS            = 80
+CELL_W          = 8
+ROWS_TEXT       = 23            ; rows 1-23 text, 24 the function keys
+STATUS_PATH     = 48            ; (then the date and the time)
+.else
 COLS            = 53            ; the console: 6-pixel cells on 320 pixels
-ROWS            = 25            ; row 0 the status line
+CELL_W          = 6
 ROWS_TEXT       = 24            ; rows 1-24 text
-ROWS_LAST       = 24
+STATUS_PATH     = 37
+.endif
+ROWS            = 25            ; row 0 the status line
+ROWS_LAST       = ROWS_TEXT     ; (the text's last row)
 STATUS_FROM     = 6             ; the status line: "gush", the path from
-STATUS_PATH     = 37            ; column 6 (at most 37 columns), the time,
+                                ; column 6 (STATUS_PATH at most), the time,
 CLOSE_COL       = COLS - 2      ; the close "x" (a click there: exit; the
                                 ; user, 2026-11-13)
 LEVELS          = 5             ; a typed line and four scripts (script.s)

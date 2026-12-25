@@ -448,6 +448,29 @@ OvRunSys:
         sta r6L
         lda argR0+1
         sta r6H
+.if ::MACHINE = 128
+        bit graphMode           ; (80 columns: "gush" is the one made for
+        bpl @enter              ; them, src/gush/console80.inc)
+        ldy #GUSH_LEN - 1
+@gush:  lda (r6),y
+        cmp Gush80,y
+        bne @enter
+        dey
+        bpl @gush
+        ldy #GUSH_LEN
+        lda (r6),y
+        bne @enter
+        ldy #GUSH80_LEN - 1
+@name:  lda Gush80,y            ; (kept outside: this module's own bytes
+        sta fileHeader,y        ; go while the others work)
+        dey
+        bpl @name
+        lda #<fileHeader
+        sta r6L
+        lda #>fileHeader
+        sta r6H
+@enter:
+.endif
         jsr Enter
         jsr FindFile
         jsr Leave
@@ -474,6 +497,12 @@ OvRunSys:
         jmp LdApplic
 @end:   pla                     ; (the option; X kept)
         rts
+.if ::MACHINE = 128
+Gush80:         .byte "gush"
+GUSH_LEN        = * - Gush80
+                .byte " 80", 0
+GUSH80_LEN      = * - Gush80
+.endif
 
         .endscope
 

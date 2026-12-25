@@ -15,6 +15,9 @@
         .import IsNameChar, pipeSrc, srcAt, lineBuf, lineLen, linePos, InsCh
         .import aliasOn, Say
         .importzp varPtr
+.if COLS80
+        .import KeysChanged
+.endif
         .export Ov_CmdAlias := CmdAlias
         .export Ov_CmdUnalias := CmdUnalias
         .export Ov_AliasExpand := AliasExpand
@@ -32,6 +35,9 @@ ap:             .res 2          ; an alias's text
 ; alias: every alias, as "alias NAME='text'" (a line that sets it again).
 ; alias NAME: that one. alias NAME=text: set. Several words: each.
 CmdAlias:
+.if COLS80
+        jsr KeysChanged         ; (the line of function keys)
+.endif
         lda argc
         cmp #2
         bcs @words
@@ -82,6 +88,9 @@ CmdAlias:
 
 ; unalias NAME...: those aliases off; unalias -a: all of them.
 CmdUnalias:
+.if COLS80
+        jsr KeysChanged
+.endif
         lda argc
         cmp #2
         bcs :+

@@ -142,6 +142,16 @@ def glyph_bytes(rows, width=5):
     return out
 
 
+def wide(byte):
+    """A line of 5 dots for an 8-pixel cell: each stroke two dots wide, the
+    third column one further on (gush in 80 columns)."""
+    out = 0
+    for i, at in enumerate((0, 1, 3, 4, 5)):
+        if byte & 0x80 >> i:
+            out |= 0xC0 >> at
+    return 0xFF if byte == 0xFC else out                # (the cursor: the whole cell)
+
+
 def main():
     assert len(G) == 95, len(G)
     data = []
@@ -151,9 +161,11 @@ def main():
     data += glyph_bytes([])                             # 128
     for letter in letters.LETTERS["de"]:
         data += glyph_bytes(LETTERS[letter])
+    if sys.argv[2:] == ["80"]:
+        data = [wide(b) for b in data]
     with open(sys.argv[1], "w") as f:
         f.write("; gush's console font (tools/fonts/gush6.py; generated, do not edit):\n"
-                "; ASCII 32-126, the cursor at 127, letters 129-135, 8 bytes each, pixels in bits 7-2.\n")
+                "; ASCII 32-126, the cursor at 127, letters 129-135, 8 bytes each, pixels in bits 7-2 (80 columns: 7-0).\n")
         for i in range(0, len(data), 8):
             f.write("        .byte " + ", ".join("$%02X" % b for b in data[i:i + 8]) + "\n")
 

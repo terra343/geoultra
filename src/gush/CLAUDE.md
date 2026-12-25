@@ -13,7 +13,7 @@ Module context. The project's conventions are in the root CLAUDE.md. Load the sk
 |---|---|---|
 | gush.s, gush.inc | start, API table, shared constants (COLS, LINE_MAX, ARGS_MAX, FE_* codes) | CODE, BSS |
 | text.s | texts by number: `TextAt`, `Phrase`/`SayPhrase` (%1-%3), `txBuf` | CODE, DATA, BSS |
-| console.s | screen, status line, text shadow | CODE, HIGHBSS |
+| console.s, console80.inc | screen, status line, text shadow; the .inc: the C128's 80 columns (`COLS80`, build/gush80, file "gush 80"), drawn by the VDC, with the desktop's dates.s. Anything that depends on the width uses COLS, CELL_W, ROWS_LAST | CODE, HIGHBSS |
 | edit.s | line editor, history in the REU (HIST_BANK) | CODE, BSS |
 | parse.s | words, quotes, $NAME, wildcards, redirection markers | CODE, BSS, HIGHBSS |
 | globs.s | cp, mv, rm: the files of a word, also of a pattern with more matches than a line holds (`FilesOf`, `NextFile`; list in REU bank 3) | CODE, HIGHBSS |

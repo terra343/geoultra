@@ -76,6 +76,13 @@ between GEOS drives and the Ultimate is raw, as the engine does it now.
   redrawing after a dialog or an application, and the tests read it.
 - Scrolling moves the bitmap up by one text row (2560 bytes of the 8000;
   about 40 ms at 1 MHz, shorter with turbo).
+- The C128's 80 columns (the user's choice on mock-ups, 2026-12-25): the same
+  source with `COLS80=1`, a file of its own on drive E, "gush 80", which
+  FE_RUNSYS starts for the name "gush" there (sysdrive.s OvRunSys). 80 columns
+  of 8x8 cells, the same letters with strokes two dots wide (gush6.py
+  `wide`); row 0 also has the date, rows 1-23 are text, row 24 shows the
+  aliases F1 to F8. Drawn straight into the VDC's memory, scrolled by its
+  block copy (src/gush/console80.inc). In monochrome.
 
 ## Keys and the line editor
 

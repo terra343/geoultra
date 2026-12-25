@@ -103,10 +103,10 @@ EdPress:
         lda mouseYPos           ; the status line's close button: its
         cmp #8                  ; column and the ones beside it
         bcs @line
-        lda mouseXPos+1
-        beq @end
         lda mouseXPos
-        cmp #<((CLOSE_COL - 1) * 6)
+        cmp #<((CLOSE_COL - 1) * CELL_W)
+        lda mouseXPos+1
+        sbc #>((CLOSE_COL - 1) * CELL_W)
         bcc @end
         jmp ToDesktop           ; (cmds.s: as exit)
 @line:  lda mouseYPos           ; its row: 8 pixels each
@@ -115,15 +115,15 @@ EdPress:
         lsr a
         cmp conRow
         bne @end
-        lda mouseXPos           ; its column: 6 pixels each
+        lda mouseXPos           ; its column: CELL_W pixels each
         ldx mouseXPos+1
         ldy #0
 @col:   cpx #0
         bne :+
-        cmp #6
+        cmp #CELL_W
         bcc @got
 :       sec
-        sbc #6
+        sbc #CELL_W
         bcs :+
         dex
 :       iny

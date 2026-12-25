@@ -153,6 +153,12 @@ def differ(a, b):
     return min(xs), at[0] // 640, max(xs), at[-1] // 640
 
 
+def alike(a, b):
+    """The same but for the rows whose names have the same first seven letters
+    (sort.s: they may change places): the two desktops, and from "GU PDF ..." on."""
+    return all(a[y * 640:y * 640 + 640] == b[y * 640:y * 640 + 640] for y in range(151) if not 73 <= y <= 92)
+
+
 def main():
     with start128.system128(options=["-VDC64KB"], columns=80) as v:
         d = Desk(v)
@@ -185,9 +191,8 @@ def main():
         d.click(578, 45)
         d.click(578, 45)
         check("a third time: by name", d.byte("sortMode"), sort)
-        again = d.picture()                             # (names alike in their first letters
-        same = differ(first, again)                     # may change places: "GU PDF ...")
-        check("by name again: the picture as at first, but for names alike", same is None or same[1] > 150, True)
+        again = d.picture()                             # (names alike: may change places)
+        check("by name again: the picture as at first, but for names alike", alike(first, again), True)
         first = again
 
         d.mouse(80, 6)                                  # view, held where it opens
@@ -272,8 +277,7 @@ def main():
         check("no list icon's colour left in it", len(colours(icons, 162, 50, 620, 188)), 2)
         d.click(254, 22)
         d.click(300, 78)
-        same = differ(chosen, d.picture())              # (names alike: as above)
-        check("the wide list again, nothing of the panel left", same is None or same[1] > 150, True)
+        check("the wide list again, nothing of the panel left", alike(chosen, d.picture()), True)
 
         # a row dragged (a loop of the desktop's own): the pointer and the icon at it
         still = d.picture()

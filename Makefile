@@ -178,6 +178,29 @@ build/gush/gush.cvt: build/gush/gush.bin src/gush/gush.toml tools/dev/vlircvt.py
 	$(PYTHON) $(GEOSAPP) src/gush/gush.toml $< build/gush/gush-seq.cvt
 	$(PYTHON) tools/dev/vlircvt.py build/gush/gush-seq.cvt $@ $<.1 $<.2 $<.3 $<.4 $<.5
 
+# gush in 80 columns, for the C128 (src/gush/console80.inc; started for "gush"
+# there: sysdrive.s OvRunSys), with the desktop's dates.s.
+GUSH80OBJS = $(patsubst src/gush/%.s,build/gush80/%.o,$(GUSHSRCS)) build/gush80/dates.o
+
+build/gen/gushfont80.inc: tools/fonts/gush6.py tools/fonts/letters.py
+	@mkdir -p build/gen
+	$(PYTHON) $< $@ 80
+
+build/gush80/%.o: src/gush/%.s src/gush/gush.inc src/gush/console80.inc $(wildcard src/inc/*.inc) build/gen/gushfont80.inc build/gen/texts.inc
+	@mkdir -p build/gush80
+	$(CA65) -g -D COLS80=1 -I src/inc -I src/gush -I build/gen -o $@ $<
+
+build/gush80/dates.o: src/desktop/dates.s src/desktop/desktop.inc $(wildcard src/inc/*.inc) build/gen/texts.inc
+	@mkdir -p build/gush80
+	$(CA65) -g -D COLS80=1 -I src/inc -I src/desktop -I build/gen -o $@ $<
+
+build/gush80/gush.bin: $(GUSH80OBJS) src/gush/gush.cfg
+	$(LD65) -C src/gush/gush.cfg -m build/gush80/gush.map -Ln build/gush80/gush.lbl -o $@ $(GUSH80OBJS)
+
+build/gush80/gush.cvt: build/gush80/gush.bin src/gush/gush.toml tools/dev/vlircvt.py $(APPICONS)
+	$(PYTHON) $(GEOSAPP) src/gush/gush.toml $< build/gush80/gush-seq.cvt --set "name=gush 80" --set mode=80
+	$(PYTHON) tools/dev/vlircvt.py build/gush80/gush-seq.cvt $@ $<.1 $<.2 $<.3 $<.4 $<.5
+
 # GeoUltra's texts (docs/design/LOCALISATION.md): their numbers for the
 # sources, a table per language for the REU.
 VERSION3 = $(VERSION_MAJOR).$(VERSION_MINOR).$(VERSION_PATCH)
@@ -276,9 +299,10 @@ build/sysdrive.dnp: $(SYSFILES) src/sysdrive.toml src/inc/sysdrive.inc tools/mka
 	$(PYTHON) tools/mkappsdnp.py src/sysdrive.toml
 	$(PYTHON) tools/dev/sysreloc.py build/sysdrive-plain.dnp $@ $(SYSDRV_TRACK) $(SYSDRV_TRACKS)
 
-# The C128's has the desktop for 80 columns too (load.s ownName80).
-build/sysdrive128.dnp: $(SYSFILES) build/desktop80/desktop.cvt src/sysdrive.toml src/inc/sysdrive.inc tools/mkappsdnp.py tools/dev/sysreloc.py
-	sed -e 's|sysdrive-plain|sysdrive128-plain|; s|^desktop = .*|&\ndesktop80 = "../build/desktop80"|; s|"desktop:desktop.cvt"|&, "desktop80:desktop.cvt"|' src/sysdrive.toml > build/sysdrive128.toml
+# The C128's has the desktop and gush for 80 columns too (load.s ownName80,
+# sysdrive.s OvRunSys).
+build/sysdrive128.dnp: $(SYSFILES) build/desktop80/desktop.cvt build/gush80/gush.cvt src/sysdrive.toml src/inc/sysdrive.inc tools/mkappsdnp.py tools/dev/sysreloc.py
+	sed -e 's|sysdrive-plain|sysdrive128-plain|; s|^desktop = .*|&\ndesktop80 = "../build/desktop80"\ngush80 = "../build/gush80"|; s|"desktop:desktop.cvt"|&, "desktop80:desktop.cvt", "gush80:gush.cvt"|' src/sysdrive.toml > build/sysdrive128.toml
 	$(PYTHON) tools/mkappsdnp.py build/sysdrive128.toml
 	$(PYTHON) tools/dev/sysreloc.py build/sysdrive128-plain.dnp $@ $(SYSDRV_TRACK) $(SYSDRV_TRACKS)
 
@@ -610,6 +634,7 @@ test-desktop80: system128
 	$(PYTHON) tests/desktop80/b1.py 40
 	$(PYTHON) tests/desktop80/b2.py 40
 	$(PYTHON) tests/desktop80/b2.py 80
+	$(PYTHON) tests/desktop80/s1.py
 	$(PYTHON) tests/desktop80/t2.py
 	$(PYTHON) tests/print/ep128.py 80 epson
 	$(PYTHON) tests/print/ep128.py 40 epson

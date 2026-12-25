@@ -198,9 +198,17 @@ er eine eigene Aufteilung:
 
 *Zwei Fenster mit der Seitenleiste.*
 
-**Die Einstellungen** und **gush** laufen auch in 80 Zeichen, benutzen aber
-noch nur die linke Hälfte des Bildschirms; ihre eigene breite Aufteilung
-folgt.
+**gush**, die Kommandozeile, hat hier 80 Zeichen in der Zeile statt der 53
+des C64. Die erste Zeile zeigt auch das Datum, die letzte die eigenen
+Funktionstasten, die mit `alias` belegt werden, zum Beispiel
+`alias F1='ls -l'`.
+
+![gush in 80 Zeichen.](../../images/c128-gush-de.png)
+
+*gush in 80 Zeichen.*
+
+**Die Einstellungen** laufen auch in 80 Zeichen, benutzen aber noch nur die
+linke Hälfte des Bildschirms; ihre eigene breite Aufteilung folgt.
 
 ## Geschwindigkeit
 
@@ -303,7 +311,7 @@ einstellen.
   Disk-Images werden zurückgeschrieben, bevor die Sitzung gespeichert wird.
   Dokumente trotzdem vorher speichern.
 - **Ein Startbild**, wie auf dem C64.
-- **Einstellungen und gush in den ganzen 80 Zeichen.**
+- **Einstellungen in den ganzen 80 Zeichen.**
 - **Echte Diskettenlaufwerke** am seriellen Bus, wie auf dem C64.
 - **CP/M und der C64-Modus** gehören nicht zu GeoUltra128.
 
