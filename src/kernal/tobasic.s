@@ -41,11 +41,9 @@ basicFrom       = basicBuf + 54 ; that fetches it (in this order: where,
 basicLen        = basicBuf + 56 ; from, how many, the bank); basicLen 0:
 basicBank       = basicBuf + 58 ; none (BASIC_BUF_LEN in info.s: 59)
 
+; The C128's own way into BASIC 7.0: tobasic128.s (module 178).
 .if MACHINE = 64
         .segment "KCODE"
-.else
-        .segment "VDCLOCODE"    ; (not used yet: PORT128 below; no room)
-.endif
 
 ; ToBASIC: r0 = command (NULL-terminated, at most 40 characters), r5 =
 ; directory entry of a PRG file to load at r7 ($0000: no file; r7 is then
@@ -145,7 +143,6 @@ ToBASIC:
         sta saveVartab
         lda r7H
         sta saveVartab+1
-        PORT128 "ToBASIC: BASIC 7.0 and the 128 KERNAL (their addresses, variables, start)"
         lda #ROM_ALL
         sta CPU_PORT
         lda turboWant           ; the Ultimate 64's turbo off: BASIC and
@@ -242,6 +239,7 @@ BasicNmi:
         tay
         pla
         rti
+.endif
 
 ; --- A program from a GeoUltra drive (module 55, entry 6) ----------------
 ; GEOS 2.0's deskTop starts a BASIC file itself only when it loads at
@@ -261,6 +259,9 @@ BasicNmi:
 
 ; Stubs, each reached by its own jsr (overlay.s): BasicLoad (module 128,
 ; ToBASIC's start), GuardBoot (module 129), StageFile (module 130).
+.if MACHINE = 128
+ToBASIC:                                ; (the module goes on by itself)
+.endif
 BasicLoad:
         jsr OvlCall
         .byte 128, 0
@@ -285,7 +286,19 @@ NAME_MAX        = 16
 
         .segment "OVL128"               ; overlay module 128: ToBASIC's
                                         ; LOAD command read
+.if MACHINE = 64
         jmp OvBasicLoad         ; entry 0
+.else
+; ToBASIC on the C128: as the C64's start above, BASIC in module 178.
+        jsr OvBasicLoad         ; entry 0
+        bcc @go
+        jsr DoDlgBox
+@desk:  jmp EnterDeskTop
+@go:    lda hibResumed
+        bne @desk
+        jsr OvlCall             ; (does not return)
+        .byte 178, 0
+.endif
 
 ; OvBasicLoad (ToBASIC's start): r0 = command, r5 = entry or 0, r7.
 ; Returns C set when refused: r0 = a dialog (in fileHeader) to show;
@@ -340,7 +353,24 @@ Load:
         bne @ename
 @eend:  lda #0
         sta bName,x
+.if MACHINE = 64
         jmp GuardBoot
+.else
+        jsr GuardBoot           ; the C128's BASIC memory is not GEOS's:
+        bcs @end                ; every program is staged, this one for r7
+        ldy #29                 ; (its entry where StageFile looks for it)
+@entry: lda (r5),y
+        sta dirEntryBuf,y
+        dey
+        bpl @entry
+        lda r0L                 ; (the command as the program gave it)
+        sta bRest
+        lda r0H
+        sta bRest+1
+        lda #$80
+        sta bAbs
+        jmp StageFile
+.endif
 @cmd:   jsr Parse
         bcc @no
         jsr GuardBoot
@@ -538,8 +568,16 @@ DlgEnd:
         .include "engine.inc"   ; (FE_UBANK)
 
 GetBlock        = $C1E4         ; GEOS jump table
+.if ::MACHINE = 64
 TOP             = $A000         ; BASIC's RAM ends below it
 LOW             = $0801         ; and starts here
+LOWEST          = LOW           ; the first address for a program
+.else
+TOP             = $FF00
+LOW             = $1C01
+LOWEST          = $1300         ; (free for machine code below BASIC)
+LOW64           = $0801         ; a program saved on a C64: to LOW
+.endif
 
         jmp OvStageFile         ; entry 0
 
@@ -564,7 +602,7 @@ OvStageFile:
         rts
 
 ; Stage: dirEntryBuf's file into bank FE_UBANK from 0 (its load address
-; first). C set when it fits: basicAddr (bAbs: its own, else $0801) and
+; first). C set when it fits: basicAddr (bAbs: its own, else LOW) and
 ; basicLen (the bytes after the address) set; C clear otherwise.
 Stage:  lda dirEntryBuf + OFF_DE_TR_SC
         sta r1L
@@ -595,6 +633,18 @@ Stage:  lda dirEntryBuf + OFF_DE_TR_SC
         beq :+
         lda diskBlkBuf+2
         ldx diskBlkBuf+3
+.if ::MACHINE = 128
+        cpy #$80                ; (from an entry: r7)
+        bne @own
+        lda r7L
+        ldx r7H
+@own:   cpx #>LOW64
+        bne :+
+        cmp #<LOW64
+        bne :+
+        lda #<LOW
+        ldx #>LOW
+.endif
 :       sta basicAddr
         stx basicAddr+1
 @room:  lda #<(diskBlkBuf + 2)  ; the block to the REU
@@ -635,12 +685,12 @@ Stage:  lda dirEntryBuf + OFF_DE_TR_SC
         sbc #0
         sta basicLen+1
         bcc @no
-        lda basicAddr+1         ; from $0801 up to $A000
-        cmp #>LOW
+        lda basicAddr+1         ; from LOWEST up to TOP
+        cmp #>LOWEST
         bcc @no
         bne :+
         lda basicAddr
-        cmp #<LOW
+        cmp #<LOWEST
         bcc @no
 :       clc
         lda basicAddr
@@ -652,7 +702,7 @@ Stage:  lda dirEntryBuf + OFF_DE_TR_SC
         cmp #>TOP
         bcc @fits
         bne @no
-        cpx #1                  ; (exactly $A000: the end, fits)
+        cpx #1                  ; (exactly TOP: the end, fits)
         bcs @no
 @fits:  lda #2                  ; ToBASIC's DMA: from offset 2 of the bank
         sta basicFrom

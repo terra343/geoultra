@@ -26,6 +26,7 @@ subtitle: "GeoUltra for the Commodore 128 with an Ultimate II+. Version 0.9.5, i
 <li><a href="#geos-128-programs">GEOS 128 programs</a></li>
 <li><a href="#tasks">Tasks</a></li>
 <li><a href="#writing-back">Writing back</a></li>
+<li><a href="#basic">BASIC</a></li>
 </ul></li>
 <li><a href="#printing">Printing</a>
 </li>
@@ -246,6 +247,17 @@ program writes. Wait for that before you switch off, or choose geos >
 GeoUltra > **hibernate now**: it writes everything back and says when you
 can switch off.
 
+## BASIC
+
+geos > GeoUltra > **BASIC** leaves GeoUltra for BASIC 7.0, on the screen you
+were using. Opening a program file on drive A to D asks "Run it in BASIC?"
+and starts it there. A BASIC program saved on a C64 is moved to where the C128
+wants it; whether it runs depends on what it does, and machine code for the
+C64 does not run in C128 mode. The disk in drive 8 is not booted. A reset
+brings GeoUltra back.
+
+This works in VICE; it has not been tried on a real C128 yet.
+
 # Printing
 
 GeoUltra128's own drivers are on the system drive E, as on the C64: **GU
@@ -263,7 +275,6 @@ set its emulation (Epson FX-80 or MPS) in the Ultimate's menu.
 
 - **GEOS's own printer drivers** for a printer on the serial bus: use
   GeoUltra128's ("Printing").
-- **BASIC programs** from the desktop, and leaving to BASIC.
 - **Coming back from hibernation**: a session is saved, but coming back to
   it has not been tried on a real C128. Your disk images are written back
   before the session is saved. Save your documents first, though.

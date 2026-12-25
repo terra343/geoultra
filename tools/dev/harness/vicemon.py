@@ -26,6 +26,7 @@ CMD_ADVANCE = 0x71
 CMD_BANKS = 0x82
 CMD_REGS_AVAILABLE = 0x83
 CMD_EXIT = 0xAA
+CMD_RESET = 0xCC                         # 0: the computer's reset, 1: power off and on
 CMD_QUIT = 0xBB
 CMD_PING = 0x81
 CMD_DISPLAY = 0x84

@@ -603,6 +603,8 @@ test-desktop80: system128
 	$(PYTHON) tests/desktop80/p1.py 80
 	$(PYTHON) tests/desktop80/i1.py
 	$(PYTHON) tests/desktop80/b1.py 80
+	$(PYTHON) tests/drives/tobasic128.py 80
+	$(PYTHON) tests/drives/tobasic128.py 40
 	$(PYTHON) tests/desktop80/b1.py 40
 	$(PYTHON) tests/print/ep128.py 80 epson
 	$(PYTHON) tests/print/ep128.py 40 epson

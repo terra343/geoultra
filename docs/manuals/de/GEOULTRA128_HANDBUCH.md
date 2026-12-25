@@ -28,6 +28,7 @@ subtitle: "GeoUltra für den Commodore 128 mit einem Ultimate II+. Version 0.9.5
 <li><a href="#geos-128-programme">GEOS-128-Programme</a></li>
 <li><a href="#tasks">Tasks</a></li>
 <li><a href="#zurückschreiben">Zurückschreiben</a></li>
+<li><a href="#basic">BASIC</a></li>
 </ul></li>
 <li><a href="#drucken">Drucken</a>
 </li>
@@ -264,6 +265,18 @@ geschrieben hat, auf den Stick zurückgeschrieben. Das vor dem Ausschalten
 abwarten oder geos > GeoUltra > **Ruhezustand** wählen: Es schreibt alles
 zurück und meldet, wann ausgeschaltet werden kann.
 
+## BASIC
+
+geos > GeoUltra > **BASIC** verlässt GeoUltra und startet BASIC 7.0, auf dem
+Bildschirm, der gerade benutzt wird. Beim Öffnen einer Programmdatei auf
+Laufwerk A bis D kommt die Frage „In BASIC starten?“, und das Programm läuft
+dort. Ein auf dem C64 gespeichertes BASIC-Programm kommt an die Stelle, die
+der C128 dafür hat; ob es läuft, hängt vom Programm ab, und Maschinenprogramme
+für den C64 laufen im C128-Modus nicht. Die Diskette in Laufwerk 8 wird nicht
+gebootet. Ein Reset bringt GeoUltra zurück.
+
+Das geht in VICE; auf einem echten C128 ist es noch nicht ausprobiert.
+
 # Drucken
 
 Die eigenen Treiber von GeoUltra128 liegen auf dem Systemlaufwerk E, wie auf
@@ -283,7 +296,6 @@ einstellen.
 
 - **Die Druckertreiber von GEOS selbst** für einen Drucker am seriellen Bus:
   stattdessen die von GeoUltra128 benutzen („Drucken“).
-- **BASIC-Programme** vom Desktop aus und das Verlassen nach BASIC.
 - **Die Rückkehr aus dem Ruhezustand**: Eine Sitzung wird gespeichert, aber
   die Rückkehr zu ihr ist auf einem echten C128 noch nicht ausprobiert. Die
   Disk-Images werden zurückgeschrieben, bevor die Sitzung gespeichert wird.

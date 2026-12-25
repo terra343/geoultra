@@ -1043,6 +1043,22 @@ r5 entry and for a command alike: `ToBASIC` then shows its dialog
 in `basicBuf` (+46 to +58), because the modules call each other and
 `FindFile`, whose own module calls replace theirs.
 
+GeoUltra128 (2026-12-25, `src/kernal/tobasic128.s`): BASIC 7.0 on the screen
+GEOS was on. `ToBASIC` is module 128's stub there, and the module goes on by
+itself: every program is staged (one given by an r5 entry too, for r7:
+BASIC's memory is block 0, GEOS's programs are in block 1), within
+`$1300-$FEFF`; one saved at `$0801` on a C64 goes to `$1C01`. Module 178 puts
+its last part at `$0C00` in block 0, which starts the C128 as its reset does
+(MMU, RAM routines, IOINIT, RAMTAS, RESTOR, CINT, BASIC's cold start). IOPEN
+is hooked for PHOENIX's `OPEN` of the boot sector: it fails at once, so the
+disk in drive 8 is not booted, and IMAIN is hooked there. BASIC's main loop
+then first fetches the program (REU, started by the write to `$FF00`: it lies
+under the ROMs), links its lines, and gives the command to the KERNAL as a
+function key's string (`KYNDX`, `KEYIDX`). RESTORE is BASIC's; a reset starts
+GeoUltra again. In VICE only so far (`tests/drives/tobasic128.py`). A program
+that a caller has put into memory itself (r5 = 0, r7 its end) is not taken
+over.
+
 ## Clock
 
 `src/kernal/time.s` (in `KEXT`): CIA 1's time-of-day clock is the master
