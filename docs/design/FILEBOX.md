@@ -223,6 +223,11 @@ A-D):
   four-drive code replaced the callers), so no answer, no letters; his
   Drive button with arrows works as he wrote it.
 - MegaPatch versions have no such switch (asked-for letters as before).
+- geoPublish 1.0 (English and German; the user, 2026-12-25): its overlay
+  record 1 has the same switch (Drive answer 23) for its Open box and the box
+  for texts and pictures; the publication's own disk name is chosen with
+  cmp #8 / bne / jmp, changed too (y2k.s PubEnd). Checked in x128:
+  tests/uci/drives128.py (Open box; not yet placing a picture from C).
 - Test: tests/drives/drvletters.py (geoWrite 2.1 EN and DE, geoPaint
   2.0: answer, letters, letter C with drive C's name, a document opened
   from C, the Drive button B, C, A, B).

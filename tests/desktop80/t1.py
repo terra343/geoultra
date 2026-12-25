@@ -123,6 +123,18 @@ def main():
         d.press(STOP)
         check(t + "RUN/STOP: the picture as before", d.same(pic0, d.picture()), None)
         check(t + "the memory too", d.marks(1), None)
+        d.popup()                       # the cursor keys: only the two rows change,
+        box = d.picture()               # nothing is drawn anew (an item's word, changed
+        had = v.mem_get(P_ITEMS + 2, P_ITEMS + 2, APP)      # here, would show)
+        v.mem_set(P_ITEMS + 2, bytes([NEW]), APP)
+        d.press(DOWN)
+        check(t + "the cursor down: another picture", d.same(box, d.picture()) is None, False)
+        if d.wide:
+            d.save("t1-down")
+        d.press(DOWN, UP, UP)
+        check(t + "down and up again: the box as before, not drawn anew", d.same(box, d.picture()), None)
+        v.mem_set(P_ITEMS + 2, bytes(had), APP)
+        d.press(STOP)
         d.popup()
         d.press(DOWN)
         d.press(RETURN, s=8)

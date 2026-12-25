@@ -302,7 +302,8 @@ Classes:
 ; first CLASS_LEN characters of their class name: geoWrite 2.x, geoPaint
 ; 2.x, geoCalc, geoFile, geoChart, geoMerge, geoSpell 1.1 (English and
 ; German; geoSpell added after the user's hand test of 2026-12-18: the
-; same switch in both its parts, Drive answer 23).
+; same switch in both its parts, Drive answer 23), geoPublish 1.0 (the
+; user, 2026-12-25: in its overlay record 1, read again for each box; 23).
 DrvClasses:
         .byte "geoWrite"
         .byte "geoPaint"
@@ -311,6 +312,7 @@ DrvClasses:
         .byte "GEOCHART"
         .byte "GEOMERGE"
         .byte "GEOSPELL"
+        .byte "geoPubli"
         .byte 0
 
 ; --- Module 163: what a listed program loaded, scanned (LoadScan) ---------
@@ -379,25 +381,66 @@ form:   .byte 0
 base:   .byte 0
 
 ; Year: at r4 lda year / clc / adc #$6C, lda #$07 9 bytes on: adc #$D0.
-Year:   ldy #5
-@cmp:   lda (r4),y
-        cmp YearPat,y
-        bne @no
-        dey
-        bpl @cmp
+Year:   ldx #YearEnd - Pats
         ldy #9
-        lda (r4),y
-        cmp #$07
+        jsr Match
         bne @no
         ldy #5
         lda #$D0
         sta (r4),y
 @no:    rts
 
-YearPat: .byte $AD, <year, >year, $18, $69, $6C
+; Match: the bytes at r4 against a pattern, from its last byte back: X = that
+; byte's place in Pats, Y = its length - 1 (a 0 in it matches any byte). Z set
+; and Y = 0: they match. Destroys A, X, Y.
+Match:  lda Pats,x
+        beq @any
+        cmp (r4),y
+        bne @no
+@any:   dex
+        dey
+        bpl Match
+        iny                     ; (Y = 0, Z set)
+@no:    rts
+
+; PutJsr: at r4 jsr (A low, X high), nops to the byte `base`. Destroys A, Y.
+PutJsr: ldy #1
+        sta (r4),y
+        iny
+        txa
+        sta (r4),y
+        ldy #0
+        lda #$20
+        sta (r4),y
+        ldy #2
+        lda #$EA
+@nop:   iny
+        sta (r4),y
+        cpy base
+        bne @nop
+        rts
+
+Pats:
+        .byte $AD, <year, >year, $18, $69, $6C, 0, 0, 0, $07  ; Year
+YearEnd = * - 1
+        .byte $A9, $0B, $8D, 0, 0, $A2, $03, $BD, <driveType, >driveType ; Count
+        .byte $D0, $06, $CE, 0, 0, $CA, $D0, $F5
+CountEnd = * - 1
+        .byte $C9, $08, $F0, $08, $A9, >DrBCurDkNm, $85, r0H    ; Caller
+        .byte $A9, <DrBCurDkNm, $85, r0L
+NameEnd = * - 1
+        .byte $C9, $08, $D0, $03, $4C, 0, 0, $A9, >DrBCurDkNm     ; (geoPublish)
+PubEnd = * - 1
+        .byte $E8, $E0, $09, $F0, $02, $A2, $08                 ; Switch
+Sw0End = * - 1
+        .byte $E8, $E0, $0C, $D0, $02, $A2, $08, $BD, <(driveType - 8)
+        .byte >(driveType - 8), $F0, $F4
+Sw1End = * - 1
+        .byte $E8, $E0, 0, $F0, $04, $90, $02, $A2, $08
+Sw2End = * - 1
 
 ; Switch: at r4 one of three forms of "the next drive after X", replaced
-; by jsr GuNext and nops (SwPats; a 0 there matches any byte):
+; by jsr GuNext and nops (in Pats; a 0 there matches any byte):
 ; 0. Berkeley's: inx / cpx #9 / beq +2 / ldx #8;
 ; 1. Weicht-patched geoWrite V2.2 (4 Lfw fuer GEOS): inx / cpx #12 / bne +2 /
 ;    ldx #8 / lda driveType - 8,x / beq back (drives without an image
@@ -409,20 +452,11 @@ YearPat: .byte $AD, <year, >year, $18, $69, $6C
 ; Count found (drvTog, the routine's start).
 Switch: ldx #SW_FORMS - 1
 @form:  stx form
-        lda SwOff,x
-        sta base
         ldy SwLen,x
-        dey
-@cmp:   tya
-        clc
-        adc base
+        lda SwEnd,x
         tax
-        lda SwPats,x
-        beq @any
-        cmp (r4),y
+        jsr Match
         bne @other
-@any:   dey
-        bpl @cmp
         ldx form                ; found: which form
         cpx #2
         beq @count
@@ -463,50 +497,31 @@ Switch: ldx #SW_FORMS - 1
         bcc @no
         cpy #COUNT_LEN + 10
         bcs @no
-@patch: ldy #0
-        lda #$20                ; jsr GuNext
-        sta (r4),y
-        iny
+@patch: ldx form
+        ldy SwLen,x
+        sty base                ; (the form's last byte)
         lda #<GuNext
-        sta (r4),y
-        iny
-        lda #>GuNext
-        sta (r4),y
-        ldx form
-        lda SwLen,x
-        sta base                ; (the form's length)
-        lda #$EA
-@nop:   iny
-        cpy base
-        bcs @no
-        sta (r4),y
-        bcc @nop
+        ldx #>GuNext
+        jmp PutJsr
 @other: ldx form
         dex
         bmi @no
         jmp @form
 @no:    rts
 
-SwPats: .byte $E8, $E0, $09, $F0, $02, $A2, $08
-        .byte $E8, $E0, $0C, $D0, $02, $A2, $08, $BD, <(driveType - 8)
-        .byte >(driveType - 8), $F0, $F4
-        .byte $E8, $E0, 0, $F0, $04, $90, $02, $A2, $08
-SwOff:  .byte 0, 7, 19
-SwLen:  .byte 7, 12, 9
+SwEnd:  .byte Sw0End - Pats, Sw1End - Pats, Sw2End - Pats
+SwLen:  .byte 7 - 1, 12 - 1, 9 - 1      ; (their lengths - 1)
 SW_FORMS = 3
 
 ; Count: at r4 Weicht's drive count before his "next drive" (form 2):
 ; lda #11 / sta n / ldx #3 / lda driveType,x / bne +6 / dec n / dex /
-; bne back, n the cpx operand there (CountPat; 0: any byte). Becomes a
+; bne back, n the cpx operand there (in Pats). Becomes a
 ; jmp past it (n stays: GuNext steps instead); drvTog = r4, the
 ; routine's start, which the program's Drive answer calls.
-Count:  ldy #COUNT_LEN - 1
-@cmp:   lda CountPat,y
-        beq @any
-        cmp (r4),y
+Count:  ldx #CountEnd - Pats
+        ldy #COUNT_LEN - 1
+        jsr Match
         bne @no
-@any:   dey
-        bpl @cmp
         lda r4L                 ; (n not compared: the pattern with
         sta drvTog              ; driveType in it is specific enough)
         clc
@@ -525,38 +540,26 @@ Count:  ldy #COUNT_LEN - 1
         sta (r4),y
 @no:    rts
 
-CountPat: .byte $A9, $0B, $8D, 0, 0, $A2, $03, $BD, <driveType, >driveType
-        .byte $D0, $06, $CE, 0, 0, $CA, $D0, $F5
-COUNT_LEN = * - CountPat
-
-NamePat: .byte $C9, $08, $F0, $08, $A9, >DrBCurDkNm, $85, r0H
-         .byte $A9, <DrBCurDkNm, $85, r0L
+COUNT_LEN = 18
 
 ; Caller: at r4 cmp #8 / beq +8 / r0 = DrBCurDkNm (the disk name of A or
 ; B): jsr GuName, nop x 9. Else cmp #answer / bne / jsr drvTog (a switch
 ; found before; the jsr may go up to 8 bytes before it, to code that picks
 ; the drive variable first): drvAnswer = answer.
-Caller: ldy #11
-@name:  lda (r4),y
-        cmp NamePat,y
+Caller: ldx #NameEnd - Pats
+        ldy #11
+        sty base                ; (the last byte to fill)
+        jsr Match
+        beq @put
+        ldx #PubEnd - Pats      ; geoPublish's publication drive: cmp #8 /
+        ldy #8                  ; bne +3 / jmp end / r0 = DrBCurDkNm / jmp end
+        jsr Match
         bne @answer
-        dey
-        bpl @name
-        ldy #0
-        lda #$20
-        sta (r4),y
-        iny
-        lda #<GuName
-        sta (r4),y
-        iny
-        lda #>GuName
-        sta (r4),y
-        lda #$EA
-@nop:   iny
-        sta (r4),y
-        cpy #11
-        bne @nop
-        rts
+        lda #14
+        sta base
+@put:   lda #<GuName
+        ldx #>GuName
+        jmp PutJsr
 @answer:
         lda drvTog+1
         beq @no

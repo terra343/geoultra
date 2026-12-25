@@ -6,12 +6,14 @@ the user's hand test of 2026-12-25: no letters in its Open box).
 One program a run, started from the desktop by its place in a folder of a
 private DNP (skipped when it is missing), with images on A, B and C. Checked:
 its switch found (drvTog) and its own Drive answer; in geoPaint's Open box the
-letters, the Drive button A, B, C, A and a click on the letter C.
+letters, the Drive button A, B, C, A and a click on the letter C; the same in
+geoPublish (40 columns), with the disk names shown.
 Usage: tests/uci/drives128.py en|de FOLDER/PROGRAM ANSWER
 """
 import importlib.util
 import os
 import shutil
+import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -29,6 +31,8 @@ desktop, start = _h1.desktop, _h1.start
 
 DISKS = {"en": "geoultra-apps128-unkeyed.dnp", "de": "geoultra-apps128-de-2.dnp"}
 OPEN = {"en": (207, 86), "de": (400, 86)}              # (the German start box: buttons on the right)
+OPEN40 = {"en": (103, 86), "de": (200, 86)}            # (geoPublish runs in 40 columns)
+DRIVE40, LETTER40_C, NAME = (224, 97), (102, 171), (32 + 194, 35 + 45, 58)
 DRIVE, LETTER_C = (445, 97), (205, 173)
 CUR_DRIVE = 0x8489
 
@@ -56,6 +60,10 @@ def main():
     shutil.copy(apps, os.path.join(home, "a.dnp"))
     for n in "bc":
         shutil.copy(b_disk, os.path.join(home, n + ".d81"))
+    if "publish" in program:                            # (C's disk with a name of its own)
+        os.remove(os.path.join(home, "c.d81"))
+        subprocess.run([sys.executable, os.path.join(ROOT, "tools", "geosdisk.py"), "new",
+                        os.path.join(home, "c.d81"), "--name=Third"], check=True, capture_output=True)
     open(os.path.join(home, "MOUNTS.INI"), "w", newline="").write(
         "[geoultra]\r\nformat=1\r\n[drives]\r\n" + "".join(
             "%s=/usb0/GEOULTRA128/%s\r\n" % x for x in (("A", "a.dnp"), ("B", "b.d81"), ("C", "c.d81"))))
@@ -85,6 +93,11 @@ def main():
 
         def word(label):
             return int.from_bytes(bytes(v.mem_get(d.kernal[label], d.kernal[label] + 1, APP)), "little")
+        if "publish" in program:                # (its box's part is loaded with the box; 40 columns)
+            d.click(188, 111)                   # ("Switch to 40 columns for": yes)
+            d.on(12)
+            d.click(*OPEN40[disk])
+            d.on(5)
         d.check(title + "its switch found, its Drive answer", (word("drvTog") != 0, d.kbyte("drvAnswer")), (True, answer))
         # the century (module 163 too): 1900 ($076C) in what is loaded becomes 2000 ($07D0)
         code = bytes(v.mem_get(0x0400, 0x7FFF, APP))
@@ -94,22 +107,37 @@ def main():
             d.check(title + "its year counted from 2000", new, 1)
         if "write" in program:                  # (geoWrite's in a part it loads later)
             d.check(title + "looked at for the year", d.kbyte("y2kOn") >> 7, 1)
-        if "paint" in program:
+        if "paint" in program or "publish" in program:
+            wide = "paint" in program
+
             def drive():
                 return v.mem_get(CUR_DRIVE, CUR_DRIVE, APP)[0]
-            d.click(*OPEN[disk])
-            d.on(3)
-            d.save("drives128-box-" + disk)
+
+            def shown():
+                """The disk name's place in the box (geoPublish: 40 columns)."""
+                w, _, pix = v.screen_pixels()
+                return [bytes(pix[(NAME[1] + y) * w + NAME[0]:(NAME[1] + y) * w + NAME[0] + NAME[2]]) for y in range(9)]
+            if wide:
+                d.click(*OPEN[disk])
+                d.on(3)
+                d.save("drives128-box-" + disk)
             d.check(title + "letters in the Open box", d.kbyte("gfDrvOn"), 1)
-            seen = [drive()]
+            seen, names = [drive()], [shown()]
             for _ in range(3):
-                d.click(*DRIVE)
-                d.on(2)
+                d.click(*(DRIVE if wide else DRIVE40))
+                d.on(3)
                 seen.append(drive())
+                names.append(shown())
             d.check(title + "the Drive button: A, B, C, A", seen, [8, 9, 10, 8])
-            d.click(*LETTER_C)
+            if not wide:
+                d.check(title + "the disk names of B, of C (another disk), of A (its folder's now)",
+                        [names.index(n) for n in names], [0, 1, 2, 3])
+            d.click(*(LETTER_C if wide else LETTER40_C))
             d.on(3)
             d.check(title + "the letter C", drive(), 10)
+            if not wide:
+                d.check(title + "with C's name", shown() == names[2], True)
+                v.display(os.path.join(ROOT, "build", "uci", "drives128-publish-box.png"))
         d.save("drives128-%s-%s" % (disk, program.replace(" ", "")))
         sys.exit(0 if d.ok else 1)
 

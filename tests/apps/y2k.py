@@ -134,7 +134,7 @@ def main():
               flush=True)
 
     r = run("GEOPUBLISH", hooks["load5"], "geopublish") or {}
-    check("geoPublish runs: the correction on (y2kOn)", r.get("on"), 0x80)
+    check("geoPublish runs: the correction and the drives on (y2kOn)", r.get("on"), 0xC0)
     check("its record 5: adc #$D0 (2000) in memory", r.get("corrected"),
           [0, "ad16851869d08508a907"])
     check("the same read with the correction off: adc #$6C (1900), as on disk", r.get("off"),

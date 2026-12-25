@@ -223,10 +223,10 @@ Popup:  pha                     ; the spooler's playback: a record each
         beq @choose
         cmp #KEY_UP
         bne :+
-        lda P_SEL
+        ldx P_SEL
         beq @loop
-        dec P_SEL
-        jsr Draw
+        dex
+        jsr Select
         jmp @loop
 :       cmp #KEY_DOWN
         bne @mouse
@@ -234,8 +234,7 @@ Popup:  pha                     ; the spooler's playback: a record each
         inx
         cpx P_COUNT
         bcs @loop
-        stx P_SEL
-        jsr Draw
+        jsr Select
         jmp @loop
 @mouse: lda pressFlag
         and #MOUSE_BIT
@@ -318,6 +317,37 @@ NoReq:  lda #0
         ldy #REU_STASH
         jmp SysRAMOp
 .endif
+
+; Select: item X instead of P_SEL: the two rows inverted, the rest of the box
+; stays (the user, 2026-12-25). Destroys A, X, Y, r2-r4.
+Select: lda P_SEL
+        stx P_SEL
+        jsr @row
+        lda P_SEL
+@row:   tax                     ; (module 97's ItemBox: the same place)
+        lda #FIRST_Y - 8
+        clc
+@m:     dex
+        bmi :+
+        adc #ROW_H
+        bne @m                  ; (always)
+:       sta r2L
+        adc #ROW_H - 1
+        sta r2H
+        lda #BOX_CARD * 8 + 2
+        sta r3L
+        lda #(BOX_CARD + BOX_W) * 8 - 3
+        sta r4L
+.if ::MACHINE = 64
+        lda #0
+        sta r3H
+.else
+        lda #BOX_DOUBLE         ; (80 columns: twice the pixels)
+        sta r3H
+        lda #BOX_DOUBLE | BOX_ADD1
+.endif
+        sta r4H
+        jmp InvertRectangle
 
 ; ItemUnder: A = the item under the pointer (C clear); C set: none.
 ItemUnder:
