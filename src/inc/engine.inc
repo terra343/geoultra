@@ -54,7 +54,8 @@ FE_DRVSWAP      = 34            ; drive B and r0L's swapped (drvswap.s)
 FE_RUNDOC       = 35            ; an application on E started with a document
 FE_SERIALS      = 36            ; [serials] from an INI text (serials.s)
 FE_PDFCOL       = 37            ; GU PDF's colour: a band, a page's end (enginepdf.s)
-FE_KEYS         = 38            ; the keyboard: English or the setting's (locale.s)
+FE_KEYS         = 38            ; the keyboard: English or the setting's (locale.s);
+KEYS_FONT       = $80           ; r2L, C128: instead, the system font of graphMode's screen
 FE_VALIDATE     = 39            ; a disk checked, its BAM made anew (enginevalid.s, #11)
 FE_PALETTE      = 40            ; this task's palette, or the Ultimate's own (palette.s, #19)
 FE_INSTALL      = 41            ; install mode: on, off, asked (bypass.s)
@@ -313,6 +314,9 @@ mFile           = feInfo + 8    ; a native image's own tracks
 mResz           = feInfo + 9    ; F_RESIZED | F_DIRTY when mounted at another size
 FE_FIRST_BANK   = REU_DRIVES_FIRST ; drives (reumap.inc; mount.s the same),
                                 ; to driveLimit - 2 (spool.s)
+PDFCOL_BANK     = 27            ; the print queue's bank: a PDF page's colour
+PDFCOL_AT       = $4000         ; bytes (enginepdf.s), before the queue's
+PDFCOL_LEN      = $2000         ; ring (spool.s RING0)
 FE_WSAVE        = $C700         ; REU bank 1: the work area while the
                                 ; write-back runs (it uses $9F70-$9FFF)
 FE_WORK_LEN     = $A000 - FE_WORK

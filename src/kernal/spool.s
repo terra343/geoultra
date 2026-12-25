@@ -134,7 +134,9 @@ AREA_LEN        = STRB + 256 - AREA
         .assert ST_AREA + AREA_LEN <= RING0 * 256, error, "spool.s: the playback's state runs into the ring"
 
 SPOOL_FIXED     = 2             ; banks 27-28
-RING0           = $40           ; the ring's first page (spoolring.inc)
+RING0           = $60           ; the ring's first page (spoolring.inc); before
+                                ; it a PDF page's colours (enginepdf.s)
+        .assert PDFCOL_BANK = SPOOL_BANK && PDFCOL_AT + PDFCOL_LEN <= RING0 * 256, error, "spool.s: the PDF's colours run into the ring"
 ST_BUFS         = $3A00         ; GEOS's buffers during a driver call
 BUFS            = fileHeader    ; (Keep: fileHeader, curDirHead, fileTrScTab
 BUFS_LEN        = dirEntryBuf + 30 - fileHeader ; and dirEntryBuf, $8100-$841D;
@@ -145,7 +147,7 @@ BUFS_LEN        = dirEntryBuf + 30 - fileHeader ; and dirEntryBuf, $8100-$841D;
                                 ; appMain back and ran its routine again
                                 ; and again, the U64 test hung)
         .assert DRV_SAVE >= ST_AREA + AREA_LEN && DRV_SAVE + DRV_SLOTS * DRV_LEN <= ST_BUFS, error, "spool.s: the driver slots overlap"
-        .assert ST_BUFS + BUFS_LEN <= RING0 * 256, error, "spool.s: the buffers' copy runs into the ring"
+        .assert ST_BUFS + BUFS_LEN <= PDFCOL_AT, error, "spool.s: the buffers' copy runs into the PDF's colours"
 ; The queue's header (QHEAD, REU bank 1)
 Q_MAGIC         = 0             ; "GUS2" ("GUSP" until 2026-11-16: the
                                 ; ring from page $20; such a header, from

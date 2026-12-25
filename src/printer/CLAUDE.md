@@ -12,7 +12,7 @@ Four GEOS PRINTER files (type "PRINTER", `load = 0x7900`, built by the Makefile 
 | GU PDF A4 data, GU PDF Ltr data | pdfdata.s (+ pdfscript.inc) | APPL_DATA files on drive E: the PDF text (scripts) the PDF driver reads |
 - Other files: `printer.cfg` (ld65 config of the four drivers), `pdfdata.cfg` (the scripts, assembled at 0), `prnserial.inc` (shared serial part, included into epson.s and mps.s only).
 - Epson and MPS talk to device 4 on the serial bus with their own routines (`prnserial.inc`, any KERNAL ROM, also JiffyDOS): channel 0 (Epson, `PRN_SA = $60`) or 7 (MPS, `$67`). Open, Put and Close run between InitForIO and DoneWithIO (I/O mapped, interrupts off).
-- PDF has no ASCII mode: `StartASCII` returns an error. A page is one 640 x 752 image mask, plus (since 2026-12-02) the paper and ink colour images appended by the kernal (`FE_PDFCOL`, `src/kernal/enginepdf.s`; gupdf.tmp in the print folder holds the bands' colour bytes until the page ends).
+- PDF has no ASCII mode: `StartASCII` returns an error. A page is one 640 x 752 image mask, plus (since 2026-12-02) the paper and ink colour images appended by the kernal (`FE_PDFCOL`, `src/kernal/enginepdf.s`; the bands' colour bytes wait in REU bank 27 at `PDFCOL_AT`; an empty gupdf.tmp in the print folder says that a page is not done).
 - The Ultimate's printer is set up for the chosen driver by the desktop, not here: `src/desktop/prnult.s` (overlay 9).
 
 ## The GEOS interface (HG2G chapter 11, entries 20-176 to 20-183)
