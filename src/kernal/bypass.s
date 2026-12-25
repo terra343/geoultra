@@ -65,14 +65,22 @@ ProtStatus:
 ; program installs itself under the system's serial number. Until the
 ; next fresh start (or FE_INSTALL off); not for normal work: other
 ; programs see those drives as real 1541 or 1571 drives too.
-        .segment "DRVEXT"               ; (resident: NewDisk's entry)
+.if MACHINE = 128                       ; (DRVEXT is full there)
+        .segment "DATA"
+.else
+        .segment "DRVEXT"
+.endif
 
 installOn:      .byte 0         ; $80: install mode on
 instBypass:     .byte 0         ; bypassOn before it, given back at off
+        .segment "DRVEXT"               ; (resident: NewDisk's entry)
 
 ; InstNewDisk (the driver's NewDisk): X = 0; in install mode the current
 ; drive shown as a disk drive (module 4, entry 3). Destroys A.
 InstNewDisk:
+.if MACHINE = 128
+        GATED                   ; (its jump table entry is a plain jmp on
+.endif                          ; the C128 too: genjumptab.py, DIRECT)
         bit installOn
         bpl @end
         jsr OvlCall

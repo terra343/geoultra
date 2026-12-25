@@ -15,6 +15,8 @@ entry is `jsr IoGate` (inline routines: `jsr IoGateInline`; gate128.s) and
 the `jmp` above stands at the same place of a second table, JumpShadow,
 under the I/O area. The entries in DIRECT keep their `jmp`: they work
 with I/O visible, or handle the stack or the configuration themselves.
+NewDisk too, as jmp ($900C): programs that install themselves from their
+original disk follow the entry to the driver's code (reudrv.s).
 One more entry, GetTextGate, is the info block's guText.
 """
 import re
@@ -27,7 +29,7 @@ DIRECT = set("""InterruptMain MainLoop Sleep CallRoutine DoInlineReturn InitForI
     Ddec ClearRam FillRam InitRam MoveData GetRandom CopyString CopyFString
     CmpString CmpFString InitProcesses RestartProcess EnableProcess BlockProcess
     UnblockProcess FreezeProcess UnfreezeProcess StashRAM FetchRAM SwapRAM
-    VerifyRAM DoRAMOp""".split())
+    VerifyRAM DoRAMOp NewDisk""".split())
 
 
 def main(argv):

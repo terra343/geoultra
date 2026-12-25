@@ -372,7 +372,13 @@ statBuf         = status
 
 ; --- State (resident: modules 1 and 2 share it) ----------------------------
 
+.if MACHINE = 128                       ; (DRVEXT is full there)
+        .segment "DATA"
+slot:   .byte 0
+        .segment "DRVEXT"
+.else
 slot:   .res 1
+.endif
 nameAt: .res 1
 total:  .res 2
 mapLen: .res 2
