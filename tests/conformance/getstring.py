@@ -43,6 +43,17 @@ CASES = [
        compare=["io:$D002-$D003", "io:$D010-$D010", "mem:$84BE-$84C0"]),
 ]
 
+# The carry after GetString and PosSprite: clear on GEOS 2.0, whatever it was
+# before (BlackJack asks again for ever when it is set, #9)
+CARRY = [0x08, 0x68, 0x29, 0x01, 0x8D, RESULT & 0xFF, RESULT >> 8]   # php, pla, and #1, sta
+CASES += [
+    gs("GetString returns with the carry clear (%s before)" % (c or "clear"), "10", [], flags=c, after=CARRY,
+       compare=["mem:$%04X-$%04X" % (RESULT, RESULT)]) for c in ("", "C")]
+CASES += [
+    dict(name="PosSprite returns with the carry clear (%s before)" % (c or "clear"), routine="PosSprite",
+         mem={RESULT: [0xEE, 0]}, r={"r3L": 1, "r4": 100, "r5L": 60}, flags=c, after=CARRY,
+         compare=["mem:$%04X-$%04X" % (RESULT, RESULT)]) for c in ("", "C")]
+
 # DBGETSTRING in a dialog: r5 holds the buffer pointer
 DLG = [0x80 | 1, 13, 16, 30, 0x0C, 8, 1, 1, 72, 0]       # DBGETSTRING x 16 y 30 r5 max 8, OK
 CASES += [

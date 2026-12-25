@@ -39,6 +39,9 @@ detail, the upgrade steps and the known problems. What is planned is in
 - The German geoLaser and geoPubLaser write the year 2026, not 1926, too
   ([#10](https://github.com/xahmol/geoultra/issues/10)).
 - The buttons of the drive letters in a file box have a whole frame.
+- BlackJack from DeskPack Plus: "Alter" (another bet) no longer hangs; the
+  bet can be typed or clicked and the hand is played
+  ([#9](https://github.com/xahmol/geoultra/issues/9)).
 - A program that lists files that are not GEOS's (a text converter) no
   longer sees the drive's folders a second time as files in its file box.
 - The Info box: a word of a file's comment that is too long for a line lost

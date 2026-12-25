@@ -78,13 +78,13 @@ PosSprite:
         jsr NormalizeX
 :
 .endif
-        php
-        sei
+        clc                     ; returns with the carry clear, as GEOS 2.0's:
+        php                     ; GetString ends here, and BlackJack takes a
+        sei                     ; set carry for "ask again" (#9)
         jsr IoOn
         lda r3L
-        asl
+        asl                     ; (0-7: the carry is clear)
         tay                     ; Y = register offset
-        clc
         lda r4L
         adc #24
         sta r6L

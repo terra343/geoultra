@@ -223,4 +223,11 @@ unbalanced stack found.
   the C128 (it loads below `$1300`): BASIC starts and runs the command
   without it, and nothing is said (tobasic.s Load).
 - Documentation: 14 stale statements, corrected.
+- **The carry on return**, after BlackJack's hang (#9: PosSprite gave the
+  caller's carry back, GEOS 2.0's clears it): compared for every conformance
+  case that returns at once and does not write. It differs for GetBlock and
+  the disk routines built on it, PutChar, GetScanLine, the inline (i_)
+  graphics routines, FindFTypes and some of the arithmetic, where GEOS 2.0's
+  is a leftover that HG2G does not document. Not matched (resident room);
+  the first thing to look at when an old program loops after such a call.
 - **Not looked at:** the boot code, vdc.s and draw80.s, tools/.

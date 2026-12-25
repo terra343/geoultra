@@ -760,6 +760,12 @@ does since 2026-11-16).
 
 ## 17. Gotchas checklist
 
+- **Undocumented carry:** GEOS 2.0's `PosSprite` and so `GetString` return
+  with the carry clear, and BSW's BlackJack (DeskPack Plus) relies on it:
+  `jsr GetString / bcs again`, so a kernal that returns it set loops for ever
+  (GeoUltra #9, 2026-12-25). HG2G documents no carry there. Most routines'
+  carry is only a leftover that depends on the input; do not rely on it in
+  programs, and suspect it when an old program loops after a kernal call.
 - Return to MainLoop with `rts`; never busy-wait for input.
 - Install at least one icon (`DoIcons`) even if unused.
 - Menu action routines must call `GotoFirstMenu`/`ReDoMenu`/
