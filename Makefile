@@ -579,7 +579,7 @@ vice128: build/boot128.bin
 # an REU (tests/smoke/c128.py), and the .crt's layout; then the memory map
 # (switch128.s).
 # The C128's desktop for 80 columns, in x128 (no GEOS disk needed).
-test-desktop80: system128
+test-desktop80: system128 samples
 	$(PYTHON) tests/kernal/keys128.py
 	$(PYTHON) tests/kernal/inline128.py 80
 	$(PYTHON) tests/kernal/inline128.py 40
@@ -601,6 +601,12 @@ test-desktop80: system128
 	$(PYTHON) tests/desktop80/p1.py 40
 	$(PYTHON) tests/desktop80/p1.py 80
 	$(PYTHON) tests/desktop80/i1.py
+	$(PYTHON) tests/print/ep128.py 80 epson
+	$(PYTHON) tests/print/ep128.py 40 epson
+	$(PYTHON) tests/print/ep128.py 80 mps
+	$(PYTHON) tests/print/ep128.py 80 queue
+	$(PYTHON) tests/print/ep128.py 40 queue
+	$(PYTHON) tests/print/ep128.py 80 absent
 	$(PYTHON) tests/desktop80/o1.py 40
 	$(PYTHON) tests/desktop80/o1.py 80
 	$(PYTHON) tests/desktop80/m1.py 40

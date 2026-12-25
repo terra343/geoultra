@@ -27,6 +27,8 @@ subtitle: "GeoUltra for the Commodore 128 with an Ultimate II+. Version 0.9.5, i
 <li><a href="#tasks">Tasks</a></li>
 <li><a href="#writing-back">Writing back</a></li>
 </ul></li>
+<li><a href="#printing">Printing</a>
+</li>
 <li><a href="#not-there-yet">Not there yet</a>
 </li>
 <li><a href="#what-was-tested">What was tested</a>
@@ -243,11 +245,23 @@ program writes. Wait for that before you switch off, or choose geos >
 GeoUltra > **hibernate now**: it writes everything back and says when you
 can switch off.
 
+# Printing
+
+GeoUltra128's own drivers are on the system drive E, as on the C64: **GU
+Epson FX-80** and **GU Commodore MPS** for a printer with device number 4,
+the Ultimate's virtual printer included, and the PDF and PostScript drivers,
+which write files into `GEOULTRA128/print` (see "Printing" in the GeoUltra
+user manual). In VICE geoWrite 128 printed a document through the Epson
+driver; the PDF and PostScript drivers, and the Ultimate's virtual printer,
+have not been tried on a C128 yet.
+
+With firmware 3.14d choosing a driver does not set the virtual printer:
+set its emulation (Epson FX-80 or MPS) in the Ultimate's menu.
+
 # Not there yet
 
-- **GEOS printer drivers** that talk to a printer on the serial bus,
-  GeoUltra's own Epson and MPS drivers too. Printing to PDF or PostScript
-  files goes another way, but has not been tried on a C128 yet.
+- **GEOS's own printer drivers** for a printer on the serial bus: use
+  GeoUltra128's ("Printing").
 - **BASIC programs** from the desktop, and leaving to BASIC.
 - **Coming back from hibernation**: a session is saved, but coming back to
   it has not been tried on a real C128. Your disk images are written back
@@ -272,7 +286,7 @@ program of the other screen.
 
 **In VICE 3.10** (x128, with an REU of 16 MB): the kernal's routines are
 compared with GEOS 128 2.0 in 1103 cases, in 40 and in 80 columns.
-geoWrite 128, geoSpell 128 and geoPaint 128 start, geoWrite 128 opens a
+geoWrite 128, geoSpell 128 and geoPaint 128 start, geoWrite 128 opens and prints a
 document, geoSpell 128 changes between four drives, and a game of
 GeoLudo starts in both screens. That is a check that they start, not that all of each program
 works.

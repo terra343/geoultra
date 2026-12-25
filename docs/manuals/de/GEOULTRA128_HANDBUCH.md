@@ -29,6 +29,8 @@ subtitle: "GeoUltra für den Commodore 128 mit einem Ultimate II+. Version 0.9.5
 <li><a href="#tasks">Tasks</a></li>
 <li><a href="#zurückschreiben">Zurückschreiben</a></li>
 </ul></li>
+<li><a href="#drucken">Drucken</a>
+</li>
 <li><a href="#was-noch-fehlt">Was noch fehlt</a>
 </li>
 <li><a href="#was-getestet-wurde">Was getestet wurde</a>
@@ -261,12 +263,25 @@ geschrieben hat, auf den Stick zurückgeschrieben. Das vor dem Ausschalten
 abwarten oder geos > GeoUltra > **Ruhezustand** wählen: Es schreibt alles
 zurück und meldet, wann ausgeschaltet werden kann.
 
+# Drucken
+
+Die eigenen Treiber von GeoUltra128 liegen auf dem Systemlaufwerk E, wie auf
+dem C64: **GU Epson FX-80** und **GU Commodore MPS** für einen Drucker mit
+der Gerätenummer 4, auch den virtuellen Drucker des Ultimate, dazu die
+Treiber für PDF und PostScript, die Dateien in `GEOULTRA128/print` schreiben
+(siehe „Drucken“ im GeoUltra-Benutzerhandbuch). In VICE hat geoWrite 128 ein
+Dokument mit dem Epson-Treiber gedruckt; die Treiber für PDF und PostScript
+und der virtuelle Drucker des Ultimate sind auf einem C128 noch nicht
+ausprobiert.
+
+Mit Firmware 3.14d stellt die Wahl eines Treibers den virtuellen Drucker
+nicht um: seine Emulation (Epson FX-80 oder MPS) im Menü des Ultimate
+einstellen.
+
 # Was noch fehlt
 
-- **GEOS-Druckertreiber**, die mit einem Drucker am seriellen Bus sprechen,
-  auch die eigenen von GeoUltra für Epson und MPS. Das Drucken in PDF- oder
-  PostScript-Dateien geht einen anderen Weg, ist auf einem C128 aber noch
-  nicht ausprobiert.
+- **Die Druckertreiber von GEOS selbst** für einen Drucker am seriellen Bus:
+  stattdessen die von GeoUltra128 benutzen („Drucken“).
 - **BASIC-Programme** vom Desktop aus und das Verlassen nach BASIC.
 - **Die Rückkehr aus dem Ruhezustand**: Eine Sitzung wird gespeichert, aber
   die Rückkehr zu ihr ist auf einem echten C128 noch nicht ausprobiert. Die
@@ -293,7 +308,7 @@ Bildschirm.
 
 **In VICE 3.10** (x128, mit einer REU von 16 MB): Die Routinen des Kernals
 werden in 1103 Fällen mit GEOS 128 2.0 verglichen, in 40 und in 80 Zeichen.
-geoWrite 128, geoSpell 128 und geoPaint 128 starten, geoWrite 128 öffnet ein
+geoWrite 128, geoSpell 128 und geoPaint 128 starten, geoWrite 128 öffnet und druckt ein
 Dokument, geoSpell 128 wechselt zwischen vier Laufwerken, und eine Partie
 GeoLudo beginnt auf beiden Bildschirmen. Damit ist geprüft, dass sie starten,
 nicht, dass alles in jedem Programm funktioniert.
