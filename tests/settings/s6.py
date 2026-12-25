@@ -10,6 +10,7 @@ Tasks page (tasks=, legacy=, reumax=), with what does not fit refused
 tools/dev/harness/reumap.py.
 VICE's drives are no REU drives: none on the map. Screens:
 build/harness/gush/settings-s6*.png.
+On the C128's kernal (GEOULTRA_KERNAL=kernal128): four tasks at most.
 Usage: tests/settings/s6.py
 """
 import os
@@ -182,6 +183,16 @@ def main():
         goto(press, lambda a: v.mem_get(a, a)[0], s, PAGE_TASKS, t=6)
         check("the Tasks page", sbyte("page"), PAGE_TASKS)
         g.png("settings-s6-tasks")
+        if harness.C128:
+            btn("BTasksUp")
+            check("C128: four tasks at most", (keys(), sbyte("tasks")), ([], 4))
+            btn("BTasksDn")
+            btn("BTasksDn")
+            check("C128: Tasks [-] x 2", keys(), ["tasks=2"])
+            for _ in range(3):
+                btn("BTasksUp")
+            check("C128: Tasks [+] back to 4, no further", (keys(), sbyte("tasks")), ([], 4))
+            sys.exit(0 if g.ok else 1)          # (finally: stopped)
         for _ in range(4):
             btn("BTasksUp")
         check("Tasks [+] to 8 (8 x 512 KB and the queue's 1 MB fit 6 MB)", keys(), ["tasks=8"])

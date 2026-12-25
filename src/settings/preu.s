@@ -40,7 +40,9 @@ COL_SYS         = 11            ; dark grey
 COL_LEGACY      = 7             ; yellow
 COL_FREE        = 1             ; white
 HATCH           = $80           ; (in a bank's use: not in use)
-TASKS_MAX       = 8
+TASKS_MAX       = 8             ; task slots; on the C128 four, with two
+TASKS_MAX_128   = 4             ; memory banks each (the kernal's task128.s)
+c128Flag        = $C013         ; the info block: $80 on a C128
 AREA_N          = REU_AREA_MAX - REU_AREA_MIN + 1
 DEF_AREA        = REU_AREA_MB - REU_AREA_MIN ; (areas: 0-4, 4-8 MB)
 DEF_TASKS       = 4             ; the keys left out: 4 slots of 512 KB,
@@ -266,7 +268,11 @@ Used:   ldx size
 ; fewer slots until it fits.
 ReadVals:
         jsr UseSettings
-        ldx #V_N - 1
+        bit c128Flag            ; (one Settings for both machines)
+        bpl :+
+        lda #TASKS_MAX_128
+        sta VMax + V_TASKS
+:       ldx #V_N - 1
 @d:     lda VDef,x
         sta vals,x
         dex
@@ -292,7 +298,7 @@ ReadVals:
         lda (r2),y
         sec
         sbc #'1'
-        cmp #TASKS_MAX
+        cmp VMax + V_TASKS
         bcs @size
         adc #1
         sta tasks

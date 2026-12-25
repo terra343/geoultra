@@ -33,9 +33,9 @@ Commands that live in `/e/bin` (wc, gufetch, info, lp) are in `src/cmds/`, not h
 
 ## Memory
 - `gush.cfg`: APP $0400-$4FFF (size $4C00); OV1-OV5 each at $5000, size $1000, files `%O.1`-`%O.5` (CVT by `tools/vlircvt.py`); HIGH $6000-$7F3F (size $1F40); ZP $80-$DF (`$E0-$EF` belong to external commands).
-- Free bytes from `build/gush/gush.map` on 2026-12-24, texts by number (area end minus segment end). Recheck after every change; do not trust these numbers.
-  - Core: CODE, DATA, BSS end at $495B, about 1,700 free.
-  - Free: OV1 129, OV2 1,604, OV3 441, OV4 1,113, OV5 1,472; HIGHBSS ends at $7C72, about 717 free.
+- Free bytes from `build/gush/gush.map` on 2026-12-25, texts by number (area end minus segment end). Recheck after every change; do not trust these numbers.
+  - Core: CODE, DATA, BSS end at $4A6D, about 1,400 free.
+  - Free: OV1 59, OV2 1,604, OV3 441, OV4 1,113, OV5 1,472; HIGHBSS ends at $7C72, about 717 free.
 - OV1 has the least room, then OV3 (alias.s, and docrun.s with appfind.inc's folder table): new commands go to OV5 or OV2 unless they must be resident.
 - Overlays: `OvlInit` reads each record once into REU bank `OVL_BANK` (7); a stub fetches the overlay when another one is in place. Overlay code may call the core and its own overlay's stubs, never another overlay's (the return would land in other code; `gtables.py` checks this). An overlay's DATA comes back as built with each fetch: scratch only. Without the records the stubs run `OvlFail` (the line fails, quietly).
 - REU banks of gush: 0 MoveData's scratch, 1 history and `b:` folders, 2 cp -r (`TREE_BANK`), 3 HIGH (`HIGH_BANK`, while a desk accessory runs; else globs.s's list, and lp's (src/cmds/lp.s Flip)), 4 scripts, 5 typed lines (`LINE_BANK`) and from $8000 the third pipe area, 6 pipes, 7 overlays. A new bank use must be added to these comments in all files that name them.
@@ -46,14 +46,14 @@ Commands that live in `/e/bin` (wc, gufetch, info, lp) are in `src/cmds/`, not h
 - To add a command:
   1. Write the routine (header comment: input, output, destroys) in the file of its group; overlay commands get a `Stub Name, N` line in ovl.s (the stub carries the core name, the overlay holds `Ov_name`; see the skill geoultra-overlays).
   2. Add its name and routine to `Commands` (completion reads the same table).
-  3. Add a use `SH_U_NAME` to `lang/texts.txt` (after the last one in a row, `SH_U_WC`; `CmdHelp`'s end in cmds.s goes with it) for `help NAME`, and the name to `SH_HELP1`-`SH_HELP7` (52 characters at most: 53 wraps).
+  3. Add a use `SH_U_NAME` to `lang/texts.txt` (the last one is `SH_U_LP`; `CmdHelp`'s end in cmds.s goes with it) for `help NAME`, and the name to `SH_HELP1`-`SH_HELP7` (52 characters at most: 53 wraps).
   4. Set `failed` for an error and use `Fail`/`Gush`/`Say`; status is `$?`.
   5. Check the segment budget (above), add a case in the matching `tests/gush/g*.py`.
   6. Docs: `docs/design/GUSH.md` (Commands), `docs/manuals/GEOULTRA_REFERENCE.md` (chapter gush, "Commands", then `make docs` for the PDF), and `docs/reference/GUSH_COMMANDS.md` only when the external-command API or the `/e/bin` list changes. Add a line to `docs/CHANGELOG.md` for a release.
 - UI text is lower case with grammatical capitals (user's rule); keep strings whole, not fragments.
 
 ## Texts (messages and help)
-- Every message and help line is a numbered text: `lang/texts.txt` (`SH_*`, 556-730) and `lang/de.po`, built by `tools/dev/mktexts.py` into `build/gen/texts.inc` (`T_SH_*`) and the REU tables. No message strings in `.s` files. Command names, options, output that scripts read (pwd, ls, echo, `$?`) and INI keys are not translated.
+- Every message and help line is a numbered text: `lang/texts.txt` (`SH_*`, from 556 on, not in one block) and `lang/de.po`, built by `tools/dev/mktexts.py` into `build/gen/texts.inc` (`T_SH_*`) and the REU tables. No message strings in `.s` files. Command names, options, output that scripts read (pwd, ls, echo, `$?`) and INI keys are not translated.
 - `ldtext T_SH_X` gives A/Y for `Say`, `Gush`, `Print` and `Ask`: an "address" from `TX_BASE` ($D800) up is a text's number (text.s `TextAt`).
 - A text is fetched into `txBuf` (64 bytes, so 63 characters) and lasts until the next fetch: print it or copy what you need first. It must not be a buffer a redirection, pipe or script uses.
 - Names and numbers: whole sentences with `%1`-`%3`; set the parts with `PhStr`, `PhNum`, `PhLong` (X = 0-2), then `SayPhrase` or `Phrase`. `phW` (a number's width) goes back to 1 after each phrase.

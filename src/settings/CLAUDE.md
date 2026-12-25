@@ -33,9 +33,9 @@ Module context. The project's conventions are in the root CLAUDE.md. Load the sk
 
 ## Memory
 - `settings.cfg`: APP $0400-$4FFF (size $4C00), overlays OV1-OV8 each at $5000, size $1000, SPARE $7F40-$7FFF (`textBuf`; GEOS leaves it to the application, past the background screen).
-- Free bytes from `build/settings/settings.map` on 2026-12-23, after the texts moved to the tables. Recheck after every change; do not trust these numbers.
-  - Core: ends at $4F88, so only 119 bytes are free. SPARE is full.
-  - OV1 2350, OV2 1310, OV3 2347, OV4 1076, OV5 645, OV6 1910, OV7 967, OV8 2450.
+- Free bytes from `build/settings/settings.map` on 2026-12-25, after the texts moved to the tables. Recheck after every change; do not trust these numbers.
+  - Core: ends at $4F8B, so only 116 bytes are free. SPARE is full.
+  - OV1 2243, OV2 1310, OV3 2347, OV4 1076, OV5 645, OV6 1899, OV7 967, OV8 2450.
 - The core is nearly full. This is why theme parsing lives in chrome.s, and why the folder browser buffers are in the core.
 - Zero page $80-$9F is the module's own (ZEROPAGE segment).
 - Overlay code is only in place while its page is shown. A table handed to choice.s or widgets.s is read while that overlay is loaded.

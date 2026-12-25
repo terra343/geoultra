@@ -10,7 +10,8 @@ GF_IDX          = GF_CAP * GF_ELEN ; $D480: the index, 2 bytes a place (an
                                 ; entry's number)
 GF_STRIP        = $E200         ; the taller box's strip: the screen below
                                 ; a dialog grown for its list, card rows of
-                                ; up to 40 cards (module 158)
+                                ; up to 40 cards (module 158); in 80
+                                ; columns 64 lines of up to 55 cards
 GF_STRIP_MAX    = 40 * 8 * 9    ; 9 card rows at most (64 lines)
 GF_SGEN         = $EFFF         ; the strip's stamp: whose strip it is
 GF_GEN          = $F1EF         ; the generation byte (bank 17): between

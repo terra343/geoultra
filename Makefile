@@ -620,6 +620,8 @@ test-desktop80: system128
 	$(PYTHON) tests/desktop80/k1.py 80
 	$(PYTHON) tests/desktop80/l1.py 40
 	$(PYTHON) tests/desktop80/l1.py 80
+	GEOULTRA_KERNAL=kernal128 $(PYTHON) tests/settings/s6.py
+	GEOULTRA_KERNAL=kernal128 $(PYTHON) tests/gush/g34.py direct
 
 test-c128: build/test128.crt build/geoultra128.crt build/switch128.bin port128
 	$(PYTHON) tests/smoke/c128.py

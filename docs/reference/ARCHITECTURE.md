@@ -962,6 +962,8 @@ the stack resident, before the overlay call) and `CRC`.
 | 173 | a task switch: each task's current folder kept and put back; on to modules 97 and 169 | taskcwd.s |
 | 174 | texts with a number in them, for the kernal's dialogues | textnum.s |
 | 175 | the file box's date in `dates=`'s form | textnum.s |
+| 176, 177 | C128: a task's or a hibernated session's 80-column picture; its memory | task128.s |
+| 178 | C128: BASIC 7.0 started | tobasic128.s |
 
 The scratch `$9F70-$9FFF` after the slot is shared by write-back and
 hibernation (from MainLoop) and the file engine (its work area during a

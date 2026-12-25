@@ -77,7 +77,9 @@ def jobs_of(suite):
     # (-o: a rule that always runs, FORCE, would have everything built again)
     text = make("-n", "-o", "build/kernal/.bypass", suite).stdout.replace("\\\n", " ")
     lines = [shlex.split(x) for x in text.splitlines() if x.strip()]
-    if not lines or not all(os.path.basename(x[0]).startswith("python") for x in lines):
+    lines = [["env"] + x if "=" in x[0] else x for x in lines]      # (NAME=value before the program)
+    if not lines or not all(os.path.basename(next(w for w in x if "=" not in w and w != "env")).startswith("python")
+                            for x in lines):
         return [["make", "--no-print-directory", suite]]
     out = []
     for words in lines:

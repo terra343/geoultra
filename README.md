@@ -5,8 +5,8 @@ does its storage, RAM and system work through the Ultimate: disk images
 as REU RAM drives loaded and saved through the Ultimate Command
 Interface, the Ultimate's file system in the desktop, network time,
 printing to the Ultimate's printer emulation and to PDF, and on the
-Ultimate 64 family turbo speed and the palette. Versions for the
-Ultimate II+ on a C64 and for the C128 are planned.
+Ultimate 64 family turbo speed and the palette. A version for the
+C128 is in development; one for the Ultimate II+ on a C64 is planned.
 
 ![GeoUltra's desktop with two panes: drive B's folders on the left, the sample documents on drive A on the right](docs/images/two-panes.png)
 
