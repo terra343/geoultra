@@ -200,3 +200,16 @@ description: GeoUltra's known test-harness pitfalls - VICE and U64 tests in test
   comment. In doubt: ask the U64.
 - Check: `-uciloglevel 3` (build/uci/vice.log) has each command.
 - Source: tests/uci/standin.py, e3u64.py, 2026-12-25.
+
+- **The stand-in's VICE stands still while a test only waits.** Symptom: a
+  step (new task, session save) has not happened after 10-25 s, but happens
+  when memory is polled. Cause: a monitor request that arrives during it
+  leaves VICE stopped until the next one. Rule: standin.py's `pulse` sends one
+  twice a second; a test on VICE directly polls. Source: hibtasku64.py,
+  2026-12-25.
+- **A test passes on the old build.** After a build error the old .crt and
+  .reu are still there. Rule: `make ... && test`, and look at the build's
+  result first. Source: module 97 too long, 2026-12-25.
+- **A new test's file name already exists.** tests/desktop80/s2.py was
+  overwritten by a new test; its neighbour's import failed. Rule: `ls` before
+  writing a new file. Source: 2026-12-25.

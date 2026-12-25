@@ -128,6 +128,7 @@ class Test:
         check("FE_MKDIR", (fe(FE_MKDIR, s0=HOME)[0], stat(HOME)), (0, (0, K_UDIR, 0)))
         check("FE_MKDIR again", fe(FE_MKDIR, s0=HOME)[0], FILE_EXISTS)
         pat = os.path.join(OUT, "pat.bin")                 # the pattern cases on
+        os.makedirs(os.path.dirname(pat), exist_ok=True)     # (a fresh tree has none)
         open(pat, "wb").write(b"not an image")           # files of its own (until
         for n in ("p1.d64", "p2.d64", "p3.txt"):         # 2026-11-25 on the test
             self.u.ftp_put(pat, HOME.replace("/usb0", "/USB0", 1) + "/" + n)   # folder's

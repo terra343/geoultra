@@ -62,6 +62,21 @@ class Machine:
         self.root, self.lock, self.proc, self.v = root, threading.RLock(), None, None
         self.cartridge = ""
         self.log = open(root + ".vice.log", "w")
+        threading.Thread(target=self.pulse, daemon=True).start()
+
+    def pulse(self):
+        """VICE told to go on twice a second. A request that came while the
+        program did something (a new task, a session saved: probably their
+        large REU transfers) left it standing until the next request, and a
+        test that only waited saw nothing happen (hibtasku64.py, 2026-12-25)."""
+        while True:
+            time.sleep(0.5)
+            with self.lock:
+                if self.proc and self.v:
+                    try:
+                        self.v.resume()
+                    except OSError:
+                        pass                    # (VICE has just ended)
 
     def start(self, crt=None, prg=None):
         with self.lock:
@@ -82,7 +97,7 @@ class Machine:
         if self.proc:
             self.proc.kill()
             self.proc.wait()
-            self.proc = None
+            self.proc = self.v = None
 
     # (Each start is a new VICE with an empty REU: a test that fills it with
     # one program for the next one, homeu64.py's noise, sees no noise here.)

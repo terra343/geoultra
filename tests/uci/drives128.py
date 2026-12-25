@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The drive switch of Berkeley's GEOS 128 programs under GeoUltra128 (80
+"""The drive switch and the year of Berkeley's GEOS 128 programs under GeoUltra128 (80
 columns): module 163 (y2k.s) and, for geoPaint 128, module 181 (flip128.s;
 the user's hand test of 2026-12-25: no letters in its Open box).
 
@@ -86,6 +86,14 @@ def main():
         def word(label):
             return int.from_bytes(bytes(v.mem_get(d.kernal[label], d.kernal[label] + 1, APP)), "little")
         d.check(title + "its switch found, its Drive answer", (word("drvTog") != 0, d.kbyte("drvAnswer")), (True, answer))
+        # the century (module 163 too): 1900 ($076C) in what is loaded becomes 2000 ($07D0)
+        code = bytes(v.mem_get(0x0400, 0x7FFF, APP))
+        old, new = (code.count(bytes([0xAD, 0x16, 0x85, 0x18, 0x69, low, 0x85, 0x08, 0xA9, 0x07])) for low in (0x6C, 0xD0))
+        d.check(title + "no year counted from 1900", old, 0)
+        if "merge" in program:                  # (its code is in the first part)
+            d.check(title + "its year counted from 2000", new, 1)
+        if "write" in program:                  # (geoWrite's in a part it loads later)
+            d.check(title + "looked at for the year", d.kbyte("y2kOn") >> 7, 1)
         if "paint" in program:
             def drive():
                 return v.mem_get(CUR_DRIVE, CUR_DRIVE, APP)[0]

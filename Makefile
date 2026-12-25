@@ -666,6 +666,7 @@ test-uci: build/geoultra64.crt system128
 	$(PYTHON) tests/uci/standin.py --80 engine-hidden--80 tests/engine/hiddenu64.py build/geoultra64.crt
 	$(PYTHON) tests/uci/standin.py --80 engine-auto--80 tests/engine/autou64.py build/geoultra64.crt
 	$(PYTHON) tests/uci/standin.py --real engine-home tests/engine/homeu64.py build/geoultra64.crt
+	$(PYTHON) tests/uci/standin.py --real hibtask tests/desktop/hibtasku64.py build/geoultra64.crt
 	$(PYTHON) tests/uci/h1.py 40
 	$(PYTHON) tests/uci/h1.py 80
 	$(PYTHON) tests/uci/drives128.py en "Office 128/GeoWrite 128" 21
