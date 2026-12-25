@@ -67,6 +67,16 @@ description: GeoUltra's known cartridge, ROM and Ultimate-hardware pitfalls - Me
   (the desktop's clicks failed once, sweep 2026-11-06 (2)).
 - Check: grep `sei`/`php` and `sta $01` in the changed files; follow each error exit.
 
+## php ... plp gives the caller's carry back
+Symptom: an old program repeats a step for ever after a kernal call
+(BlackJack's "Alter": GetString called again and again). Cause: our
+routine keeps the flags with `php`/`plp`; GEOS 2.0's ended with a fixed
+carry, documented nowhere, and the program branches on it. Rule: a jump
+table routine that saves the flags sets the carry GEOS 2.0 ends with
+before the `php`. Check: a conformance case with `flags` "C" and "" and
+`after` storing the carry (tests/conformance/getstring.py CARRY). Source:
+#9, f449d11; the other routines' differences: SWEEPS.md, "Thirty-second".
+
 ## A reset does not reset the VIC-II (C128 cartridge start)
 - Symptom: the cartridge starts from the menu, hangs after power-on
   (BASIC ran first until the Ultimate was ready); `$D019/$D01A` = F1.
