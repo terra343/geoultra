@@ -118,8 +118,12 @@ version there. The C64 version, in the C128's C64 mode, needs firmware
 Set the C128's **40/80 DISPLAY** key first: down for 80 columns, up for 40. Then
 select `geoultra128.crt` in the Ultimate's file browser and run it.
 
-A few lines of text show while the system is copied into the REU, then the
-desktop appears. "No REU found" and "The REU is too small" mean that step 3 above was not done.
+The start picture shows while the system is copied into the REU, then the
+desktop appears. The picture is on the 80-column screen, in colour with 64 KB
+of video memory and in black on grey with 16 KB; the 40-column screen shows a
+few lines of text. "No REU found" and "The REU is too small" mean that step 3 above was not done.
+
+![The start picture on the 80-column screen](../images/c128-start.png)
 
 The first time, GeoUltra128 asks for a **home folder**. With **Yes** it
 makes `GEOULTRA128` on the stick; your settings, the list of mounted
@@ -312,10 +316,6 @@ set its emulation (Epson FX-80 or MPS) in the Ultimate's menu.
 
 - **GEOS's own printer drivers** for a printer on the serial bus: use
   GeoUltra128's ("Printing").
-- **Coming back from hibernation**: a session is saved, but coming back to
-  it has not been tried on a real C128. Your disk images are written back
-  before the session is saved. Save your documents first, though.
-- **A start picture**, as on the C64.
 - **Real disk drives** on the serial bus, as on the C64.
 - **CP/M and C64 mode** are not part of GeoUltra128.
 
@@ -325,10 +325,16 @@ set its emulation (Epson FX-80 or MPS) in the Ultimate's menu.
 3.14d), by hand on 24 and 25 December 2026: the start in 40 and 80
 columns; mounting and unmounting images; making, renaming and deleting
 folders; copying files; fast typing, the keypad and the cursor keys;
-geoPaint 128 with a drawing saved and opened again. Everything else was tried
-in VICE only: tasks, opening a document from the desktop, the cartridge
-that starts by itself, the switch between the screens and opening a
-program of the other screen.
+geoPaint 128 with a drawing saved and opened again; geoWrite 128, geoCalc
+128, geoFile 128 and geoSpell 128 started, and the German geoWrite,
+geoPaint, geoSpell, geoMerge and geoLaser; geoWrite's Drive button through
+all drives; switching between tasks; hibernation with two and three tasks,
+back after the reset button and after a power cycle; the cartridge that starts
+by itself when it is set as the Ultimate's cartridge. **Two hangs** there
+are not explained: one on leaving geoFile 128, one on opening geoSpell 128;
+after switching off and on both programs worked. Tried in VICE only:
+the start picture, the switch between the screens, BASIC, opening a program of
+the other screen.
 
 **In VICE 3.10** (x128, with an REU of 16 MB): the kernal's routines are
 compared with GEOS 128 2.0 in 1129 cases, in 40 and in 80 columns.

@@ -125,10 +125,14 @@ Zuerst die Taste **40/80 DISPLAY** des C128 einstellen: unten für 80
 Zeichen, oben für 40. Dann im Dateibrowser des Ultimate `geoultra128.crt`
 auswählen und starten.
 
-Einige Zeilen Text (auf Englisch) erscheinen, während das System in die REU
-kopiert wird, danach der Desktop. „No REU found“ und
+Das Startbild (auf Englisch) erscheint, während das System in die REU kopiert
+wird, danach der Desktop. Das Bild steht auf dem 80-Zeichen-Bildschirm, mit
+64 KB Videospeicher farbig, mit 16 KB schwarz auf grau; der
+40-Zeichen-Bildschirm zeigt einige Zeilen Text. „No REU found“ und
 „The REU is too small“ bedeuten, dass Schritt 3
 von oben fehlt.
+
+![Das Startbild auf dem 80-Zeichen-Bildschirm](../../images/c128-start.png)
 
 Beim ersten Mal fragt GeoUltra128 nach seinem **Ordner**. Mit **Ja** legt
 es `GEOULTRA128` auf dem Stick an; dorthin kommen die Einstellungen, die
@@ -337,11 +341,6 @@ einstellen.
 
 - **Die Druckertreiber von GEOS selbst** für einen Drucker am seriellen Bus:
   stattdessen die von GeoUltra128 benutzen („Drucken“).
-- **Die Rückkehr aus dem Ruhezustand**: Eine Sitzung wird gespeichert, aber
-  die Rückkehr zu ihr ist auf einem echten C128 noch nicht ausprobiert. Die
-  Disk-Images werden zurückgeschrieben, bevor die Sitzung gespeichert wird.
-  Dokumente trotzdem vorher speichern.
-- **Ein Startbild**, wie auf dem C64.
 - **Echte Diskettenlaufwerke** am seriellen Bus, wie auf dem C64.
 - **CP/M und der C64-Modus** gehören nicht zu GeoUltra128.
 
@@ -352,10 +351,16 @@ Firmware 3.14d), von Hand am 24. und 25. Dezember 2026: der Start in 40 und
 80 Zeichen; Images einlegen und herausnehmen; Ordner anlegen, umbenennen und
 löschen; Dateien kopieren; schnelles Tippen, der Ziffernblock und die
 Cursortasten; geoPaint 128 mit einem Bild, das gespeichert und wieder
-geöffnet wurde. Alles andere wurde nur in VICE ausprobiert: Tasks, das
-Öffnen eines Dokuments vom Desktop aus, das Modul, das von selbst startet, die
-Umschaltung der Bildschirme und das Öffnen eines Programms für den anderen
-Bildschirm.
+geöffnet wurde; der Start von geoWrite 128, geoCalc 128, geoFile 128 und
+geoSpell 128 und der deutschen geoWrite, geoPaint, geoSpell, geoMerge und
+geoLaser; die Laufwerksumschaltung von geoWrite über alle Laufwerke; der
+Wechsel zwischen Tasks; der Ruhezustand mit zwei und drei Tasks, zurück nach
+der Reset-Taste und nach dem Aus- und Einschalten; das Modul, das von selbst
+startet, wenn es im Ultimate als Modul eingestellt ist. **Zwei Hänger** dort
+sind nicht geklärt: einer beim Verlassen von geoFile 128, einer beim Öffnen
+von geoSpell 128; nach dem Aus- und Einschalten liefen beide Programme. Nur in
+VICE ausprobiert: das Startbild, die Umschaltung der Bildschirme, BASIC und
+das Öffnen eines Programms für den anderen Bildschirm.
 
 **In VICE 3.10** (x128, mit einer REU von 16 MB): Die Routinen des Kernals
 werden in 1129 Fällen mit GEOS 128 2.0 verglichen, in 40 und in 80 Zeichen.

@@ -1,0 +1,57 @@
+GeoUltra128 (preview): what is in this download
+===============================================
+
+GeoUltra128 is GeoUltra for the Commodore 128, a GEOS-compatible system,
+with an Ultimate II+ or II+L cartridge. It runs in the C128's own mode,
+in 40 and in 80 columns.
+
+This is a PREVIEW, to try and to report on. It has run on one real C128
+so far (a flat one, with an Ultimate II+), and single hangs were seen
+there that are not explained yet. Use it with copies of your disk
+images, not for work you cannot lose. For a Commodore 64 or an Ultimate
+64 there is a download of its own: GeoUltra.
+
+Firmware: use 3.14d on the Ultimate. With 3.15a GeoUltra128 hung at the
+start on the C128 it was tried on, and a 3.16 test version damaged the
+C128's memory.
+
+geoultra128.crt, geoultra128.cfg
+    The system. Copy both into one folder on the Ultimate's USB stick,
+    keep both names. In the Ultimate's file browser choose "Load
+    Settings" on geoultra128.cfg (once a session: it switches on the REU
+    of 16 MB and the Command Interface), then run geoultra128.crt.
+    The 40/80 DISPLAY key chooses the screen.
+
+    It makes a folder of its own on the stick, GEOULTRA128, and does not
+    touch the C64 version's GEOULTRA folder.
+
+GEOULTRA128_MANUAL.pdf
+    What is different on the C128, what is missing, what was tested.
+    Read "Getting started" and "What was tested" first.
+
+GEOULTRA_MANUAL.pdf, GEOULTRA_REFERENCE.pdf
+    The C64 version's manuals: files, disk images, Settings, printing,
+    serial numbers; gush (the shell), the files on the stick and error
+    numbers. All this works the same way on the C128.
+
+de/
+    The three manuals in German. GeoUltra128 itself in German: Settings >
+    System > Language.
+
+samples/geoultra128-samples.d81
+    A brochure and a quick start guide for geoWrite 128. The same
+    documents as PDF: samples/brochure128.pdf, samples/quickstart128.pdf.
+
+samples/de/
+    The same in German, for German GEOS programs.
+
+README.pdf, LICENSE
+    About the project (with how AI is used in it) and its licence
+    (GPL-3.0).
+
+You need your own GEOS 128 applications as disk images; GeoUltra128
+contains no Berkeley Softworks code and ships no GEOS software.
+
+Reports are welcome at https://github.com/xahmol/geoultra/issues: please
+name the C128 model, its video memory (16 or 64 KB), 40 or 80 columns,
+the Ultimate and its firmware.
