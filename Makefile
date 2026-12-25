@@ -578,8 +578,9 @@ vice128: build/boot128.bin
 # The same unattended: both screens, 40 and 80 columns, with and without
 # an REU (tests/smoke/c128.py), and the .crt's layout; then the memory map
 # (switch128.s).
-# The C128's desktop for 80 columns, in x128 (no GEOS disk needed).
-test-desktop80: system128 samples
+# The C128's desktop for 80 columns and its printing, in x128 (no GEOS disk
+# needed; build/samples/geoultra-samples*.d81 from "make samples" first).
+test-desktop80: system128
 	$(PYTHON) tests/kernal/keys128.py
 	$(PYTHON) tests/kernal/inline128.py 80
 	$(PYTHON) tests/kernal/inline128.py 40
