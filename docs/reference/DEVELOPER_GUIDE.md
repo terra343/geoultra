@@ -12,6 +12,8 @@ interface itself in [`GEOS_REFERENCE.md`](GEOS_REFERENCE.md) and
 </li>
 <li><a href="#an-example-guinfo">An example: guinfo</a>
 </li>
+<li><a href="#programs-for-the-c128-too">Programs for the C128 too</a>
+</li>
 <li><a href="#building">Building</a>
 </li>
 <li><a href="#commands-for-gush">Commands for gush</a>
@@ -35,7 +37,7 @@ and its successors:
   at `$C0E2` (major, minor) if you need a newer function.
 - **Do not** jump into the kernal outside the jump table, read its
   internal tables, program the REU's registers directly (use `DoRAMOp`
-  and friends: your program gets eight banks of its own), or talk to
+  and friends: your program gets banks of its own, `ramExpSize` says how many), or talk to
   disk drives over the serial bus: GeoUltra's drives are disk images in
   the REU.
 
@@ -48,7 +50,8 @@ without GeoUltra it says so. A click returns to the desktop.
 
 ![guinfo on GeoUltra in VICE: the version, then drive E's files](../images/guinfo.png)
 
-It was built as below and run on GeoUltra in VICE (the picture). The
+It was built as below and run on GeoUltra in VICE (the picture), and on
+GeoUltra128 in 40 and 80 columns (`tests/uci/example.py`). The
 parts worth copying:
 
 ```
@@ -85,6 +88,43 @@ and errors are in the technical reference, "The file engine".
 The folder functions (`GetCurDir`, `SetCurDir`, `DirUp`, `DirRoot`,
 `MakeDir`, `RemoveDir`) are reached the same way, at their offsets in
 the extension table (+0 to +25).
+
+## Programs for the C128 too
+
+A C64 program can run on GeoUltra128 in 40 columns. To run in 80 columns
+as well:
+
+- **Say so in the header.** Byte `$60` of the file header, `mode` in
+  geosapp.py's TOML: `"40"`, `"40_80"`, `"80"` or `"no128"`. The kernal refuses
+  a program in a mode it does not name.
+- **Take the width from the kernal**, not 319: at a program's start
+  `rightMargin` (`$37`, a word) is 319 or 639. guinfo clears its screen
+  that way, and one file runs in both widths:
+
+```
+        lda rightMargin         ; 319, or 639 in a C128's 80 columns
+        sta r4L
+        lda rightMargin+1
+        sta r4H
+        jsr Rectangle
+```
+
+- **Or let the kernal double.** On a C128, `DOUBLE_W` (`$8000`) added to an
+  x coordinate, and `ADD1_W` (`$2000`) for a right edge, double it in 80
+  columns and do nothing in 40; `DOUBLE_B` (`$80`) does it for widths in
+  cards. Do this only when `c128Flag` (`$C013`) has bit 7 set: a C64's
+  kernal takes them as part of the number.
+- **Read `graphMode`** (`$3F`, bit 7: 80 columns) for a layout of its own,
+  after testing `c128Flag`. GeoUltra's desktop, Settings and gush do this:
+  one VLIR file with the parts for both screens, and a small starter in
+  record 0 that loads the right ones (`src/start128/start.s`).
+- **In a loop of its own** (one that does not return to MainLoop) a program
+  in 80 columns calls +35 of the extension table, or the pointer stands
+  still.
+- **Do not write to the VDC or start a DMA yourself.** The kernal's interrupt
+  uses the VDC as well, and DMA needs 1 MHz.
+
+The addresses are in the technical reference, "GeoUltra128".
 
 ## Building
 
@@ -136,6 +176,15 @@ of its own memory, and forgets again. They use routines gush offers. How to writ
   its binary monitor: `tools/dev/harness/apprun.py NAME` starts a program
   from an applications disk and saves the screen; ARCHITECTURE.md,
   "Conformance harness", explains it.
+- **On GeoUltra128**: `build/geoultra128.crt` (`make` builds it) in `x128`, or on a real C128
+  with an Ultimate II+. The tests in `tests/uci/` use a VICE with an emulated
+  Ultimate, whose file system is a folder on the PC; that VICE is a private
+  build for now, so they are skipped or stop without it.
+- **A program that hangs on a real C128**: a kernal built with
+  `make NMISTOP=1` stops at RESTORE and stays at 1 MHz, and
+  `tools/dev/hangread.py ADDRESS kernal128.lbl` then reads over the network
+  where it was. Do not read a running GeoUltra128's memory over the network:
+  that is a DMA, and at 2 MHz it damages the C128's RAM.
 
 ## Contributing
 

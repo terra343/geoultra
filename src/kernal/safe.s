@@ -51,8 +51,11 @@ SafeStart:
 ; SerialFromDisk (cold start, after DiskInit, $01 = $30): when SETTINGS.INI
 ; gave no serial, the first mounted drive with GEOS 2.0's GEOBOOT
 ; (permanent name "GeoBoot     V1.0") gives it: file block 82, offset
-; 183, as found on the user's GEOS 2.0 disks (D64 and D81). Drive A is
-; current and open again afterwards.
+; 183, as found on the user's GEOS 2.0 disks (D64 and D81). GeoUltra128
+; tries GEOS 128's GEOBOOT128 ("GeoBoot_128 V1.0", block 84, offset 231:
+; the user's English and German disks, 2026-12-25, issue #126) first on each
+; drive (sdDrive bit 7: its GEOBOOT's turn). Drive A is current and open
+; again afterwards.
 OvSerialFromDisk:
         lda serialSet
         beq @start
@@ -61,15 +64,28 @@ OvSerialFromDisk:
         ldx #8
 @drive: stx sdDrive
         lda driveType-8,x
-        beq @skip
+        bne :+
+        jmp @next
+:
         txa
         jsr SetDevice
         jsr OpenDisk
         txa
-        bne @skip
-        lda #<bootName
+        beq @file
+        jmp @next
+@file:  ldx #0                  ; which file: 0, or BOOT_ROW GEOBOOT
+.if ::MACHINE = 128
+        bit sdDrive
+        bpl :+
+        ldx #BOOT_ROW
+:
+.endif
+        txa
+        clc
+        adc #<bootName
         sta r6L
         lda #>bootName
+        adc #0
         sta r6H
         jsr FindFile
         txa
@@ -81,14 +97,17 @@ OvSerialFromDisk:
         jsr GetFHdrInfo
         txa
         bne @skip
-        ldx #15
-@perm:  lda fileHeader + O_GHFNAME,x
+        jsr Row
+        ldy #0
+@perm:  lda fileHeader + O_GHFNAME,y
         cmp bootPerm,x
         bne @skip
-        dex
-        bpl @perm
-        lda #82                 ; r1 = the first data block (GetFHdrInfo)
-        sta sdWalk
+        inx
+        iny
+        cpy #16
+        bne @perm
+        lda bootPerm,x          ; (behind it: the block)
+        sta sdWalk              ; r1 = the first data block (GetFHdrInfo)
 @block: lda #<diskBlkBuf
         sta r4L
         lda #>diskBlkBuf
@@ -105,15 +124,24 @@ OvSerialFromDisk:
         lda diskBlkBuf+1
         sta r1H
         jmp @block
-@found: lda diskBlkBuf+183
-        ora diskBlkBuf+184
+@found: jsr Row
+        ldy bootPerm + 17,x     ; the place in the block
+        lda diskBlkBuf,y
+        ora diskBlkBuf+1,y
         beq @skip
-        lda diskBlkBuf+183
+        lda diskBlkBuf,y
         sta serialNumber
-        lda diskBlkBuf+184
+        lda diskBlkBuf+1,y
         sta serialNumber+1
         jmp @back
 @skip:
+.if ::MACHINE = 128
+        lda sdDrive             ; GEOBOOT, if that was GEOBOOT128
+        eor #$80
+        sta sdDrive
+        bpl @next
+        jmp @file
+.endif
 @next:  ldx sdDrive
         inx
         cpx #12
@@ -123,7 +151,25 @@ OvSerialFromDisk:
         jsr SetDevice
         jmp OpenDisk
 
-bootName:       .byte "GEOBOOT", 0
-bootPerm:       .byte "GeoBoot     V1.0"
+; Row: X = the file's row. Destroys A.
+Row:    ldx #0
+.if ::MACHINE = 128
+        lda sdDrive
+        bpl :+
+        ldx #BOOT_ROW
+:
+.endif
+        rts
+
+; Rows of 11 + 16 + 2 bytes: the name, the permanent name, the data block and
+; the place in it.
+BOOT_NAME       = 11
+BOOT_ROW        = BOOT_NAME + 16 + 2
+bootName:
+bootPerm        = bootName + BOOT_NAME
+.if ::MACHINE = 128
+        .byte "GEOBOOT128", 0, "GeoBoot_128 V1.0", 84, 231
+.endif
+        .byte "GEOBOOT", 0, 0, 0, 0, "GeoBoot     V1.0", 82, 183
 
         .endscope

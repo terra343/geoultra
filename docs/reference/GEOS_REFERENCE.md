@@ -911,6 +911,14 @@ Protection", and the user's disks.)
   in its kernal (also on the backup boot disk). `GetSerialNumber` ($C196)
   returns it in r0. On the user's GEOS 2.0 D64 and D81 it sits in the file
   `GEOBOOT` (permanent name `GeoBoot     V1.0`), file block 82, offset 183.
+  On GEOS 128 2.0 (the user's English and German disks) it is in
+  `GEOBOOT128` (`GeoBoot_128 V1.0`), file block 84, offset 231 (blocks from
+  0, offsets in the 256-byte sector). The protected originals (German
+  GEOS 128 1.4, 2.0, 2.01 and GeoRAM, looked at 2026-12-25) have no such
+  file, only the loader `GEOS BOOT`. How the protection of the C64's boot
+  disks works, and why copies as D64 do not boot (the gaps' `55 55 55 67`
+  signature needs a G64): pagetable.com 149, 191, 192, 194; these articles
+  say nothing on GEOS 128.
 - Applications key themselves on first run: geoWrite 2.1 checks the
   original disk with drive code (gap signature `55 55 55 67` over 16
   sectors), then stores the serial XOR `$DE` in its record 1 (encrypted

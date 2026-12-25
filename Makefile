@@ -698,6 +698,10 @@ test-uci: build/geoultra64.crt system128
 	$(PYTHON) tests/uci/standin.py --80 engine-auto--80 tests/engine/autou64.py build/geoultra64.crt
 	$(PYTHON) tests/uci/standin.py --real engine-home tests/engine/homeu64.py build/geoultra64.crt
 	$(PYTHON) tests/uci/standin.py --real hibtask tests/desktop/hibtasku64.py build/geoultra64.crt
+	$(PYTHON) tests/uci/serial128.py GEOS128.D64
+	$(PYTHON) tests/uci/serial128.py GEOS64.D64
+	$(PYTHON) tests/uci/example.py 40
+	$(PYTHON) tests/uci/example.py 80
 	$(PYTHON) tests/uci/h1.py 40
 	$(PYTHON) tests/uci/h1.py 80
 	$(PYTHON) tests/uci/drives128.py en "Office 128/GeoWrite 128" 21

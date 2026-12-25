@@ -41,6 +41,8 @@ inside is in [`ARCHITECTURE.md`](ARCHITECTURE.md).
 </li>
 <li><a href="#file-formats">File formats</a>
 </li>
+<li><a href="#geoultra128">GeoUltra128</a>
+</li>
 <li><a href="#compatibility-notes">Compatibility notes</a>
 </li>
 </ul>
@@ -52,7 +54,7 @@ inside is in [`ARCHITECTURE.md`](ARCHITECTURE.md).
   out and the "Destroys" lists of HG2G chapter 20. All entries exist.
 - The information bytes `$C000`-`$C02F`: `bootName` "GEOS BOOT" at
   `$C006`, `version` `$20` at `$C00F`, `nationality`, `sysVersion`,
-  `sysFlgCopy` (`$C012`), `c128Flag` (`$C013`, 0: a C64), `dateCopy`
+  `sysFlgCopy` (`$C012`), `c128Flag` (`$C013`, 0: a C64, `$80`: a C128), `dateCopy`
   (`$C018`).
 - The variables `$8000`-`$88FF`, the disk driver's jump area at `$9000`,
   the input driver at `$FE80`, printer drivers at `$7900`.
@@ -219,9 +221,13 @@ At most four handles (folders and files) are open at a time.
 ## The REU, as programs see it
 
 GeoUltra needs a 16 MB REU and uses most of it itself (drives, tasks,
-the print queue, the clipboard). A program sees **eight banks** of its
-own (`ramExpSize` = 8): `DoRAMOp`, `StashRAM`, `FetchRAM`, `SwapRAM` and
-`VerifyRAM` translate its banks 0-7 to an area of its task, so it never
+the print queue, the clipboard). A program sees banks of its own, from 0 up;
+`ramExpSize` says how many. Eight belong to its task; at its start it
+borrows more while there are any, up to 2 MB in all by default (SETTINGS.INI
+`reumax=`; programs whose class starts with "GU " borrow none). Read
+`ramExpSize` at every start rather than count on a number. `DoRAMOp`,
+`StashRAM`, `FetchRAM`, `SwapRAM` and `VerifyRAM` translate the banks to
+the task's area, so a program never
 reaches GeoUltra's banks, the drives or another task's data. Bank 0 is
 also `MoveData`'s scratch, as on GEOS 2.0. Programs that program the REU's
 registers themselves, rather than through these routines, reach the
@@ -273,7 +279,7 @@ mouse, which looks like one) and adds the right button at `guMouse2`
 `GetSerialNumber` returns, in this order: the number listed for the
 running application (its class) in SETTINGS.INI's `[serials]`, the
 system's choice (`[system] serial=`, or the user's own GEOS 2.0 boot
-disk), else GeoUltra's own number. An optional, separate module helps
+disk; GeoUltra128 looks for GEOS 128's too), else GeoUltra's own number. An optional, separate module helps
 applications whose copy protection checks the original disk, for
 licensed copies only; it is off by default (manual, "Serial numbers").
 
@@ -297,11 +303,38 @@ GeoUltra.
 - **CVT** (GEOS files on PC file systems): the usual Convert format;
   GeoUltra writes it when GEOS files are copied to the Ultimate's file
   system and reads it back.
-- **MOUNTS.INI** (which image each drive holds), **SETTINGS.INI** (all
+- **MOUNTS.INI** (which image each drive holds; the line of an image that
+  could not be mounted is kept until the drive gets another), **SETTINGS.INI** (all
   settings) and **theme files**: plain text in the home folder
   (`/USB0/GEOULTRA/`), described in the manual.
 - **DNP**: CMD native partition images, up to 255 tracks of 256 blocks;
   folders as CMD native subdirectories.
+
+## GeoUltra128
+
+GeoUltra128 is the version for the C128. The signature, the information
+block, the extension table and the file engine are the same; `c128Flag`
+(`$C013`) is `$80`. Its model is GEOS 128 2.0, with that system's additional
+jump table entries (HG2G; [`GEOS_API_REFERENCE.md`](GEOS_API_REFERENCE.md)).
+
+| | GeoUltra128 |
+| --- | --- |
+| Memory of a program | RAM block 1, laid out as on the C64; the MMU (`$FF00`) is `$7E` at MainLoop: RAM and I/O. The kernal turns common RAM on for itself only |
+| Zero page and stack | in RAM block 0 (the MMU maps them there) |
+| RAM block 0 | `$2000`-`$7FFF` is the desk accessories' swap area, `$1300`-`$1D3C` the soft sprites'; reached with `MoveBData` and its relatives |
+| `$D8C0`-`$DFFF`, block 1 | under the I/O; kept free for the printer driver, where GEOS 128's deskTop puts it |
+| Screen | `graphMode` (`$3F`): 0 = 40 columns, `$80` = 80. The user switches from the desktop, not inside a program |
+| Bitmap in 80 columns | VDC RAM from `$0000`, 80 bytes a line; the background screen in block 1, lines 0-99 from `$6000` and 100-199 from `$A040` |
+| Colour in 80 columns | `SetColorMode`, `ColorCard`, `ColorRectangle`; attributes from `$4000` in the VDC's RAM. A program starts in monochrome. With 16 KB of VDC RAM GeoUltra's own programs are monochrome |
+| Other VDC RAM | nothing is promised; a task switch keeps `$0000`-`$3E7F` and the attributes, not `$8000` and up, nor VDC registers a program changed itself |
+| Pointer and sprites in 80 columns | drawn by the kernal at MainLoop. A program with a loop of its own calls +35 of the extension table; +40 shows the hourglass |
+| Speed | 1 MHz in 40 columns, 2 MHz in 80. `FE_TURBO` gives an error, unless the machine has an Ultimate 64's turbo registers |
+| REU | let the kernal's routines do the DMA: at 2 MHz it is not safe, and they change the speed for it |
+| Tasks | at most four, each with both RAM blocks and its screen |
+| Home folder | `GEOULTRA128`; ask with `FE_HOME`, do not assume a name |
+
+What was measured on GEOS 128 2.0, and where it differs from HG2G, is in
+[`C128.md`](../design/C128.md), "Findings".
 
 ## Compatibility notes
 

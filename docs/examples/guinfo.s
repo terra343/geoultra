@@ -11,6 +11,7 @@
 ; GEOS 2.0 jump table and variables (HG2G)
 Rectangle       = $C124
 SetPattern      = $C139
+rightMargin     = $37
 PutString       = $C148
 EnterDeskTop    = $C22C
 otherPressVec   = $84A9
@@ -48,9 +49,9 @@ Start:  lda #0                  ; the screen cleared (pattern 0)
         lda #0
         sta r3L
         sta r3H
-        lda #<319
+        lda rightMargin         ; 319, or 639 in a C128's 80 columns
         sta r4L
-        lda #>319
+        lda rightMargin+1
         sta r4H
         jsr Rectangle
         lda #<Quit              ; a click: back to the desktop

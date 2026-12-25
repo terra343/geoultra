@@ -623,11 +623,21 @@ Home:   lda home
         jmp OpenDisk
 
 ; BootSerial: C clear and found = the serial when the open disk has GEOS
-; 2.0's GEOBOOT ("GeoBoot     V1.0") with a number at block 82's 183.
+; 2.0's GEOBOOT ("GeoBoot     V1.0") with a number at block 82's 183, or
+; GEOS 128's GEOBOOT128 ("GeoBoot_128 V1.0") at block 84's 231, as the
+; kernal's safe.s has them (issue #126).
 BootSerial:
-        lda #<BootName
+        ldx #0
+        jsr @row
+        bcc @yes
+        ldx #BOOT_ROW
+@row:   stx bootRow
+        txa
+        clc
+        adc #<BootName
         sta r6L
         lda #>BootName
+        adc #0
         sta r6H
         jsr FindFile
         txa
@@ -639,13 +649,16 @@ BootSerial:
         jsr GetFHdrInfo         ; (r1: the first data block)
         txa
         bne @no
-        ldx #15
-:       lda fileHeader + O_GHFNAME,x
+        ldx bootRow
+        ldy #0
+:       lda fileHeader + O_GHFNAME,y
         cmp BootPerm,x
         bne @no
-        dex
-        bpl :-
-        lda #82
+        inx
+        iny
+        cpy #16
+        bne :-
+        lda BootPerm,x          ; (behind it: the block)
         sta walk
 @block: lda #<diskBlkBuf
         sta r4L
@@ -663,14 +676,16 @@ BootSerial:
         lda diskBlkBuf + 1
         sta r1H
         jmp @block
-@got:   lda diskBlkBuf + 183
+@got:   ldx bootRow
+        ldy BootPerm + 17,x     ; the place in the block
+        lda diskBlkBuf,y
         sta found
-        lda diskBlkBuf + 184
+        lda diskBlkBuf + 1,y
         sta found + 1
         ora found
         beq @no
         clc
-        rts
+@yes:   rts
 @no:    sec
         rts
 
@@ -1008,8 +1023,13 @@ SSerials:       .byte "serials", 0
 SectT:          .byte "serials"
 SECT_LEN        = * - SectT
 KSerial:        .byte "serial", 0
-BootName:       .byte "GEOBOOT", 0
-BootPerm:       .byte "GeoBoot     V1.0"
+; BootSerial's files, rows of 11 + 16 + 2 bytes: the name, the permanent
+; name, the data block and the place in it.
+BOOT_ROW        = 11 + 16 + 2
+BootName:       .byte "GEOBOOT", 0, 0, 0, 0
+BootPerm:       .byte "GeoBoot     V1.0", 82, 183
+                .byte "GEOBOOT128", 0, "GeoBoot_128 V1.0", 84, 231
+bootRow:        .byte 0
 NoBootDlg:      .byte DEF_DB_POS | 1
                 .byte DBTXTSTR, TXT_LN_X, TXT_LN_1_Y + 6
                 .word TX_BASE + T_SER_NO_BOOT

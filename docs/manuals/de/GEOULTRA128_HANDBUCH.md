@@ -272,10 +272,16 @@ Dokumente doppelt anklicken.
 **geoWrite 128 und geoSpell 128** gehören zu der GEOS-Diskette, mit der sie
 installiert wurden. Bei einer anderen Seriennummer melden sie „Please reboot
 your system using the same GEOS disk“. Für die eigenen lizenzierten Kopien
-bekommt GeoUltra128 die Nummer der eigenen GEOS-128-Diskette:
-Einstellungen > Programme > Seriennummern (siehe „Seriennummern“ im
-GeoUltra-Benutzerhandbuch). Sie steht in `GEOULTRA128/SETTINGS.INI`, die
-Version für den C64 kann also eine andere haben.
+bekommt GeoUltra128 die Nummer der eigenen GEOS-128-Startdiskette: ihr Image
+einlegen und unter Einstellungen > Programme > Seriennummern auf
+**Startdiskette** klicken, oder die Nummer dort eintippen (siehe
+„Seriennummern“ im GeoUltra-Benutzerhandbuch). Sie steht in
+`GEOULTRA128/SETTINGS.INI`, die Version für den C64 kann also eine andere
+haben. Ohne Nummer in den Einstellungen sucht GeoUltra128 auch bei jedem
+Start auf seinen Laufwerken nach einer Startdiskette. Es liest die Nummer aus
+`GEOBOOT128` von GEOS 128 und aus `GEOBOOT` von GEOS 64; auf einem Laufwerk
+kommt die von GEOS 128 zuerst. Kopiergeschützte Original-Startdisketten haben
+keine der beiden Dateien: dann die Nummer eintippen.
 
 **Vier Laufwerke.** Die Programme von Berkeley kennen nur die Laufwerke A und
 B. Wie auf dem C64 ändert GeoUltra128 ihre Laufwerksumschaltung im Speicher,

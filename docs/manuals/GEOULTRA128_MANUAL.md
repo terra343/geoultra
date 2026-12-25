@@ -254,9 +254,14 @@ documents.
 **geoWrite 128 and geoSpell 128** belong to the GEOS disk they were
 installed with. With another serial number they say "Please reboot your
 system using the same GEOS disk". For your own licensed copies, give
-GeoUltra128 the number of your GEOS 128 disk: Settings > Programs >
-Serials (see "Serial numbers" in the GeoUltra user manual). It goes into
-`GEOULTRA128/SETTINGS.INI`, so the C64 version can have another one.
+GeoUltra128 the number of your GEOS 128 boot disk: mount its image on a
+drive and click **boot disk** in Settings > Programs > Serials, or type the
+number there (see "Serial numbers" in the GeoUltra user manual). It goes into
+`GEOULTRA128/SETTINGS.INI`, so the C64 version can have another one. Without
+a number in the settings, GeoUltra128 also looks for a boot disk on its
+drives at each start. It reads the number from GEOS 128's `GEOBOOT128` and
+from GEOS 64's `GEOBOOT`; on one drive GEOS 128's comes first. Original,
+copy-protected boot disks have neither file: with those, type the number.
 
 **Four drives.** Berkeley's programs know drives A and B only. As on the
 C64, GeoUltra128 changes their drive switch in memory, so that the file box
