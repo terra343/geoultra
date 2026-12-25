@@ -933,7 +933,7 @@ bottom strip for the drives that have an image; a click on a letter
 switches to that drive. They appear when the program asks for drive
 buttons, as versions made for MegaPatch 3 do, and in the original
 programs GeoUltra knows: geoWrite 2.x, geoPaint 2.0, geoCalc, geoFile,
-geoChart, geoMerge and geoSpell, English and German. For these GeoUltra changes
+geoChart, geoMerge, geoSpell and geoPublish 1.0, English and German. For these GeoUltra changes
 the program's own drive switch in memory when it loads (the file on
 disk stays as it is), so a letter does what the program's own **Drive**
 button (German: **Lf-werk**) does, and that button now steps through

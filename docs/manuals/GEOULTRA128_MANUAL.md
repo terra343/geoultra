@@ -107,11 +107,19 @@ version there. The C64 version, in the C128's C64 mode, needs firmware
    | RAM Expansion Unit | Enabled |
    | REU Size | 16 MB |
    | Command Interface | Enabled |
+   | PHI2 edge recovery | Enabled (without it the C128 used for testing hung now and then) |
    | IEC printer, emulation | Enabled, Epson FX-80 (only for printing) |
 
    Firmware 3.14d does not load the file by itself when the cartridge is
-   started; 3.15 does. To be rid of this step, set the first three in the
+   started; 3.15 does. To be rid of this step, set the first four in the
    Ultimate's own menu and save them there.
+
+   **"REU copies skip bytes: turn on PHI2 edge recovery."** At the start
+   GeoUltra128 tests the REU for about a second. This message means that a
+   copy left a byte out; GeoUltra128 may then hang at any moment. Switch the
+   setting on in the Ultimate's menu, save it there, and start again. Any key
+   starts GeoUltra128 all the same. The setting does not cure the hangs seen
+   with firmware 3.15a.
 
 ## Starting
 
@@ -269,8 +277,8 @@ copy-protected boot disks have neither file: with those, type the number.
 
 **Four drives.** Berkeley's programs know drives A and B only. As on the
 C64, GeoUltra128 changes their drive switch in memory, so that the file box
-of geoWrite 128, geoSpell 128, geoCalc 128, geoFile 128 and geoMerge shows
-the letters A to D. In 40 and 80 columns the box shows eight files, and the
+of geoWrite 128, geoSpell 128, geoCalc 128, geoFile 128, geoMerge and
+geoPublish shows the letters A to D. In 40 and 80 columns the box shows eight files, and the
 size and date of the chosen one. **The year** in geoWrite 128, geoMerge and geoLaser is
 2026, not 1926. The files on your disks are not changed.
 
@@ -330,9 +338,10 @@ geoPaint 128 with a drawing saved and opened again; geoWrite 128, geoCalc
 geoPaint, geoSpell, geoMerge and geoLaser; geoWrite's Drive button through
 all drives; switching between tasks; hibernation with two and three tasks,
 back after the reset button and after a power cycle; the cartridge that starts
-by itself when it is set as the Ultimate's cartridge. **Two hangs** there
-are not explained: one on leaving geoFile 128, one on opening geoSpell 128;
-after switching off and on both programs worked. Tried in VICE only:
+by itself when it is set as the Ultimate's cartridge. **Some hangs** there
+(on the switch from 80 to 40 columns, on leaving geoFile 128, on opening
+geoSpell 128) were seen while "PHI2 edge recovery" was off; with it on the
+switch no longer hung, and the other two have not come back so far. Tried in VICE only:
 the start picture, the switch between the screens, BASIC, opening a program of
 the other screen.
 

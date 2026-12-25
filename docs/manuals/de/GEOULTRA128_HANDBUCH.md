@@ -113,11 +113,19 @@ des C128 die Firmware 3.15, mit dem oben beschriebenen Problem.
    | RAM Expansion Unit | Enabled |
    | REU Size | 16 MB |
    | Command Interface | Enabled |
+   | PHI2 edge recovery | Enabled (ohne sie blieb der zum Testen benutzte C128 ab und zu hängen) |
    | IEC-Drucker, Emulation | Enabled, Epson FX-80 (nur zum Drucken) |
 
    Firmware 3.14d lädt die Datei beim Start des Moduls nicht von selbst,
-   3.15 schon. Wer sich diesen Schritt sparen will, stellt die ersten drei
+   3.15 schon. Wer sich diesen Schritt sparen will, stellt die ersten vier
    im Menü des Ultimate selbst ein und speichert sie dort.
+
+   **„REU copies skip bytes: turn on PHI2 edge recovery.“** Beim Start prüft
+   GeoUltra128 etwa eine Sekunde lang die REU. Diese Meldung heißt, dass eine
+   Kopie ein Byte ausgelassen hat; GeoUltra128 kann dann jederzeit hängen
+   bleiben. Die Einstellung im Menü des Ultimate einschalten, dort speichern
+   und neu starten. Mit einer beliebigen Taste startet GeoUltra128 trotzdem.
+   Die Hänger mit Firmware 3.15a behebt die Einstellung nicht.
 
 ## Starten
 
@@ -290,7 +298,7 @@ keine der beiden Dateien: dann die Nummer eintippen.
 **Vier Laufwerke.** Die Programme von Berkeley kennen nur die Laufwerke A und
 B. Wie auf dem C64 ändert GeoUltra128 ihre Laufwerksumschaltung im Speicher,
 so dass die Dateiauswahl von geoWrite 128, geoSpell 128, geoCalc 128, geoFile
-128 und geoMerge die Buchstaben A bis D zeigt. In 40 und 80 Zeichen zeigt sie acht
+128, geoMerge und geoPublish die Buchstaben A bis D zeigt. In 40 und 80 Zeichen zeigt sie acht
 Dateien und Größe und Datum der gewählten. **Das Jahr** ist in geoWrite
 128, geoMerge und geoLaser 2026, nicht 1926. Die Dateien auf den Disketten
 werden nicht geändert.
@@ -356,10 +364,11 @@ geoSpell 128 und der deutschen geoWrite, geoPaint, geoSpell, geoMerge und
 geoLaser; die Laufwerksumschaltung von geoWrite über alle Laufwerke; der
 Wechsel zwischen Tasks; der Ruhezustand mit zwei und drei Tasks, zurück nach
 der Reset-Taste und nach dem Aus- und Einschalten; das Modul, das von selbst
-startet, wenn es im Ultimate als Modul eingestellt ist. **Zwei Hänger** dort
-sind nicht geklärt: einer beim Verlassen von geoFile 128, einer beim Öffnen
-von geoSpell 128; nach dem Aus- und Einschalten liefen beide Programme. Nur in
-VICE ausprobiert: das Startbild, die Umschaltung der Bildschirme, BASIC und
+startet, wenn es im Ultimate als Modul eingestellt ist. **Einige Hänger** dort
+(beim Wechsel von 80 zu 40 Zeichen, beim Verlassen von geoFile 128, beim Öffnen
+von geoSpell 128) traten auf, während „PHI2 edge recovery“ ausgeschaltet war;
+mit der Einstellung blieb der Wechsel nicht mehr hängen, und die beiden anderen
+sind bisher nicht wieder aufgetreten. Nur in VICE ausprobiert: das Startbild, die Umschaltung der Bildschirme, BASIC und
 das Öffnen eines Programms für den anderen Bildschirm.
 
 **In VICE 3.10** (x128, mit einer REU von 16 MB): Die Routinen des Kernals

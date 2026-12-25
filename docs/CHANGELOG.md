@@ -49,6 +49,19 @@ detail, the upgrade steps and the known problems. What is planned is in
   file box, and its Drive button steps through all drives with an image; it
   went between A and B only.
 - gush: `lp` counts the lines while it prints.
+- GeoUltra128 hung now and then on a real C128, most often on the switch from
+  80 to 40 columns: a copy from the REU sometimes left one byte out. The
+  Ultimate's setting **PHI2 edge recovery** cures it on the C128 used for
+  testing; it is in `geoultra128.cfg` now, and the start tests the REU for
+  about a second and says when the setting is needed
+  ([#124](https://github.com/xahmol/geoultra/issues/124)).
+- geoPublish 1.0 (English and German) gets the drive letters A to D in its file
+  boxes, in GeoUltra and GeoUltra128.
+- The task list draws only the two rows that change when the cursor keys move
+  the choice; it drew the whole box again.
+- The desktop's sidebar in 80 columns: the mount button was cut off on the
+  right. After unmounting, two rows could show the arrow of the open drive.
+- GeoUltra128's Info box has the button for the start picture in 80 columns too.
 - The task list (C= + RUN/STOP) has "hibernate now", "reboot" and "reboot
   fresh" too, with up to four tasks.
 - GeoUltra128 in 40 columns: the 80-column screen says so; it was black. The

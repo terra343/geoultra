@@ -265,8 +265,8 @@ unbalanced stack found.
   - **As GEOS 128 2.0:** a program that leaves bit 7 of VDC register 24 (copy)
     set turns the kernal's fills into copies; GEOS 128 sets that register only
     when the screen is switched, too.
-  - **Open:** the C64's loader does not notice an REU smaller than 16 MB (it is
-    509 of 512 bytes; the `.cfg` file sets the size).
+  - **Was open, done the same day:** the C64's start says it too when the REU is
+    smaller than 16 MB (89087eb).
 - **geoDex 2.1**, tried after BlackJack: GEOS 128's entries `$C2D7`-`$C2E3`
   called on a C64 (data.s, Entries128).
 - **Registers kept**, after LogiTron filled all memory at its start (its loop

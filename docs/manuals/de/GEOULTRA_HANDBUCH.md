@@ -1011,7 +1011,7 @@ Laufwerksbuchstaben A-D für die Laufwerke mit einem Image; ein Klick auf
 einen Buchstaben wechselt zu diesem Laufwerk. Sie erscheinen, wenn das
 Programm Laufwerksknöpfe anfordert, wie es für MegaPatch 3 gemachte
 Versionen tun, und in den Originalprogrammen, die GeoUltra kennt: geoWrite
-2.x, geoPaint 2.0, geoCalc, geoFile, geoChart, geoMerge und geoSpell,
+2.x, geoPaint 2.0, geoCalc, geoFile, geoChart, geoMerge, geoSpell und geoPublish 1.0,
 englisch und deutsch. Bei diesen ändert GeoUltra den Laufwerkswechsel des
 Programms beim Laden im Speicher (die Datei auf der Diskette bleibt, wie sie
 ist), sodass ein Buchstabe das tut, was der eigene **Drive**-Knopf des
