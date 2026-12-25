@@ -30,7 +30,7 @@ ORG, VARS = 0x4C00, 0x7FF0          # (the results behind the driver: the deskto
 DONE = 0xAA
 
 
-def program(tag, queue):
+def program(tag, queue, pages=1):
     """epcall.s for the C128: in the application's space, drive A current (the
     samples, without a driver: GetFile takes it from drive E)."""
     text = open(os.path.join(ROOT, "tests", "print", "epcall.s")).read()
@@ -43,7 +43,7 @@ def program(tag, queue):
     jt = harness.jumptab()
     subprocess.run(["ca65", "-o", src[:-1] + "o"]
                    + [a for n in ("SetDevice", "OpenDisk", "GetFile", "MainLoop") for a in ("-D", "%s=$%04X" % (n, jt[n]))]
-                   + ["-D", "BANDS=%d" % ep1.BANDS, "-D", "COLSTEP=0", "-D", "ASCII=0", "-D", "SPOOLED=%d" % queue, src], check=True)
+                   + ["-D", "BANDS=%d" % ep1.BANDS, "-D", "COLSTEP=0", "-D", "ASCII=0", "-D", "SPOOLED=%d" % queue, "-D", "PAGES=%d" % pages, src], check=True)
     subprocess.run(["ld65", "-t", "none", "-o", src[:-1] + "bin", src[:-1] + "o"], check=True)
     return open(src[:-1] + "bin", "rb").read()
 

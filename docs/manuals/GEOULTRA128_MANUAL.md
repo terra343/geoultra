@@ -279,8 +279,9 @@ GeoUltra128's own drivers are on the system drive E, as on the C64: **GU
 Epson FX-80** and **GU Commodore MPS** for a printer with device number 4,
 the Ultimate's virtual printer included, and the PDF drivers, which write files into `GEOULTRA128/print` (see "Printing" in the GeoUltra
 user manual). In VICE geoWrite 128 printed a document through the Epson
-driver; the PDF drivers, GU PostScript, and the Ultimate's virtual printer,
-have not been tried on a C128 yet.
+driver, and the PDF drivers made right files of test pages, on A4 and
+Letter paper. The PDF drivers with a real Ultimate, GU PostScript and the
+Ultimate's virtual printer have not been tried on a C128 yet.
 
 With firmware 3.14d choosing a driver does not set the virtual printer:
 set its emulation (Epson FX-80 or MPS) in the Ultimate's menu.

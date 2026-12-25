@@ -300,9 +300,10 @@ dem C64: **GU Epson FX-80** und **GU Commodore MPS** für einen Drucker mit
 der Gerätenummer 4, auch den virtuellen Drucker des Ultimate, dazu die
 PDF-Treiber, die Dateien in `GEOULTRA128/print` schreiben
 (siehe „Drucken“ im GeoUltra-Benutzerhandbuch). In VICE hat geoWrite 128 ein
-Dokument mit dem Epson-Treiber gedruckt; die PDF-Treiber, GU PostScript
-und der virtuelle Drucker des Ultimate sind auf einem C128 noch nicht
-ausprobiert.
+Dokument mit dem Epson-Treiber gedruckt; die PDF-Treiber haben aus
+Testseiten richtige Dateien gemacht, für A4- und Letter-Papier. Die
+PDF-Treiber mit einem echten Ultimate, GU PostScript und der virtuelle
+Drucker des Ultimate sind auf einem C128 noch nicht ausprobiert.
 
 Mit Firmware 3.14d stellt die Wahl eines Treibers den virtuellen Drucker
 nicht um: seine Emulation (Epson FX-80 oder MPS) im Menü des Ultimate

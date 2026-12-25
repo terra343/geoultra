@@ -651,6 +651,9 @@ test-desktop80: system128
 	$(PYTHON) tests/print/ep128.py 80 queue
 	$(PYTHON) tests/print/ep128.py 40 queue
 	$(PYTHON) tests/print/ep128.py 80 absent
+	$(PYTHON) tests/print/pdf128.py 80 a4
+	$(PYTHON) tests/print/pdf128.py 40 letter
+	$(PYTHON) tests/print/pdf128.py 80 queue
 	$(PYTHON) tests/desktop80/o1.py 40
 	$(PYTHON) tests/desktop80/o1.py 80
 	$(PYTHON) tests/desktop80/m1.py 40
