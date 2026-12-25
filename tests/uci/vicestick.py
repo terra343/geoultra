@@ -1,0 +1,52 @@
+#!/usr/bin/env python3
+"""VICE with an emulated Ultimate (the vice-uci build: x64sc and x128 with
+the Ultimate Command Interface, a folder on the PC as the Ultimate's file
+system). For tests that needed the U64 or the C128 before. What it cannot
+show: slow sticks, the firmware's own faults, DMA trouble, .cfg and palette
+commands (docs/design/C128.md, "Tests with an emulated Ultimate").
+
+VICE_UCI_BIN (.env): the folder with its x64sc and x128, default
+~/.local/opt/vice-uci/bin; VICE_UCI_DIR its repository, for the daily look
+for a newer version."""
+import os
+import shutil
+import subprocess
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path[:0] = [os.path.join(ROOT, d) for d in ("tools", "tools/dev/harness", "tests/desktop80")]
+import localcfg                                             # noqa: E402
+
+BIN = localcfg.get("VICE_UCI_BIN", os.path.expanduser("~/.local/opt/vice-uci/bin"))
+
+
+def stick(name, usb=("Usb0",)):
+    """A new, empty file system for one test; its folder."""
+    root = os.path.join(ROOT, "build", "uci", name)
+    shutil.rmtree(root, ignore_errors=True)
+    for d in ("Flash", "Temp", *usb):
+        os.makedirs(os.path.join(root, d))
+    return root
+
+
+def options(root, log=2):
+    return ["-uci", "-uciroot", root, "-uciallowwrites", "-uciloglevel", str(log)]
+
+
+def use128():
+    """start128's x128 is the one with the Ultimate from here on."""
+    localcfg.X128_HEADLESS = os.path.join(BIN, "x128")
+    if not os.path.exists(localcfg.X128_HEADLESS):
+        raise SystemExit("no x128 with an Ultimate in %s (vice-uci's build-headless.sh)" % BIN)
+
+
+def look():
+    """Once a day: is there a newer Port64 VICE? Only a line of text."""
+    repo = localcfg.get("VICE_UCI_DIR", os.path.join(os.path.dirname(ROOT), "vice-uci"))
+    script = os.path.join(repo, "check-update.sh")
+    if os.path.exists(script):
+        subprocess.run([script, "--daily"], check=False)
+
+
+if __name__ == "__main__":
+    look()

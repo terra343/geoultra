@@ -186,3 +186,17 @@ description: GeoUltra's known test-harness pitfalls - VICE and U64 tests in test
   nearest one in kernal128.lbl can be the other block's.
 - Check: VICE's CPU history (monitor command `$86`) shows the bytes run.
 - Source: tests/desktop80/b1.py, 2026-12-25.
+
+## A fault on the emulated Ultimate (tests/uci/)
+- Symptom: a U64 test fails on the stand-in (VICE with a UCI, the
+  repository vice-uci), or GeoUltra gets another answer than on the U64.
+- Cause: often the emulation: it listed "." and "..", numbered its error
+  texts, gave folders a size, renamed over an existing file.
+- Rule (the user, 2026-12-25): look at the firmware's source first
+  (GideonZ/1541ultimate at the tag of the released firmware, now v3.15a:
+  software/filemanager/dos.cc, filemanager.cc, software/filesystem/,
+  software/io/command_interface/) and only then call it GeoUltra's fault.
+  Wrong in the emulation: mend it in vice-uci with the source file named in a
+  comment. In doubt: ask the U64.
+- Check: `-uciloglevel 3` (build/uci/vice.log) has each command.
+- Source: tests/uci/standin.py, e3u64.py, 2026-12-25.

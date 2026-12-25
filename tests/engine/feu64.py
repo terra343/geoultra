@@ -24,6 +24,8 @@ FILE_ENGINE = 6                     # extension table entry
 
 
 def env_ip():
+    if "GEOULTRA_U64" in os.environ:            # the stand-in (tests/uci/standin.py)
+        return os.environ["GEOULTRA_U64"]
     for line in open(os.path.join(ROOT, ".env")):
         key, _, value = line.partition("=")
         if key.strip() == "ULTIP1":

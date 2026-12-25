@@ -1,0 +1,94 @@
+#!/usr/bin/env python3
+"""GeoUltra128 hibernates and comes back, in x128 with an emulated Ultimate
+(vicestick.py): the home folder made at the first start; a session with two
+tasks, each with its own memory in both RAM blocks and its own picture;
+hibernate; a new x128 (nothing left in its memory) goes on with the session.
+Usage: tests/uci/h1.py 40|80 [folder for pictures]
+"""
+import os
+import sys
+
+import vicestick
+from vicestick import options, stick
+
+import t1  # noqa: E402  (tests/desktop80)
+from t1 import APP, DOWN, HOME, RETURN, UP, start128  # noqa: E402
+
+PORT = int(os.environ.get("C128_PORT", "6877"))
+
+
+def start(root, columns):
+    return start128.system128(options=["-VDC64KB", *options(root)], port=PORT, columns=columns, rom=True)
+
+
+def desktop(d, seconds=60):
+    """Until the desktop runs its clock."""
+    for _ in range(seconds):
+        d.on(1)
+        if int.from_bytes(bytes(d.v.mem_get(0x849B, 0x849C, APP)), "little") == d.lbl["ClockTick"]:
+            return True
+    return False
+
+
+def main():
+    columns = int(sys.argv.pop(1))
+    t = "%d: " % columns
+    root = stick("h1-%d" % columns)
+    home = os.path.join(root, "Usb0", "GEOULTRA128")
+    vicestick.use128()
+    with start(root, columns) as v:
+        d = t1.Tasks(v, columns)
+        check = d.check
+        yes = (95, 111) if columns == 40 else (191, 111)
+        for _ in range(20):                     # until its question is there: Yes
+            d.on(2)
+            d.click(*yes)
+            if os.path.isdir(home):
+                break
+        for _ in range(60):                     # (then it starts again)
+            d.on(1)
+            if os.path.isdir(os.path.join(home, "THEMES")):
+                break
+        check(t + "the folder made", os.path.isdir(home), True)
+        check(t + "the desktop", desktop(d), True)
+        d.on(3)
+        d.key(HOME)
+        d.mark(1)
+        pic0 = d.picture()
+        d.popup()
+        d.press(DOWN)
+        d.press(RETURN, s=8)
+        check(t + "a second task", d.kbyte("taskCur"), 1)
+        d.key(HOME)
+        d.key(DOWN)
+        d.mark(90)
+        pic1 = d.picture()
+        d.call("MHibernate", s=5)
+        size = -1
+        for _ in range(60):
+            d.on(1)
+            files = {f: os.path.getsize(os.path.join(home, f)) for f in os.listdir(home) if f.startswith("HIB")}
+            if files and files == size:
+                break
+            size = files
+        (d.save("h1-off") if d.wide else None)
+        check(t + "HIBERNAT.BIN written", "HIBERNAT.BIN" in files, True)
+    with start(root, columns) as v:
+        d.v = v
+        check(t + "started again: the desktop", desktop(d), True)
+        d.on(5)
+        (d.save("h1-back") if d.wide else None)
+        check(t + "the second task goes on: its memory", (d.kbyte("taskCur"), d.marks(90)), (1, None))
+        d.key(HOME)
+        d.key(DOWN)
+        check(t + "its picture", d.same(pic1, d.picture()), None)
+        d.popup()
+        d.press(UP)
+        d.press(RETURN, s=5)
+        check(t + "the first task: its memory", (d.kbyte("taskCur"), d.marks(1)), (0, None))
+        check(t + "its picture", d.same(pic0, d.again()), None)
+    sys.exit(0 if d.ok else 1)
+
+
+if __name__ == "__main__":
+    main()

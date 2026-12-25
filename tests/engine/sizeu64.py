@@ -6,7 +6,7 @@ Drives page; enginesize.s, module 91).
 build/sysdrive-plain.dnp (8 tracks) is copied to test/img/gusize.dnp
 and mounted on /d with ",tracks=12": 12 tracks, F_RESIZED, MOUNTS.INI's
 D line keeps ",tracks=12", its files listed; unmounted, the file is 12
-tracks long (written anew, whole). Then ",tracks=4": smaller (its
+tracks long (written anew, whole). Then ",tracks=N": smaller (its
 files lie in the first tracks), 4 tracks long after FE_UMOUNT. The
 user's MOUNTS.INI and HIBERNAT.BIN are set aside and put back; the copy
 and its backup removed.
@@ -29,6 +29,16 @@ DIR = HOME + "/test/img"
 IMG = DIR + "/gusize.dnp"
 UIMG = "/usb0/geoultra/test/img/gusize.dnp"
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+
+def used_tracks(image):
+    """The last track of a DNP with something on it (its BAM: from byte 32 of
+    track 1 sector 2, 32 bytes a track, a set bit is a free block)."""
+    last = 1
+    for track in range(1, len(image) // 65536 + 1):
+        if image[0x200 + 32 * track:0x220 + 32 * track] != b"\xff" * 32:
+            last = track
+    return last
 
 
 def main():
@@ -99,12 +109,13 @@ def main():
         check("its files listed", x, 0)
         check("FE_UMOUNT /d", u.fe(FE_UMOUNT, s0="/d", timeout=300)[0], 0)
         check("the file 12 tracks long now", len(get(IMG) or b""), 12 * 65536)
-        x = u.fe(FE_MOUNT, s0="/d", s1=UIMG + ",tracks=4", timeout=300)[0]
+        small = used_tracks(open(os.path.join(ROOT, "build", "sysdrive-plain.dnp"), "rb").read())
+        x = u.fe(FE_MOUNT, s0="/d", s1=UIMG + ",tracks=%d" % small, timeout=300)[0]
         x2, tracks, flags = info()
-        check("...,tracks=4: smaller (its files in the first tracks)",
-              (x, x2, tracks, flags & F_RESIZED), (0, 0, 4, F_RESIZED))
-        check("FE_UMOUNT /d again: the file 4 tracks long",
-              (u.fe(FE_UMOUNT, s0="/d", timeout=300)[0], len(get(IMG) or b"")), (0, 4 * 65536))
+        check("...,tracks=%d: smaller (its files in the first tracks)" % small,
+              (x, x2, tracks, flags & F_RESIZED), (0, 0, small, F_RESIZED))
+        check("FE_UMOUNT /d again: the file %d tracks long" % small,
+              (u.fe(FE_UMOUNT, s0="/d", timeout=300)[0], len(get(IMG) or b"")), (0, small * 65536))
     finally:
         put(HOME + "/MOUNTS.INI", ini)
         if hib is not None:
