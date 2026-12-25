@@ -15,6 +15,20 @@ The user's hand-test lists per release (moved out of DESIGN.md on 2026-12-09).
 
 ## For the user, at the computer
 
+**Towards Beta 6: power-on, many files, the clock** (the user, 2026-12-24,
+Ultimate 64-II, GeoUltra as the start cartridge; list
+`GeoUltra-handtests-2026-12-24-poweron.txt`, kept in the user's Downloads).
+Good: switched off for a minute and on again, three times, with the drives and
+favourites there (#55); a hibernated session comes back; gush's `cp` of 40
+files, its question before overwriting, RUN/STOP, `rm`; the view menu's clock
+on and off; `alias`; a document's name in gush; the desktop's lists. Not seen:
+the box "Waiting for the Ultimate's drives" (the recorder is not back in time);
+B2 (the desktop's "40 entries") was not filled in. Asked for, and done on
+2026-12-25:
+- a count of the files while `cp` and `mv` work;
+- another date, number or time format in use as soon as it is saved; only
+  another language, for GeoUltra or for programs, asks for a fresh start.
+
 **Towards Beta 6: German and the sidebar** (the user, 2026-12-24, Ultimate
 64-II, build 20261223-2255; list `GeoUltra-handtests-2026-12-24.txt`, kept
 in the user's Downloads). Good: gush, GU PostScript and GU Folder in

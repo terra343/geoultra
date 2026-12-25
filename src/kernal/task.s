@@ -1539,8 +1539,8 @@ DlgScreen:
         bpl :++
         cpy #REU_STASH
         bne :+
-        jsr OvlCall             ; (task128.s: the whole picture)
-        .byte 176, 0
+        jsr OvlCall             ; (task128.s: the whole picture; a tail
+        .byte 176, 0            ; call: it returns to DlgScreen's caller)
 :       jsr OvlCall
         .byte 176, 3
 :

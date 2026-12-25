@@ -178,3 +178,27 @@ now the same frame, a case in tests/conformance128/ui128.py), and its arrows
 were garbled (the picture lies at `$D000`, where the VDC's routines see the
 I/O; filebox.s). The comparison had not told: known.py excused every file box
 case for the taller box. Not looked at: programs not made for 80 columns.
+
+**Thirty-first sweep, 2026-12-25** (the C128 port, main...3089a26, `src/` and
+`tools/`; first pass by the code-sweep agent, each finding checked in the code
+before it was fixed; the documentation by the doc-sync agent, about 20 stale
+statements corrected).
+- **Fixed, serious:** GetString with an empty text and a doubled x coordinate:
+  the prompt's first blink, from the interrupt in 40 columns, jumped into the
+  code under the I/O area (getstring.s `NormR11`; a case in inline128.py).
+- **Fixed, found by using it that night, not by the sweep:** the VDC's
+  polarity and colour variables GEOS 128 keeps at `$88BC` and `$88BD` were
+  missing (GeoLudo's filled areas came out inverted); the pointer stayed an
+  hourglass after two panes (panes.s; the C64 too); gush's questions and
+  progress went into a redirected file.
+- **Comments put right:** what BRKVector's handler finds (irq.s); a tail call
+  (task.s).
+- **Open, rare:** the inline routines' gate keeps one return configuration
+  (`inlPort`, `inlSP`, gate128.s): an `i_` routine called from an interrupt
+  vector or a fault handler while another one runs gives the program back with
+  the I/O area hidden. A fix that saves both exists; it is 27 bytes too large
+  for KCODE, so it waits for room. ToVdc's scratch bytes in draw80.s are also
+  used without `sei` by the normalising of coordinates (theoretical).
+- **Full:** the C128's block 0 `$E000-$FEFF`, VDCLODATA (1 byte), CODE, KCODE
+  (6).
+- **Not looked at:** the loader and the build tools changed during the sweep.

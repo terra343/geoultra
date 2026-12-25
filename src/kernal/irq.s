@@ -86,8 +86,11 @@ NmiEntry:
 
         .segment "CODE"
 
-IrqBrk: pla                     ; BRK: as the C64's, the configuration the
-        pla                     ; program's
+; BRK, as the C64's. BRKVector's handler gets block 1 with the I/O area, a
+; GEOS program's usual view, whatever was set at the BRK (dropped here), and
+; not the frame GEOS 128 leaves on the stack (docs/design/C128.md).
+IrqBrk: pla
+        pla
         pla
         tay
         pla
