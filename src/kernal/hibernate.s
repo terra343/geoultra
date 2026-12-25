@@ -38,7 +38,7 @@ hibBank         = ramBank + 1   ; RamSetup's bank: 19 + the current task
         .import WbTick, wbPending
         .import KGlass
         .import OvlCall, uciPresent, WriteBackNow, TodMode, WbCheck, turboNow
-        .import Begin, Put, Simple, cmdLen, dmaCmd, DmaGo
+        .import Begin, Put, Simple, cmdLen, dmaCmd, DmaGo, UciReply, replyEnd
         .import imgFlags, spoolBase, spoolExtra, SysRAMOp, legacyFirst
 
 WR_VER_ERR      = $25           ; (as the disk driver: write failed)
@@ -613,6 +613,7 @@ ToBCD:  ldy #$FF
         jmp Parts               ; entry 0 (modules 8 and 9)
         jmp Plan                ; entry 3 (module 8)
 
+HIB_PARTS       = 1
         .include "hibshared.inc"
 
 SPOOL_BANK      = 27            ; the print queue (spool.s)
@@ -651,17 +652,28 @@ Parts:  sta cmd
         inx
         cpx #PARTS - 1
         bne @at
-        ldx #0
-@part:  stx partIdx
+        ldx #0                  ; saving: first to last; loading: from the
+        lda cmd                 ; last one on, so that a file cut short (the
+        cmp #DOS_LOAD_REU       ; power gone before the stick had it, or in
+        bne @part               ; the middle of its deletion: the user's C128,
+        ldx #PARTS - 1          ; 2026-12-25) is seen before anything of this
+@part:  stx partIdx             ; session is written over
         lda partCount,x
         beq @next
         lda cmd
         jsr PartCmd
         bne @fail
 @next:  ldx partIdx
+        lda cmd
+        cmp #DOS_LOAD_REU
+        beq @down
         inx
         cpx #PARTS
         bne @part
+        ldx #0
+        rts
+@down:  dex
+        bpl @part
         ldx #0
         rts
 @fail:  ldx #WR_VER_ERR
@@ -703,7 +715,9 @@ Plan:   lda #<qPos
         rts
 
 ; PartCmd: A = DOS_SAVE_REU / DOS_LOAD_REU for part partIdx: SEEK to its
-; place in the file, then the transfer. Z set on "00".
+; place in the file, then the transfer. Z set on "00" and when all of it
+; came: the Ultimate says "00" for a short one too, only its reply
+; ("$ 10000 BYTES LOADED ...") tells. r0 kept (Suspend goes on after it).
 PartCmd:
         pha
         lda #DOS_SEEK
@@ -727,7 +741,67 @@ PartCmd:
         lda partCount,y         ; length: banks * 64 KB
         ldx #0
         jsr PutLong
-        jmp Simple
+        lda r0L
+        pha
+        lda r0H
+        pha
+        lda #<reply
+        sta r0L
+        lda #>reply
+        sta r0H
+        lda #<(reply + REPLY_LEN)
+        sta replyEnd
+        lda #>(reply + REPLY_LEN)
+        sta replyEnd+1
+        lda #0                  ; (no reply: no match)
+        sta reply + 1
+        jsr UciReply
+        php                     ; (Z: "00")
+        pla
+        tax
+        pla
+        sta r0H
+        pla
+        sta r0L
+        txa
+        pha
+        plp
+        bne @end
+        ldy partIdx             ; the reply's digits 1 and 2: the banks
+        lda partCount,y
+        lsr a
+        lsr a
+        lsr a
+        lsr a
+        ldy #1
+        jsr Digit
+        bne @end
+        ldy partIdx
+        lda partCount,y
+        and #$0F
+        ldy #2
+        jsr Digit
+@zero:  bne @end                ; 3 to 6: zeros
+        iny
+        cpy #REPLY_LEN
+        beq @end
+        lda #0
+        jsr Digit
+        jmp @zero
+@end:   rts
+
+; Digit: Z set when the reply's character Y is the hex digit A (0-15; a
+; zero in front may be a space). Destroys A, X.
+Digit:  tax
+        lda reply,y
+        cmp #' '
+        bne :+
+        lda #'0'
+:       cmp hexDigits,x
+        rts
+hexDigits:      .byte "0123456789abcdef"
+REPLY_LEN       = 7             ; "$", six digits
+reply:          .res REPLY_LEN
 
 ; REU bank, number of banks (the task banks, the legacy REU and the
 ; queue's extra banks set from HP), file offset (in 64 KB units: Parts).

@@ -19,6 +19,7 @@
         .include "drvflags.inc"
 
         .export WriteBackNow, Begin, Put, Simple, cmdLen, dmaCmd, DmaGo, status
+        .export UciReply = UciCommand, replyEnd = dataEnd     ; (hibernate.s, module 115)
         .import OvlCall, uciPresent, wbPending, wbDelay, drvTracks, drvFlags, hibState, HibSuspend
         .import hibIdle, DrivePrep
         .export FreeNativeOvl, NativeOvl, NatBamOvl, NatSureOvl, Ovl1571, natLoaded

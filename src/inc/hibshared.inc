@@ -2,8 +2,10 @@
 ; (src/kernal/hibresume.s): assembled into each, as an overlay module
 ; cannot call the other's code.
 
+.ifndef HIB_PARTS
 hibName:        .byte "HIBERNAT.BIN", 0
 signature:      .byte "GUHIB4"
+.endif
 ; The file's parts (REU banks: bank 1, the scrap store, the task banks,
 ; the desk accessory swap, the legacy REU, the print queue): module 115
 ; (hibernate.s), from the header bytes at HP (scratch, kept across the
@@ -29,6 +31,7 @@ PutLong:
         lda #0
         jmp Put
 
+.ifndef HIB_PARTS                       ; (module 115 needs none of these)
 ; HomeCD: CD to the home folder (REU $01:0300). Z set on "00".
 HomeCD: lda #DOS_CD
         jsr Begin
@@ -74,6 +77,7 @@ Fingerprint:
         lda #>BUILD_ID
         sta r2H
         rts
+.endif
 
 .ifdef HIB_SUSPEND
 ; ChipDma: dmaCmd = REU_STASH / REU_FETCH: the VIC-II registers and CIA
