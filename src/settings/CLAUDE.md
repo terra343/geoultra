@@ -19,6 +19,8 @@ Module context. The project's conventions are in the root CLAUDE.md. Load the sk
 | sbar.s | scroll bar (SbarDraw, SbarPress; caller fills sbX, sbY0, sbY1, sbTop, sbCount, sbRows) | CODE, BSS |
 | tdef.s | theme file format tables (themedef.inc) | DATA |
 | ovl.s | overlay stubs | CODE, DATA |
+| wide.s | only with `COLS80` (build/settings80, "GU Set 80", the C128's 80 columns): the drawing calls in the page's units, the colours on the VDC. A new GEOS call that takes an x goes through it (settings.inc); code that writes COLOR_MATRIX sets `flushDue` | CODE, BSS |
+| help.s, helptab.inc | only with `COLS80`: the panel that explains; a new choice row gets a T_HLP_ text and a line in helptab.inc | CODE, DATA, BSS |
 | pdesk.s | Desktop page, File boxes page | OV1 |
 | pcompat.s | Compatibility page, Language page | OV1 |
 | pprint.s | Printing page | OV1 |
@@ -34,7 +36,7 @@ Module context. The project's conventions are in the root CLAUDE.md. Load the sk
 ## Memory
 - `settings.cfg`: APP $0400-$4FFF (size $4C00), overlays OV1-OV8 each at $5000, size $1000, SPARE $7F40-$7FFF (`textBuf`; GEOS leaves it to the application, past the background screen).
 - Free bytes from `build/settings/settings.map` on 2026-12-25, after the texts moved to the tables. Recheck after every change; do not trust these numbers.
-  - Core: ends at $4F8B, so only 116 bytes are free. SPARE is full.
+  - Core: ends at $4F8B, so only 116 bytes are free. SPARE is full. With COLS80 (build/settings80/settings.map): 37 bytes, with NAMES_MAX 96.
   - OV1 2243, OV2 1310, OV3 2347, OV4 1076, OV5 645, OV6 1899, OV7 967, OV8 2450.
 - The core is nearly full. This is why theme parsing lives in chrome.s, and why the folder browser buffers are in the core.
 - Zero page $80-$9F is the module's own (ZEROPAGE segment).

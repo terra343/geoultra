@@ -449,26 +449,33 @@ OvRunSys:
         lda argR0+1
         sta r6H
 .if ::MACHINE = 128
-        bit graphMode           ; (80 columns: "gush" is the one made for
-        bpl @enter              ; them, src/gush/console80.inc)
-        ldy #GUSH_LEN - 1
-@gush:  lda (r6),y
-        cmp Gush80,y
-        bne @enter
-        dey
-        bpl @gush
-        ldy #GUSH_LEN
-        lda (r6),y
-        bne @enter
-        ldy #GUSH80_LEN - 1
-@name:  lda Gush80,y            ; (kept outside: this module's own bytes
-        sta fileHeader,y        ; go while the others work)
-        dey
-        bpl @name
+        bit graphMode           ; (80 columns: gush and Settings are the ones
+        bpl @enter              ; made for them: console80.inc, wide.s)
+        ldx #0
+@prog:  ldy #0
+@let:   lda (r6),y
+        cmp Wide,x
+        bne @other
+        inx
+        iny
+        cmp #0
+        bne @let
+        ldy #0                  ; its name for 80 columns (kept outside: this
+@name:  lda Wide,x              ; module's own bytes go while the others work)
+        sta fileHeader,y
+        inx
+        iny
+        cmp #0
+        bne @name
         lda #<fileHeader
         sta r6L
         lda #>fileHeader
         sta r6H
+        bne @enter              ; (always)
+@other: jsr @past               ; the next pair
+        jsr @past
+        lda Wide,x
+        bne @prog
 @enter:
 .endif
         jsr Enter
@@ -498,10 +505,14 @@ OvRunSys:
 @end:   pla                     ; (the option; X kept)
         rts
 .if ::MACHINE = 128
-Gush80:         .byte "gush"
-GUSH_LEN        = * - Gush80
-                .byte " 80", 0
-GUSH80_LEN      = * - Gush80
+@past:  lda Wide,x              ; X past the next zero
+        inx
+        cmp #0
+        bne @past
+        rts
+Wide:           .byte "gush", 0, "gush 80", 0
+                .byte "GU Settings", 0, "GU Set 80", 0
+                .byte 0
 .endif
 
         .endscope

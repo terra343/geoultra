@@ -191,8 +191,14 @@ function keys, which you set with `alias`, for example `alias F1='ls -l'`.
 
 *gush in 80 columns.*
 
-**GU Settings** runs in 80 columns as well, but still uses only the left
-half of the screen; its own wide layout follows.
+**Settings** has the same groups and pages as in 40 columns, and a panel at
+the right that explains them: first the page, and when the pointer rests on
+a setting, that setting. The Theme and REU pages need the panel's room
+themselves.
+
+![Settings in 80 columns, with the panel that explains.](../images/c128-settings.png)
+
+*Settings in 80 columns, with the panel that explains.*
 
 ## Speed
 
@@ -288,7 +294,6 @@ set its emulation (Epson FX-80 or MPS) in the Ultimate's menu.
   it has not been tried on a real C128. Your disk images are written back
   before the session is saved. Save your documents first, though.
 - **A start picture**, as on the C64.
-- **Settings in the full 80 columns.**
 - **Real disk drives** on the serial bus, as on the C64.
 - **CP/M and C64 mode** are not part of GeoUltra128.
 

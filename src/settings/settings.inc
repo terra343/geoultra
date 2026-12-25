@@ -1,17 +1,32 @@
 ; GeoUltra Settings: constants shared by its modules (docs/design/SETTINGS.md).
 
 ; GEOS jump table (and GeoUltra's extension table)
-guExtTable      = $C0E4         ; GeoUltra: the extension table
+; 80 columns (COLS80 = 1: build/settings80, the C128's "GU Set 80"; wide.s):
+; the calls that take an x are wide.s's; every x in the sources is in the
+; units of the 40-column layout, the pointer's too.
+.ifndef COLS80
+COLS80          = 0
+.endif
+.if COLS80
+  .ifndef WIDE_SELF
+        .global HorizontalLine, VerticalLine, Rectangle, FrameRectangle
+        .global InvertRectangle, IsMseInRegion, BitmapUp, PutChar, PutString
+        .global mouseUnits
+  .endif
+.define mouseXPos mouseUnits
+.else
 HorizontalLine  = $C118
 VerticalLine    = $C121
 Rectangle       = $C124
 FrameRectangle  = $C127
 InvertRectangle = $C12A
 IsMseInRegion   = $C2B3
-SetPattern      = $C139
 BitmapUp        = $C142
 PutChar         = $C145
 PutString       = $C148
+.endif
+guExtTable      = $C0E4         ; GeoUltra: the extension table
+SetPattern      = $C139
 UseSystemFont   = $C14B
 DoIcons         = $C15A
 GetCharWidth    = $C1C9
@@ -25,7 +40,11 @@ FetchRAM        = $C2CB
 ; The folder browsers' list (pdrives.s, pstart.s; the buffers kinds and
 ; names in the core, settings.s): at most NAMES_MAX entries of NAME_LEN
 ; bytes, ".." and a "more" note included (#27: was 24).
+.if COLS80
+NAMES_MAX       = 96            ; (the core's room for wide.s)
+.else
 NAMES_MAX       = 128
+.endif
 NAME_LEN        = 48
 
 FE_ENTRY        = 30            ; the file engine: guExtTable + 30
@@ -51,7 +70,15 @@ PAGE_CLEAR      = BUTTON_LINE - 1 ; DrawPage clears to here: a page may draw a
 BUTTON_LINE     = 176           ; the line above the buttons (the buttons'
                                 ; strip: card rows 22-24)
 BUTTON_Y        = 180           ; the buttons' top
-SCREEN_RIGHT    = 319
+SCREEN_RIGHT    = 319           ; the page's right edge
+.if COLS80
+FULL_RIGHT      = 426           ; and the screen's: beside the page the help
+.else                           ; (help.s)
+FULL_RIGHT      = SCREEN_RIGHT
+.endif
+SCALE_PAGE      = 0             ; wide.s: 3 pixels for 2 units; 2 for 1 from
+SCALE_CELLS     = 1             ; the page's left edge on (pages with colour
+SCALE_BOX       = 2             ; cells: Theme, REU); 2 for 1 (a dialogue)
 PAGE_CARD       = PAGE_LEFT / 8 ; the page's first card (11: x 88)
 PAGES_N         = 14            ; Theme, Desktop, System, Time, Drives,
                                 ; REU, Pointer, Start, Printing, Serials,

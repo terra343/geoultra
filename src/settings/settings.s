@@ -28,6 +28,11 @@
         .export IniPaths, IniLoad, IniEmpty, IniSet, IniFind, iniLen, iniPath
         .export bpath, tpath, kinds, names, bOwner
 
+.if COLS80
+        .import scale, PageScale, MouseUnits, Flush, ColourMode
+        .import HelpPage, HelpTick, choiceRows, openRow
+        .export NameLo, NameHi
+.endif
         .segment "ZEROPAGE"
 
 feVec:          .res 2          ; the file engine's entry
@@ -57,6 +62,9 @@ Start:  lda r0L                 ; (ST_LD_DATA: started for an application
         jsr Load
         lda #0
         sta repaint
+.if COLS80
+        jsr ColourMode
+.endif
         jsr FirstLoad           ; (chrome.s: the theme in use, its chrome)
         jsr ReadChrome
         jsr UseSettings
@@ -70,6 +78,12 @@ Start:  lda r0L                 ; (ST_LD_DATA: started for an application
         bpl :+
         jsr SerFor              ; (pser.s: its number asked)
 :
+.if COLS80
+        lda #<HelpTick
+        sta appMain
+        lda #>HelpTick
+        sta appMain+1
+.endif
         lda #<Press
         sta otherPressVec
         lda #>Press
@@ -85,6 +99,10 @@ Start:  lda r0L                 ; (ST_LD_DATA: started for an application
 ; frames (DoIcons drew these; the clicks are DoIcons's too). Destroys A,
 ; X, Y, r0-r13.
 ButtonTexts:
+.if COLS80
+        lda #SCALE_PAGE
+        sta scale
+.endif
         ldx #2
 @btn:   stx at
         lda WordLo,x
@@ -202,7 +220,12 @@ DrawAll:
         jsr SetPattern
         jsr Screen
         jsr Rectangle
-Repaint:                        ; (the Theme page's "use": the buttons'
+Repaint:
+.if COLS80
+        lda #SCALE_PAGE
+        sta scale
+.endif
+                                ; (the Theme page's "use": the buttons'
         jsr Colours             ; strip keeps DoIcons's buttons)
         jsr Screen
         lda #$FF
@@ -233,9 +256,9 @@ Screen: lda #0
         sta r3H
         lda #199
         sta r2H
-        lda #<SCREEN_RIGHT
+        lda #<FULL_RIGHT
         sta r4L
-        lda #>SCREEN_RIGHT
+        lda #>FULL_RIGHT
         sta r4H
         rts
 
@@ -244,9 +267,9 @@ HLine:  sta r11L
         lda #0
         sta r3L
         sta r3H
-        lda #<SCREEN_RIGHT
+        lda #<FULL_RIGHT
         sta r4L
-        lda #>SCREEN_RIGHT
+        lda #>FULL_RIGHT
         sta r4H
         lda #$FF
         jmp HorizontalLine
@@ -301,9 +324,9 @@ DrawTabs:
         sta r3L
         lda #>(SIDE_LINE + 1)
         sta r3H
-        lda #<(SCREEN_RIGHT - 1)
+        lda #<(FULL_RIGHT - 1)
         sta r4L
-        lda #>(SCREEN_RIGHT - 1)
+        lda #>(FULL_RIGHT - 1)
         sta r4H
         jsr Rectangle
         lda #TITLE_LINE         ; the line under the bar whole again: the
@@ -405,6 +428,9 @@ TabBox: lda #2
 ; overlay), or a note for pages still to come.
 DrawPage:
         lda #0
+.if COLS80
+        sta scale               ; (SCALE_PAGE)
+.endif
         jsr SetPattern
         lda #PAGE_TOP
         sta r2L
@@ -414,9 +440,9 @@ DrawPage:
         sta r3L
         lda #>PAGE_LEFT
         sta r3H
-        lda #<(SCREEN_RIGHT - 1)  ; (inside the frame)
+        lda #<(FULL_RIGHT - 1)  ; (inside the frame)
         sta r4L
-        lda #>(SCREEN_RIGHT - 1)
+        lda #>(FULL_RIGHT - 1)
         sta r4H
         jsr Rectangle
         jsr PageColours
@@ -424,11 +450,25 @@ DrawPage:
                                 ; Theme page takes the theme's itself; it
                                 ; stayed in force for the next page, so a
                                 ; change there went into the theme file)
+.if COLS80
+        ldx page                ; (what is shown beside it; its scale)
+        jsr PageScale
+.endif
         ldx page                ; the page's own drawing (its overlay)
         lda DrawLo,x
         sta pageVec
         lda DrawHi,x
         sta pageVec+1
+.if COLS80
+        lda #0                  ; (no rows yet: help.s Hover)
+        sta choiceRows
+        lda #$FF
+        sta openRow
+        jsr @draw
+        jsr HelpPage
+        jmp Flush
+@draw:
+.endif
         jmp (pageVec)
 
 ; --- the mouse
@@ -439,7 +479,15 @@ DrawPage:
 Press:  lda mouseData
         bpl :+                  ; (a release: nothing)
         rts
-:       lda mouseYPos           ; the title bar: a tab?
+:
+.if COLS80
+        jsr @wide
+        jmp Flush
+@wide:  lda #SCALE_PAGE
+        sta scale
+        jsr MouseUnits
+.endif
+        lda mouseYPos           ; the title bar: a tab?
         cmp #TITLE_LINE
         bcs :+
         jmp PressTab
@@ -480,6 +528,11 @@ Press:  lda mouseData
         bcc @end
         cmp #PAGE_BOTTOM + 1
         bcs @end
+.if COLS80
+        ldx page
+        jsr PageScale
+        jsr MouseUnits
+.endif
         ldx page                ; the page's own (its overlay)
         lda PressLo,x
         sta pageVec
@@ -820,16 +873,20 @@ IniName:        .byte "SETTINGS.INI", 0
 TmpName:        .byte "SETTINGS.TMP", 0
 
 Buttons:        .byte 3                 ; DoIcons: three, the pointer on OK
+.if COLS80
+                .word (BUTTON_OK_X * 8 + BUTTON_CARDS * 4) * 2
+.else
                 .word BUTTON_OK_X * 8 + BUTTON_W / 2
+.endif
                 .byte BUTTON_Y + 8
                 .word ButtonIcon
-                .byte BUTTON_OK_X, BUTTON_Y, BUTTON_CARDS, 16
+                .byte BUTTON_OK_X | BTN_WIDE, BUTTON_Y, BUTTON_CARDS | BTN_WIDE, 16
                 .word DoOk
                 .word ButtonIcon
-                .byte BUTTON_OK_X + STEP_CARDS, BUTTON_Y, BUTTON_CARDS, 16
+                .byte (BUTTON_OK_X + STEP_CARDS) | BTN_WIDE, BUTTON_Y, BUTTON_CARDS | BTN_WIDE, 16
                 .word DoCancel
                 .word ButtonIcon
-                .byte BUTTON_OK_X + 2 * STEP_CARDS, BUTTON_Y, BUTTON_CARDS, 16
+                .byte (BUTTON_OK_X + 2 * STEP_CARDS) | BTN_WIDE, BUTTON_Y, BUTTON_CARDS | BTN_WIDE, 16
                 .word DoSave
 ; Three buttons of 7 cards (6 until the texts moved to the tables: the
 ; German "speichern" is 48 pixels in bold), a card between them and one free
@@ -838,12 +895,23 @@ Buttons:        .byte 3                 ; DoIcons: three, the pointer on OK
 BUTTON_CARDS    = 7                     ; (the Makefile's ButtonIcon: as wide)
 STEP_CARDS      = BUTTON_CARDS + 1
 BUTTON_STEP     = STEP_CARDS * 8
+.if COLS80                              ; (the icons doubled: cards 32 to 79; the
+BTN_WIDE        = $80                   ; words' places in units, 2 for 3 pixels)
+BUTTON_W        = (BUTTON_CARDS * 8 - 2) * 4 / 3
+.else
+BTN_WIDE        = 0
 BUTTON_W        = BUTTON_CARDS * 8 - 2       ; (mkicons.py: the frame, the shadow)
+.endif
 BUTTON_BASE     = 9                     ; the word's baseline
 WordLo:         .byte <(TX_BASE + T_SET_OK), <(TX_BASE + T_SET_CANCEL), <(TX_BASE + T_SET_SAVE)
 WordHi:         .byte >(TX_BASE + T_SET_OK), >(TX_BASE + T_SET_CANCEL), >(TX_BASE + T_SET_SAVE)
+.if COLS80
+WordX:          .byte <(BUTTON_OK_X * 32 / 3), <((BUTTON_OK_X * 8 + BUTTON_STEP) * 4 / 3), <((BUTTON_OK_X * 8 + 2 * BUTTON_STEP) * 4 / 3)
+WordXH:         .byte >(BUTTON_OK_X * 32 / 3), >((BUTTON_OK_X * 8 + BUTTON_STEP) * 4 / 3), >((BUTTON_OK_X * 8 + 2 * BUTTON_STEP) * 4 / 3)
+.else
 WordX:          .byte <(BUTTON_OK_X * 8), <(BUTTON_OK_X * 8 + BUTTON_STEP), <(BUTTON_OK_X * 8 + 2 * BUTTON_STEP)
 WordXH:         .byte >(BUTTON_OK_X * 8), >(BUTTON_OK_X * 8 + BUTTON_STEP), >(BUTTON_OK_X * 8 + 2 * BUTTON_STEP)
+.endif
 BUTTON_OK_X     = 16                    ; (cards: OK 16, Cancel 24, Save 32)
         .assert BUTTON_OK_X + 3 * STEP_CARDS <= 40, error, "settings.s: the buttons past the screen"
 

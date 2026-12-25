@@ -58,6 +58,9 @@ V_SPOOL         = 4
 V_N             = 5
 guDecimal       = $C0EF         ; the info block: the sign in 7.3 (gettext.s)
 
+.if COLS80
+        .import flushDue
+.endif
         .segment "OV6"
 
 ; Ov_ReuDraw: the values read, the grid, the legend, the steppers.
@@ -568,7 +571,12 @@ Tracks: lda drv
 
 ; Grid: the banks' cells coloured (16 rows of 16 from GRID_CARD,
 ; GRID_ROW), the legacy banks not in use hatched, a frame round it.
-Grid:   lda #<(COLOR_MATRIX + GRID_ROW * 40 + GRID_CARD)
+Grid:
+.if COLS80
+        ldy #1                  ; (wide.s Flush)
+        sty flushDue
+.endif
+        lda #<(COLOR_MATRIX + GRID_ROW * 40 + GRID_CARD)
         sta vp
         lda #>(COLOR_MATRIX + GRID_ROW * 40 + GRID_CARD)
         sta vp+1

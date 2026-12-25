@@ -24,6 +24,8 @@ there. The user's decisions are in docs/design/DESKTOP.md ("Settings tool",
 </li>
 <li><a href="#steps">Steps</a>
 </li>
+<li><a href="#80-columns-geoultra128-2026-12-25">80 columns (GeoUltra128, 2026-12-25)</a>
+</li>
 </ul>
 <!-- /toc -->
 
@@ -465,5 +467,32 @@ reboot brings the session back in the old language.
   opens on this page and asks "Serial for <class> (4 hex):" (the class's
   padding spaces off), then adds the line.
   Tests: s9.py, tests/desktop/d35.py (VICE).
+
+## 80 columns (GeoUltra128, 2026-12-25)
+
+The user chose design C on the mock-ups: groups and tabs as on the C64, and
+a panel at the right with help on the setting. Built from the same sources
+with `COLS80=1` (build/settings80), a file of its own on the C128's drive E,
+"GU Set 80"; `FE_RUNSYS` and `FE_RUNDOC` take it for "GU Settings" on the
+80-column screen (sysdrive.s `Wide`, with gush).
+
+- **wide.s** stands between the pages and GEOS: the pages keep the C64's
+  x 0-319, and a unit is 1.5 pixels, for the 80-column system font is on
+  average 1.41 times as wide as the 40-column one (all 329 Settings texts
+  measured; the widest long ones 1.5). So x 0-319 are three quarters of the
+  screen and 320-426 the panel. On the Theme and REU pages a unit is 2
+  pixels from the page's left edge on, as their colours lie on cells of 8
+  pixels: they fill the width, without the panel. In a dialogue box 2 as
+  well, for GEOS doubles its place.
+- **Colours**: the pages write the C64's colour matrix (`$8C00`, not shown
+  in 80 columns); `Flush` puts it on the VDC's cells after each drawing and
+  each click, one rectangle for a run of equal cells.
+- **help.s**: the page's text first; half a second with the pointer on a
+  row brings that row's, which stays until another. The row is found by its
+  label (helptab.inc), the texts are T_HLP_* (lang/texts.txt, English and
+  German, one to three parts each).
+- The core is nearly full, so the folder browser lists at most 96 names
+  there (128 on the C64).
+- Test: tests/desktop80/s2.py (in test-desktop80).
 
 Beta 1 has S1-S5 (S6, re-key, deferred to after Beta 1; docs/design/DESIGN.md, "Releases").

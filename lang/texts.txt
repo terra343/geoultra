@@ -959,3 +959,86 @@
 1369 SH_CP_FILES     53  "%1 files" ; gush: cp, mv: how many files are done, counting up
 1370 OTHER_40        176 "{bold}Switch to 40 columns for{plain}" ; dialog, GeoUltra128: a program that does not run on the 80-column screen; the next line is its name; YES, NO
 1371 OTHER_80        176 "{bold}Switch to 80 columns for{plain}" ; dialog, GeoUltra128: a program that does not run on the 40-column screen; the next line is its name; YES, NO
+
+# Settings of GeoUltra128 in 80 columns: the panel that explains the setting
+# under the pointer (src/settings/help.s). A text is in one to three parts,
+# put together with a space and broken into lines anew; every language has as
+# many parts, divided where it likes.
+1400 HLP_P_DESKTOP      -   "How GeoUltra's desktop looks and works. Most changes" ; help panel, 80 columns: Desktop page, part 1 of 2
+1401 HLP_P_DESKTOP2     -   "show when the desktop starts again: after OK." ; help panel, 80 columns: Desktop page, part 2 of 2
+1402 HLP_P_SYSTEM       -   "The turbo, programs that need 1 MHz, and" ; help panel, 80 columns: System page, part 1 of 3
+1403 HLP_P_SYSTEM2      -   "hibernation. "defaults" sets everything" ; help panel, 80 columns: System page, part 2 of 3
+1404 HLP_P_SYSTEM3      -   "back, but keeps the serial numbers." ; help panel, 80 columns: System page, part 3 of 3
+1405 HLP_P_TIME         -   "Where date and time come from:" ; help panel, 80 columns: Time page, part 1 of 3
+1406 HLP_P_TIME2        -   "the Ultimate's own clock, a time server, or" ; help panel, 80 columns: Time page, part 2 of 3
+1407 HLP_P_TIME3        -   "set by hand. A server needs your time zone." ; help panel, 80 columns: Time page, part 3 of 3
+1408 HLP_P_DRIVES       -   "The disk images on drives A to D: choose" ; help panel, 80 columns: Drives page, part 1 of 2
+1409 HLP_P_DRIVES2      -   "one, take it out, or make a new, empty one." ; help panel, 80 columns: Drives page, part 2 of 2
+1410 HLP_P_POINTER      -   "The mouse pointer's shape and colour. A program" ; help panel, 80 columns: Pointer page, part 1 of 2
+1411 HLP_P_POINTER2     -   "can show a pointer of its own while it runs." ; help panel, 80 columns: Pointer page, part 2 of 2
+1412 HLP_P_START        -   "Programs that run before the desktop at a cold start," ; help panel, 80 columns: Start page, part 1 of 2
+1413 HLP_P_START2       -   "from top to bottom. Hold SHIFT at power-on to skip them." ; help panel, 80 columns: Start page, part 2 of 2
+1414 HLP_P_PRINT        -   "The printer and what programs print with. PDF" ; help panel, 80 columns: Printing page, part 1 of 2
+1415 HLP_P_PRINT2       -   "and PostScript become files in GEOULTRA128/print." ; help panel, 80 columns: Printing page, part 2 of 2
+1416 HLP_P_SERIALS      -   "GEOS programs tie themselves to a serial number. Give" ; help panel, 80 columns: Serials page, part 1 of 2
+1417 HLP_P_SERIALS2     -   "each licensed copy the number it was installed with." ; help panel, 80 columns: Serials page, part 2 of 2
+1418 HLP_P_COMPAT       -   "Help for old programs. These settings count from the" ; help panel, 80 columns: Compatibility page, part 1 of 2
+1419 HLP_P_COMPAT2      -   "next start; install mode counts at once, until then." ; help panel, 80 columns: Compatibility page, part 2 of 2
+1420 HLP_P_LANG         -   "GeoUltra's language and how it" ; help panel, 80 columns: Language page, part 1 of 2
+1421 HLP_P_LANG2        -   "writes dates, numbers and the time." ; help panel, 80 columns: Language page, part 2 of 2
+1422 HLP_P_TASKS        -   "How many programs can be open at once, and how" ; help panel, 80 columns: Tasks page, part 1 of 2
+1423 HLP_P_TASKS2       -   "much REU each may use. Taken at the next start." ; help panel, 80 columns: Tasks page, part 2 of 2
+1424 HLP_P_BOXES        -   "The boxes in which programs let you" ; help panel, 80 columns: File boxes page, part 1 of 2
+1425 HLP_P_BOXES2       -   "open a file. Taken at the next start." ; help panel, 80 columns: File boxes page, part 2 of 2
+1426 HLP_VIEW           -   "A list with one line per file, large" ; help panel, 80 columns: Desktop page, part 1 of 2
+1427 HLP_VIEW2          -   "icons, or a list with size, type and date." ; help panel, 80 columns: Desktop page, part 2 of 2
+1428 HLP_TOOLBAR        -   "The buttons under the menu bar: in two lines, in" ; help panel, 80 columns: Desktop page, part 1 of 2
+1429 HLP_TOOLBAR2       -   "one, or none, which leaves more room for files." ; help panel, 80 columns: Desktop page, part 2 of 2
+1430 HLP_CLOCK          -   "Date and time in the menu bar. 12" ; help panel, 80 columns: Desktop page, part 1 of 2
+1431 HLP_CLOCK2         -   "or 24 hours: on the Language page." ; help panel, 80 columns: Desktop page, part 2 of 2
+1432 HLP_PANES          -   "One list of files, or two side by side," ; help panel, 80 columns: Desktop page, part 1 of 2
+1433 HLP_PANES2         -   "to copy and move from one to the other." ; help panel, 80 columns: Desktop page, part 2 of 2
+1434 HLP_SORT           -   "The order of the files. "disk"" ; help panel, 80 columns: Desktop page, part 1 of 2
+1435 HLP_SORT2          -   "leaves them in the disk's own order." ; help panel, 80 columns: Desktop page, part 2 of 2
+1436 HLP_EXISTING       -   "A file of that name is already there when copying: ask each" ; help panel, 80 columns: Desktop page, part 1 of 2
+1437 HLP_EXISTING2      -   "time, replace it, skip it, or replace only an older one." ; help panel, 80 columns: Desktop page, part 2 of 2
+1438 HLP_DELETE         -   "Ask before files are deleted, or delete them at once." ; help panel, 80 columns: Desktop page, part 1 of 1
+1439 HLP_COLOURS        -   "Each type of icon in a colour of its own, as the" ; help panel, 80 columns: Desktop page, part 1 of 2
+1440 HLP_COLOURS2       -   "theme gives them, or all in the desk's colour." ; help panel, 80 columns: Desktop page, part 2 of 2
+1441 HLP_TURBO          -   "The speed of an Ultimate 64: as fast as it goes," ; help panel, 80 columns: System page, part 1 of 2
+1442 HLP_TURBO2         -   "1 MHz, or a step you choose. It changes at once." ; help panel, 80 columns: System page, part 2 of 2
+1443 HLP_HIBERNATE      -   "After this long without input GeoUltra saves" ; help panel, 80 columns: System page, part 1 of 2
+1444 HLP_HIBERNATE2     -   "the session. The next start goes on from there." ; help panel, 80 columns: System page, part 2 of 2
+1445 HLP_SUMMER         -   "An hour ahead in summer, by the EU's rule. It counts for the" ; help panel, 80 columns: Time page, part 1 of 2
+1446 HLP_SUMMER2        -   "time from a server; the Ultimate's own clock is left alone." ; help panel, 80 columns: Time page, part 2 of 2
+1447 HLP_HOME           -   "The device whose GEOULTRA128 folder GeoUltra" ; help panel, 80 columns: Start page, part 1 of 2
+1448 HLP_HOME2          -   "uses. "first" takes the first one found." ; help panel, 80 columns: Start page, part 2 of 2
+1449 HLP_PRINTER        -   "A printer on the serial bus, Epson or MPS," ; help panel, 80 columns: Printing page, part 1 of 2
+1450 HLP_PRINTER2       -   "or a PDF file on A4 or US Letter paper." ; help panel, 80 columns: Printing page, part 2 of 2
+1451 HLP_TIMING         -   "How fast GeoUltra sends to a printer" ; help panel, 80 columns: Printing page, part 1 of 3
+1452 HLP_TIMING2        -   "on the serial bus. If a page comes" ; help panel, 80 columns: Printing page, part 2 of 3
+1453 HLP_TIMING3        -   "out wrong, take the standard one." ; help panel, 80 columns: Printing page, part 3 of 3
+1454 HLP_FONTS          -   "The fonts in the programs' font menus: the" ; help panel, 80 columns: Printing page, part 1 of 2
+1455 HLP_FONTS2         -   "disk's own and GeoUltra's, or GeoUltra's only." ; help panel, 80 columns: Printing page, part 2 of 2
+1456 HLP_PAPER          -   "The paper size GU PostScript starts with." ; help panel, 80 columns: Printing page, part 1 of 2
+1457 HLP_PAPER2         -   "Its box lets you change it for a print." ; help panel, 80 columns: Printing page, part 2 of 2
+1458 HLP_LOOK           -   "GU PostScript prints known fonts as real, sharp text," ; help panel, 80 columns: Printing page, part 1 of 2
+1459 HLP_LOOK2          -   "or every letter with its dots, as on the screen." ; help panel, 80 columns: Printing page, part 2 of 2
+1460 HLP_SERIAL         -   "The number GeoUltra gives to programs: that" ; help panel, 80 columns: Serials page, part 1 of 2
+1461 HLP_SERIAL2        -   "of your boot disk, a fixed one, or your own." ; help panel, 80 columns: Serials page, part 2 of 2
+1462 HLP_Y2K            -   "Old programs often take the year 00 to be" ; help panel, 80 columns: Compatibility page, part 1 of 2
+1463 HLP_Y2K2           -   "1900. This corrects the dates they write." ; help panel, 80 columns: Compatibility page, part 2 of 2
+1464 HLP_BACKUP         -   "A copy of a disk image, made before GeoUltra first" ; help panel, 80 columns: Compatibility page, part 1 of 2
+1465 HLP_BACKUP2        -   "writes to it: never, for images up to 2 MB, or for all." ; help panel, 80 columns: Compatibility page, part 2 of 2
+1466 HLP_BYPASS         -   "For licensed copies whose disk protection cannot" ; help panel, 80 columns: Compatibility page, part 1 of 2
+1467 HLP_BYPASS2        -   "work from an image. Off unless a program needs it." ; help panel, 80 columns: Compatibility page, part 2 of 2
+1468 HLP_LANGUAGE       -   "The language of GeoUltra's own programs and messages. It" ; help panel, 80 columns: Language page, part 1 of 2
+1469 HLP_LANGUAGE2      -   "also sets the four rows below; change those afterwards." ; help panel, 80 columns: Language page, part 2 of 2
+1470 HLP_PROGRAMS       -   "The characters of GEOS programs. Deutsch: umlauts" ; help panel, 80 columns: Language page, part 1 of 2
+1471 HLP_PROGRAMS2      -   "and the German keyboard, for German programs." ; help panel, 80 columns: Language page, part 2 of 2
+1472 HLP_DATES          -   "How GeoUltra writes a date." ; help panel, 80 columns: Language page, part 1 of 1
+1473 HLP_NUMBERS        -   "A point or a comma in numbers such as 1.5." ; help panel, 80 columns: Language page, part 1 of 1
+1474 HLP_TIME           -   "The time with 24 hours (21:42) or with 12 (9:42 pm)." ; help panel, 80 columns: Language page, part 1 of 1
+1475 HLP_SIZE           -   "Eight names at once with a line about" ; help panel, 80 columns: File boxes page, part 1 of 2
+1476 HLP_SIZE2          -   "the file, or five, as on GEOS 2.0." ; help panel, 80 columns: File boxes page, part 2 of 2
+1477 HLP_ORDER          -   "The names sorted, or in the disk's own order." ; help panel, 80 columns: File boxes page, part 1 of 1

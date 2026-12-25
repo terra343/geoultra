@@ -31,6 +31,9 @@
         .import IniFind, IniSet, IniDel, dirty, NoRoom, DrawPage, TextWidth
         .export Choose, choiceRow := row ; (ptheme.s exports a `row` of its own)
         .export ChoiceDraw, ChoicePress, ChoiceHit, sel
+.if COLS80
+        .export openRow, choiceRows := rows, RowHit, ChoiceLabel
+.endif
 
 ROW_Y           = 0
 ROW_LABEL       = 1
@@ -252,6 +255,17 @@ Choose: sta opt
         bpl Boxes1
         rts
 Boxes1: jmp Boxes
+
+.if COLS80
+; ChoiceLabel: A/X = the label of the row at tp (help.s). Destroys Y.
+ChoiceLabel:
+        ldy #ROW_LABEL + 1
+        lda (tp),y
+        tax
+        dey
+        lda (tp),y
+        rts
+.endif
 
 ; IsList: N set when the row at tp is a list. Destroys A, Y.
 IsList: ldy #ROW_DEF

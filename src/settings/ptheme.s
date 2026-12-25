@@ -34,6 +34,9 @@
         .import cColour, InUse, DeleteTheme, iType
         .importzp vp
 
+.if COLS80
+        .import flushDue
+.endif
         .segment "ZEROPAGE"
 
 askText:        .res 2          ; the copy's question (DBVARSTR)
@@ -1001,7 +1004,12 @@ RowBox: lda row
         rts
 
 ; Cells: vp = the colour matrix at card row A, the swatches' first card.
-Cells:  ldx #0
+Cells:
+.if COLS80
+        ldy #1                  ; (wide.s Flush)
+        sty flushDue
+.endif
+        ldx #0
         stx vp+1
         sta vp                  ; A * 40 = A * 32 + A * 8
         asl vp

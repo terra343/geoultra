@@ -4218,3 +4218,393 @@ msgstr "{bold}Auf 40 Zeichen umschalten für{plain}"
 msgctxt "OTHER_80"
 msgid "{bold}Switch to 80 columns for{plain}"
 msgstr "{bold}Auf 80 Zeichen umschalten für{plain}"
+
+#. help panel, 80 columns: Desktop page, part 1 of 2
+msgctxt "HLP_P_DESKTOP"
+msgid "How GeoUltra's desktop looks and works. Most changes"
+msgstr "So sieht GeoUltras Desktop aus und so arbeitet er. Das"
+
+#. help panel, 80 columns: Desktop page, part 2 of 2
+msgctxt "HLP_P_DESKTOP2"
+msgid "show when the desktop starts again: after OK."
+msgstr "meiste gilt, sobald der Desktop neu startet: nach OK."
+
+#. help panel, 80 columns: System page, part 1 of 3
+msgctxt "HLP_P_SYSTEM"
+msgid "The turbo, programs that need 1 MHz, and"
+msgstr "Turbo, Programme, die 1 MHz brauchen,"
+
+#. help panel, 80 columns: System page, part 2 of 3
+msgctxt "HLP_P_SYSTEM2"
+msgid "hibernation. \"defaults\" sets everything"
+msgstr "und Ruhezustand. \"Standard\" setzt alles"
+
+#. help panel, 80 columns: System page, part 3 of 3
+msgctxt "HLP_P_SYSTEM3"
+msgid "back, but keeps the serial numbers."
+msgstr "zurück, nur die Seriennummern bleiben."
+
+#. help panel, 80 columns: Time page, part 1 of 3
+msgctxt "HLP_P_TIME"
+msgid "Where date and time come from:"
+msgstr "Woher Datum und Zeit kommen: von der"
+
+#. help panel, 80 columns: Time page, part 2 of 3
+msgctxt "HLP_P_TIME2"
+msgid "the Ultimate's own clock, a time server, or"
+msgstr "Uhr des Ultimate, von einem Zeitserver oder"
+
+#. help panel, 80 columns: Time page, part 3 of 3
+msgctxt "HLP_P_TIME3"
+msgid "set by hand. A server needs your time zone."
+msgstr "von Hand. Ein Server braucht Ihre Zeitzone."
+
+#. help panel, 80 columns: Drives page, part 1 of 2
+msgctxt "HLP_P_DRIVES"
+msgid "The disk images on drives A to D: choose"
+msgstr "Die Disk-Images in den Laufwerken A bis D: eines"
+
+#. help panel, 80 columns: Drives page, part 2 of 2
+msgctxt "HLP_P_DRIVES2"
+msgid "one, take it out, or make a new, empty one."
+msgstr "auswählen, herausnehmen oder ein neues, leeres anlegen."
+
+#. help panel, 80 columns: Pointer page, part 1 of 2
+msgctxt "HLP_P_POINTER"
+msgid "The mouse pointer's shape and colour. A program"
+msgstr "Form und Farbe des Mauszeigers. Ein Programm kann"
+
+#. help panel, 80 columns: Pointer page, part 2 of 2
+msgctxt "HLP_P_POINTER2"
+msgid "can show a pointer of its own while it runs."
+msgstr "einen eigenen Zeiger zeigen, solange es läuft."
+
+#. help panel, 80 columns: Start page, part 1 of 2
+msgctxt "HLP_P_START"
+msgid "Programs that run before the desktop at a cold start,"
+msgstr "Programme, die beim Kaltstart vor dem Desktop laufen, von"
+
+#. help panel, 80 columns: Start page, part 2 of 2
+msgctxt "HLP_P_START2"
+msgid "from top to bottom. Hold SHIFT at power-on to skip them."
+msgstr "oben nach unten. SHIFT beim Einschalten überspringt sie."
+
+#. help panel, 80 columns: Printing page, part 1 of 2
+msgctxt "HLP_P_PRINT"
+msgid "The printer and what programs print with. PDF"
+msgstr "Der Drucker und womit Programme drucken. PDF und"
+
+#. help panel, 80 columns: Printing page, part 2 of 2
+msgctxt "HLP_P_PRINT2"
+msgid "and PostScript become files in GEOULTRA128/print."
+msgstr "PostScript werden Dateien in GEOULTRA128/print."
+
+#. help panel, 80 columns: Serials page, part 1 of 2
+msgctxt "HLP_P_SERIALS"
+msgid "GEOS programs tie themselves to a serial number. Give"
+msgstr "GEOS-Programme binden sich an eine Seriennummer. Geben Sie"
+
+#. help panel, 80 columns: Serials page, part 2 of 2
+msgctxt "HLP_P_SERIALS2"
+msgid "each licensed copy the number it was installed with."
+msgstr "jeder lizenzierten Kopie die Nummer ihrer Installation."
+
+#. help panel, 80 columns: Compatibility page, part 1 of 2
+msgctxt "HLP_P_COMPAT"
+msgid "Help for old programs. These settings count from the"
+msgstr "Hilfen für alte Programme. Sie gelten ab dem nächsten"
+
+#. help panel, 80 columns: Compatibility page, part 2 of 2
+msgctxt "HLP_P_COMPAT2"
+msgid "next start; install mode counts at once, until then."
+msgstr "Start; der Installationsmodus gilt sofort und bis dahin."
+
+#. help panel, 80 columns: Language page, part 1 of 2
+msgctxt "HLP_P_LANG"
+msgid "GeoUltra's language and how it"
+msgstr "GeoUltras Sprache und wie Datum,"
+
+#. help panel, 80 columns: Language page, part 2 of 2
+msgctxt "HLP_P_LANG2"
+msgid "writes dates, numbers and the time."
+msgstr "Zahlen und Uhrzeit geschrieben werden."
+
+#. help panel, 80 columns: Tasks page, part 1 of 2
+msgctxt "HLP_P_TASKS"
+msgid "How many programs can be open at once, and how"
+msgstr "Wie viele Programme zugleich offen sein können und wie"
+
+#. help panel, 80 columns: Tasks page, part 2 of 2
+msgctxt "HLP_P_TASKS2"
+msgid "much REU each may use. Taken at the next start."
+msgstr "viel REU jedes nutzen darf. Gilt ab dem nächsten Start."
+
+#. help panel, 80 columns: File boxes page, part 1 of 2
+msgctxt "HLP_P_BOXES"
+msgid "The boxes in which programs let you"
+msgstr "Die Box, in der Programme eine Datei"
+
+#. help panel, 80 columns: File boxes page, part 2 of 2
+msgctxt "HLP_P_BOXES2"
+msgid "open a file. Taken at the next start."
+msgstr "öffnen lassen. Gilt ab dem nächsten Start."
+
+#. help panel, 80 columns: Desktop page, part 1 of 2
+msgctxt "HLP_VIEW"
+msgid "A list with one line per file, large"
+msgstr "Eine Liste mit einer Zeile je Datei, große"
+
+#. help panel, 80 columns: Desktop page, part 2 of 2
+msgctxt "HLP_VIEW2"
+msgid "icons, or a list with size, type and date."
+msgstr "Icons oder eine Liste mit Größe, Typ und Datum."
+
+#. help panel, 80 columns: Desktop page, part 1 of 2
+msgctxt "HLP_TOOLBAR"
+msgid "The buttons under the menu bar: in two lines, in"
+msgstr "Die Knöpfe unter der Menüleiste: in zwei Zeilen, in"
+
+#. help panel, 80 columns: Desktop page, part 2 of 2
+msgctxt "HLP_TOOLBAR2"
+msgid "one, or none, which leaves more room for files."
+msgstr "einer oder keine; dann bleibt mehr Platz für Dateien."
+
+#. help panel, 80 columns: Desktop page, part 1 of 2
+msgctxt "HLP_CLOCK"
+msgid "Date and time in the menu bar. 12"
+msgstr "Datum und Uhrzeit in der Menüleiste. 12"
+
+#. help panel, 80 columns: Desktop page, part 2 of 2
+msgctxt "HLP_CLOCK2"
+msgid "or 24 hours: on the Language page."
+msgstr "oder 24 Stunden: auf der Seite Sprache."
+
+#. help panel, 80 columns: Desktop page, part 1 of 2
+msgctxt "HLP_PANES"
+msgid "One list of files, or two side by side,"
+msgstr "Eine Dateiliste oder zwei nebeneinander, um von der"
+
+#. help panel, 80 columns: Desktop page, part 2 of 2
+msgctxt "HLP_PANES2"
+msgid "to copy and move from one to the other."
+msgstr "einen in die andere zu kopieren und zu verschieben."
+
+#. help panel, 80 columns: Desktop page, part 1 of 2
+msgctxt "HLP_SORT"
+msgid "The order of the files. \"disk\""
+msgstr "Die Reihenfolge der Dateien. Bei \"Disk\""
+
+#. help panel, 80 columns: Desktop page, part 2 of 2
+msgctxt "HLP_SORT2"
+msgid "leaves them in the disk's own order."
+msgstr "bleibt sie so, wie sie auf der Diskette ist."
+
+#. help panel, 80 columns: Desktop page, part 1 of 2
+msgctxt "HLP_EXISTING"
+msgid "A file of that name is already there when copying: ask each"
+msgstr "Beim Kopieren gibt es die Datei schon: jedes Mal fragen,"
+
+#. help panel, 80 columns: Desktop page, part 2 of 2
+msgctxt "HLP_EXISTING2"
+msgid "time, replace it, skip it, or replace only an older one."
+msgstr "ersetzen, behalten oder nur eine ältere ersetzen."
+
+#. help panel, 80 columns: Desktop page, part 1 of 1
+msgctxt "HLP_DELETE"
+msgid "Ask before files are deleted, or delete them at once."
+msgstr "Vor dem Löschen von Dateien fragen oder sofort löschen."
+
+#. help panel, 80 columns: Desktop page, part 1 of 2
+msgctxt "HLP_COLOURS"
+msgid "Each type of icon in a colour of its own, as the"
+msgstr "Jede Art von Icon in eigener Farbe, wie das Design"
+
+#. help panel, 80 columns: Desktop page, part 2 of 2
+msgctxt "HLP_COLOURS2"
+msgid "theme gives them, or all in the desk's colour."
+msgstr "sie angibt, oder alle in der Farbe des Desktops."
+
+#. help panel, 80 columns: System page, part 1 of 2
+msgctxt "HLP_TURBO"
+msgid "The speed of an Ultimate 64: as fast as it goes,"
+msgstr "Das Tempo eines Ultimate 64: so schnell es geht, 1"
+
+#. help panel, 80 columns: System page, part 2 of 2
+msgctxt "HLP_TURBO2"
+msgid "1 MHz, or a step you choose. It changes at once."
+msgstr "MHz oder eine gewählte Stufe. Es ändert sich sofort."
+
+#. help panel, 80 columns: System page, part 1 of 2
+msgctxt "HLP_HIBERNATE"
+msgid "After this long without input GeoUltra saves"
+msgstr "Nach dieser Zeit ohne Eingabe sichert GeoUltra"
+
+#. help panel, 80 columns: System page, part 2 of 2
+msgctxt "HLP_HIBERNATE2"
+msgid "the session. The next start goes on from there."
+msgstr "die Sitzung. Der nächste Start macht dort weiter."
+
+#. help panel, 80 columns: Time page, part 1 of 2
+msgctxt "HLP_SUMMER"
+msgid "An hour ahead in summer, by the EU's rule. It counts for the"
+msgstr "Im Sommer eine Stunde vor, nach der EU-Regel. Gilt für die"
+
+#. help panel, 80 columns: Time page, part 2 of 2
+msgctxt "HLP_SUMMER2"
+msgid "time from a server; the Ultimate's own clock is left alone."
+msgstr "Zeit vom Server; die Uhr des Ultimate bleibt unberührt."
+
+#. help panel, 80 columns: Start page, part 1 of 2
+msgctxt "HLP_HOME"
+msgid "The device whose GEOULTRA128 folder GeoUltra"
+msgstr "Das Gerät, dessen Ordner GEOULTRA128 GeoUltra"
+
+#. help panel, 80 columns: Start page, part 2 of 2
+msgctxt "HLP_HOME2"
+msgid "uses. \"first\" takes the first one found."
+msgstr "benutzt. \"erstes\" nimmt das erste gefundene."
+
+#. help panel, 80 columns: Printing page, part 1 of 2
+msgctxt "HLP_PRINTER"
+msgid "A printer on the serial bus, Epson or MPS,"
+msgstr "Ein Drucker am seriellen Bus, Epson oder MPS,"
+
+#. help panel, 80 columns: Printing page, part 2 of 2
+msgctxt "HLP_PRINTER2"
+msgid "or a PDF file on A4 or US Letter paper."
+msgstr "oder eine PDF-Datei auf A4- oder US-Letter-Papier."
+
+#. help panel, 80 columns: Printing page, part 1 of 3
+msgctxt "HLP_TIMING"
+msgid "How fast GeoUltra sends to a printer"
+msgstr "Wie schnell GeoUltra an einen Drucker am"
+
+#. help panel, 80 columns: Printing page, part 2 of 3
+msgctxt "HLP_TIMING2"
+msgid "on the serial bus. If a page comes"
+msgstr "seriellen Bus sendet. Bei fehlerhaftem"
+
+#. help panel, 80 columns: Printing page, part 3 of 3
+msgctxt "HLP_TIMING3"
+msgid "out wrong, take the standard one."
+msgstr "Druck die Standardeinstellung nehmen."
+
+#. help panel, 80 columns: Printing page, part 1 of 2
+msgctxt "HLP_FONTS"
+msgid "The fonts in the programs' font menus: the"
+msgstr "Die Zeichensätze in den Menüs der Programme: die"
+
+#. help panel, 80 columns: Printing page, part 2 of 2
+msgctxt "HLP_FONTS2"
+msgid "disk's own and GeoUltra's, or GeoUltra's only."
+msgstr "der Diskette und GeoUltras oder nur GeoUltras."
+
+#. help panel, 80 columns: Printing page, part 1 of 2
+msgctxt "HLP_PAPER"
+msgid "The paper size GU PostScript starts with."
+msgstr "Das Papierformat, mit dem GU PostScript beginnt. In"
+
+#. help panel, 80 columns: Printing page, part 2 of 2
+msgctxt "HLP_PAPER2"
+msgid "Its box lets you change it for a print."
+msgstr "seiner Box lässt es sich für einen Druck ändern."
+
+#. help panel, 80 columns: Printing page, part 1 of 2
+msgctxt "HLP_LOOK"
+msgid "GU PostScript prints known fonts as real, sharp text,"
+msgstr "GU PostScript druckt bekannte Zeichensätze als echten,"
+
+#. help panel, 80 columns: Printing page, part 2 of 2
+msgctxt "HLP_LOOK2"
+msgid "or every letter with its dots, as on the screen."
+msgstr "scharfen Text oder jeden Buchstaben mit seinen Punkten."
+
+#. help panel, 80 columns: Serials page, part 1 of 2
+msgctxt "HLP_SERIAL"
+msgid "The number GeoUltra gives to programs: that"
+msgstr "Die Nummer, die GeoUltra den Programmen gibt: die"
+
+#. help panel, 80 columns: Serials page, part 2 of 2
+msgctxt "HLP_SERIAL2"
+msgid "of your boot disk, a fixed one, or your own."
+msgstr "Ihrer Startdiskette, eine feste oder eine eigene."
+
+#. help panel, 80 columns: Compatibility page, part 1 of 2
+msgctxt "HLP_Y2K"
+msgid "Old programs often take the year 00 to be"
+msgstr "Alte Programme halten das Jahr 00 oft für 1900."
+
+#. help panel, 80 columns: Compatibility page, part 2 of 2
+msgctxt "HLP_Y2K2"
+msgid "1900. This corrects the dates they write."
+msgstr "Dies berichtigt die Daten, die sie schreiben."
+
+#. help panel, 80 columns: Compatibility page, part 1 of 2
+msgctxt "HLP_BACKUP"
+msgid "A copy of a disk image, made before GeoUltra first"
+msgstr "Eine Kopie eines Disk-Images, bevor GeoUltra es"
+
+#. help panel, 80 columns: Compatibility page, part 2 of 2
+msgctxt "HLP_BACKUP2"
+msgid "writes to it: never, for images up to 2 MB, or for all."
+msgstr "erstmals ändert: nie, bei Images bis 2 MB oder immer."
+
+#. help panel, 80 columns: Compatibility page, part 1 of 2
+msgctxt "HLP_BYPASS"
+msgid "For licensed copies whose disk protection cannot"
+msgstr "Für lizenzierte Kopien, deren Diskettenschutz auf einem"
+
+#. help panel, 80 columns: Compatibility page, part 2 of 2
+msgctxt "HLP_BYPASS2"
+msgid "work from an image. Off unless a program needs it."
+msgstr "Image nicht arbeiten kann. Nur einschalten, wenn nötig."
+
+#. help panel, 80 columns: Language page, part 1 of 2
+msgctxt "HLP_LANGUAGE"
+msgid "The language of GeoUltra's own programs and messages. It"
+msgstr "Die Sprache von GeoUltras Programmen und Meldungen. Sie"
+
+#. help panel, 80 columns: Language page, part 2 of 2
+msgctxt "HLP_LANGUAGE2"
+msgid "also sets the four rows below; change those afterwards."
+msgstr "stellt auch die vier Zeilen darunter ein; danach änderbar."
+
+#. help panel, 80 columns: Language page, part 1 of 2
+msgctxt "HLP_PROGRAMS"
+msgid "The characters of GEOS programs. Deutsch: umlauts"
+msgstr "Die Zeichen der GEOS-Programme. Deutsch: Umlaute"
+
+#. help panel, 80 columns: Language page, part 2 of 2
+msgctxt "HLP_PROGRAMS2"
+msgid "and the German keyboard, for German programs."
+msgstr "und deutsche Tastatur, für deutsche Programme."
+
+#. help panel, 80 columns: Language page, part 1 of 1
+msgctxt "HLP_DATES"
+msgid "How GeoUltra writes a date."
+msgstr "So schreibt GeoUltra ein Datum."
+
+#. help panel, 80 columns: Language page, part 1 of 1
+msgctxt "HLP_NUMBERS"
+msgid "A point or a comma in numbers such as 1.5."
+msgstr "Ein Punkt oder ein Komma in Zahlen wie 1,5."
+
+#. help panel, 80 columns: Language page, part 1 of 1
+msgctxt "HLP_TIME"
+msgid "The time with 24 hours (21:42) or with 12 (9:42 pm)."
+msgstr "Die Uhrzeit mit 24 Stunden (21:42) oder mit 12 (9:42 pm)."
+
+#. help panel, 80 columns: File boxes page, part 1 of 2
+msgctxt "HLP_SIZE"
+msgid "Eight names at once with a line about"
+msgstr "Acht Namen auf einmal mit einer Zeile"
+
+#. help panel, 80 columns: File boxes page, part 2 of 2
+msgctxt "HLP_SIZE2"
+msgid "the file, or five, as on GEOS 2.0."
+msgstr "zur Datei oder fünf, wie bei GEOS 2.0."
+
+#. help panel, 80 columns: File boxes page, part 1 of 1
+msgctxt "HLP_ORDER"
+msgid "The names sorted, or in the disk's own order."
+msgstr "Die Namen sortiert oder in der Reihenfolge der Diskette."

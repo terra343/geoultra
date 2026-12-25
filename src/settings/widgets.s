@@ -33,6 +33,10 @@ BTN_PAD         = 4             ; a button is at least this much wider
                                 ; than its label
 BTN_RIGHT       = SCREEN_RIGHT - 1 ; and ends here at the latest
 
+.if COLS80
+        .import UnitsUp, Pixels
+        .export noteHi
+.endif
         .segment "ZEROPAGE"
 
 bp:             .res 2          ; the button's record
@@ -195,6 +199,9 @@ TextWidth:
 :       lda #0
         sta tw
         sta bold
+.if COLS80
+        sta twH                 ; (pixels, 16 bits)
+.endif
         tay
 @ch:    lda (r0),y
         beq @end
@@ -210,6 +217,11 @@ TextWidth:
         adc bold
         adc tw
         sta tw
+.if COLS80
+        bcc :+
+        inc twH
+:
+.endif
 @next:  ldy ty
         iny
         bne @ch
@@ -219,8 +231,14 @@ TextWidth:
         sta r0H
         pla
         sta r0L
+.if COLS80
+        lda tw
+        ldx twH
+        jmp UnitsUp             ; (wide.s: its units, rounded up)
+.else
         lda tw
         rts
+.endif
 
 ; Arg: the zero-ended word at A/Y goes in for %1 (X = 0), %2 (2) or %3
 ; (4) of the next Phrase. Destroys A.
@@ -291,6 +309,17 @@ Notes:  sta np
         bne :+
         rts
 :       sta noteW
+.if COLS80
+        tya
+        pha
+        lda noteW               ; (its pixels)
+        ldx #0
+        jsr Pixels
+        sta noteW
+        stx noteWH
+        pla
+        tay
+.endif
         iny
         ldx #0                  ; the note to textBuf, part by part
 @part:  stx lastSp                 ; (this part's place in it)
@@ -318,6 +347,9 @@ Notes:  sta np
         sta wp+1
 @line:  ldy #0                  ; a line: to the last space that fits
         sty tw
+.if COLS80
+        sty twH
+.endif
         sty lastSp
 @ch:    lda (wp),y
         beq @last
@@ -327,6 +359,18 @@ Notes:  sta np
 :       sty ty
         jsr GetCharWidth
         ldy ty
+.if COLS80
+        clc
+        adc tw
+        sta tw
+        bcc :+
+        inc twH
+:       lda noteW
+        cmp tw
+        lda noteWH
+        sbc twH
+        bcc @break
+.else
         clc
         adc tw
         bcs @break
@@ -334,6 +378,7 @@ Notes:  sta np
         cmp noteW
         beq @more
         bcs @break
+.endif
 @more:  iny
         bne @ch
 @break: ldy lastSp                 ; (a word wider than the line: goes on)
@@ -398,7 +443,12 @@ Notes:  sta np
         ldy #0
         lda (np),y
         sta r11L
+.if COLS80
+        lda noteHi              ; (the help panel's x are beyond 255)
+        sta r11H
+.else
         sty r11H
+.endif
         lda lineY
         sta r1H
         ldy #2
@@ -409,6 +459,11 @@ Notes:  sta np
 
         .segment "BSS"
 
+.if COLS80
+twH:            .res 1
+noteWH:         .res 1
+noteHi:         .res 1          ; Notes: the x's high byte (0 but in help.s)
+.endif
 tw:             .res 1          ; TextWidth, Notes: the width so far
 ty:             .res 1
 bw:             .res 1          ; Box: the button's width

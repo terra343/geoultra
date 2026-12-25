@@ -18,6 +18,10 @@ OVL_N           = 8
 
         .include "ovlcore.inc"  ; (the loader, OvlGo, the Stub macro)
 
+.if COLS80
+        .export curOvl          ; (help.s)
+.endif
+
 ; OvlFail: a stub without the overlays (their records could not be
 ; read at the start): nothing happens.
 OvlFail:

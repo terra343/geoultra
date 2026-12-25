@@ -207,8 +207,14 @@ Funktionstasten, die mit `alias` belegt werden, zum Beispiel
 
 *gush in 80 Zeichen.*
 
-**Die Einstellungen** laufen auch in 80 Zeichen, benutzen aber noch nur die
-linke Hälfte des Bildschirms; ihre eigene breite Aufteilung folgt.
+**Die Einstellungen** haben dieselben Gruppen und Seiten wie in 40 Zeichen,
+dazu rechts ein Feld, das sie erklärt: zuerst die Seite und, sobald der
+Zeiger auf einer Einstellung ruht, diese Einstellung. Die Seiten Design und
+REU brauchen den Platz selbst.
+
+![Die Einstellungen in 80 Zeichen, mit dem Feld, das sie erklärt.](../../images/c128-settings-de.png)
+
+*Die Einstellungen in 80 Zeichen, mit dem Feld, das sie erklärt.*
 
 ## Geschwindigkeit
 
@@ -311,7 +317,6 @@ einstellen.
   Disk-Images werden zurückgeschrieben, bevor die Sitzung gespeichert wird.
   Dokumente trotzdem vorher speichern.
 - **Ein Startbild**, wie auf dem C64.
-- **Einstellungen in den ganzen 80 Zeichen.**
 - **Echte Diskettenlaufwerke** am seriellen Bus, wie auf dem C64.
 - **CP/M und der C64-Modus** gehören nicht zu GeoUltra128.
 

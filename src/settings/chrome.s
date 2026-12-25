@@ -31,6 +31,9 @@
         .export ReadChrome, Colours, PageColours, TitleBar
         .export MarkOn, MarkOff, RowTop, Dialog
         .export cColour, iType
+.if COLS80
+        .export pcol
+.endif
 
 ; The theme's lines the chrome reads (themedef.inc's order), C_* their
 ; places in cStyle and cColour.
@@ -53,6 +56,9 @@ DB_CARD_R       = 32            ; shadow (8 more): its cards
 DB_ROW_T        = 4
 DB_ROW_B        = 16
 
+.if COLS80
+        .import scale, flushDue, BoxColours, Flush
+.endif
         .segment "ZEROPAGE"
 
 vp:             .res 2          ; a word or a name being walked
@@ -658,7 +664,12 @@ Columns:
 
 ; Paint: the colour cells of cards px0-px1, rows py0-py1, in pcol.
 ; Destroys A, X, Y, r0.
-Paint:  lda #<COLOR_MATRIX
+Paint:
+.if COLS80
+        lda #1                  ; (wide.s Flush)
+        sta flushDue
+.endif
+        lda #<COLOR_MATRIX
         sta r0L
         lda #>COLOR_MATRIX
         sta r0H
@@ -779,9 +790,9 @@ BarSpan:
         sta r3L
         lda #0
         sta r3H
-        lda #<(SCREEN_RIGHT - 1)
+        lda #<(FULL_RIGHT - 1)
         sta r4L
-        lda #>(SCREEN_RIGHT - 1)
+        lda #>(FULL_RIGHT - 1)
         sta r4H
         rts
 
@@ -907,15 +918,34 @@ Dialog: lda cColour + C_DESK
         pha
         lda r0H
         pha
+.if COLS80
+        jsr BoxColours          ; (its cells; the matrix as it is)
+.else
         jsr Paint
+.endif
         pla
         sta r0H
         pla
         sta r0L
+.if COLS80
+        lda scale
+        pha
+        lda #SCALE_BOX
+        sta scale
         jsr DoDlgBox
+        pla
+        sta scale
+        lda #1
+        sta flushDue
+.else
+        jsr DoDlgBox
+.endif
         lda r0L
         pha
         jsr SideColours
+.if COLS80
+        jsr Flush
+.endif
         pla
         sta r0L
         rts

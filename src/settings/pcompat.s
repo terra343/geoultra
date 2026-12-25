@@ -426,6 +426,9 @@ DiscNotes:
         .word NOTE_MORE | T_CMP_DISCLAIMER, NOTE_MORE | T_CMP_DISCLAIMER2, T_CMP_DISCLAIMER3
         .byte 0
 
+.if COLS80
+        .export LLang           ; (help.s)
+.endif
 LLang:          .byte "GeoUltra", 0
 TDeutsch:       .byte "Deutsch", 0
 TDDot:          .byte "12.11.1986", 0

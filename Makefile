@@ -271,6 +271,14 @@ build/settings/settings.cvt: $(SETSRCS) src/settings/settings.inc build/gen/text
 	$(PYTHON) $(GEOSAPP) src/settings/settings.toml build/settings/settings.bin build/settings/settings-seq.cvt
 	$(PYTHON) tools/dev/vlircvt.py build/settings/settings-seq.cvt $@ build/settings/settings.bin.1 build/settings/settings.bin.2 build/settings/settings.bin.3 build/settings/settings.bin.4 build/settings/settings.bin.5 build/settings/settings.bin.6 build/settings/settings.bin.7 build/settings/settings.bin.8
 
+# The same for the C128's 80 columns ("GU Set 80"; src/settings/wide.s).
+build/settings80/settings.cvt: $(SETSRCS) $(wildcard src/settings/*.inc) build/gen/texts.inc build/gen/buttonicon.inc $(APPICONS) build/gen/pointers.inc src/settings/settings.cfg src/settings/settings.toml $(wildcard src/inc/*.inc)
+	@mkdir -p build/settings80
+	for f in $(SETSRCS); do $(CA65) -g -D COLS80=1 -I src/inc -I src/settings -I build/gen -o build/settings80/$$(basename $$f .s).o $$f || exit 1; done
+	$(LD65) -C src/settings/settings.cfg -m build/settings80/settings.map -Ln build/settings80/settings.lbl -o build/settings80/settings.bin build/settings80/settings.o $(patsubst src/settings/%.s,build/settings80/%.o,$(filter-out src/settings/settings.s,$(SETSRCS)))
+	$(PYTHON) $(GEOSAPP) src/settings/settings.toml build/settings80/settings.bin build/settings80/settings-seq.cvt --set "name=GU Set 80" --set mode=80
+	$(PYTHON) tools/dev/vlircvt.py build/settings80/settings-seq.cvt $@ $(foreach n,1 2 3 4 5 6 7 8,build/settings80/settings.bin.$n)
+
 # External gush commands (docs/reference/GUSH_COMMANDS.md): src/cmds/NAME.s linked
 # at gush's transient area (src/cmds/cmd.cfg), a GEOS APPL_DATA file of
 # class "gush cmd" (src/cmds/NAME.toml).
@@ -299,10 +307,10 @@ build/sysdrive.dnp: $(SYSFILES) src/sysdrive.toml src/inc/sysdrive.inc tools/mka
 	$(PYTHON) tools/mkappsdnp.py src/sysdrive.toml
 	$(PYTHON) tools/dev/sysreloc.py build/sysdrive-plain.dnp $@ $(SYSDRV_TRACK) $(SYSDRV_TRACKS)
 
-# The C128's has the desktop and gush for 80 columns too (load.s ownName80,
+# The C128's has the desktop, gush and Settings for 80 columns too (load.s ownName80,
 # sysdrive.s OvRunSys).
-build/sysdrive128.dnp: $(SYSFILES) build/desktop80/desktop.cvt build/gush80/gush.cvt src/sysdrive.toml src/inc/sysdrive.inc tools/mkappsdnp.py tools/dev/sysreloc.py
-	sed -e 's|sysdrive-plain|sysdrive128-plain|; s|^desktop = .*|&\ndesktop80 = "../build/desktop80"\ngush80 = "../build/gush80"|; s|"desktop:desktop.cvt"|&, "desktop80:desktop.cvt", "gush80:gush.cvt"|' src/sysdrive.toml > build/sysdrive128.toml
+build/sysdrive128.dnp: $(SYSFILES) build/desktop80/desktop.cvt build/gush80/gush.cvt build/settings80/settings.cvt src/sysdrive.toml src/inc/sysdrive.inc tools/mkappsdnp.py tools/dev/sysreloc.py
+	sed -e 's|sysdrive-plain|sysdrive128-plain|; s|^desktop = .*|&\ndesktop80 = "../build/desktop80"\ngush80 = "../build/gush80"\nsettings80 = "../build/settings80"|; s|"desktop:desktop.cvt"|&, "desktop80:desktop.cvt", "gush80:gush.cvt", "settings80:settings.cvt"|' src/sysdrive.toml > build/sysdrive128.toml
 	$(PYTHON) tools/mkappsdnp.py build/sysdrive128.toml
 	$(PYTHON) tools/dev/sysreloc.py build/sysdrive128-plain.dnp $@ $(SYSDRV_TRACK) $(SYSDRV_TRACKS)
 
@@ -635,6 +643,7 @@ test-desktop80: system128
 	$(PYTHON) tests/desktop80/b2.py 40
 	$(PYTHON) tests/desktop80/b2.py 80
 	$(PYTHON) tests/desktop80/s1.py
+	$(PYTHON) tests/desktop80/s2.py
 	$(PYTHON) tests/desktop80/t2.py
 	$(PYTHON) tests/print/ep128.py 80 epson
 	$(PYTHON) tests/print/ep128.py 40 epson
