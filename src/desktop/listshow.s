@@ -142,9 +142,7 @@ Wipe:   lda #0
         lda listL
         bne :+
         lda #1
-:
-WipeFrom:                       ; (A = the first x, r3H = 0, the pattern set)
-        sta r3L
+:       sta r3L
         lda stripL
         sec
         sbc #1
@@ -156,8 +154,8 @@ WipeFrom:                       ; (A = the first x, r3H = 0, the pattern set)
 
 ; Changed: the rows that look otherwise than drawn (rowLook), drawn
 ; again: first all of them cleared, then each drawn from the top down.
-; A name's last two lines lie in the next row (font 9 lines, from the
-; row's second on): a row that stays keeps them (the window's bottom),
+; A name's last lines lie in the next row (two with 8-pixel rows, one with 9:
+; list.s RowBase): a row that stays keeps them (the window's bottom),
 ; and what the row above has in a cleared one is drawn first (Tail).
 Changed:
         ldx #0
@@ -437,18 +435,10 @@ Move:   lda d
         jmp @y
 @moved: bit d+1
         bmi :+
-        lda firstY              ; (what the row that is gone left
-        sta r2L                 ; there: the line above, and the first one,
-        sta r2H                 ; where the icon has its top, from the
-        jsr Wipe                ; names on)
-        ldx firstY
-        inx
-        stx r2L
-        stx r2H
-        lda #0
-        jsr SetPattern
-        lda nameX
-        jsr WipeFrom
+        lda firstY              ; (what the row that is gone left there:
+        sta r2L                 ; the line above the first row's letters,
+        sta r2H                 ; list.s RowBase)
+        jsr Wipe
 :
 .else
         lda sh                  ; s = sh, or -sh (back)
@@ -662,7 +652,7 @@ Looks:  bit d+1
         ldx n
 .if COLS80
         bne :++                 ; (always)
-:       ldy rowH                ; on, 9-pixel rows: only two lines above its
+:       ldy rowH                ; on, 9-pixel rows: only the line above its
         cpy #9                  ; own letters are the gone one's: Move wipes
         bne :+                  ; them, unless a selection covers them
         ldy rowLook

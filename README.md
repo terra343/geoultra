@@ -115,6 +115,7 @@ nearly full disk, a disk with lost blocks).
 | [`GEOS_REFERENCE.md`](docs/reference/GEOS_REFERENCE.md), [`GEOS_API_REFERENCE.md`](docs/reference/GEOS_API_REFERENCE.md) | GEOS technical reference and per-routine API (from The Hitchhiker's Guide to GEOS v2022) |
 | [`OSCAR64_MANUAL.md`](docs/reference/OSCAR64_MANUAL.md) | Oscar64 compiler reference (the smoke tests) |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Rules for pull requests and what a bug report needs |
+| [`SECURITY.md`](docs/SECURITY.md) | Reporting a security problem; what GeoUltra sends and stores |
 
 **Design record** (`docs/design/`): how GeoUltra was decided and
 planned, kept as the history of the project. Parts describe plans that

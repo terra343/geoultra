@@ -27,7 +27,7 @@
         .import stY0, stY1, trackTop, trackBot, trackH, viewMode
         .export ListRead, ListDraw, path, count
         .export TaskPress, Status
-        .export RowY, RowBox, ry
+        .export RowY, RowBox, RowBase, ry
         .export entryInfo, entryName, cur, top, sel, IsSelected, Fetch
         .export Modifiers, mods, IsDotDot, row, RowEntry, path
         .export EntryR0, EntryBack, EscCh
@@ -668,14 +668,11 @@ DrawRow:
         sta r4L
         lda listR+1
         sta r4H
-:       lda ry
+:       lda ry                  ; (the row's last line: 7 or 8 below ry)
         clc
-        adc #7
-        ldx rowH
-        cpx #9
-        bne :+
-        adc #1
-:       sta r11L
+        adc rowH
+        sta r11L
+        dec r11L
         lda #$FF
         jmp HorizontalLine
 @dotted:
@@ -924,11 +921,14 @@ RightAtSize:
         sta textX
         rts
 
-; RowBase: Y = row ry's baseline.
+; RowBase: Y = row ry's baseline; in rows of 9 pixels one higher: the
+; row's box starts a line above ry, so the text stands in its middle.
 RowBase:
+        lda rowH                ; (8 or 9)
+        eor #1
+        lsr a                   ; C set: 8
         lda ry
-        clc
-        adc #BASELINE
+        adc #BASELINE - 1
         tay
         rts
 

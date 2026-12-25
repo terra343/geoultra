@@ -42,6 +42,10 @@ detail, the upgrade steps and the known problems. What is planned is in
 - BlackJack from DeskPack Plus: "Alter" (another bet) no longer hangs; the
   bet can be typed or clicked and the hand is played
   ([#9](https://github.com/xahmol/geoultra/issues/9)).
+- The desktop's list: the text stands in the middle of the selection's bar
+  (one line higher in rows of nine).
+- docs/SECURITY.md: how to report a security problem, and what GeoUltra
+  sends and stores.
 - Programs that call the C64's own KERNAL (its OPEN, CHKIN, CHROUT) find it
   as after GEOS 2.0's start: its vectors, no file open. GeoDOS 64 V2.98
   crashed at "Testing hardware" and starts now.

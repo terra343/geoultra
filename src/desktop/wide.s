@@ -28,7 +28,7 @@ WIDE_SELF       = 1
         .importzp shp
 
 VDC_CLR2        = 2             ; 640 x 200, a colour for 8 x 8 pixels (vdc.inc)
-        .import entryInfo, ry, listR, pathY, HeadBold, TextNo, TimeText, DateEnd
+        .import RowBase, entryInfo, ry, listR, pathY, HeadBold, TextNo, TimeText, DateEnd
         .import textBuf, dateBuf
         .import px0, px1, py0, py1, pcol, stripL, stY0, stY1, StripByte
 
@@ -206,10 +206,8 @@ PaneSize:
         lda listR+1
         sbc #0
         sta r11H
-        lda ry
-        clc
-        adc #BASELINE
-        sta r1H
+        jsr RowBase
+        sty r1H
         lda #<stBuf
         sta r0L
         lda #>stBuf
@@ -595,10 +593,8 @@ WideCols:
         inx
         bne :+                  ; (always)
 @whole: ldx #0
-:       lda ry
-        clc
-        adc #BASELINE
-        sta r1H
+:       jsr RowBase
+        sty r1H
         txa
         clc
         adc #<textBuf
@@ -618,10 +614,8 @@ WideCols:
         ldx entryInfo + FI_DATE + 4
         jsr TimeText
         jsr DateEnd
-        lda ry
-        clc
-        adc #BASELINE
-        sta r1H
+        jsr RowBase
+        sty r1H
         lda #<dateBuf
         ldx #>dateBuf
         bne TimeAt              ; (always)

@@ -91,7 +91,8 @@ them.
 ```
 
 Sidebar 80 pixels wide; list from x 82; rows of 9 pixels (the system
-font's height plus a gap): about 17 visible names; a scroll position
+font's height plus a gap; the text one line higher than in 8-pixel rows since
+2026-12-25, in the middle of the selection's bar): about 17 visible names; a scroll position
 moves the window over the folder's entries.
 
 ## Look and themes (user, 2026-11-06)
