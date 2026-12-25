@@ -118,7 +118,12 @@ def main():
         want = behind + 3
         check("the test's size: no stretch has it, all together do", want <= behind + tracks, True)
         check("a folder made on /d", u.fe(FE_MKDIR, s0="/d/made by test")[0], 0)
-        check("/d has unsaved changes", u.read(k["drvFlags"] + 3, 1)[0] & F_DIRTY, F_DIRTY)
+        for n in range(8):                      # (an emulator in warp: the write-back, a few
+            dirty = u.read(k["drvFlags"] + 3, 1)[0] & F_DIRTY       # seconds later, is over soon)
+            if dirty:
+                break
+            u.fe(FE_MKDIR, s0="/d/more %d" % n)
+        check("/d has unsaved changes", dirty, F_DIRTY)
         x, _, r = u.fe(FE_RESIZE, s0="/d", r2=want, timeout=600)
         check("/d grown to %d tracks" % want, (x, r[3] & 0xFF), (0, want))
         check("/c moved down to /d's old place", u.read(RAM_BASE, 4)[2], base[3])
