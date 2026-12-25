@@ -115,52 +115,51 @@ Xfer:   sta bank
 ; MoveData: r0 = source, r1 = destination, r2 = count; overlapping areas
 ; in either direction. With sysRAMFlg bit 7 by REU DMA (through the
 ; applications' bank 0), else by the CPU. r0-r2 unchanged; destroys A, Y.
+; C128: the DMA goes to RAM block 1 and does not see the common RAM at the
+; bottom, so an area that starts there (zero page!) goes by the CPU
+; (geoWrite 128 moves its document's header fields to $E2).
 MoveData:
         lda r2L
         ora r2H
         beq @end
         bit sysRAMFlg
         bpl Cpu
+.if MACHINE = 128
+        lda r0H
+        cmp #>COMMON_TOP
+        bcc Cpu
+        lda r1H
+        cmp #>COMMON_TOP
+        bcc Cpu
+.endif
         txa
         pha
+        ldx #3                  ; r0 and r1, and r3L, on the stack
+@save:  lda r0L,x
+        pha
+        dex
+        bpl @save
         lda r3L
         pha
         lda #0
         sta r3L
-        lda r1L                 ; stash the source to REU 0:0000 ...
-        pha
-        lda r1H
-        pha
-        lda #0
-        sta r1L
+        sta r1L                 ; stash the source to REU 0:0000 ...
         sta r1H
         jsr StashRAM
-        pla                     ; ... and fetch it to the destination
-        sta r1H
-        pla
-        sta r1L
-        lda r0L
-        pha
-        lda r0H
-        pha
-        lda r1L
+        tsx                     ; ... and fetch it to the destination (r1 on
+        lda $0104,x             ; the stack: above r3L and r0)
         sta r0L
-        lda r1H
+        lda $0105,x
         sta r0H
-        lda #0
-        sta r1L
-        sta r1H
         jsr FetchRAM
-        lda r0L                 ; r0/r1 back
-        sta r1L
-        lda r0H
-        sta r1H
-        pla
-        sta r0H
-        pla
-        sta r0L
         pla
         sta r3L
+        ldx #0
+@back:  pla
+        sta r0L,x
+        inx
+        cpx #4
+        bne @back
         pla
         tax
 @end:   rts

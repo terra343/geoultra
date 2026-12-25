@@ -154,3 +154,13 @@ description: GeoUltra's known cartridge, ROM and Ultimate-hardware pitfalls - Me
   (HG2G's memory map; $88BC-$88BE); registers 24 and 26 from them (VdcShow).
 - Check: tests/desktop80/l1.py (GeoLudo, the user's hint).
 - Source: src/vdc/vdc.s, src/kernal/init.s, 2026-12-25.
+
+## REU DMA does not see the C128's common RAM
+- Symptom: geoWrite 128 opened a document as page "44128"; the value was
+  right in RAM block 1's zero page, the CPU reads block 0's.
+- Cause: MoveData by REU DMA with its destination at $00E2. The MMU's
+  common 1 KB ($0000-$03FF) is the CPU's only.
+- Rule: a DMA (MoveData, StashRAM, FetchRAM) for an area that starts below
+  $0400 (COMMON_TOP) goes by the CPU, or through a buffer above it.
+- Check: "MoveData to/from the zero page" in tests/conformance128/extra.py.
+- Source: geoWrite 128 in x128, 2026-12-25.

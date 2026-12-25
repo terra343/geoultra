@@ -248,3 +248,19 @@ case("SetNewMode, the mode it is in", "SetNewMode", clear=False, compare=STATE,
 case("Rectangle after SetNewMode 40 to 80", "Rectangle", modes=("40",), zp={0x3F: 0x80},
      pre=["SetNewMode"], r={"r2L": 10, "r2H": 17, "r3": DW | 8, "r4": DW | A1 | 23},
      compare=["changed:vdc", "changed:front"], png=True)
+
+# --- MoveData and the zero page: REU DMA does not see the common RAM, the
+# CPU's copy does (geoWrite 128 fetches its page number from the document's
+# header to $E2: 44128 on GeoUltra128 before 2026-12-25) ------------------
+case("MoveData to the zero page", "MoveData", r={"r0": SRC, "r1": 0xE2, "r2": 4},
+     front={SRC: BLOCK}, compare=["zp:$e2-$e5", "r0", "r1", "r2"],
+     hg2g={"zp:$e2-$e5": "01020304"})
+case("MoveData from the zero page", "MoveData", r={"r0": 0xE2, "r1": DST, "r2": 4},
+     zp={0xE2: 0xA1, 0xE3: 0xA2, 0xE4: 0xA3, 0xE5: 0xA4}, front={DST: ZERO},
+     compare=["front:$4800-$4804"], hg2g={"front:$4800-$4804": "a1a2a3a400"})
+case("MoveData, 16 bytes", "MoveData", r={"r0": SRC, "r1": DST, "r2": 16, "r3": 0x7788},
+     front={SRC: BLOCK, DST: ZERO}, compare=["front:" + AT, "r0", "r1", "r2", "r3", "X"], x=0x5A,
+     hg2g={"front:" + AT: BLOCK.hex(), "X": 0x5A})
+case("MoveData up, overlapping", "MoveData", r={"r0": SRC, "r1": SRC + 3, "r2": 10},
+     front={SRC: BLOCK}, compare=["front:" + FROM],
+     hg2g={"front:" + FROM: (BLOCK[:3] + BLOCK[:10] + BLOCK[13:]).hex()})

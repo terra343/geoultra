@@ -25,6 +25,7 @@ MMU_CHARROM     = %00001111     ; RAM 0 to $BFFF, character ROM at $D000
 MMU_MODE_128    = %10110001
 MMU_COMMON_1K   = %00000100     ; mmuRam: 1 KB common RAM at the bottom,
                                 ; the VIC-II (and DMA) in RAM block 0
+COMMON_TOP      = $0400         ; ... and where it ends
 MODE_40_BIT     = $80           ; mmuMode read: 1 = the display key is up
                                 ; (40 columns)
 

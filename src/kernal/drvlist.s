@@ -16,10 +16,15 @@
         .import SetPattern, IsMseInRegion
         .import gfLeft, gfTop, dbIndex, gfDrvOn
         .import gfDrvPick, dbGrow, drvAnswer, drvPick
+.if MACHINE = 128
+        .import gfW             ; (bit 7: the list is doubled, 80 columns)
+.endif
 
 LET_W           = 11            ; a letter's button
 LET_H           = 11
 LET_PITCH       = 13
+LET_IN          = 3             ; the letter in its button
+LET_IN2         = 7             ; (a button twice as wide)
 LET_X0          = 3             ; the first one's left edge in the box
 LET_Y0          = 88 - 14       ; its top in the box (the strip below the
                                 ; list's line, beside the arrows)
@@ -58,11 +63,17 @@ Draw:   ldx #0
         lda driveType,x
         beq @next
         jsr Box
-        lda #$FF
-        jsr FrameRectangle
-        lda r3L                 ; the letter: 2 pixels in, its baseline
-        clc                     ; 8 below the top
-        adc #3
+.if MACHINE = 128
+        ldx #LET_IN
+        bit gfW
+        bpl :+
+        ldx #LET_IN2
+:       txa
+.else
+        lda #LET_IN
+.endif
+        clc                     ; the letter, its baseline 8 below the top
+        adc r3L
         sta r11L
         lda r3H
         adc #0
@@ -75,6 +86,9 @@ Draw:   ldx #0
         clc
         adc #'A'
         jsr PutChar
+        jsr Box                 ; the frame last: the letter's cell reaches
+        lda #$FF                ; its bottom line
+        jsr FrameRectangle
         ldx at
         txa
         clc
@@ -151,15 +165,28 @@ Box:    lda gfTop
         clc
         adc #LET_PITCH
         bne @mul
-@x:     clc
+@x:
+.if MACHINE = 128
+        ldx #LET_W - 1
+        bit gfW
+        bpl :+
+        asl a
+        ldx #2 * LET_W - 1
+:
+.endif
+        clc
         adc gfLeft
         sta r3L
         lda gfLeft+1
         adc #0
         sta r3H
-        lda r3L
+.if MACHINE = 128
+        txa
+.else
+        lda #LET_W - 1
+.endif
         clc
-        adc #LET_W - 1
+        adc r3L
         sta r4L
         lda r3H
         adc #0
