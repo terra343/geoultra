@@ -1729,7 +1729,7 @@ UCI_STAT_MAX    = 31            ; (statBuf: 32 bytes)
 ; --- Serial number from the user's own GEOS boot disk -------------------------
 
 ; SerialFromDisk (cold start, after DiskInit, $01 = $30): the serial
-; from the user's own GEOBOOT, in module 139 (safe.s) since 2026-12-13
+; from the user's own GEOBOOT (the C128: GEOBOOT128 too), in module 139 (safe.s) since 2026-12-13
 ; for room here; its variables stay in INIT (a module's own bytes are
 ; fetched anew after every nested overlay call).
 SerialFromDisk:

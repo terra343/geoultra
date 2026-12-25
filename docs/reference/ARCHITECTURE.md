@@ -568,7 +568,8 @@ resident `CODE` (55 bytes freed), and new modules cost no resident bytes
 `mount.s` right after the home folder is found), otherwise the serial of
 the first mounted drive holding GEOS 2.0's `GEOBOOT` (permanent name
 `GeoBoot     V1.0`; file block 82, offset 183, found on the user's GEOS
-2.0 D64 and D81), otherwise GeoUltra's own default. With it, applications
+2.0 D64 and D81; GeoUltra128 looks for GEOS 128's `GEOBOOT128` first on each
+drive: block 84, offset 231; module 139, safe.s), otherwise GeoUltra's own default. With it, applications
 installed under the user's GEOS (geoWrite 2.1, which otherwise asks to
 "reboot using the same GEOS disk") run. `apprun.py --serial` sets it in
 VICE.
@@ -776,7 +777,7 @@ helpers both modules assemble in `src/inc/hibshared.inc`.
   2's port A/B and direction to bank 1 (`$0500`, `$0530`) by REU DMA,
   then `Snap`: the stack pointer to `hibSP`, all 64 KB of RAM to REU bank
   19 (one DMA, triggered by a write to `$FF00` with all RAM visible). Then
-  the header (signature `GUHIB1`, the build ID) to bank 1 at `$0400` and
+  the header (signature, now `GUHIB4`, and the build ID) to bank 1 at `$0400` and
   `GEOULTRA/HIBERNAT.BIN` (created or overwritten) with four parts, each
   one SEEK + `SAVE_REU`: bank 1, bank 19, bank 18 (desk accessory swap),
   banks 192-199 (the applications' REU), 704 KB. Returns X = 0.
@@ -791,8 +792,10 @@ helpers both modules assemble in `src/inc/hibshared.inc`.
 - `HibResumeOvl` (module 9) from the cold start, after `MountAll`: with
   a UCI, C= not held, the file there, its signature and build ID this
   kernal's, and its mount table (per drive type, bank, tracks; the image
-  paths; the home path) the one just mounted, the four parts are loaded
-  back, the file is deleted (an unplanned power-off later must not bring
+  paths; the home path) the one just mounted, the parts are loaded
+  back, the last one first and each one's length checked: a file cut short
+  is seen before anything is overwritten, left there, and GeoUltra starts
+  afresh. Then the file is deleted (an unplanned power-off later must not bring
   back an old state) and `Resume` (KCODE) copies bank 19 back to all of
   RAM. The CPU goes on in `Resume`, whose bytes are the same in the
   snapshot (same build), takes `hibSP` and returns from `Snap` a second
@@ -820,9 +823,9 @@ helpers both modules assemble in `src/inc/hibshared.inc`.
   5 s, `0` off), makes a save due and sets
   `wbPending`; MainLoop's `WbCheck` runs the write-back, whose module 1
   then calls `HibSuspend`.
-- Not yet: the Suspend command in the desktop, a hot key, a reset from
-  the menu, the "safe to switch off" notice, saving only the banks in use,
-  task slots, spooler and clipboard.
+- "hibernate now" (with the "safe to switch off" notice), "reboot" and
+  "reboot fresh" are in the desktop's geos menu and in the task list
+  (module 131).
 
 - Resized native drives (2026-11-04): MOUNTS.INI `A=path,tracks=N`
   (`SizeOption`); `ResizeFirst` gives the drive N banks and, when smaller,
@@ -937,13 +940,14 @@ the stack resident, before the overlay call) and `CRC`.
 | 87 | the drive letters in the file box | drvlist.s |
 | 88-90 | disk images gone into like folders: recognised, shown, entered, dropped | engineimg.s |
 | 91 | a native image's size on mounting (`tracks=`) | enginesize.s |
-| 92, 93 | auto-exec files and SETTINGS.INI's `[system]` at the cold start | autoexec.s |
+| 92, 93 | auto-exec files and SETTINGS.INI's `[system]` at the cold start; 93 also the user's own pointer file | autoexec.s |
 | 94 | the date's roll-over (NextDay) | time.s |
-| 95-99 | tasks: the popup (and the close question), the switch and a new task, the table and closing, `FE_TASK` | task.s |
+| 95-99 | tasks: the popup, the switch and a new task, the table and closing, `FE_TASK` | task.s |
 | 100 | the file box's press; the text prompt's set-up (InitTextPrompt, from getstring.s, linked after dialog.s) | dialog.s, getstring.s |
 | 101-104 | the scrap store: find, delete, save (data, entry) | scrap.s |
 | 105-114, 120 | the print queue: set-up, the driver caught, recording, writing, playing, the driver lent, waiting for room, a job played or passed over, `FE_SPOOL`; "is the queue playing?" for the write-back | spool.s |
 | 115 | the hibernation file's parts | hibernate.s |
+| 131 | tasks: the close question; the popup's hibernate now, reboot, reboot fresh | task.s |
 | 116, 123, 124 | the system fonts: one entry per font ID, searched, their rules | sysdrive.s |
 | 117 | a folder's (or 1581 partition's) first directory block | folders.s |
 | 118 | drive B swapped with a document's drive (`FE_DRVSWAP`) and back | drvswap.s |

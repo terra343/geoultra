@@ -1,6 +1,6 @@
 ---
 title: GeoUltra Companion
-subtitle: "The PC program for GeoUltra: upgrading and prints. Version 0.1"
+subtitle: "The PC program for GeoUltra: upgrading, prints and pointers. Version 0.1"
 ---
 
 <!-- toc -->
@@ -46,8 +46,9 @@ PostScript wrote.
 This first version works with an installed GeoUltra on a C64 (Ultimate 64
 family), one Ultimate at a time. The PC tools in a window are planned. It
 cannot install GeoUltra for the first
-time (the user manual, "Installing", describes that), and not
-yet GeoUltra128, the version for the C128 (in development).
+time (the user manual, "Installing", describes that), and it cannot install or
+upgrade GeoUltra128, the version for the C128; your own pointers do
+go to GeoUltra128's folder too.
 
 *The Companion and this manual were written with AI (Claude by
 Anthropic, at Xander Mol's direction); the README's "Use of AI" tells

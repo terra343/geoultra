@@ -1,6 +1,6 @@
 ---
 title: GeoUltra Companion
-subtitle: "Das PC-Programm zu GeoUltra: Aktualisieren und Ausdrucke. Version 0.1"
+subtitle: "Das PC-Programm zu GeoUltra: Aktualisieren, Ausdrucke und Zeiger. Version 0.1"
 lang: de
 ---
 
@@ -50,8 +50,9 @@ Diese erste Version arbeitet mit einem installierten GeoUltra auf einem
 C64 (Ultimate-64-Familie), und immer nur mit einem Ultimate auf einmal. Die
 PC-Werkzeuge in einem Fenster sind geplant.
 Zum ersten Mal installieren kann sie GeoUltra nicht (das beschreibt das
-Benutzerhandbuch, „Installation“), und noch nicht GeoUltra128, die Version
-für den C128 (in Entwicklung).
+Benutzerhandbuch, „Installation“), und GeoUltra128, die Version für den C128,
+kann sie weder installieren noch aktualisieren; eigene Zeiger kommen aber auch
+in den Ordner von GeoUltra128.
 
 *Der Companion und dieses Handbuch wurden mit KI geschrieben (Claude von
 Anthropic, unter der Leitung von Xander Mol); wie KI in GeoUltra eingesetzt

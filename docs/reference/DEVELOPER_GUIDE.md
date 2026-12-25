@@ -183,7 +183,7 @@ of its own memory, and forgets again. They use routines gush offers. How to writ
 - **A program that hangs on a real C128**: a kernal built with
   `make NMISTOP=1` stops at RESTORE and stays at 1 MHz, and
   `tools/dev/hangread.py ADDRESS kernal128.lbl` then reads over the network
-  where it was. Do not read a running GeoUltra128's memory over the network:
+  where it was. (Tried in x128 only so far.) Do not read a running GeoUltra128's memory over the network:
   that is a DMA, and at 2 MHz it damages the C128's RAM.
 
 ## Contributing

@@ -1,7 +1,7 @@
 ; Task switching (docs/design/DESIGN.md "Task switcher"; the user's decisions of
 ; 2026-11-14). C= + RUN/STOP, in any application, opens a small popup
 ; drawn over the screen: the tasks (the current one marked), "new task",
-; "close task"; RETURN or a click switches, RUN/STOP cancels. A switch
+; "close task", "hibernate now", "reboot", "reboot fresh"; RETURN or a click switches, RUN/STOP cancels. A switch
 ; stashes the VIC's registers and all 64 KB of RAM into the task's REU
 ; bank (TASK_BANK + n) and fetches another task's: as the kernal's bytes
 ; are the same in every snapshot, the CPU goes on in the other task's
@@ -1465,7 +1465,8 @@ used:           .byte 0
 ; ======================================================================
 
         .segment "OVL131"               ; overlay module 131: the close
-        .scope Mod131                   ; question (module 95's Ask)
+        .scope Mod131                   ; question (module 95's Ask), and
+                                        ; Session: hibernate now, reboot
 
         jmp AskClose            ; entry 0
 
