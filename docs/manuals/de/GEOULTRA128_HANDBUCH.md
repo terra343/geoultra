@@ -216,7 +216,7 @@ Programme so weitergegeben, wie GEOS 128 es tut:
 | --- | --- |
 | Cursortasten oben | wie die Cursortasten unten; in der Liste bewegen sie den Cursor |
 | Ziffernblock 0-9, +, -, . | dieselben Zeichen |
-| ENTER | in den eigenen Dialogboxen von GeoUltra128 wie RETURN |
+| ENTER | wie RETURN: in den eigenen Dialogboxen von GeoUltra128, in der Liste des Desktops und in gush |
 | ESC | in den eigenen Dialogboxen von GeoUltra128 wie Abbruch |
 | CAPS LOCK (auf deutschen Geräten ASCII/DIN) | solange sie unten ist, sind Buchstaben groß; die anderen Tasten bleiben, wie sie sind |
 | TAB, HELP, ALT, LINE FEED, NO SCROLL | gehen an das Programm; der Desktop benutzt sie nicht |

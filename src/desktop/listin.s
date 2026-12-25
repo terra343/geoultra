@@ -1250,6 +1250,8 @@ ListKey:
         beq @home
         cmp #CR
         beq @open
+        cmp #KEY_ENTER          ; (the C128's keypad)
+        beq @open
         cmp #KEY_LEFT
         beq @parent
         sec

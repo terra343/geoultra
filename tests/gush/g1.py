@@ -31,6 +31,9 @@ def main():
         g.keys([29])                            # DEL
         g.run("c")
         check("DEL while typing", g.lines()[-2:], ["abc", "$"])
+        g.keys("echo keypad")
+        g.keys([11], settle=1)                  # ENTER (the C128's keypad)
+        check("ENTER as RETURN", g.lines()[-3:], ["$ echo keypad", "keypad", "$"])
         g.png("g1-commands")
         for i in range(14):
             g.run("echo line %d" % i, settle=0.3)

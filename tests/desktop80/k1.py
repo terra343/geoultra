@@ -12,7 +12,7 @@ from t1 import Tasks
 from w1 import APP
 import start128
 
-RETURN, ENTER, ESC = 13, 11, 27
+RETURN, ENTER, ESC, HOME = 13, 11, 27, 18
 OK, CANCEL = 1, 2
 BOX, CODE, DONE = 0x7E00, 0x7E40, 0x7E7F
 DO_DLG_BOX = 0xC256
@@ -63,6 +63,12 @@ def main():
             d.check(tag + "a program's box: " + name, v.mem_get(DONE, DONE, APP)[0], want)
             if not want:
                 d.press(RETURN, s=1.5)
+
+        # the desktop's list: ENTER opens the entry, as RETURN
+        d.call("Root", s=4)
+        d.press(HOME, s=1)
+        d.press(ENTER, s=6)
+        d.check(tag + "ENTER in the list: the first entry (drive E here) opened", d.text("path"), "/e")
     sys.exit(0 if d.ok else 1)
 
 

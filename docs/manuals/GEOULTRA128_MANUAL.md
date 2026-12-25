@@ -201,7 +201,7 @@ GEOS 128 does:
 | --- | --- |
 | cursor keys at the top | as the cursor keys below; in the list they move the cursor |
 | keypad 0-9, +, -, . | the same characters |
-| ENTER | in GeoUltra128's own dialogue boxes as RETURN |
+| ENTER | as RETURN in GeoUltra128's own dialogue boxes, in the desktop's list and in gush |
 | ESC | in GeoUltra128's own dialogue boxes as Cancel |
 | CAPS LOCK (ASCII/DIN on German machines) | while it is down, letters are capitals; the other keys stay as they are |
 | TAB, HELP, ALT, LINE FEED, NO SCROLL | passed to the program; the desktop does not use them |

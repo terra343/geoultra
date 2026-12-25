@@ -202,10 +202,11 @@ Function:
         jmp Enter
 
 Keys:   .byte CR, KEY_DELETE, KEY_INSERT, KEY_LEFT, KEY_RIGHT, KEY_HOME
-        .byte KEY_CLEAR, KEY_UP, KEY_DOWN, KEY_STOP, KEY_LARROW
+        .byte KEY_CLEAR, KEY_UP, KEY_DOWN, KEY_STOP, KEY_LARROW, KEY_ENTER
 Keys_n = * - Keys
 KeyDo:  .word Enter-1, Back-1, Forward-1, Left-1, Right-1, Home-1
         .word Clear-1, Older-1, Newer-1, Drop-1, Complete-1
+        .word Enter-1           ; (the C128's keypad)
 CtrlKeys:
         .byte "aekuc"
 CtrlKeys_n = * - CtrlKeys
