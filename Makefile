@@ -639,8 +639,12 @@ build/load128.bin: build/boot128.o $(K128)/load128.o src/boot/boot128.cfg
 	$(LD65) -C src/boot/boot128.cfg -m build/load128.map -Ln build/load128.lbl -o $@ build/boot128.o $(K128)/load128.o
 # The cartridge: the same start-up, and the loader that copies the image from
 # ROM banks 1 and up into the REU first.
-$(K128)/loadrom128.o: src/boot/load128.s src/boot/screens128.inc $(K128)/image128.inc $(INCS)
-	$(CA65) -g -I src/inc -I $(K128) $(FOR128) -D LOAD_ROM=1 -o $@ $<
+SPLASH128 = $(K128)/splash128.bin $(K128)/splash128.inc $(K128)/splash128.raw
+$(SPLASH128) &: tools/dev/splash/mksplash128.py tools/dev/splash/mksplash.py tools/dev/splash/idi8b-logo.png \
+		tools/fonts/system9.py tools/fonts/system9w.py build/kernal128lo.bin build/gen/years.inc
+	GU_KERNAL=build/kernal128lo.bin $(PYTHON) tools/dev/splash/mksplash128.py $(SPLASH128) build/k128/splash
+$(K128)/loadrom128.o: src/boot/load128.s src/boot/screens128.inc $(K128)/image128.inc $(SPLASH128) $(INCS)
+	$(CA65) -g -I src/inc -I $(K128) $(FOR128) --bin-include-dir $(K128) -D LOAD_ROM=1 -o $@ $<
 build/loadrom128.bin: build/boot128.o $(K128)/loadrom128.o src/boot/boot128.cfg
 	$(LD65) -C src/boot/boot128.cfg -m build/loadrom128.map -Ln build/loadrom128.lbl -o $@ build/boot128.o $(K128)/loadrom128.o
 build/geoultra128.crt: build/loadrom128.bin $(K128)/image128.bin tools/dev/mkcrt.py

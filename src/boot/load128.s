@@ -34,7 +34,9 @@ B0_ROW          = (IMG_COUNT - 2) * IMG_ROW     ; block 0's own two
 .if LOAD_ROM
 RES_PAL         = $1C07         ; (screens128.inc; as the test screen's)
 RES_VDC         = $1C08
+PICTURE         = 1             ; (screens128.inc: PrintAt)
         .include "screens128.inc"
+        .include "splash128.inc"
 
 ROW_NAME        = 10
 ROW_WORK        = 12
@@ -54,7 +56,191 @@ left            = $23           ; word: pages still to copy
 pages           = $25
 tries           = $26
 mark            = $27           ; ReuSize's byte
+picShown        = $28           ; $80: the 80 columns show the picture
+picColour       = $29           ; $80: the VDC has 64 KB, the picture its colours
+count           = $2A           ; Status: lines left
 HALF            = $80           ; REU bank: the second half of 16 MB
+
+; The start picture in 80 columns (tools/dev/splash/mksplash128.py, packed in
+; ROM bank 0). The registers it changes are the kernal's own (vdc.s): pixels
+; black on light grey, a card's ink in the high nibble.
+VDC_CONTROL     = 24            ; registers screens128.inc does not name
+VDC_COLORS      = 26
+VDC_CHARSET     = 28
+VDC_COUNT       = 30
+VDC_ATTR_HI     = 20
+VDC_ATTR_LO     = 21
+VDC_ATTR        = $4000         ; the colours in the VDC's RAM (GEOS's modes 2-4)
+VDC_LINE_LEN    = 80
+
+; Picture: drawn while the screen is black, then shown. ScreensInit was
+; called. Destroys A, X, Y.
+Picture:
+        ldy #0
+        jsr @regs               ; black on black, addresses for 64 KB
+        lda #0                  ; 64 KB? A mark at 0 stays when a byte at
+        sta picColour           ; every single address bit is written (as
+        sta vdcCell             ; vdc.s VdcInit)
+        sta vdcCell+1
+        jsr VdcAddress
+        lda #0
+        jsr VdcPut
+        lda #1
+        sta vdcCell
+@bit:   jsr VdcAddress
+        lda #$FF
+        jsr VdcPut
+        asl vdcCell
+        rol vdcCell+1
+        bcc @bit
+        jsr VdcAddress          ; (vdcCell is 0 again)
+:       bit vdcAddr
+        bpl :-
+        lda vdcData
+        bne @small
+        lda #$80
+        sta picColour
+        bne @draw               ; (always)
+@small: ldy #@reg16 - @reg
+        jsr @regs
+@draw:  jsr VdcAddress
+        lda #<PictureData
+        ldx #>PictureData
+        jsr Unpack
+        bit picColour
+        bpl @mono
+        lda #>VDC_ATTR
+        sta vdcCell+1
+        jsr VdcAddress
+        lda #<(PictureData + PIC_COLOURS)
+        ldx #>(PictureData + PIC_COLOURS)
+        jsr Unpack
+        ldy #@reg64 - @reg
+        bne @show               ; (always)
+@mono:  lda #<PIC_LINE          ; a line for the band
+        sta vdcCell
+        lda #>PIC_LINE
+        sta vdcCell+1
+        jsr VdcAddress
+        lda #$FF
+        jsr VdcPut
+        ldx #VDC_COUNT
+        lda #VDC_LINE_LEN - 1
+        jsr VdcWrite
+        ldy #@reg1 - @reg
+@show:  lda #$80
+        sta picShown
+        lda RES_VDC             ; (versions from 1 start at 7, not 0)
+        beq @regs
+        lda #VDC_HSCROLL_NEW
+        ora @reg + 1,y          ; (the first of its rows: VDCR_HSCROLL)
+        sta @reg + 1,y
+@regs:  ldx @reg,y              ; rows of register, value from Y on; $80 ends
+        bmi @end
+        lda @reg + 1,y
+        jsr VdcWrite
+        iny
+        iny
+        bne @regs
+@end:   rts
+@reg:   .byte VDC_COLORS, $00, VDC_CHARSET, $3F, $80
+@reg16: .byte VDC_CHARSET, $2F, $80
+@reg64: .byte VDCR_HSCROLL, $C0         ; bitmap, colours
+        .byte VDC_ATTR_HI, >VDC_ATTR, VDC_ATTR_LO, <VDC_ATTR
+        .byte VDC_CONTROL, $40, VDC_COLORS, $E0, $80
+@reg1:  .byte VDCR_HSCROLL, $80         ; bitmap
+        .byte VDC_CONTROL, $40, VDC_COLORS, $E0, $80
+
+; Unpack: packed data in ROM bank 0 at A/X to the VDC's RAM from its address
+; on. Destroys A, X, Y.
+Unpack: sta ptr
+        stx ptr+1
+        lda #MMU_CART           ; the ROM and I/O; this code in RAM below it
+        sta mmuConfig
+        ldy #0
+@next:  jsr @byte
+        tax
+        beq @end
+        bmi @run
+        stx tmp
+@plain: jsr @byte
+        jsr VdcPut
+        dec tmp
+        bne @plain
+        beq @next               ; (always)
+@run:   and #$7F
+        sta tmp
+        dec tmp
+        jsr @byte
+        jsr VdcPut              ; one, and tmp more
+        ldx #VDC_COUNT
+        lda tmp
+        jsr VdcWrite
+        ldx #VDCR_DATA
+        stx vdcAddr
+        bne @next               ; (always)
+@byte:  lda (ptr),y
+        inc ptr
+        bne :+
+        inc ptr+1
+:       rts
+@end:   lda #RAM0_IO
+        sta mmuConfig
+        rts
+
+; Status: message A (MSG_) on the picture. Destroys A, X, Y.
+Status: tax
+        lda #<(PictureData + PIC_STATUS)
+        sta ptr
+        lda #>(PictureData + PIC_STATUS)
+        sta ptr+1
+@msg:   dex
+        bmi @at
+        lda ptr
+        clc
+        adc #<STATUS_SIZE
+        sta ptr
+        lda ptr+1
+        adc #>STATUS_SIZE
+        sta ptr+1
+        bne @msg                ; (always)
+@at:    lda #<STATUS_ADDR
+        sta vdcCell
+        lda #>STATUS_ADDR
+        sta vdcCell+1
+        lda #STATUS_LINES
+        sta count
+        lda #MMU_CART
+        sta mmuConfig
+@line:  jsr VdcAddress
+        ldy #0
+@byte:  lda (ptr),y
+        jsr VdcPut
+        iny
+        cpy #STATUS_CELLS
+        bne @byte
+        tya
+        clc
+        adc ptr
+        sta ptr
+        bcc :+
+        inc ptr+1
+:       lda vdcCell
+        clc
+        adc #VDC_LINE_LEN
+        sta vdcCell
+        bcc :+
+        inc vdcCell+1
+:       dec count
+        bne @line
+        lda #RAM0_IO
+        sta mmuConfig
+        rts
+
+        .segment "PICTURE"
+PictureData:
+        .incbin "splash128.bin"
+        .segment "PROGRAM"
 
 ; ReuSize: C set when the REU has 16 MB. In a smaller one the banks from HALF
 ; on are the lower ones again: a mark in bank 0 (free until the kernal's
@@ -194,7 +380,10 @@ Program:
         lda #RAM0_IO
         sta mmuConfig
 .if LOAD_ROM
+        lda #0
+        sta picShown
         jsr ScreensInit
+        jsr Picture
         Say ROW_NAME, COL_TEXT, "GeoUltra128"
         lda #$55                ; an REU must be there
         sta reuC64
@@ -204,20 +393,28 @@ Program:
         sta reuC64
         cmp reuC64
         beq @reu
-@noreu: Say ROW_WORK, COL_TEXT, "No REU found: enable the REU"
+@noreu: lda #MSG_NO_REU
+        jsr Status
+        Say ROW_WORK, COL_TEXT, "No REU found: enable the REU"
         Say ROW_WORK + 1, COL_TEXT, "(16 MB) in the Ultimate's menu."
 @halt:  jmp @halt
 @reu:   jsr ReuSize
         bcs @size
+        lda #MSG_SMALL_REU
+        jsr Status
         Say ROW_WORK, COL_TEXT, "The REU is too small: set it to"
         Say ROW_WORK + 1, COL_TEXT, "16 MB in the Ultimate's menu."
         jmp @halt
 @size:  Say ROW_WORK, COL_TEXT, "Copying the system to the REU ..."
         jsr CopyRom
         bcs @copied
+        lda #MSG_BAD_REU
+        jsr Status
         Say ROW_WORK, COL_TEXT, "The REU does not keep the system."
         jmp @halt
 @copied:
+        lda #MSG_STARTING
+        jsr Status
         Say ROW_WORK, COL_TEXT, "Starting GeoUltra ...            "
 .endif
         lda #RAM_B1

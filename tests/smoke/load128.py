@@ -7,7 +7,8 @@ configuration ($FF00) and RAM blocks, the REU's DMA from what the CPU sees,
 into the VIC-II's RAM block. Checked: the image is in the REU whole, each part
 at its address in its RAM block, and nowhere more than there; a start with any
 ROM bank selected; a DMA that damages a byte is done again; no REU, and an
-REU that keeps nothing or is smaller than 16 MB: a message, no start.
+REU that keeps nothing or is smaller than 16 MB: a message, no start; the start
+picture in the RAM of a VDC with 64 and with 16 KB, whole at the kernal's start.
 
 Usage: tests/smoke/load128.py      (make test-c128)
 """
@@ -21,6 +22,7 @@ from py65.devices.mpu6502 import MPU
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CRT = os.path.join(ROOT, "build", "geoultra128.crt")
 IMAGE = os.path.join(ROOT, "build", "k128", "image128")
+SPLASH = os.path.join(ROOT, "build", "k128", "splash128")
 IMG_REU, COLD_START = 0x020000, 0x4E80
 STEPS = 3000000
 failed = 0
@@ -46,7 +48,8 @@ class Machine:
     """The C128 as the loader sees it. REU: its size (0: none); spoil: numbers
     of the stashes whose first byte arrives wrong; keeps: False: never right."""
 
-    def __init__(self, rom, reu=1 << 24, bank=0, spoil=(), keeps=True):
+    def __init__(self, rom, reu=1 << 24, bank=0, spoil=(), keeps=True, vdc=1 << 16):
+        self.vdc, self.vreg, self.vat, self.vlast = bytearray(vdc), bytearray(64), 0, 0
         self.rom, self.bank, self.spoil, self.keeps = rom, bank, set(spoil), keeps
         self.ram = [bytearray(0x10000), bytearray(0x10000)]
         self.reu = bytearray(reu)
@@ -79,12 +82,34 @@ class Machine:
             return (line >> 8) << 7 if a == 0xD011 else line & 0xFF
         if a == 0xD600:
             return 0x81
+        if a == 0xD601 and self.vat == 31:
+            value = self.vdc[self.vpos() % len(self.vdc)]
+            self.vstep()
+            return value
         if 0xDF00 <= a <= 0xDF0A and self.reu:
             v = self.reg[a & 15]
             if a == 0xDF00:
                 self.reg[0] &= 0x1F
             return v
         return 0xFF if 0xDE00 <= a else self.io[a - 0xD000]
+
+    def vpos(self):
+        return self.vreg[18] << 8 | self.vreg[19]
+
+    def vstep(self):
+        n = self.vpos() + 1 & 0xFFFF
+        self.vreg[18], self.vreg[19] = n >> 8, n & 0xFF
+
+    def vwrite(self, v):
+        """The VDC's register self.vat: 31 a byte, 30 that byte V times more."""
+        if self.vat in (30, 31):
+            if self.vat == 31:
+                self.vlast = v
+            for _ in range(1 if self.vat == 31 else v or 256):
+                self.vdc[self.vpos() % len(self.vdc)] = self.vlast
+                self.vstep()
+        else:
+            self.vreg[self.vat] = v
 
     def dma(self, command, inside):
         c64, addr = self.reg[2] | self.reg[3] << 8, self.reg[4] | self.reg[5] << 8 | self.reg[6] << 16
@@ -121,6 +146,10 @@ class Machine:
             self.io[a - 0xD000] = v
             if a == 0xD506:
                 self.mmuram = v
+            elif a == 0xD600:
+                self.vat = v & 63
+            elif a == 0xD601:
+                self.vwrite(v)
             elif a == 0xDF7F:
                 self.bank = v & 31
             elif 0xDF02 <= a <= 0xDF0A and self.reu:
@@ -188,6 +217,28 @@ def main():
               m.run() is True and m.reu[IMG_REU:IMG_REU + len(image)] == image)
     m = Machine(rom, spoil=(1, 2, 9, clean))
     check("a damaged DMA is done again", m.run() is True and m.reu[IMG_REU:IMG_REU + len(image)] == image)
+    want, names = open(SPLASH + ".raw", "rb").read(), dict(re.findall(r"(\w+) += (\d+)", open(SPLASH + ".inc").read()))
+    n = {k: int(v) for k, v in names.items()}
+    strips = open(SPLASH + ".bin", "rb").read()[n["PIC_STATUS"]:]
+    size = n["STATUS_CELLS"] * n["STATUS_LINES"]
+
+    def picture(mono, message):
+        bits = bytearray(want[:16000])
+        if mono:
+            bits[n["PIC_LINE"]:n["PIC_LINE"] + 80] = b"\xff" * 80
+        for y in range(n["STATUS_LINES"]):
+            at, line = n["STATUS_ADDR"] + 80 * y, size * message + n["STATUS_CELLS"] * y
+            bits[at:at + n["STATUS_CELLS"]] = strips[line:line + n["STATUS_CELLS"]]
+        return bits
+    for kb in (64, 16):
+        m = Machine(rom, vdc=kb << 10)
+        m.run()
+        check("VDC with %d KB: the start picture, Starting" % kb, m.vdc[:16000] == picture(kb == 16, n["MSG_STARTING"]))
+        check("VDC with %d KB: bitmap%s" % (kb, " and colours" if kb == 64 else ""),
+              m.vreg[25] & 0xC0 == (0xC0 if kb == 64 else 0x80) and (kb == 16 or m.vdc[0x4000:0x47D0] == want[16000:]))
+    m = Machine(rom, reu=0)
+    m.run()
+    check("no REU: the picture says so", m.vdc[:16000] == picture(False, n["MSG_NO_REU"]))
     for title, args, word in (("no REU", dict(reu=0), "No REU found"),
                               ("an REU of 512 KB", dict(reu=1 << 19), "too small"),
                               ("an REU of 8 MB", dict(reu=1 << 23), "too small"),

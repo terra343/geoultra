@@ -1,10 +1,18 @@
 #!/usr/bin/env python3
-"""Mock-ups of GeoUltra128's start picture in 80 columns (640 x 200), for the
-user to choose from. Three designs, each as the VDC can show it: with 64 KB of
-its own memory two colours for every 8 x 8 cell, with 16 KB two colours for
-the whole screen. The parts are the C64 splash's (mksplash.py).
+"""GeoUltra128's start picture in 80 columns (640 x 200; the user's choice of
+three designs, 2026-12-25): shown by the loader (src/boot/load128.s) while it
+copies the system. The parts are the C64 splash's (mksplash.py). With 64 KB of
+its own memory the VDC shows two colours for every 8 x 8 cell; with 16 KB two
+for the whole screen, where a line takes the place of the black band.
 
-Usage: mock128.py FOLDER
+Usage: mksplash128.py OUT.bin OUT.inc OUT.raw [FOLDER]
+OUT.bin: the packed bitmap, then the packed colours, then the status messages;
+OUT.inc: where these are, for the loader; OUT.raw: bitmap and colours as they
+are to be in the VDC's RAM (for the tests); FOLDER: both pictures as PNG.
+GU_KERNAL (the built kernal) and YEARS as mksplash.py.
+
+Packed: n (1-127): n bytes follow; $80 + n (n 2-127): the next byte n times;
+0: the end.
 """
 import importlib.util
 import os
@@ -39,8 +47,16 @@ DIGITS = {
     "8": [".######.", "########", "##....##", "##....##", "##....##", ".######.", ".######.", "##....##", "##....##", "##....##",
           "########", ".######."],
 }
-VERSION = "v0.9.5-20261225-1950"
-STATUS = "Copying the system to the REU ..."
+MESSAGES = [
+    ("MSG_COPYING", "Copying the system to the REU ..."),
+    ("MSG_STARTING", "Starting GeoUltra ..."),
+    ("MSG_NO_REU", "No REU found: enable the REU (16 MB) in the Ultimate's menu."),
+    ("MSG_SMALL_REU", "The REU is too small: set it to 16 MB in the Ultimate's menu."),
+    ("MSG_BAD_REU", "The REU does not keep the system."),
+]
+BAND_ROW = 22                           # cell rows 22-24
+STATUS_BASE = BAND_ROW * 8 + 20
+BAND_LINE = BAND_ROW * 8 - 2            # the line in monochrome
 
 
 class Screen:
@@ -51,7 +67,7 @@ class Screen:
 
     def put(self, x, y, v=1):
         if 0 <= x < 640 and 0 <= y < 200:
-            self.pix[y][x] = v
+            self.pix[y][x] = int(v)
 
     def rect(self, x, y, w, h, v=1):
         for yy in range(y, y + h):
@@ -163,42 +179,22 @@ def logo_colours(mono=None):
     return [mono if mono is not None else LOGO[c] for c, _, _ in S.logo()[0]]
 
 
-def band(s, colour, row=22):
+def band(s, colour, row=BAND_ROW):
     """The black band with the idi8b logo, the version and the status."""
     if colour:
         s.colour(0, row, 80, 3, LGREY, BLACK)
         end = s.logo(2, row * 8 + 2, logo_colours())
     else:                               # one paper for the whole screen: a line instead of the band
-        s.rect(0, row * 8 - 2, 640, 1)
+        s.rect(0, BAND_LINE, 640, 1)
         end = s.logo(2, row * 8 + 2, logo_colours(s.ink[0][0]))
     x = (end + 2) * 8
-    s.text(VERSION + "   (C) 2026 Xander Mol", x, row * 8 + 9)
-    s.text(STATUS, x, row * 8 + 20)
+    s.text(S.VERSION, x, row * 8 + 9)
+    s.text(MESSAGES[0][1], x, STATUS_BASE)
+    return x // 8
 
 
-def design_a(colour):
-    """A: the C64's start picture, over the whole width."""
-    s = Screen(DGREY if colour else BLACK, LGREY)
-    s.u(192, 8)
-    s.window(304, 8, 128, 60)
-    for x, icon in ((192, S.FOLDER), (288, S.FLOPPY), (384, S.PRINTER)):
-        s.art(x, 80, icon, 4, 2)
-    total = sum(max(len(r) for r in S.LETTERS[c]) for c in S.WORD) * 4 + 8 * 7
-    s.word((640 - total) // 2, 116, 4, 2, 8)
-    t = "Graphical desktop for the Ultimate"
-    s.text(t, (640 - s.width(t, 2, True)) // 2, 158, 2, True)
-    if colour:
-        s.colour(22, 1, 14, 8, BLUE)
-        s.colour(38, 1, 16, 1, PURPLE)
-        s.colour(42, 3, 6, 4, PURPLE)
-        for cx, c in ((24, RED), (36, BLUE), (48, PURPLE)):
-            s.colour(cx, 10, 8, 3, c)
-    band(s, colour)
-    return s
-
-
-def design_b(colour):
-    """B: side by side: picture left, the name and what it is right."""
+def design(colour):
+    """Side by side: picture left, the name and what it is right."""
     s = Screen(DGREY if colour else BLACK, LGREY)
     s.u(32, 24)
     s.window(136, 24, 128, 60)
@@ -216,43 +212,78 @@ def design_b(colour):
         for cx, c in ((4, RED), (15, BLUE), (26, PURPLE)):
             s.colour(cx, 13, 8, 3, c)
         s.colour(66, 5, 14, 3, BLUE)
-    band(s, colour)
+    s.status_col = band(s, colour)
     return s
 
 
-def design_c(colour):
-    """C: dark, as the C128's own 80-column screen: bright on black."""
-    s = Screen(LCYAN if colour else WHITE, BLACK)
-    s.u(56, 24, shadow=False)
-    s.word(184, 32, 4, 2, 6)
-    s.number(504, 32, 3, 2, 6)
-    s.text("Graphical desktop for the Ultimate", 184, 78, 2, True)
-    s.rect(56, 96, 528, 1)
-    for x, icon, t in ((56, S.FOLDER, "Drives, folders"), (232, S.FLOPPY, "Disk images"), (408, S.PRINTER, "Printing")):
-        s.art(x, 112, icon, 3, 2)
-        s.text(t, x + 60, 127)
-    if colour:
-        s.colour(6, 3, 13, 8, LBLUE)
-        s.colour(62, 4, 18, 3, YELLOW)
-        s.colour(20, 8, 60, 3, WHITE)
-        s.colour(0, 12, 80, 1, DGREY)
-        for cx, c in ((7, YELLOW), (29, LRED), (51, LGREEN)):
-            s.colour(cx, 14, 6, 3, c)
-            s.colour(cx + 6, 14, 15, 3, LGREY)
-    band(s, colour)
-    return s
+def bitmap(s):
+    return bytes(int("".join(map(str, s.pix[y][x:x + 8])), 2) for y in range(200) for x in range(0, 640, 8))
+
+
+def pack(data):
+    out, i, plain = bytearray(), 0, bytearray()
+
+    def flush():
+        for k in range(0, len(plain), 127):
+            part = plain[k:k + 127]
+            out.extend(bytes([len(part)]) + part)
+        plain.clear()
+    while i < len(data):
+        n = 1
+        while n < 127 and i + n < len(data) and data[i + n] == data[i]:
+            n += 1
+        if n > 2:
+            flush()
+            out.extend((0x80 + n, data[i]))
+        else:
+            plain.extend(data[i:i + n])
+        i += n
+    flush()
+    return bytes(out) + b"\0"
+
+
+def messages(col):
+    """The status lines' bytes, all as wide as the longest; its cells, and
+    the screen lines they take."""
+    screens = []
+    for _, text in MESSAGES:
+        s = Screen(BLACK, LGREY)
+        if s.text(text, col * 8, STATUS_BASE) > 640:
+            sys.exit("mksplash128.py: too long: " + text)
+        screens.append(bitmap(s))
+    used = [i for data in screens for i, b in enumerate(data) if b]
+    top, end = min(used) // 80, max(used) // 80 + 1
+    cells = max(i % 80 for i in used) + 1 - col
+    return b"".join(d[y * 80 + col:y * 80 + col + cells] for d in screens for y in range(top, end)), cells, top, end - top
 
 
 def main():
-    out = sys.argv[1]
-    os.makedirs(out, exist_ok=True)
-    sheet = Image.new("RGB", (640 * 2 + 30, 3 * 410 + 10), (40, 40, 40))
-    for row, (name, make) in enumerate((("a", design_a), ("b", design_b), ("c", design_c))):
-        for col, colour in enumerate((True, False)):
-            im = make(colour).image()
-            im.save(os.path.join(out, "start128-%s-%s.png" % (name, "64k" if colour else "16k")))
-            sheet.paste(im, (10 + col * 650, 10 + row * 410))
-    sheet.save(os.path.join(out, "start128-all.png"))
+    if len(sys.argv) < 4:
+        sys.exit(__doc__)
+    colour, mono = design(True), design(False)
+    bits = bitmap(colour)
+    line = BAND_LINE * 80
+    if bitmap(mono) != bits[:line] + b"\xff" * 80 + bits[line + 80:]:
+        sys.exit("mksplash128.py: the two pictures differ in more than the band's line")
+    cards = bytes(colour.ink[y][x] << 4 | colour.paper[y][x] for y in range(25) for x in range(80))
+    strips, cells, top, lines = messages(colour.status_col)
+    parts = [pack(bits), pack(cards), strips]
+    open(sys.argv[1], "wb").write(b"".join(parts))
+    open(sys.argv[2], "w").write("""; Generated by tools/dev/splash/mksplash128.py
+PIC_COLOURS  = %d       ; the packed colours, behind the picture's start
+PIC_STATUS   = %d       ; the messages
+PIC_LINE     = %d       ; in monochrome: this line of the bitmap set (its address)
+STATUS_ADDR  = %d       ; a message's place in the bitmap
+STATUS_CELLS = %d       ; bytes a line
+STATUS_LINES = %d
+STATUS_SIZE  = STATUS_CELLS * STATUS_LINES
+""" % (len(parts[0]), len(parts[0]) + len(parts[1]), line, top * 80 + colour.status_col, cells, lines)
+                                    + "".join("%-13s = %d\n" % (n, i) for i, (n, _) in enumerate(MESSAGES)))
+    open(sys.argv[3], "wb").write(bits + cards)
+    if len(sys.argv) > 4:
+        os.makedirs(sys.argv[4], exist_ok=True)
+        colour.image().save(os.path.join(sys.argv[4], "start128-64k.png"))
+        mono.image().save(os.path.join(sys.argv[4], "start128-16k.png"))
 
 
 if __name__ == "__main__":

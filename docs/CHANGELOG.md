@@ -53,6 +53,9 @@ detail, the upgrade steps and the known problems. What is planned is in
   fresh" too, with up to four tasks.
 - GeoUltra128 in 40 columns: the 80-column screen says so; it was black. The
   desktop, Settings and gush are one program each for 40 and 80 columns.
+- GeoUltra128 has a start picture of its own on the 80-column screen, in
+  colour with 64 KB of video memory and in black on grey with 16 KB; it
+  says what it is doing, and when the REU is missing or too small.
 - GeoUltra128 takes the serial number from your own GEOS 128 boot disk too
   (`GEOBOOT128`); it looked for the C64's only
   ([#126](https://github.com/xahmol/geoultra/issues/126)).

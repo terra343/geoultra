@@ -133,6 +133,10 @@ PrintAt:
         inc vdcCell+1
 @addr:  jsr VdcAddress
 
+.ifdef PICTURE                          ; (load128.s: the 80 columns show it)
+        bit picShown
+        bmi @vic
+.endif
         ldy #0
 @char:  lda (text),y
         beq @end
@@ -145,6 +149,18 @@ PrintAt:
         iny
         bne @char
 @end:   rts
+.ifdef PICTURE
+@vic:   ldy #0                  ; the 40 columns alone
+@one:   lda (text),y
+        beq @end
+        and #$7F
+        cmp #$60
+        bcc :+
+        sbc #$60
+:       sta (vicPtr),y
+        iny
+        bne @one
+.endif
 
 ; ClearVic: spaces in white on the 40-column screen. Destroys A, X.
 ClearVic:
