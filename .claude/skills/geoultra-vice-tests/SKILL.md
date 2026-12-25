@@ -162,3 +162,15 @@ description: GeoUltra's known test-harness pitfalls - VICE and U64 tests in test
 - Rule: a recorder put into feVec has that entry too.
 - Check: tests/desktop80/h1.py 80; its `recorder` is the model.
 - Source: 2026-12-25.
+
+## A stop from the event queue
+- Symptom: a test that waits for its checkpoint goes on at once and reads
+  variables that are empty or from before.
+- Cause: `wait_event` returns the oldest queued event; `key`, `call` and
+  `at_mainloop` leave their own stops in the queue.
+- Rule: `v.events.clear()` before the resume, and the PC compared with the
+  checkpoint's address. A variable in an overlay is read at such a stop, not
+  later: under warp a new minute comes every few seconds and the clock's
+  overlay lies over it.
+- Check: run the test three times at once.
+- Source: tests/desktop80/i1.py, 2026-12-25.

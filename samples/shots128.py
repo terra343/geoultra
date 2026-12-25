@@ -24,6 +24,7 @@ from w1 import APP, INFO, PANES, VAR, table  # noqa: E402
 SHOTS = os.path.join(ROOT, "samples", "shots", "c128")
 BANK = harness.DRIVE_BANK
 GU_LANG, LANGUAGES = 0xC0ED, {"en": 12, "de": 13}      # guLang: the bank of the texts
+NATIONALITY = 0xC010
 GU_DATES = 0xC0EE                                       # guDates: 1 25.12.2026
 CLOCK = ((0xDC0B, 0x83), (0xDC0A, 0x42), (0xDC09, 0), (0xDC08, 0))      # 3:42 pm (CIA 1)
 
@@ -63,6 +64,7 @@ def desktop(lang):
         v.wait_event(RESP_CHECKPOINT, timeout=60)       # the language's font follows)
         v.mem_set(GU_LANG, bytes([LANGUAGES[lang]]), APP)
         v.mem_set(GU_DATES, bytes([lang == "de"]), APP)
+        v.mem_set(NATIONALITY, bytes([lang == "de"]), APP)      # (charset=de: names with umlauts)
         v.delete_checkpoint(cid)
         d.at_mainloop()
         d.picture()
@@ -87,10 +89,19 @@ def desktop(lang):
         d.key(PANES, 3)
         d.picture()
         d.picture()
+        d.on(2)                                         # (the pointer an arrow again)
         shot("panes")
         d.key(PANES, 3)
         d.picture()
         d.picture()
+        d.click(254, 22)                                # the toolbar's view: the information panel
+        d.click(300, 78)
+        d.on(2)
+        d.picture()
+        shot("panel")
+        while d.byte("viewMode") != 2:                  # back to the wide list
+            d.click(254, 22)
+            d.picture()
         d.mouse(12, 6, s=2)                             # geos: the last item switches
         save(v, "menu" + tag)
         d.click(420, 190)

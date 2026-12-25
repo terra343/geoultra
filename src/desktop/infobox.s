@@ -337,10 +337,12 @@ Plural: lda num1+1
         rts
 
 ; Wrap: the comment (header $A0-$FF, its last byte made 0) in COM_LINES
-; lines of COM_W pixels at most, broken at a space (in a long word at a
-; character, which is lost): the break becomes 0 in fileHeader itself
-; (FE_STAT's copy, not written back), each line's start goes into
-; fullDlg. Control characters become spaces.
+; lines of COM_W pixels at most, broken at a space, after a hyphen or, in a
+; long word, before the letter that does not fit: the break becomes 0 in
+; fileHeader itself (FE_STAT's copy, not written back), in the space's
+; place or put in (the rest one on; a comment of 95 letters loses its
+; last), each line's start goes into fullDlg. Control characters become
+; spaces.
 Wrap:   ldx #COM_LINES - 1      ; no lines yet
 @none:  stx wl
         lda #<Nothing
@@ -382,16 +384,32 @@ Wrap:   ldx #COM_LINES - 1      ; no lines yet
 .endif
         bcs @break
         sta ww
-        inx
+        lda fileHeader,x
+        cmp #'-'                ; (it fits: a line may end with it)
+        bne :+
+        stx sp
+:       inx
         bne @ch
 @last:  jsr StoreLs
 @end:   rts
-@break: ldy sp                  ; at the line's last space, else here
-        cpy #$FF
-        beq :+
-        tya
-        tax
-:       lda #0
+@break: ldy sp                  ; at the line's last space or hyphen, else here
+        iny
+        beq @put
+        ldx sp
+        lda fileHeader,x
+        cmp #' '
+        beq @cut
+        inx                     ; (after the hyphen)
+@put:   stx tmpX                ; (below $FF, where the 0 is: @last then)
+        ldy #$FF
+@move:  lda fileHeader - 1,y
+        sta fileHeader,y
+        dey
+        cpy tmpX
+        bne @move
+        lda #0
+        sta fileHeader + $FF
+@cut:   lda #0
         sta fileHeader,x
         jsr StoreLs
         inx
@@ -402,8 +420,8 @@ Wrap:   ldx #COM_LINES - 1      ; no lines yet
 .else
         cmp #COM_LINES
 .endif
-        bcc @line
-        rts
+        bcs @end
+        jmp @line
 
 ; StoreLs: line wl starts at fileHeader + ls. Store: at A/Y. Keeps X.
 StoreLs:
@@ -471,7 +489,7 @@ InfoArt:
 ; Panel (wide.s PanelTick): the information panel right of the list: the
 ; entry under the cursor: its name, icon, kind, size, date, author or
 ; program, class and comment, from the same lines as Info's.
-PANEL_X         = PANEL_LEFT + 4 ; units: the labels, the texts after them
+PANEL_X         = PANEL_LEFT + 3 ; units: the labels, the texts after them
 PANEL_TX        = PANEL_LEFT + 30
 PANEL_R         = SCREEN_RIGHT - 1
 PANEL_MID       = (PANEL_LEFT + SCREEN_RIGHT + 1) / 2
@@ -589,8 +607,9 @@ Ov_Panel:
         bcc @com
 @end:   jmp Frame               ; (list.s: the lines round the areas)
 
-; PanelLine: line Y (LineLo) at pY, what is after its ": " at PANEL_TX;
-; pY a line down. Nothing for an empty one.
+; PanelLine: line Y (LineLo) at pY, what is after its ": " at PANEL_TX, or
+; right after a longer label (the German "Programm"); pY a line down.
+; Nothing for an empty one.
 PanelLine:
         lda LineLo,y
         sta pp
@@ -625,10 +644,18 @@ PanelLine:
         sta pp
         bcc :+
         inc pp+1
-:       ldx #<PANEL_TX
-        .byte $2C               ; (bit abs: skips the next ldx)
+:       ldx #<PANEL_TX          ; (its high byte is 1)
+        .assert >PANEL_TX = 1, error, "PanelLine: the label's end"
+        lda r11H                ; where the label ended (units)
+        beq @text
+        lda r11L
+        adc #2                  ; (C clear or 1 more: no matter)
+        cmp #<PANEL_TX
+        bcc @text
+        tax
+        bne @text               ; (always)
 @whole: ldx #<PANEL_X
-        lda pp
+@text:  lda pp
         ldy pp+1
         jsr PanelText
 PanelNext:

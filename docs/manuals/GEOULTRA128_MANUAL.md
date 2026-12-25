@@ -1,0 +1,285 @@
+---
+title: GeoUltra128 user manual
+subtitle: "GeoUltra for the Commodore 128 with an Ultimate II+. Version 0.9.5, in development"
+---
+
+<!-- toc -->
+<ul>
+<li><a href="#about-geoultra128">About GeoUltra128</a>
+</li>
+<li><a href="#getting-started">Getting started</a>
+<ul>
+<li><a href="#what-you-need">What you need</a></li>
+<li><a href="#installing">Installing</a></li>
+<li><a href="#starting">Starting</a></li>
+</ul></li>
+<li><a href="#the-two-screens">The two screens</a>
+<ul>
+<li><a href="#40-and-80-columns">40 and 80 columns</a></li>
+<li><a href="#the-desktop-in-80-columns">The desktop in 80 columns</a></li>
+<li><a href="#speed">Speed</a></li>
+</ul></li>
+<li><a href="#the-keyboard">The keyboard</a>
+</li>
+<li><a href="#programs">Programs</a>
+<ul>
+<li><a href="#geos-128-programs">GEOS 128 programs</a></li>
+<li><a href="#tasks">Tasks</a></li>
+<li><a href="#writing-back">Writing back</a></li>
+</ul></li>
+<li><a href="#not-there-yet">Not there yet</a>
+</li>
+<li><a href="#what-was-tested">What was tested</a>
+</li>
+</ul>
+<!-- /toc -->
+
+# About GeoUltra128
+
+GeoUltra128 is GeoUltra for the Commodore 128: a GEOS-compatible system
+that starts from a cartridge file on an Ultimate II+, keeps its drives as
+disk images in the REU, and stores everything on the Ultimate's USB stick.
+It runs in the C128's own mode, on the 40-column and on the 80-column
+screen, and aims to run existing GEOS 128 programs, and GEOS 64 programs
+in 40 columns.
+
+This manual tells what is different on the C128. Everything else works as
+on the C64 and is described in the **GeoUltra user manual**
+(docs/manuals/GEOULTRA_MANUAL.md): files and folders, disk images, tasks,
+themes, fonts, the serial numbers. The **reference manual**
+(docs/manuals/GEOULTRA_REFERENCE.md) describes gush, the shell, and the
+files on the stick. Where they say `GEOULTRA`, read `GEOULTRA128`.
+
+Two warnings:
+
+- **GeoUltra128 is younger than the C64 version.** It has run on one real
+  C128 so far. "What was tested" lists what was tried and "Not there yet"
+  what is missing. Work with copies of your disk images.
+- It does **not** promise that every GEOS program runs, and neither does
+  the C64 version: GEOS has many versions, add-ons and later developments,
+  and programs that rely on undocumented details may fail.
+
+GeoUltra128 contains no Berkeley Softworks code and ships no GEOS
+software. Your GEOS programs, fonts and documents are your own copies,
+used from disk images.
+
+*GeoUltra128 and this manual were written with AI (Claude by Anthropic, at
+Xander Mol's direction); the README's "Use of AI" tells how AI is used in
+GeoUltra.*
+
+# Getting started
+
+## What you need
+
+- A **Commodore 128**: made for the flat C128, the C128D and the C128DCR;
+  tried on a flat one.
+- An **Ultimate II+** or **II+L**. The firmware tried is **3.14d**. With
+  firmware 3.15a many C128s show a garbled Ultimate menu and transfers
+  between the REU and the C128's memory go wrong (firmware issue
+  1541ultimate #1164); if yours does, use 3.14d.
+- A **USB stick** in the Ultimate, for GeoUltra128's home folder and your
+  disk images. (The Ultimate II+ has no SD card slot.)
+- For the 80-column screen a monitor on the **RGBI** connector; for the 40
+  columns one on the video connector. One of them is enough.
+- A **1351 mouse** or a compatible one in port 1.
+- Your own GEOS programs as disk images (D64, D71, D81 or DNP).
+
+An Ultimate 64 or Commodore 64 Ultimate cannot be a C128; use the C64
+version there. The C64 version, in the C128's C64 mode, needs firmware
+3.15, with the trouble described above.
+
+## Installing
+
+1. Copy `geoultra128.crt` and `geoultra128.cfg` into one folder on the
+   USB stick.
+2. Copy your GEOS disk images onto the stick too, as copies: programs
+   write to them.
+3. Load the settings, once a session. In the Ultimate's file browser,
+   select `geoultra128.cfg` and choose **Load Settings**. This sets what
+   GeoUltra128 needs:
+
+   | Setting | Value |
+   | --- | --- |
+   | RAM Expansion Unit | Enabled |
+   | REU Size | 16 MB |
+   | Command Interface | Enabled |
+   | IEC printer, emulation | Enabled, Epson FX-80 (only for printing) |
+
+   Firmware 3.14d does not load the file by itself when the cartridge is
+   started; 3.15 does. To be rid of this step, set the first three in the
+   Ultimate's own menu and save them there.
+
+## Starting
+
+Set the C128's **40/80 DISPLAY** key first: down for 80 columns, up for 40. Then
+select `geoultra128.crt` in the Ultimate's file browser and run it.
+
+A few lines of text show while the system is copied into the REU, then the
+desktop appears. "No REU found" means that step 3 above was not done.
+
+The first time, GeoUltra128 asks for a **home folder**. With **Yes** it
+makes `GEOULTRA128` on the stick; your settings, the list of mounted
+images, fonts, prints and the saved session go there. It is a folder of
+its own beside `GEOULTRA`: one stick can serve the C64 and the C128
+version, and neither changes the other's settings. Disk images may lie
+anywhere on the stick, also in the other version's folder.
+
+Three keys change the start, as on the C64: **SHIFT** skips the auto-exec
+programs, **C=** starts afresh without the saved session, **CTRL** is a safe
+start with the defaults. Press the key when "Copying the system to the REU"
+is on the screen and hold it until the desktop appears. **Not earlier:** with
+C= held at power-on or reset a C128 goes to its C64 mode.
+
+# The two screens
+
+## 40 and 80 columns
+
+The 40/80 DISPLAY key chooses the screen at a fresh start. While GeoUltra128
+runs, **geos > switch to 40 columns** (or **80 columns**), the geos menu's
+last item, changes it. The desktop comes up on the other screen with the
+folders you had open. Press the key too if your monitor follows it.
+
+Programs say in their file which screen they are made for:
+
+- **both**: they start on the screen in use;
+- **80 columns only**, such as geoWrite 128;
+- **40 columns only**, as most GEOS 64 programs.
+
+Open a program, or a document, that needs the other screen, and
+GeoUltra128 asks "Switch to 40 columns for" with its name. With **Yes** the
+screen changes and the program starts there. For a desk accessory from the
+geos menu the screen changes and you choose it again.
+
+## The desktop in 80 columns
+
+![The wide list in 80 columns: name, type, size, date and time.](../images/c128-list.png)
+
+*The wide list in 80 columns: name, type, size, date and time.*
+
+In 40 columns the desktop is that of the C64. In 80 columns it has a layout
+of its own:
+
+- **The wide list** shows name, type, size, date and time beside each
+  other. A click on a **heading** sorts by that column, a second click
+  reverses the order; an arrow shows which it is.
+- **view > view > information panel** (or the toolbar's view button) keeps
+  a panel beside the list with what is known of the selected entry: its
+  icon, type, size, dates, author and comment. It follows about half a second after
+  you stop moving.
+- **Icons**: five in a row, long names on two lines.
+- **Two panes** keep the sidebar: a click there goes to the active pane.
+- **Colours** follow the theme, as in 40 columns, on a C128 with 64 KB of
+  video memory (the C128DCR, and others with the memory upgrade). With
+  16 KB the picture has two colours.
+
+![The information panel.](../images/c128-panel.png)
+
+*The information panel.*
+
+![Two panes with the sidebar.](../images/c128-panes.png)
+
+*Two panes with the sidebar.*
+
+**GU Settings** and **gush** run in 80 columns as well, but still use only
+the left half of the screen; their own wide layouts follow.
+
+## Speed
+
+In 80 columns the C128 runs at 2 MHz, as in GEOS 128; in 40 columns at 1
+MHz, because the 40-column picture needs it. GeoUltra128 changes the speed
+itself; there is nothing to set.
+
+# The keyboard
+
+The C128's extra keys work in GeoUltra128 and are passed to programs as
+GEOS 128 does:
+
+| Key | |
+| --- | --- |
+| cursor keys at the top | as the cursor keys below; in the list they move the cursor |
+| keypad 0-9, +, -, . | the same characters |
+| ENTER | in GeoUltra128's own dialogue boxes as RETURN |
+| ESC | in GeoUltra128's own dialogue boxes as Cancel |
+| TAB, HELP, ALT, LINE FEED, NO SCROLL | passed to the program; the desktop does not use them |
+
+In the dialogue boxes of programs, ENTER and ESC do what the program makes
+of them. **C=** and **RUN/STOP** together open the task list, as on the C64.
+
+# Programs
+
+## GEOS 128 programs
+
+![The task list in 80 columns.](../images/c128-tasks.png)
+
+*The task list in 80 columns.*
+
+Mount the image a program is on and double-click the program, or one of its
+documents.
+
+**geoWrite 128 and geoSpell 128** belong to the GEOS disk they were
+installed with. With another serial number they say "Please reboot your
+system using the same GEOS disk". For your own licensed copies, give
+GeoUltra128 the number of your GEOS 128 disk: Settings > Programs >
+Serials (see "Serial numbers" in the GeoUltra user manual). It goes into
+`GEOULTRA128/SETTINGS.INI`, so the C64 version can have another one.
+
+**Four drives.** Berkeley's programs know drives A and B only. As on the
+C64, GeoUltra128 changes their drive switch in memory, so that the file box
+of geoWrite 128, geoSpell 128, geoCalc 128, geoFile 128 and geoMerge shows
+the letters A to D. **The year** in geoWrite 128, geoMerge and geoLaser is
+2026, not 1926. The files on your disks are not changed.
+
+## Tasks
+
+Up to **four** tasks run side by side, in 40 and 80 columns; each keeps
+its own screen, also when one is in 40 and another in 80 columns. A task on the C128
+takes more of the REU than on the C64, because a program can use both 64 KB
+halves of the memory.
+
+## Writing back
+
+Changed disk images are written back to the stick a few seconds after a
+program writes. Wait for that before you switch off, or choose geos >
+GeoUltra > **hibernate now**: it writes everything back and says when you
+can switch off.
+
+# Not there yet
+
+- **GEOS printer drivers** that talk to a printer on the serial bus,
+  GeoUltra's own Epson and MPS drivers too. Printing to PDF or PostScript
+  files goes another way, but has not been tried on a C128 yet.
+- **BASIC programs** from the desktop, and leaving to BASIC.
+- **Coming back from hibernation**: a session is saved, but coming back to
+  it has not been tried on a real C128. Your disk images are written back
+  before the session is saved. Save your documents first, though.
+- **A start picture**, as on the C64.
+- **Settings and gush in the full 80 columns.**
+- **The larger file box** with file sizes, in 80 columns; it shows five names
+  there.
+- **Real disk drives** on the serial bus, as on the C64.
+- **CP/M and C64 mode** are not part of GeoUltra128.
+
+# What was tested
+
+**On a real C128** (a flat one, European, with an Ultimate II+, firmware
+3.14d), by hand on 24 and 25 December 2026: the start in 40 and 80
+columns; mounting and unmounting images; making, renaming and deleting
+folders; copying files; fast typing, the keypad and the cursor keys;
+geoPaint 128 with a drawing saved and opened again. Everything else was tried
+in VICE only: tasks, opening a document from the desktop, the cartridge
+that starts by itself, the switch between the screens and opening a
+program of the other screen.
+
+**In VICE 3.10** (x128, with an REU of 16 MB): the kernal's routines are
+compared with GEOS 128 2.0 in 1103 cases, in 40 and in 80 columns.
+geoWrite 128, geoSpell 128 and geoPaint 128 start, geoWrite 128 opens a
+document, geoSpell 128 changes between four drives, and a game of
+GeoLudo starts in both screens. That is a check that they start, not that all of each program
+works.
+
+**Not tried:** the C128D and C128DCR, the Ultimate II+L, NTSC machines,
+firmware other than 3.14d for daily use.
+
+Reports of what works and what does not are welcome: see `CONTRIBUTING.md`
+for what a bug report needs, and name the C128 model, the video memory (16
+or 64 KB), the screen and the firmware.

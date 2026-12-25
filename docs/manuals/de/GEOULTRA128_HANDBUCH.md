@@ -1,0 +1,307 @@
+---
+title: GeoUltra128 Benutzerhandbuch
+subtitle: "GeoUltra für den Commodore 128 mit einem Ultimate II+. Version 0.9.5, in Entwicklung"
+---
+
+*Diese Übersetzung des englischen Handbuchs (GEOULTRA128_MANUAL) wurde mit KI (Claude) erstellt; maßgeblich ist das englische Original. Sie gehört zu Version 0.9.5.*
+
+<!-- toc -->
+<ul>
+<li><a href="#über-geoultra128">Über GeoUltra128</a>
+</li>
+<li><a href="#erste-schritte">Erste Schritte</a>
+<ul>
+<li><a href="#was-gebraucht-wird">Was gebraucht wird</a></li>
+<li><a href="#installation">Installation</a></li>
+<li><a href="#starten">Starten</a></li>
+</ul></li>
+<li><a href="#die-zwei-bildschirme">Die zwei Bildschirme</a>
+<ul>
+<li><a href="#40-und-80-zeichen">40 und 80 Zeichen</a></li>
+<li><a href="#der-desktop-in-80-zeichen">Der Desktop in 80 Zeichen</a></li>
+<li><a href="#geschwindigkeit">Geschwindigkeit</a></li>
+</ul></li>
+<li><a href="#die-tastatur">Die Tastatur</a>
+</li>
+<li><a href="#programme">Programme</a>
+<ul>
+<li><a href="#geos-128-programme">GEOS-128-Programme</a></li>
+<li><a href="#tasks">Tasks</a></li>
+<li><a href="#zurückschreiben">Zurückschreiben</a></li>
+</ul></li>
+<li><a href="#was-noch-fehlt">Was noch fehlt</a>
+</li>
+<li><a href="#was-getestet-wurde">Was getestet wurde</a>
+</li>
+</ul>
+<!-- /toc -->
+
+# Über GeoUltra128
+
+GeoUltra128 ist GeoUltra für den Commodore 128: ein GEOS-kompatibles
+System, das aus einer Moduldatei auf einem Ultimate II+ startet, seine
+Laufwerke als Disk-Images in der REU hält und alles auf dem USB-Stick des
+Ultimate speichert. Es läuft im eigenen Modus des C128, auf dem Bildschirm
+mit 40 und auf dem mit 80 Zeichen, und soll vorhandene GEOS-128-Programme
+ausführen, in 40 Zeichen auch GEOS-64-Programme.
+
+Dieses Handbuch beschreibt, was auf dem C128 anders ist. Alles Übrige
+funktioniert wie auf dem C64 und steht im **GeoUltra-Benutzerhandbuch**
+(docs/manuals/de/GEOULTRA_HANDBUCH.md): Dateien und Ordner, Disk-Images,
+Tasks, Themen, Zeichensätze, die Seriennummern. Das **Referenzhandbuch**
+(docs/manuals/de/GEOULTRA_REFERENZ.md) beschreibt gush, die Shell, und die
+Dateien auf dem Stick. Wo dort `GEOULTRA` steht, ist hier `GEOULTRA128`
+gemeint.
+
+Zwei Hinweise vorab:
+
+- **GeoUltra128 ist jünger als die Version für den C64.** Es lief bisher
+  auf einem einzigen echten C128. „Was getestet wurde“ zählt auf, was
+  ausprobiert wurde, „Was noch fehlt“, was noch nicht geht. Am besten mit
+  Kopien der Disk-Images arbeiten.
+- Es verspricht **nicht**, dass jedes GEOS-Programm läuft, ebenso wenig wie
+  die Version für den C64: GEOS hat viele Versionen, Erweiterungen und
+  spätere Entwicklungen, und Programme, die sich auf undokumentierte
+  Einzelheiten verlassen, können scheitern.
+
+GeoUltra128 enthält keinen Code von Berkeley Softworks und liefert keine
+GEOS-Software mit. GEOS-Programme, Zeichensätze und Dokumente sind die
+eigenen Kopien des Anwenders und werden von Disk-Images aus benutzt.
+
+*GeoUltra128 und dieses Handbuch wurden mit KI geschrieben (Claude von
+Anthropic, unter der Leitung von Xander Mol); wie KI in GeoUltra eingesetzt
+wird, steht in der README unter „Use of AI“.*
+
+# Erste Schritte
+
+## Was gebraucht wird
+
+- Ein **Commodore 128**: gemacht für den flachen C128, den C128D und den
+  C128DCR; ausprobiert auf einem flachen.
+- Ein **Ultimate II+** oder **II+L**. Ausprobiert ist die Firmware
+  **3.14d**. Mit Firmware 3.15a zeigen viele C128 ein zerstörtes
+  Ultimate-Menü, und Übertragungen zwischen der REU und dem Speicher des
+  C128 gehen schief (Firmware-Issue 1541ultimate #1164); in diesem Fall
+  3.14d benutzen.
+- Ein **USB-Stick** im Ultimate, für den Ordner von GeoUltra128 und die
+  Disk-Images. (Der Ultimate II+ hat keinen Steckplatz für SD-Karten.)
+- Für den Bildschirm mit 80 Zeichen ein Monitor am **RGBI**-Anschluss, für
+  40 Zeichen einer am Videoanschluss. Einer von beiden genügt.
+- Eine **Maus 1351** oder eine kompatible in Port 1.
+- Die eigenen GEOS-Programme als Disk-Images (D64, D71, D81 oder DNP).
+
+Ein Ultimate 64 oder Commodore 64 Ultimate kann kein C128 sein; dort die
+Version für den C64 benutzen. Die Version für den C64 braucht im C64-Modus
+des C128 die Firmware 3.15, mit dem oben beschriebenen Problem.
+
+## Installation
+
+1. `geoultra128.crt` und `geoultra128.cfg` in einen gemeinsamen Ordner auf
+   dem USB-Stick kopieren.
+2. Auch die eigenen GEOS-Disk-Images auf den Stick kopieren, und zwar als
+   Kopien: Programme schreiben darauf.
+3. Einmal je Sitzung die Einstellungen laden: im Dateibrowser des Ultimate
+   `geoultra128.cfg` auswählen und **Load Settings** wählen. Das stellt ein,
+   was GeoUltra128 braucht:
+
+   | Einstellung | Wert |
+   | --- | --- |
+   | RAM Expansion Unit | Enabled |
+   | REU Size | 16 MB |
+   | Command Interface | Enabled |
+   | IEC-Drucker, Emulation | Enabled, Epson FX-80 (nur zum Drucken) |
+
+   Firmware 3.14d lädt die Datei beim Start des Moduls nicht von selbst,
+   3.15 schon. Wer sich diesen Schritt sparen will, stellt die ersten drei
+   im Menü des Ultimate selbst ein und speichert sie dort.
+
+## Starten
+
+Zuerst die Taste **40/80 DISPLAY** des C128 einstellen: unten für 80
+Zeichen, oben für 40. Dann im Dateibrowser des Ultimate `geoultra128.crt`
+auswählen und starten.
+
+Einige Zeilen Text (auf Englisch) erscheinen, während das System in die REU
+kopiert wird, danach der Desktop. „No REU found“ bedeutet, dass Schritt 3
+von oben fehlt.
+
+Beim ersten Mal fragt GeoUltra128 nach seinem **Ordner**. Mit **Ja** legt
+es `GEOULTRA128` auf dem Stick an; dorthin kommen die Einstellungen, die
+Liste der eingelegten Images, Zeichensätze, Ausdrucke und die gespeicherte
+Sitzung. Es ist ein eigener Ordner neben `GEOULTRA`: Ein Stick kann beiden
+Versionen dienen, der für den C64 und der für den C128, und keine ändert die
+Einstellungen der anderen. Disk-Images dürfen überall auf dem Stick liegen,
+auch im Ordner der anderen Version.
+
+Drei Tasten ändern den Start, wie auf dem C64: **SHIFT** überspringt die
+Startprogramme (auto-exec), **C=** beginnt neu ohne die gespeicherte
+Sitzung, **CTRL** ist ein sicherer Start mit den Standardwerten. Die Taste
+drücken, wenn „Copying the system to the REU“ auf dem Bildschirm steht, und
+halten, bis der Desktop erscheint. **Nicht früher:** Mit gedrückter C=-Taste
+beim Einschalten oder Reset geht ein C128 in seinen C64-Modus.
+
+# Die zwei Bildschirme
+
+## 40 und 80 Zeichen
+
+Bei einem neuen Start wählt die Taste 40/80 DISPLAY den Bildschirm. Während
+GeoUltra128 läuft, wechselt ihn **geos > auf 40 Zeichen umschalten** (oder
+**auf 80 Zeichen umschalten**), der letzte Punkt des Menüs geos. Der
+Desktop erscheint auf dem anderen Bildschirm mit den Ordnern, die offen
+waren. Folgt der Monitor der Taste, dann auch sie umstellen.
+
+In der Datei eines Programms steht, für welchen Bildschirm es gemacht ist:
+
+- **beide**: Es startet auf dem Bildschirm, der gerade benutzt wird;
+- **nur 80 Zeichen**, zum Beispiel geoWrite 128;
+- **nur 40 Zeichen**, wie die meisten GEOS-64-Programme.
+
+Braucht ein geöffnetes Programm oder Dokument den anderen Bildschirm, fragt
+GeoUltra128 „Auf 40 Zeichen umschalten für“ mit dem Namen. Mit **Ja**
+wechselt der Bildschirm, und das Programm startet dort. Bei einem
+Hilfsmittel aus dem Menü geos wechselt der Bildschirm, und es wird dort noch
+einmal ausgewählt.
+
+## Der Desktop in 80 Zeichen
+
+![Die breite Liste in 80 Zeichen: Name, Typ, Größe, Datum und Zeit.](../../images/c128-list-de.png)
+
+*Die breite Liste in 80 Zeichen: Name, Typ, Größe, Datum und Zeit.*
+
+In 40 Zeichen ist der Desktop derselbe wie auf dem C64. In 80 Zeichen hat
+er eine eigene Aufteilung:
+
+- **Die breite Liste** zeigt Name, Typ, Größe, Datum und Zeit
+  nebeneinander. Ein Klick auf eine **Überschrift** sortiert nach dieser
+  Spalte, ein zweiter kehrt die Reihenfolge um; ein Pfeil zeigt, welche es
+  ist.
+- **Anzeige > Anzeige > Informationsfeld** (oder der Knopf für die Anzeige in
+  der Symbolleiste) lässt neben der Liste ein Feld stehen mit dem, was über
+  den ausgewählten Eintrag bekannt ist: Symbol, Typ, Größe, Daten, Autor und
+  Kommentar. Es folgt etwa eine halbe Sekunde nach dem Stillstand.
+- **Symbole**: fünf in einer Reihe, lange Namen in zwei Zeilen.
+- **Zwei Fenster** behalten die Seitenleiste: Ein Klick darin geht an das
+  aktive Fenster.
+- **Farben** folgen dem Thema, wie in 40 Zeichen, auf einem C128 mit 64 KB
+  Videospeicher (der C128DCR und andere mit der Speichererweiterung). Mit
+  16 KB hat das Bild zwei Farben.
+
+![Das Informationsfeld.](../../images/c128-panel-de.png)
+
+*Das Informationsfeld.*
+
+![Zwei Fenster mit der Seitenleiste.](../../images/c128-panes-de.png)
+
+*Zwei Fenster mit der Seitenleiste.*
+
+**Die Einstellungen** und **gush** laufen auch in 80 Zeichen, benutzen aber
+noch nur die linke Hälfte des Bildschirms; ihre eigene breite Aufteilung
+folgt.
+
+## Geschwindigkeit
+
+In 80 Zeichen läuft der C128 mit 2 MHz, wie unter GEOS 128, in 40 Zeichen
+mit 1 MHz, weil das Bild mit 40 Zeichen das braucht. GeoUltra128 schaltet
+selbst um; einzustellen gibt es nichts.
+
+# Die Tastatur
+
+Die zusätzlichen Tasten des C128 funktionieren in GeoUltra128 und werden an
+Programme so weitergegeben, wie GEOS 128 es tut:
+
+| Taste | |
+| --- | --- |
+| Cursortasten oben | wie die Cursortasten unten; in der Liste bewegen sie den Cursor |
+| Ziffernblock 0-9, +, -, . | dieselben Zeichen |
+| ENTER | in den eigenen Dialogboxen von GeoUltra128 wie RETURN |
+| ESC | in den eigenen Dialogboxen von GeoUltra128 wie Abbruch |
+| TAB, HELP, ALT, LINE FEED, NO SCROLL | gehen an das Programm; der Desktop benutzt sie nicht |
+
+In den Dialogboxen von Programmen bewirken ENTER und ESC das, was das
+Programm daraus macht. **C=** und **RUN/STOP** zusammen öffnen die Liste der
+Tasks, wie auf dem C64.
+
+# Programme
+
+## GEOS-128-Programme
+
+![Die Liste der Tasks in 80 Zeichen.](../../images/c128-tasks-de.png)
+
+*Die Liste der Tasks in 80 Zeichen.*
+
+Das Image mit dem Programm einlegen und das Programm oder eines seiner
+Dokumente doppelt anklicken.
+
+**geoWrite 128 und geoSpell 128** gehören zu der GEOS-Diskette, mit der sie
+installiert wurden. Bei einer anderen Seriennummer melden sie „Please reboot
+your system using the same GEOS disk“. Für die eigenen lizenzierten Kopien
+bekommt GeoUltra128 die Nummer der eigenen GEOS-128-Diskette:
+Einstellungen > Programme > Seriennummern (siehe „Seriennummern“ im
+GeoUltra-Benutzerhandbuch). Sie steht in `GEOULTRA128/SETTINGS.INI`, die
+Version für den C64 kann also eine andere haben.
+
+**Vier Laufwerke.** Die Programme von Berkeley kennen nur die Laufwerke A und
+B. Wie auf dem C64 ändert GeoUltra128 ihre Laufwerksumschaltung im Speicher,
+so dass die Dateiauswahl von geoWrite 128, geoSpell 128, geoCalc 128, geoFile
+128 und geoMerge die Buchstaben A bis D zeigt. **Das Jahr** ist in geoWrite
+128, geoMerge und geoLaser 2026, nicht 1926. Die Dateien auf den Disketten
+werden nicht geändert.
+
+## Tasks
+
+Bis zu **vier** Tasks laufen nebeneinander, in 40 und in 80 Zeichen; jeder
+behält seinen eigenen Bildschirm, auch wenn einer in 40 und ein anderer in
+80 Zeichen läuft. Ein Task braucht auf dem C128 mehr von der REU als auf dem
+C64, weil ein Programm beide Speicherhälften zu 64 KB benutzen kann.
+
+## Zurückschreiben
+
+Geänderte Disk-Images werden einige Sekunden, nachdem ein Programm
+geschrieben hat, auf den Stick zurückgeschrieben. Das vor dem Ausschalten
+abwarten oder geos > GeoUltra > **Ruhezustand** wählen: Es schreibt alles
+zurück und meldet, wann ausgeschaltet werden kann.
+
+# Was noch fehlt
+
+- **GEOS-Druckertreiber**, die mit einem Drucker am seriellen Bus sprechen,
+  auch die eigenen von GeoUltra für Epson und MPS. Das Drucken in PDF- oder
+  PostScript-Dateien geht einen anderen Weg, ist auf einem C128 aber noch
+  nicht ausprobiert.
+- **BASIC-Programme** vom Desktop aus und das Verlassen nach BASIC.
+- **Die Rückkehr aus dem Ruhezustand**: Eine Sitzung wird gespeichert, aber
+  die Rückkehr zu ihr ist auf einem echten C128 noch nicht ausprobiert. Die
+  Disk-Images werden zurückgeschrieben, bevor die Sitzung gespeichert wird.
+  Dokumente trotzdem vorher speichern.
+- **Ein Startbild**, wie auf dem C64.
+- **Einstellungen und gush in den ganzen 80 Zeichen.**
+- **Die größere Dateiauswahl** mit Dateigrößen, in 80 Zeichen; sie zeigt dort
+  fünf Namen.
+- **Echte Diskettenlaufwerke** am seriellen Bus, wie auf dem C64.
+- **CP/M und der C64-Modus** gehören nicht zu GeoUltra128.
+
+# Was getestet wurde
+
+**Auf einem echten C128** (einem flachen, europäischen, mit Ultimate II+,
+Firmware 3.14d), von Hand am 24. und 25. Dezember 2026: der Start in 40 und
+80 Zeichen; Images einlegen und herausnehmen; Ordner anlegen, umbenennen und
+löschen; Dateien kopieren; schnelles Tippen, der Ziffernblock und die
+Cursortasten; geoPaint 128 mit einem Bild, das gespeichert und wieder
+geöffnet wurde. Alles andere wurde nur in VICE ausprobiert: Tasks, das
+Öffnen eines Dokuments vom Desktop aus, das Modul, das von selbst startet, die
+Umschaltung der Bildschirme und das Öffnen eines Programms für den anderen
+Bildschirm.
+
+**In VICE 3.10** (x128, mit einer REU von 16 MB): Die Routinen des Kernals
+werden in 1103 Fällen mit GEOS 128 2.0 verglichen, in 40 und in 80 Zeichen.
+geoWrite 128, geoSpell 128 und geoPaint 128 starten, geoWrite 128 öffnet ein
+Dokument, geoSpell 128 wechselt zwischen vier Laufwerken, und eine Partie
+GeoLudo beginnt auf beiden Bildschirmen. Damit ist geprüft, dass sie starten,
+nicht, dass alles in jedem Programm funktioniert.
+
+**Nicht ausprobiert:** der C128D und der C128DCR, der Ultimate II+L,
+NTSC-Geräte und andere Firmware als 3.14d im täglichen Gebrauch.
+
+Berichte darüber, was funktioniert und was nicht, sind willkommen: siehe
+`CONTRIBUTING.md` dafür, was eine Fehlermeldung braucht; bitte auch das
+Modell des C128, den Videospeicher (16 oder 64 KB), den Bildschirm und die
+Firmware nennen.

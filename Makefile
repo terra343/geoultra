@@ -600,6 +600,7 @@ test-desktop80: system128
 	$(PYTHON) tests/desktop80/r1.py 80
 	$(PYTHON) tests/desktop80/p1.py 40
 	$(PYTHON) tests/desktop80/p1.py 80
+	$(PYTHON) tests/desktop80/i1.py
 	$(PYTHON) tests/desktop80/o1.py 40
 	$(PYTHON) tests/desktop80/o1.py 80
 	$(PYTHON) tests/desktop80/m1.py 40
@@ -712,7 +713,7 @@ release: build/geoultra64.crt build/geoultra64.cfg docs samples
 	cp build/geoultra64.crt build/geoultra64.cfg LICENSE README.pdf \
 	   docs/manuals/GEOULTRA_MANUAL.pdf docs/manuals/GEOULTRA_REFERENCE.pdf docs/manuals/TOOLS_MANUAL.pdf \
 	   docs/manuals/COMPANION_MANUAL.pdf build/release/$(RELEASE_NAME)/
-	mkdir -p build/release/$(RELEASE_NAME)/de && cp docs/manuals/de/*.pdf build/release/$(RELEASE_NAME)/de/
+	mkdir -p build/release/$(RELEASE_NAME)/de && cp $(filter-out %128_HANDBUCH.pdf,$(DOCPDFS_DE)) build/release/$(RELEASE_NAME)/de/
 	sed 's/$$/\r/' docs/release/READ_ME_FIRST.txt > build/release/$(RELEASE_NAME)/READ_ME_FIRST.txt
 	cp build/samples/geoultra-samples.d81 build/samples/brochure.pdf build/samples/quickstart.pdf \
 	   build/release/$(RELEASE_NAME)/samples/
@@ -725,12 +726,13 @@ release: build/geoultra64.crt build/geoultra64.cfg docs samples
 # The PDFs of the README and the user documents (pandoc with XeLaTeX;
 # ~/.claude/makefile_conventions.md); committed, so they ship in releases.
 DOCPDFS = README.pdf docs/manuals/GEOULTRA_MANUAL.pdf docs/manuals/GEOULTRA_REFERENCE.pdf \
-          docs/manuals/TOOLS_MANUAL.pdf docs/manuals/COMPANION_MANUAL.pdf $(DOCPDFS_DE)
+          docs/manuals/TOOLS_MANUAL.pdf docs/manuals/COMPANION_MANUAL.pdf \
+          docs/manuals/GEOULTRA128_MANUAL.pdf $(DOCPDFS_DE)
 # The manuals in German (translated from the English ones, which stay the
 # source); not in the release archive.
 DOCPDFS_DE = docs/manuals/de/GEOULTRA_HANDBUCH.pdf docs/manuals/de/GEOULTRA_REFERENZ.pdf \
              docs/manuals/de/WERKZEUGE_HANDBUCH.pdf \
-             docs/manuals/de/COMPANION_HANDBUCH.pdf
+             docs/manuals/de/COMPANION_HANDBUCH.pdf docs/manuals/de/GEOULTRA128_HANDBUCH.pdf
 docs: doctoc $(DOCPDFS)
 
 # doctoc: the contents lists in the Markdown files (tools/dev/mdtoc.py: raw
