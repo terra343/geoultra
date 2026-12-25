@@ -1326,6 +1326,21 @@ Leave:  jsr PanesKeep
         jsr PalAway
         jmp Neutral
 
+; ModeSwitch (geos > switch to 40 or 80 columns, on the C128): the other
+; screen, and the desktop made for it (EnterDeskTop, by graphMode), with the
+; panes as they are. Core: Leave loads other overlays.
+C128_FLAG       = $C013         ; (info.s c128Flag; GEOS's own)
+SetNewMode      = $C2DD         ; GEOS 128's jump table
+graphMode       = $3F           ; (geos.inc has them for MACHINE = 128)
+GR_80           = $80
+ModeSwitch:
+        jsr GotoFirstMenu
+        jsr Leave
+        lda graphMode
+        eor #GR_80
+        sta graphMode
+        jsr SetNewMode
+        jmp EnterDeskTop
 
 ; The accessories' names in daNames, DA_NAME_LEN apart.
 DaLo:   .repeat DA_MAX, i
@@ -1373,6 +1388,7 @@ geosItems:
         .byte SUB_MENU          ; the user, 2026-11-20)
         .word sysMenu
         .res DA_MAX * 5         ; (the accessories, GeosMenu)
+        .res 5                  ; (the C128: to the other screen)
 
 ; geos > GeoUltra: info, settings, gush, validate disk (ctxmenu.s, issue
 ; #11), the print queue, hibernate now, remove stick,
@@ -1777,13 +1793,15 @@ Ov_GeosMenu:
         sec
         sbc r7H
         sta daCount
-        clc                     ; items: info, gush and the accessories
-        adc #GEOS_FIXED
+        clc                     ; items: info, gush and the accessories, on
+        adc #GEOS_FIXED         ; the C128 one more
+        bit C128_FLAG
+        bpl :+
+        adc #1
+:       pha
         ora #VERTICAL | UN_CONSTRAINED
         sta geosMenu + 6
-        lda daCount             ; its bottom: MENU_BOTTOM + 14 per item
-        clc
-        adc #GEOS_FIXED
+        pla                     ; its bottom: MENU_BOTTOM + 14 per item
         jsr MenuBottom
         sta geosMenu + 1
         ldx #0                  ; the accessories' items
@@ -1806,9 +1824,25 @@ Ov_GeosMenu:
         tay
         inx
         bne @item
-@done:  lda #<geosMenu
+@done:  ldx #0                  ; (on the C64 past the menu's end)
+@mode:  lda modeItem,x
+        sta geosItems + GEOS_FIXED * 5,y
+        iny
+        inx
+        cpx #5
+        bcc @mode
+        lda #<geosMenu
         ldx #>geosMenu
         jmp MenuR0
+
+modeItem:                       ; this program runs on the C128 in 40 columns
+.if COLS80                      ; too, the other one only in 80
+        .word TX_BASE + T_GEOS_TO40
+.else
+        .word TX_BASE + T_GEOS_TO80
+.endif
+        .byte MENU_ACTION
+        .word ModeSwitch
 
 ; Ov_ThemeMenu (overlay 9; view > theme): the theme files in THEMES (themefile.s), or
 ; the built-in themes without them; each item "* " (the one in use,

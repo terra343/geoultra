@@ -947,3 +947,5 @@
 
 # The desktop in 80 columns (GeoUltra128; wide.s).
 1366 VIEWS_PANEL    -   "information panel" ; view > view, in 80 columns in the place of "list": the list with a panel beside it that shows what is known of the entry
+1367 GEOS_TO40      -   "switch to 40 columns" ; geos menu of GeoUltra128, on the 80-column screen
+1368 GEOS_TO80      -   "switch to 80 columns" ; geos menu of GeoUltra128, on the 40-column screen

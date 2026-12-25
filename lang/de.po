@@ -4158,3 +4158,13 @@ msgstr "Schließen"
 msgctxt "VIEWS_PANEL"
 msgid "information panel"
 msgstr "Informationsfeld"
+
+#. geos menu of GeoUltra128, on the 80-column screen
+msgctxt "GEOS_TO40"
+msgid "switch to 40 columns"
+msgstr "auf 40 Zeichen umschalten"
+
+#. geos menu of GeoUltra128, on the 40-column screen
+msgctxt "GEOS_TO80"
+msgid "switch to 80 columns"
+msgstr "auf 80 Zeichen umschalten"

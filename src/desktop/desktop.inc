@@ -18,6 +18,7 @@ ToBasic         = $C241
 GetCharWidth    = $C1C9
 GetFile         = $C208
 FindFTypes      = $C23B
+EnterDeskTop    = $C22C
 DoDlgBox        = $C256
 OpenDisk        = $C2A1
 SetDevice       = $C2B0
