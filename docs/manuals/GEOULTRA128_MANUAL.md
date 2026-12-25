@@ -305,7 +305,8 @@ wants it; whether it runs depends on what it does, and machine code for the
 C64 does not run in C128 mode. The disk in drive 8 is not booted. A reset
 brings GeoUltra back.
 
-This works in VICE; it has not been tried on a real C128 yet.
+BASIC and the reset back to GeoUltra were tried on a real C128; program files
+in VICE only.
 
 # Printing
 
@@ -314,8 +315,11 @@ Epson FX-80** and **GU Commodore MPS** for a printer with device number 4,
 the Ultimate's virtual printer included, and the PDF drivers, which write files into `GEOULTRA128/print` (see "Printing" in the GeoUltra
 user manual). In VICE geoWrite 128 printed a document through the Epson
 driver, and the PDF drivers made right files of test pages, on A4 and
-Letter paper. The PDF drivers with a real Ultimate, GU PostScript and the
-Ultimate's virtual printer have not been tried on a C128 yet.
+Letter paper. On a real C128 the PDF driver printed a brochure of four pages
+from geoWrite 128, rightly but slowly (about 5 minutes a page); it opens
+fewer files since, which has not been timed there yet. GU PostScript ("make
+PostScript" on a document) runs in 80 and 40 columns; tried in VICE. The
+Ultimate's virtual printer has not been tried on a C128 yet.
 
 With firmware 3.14d choosing a driver does not set the virtual printer:
 set its emulation (Epson FX-80 or MPS) in the Ultimate's menu.

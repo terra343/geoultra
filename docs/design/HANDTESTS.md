@@ -656,3 +656,20 @@ key timing in warp (a key repeat). To look into before the next release.
 - Open: two single hangs on that C128, not repeated after a power cycle:
   leaving geoFile 128 (the build before 8a795df) and geoSpell 128's double
   click (8a795df). Not reproduced in x128.
+
+**Hand tests of 2026-12-25, part D (the user, C128 with an Ultimate II+, 3.14d):**
+
+- Good: the desktop and Settings after switching between 40 and 80 columns,
+  the text on the 80-column output, hibernate now, reboot and reboot fresh from
+  the task list, the drive letters of the English and German geoPaint 128,
+  Cancel for the pointer, German geoChart and geoPublish in 40 columns,
+  Settings' pages, gush's scrolling, the pointer, opening documents, the
+  hourglass, ENTER and ESC, CAPS LOCK, BASIC and back, geoPaint 64 (asks for 40
+  columns), GeoLudo, the desk accessories.
+- A PDF of four pages from geoWrite 128 right, but about 5 minutes a page
+  (#130). "make PostScript" only drew the desktop again (#131). The top menu's
+  colours after its submenu closed (#132).
+- By design: F1-F8 in gush do nothing without an alias; the desktop is drawn
+  anew after a desk accessory, which runs in GEOS's own colours.
+- Open: a PRG for a C128 and one for a C64 from the desktop (test disk made:
+  geoultra-prg128.d81, good in x128).

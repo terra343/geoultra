@@ -327,7 +327,8 @@ der C128 dafür hat; ob es läuft, hängt vom Programm ab, und Maschinenprogramm
 für den C64 laufen im C128-Modus nicht. Die Diskette in Laufwerk 8 wird nicht
 gebootet. Ein Reset bringt GeoUltra zurück.
 
-Das geht in VICE; auf einem echten C128 ist es noch nicht ausprobiert.
+BASIC und der Reset zurück zu GeoUltra sind auf einem echten C128
+ausprobiert, Programmdateien nur in VICE.
 
 # Drucken
 
@@ -337,9 +338,12 @@ der Gerätenummer 4, auch den virtuellen Drucker des Ultimate, dazu die
 PDF-Treiber, die Dateien in `GEOULTRA128/print` schreiben
 (siehe „Drucken“ im GeoUltra-Benutzerhandbuch). In VICE hat geoWrite 128 ein
 Dokument mit dem Epson-Treiber gedruckt; die PDF-Treiber haben aus
-Testseiten richtige Dateien gemacht, für A4- und Letter-Papier. Die
-PDF-Treiber mit einem echten Ultimate, GU PostScript und der virtuelle
-Drucker des Ultimate sind auf einem C128 noch nicht ausprobiert.
+Testseiten richtige Dateien gemacht, für A4- und Letter-Papier. Auf
+einem echten C128 hat der PDF-Treiber eine Broschüre von vier Seiten aus
+geoWrite 128 richtig, aber langsam gedruckt (etwa 5 Minuten je Seite); seitdem
+öffnet er weniger Dateien, dort noch nicht gemessen. GU PostScript läuft mit
+80 und mit 40 Zeichen, in VICE ausprobiert. Der virtuelle Drucker des Ultimate
+ist auf einem C128 noch nicht ausprobiert.
 
 Mit Firmware 3.14d stellt die Wahl eines Treibers den virtuellen Drucker
 nicht um: seine Emulation (Epson FX-80 oder MPS) im Menü des Ultimate
