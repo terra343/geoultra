@@ -152,7 +152,7 @@ build/psw/psw.cvt: build/psw/psw.bin src/psw/psw.toml $(APPICONS) build/gen/pswp
 # Its status line says how to leave it (mksplash.py's own mode).
 # Its version comes from VERSION_* here, so it depends on the Makefile (0.9.2
 # Beta 3 shipped a v0.9.1 info splash built before the version bump).
-build/tools/splash.bin: tools/dev/splash/mksplash.py tools/dev/splash/idi8b-logo.png tools/fonts/system9.py Makefile
+build/tools/splash.bin: tools/dev/splash/mksplash.py tools/dev/splash/idi8b-logo.png tools/fonts/system9.py Makefile build/gen/years.inc
 	@mkdir -p build/tools build/gen
 	GU_VERSION=v$(VERSION_MAJOR).$(VERSION_MINOR).$(VERSION_PATCH) $(PYTHON) tools/dev/splash/mksplash.py build/gen/splashinfo.bin build/gen/splashinfo_col.bin \
 		build/gen/splashinfo.png "A key or a click: back to the desktop"
@@ -224,6 +224,11 @@ build/gen/texts128_%.bin: lang/%.po lang/texts.txt $(TEXTTOOLS)
 
 # GeoUltra's desktop (docs/design/DESKTOP.md): src/desktop, on drive E.
 DESKSRCS = $(wildcard src/desktop/*.s)
+# The copyright's years (YEARS above); written only when they change.
+build/gen/years.inc: FORCE
+	@mkdir -p build/gen
+	@echo '.define YEARS "$(YEARS)"' | cmp -s - $@ || echo '.define YEARS "$(YEARS)"' > $@
+
 # The small icons of the 80-column desktop (own drawings, text art in the tool).
 build/gen/icons80.inc: tools/dev/mkicons80.py
 	@mkdir -p build/gen
@@ -240,7 +245,7 @@ build/gen/drvicon_%.inc: tools/dev/mkicons.py tools/fonts/system9.py
 	@mkdir -p build/gen
 	$(PYTHON) tools/dev/mkicons.py --icon $@ DriveIcon$* $*
 
-build/desktop/desktop.cvt: $(DESKSRCS) src/desktop/desktop.inc build/gen/texts.inc $(DRVICONS) $(APPICONS) build/gen/bigicons.inc src/desktop/desktop.cfg src/desktop/desktop.toml $(wildcard src/inc/*.inc)
+build/desktop/desktop.cvt: $(DESKSRCS) src/desktop/desktop.inc build/gen/texts.inc $(DRVICONS) $(APPICONS) build/gen/bigicons.inc src/desktop/desktop.cfg src/desktop/desktop.toml $(wildcard src/inc/*.inc) build/gen/years.inc
 	@mkdir -p build/desktop
 	for f in $(DESKSRCS); do $(CA65) -g -I src/inc -I build/gen $(VERDEFS) -o build/desktop/$$(basename $$f .s).o $$f || exit 1; done
 	$(LD65) -C src/desktop/desktop.cfg -m build/desktop/desktop.map -Ln build/desktop/desktop.lbl -o build/desktop/desktop.bin build/desktop/desktop.o $(patsubst src/desktop/%.s,build/desktop/%.o,$(filter-out src/desktop/desktop.s,$(DESKSRCS)))
@@ -248,7 +253,7 @@ build/desktop/desktop.cvt: $(DESKSRCS) src/desktop/desktop.inc build/gen/texts.i
 	$(PYTHON) tools/dev/vlircvt.py build/desktop/desktop-seq.cvt $@ build/desktop/desktop.bin.1 build/desktop/desktop.bin.2 build/desktop/desktop.bin.3 build/desktop/desktop.bin.4 build/desktop/desktop.bin.5 build/desktop/desktop.bin.6 build/desktop/desktop.bin.7 build/desktop/desktop.bin.8 build/desktop/desktop.bin.9 build/desktop/desktop.bin.10
 
 # The same for 80 columns (the C128's; src/desktop/wide.s, docs/design/C128.md).
-build/desktop80/desktop.cvt: $(DESKSRCS) src/desktop/desktop.inc build/gen/texts.inc $(DRVICONS) $(APPICONS) build/gen/icons80.inc build/gen/bigicons.inc src/desktop/desktop.cfg src/desktop/desktop.toml $(wildcard src/inc/*.inc)
+build/desktop80/desktop.cvt: $(DESKSRCS) src/desktop/desktop.inc build/gen/texts.inc $(DRVICONS) $(APPICONS) build/gen/icons80.inc build/gen/bigicons.inc src/desktop/desktop.cfg src/desktop/desktop.toml $(wildcard src/inc/*.inc) build/gen/years.inc
 	@mkdir -p build/desktop80
 	sed -e 's/"GeoUltra Desktop"/"GeoUltra Desk 80"/; s|\.\./\.\./build|..|' src/desktop/desktop.toml > build/desktop80/desktop.toml
 	for f in $(DESKSRCS); do $(CA65) -g -I src/inc -I build/gen $(VERDEFS) -D COLS80=1 -o build/desktop80/$$(basename $$f .s).o $$f || exit 1; done
@@ -366,6 +371,10 @@ export SOURCE_DATE_EPOCH
 STAMP_FROM    = -d @$(SOURCE_DATE_EPOCH)
 endif
 BUILD_STAMP  := $(shell date $(STAMP_FROM) "+%y %m %d %H %M")
+# The years of the development, for the copyright line (splash, info box):
+# 2026, from the next year on 2026-2027 ...
+YEARS        ?= $(shell y=$$(date $(STAMP_FROM) +%Y); if [ $$y -gt 2026 ]; then echo 2026-$$y; else echo 2026; fi)
+export YEARS
 BUILDDATE    := $(shell echo $(BUILD_STAMP) | awk '{printf "-D BUILD_YEAR=%d -D BUILD_MONTH=%d -D BUILD_DAY=%d -D BUILD_HOUR=%d -D BUILD_MINUTE=%d", $$1, $$2, $$3, $$4, $$5}') \
                 -D VERSION_MAJOR=$(VERSION_MAJOR) -D VERSION_MINOR=$(VERSION_MINOR) \
                 -D VERSION_PATCH=$(VERSION_PATCH)
@@ -391,9 +400,9 @@ $(KOBJ)/%.o: src/kernal/%.s $(INCS) $(KOBJ)/.bypass build/gen/texts.inc
 
 # The mouse pointer's designs (own drawings, text art in the tool), for
 # module 86 (src/kernal/pointer.s).
-$(GEN)/pointers.inc: tools/dev/mkpointers.py
+$(GEN)/pointers.inc $(GEN)/pointers80.inc &: tools/dev/mkpointers.py tools/companion/designs.py
 	@mkdir -p $(GEN)
-	$(PYTHON) tools/dev/mkpointers.py $@
+	$(PYTHON) tools/dev/mkpointers.py $(GEN)/pointers.inc $(GEN)/pointers80.inc
 
 $(KOBJ)/pointer.o: src/kernal/pointer.s $(GEN)/pointers.inc $(INCS) $(KOBJ)/.bypass
 	@mkdir -p $(KOBJ)
@@ -449,7 +458,7 @@ build/overlays64s.bin: build/overlays64.bin
 
 SPLASH   = $(GEN)/splash.bin $(GEN)/splash_col.bin $(GEN)/splash_msg.bin $(GEN)/splash.inc
 
-$(SPLASH) &: tools/dev/splash/mksplash.py tools/dev/splash/idi8b-logo.png tools/fonts/system9.py build/kernal64.bin
+$(SPLASH) &: tools/dev/splash/mksplash.py tools/dev/splash/idi8b-logo.png tools/fonts/system9.py build/kernal64.bin build/gen/years.inc
 	@mkdir -p $(GEN)
 	GU_KERNAL=build/kernal64.bin $(PYTHON) tools/dev/splash/mksplash.py --boot $(SPLASH)
 
@@ -916,6 +925,7 @@ test-companion:
 	$(PYTHON) tests/companion/test_upgrade.py
 	$(PYTHON) tests/companion/test_prints.py
 	$(PYTHON) tests/companion/test_psread.py
+	$(PYTHON) tests/companion/test_pointers.py
 	$(PYTHON) tests/companion/test_window.py $(COMPANION_SHOTS)
 
 # The file engine, steps E1 (tests/engine/e1.py: paths, stat, listings,

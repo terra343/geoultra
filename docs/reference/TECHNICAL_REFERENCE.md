@@ -179,7 +179,7 @@ image on the Ultimate can be entered like a folder
 | 28 | `FE_REBOOT` | Y = 0: a fresh start; 1: the session kept | drives written back and GeoUltra restarted; Y = 1 comes back after the restart with X = 0 |
 | 29 | `FE_NTP` | r0 = a server's name, or 0 for SETTINGS.INI's (none set: the Ultimate's own clock) | GEOS's clock set from it |
 | 30 | `FE_UCI` | r0 = a command for the Ultimate, r1L = its length (2-128), r2 = reply buffer, r3 = its size | r3 = the reply's length, r4 = the status's first two characters |
-| 31 | `FE_POINTER` | r2L = design (0-3), r2H = colour ($FF: as it is); r2L = $FE: r0 = a pointer file's text (zero-ended, below 1024 bytes) in a buffer of 1090 bytes | the pointer changed; with $FE, at buffer + 1024: the picture (63 bytes), the hot spot's x and y, the file's colour ($FF: none) |
+| 31 | `FE_POINTER` | r2L = design (0-3), r2H = colour ($FF: as it is); r2L = $FE: r0 = a pointer file's text (zero-ended, below 1024 bytes) in a buffer of 1090 bytes | the pointer changed; with $FE, at buffer + 1024: the picture (63 bytes), the hot spot's x and y, the file's colour ($FF: none). On the C128 80 columns take the file's part `[pointer80]` (16 x 8), or the classic arrow |
 | 32 | `FE_TASK` | Y = 0: count; 1: the task popup; 2: r0 = a path a new task opens; 3: r0 = 64-byte buffer | see the tasks section |
 | 33 | `FE_SPOOL` | Y = 0: state; 1: pause; 2: resume; 3: r0L = a job to cancel; 4: r0 = 256-byte buffer; 5: r0 = 13-byte buffer | the print queue |
 | 34 | `FE_DRVSWAP` | r0L = 10 or 11: that drive and B swapped; 0: back | (for starting programs that only look on A and B) |

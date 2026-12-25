@@ -423,7 +423,17 @@ def texts():
     os.environ.update({k: v for k, v in old.items() if v is not None})
 
 
+def years():
+    kept = info._build
+    try:
+        for date, wanted in (("2026-12-25", "2026"), ("2027-01-03", "2026-2027"), (None, "2026")):
+            info._build = lambda d=date: ("source", (d, "abc") if d else None)
+            check("the years of a build of %s" % date, info.rights(), wanted + " Xander Mol")
+    finally:
+        info._build = kept
+
+
 if __name__ == "__main__":
-    for part in (archives, releases, network, settings_file, build_information, pictures, texts):
+    for part in (archives, releases, network, settings_file, build_information, pictures, texts, years):
         part()
     finish()

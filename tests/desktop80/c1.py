@@ -28,12 +28,21 @@ def main():
         d.move(620, 185)
         v.mem_set(d.kernal["TimeUpdate"], b"\x60", APP)      # (the time is the test's)
 
-        def settled(m):
+        def settled(m, old=None):
             for _ in range(40):
                 d.on(0.25)
                 if d.byte("lastMin") == m:
                     break
-            d.on(0.25)
+            for _ in range(40):         # (lastMin comes before the drawing: until the
+                if bar() != old:        # bar is another one than OLD, and has stopped
+                    break               # changing, also on a busy PC)
+                d.on(0.25)
+            seen = None
+            for _ in range(20):
+                d.on(0.25)
+                before, seen = seen, bar()
+                if seen == before:
+                    break
 
         for hours in (0, 0x80):
             v.mem_set(GU_HOURS, bytes([hours]), APP)
@@ -41,13 +50,13 @@ def main():
             old = None
             for h, m in TIMES:
                 v.mem_set(HOUR, bytes([h, m]), APP)
-                settled(m)
+                settled(m, old)
                 now = bar()
                 v.mem_set(d.lbl["lastMin"], b"\xff", APP)        # as after the bar was painted
                 settled(m)
                 d.check("%02d:%02d%s as a full redraw" % (h, m, " pm" if hours else ""), now == bar(), True)
                 if old:
-                    first = min(x for x in range(260) if any(a[x] != b[x] for a, b in zip(old, now)))
+                    first = min((x for x in range(260) if any(a[x] != b[x] for a, b in zip(old, now))), default=-1)
                     d.check("%02d:%02d%s: only the time changed" % (h, m, " pm" if hours else ""), first >= TIME, True)
                 old = now
     sys.exit(0 if d.ok else 1)

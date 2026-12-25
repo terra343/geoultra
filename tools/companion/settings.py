@@ -15,7 +15,7 @@ import pathlib
 
 FORMAT = 1
 MACHINES = ("C64", "C128")
-TABS = ("ultimates", "upgrade", "prints")      # of the window
+TABS = ("ultimates", "upgrade", "prints", "pointers")      # of the window
 
 
 def path():

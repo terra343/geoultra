@@ -163,16 +163,17 @@ The order (decided 2026-12-25):
 In Beta 6, besides what is listed above:
 
 - Pointers of your own, from files or made of a PNG: done, in the main branch ([#43](https://github.com/xahmol/geoultra/issues/43))
-- GeoUltra Companion: an editor for your own mouse pointers, with import of pictures and sprites, and the pointers on the Ultimate listed, changed and deleted ([#43](https://github.com/xahmol/geoultra/issues/43))
-- The pointer designs, and your own, in GeoUltra128's 80 columns
+- GeoUltra Companion: an editor for your own mouse pointers, with import of pictures and sprites, and the pointers on the Ultimate listed, changed and deleted: done, in the main branch ([#43](https://github.com/xahmol/geoultra/issues/43))
+- The pointer designs, and your own, in GeoUltra128's 80 columns, in GEOS 128's 16 x 8 dots: done, in the main branch
 - The technical reference and the developer guide completed: GeoUltra's extension calls and file engine functions, with examples
+- GeoUltra128: the start picture, and coming back from hibernation, tried on a real C128
 - GeoUltra128 as a preview: a download of its own beside the C64 version's
 
 Beta 7:
 
 - The Ultimate II+ and II+L on a C64: most of the work is done (the speed at 1 MHz, [#12](https://github.com/xahmol/geoultra/issues/12)); still to do: the start and the settings without the U64's turbo and palette, the cartridge and the REU as the II+ offers them, and tests on a real II+ and II+L
-- All of the Ultimate's devices from its root listing instead of a fixed list (usb0-usb2, sd): any device name in paths, the desktop's sidebar and gush showing what the Ultimate lists (also network links), the home folder searched in a fixed order (USB sticks, SD, then others; never Temp)
-- GeoUltra128 made ready for 1.0, where it is a full part of the release: the start picture, coming back from hibernation, and tests on real C128s
+- Once the start fixes of Beta 6 have proved themselves: all of the Ultimate's devices from its root listing instead of a fixed list (usb0-usb2, sd): any local device in paths, the desktop's sidebar and gush showing what the Ultimate lists, the home folder searched on USB sticks and SD (never on the network or in Temp); the Ultimate's FTP servers (`/ftp`: browse, copy, mount read-only) follow in 1.1
+- GeoUltra128 made ready for 1.0, where it is a full part of the release: tests on real C128s and what they bring up
 
 A last beta before 1.0:
 

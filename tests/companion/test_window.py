@@ -7,6 +7,7 @@ Skipped without a display or without tkinter.
 Usage: tests/companion/test_window.py [folder for screenshots]
        (or make test-companion; screenshots need ImageMagick's import)
 """
+import gc
 import os
 import subprocess
 import sys
@@ -39,6 +40,7 @@ class TestApp(window.App):
     __test__ = False
 
     def __init__(self, ports, splash=False):
+        gc.collect()                    # (the window before this one, in this thread)
         self.boxes, self.answer, self.password = [], True, "geheim"
         super().__init__(ports, splash)
 
@@ -532,6 +534,143 @@ def prints_tab(language, folder):
         prints.SETTLE, prints.open_file, prints.print_file, window.WATCH_MS = real
 
 
+def pointers_tab(language, folder):
+    """Drawing with the mouse, the files on the PC and on the Ultimate, the
+    import boxes, the question before a drawing is lost."""
+    t = language + ": pointers: "
+    os.environ["GEOULTRA_COMPANION_SETTINGS"] = os.path.join(folder, language + "-pointers.json")
+    with FakeUltimate({"/USB0/GEOULTRA/SETTINGS.INI": b"[system]\n"}) as u:
+        app = TestApp(u.ports)
+        app.language.set(language)
+        app.change_language()
+        app.keep(None, u.entry)
+        app.wait()
+        tab(app, "pointers")
+        p = app.pointer_tab
+        check(t + "nothing cut off", cut_off(app), [])
+
+        def mouse(*dots, button=1):
+            """Pressed on the first dot, moved over the others."""
+            cw, ch = p.cell()
+            for i, (x, y) in enumerate(dots):
+                kind = "<B%d-Motion>" % button if i else "<ButtonPress-%d>" % button
+                p.canvas.event_generate(kind, x=x * cw + 3, y=y * ch + 3)
+            p.canvas.event_generate("<ButtonRelease-%d>" % button, x=0, y=0)
+            app.update()
+        mouse((2, 2), (6, 2), (6, 6))
+        rows = app.pointer_editor.now.main.rows
+        check(t + "a stroke", (rows[2][:8], rows[5][:8]), ("..#####.", "......#."))
+        mouse((3, 2), (4, 2), button=3)
+        check(t + "the right button erases", app.pointer_editor.now.main.rows[2][:8], "..#..##.")
+        p.tools["undo"].invoke()
+        p.tools["undo"].invoke()
+        check(t + "each stroke one step back", app.pointer_editor.now.main.empty)
+        p.tools["redo"].invoke()
+        p.tool.set("hot")
+        mouse((6, 6))
+        check(t + "the hot spot", app.pointer_editor.now.main.hot, (6, 6))
+        p.tool.set("#")
+
+        p.buttons["save"].invoke()
+        check(t + "a name first", app.boxes[-1][0], "error")
+        app.pointer_wide.set(True)
+        p.show()
+        check(t + "80 columns, nothing cut off", cut_off(app), [])
+        p.tools["make80"].invoke()
+        app.pointer_name.set("Corner")
+        p.colour.current(3)
+        p.chose_colour()
+        shot(app, "companion-%s-pointers" % language)
+        app.boxes.clear()
+        p.buttons["save"].invoke()
+        for _i in range(3):
+            app.wait()
+        kept = app.pointer_editor.now
+        check(t + "saved, without a question", (app.boxes, p.list.get(0, "end"), app.pointer_editor.changed),
+              ([], ("Corner",), False))
+        p.start(3)
+        check(t + "New: the hand, nothing asked", (app.boxes, p.editor.now.main.hot), ([], (4, 0)))
+        p.list.selection_set(0)
+        app.refresh()
+        p.buttons["open"].invoke()
+        app.wait()
+        check(t + "opened again: the same", (app.pointer_editor.now, app.pointer_name.get()), (kept, "Corner"))
+        app.answer = False
+        p.buttons["save"].invoke()
+        app.wait()
+        check(t + "a name in use: asked", [b[0] for b in app.boxes], ["ask"])
+
+        p.tools["inverted"].invoke()
+        p.start(0)
+        check(t + "a drawing not saved: asked, kept", (len(app.boxes), app.pointer_editor.changed), (2, True))
+        app.language.set("de" if language == "en" else "en")
+        app.change_language()
+        check(t + "it stays in another language", app.pointer_editor.changed)
+        app.language.set(language)
+        app.change_language()
+        tab(app, "pointers")
+        p = app.pointer_tab
+        app.leave()
+        check(t + "the window stays when the answer is no", bool(app.winfo_exists()))
+        app.answer = True
+
+        path = os.path.join(folder, "Mine.ini")
+        p.store_file(path, "Mine")
+        p.start(1)
+        p.load_file(path)
+        check(t + "a file on the PC and back", (app.pointer_name.get(), app.boxes[-1][0]), ("Mine", "ask"))
+        app.boxes.clear()
+
+        gif = os.path.join(folder, "bild.gif")
+        image = tk.PhotoImage(master=app, width=48, height=42)
+        image.put("#ffffff", to=(0, 0, 48, 42))
+        image.put("#000000", to=(0, 0, 24, 42))
+        image.write(gif, format="gif")
+        for wide in (False, True):
+            app.pointer_wide.set(wide)
+            box = p.load_import(gif)
+            box.update()
+            check(t + "import, nothing cut off", cut_off(box), [])
+            shot(box, "companion-%s-import%d" % (language, wide))
+            box.take_button.invoke()
+            check(t + "a picture of twice the size", p.picture.rows[0],
+                  "#" * 8 + "." * 8 if wide else "#" * 12 + "." * 12)
+        spd = os.path.join(folder, "a.spd")
+        one = bytes([0x80, 0, 1] * 21)
+        with open(spd, "wb") as f:
+            f.write(b"SPD\5\0\2\0" + bytes(13) + one + b"\x86" + one + b"\2")
+        box = p.load_import(spd)
+        check(t + "a multicolour sprite cannot be taken", box.take_button.instate(["disabled"]))
+        check(t + "sprites, nothing cut off", cut_off(box), [])
+        box.number.set(2)
+        box.show()
+        box.take_button.invoke()
+        check(t + "the second sprite, in 40 columns", (p.wide, p.picture.rows[0]), (False, "#" + "." * 22 + "#"))
+        p.load_import(os.path.join(folder, "none.png"))
+        with open(os.path.join(folder, "bad.png"), "wb") as f:
+            f.write(b"not a picture")
+        p.load_import(os.path.join(folder, "bad.png"))
+        check(t + "no file, no picture: said so", [b[0] for b in app.boxes], ["error", "error"])
+
+        ask, window.simpledialog.askstring = window.simpledialog.askstring, lambda *a, **k: "Corner 2"
+        try:
+            p.list.selection_clear(0, "end")
+            p.list.selection_set(0)
+            app.refresh()
+            p.buttons["rename"].invoke()
+            app.wait()
+        finally:
+            window.simpledialog.askstring = ask
+        check(t + "renamed", p.list.get(0, "end"), ("Corner 2",))
+        p.list.selection_set(0)
+        app.refresh()
+        p.buttons["delete"].invoke()
+        app.wait()
+        check(t + "deleted", p.list.get(0, "end"), ())
+        check(t + "no fault", [b for b in app.boxes if b[0] == "exception"], [])
+        app.leave()
+
+
 def splash(language, folder):
     """The splash screen: its shortest time, a click, a fault in it."""
     t = language + ": splash: "
@@ -600,5 +739,6 @@ if __name__ == "__main__":
             dialogues(code, temp)
             versions(code, temp)
             prints_tab(code, temp)
+            pointers_tab(code, temp)
             splash(code, temp)
     finish()

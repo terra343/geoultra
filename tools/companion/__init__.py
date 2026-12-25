@@ -12,6 +12,10 @@
     prints.py    the prints fetched from the stick, opened and printed
     psread.py    a PDF of GeoUltra's own PostScript (imports tools/gwps.py)
     psmetrics.py the PDF base fonts' widths (tools/dev/mkpsmetrics.py)
+    pointers.py  mouse pointers: drawing, import, the folder on the stick
+                 (imports tools/mkpointer.py)
+    designs.py   GeoUltra's four pointers (also for the kernal's build)
+    pointertab.py the window's tab for them
     window.py    the window (the only part that needs a display)
 """
 VERSION = "0.1"

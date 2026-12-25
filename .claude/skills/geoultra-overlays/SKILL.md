@@ -166,3 +166,13 @@ $9D80, from REU $020000, `jsr OvlCall / .byte module, entry`. Application overla
   MouseUnits (desktop: LoopMouse; Settings: ptime.s Under).
 - Check: grep GetNextChar and pressFlag in src/desktop, src/settings, src/gush.
 - Source: sweep 33, Settings' server list, 2026-12-25.
+
+## A C128 stub under I/O called at the cold start
+- Symptom: the C128 stops while starting (a crash, the stack at its end).
+- Cause: gate128.s's stubs of `IOCODE` (SetMsePic, the file routines ...) lie
+  at $D000-$D8BF, seen with all RAM only; the cold start and the file engine
+  run with I/O on.
+- Rule: from a module that also runs then, `jsr FarToB0`, `.addr B0_NAME - 1`
+  (it keeps the port), not `jsr NAME`.
+- Check: NAME's address in build/kernal128.lbl: $Dxxx is under I/O.
+- Source: pointer80.s, 2026-12-25.

@@ -95,13 +95,24 @@ pictures        = glass         ; Shift's: + 0 the hourglass,
 PTR_OWN         = ptrPicture - pictures ; + PTR_OWN the program's
         .assert PTR_OWN + 2 * 2 * PTR_LINES <= 256, error, "Shift: Y"
 
+hotX:           .byte 0         ; of the picture in use (a program's: 0, 0)
+hotY:           .byte 0
+skip:           .res 1          ; DrawPointer: bytes left of the screen
+
         .segment "VDCLORODATA"
 
-; Mask (0: cleared, white) and picture (1: set) of the arrow, two bytes a
-; line: GeoUltra's own drawing, its point top left, with a white edge.
-arrow:  .dbyt $07FF, $01FF, $007F, $001F, $001F, $001F, $001F, $001F
+; The user's pointer, programs' ARROW: mask (0: cleared, white) and picture
+; (1: set), two bytes a line, then the hot spot's x and y. At first the
+; classic arrow, GeoUltra's own drawing, its point top left, with a white
+; edge (as mkpointers.py's); another by VdcSetMsePic with r0 = 1.
+; Written there, but in this segment: one for the machine, not a task's
+; (task128.s saves VDCLODATA).
+design: .dbyt $07FF, $01FF, $007F, $001F, $001F, $001F, $001F, $001F
         .dbyt $C000, $F000, $FC00, $FF00, $FFC0, $FF00, $CF00, $03C0
-        .assert * - arrow = 2 * 2 * PTR_LINES, error, "arrow"
+        .byte 0, 0
+DESIGN_SIZE     = * - design
+        .assert DESIGN_SIZE = 2 * 2 * PTR_LINES + 2, error, "design"
+
 
 bufLo:  .byte <mouseSave
         .repeat OBJECTS - 1, i
@@ -445,15 +456,60 @@ DrawPointer:
         sta lines
         ldx #POINTER
         stx saveIndex
+        lda curXLo              ; x less the hot spot, for Place; put back
+        pha                     ; after it (VdcSprites compares it)
+        lda curXHi
+        pha
+        lda curXLo
+        sec
+        sbc hotX
+        sta curXLo
+        lda curXHi
+        sbc #0
+        sta curXHi
+        lda #0
+        sta skip
+        bcs @onX                ; left of the screen: whole bytes left out,
+@left:  inc skip                ; at most 2 (the hot spot is below 16)
+        dec bytes
+        lda curXLo
+        clc
+        adc #8
+        sta curXLo
+        bcc @left
+        inc curXHi              ; (0; x is 0-7 now: the byte at the edge)
+@onX:   ldy #0                  ; Y = the picture's first line shown
         lda curY
-        jsr Place
+        sec
+        sbc hotY
+        bcs @onY
+        eor #$FF                ; above the screen: lines left out
+        adc #1
+        tay
+        eor #$FF                ; (lines - Y)
+        sec
+        adc #PTR_LINES
+        sta lines
+        lda #0
+@onY:   jsr Place
+        pla
+        sta curXHi
+        pla
+        sta curXLo
         bcs @end
-        lda shift               ; its shifted picture: shift * 24
+        sty index
+        tya                     ; its shifted picture: shift * 24 + Y * 3
+        asl
+        adc index
+        sta index
+        lda shift
         asl
         adc shift
         asl
         asl
         asl
+        adc index
+        adc skip
         sta index
         Block0On
 @line:  ldy #0
@@ -740,18 +796,33 @@ VdcPosSprite:
 
 ; VdcSetMsePic: r0 = the pointer's picture in block 1, below $C000: 16 bytes
 ; mask (0: clears the pixel), 16 bytes picture (1: sets it), two bytes a
-; line; or 0: the arrow. Destroys A, X, Y, r0.
+; line; or 0: the user's pointer (GEOS 128's ARROW). GeoUltra's own: r0 = 1:
+; the picture at r1, its hot spot's x (below 16) and y (below 8) after it,
+; is the user's pointer from now on, in use at once (pointer80.s). Destroys
+; A, X, Y, r0.
 VdcSetMsePic:
         jsr VdcHideOnlyMouse
 SetPicture:
+        ldx #0                  ; (a program's picture points top left)
+        ldy #0
+        lda r0H
+        bne @hot
         lda r0L
-        ora r0H
-        bne :+
-        lda #<arrow
+        beq @own
+        ldy #DESIGN_SIZE - 1
+@new:   lda (r1),y
+        sta design,y
+        dey
+        bpl @new
+@own:   lda #<design
         sta r0L
-        lda #>arrow
+        lda #>design
         sta r0H
-:       ldy #2 * 2 * PTR_LINES - 1
+        ldx design + DESIGN_SIZE - 2
+        ldy design + DESIGN_SIZE - 1
+@hot:   stx hotX
+        sty hotY
+        ldy #2 * 2 * PTR_LINES - 1
 @copy:  lda (r0),y
         sta ptrPicture,y
         dey

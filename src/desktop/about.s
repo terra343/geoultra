@@ -5,6 +5,7 @@
         .include "geos.inc"
         .include "desktop.inc"
         .include "texts.inc"
+        .include "years.inc"
 
         .import TextR0          ; (errors.s; macro Picture)
         .import Dialog, FileEngine, Back
@@ -205,8 +206,10 @@ aboutDlg:
         .word about
         .byte DBTXTSTR, TXT_LN_X, ABOUT_Y + 2 * ABOUT_DY
         .word DevText
-        .byte DBTXTSTR, TXT_LN_X, ABOUT_Y + 4 * ABOUT_DY
+        .byte DBTXTSTR, TXT_LN_X, ABOUT_Y + 7 * ABOUT_DY / 2
         .word ByText
+        .byte DBTXTSTR, TXT_LN_X, ABOUT_Y + 9 * ABOUT_DY / 2
+        .word SiteText
         .byte OK, DBI_X_0, DBI_Y_2
 .if !COLS80
         .byte DBUSRICON, DBI_X_2, DBI_Y_2
@@ -222,7 +225,8 @@ splashRec:
 
 NameText:       .byte BOLDON, "GeoUltra", PLAINTEXT, 0
 DevText:        .byte "Beta 6", 0     ; (the release: "Beta 4", none at 1.0)
-ByText:         .byte "(C) 2026 Xander Mol, idreamtin8bits", 0
+ByText:         .byte "(C) ", YEARS, " Xander Mol", 0 ; (years.inc: Makefile)
+SiteText:       .byte "idreamtin8bits", 0
 .if !COLS80
 SplashPath:     .byte "/e/GU Splash", 0
 

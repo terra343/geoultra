@@ -19,6 +19,7 @@ subtitle: "GeoUltra für den Commodore 128 mit einem Ultimate II+. Version 0.9.5
 <ul>
 <li><a href="#40-und-80-zeichen">40 und 80 Zeichen</a></li>
 <li><a href="#der-desktop-in-80-zeichen">Der Desktop in 80 Zeichen</a></li>
+<li><a href="#der-zeiger-in-80-zeichen">Der Zeiger in 80 Zeichen</a></li>
 <li><a href="#geschwindigkeit">Geschwindigkeit</a></li>
 </ul></li>
 <li><a href="#die-tastatur">Die Tastatur</a>
@@ -216,6 +217,16 @@ REU brauchen den Platz selbst.
 
 *Die Einstellungen in 80 Zeichen, mit dem Feld, das sie erklärt.*
 
+## Der Zeiger in 80 Zeichen
+
+Der Zeiger von GEOS 128 hat in 80 Zeichen 16 x 8 Punkte, jeder halb so breit
+wie in 40 Zeichen. Die vier Zeiger aus Einstellungen > Aussehen > Zeiger haben
+deshalb eine eigene Fassung dafür, schwarz mit weißem Rand; die gewählte Farbe
+gilt für 40 Zeichen. Ein eigener Zeiger erscheint in 80 Zeichen, wenn seine
+Datei einen Teil `[pointer80]` hat; ohne ihn sehen Sie dort den klassischen
+Pfeil. mkpointer (Handbuch der Werkzeuge) macht diesen Teil aus einem zweiten
+Bild. Programme wie geoPaint können weiterhin einen eigenen Zeiger setzen.
+
 ## Geschwindigkeit
 
 In 80 Zeichen läuft der C128 mit 2 MHz, wie unter GEOS 128, in 40 Zeichen
@@ -318,9 +329,6 @@ einstellen.
   Disk-Images werden zurückgeschrieben, bevor die Sitzung gespeichert wird.
   Dokumente trotzdem vorher speichern.
 - **Ein Startbild**, wie auf dem C64.
-- **Die Zeiger aus Einstellungen > Aussehen > Zeiger in 80 Zeichen**: großer
-  Pfeil, Hand, Fadenkreuz und eigene Zeiger erscheinen nur in 40 Zeichen; in
-  80 Zeichen ist es immer der klassische Pfeil.
 - **Echte Diskettenlaufwerke** am seriellen Bus, wie auf dem C64.
 - **CP/M und der C64-Modus** gehören nicht zu GeoUltra128.
 

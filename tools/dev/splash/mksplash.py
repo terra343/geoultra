@@ -358,7 +358,7 @@ def version():
     return os.environ.get("GU_VERSION", "v0.9")
 
 
-VERSION = version() + "   (C) 2026 Xander Mol"
+VERSION = version() + "   (C) %s Xander Mol" % os.environ.get("YEARS", "2026")
 # Boot status messages: (symbol, text), strip number = index; the boot
 # ROM colours error messages light red.
 MESSAGES = [

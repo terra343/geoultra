@@ -624,6 +624,7 @@ sie beim nächsten Start als Systemzeichensatz; oder sie mit
 # mkpointer: ein eigener Mauszeiger
 
     python3 tools/mkpointer.py BILD.png [DATEI.ini] [--hotspot X,Y] [--colour N]
+            [--picture80 BILD80.png] [--hotspot80 X,Y]
     python3 tools/mkpointer.py --show DATEI.ini
 
 Macht aus einem Bild von höchstens 24 x 21 Pixeln eine Zeigerdatei für
@@ -635,6 +636,13 @@ Farbe.
   die Angabe 0,0).
 - `--colour N`: 0-15, die Farben des C64; die Einstellungen übernehmen sie,
   wenn Sie den Zeiger wählen.
+- `--picture80 BILD80.png`: der Zeiger für die 80 Zeichen von GeoUltra128,
+  höchstens 16 x 8 Pixel, jedes halb so breit wie hoch dargestellt. Dunkle
+  Pixel werden schwarz, helle weiß, durchsichtige lassen den Hintergrund
+  durch; mit einem weißen Rand bleibt der Zeiger auf Schwarz sichtbar. Ohne
+  dieses Bild erscheint in 80 Zeichen der klassische Pfeil.
+- `--hotspot80 X,Y`: das Pixel dieses Bildes, das zeigt (ohne die Angabe
+  0,0).
 - `--show`: zeigt den Zeiger, wie GeoUltra ihn liest, auch aus einer selbst
   geschriebenen Datei, oder sagt, was daran nicht stimmt.
 
@@ -662,3 +670,16 @@ Eine Zeigerdatei ist Text, Sie können sie also auch selbst schreiben:
 `#` ist ein Pixel, `.` keines; bis zu 21 Zeilen mit bis zu 24 Zeichen, was
 fehlt, ist leer. Zeilen, die mit `;` beginnen, sind Kommentare. Die Datei muss
 kürzer als 1024 Bytes sein.
+
+Für die 80 Zeichen von GeoUltra128 kommt ein Teil mit bis zu 8 Zeilen zu 16
+Zeichen dazu: `#` schwarz, `o` weiß, `.` der Hintergrund.
+
+    [pointer80]
+    hotspot=6,3
+    ....oo##oo......
+    ....oo##oo......
+    oooooo##oooooo..
+    ##############..
+    oooooo##oooooo..
+    ....oo##oo......
+    ....oo##oo......

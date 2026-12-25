@@ -307,6 +307,51 @@ class Stick:
             self.ftp.cwd(folder)
             self.ftp.delete(name)
 
+    # writing: the user's pointers (pointers.py), only in GeoUltra's POINTERS
+
+    @staticmethod
+    def _pointer(folder, *names):
+        if not (re.fullmatch(r"(/[^/]+)*/GEOULTRA(128)?/POINTERS", folder, re.IGNORECASE)
+                and all(re.fullmatch(r"[A-Za-z][A-Za-z0-9 _-]{0,14}\.ini(\.part)?", n, re.IGNORECASE)
+                        for n in names)):
+            raise AssertionError("not a pointer: %r %r" % (folder, names))
+
+    def make_pointer_folder(self, folder):
+        self._pointer(folder)
+        if not self.is_folder(folder):
+            head, _sep, name = folder.rpartition("/")
+            with self._errors(folder):
+                self.ftp.cwd(head)
+                self.ftp.mkd(name)
+
+    def write_pointer(self, folder, name, data, old=None):
+        """DATA beside the file first, read back and compared; then in the
+        place of OLD, the name the same pointer has now."""
+        part = name + PART
+        self._pointer(folder, name, part, *([old] if old else []))
+        with self._errors(name):
+            self.ftp.cwd(folder)
+            self.ftp.storbinary("STOR " + part, io.BytesIO(data), BLOCK)
+        if self.read(folder, part, len(data) + BLOCK) != data:
+            raise Refused(_("{name} did not arrive whole on the stick. Is there enough room on it?")
+                          .format(name=name))
+        with self._errors(name):
+            if old:
+                self.ftp.delete(old)
+            self.ftp.rename(part, name)
+
+    def rename_pointer(self, folder, old, new):
+        self._pointer(folder, old, new)
+        with self._errors(old):
+            self.ftp.cwd(folder)
+            self.ftp.rename(old, new)
+
+    def delete_pointer(self, folder, name):
+        self._pointer(folder, name)
+        with self._errors(name):
+            self.ftp.cwd(folder)
+            self.ftp.delete(name)
+
     def make_folder(self, path):
         """samples or samples/de below the start folder, when missing."""
         assert path in ("samples", "samples/de")
@@ -344,15 +389,15 @@ def _named_root(value):
     return "/USB" + value[3] if value[3:4] in ("0", "1", "2") else None
 
 
-def home_and_version(stick):
-    """(GEOULTRA's path, the version GeoUltra last started with), "" for
-    what is not there. As GeoUltra chooses (src/kernal/mount.s, FindHome
+def home_and_version(stick, name="GEOULTRA"):
+    """(the path of the folder NAME, GEOULTRA or GeoUltra128's GEOULTRA128,
+    the version GeoUltra last started with), "" for what is not there. As GeoUltra chooses (src/kernal/mount.s, FindHome
     and module 166, HomeSwitch): the first device with the folder, unless
     its SETTINGS.INI names another one with home=, and that one has the
     folder. Then the other's SETTINGS.INI decides too: "first" or the first
     device's name there goes back. One step each way, no further."""
     def settings(root):
-        folder = root + "/GEOULTRA"
+        folder = root + "/" + name
         entry = stick.listing(folder).get("settings.ini")
         if entry is None or entry.is_folder or entry.size > 65536:
             return ""                   # (none yet, or not GeoUltra's)
@@ -360,17 +405,17 @@ def home_and_version(stick):
 
     def named(text):
         return _named_root(ini_value(text, "system", "home"))
-    root = first = next((r for r in ROOTS if stick.is_folder(r + "/GEOULTRA")), "")
+    root = first = next((r for r in ROOTS if stick.is_folder(r + "/" + name)), "")
     if not first:
         return "", ""
     text = settings(first)
     wanted = named(text)
-    if wanted not in (None, "first", first) and stick.is_folder(wanted + "/GEOULTRA"):
+    if wanted not in (None, "first", first) and stick.is_folder(wanted + "/" + name):
         other = settings(wanted)
         if named(other) not in ("first", first):
             root, text = wanted, other
     version = ini_value(text, "system", "version")
-    return (root + "/GEOULTRA",
+    return (root + "/" + name,
             version if re.fullmatch(r"[0-9A-Za-z.-]{1,20}", version) else "")
 
 

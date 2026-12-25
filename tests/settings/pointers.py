@@ -39,8 +39,14 @@ def files():
             im.putpixel((23, i), (0, 0, 80))
         im.save(os.path.join(t, "a.png"))
         png, ini = os.path.join(t, "a.png"), os.path.join(t, "Diagonal.ini")
+        im = Image.new("RGBA", (16, 8), (0, 0, 0, 0))   # and its own for 80 columns
+        for i in range(8):
+            im.putpixel((2 * i, i), (0, 0, 0, 255))
+            im.putpixel((2 * i + 1, i), (255, 255, 255, 255))
+        im.save(os.path.join(t, "b.png"))
         subprocess.run([sys.executable, os.path.join(ROOT, "tools", "mkpointer.py"), png, ini,
-                        "--hotspot", "23,20", "--colour", "12"], check=True, stdout=subprocess.DEVNULL)
+                        "--hotspot", "23,20", "--colour", "12",
+                        "--picture80", os.path.join(t, "b.png"), "--hotspot80", "15,7"], check=True, stdout=subprocess.DEVNULL)
         out["Diagonal.ini"] = open(ini, newline="").read()
     big = "[pointer]\r\nformat=1\r\n"
     out["readme.txt"] = "not a pointer"
@@ -50,7 +56,9 @@ def files():
     out["1st.ini"] = big + "###\r\n"                    # (a number first: a design's)
     out["A name that is too long.ini"] = big + "###\r\n"
     out["WWWWWWWWWWWWWWW.INI"] = ("; by hand\n[other]\n######\n[Pointer]\nFormat=1\nname=x\n"
-                                  "HotSpot=3,1\n##\n.#.#\n" + "#" * 30 + "\n.\n" + "\n; end\n#")
+                                  "HotSpot=3,1\n##\n.#.#\n" + "#" * 30 + "\n.\n" + "\n; end\n#"
+                                  "\n[Pointer80]\nname=y\nHotSpot=9,2\n#oO.#\n" + "o#" * 12 + "\n\n.#\n[other]\n####")
+    out["Arrow in 80.ini"] = big + "###\r\n[pointer80]\r\nhotspot=16,0\r\n####\r\n"
     return out
 
 
@@ -190,9 +198,12 @@ def main():
               ["Format 2.ini", "Outside.ini", "Empty.ini", "WWWWWWWWWWWWWWW.ini"])
         check("the key; the colour as it was", ini(), b"[system]\r\npointer=WWWWWWWWWWWWWWW\r\npointercolour=12\r\n")
         press(*PLUS)
+        check("+: the last; its part for 80 columns, which is wrong, does not matter here", pointer(),
+              wanted("Arrow in 80.ini", 12))
+        press(*PLUS)
         check("+ after the last: the first", pointer(), wanted("Diagonal.ini"))
         press(*MINUS)
-        check("- before the first: the last", pointer(), wanted("WWWWWWWWWWWWWWW.INI", 12))
+        check("- before the first: the last", pointer(), wanted("Arrow in 80.ini", 12))
         press(X0 + 3, Y0 - 3)
         g.png("settings-pointer4")
         check("classic: the design again, no own one", (pointer()[:2], byte(s["sel"]), ini()),

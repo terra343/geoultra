@@ -496,9 +496,15 @@ class Desk:
         self.m.put("back", MOUSE, [x & 0xFF, x >> 8, y])
 
     def picture(self, data):
-        self.shape = data
+        self.shape, self.hot = data, (0, 0)
         self.m.put("front", 0x4000, data)
         self.m.call("VdcSetMsePic", r={"r0": 0x4000})
+
+    def design(self, data, hot):
+        """The user's pointer (r0 = 1), with a hot spot."""
+        self.shape, self.hot = data, hot
+        self.m.put("front", 0x4000, bytes(data) + bytes(hot))
+        self.m.call("VdcSetMsePic", r={"r0": 1, "r1": 0x4000})
 
     def sprite(self, n, x, y, data, wide=False, tall=False):
         self.sprites[n] = (x, y, data, wide, tall)
@@ -514,7 +520,7 @@ class Desk:
             for n in sorted(self.sprites):
                 model.soft_sprite(*self.sprites[n]).draw(fore)
         if pointer_on and self.at:
-            pointer(*self.at, self.shape).draw(fore)
+            pointer(self.at[0] - self.hot[0], self.at[1] - self.hot[1], self.shape).draw(fore)
         return bytes(fore)
 
     def enable(self):
@@ -557,6 +563,22 @@ def part_sprites(port, name, only):
         d.pointer(200, 50)
         d.picture(BLOCK)
         d.update("pointer with another picture")
+        for hot in ((7, 3), (15, 7), (8, 0), (0, 0)):
+            d.design(SHAPE, hot)
+            for x, y in ((0, 0), (1, 1), (6, 2), (7, 3), (8, 4), (15, 7), (14, 100), (300, 6), (639, 199), (640 - 9, 0)):
+                d.pointer(x, y)
+                d.update("the user's pointer, hot spot %d,%d, at %d,%d" % (*hot, x, y))
+            d.hidden("the user's pointer")
+        d.picture(BLOCK)
+        d.pointer(3, 3)
+        d.update("a program's picture after it: hot spot 0,0")
+        d.shape = SHAPE
+        m.call("VdcSetMsePic", r={"r0": 0})
+        d.update("ARROW: the user's pointer again")
+        d.picture(SHAPE)
+        d.pointer(200, 50)
+        d.picture(BLOCK)
+        d.update("pointer with another picture, once more")
         # sprites
         for i, (x, y, wide, tall) in enumerate((
                 (100, 60, False, False), (103, 60, True, True), (400, 90, False, True),

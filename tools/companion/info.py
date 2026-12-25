@@ -15,7 +15,7 @@ from . import VERSION
 from .i18n import _, root
 
 BUILD_FILE = "buildinfo.json"           # beside this file, by tools/dev/companionbuild.py
-COPYRIGHT = "2026 Xander Mol"
+FIRST_YEAR = "2026"
 PROJECT = "https://github.com/xahmol/geoultra"
 
 
@@ -75,6 +75,13 @@ def build():
     return text.format(date=found[0], commit=found[1]) if found else text
 
 
+def rights():
+    """Whose it is, with the years up to the build's: 2026, 2026-2027 ..."""
+    _kind, found = _build()
+    year = found[0][:4] if found else FIRST_YEAR
+    return "%s Xander Mol" % (FIRST_YEAR if year <= FIRST_YEAR else FIRST_YEAR + "-" + year)
+
+
 def system():
     """The operating system; not platform.platform() and the like, which
     can carry names given by the user."""
@@ -96,7 +103,7 @@ def lines(tk_version):
     return [(_("Version"), VERSION), (_("Build"), build()),
             ("Python", platform.python_version()), ("Tk", str(tk_version)),
             (_("Operating system"), system()),
-            (_("Copyright"), COPYRIGHT),
+            (_("Copyright"), rights()),
             (_("Licence"), _("GNU General Public License, version 3")),
             (_("Written with"), _("AI (Claude by Anthropic)")),
             (_("Project"), PROJECT)]

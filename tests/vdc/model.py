@@ -232,7 +232,7 @@ class Object:
         for dy, bits in enumerate(self.picture):
             for dx, bit in enumerate(bits):
                 x, y = self.x + dx, self.y + dy
-                if x >= WIDTH or y >= HEIGHT:
+                if not (0 <= x < WIDTH and 0 <= y < HEIGHT):
                     continue
                 at, one = y * LINE + (x >> 3), 0x80 >> (x & 7)
                 if self.mask and not self.mask[dy][dx]:

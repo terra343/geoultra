@@ -944,3 +944,351 @@ msgid "{n} file deleted from the Ultimate."
 msgid_plural "{n} files deleted from the Ultimate."
 msgstr[0] "{n} Datei auf dem Ultimate gelöscht."
 msgstr[1] "{n} Dateien auf dem Ultimate gelöscht."
+
+#: tools/companion/window.py
+msgid "Pointers"
+msgstr "Zeiger"
+
+#: tools/companion/pointertab.py
+msgid "There is no sprite in this file: its length does not fit sprites of 63 or 64 bytes."
+msgstr "In dieser Datei ist kein Sprite: Die Länge passt nicht zu Sprites von 63 oder 64 Bytes."
+
+#: tools/companion/pointers.py
+msgid "The pointer has no picture for 40 columns yet."
+msgstr "Der Zeiger hat noch kein Bild für 40 Zeichen."
+
+#: tools/companion/pointers.py
+msgid "This is not a pointer file GeoUltra can use."
+msgstr "Das ist keine Zeigerdatei, die GeoUltra verwenden kann."
+
+#: tools/companion/pointertab.py
+msgid "There is no sprite in this file."
+msgstr "In dieser Datei ist kein Sprite."
+
+#: tools/companion/pointers.py
+msgid "This SpritePad file has a format the Companion does not know."
+msgstr "Diese SpritePad-Datei hat ein Format, das der Companion nicht kennt."
+
+#: tools/companion/pointers.py
+msgid "The pointer {name} is no longer on the Ultimate."
+msgstr "Der Zeiger {name} ist nicht mehr auf dem Ultimate."
+
+#: tools/companion/pointertab.py
+msgid "There is a pointer {name} already."
+msgstr "Einen Zeiger {name} gibt es schon."
+
+#: tools/companion/pointertab.py
+msgid "black"
+msgstr "schwarz"
+
+#: tools/companion/pointertab.py
+msgid "white"
+msgstr "weiß"
+
+#: tools/companion/pointertab.py
+msgid "red"
+msgstr "rot"
+
+#: tools/companion/pointertab.py
+msgid "cyan"
+msgstr "türkis"
+
+#: tools/companion/pointertab.py
+msgid "purple"
+msgstr "violett"
+
+#: tools/companion/pointertab.py
+msgid "green"
+msgstr "grün"
+
+#: tools/companion/pointertab.py
+msgid "blue"
+msgstr "blau"
+
+#: tools/companion/pointertab.py
+msgid "yellow"
+msgstr "gelb"
+
+#: tools/companion/pointertab.py
+msgid "orange"
+msgstr "orange"
+
+#: tools/companion/pointertab.py
+msgid "brown"
+msgstr "braun"
+
+#: tools/companion/pointertab.py
+msgid "light red"
+msgstr "hellrot"
+
+#: tools/companion/pointertab.py
+msgid "dark grey"
+msgstr "dunkelgrau"
+
+#: tools/companion/pointertab.py
+msgid "grey"
+msgstr "grau"
+
+#: tools/companion/pointertab.py
+msgid "light green"
+msgstr "hellgrün"
+
+#: tools/companion/pointertab.py
+msgid "light blue"
+msgstr "hellblau"
+
+#: tools/companion/pointertab.py
+msgid "light grey"
+msgstr "hellgrau"
+
+#: tools/companion/pointertab.py
+msgid "Draw with the left mouse button, erase with the right one. The red frame is the hot spot: the dot that points."
+msgstr "Mit der linken Maustaste zeichnen, mit der rechten löschen. Der rote Rahmen ist der Zeigepunkt: der Punkt, der zeigt."
+
+#: tools/companion/pointertab.py
+msgid "Give the pointer a name first: at most 15 letters, digits, spaces, - or _, starting with a letter."
+msgstr "Dem Zeiger zuerst einen Namen geben: höchstens 15 Buchstaben, Ziffern, Leerzeichen, - oder _, mit einem Buchstaben am Anfang."
+
+#: tools/companion/pointertab.py
+msgid "Rename..."
+msgstr "Umbenennen..."
+
+#: tools/companion/pointertab.py
+msgid "Import a picture"
+msgstr "Bild importieren"
+
+#: tools/companion/pointertab.py
+msgid "This becomes the picture for 80 columns."
+msgstr "Daraus wird das Bild für 80 Zeichen."
+
+#: tools/companion/pointertab.py
+msgid "This becomes the picture for 40 columns."
+msgstr "Daraus wird das Bild für 40 Zeichen."
+
+#: tools/companion/pointertab.py
+msgid "Import a sprite"
+msgstr "Sprite importieren"
+
+#: tools/companion/pointertab.py
+msgid "This is a multicolour sprite. A pointer has one colour, so it cannot be used."
+msgstr "Das ist ein Multicolor-Sprite. Ein Zeiger hat nur eine Farbe, daher ist es nicht verwendbar."
+
+#: tools/companion/pointertab.py
+msgid "The Companion cannot read this picture."
+msgstr "Der Companion kann dieses Bild nicht lesen."
+
+#: tools/companion/pointertab.py
+msgid "Show the list"
+msgstr "Liste zeigen"
+
+#: tools/companion/pointertab.py
+msgid "Save on the Ultimate"
+msgstr "Auf dem Ultimate speichern"
+
+#: tools/companion/pointertab.py
+msgid "Open file..."
+msgstr "Datei öffnen..."
+
+#: tools/companion/pointertab.py
+msgid "Save file..."
+msgstr "Datei speichern..."
+
+#: tools/companion/pointertab.py
+msgid "Undo"
+msgstr "Rückgängig"
+
+#: tools/companion/pointertab.py
+msgid "Redo"
+msgstr "Wiederholen"
+
+#: tools/companion/pointertab.py
+msgid "Mirror"
+msgstr "Spiegeln"
+
+#: tools/companion/pointertab.py
+msgid "Turn over"
+msgstr "Kopfüber"
+
+#: tools/companion/pointertab.py
+msgid "Invert"
+msgstr "Umkehren"
+
+#: tools/companion/pointertab.py
+msgid "Clear"
+msgstr "Leeren"
+
+#: tools/companion/pointertab.py
+msgid "White edge"
+msgstr "Weißer Rand"
+
+#: tools/companion/pointertab.py
+msgid "From 40 columns"
+msgstr "Aus 40 Zeichen"
+
+#: tools/companion/pointertab.py
+msgid "Import..."
+msgstr "Importieren..."
+
+#: tools/companion/pointertab.py
+msgid "New"
+msgstr "Neu"
+
+#: tools/companion/pointertab.py
+msgid "Empty"
+msgstr "Leer"
+
+#: tools/companion/pointertab.py
+msgid "Classic arrow"
+msgstr "Klassischer Pfeil"
+
+#: tools/companion/pointertab.py
+msgid "Large arrow"
+msgstr "Großer Pfeil"
+
+#: tools/companion/pointertab.py
+msgid "Hand"
+msgstr "Hand"
+
+#: tools/companion/pointertab.py
+msgid "Crosshair"
+msgstr "Fadenkreuz"
+
+#: tools/companion/pointertab.py
+msgid "GeoUltra128's 80 columns show 16 x 8 dots, half as wide. Without a picture here they show the classic arrow."
+msgstr "GeoUltra128 zeigt in 80 Zeichen 16 x 8 Punkte, halb so breit. Ohne ein Bild hier erscheint dort der klassische Pfeil."
+
+#: tools/companion/pointertab.py
+msgid "GeoUltra128's 80 columns show 16 x 8 dots, half as wide: black, white, or what is behind. A white edge keeps the pointer visible on black."
+msgstr "GeoUltra128 zeigt in 80 Zeichen 16 x 8 Punkte, halb so breit: schwarz, weiß oder durchsichtig. Mit einem weißen Rand bleibt der Zeiger auf Schwarz sichtbar."
+
+#: tools/companion/pointertab.py
+msgid "The pointer you are drawing is not saved. Go on without it?"
+msgstr "Der gezeichnete Zeiger ist nicht gespeichert. Trotzdem fortfahren?"
+
+#: tools/companion/pointertab.py
+msgid "A pointer's name has at most 15 letters, digits, spaces, - or _, and starts with a letter."
+msgstr "Der Name eines Zeigers hat höchstens 15 Buchstaben, Ziffern, Leerzeichen, - oder _ und beginnt mit einem Buchstaben."
+
+#: tools/companion/pointertab.py
+msgid "Import"
+msgstr "Importieren"
+
+#: tools/companion/pointertab.py
+msgid "This sprite is empty."
+msgstr "Dieses Sprite ist leer."
+
+#: tools/companion/pointertab.py
+msgid "40 columns"
+msgstr "40 Zeichen"
+
+#: tools/companion/pointertab.py
+msgid "80 columns"
+msgstr "80 Zeichen"
+
+#: tools/companion/pointertab.py
+msgid "Draw"
+msgstr "Zeichnen"
+
+#: tools/companion/pointertab.py
+msgid "Erase"
+msgstr "Löschen"
+
+#: tools/companion/pointertab.py
+msgid "White"
+msgstr "Weiß"
+
+#: tools/companion/pointertab.py
+msgid "Hot spot"
+msgstr "Zeigepunkt"
+
+#: tools/companion/pointertab.py
+msgid "as in Settings"
+msgstr "wie in den Einstellungen"
+
+#: tools/companion/pointertab.py
+msgid "Pointer saved: {file}"
+msgstr "Zeiger gespeichert: {file}"
+
+#: tools/companion/pointertab.py
+msgid "There are no pointers of your own on this Ultimate yet."
+msgstr "Auf diesem Ultimate gibt es noch keine eigenen Zeiger."
+
+#: tools/companion/pointertab.py
+msgid "New name for {name}:"
+msgstr "Neuer Name für {name}:"
+
+#: tools/companion/pointertab.py
+msgid "Delete the pointer {name} from {ultimate}?"
+msgstr "Den Zeiger {name} auf {ultimate} löschen?"
+
+#: tools/companion/pointertab.py
+msgid "The whole picture, made smaller"
+msgstr "Das ganze Bild, verkleinert"
+
+#: tools/companion/pointertab.py
+msgid "A part of it, from this pixel:"
+msgstr "Einen Ausschnitt, ab diesem Pixel:"
+
+#: tools/companion/pointertab.py
+msgid "The picture is too large."
+msgstr "Das Bild ist zu groß."
+
+#: tools/companion/pointertab.py
+msgid "Without Pillow (pip install pillow) a picture can have at most {n} x {n} pixels."
+msgstr "Ohne Pillow (pip install pillow) darf ein Bild höchstens {n} x {n} Pixel haben."
+
+#: tools/companion/pointertab.py
+msgid "On the Ultimate:"
+msgstr "Auf dem Ultimate:"
+
+#: tools/companion/pointertab.py
+msgid "Name:"
+msgstr "Name:"
+
+#: tools/companion/pointertab.py
+msgid "As large as on the screen:"
+msgstr "So groß wie auf dem Bildschirm:"
+
+#: tools/companion/pointertab.py
+msgid "Move:"
+msgstr "Schieben:"
+
+#: tools/companion/pointertab.py
+msgid "Colour in 40 columns:"
+msgstr "Farbe in 40 Zeichen:"
+
+#: tools/companion/pointertab.py
+msgid "Pointer files"
+msgstr "Zeigerdateien"
+
+#: tools/companion/pointertab.py
+msgid "Pictures and sprites"
+msgstr "Bilder und Sprites"
+
+#: tools/companion/pointertab.py
+msgid "Dark from:"
+msgstr "Dunkel ab:"
+
+#: tools/companion/pointertab.py
+msgid "Sprite:"
+msgstr "Sprite:"
+
+#: tools/companion/pointertab.py
+msgid "Pointer {name} saved on {ultimate}. Choose it in GeoUltra in Settings > Look > Pointer, with - and + after \"Own\"."
+msgstr "Zeiger {name} auf {ultimate} gespeichert. In GeoUltra steht er unter Einstellungen > Aussehen > Zeiger, mit - und + hinter „Eigener“."
+
+#: tools/companion/pointertab.py
+msgid "There is a pointer {name} on the Ultimate already. Replace it?"
+msgstr "Auf dem Ultimate gibt es schon einen Zeiger {name}. Ersetzen?"
+
+#: tools/companion/pointertab.py
+msgid "{name} is now called {new}."
+msgstr "{name} heißt jetzt {new}."
+
+#: tools/companion/pointertab.py
+msgid "Pointer {name} deleted."
+msgstr "Zeiger {name} gelöscht."
+
+#: tools/companion/pointertab.py
+msgid "of {n}"
+msgstr "von {n}"

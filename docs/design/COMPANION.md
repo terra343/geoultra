@@ -123,19 +123,24 @@ their commands (TOOLS_MANUAL.md stays the reference):
 ## Pointers: an editor and importer (the user, 2026-12-25)
 
 Wanted beside GU Pointer, GeoUltra's own editor (#43). For
-Beta 6 (the user, the same day). A tab "Pointers":
+Beta 6 (the user, the same day). Built 2026-12-25 (pointers.py,
+pointertab.py; tests: test_pointers.py, test_window.py). A tab "Pointers":
 
 - **The list:** the pointer files in the folder POINTERS of the chosen
   Ultimate, over FTP as the prints are; open, save, rename, delete. The
-  folder is made when it is missing. Files on the PC open and save too.
+  folder is made when it is missing. With GEOULTRA128 on the same stick
+  every change goes to both. Files on the PC open and save too.
 - **The editor:** the 24 x 21 grid enlarged; draw and erase, the hot spot,
   the colour, clear, invert, mirror, shift, undo and redo; a preview at
   real size. GeoUltra's four designs as a start.
+- **80 columns** (the user, the same day): each pointer has a second, own
+  picture for GeoUltra128, 16 x 8 in black, white and see-through, with its
+  own hot spot; drawn beside the first one, shown with dots half as wide.
 - **Import:** a picture (PNG and what Pillow reads; larger ones scaled or a
   part chosen, with a threshold for dark and light), SpritePad files and raw
   sprites (63 or 64 bytes, or a PRG), one chosen from several. Multicolour
   sprites are refused with the reason: a pointer has one colour.
-- The file format is `tools/mkpointer.py`'s `parse` and `text_of`, used as
+- The file format is `tools/mkpointer.py`'s `parse`, `parse80` and `text_of`, used as
   they are, so that both make the same files.
 - GeoUltra reads the folder at each click on "Own", so a new pointer can be
   chosen without a fresh start.

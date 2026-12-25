@@ -25,6 +25,12 @@ lang: de
 </ul></li>
 <li><a href="#ausdrucke">Ausdrucke</a>
 </li>
+<li><a href="#zeiger">Zeiger</a>
+<ul>
+<li><a href="#zeichnen">Zeichnen</a></li>
+<li><a href="#bilder-und-sprites">Bilder und Sprites</a></li>
+<li><a href="#speichern-und-wählen">Speichern und wählen</a></li>
+</ul></li>
 <li><a href="#wenn-etwas-nicht-klappt">Wenn etwas nicht klappt</a>
 </li>
 <li><a href="#was-der-companion-aufbewahrt-und-sendet">Was der Companion aufbewahrt und sendet</a>
@@ -86,12 +92,13 @@ willkommen.
 
 Oben steht in einer Zeile der gewählte Ultimate, seine Adresse und die
 Version von GeoUltra darauf; ein Klick darauf führt zur Liste der Ultimates.
-Darunter sind drei Reiter:
+Darunter sind vier Reiter:
 
 - **Ultimates**: sie suchen, hinzufügen, bearbeiten, prüfen und entfernen;
-  mit dem dort gewählten arbeiten **Aktualisieren** und **Ausdrucke**;
+  mit dem dort gewählten arbeiten die anderen Reiter;
 - **Aktualisieren**: bringt eine neue Version von GeoUltra darauf;
-- **Ausdrucke**: holt seine Ausdrucke.
+- **Ausdrucke**: holt seine Ausdrucke;
+- **Zeiger**: zeichnet eigene Mauszeiger und legt sie darauf ab.
 
 Der Companion öffnet mit dem zuletzt benutzten Reiter und dem zuletzt
 gewählten Ultimate; steht keiner in der Liste, mit **Ultimates**. Mit der
@@ -237,6 +244,68 @@ Companion vom gewählten Ultimate geholt hat.
 
 Eine Datei auf dem PC wird nie von einer anderen überschrieben: die neue
 bekommt eine Nummer hinter dem Namen.
+
+# Zeiger
+
+GeoUltra kann einen eigenen Mauszeiger zeigen (Einstellungen > Aussehen >
+Zeiger, "Eigener"). Der Reiter **Zeiger** zeichnet einen und verwaltet die
+Zeiger auf dem gewählten Ultimate, im Ordner `POINTERS` in GeoUltras Ordner.
+Fehlt der Ordner, wird er angelegt. Hat der Stick den Ordner von GeoUltra und
+den von GeoUltra128 (`GEOULTRA128`), gilt jede Änderung für beide.
+
+## Zeichnen
+
+- **40 Zeichen** (der C64 und die 40 Zeichen des C128: 24 x 21 Punkte, eine
+  Farbe) oder **80 Zeichen** wählen (nur GeoUltra128: 16 x 8 Punkte, halb so
+  breit, schwarz, weiß oder durchsichtig). Es sind zwei Bilder desselben
+  Zeigers. Ohne eines für 80 Zeichen zeigt GeoUltra128 dort den klassischen
+  Pfeil.
+- Die linke Maustaste tut, was neben der Zeichnung gewählt ist: **Zeichnen**,
+  **Löschen**, **Weiß** (80 Zeichen) oder **Zeigepunkt**: der Punkt, der zeigt,
+  mit rotem Rahmen. Die rechte Taste löscht immer.
+- **Spiegeln**, **Kopfüber**, **Umkehren**, **Leeren** und die Pfeile unter
+  **Schieben** ändern das ganze Bild. **Rückgängig** und **Wiederholen** (Strg+Z
+  und Strg+Y nach einem Klick auf die Zeichnung) gehen zurück und vor.
+- **Aus 40 Zeichen** macht aus dem anderen Bild ein erstes für 80 Zeichen, zum
+  Nacharbeiten von Hand; **Weißer Rand** legt Weiß um die schwarzen Punkte,
+  damit der Zeiger auf Schwarz sichtbar bleibt.
+- **Farbe in 40 Zeichen**: Die Einstellungen übernehmen sie, wenn der Zeiger
+  gewählt wird. "wie in den Einstellungen" lässt die Farbe, die dort steht;
+  die Zeichnung zeigt dann Blau, GeoUltras eigene Farbe.
+- **Neu** beginnt mit einer leeren Zeichnung oder einem der vier Zeiger von
+  GeoUltra.
+
+## Bilder und Sprites
+
+**Importieren...** holt ein Bild oder ein Sprite in die Zeichnung:
+
+- Bilder: PNG und GIF, mit Pillow (`pip install pillow`) auch JPG, BMP und
+  andere. Ein größeres wird verkleinert, oder es wird ein Ausschnitt genommen.
+  **Dunkel ab** bestimmt, welche Pixel als dunkel zählen. In einem Bild mit
+  Transparenz zählen die Pixel, die nicht durchsichtig sind.
+- Sprites: Dateien von SpritePad (`.spd`) und rohe Sprites von 63 oder 64
+  Bytes (`.prg`, `.bin`, `.spr`, `.raw`). Sind mehrere in der Datei, wird eines
+  gewählt. Multicolor-Sprites sind nicht verwendbar, da ein Zeiger eine Farbe
+  hat. Rohe Dateien verraten nicht, ob sie Multicolor sind: Ein solches Sprite
+  sieht in der Vorschau falsch aus.
+
+## Speichern und wählen
+
+- Dem Zeiger einen **Namen** geben (höchstens 15 Buchstaben, Ziffern,
+  Leerzeichen, - oder _, mit einem Buchstaben am Anfang) und auf **Auf dem
+  Ultimate speichern** klicken. Bevor einer mit diesem Namen ersetzt wird,
+  kommt eine Frage.
+- In GeoUltra steht er unter Einstellungen > Aussehen > Zeiger, mit - und +
+  hinter "Eigener". GeoUltra darf beim Speichern laufen: Es liest den Ordner
+  bei jedem Klick dort.
+- **Liste zeigen** liest die Namen vom Ultimate; **Öffnen** (oder ein
+  Doppelklick), **Umbenennen...** und **Löschen...** gelten für den gewählten.
+  Wird der Zeiger umbenannt oder gelöscht, den GeoUltra benutzt, dort in den
+  Einstellungen einen anderen wählen.
+- **Datei öffnen...** und **Datei speichern...** tun dasselbe auf dem PC. Die
+  Dateien sind Text, wie die von `mkpointer` (Handbuch der Werkzeuge).
+  Kommentare in einer selbst geschriebenen Datei gehen verloren, wenn der
+  Companion sie speichert.
 
 # Wenn etwas nicht klappt
 

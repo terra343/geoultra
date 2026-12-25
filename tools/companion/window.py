@@ -4,7 +4,7 @@ is used in the main thread alone. Everything the actions do is in the
 other modules.
 
 Layout (docs/design/COMPANION.md, "The window"): one line with the chosen
-Ultimate, large tabs under it (Ultimates, Upgrade, Prints), then progress and
+Ultimate, large tabs under it (Ultimates, Upgrade, Prints, Pointers: pointertab.py), then progress and
 messages, which take little or no room while nothing happens.
 
 Grid with weights, labels that wrap at the width they have, and
@@ -23,7 +23,8 @@ import tkinter.font
 import webbrowser
 from tkinter import filedialog, messagebox, simpledialog, ttk
 
-from . import VERSION, archive, github, i18n, info, prints, psread, settings, ultimate, upgrade
+from . import (VERSION, archive, github, i18n, info, pointers, prints, psread, settings, ultimate,
+               upgrade)
 from .errors import Cancelled, CompanionError, NeedPassword
 from .i18n import _, ngettext
 
@@ -32,7 +33,7 @@ ISSUES = "https://github.com/xahmol/geoultra/issues"
 PAPER, INK, BAND = "#b2b2b2", "#4a4a4a", "#000000"      # as GeoUltra's start screen
 SPLASH_MS = 1500                        # the splash screen's shortest time
 WATCH_MS = 5000                         # between two looks for new prints
-TABS = settings.TABS                    # ("ultimates", "upgrade", "prints")
+TABS = settings.TABS                    # ("ultimates", "upgrade", ...)
 SHOWN_NAMES = 10                        # of the files a question names
 # the tabs: the chosen one dark blue, the others grey, in every system's theme
 LAST_LINE = 150                         # characters of the last message shown
@@ -138,7 +139,7 @@ class Splash(tk.Toplevel):
         band.pack(fill="x")
         picture_label(band, picture(band, "idi8b", 2), "idi8b").pack(side="left", padx=(0, 20))
         for text in (_("Version {version}").format(version=VERSION), info.build(),
-                     "(C) " + info.COPYRIGHT):
+                     "(C) " + info.rights()):
             tk.Label(band, text=text, background=BAND, foreground=PAPER, borderwidth=0,
                      pady=0).pack(anchor="w")
         self.update_idletasks()
@@ -183,6 +184,11 @@ class App(tk.Tk):
         self.watch_start = {}           # address: what was there when watching began
         self.watch_said = ""
         self.waiting = {}               # address: {name: why not fetched yet}
+        # the pointer being drawn stays when the window is built again (language)
+        self.pointer_editor, self.pointer_names = pointers.Editor(), []
+        self.pointer_name = tk.StringVar(self, "")
+        self.pointer_wide = tk.BooleanVar(self, False)
+        self.pointer_tool = tk.StringVar(self, pointers.INK)
         # the tab to start on: the last one, the Ultimates when there is none
         self.tab = self.settings.tab if self.settings.ultimates else "ultimates"
         self.show_log = False
@@ -242,6 +248,7 @@ class App(tk.Tk):
         for child in self.winfo_children():
             if child is not self.splash:
                 child.destroy()
+        gc.collect()                    # (what is left of them, here: Box.destroy says why)
         self.title("GeoUltra Companion")
         self.build_menu()
         self.tab_style()
@@ -257,9 +264,11 @@ class App(tk.Tk):
         self.chosen_line.grid(row=0, sticky="ew", pady=(0, PAD))
         self.tabs = ttk.Notebook(top, style="Big.TNotebook")
         self.tabs.grid(row=1, sticky="nsew")
-        self.tab_titles = (_("Ultimates"), _("Upgrade"), _("Prints"))
-        for page, title in zip((self.build_list(self.tabs), self.build_upgrade(self.tabs),
-                                self.build_prints(self.tabs)), self.tab_titles):
+        self.tab_titles = (_("Ultimates"), _("Upgrade"), _("Prints"), _("Pointers"))
+        from .pointertab import PointerTab      # (it uses this module)
+        pages = [self.build_list(self.tabs), self.build_upgrade(self.tabs), self.build_prints(self.tabs)]
+        self.pointer_tab = PointerTab(self.tabs, self)      # (last: it asks for the chosen Ultimate)
+        for page, title in zip([*pages, self.pointer_tab], self.tab_titles, strict=True):
             self.tabs.add(page, text=title)
         self.tabs.select(TABS.index(self.tab))
         self.tabs.enable_traversal()    # (Ctrl+Tab; the arrows work on a tab)
@@ -638,6 +647,7 @@ class App(tk.Tk):
         enable(self.print_buttons["all"], listed)
         enable(self.print_buttons["delete"], any(not r["gone"] for r in records))
         enable(self.print_buttons["delete_all"], any(not r["gone"] for r in listed))
+        self.pointer_tab.refresh()
         self.watch_box.state(["!disabled" if u or self.watch.get() else "disabled"])
         self.folder_button.state(["!disabled" if not busy else "disabled"])
         self.print_info["text"] = (
@@ -1090,6 +1100,8 @@ class App(tk.Tk):
         if self.job:
             self.show_info(_("The Companion is still working. Use Stop first; the last step of an "
                              "upgrade is always finished."))
+            return
+        if not self.pointer_tab.may_leave():
             return
         self.save()
         self.watch.set(False)
@@ -1619,6 +1631,8 @@ def self_test():
             sys.exit("the build information is missing")
         if app.print_buttons["fetch"]["text"] == "Fetch":
             sys.exit("the German texts of the prints are missing")
+        if app.pointer_tab.buttons["save"]["text"] == "Save on the Ultimate":
+            sys.exit("the German texts of the pointers are missing")
         app.destroy()
     if psread.convert(psread.sample()).pages != 1:
         sys.exit("the PostScript converter does not work")

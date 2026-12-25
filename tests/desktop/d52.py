@@ -249,6 +249,7 @@ def main():
         call(k["About"], s=5)
         check("GeoUltra info: the version line", text("about").startswith("v0."), True)
         check("its overlay: 3", byte("curOvl"), 3)
+        g.png("desktop-d52-about")
         ok()
     finally:
         g.stop()

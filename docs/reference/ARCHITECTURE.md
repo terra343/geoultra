@@ -969,6 +969,7 @@ the stack resident, before the overlay call) and `CRC`.
 | 176 | a pointer file's text read (`FE_POINTER` with $FE, from module 86; #43) | ptrfile.s |
 | 177, 178 | C128: a task's or a hibernated session's 80-column picture; its memory | task128.s |
 | 179 | C128: BASIC 7.0 started | tobasic128.s |
+| 180 | C128: the pointer for 80 columns, a design or a file's `[pointer80]` (from module 86) | pointer80.s |
 
 The scratch `$9F70-$9FFF` after the slot is shared by write-back and
 hibernation (from MainLoop) and the file engine (its work area during a

@@ -28,13 +28,6 @@ OWN             = $FE           ; FE_POINTER's r2L: a pointer file's text
         jmp OvBoot              ; entry 0: A = the design, X = the colour
         jmp OvFePointer         ; entry 3: FE_POINTER
 
-; OvBoot (mount.s PointerInit): design A and colour X ($FF: as it is).
-OvBoot: pha
-        txa
-        jsr Colour
-        pla
-        jmp OvApply
-
 ; OvFePointer (FE_POINTER): r2L = the design (0-3), r2H = the colour
 ; (0-15); $FF: as it is. r2L = $FE: a pointer file's text at r0, in a
 ; buffer of 1024 + 66 bytes (ptrfile.s: what is found is left behind the
@@ -52,8 +45,7 @@ OvFePointer:
         beq :+
         cmp #16
         bcs @end
-:       lda argR2 + 1
-        jsr Colour
+:       jsr Colour
         lda argR2
         cmp #OWN
         beq @own
@@ -79,11 +71,21 @@ OvFePointer:
         dey
         lda (r0),y
         jsr Use
+.if ::MACHINE = 128
+        jsr File80
+.endif
         ldx #0
         rts
 
 Parse:  jsr OvlCall             ; (module 176: ptrfile.s)
         .byte 176, 0
+.if ::MACHINE = 128
+File80: jsr OvlCall             ; (module 180: pointer80.s)
+        .byte 180, 3
+Design80:
+        jsr OvlCall
+        .byte 180, 0
+.endif
 
 ; Colour: A ($FF: nothing) the pointer's colour, at once (sprite 0) and
 ; at every program's start (info.s's ptrColour, which load.s's module 0
@@ -106,16 +108,27 @@ Colour: cmp #16
         plp
 @end:   rts
 
+; OvBoot (mount.s PointerInit): design A and colour X ($FF: as it is).
+OvBoot: pha
+        txa
+        jsr Colour
+        pla                     ; (on into OvApply)
+
 ; OvApply: design A (0-3; others: nothing) into pointerPic and sprite
-; 0's picture, its hot spot into PosPointer's offsets. Destroys A, X, Y.
-        PORT128 "pointer designs: SetMsePic in 80 columns"
+; 0's picture, its hot spot into PosPointer's offsets; on the C128 also
+; the 80 columns' (pointer80.s). Destroys A, X, Y.
 OvApply:
         cmp #POINTERS_N
         bcc :+
         rts
 :
-        tax
         pha
+.if ::MACHINE = 128
+        jsr Design80
+        pla
+        pha
+.endif
+        tax
         lda #<Pointers          ; its picture: Pointers + X * 63
         sta r0L                 ; (r0: the caller's are kept by the file
         lda #>Pointers          ; engine's dispatcher; at boot free)

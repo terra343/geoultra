@@ -588,6 +588,7 @@ as a system font at its next start; or put it on an image with
 # mkpointer: a mouse pointer of your own
 
     python3 tools/mkpointer.py PICTURE.png [OUT.ini] [--hotspot X,Y] [--colour N]
+            [--picture80 PICTURE80.png] [--hotspot80 X,Y]
     python3 tools/mkpointer.py --show FILE.ini
 
 Makes a pointer file for GeoUltra from a picture of at most 24 x 21
@@ -598,6 +599,12 @@ with transparency, when it is not transparent. A pointer has one colour.
   (0,0 without it).
 - `--colour N`: 0-15, the C64's colours; Settings takes it over when you
   choose the pointer.
+- `--picture80 PICTURE80.png`: the pointer for GeoUltra128's 80 columns, at
+  most 16 x 8 pixels, each shown half as wide as high. Dark pixels become
+  black, light ones white, transparent ones let through what is behind
+  them; a white edge keeps the pointer visible on black. Without this
+  picture 80 columns show the classic arrow.
+- `--hotspot80 X,Y`: the pixel of that picture that points (0,0 without it).
 - `--show`: prints the pointer as GeoUltra reads it, also from a file you
   wrote yourself, or says what is wrong with it.
 
@@ -625,3 +632,16 @@ A pointer file is text, so you can also write one:
 `#` is a pixel, `.` none; up to 21 rows of up to 24, what is missing is
 empty. Lines that start with `;` are comments. The file must be shorter
 than 1024 bytes.
+
+For GeoUltra128's 80 columns, add a part of up to 8 rows of 16: `#` black,
+`o` white, `.` what is behind it.
+
+    [pointer80]
+    hotspot=6,3
+    ....oo##oo......
+    ....oo##oo......
+    oooooo##oooooo..
+    ##############..
+    oooooo##oooooo..
+    ....oo##oo......
+    ....oo##oo......

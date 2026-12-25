@@ -22,6 +22,12 @@ subtitle: "The PC program for GeoUltra: upgrading and prints. Version 0.1"
 </ul></li>
 <li><a href="#prints">Prints</a>
 </li>
+<li><a href="#pointers">Pointers</a>
+<ul>
+<li><a href="#drawing">Drawing</a></li>
+<li><a href="#pictures-and-sprites">Pictures and sprites</a></li>
+<li><a href="#saving-and-choosing">Saving and choosing</a></li>
+</ul></li>
 <li><a href="#when-something-goes-wrong">When something goes wrong</a>
 </li>
 <li><a href="#what-the-companion-keeps-and-sends">What the Companion keeps and sends</a>
@@ -81,12 +87,13 @@ on GitHub.
 
 At the top, one line names the chosen Ultimate, its address and the version
 of GeoUltra on it; a click on it goes to the list of Ultimates. Under it are
-three tabs:
+four tabs:
 
 - **Ultimates**: find, add, edit, check and remove them; the one chosen
-  there is the one **Upgrade** and **Prints** work with;
+  there is the one the other tabs work with;
 - **Upgrade**: puts a new version of GeoUltra on it;
-- **Prints**: fetches its prints.
+- **Prints**: fetches its prints;
+- **Pointers**: draws mouse pointers of your own and puts them on it.
 
 The Companion opens on the tab you used last, with the Ultimate you chose
 last; with no Ultimate in the list, on **Ultimates**. With the keyboard,
@@ -226,6 +233,65 @@ fetched from the chosen Ultimate.
 
 A file on the PC is never written over by another one: the new one gets a
 number behind its name.
+
+# Pointers
+
+GeoUltra can show a mouse pointer of your own (Settings > Look > Pointer,
+"Own"). The tab **Pointers** draws one, and keeps the pointers on the chosen
+Ultimate, in the folder `POINTERS` of GeoUltra's folder, in order. The
+folder is made when it is missing. When the stick has both GeoUltra's
+folder and GeoUltra128's (`GEOULTRA128`), every change is made in both.
+
+## Drawing
+
+- Choose **40 columns** (the C64, and the C128's 40 columns: 24 x 21 dots,
+  one colour) or **80 columns** (GeoUltra128 only: 16 x 8 dots, half as
+  wide, black, white or see-through). They are two pictures of the same
+  pointer. Without one for 80 columns GeoUltra128 shows the classic arrow
+  there.
+- The left mouse button does what is chosen beside the drawing: **Draw**,
+  **Erase**, **White** (80 columns) or **Hot spot**, the dot that points,
+  with a red frame. The right button always erases.
+- **Mirror**, **Turn over**, **Invert**, **Clear** and the arrows under
+  **Move** change the whole picture. **Undo** and **Redo** (Ctrl+Z and Ctrl+Y
+  after a click on the drawing) go back and forth.
+- **From 40 columns** makes a first picture for 80 columns out of the other
+  one, to be touched up by hand; **White edge** puts white around the black
+  dots, so that the pointer can be seen on black.
+- **Colour in 40 columns**: Settings takes the colour over when you choose
+  the pointer. "as in Settings" leaves the colour set there; the drawing
+  then shows blue, GeoUltra's own.
+- **New** starts with an empty drawing or one of GeoUltra's four pointers.
+
+## Pictures and sprites
+
+**Import...** takes a picture or a sprite into the drawing:
+
+- Pictures: PNG and GIF, and with Pillow (`pip install pillow`) also JPG, BMP
+  and others. A larger one is made smaller, or you take a part of it. **Dark
+  from** decides which pixels count as dark. In a picture with transparency
+  the pixels that are not transparent count.
+- Sprites: SpritePad files (`.spd`) and raw sprites of 63 or 64 bytes
+  (`.prg`, `.bin`, `.spr`, `.raw`). With several in the file, choose one.
+  Multicolour sprites cannot be used, as a pointer has one colour. Raw
+  files do not say whether they are multicolour: such a sprite looks wrong
+  in the preview.
+
+## Saving and choosing
+
+- Give the pointer a **Name** (at most 15 letters, digits, spaces, - or _, a
+  letter first) and click **Save on the Ultimate**. There is a question
+  before one with that name is replaced.
+- In GeoUltra, choose it in Settings > Look > Pointer, with - and + after
+  "Own". GeoUltra may be running while you save: it reads the folder at
+  each click there.
+- **Show the list** reads the names from the Ultimate; **Open** (or a double
+  click), **Rename...** and **Delete...** work on the one chosen. When you
+  rename or delete the pointer GeoUltra uses, choose another one in
+  Settings.
+- **Open file...** and **Save file...** do the same on the PC. The files are
+  text, as those of `mkpointer` (tools manual). Comments in a file written
+  by hand are lost when the Companion saves it.
 
 # When something goes wrong
 
