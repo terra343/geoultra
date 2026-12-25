@@ -203,3 +203,10 @@ exit with "Destroys" in GEOS_API_REFERENCE.md. Check: a conformance case with
   Ultimate's REST reads RAM block 1 only, and only at 1 MHz.
 - Check: load128.s ReuCheck; tests/smoke/load128.py (a skipped byte).
 - Source: the user's C128 (Ultimate II+, 3.14d), 2026-12-25, #124.
+
+- **RAM under the I/O area on the C128: the MMU, not the port.** Symptom: GU
+  PostScript's system font letters were garbled on the C128 (40 columns).
+  Cause: `$01` = `$30` shows no RAM at `$D000` there; the I/O registers were
+  read. Rule: `$FF00` = `$7F` with interrupts off (psw/font.s RamOn; the
+  kernal's `RAM_ALL` differs by machine). Check: tests/uci/ps128.py.
+  Source: #131, 2026-12-26.

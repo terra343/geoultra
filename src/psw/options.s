@@ -8,7 +8,7 @@
         .include "psw.inc"
 
         .export Defaults, Options, Paper, Phrase, phrase
-        .import docName, paperW, paperH, real, FileEngine, EngineInit
+        .import docName, paperW, paperH, real, FileEngine, EngineInit, Wide, DoubleR, DoubleX
 
 FE_READ         = 14
 FO_READ         = 0
@@ -162,7 +162,14 @@ Options:
         lda #>phrase
         sta titleLine + 1
         jsr Status
-        lda #<box
+        jsr Wide                ; in 80 columns the buttons twice as wide
+        bpl :+                  ; (GEOS 128: DOUBLE_B in their width)
+        lda #6 | $80
+        sta IconTabA4 + 4
+        sta IconTabLetter + 4
+        sta IconTabReal + 4
+        sta IconTabC64 + 4
+:       lda #<box
         sta r0L
         lda #>box
         sta r0H
@@ -285,6 +292,7 @@ Redraw: jsr Status
         sta r4L
         lda #>(BOX_X + 184)
         sta r4H
+        jsr DoubleR
         jsr Rectangle
         lda statusLine
         sta r0L
@@ -296,6 +304,7 @@ Redraw: jsr Status
         sta r11H
         lda #BOX_Y + STATUS_Y
         sta r1H
+        jsr DoubleX
         jmp PutString
 
 box:    .byte DEF_DB_POS | 1

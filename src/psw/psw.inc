@@ -10,11 +10,10 @@
 UseSystemFont   = $C14B
 SetPattern      = $C139
 Rectangle       = $C124
-i_Rectangle     = $C19F
-i_FrameRectangle = $C1A2
+FrameRectangle  = $C127
 i_PutString     = $C1AE
 PutString       = $C148
-i_ImprintRectangle = $C253
+ImprintRectangle = $C250
 DoDlgBox        = $C256
 EnterDeskTop    = $C22C
 OpenRecordFile  = $C274
@@ -29,6 +28,13 @@ guExtTable      = $C0E4         ; GeoUltra: the extension table
 guText          = $C0EB         ; GeoUltra: GetText (src/kernal/gettext.s)
 FE_ENTRY        = 30            ; the file engine: guExtTable + 30
 CPU_PORT        = $01
+MMU_CR          = $FF00         ; (C128) what the CPU sees
+MMU_RAM         = $7F           ; all RAM, this program's block
+C128_FLAG       = $C013         ; bit 7: a C128 (GEOS's own)
+graphMode       = $3F           ; (C128 only) bit 7: 80 columns
+DOUBLE_W        = $80           ; GEOS 128, an x's high byte: twice as far right
+ADD1_W          = $20           ; and one more (a right edge); both on r3, r4,
+                                ; r11 only through psw.s DoubleR and DoubleX
 
 r0L = $02
 r0H = $03
@@ -62,6 +68,8 @@ FE_WRITE        = 15
 FE_CLOSE        = 4
 FE_MKDIR        = 8
 FE_HOME         = 26
+FE_KEYS         = 38            ; with r2L = KEYS_FONT (C128): the system font of
+KEYS_FONT       = $80           ; graphMode's screen
 FO_WRITE        = 1
 
 ; --- Dialogs

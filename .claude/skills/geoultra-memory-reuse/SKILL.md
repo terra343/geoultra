@@ -224,3 +224,9 @@ mark it (an owner flag) before reuse.
   module from mount.s or init.s, look which of r0-r15 its callers hold; the
   module saves them. Check: tests/engine/mntu64.py ("A and B as they were").
   Source: #116, 2026-12-25.
+
+- **In 80 columns `$6000-$7F3F` lies behind the boxes too.** Symptom: rubbish
+  where a box of GU PostScript was. Cause: a buffer at `$7B40`, harmless in 40
+  columns (rows below the box), is lines 87-99 in 80. Rule: imprint after the
+  last use of the background screen's memory, on both screens.
+  Source: psw.s Imprint, #131, 2026-12-26.

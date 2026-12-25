@@ -6,4 +6,4 @@ class   = "GUPostScript"
 version = "V0.1"
 author  = "GeoUltra"
 info    = "geoWrite documents as PostScript files in the home folder's print"
-mode    = "40"
+mode    = "40_80"                       # (the C128's 80 columns since 2026-12-26)

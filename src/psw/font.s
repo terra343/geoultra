@@ -12,7 +12,7 @@
 
         .export FontInit, FindFont, SlotAX, UseSlot, LoadImage, Width, Height, Base
         .export GlyphSetup, GlyphBits, imageW, fHeight, fBase, curSlot
-        .import PutHex
+        .import PutHex, Wide, FileEngine
 
 FindFTypes      = $C23B
 FindFile        = $C20B
@@ -35,7 +35,7 @@ lp:     .res 2                  ; a name in the font list
 ; FontInit: slot 0 = the system font (its widths, height, baseline);
 ; no other slots yet. Destroys A, X, Y.
 FontInit:
-        jsr UseSystemFont
+        jsr NarrowFont
         lda curHeight
         sta slotH
         lda baselineOffset
@@ -49,10 +49,7 @@ FontInit:
         sta op + 1
         php                     ; (the system font lies under the I/O area)
         sei
-        lda CPU_PORT
-        pha
-        lda #$30
-        sta CPU_PORT
+        jsr RamOn
         ldx #0                  ; widths: offset[c + 1] - offset[c]
         ldy #0
 :       iny
@@ -68,9 +65,9 @@ FontInit:
         inx
         cpx #96
         bcc :-
-        pla
-        sta CPU_PORT
+        jsr RamOff
         plp
+        jsr WideFont
         lda #1
         sta nSlot
         lda #$FF
@@ -407,7 +404,7 @@ LoadImage:
 SYS_INDEX       = 2 * 98
 
 System0:
-        jsr UseSystemFont
+        jsr NarrowFont
         lda baselineOffset
         sta FONTBUF
         lda curSetWidth
@@ -425,10 +422,7 @@ System0:
         sta FONTBUF + 6
         php
         sei
-        lda CPU_PORT
-        pha
-        lda #$30
-        sta CPU_PORT
+        jsr RamOn
         lda curIndexTable
         sta op
         lda curIndexTable + 1
@@ -468,9 +462,65 @@ System0:
         inc gp + 1
 :       dex
         bne @row
-        pla
-        sta CPU_PORT
+        jsr RamOff
         plp
+        jmp WideFont
+
+; RamOn: the RAM under the I/O area to be seen (the system font is there), with
+; interrupts off; RamOff: as it was. The C128 does it by its MMU, not by the
+; port (until 2026-12-26 its PostScript had the I/O registers' bytes for the
+; system font's letters). Destroy A.
+RamOn:  bit C128_FLAG
+        bmi :+
+        lda CPU_PORT
+        sta port
+        lda #$30
+        sta CPU_PORT
+        rts
+:       lda MMU_CR
+        sta port
+        lda #MMU_RAM
+        sta MMU_CR
+        rts
+RamOff: lda port
+        bit C128_FLAG
+        bmi :+
+        sta CPU_PORT
+        rts
+:       sta MMU_CR
+        rts
+
+; WideFont: the screen's own system font again. NarrowFont: the 40 columns'
+; system font in its place and in use: GeoUltra128 has a wider one for 80
+; columns (as GEOS 128), but a document is laid out and printed with the
+; narrow one, on either screen. Nothing may be drawn between the two.
+; Destroy A, X, Y, r0.
+WideFont:
+        jsr Wide
+        bpl Nothing
+        lda #$80
+        bne ScrFont             ; (always)
+NarrowFont:
+        jsr Wide
+        bmi :+
+        jmp UseSystemFont       ; (there is only this one)
+:       lda #0
+ScrFont:
+        php                     ; (the interrupt draws the pointer by graphMode)
+        sei
+        sta graphMode
+        lda r2L
+        pha
+        lda #KEYS_FONT
+        sta r2L
+        lda #FE_KEYS
+        jsr FileEngine
+        pla
+        sta r2L
+        lda #$80
+        sta graphMode
+        plp
+Nothing:
         rts
 
 ; Width: A = the width of character A (32-127) in the slot in use, style
@@ -754,6 +804,8 @@ FontBit:
 Mask:   .byte $80, $40, $20, $10, $08, $04, $02, $01
 
         .segment "BSS"
+
+port:   .res 1                  ; RamOn: what it was
 
 nSlot:  .res 1
 curSlot: .res 1

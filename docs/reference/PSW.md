@@ -89,6 +89,14 @@ line's characters and the variables up to `$5FFF`; a font image while the prolog
 written, then a picture record, in the background screen's place
 (`$6000-$7F3F`; the application draws on the foreground only).
 
+On the C128 (since 2026-12-26 in 80 columns too): the boxes' x are doubled by
+GEOS 128's flags (psw.s `DoubleR`, `DoubleX`); in 80 columns `$6000-$7F3F` is
+the upper half of what lies behind the boxes, so `Imprint` comes after the last
+use of that memory before a box. The document is always measured with the 40
+columns' system font (font.s `NarrowFont`, `FE_KEYS` with `KEYS_FONT`), so the
+file is the same on either screen; the font under the I/O area is read through
+the MMU there (`RamOn`). Test: `tests/uci/ps128.py`.
+
 ## Tests
 
 - `tests/print/psc64.py`: GU PostScript in VICE on GeoUTools' manual (11

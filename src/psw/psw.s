@@ -8,7 +8,7 @@
 
         .include "psw.inc"
 
-        .export docName, paperW, paperH, ShowPage
+        .export docName, paperW, paperH, ShowPage, Wide, DoubleR, DoubleX
         .import startPg
         .import ProcLoad, FontInit, Prescan, Prolog, Pages, OutOpen, OutClose, OutDelete, outErr, FindFonts
         .import docWidth, hdrFlags, headH, footH, pageH, docV20
@@ -46,8 +46,10 @@ Start:  lda r0L                 ; (before ClearBss: options is in BSS)
         sta options
         lda #ST_WR_FORE         ; (the background screen's memory is the
         sta dispBufferOn        ; picture buffer)
-        jsr Imprint             ; (ProcLoad read its records there)
         jsr Defaults            ; paper and look from SETTINGS.INI
+        jsr Imprint             ; (ProcLoad read its records there, and
+                                ; FileEngine keeps GEOS's buffers there: in 80
+                                ; columns that is behind the boxes)
         jsr Choose
         bcs @quit
         jsr Options             ; the box: paper, look; OK or Cancel
@@ -64,10 +66,51 @@ Start:  lda r0L                 ; (before ClearBss: options is in BSS)
 ; follows such use. (The options box left the prolog's bytes on the
 ; screen: the user, 2026-12-23.) Destroys A, X, Y, r0-r15.
 Imprint:
-        jsr i_ImprintRectangle
-        .byte 0, 199
-        .word 0, 319
-        rts
+        ldx #SCREEN_R - Rects
+        jsr Rect
+        jmp ImprintRectangle
+
+; Rect: r2-r4 = the rectangle at Rects + X (top, bottom, left, right), as
+; DoubleR. DoubleR: r3, r4 for the screen in use: in 80 columns GEOS 128 is
+; told to double them. DoubleX: r11 so. Wide: N set in 80 columns. Destroy A
+; (Rect: X and Y too).
+Rect:   ldy #0
+:       lda Rects,x
+        sta r2L,y
+        inx
+        iny
+        cpy #6
+        bcc :-
+DoubleR:
+        jsr Wide
+        bpl :+
+        lda r3H
+        ora #DOUBLE_W
+        sta r3H
+        lda r4H
+        ora #DOUBLE_W | ADD1_W
+        sta r4H
+:       rts
+DoubleX:
+        jsr Wide
+        bpl :+
+        lda r11H
+        ora #DOUBLE_W
+        sta r11H
+:       rts
+Wide:   bit C128_FLAG           ; ($3F is another variable on the C64)
+        bpl :+
+        bit graphMode
+:       rts
+
+Rects:
+SCREEN_R:       .byte 0, 199
+                .word 0, 319
+BOX_ALL:        .byte BOX_T, BOX_B      ; Busy's box, its progress line
+                .word BOX_L, BOX_R
+BOX_LINE:       .byte LINE_Y - 8, BOX_B - 1
+                .word BOX_L + 1, BOX_R - 1
+        .assert r3L = r2L + 2 && r4L = r3L + 2, error, "Rect: r2-r4"
 
 ; Busy: a box in the middle of the screen, "Writing PostScript:", the
 ; document's name and the progress line ("reading", then ShowPage's
@@ -80,13 +123,13 @@ TEXT_X = BOX_L + 8
 LINE_Y = 102                    ; the progress line's baseline
 Busy:   lda #0
         jsr SetPattern
-        jsr i_Rectangle
-        .byte BOX_T, BOX_B
-        .word BOX_L, BOX_R
-        jsr i_FrameRectangle
-        .byte BOX_T, BOX_B
-        .word BOX_L, BOX_R
-        .byte $FF
+        ldx #BOX_ALL - Rects
+        jsr Rect
+        jsr Rectangle
+        ldx #BOX_ALL - Rects
+        jsr Rect
+        lda #$FF
+        jsr FrameRectangle
         jsr UseSystemFont
         lda #<(TX_BASE + T_PSW_WRITING)
         ldx #>(TX_BASE + T_PSW_WRITING)
@@ -108,6 +151,7 @@ PutAt:  sta r0L
         sta r11L
         lda #>TEXT_X
         sta r11H
+        jsr DoubleX
         jmp PutString
 
 ; ShowPage (emit.s Pages, each page): "page n" (A = n) on the progress
@@ -122,9 +166,9 @@ ShowPage:
         bpl @save
         lda #0                  ; the line cleared
         jsr SetPattern
-        jsr i_Rectangle
-        .byte LINE_Y - 8, BOX_B - 1
-        .word BOX_L + 1, BOX_R - 1
+        ldx #BOX_LINE - Rects
+        jsr Rect
+        jsr Rectangle
         jsr UseSystemFont
         lda shown               ; the number's digits, the last first
         ldx #2
