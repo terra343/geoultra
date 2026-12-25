@@ -32,8 +32,11 @@ detail, the upgrade steps and the known problems. What is planned is in
 - The desktop's clock: a new minute draws the time only, not the date and
   the bar behind it again.
 - The pointer stayed an hourglass after switching to two panes, until the
-  next folder was read
-- gush: `cp` and `mv` count the files as they go when there are several
+  next folder was read.
+- The German geoLaser and geoPubLaser write the year 2026, not 1926, too
+  ([#10](https://github.com/xahmol/geoultra/issues/10)).
+- The buttons of the drive letters in a file box have a whole frame.
+- gush: `cp` and `mv` count the files as they go when there are several.
 - gush: a PRG's name typed after a command such as `test` or `date` hung
   instead of asking "leave GeoUltra and run it?", and after `rm -f` or an
   answer "a" the PRG started without the question.

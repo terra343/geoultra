@@ -96,7 +96,10 @@ The documents are in three groups: `docs/manuals/` for users,
 the sample geoWrite documents (a brochure, a quick start guide, a
 letter) on a D81 image, and PDFs of the brochure and the guide
 (`samples/`, made with `tools/gwgen.py`), in English and German
-(`samples/de`).
+(`samples/de`), and the same for GeoUltra128, 8 inches wide for
+geoWrite 128 (`samples/c128`). `make test-images` makes disk images for
+trying things out by hand (`build/testimages/`: many files and folders, a
+nearly full disk, a disk with lost blocks).
 
 **Technical and developer reference** (`docs/reference/`):
 

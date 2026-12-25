@@ -4,6 +4,8 @@ cases as "known" and not as FAIL. (A pattern of the case's name, the compared
 items that may differ ("hang": it need not return), or None for all, and why.) A real gap does not belong
 here."""
 
+CASES = []                      # (make conformance128 takes every file here)
+
 KNOWN = [
     # --- our own design or data ---
     (r"SetMsePic a block, drawn by MainLoop$", ["box"],

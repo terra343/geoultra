@@ -205,3 +205,13 @@ mark it (an owner flag) before reuse.
 - Check: grep the tables for `, r[0-9]`; the string pointer ($24) while the
   box is open (tests/desktop80/n1.py).
 - Source: the user's C128, 2026-12-25.
+
+## A pending flag cleared without what the flag stood for
+- Symptom: the pointer stayed an hourglass after switching to two panes.
+- Cause: ListRead leaves the hourglass on (`IdleKeep`) when a sort is due
+  (`sortPending`), and whoever sorts calls `Idle`; panes.s's Sorted cleared
+  the flag and sorted, without it.
+- Rule: a routine that clears a "still to do" flag takes over everything
+  the flag's owner left to it; look at each place that clears it.
+- Check: `grep -n "sta sortPending" src/desktop/*.s`; tests/desktop80/p1.py.
+- Source: src/desktop/panes.s, 2026-12-25 (also in Beta 5).

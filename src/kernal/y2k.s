@@ -290,6 +290,8 @@ Classes:
         .byte "geoPubli"
         .byte "GEOLASER"
         .byte "GEOPUBLA"
+        .byte "PALGEOLA"        ; (the German geoLaser and geoPubLaser)
+        .byte "PALPUBLA"
         .byte 0
 
 ; The programs whose drive switch module 163 changes (issue #62), by the
