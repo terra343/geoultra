@@ -48,7 +48,7 @@
         .import SpoolTick       ; (spool.s: the print queue's indicator)
         .export tbMode, topY, titleEnd
         .import ToolPaint, IconLayout, step, sortPending, SortNow, RightPress
-        .import SetGeom, panes, DrawPanes, SortSave
+        .import SetGeom, panes, sortMode, Reread, SortSave
         .import BusyPause, BusyResume
 
 CPU_PORT        = $01
@@ -697,29 +697,31 @@ Recover:
 
 ; ClockTick (appMain): a new sort order (sortDue, from a click in
 ; overlay 8) saved and the list sorted again (two panes: both read
-; again); a list waiting to be sorted sorted (list.s, SortNow); the
+; again; the disk's own order: read again too); a list waiting to be sorted sorted (list.s, SortNow); the
 ; clock drawn again when the minute changed.
 ClockTick:
 .if COLS80
         jsr MouseUnits
         jsr PanelTick
 .endif
-        bit fontDue             ; (the first pass after the start:
-        bpl :+                  ; fontact.s's import, its question over
-        lsr fontDue             ; the drawn desktop)
+        asl fontDue             ; ($80 or 0; the first pass after the start:
+        bcc :+                  ; fontact.s's import, its question over the
+                                ; drawn desktop)
         jsr FontImport
 :       bit guTaskBack          ; (back from the task popup: the tasks'
         bpl :+                  ; count again, list.s TaskInd; only
         lsr guTaskBack          ; ever $80: lsr clears bit 7, 2 bytes
         jsr TaskBack            ; less, room for PaneNames, #59); drives
                                 ; changed there: drawn too (taskback.s)
-:       lda sortDue
-        beq @sort
-        lsr sortDue             ; (only ever 1, listin.s: lsr clears it)
+:       lsr sortDue             ; (only ever 1, listin.s: lsr clears it)
+        bcc @sort
         jsr SortSave            ; (overlay 4: sort=)
         lda panes
-        beq :+
-        jmp DrawPanes           ; (its active pane sorted at the next tick)
+        bne @read               ; (its active pane sorted at the next tick)
+        lda sortMode            ; the disk's own order (SORT_OFF, never with
+        cmp #SORT_OFF           ; SORT_REV): only the disk has it now
+        bne :+
+@read:  jmp Reread              ; (panes.s)
 :       inc sortPending
 @sort:  lda sortPending         ; (list.s: a folder read, to be sorted;
         beq :+                  ; here, in MainLoop, an overlay may run:

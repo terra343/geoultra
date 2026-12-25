@@ -139,6 +139,11 @@ def main():
         all_names = names()
         check("the arrow: names reversed", (byte("sortMode"), mine()), (SORT_REV, ORDER_NAME[::-1]))
         check("\"..\" still first", all_names[:1], [".."])
+        press(right - ARROW_ROOM + 4, y, s=6)
+        check("one pane, the arrow after reversed: the disk's own order, as written: A BB CCC",
+              (byte("sortMode"), mine()), (SORT_OFF, ["A", "BB", "CCC"]))
+        press(right - ARROW_ROOM + 4, y, s=6)
+        check("once more: by name again", (byte("sortMode"), mine()), (0, ORDER_NAME))
         press(COL_DATE + 6, y)
         check("Date heading: by date (no dates here: the files keep a stable order)",
               (byte("sortMode"), sorted(mine())), (1, ORDER_NAME))

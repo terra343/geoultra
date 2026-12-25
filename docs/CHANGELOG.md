@@ -33,6 +33,9 @@ detail, the upgrade steps and the known problems. What is planned is in
   the bar behind it again.
 - The pointer stayed an hourglass after switching to two panes, until the
   next folder was read.
+- The desktop's order arrow with one pane: the disk's own order showed the
+  names as they were before, reversed, until the folder was read again
+  ([#54](https://github.com/xahmol/geoultra/issues/54)).
 - The German geoLaser and geoPubLaser write the year 2026, not 1926, too
   ([#10](https://github.com/xahmol/geoultra/issues/10)).
 - The buttons of the drive letters in a file box have a whole frame.

@@ -155,6 +155,9 @@ an empty REU: neither fault can show there.
   home path, mount table and serials may still be in the REU (`$0300`,
   `$0100` in bank 1, bank 17 `$F000`); the task request `$E600` is not
   cleared.
+  Closed 2026-12-25: the home path and `$E600` were seen to happen after all
+  and are fixed (#109, #55); a leftover or random `[serials]` table is only
+  searched for an application's class, and `NoNote` clears the refusal note.
 - Documentation (doc-sync agent): 21 stale statements, corrected.
 
 **Thirtieth sweep, 2026-12-24** (branch c128-80, 69af7f6..5d93915: the

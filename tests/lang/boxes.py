@@ -115,17 +115,20 @@ def test(lang):
             row = v.mem_get(k["listTop"], k["listTop"])[0]
             g.check("%s dates as %s: in the detailed list" % (lang, name),
                     u.shown(date(style, False), 250, 316, row, 190), True)
-            v.mem_set(k["lastMin"], b"\xff")                # (all of it, not a new minute only)
-            u.call(k["ClockDraw"], settle=2)
-            now = v.mem_get(0x8516, 0x851A)                 # year, month, day, hour, minutes
-            cy, cm, cd, ch, cmi = now
-            whole = b"%d%02d" % (19 if cy >= 80 else 20, cy)
-            mon = says("MON_" + MONTHS[cm - 1])
-            clock = [b"%d %s %s" % (cd, mon, whole), b"%02d.%02d.%s" % (cd, cm, whole),
-                     b"%s-%02d-%02d" % (whole, cm, cd), b"%02d/%02d/%s" % (cm, cd, whole)][style]
-            g.check("%s dates as %s: the clock" % (lang, name),
-                    [u.shown(clock, 150, 320, 0, 15),       # (the time in its own place)
-                     u.shown(b"%02d:%02d" % (ch, cmi), 250, 320, 0, 15)], [True, True])
+            for _ in range(4):                              # (a minute passed between drawing and reading:
+                v.mem_set(k["lastMin"], b"\xff")            # again; lastMin $FF: all of it, not a new minute only)
+                u.call(k["ClockDraw"], settle=2)
+                now = v.mem_get(0x8516, 0x851A)             # year, month, day, hour, minutes
+                cy, cm, cd, ch, cmi = now
+                whole = b"%d%02d" % (19 if cy >= 80 else 20, cy)
+                mon = says("MON_" + MONTHS[cm - 1])
+                clock = [b"%d %s %s" % (cd, mon, whole), b"%02d.%02d.%s" % (cd, cm, whole),
+                         b"%s-%02d-%02d" % (whole, cm, cd), b"%02d/%02d/%s" % (cm, cd, whole)][style]
+                seen = [u.shown(clock, 150, 320, 0, 15),    # (the time in its own place)
+                        u.shown(b"%02d:%02d" % (ch, cmi), 250, 320, 0, 15)]
+                if seen == [True, True]:
+                    break
+            g.check("%s dates as %s: the clock" % (lang, name), seen, [True, True])
             g.png("box-%s-dates-%d" % (lang, style))
             info(gush)
             g.check("%s dates as %s: in the Info box" % (lang, name), lines()[3],
