@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """ToBASIC on GeoUltra128, in 40 and 80 columns, in VICE (src/kernal/
-tobasic.s, modules 128-130, and tobasic128.s, module 178): BASIC 7.0 started
+tobasic.s, modules 128-130, and tobasic128.s, module 179): BASIC 7.0 started
 on the screen GEOS was on, without a disk boot, with a program from a
 GeoUltra drive. Drive A is a D81 made here: BIG, a BASIC program saved on a
 C64 (load address $0801), of 200 blocks (PRINT "BIG OK", then a pattern);
@@ -35,7 +35,7 @@ import vicemon  # noqa: E402
 from t1 import Tasks, start128  # noqa: E402
 from w1 import APP, DOWN, RETURN, VAR  # noqa: E402
 
-STUB, CMD, NAME = 0x4E00, 0x3000, 0x4F00        # (CMD below $4000: out of sight for module 178's last part)
+STUB, CMD, NAME = 0x4E00, 0x3000, 0x4F00        # (CMD below $4000: out of sight for module 179's last part)
 SETDEVICE, OPENDISK, FINDFILE, TOBASIC = 0xC2B0, 0xC2A1, 0xC20B, 0xC241
 DIR_ENTRY = 0x8400
 BIG_END = 0x1C01 + 200 * 254 - 100

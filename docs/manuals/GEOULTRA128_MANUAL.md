@@ -294,6 +294,9 @@ set its emulation (Epson FX-80 or MPS) in the Ultimate's menu.
   it has not been tried on a real C128. Your disk images are written back
   before the session is saved. Save your documents first, though.
 - **A start picture**, as on the C64.
+- **The pointers of Settings > Look > Pointer in 80 columns**: the large
+  arrow, the hand, the crosshair and pointers of your own appear in 40
+  columns only; 80 columns always has the classic arrow.
 - **Real disk drives** on the serial bus, as on the C64.
 - **CP/M and C64 mode** are not part of GeoUltra128.
 

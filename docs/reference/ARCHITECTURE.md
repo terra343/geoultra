@@ -966,8 +966,9 @@ the stack resident, before the overlay call) and `CRC`.
 | 173 | a task switch: each task's current folder kept and put back; on to modules 97 and 169 | taskcwd.s |
 | 174 | texts with a number in them, for the kernal's dialogues | textnum.s |
 | 175 | the file box's date in `dates=`'s form | textnum.s |
-| 176, 177 | C128: a task's or a hibernated session's 80-column picture; its memory | task128.s |
-| 178 | C128: BASIC 7.0 started | tobasic128.s |
+| 176 | a pointer file's text read (`FE_POINTER` with $FE, from module 86; #43) | ptrfile.s |
+| 177, 178 | C128: a task's or a hibernated session's 80-column picture; its memory | task128.s |
+| 179 | C128: BASIC 7.0 started | tobasic128.s |
 
 The scratch `$9F70-$9FFF` after the slot is shared by write-back and
 hibernation (from MainLoop) and the file engine (its work area during a
@@ -1053,7 +1054,7 @@ GeoUltra128 (2026-12-25, `src/kernal/tobasic128.s`): BASIC 7.0 on the screen
 GEOS was on. `ToBASIC` is module 128's stub there, and the module goes on by
 itself: every program is staged (one given by an r5 entry too, for r7:
 BASIC's memory is block 0, GEOS's programs are in block 1), within
-`$1300-$FEFF`; one saved at `$0801` on a C64 goes to `$1C01`. Module 178 puts
+`$1300-$FEFF`; one saved at `$0801` on a C64 goes to `$1C01`. Module 179 puts
 its last part at `$0C00` in block 0, which starts the C128 as its reset does
 (MMU, RAM routines, IOINIT, RAMTAS, RESTOR, CINT, BASIC's cold start). IOPEN
 is hooked for PHOENIX's `OPEN` of the boot sector: it fails at once, so the

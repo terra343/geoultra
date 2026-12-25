@@ -120,6 +120,26 @@ their commands (TOOLS_MANUAL.md stays the reference):
   picked image can be copied to or from the stick.
 - Fonts (`mkgeosfont`), the applications image (`mkappsdnp`).
 
+## Pointers: an editor and importer (the user, 2026-12-25)
+
+Wanted beside GU Pointer, GeoUltra's own editor (#43). For
+Beta 6 (the user, the same day). A tab "Pointers":
+
+- **The list:** the pointer files in the folder POINTERS of the chosen
+  Ultimate, over FTP as the prints are; open, save, rename, delete. The
+  folder is made when it is missing. Files on the PC open and save too.
+- **The editor:** the 24 x 21 grid enlarged; draw and erase, the hot spot,
+  the colour, clear, invert, mirror, shift, undo and redo; a preview at
+  real size. GeoUltra's four designs as a start.
+- **Import:** a picture (PNG and what Pillow reads; larger ones scaled or a
+  part chosen, with a threshold for dark and light), SpritePad files and raw
+  sprites (63 or 64 bytes, or a PRG), one chosen from several. Multicolour
+  sprites are refused with the reason: a pointer has one colour.
+- The file format is `tools/mkpointer.py`'s `parse` and `text_of`, used as
+  they are, so that both make the same files.
+- GeoUltra reads the folder at each click on "Own", so a new pointer can be
+  chosen without a fresh start.
+
 ## After 1.0: files, AI and gush (the user, 2026-12-23)
 
 Agreed with the user, in this order; none of it built or tried yet. 1.0

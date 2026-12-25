@@ -318,6 +318,9 @@ einstellen.
   Disk-Images werden zurückgeschrieben, bevor die Sitzung gespeichert wird.
   Dokumente trotzdem vorher speichern.
 - **Ein Startbild**, wie auf dem C64.
+- **Die Zeiger aus Einstellungen > Aussehen > Zeiger in 80 Zeichen**: großer
+  Pfeil, Hand, Fadenkreuz und eigene Zeiger erscheinen nur in 40 Zeichen; in
+  80 Zeichen ist es immer der klassische Pfeil.
 - **Echte Diskettenlaufwerke** am seriellen Bus, wie auf dem C64.
 - **CP/M und der C64-Modus** gehören nicht zu GeoUltra128.
 

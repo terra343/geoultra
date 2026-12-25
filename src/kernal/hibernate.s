@@ -259,12 +259,12 @@ hibErr:         .byte 0
 .if MACHINE = 128
 SnapOut:                        ; (task128.s; this module is new after each)
         jsr OvlCall
-        .byte 177, 0
+        .byte 178, 0
 PicOut: jsr OvlCall
-        .byte 176, 0
+        .byte 177, 0
 PicArrive:
         jsr OvlCall
-        .byte 176, 6
+        .byte 177, 6
 .endif
 
 ; Suspend: X = 0, or DEV_NOT_FOUND (no Ultimate) / an error of the file.

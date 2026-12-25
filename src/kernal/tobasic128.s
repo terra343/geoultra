@@ -1,4 +1,4 @@
-; ToBASIC on the C128: GEOS left for BASIC 7.0 (module 178, called by
+; ToBASIC on the C128: GEOS left for BASIC 7.0 (module 179, called by
 ; module 128, tobasic.s, once the drives are written back and the program,
 ; if any, is staged in the REU).
 ; The C128 is started as by a reset, with the KERNAL's own routines; the
@@ -49,7 +49,7 @@ TEXT_TOP        = $1210         ; the program's end
 BASIC_START     = $1C01
 CMD_MAX         = 40
 
-        .segment "OVL178"
+        .segment "OVL179"
 
 ; OvStart (entry 0): r0 = the command (0 at its end, at most 40
 ; characters), basicAddr.. = the staged program (length 0: none). Does not

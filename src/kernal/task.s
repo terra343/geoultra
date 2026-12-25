@@ -320,11 +320,11 @@ Popup:  pha                     ; the spooler's playback: a record each
 
 .if ::MACHINE = 128
 PicOut: jsr OvlCall             ; (task128.s: the 80-column picture put away
-        .byte 176, 0            ; and back)
+        .byte 177, 0            ; and back)
 PicIn:  jsr OvlCall
-        .byte 176, 3
+        .byte 177, 3
 NoReq:  jsr OvlCall
-        .byte 176, 9
+        .byte 177, 9
 .else
 ; NoReq: no path waiting for the new task (REQ's first byte 0).
 NoReq:  lda #0
@@ -714,8 +714,8 @@ Switch: jsr PalLeave            ; (A kept)
         jsr Away
         jmp Fetch
 .else
-; The C128's: what a task is, is put away and fetched by the modules 176
-; and 177 (task128.s). SnapOut returns 0, and 1 once more when another task
+; The C128's: what a task is, is put away and fetched by the modules 177
+; and 178 (task128.s). SnapOut returns 0, and 1 once more when another task
 ; has switched back to this one. The target is on the stack: nested overlay
 ; calls fetch this module's variables anew.
 Switch: jsr PalLeave            ; (A kept)
@@ -731,15 +731,15 @@ Switch: jsr PalLeave            ; (A kept)
         ; (falls into SnapIn)
 
 SnapIn: jsr OvlCall             ; (slot A's session; no return here)
-        .byte 177, 3
+        .byte 178, 3
 SnapOut:
         jsr OvlCall
-        .byte 177, 0
+        .byte 178, 0
 PicOut: jsr OvlCall
-        .byte 176, 0
+        .byte 177, 0
 PicArrive:
         jsr OvlCall
-        .byte 176, 6
+        .byte 177, 6
 
 ; Target: A = the slot below the flags, the CPU port and a return address.
 Target: tsx
@@ -1550,9 +1550,9 @@ DlgScreen:
         cpy #REU_STASH
         bne :+
         jsr OvlCall             ; (task128.s: the whole picture; a tail
-        .byte 176, 0            ; call: it returns to DlgScreen's caller)
+        .byte 177, 0            ; call: it returns to DlgScreen's caller)
 :       jsr OvlCall
-        .byte 176, 3
+        .byte 177, 3
 :
 .endif
         sty P_TMP

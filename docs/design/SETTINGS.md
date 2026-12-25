@@ -178,10 +178,15 @@ there. The user's decisions are in docs/design/DESKTOP.md ("Settings tool",
     slots (once tasks exist).
   - *Pointer:* 4 own designs: a classic arrow, a large arrow, a hand, a
     crosshair; applied at boot.
-    Planned (#43, the user's decisions of 2026-12-11): a row for a
-    pointer of your own (choose, new, edit) from pointer files in
-    `GEOULTRA/POINTERS/`; edit and new start GU Pointer, an editor of
-    its own (after 1.0), which returns to this tab.
+    Since 2026-12-25 (#43, the user's decisions of 2026-12-11) a row for a
+    pointer of your own, from pointer files in `GEOULTRA/POINTERS/`
+    (ptrfile.s has the form): - and + go through them, each in use at
+    once. `pointer=` is then the file's name, a letter first; read at the
+    start by module 93 (autoexec.s) once the file engine is there, the
+    classic arrow until then or when the file is missing. The file's
+    colour becomes `pointercolour=` when it is chosen; the start uses only
+    that key. Planned after 1.0: new and edit, which start GU Pointer, an
+    editor of its own that returns to this tab.
 
 ## Groups and tabs (the user's decisions of 2026-12-10)
 

@@ -35,6 +35,8 @@ lang: de
 </li>
 <li><a href="#mkgeosfont-geos-zeichensätze-aus-outline-schriften">mkgeosfont: GEOS-Zeichensätze aus Outline-Schriften</a>
 </li>
+<li><a href="#mkpointer-ein-eigener-mauszeiger">mkpointer: ein eigener Mauszeiger</a>
+</li>
 </ul>
 <!-- /toc -->
 
@@ -44,7 +46,7 @@ GeoUltra kommt mit einigen Programmen für den PC (Windows, macOS, Linux),
 die außerhalb des C64 mit GEOS-Dateien helfen: Disk-Images anlegen und
 füllen, geoWrite-Dokumente mit Word, Markdown und PostScript austauschen,
 geoPaint-Bilder in PNG und zurück umwandeln, ein Anwendungs-Image bauen und
-GEOS-Zeichensätze erzeugen. Sie liegen im Ordner `tools/` des Repositorys
+GEOS-Zeichensätze und Mauszeiger erzeugen. Sie liegen im Ordner `tools/` des Repositorys
 (mit den Modulen, die sie benutzen, `localcfg.py`, `mkfont.py` und
 `fonts/`); die Skripte für den eigenen Build und die Tests von GeoUltra
 liegen in `tools/dev/`.
@@ -618,3 +620,45 @@ Beispiel:
 Die CVT in `GEOULTRA/fonts` auf dem Stick ablegen, und GeoUltra installiert
 sie beim nächsten Start als Systemzeichensatz; oder sie mit
 `geosdisk.py add` auf ein Image bringen.
+
+# mkpointer: ein eigener Mauszeiger
+
+    python3 tools/mkpointer.py BILD.png [DATEI.ini] [--hotspot X,Y] [--colour N]
+    python3 tools/mkpointer.py --show DATEI.ini
+
+Macht aus einem Bild von höchstens 24 x 21 Pixeln eine Zeigerdatei für
+GeoUltra. Ein Pixel gehört zum Zeiger, wenn es dunkel ist oder, in einem
+Bild mit Transparenz, wenn es nicht durchsichtig ist. Ein Zeiger hat eine
+Farbe.
+
+- `--hotspot X,Y`: das Pixel, das zeigt, von 0,0 oben links gezählt (ohne
+  die Angabe 0,0).
+- `--colour N`: 0-15, die Farben des C64; die Einstellungen übernehmen sie,
+  wenn Sie den Zeiger wählen.
+- `--show`: zeigt den Zeiger, wie GeoUltra ihn liest, auch aus einer selbst
+  geschriebenen Datei, oder sagt, was daran nicht stimmt.
+
+Der Name der Datei ist der Name des Zeigers: höchstens 15 Buchstaben,
+Ziffern, Leerzeichen, - oder _, mit einem Buchstaben am Anfang. Legen Sie die
+Datei in den Ordner `POINTERS` in GeoUltras Ordner auf dem USB-Stick oder
+der SD-Karte (den Ordner legen Sie vorher an), und wählen Sie sie in den
+Einstellungen unter Aussehen > Zeiger mit - und + hinter "Eigener".
+
+Eine Zeigerdatei ist Text, Sie können sie also auch selbst schreiben:
+
+    [pointer]
+    format=1
+    name=Kleines Kreuz
+    hotspot=3,3
+    colour=2
+    ...#...
+    ...#...
+    ...#...
+    ###.###
+    ...#...
+    ...#...
+    ...#...
+
+`#` ist ein Pixel, `.` keines; bis zu 21 Zeilen mit bis zu 24 Zeichen, was
+fehlt, ist leer. Zeilen, die mit `;` beginnen, sind Kommentare. Die Datei muss
+kürzer als 1024 Bytes sein.

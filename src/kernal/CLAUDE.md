@@ -14,7 +14,7 @@ Module context; the project rules are in the root CLAUDE.md. Before touching ove
 |---|---|
 | info.s, data.s, jumptab.txt | information block, trap, patterns, vectors, the jump table list |
 | init.s, mount.s (INIT part, OVL166), safe.s, autoexec.s, locale.s, localefont.s | cold start, boot mounts, SETTINGS.INI keys, safe start, auto-exec, German charset |
-| irq.s, process.s, keyboard.s, menu.s, icon.s, dialog.s, filebox.s, getstring.s, text.s, graphics.s, gstring.s, sprites.s, pointer.s, misc.s, time.s, y2k.s | GEOS 2.0 interface: interrupt, MainLoop, input, menus, icons, dialogs, file boxes, drawing, text, arithmetic, clock |
+| irq.s, process.s, keyboard.s, menu.s, icon.s, dialog.s, filebox.s, getstring.s, text.s, graphics.s, gstring.s, sprites.s, pointer.s, ptrfile.s, misc.s, time.s, y2k.s | GEOS 2.0 interface: interrupt, MainLoop, input, menus, icons, dialogs, file boxes, drawing, text, arithmetic, clock |
 | disk.s, files.s, filewrite.s, vlir.s, folders.s, rootmerge.s, drvlist.s, drvswap.s, docfold.s, sysdrive.s, sysenter.s | files, VLIR, native folders and 1581 partitions, extension jump table (`ExtTable`, `guExtTable`), drive E, drive letters |
 | gettext.s, textnum.s | texts by number (lang/texts.txt): GetText from the language's table in the REU, PutString's numbers (module 170), numbers and dates in them (174, 175) |
 | load.s, task.s, palette.s, lend.s, scrap.s, spool.s, reu.s, tobasic.s, tobasic128.s (C128) | loading and starting, tasks, REU for programs, scrap store, print spooler, RAM ops, ToBASIC |
@@ -31,7 +31,7 @@ Module context; the project rules are in the root CLAUDE.md. Before touching ove
 - Zero page and `$8000-$88FF` follow the contract in the root CLAUDE.md.
 
 ## Overlay modules (overlay.s, engine.s header, ARCHITECTURE.md "Overlays")
-- Segments `OVL0` to `OVL175` (176 in `kernal64.cfg`; `OVL4` optional), each linked at the slot `$9D80`, size `OVL_SIZE` `$1F0` (496 bytes). Stored in the REU from `$020000` at a `$200` stride: modules 0-127 in bank 2, 128 and up in bank 3. `$FF` is no module.
+- Segments `OVL0` to `OVL176` (177 in `kernal64.cfg`; `OVL4` optional), each linked at the slot `$9D80`, size `OVL_SIZE` `$1F0` (496 bytes). Stored in the REU from `$020000` at a `$200` stride: modules 0-127 in bank 2, 128 and up in bank 3. `$FF` is no module.
 - `$9F70-$9FFF` is scratch for the running module and survives loads (write-back, hibernation, the engine's work area, engine.inc).
 - A routine has a resident stub: `jsr OvlCall` then `.byte module, entry` (entry = offset in the module's jump list, 3 per `jmp`). OvlCall loads the module (one DMA), calls it with A, X, Y and flags, loads the previous module back and returns to the stub's caller. Stubs must be their own `jsr`, never inline in the middle of a routine.
 - A module's own bytes are fetched anew after every nested overlay call: lasting variables live outside the module. No vector into the slot.

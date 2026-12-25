@@ -162,7 +162,10 @@ The order (decided 2026-12-25):
 
 In Beta 6, besides what is listed above:
 
-- Pointers of your own: pointer files in GEOULTRA/POINTERS (text, also editable on a PC), chosen on Settings > Look > Pointer and read at the start; a PC tool that turns a PNG into one ([#43](https://github.com/xahmol/geoultra/issues/43))
+- Pointers of your own, from files or made of a PNG: done, in the main branch ([#43](https://github.com/xahmol/geoultra/issues/43))
+- GeoUltra Companion: an editor for your own mouse pointers, with import of pictures and sprites, and the pointers on the Ultimate listed, changed and deleted ([#43](https://github.com/xahmol/geoultra/issues/43))
+- The pointer designs, and your own, in GeoUltra128's 80 columns
+- The technical reference and the developer guide completed: GeoUltra's extension calls and file engine functions, with examples
 - GeoUltra128 as a preview: a download of its own beside the C64 version's
 
 Beta 7:
@@ -173,7 +176,6 @@ Beta 7:
 
 A last beta before 1.0:
 
-- The technical reference and the developer guide completed: GeoUltra's extension calls and file engine functions, with examples
 - Corrections to the German texts, tests and documentation; no new features
 
 If the Ultimate's firmware 3.15a still has its problem with the REU on a C128 by then ([1541ultimate #1164](https://github.com/GideonZ/1541ultimate/issues/1164)), 1.0 comes out all the same and names the firmware the C128 version was tested with (3.14d).

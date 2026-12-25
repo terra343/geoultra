@@ -2,7 +2,7 @@
 ; and fetched back (docs/design/C128.md, "Tasks and hibernation"). A slot has
 ; two REU banks: A (TASK_BANK_A + n) RAM block 1, B (TASK_BANK_B + n) block 0
 ; up to $9FFF, the 80-column picture and block 0's kernal variables. Module
-; 176 the picture, 177 the memory. Used by task.s and hibernate.s. Empty for
+; 177 the picture, 178 the memory. Used by task.s and hibernate.s. Empty for
 ; the C64. Own design and code.
 
         .include "geos.inc"
@@ -24,8 +24,8 @@ B_LODATA        = $FF20
         .assert B_DATA + __VDCDATA_SIZE__ <= B_LODATA, lderror, "task128.s: VDCDATA too long"
         .assert B_LODATA + __VDCLODATA_SIZE__ <= $FFFF, lderror, "task128.s: VDCLODATA too long"
 
-        .segment "OVL176"
-        .scope Mod176
+        .segment "OVL177"
+        .scope Mod177
 
         jmp Out                 ; entry 0 (PicOut)
         jmp In                  ; entry 3 (PicIn)
@@ -234,8 +234,8 @@ zero:           .byte 0
 
 ; ======================================================================
 
-        .segment "OVL177"
-        .scope Mod177
+        .segment "OVL178"
+        .scope Mod178
 
         jmp Out                 ; entry 0 (SnapOut)
         jmp In                  ; entry 3 (SnapIn)

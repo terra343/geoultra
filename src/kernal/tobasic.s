@@ -41,7 +41,7 @@ basicFrom       = basicBuf + 54 ; that fetches it (in this order: where,
 basicLen        = basicBuf + 56 ; from, how many, the bank); basicLen 0:
 basicBank       = basicBuf + 58 ; none (BASIC_BUF_LEN in info.s: 59)
 
-; The C128's own way into BASIC 7.0: tobasic128.s (module 178).
+; The C128's own way into BASIC 7.0: tobasic128.s (module 179).
 .if MACHINE = 64
         .segment "KCODE"
 
@@ -291,7 +291,7 @@ NAME_MAX        = 16
 .if MACHINE = 64
         jmp OvBasicLoad         ; entry 0
 .else
-; ToBASIC on the C128: as the C64's start above, BASIC in module 178.
+; ToBASIC on the C128: as the C64's start above, BASIC in module 179.
         jsr OvBasicLoad         ; entry 0
         bcc @go
         jsr DoDlgBox
@@ -299,7 +299,7 @@ NAME_MAX        = 16
 @go:    lda hibResumed
         bne @desk
         jsr OvlCall             ; (does not return)
-        .byte 178, 0
+        .byte 179, 0
 GuardBoot:                              ; (their stubs in this module: no
         jsr OvlCall                     ; room in KCODE)
         .byte 129, 0

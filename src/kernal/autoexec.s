@@ -296,77 +296,224 @@ inSys:          .byte 0
         .segment "OVL93"
         .scope Mod93
 
+; The cold start only: the application memory is free.
+PTR_TEXT        = $0800         ; a pointer file: its text, then what
+PTR_MAX         = 1024          ; FE_POINTER makes of it (1024 + 66 bytes)
+name            = $0C80         ; the pointer's name (NAME_LEN)
+NAME_LEN        = 16
+; Kept across the file engine's calls, which fetch this module anew:
+handle          = $0C90
+error           = $0C91
+inSect          = $0C92
+        .assert name >= PTR_TEXT + PTR_MAX + 66, error, "autoexec.s: PTR_TEXT and name"
+
         jmp ReadIni             ; entry 0 (module 92)
 
-; ReadIni: SETTINGS.INI (the home folder's) into TEXT, zero-ended. C set
-; when it cannot be read.
+; ReadIni: SETTINGS.INI (the home folder's) into TEXT, zero-ended, and its
+; pointer= when that names a file. C set when it cannot be read.
 ReadIni:
-        lda #<TEXT
-        sta r1L
         lda #>TEXT
-        sta r1H
+        jsr Home
+        bcs @end
+        ldx #IniName - Names
+        jsr Add
+        lda #>TEXT
+        ldx #>TEXT_MAX
+        jsr ReadFile
+        bcs @end
+        bit guSafe              ; (a safe start: the built-in pointer)
+        bmi :+
+        jsr OwnPointer
+:       clc
+@end:   rts
+
+; OwnPointer: [system] pointer=NAME in TEXT (a name starts with a letter;
+; a number is a built-in design, mount.s): POINTERS/NAME.ini in use. A
+; file missing or damaged: the pointer stays the classic arrow.
+OwnPointer:
         lda #0
-        sta TEXT
-        lda #FE_HOME
-        jsr FileEngine
-        txa
-        bne @fail
-        ldx #$FF                ; + "SETTINGS.INI"
-@e:     inx
-        lda TEXT,x
-        bne @e
-        ldy #0
-@n:     lda IniName,y
-        sta TEXT,x
-        beq @open
-        inx
-        iny
-        bne @n
-@open:  lda #<TEXT
+        sta inSect
+        lda #<TEXT
         sta r0L
         lda #>TEXT
         sta r0H
+@line:  ldy #0
+        lda (r0),y
+        beq @end
+        cmp #'['
+        bne :+
+        ldx #SysName - Names
+        jsr Match
+        ror inSect              ; (bit 7 clear: in [system])
+        lda #$40                ; (bit 6: a section was seen)
+        ora inSect
+        sta inSect
+        bne @skip
+:       bit inSect
+        bmi @skip
+        bvc @skip
+        ldx #PtrName - Names
+        jsr Match
+        bcc @found
+@skip:  ldy #0
+@s:     lda (r0),y
+        beq @end
+        inc r0L
+        bne :+
+        inc r0H
+:       cmp #10
+        bne @s
+        beq @line
+@end:   rts
+
+@found: lda (r0),y
+        cmp #'A'
+        bcc @end
+        ldx #0
+@n:     lda (r0),y
+        cmp #' '
+        bcc @named
+        sta name,x
+        iny
+        inx
+        cpx #NAME_LEN
+        bcc @n
+        rts                     ; (too long: none)
+@named: lda #0
+        sta name,x
+        lda #>PTR_TEXT
+        jsr Home
+        bcs @end
+        ldx #Folder - Names
+        jsr Add
+        ldx #0
+@c:     lda name,x
+        beq @ext
+        sta (r0),y
+        iny
+        inx
+        bne @c
+@ext:   ldx #Ext - Names
+        jsr Add
+        lda #>PTR_TEXT
+        ldx #>PTR_MAX
+        jsr ReadFile
+        bcs @end
+        lda #<PTR_TEXT
+        sta r0L
+        lda #>PTR_TEXT
+        sta r0H
+        lda #$FE                ; (a pointer file's text; the colour is
+        sta r2L                 ; pointercolour='s)
+        lda #$FF
+        sta r2H
+        lda #FE_POINTER
+        jmp FileEngine
+
+; Home: the home folder's path at page A; r0 = there, Y at its end. C set:
+; none.
+Home:   sta r1H
+        pha
+        ldy #0
+        sty r1L
+        tya
+        sta (r1),y
+        lda #FE_HOME
+        jsr FileEngine
+        pla
+        sta r0H
+        lda #0
+        sta r0L
+        cpx #1                  ; (C set: an error)
+        bcs @end
+        ldy #$FF
+@e:     iny
+        lda (r0),y
+        bne @e
+        clc
+@end:   rts
+
+; Add: Names + X and its zero to r0 + Y; Y at the zero.
+Add:    lda Names,x
+        sta (r0),y
+        beq @end
+        inx
+        iny
+        bne Add
+@end:   rts
+
+; Match: C clear when the line at r0 starts with Names + X (any case), Y
+; after it.
+Match:  ldy #0
+@c:     lda Names,x
+        beq @yes
+        lda (r0),y
+        cmp #'A'
+        bcc :+
+        cmp #'Z' + 1
+        bcs :+
+        ora #$20
+:       cmp Names,x
+        bne @no
+        inx
+        iny
+        bne @c
+@yes:   clc
+        rts
+@no:    sec
+        rts
+
+; ReadFile: the file named at page A read over its name, at most X pages
+; less a byte, zero-ended. C set: not read.
+ReadFile:
+        sta r0H
+        pha
+        txa
+        pha
+        lda #0
+        sta r0L
         lda #FO_READ
         sta r2L
         lda #FE_OPEN
         jsr FileEngine
         sta handle
-        txa
-        bne @fail
-        lda #<TEXT
-        sta r1L
-        lda #>TEXT
+        pla
+        tay
+        dey                     ; (r2 = X pages less a byte)
+        sty r2H
+        pla
+        cpx #1
+        bcs @end
         sta r1H
-        lda #<(TEXT_MAX - 1)
+        pha
+        lda #$FF
         sta r2L
-        lda #>(TEXT_MAX - 1)
-        sta r2H
+        lda #0
+        sta r1L
         ldy handle
         lda #FE_READ
         jsr FileEngine
-        stx tmp
-        lda r2L                 ; the end: zero
+        stx error
+        pla                     ; the end: zero
         clc
-        adc #<TEXT
-        sta r0L
-        lda r2H
-        adc #>TEXT
+        adc r2H
         sta r0H
-        ldy #0
-        tya
+        lda #0
+        sta r0L
+        ldy r2L
         sta (r0),y
         ldy handle
         lda #FE_CLOSE
         jsr FileEngine
-        lda tmp
-        bne @fail
-        clc
-        rts
-@fail:  sec
-        rts
+        lda error
+        cmp #1
+@end:   rts
 
+Names:
 IniName:        .byte "SETTINGS.INI", 0
-handle:         .byte 0
-tmp:            .byte 0
+SysName:        .byte "[system]", 0
+PtrName:        .byte "pointer=", 0
+Folder:         .byte "POINTERS/", 0
+Ext:            .byte ".ini", 0
 
         .endscope

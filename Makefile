@@ -644,6 +644,7 @@ test-desktop80: system128
 	$(PYTHON) tests/desktop80/b2.py 80
 	$(PYTHON) tests/desktop80/s1.py
 	$(PYTHON) tests/desktop80/s2.py
+	$(PYTHON) tests/desktop80/s3.py
 	$(PYTHON) tests/desktop80/t2.py
 	$(PYTHON) tests/print/ep128.py 80 epson
 	$(PYTHON) tests/print/ep128.py 40 epson
@@ -1128,6 +1129,7 @@ test-desktop81: all
 test-settings: all
 	$(PYTHON) tests/settings/ini.py
 	$(PYTHON) tests/settings/s1.py
+	$(PYTHON) tests/settings/pointers.py
 	$(PYTHON) tests/settings/s1g.py
 	$(PYTHON) tests/settings/s2.py
 	$(PYTHON) tests/settings/s3.py

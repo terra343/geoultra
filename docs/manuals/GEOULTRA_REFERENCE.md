@@ -330,6 +330,7 @@ first found):
 | `HIBERNAT.BIN` | a hibernated session |
 | `FONTS.DNP` | the system fonts |
 | `THEMES/` | the themes |
+| `POINTERS/` | mouse pointers of your own (you make this folder) |
 | `BACKUP/` | a copy of each image (up to 2 MB, or all with `backup=all`) before its first write after mounting |
 | `print/` | PDF and PostScript files |
 | `fonts/` | font CVTs to install (the top) and a library (subfolders) |

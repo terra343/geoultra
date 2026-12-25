@@ -26,6 +26,9 @@ detail, the upgrade steps and the known problems. What is planned is in
   kept, and fetches your prints, GU PostScript's turned into PDFs. It has
   tabs for the Ultimates, the upgrade and the prints; several prints can be
   chosen, and deleted from the Ultimate together.
+- Pointers of your own: small text files in the folder `POINTERS`, chosen
+  in Settings > Look > Pointer; `tools/mkpointer.py` makes one from a PNG
+  ([#43](https://github.com/xahmol/geoultra/issues/43)).
 - Fast typing: a key pressed while the one before was still held was lost,
   or the first key came twice when the second was released. Every key
   counts now as it goes down, as in GEOS 2.0.

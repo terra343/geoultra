@@ -83,7 +83,7 @@ HibResume:
         sei
         lda HP                  ; (the saved task: scratch, still there)
         jsr OvlCall             ; (task128.s SnapIn: no return)
-        .byte 177, 3
+        .byte 178, 3
 .endif
 @fail:  sta oldBuild             ; ($80 from Parts: another split, as
 @close: lda #DOS_CLOSE          ; another build's; an error below $80 not)

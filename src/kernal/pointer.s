@@ -8,16 +8,19 @@
 ; operands PtrDX, PtrDY (24 and 50, less the hot spot). An application
 ; that draws its own pointer (DrawSprite on sprite 0) gets the offsets
 ; back to 24 and 50 (sprites.s), as GEOS 2.0 places it. Used at boot
-; ([system] pointer=, mount.s) and by FE_POINTER. Own design and code.
+; ([system] pointer=, mount.s) and by FE_POINTER. A pointer of the user's
+; own (#43) comes from a pointer file's text (ptrfile.s), at boot read by
+; module 93 (autoexec.s). Own design and code.
 
         .include "geos.inc"
         .include "engine.inc"
 
-        .import pointerPic, PtrDX, PtrDY, ptrOffX, ptrOffY, ptrColour
+        .import pointerPic, PtrDX, PtrDY, ptrOffX, ptrOffY, ptrColour, OvlCall
         .include "hw.inc"
 
 POS_DX          = 24            ; PosPointer's offsets for a hot spot 0, 0
 POS_DY          = 50
+OWN             = $FE           ; FE_POINTER's r2L: a pointer file's text
 
         .segment "OVL86"
         .scope Mod86
@@ -33,13 +36,15 @@ OvBoot: pha
         jmp OvApply
 
 ; OvFePointer (FE_POINTER): r2L = the design (0-3), r2H = the colour
-; (0-15); $FF: as it is. Applied at once. FE_BAD_PATH for a design or
+; (0-15); $FF: as it is. r2L = $FE: a pointer file's text at r0, in a
+; buffer of 1024 + 66 bytes (ptrfile.s: what is found is left behind the
+; text). Applied at once. FE_BAD_PATH for a design or
 ; a colour that does not exist.
 OvFePointer:
         ldx #FE_BAD_PATH
         lda argR2
-        cmp #$FF
-        beq :+
+        cmp #OWN
+        bcs :+
         cmp #POINTERS_N
         bcs @end
 :       lda argR2 + 1
@@ -50,9 +55,35 @@ OvFePointer:
 :       lda argR2 + 1
         jsr Colour
         lda argR2
+        cmp #OWN
+        beq @own
         jsr OvApply
         ldx #0
 @end:   rts
+@own:   lda argR0               ; (r0 itself is the dispatcher's by now)
+        sta r0L
+        lda argR0 + 1
+        sta r0H
+        jsr Parse
+        txa
+        bne @end
+        lda argR0               ; r0 = its picture, the hot spot after it
+        sta r0L
+        lda argR0 + 1
+        clc
+        adc #>1024
+        sta r0H
+        ldy #64
+        lda (r0),y
+        tax
+        dey
+        lda (r0),y
+        jsr Use
+        ldx #0
+        rts
+
+Parse:  jsr OvlCall             ; (module 176: ptrfile.s)
+        .byte 176, 0
 
 ; Colour: A ($FF: nothing) the pointer's colour, at once (sprite 0) and
 ; at every program's start (info.s's ptrColour, which load.s's module 0
@@ -80,20 +111,11 @@ Colour: cmp #16
         PORT128 "pointer designs: SetMsePic in 80 columns"
 OvApply:
         cmp #POINTERS_N
-        bcs @end
+        bcc :+
+        rts
+:
         tax
-        asl a                   ; its hot spot: offsets less it
-        tay
-        lda #POS_DX
-        sec
-        sbc PointerHot,y
-        sta PtrDX
-        sta ptrOffX + 1         ; (irq.s PtrPic: for the design's picture)
-        lda #POS_DY
-        sec
-        sbc PointerHot + 1,y
-        sta PtrDY
-        sta ptrOffY + 1
+        pha
         lda #<Pointers          ; its picture: Pointers + X * 63
         sta r0L                 ; (r0: the caller's are kept by the file
         lda #>Pointers          ; engine's dispatcher; at boot free)
@@ -107,14 +129,32 @@ OvApply:
         bcc @add
         inc r0H
         bne @add
-@copy:  ldy #62
+@copy:  pla                     ; its hot spot
+        asl a
+        tay
+        ldx PointerHot + 1,y
+        lda PointerHot,y
+; Use: the picture at r0 with its hot spot at A, X (x, y).
+Use:    sta PtrDX               ; the offsets less the hot spot
+        stx PtrDY
+        lda #POS_DX
+        sec
+        sbc PtrDX
+        sta PtrDX
+        sta ptrOffX + 1         ; (irq.s PtrPic: for the design's picture)
+        lda #POS_DY
+        sec
+        sbc PtrDY
+        sta PtrDY
+        sta ptrOffY + 1
+        ldy #62
 @b:     lda (r0),y
         sta pointerPic,y
         sta SPRITE_PICS,y
         sta mousePicData,y      ; (MainLoop's source, irq.s PtrPic)
         dey
         bpl @b
-@end:   rts
+        rts
 
         .include "pointers.inc"
 

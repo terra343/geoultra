@@ -837,6 +837,21 @@ msgctxt "PTR_NOTE"
 msgid "In use at once, and at every start."
 msgstr "Gilt sofort und bei jedem Start."
 
+#. Pointer page, label: a pointer of the user's own, from a file; at most 46 pixels
+msgctxt "PTR_OWN"
+msgid "Own"
+msgstr "Eigener"
+
+#. Pointer page, after "Own": no pointer of the user's own in use; at most 70 pixels
+msgctxt "PTR_NO_OWN"
+msgid "none"
+msgstr "keiner"
+
+#. Pointer page, note, second line; POINTERS is a folder's name; at most 218 pixels
+msgctxt "PTR_NOTE2"
+msgid "Own: the files in the folder POINTERS."
+msgstr "Eigene: die Dateien im Ordner POINTERS."
+
 #. Pointer page, a colour of the C64; at most 70 pixels
 msgctxt "COLOUR_BLACK"
 msgid "black"

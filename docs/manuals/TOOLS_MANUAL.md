@@ -32,6 +32,8 @@ subtitle: "Version 0.9.5 (Beta 6): geosdisk, gwtool, gwgen, gptool, mkappsdnp, m
 </li>
 <li><a href="#mkgeosfont-geos-fonts-from-outline-fonts">mkgeosfont: GEOS fonts from outline fonts</a>
 </li>
+<li><a href="#mkpointer-a-mouse-pointer-of-your-own">mkpointer: a mouse pointer of your own</a>
+</li>
 </ul>
 <!-- /toc -->
 
@@ -41,13 +43,13 @@ GeoUltra comes with a few programs for a PC (Windows, macOS, Linux) that
 help with GEOS files outside the C64: making and filling disk images,
 exchanging geoWrite documents with Word, Markdown and PostScript,
 turning geoPaint pictures into PNG and back, building an applications
-image, and making GEOS fonts. They are in the repository's `tools/`
+image, and making GEOS fonts and mouse pointers. They are in the repository's `tools/`
 folder (with the modules they use, `localcfg.py`, `mkfont.py` and
 `fonts/`); the scripts of GeoUltra's own build and tests are in
 `tools/dev/`.
 
 **What you need:** Python 3.11 or later. **Pillow** (`pip install
-pillow`) for pictures (gptool, pictures in gwtool, mkgeosfont).
+pillow`) for pictures (gptool, pictures in gwtool, mkgeosfont, mkpointer).
 gwtool and gptool write a new D64 or D81 with VICE's **c1541** (from the
 PATH, or the folder `VICE_BIN` in `.env`); geosdisk needs no other
 programs. **ghostscript** (`ps2pdf`) turns PostScript into PDF.
@@ -582,3 +584,44 @@ Example:
 Add the CVT to `GEOULTRA/fonts` on the stick, and GeoUltra installs it
 as a system font at its next start; or put it on an image with
 `geosdisk.py add`.
+
+# mkpointer: a mouse pointer of your own
+
+    python3 tools/mkpointer.py PICTURE.png [OUT.ini] [--hotspot X,Y] [--colour N]
+    python3 tools/mkpointer.py --show FILE.ini
+
+Makes a pointer file for GeoUltra from a picture of at most 24 x 21
+pixels. A pixel belongs to the pointer when it is dark or, in a picture
+with transparency, when it is not transparent. A pointer has one colour.
+
+- `--hotspot X,Y`: the pixel that points, counted from 0,0 at the top left
+  (0,0 without it).
+- `--colour N`: 0-15, the C64's colours; Settings takes it over when you
+  choose the pointer.
+- `--show`: prints the pointer as GeoUltra reads it, also from a file you
+  wrote yourself, or says what is wrong with it.
+
+The file's name is the pointer's name: at most 15 letters, digits, spaces,
+- or _, starting with a letter. Put the file in the folder `POINTERS`
+inside GeoUltra's folder on the USB stick or SD card (make the folder
+first), and choose it in Settings > Look > Pointer, with - and + after
+"Own".
+
+A pointer file is text, so you can also write one:
+
+    [pointer]
+    format=1
+    name=Small cross
+    hotspot=3,3
+    colour=2
+    ...#...
+    ...#...
+    ...#...
+    ###.###
+    ...#...
+    ...#...
+    ...#...
+
+`#` is a pixel, `.` none; up to 21 rows of up to 24, what is missing is
+empty. Lines that start with `;` are comments. The file must be shorter
+than 1024 bytes.

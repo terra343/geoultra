@@ -353,6 +353,7 @@ dem ersten gefundenen):
 | `HIBERNAT.BIN` | eine im Ruhezustand gespeicherte Sitzung |
 | `FONTS.DNP` | die Systemzeichensätze |
 | `THEMES/` | die Designs |
+| `POINTERS/` | eigene Mauszeiger (diesen Ordner legen Sie selbst an) |
 | `BACKUP/` | eine Kopie jedes Images (bis 2 MB oder alle mit `backup=all`) vor dem ersten Schreiben nach dem Einlegen |
 | `print/` | PDF- und PostScript-Dateien |
 | `fonts/` | zu installierende Zeichensatz-CVTs (ganz oben) und eine Bibliothek (Unterordner) |

@@ -291,4 +291,4 @@ unbalanced stack found.
   RomFiles). **Open:** BASIC's vectors `$0300`-`$030B` and the screen editor's
   bytes `$0281`-`$0291` stay 0; the C128's pages 2 and 3 are not compared with
   GEOS 128's; INIT has 6 bytes free on the C64.
-- **Not looked at:** probe128.s, draw.s's lines and points, module 177 in full.
+- **Not looked at:** probe128.s, draw.s's lines and points, module 178 in full.

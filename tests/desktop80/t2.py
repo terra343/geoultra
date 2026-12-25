@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The picture a task leaves in the VDC's colour mode 1 (640 x 176, its
 colours at VDC $3880-$3F5F) on GeoUltra128: put away and fetched back
-(task128.s, module 176, PicOut and PicIn, called from MainLoop: the desktop
+(task128.s, module 177, PicOut and PicIn, called from MainLoop: the desktop
 itself draws 200 lines, over these colours), the last rows' colours too
 (until 2026-12-25 the last 96 cells were left out). x128, 80 columns.
 Usage: tests/desktop80/t2.py [folder for pictures]
@@ -35,9 +35,9 @@ def main():
         sub = STUB + 0x40                               # (OvlCall takes its stub's return address)
 
         def module(entry):
-            """jsr to a stub for module 176's ENTRY, written just before: the
+            """jsr to a stub for module 177's ENTRY, written just before: the
             desktop's overlays do not come here."""
-            v.mem_set(sub, bytes([0x20, ovl & 0xFF, ovl >> 8, 176, entry]), APP)
+            v.mem_set(sub, bytes([0x20, ovl & 0xFF, ovl >> 8, 177, entry]), APP)
             return [0x20, sub & 0xFF, sub >> 8]
         d.call(None, [*module(0), *mode1], 3)       # out, then all cells as they start
         d.check("gone", 8 in set(b"".join(picture("t2-gone"))), False)
