@@ -1,0 +1,11 @@
+# lp, an external gush command (docs/reference/GUSH_COMMANDS.md): a GEOS
+# APPL_DATA file of class "gush cmd", its data at gush's transient area.
+[file]
+name = "lp"
+type = "APPL_DATA"
+cbmtype = "USR"
+load = 0x5000
+class = "gush cmd"
+version = "V1.0"
+author = "Xander Mol"
+info = "Prints text with the GEOS printer driver: an external gush command."

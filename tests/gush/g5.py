@@ -30,13 +30,13 @@ def main():
                                           "false free help history ifconfig ls mkdir mkimg more",
                                           "mount mv ntp pwd read reboot resize rm rmdir set",
                                           "source test true turbo umount unalias unset validate",
-                                          "wget; in /e/bin: gufetch info wc;",
+                                          "wget; in /e/bin: gufetch info lp wc;",
                                           "if/while/for; NAME=value, $NAME; help NAME: its use.",
                                           "a program's, document's or script's name starts it."])
         g.run("help cp")
         check("help cp", g.lines()[-2], "cp [-frRu] source... target")
         for name, use in (("wget", "wget [-O name] http://host[:port]/path"), ("alias", "alias [name[=text]...]"),
-                          ("wc", "wc [path...]")):
+                          ("wc", "wc [path...]"), ("lp", "lp [path...]")):
             g.run("help " + name)               # (the ends of the uses' two rows)
             check("help " + name, g.lines()[-2], use)
         g.run("help frob")

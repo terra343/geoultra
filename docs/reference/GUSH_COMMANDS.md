@@ -135,6 +135,15 @@ from a GEOS drive), or the GEOS file on a GEOS drive.
   file's writes use it too). The lines are the desktop's info box's
   texts (`KIND_`, `SIZE_`, `INFO_`). VICE test: tests/gush/g29.py.
 
+- `lp` (`src/cmds/lp.s`, 2026-12-25, issue #84): files or the input as
+  printed text, 80 columns by 70 lines in gush's letters, drawn by itself
+  and printed with PrintBuffer: GU PDF has no StartASCII, and the
+  printers' own letters differ. A driver runs at `$7900-$7F3F` with a
+  work buffer of 1920 bytes, where gush keeps its screen's text and its
+  paths, so `Flip` swaps `$7180-$7F3F` with gush's REU bank 3 around each
+  call of the driver: a command may do that as long as it calls nothing
+  of gush's in between. VICE test: tests/gush/g34.py (every dot).
+
 ## Example: wc
 
 `src/cmds/wc.s` counts lines, words and bytes of the files named, or of

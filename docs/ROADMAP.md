@@ -25,6 +25,7 @@ In the main branch (build from source); in the next release.
 - The desktop's menu bar is there at once, also while a note waits for OK ([#100](https://github.com/xahmol/geoultra/issues/100))
 - Settings says when SETTINGS.INI is full ([#101](https://github.com/xahmol/geoultra/issues/101))
 - No dots at the top left of the screen when an image with a long name is written back ([#102](https://github.com/xahmol/geoultra/issues/102))
+- gush: `lp`, to print text, a command's output or a document's text ([#84](https://github.com/xahmol/geoultra/issues/84))
 - gush: `cp`, `mv` and `rm` with a pattern of more than 32 files ([#89](https://github.com/xahmol/geoultra/issues/89)); a program or data file is no longer run as a script ([#103](https://github.com/xahmol/geoultra/issues/103))
 - The clock follows the Ultimate's own clock and time zone unless a time server is chosen
 
@@ -180,7 +181,6 @@ After 1.0:
 - The desktop's sidebar: sections that fold with a click on their heading (1.1)
 - For developers: the full technical documentation (1.1); an SDK for programs in assembler, with examples and guidance for AI agents (1.2); an extension for VS Code (1.3); later developing on the Ultimate 64 itself. C follows when the C library for it is ready. Plan in [SDK.md](design/SDK.md)
 - gush, ideas from Maurice Randall's geoShell (suggested by Bruce Thomas; ideas only, no code): with start=gush a program that ends returns to gush instead of the desktop; gushrc with a first-start part and a key that skips it at the start ([#81](https://github.com/xahmol/geoultra/issues/81))
-- gush: `lp`, to print a document or a command's output ([#84](https://github.com/xahmol/geoultra/issues/84))
 - A new document on another drive or folder: the name box of a program's "Create" (geoWrite, geoPaint ...) with drive letters and a folder choice, as the file boxes have them ([#70](https://github.com/xahmol/geoultra/issues/70))
 - The mouse wheel: the Ultimate's "Mouse + Wheel" mode (MicroMys pulses on control port 1, firmware 3.15a) read by the 1351 driver; GeoUltra's own lists scroll with it, other programs perhaps through cursor keys ([#69](https://github.com/xahmol/geoultra/issues/69))
 - More programs tested: geoProgrammer 2.1 (assembler, linker, debugger), Wrong Is Write, programs built with Bo Zimmerman's geoModules, Bruce Thomas's GEOS games collection (104 games on five D81s), the Ultimate GEOS boot set's M64DBL (right button double-clicks)

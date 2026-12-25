@@ -272,7 +272,7 @@ gush; eine Textdatei läuft als Skript. Eigene externe Befehle kommen nach
 `GEOULTRA/bin` (docs/reference/GUSH_COMMANDS.md erklärt, wie sie geschrieben
 werden).
 
-Drei externe Befehle kommen mit GeoUltra in `/e/bin`: `wc [files]` (Zeilen,
+Vier externe Befehle kommen mit GeoUltra in `/e/bin`: `wc [files]` (Zeilen,
 Wörter und Bytes); `info files...`: Art, Größe und Datum einer Datei, bei
 einer GEOS-Datei auch Klasse, Autor, das Programm, mit dem ein Dokument
 gemacht wurde, und der Kommentar; und `gufetch`, das System auf einen Blick: ein kleines
@@ -284,6 +284,15 @@ NTP-Server. `gufetch -s` gibt dieselben Zeilen ohne das Logo aus, für
 Skripte und Dateien (`gufetch -s > info.txt`), in der
 Sprache, die für GeoUltra eingestellt ist. Die Firmware-Version des
 Ultimate wird nicht gezeigt: Der C64 kann den Ultimate nicht danach fragen.
+
+Der vierte, `lp [files]`, druckt Text mit dem Druckertreiber, der in GEOS
+gewählt ist, über die Druckwarteschlange, wenn sie eingeschaltet ist:
+`lp notes.txt`, `ls -l | lp` und den Text eines geoWrite-Dokuments oder
+Text Scraps mit `cat LETTER | lp`. Eine Seite hat 70 Zeilen zu 80 Zeichen,
+in gushs eigener Schrift; längere Zeilen werden an einem Wort umbrochen,
+ein Seitenvorschub (Code 12) beginnt eine neue Seite, jede Datei ebenso.
+Gedruckt wird als Grafik wie bei geoWrite, deshalb eignet sich jeder
+GEOS-Treiber, auch GU PDF.
 
 ## gush in einer anderen Sprache
 

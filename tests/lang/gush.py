@@ -332,6 +332,8 @@ def main():
 
         # modules
         is_said("wc", t("SH_WC_NOINPUT"))
+        is_said("lp", t("SH_LP_NOINPUT"))
+        is_said("lp /b/gush", t("SH_LP_DOC", "/b/gush"))
         got = s.out("gufetch -s", 60)
         flat = "\n".join(got)
         labels = ("BUILD", "MACHINE", "SPEED", "MEMORY", "TASKS", "PRINTING", "THEME", "ADDRESS", "DATE")

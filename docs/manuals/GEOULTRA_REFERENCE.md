@@ -255,7 +255,7 @@ of class `gush cmd`) runs inside gush; a text file runs as a script.
 Your own external commands go into `GEOULTRA/bin`
 (docs/reference/GUSH_COMMANDS.md explains how to write them).
 
-Three external commands come with GeoUltra in `/e/bin`: `wc [files]`
+Four external commands come with GeoUltra in `/e/bin`: `wc [files]`
 (lines, words and bytes); `info files...`: a file's kind, size and date,
 and for a GEOS file its class, author, the program a document was made
 with and the comment; and `gufetch`, the system at a glance: a small
@@ -266,6 +266,14 @@ theme, the network address, the date and time and the NTP server.
 `gufetch -s` gives the same lines without the logo, for scripts and
 files (`gufetch -s > info.txt`), in the language GeoUltra is set to. The Ultimate's firmware version is not
 shown: the C64 cannot ask the Ultimate for it.
+
+The fourth, `lp [files]`, prints text with the printer driver chosen in
+GEOS, through the print queue when that is on: `lp notes.txt`,
+`ls -l | lp`, and the text of a geoWrite document or text scrap with
+`cat LETTER | lp`. A page has 70 lines of 80 letters, in gush's own
+letters; longer lines are wrapped at a word, a form feed (code 12)
+starts a page, and so does each file. It prints graphics as geoWrite
+does, so every GEOS driver will do, GU PDF too.
 
 ## gush in another language
 

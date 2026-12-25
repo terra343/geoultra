@@ -325,6 +325,10 @@ CmdHelp:
         lda #<(TX_BASE + T_SH_U_ALIAS)  ; (the uses since 2026-12-24)
         sta useNo
 :       cmp #<(TX_BASE + T_SH_U_WC + 1)
+        bne :+
+        lda #<(TX_BASE + T_SH_U_LP)     ; (lp, 2026-12-25)
+        sta useNo
+:       cmp #<(TX_BASE + T_SH_U_LP + 1)
         bne @line
         jsr Gush
         ldx #1
@@ -333,6 +337,7 @@ CmdHelp:
         jmp SayPhrase
         .assert >(TX_BASE + T_SH_U_CAT) = >(TX_BASE + T_SH_U_WGET + 1), error, "help: the uses in one page"
         .assert >(TX_BASE + T_SH_U_CAT) = >(TX_BASE + T_SH_U_WC + 1), error, "help: the newer uses in that page"
+        .assert >(TX_BASE + T_SH_U_CAT) = >(TX_BASE + T_SH_U_LP + 1), error, "help: lp's use in that page"
         .assert >(TX_BASE + T_SH_HELP1) = >(TX_BASE + T_SH_HELP7 + 1), error, "help: its lines in one page"
 
 ; echo [-n] words...: the words, one space between; then a new line,

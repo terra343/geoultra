@@ -670,8 +670,8 @@ user's choice, 2026-12-18):
 4. Viewers (cat and more for geoWrite documents and text scraps), `lp`,
    ls filters by type and date, `cp -u`.
 
-Done in VICE on 2026-12-24, not yet on the U64: 2, 3, and 4 without `lp`
-(issues #82, #83, #84). 1 (#81) is built too, at the end.
+Done in VICE on 2026-12-24, not yet on the U64: 2, 3 and 4 (issues #82, #83,
+#84; `lp`, an external command, on 2026-12-25). 1 (#81) is built too, at the end.
 
 **Aliases (alias.s, overlay 3).** An alias is an entry of the table of
 variables whose name starts with the byte 1, which no typed name can

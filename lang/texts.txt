@@ -769,7 +769,7 @@
 560  SH_HELP2         52  "false free help history ifconfig ls mkdir mkimg more" ; gush: help; command names stay
 561  SH_HELP3         52  "mount mv ntp pwd read reboot resize rm rmdir set" ; gush: help; command names stay
 562  SH_HELP4         52  "source test true turbo umount unalias unset validate" ; gush: help; command names stay
-563  SH_HELP5         52  "wget; in /e/bin: gufetch info wc;" ; gush: help; command names stay
+563  SH_HELP5         52  "wget; in /e/bin: gufetch info lp wc;" ; gush: help; command names stay
 564  SH_HELP6         52  "if/while/for; NAME=value, $NAME; help NAME: its use." ; gush: help; command names stay
 565  SH_HELP7         52  "a program's, document's or script's name starts it." ; gush: help; command names stay
 566  SH_U_CAT         53  "cat [path...]" ; gush: help NAME; starts with the command's name, which stays
@@ -931,6 +931,13 @@
 727  SH_ALIAS_LONG    53  "line too long with its aliases" ; gush: about the command line
 728  SH_NOAPP         53  "%1: its program %2 was not found" ; gush: a document's name typed; %2 its program's class (geoWrite)
 729  SH_RCSKIP        53  "gushrc skipped (SHIFT held)" ; gush: the start, SHIFT held; gushrc is the start script's name
+731  SH_U_LP          53  "lp [path...]" ; gush: help NAME; starts with the command's name, which stays
+732  SH_LP_NOINPUT    53  "gush: lp: files, or an input (| or <)" ; gush: lp (prints text) without files or input
+733  SH_LP_DRIVER     53  "gush: lp: no printer driver (Settings > Printing)" ; gush: lp, the printer driver chosen is on no drive; the names of Settings' pages
+734  SH_LP_PAGE       53  "%1 page" ; gush: lp, when it is done; %1 = 1
+735  SH_LP_PAGES      53  "%1 pages" ; gush: lp, when it is done; %1 how many
+736  SH_LP_ANSWER     53  "gush: lp: the printer does not answer" ; gush: lp, the printer is off or not there
+737  SH_LP_DOC        53  "gush: lp: a document: cat %1 | lp" ; gush: lp given a geoWrite document, whose text cat can print through a pipe; %1 its name; "cat %1 | lp" is what to type
 730  SH_RCHELD        53  "gushrc: %1 starts the first time only" ; gush: the start script names a program, and gush is back after a program; %1 its name
 78 DRV_INFO         150 "{bold}Drive %3{plain}" ; sidebar menu, info on a drive, line 1; %3 its letter
 79 DRV_FREE         170 "%1 KB free of %2 KB" ; the same, last line

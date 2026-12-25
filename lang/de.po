@@ -3310,8 +3310,8 @@ msgstr "source test true turbo umount unalias unset validate"
 
 #. gush: help; command names stay
 msgctxt "SH_HELP5"
-msgid "wget; in /e/bin: gufetch info wc;"
-msgstr "wget; in /e/bin: gufetch info wc;"
+msgid "wget; in /e/bin: gufetch info lp wc;"
+msgstr "wget; in /e/bin: gufetch info lp wc;"
 
 #. gush: help; command names stay
 msgctxt "SH_HELP6"
@@ -4122,6 +4122,41 @@ msgstr "gushrc übersprungen (SHIFT gehalten)"
 msgctxt "SH_RCHELD"
 msgid "gushrc: %1 starts the first time only"
 msgstr "gushrc: %1 startet nur beim ersten Mal"
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_LP"
+msgid "lp [path...]"
+msgstr "lp [Pfad...]"
+
+#. gush: lp (prints text) without files or input
+msgctxt "SH_LP_NOINPUT"
+msgid "gush: lp: files, or an input (| or <)"
+msgstr "gush: lp: Dateien oder Eingabe (| oder <) angeben"
+
+#. gush: lp, the printer driver chosen is on no drive; the names of Settings' pages
+msgctxt "SH_LP_DRIVER"
+msgid "gush: lp: no printer driver (Settings > Printing)"
+msgstr "gush: lp: kein Druckertreiber, siehe Einstellungen"
+
+#. gush: lp, when it is done; %1 = 1
+msgctxt "SH_LP_PAGE"
+msgid "%1 page"
+msgstr "%1 Seite"
+
+#. gush: lp, when it is done; %1 how many
+msgctxt "SH_LP_PAGES"
+msgid "%1 pages"
+msgstr "%1 Seiten"
+
+#. gush: lp, the printer is off or not there
+msgctxt "SH_LP_ANSWER"
+msgid "gush: lp: the printer does not answer"
+msgstr "gush: lp: der Drucker antwortet nicht"
+
+#. gush: lp given a geoWrite document, whose text cat can print through a pipe; %1 its name; "cat %1 | lp" is what to type
+msgctxt "SH_LP_DOC"
+msgid "gush: lp: a document: cat %1 | lp"
+msgstr "gush: lp: ein Dokument: cat %1 | lp"
 
 msgctxt "DRV_INFO"
 msgid "{bold}Drive %3{plain}"

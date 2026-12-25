@@ -56,7 +56,9 @@ detail, the upgrade steps and the known problems. What is planned is in
   `unalias`, the function keys F1-F8 bound to a line, `read -n 1 KEY` for
   one key ([#82](https://github.com/xahmol/geoultra/issues/82)); `ls` by
   type and date, `cp -u` and `mv -u` for what is newer, `cat` and `more`
-  for geoWrite documents and text scraps
+  for geoWrite documents and text scraps, and `lp`, which prints text, a
+  command's output (`ls | lp`) or a document's text (`cat LETTER | lp`)
+  with any GEOS printer driver
   ([#84](https://github.com/xahmol/geoultra/issues/84)).
 - With `start=gush`, a program that ends returns to gush; `exit` gives the
   desktop until gush is started again. In `gushrc`, `$FIRST` is 1 at the

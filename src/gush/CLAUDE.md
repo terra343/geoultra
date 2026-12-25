@@ -29,7 +29,7 @@ Module context. The project's conventions are in the root CLAUDE.md. Load the sk
 | complete.s, valid.s, alias.s, docrun.s | completion with the left-arrow key; validate; aliases and function keys; a document's program (`src/inc/appfind.inc`, shared with the desktop's OV6) | OV3 |
 | net.s | ifconfig, wget | OV4 |
 | ls.s, view.s | ls; cat, more (geoWrite documents and text scraps as text) | OV5 |
-Commands that live in `/e/bin` (wc, gufetch, info) are in `src/cmds/`, not here.
+Commands that live in `/e/bin` (wc, gufetch, info, lp) are in `src/cmds/`, not here.
 
 ## Memory
 - `gush.cfg`: APP $0400-$4FFF (size $4C00); OV1-OV5 each at $5000, size $1000, files `%O.1`-`%O.5` (CVT by `tools/vlircvt.py`); HIGH $6000-$7F3F (size $1F40); ZP $80-$DF (`$E0-$EF` belong to external commands).
@@ -38,7 +38,7 @@ Commands that live in `/e/bin` (wc, gufetch, info) are in `src/cmds/`, not here.
   - Free: OV1 129, OV2 1,604, OV3 441, OV4 1,113, OV5 1,472; HIGHBSS ends at $7C72, about 717 free.
 - OV1 has the least room, then OV3 (alias.s, and docrun.s with appfind.inc's folder table): new commands go to OV5 or OV2 unless they must be resident.
 - Overlays: `OvlInit` reads each record once into REU bank `OVL_BANK` (7); a stub fetches the overlay when another one is in place. Overlay code may call the core and its own overlay's stubs, never another overlay's (the return would land in other code; `gtables.py` checks this). An overlay's DATA comes back as built with each fetch: scratch only. Without the records the stubs run `OvlFail` (the line fails, quietly).
-- REU banks of gush: 0 MoveData's scratch, 1 history and `b:` folders, 2 cp -r (`TREE_BANK`), 3 HIGH (`HIGH_BANK`, while a desk accessory runs; else globs.s's list), 4 scripts, 5 typed lines (`LINE_BANK`) and from $8000 the third pipe area, 6 pipes, 7 overlays. A new bank use must be added to these comments in all files that name them.
+- REU banks of gush: 0 MoveData's scratch, 1 history and `b:` folders, 2 cp -r (`TREE_BANK`), 3 HIGH (`HIGH_BANK`, while a desk accessory runs; else globs.s's list, and lp's (src/cmds/lp.s Flip)), 4 scripts, 5 typed lines (`LINE_BANK`) and from $8000 the third pipe area, 6 pipes, 7 overlays. A new bank use must be added to these comments in all files that name them.
 - HIGHBSS (the screen shadow, words, file texts, paths) sits in the background screen buffer, which gush does not draw on.
 
 ## Commands
@@ -73,7 +73,7 @@ Commands that live in `/e/bin` (wc, gufetch, info) are in `src/cmds/`, not here.
 - Statements run inside `keyVector`: a command cannot wait for the next keyVector call, so questions read the key queue (`GetNextChar`, files.s).
 
 ## Tests
-- `tests/gush/g1.py`-`g33.py` run in VICE (headless build): console and editor g1/g2/g11/g22, parsing g3/g12/g25, files and drives g4/g8/g20/g21/g26/g28, programs g5-g7/g9/g23, redirection, scripts, flow, pipes, completion g13-g17, modules g18/g24, a document's program and info g29, aliases, function keys and `read -n` g30, `ls` filters and `cp -u` g31, geoWrite documents in cat and more g32, back to gush after a program, `$FIRST` g33 (`cvtfile.py` makes their GEOS files), network g19, turbo/date g10. `gtables.py` checks the command table and the overlay rule (no build of VICE needed). `gu64.py` runs on the U64 (ask the user first). `make test-gush` runs the set; `make regression` includes it.
+- `tests/gush/g1.py`-`g33.py` run in VICE (headless build): console and editor g1/g2/g11/g22, parsing g3/g12/g25, files and drives g4/g8/g20/g21/g26/g28, programs g5-g7/g9/g23, redirection, scripts, flow, pipes, completion g13-g17, modules g18/g24, a document's program and info g29, aliases, function keys and `read -n` g30, `ls` filters and `cp -u` g31, geoWrite documents in cat and more g32, back to gush after a program, `$FIRST` g33, lp g34 (`cvtfile.py` makes their GEOS files), network g19, turbo/date g10. `gtables.py` checks the command table and the overlay rule (no build of VICE needed). `gu64.py` runs on the U64 (ask the user first). `make test-gush` runs the set; `make regression` includes it.
 - `gushvice.py` is the common harness: it boots GeoUltra with the user's GEOS 2.0 disk on A, a test D81 on B with gush, starts gush with GetFile, sends keys through keyVector and reads the text shadow from `build/gush/gush.lbl` (or renders a PNG in `build/harness/gush/`). Overlay labels clash (all in $5000-$5FFF): first one wins, see the skill geoultra-vice-tests.
 - VICE has no Ultimate: turbo, date, ntp, ifconfig, wget and anything on the Ultimate's file system need `gu64.py`. `docpeek.s` is a test program that keeps what GEOS passed at $5000 (g9).
 - Screen texts in tests come from the source: change a message and its test together.

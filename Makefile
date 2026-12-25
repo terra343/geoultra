@@ -79,7 +79,7 @@ checkcfg: check-deploy
 # GeoUltra's own GEOS files, assembled at $0400 and packed as CVT by
 # tools/dev/geosapp.py (a copy of geos-oscar64 0.1.2's: it pads desk
 # accessories to whole blocks), written to a D64 with VICE's c1541.
-SYSFILES = build/tools/gufolder.cvt build/gush/gush.cvt build/cmds/wc.cvt build/cmds/gufetch.cvt build/cmds/info.cvt build/desktop/desktop.cvt \
+SYSFILES = build/tools/gufolder.cvt build/gush/gush.cvt build/cmds/wc.cvt build/cmds/gufetch.cvt build/cmds/info.cvt build/cmds/lp.cvt build/desktop/desktop.cvt \
            build/settings/settings.cvt build/tools/splash.cvt build/fonts/.done \
            build/printer/epson.cvt build/printer/mps.cvt \
            build/printer/pdfa4.cvt build/printer/pdfa4data.cvt \
@@ -251,7 +251,7 @@ build/settings/settings.cvt: $(SETSRCS) src/settings/settings.inc build/gen/text
 # External gush commands (docs/reference/GUSH_COMMANDS.md): src/cmds/NAME.s linked
 # at gush's transient area (src/cmds/cmd.cfg), a GEOS APPL_DATA file of
 # class "gush cmd" (src/cmds/NAME.toml).
-build/cmds/%.cvt: src/cmds/%.s src/cmds/%.toml src/cmds/cmd.cfg src/cmds/gushapi.inc src/cmds/gushtext.inc build/gen/texts.inc $(wildcard src/inc/*.inc)
+build/cmds/%.cvt: src/cmds/%.s src/cmds/%.toml src/cmds/cmd.cfg src/cmds/gushapi.inc src/cmds/gushtext.inc build/gen/texts.inc build/gen/gushfont.inc $(wildcard src/inc/*.inc)
 	@mkdir -p build/cmds
 	$(CA65) -I src/inc -I src/cmds -I build/gen -o build/cmds/$*.o $<
 	$(LD65) -C src/cmds/cmd.cfg -m build/cmds/$*.map -o build/cmds/$*.bin build/cmds/$*.o
@@ -930,6 +930,9 @@ test-gush: all build/gush/docpeek.cvt
 	$(PYTHON) tests/gush/g31.py
 	$(PYTHON) tests/gush/g32.py
 	$(PYTHON) tests/gush/g33.py
+	$(PYTHON) tests/gush/g34.py direct
+	$(PYTHON) tests/gush/g34.py queue
+	$(PYTHON) tests/gush/g34.py errors
 
 # gush on the U64 (tests/gush/gu64.py): the Ultimate's file system, a desk
 # accessory; gush written onto drive A's test copy first.
