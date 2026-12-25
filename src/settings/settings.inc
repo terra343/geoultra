@@ -1,7 +1,7 @@
 ; GeoUltra Settings: constants shared by its modules (docs/design/SETTINGS.md).
 
 ; GEOS jump table (and GeoUltra's extension table)
-; 80 columns (COLS80 = 1: build/settings80, the C128's "GU Set 80"; wide.s):
+; 80 columns (COLS80 = 1: build/settings80, the C128's; wide.s):
 ; the calls that take an x are wide.s's; every x in the sources is in the
 ; units of the 40-column layout, the pointer's too.
 .ifndef COLS80

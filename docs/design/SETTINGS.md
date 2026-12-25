@@ -477,9 +477,9 @@ reboot brings the session back in the old language.
 
 The user chose design C on the mock-ups: groups and tabs as on the C64, and
 a panel at the right with help on the setting. Built from the same sources
-with `COLS80=1` (build/settings80), a file of its own on the C128's drive E,
-"GU Set 80"; `FE_RUNSYS` and `FE_RUNDOC` take it for "GU Settings" on the
-80-column screen (sysdrive.s `Wide`, with gush).
+with `COLS80=1` (build/settings80); both layouts are in the one file "GU
+Settings" on the C128's drive E, and a starter loads the one for the screen
+in use (src/start128/start.s; until 2026-12-25 a file "GU Set 80").
 
 - **wide.s** stands between the pages and GEOS: the pages keep the C64's
   x 0-319, and a unit is 1.5 pixels, for the 80-column system font is on

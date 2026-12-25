@@ -63,6 +63,6 @@ Free bytes (build/desktop/desktop.map, 2026-12-25; recheck after every build bef
 - Tests of texts: tests/lang/langvice.py (class `Lang`), menus.py, boxes.py, `en` and `de`.
 
 ## 80 columns (C128, `COLS80`, wide.s)
-- The same sources, built twice; x is in units of two pixels, `mouseXPos` is `mouseUnits`, which `MouseUnits` refreshes at a press, a key and in ClockTick. A loop of its own (context menu, dragging, the path list, the splash) must call `LoopMouse` each round: it has the kernal draw the pointer and sprites (extension table + 35), which only MainLoop does otherwise, and refreshes `mouseUnits` (found by tests/desktop80/w1.py, 2026-12-24).
+- The same sources, built twice (one file on the C128's drive E: src/start128/start.s loads the core for the screen in use; both cores and overlay sets keep their own budgets); x is in units of two pixels, `mouseXPos` is `mouseUnits`, which `MouseUnits` refreshes at a press, a key and in ClockTick. A loop of its own (context menu, dragging, the path list, the splash) must call `LoopMouse` each round: it has the kernal draw the pointer and sprites (extension table + 35), which only MainLoop does otherwise, and refreshes `mouseUnits` (found by tests/desktop80/w1.py, 2026-12-24).
 - `Recover` and `MenuNeutral` take the kernal's pixels; the desktop's own boxes use `RecoverUnits` and `MenuUnits`.
 - Test: `make test-desktop80` (x128; pictures before and after must be equal). Rules and to-do: docs/design/C128.md.

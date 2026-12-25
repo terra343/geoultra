@@ -457,36 +457,6 @@ OvRunSys:
         sta r6L
         lda argR0+1
         sta r6H
-.if ::MACHINE = 128
-        bit graphMode           ; (80 columns: gush and Settings are the ones
-        bpl @enter              ; made for them: console80.inc, wide.s)
-        ldx #0
-@prog:  ldy #0
-@let:   lda (r6),y
-        cmp Wide,x
-        bne @other
-        inx
-        iny
-        cmp #0
-        bne @let
-        ldy #0                  ; its name for 80 columns (kept outside: this
-@name:  lda Wide,x              ; module's own bytes go while the others work)
-        sta fileHeader,y
-        inx
-        iny
-        cmp #0
-        bne @name
-        lda #<fileHeader
-        sta r6L
-        lda #>fileHeader
-        sta r6H
-        bne @enter              ; (always)
-@other: jsr @past               ; the next pair
-        jsr @past
-        lda Wide,x
-        bne @prog
-@enter:
-.endif
         jsr Enter
         jsr FindFile
         jsr Leave
@@ -513,15 +483,6 @@ OvRunSys:
         jmp LdApplic
 @end:   pla                     ; (the option; X kept)
         rts
-.if ::MACHINE = 128
-@past:  lda Wide,x              ; X past the next zero
-        inx
-        cmp #0
-        bne @past
-        rts
-Wide:           .byte "GU Settings", 0, "GU Set 80", 0
-                .byte 0
-.endif
 
         .endscope
 

@@ -288,7 +288,7 @@ build/settings80/settings.cvt: $(SETSRCS) $(wildcard src/settings/*.inc) build/g
 	@mkdir -p build/settings80
 	for f in $(SETSRCS); do $(CA65) -g -D COLS80=1 -I src/inc -I src/settings -I build/gen -o build/settings80/$$(basename $$f .s).o $$f || exit 1; done
 	$(LD65) -C src/settings/settings.cfg -m build/settings80/settings.map -Ln build/settings80/settings.lbl -o build/settings80/settings.bin build/settings80/settings.o $(patsubst src/settings/%.s,build/settings80/%.o,$(filter-out src/settings/settings.s,$(SETSRCS)))
-	$(PYTHON) $(GEOSAPP) src/settings/settings.toml build/settings80/settings.bin build/settings80/settings-seq.cvt --set "name=GU Set 80" --set mode=80
+	$(PYTHON) $(GEOSAPP) src/settings/settings.toml build/settings80/settings.bin build/settings80/settings-seq.cvt
 	$(PYTHON) tools/dev/vlircvt.py build/settings80/settings-seq.cvt $@ $(foreach n,1 2 3 4 5 6 7 8,build/settings80/settings.bin.$n)
 
 # External gush commands (docs/reference/GUSH_COMMANDS.md): src/cmds/NAME.s linked
@@ -319,10 +319,33 @@ build/sysdrive.dnp: $(SYSFILES) src/sysdrive.toml src/inc/sysdrive.inc tools/mka
 	$(PYTHON) tools/mkappsdnp.py src/sysdrive.toml
 	$(PYTHON) tools/dev/sysreloc.py build/sysdrive-plain.dnp $@ $(SYSDRV_TRACK) $(SYSDRV_TRACKS)
 
-# The C128's has the desktop and Settings for 80 columns too (load.s ownName80,
-# sysdrive.s OvRunSys), and the gush that runs in both.
-build/sysdrive128.dnp: $(SYSFILES) build/desktop80/desktop.cvt build/gush128/gush.cvt build/settings80/settings.cvt src/sysdrive.toml src/inc/sysdrive.inc tools/mkappsdnp.py tools/dev/sysreloc.py
-	sed -e 's|sysdrive-plain|sysdrive128-plain|; s|^desktop = .*|&\ndesktop80 = "../build/desktop80"\nsettings80 = "../build/settings80"|; s|"../build/gush"|"../build/gush128"|; s|"desktop:desktop.cvt"|&, "desktop80:desktop.cvt", "settings80:settings.cvt"|' src/sysdrive.toml > build/sysdrive128.toml
+# The C128's desktop and Settings: one file for 40 and 80 columns, the core and
+# overlays of both behind a starter (src/start128/start.s).
+build/settings128/settings.cvt: build/settings/settings.cvt build/settings80/settings.cvt src/start128/start.s src/start128/start.cfg src/inc/ovlcore.inc tools/dev/vlircvt.py
+	@mkdir -p build/settings128
+	$(CA65) -D PARTS=9 -I src/inc -o build/settings128/start.o src/start128/start.s
+	$(LD65) -C src/start128/start.cfg -o build/settings128/start.bin build/settings128/start.o
+	$(CA65) -g -D REC_BASE=1 -I src/inc -I src/settings -I build/gen -o build/settings128/ovl40.o src/settings/ovl.s
+	$(CA65) -g -D COLS80=1 -D REC_BASE=10 -I src/inc -I src/settings -I build/gen -o build/settings128/ovl80.o src/settings/ovl.s
+	$(LD65) -C src/settings/settings.cfg -Ln build/settings128/core40.lbl -o build/settings128/core40 build/settings/settings.o $(patsubst build/settings/ovl.o,build/settings128/ovl40.o,$(patsubst src/settings/%.s,build/settings/%.o,$(filter-out src/settings/settings.s,$(SETSRCS))))
+	$(LD65) -C src/settings/settings.cfg -Ln build/settings128/core80.lbl -o build/settings128/core80 build/settings80/settings.o $(patsubst build/settings80/ovl.o,build/settings128/ovl80.o,$(patsubst src/settings/%.s,build/settings80/%.o,$(filter-out src/settings/settings.s,$(SETSRCS))))
+	$(PYTHON) $(GEOSAPP) src/settings/settings.toml build/settings128/start.bin build/settings128/settings-seq.cvt --set mode=40_80
+	$(PYTHON) tools/dev/vlircvt.py build/settings128/settings-seq.cvt $@ $(foreach c,core40 core80,build/settings128/$(c) $(foreach n,1 2 3 4 5 6 7 8,build/settings128/$(c).$(n)))
+
+build/desktop128/desktop.cvt: build/desktop/desktop.cvt build/desktop80/desktop.cvt src/start128/start.s src/start128/start.cfg src/inc/ovlcore.inc tools/dev/vlircvt.py
+	@mkdir -p build/desktop128
+	$(CA65) -D PARTS=11 -I src/inc -o build/desktop128/start.o src/start128/start.s
+	$(LD65) -C src/start128/start.cfg -o build/desktop128/start.bin build/desktop128/start.o
+	$(CA65) -g -D REC_BASE=1 -I src/inc -I src/desktop -I build/gen -o build/desktop128/ovl40.o src/desktop/ovl.s
+	$(CA65) -g -D COLS80=1 -D REC_BASE=12 -I src/inc -I src/desktop -I build/gen -o build/desktop128/ovl80.o src/desktop/ovl.s
+	$(LD65) -C src/desktop/desktop.cfg -Ln build/desktop128/core40.lbl -o build/desktop128/core40 build/desktop/desktop.o $(patsubst build/desktop/ovl.o,build/desktop128/ovl40.o,$(patsubst src/desktop/%.s,build/desktop/%.o,$(filter-out src/desktop/desktop.s,$(DESKSRCS))))
+	$(LD65) -C src/desktop/desktop.cfg -Ln build/desktop128/core80.lbl -o build/desktop128/core80 build/desktop80/desktop.o $(patsubst build/desktop80/ovl.o,build/desktop128/ovl80.o,$(patsubst src/desktop/%.s,build/desktop80/%.o,$(filter-out src/desktop/desktop.s,$(DESKSRCS))))
+	$(PYTHON) $(GEOSAPP) src/desktop/desktop.toml build/desktop128/start.bin build/desktop128/desktop-seq.cvt --set mode=40_80
+	$(PYTHON) tools/dev/vlircvt.py build/desktop128/desktop-seq.cvt $@ $(foreach c,core40 core80,build/desktop128/$(c) $(foreach n,1 2 3 4 5 6 7 8 9 10,build/desktop128/$(c).$(n)))
+
+# The C128's drive E: gush, Settings and the desktop for both screens.
+build/sysdrive128.dnp: $(SYSFILES) build/desktop128/desktop.cvt build/gush128/gush.cvt build/settings128/settings.cvt src/sysdrive.toml src/inc/sysdrive.inc tools/mkappsdnp.py tools/dev/sysreloc.py
+	sed -e 's|sysdrive-plain|sysdrive128-plain|; s|"../build/gush"|"../build/gush128"|; s|"../build/desktop"|"../build/desktop128"|; s|"../build/settings"|"../build/settings128"|' src/sysdrive.toml > build/sysdrive128.toml
 	$(PYTHON) tools/mkappsdnp.py build/sysdrive128.toml
 	$(PYTHON) tools/dev/sysreloc.py build/sysdrive128-plain.dnp $@ $(SYSDRV_TRACK) $(SYSDRV_TRACKS)
 
@@ -714,6 +737,8 @@ test-desktop80: system128
 	$(PYTHON) tests/desktop80/s1.py
 	$(PYTHON) tests/desktop80/gush40.py
 	$(PYTHON) tests/desktop80/s2.py
+	$(PYTHON) tests/desktop80/both.py 40
+	$(PYTHON) tests/desktop80/both.py 80
 	$(PYTHON) tests/desktop80/s3.py
 	$(PYTHON) tests/desktop80/t2.py
 	$(PYTHON) tests/print/ep128.py 80 epson

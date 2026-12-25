@@ -51,8 +51,8 @@ detail, the upgrade steps and the known problems. What is planned is in
 - gush: `lp` counts the lines while it prints.
 - The task list (C= + RUN/STOP) has "hibernate now", "reboot" and "reboot
   fresh" too, with up to four tasks.
-- GeoUltra128 in 40 columns: the 80-column screen says so; it was black. gush
-  is one program for 40 and 80 columns.
+- GeoUltra128 in 40 columns: the 80-column screen says so; it was black. The
+  desktop, Settings and gush are one program each for 40 and 80 columns.
 - Settings > Programs > Serials: the name of the program ran out of the box
   that asks for its number.
 - A hibernated session whose file is not complete (the power switched off

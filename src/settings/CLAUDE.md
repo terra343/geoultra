@@ -19,7 +19,7 @@ Module context. The project's conventions are in the root CLAUDE.md. Load the sk
 | sbar.s | scroll bar (SbarDraw, SbarPress; caller fills sbX, sbY0, sbY1, sbTop, sbCount, sbRows) | CODE, BSS |
 | tdef.s | theme file format tables (themedef.inc) | DATA |
 | ovl.s | overlay stubs | CODE, DATA |
-| wide.s | only with `COLS80` (build/settings80, "GU Set 80", the C128's 80 columns): the drawing calls in the page's units, the colours on the VDC. A new GEOS call that takes an x goes through it (settings.inc); code that writes COLOR_MATRIX sets `flushDue` | CODE, BSS |
+| wide.s | only with `COLS80` (build/settings80, the C128's 80 columns; one file with the 40-column program: src/start128/start.s): the drawing calls in the page's units, the colours on the VDC. A new GEOS call that takes an x goes through it (settings.inc); code that writes COLOR_MATRIX sets `flushDue` | CODE, BSS |
 | help.s, helptab.inc | only with `COLS80`: the panel that explains; a new choice row gets a T_HLP_ text and a line in helptab.inc | CODE, DATA, BSS |
 | pdesk.s | Desktop page, File boxes page | OV1 |
 | pcompat.s | Compatibility page, Language page | OV1 |

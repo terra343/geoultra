@@ -1,4 +1,4 @@
-; GeoUltra Settings in 80 columns (COLS80 = 1: build/settings80, "GU Set 80",
+; GeoUltra Settings in 80 columns (COLS80 = 1: build/settings80,
 ; the C128's; the user's choice on mock-ups, 2026-12-25: groups and tabs as on
 ; the C64, a panel at the right that explains; docs/design/SETTINGS.md, "80
 ; columns"). The same sources: they reckon in the units of the 320-pixel

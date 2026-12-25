@@ -115,11 +115,15 @@ to date as the code grows.
    `boot128.cfg` give bank 0 (32 KB), and `mkcrt.py --c128 --image` makes
    `build/geoultra128.crt` of it and the system image; `build/test128.crt`
    is the test screen (`probe128.s`). `make system128` makes the loader
-   without the ROM copy and an REU file, for x128. Its drive E also holds
-   "GeoUltra Desk 80" and "GU Set 80", the same sources built with
-   `COLS80=1` (`FE_RUNSYS` takes the last for "GU Settings" on the
-   80-column screen, sysdrive.s), and its gush is one program for both
-   screens (build/gush128, src/gush/gush128.cfg).
+   without the ROM copy and an REU file, for x128. The desktop,
+   Settings and gush on its drive E are one program each for 40 and 80
+   columns. gush has one core and two screen parts (build/gush128,
+   src/gush/gush128.cfg). The desktop and Settings are built twice, the
+   second time with `COLS80=1` (build/desktop80, build/settings80), and
+   put into one VLIR file (build/desktop128, build/settings128): record 0
+   is a starter (src/start128/start.s) that loads the core for the screen
+   in use, records 1 on are the 40-column core and its overlays, then the
+   80-column ones (`REC_BASE`, src/inc/ovlcore.inc).
 
 `SOURCE_DATE_EPOCH=<seconds>` fixes every date in the build (the version's
 time stamp, `BUILD_ID`, the GEOS files' dates): after a `make clean` two

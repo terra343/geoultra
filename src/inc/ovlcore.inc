@@ -20,6 +20,12 @@
 ; the stub's caller), includes geos.inc first, and puts this include in
 ; its CODE segment. Exports OvlInit, OvlDrop, OvlGo, ovlOk.
 
+; REC_BASE: the core's record: 0, but in the C128's files for both screens
+; (src/start128/start.s) 1 or, for 80 columns, 1 + PARTS (ca65 -D).
+.ifndef REC_BASE
+REC_BASE        = 0
+.endif
+
 ReadFile        = $C1FF         ; GEOS jump table
 GetBlock        = $C1E4
 
@@ -53,7 +59,7 @@ OvlInit:
         txa
         bne @end
         ldx #OVL_N * 2 - 1      ; records 1.. (record 0 at bytes 2-3)
-@ts:    lda diskBlkBuf + 4,x
+@ts:    lda diskBlkBuf + 4 + 2 * REC_BASE,x
         sta ovlTS,x
         dex
         bpl @ts

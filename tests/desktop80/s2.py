@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """GeoUltra Settings in 80 columns (src/settings/wide.s, help.s), started from
-the 80-column desktop as "GU Settings": the file "GU Set 80" from drive E. The
+the 80-column desktop as "GU Settings" from drive E. The
 page over the whole width, a click on an option, a list, the help panel (the
 page's text, a row's after half a second, kept beside the rows), a colour's
 swatch on its cells, the REU page without the panel, the question at Cancel
