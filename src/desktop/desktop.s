@@ -968,7 +968,7 @@ VIEW_R          = 129           ; for longer texts
 SYS_R           = GEOS_R + 92     ; geos > GeoUltra
 SUB_BACK        = 19            ; a submenu's left before its menu's right
 KEY_GAP         = 6             ; between a text and its key
-; FileMenu, ViewMenu, ClipMenu: r0 = their tables, the menu bar's
+; FileMenu, ViewMenu, ClipMenu, SysMenu: r0 = their tables, the menu bar's
 ; colours under them. ViewMenu marks the theme in use with "*".
 FileMenu:
         lda #<fileMenu
@@ -980,6 +980,10 @@ GoMenu: lda #<goMenu
 ClipMenu:
         lda #<clipMenu
         ldx #>clipMenu
+        bne MenuR0
+SysMenu:                        ; (geos > GeoUltra)
+        lda #<sysMenu
+        ldx #>sysMenu
         bne MenuR0
 ViewMenu:
         lda #<viewMenu          ; theme, view, clock, toolbar: submenus,
@@ -1083,11 +1087,9 @@ ItemWidth:
         beq @plain
         cmp #TX_RIGHT
         bne @key
-        lda r2L                 ; (one more: the bold letter, not counted
-        clc                     ; by TextWidth)
-        adc #KEY_GAP + 1
-        rts
-@plain: lda r2L
+        lda #KEY_GAP + 1        ; (one more: the bold letter, not counted
+@plain: clc                     ; by TextWidth; @plain: A = 0)
+        adc r2L
         rts
 
 SubLo:  .byte <themeMenu, <viewsMenu, <clockMenu, <toolbarMenu
@@ -1383,8 +1385,8 @@ geosMenu:
         .byte VERTICAL | UN_CONSTRAINED | GEOS_FIXED
 geosItems:
         .word GeoUltraItem      ; (one fixed line, the rest in its submenu:
-        .byte SUB_MENU          ; the user, 2026-11-20)
-        .word sysMenu
+        .byte DYN_SUB_MENU      ; the user, 2026-11-20)
+        .word SysMenu
         .res DA_MAX * 5         ; (the accessories, GeosMenu)
         .res 5                  ; (the C128: to the other screen)
 
@@ -1719,11 +1721,7 @@ MenuLefts:
         cmp mainMenu + 4        ; never left of its place in the table
         bcc :+
         sta mainMenu + 4
-:       lda #<sysMenu           ; (geos > GeoUltra, no DYN_SUB_MENU: fitted
-        sta r0L                 ; here, once)
-        lda #>sysMenu
-        sta r0H
-        jmp FitMenu
+:       rts
 BarLo:  .byte <geosMenu, <fileMenu, <viewMenu, <goMenu, <clipMenu
 BarHi:  .byte >geosMenu, >fileMenu, >viewMenu, >goMenu, >clipMenu
 BAR_N   = * - BarHi
