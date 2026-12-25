@@ -950,3 +950,5 @@
 1367 GEOS_TO40      -   "switch to 40 columns" ; geos menu of GeoUltra128, on the 80-column screen
 1368 GEOS_TO80      -   "switch to 80 columns" ; geos menu of GeoUltra128, on the 40-column screen
 1369 SH_CP_FILES     53  "%1 files" ; gush: cp, mv: how many files are done, counting up
+1370 OTHER_40        176 "{bold}Switch to 40 columns for{plain}" ; dialog, GeoUltra128: a program that does not run on the 80-column screen; the next line is its name; YES, NO
+1371 OTHER_80        176 "{bold}Switch to 80 columns for{plain}" ; dialog, GeoUltra128: a program that does not run on the 40-column screen; the next line is its name; YES, NO

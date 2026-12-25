@@ -1299,8 +1299,9 @@ lockBuf:        .res ::TBL_LEN
 ; it would use the engine's work area). 2: a new task that opens the
 ; path at r0 (the desktop's "open in new task"; FE_NO_TASK when no slot
 ; is free). 3: the path waiting for this new task to r0 (REQ_LEN bytes;
-; A = its first byte, 0: none), then no longer waiting. X = 0 or the
-; error. Not through module 98: its table copy (TBLBUF) lies in the
+; A = its first byte, 0: none), then no longer waiting. 4: the path at r0
+; left for the next desktop that starts, in this task (the desktop's
+; ModeGo, C128). X = 0 or the error. Not through module 98: its table copy (TBLBUF) lies in the
 ; engine's work area.
 FeTask: cpy #1
         bcc Count
@@ -1310,16 +1311,17 @@ FeTask: cpy #1
         bne @ok                 ; (always)
 @new:   cpy #3
         beq @take
+        bcs @leave
         jsr Count               ; 2: a free slot?
         sta tmp
         jsr Usable
         cmp tmp
         bcc @full
         beq @full
-        ldy #REU_STASH          ; the path to REQ
-        jsr ReqOp
         lda #$C0
         sta taskReq
+@leave: ldy #REU_STASH          ; the path to REQ
+        jsr ReqOp
 @ok:    ldx #0
         rts
 @full:  ldx #FE_NO_TASK

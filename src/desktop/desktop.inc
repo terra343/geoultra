@@ -360,3 +360,11 @@ PHRASE_LINE     = 40            ; list.s PhraseTo: a line's bytes
         ldy #PIC_ROOM
         jsr TextR0
 .endmacro
+
+; desktop.s's desk accessories in the geos menu (daNames)
+DA_MAX          = 8
+DA_NAME_LEN     = 17            ; a GEOS name and its zero
+
+; The C128's screen in use (geos.inc has them for MACHINE = 128)
+graphMode       = $3F
+GR_80           = $80           ; its bit: 80 columns

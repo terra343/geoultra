@@ -26,10 +26,12 @@ full = text                     ; engine call copies, moves or mounts it)
         .import Dialog
         .export Ov_Copy, Ov_Cut, Ov_Paste, Ov_Delete, Ov_Rename, Ov_NewFolder, Ov_Ask
         .export clipCount       ; (desktop.s: 0 at the start)
-        .export Ov_OpenTask, Ov_TaskTake
+        .export Ov_OpenTask, Ov_TaskTake, Ov_OtherAsk
+        .import daNames
         .import Here, Join, work, docName
 Ov_OpenTask = OpenTask
 Ov_TaskTake = TaskTake
+Ov_OtherAsk = OtherAsk
 Ov_Copy = Copy                  ; (overlay 2: the stubs in ovl.s)
 Ov_Cut = Cut
 Ov_Paste = Paste
@@ -558,3 +560,54 @@ TaskTake:
 @no:    sec
         rts
 last:   .byte 0
+
+; OtherAsk (open.s Get, C128 only): GetFile refused the program r6 names
+; because it needs the other screen: asked. C clear: switch; what was opened
+; (entryName in the current folder: the program, or the document) is left
+; for the other screen's desktop, which opens it as a new task's does
+; (side.s TaskOpen). An accessory of the geos menu is only named: it lies
+; in no folder known here. C set: no.
+OtherAsk:
+        lda r6L                 ; r6 in daNames?
+        cmp #<daNames
+        lda r6H
+        sbc #>daNames
+        bcc @entry
+        lda r6L
+        cmp #<(daNames + DA_MAX * DA_NAME_LEN)
+        lda r6H
+        sbc #>(daNames + DA_MAX * DA_NAME_LEN)
+        bcs @entry
+        ldy #0
+@name:  lda (r6),y
+        sta entryName,y
+        beq @ask                ; (A = 0: no path)
+        iny
+        bne @name
+@entry: lda #1
+@ask:   sta some
+        lda #<(TX_BASE + T_OTHER_40)
+        ldx #>(TX_BASE + T_OTHER_40)
+        bit graphMode
+        bmi :+
+        lda #<(TX_BASE + T_OTHER_80)
+        ldx #>(TX_BASE + T_OTHER_80)
+:       jsr Ask
+        bne @no
+        lda some
+        beq @yes
+        jsr Here
+        bcs @yes                ; (too long: only the switch)
+        jsr Join
+        bcs @yes
+        lda #<work
+        sta r0L
+        lda #>work
+        sta r0H
+        ldy #4
+        lda #FE_TASK
+        jsr FileEngine
+@yes:   clc
+        rts
+@no:    sec
+        rts

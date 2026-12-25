@@ -45,9 +45,6 @@ def main():
         end = DATA + len(text)
         hdr[0x47:0x4B] = bytes([DATA & 0xFF, DATA >> 8, end & 0xFF, end >> 8])
         hdr[0x4D:0x4D + 16] = b"Text  Scrap V1.1"
-        v.mem_set(HDR, bytes(hdr))
-        v.mem_set(NAME, b"Text  Scrap\0")
-        v.mem_set(DATA, text)
         before = rows(v)
         am = v.mem_get(APP_MAIN, APP_MAIN + 1)
         code = [0xA9, am[0], 0x8D, 0x9B, 0x84, 0xA9, am[1], 0x8D, 0x9C, 0x84,
@@ -59,6 +56,9 @@ def main():
         v.mem_set(KEY_STUB, bytes(code))
         errs = []
         for _ in range(3):
+            v.mem_set(HDR, bytes(hdr))      # (each time: they lie in the overlays' place, and
+            v.mem_set(NAME, b"Text  Scrap\0")   # a new minute loads the clock's there)
+            v.mem_set(DATA, text)
             v.mem_set(0x02F0, b"\xEE")
             v.mem_set(APP_MAIN, bytes([KEY_STUB & 0xFF, KEY_STUB >> 8]))
             v.resume()

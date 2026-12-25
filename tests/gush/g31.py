@@ -80,16 +80,16 @@ def main():
         check("cp -u a missing file", answer("cp -u NOPE SUB; echo $?"),
               ["gush: cp: NOPE: no such file or folder", "1"])
         check("several, two newer or not there", sorted(answer("cp -uf D1989 D2024 D2026 SUB; ls -t doc SUB | cat")),
-              sorted("D1989 D2024 D2026".split()))
+              sorted(["       2 files"] + "D1989 D2024 D2026".split()))     # (the last count)
         check("mv -u, older: stays", answer("mv -u D1989 D2024; cat D1989 D2024"), ["made in 1989", "made in 2024"])
         check("mv -uf, newer: moved", answer("mv -uf NEW D1989; cat D1989; ls NEW"),
               ["made in 2026", "gush: ls: NEW: no such file or folder"])
         # a folder, onto drive C (native)
         check("cp -ru a new folder", sorted(answer("cp -ru SUB /c; ls /c/SUB | cat"), key=str.lower),
-              sorted(answer("ls SUB | cat"), key=str.lower))
+              sorted(["       4 files"] + answer("ls SUB | cat"), key=str.lower))
         g.run("cp -f D2024 /c/SUB/D1989; cp -f D2024 /c/SUB/D2026", settle=3)    # (one newer, one older)
         check("cp -ruf again: only the newer one", answer("cp -ruf SUB /c; echo $?; cat /c/SUB/D1989 /c/SUB/D2026"),
-              ["0", "made in 2024", "made in 2026"])
+              ["       2 files", "0", "made in 2024", "made in 2026"])
         g.png("g31")
     finally:
         g.stop()

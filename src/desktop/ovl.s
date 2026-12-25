@@ -54,6 +54,7 @@ OvlFail:
         Stub Ask, 2
         Stub OpenTask, 2        ; (actions.s: task.s's FE_TASK)
         Stub TaskTake, 2
+        Stub OtherAsk, 2        ; (a program for the C128's other screen)
         Stub Mount, 3           ; overlay 3: mount.s
         Stub Eject, 3
         Stub MountOn, 3         ; (the cursor's image on the drive given)

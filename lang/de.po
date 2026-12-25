@@ -4173,3 +4173,13 @@ msgstr "auf 80 Zeichen umschalten"
 msgctxt "SH_CP_FILES"
 msgid "%1 files"
 msgstr "%1 Dateien"
+
+#. dialog, GeoUltra128: a program that does not run on the 80-column screen; the next line is its name; YES, NO
+msgctxt "OTHER_40"
+msgid "{bold}Switch to 40 columns for{plain}"
+msgstr "{bold}Auf 40 Zeichen umschalten für{plain}"
+
+#. dialog, GeoUltra128: a program that does not run on the 40-column screen; the next line is its name; YES, NO
+msgctxt "OTHER_80"
+msgid "{bold}Switch to 80 columns for{plain}"
+msgstr "{bold}Auf 80 Zeichen umschalten für{plain}"

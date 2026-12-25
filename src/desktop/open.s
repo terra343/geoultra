@@ -21,10 +21,11 @@
         .export Open, Up, Drive, RootOf, Into, Document, Back, StartR6
         .import HistAdd, IsImage, Error, UsePrinter, PrnUlt, AppFind, AppGo, OpenHere, Fonts
         .export appName, appClass, docDrive, docShort, RunE, shortName, InImage
-        .import RunPrg
+        .import RunPrg, OtherAsk, ModeGo
 
 DIR_ROOT        = 15            ; DirRoot: guExtTable + 15
 ST_LD_DATA      = $80
+INCOMPATIBLE    = 14            ; GetFile: not for this screen (load.s ModeGate)
 O_GHP_FNAME     = $75           ; a document's parent application's name
 CLASS_LEN       = 12
 
@@ -180,8 +181,7 @@ StartR6:
         lda #0                  ; GetFile (an application does not come
         sta r0L                 ; back)
         sta r10L
-        jsr GetFile
-        jmp Back                ; (a desk accessory came back)
+        jmp Get                 ; (a desk accessory comes back)
 
 ; InImage: X = FE_SELECT's error: inside a disk image gone into (its
 ; slot is lent for one engine call only: FE_NOT_SUPPORTED) the message
@@ -274,7 +274,14 @@ Launch: jsr Leave               ; (desktop.s: the panes kept, GEOS's colours;
         sta r6H
         lda #ST_LD_DATA
         sta r0L
-        jsr GetFile
+; Get: GetFile; a program for the C128's other screen (HG2G's INCOMPATIBLE):
+; asked whether to switch, then opened there (actions.s OtherAsk).
+Get:    jsr GetFile
+        cpx #INCOMPATIBLE
+        bne Back
+        jsr OtherAsk
+        bcs Back
+        jmp ModeGo              ; (desktop.s)
 ; Back: the screen drawn again after GetFile came back (a desk accessory
 ; ended, or the start failed): Redraw, the menu bar too.
 Back:   jsr PalBack             ; (desktop.s: the theme's palette again)

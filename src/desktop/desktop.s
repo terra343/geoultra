@@ -61,12 +61,10 @@ SIDE_MAX        = 16            ; sidebar lines a click can choose
 HEAD_STEP       = 10            ; a heading's lines and the gap after it
 SECTION_GAP     = 3             ; between the sidebar's sections
 NAME_DX         = 10            ; a drive's disk name after its letter
-DA_MAX          = 8             ; desk accessories in the geos menu
 GEOS_FIXED      = 1             ; its items before them: "GeoUltra" (the
                                 ; submenu: info, settings, gush, print
                                 ; queue, hibernate, reboots, BASIC)
 GO_N            = 8             ; the go menu's items (GoTexts, GoDo)
-DA_NAME_LEN     = 17            ; a GEOS name and its zero
 THEME_ITEM      = 16            ; a view menu theme item: "* " and a name
 THEME_NAME      = 15            ; a theme's name (themefile.s NAME_MAX)
 THEMES_MAX      = 10            ; theme files the menu lists (themefile.s and
@@ -1329,13 +1327,13 @@ Leave:  jsr PanesKeep
 ; ModeSwitch (geos > switch to 40 or 80 columns, on the C128): the other
 ; screen, and the desktop made for it (EnterDeskTop, by graphMode), with the
 ; panes as they are. Core: Leave loads other overlays.
+; ModeGo (open.s Get): the same, not from the menu.
 C128_FLAG       = $C013         ; (info.s c128Flag; GEOS's own)
 SetNewMode      = $C2DD         ; GEOS 128's jump table
-graphMode       = $3F           ; (geos.inc has them for MACHINE = 128)
-GR_80           = $80
+        .export ModeGo
 ModeSwitch:
         jsr GotoFirstMenu
-        jsr Leave
+ModeGo: jsr Leave
         lda graphMode
         eor #GR_80
         sta graphMode
@@ -1636,6 +1634,7 @@ verNew:         .byte 0         ; inifile.s VerCheck: $80 GeoUltra updated
 oldVer:         .res VER_MAX + 1 ; (note.s StartNote; the old version)
 dname:          .res 64         ; (also inifile.s SortSave's value)
 uInfo:          .res 16
+        .export daNames         ; (actions.s OtherAsk)
 daNames:        .res DA_MAX * DA_NAME_LEN
 fitN:           .res 1          ; FitMenu, MenuLefts, Marks: a count
 fitY:           .res 1          ; and a place
