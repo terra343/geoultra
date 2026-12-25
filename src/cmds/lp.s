@@ -24,6 +24,7 @@ PITCH           = 10            ; dots from line to line (letters are 8 high)
 MARGIN          = 3             ; cards left empty at a page's top and bottom
 ROW_CARDS       = 80            ; PrintBuffer's row
 DRAWN_LEN       = 512           ; LINE_CARDS cards and more, whole pages
+COUNT_EACH      = 8             ; lines from count to count (a power of 2)
 TAB             = 9
 FF              = 12
 
@@ -59,6 +60,8 @@ Main:   lda #0
         sta state
         sta pages
         sta pages+1
+        sta lines
+        sta lines+1
         sta length
         sta wasCr
         jsr GU_ARGC
@@ -89,7 +92,14 @@ Main:   lda #0
         rts
 
 ; Report: "N pages". C clear.
-Report: lda pages
+Report: lda lines               ; (over the count of lines)
+        cmp #COUNT_EACH
+        lda lines+1
+        sbc #0
+        bcc :+
+        lda #0
+        jsr GU_COLUMN
+:       lda pages
         cmp #1
         bne @many
         lda pages+1
@@ -110,9 +120,40 @@ Report: lda pages
         lda #1
         jsr GU_DECIMAL
         jsr Tail
+        ldy #3                  ; (what is left of a longer count)
+@blank: sty at
+        lda #' '
+        jsr GU_PUTC
+        ldy at
+        dey
+        bne @blank
         jsr GU_NEWLINE
         clc
         rts
+
+; Count: another line printed; each COUNT_EACH: "N lines", over the one
+; before. Destroys A, X, Y, r0, r1.
+Count:  inc lines
+        bne :+
+        inc lines+1
+:       lda lines
+        and #COUNT_EACH - 1
+        bne @end
+        jsr GU_COLUMN           ; (A 0)
+        lda #<(TX_BASE + T_SH_LP_LINES)
+        ldy #>(TX_BASE + T_SH_LP_LINES)
+        jsr Out
+        lda lines
+        sta r0L
+        lda lines+1
+        sta r0H
+        lda #0
+        sta r1L
+        sta r1H
+        lda #1
+        jsr GU_DECIMAL
+        jmp Tail
+@end:   rts
 
 ; Input: the input printed. C set: none given, or an error (said).
 Input:  jsr Chunk
@@ -340,6 +381,7 @@ EndLine:
         lda scan
         cmp #PITCH
         bcc @scan
+        jsr Count
         dec linesLeft
         bne @ok
         jmp EndPage
@@ -680,6 +722,7 @@ bufAt:          .res 1
 bufEnd:         .res 1
 state:          .res 1          ; 0: no driver yet, 1: loaded, 2: a page begun
 pages:          .res 2
+lines:          .res 2          ; printed, for the count
 length:         .res 1          ; the letters in `line`
 wasCr:          .res 1          ; not 0: the byte before was a CR
 next:           .res 1          ; Wrap's

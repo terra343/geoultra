@@ -10,9 +10,23 @@
         .include "gush.inc"
 
         .import sinkOn, sinkPause, SinkPut
+.if SCREENS                             ; a screen part (gush.inc, screen.s)
+        .import conCol, conRow, shadow
+        .importzp glyph, cell, shPtr
+  .if COLS80
+        .define PART "SCR80"
+        .define PART_DATA "SCR80"
+  .else
+        .define PART "SCR40"
+        .define PART_DATA "SCR40"
+  .endif
+.else
         .export ConInit, ConPut, ConPuts, ConNewLine, ConClear, ConCell, ConSet
         .export ConRedraw
         .export ConCursor, ConStatus, conCol, conRow, shadow
+        .define PART "CODE"
+        .define PART_DATA "DATA"
+.endif
 
 MoveData        = $C17E         ; GEOS jump table
 .if COLS80
@@ -21,13 +35,37 @@ INVERTED        = $FF           ; conInv: a cell's pixels
 INVERTED        = $FC
 .endif
 
+.if .not SCREENS
         .segment "ZEROPAGE"     ; (first: the code addresses them as such)
 
 glyph:          .res 2          ; ConCell: the glyph, the cell in the bitmap
 cell:           .res 2
 shPtr:          .res 2          ; a row of the shadow
 
-        .segment "CODE"
+.endif
+        .segment PART
+
+.if SCREENS
+Part:   jmp ConInit             ; the order of screen.s
+        jmp ConPut
+        jmp ConPuts
+        jmp ConNewLine
+        jmp ConClear
+        jmp ConSet
+        jmp ConRedraw
+        jmp ConCursor
+        jmp ConStatus
+  .if COLS80
+        jmp KeysChanged
+  .else
+        rts                     ; (no line of keys)
+        .res 2
+  .endif
+        .byte COLS + 1, COLS, COLS - 1, COLS - 2, COLS - 3, CELL_W
+        .word (CLOSE_COL - 1) * CELL_W
+        .byte ROWS_TEXT - 1, ROWS_TEXT - 2
+        .assert Part = SCREEN, lderror, "the screen part is not at its place"
+.endif
 
 ; ConInit: colours (screencolors), the screen cleared, the cursor home.
 ; Destroys A, X, Y, r0-r2.
@@ -552,10 +590,12 @@ Font:
         .include "gushfont.inc"
 .endif
 
-        .segment "DATA"
+        .segment PART_DATA
 
+.if .not SCREENS
 conCol:         .byte 0
 conRow:         .byte 0
+.endif
 conInv:         .byte 0
 shift:          .byte 0
 bits:           .word 0
@@ -566,8 +606,10 @@ setCol:         .byte 0
 setRow:         .byte 0
 statusIdx:      .byte 0
 
+.if .not SCREENS
         .segment "BSS"
 
         .segment "HIGHBSS"
 shadow:         .res ROWS_TEXT * COLS
         .segment "BSS"
+.endif

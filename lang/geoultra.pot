@@ -4182,6 +4182,11 @@ msgctxt "SH_LP_ANSWER"
 msgid "gush: lp: the printer does not answer"
 msgstr ""
 
+#. gush: lp, counting up while it prints; %1 how many (8 or more); at most 53 pixels
+msgctxt "SH_LP_LINES"
+msgid "%1 lines"
+msgstr ""
+
 #. gush: lp given a geoWrite document, whose text cat can print through a pipe; %1 its name; "cat %1 | lp" is what to type; at most 53 pixels
 msgctxt "SH_LP_DOC"
 msgid "gush: lp: a document: cat %1 | lp"

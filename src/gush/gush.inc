@@ -1,10 +1,20 @@
 ; gush (docs/design/GUSH.md): constants shared by its sources.
 
-; 80 columns (COLS80 = 1: build/gush80, the C128's "gush 80"; console80.inc):
-; 8-pixel cells on 640 pixels, and the last row for the function keys.
+; 80 columns (COLS80 = 1; console80.inc): 8-pixel cells on 640 pixels, and the
+; last row for the function keys.
 .ifndef COLS80
 COLS80          = 0
 .endif
+; The C128's gush (SCREENS = 1: build/gush128) is one program for both widths:
+; console.s is assembled twice, as the screen parts SCR40 and SCR80 (records 6
+; and 7), of which screen.s loads one at SCREEN. Everything else is there once
+; and must not use the constants from COLS to STATUS_PATH as numbers: Wide
+; below takes them from the part (scCols ...).
+.ifndef SCREENS
+SCREENS         = 0
+.endif
+SCREEN          = $4500         ; (gush128.cfg: to $4FFF)
+KEYLINE         = COLS80 .or SCREENS    ; a line of function keys, or maybe
 .if COLS80
 COLS            = 80
 CELL_W          = 8
@@ -22,6 +32,18 @@ STATUS_FROM     = 6             ; the status line: "gush", the path from
                                 ; column 6 (STATUS_PATH at most), the time,
 CLOSE_COL       = COLS - 2      ; the close "x" (a click there: exit; the
                                 ; user, 2026-11-13)
+
+; Wide OP, NUMBER, NAME: OP #NUMBER, in the C128's shared code OP NAME (a byte
+; of the screen part's table, exported by screen.s).
+.macro Wide op, number, name
+.if SCREENS
+        .import name
+        op name
+.else
+        op #number
+.endif
+.endmacro
+
 LEVELS          = 5             ; a typed line and four scripts (script.s)
 LINE_MAX        = 254           ; an input line, without its zero
 ARGS_MAX        = 32            ; words of a command line (after * and ?)

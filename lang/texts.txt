@@ -940,6 +940,7 @@
 734  SH_LP_PAGE       53  "%1 page" ; gush: lp, when it is done; %1 = 1
 735  SH_LP_PAGES      53  "%1 pages" ; gush: lp, when it is done; %1 how many
 736  SH_LP_ANSWER     53  "gush: lp: the printer does not answer" ; gush: lp, the printer is off or not there
+1478 SH_LP_LINES      53  "%1 lines" ; gush: lp, counting up while it prints; %1 how many (8 or more)
 737  SH_LP_DOC        53  "gush: lp: a document: cat %1 | lp" ; gush: lp given a geoWrite document, whose text cat can print through a pipe; %1 its name; "cat %1 | lp" is what to type
 730  SH_RCHELD        53  "gushrc: %1 starts the first time only" ; gush: the start script names a program, and gush is back after a program; %1 its name
 78 DRV_INFO         150 "{bold}Drive %3{plain}" ; sidebar menu, info on a drive, line 1; %3 its letter

@@ -31,7 +31,11 @@ V1_RULER        = 20            ; 1.x: a ruler's bytes, without an escape at
 SCRAP_HEAD      = 2             ; a text scrap: its length first
 ESC_NEWCARDSET  = NEWCARDSET    ; geoWrite's escapes: this, ESC_GRAPHICS, ESC_RULER
 PAGE_BREAK      = 12
+.if SCREENS
+WORD_MAX        = 80            ; (the wider screen's)
+.else
 WORD_MAX        = COLS          ; a word kept for the wrapping
+.endif
 
         .segment "OV5"                 ; (overlay 5, ovl.s)
 
@@ -366,7 +370,7 @@ Letter: ldx rich
         cmp #' '
         beq @space
         ldx wordLen
-        cpx #WORD_MAX           ; (longer than a line: shown as it comes)
+        Wide cpx, WORD_MAX, scCols           ; (longer than a line: shown as it comes)
         bcc @keep
         pha
         jsr LastWord
@@ -388,7 +392,7 @@ Letter: ldx rich
 :       lda #' '
 ; Out: character A put; a full row counts as a line. C set: stop.
 Out:    ldx conCol
-        cpx #COLS - 1
+        Wide cpx, COLS - 1, scColsM1
         bcs @last
         jsr ConPut
         clc
@@ -410,7 +414,7 @@ LastWord:
         beq @none
         clc
         adc conCol
-        cmp #COLS + 1
+        Wide cmp, COLS + 1, scColsP1
         bcc @put
         jsr NewLine
         bcs @drop
@@ -436,7 +440,7 @@ Page:   lda paging
         beq @go
         inc pageRows
         lda pageRows
-        cmp #MORE_ROWS
+        Wide cmp, MORE_ROWS, scMore
         bcc @go
         ldtext T_SH_MORE
         jsr Print
@@ -455,7 +459,7 @@ Page:   lda paging
 @page:  lda #0
         sta pageRows
         beq @clear
-@line:  lda #MORE_ROWS - 1
+@line:  Wide lda, MORE_ROWS - 1, scMoreM1
         sta pageRows
 @clear: lda #0                  ; the question off its line
         sta conCol

@@ -9,7 +9,7 @@
 ; use r0-r15 and gush's free zero page GU_ZP .. GU_ZP_END; everything
 ; else of gush's belongs to gush. Own code, GeoUltra.
 
-GU_API_VERSION  = 1
+GU_API_VERSION  = 2             ; (2: GU_COLUMN)
 GU_TRANS        = $5000         ; where the module runs, 4 KB at most
 
 GU_ZP           = $E0           ; zero page free for a module
@@ -29,6 +29,9 @@ GU_READIN       = $041E         ; r1: buffer, r2: length -> r2: read (0:
                                 ; the end); C set: no input; X: error
 GU_DECIMAL      = $0421         ; r0-r1: a 32-bit number, A: columns
 GU_KEY          = $0424         ; -> A: a key, waited for
+GU_COLUMN       = $0427         ; A: the cursor to that column of its line, for
+                                ; a count written over itself (on the screen,
+                                ; not in a file, up to the next new line)
 
 ; File engine functions (docs/design/FILE_ENGINE.md) a command needs most.
 FE_STAT         = 1

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """gush in 80 columns (src/gush/console80.inc), started from the 80-column
-desktop's toolbar as "gush": the file "gush 80" from drive E. Its letters, the
+desktop's toolbar: the C128's gush, one program for both screens. Its letters, the
 status line with the date, scrolling, clearing, a line of 80 letters, the
 function keys' line, and the way back: the picture against the text shadow,
 every dot, with the font of tools/fonts/gush6.py.
@@ -32,7 +32,7 @@ class Shell(Tasks):
         self.glyphs = font()
 
     def gush(self):
-        self.lbl = table("gush80", "gush.lbl")
+        self.lbl = table("gush128", "gush.lbl")
 
     def type(self, text, s=2.0):
         """TEXT and RETURN through keyVector, as gush gets its keys."""

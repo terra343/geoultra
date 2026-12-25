@@ -247,7 +247,7 @@ List:   ldy #$FF
         tya
         clc
         adc conCol
-        cmp #COLS - 1
+        Wide cmp, COLS - 1, scColsM1
         bcc :+
         jsr NewLine
 :       ldy #0

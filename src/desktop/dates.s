@@ -19,7 +19,11 @@ DATE_LEN        = 32            ; dateBuf: "Wed 11 Sept 2026  12:42 pm", its
                                 ; zero and some room for other languages
 CENTURY         = 80            ; a GEOS year from here on is 19yy
 
+.ifdef DATES_SCR80                      ; (gush on the C128: in its 80-column part)
+        .segment "SCR80"
+.else
         .segment "CODE"
+.endif
 
 ; DateText: the date dDay, dMon (1-12), dYear (0-99) added to dateBuf at
 ; Y (0 to start one). C set: the year in four digits, clear: in two (the

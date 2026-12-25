@@ -510,8 +510,7 @@ OvRunSys:
         cmp #0
         bne @past
         rts
-Wide:           .byte "gush", 0, "gush 80", 0
-                .byte "GU Settings", 0, "GU Set 80", 0
+Wide:           .byte "GU Settings", 0, "GU Set 80", 0
                 .byte 0
 .endif
 

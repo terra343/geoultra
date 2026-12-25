@@ -79,6 +79,7 @@ entries at its end. Registers not named as output are destroyed.
 | `$041E` | `GU_READIN` | r1: a buffer, r2: its length | r2: bytes read (0: the end), X: error; C set: no input given |
 | `$0421` | `GU_DECIMAL` | r0-r1: a 32-bit number (r0L lowest), A: columns (right-aligned; 0: its own width) | |
 | `$0424` | `GU_KEY` | | A: a key, waited for |
+| `$0427` | `GU_COLUMN` | A: a column | the cursor there in its line, for a count written over itself: on the screen, not in a file, up to the next new line (API version 2) |
 
 Output through `GU_PUTC`, `GU_PRINT` and `GU_NEWLINE` follows the
 line's redirection: into a file with `>`, into the next command with

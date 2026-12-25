@@ -410,7 +410,7 @@ Entry:  lda long
         tya
         clc
         adc conCol
-        cmp #COLS
+        Wide cmp, COLS, scCols
         bcc @put
         lda conCol
         beq @put
@@ -420,7 +420,7 @@ Entry:  lda long
         jsr Print
         lda conCol              ; two spaces after it (not at a line's end)
         beq @end
-        cmp #COLS - 2
+        Wide cmp, COLS - 2, scColsM2
         bcs @nl
         lda #' '
         jsr ConPut

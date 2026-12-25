@@ -9,7 +9,10 @@
 
         .import DateText, DateCh, TimeText, DateEnd, dDay, dMon, dYear, dateBuf
         .import VarFind, varName, shownMinute, txBuf
-        .export TextNo, textBuf := txBuf, KeysChanged
+        .export TextNo, textBuf := txBuf
+.if .not SCREENS
+        .export KeysChanged
+.endif
 
 TempHideMouse   = $C2D7         ; GEOS 128's jump table: until MainLoop
 day             = year + 2       ; (geos.inc has the year)
@@ -332,7 +335,7 @@ rowHi:  .repeat ROWS, r
         .byte >(r * ROW)
         .endrepeat
 
-        .segment "DATA"
+        .segment PART_DATA
 keyName:        .byte "F1", 0
 keysShown:      .byte 0         ; not 0: the keys' line is on the screen
 keyCol:         .byte 0
@@ -340,4 +343,4 @@ textRow:        .byte 0
 flags:          .byte 0
 config:         .byte 0
 control:        .byte 0
-        .segment "CODE"
+        .segment PART

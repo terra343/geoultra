@@ -13,15 +13,16 @@
         .include "geos.inc"
         .include "gush.inc"
 
+        .import conCol, sinkPause
         .import FileEngine, Fail, failed, prog, OvlDrop
         .import VarFind, VarSet, varName, ReadIn, inHandle, Decimal, num
         .import argc
         .export RunModule, ApiArgc, ApiGetVar, ApiSetVar, ApiReadIn
-        .export ApiDecimal, ApiKey
+        .export ApiDecimal, ApiKey, ApiColumn
 
 GetNextChar     = $C2A7         ; GEOS jump table
 NAME_MAX        = 16            ; (vars.s)
-API_VERSION     = 1             ; (docs/reference/GUSH_COMMANDS.md)
+API_VERSION     = 2             ; (docs/reference/GUSH_COMMANDS.md)
 MOD_ENTRY       = 5             ; the module's jmp, after magic and version
 
         .segment "CODE"
@@ -171,6 +172,14 @@ ApiDecimal:
         jmp Decimal
 
 Regs:   .byte r0L, r0H, r1L, r1H
+
+; ApiColumn: the cursor to column A of its line, for a count written over
+; itself: on the screen, not in a file, up to the next new line.
+ApiColumn:
+        sta conCol
+        lda #1
+        sta sinkPause
+        rts
 
 ; ApiKey: A = the next key, waited for.
 ApiKey: jsr GetNextChar

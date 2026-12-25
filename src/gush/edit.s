@@ -23,7 +23,8 @@ StashRAM        = $C2C8         ; GEOS jump table
 FetchRAM        = $C2CB
 
 PROMPT_W        = 2             ; "$ "
-VIEW_W          = COLS - PROMPT_W
+VIEW_W          = COLS - PROMPT_W       ; (scColsM2)
+        .assert PROMPT_W = 2, error, "VIEW_W: scColsM2, scColsM3"
 HIST_N          = 128           ; lines kept, 256 bytes each (32 KB; a
                                 ; power of 2; hist.s saves 100 of them)
 HIST_BANK       = 1
@@ -50,11 +51,11 @@ Show:   lda linePos             ; the view follows the cursor
         sta viewAt
 :       sec
         sbc viewAt
-        cmp #VIEW_W
+        Wide cmp, VIEW_W, scColsM2
         bcc @draw
         lda linePos
         sec
-        sbc #VIEW_W - 1
+        Wide sbc, VIEW_W - 1, scColsM3
         sta viewAt
 @draw:  lda #0
         sta drawAt
@@ -76,7 +77,7 @@ Show:   lda linePos             ; the view follows the cursor
         jsr ConSet
         inc drawAt
         lda drawAt
-        cmp #VIEW_W
+        Wide cmp, VIEW_W, scColsM2
         bne @cell
         lda linePos
         sec
@@ -104,9 +105,9 @@ EdPress:
         cmp #8                  ; column and the ones beside it
         bcs @line
         lda mouseXPos
-        cmp #<((CLOSE_COL - 1) * CELL_W)
+        Wide cmp, <((CLOSE_COL - 1) * CELL_W), scCloseLo
         lda mouseXPos+1
-        sbc #>((CLOSE_COL - 1) * CELL_W)
+        Wide sbc, >((CLOSE_COL - 1) * CELL_W), scCloseHi
         bcc @end
         jmp ToDesktop           ; (cmds.s: as exit)
 @line:  lda mouseYPos           ; its row: 8 pixels each
@@ -120,10 +121,10 @@ EdPress:
         ldy #0
 @col:   cpx #0
         bne :+
-        cmp #CELL_W
+        Wide cmp, CELL_W, scCellW
         bcc @got
 :       sec
-        sbc #CELL_W
+        Wide sbc, CELL_W, scCellW
         bcs :+
         dex
 :       iny
@@ -333,9 +334,9 @@ Tail:   pha
         lda lineLen
         sec
         sbc viewAt
-        cmp #VIEW_W
+        Wide cmp, VIEW_W, scColsM2
         bcc :+
-        lda #VIEW_W - 1
+        Wide lda, VIEW_W - 1, scColsM3
 :       clc
         adc #PROMPT_W
         sta conCol

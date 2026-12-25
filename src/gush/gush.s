@@ -10,7 +10,7 @@
         .import ConStatus
         .import EdKey, EdPress, Prompt, VarsInit, RunRc, HistLoad
         .import OvlInit, ovlOk, Print, Say, Fail, ArgR0, DrivesInit, Remember
-        .import ApiArgc, ApiGetVar, ApiSetVar, ApiReadIn, ApiDecimal, ApiKey
+        .import ApiArgc, ApiGetVar, ApiSetVar, ApiReadIn, ApiDecimal, ApiKey, ApiColumn
         .export FileEngine, Status, pwdBuf, startDrive
         .export shownMinute
         .export KeysEnglish, KeysSetting
@@ -37,9 +37,15 @@ Api:    jmp ConPut              ; $0403 A: a character (CR: a new line)
         jmp ApiReadIn           ; $041E r1, r2 -> r2 read; C set: no input
         jmp ApiDecimal          ; $0421 r0-r1 (32 bits), A: columns
         jmp ApiKey              ; $0424 -> A: a key, waited for
+        jmp ApiColumn           ; $0427 A: the cursor to that column (a count)
         .assert Api = $0403, error, "gush's API moved"
 
-Begin:  jsr OvlInit             ; (first: dirEntryBuf is gush's entry)
+Begin:
+.if SCREENS
+        .import ScreenInit
+        jsr ScreenInit          ; (the console for this screen: screen.s)
+.endif
+        jsr OvlInit             ; (first: dirEntryBuf is gush's entry)
         lda curDrive            ; (cd without a path: its root)
         sta startDrive
         lda guExtTable          ; FileEngine: the extension table + 30
