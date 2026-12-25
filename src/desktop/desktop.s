@@ -962,7 +962,7 @@ DiskName:
 ; the menu's right edge, is part of its text ({right}; gettext.s Numbered):
 ; the C= sign and the letter in bold, as Berkeley's programs show theirs
 ; (issue #29).
-GEOS_R          = 99            ; the menus' right edges in their tables:
+                                ; the menus' right edges in their tables:
 FILE_R          = 163           ; the least, FitMenu makes a menu wider
 VIEW_R          = 129           ; for longer texts
 SYS_R           = GEOS_R + 92     ; geos > GeoUltra
@@ -1358,7 +1358,7 @@ SettingsName:   .byte "GU Settings", 0
 
         .segment "DATA"
 
-        .export mainMenu
+        .export mainMenu, geosMenu, viewMenu
 mainMenu:
         .byte 0, MENU_BOTTOM
         .word 0, 150
@@ -1396,7 +1396,7 @@ geosItems:
 SYS_N           = 10
 sysMenu:
         .byte MENU_BOTTOM, MENU_BOTTOM + SYS_N * 14
-        .word GEOS_R - 4, SYS_R
+        .word SYS_L, SYS_R
         .byte VERTICAL | UN_CONSTRAINED | SYS_N
         .word TX_BASE + T_SYS_INFO
         .byte MENU_ACTION

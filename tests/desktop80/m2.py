@@ -46,6 +46,13 @@ def main():
             return len({rows[y][x] for y in range(top + 1, bottom) for x in range(left + 1, right)
                         if not (y0 - 3 <= y <= y0 + 22 and x0 - 3 <= x <= x0 + 26)})
 
+        # What lies under the menus in a colour of its own (yellow on blue), as
+        # icons are; else a menu that shows it looks right on the grey desk.
+        # (py0-py1 by px0-px1: cells of the C64's layout, 40 a row)
+        d.call("Paint", [x for n, value in (("px0", 0), ("px1", 39), ("py0", 2), ("py1", 22), ("pcol", 0x67))
+                         for x in (0xA9, value, 0x8D, d.lbl[n] & 255, d.lbl[n] >> 8)])
+        before = d.picture()
+
         for name in BAR:
             title = rect(name)[2] + 8                           # (each menu stands under its title)
             d.mouse(title, 6, s=2)
@@ -58,6 +65,17 @@ def main():
                 d.check("%d: geos > GeoUltra open" % columns,
                         v.mem_get(MENU_NUMBER, MENU_NUMBER, APP)[0], 2)
                 d.check("%d: geos > GeoUltra, its colours" % columns, colours(last), 2)
+                # back into the menu it came from: only the submenu closes
+                # (the user's hand test D9: the desktop's colours at its edge)
+                top, bottom, left, right = rect(name)
+                d.move(left + 20, bottom - 5)
+                d.on(1)
+                d.check("%d: only the submenu closed" % columns,
+                        v.mem_get(MENU_NUMBER, MENU_NUMBER, APP)[0], 1)
+                d.check("%d: the geos menu's colours after it" % columns, colours(name), 2)
+                d.move(right - 8, bottom - 5)               # (the pointer over the menu's other end)
+                d.on(1)
+                d.check("%d: at its left end too" % columns, colours(name), 2)
             d.move(wide - 20, 150)                              # off the menus: they close
             d.on(2)
             after = d.picture()

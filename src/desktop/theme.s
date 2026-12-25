@@ -22,6 +22,7 @@
         .export cSideIconP, cAccentP, cSideAccentP
         .export sideW, listL, ejectCard, pathY, listTop, rowH, rows, bottom
         .export trackTop, trackBot, trackH, iconCard, nameX, sideTx, stY0, stY1
+        .import geosMenu, viewMenu
 .if COLS80
         .import Blank, Paint, HalfWidth, MouseUnits, MenuCells, ShadowCells, PanelTick
         .import RecoverPixels
@@ -598,18 +599,14 @@ ShadowCells:
 ; Dialog: DoDlgBox (r0 = the dialog) with the menu bar's colours under
 ; it (a DEF_DB_POS box and its shadow); the desktop's back afterwards. r0L =
 ; DoDlgBox's result, as from DoDlgBox.
-Dialog: lda #DLG_X0
-        sta px0
-        lda #DLG_X1
-        sta px1
-        lda #DLG_Y0
-        sta py0
-        lda #DLG_Y1
-        sta py1
+Dialog: jsr DlgCells
         jsr MenuCells
         jsr BusyPause           ; (icons.s: the arrow while it is open)
         jsr DoDlgBox
         jsr BusyResume
+        jsr DlgCells
+        jmp ShadowCells
+DlgCells:
         lda #DLG_X0
         sta px0
         lda #DLG_X1
@@ -618,11 +615,58 @@ Dialog: lda #DLG_X0
         sta py0
         lda #DLG_Y1
         sta py1
-        jmp ShadowCells
+        rts
 DLG_X0          = 64 / 8        ; DEF_DB_POS: x 64-255, y 32-127, and the
 DLG_X1          = (255 + 8) / 8 ; shadow 8 pixels right and below
 DLG_Y0          = 32 / 8
 DLG_Y1          = (127 + 8) / 8
+
+; Recover (RecoverVector): RecoverRectangle, then the rectangle's cells
+; back from the shadow (menus and dialogs closing). r2-r4 as GEOS
+; passes them: y r2L-r2H, x r3-r4. A submenu lies partly on the menu it came
+; from, which stays open: that one's cells in the menu bar's colours again
+; (the user's hand test, 2026-12-26). Falls into MenuNeutral.
+Recover:
+        lda r2L
+        jsr Cells
+        sta py0
+        lda r2H
+        jsr Cells
+        sta py1
+.if COLS80 = 0
+        lda r3H
+        lsr a
+        lda r3L
+        ror a
+        lsr a
+        lsr a
+        sta px0
+        lda r4H
+        lsr a
+        lda r4L
+        ror a
+        lsr a
+        lsr a
+        sta px1
+.endif
+.if COLS80
+        jsr RecoverPixels       ; (wide.s: x in pixels; px0, px1 too)
+.else
+        jsr RecoverRectangle
+.endif
+        jsr ShadowCells
+        lda menuNumber          ; (still the closing menu's)
+        cmp #2
+        bne NotSub
+        lda #<geosMenu          ; geos > GeoUltra, or one of view's
+        ldx #>geosMenu
+        ldy px0
+        cpy #SYS_CELL + 1
+        bcc :+
+        lda #<viewMenu
+        ldx #>viewMenu
+:       sta r0L
+        stx r0H
 
 ; MenuNeutral: the menu table at r0 (a DYN_SUB_MENU routine's result)
 ; gets the menu bar's colours under it before GEOS draws it; Recover
@@ -659,39 +703,12 @@ MenuNeutral:
 .endif
         sta px1
         jmp MenuCells
-
-; Recover (RecoverVector): RecoverRectangle, then the rectangle's cells
-; back from the shadow (menus and dialogs closing). r2-r4 as GEOS
-; passes them: y r2L-r2H, x r3-r4.
-Recover:
-        lda r2L
-        jsr Cells
-        sta py0
-        lda r2H
-        jsr Cells
-        sta py1
-.if COLS80 = 0
-        lda r3H
-        lsr a
-        lda r3L
-        ror a
-        lsr a
-        lsr a
-        sta px0
-        lda r4H
-        lsr a
-        lda r4L
-        ror a
-        lsr a
-        lsr a
-        sta px1
-.endif
+NotSub: rts
 .if COLS80
-        jsr RecoverPixels       ; (wide.s: x in pixels; px0, px1 too)
+SYS_CELL        = SYS_L / 16    ; the cell geos > GeoUltra starts in
 .else
-        jsr RecoverRectangle
+SYS_CELL        = SYS_L / 8
 .endif
-        jmp ShadowCells
 
 ; --- The clock ------------------------------------------------------------
 

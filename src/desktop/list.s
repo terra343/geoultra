@@ -1484,10 +1484,6 @@ Status: lda tStatus
 :       lda #0
         sta wbShown             ; (spool.s WbCheck: its warning again)
         jsr SetPattern
-        lda #STATUS_Y
-        sta r2L
-        lda #199
-        sta r2H
         jsr StatusSpan
         jsr Rectangle
         lda count               ; "21 entries, 2 selected" (".." not
@@ -1587,11 +1583,7 @@ Status: lda tStatus
 :       lda #198
         sta r1H
         jsr PutString
-@inv:   lda #STATUS_Y
-        sta r2L
-        lda #199
-        sta r2H
-        jsr StatusSpan
+@inv:   jsr StatusSpan
         jmp InvertRectangle
 
 ; TaskWords (Status): in the pane that ends at the screen's right edge,
@@ -1654,10 +1646,14 @@ TaskPress:
 @no:    sec
         rts
 
-; StatusSpan: r3-r4 = the status line: the full width, or with two
+; StatusSpan: r2-r4 = the status line: the full width, or with two
 ; panes the pane's half (each pane its own), short of the middle by a
 ; pixel each (x 159-160 left blank: the divider).
 StatusSpan:
+        lda #STATUS_Y
+        sta r2L
+        lda #199
+        sta r2H
         jsr FullSpan
         lda panes
         beq @end
@@ -1729,10 +1725,6 @@ StatusShow:
         sta selShown+1
         lda #0
         jsr SetPattern
-        lda #STATUS_Y
-        sta r2L
-        lda #199
-        sta r2H
         jsr StatusSpan          ; (two panes: the active one's half)
         jsr Rectangle           ; (r3, r4 kept)
         lda r4L                 ; the text from its left + 4 to its right - 3
@@ -1753,10 +1745,6 @@ StatusShow:
         sta rightMargin
         lda #>SCREEN_RIGHT
         sta rightMargin+1
-        lda #STATUS_Y
-        sta r2L
-        lda #199
-        sta r2H
         jsr StatusSpan
         jmp InvertRectangle
 
