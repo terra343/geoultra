@@ -333,6 +333,7 @@ TEXT_MAX        = 2048          ; an INI file's bytes, at most (3072 until
                                 ; gush sysset.s the same)
 L_FAV           = 0             ; the lists ("which")
 L_REC           = 1
+ROOTS_SEEN      = %11           ; rootsSeen (theme.s): these bits
 L_DESK          = 2             ; SETTINGS.INI's [desktop] lines
 WANT_LEN        = 16            ; the theme's name a [desktop] line names
 OPEN_MOUNT      = $80           ; openReq: mount the cursor's disk image

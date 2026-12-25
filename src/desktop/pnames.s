@@ -194,6 +194,7 @@ Clip:   ldy #2                  ; the arrow and E
 :       dex
         bpl @d
         lda rootsSeen
+        and #ROOTS_SEEN
         cmp #2
         bne :+
         iny

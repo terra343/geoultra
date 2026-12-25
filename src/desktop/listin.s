@@ -138,6 +138,11 @@ Ov_PaneLetters:
         jsr PaneRow
         lda #1
         jsr PaneRow
+        lda ln                  ; (rootsSeen's upper bits: for PaneRow)
+        asl a
+        asl a
+        ora rootsN
+        sta rootsSeen
 @end:   rts
 
 ; BuildSet: lset = the letters to show (0-3 the drives with an image, 4
@@ -161,14 +166,16 @@ BuildSet:
         iny
         sty ln
         lda rootsSeen           ; (0: not counted yet; 1: none; 2: some)
+        and #ROOTS_SEEN
         bne :+
         jsr ReadRoots
         ldx #1
         lda rootN
         beq @seen
         inx
-@seen:  stx rootsSeen
-:       lda rootsSeen
+@seen:  txa                     ; (never counted: no letters shown yet)
+        sta rootsSeen
+:       sta rootsN
         cmp #2
         bne @end
         ldy ln
@@ -182,6 +189,17 @@ BuildSet:
 ; path line is: list.s PaneMark).
 PaneRow:
         sta lpane
+        ldx ln                  ; the other pane's line stands as it was:
+        cmp active              ; a drive gone, so its letters start further
+        beq :+                  ; right, and the old ones go as well
+        lda rootsSeen
+        lsr a
+        lsr a
+        sta lw
+        cpx lw
+        bcs :+
+        ldx lw
+:       stx lw
         jsr PaneDrive           ; lcur = its drive letter's index or $FF
         jsr AreaRegs
         lda #0
@@ -270,7 +288,7 @@ PaneDrive:
         sta lcur
         rts
 
-; AreaRegs: r2-r4 = pane lpane's letters' area (ln of them).
+; AreaRegs: r2-r4 = pane lpane's letters' area (lw of them).
 AreaRegs:
         lda pathY
         sec
@@ -281,7 +299,7 @@ AreaRegs:
         sta r2H
         jsr PaneEnd             ; r4 = its right end
         lda #0
-        ldx ln
+        ldx lw
 @w:     dex
         bmi :+
         clc
@@ -615,6 +633,7 @@ PlaceMenu:
         cpx ln
         bcc @drv
         lda rootsSeen           ; the roots (when there are)
+        and #ROOTS_SEEN
         cmp #2
         bne :+
         jsr ReadRoots
@@ -959,6 +978,8 @@ rpath:  .res ROOT_LEN + 2
 
 lset:   .res LETTERS                ; BuildSet: the letters shown
 ln:     .byte 0                 ; and their number
+lw:     .byte 0                 ; as many places to clear (PaneRow)
+rootsN: .byte 0                 ; rootsSeen's answer
 stmp:   .byte 0                 ; SortCol: the column
 lpane:  .byte 0                 ; the pane at hand
 li:     .byte 0                 ; the letter at hand

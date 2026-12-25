@@ -872,7 +872,8 @@ lettersDue:     .byte 0         ; list.s PaneMark: the letters to draw
 sortDue:        .byte 0         ; listin.s: the order changed by a click
                                 ; (ClockTick: saved, sorted, drawn)
 rootsSeen:      .byte 0         ; listin.s: the Ultimate's roots (0 not yet
-                                ; counted, 1 none, 2 some)
+                                ; counted, 1 none, 2 some: ROOTS_SEEN), above
+                                ; them the letters a pane's path line has
 paneR:          .word SCREEN_RIGHT ; the list area's (with the strip) right
                                 ; edge: the whole list now; a pane's with
                                 ; two panes (DESKTOP.md)

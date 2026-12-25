@@ -1027,6 +1027,9 @@ RowShow:
         jsr RowBox
         inc r2H
         inc r2H
+        lda r4L                 ; up to the strip: a disk image's mount icon
+        ora #7                  ; fills the last card (ImgIcon)
+        sta r4L
         jmp RecoverRectangle
 .endif
 
