@@ -16,7 +16,7 @@
         .include "texts.inc"
         .include "engine.inc"
 
-        .import ChoiceDraw, ChoicePress, IniFind, Plain, FileEngine, Notes, dirty, langNew
+        .import ChoiceDraw, ChoicePress, IniFind, Plain, FileEngine, Notes, dirty, langNew, newFormats
         .import choiceRow, sel, Choose, DrawPage, Ask2
         .export Ov_CompatDraw, Ov_CompatPress, Ov_LangDraw, Ov_LangPress, Ov_FreshAsk
 
@@ -210,17 +210,23 @@ Ov_LangPress:
         sta dirty
         lda sel
         sta langOpt
+        lda sel + 1
+        sta progOpt
         lda #<LangRows
         ldx #>LangRows
         jsr ChoicePress
         lda dirty
         beq @same
-        sta langNew
-        lda sel                 ; another language: programs, dates and
+        lda sel + 1
+        cmp progOpt
+        beq :+
+        jsr Fresh
+:       lda sel                 ; another language: programs, dates and
         cmp langOpt             ; numbers as it has them (the user,
-        beq @same               ; 2026-12-24); each can be changed after it.
+        beq @formats            ; 2026-12-24); each can be changed after it.
         sta langOpt             ; (Not by `row`: the page drawn after a
-        lda #0                  ; list's choice has changed it.)
+        jsr Fresh               ; list's choice has changed it.)
+        lda #0
         sta choiceRow
 @follow:
         inc choiceRow           ; (LangRows: the same option in each)
@@ -233,23 +239,56 @@ Ov_LangPress:
         lda #0
         jsr Choose
         jsr DrawPage
+@formats:                       ; dates, numbers and time as chosen, for
+        lda sel + 2             ; Ov_FreshAsk (the options in the order of
+        sta newFormats          ; guDates' values)
+        ldx #'.'
+        lda sel + 3
+        beq :+
+        ldx #','
+:       stx newFormats + 1
+        lda sel + 4
+        lsr a
+        lda #0
+        ror a
+        sta newFormats + 2
+        lda #NEW_FORMATS
+        jsr Mark
 @same:  pla
         ora dirty
         sta dirty
         rts
+; Fresh, Mark: langNew gets NEW_LANG, or A.
+Fresh:  lda #NEW_LANG
+Mark:   ora langNew
+        sta langNew
+        rts
+NEW_LANG        = $01           ; langNew: only after a fresh start
+NEW_FORMATS     = $80           ; newFormats, in use as soon as saved
+GU_FORMATS      = $C0EE         ; the info block's guDates, guDecimal, guHours
 langOpt:        .byte 0
+progOpt:        .byte 0
 
-; Ov_FreshAsk (settings.s DoOk, DoSave: SETTINGS.INI written): something
-; of the Language page changed: "Reboot fresh now?" (the user,
-; 2026-12-24: a plain reboot brings the session back in the old
+; Ov_FreshAsk (settings.s DoOk, DoSave: SETTINGS.INI written): another date,
+; number or time format is in use at once (the user's hand test,
+; 2026-12-24); another language or character set: "Reboot fresh now?" (the
+; user, 2026-12-24: a plain reboot brings the session back in the old
 ; language). Yes: a fresh start, as geos > GeoUltra > reboot fresh.
 ; Asked while any page is shown, and drawing it anew fetches that page's
 ; overlay over this one: so Ask2, not Plain, and DrawPage as the last call.
 Ov_FreshAsk:
         lda langNew
+        bpl @ask
+        ldx #2
+:       lda newFormats,x
+        sta GU_FORMATS,x
+        dex
+        bpl :-
+@ask:   lda langNew
+        ldx #0
+        stx langNew
+        and #NEW_LANG
         beq @end
-        lda #0
-        sta langNew
         lda #<FreshDlg
         ldx #>FreshDlg
         jsr Ask2

@@ -1604,8 +1604,8 @@ msgstr "12 Nov 1986"
 
 #. Language page, note of up to 3 lines, part 1 of 2
 msgctxt "LANG_NOTE"
-msgid "All of it after geos > GeoUltra > reboot fresh."
-msgstr "Alles nach geos > GeoUltra > kompletter Neustart."
+msgid "Language, programs: after geos > GeoUltra > reboot fresh."
+msgstr "Sprache, Programme: nach geos > GeoUltra > kompletter Neustart."
 
 #. Language page, note, part 2
 msgctxt "LANG_NOTE2"

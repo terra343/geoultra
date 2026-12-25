@@ -18,7 +18,9 @@ detail, the upgrade steps and the known problems. What is planned is in
   clock, Info and gush's status line. The desktop's own clock option is
   only on or off now; a 12-hour clock set before is taken over.
   Choosing a language sets these two and the programs'
-  character set with it, and the time to 24 hours; after saving, Settings asks "Reboot fresh now?".
+  character set with it, and the time to 24 hours; after saving, Settings
+  asks "Reboot fresh now?". The way dates, numbers and times are written
+  changes at once when it is saved.
 - GeoUltra Companion, a program for the PC (first version, run from the
   source with Python): upgrades GeoUltra over the network, the old version
   kept, and fetches your prints, GU PostScript's turned into PDFs. It has

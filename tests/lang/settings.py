@@ -345,7 +345,7 @@ class Screens:
         tap("Deutsch", area=(83, 44, 320, 176))
         self.check("%s language: programs, dates and numbers follow, 24 hours" % self.lang,
                    list(self.v.mem_get(self.s["sel"], self.s["sel"] + 4)), [1, 1, 1, 1, 0])
-        self.check("%s language: asked for a fresh start later" % self.lang, self.v.mem_get(self.s["langNew"], self.s["langNew"])[0], 1)
+        self.check("%s language: asked for a fresh start later" % self.lang, self.v.mem_get(self.s["langNew"], self.s["langNew"])[0], 0x81)
         self.look()
         tap("Deutsch", area=(83, 16, 320, 44))
         tap("English", area=(83, 44, 320, 176))
@@ -362,6 +362,16 @@ class Screens:
             view("language-" + choose.strip("LANG_").lower()[:7], [choose])
             tap(choose, area=below)
         tap("LANG_12", t=1)
+        new, was = self.s["langNew"], bytes(self.v.mem_get(0xC0EE, 0xC0F0))     # guDates, guDecimal, guHours
+        self.check("%s language: another language and other formats, not saved yet" % self.lang,
+                   self.v.mem_get(new, new)[0], 0x81)
+        self.poke("langNew", 0x80)                      # (as with other formats only)
+        self.call(self.s["FreshAsk"], t=2)
+        self.check("%s language: saved formats in use at once, nothing asked" % self.lang,
+                   (list(self.v.mem_get(0xC0EE, 0xC0F0)), self.v.mem_get(new, new)[0],
+                    self.v.mem_get(self.s["page"], self.s["page"])[0]), ([2, ord(","), 0x80], 0, 11))
+        self.v.mem_set(0xC0EE, was)
+        self.poke("langNew", 0x81)
         # Storage
         self.goto(12)
         view("tasks", rest("TAB_STOR_") + rest("TSK_", "TSK_NOTE_OWN TSK_NOTE_OWN2 TSK_NOTE_OWN3 TSK_NOTE_START")

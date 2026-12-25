@@ -370,7 +370,7 @@
 1065 LANG_FRESH_1       176 "{bold}Reboot fresh now?{plain}" ; dialog after saving another language, line 1
 1066 LANG_FRESH_2       176 "Then it is in the new language." ; dialog, line 2; line 3 is FRESH_2
 1067 LANG_DATE_NAME     80  "12 Nov 1986" ; Language page, option of Dates: an example
-1068 LANG_NOTE          -   "All of it after geos > GeoUltra > reboot fresh." ; Language page, note of up to 4 lines, part 1 of 2; the menu's own words (GEOS, SYS_FRESH)
+1068 LANG_NOTE          -   "Language, programs: after geos > GeoUltra > reboot fresh." ; Language page, note of up to 4 lines, part 1 of 2; the menu's own words (GEOS, SYS_FRESH)
 1069 LANG_NOTE2         -   "Programs in German: German GEOS's keyboard and umlauts." ; Language page, note, part 2
 1070 LANG_FRESH_BAD     176 "Not started: a drive is not saved." ; dialog: reboot fresh stopped, a drive could not be written back to its image
 1071 LANG_TIME          60  "Time" ; Language page, label: the time of day with 24 or 12 hours

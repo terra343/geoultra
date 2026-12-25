@@ -18,7 +18,7 @@
         .import SerDraw, SerPress, SerFor, CompatDraw, CompatPress, LangDraw, LangPress, FreshAsk, BoxDraw, BoxPress
         .import TasksDraw, TasksPress
         .import TextWidth, Phrase, Arg, phraseBuf
-        .export langNew
+        .export langNew, newFormats
         .export FileEngine, dirty, NoRoom, Write, UseSettings, UseTheme, themeDirty
         .export themeLoaded, themeNo, themeCount, themePart, themeNames
         .export themePath, themeTmp, noFile, DrawPage, page, group, repaint, BarOn, BarOff, ThemesFull, Ask2
@@ -889,7 +889,8 @@ startOpts:      .res 1          ; Start's r0L
 at:             .res 1
 wordW:          .res 1          ; ButtonTexts: a word's width
 failHex:        .res 3          ; Write: the error's two digits
-langNew:        .res 1          ; the Language page changed, not asked yet (pcompat.s)
+langNew:        .res 1          ; the Language page changed, not saved yet (pcompat.s:
+newFormats:     .res 3          ; NEW_LANG, NEW_FORMATS; guDates, guDecimal, guHours)
 dirty:          .res 1          ; something changed since the last write
 noFile:         .res 1          ; nothing to write (no Ultimate)
 iniText:        .res INI_MAX + 1 ; SETTINGS.INI's text and its zero
