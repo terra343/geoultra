@@ -228,6 +228,9 @@ unbalanced stack found.
   case that returns at once and does not write. It differs for GetBlock and
   the disk routines built on it, PutChar, GetScanLine, the inline (i_)
   graphics routines, FindFTypes and some of the arithmetic, where GEOS 2.0's
-  is a leftover that HG2G does not document. Not matched (resident room);
-  the first thing to look at when an old program loops after such a call.
+  is a leftover that HG2G does not document. Not matched (resident room).
+  409 programs on 64 disks searched for a BCS or BCC straight after a kernal
+  call: besides BlackJack only CallRoutine, TestPoint, Ddec, CmpString and
+  CmpFString, whose carry is GEOS 2.0's. (A branch later on, or in packed
+  code, is not found this way.)
 - **Not looked at:** the boot code, vdc.s and draw80.s, tools/.
