@@ -45,6 +45,14 @@ detail, the upgrade steps and the known problems. What is planned is in
 - The German geoLaser and geoPubLaser write the year 2026, not 1926, too
   ([#10](https://github.com/xahmol/geoultra/issues/10)).
 - The buttons of the drive letters in a file box have a whole frame.
+- GeoUltra128: geoPaint 128 (English and German) gets the drive letters in its
+  file box, and its Drive button steps through all drives with an image; it
+  went between A and B only.
+- Settings > Programs > Serials: the name of the program ran out of the box
+  that asks for its number.
+- A hibernated session whose file is not complete (the power switched off
+  while the stick was still being written) is no longer restored: GeoUltra
+  starts afresh and leaves the file. On a C128 the start hung.
 - BlackJack from DeskPack Plus: "Alter" (another bet) no longer hangs; the
   bet can be typed or clicked and the hand is played
   ([#9](https://github.com/xahmol/geoultra/issues/9)).

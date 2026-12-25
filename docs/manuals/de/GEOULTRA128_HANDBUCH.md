@@ -347,7 +347,7 @@ Bildschirm.
 **In VICE 3.10** (x128, mit einer REU von 16 MB): Die Routinen des Kernals
 werden in 1129 Fällen mit GEOS 128 2.0 verglichen, in 40 und in 80 Zeichen.
 geoWrite 128, geoSpell 128 und geoPaint 128 starten, geoWrite 128 öffnet und druckt ein
-Dokument, geoSpell 128 wechselt zwischen vier Laufwerken, und eine Partie
+Dokument, geoSpell 128 und geoPaint 128 wechseln zwischen vier Laufwerken, und eine Partie
 GeoLudo beginnt auf beiden Bildschirmen. Damit ist geprüft, dass sie starten,
 nicht, dass alles in jedem Programm funktioniert.
 

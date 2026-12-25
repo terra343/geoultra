@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+"""The drive switch of Berkeley's GEOS 128 programs under GeoUltra128 (80
+columns): module 163 (y2k.s) and, for geoPaint 128, module 181 (flip128.s;
+the user's hand test of 2026-12-25: no letters in its Open box).
+
+One program a run, started from the desktop by its place in a folder of a
+private DNP (skipped when it is missing), with images on A, B and C. Checked:
+its switch found (drvTog) and its own Drive answer; in geoPaint's Open box the
+letters, the Drive button A, B, C, A and a click on the letter C.
+Usage: tests/uci/drives128.py en|de FOLDER/PROGRAM ANSWER
+"""
+import importlib.util
+import os
+import shutil
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path[:0] = [os.path.join(ROOT, "tools"), os.path.join(ROOT, "tests", "uci"), os.path.join(ROOT, "tests", "desktop80")]
+import localcfg  # noqa: E402
+import mkappsdnp  # noqa: E402
+import t1  # noqa: E402
+import vicestick  # noqa: E402
+from t1 import APP, DOWN, HOME, RETURN  # noqa: E402
+
+_spec = importlib.util.spec_from_file_location("uci_h1", os.path.join(ROOT, "tests", "uci", "h1.py"))
+_h1 = importlib.util.module_from_spec(_spec)            # (tests/desktop80 has an h1.py too)
+_spec.loader.exec_module(_h1)
+desktop, start = _h1.desktop, _h1.start
+
+DISKS = {"en": "geoultra-apps128-unkeyed.dnp", "de": "geoultra-apps128-de-2.dnp"}
+OPEN = {"en": (207, 86), "de": (400, 86)}              # (the German start box: buttons on the right)
+DRIVE, LETTER_C = (445, 97), (205, 173)
+CUR_DRIVE = 0x8489
+
+
+def name(entry):
+    return entry[3:19].split(b"\xa0")[0].decode("latin1").lower()
+
+
+def listed(entries):
+    """As the desktop's list has them: folders first, then by name."""
+    return sorted(entries, key=lambda e: (e[0] & 7 != 6, name(e)))
+
+
+def main():
+    disk, path, answer = sys.argv.pop(1), sys.argv.pop(1), int(sys.argv.pop(1), 0)
+    folder, program = path.lower().split("/")
+    apps = os.path.join(ROOT, "private", DISKS[disk])
+    b_disk = localcfg.disk("GEOS_ORACLE81", "GEOS64.D81")
+    if not (os.path.exists(apps) and os.path.exists(b_disk)):
+        print("skip: no %s or no GEOS64.D81 (the user's own)" % DISKS[disk])
+        return
+    root = vicestick.stick("drives128-%s-%s" % (disk, program.replace(" ", "")))
+    home = os.path.join(root, "Usb0", "GEOULTRA128")
+    os.makedirs(home)
+    shutil.copy(apps, os.path.join(home, "a.dnp"))
+    for n in "bc":
+        shutil.copy(b_disk, os.path.join(home, n + ".d81"))
+    open(os.path.join(home, "MOUNTS.INI"), "w", newline="").write(
+        "[geoultra]\r\nformat=1\r\n[drives]\r\n" + "".join(
+            "%s=/usb0/GEOULTRA128/%s\r\n" % x for x in (("A", "a.dnp"), ("B", "b.d81"), ("C", "c.d81"))))
+    serial = localcfg.get("GEOULTRA128_SERIAL", "")     # (.env: the one the programs were installed under)
+    if not serial and "paint" not in program:
+        print("skip: no GEOULTRA128_SERIAL in .env")
+        return
+    open(os.path.join(home, "SETTINGS.INI"), "w", newline="").write(
+        "[geoultra]\r\nformat=1\r\n[system]\r\nversion=0.9.5\r\n"
+        + ("serial=%s\r\n" % serial if serial else "") + "[desktop]\r\n")
+    image = mkappsdnp.Image(apps)
+    top = listed(image.entries())
+    place = [name(e) for e in top].index(folder)
+    inside = listed(image.entries(tuple(image.block(top[place][1], top[place][2])[0:2])))
+    vicestick.use128()
+    with start(root, 80) as v:
+        d = t1.Tasks(v, 80)
+        title = "%s %s: " % (disk, program)
+        d.check(title + "the desktop", desktop(d), True)
+        for row in (None, 1 + place, 1 + [name(e) for e in inside].index(program)):
+            d.key(HOME)
+            for _ in range(row or 0):
+                d.key(DOWN, 0.3)
+            d.key(RETURN, 6 if row and row != 1 + place else 1.5)
+            d.on(1.5)
+        d.on(6)
+
+        def word(label):
+            return int.from_bytes(bytes(v.mem_get(d.kernal[label], d.kernal[label] + 1, APP)), "little")
+        d.check(title + "its switch found, its Drive answer", (word("drvTog") != 0, d.kbyte("drvAnswer")), (True, answer))
+        if "paint" in program:
+            def drive():
+                return v.mem_get(CUR_DRIVE, CUR_DRIVE, APP)[0]
+            d.click(*OPEN[disk])
+            d.on(3)
+            d.save("drives128-box-" + disk)
+            d.check(title + "letters in the Open box", d.kbyte("gfDrvOn"), 1)
+            seen = [drive()]
+            for _ in range(3):
+                d.click(*DRIVE)
+                d.on(2)
+                seen.append(drive())
+            d.check(title + "the Drive button: A, B, C, A", seen, [8, 9, 10, 8])
+            d.click(*LETTER_C)
+            d.on(3)
+            d.check(title + "the letter C", drive(), 10)
+        d.save("drives128-%s-%s" % (disk, program.replace(" ", "")))
+        sys.exit(0 if d.ok else 1)
+
+
+if __name__ == "__main__":
+    main()

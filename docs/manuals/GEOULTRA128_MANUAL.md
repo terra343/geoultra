@@ -322,7 +322,7 @@ program of the other screen.
 **In VICE 3.10** (x128, with an REU of 16 MB): the kernal's routines are
 compared with GEOS 128 2.0 in 1129 cases, in 40 and in 80 columns.
 geoWrite 128, geoSpell 128 and geoPaint 128 start, geoWrite 128 opens and prints a
-document, geoSpell 128 changes between four drives, and a game of
+document, geoSpell 128 and geoPaint 128 change between four drives, and a game of
 GeoLudo starts in both screens. That is a check that they start, not that all of each program
 works.
 

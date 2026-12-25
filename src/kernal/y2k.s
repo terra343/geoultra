@@ -31,7 +31,7 @@
         .include "geos.inc"
 
         .export LoadScan, Y2kApp, Y2kDa, y2kOn, y2kFrom, y2kOff
-        .export GuNext, GuName, drvPick, drvAnswer, drvKeep
+        .export GuNext, GuName, drvPick, drvAnswer, drvKeep, drvTog
         .import OvlCall
 
 O_GHCLASS       = $4D           ; the header's class name (permanent name)
@@ -51,7 +51,11 @@ y2kOff:         .byte 0         ; $80: SETTINGS.INI [system] y2k=off (mount.s)
 ; Destroys A, Y, r4, r5.
 LoadScan:
         jsr OvlCall
+.if MACHINE = 128
+        .byte 181, 0            ; (flip128.s, then 163)
+.else
         .byte 163, 0
+.endif
 
 ; The drives of the programs listed in DrvClasses (issue #62; the user's
 ; decisions 2026-12-16): Berkeley's programs switch their document drive

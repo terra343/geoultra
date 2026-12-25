@@ -30,6 +30,7 @@ GetBlock        = $C1E4
 
 tp:             .res 2          ; the INI text being read
 askLine:        .res 2          ; (DBVARSTR)
+askName:        .res 2          ; (DBVARSTR: whose serial, or empty)
 
         .segment "OV2"
 
@@ -702,13 +703,9 @@ Ov_SerFor:
         iny
         bne @char
 @none:  rts                     ; (the page is drawn: nothing asked)
-@good:  ldx #0                  ; "Serial for <class> (4 hex):"
-        lda #<key
-        ldy #>key
-        jsr Arg
-        lda #<T_SER_ASK_FOR
-        ldx #>T_SER_ASK_FOR
-        jsr Phrase
+@good:  inc askWhose            ; (key, the class, below the answer: in the
+        lda #<(TX_BASE + T_SER_ASK_ITS) ; question it ran out of the box; the
+        ldx #>(TX_BASE + T_SER_ASK_ITS) ; user's C128, 2026-12-25)
         jmp AddNum
 
 ; KeyApp: r0, r1 = [serials] key.
@@ -769,6 +766,14 @@ OnList: jsr ListBox
 Ask:    sta askLine
         stx askLine + 1
         sty askLen
+        lda #<key               ; the class once, when asked for (askWhose)
+        ldx #>key
+        lsr askWhose
+        bcs :+
+        lda #<NoName
+        ldx #>NoName
+:       sta askName
+        stx askName + 1
         lda #<input
         sta r5L
         lda #>input
@@ -990,6 +995,7 @@ AskDlg: .byte DEF_DB_POS | 1
         .byte DBVARSTR, TXT_LN_X, TXT_LN_1_Y + 6, askLine
         .byte DBGETSTRING, TXT_LN_X, TXT_LN_2_Y, r5
 AskMax: .byte 12
+        .byte DBVARSTR, TXT_LN_X, TXT_LN_3_Y, askName
         .byte OK, 1, DBI_Y_2
         .byte CANCEL, DBI_X_2, DBI_Y_2
         .byte 0
@@ -1020,6 +1026,8 @@ at:             .byte 0
 tmp:            .res 2
 rest:           .byte 0         ; NextLine: bytes left in the text
 askLen:         .byte 0
+askWhose:       .byte 0         ; 1: Ask shows key too (then 0 again)
+NoName          = askWhose      ; (0 by then: an empty string)
 home:           .byte 8
 drv:            .byte 8
 walk:           .byte 0

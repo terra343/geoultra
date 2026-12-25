@@ -661,6 +661,14 @@ test-uci: build/geoultra64.crt system128
 	$(PYTHON) tests/uci/standin.py --real engine-home tests/engine/homeu64.py build/geoultra64.crt
 	$(PYTHON) tests/uci/h1.py 40
 	$(PYTHON) tests/uci/h1.py 80
+	$(PYTHON) tests/uci/drives128.py en "Office 128/GeoWrite 128" 21
+	$(PYTHON) tests/uci/drives128.py en "Office 128/GeoSpell 128" 23
+	$(PYTHON) tests/uci/drives128.py en "Office 128/GeoCalc 128" 23
+	$(PYTHON) tests/uci/drives128.py en "Office 128/GeoFile 128" 23
+	$(PYTHON) tests/uci/drives128.py en "Office 128/GeoMerge" 23
+	$(PYTHON) tests/uci/drives128.py en "Graphics 128/GeoPaint 128" 255
+	$(PYTHON) tests/uci/drives128.py de "Grafik 128/GEOPAINT" 255
+	$(PYTHON) tests/uci/drives128.py de "Schreiben 128/GEOWRITE 128" 21
 
 test-desktop80: system128
 	$(PYTHON) tests/kernal/keys128.py

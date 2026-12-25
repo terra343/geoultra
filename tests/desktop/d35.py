@@ -6,7 +6,7 @@ system..." through DBVARSTR, as its showError; mist64/geowrite): the
 kernal notes its class (serials.s module 127). The desktop started
 then asks at its first tick "geoWrite refused to run (its serial). Set
 it in Settings?"; YES starts GU Settings from drive E on its Serials
-page, which asks "Serial for geoWrite (4 hex):"; 58B5 typed: [serials]
+page, which asks for its number, geoWrite named below; 58B5 typed: [serials]
 geoWrite=58B5 in its text (VICE: not saved). A class of random bytes
 (#87, #92) is not asked for and never gets into the text. Screens:
 build/harness/gush/desktop-d35-*.png.

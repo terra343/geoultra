@@ -67,6 +67,7 @@ def reu_image():
     if (os.path.exists(REU_IMAGE) and os.path.getmtime(REU_IMAGE) > newest
             and open(REU_IMAGE + ".src").read() == src):
         return
+    os.makedirs(os.path.dirname(REU_IMAGE), exist_ok=True)
     open(REU_IMAGE + ".src", "w").write(src)
     reu = bytearray(harness.empty_reu())
     reu[0x010100:0x010105] = b"GUMT\x01"
