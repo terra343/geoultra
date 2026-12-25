@@ -760,6 +760,11 @@ does since 2026-11-16).
 
 ## 17. Gotchas checklist
 
+- **GEOS 128 entries called on a C64:** `TempHideMouse` ... `MoveBData`
+  (`$C2D7`-`$C2E3`) are only for GEOS 128, but geoDex 2.1 and Calendar 1.2
+  call `$C2D7` without a check. GEOS 64 2.0 happens to have a row of 3-byte
+  `jsr`s there and returns; a kernal of one's own needs an `rts` at each
+  (GeoUltra, 2026-12-25). In programs: test `version` and `c128Flag` first.
 - **Undocumented carry:** GEOS 2.0's `PosSprite` and so `GetString` return
   with the carry clear, and BSW's BlackJack (DeskPack Plus) relies on it:
   `jsr GetString / bcs again`, so a kernal that returns it set loops for ever

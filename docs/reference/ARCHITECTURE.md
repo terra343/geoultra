@@ -161,7 +161,8 @@ section 2). GeoUltra's own use of the system areas:
 | `$BF40-$BFFF` | `BFCODE` (`build/kbf64.bin`): `PutDecimal`; GEOS 2.0's kernal starts here too, so applications leave it alone |
 | `$C000-$C0FF` | information block (`BootGEOS`, `ResetHandle`, `bootName`, `version` = `$20`, `c128Flag`, `dateCopy` at `$C018`, the reboot code, ToBASIC's buffers, `GU` signature, extension table pointer; for texts by number `guText` `$C0EB` (GetText), `guLang` `$C0ED` (the table's bank), `guDates` `$C0EE`, `guDecimal` `$C0EF`) |
 | `$C100-$C2D6` | GEOS 2.0 jump table, 157 entries |
-| `$C2D7-$CFFF` | kernal tables (RODATA) and variables (DATA) |
+| `$C2D7-$C2E3` | GEOS 128's first five entries: on the C64 an `rts` each (geoDex 2.1 calls them on any machine) |
+| `$C2E4-$CFFF` | kernal tables (RODATA) and variables (DATA) |
 | `$D000-$DFFF` | RAM under I/O, as GEOS 2.0 uses it: the system font, the fill patterns (GEOS 2.0: `$D010`) and only those routines that GEOS 2.0 also keeps there (file, load and VLIR routines, `SetDevice`, `ReadByte`, the file list of `DBGETFILES`); see "Code under I/O" |
 | `$E000-$FE7F` | kernal code |
 | `$FE80-$FFF9` | input driver (`MOUSE_BASE`) |

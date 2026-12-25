@@ -42,6 +42,8 @@ detail, the upgrade steps and the known problems. What is planned is in
 - BlackJack from DeskPack Plus: "Alter" (another bet) no longer hangs; the
   bet can be typed or clicked and the hand is played
   ([#9](https://github.com/xahmol/geoultra/issues/9)).
+- geoDex 2.1 (DeskPack Plus) ended in "System error near $C2D9" when it was
+  opened: it calls a routine only GEOS 128 has, on a C64 too.
 - A program that lists files that are not GEOS's (a text converter) no
   longer sees the drive's folders a second time as files in its file box.
 - The Info box: a word of a file's comment that is too long for a line lost

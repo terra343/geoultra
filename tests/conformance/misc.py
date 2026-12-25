@@ -104,3 +104,10 @@ CASES = [
          r={"r0": A, "r1": 0, "r2": 16, "r3L": 9},
          after=[0x8E, RES & 0xFF, RES >> 8], compare=["mem:$4380-$4380"]),
 ]
+
+# GEOS 128's first entries, called on a C64 by programs that do not ask for
+# the machine (geoDex 2.1, Calendar 1.2): they must return (a CaseHang else).
+CASES += [dict(name="$%04X (GEOS 128's %s) returns on the C64" % (a, n), routine="CallRoutine",
+               a=a & 0xFF, x=a >> 8, compare=[], not128="a routine there")
+          for a, n in ((0xC2D7, "TempHideMouse"), (0xC2DA, "SetMsePic"), (0xC2DD, "SetNewMode"),
+                       (0xC2E0, "NormalizeX"), (0xC2E3, "MoveBData"))]

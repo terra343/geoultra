@@ -3,6 +3,20 @@
 
         .export patterns, pointerPic
         .include "machine.inc"
+
+.if MACHINE = 64
+; Entries128: $C2D7-$C2E5, the first five entries of GEOS 128's jump table
+; (TempHideMouse, SetMsePic, SetNewMode, NormalizeX, MoveBData) return at
+; once on the C64. geoDex 2.1 and Calendar 1.2 (DeskPack Plus) call the first
+; without asking for the machine; GEOS 64 2.0 has a row of three-byte calls of
+; its own there, so it only looks harmless (until 2026-12-25 the pointer's
+; picture was here: geoDex ended in "System error near $C2D9"). First in
+; RODATA, straight behind the jump table: data.o is the first with any.
+        .segment "RODATA"
+Entries128:
+        .assert * = $C2D7, lderror, "Entries128: not behind the jump table"
+        .byte $60, 0, 0, $60, 0, 0, $60, 0, 0, $60, 0, 0, $60   ; (rts)
+.endif
         .import IrqEntry, NmiEntry, ColdStart
 
 ;       (their place: machine.inc SEG_PATTERNS)

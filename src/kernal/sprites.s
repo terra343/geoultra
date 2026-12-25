@@ -15,7 +15,11 @@
 
 savePort:       .byte 0
 
+.if MACHINE = 64
+        .segment "CODE"         ; (room below $D000: data.s, Entries128)
+.else
         .segment "RODATA"
+.endif
 
 bit8:   .byte $01, $02, $04, $08, $10, $20, $40, $80
 
