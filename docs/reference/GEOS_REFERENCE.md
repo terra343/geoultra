@@ -765,6 +765,15 @@ does since 2026-11-16).
   call `$C2D7` without a check. GEOS 64 2.0 happens to have a row of 3-byte
   `jsr`s there and returns; a kernal of one's own needs an `rts` at each
   (GeoUltra, 2026-12-25). In programs: test `version` and `c128Flag` first.
+- **The C64 KERNAL under a GEOS that does not start from BASIC:** programs
+  that switch the ROM in and call `OPEN`, `CHKIN`, `CHROUT` or `LISTEN`
+  (GeoDOS 64, geoWrite 2.2 DE) count on what BASIC's start left: vectors
+  `$0314`-`$0333`, ENABL `$02A1` = 0, no open file (`$98` = 0), nothing
+  waiting for the bus (`$94`), input 0, output 3 (`$99`, `$9A`). GEOS 2.0's
+  deskTop leaves these alone; a program that uses `$90`-`$AF` itself must not
+  expect the KERNAL to work afterwards (GeoUltra, 2026-12-25).
+- **X over FillRam and ClearRam** stays the caller's ("Destroys: a, y, r0,
+  r1"), and programs count with it (LogiTron).
 - **Undocumented carry:** GEOS 2.0's `PosSprite` and so `GetString` return
   with the carry clear, and BSW's BlackJack (DeskPack Plus) relies on it:
   `jsr GetString / bcs again`, so a kernal that returns it set loops for ever

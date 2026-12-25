@@ -50,11 +50,27 @@ ColdStart:                      ; $4E80: the boot ROM jumps here
         lda cia2Icr
 
 .if MACHINE = 64
-        lda #0                  ; the ROM's RS-232 flags (ENABL) cleared: the
-        sta ROM_ENABL           ; boot loader's code lies there, and the
-                                ; ROM's LISTEN waits in $F0A4 until they are
-                                ; 0 (the German geoWrite 2.2 sends LISTEN to
-                                ; the printer itself and hung)
+; The C64's KERNAL as GEOS 2.0 leaves it, which starts from BASIC: programs
+; call its OPEN, CHKIN or LISTEN themselves. The boot loader's code lies in
+; pages 2 and 3, so these are cleared (among them ENABL, $02A1: LISTEN
+; waits in $F0A4 until it is 0, #32) and the vectors $0314-$0333 come from
+; the ROM's table (not by its RESTOR, which writes to the RAM below the ROM
+; too). Its zero page: StartAppl (load.s).
+        ldx #0
+        txa
+@low:   sta $0200,x
+        sta $0300,x
+        inx
+        bne @low
+        ldx #ROM_IO
+        stx CPU_PORT
+        ldx #$1F
+@vec:   lda ROM_VECTORS,x
+        sta IRQ_VECTOR,x
+        dex
+        bpl @vec
+        lda #RAM_IO
+        sta CPU_PORT
 .endif
 
         lda #0                  ; clear r0-r15, kernal zero page, a2-a9

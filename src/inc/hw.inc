@@ -13,8 +13,9 @@ RAM_ALL         = $30     ; all RAM
 RAM_IO          = $35     ; RAM with I/O at $D000
 ROM_IO          = $36     ; Kernal and I/O
 ROM_ALL         = $37     ; BASIC, I/O, Kernal
-ROM_ENABL       = $02A1   ; the C64 ROM's RS-232 flags: its LISTEN waits
-                          ; in $F0A4 until bits 0-1 are 0 (init.s)
+; The C64's KERNAL, for programs that call it (init.s)
+IRQ_VECTOR      = $0314   ; its vectors, 32 bytes to $0333
+ROM_VECTORS     = $FD30   ; their first values, in the ROM
 .else
         .include "hw128.inc"
 CPU_PORT        = mmuConfig
@@ -23,6 +24,11 @@ RAM_IO          = $7E
 ROM_IO          = $4E
 ROM_ALL         = $40
 .endif
+
+; Zero page of the ROM's KERNAL, the same on both machines (load.s StartAppl)
+ROM_ZP          = $90     ; status, serial bus, open files, input, messages
+ROM_ZP_SIZE     = $20
+ROM_DFLTO       = $9A     ; output device
 
 ; VIC-II
 vicSpr0X        = $D000

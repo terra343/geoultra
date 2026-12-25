@@ -30,7 +30,7 @@ CASES = [
          compare=["r0", "r1", "r8"]),
     dict(name="Dabs -5", routine="Dabs", x=0x02, r={"r0": 0xFFFB}, compare=["r0"]),
     dict(name="Dnegate 300", routine="Dnegate", x=0x02, r={"r0": 300}, compare=["r0"]),
-    dict(name="Ddec 1", routine="Ddec", x=0x02, r={"r0": 1}, after=FLAGS,
+    dict(name="Ddec 1", routine="Ddec", x=0x02, flags="", r={"r0": 1}, after=FLAGS,
          compare=["r0", "mem:$4380-$4380"]),
     dict(name="Ddec $0100", routine="Ddec", x=0x02, r={"r0": 0x100}, compare=["r0"]),
     # GetSerialNumber: r0 differs by design (GeoUltra's number or the one
@@ -39,6 +39,10 @@ CASES = [
     dict(name="GetSerialNumber keeps r1-r3, X, Y", routine="GetSerialNumber", x=0x5A, y=0xA5,
          r={"r1": 0x1122, "r2": 0x3344, "r3": 0x5566}, compare=["r1", "r2", "r3", "X", "Y"]),
     # memory
+    # the C64 KERNAL's vectors, which programs use (GeoDOS 64's OPEN): BRK,
+    # OPEN ... SAVE (IRQ and NMI are the disk driver's own)
+    dict(name="KERNAL vectors", routine="Ddec", r={"r0": 5}, x=2, not128="its own vectors",
+         compare=["mem:$0316-$0317", "mem:$031A-$0333"]),
     # X stays the caller's (LogiTron counts its loop with it, 2026-12-25)
     dict(name="FillRam keeps X", routine="FillRam", x=0x12, r={"r0": 300, "r1": A + 5, "r2L": 0x5A},
          compare=["X", "r2L"]),

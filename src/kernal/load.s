@@ -261,6 +261,7 @@ StartAppl:
         jsr UseSystemFont
         jsr Lend                ; its REU from the pool (lend.s; before
         jsr LoadArgs            ; LoadArgs: it destroys r0-r3)
+        jsr RomFiles
         ldx #NO_MODULE          ; the slot as empty: with the stack reset no
         stx ovCur               ; module runs any more (else the last one,
                                 ; InitMachine's 100, was fetched back after
@@ -415,6 +416,24 @@ Swap:   lda r0L
         sta r3L
         jmp SysRAMOp
 
+        .segment "KCODE"
+
+; RomFiles: the ROM's KERNAL has no file open, no byte waiting for the serial
+; bus (C3PO, $94), takes its input from the keyboard and prints on the
+; screen, as GEOS 2.0 leaves it: our desktop's own variables lie there, and
+; GeoDOS 64's OPEN failed or waited for ever. Destroys A, X.
+.if MACHINE = 64
+        .segment "CODE"         ; (each machine: where there is room)
+.endif
+RomFiles:
+        lda #0
+        ldx #ROM_ZP_SIZE - 1
+@zp:    sta ROM_ZP,x
+        dex
+        bpl @zp
+        lda #3
+        sta ROM_DFLTO
+        rts
         .segment "KCODE"
 
 ; InitMachine: hardware and GEOS variables to the warm-start state;

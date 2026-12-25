@@ -896,6 +896,7 @@ test-engine: all
 	$(PYTHON) tests/engine/rdloads.py
 	$(PYTHON) tests/engine/compact.py
 	$(PYTHON) tests/engine/taskbam.py
+	$(PYTHON) tests/engine/romfiles.py
 	$(PYTHON) tests/tools/resize.py
 
 # gush, the GeoUltra shell (tests/gush/g*.py, docs/design/GUSH.md): started from a

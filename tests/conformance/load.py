@@ -28,11 +28,11 @@ CODE = 0x4D00
 R0, R2, R3, R6, R7, R9, R10 = 0x02, 0x06, 0x08, 0x0E, 0x10, 0x14, 0x16
 
 
-def get(title, name, opt, addr, compare, mem=None):
+def get(title, name, opt, addr, compare, mem=None, **more):
     m = {NAME: text(name), 0x4000: [0xEE] * 0x900, 0x8300: [0] * 64}
     m.update(mem or {})
     return dict(name=title, routine="GetFile", r={"r6": NAME, "r0L": opt, "r7": addr},
-                mem=m, compare=["X"] + compare)
+                mem=m, compare=["X"] + compare, **more)
 
 
 # StartAppl: the "application" stores the warm-start state and returns to
@@ -87,7 +87,7 @@ CASES = [
     get("GetFile application at r7 (not started)", "CONVERT", 1, 0x4000,
         ["r7", "mem:$4000-$48FF", "mem:$8100-$81FF"]),
     get("GetFile VLIR auto-exec at r7 (record 0)", "CONFIGURE", 1, 0x4000,
-        ["r7", "mem:$4000-$48FF"]),
+        ["r7", "mem:$4000-$48FF"], not128="marked GEOS 64 only: INCOMPATIBLE there"),
     get("GetFile not found", "NOPE", 0, 0, []),
     dict(name="StartAppl warm state", not128="the gate's frame is on the stack: SP 3 lower",
          routine="StartAppl", noreturn=True,

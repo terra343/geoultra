@@ -42,6 +42,9 @@ detail, the upgrade steps and the known problems. What is planned is in
 - BlackJack from DeskPack Plus: "Alter" (another bet) no longer hangs; the
   bet can be typed or clicked and the hand is played
   ([#9](https://github.com/xahmol/geoultra/issues/9)).
+- Programs that call the C64's own KERNAL (its OPEN, CHKIN, CHROUT) find it
+  as after GEOS 2.0's start: its vectors, no file open. GeoDOS 64 V2.98
+  crashed at "Testing hardware" and starts now.
 - LogiTron, a puzzle, filled all memory at its start and ended in a system
   error: FillRam and ClearRam now keep X, as GEOS 2.0 does; so does
   CalcBlksFree.

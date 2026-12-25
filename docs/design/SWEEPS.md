@@ -262,6 +262,13 @@ unbalanced stack found.
   from the GEOS disks here. Two runs ended in a system error, both LogiTron,
   now fixed. The 13 that did not come back to MainLoop within 25 seconds were
   loops of the program's own as far as their screens show (geoDebugger loading,
-  a game's demonstration, no CMD hard drive); GeoDOS 64's "Testing hardware"
-  is not explained yet.
+  a game's demonstration, no CMD hard drive), except GeoDOS 64:
+- **The ROM's KERNAL as GEOS 2.0 leaves it** (GeoDOS 64 jumped through OPEN's
+  vector into nothing). GEOS 2.0 starts from BASIC; ours starts from the
+  cartridge, whose loader lies in pages 2 and 3. Fixed: the cold start clears
+  them and sets the vectors `$0314`-`$0333` (init.s; before, only ENABL, #32),
+  and StartAppl sets `$90`-`$AF`, where our desktop has variables (load.s
+  RomFiles). **Open:** BASIC's vectors `$0300`-`$030B` and the screen editor's
+  bytes `$0281`-`$0291` stay 0; the C128's pages 2 and 3 are not compared with
+  GEOS 128's; INIT has 6 bytes free on the C64.
 - **Not looked at:** probe128.s, draw.s's lines and points, module 177 in full.

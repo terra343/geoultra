@@ -77,6 +77,14 @@ before the `php`. Check: a conformance case with `flags` "C" and "" and
 `after` storing the carry (tests/conformance/getstring.py CARRY). Source:
 #9, f449d11; the other routines' differences: SWEEPS.md, "Thirty-second".
 
+## The ROM's KERNAL is not as after BASIC's start
+Symptom: an old program that calls the C64's KERNAL itself crashes or waits
+for ever (GeoDOS 64's OPEN; geoWrite 2.2 DE's LISTEN, #32). Cause: the
+cartridge starts without BASIC, so its variables and vectors held our
+loader's code or the desktop's variables. Rule: nothing of ours stays in
+`$0200`-`$03FF` after the cold start; `$90`-`$AF` are set in StartAppl
+(RomFiles). Check: tests/engine/romfiles.py, conformance "KERNAL vectors".
+
 ## A register HG2G does not list under "Destroys" is lost
 Symptom: a program goes wild after a harmless kernal call (LogiTron filled
 all memory: its loop counts with X over FillRam). Cause: our routine used X

@@ -271,6 +271,7 @@ drive 9). Only starting is tested here, not working with the program.
 | Icon Editor V2.0 | APP | GEOS Desk Pack Plus (Unkeyed).D64 | starts (dialog, menu or window as expected) |
 | geoDex      V2.0 | DA | GEOS Desk Pack Plus (Unkeyed).D64 | starts (dialog, menu or window as expected) |
 | geoDex      V2.1 | DA | DeskPack Plus D81 (2026-12-25, VICE) | starts since `$C2D7` returns on the C64; a name and first name typed |
+| GeoDOS 64 V2.98 | app | gd64e298.d81 (2026-12-25, VICE) | its hardware test ends and its tools, drives and printer show since the ROM's KERNAL starts as on GEOS 2.0; nothing copied or converted with it |
 | LogiTron (DPT Logic V2.2) | DA | 4 games disks, 1 (2026-12-25, VICE) | starts since FillRam keeps X: the puzzle and its list |
 | blackjack   V1.2 | DA | DeskPack Plus D81 (2026-12-25, VICE) | bet altered by keyboard and by icons, a hand played to its end (#9) |
 | Photo Mgr   V2.0 | DA | GEOS Desk Pack Plus (Unkeyed).D64 | "This program can only run on a C128" (correct) |
