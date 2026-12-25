@@ -205,6 +205,8 @@ mark it (an owner flag) before reuse.
 - Check: grep the tables for `, r[0-9]`; the string pointer ($24) while the
   box is open (tests/desktop80/n1.py).
 - Source: the user's C128, 2026-12-25.
+  Again in Settings 80 the same day: ColorRectangle itself takes r5 (HG2G does
+  not list it); s2.py types a name into a box.
 
 ## A pending flag cleared without what the flag stood for
 - Symptom: the pointer stayed an hourglass after switching to two panes.

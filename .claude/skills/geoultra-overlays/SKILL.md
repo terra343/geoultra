@@ -157,3 +157,12 @@ $9D80, from REU $020000, `jsr OvlCall / .byte module, entry`. Application overla
   is exported under one of its own (`choiceRow := row`).
 - Check: `grep -n "export.*NAME" src/PROGRAM/*.s` before importing.
 - Source: the language page, 2026-12-24.
+
+## A loop of a program's own in 80 columns
+- Symptom: the pointer stands still, or clicks land where it was before the loop.
+- Cause: MainLoop draws the soft pointer and calls appMain; a loop with
+  GetNextChar does neither, and `mouseUnits` keeps its old value.
+- Rule: in the loop, with COLS80, the kernal's extension table + 35 and
+  MouseUnits (desktop: LoopMouse; Settings: ptime.s Under).
+- Check: grep GetNextChar and pressFlag in src/desktop, src/settings, src/gush.
+- Source: sweep 33, Settings' server list, 2026-12-25.

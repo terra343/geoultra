@@ -208,6 +208,26 @@ statements corrected).
   KCODE (22).
 - **Not looked at:** the loader and the build tools changed during the sweep.
 
+**Thirty-third sweep, 2026-12-25** (b041029..d9f3c98: gush and Settings in 80
+columns, the C64's kernal fixes of that morning; first pass by the code-sweep
+agent, the documents since Beta 5 by doc-sync; each finding checked in the
+source and, the first three, shown by a failing test first). All fixed:
+- **Settings 80, a name typed in a dialogue went elsewhere in memory:** the
+  box's cells were coloured with ColorRectangle just before DoDlgBox, and that
+  takes r5, the buffer of DBGETSTRING and DBGETFILES (GEOS 128's does too; HG2G
+  does not list it). r5 kept (wide.s BoxColours).
+- **The Time page's server list, in 80 columns:** a loop of its own without
+  MainLoop, so neither the soft pointer nor the pointer's x in units went on;
+  a click beside the list chose a line. Both done there now (ptime.s Under).
+- **The help panel stood still after Save:** the overlays asked at Save
+  replaced the page's; the page is drawn again (settings.s DoSave).
+- `scale` after a click on the open page's own tab; console.s's comments.
+- Documents: the C128 still "planned" or "not there yet" in three manuals and
+  the roadmap, a PostScript driver that does not exist, the German reference's
+  `turbo -s`, the module files' figures.
+Test: tests/desktop80/s2.py (23 checks). A second look at high effort is still
+to come before Beta 6.
+
 **Thirty-second sweep, 2026-12-25** (3089a26..52f3bca, the rest of that
 night: BASIC 7.0, the taller file box in 80 columns, CAPS LOCK, the gates and
 moved stubs, gush's lp, the order arrow; the same two agents; each finding

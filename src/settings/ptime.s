@@ -17,6 +17,9 @@
         .import DrawPage, Ask2, Dialog
         .export Ov_TimeDraw, Ov_TimePress
 
+.if COLS80
+        .import MouseUnits
+.endif
         .segment "ZEROPAGE"
 
 askText:        .res 2          ; Ask: its question and a line under the
@@ -372,7 +375,20 @@ InvRow: cmp #NONE
 @end:   rts
 
 ; Under: A = the item under the pointer, NONE outside the list.
-Under:  lda mouseXPos+1         ; x in BOX_X to BOX_X + BOX_W - 1
+Under:
+.if COLS80
+        lda guExtTable          ; (a loop of its own, without MainLoop: the
+        clc                     ; soft pointer drawn, its x in units; the
+        adc #SPRITES80          ; kernal's extension table + 35)
+        sta @sprites+1
+        lda guExtTable+1
+        adc #0
+        sta @sprites+2
+@sprites:
+        jsr $FFFF
+        jsr MouseUnits
+.endif
+        lda mouseXPos+1         ; x in BOX_X to BOX_X + BOX_W - 1
         bne @hi
         lda mouseXPos
         cmp #BOX_X
@@ -1269,6 +1285,7 @@ GetNextChar     = $C2A7         ; GEOS jump table
 LIST_TOP        = SERVER_Y + 3  ; ServerMenu: the list under the box
 ROW_H           = 12
 ROW_BASE        = 9             ; a row's baseline below its top
+SPRITES80       = 35            ; the extension table's entry (C128)
 ITEMS           = 5
 NONE            = $FF
 NOW_X           = 150

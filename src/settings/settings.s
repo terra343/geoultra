@@ -482,6 +482,8 @@ Press:  lda mouseData
 :
 .if COLS80
         jsr @wide
+        ldx page                ; (after a click on the page's own tab too)
+        jsr PageScale
         jmp Flush
 @wide:  lda #SCALE_PAGE
         sta scale
@@ -596,7 +598,12 @@ DoOk:   jsr ThemeAsk        ; (the theme shown, not used: asked; ptheme.s)
 DoSave: jsr ThemeAsk
         jsr Write
         bcs :+
+.if COLS80
+        jsr FreshAsk
+        jmp DrawPage            ; (its overlay back: help.s looks at its rows)
+.else
         jmp FreshAsk
+.endif
 :       rts
 
 ; DoCancel: back to the desktop without writing; asked first when

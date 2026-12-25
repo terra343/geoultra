@@ -1,7 +1,8 @@
 ; gush: the console (docs/design/GUSH.md, "Screen"). 53 columns and 25 rows of
 ; 6x8 cells drawn straight into the hi-res bitmap with gush's own font
 ; (tools/fonts/gush6.py); row 0 the status line (inverted), rows 1-24
-; text that scrolls. A text copy of rows 1-24 (shadow) for redrawing and
+; text that scrolls (80 columns: 1-23, ROWS_TEXT, and the function keys in
+; the last one). A text copy of rows 1-24 (shadow) for redrawing and
 ; for the tests. The C128's 80 columns (COLS80): cells of 8 x 8, drawn into
 ; the VDC's memory (console80.inc). Own code.
 

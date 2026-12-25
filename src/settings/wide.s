@@ -444,15 +444,24 @@ CellX:  cmp #40
         rts
 
 ; BoxColours (chrome.s Dialog): the cells under a box at GEOS's own place and
-; its shadow in pcol. Destroys A, X, Y, r2-r5, r11L.
+; its shadow in pcol. Destroys A, X, Y, r2-r4, r11L.
 BoxColours:
         ldx #5
 :       lda BoxAt,x
         sta r2L,x
         dex
         bpl :-
+        lda r5L                 ; (ColorRectangle takes r5, as GEOS 128's; a
+        pha                     ; box's DBGETSTRING and DBGETFILES need it)
+        lda r5H
+        pha
         lda pcol
-        jmp Colour
+        jsr Colour
+        pla
+        sta r5H
+        pla
+        sta r5L
+        rts
 BoxAt:  .byte 32, 135
         .word 2 * 64, 2 * 264 - 1
 

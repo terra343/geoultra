@@ -89,6 +89,28 @@ def main():
         d.click(600, 100)
         d.check("a click elsewhere: closed, the page as before", (d.byte("openRow"), d.rest() == before), (NONE, True))
 
+        d.tab(2)                                        # Time: the servers' list, its own loop
+        first = d.rest()
+        d.click(300, 34)
+        listed = d.rest(300, 65)
+        d.check("the servers' list: open", part(listed, 230, 45, 450, 98) != part(first, 230, 45, 450, 98), True)
+        d.check("the line under the pointer marked", part(d.rest(300, 77), 380, 42, 450, 98) != part(listed, 380, 42, 450, 98), True)
+        d.mouse(600, 77)                                # the first loop to see the pointer there
+        d.mouse(600, 77, up=True)
+        d.check("a click beside it: nothing chosen, the page (above its clock) as before", (b"ntp=" in d.bytes("iniText", 200), part(d.rest(), 0, 0, 640, 110) == part(first, 0, 0, 640, 110)), (False, True))
+        d.click(300, 34)
+        d.click(300, 94)                                # "custom...": typed into a box
+        d.press(*b"abc.de", 13)
+        d.on(2)
+        d.check("a server typed: in the settings", d.bytes("iniText", 200).split(b"\0")[0].count(b"ntp=abc.de"), 1)
+
+        d.group(4)
+        d.tab(1)                                        # Serials
+        d.call("DoSave", s=3)
+        d.rest(170, 31)
+        d.on(2)
+        d.check("the help goes on after Save", d.byte("shown") != NONE, True)
+
         d.group(0)
         theme = d.rest()
         d.save("s2-theme")
