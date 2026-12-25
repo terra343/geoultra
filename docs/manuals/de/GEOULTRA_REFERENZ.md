@@ -216,7 +216,7 @@ einem Skript ist `$0` sein Pfad, `$1`-`$9` seine Wörter, `$#` deren Anzahl;
 | --- | --- |
 | `ls [-l] [-t type] [-n date] [-o date] [path...]` | auflisten; `-l` mit Typ, Größe, Datum und dem kurzen Namen; `-t`, `-n`, `-o` nur einen Teil der Dateien (siehe unten) |
 | `cd [path]`, `cd -`, `pwd` | den aktuellen Ordner wechseln / anzeigen; `cd -` geht zum vorigen zurück (gemerkt in `OLDPWD`) |
-| `cp [-frRu] source... target` | kopieren; fragt vor dem Überschreiben, außer mit `-f`; `-r` Ordner; `-u` nur Dateien, die neuer sind als die vorhandene oder dort noch fehlen (siehe unten); `-R` unverändert (kein CVT); ein volles DNP-Laufwerk: fragt, ob 16 Spuren dazukommen sollen (`-f`: fügt sie einmal ohne Frage hinzu, fragt danach) |
+| `cp [-frRu] source... target` | kopieren, bei mehreren Dateien mit ihrer Anzahl; fragt vor dem Überschreiben, außer mit `-f`; `-r` Ordner; `-u` nur Dateien, die neuer sind als die vorhandene oder dort noch fehlen (siehe unten); `-R` unverändert (kein CVT); ein volles DNP-Laufwerk: fragt, ob 16 Spuren dazukommen sollen (`-f`: fügt sie einmal ohne Frage hinzu, fragt danach) |
 | `mv [-fRu] source... target` | verschieben oder umbenennen; `-u` wie bei `cp`: eine Datei, die nicht neuer ist, bleibt, wo sie ist |
 | `rm [-fr] path...` | löschen (fragt, außer mit `-f`); `-r` einen Ordner mit allem darin, auch den versteckten Dateien auf dem Stick |
 | `mkdir [-p] [-t tracks] path...`, `rmdir [-f] path...` | Ordner (`-p`: die Ordner darüber werden mit angelegt, und kein Fehler, wenn es ihn schon gibt; `-t`: die Größe einer 1581-Partition; `rmdir` fragt, bevor es die versteckten Dateien eines Ordners auf dem Ultimate löscht, `-f` ohne Frage) |

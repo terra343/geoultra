@@ -4196,3 +4196,8 @@ msgstr ""
 msgctxt "GEOS_TO80"
 msgid "switch to 80 columns"
 msgstr ""
+
+#. gush: cp, mv: how many files are done, counting up; at most 53 pixels
+msgctxt "SH_CP_FILES"
+msgid "%1 files"
+msgstr ""

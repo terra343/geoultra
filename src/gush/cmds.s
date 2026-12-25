@@ -5,13 +5,13 @@
         .include "geos.inc"
         .include "gush.inc"
 
-        .import ConPut, ConPuts, ConNewLine, ConClear
+        .import ConPut, ConPuts, ConNewLine, ConClear, conCol
         .import FileEngine, Status, pwdBuf, startDrive, RunPrg, KeysSetting
         .import Parse, argc, argLo, argHi
         .import CmdLs, CmdAlias, CmdUnalias
         .import TextAt, SayPhrase, PhStr, PhNum
         .export PhWord, ToDesktop
-        .export Run, ArgR0, PutArg, Print, Say, Gush, Fail, FailPath, Decimal, num
+        .export Run, ArgR0, PutArg, Print, Say, Gush, FreshLine, Fail, FailPath, Decimal, num
         .import CmdCp, CmdMv, CmdRm, CmdMkdir, CmdRmdir, CmdCat, CmdMore, CmdDf
         .import CmdValidate
         .import RunDoc, appName
@@ -588,11 +588,25 @@ Assign: lda #0
 
 ; Gush: "gush: " (an error or a question: its line on the screen even
 ; when the output goes to a file: sinkPause, redir.s).
-Gush:   lda #1
+Gush:   jsr FreshLine
+        lda #1
         sta sinkPause
         lda #<GushColon
         ldy #>GushColon
         jmp Print
+
+; FreshLine: the line on the screen ended, when something is on it (cp's
+; count, files.s). X kept.
+FreshLine:
+        lda conCol
+        beq @end
+        sta sinkPause           ; (on the screen, not in a file)
+        txa
+        pha
+        jsr ConNewLine
+        pla
+        tax
+@end:   rts
 
 ; Fail: "gush: CMD: WORD: TEXT" for error X; Y = the word (its number,
 ; $FF: none) the error is about. FailPath: the same about the text at

@@ -10,7 +10,8 @@
 
         .import ConPut, ConNewLine, conCol
         .import FileEngine, argc, argLo, argHi
-        .import ArgR0, PutArg, Print, Say, Fail, FailPath
+        .import ArgR0, PutArg, Print, Say, Fail, FailPath, Gush, FreshLine
+        .import sinkPause
         .import CopyTree, DeleteTree, Newer
         .import pwdBuf, startDrive
         .import FilesOf, NextFile, stopped, Stat
@@ -179,9 +180,7 @@ AskPath:
         beq :+
         clc
         rts
-:       lda #<Gush
-        ldy #>Gush
-        jsr Print
+:       jsr Gush
         ldx #0
         jsr PutArg
         lda #<Colon
@@ -235,6 +234,9 @@ CmdCp:  lda #FE_COPY
 CmdMv:  lda #FE_MOVE
 CopyMove:
         sta func
+        lda #0
+        sta copied
+        sta copied + 1
         jsr Options
         bcc :+
         rts
@@ -304,7 +306,7 @@ CopyMove:
         bne @end
         cpx targetAt
         bcc @each
-@end:   rts
+@end:   jmp FreshLine           ; (the count's line)
 
 ; FileR0: r0 = the file at hand (globs.s). FailFile: error X about it said.
 FileR0: lda filePtr
@@ -364,7 +366,7 @@ Copy1:  lda r0L
         jsr FileEngine
         jsr EndProgress
         txa
-        beq @end
+        beq Counted
         cpx #FE_IS_FOLDER
         beq @end
         cpx #FILE_EXISTS        ; there already: asked
@@ -390,6 +392,34 @@ Copy1:  lda r0L
         jsr FailPath
         ldx #0                  ; (said)
 @end:   rts
+
+; Counted: another file copied or moved: from the second on, their number
+; on a line of its own, each over the one before (the user's hand test of
+; 2026-12-24: 40 files and nothing to be seen); it stays as the total. A
+; message starts a new line (cmds.s Gush). X = 0.
+Counted:
+        inc copied
+        bne :+
+        inc copied + 1
+:       lda copied + 1
+        bne @show
+        lda copied
+        cmp #2
+        bcc @end
+@show:  lda #1                  ; (on the screen, not in a file)
+        sta sinkPause
+        lda #0
+        sta conCol
+        lda copied
+        ldy copied + 1
+        ldx #0
+        jsr PhNum
+        lda #8
+        sta phW
+        ldtext T_SH_CP_FILES
+        jsr Phrase
+@end:   ldx #0
+        rts
 
 ; Grow (Copy1, INSUFF_SPACE; the user's decision of 2026-12-17: ask,
 ; then grow): the target's drive (dst's, or the current directory's for
@@ -520,7 +550,12 @@ Progress:
         lda r4L
         cmp #PROGRESS_FROM
         bcc @key
-@show:  lda #0                  ; the line anew: "  N blocks"
+@show:  lda shown               ; (after the files' count: the line below)
+        bne :+
+        jsr FreshLine
+:       lda #1
+        sta sinkPause
+        lda #0                  ; the line anew: "  N blocks"
         sta conCol
         lda #1
         sta shown
@@ -716,7 +751,6 @@ CmdDf:  lda argc
         ldtext T_SH_DF
         jmp SayPhrase
 
-Gush:           .byte "gush: ", 0
 Colon:          .byte ": ", 0
 
         .segment "DATA"         ; (the core's: overlay 1 is full)
@@ -750,3 +784,4 @@ targetAt:       .byte 0
 srcAt:          .byte 0
 overwrite:      .byte 0
 shown:          .byte 0
+copied:         .word 0         ; cp, mv: files done

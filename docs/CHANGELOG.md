@@ -31,6 +31,7 @@ detail, the upgrade steps and the known problems. What is planned is in
   counts now as it goes down, as in GEOS 2.0.
 - The desktop's clock: a new minute draws the time only, not the date and
   the bar behind it again.
+- gush: `cp` and `mv` count the files as they go when there are several
 - gush: a PRG's name typed after a command such as `test` or `date` hung
   instead of asking "leave GeoUltra and run it?", and after `rm -f` or an
   answer "a" the PRG started without the question.

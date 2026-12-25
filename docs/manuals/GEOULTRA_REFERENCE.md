@@ -202,7 +202,7 @@ their number; `exit N` ends it with status N.
 | --- | --- |
 | `ls [-l] [-t type] [-n date] [-o date] [path...]` | list; `-l` with type, size, date and the short name; `-t`, `-n`, `-o` only some of the files (below) |
 | `cd [path]`, `cd -`, `pwd` | change / show the current folder; `cd -` goes back to the previous one (kept in `OLDPWD`) |
-| `cp [-frRu] source... target` | copy; asks before overwriting unless `-f`; `-r` folders; `-u` only files that are newer than the one there, or not there yet (below); `-R` raw (no CVT); a full DNP drive: asks to add 16 tracks (`-f`: adds them once without asking, then asks) |
+| `cp [-frRu] source... target` | copy, counting the files when there are several; asks before overwriting unless `-f`; `-r` folders; `-u` only files that are newer than the one there, or not there yet (below); `-R` raw (no CVT); a full DNP drive: asks to add 16 tracks (`-f`: adds them once without asking, then asks) |
 | `mv [-fRu] source... target` | move or rename; `-u` as with `cp`: a file that is not newer stays where it is |
 | `rm [-fr] path...` | delete (asks unless `-f`); `-r` a folder with everything in it, hidden files on the stick included |
 | `mkdir [-p] [-t tracks] path...`, `rmdir [-f] path...` | folders (`-p`: the folders above made too, and no error when it is there already; `-t`: a 1581 partition's size; `rmdir` asks before it deletes a folder's hidden files on the Ultimate, `-f` without asking) |

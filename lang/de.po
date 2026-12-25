@@ -4168,3 +4168,8 @@ msgstr "auf 40 Zeichen umschalten"
 msgctxt "GEOS_TO80"
 msgid "switch to 80 columns"
 msgstr "auf 80 Zeichen umschalten"
+
+#. gush: cp, mv: how many files are done, counting up
+msgctxt "SH_CP_FILES"
+msgid "%1 files"
+msgstr "%1 Dateien"
