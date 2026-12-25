@@ -757,6 +757,8 @@ test-desktop80: system128
 	$(PYTHON) tests/desktop80/o1.py 80
 	$(PYTHON) tests/desktop80/m1.py 40
 	$(PYTHON) tests/desktop80/m1.py 80
+	$(PYTHON) tests/desktop80/m2.py 40
+	$(PYTHON) tests/desktop80/m2.py 80
 	$(PYTHON) tests/desktop80/k1.py 40
 	$(PYTHON) tests/desktop80/k1.py 80
 	$(PYTHON) tests/desktop80/l1.py 40
