@@ -2,7 +2,7 @@
 """Pack ROM banks into a cartridge image (.crt) for GeoUltra.
 
 Usage: mkcrt.py [--c128] OUT.crt NAME BANK0.bin [FILE.bin ...]
-                [--pattern N] [--pattern-at BANK,BANK...]
+                [--pattern N] [--pattern-at BANK,BANK...] [--image FILE]
 
 Without --c128: a Megabyter (CRT type 86) with 8 KB banks for the C64.
 With --c128: the Ultimate's C128 cartridge (C128 type 1, subtype 2), an
@@ -17,6 +17,10 @@ the banks named, and leaves out the banks between. With --c128 a pattern
 bank has bank 0's first BANK_COMMON bytes and its vectors: the autostart
 header and the way back to bank 0 (src/boot/boot128.s).
 
+--image FILE (with --c128): the system image in the banks after the others,
+in each bank's IMAGE_PARTS, clear of those common bytes, of the I/O area
+($D000-$DFFF) and of the MMU's registers at $FF00 (src/boot/load128.s).
+
 CRT layout from the VICE manual (crt format) and the Ultimate firmware's
 c64_crt.cc: 64-byte header, then one CHIP packet per bank. That source
 also gives the C128's: its own signature, type 1, the subtype at offset
@@ -28,6 +32,8 @@ import sys
 LOAD_ADDRESS = 0x8000
 BANK_COMMON = 0x20          # boot128.s, BANK_COMMON
 VECTORS = 6
+IMAGE_PARTS = ((0x8100, 0x4F00), (0xE000, 0x1F00))      # address, length; load128.s, ROM_PART
+BANKS_C128 = 32             # firmware 3.14d's bank register has 5 bits
 
 
 class Kind:
@@ -100,6 +106,7 @@ def main(argv):
         kind = C128_ULTIMATE
     count = int(take_option(args, "--pattern") or 0)
     places = take_option(args, "--pattern-at")
+    image = take_option(args, "--image")
     if len(args) < 3:
         sys.exit(__doc__)
     out, name, files = args[0], args[1], args[2:]
@@ -113,6 +120,18 @@ def main(argv):
         if kind is C128_ULTIMATE:
             banks[b] = (banks[0][:BANK_COMMON] + banks[b][BANK_COMMON:-VECTORS]
                         + banks[0][-VECTORS:])
+    if image:
+        data = open(image, "rb").read()
+        while data:
+            bank = bytearray(b"\xff" * kind.bank_size)
+            bank[:BANK_COMMON], bank[-VECTORS:] = banks[0][:BANK_COMMON], banks[0][-VECTORS:]
+            for at, length in IMAGE_PARTS:
+                part, data = data[:length], data[length:]
+                bank[at - LOAD_ADDRESS:at - LOAD_ADDRESS + len(part)] = part
+            banks[max(banks) + 1] = bytes(bank)
+        if kind is C128_ULTIMATE and max(banks) >= BANKS_C128:
+            sys.exit("%s: %d banks, the cartridge has %d" % (image, max(banks) + 1, BANKS_C128))
+        print("%s: %d of %d banks" % (out, max(banks) + 1, BANKS_C128))
     with open(out, "wb") as f:
         f.write(header(kind, name))
         for n in sorted(banks):

@@ -91,7 +91,8 @@ to date as the code grows.
 | `src/kernal/` | the kernal, one file per area (info block, init, IRQ, MainLoop, graphics, ...); `jumptab.txt` lists the 157 GEOS 64 2.0 jump table entries in address order |
 | `src/drivers/` | disk drivers at `$9000` (`reudrv.s`: REU image drives), linked with the kernal into `build/reudrv64.bin` |
 | `src/input/` | input drivers (`mouse1351.s` is the one in the ROM) |
-| `src/boot/` | cartridge bank 0: start-up and system loader (`boot.s`); for the C128 start-up (`boot128.s`) and test screen (`probe128.s`) |
+| `src/boot/` | cartridge bank 0: start-up and system loader (`boot.s`); for the C128 start-up (`boot128.s`), the system's loader (`load128.s`) and the test screen (`probe128.s`) |
+| `src/vdc/` | the drawing in 80 columns |
 | `tools/` | `genjumptab.py` (jump table with traps), `mkimage.py` (system image and its load table), `mkcrt.py` (`.crt`: Megabyter, or with `--c128` the Ultimate's C128 cartridge) |
 | `tests/smoke/` | smoke tests (hardware facts) |
 | `tests/conformance/` | conformance cases, run by `tools/dev/harness/` against GEOS 2.0 |
@@ -110,9 +111,11 @@ to date as the code grows.
    per image.
 4. ca65/ld65 build bank 0 (`src/boot/`) with that table; `mkcrt.py`
    writes `build/geoultra64.crt`.
-5. For the C128 (groundwork, docs/design/C128.md): `boot128.s` and
-   `probe128.s` with `boot128.cfg` give `build/boot128.bin` (32 KB), and
-   `mkcrt.py --c128` makes `build/geoultra128.crt` of it.
+5. For the C128 (docs/design/C128.md): `boot128.s` and `load128.s` with
+   `boot128.cfg` give bank 0 (32 KB), and `mkcrt.py --c128 --image` makes
+   `build/geoultra128.crt` of it and the system image; `build/test128.crt`
+   is the test screen (`probe128.s`). `make system128` makes the loader
+   without the ROM copy and an REU file, for x128.
 
 `SOURCE_DATE_EPOCH=<seconds>` fixes every date in the build (the version's
 time stamp, `BUILD_ID`, the GEOS files' dates): after a `make clean` two
@@ -589,7 +592,8 @@ extension table; overlay modules 12-14 with the shared helpers in
   first directory block); `RemoveDir` frees them through the BAM's
   working copy, so a refused one changes nothing. +30 `FileEngine` (A =
   function: files by path, [FILE_ENGINE.md](../design/FILE_ENGINE.md)).
-  On the C128 only, +35 draws the soft pointer and sprites, for a loop of a
+  On the C128 only, +40 makes the pointer an hourglass (A = 1) or the
+  program's own again (A = $FF), and +35 draws the soft pointer and sprites, for a loop of a
   program's own.
 - `SetGEOSDisk` moved to module 13 (driver room), now also on native
   drives (border block from 1/0); `SaveState`/`RestoreState` moved to
@@ -1156,13 +1160,11 @@ the user, 2026-12-16; the type was made for DM):
   UCI; Bart first wrote `$DF10`, corrected to `$DF20` on our question).
 - `$DF7E` and `$DF7F` are write-only: a read returns the cartridge ROM's
   byte at that place.
-Still to be seen working on the C128 with a U2+ (the checklist in
-docs/design/C128.md). Built since 2026-12-23: `build/geoultra128.crt`, so far
-a test screen; how the KERNAL finds and calls it, and in which MMU
-configuration (`$2A`), is in C128.md "Cartridge start". Size estimate for GeoUltra128 (2026-12-16): the C64 cartridge
-holds about 370 KB (57 Megabyter banks of 8 KB), so 12 banks of 32 KB;
-with the 128's larger kernal and desktop about 16 banks (512 KB), at
-most 32 (1 MB, as on the C64). The ROM is only copied into the REU at a
+The test screen (`build/test128.crt`) works on the C128 with a U2+
+(docs/design/C128.md, "Hardware results"); the system's cartridge,
+`build/geoultra128.crt`, is built since 2026-12-25 (30 of 32 banks) and not
+yet tried there; how the KERNAL finds and calls it, and in which MMU
+configuration (`$2A`), is in C128.md "Cartridge start". The ROM is only copied into the REU at a
 cold start, so more banks cost only that copy's time. It does
 not pull EXROM/GAME, so the C128 stays in 128 mode and autostarts through the
 function ROM's `CBM` signature; the MMU only maps it on request, so it never
@@ -1206,8 +1208,8 @@ CPU Speed=64
   so the `.cfg` value is only the start value. Check the file against real
   devices with a `checkcfg` target (the u64-bbcbasic `tools/checkcfg.py`
   pattern).
-- The C128 `.cfg` has only the C64 and Cartridge section (no turbo on a
-  U2+).
+- The C128 `.cfg` has no turbo section (none on a U2+): the Cartridge,
+  SoftIEC and printer settings.
 - **Start-up check** (as in u64-bbcbasic): the `.cfg` is not loaded when
   the cartridge starts another way (REST `run_crt`, the Ultimate's
   start-up cartridge setting, VICE). The boot ROM checks for the UCI

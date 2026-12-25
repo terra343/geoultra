@@ -6,13 +6,13 @@ Module context. The project's conventions are in the root CLAUDE.md. Load the sk
 | Folder | Covers | Where it runs |
 |---|---|---|
 | conformance/ | kernal routines compared with GEOS 2.0 (case files, `CASES` list: name, routine, registers in, `compare` list); one file per area (dialog, disk, files, graphics, menu, text, vlir ...) | VICE, `make conformance` |
-| conformance128/ | the oracle for GeoUltra128: what GEOS 128 2.0 does, 40 and 80 columns (13 extra entries, SetNewMode, graphics); `expect` observed, `hg2g` the book (docs/design/C128.md "The oracle") | x128, `make conformance128` (not in the regression) |
+| conformance128/ | the oracle for GeoUltra128: what GEOS 128 2.0 does, 40 and 80 columns (13 extra entries, SetNewMode, graphics); `expect` observed, `hg2g` the book (docs/design/C128.md "The oracle") | x128, `make conformance128` (not in the regression); `harness128.py --geoultra` compares GeoUltra128 with the records |
 | conformance81/ | the same on 1581 images (alloc81, disk81) | VICE, `make conformance81` |
-| kernal/ | keyboard tables against GEOS 2.0 (keys, keysde), busy, REU lending (lend, lendcold) | VICE; lendu64 on the U64 |
+| kernal/ | keyboard tables against GEOS 2.0 (keys, keysde), rollover (overlapping keys), busy, REU lending (lend, lendcold); x128, in test-desktop80: keys128 (the C128's 88 keys), inline128 (I/O after the inline routines) | VICE; lendu64 on the U64 |
 | engine/ | the file engine (e1-e5, long, serials, validate, rdloads, backup ...), `feharness.py`, `feu64.py` (U64 helper) | VICE; the `*u64.py` files on the U64 |
 | gush/ | the shell (g1-g28, gtables), `gushvice.py` is the shared harness; `docpeek.s` helper | VICE; gu64 on the U64 |
 | desktop/ | GeoUltra's desktop (d1-d60) | VICE; `d*u64.py`, du64, tasku64, hib*u64 ... on the U64 |
-| desktop80/ | the 80-column desktop (w1, w2: pictures compared) | x128, `make test-desktop80` |
+| desktop80/ | the 80-column desktop: w1, w2 (pictures compared), n1 (name boxes), t1 (tasks), h1 (the folder question), c1 (clock), g1 (hourglass), r1 (reboot; the start through the function ROM) | x128, `make test-desktop80` |
 | vdc/ | the 80-column drawing against a model and GEOS 128 | x128, `make test-vdc` (not in the regression) |
 | settings/ | Settings pages (s1-s10, pages.py with the groups and tabs, ini.py with `initest.s`) | VICE; `s*u64.py` on the U64 |
 | lang/ | GeoUltra's texts in English and German, dot for dot on the screen: the tables (texts), menus, boxes, picture buttons, gush, Settings, GU PostScript and GU Folder (tools); `langvice.py` starts the desktop in a language and finds texts | VICE, `make test-lang` |
@@ -22,7 +22,7 @@ Module context. The project's conventions are in the root CLAUDE.md. Load the sk
 | bypass/ | answer to an application's first-run disk check (hook.py) | VICE, `make test-bypass` |
 | tools/ | PC tools (`geosdisk`, `resize`, docx/md/ps converters) | no VICE or U64 |
 | companion/ | GeoUltra Companion, the PC program (`tools/companion/`): `fakes.py` (an Ultimate's FTP and REST on localhost), test_parts, test_upgrade (a break at every FTP command), test_window (skipped without a display) | no VICE or U64, `make test-companion` (about 1 minute); not in `make regression` |
-| smoke/ | hardware smoke tests: `gusmoke.s` (Megabyter cartridge), `guseek.c`, `gud64.c` (Oscar64 UCI tests); `c128.py`: the C128 boot ROM and its test screen, and `switch128.s`: the memory map of GeoUltra128 tried out | `make smoke-vice`, `make smoke-u64`; `make test-c128` (headless x128; also runs `make port128`: the kernal's sources assembled for the C128) |
+| smoke/ | hardware smoke tests: `gusmoke.s` (Megabyter cartridge), `guseek.c`, `gud64.c` (Oscar64 UCI tests); `c128.py`: the C128 boot ROM and its test screen, `load128.py`: the system's cartridge from reset to the kernal in a 6502 simulation (py65), `speed128.s`: 2 MHz on a real C128 (by hand), and `switch128.s`: the memory map of GeoUltra128 tried out | `make smoke-vice`, `make smoke-u64`; `make test-c128` (headless x128; also runs `make port128`: the kernal's sources assembled for the C128) |
 
 The `*u64.py` suffix means the test needs the Ultimate 64 (REST and FTP, UCI paths). Anything without it runs in headless VICE. VICE has no UCI, so UCI code paths are only checked on the U64.
 
@@ -42,7 +42,7 @@ The `*u64.py` suffix means the test needs the Ultimate 64 (REST and FTP, UCI pat
 - Screens go to `build/harness/...`, never into the tree.
 
 ## make regression
-- `make regression` (`tools/dev/regression.py`) runs the suites in order, one `make` target each: conformance, conformance81, test-engine, test-lang, test-fonts, test-native, test-d71, test-folders, test-filedialog, test-sysfont, test-gush, test-desktop, test-print, test-tobasic, test-settings, test-part81, test-desktop81, test-bypass, test-keys, test-c128. `SUITES="test-gush test-keys"` runs a subset.
+- `make regression` (`tools/dev/regression.py`) runs the suites in order, one `make` target each: conformance, conformance81, test-engine, test-lang, test-fonts, test-native, test-d71, test-folders, test-filedialog, test-sysfont, test-gush, test-desktop, test-print, test-tobasic, test-settings, test-part81, test-desktop81, test-bypass, test-keys, test-c128, test-desktop80. `SUITES="test-gush test-keys"` runs a subset.
 - Each suite's full output is in `build/regression/<suite>.log`. The table shows ok or FAILED, passed and failed counts, time and at most 10 FAIL lines. A suite whose make fails without a FAIL line shows its last log lines.
 - About 45 minutes (`--jobs 10`). Run it through the `regression` agent (own git worktree), not in the main conversation.
 - The suites rebuild from `src/`: make no src edits in the main tree while a regression runs there; work in a scratch copy.

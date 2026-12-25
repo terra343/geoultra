@@ -10,8 +10,8 @@
 ; that can be selected (tools/dev/mkcrt.py copies them): the C128's reset
 ; button leaves the bank register as it is, so the KERNAL may start any of
 ; them, and the way back selects bank 0.
-; For now the program is the test screen (probe128.s); the loader of the
-; system comes in its place after 1.0.
+; The program is the loader of the system (load128.s) or the test screen
+; (probe128.s).
 
         .include "hw.inc"
         .assert MACHINE = 128, error, "boot128.s: the C128's boot ROM (boot.s: the C64's)"

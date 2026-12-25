@@ -3,7 +3,7 @@
 (docs/design/C128.md, "Groundwork before 1.0").
 
 VICE has neither the Ultimate's C128 cartridge nor its command interface,
-so build/boot128.bin (bank 0 of build/geoultra128.crt) runs as a plain
+so build/boot128.bin (bank 0 of build/test128.crt) runs as a plain
 32 KB external function ROM. Checked, with the display key at 40 and at 80
 columns, with and without an REU, PAL and NTSC, VDC versions 0 to 2: the
 text on both screens, read from their pixels with the character ROM; the
@@ -33,7 +33,7 @@ from screen128 import glyphs, read_text, save_bw            # noqa: E402
 
 PORT = int(os.environ.get("C128_PORT", "6871"))
 ROM = os.path.join(ROOT, "build", "boot128.bin")
-CRT = os.path.join(ROOT, "build", "geoultra128.crt")
+CRT = os.path.join(ROOT, "build", "test128.crt")
 OUT = os.path.join(ROOT, "build", "harness", "c128")
 BANK = 0x8000
 REU_MB = 1024 * 1024
@@ -231,7 +231,7 @@ def switch():
 
 
 def check_crt():
-    """build/geoultra128.crt as the Ultimate's firmware reads it."""
+    """build/test128.crt as the Ultimate's firmware reads it."""
     d = open(CRT, "rb").read()
     check("crt: signature", d[:16], b"C128 CARTRIDGE  ")
     size, _, kind, exrom, game, subtype = struct.unpack_from(">IHHBBB", d, 0x10)

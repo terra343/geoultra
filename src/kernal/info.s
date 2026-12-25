@@ -38,14 +38,16 @@ dateCopy:       .res 3                  ; $C018: year, month, day
 ; Reboot: GeoUltra again from the cartridge (its boot ROM copies the
 ; system from ROM to the REU and starts it; mounted REU drives stay).
 Reboot: sei
+.if MACHINE = 64
         lda #ROM_ALL
         sta CPU_PORT
-.if MACHINE = 64
         lda #MB_ON8K
         sta mbCtrl
         jmp ($8000)                     ; the cartridge's cold start
 .else
-        PORT128 "Reboot: back into the cartridge (its bank 0, MMU_CART)"
+        lda #RAM_ALL
+        sta CPU_PORT
+        jmp CartStart
 .endif
 
 basicBuf:       .res 59                 ; ToBASIC: command, saved bytes,
@@ -135,3 +137,23 @@ Trap:   sei
         sta CPU_PORT
 @loop:  inc vicBorder
         jmp @loop
+
+.if MACHINE = 128
+        .segment "IOCODE"
+; CartStart (Reboot): the cartridge's cold start, whatever ROM bank is
+; selected (boot128.s: each has the way to bank 0), through the stack page,
+; which is the same in every configuration.
+CART_STUB       = $0100
+CartStart:
+        ldx #cartStubEnd - cartStub - 1
+@copy:  lda cartStub,x
+        sta CART_STUB,x
+        dex
+        bpl @copy
+        jmp CART_STUB
+cartStub:
+        lda #MMU_CART
+        sta mmuConfig
+        jmp $8000
+cartStubEnd:
+.endif

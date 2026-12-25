@@ -58,6 +58,31 @@ def main():
             bad += not ok
             print("%s %s columns: %s: %s" % ("pass" if ok else "FAIL", mode, name,
                                              "did not come back" if not got else "$%02X" % got), flush=True)
+        # GetString without a default text, x with DOUBLE_W: the prompt blinks in
+        # the interrupt, where nothing under I/O may be needed to take it out
+        s.restore()
+        x = 0x8000 | 40
+        s.write("front", BUFFER, [0])
+        s.write("front", STUB, bytes([0xA9, 0, 0x85, 2, 0xA9, BUFFER >> 8, 0x85, 3, 0xA9, x & 255, 0x85, 0x18,
+                                      0xA9, x >> 8, 0x85, 0x19, 0xA9, 60, 0x85, 5, 0xA9, 0, 0x85, 4, 0xA9, 10,
+                                      0x85, 6, 0x20, 0xBA, 0xC1, 0xA9, 1, 0x8D, RESULT & 255, RESULT >> 8,
+                                      0x4C, 0xC3, 0xC1]))
+        s.write("front", RESULT, [0])
+        s.vice.regs_set({"PC": STUB, "FL": 0x20})
+        s.vice.resume()
+        time.sleep(3)
+        got = s.read("front", 0x84BE, 0x84BF)
+        want = bytes([40 if mode == "40" else 80, 0])
+        s.write("front", RESULT, [0])           # appMain: is MainLoop still there?
+        s.write("front", STUB, bytes([0xEE, RESULT & 255, RESULT >> 8, 0x60]))
+        s.write("front", 0x849B, bytes([STUB & 255, STUB >> 8]))
+        s.vice.resume()
+        time.sleep(1)
+        runs = s.read("front", RESULT, RESULT)[0] > 0
+        ok = bytes(got) == want and runs
+        bad += not ok
+        print("%s %s columns: GetString at a doubled x: stringX %s, MainLoop %s"
+              % ("pass" if ok else "FAIL", mode, bytes(got).hex(), "runs" if runs else "is gone"), flush=True)
     finally:
         s.close()
     sys.exit(bad > 0)

@@ -2,9 +2,9 @@
 #
 # System (docs/reference/ARCHITECTURE.md, "Build"):
 #   make              build build/geoultra64.crt
-#                     and build/geoultra128.crt (C128: a test screen so far,
-#                     docs/design/C128.md; make vice128 runs it in x128,
-#                     make test-c128 checks it)
+#                     and build/geoultra128.crt (docs/design/C128.md)
+#   make test-c128    checks the C128's cartridge and its test screen
+#                     (build/test128.crt; make vice128 runs that in x128)
 #   make vice         run it in VICE 3.10 (16 MB REU, 1351 mouse in port 1)
 #   make vice-shot    run unattended, screenshot to build/vice.png
 #   make deploy       the cartridge to the Ultimate's DEPLOYDIR
@@ -438,12 +438,12 @@ build/geoultra64.crt: build/boot.bin $(GEN)/image.bin tools/dev/mkcrt.py
 # The groundwork: the Ultimate's C128 cartridge with a test screen (what
 # the start-up found). Bank 0 is the program; the banks of PATTERN128
 # (probe128.s, bankList) carry a pattern, for the check of the ROM bank
-# register. build/boot128.bin alone is a plain 32 KB external function
+# register: build/test128.crt. build/boot128.bin alone is a plain 32 KB external function
 # ROM, which VICE's x128 runs (-cartfrom).
 PATTERN128 = 1,2,4,8,16,31
 BOOT128OBJS = build/boot128.o build/probe128.o
 
-$(BOOT128OBJS): build/%.o: src/boot/%.s src/inc/machine.inc src/inc/hw.inc src/inc/hw128.inc src/inc/uci.inc Makefile
+$(BOOT128OBJS): build/%.o: src/boot/%.s src/boot/screens128.inc src/inc/machine.inc src/inc/hw.inc src/inc/hw128.inc src/inc/uci.inc Makefile
 	@mkdir -p build
 	$(CA65) -g -I src/inc $(BUILDDATE) $(FOR128) -o $@ $<
 
@@ -489,8 +489,8 @@ build/vdc/vdctest.bin: build/boot128.o build/vdc/vdctest.o $(VDCOBJS) tests/vdc/
 test-vdc: build/vdc/vdctest.bin
 	$(PYTHON) tests/vdc/vdc.py
 
-build/geoultra128.crt: build/boot128.bin tools/dev/mkcrt.py
-	$(PYTHON) tools/dev/mkcrt.py --c128 $@ "GEOULTRA128" $< --pattern-at $(PATTERN128)
+build/test128.crt: build/boot128.bin tools/dev/mkcrt.py
+	$(PYTHON) tools/dev/mkcrt.py --c128 $@ "GEOULTRA128 TEST" $< --pattern-at $(PATTERN128)
 
 # The kernal's sources assembled for the C128 (not linked: the port itself
 # comes after 1.0), so that MACHINE = 128 keeps assembling, and the list of
@@ -552,6 +552,14 @@ $(K128)/load128.o: src/boot/load128.s $(K128)/image128.inc $(INCS)
 	$(CA65) -g -I src/inc -I $(K128) $(FOR128) -o $@ $<
 build/load128.bin: build/boot128.o $(K128)/load128.o src/boot/boot128.cfg
 	$(LD65) -C src/boot/boot128.cfg -m build/load128.map -Ln build/load128.lbl -o $@ build/boot128.o $(K128)/load128.o
+# The cartridge: the same start-up, and the loader that copies the image from
+# ROM banks 1 and up into the REU first.
+$(K128)/loadrom128.o: src/boot/load128.s src/boot/screens128.inc $(K128)/image128.inc $(INCS)
+	$(CA65) -g -I src/inc -I $(K128) $(FOR128) -D LOAD_ROM=1 -o $@ $<
+build/loadrom128.bin: build/boot128.o $(K128)/loadrom128.o src/boot/boot128.cfg
+	$(LD65) -C src/boot/boot128.cfg -m build/loadrom128.map -Ln build/loadrom128.lbl -o $@ build/boot128.o $(K128)/loadrom128.o
+build/geoultra128.crt: build/loadrom128.bin $(K128)/image128.bin tools/dev/mkcrt.py
+	$(PYTHON) tools/dev/mkcrt.py --c128 $@ "GEOULTRA128" $< --image $(K128)/image128.bin
 build/system128.reu: $(K128)/image128.bin
 	$(PYTHON) -c "import sys; d=open(sys.argv[1],'rb').read(); f=open(sys.argv[2],'wb'); f.truncate(1<<24); f.seek(0x20000); f.write(d)" $< $@
 system128: build/load128.bin build/system128.reu
@@ -581,9 +589,12 @@ test-desktop80: system128
 	$(PYTHON) tests/desktop80/t1.py 80 close
 	$(PYTHON) tests/desktop80/h1.py 40
 	$(PYTHON) tests/desktop80/h1.py 80
+	$(PYTHON) tests/desktop80/r1.py 40
+	$(PYTHON) tests/desktop80/r1.py 80
 
-test-c128: build/geoultra128.crt build/switch128.bin port128
+test-c128: build/test128.crt build/geoultra128.crt build/switch128.bin port128
 	$(PYTHON) tests/smoke/c128.py
+	$(PYTHON) tests/smoke/load128.py
 
 vice: build/geoultra64.crt
 	$(VICE) $(VICEOPTS) -moncommands build/kernal64.lbl

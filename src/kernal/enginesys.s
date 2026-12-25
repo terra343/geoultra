@@ -184,6 +184,10 @@ OvReboot:
 :       jsr UNoData
         jsr UExec
 @reboot:                        ; GeoUltra restarts itself: the cartridge's
+.if ::MACHINE = 128
+        jmp $C000               ; (BootGEOS, info.s: straight into it)
+@end:   rts
+.else
         sei                     ; ROM on (bank 0) and the C64's reset vector,
         ldx #RESTART_LEN - 1    ; so the KERNAL starts the boot ROM as at
 :       lda Restart,x           ; power-on. Not the Ultimate's reboot: that
@@ -197,17 +201,14 @@ OvReboot:
 Restart:
         lda #ROM_ALL            ; I/O, BASIC and KERNAL ROM in
         sta CPU_PORT
-.if ::MACHINE = 64
         lda #0
         sta mbBank
         lda #MB_ON8K
         sta mbCtrl
-.else
-        PORT128 "Restart: ROM bank 0, then the KERNAL's reset finds the cartridge"
-.endif
         jmp ($FFFC)
 RESTART_LEN     = * - Restart
 RESTART_AT      = $0340
+.endif
 
 HibName:        .byte "HIBERNAT.BIN", 0
 
