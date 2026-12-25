@@ -8,12 +8,18 @@ the new file).
 
 Exit 0 when GEOS runs: "GEOS BOOT" at $C006 and the VIC in bitmap mode
 ($D011 bit 5). After a reset into BASIC the RAM still holds the bytes,
-but the screen is text again. Exit 1 when it does not (or the Ultimate
+but the screen is text again. Looked at up to LOOKS times: while GeoUltra
+runs, one read of $D011 can find the RAM below the I/O instead (2026-12-25:
+no, yes, yes). Exit 1 when it does not (or the Ultimate
 does not answer: then nothing is mounted anywhere that could be hurt
 by the copy either way the user decides).
 """
 import sys
+import time
 import urllib.request
+
+
+LOOKS = 12
 
 
 def read(ip, addr, n):
@@ -27,7 +33,12 @@ def main():
         sys.exit(__doc__.strip().split("\n\n")[1].strip())
     try:
         geos = read(sys.argv[1], 0xC006, 9) == b"GEOS BOOT"
-        bitmap = read(sys.argv[1], 0xD011, 1)[0] & 0x20 != 0
+        bitmap = False
+        for _ in range(LOOKS if geos else 0):
+            bitmap = read(sys.argv[1], 0xD011, 1)[0] & 0x20 != 0
+            if bitmap:
+                break
+            time.sleep(0.25)
     except OSError:
         sys.exit(1)
     sys.exit(0 if geos and bitmap else 1)
