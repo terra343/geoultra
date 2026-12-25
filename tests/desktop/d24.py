@@ -180,7 +180,7 @@ def main():
         x = dword("taskX")
         check("the indicator placed", x < 320, True)
         press(x + 3, 196, s=4)
-        check("a click on it: the popup with two tasks", v.mem_get(P_COUNT, P_COUNT)[0], 4)
+        check("a click on it: the popup with two tasks", v.mem_get(P_COUNT, P_COUNT)[0], 7)
         g.png("desktop-d24-popup")
         key(KEY_DOWN)
         key(CR, s=8)                                        # to task 1

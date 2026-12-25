@@ -2,7 +2,9 @@
 """GeoUltra128 hibernates and comes back, in x128 with an emulated Ultimate
 (vicestick.py): the home folder made at the first start; a session with two
 tasks, each with its own memory in both RAM blocks and its own picture;
-hibernate; a new x128 (nothing left in its memory) goes on with the session.
+"hibernate now" from the task list; a new x128 (nothing left in its memory) goes on with the session;
+"reboot" from the task list keeps it, "reboot fresh"
+drops it, after a question.
 Usage: tests/uci/h1.py 40|80 [folder for pictures]
 """
 import os
@@ -63,7 +65,10 @@ def main():
         d.key(DOWN)
         d.mark(90)
         pic1 = d.picture()
-        d.call("MHibernate", s=5)
+        d.popup()                               # (the task list; the desktop's menu
+        for _ in range(3):                      # calls the same function): the second
+            d.press(DOWN)                       # task, new, close, hibernate now
+        d.press(RETURN, s=5)
         size = -1
         for _ in range(60):
             d.on(1)
@@ -73,11 +78,16 @@ def main():
             size = files
         (d.save("h1-off") if d.wide else None)
         check(t + "HIBERNAT.BIN written", "HIBERNAT.BIN" in files, True)
+        d.save("h1-saved") if d.wide else None
+        d.press(RETURN, s=3)                    # "You can switch off now": OK
+        check(t + "after its box: the screen as before", d.same(pic1, d.picture()), None)
     with start(root, columns) as v:
         d.v = v
         check(t + "started again: the desktop", desktop(d), True)
         d.on(5)
         (d.save("h1-back") if d.wide else None)
+        if columns == 40:
+            check(t + "the 80-column screen says where the picture is", d.note() >= 3, True)
         check(t + "the second task goes on: its memory", (d.kbyte("taskCur"), d.marks(90)), (1, None))
         d.key(HOME)
         d.key(DOWN)
@@ -87,6 +97,32 @@ def main():
         d.press(RETURN, s=5)
         check(t + "the first task: its memory", (d.kbyte("taskCur"), d.marks(1)), (0, None))
         check(t + "its picture", d.same(pic0, d.again()), None)
+        d.popup()                               # reboot: the last but one
+        for _ in range(5):
+            d.press(DOWN)
+        d.press(RETURN, s=1)
+        d.on(8)
+        check(t + "reboot: the desktop", desktop(d), True)
+        d.on(5)
+        check(t + "the first task again", (d.kbyte("taskCur"), d.marks(1)), (0, None))
+        for answer in ("No", "Yes"):            # reboot fresh: asked first
+            d.popup()
+            for _ in range(6):
+                d.press(DOWN)
+            d.save("h1-list") if d.wide else None
+            d.press(RETURN, s=4)
+            d.save("h1-fresh") if d.wide else None
+            x = 95 if answer == "Yes" else 215
+            d.click(x if columns == 40 else 2 * x, 111)
+            d.on(4)
+            if answer == "No":
+                check(t + "reboot fresh, No: both tasks still there", d.items()[:2], [0, 1])
+        d.on(8)
+        check(t + "reboot fresh, Yes: the desktop", desktop(d), True)
+        d.on(3)
+        d.popup()
+        check(t + "one task, no session file", (d.items()[:2], os.path.exists(os.path.join(home, "HIBERNAT.BIN"))),
+              ([0, 0x80], False))
     sys.exit(0 if d.ok else 1)
 
 

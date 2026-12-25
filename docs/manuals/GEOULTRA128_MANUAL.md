@@ -143,6 +143,12 @@ runs, **geos > switch to 40 columns** (or **80 columns**), the geos menu's
 last item, changes it. The desktop comes up on the other screen with the
 folders you had open. Press the key too if your monitor follows it.
 
+A session that comes back after hibernation or a reboot shows the screen it
+was left on, whatever the key says. While GeoUltra128 runs in 40 columns, the
+80-column screen says so. The other way round the 40-column screen stays
+empty: in 80 columns the C128 runs at 2 MHz, and the 40-column chip has no
+picture then. So if your monitor shows nothing, try its other input first.
+
 Programs say in their file which screen they are made for:
 
 - **both**: they start on the screen in use;

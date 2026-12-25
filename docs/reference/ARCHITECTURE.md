@@ -116,9 +116,10 @@ to date as the code grows.
    `build/geoultra128.crt` of it and the system image; `build/test128.crt`
    is the test screen (`probe128.s`). `make system128` makes the loader
    without the ROM copy and an REU file, for x128. Its drive E also holds
-   "GeoUltra Desk 80", "gush 80" and "GU Set 80", the same sources built
-   with `COLS80=1`; `FE_RUNSYS` takes the last two for "gush" and "GU
-   Settings" on the 80-column screen (sysdrive.s).
+   "GeoUltra Desk 80" and "GU Set 80", the same sources built with
+   `COLS80=1` (`FE_RUNSYS` takes the last for "GU Settings" on the
+   80-column screen, sysdrive.s), and its gush is one program for both
+   screens (build/gush128, src/gush/gush128.cfg).
 
 `SOURCE_DATE_EPOCH=<seconds>` fixes every date in the build (the version's
 time stamp, `BUILD_ID`, the GEOS files' dates): after a `make clean` two
@@ -412,8 +413,8 @@ applications call `$9030-$904D` directly.
   | `$2000-$9FFF` | dirty maps, `$2000` per drive A-D |
   | `$A000-$BFFF` | native drives: the BAM's working copy (reudrv.s `NAT_WORK`, (tracks + 8) / 8 pages) |
   | `$C000-$C78F` | the file engine: state, current directory, handles, Ultimate paths, `FE_WSAVE` |
-  | `$D000-$E03F` | task popup: the screen rows it covers (task.s) |
-  | `$E100-$E307` | task popup: their colours |
+  | `$D000-$E17F` | task popup: the screen rows it covers (task.s) |
+  | `$E180-$E3AF` | task popup: their colours |
   | `$E400-$E57F` | per task slot the VIC registers |
   | `$E600-$E63F` | the path a new task opens (`FE_TASK`) |
   | `$E700-$E712` | print queue: its header (spool.s `Q_*`) |
@@ -971,6 +972,7 @@ the stack resident, before the overlay call) and `CRC`.
 | 179 | C128: BASIC 7.0 started | tobasic128.s |
 | 180 | C128: the pointer for 80 columns, a design or a file's `[pointer80]` (from module 86) | pointer80.s |
 | 181 | C128: geoPaint 128's drive switch (one `eor`), changed before module 163 looks for the others | flip128.s |
+| 182 | C128: in 40 columns, the text on the 80-column screen (desktop start, a task or session coming back) | sidenote.s |
 
 The scratch `$9F70-$9FFF` after the slot is shared by write-back and
 hibernation (from MainLoop) and the file engine (its work area during a

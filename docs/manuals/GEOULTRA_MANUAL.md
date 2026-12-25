@@ -1002,7 +1002,10 @@ switch between them.
 - **C= + RUN/STOP**, in the desktop or in any application, opens the
   task list: each running task (the current one with a "*"), **new
   task** (the current one is kept as it is and a fresh desktop starts)
-  and **close task** (the current one ends; the last one stays).
+  and **close task** (the current one ends; the last one stays). With up
+  to four tasks also **hibernate now**, **reboot** (both keep all tasks)
+  and **reboot fresh** (drops them, after a question), as in geos >
+  GeoUltra.
   Cursor keys and RETURN, or a click, choose; RUN/STOP or a click
   outside closes the list.
 - The status line shows the number of tasks at its right end; a click

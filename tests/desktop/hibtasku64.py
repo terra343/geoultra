@@ -114,11 +114,21 @@ def main():
         u.write(0x849B, bytes([KEY_STUB & 0xFF, KEY_STUB >> 8]))
         time.sleep(t)
 
+    def desktop(seconds=60):                            # until its clock runs (a fixed wait
+        for _ in range(seconds):                        # was too short on some starts)
+            time.sleep(1)
+            if int.from_bytes(u.read(0x849B, 2), "little") == k["ClockTick"]:
+                time.sleep(3)
+                return True
+        check("the desktop runs", False, True)
+        return False
+
     keep = get("HIBERNAT.BIN")
     try:
         put("HIBERNAT.BIN", None)
         u.boot(crt)
-        time.sleep(20)
+        time.sleep(5)
+        desktop()
         u.write(MARK, b"\xAA")
         popup()
         key(KEY_DOWN)
@@ -130,11 +140,12 @@ def main():
         check("the file: system, scrap store, 2 task banks, swap, 2 legacy areas, print queue",
               size("HIBERNAT.BIN"), (1 + 2 + 2 + 1 + 2 * legacy + 2) * 65536)
         u.boot()
-        time.sleep(25)
+        time.sleep(5)
+        desktop()
         check("resumed in task 1, its RAM", (kbyte("taskCur"), u.read(MARK, 1)[0]), (1, 0xBB))
         check("the file used once: gone", size("HIBERNAT.BIN"), None)
         popup()
-        check("the popup: two tasks", u.read(P_COUNT, 1)[0], 4)
+        check("the popup: two tasks", u.read(P_COUNT, 1)[0], 7)
         key(KEY_UP)
         key(CR, t=6)
         check("task 0 back from the file: its RAM, its legacy area",
@@ -153,7 +164,8 @@ def main():
         check("one task: system, scrap store, 1 task bank, swap, 1 legacy area, print queue",
               size("HIBERNAT.BIN"), (1 + 2 + 1 + 1 + legacy + 2) * 65536)
         u.boot()
-        time.sleep(25)
+        time.sleep(5)
+        desktop()
         check("resumed: task 0, its RAM", (kbyte("taskCur"), u.read(MARK, 1)[0]), (0, 0xCC))
     finally:
         u.stop()                                    # (first: a running GeoUltra

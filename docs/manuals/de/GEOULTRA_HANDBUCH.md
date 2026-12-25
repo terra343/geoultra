@@ -1087,7 +1087,10 @@ und zwischen ihnen wechseln.
   Taskliste: jeder laufende Task (der aktuelle mit einem „\*“), **neuer
   Task** (new task; der aktuelle bleibt erhalten, wie er ist, und ein
   frischer Desktop startet) und **Task schließen** (close task; der aktuelle
-  endet; der letzte bleibt). Cursortasten und RETURN oder ein Klick wählen
+  endet; der letzte bleibt). Bei bis zu vier Tasks auch **Ruhezustand**
+  (hibernate now), **Neustart** (reboot; beide behalten alle Tasks) und
+  **kompletter Neustart** (reboot fresh; verwirft sie, nach einer Frage),
+  wie unter geos > GeoUltra. Cursortasten und RETURN oder ein Klick wählen
   aus; RUN/STOP oder ein Klick außerhalb schließt die Liste.
 - Die Statuszeile zeigt am rechten Ende die Zahl der Tasks; ein Klick darauf
   öffnet dieselbe Liste.

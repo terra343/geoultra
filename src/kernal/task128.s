@@ -44,13 +44,17 @@ Arrive: lda CPU_PORT
         sta CPU_PORT
         jsr Show
         bit graphMode
-        bpl @end
+        bpl @note
         lda vdcClrMode          ; (its registers; the cards are In's)
         jsr SetColorMode
         jsr In
-@end:   pla
+        pla
         sta CPU_PORT
         rts
+@note:  pla
+        sta CPU_PORT
+        jsr OvlCall             ; (40 columns: a text on the other screen,
+        .byte 182, 0            ; sidenote.s; a tail call)
 Show:   jsr FarToB0
         .addr B0_Show - 1
 

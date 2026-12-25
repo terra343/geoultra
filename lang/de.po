@@ -4628,3 +4628,18 @@ msgstr "zur Datei oder fünf, wie bei GEOS 2.0."
 msgctxt "HLP_ORDER"
 msgid "The names sorted, or in the disk's own order."
 msgstr "Die Namen sortiert oder in der Reihenfolge der Diskette."
+
+#. on the 80-column screen while the 40-column one is in use, line 1 of 3
+msgctxt "SIDE_1"
+msgid "GeoUltra128 is running in 40 columns."
+msgstr "GeoUltra128 läuft gerade mit 40 Zeichen."
+
+#. line 2 of 3
+msgctxt "SIDE_2"
+msgid "Switch your monitor to the 40-column picture to go on."
+msgstr "Weiter geht es am Monitor mit dem 40-Zeichen-Bild."
+
+#. line 3 of 3: the desktop's geos menu
+msgctxt "SIDE_3"
+msgid "To come back here: geos > switch to 80 columns."
+msgstr "Zurück hierher: geos > auf 80 Zeichen umschalten."

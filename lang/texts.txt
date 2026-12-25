@@ -1046,3 +1046,8 @@
 1475 HLP_SIZE           -   "Eight names at once with a line about" ; help panel, 80 columns: File boxes page, part 1 of 2
 1476 HLP_SIZE2          -   "the file, or five, as on GEOS 2.0." ; help panel, 80 columns: File boxes page, part 2 of 2
 1477 HLP_ORDER          -   "The names sorted, or in the disk's own order." ; help panel, 80 columns: File boxes page, part 1 of 1
+
+# GeoUltra128 in 40 columns: shown on the 80-column screen (sidenote.s)
+1479 SIDE_1             -   "GeoUltra128 is running in 40 columns." ; on the 80-column screen while the 40-column one is in use, line 1 of 3
+1480 SIDE_2             -   "Switch your monitor to the 40-column picture to go on." ; line 2 of 3
+1481 SIDE_3             -   "To come back here: geos > switch to 80 columns." ; line 3 of 3: the desktop's geos menu

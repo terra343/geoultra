@@ -27,7 +27,7 @@
 UpdateRecordFile = $C295        ; (jump table)
         .import GetNextChar, Rectangle, FrameRectangle, InvertRectangle
         .import PutString, SetPattern, UseSystemFont
-        .import KeyReset, frameCount, pointerPic, PtrCopy
+        .import KeyReset, frameCount, pointerPic, PtrCopy, FileEngine
         .export TaskTick, TaskCheck, TaskFind, taskName, taskCur, taskReq, taskPal
 
 TASK_BANK       = 19            ; slot n's RAM: REU bank 19 + n (ARCHITECTURE.md "REU map")
@@ -60,14 +60,19 @@ P_TMP           = $9FF4
 P_ITEMS         = $9FF5         ; (TASKS_MAX + 2: to $9FFE)
 ITEM_NEW        = $80           ; (items: a slot, or these)
 ITEM_CLOSE      = $81
+ITEM_HIB        = $82           ; (the session's: module 131, Session)
+ITEM_REBOOT     = $83
+ITEM_FRESH      = $84
+ITEMS_MOST      = 9             ; rows the box has
+ITEMS_SESSION   = 3             ; (hibernate, reboot, reboot fresh)
 BOX_CARD        = 10            ; the popup: cards 10-29, card rows 5-17
 BOX_ROW         = 5
-BOX_ROWS        = 13
+BOX_ROWS        = 14
 BOX_W           = 20
 ROW_H           = 11
-FIRST_Y         = BOX_ROW * 8 + 22 ; the first entry's baseline
+FIRST_Y         = BOX_ROW * 8 + 21 ; the first entry's baseline
 SCREEN_SAVE     = $D000         ; REU bank 1: the popup's rows of the screen
-COLOUR_SAVE     = $E100         ; and their colour cells (after the
+COLOUR_SAVE     = $E180         ; and their colour cells (after the
                                 ; bitmap's BOX_ROWS * 320 bytes); bank 1's
                                 ; map: docs/reference/ARCHITECTURE.md ($A000-$BFFF
                                 ; is the native BAM's working copy)
@@ -169,6 +174,12 @@ Draw:   jsr OvlCall             ; (module 97: the popup drawn)
         .byte 97, 0
 KeysUp: jsr OvlCall             ; (module 97: the keys let go first)
         .byte 97, 3
+ItemsOf:
+        jsr OvlCall             ; (module 97: P_ITEMS, P_COUNT, P_SEL)
+        .byte 97, 9
+Session:
+        jsr OvlCall             ; (module 131: item A, hibernate, reboot, fresh)
+        .byte 131, 3
 Ask:    jsr OvlCall             ; (module 131: "Close this task?"; Z set
         .byte 131, 0            ; for YES)
 SpoolStep:
@@ -202,49 +213,7 @@ Popup:  pha                     ; the spooler's playback: a record each
         jsr ScreenOp
         jsr Names
         jsr UseSystemFont
-        lda #0                  ; the items: each used slot, new, close
-        sta P_COUNT
-        sta P_SEL
-        tax
-@slot:  stx P_AT
-        txa
-        asl a
-        asl a
-        asl a
-        asl a
-        tay
-        lda TBLBUF,y            ; (its used byte)
-        beq :+
-        ldx P_COUNT
-        lda P_AT
-        sta P_ITEMS,x
-        cmp taskCur
-        bne @n
-        stx P_SEL               ; (the current one selected)
-@n:     inc P_COUNT
-:       ldx P_AT
-        inx
-        cpx #TASKS_MAX
-        bcc @slot
-        ldx P_COUNT
-        lda #ITEM_NEW
-        sta P_ITEMS,x
-        inx
-        cpx #2                  ; one task, the desktop: nothing to close
-        bne @close              ; (its name empty; the user, 2026-11-25)
-        lda taskCur
-        asl a
-        asl a
-        asl a
-        asl a
-        tay
-        lda TBLBUF + 1,y
-        beq @noClose
-@close: lda #ITEM_CLOSE
-        sta P_ITEMS,x
-        inx
-@noClose:
-        stx P_COUNT
+        jsr ItemsOf
         jsr Draw
 @loop:  cli
         jsr GetNextChar
@@ -306,17 +275,20 @@ Popup:  pha                     ; the spooler's playback: a record each
         bne :+
         jsr NoReq               ; (from the popup: nothing to open)
         jmp NewTask
+@slot:  cmp taskCur
+        beq @done
+        jmp Switch              ; (back in this task: its BAM read again,
+                                ; Fetch's Resync)
 :       cmp #ITEM_CLOSE
-        bne :+
-        jsr Ask                 ; "Close this task?" (the user, 2026-11-25)
+        bcc @slot
+        beq :+
+        jmp Session             ; (its own answer; a tail call)
+:       jsr Ask                 ; "Close this task?" (the user, 2026-11-25)
         bne @done
         lda taskCur
         jsr Close               ; (another task: switched to it, no return)
         jmp EnterDeskTop        ; the last one: its program ended, the desktop
-:       cmp taskCur
-        beq @done
-        jmp Switch              ; (back in this task: its BAM read again,
-@done:  rts                     ; Fetch's Resync)
+@done:  rts
 
 .if ::MACHINE = 128
 PicOut: jsr OvlCall             ; (task128.s: the 80-column picture put away
@@ -437,6 +409,7 @@ ScreenOp:
         jmp Draw                ; entry 0 (module 95)
         jmp OvKeysUp            ; entry 3 (module 95, the popup's end)
         jmp OvCommit            ; entry 6 (module 96, before a switch)
+        jmp Items               ; entry 9 (module 95)
 
 TEXT_X          = BOX_CARD * 8 + 12
 KEYS_WAIT       = 100           ; frames at most (a key stuck: on anyway)
@@ -504,6 +477,63 @@ OvKeysUp:
         bne @w
 @up:    jmp KeyReset
 kuEnd:  .byte 0
+
+; Items: P_ITEMS, P_COUNT and P_SEL (the current task) from TBLBUF: each
+; used slot, new, close; hibernate, reboot and reboot fresh while the box has
+; room (up to four tasks).
+Items:  ldx #0
+        stx P_COUNT
+        stx P_SEL
+@slot:  stx P_AT
+        txa
+        asl a
+        asl a
+        asl a
+        asl a
+        tay
+        lda TBLBUF,y            ; (its used byte)
+        beq :+
+        txa
+        cmp taskCur
+        jsr @add
+        bne :+
+        dex
+        stx P_SEL               ; (the current one selected)
+:       ldx P_AT
+        inx
+        cpx #TASKS_MAX
+        bcc @slot
+        lda #ITEM_NEW
+        jsr @add
+        cpx #2                  ; one task, the desktop: nothing to close
+        bne @close              ; (its name empty; the user, 2026-11-25)
+        lda taskCur
+        asl a
+        asl a
+        asl a
+        asl a
+        tay
+        lda TBLBUF + 1,y
+        beq @session
+@close: lda #ITEM_CLOSE
+        jsr @add
+@session:
+.if ::MACHINE = 64               ; (the C128: four tasks at most)
+        cpx #ITEMS_MOST - ITEMS_SESSION + 1
+        bcs @end
+.endif
+        lda #ITEM_HIB
+        jsr @add
+        lda #ITEM_REBOOT
+        jsr @add
+        lda #ITEM_FRESH
+@add:   php                     ; (keeps A and Z; X = the count after it)
+        ldx P_COUNT
+        sta P_ITEMS,x
+        inx
+        stx P_COUNT
+        plp
+@end:   rts
 
 ; Draw: the box (its cells dark grey on light grey), its frame, the
 ; title, each item (the current task with a "*"), the selection
@@ -576,13 +606,13 @@ Draw:   lda #<pointerPic        ; the pointer: the design while the popup
         lda #<(TX_BASE + T_TASK_DESKTOP)
         ldx #>(TX_BASE + T_TASK_DESKTOP)
         bne @wset
-@word:  cmp #ITEM_NEW
-        bne :+
-        lda #<(TX_BASE + T_TASK_NEW)
-        ldx #>(TX_BASE + T_TASK_NEW)
-        bne @wset
-:       lda #<(TX_BASE + T_TASK_CLOSE)
-        ldx #>(TX_BASE + T_TASK_CLOSE)
+@word:  asl a                   ; (ITEM_NEW and up)
+        tax
+        lda WordT,x
+        pha
+        lda WordT + 1,x
+        tax
+        pla
 @wset:  sta r0L
         stx r0H
 @name:  lda P_AT
@@ -684,6 +714,9 @@ Box:    lda #BOX_ROW * 8
         rts
 
 MarkT:          .byte "*", 0
+WordT:          .word TX_BASE + T_TASK_NEW, TX_BASE + T_TASK_CLOSE
+                .word TX_BASE + T_SYS_HIB, TX_BASE + T_SYS_REBOOT
+                .word TX_BASE + T_SYS_FRESH
 
         .endscope
 
@@ -1436,6 +1469,35 @@ used:           .byte 0
 
         jmp AskClose            ; entry 0
 
+        ; entry 3 (falls into Session)
+
+; Session: item A, "hibernate now", "reboot" or "reboot fresh", as the desktop's GeoUltra
+; menu (desktop.s Ov_MHibernate, Ov_MReboot, Ov_MFresh; FE_REBOOT, enginesys.s): the
+; session saved and "you can switch off now", or resumed by the restart. A
+; resume comes back here too (A = 1): nothing to show. An error: a box.
+; "Fresh" drops the session, all tasks, so it asks first.
+Session:
+        cmp #ITEM_FRESH
+        bne :+
+        ldy #fresh - templates
+        jsr AskBox
+        bne @end                ; (not Yes)
+        lda #ITEM_FRESH
+:       eor #$FF                ; Y = 2: saved, 1: saved and restarted,
+        sec                     ; 0: restarted afresh
+        adc #ITEM_FRESH
+        tay
+        lda #FE_REBOOT
+        jsr FileEngine
+        ldy #notSaved - templates
+        cpx #0
+        bne AskBox
+        tax
+        bne @end
+        ldy #saved - templates
+        bne AskBox              ; (always)
+@end:   rts
+
 ; AskClose: "Close this task?", the current task's program (TBLBUF, the
 ; table's copy; "the desktop" when its name is empty), "Changes not saved
 ; are lost.", YES and NO. Z set for YES. Built in the stack page above the
@@ -1445,8 +1507,11 @@ used:           .byte 0
 ; called the program's RecoverVector (geoWrite's redraw, which needs its
 ; own state) from the popup, and after No the box stayed and GeoUltra was
 ; unstable (the user's hand test 2026-11-27; module 131 since then, with
-; this). Destroys A, X, Y, r0-r4.
+; this). Destroys A, X, Y, r0-r4. AskBox: the box at templates + Y the same
+; way (only the first one has a name).
 AskClose:
+        ldy #0
+AskBox: sty askAt
         lda RecoverVector       ; the program's recovery set aside
         pha
         lda RecoverVector+1
@@ -1455,11 +1520,15 @@ AskClose:
         sta RecoverVector
         lda #>NoRecover
         sta RecoverVector+1
+        lda askAt               ; (a nested call takes this module's bytes)
+        pha
         ldy #REU_STASH          ; the screen under the box kept
         jsr DlgScreen
         jsr DlgColours          ; its cells in the programs' colours (the
                                 ; desktop's showed through; given back
                                 ; with the screen below)
+        pla
+        sta askAt
         tsx                     ; ASK_LEN bytes of stack room
         txa
         sec
@@ -1470,11 +1539,16 @@ AskClose:
         stx r0L                 ; r0 = the block ($0100 + SP + 1)
         lda #>$0100
         sta r0H
-        ldy #ASK_FIXED - 1
-@copy:  lda askTemplate,y
+        ldx askAt
+        ldy #0
+@copy:  lda templates,x
         sta (r0),y
-        dey
-        bpl @copy
+        inx
+        iny
+        cpy #ASK_FIXED
+        bcc @copy
+        lda askAt
+        bne @ask
         lda taskCur             ; the name after the fixed part
         asl a
         asl a
@@ -1521,6 +1595,8 @@ AskClose:
         cpx #YES
         rts
 
+askAt:          .byte 0
+templates:
 askTemplate:    .byte DEF_DB_POS | 1
                 .byte DBTXTSTR, TXT_LN_X, TXT_LN_1_Y + 6
                 .word TX_BASE + T_TASK_ASK_1
@@ -1534,6 +1610,29 @@ ASK_NAME        = * - askTemplate
                 .byte 0
 ASK_FIXED       = * - askTemplate
 ASK_LEN         = ASK_FIXED + NAME_LEN + 1
+
+saved:          .byte DEF_DB_POS | 1    ; (desktop.s SavedDlg, FailDlg)
+                .byte DBTXTSTR, TXT_LN_X, TXT_LN_1_Y + 6
+                .word TX_BASE + T_SAVED_1
+                .byte DBTXTSTR, TXT_LN_X, TXT_LN_2_Y + 6
+                .word TX_BASE + T_SAVED_2
+                .byte OK, DBI_X_2, DBI_Y_2
+                .byte 0
+fresh:          .byte DEF_DB_POS | 1    ; (FreshDlg)
+                .byte DBTXTSTR, TXT_LN_X, TXT_LN_1_Y + 6
+                .word TX_BASE + T_FRESH_1
+                .byte DBTXTSTR, TXT_LN_X, TXT_LN_2_Y + 6
+                .word TX_BASE + T_FRESH_2
+                .byte YES, DBI_X_0, DBI_Y_2
+                .byte NO, DBI_X_2, DBI_Y_2
+                .byte 0
+notSaved:       .byte DEF_DB_POS | 1
+                .byte DBTXTSTR, TXT_LN_X, TXT_LN_1_Y + 6
+                .word TX_BASE + T_NOT_SAVED_1
+                .byte DBTXTSTR, TXT_LN_X, TXT_LN_2_Y + 6
+                .word TX_BASE + T_NOT_SAVED_2
+                .byte OK, DBI_X_2, DBI_Y_2
+                .byte 0
 
         .include "dlgcolour.inc"
 

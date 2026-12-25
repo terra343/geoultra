@@ -10,11 +10,12 @@ import sys
 import time
 
 import w1
-from w1 import APP, DOWN, RETURN, VAR, Desk, start128, table
+from w1 import APP, DOWN, LEFT, RETURN, TOP, VAR, Desk, start128, table
 
 UP, STOP, HOME = 16, 22, 18
 P_COUNT, P_ITEMS = 0x9FF0, 0x9FF5
 NEW, CLOSE = 0x80, 0x81
+SESSION = [0x82, 0x83, 0x84]     # hibernate now, reboot, reboot fresh
 MARKS = (("ram00", 0x0400, 0x0DFF), ("ram00", 0x2000, 0x7FFF), ("ram00", 0x8000, 0x9FFF),
          ("ram00", 0x00FB, 0x00FE), ("ram01", 0x7F40, 0x7FFF))
 
@@ -43,6 +44,14 @@ class Tasks(Desk):
                 return now
             last = now
         return last
+
+    def note(self):
+        """In 40 columns: the lines of text on the 80-column screen (sidenote.s)."""
+        w, h, pix = self.v.screen_pixels(vdc=True)
+        rows = [bytes(pix[(TOP + y) * w + LEFT:(TOP + y) * w + LEFT + 640]) for y in range(200)]
+        ground = max(set(rows[150]), key=rows[150].count)
+        ink = [any(c != ground for c in r) for r in rows]
+        return sum(b and not a for a, b in zip([False] + ink, ink)) if any(c != rows[150][0] for r in rows for c in r) else 0
 
     def popup(self):
         self.v.mem_set(self.kernal["taskReq"], b"\x80", APP)
@@ -108,7 +117,7 @@ def main():
         pic0 = d.picture()
         t = "%d: " % columns
         d.popup()
-        check(t + "the popup: the desktop, new task", d.items(), [0, NEW])
+        check(t + "the popup: the desktop, new task", d.items(), [0, NEW] + SESSION)
         w, _, pix = v.screen_pixels(vdc=d.wide)
         d.save("t1-popup") if d.wide else (len(sys.argv) > 1 and v.display(sys.argv[1] + "/t1-popup40.png"))
         d.press(STOP)
@@ -158,7 +167,7 @@ def main():
 
         def closing():
             d.popup()
-            check(t + "the popup: two tasks, new, close", d.items(), [0, 1, NEW, CLOSE])
+            check(t + "the popup: two tasks, new, close", d.items(), [0, 1, NEW, CLOSE] + SESSION)
             d.press(DOWN, DOWN)
             d.press(RETURN, s=3)
             d.save("t1-close") if d.wide else (len(sys.argv) > 1 and v.display(sys.argv[1] + "/t1-close40.png"))

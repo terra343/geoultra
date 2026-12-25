@@ -362,12 +362,21 @@ SpeedFor:                       ; (a stub here: the return goes to the
         jsr OvlCall             ; caller, back in this module)
         .byte 16, 0
 
+.if ::MACHINE = 128
+SideNote:
+        jsr OvlCall             ; (sidenote.s)
+        .byte 182, 0
+.endif
+
 ; OvRefused (EnterDeskTop, after InitMachine and the background): the
 ; refusal dialog when an application was refused. It is built in the
 ; stack page, above the stack pointer: the slot cannot hold it (DoDlgBox
 ; calls overlays, which replace the slot), the calls it makes stay below
 ; it, and DoDlgBox returns with the stack as it was.
 OvRefused:
+.if ::MACHINE = 128
+        jsr SideNote            ; (40 columns: a text on the 80-column
+.endif                          ; screen; here for a stub's room)
         bit sysRefused
         bpl @end
         lda #0

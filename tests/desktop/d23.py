@@ -177,7 +177,7 @@ def main():
         popup()
         g.png("desktop-d23-popup")
         check("the popup: the desktop, new task (no close: the desktop alone)",
-              (v.mem_get(P_COUNT, P_COUNT)[0], list(v.mem_get(P_ITEMS, P_ITEMS + 1))), (2, [0, 0x80]))
+              (v.mem_get(P_COUNT, P_COUNT)[0], list(v.mem_get(P_ITEMS, P_ITEMS + 1))), (5, [0, 0x80]))
         key(KEY_DOWN)
         key(CR, s=12)                                       # new task
         check("new task: slot 1, a fresh desktop", kbyte("taskCur"), 1)
@@ -196,7 +196,7 @@ def main():
         check("task 1 in /a", here(), "/a")
         popup()
         check("the popup: two tasks now, close offered", (v.mem_get(P_COUNT, P_COUNT)[0],
-              v.mem_get(P_ITEMS + 3, P_ITEMS + 3)[0]), (4, 0x81))
+              v.mem_get(P_ITEMS + 3, P_ITEMS + 3)[0]), (7, 0x81))
         key(KEY_UP)
         key(CR, s=8)                                        # to task 0
         g.png("desktop-d23-task0")
@@ -235,7 +235,7 @@ def main():
         press(*YES_XY, s=8)                                 # Yes
         check("close task: back in task 0 (/b)", (kbyte("taskCur"), here()), (0, "/b"))
         popup()
-        check("one task left (the desktop: no close)", v.mem_get(P_COUNT, P_COUNT)[0], 2)
+        check("one task left (the desktop: no close)", v.mem_get(P_COUNT, P_COUNT)[0], 5)
         key(KEY_STOP, s=3)
         v.mem_set(kern["taskSlots"], b"\x01")             # tasks=1: no room
         popup()

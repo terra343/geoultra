@@ -82,7 +82,7 @@ def main():
         u.write(MARK, b"\xAA")
         check("task 0", kbyte("taskCur"), 0)
         popup()
-        check("the popup: the desktop, new task (no close: the desktop alone)", u.read(P_COUNT, 1)[0], 2)
+        check("the popup: the desktop, new task (no close: the desktop alone)", u.read(P_COUNT, 1)[0], 5)
         key(KEY_DOWN)
         key(CR, t=12)
         check("new task: slot 1", kbyte("taskCur"), 1)
@@ -90,7 +90,7 @@ def main():
         check("its own legacy REU area: the first + size", kbyte("legacyBase"), reumap.LEGACY + size)
         u.write(MARK, b"\xBB")
         popup()
-        check("the popup: two tasks", u.read(P_COUNT, 1)[0], 4)
+        check("the popup: two tasks", u.read(P_COUNT, 1)[0], 7)
         key(KEY_UP)
         key(CR, t=6)
         check("back to task 0: its own RAM and legacy area", (kbyte("taskCur"), u.read(MARK, 1)[0], kbyte("legacyBase")), (0, 0xAA, reumap.LEGACY))
@@ -105,7 +105,7 @@ def main():
         press_yes()                                 # Yes
         check("close task: task 0 again", (kbyte("taskCur"), u.read(MARK, 1)[0]), (0, 0xAA))
         popup()
-        check("one task left (no close: the desktop alone)", u.read(P_COUNT, 1)[0], 2)
+        check("one task left (no close: the desktop alone)", u.read(P_COUNT, 1)[0], 5)
         key(KEY_STOP, t=3)
     finally:
         if hib is not None:

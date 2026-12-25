@@ -155,6 +155,13 @@ GeoUltra128 läuft, wechselt ihn **geos > auf 40 Zeichen umschalten** (oder
 Desktop erscheint auf dem anderen Bildschirm mit den Ordnern, die offen
 waren. Folgt der Monitor der Taste, dann auch sie umstellen.
 
+Eine Sitzung, die nach dem Ruhezustand oder einem Neustart zurückkommt,
+erscheint auf dem Bildschirm, auf dem sie zuletzt war, gleich wie die Taste
+steht. Läuft GeoUltra128 mit 40 Zeichen, dann steht das auf dem
+80-Zeichen-Bildschirm. Umgekehrt bleibt der 40-Zeichen-Bildschirm leer: Mit
+80 Zeichen läuft der C128 mit 2 MHz, und der 40-Zeichen-Chip zeigt dann kein
+Bild. Bleibt der Monitor dunkel, dann zuerst seinen anderen Eingang wählen.
+
 In der Datei eines Programms steht, für welchen Bildschirm es gemacht ist:
 
 - **beide**: Es startet auf dem Bildschirm, der gerade benutzt wird;
