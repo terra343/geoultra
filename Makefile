@@ -345,6 +345,11 @@ else
 KSRCS    = $(filter-out src/kernal/bypass.s,$(wildcard src/kernal/*.s))
 KDEFS    =
 endif
+# NMISTOP=1: RESTORE stops GeoUltra128 for good, to find a hang (irq.s,
+# tools/dev/hangread.py). Never for a release; build it in a tree of its own.
+ifeq ($(NMISTOP),1)
+KDEFS   += -D NMISTOP=1
+endif
 DRVSRCS  = $(wildcard src/drivers/*.s)
 INPSRCS  = src/input/mouse1351.s
 INCS     = $(wildcard src/inc/*.inc)

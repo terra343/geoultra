@@ -56,6 +56,15 @@ IrqEntry:
 
 ; The C128's interrupt entry ($FF05), the same bytes in both RAM blocks:
 ; whatever was visible, block 1 and I/O for the handler, and back.
+; `make NMISTOP=1` (a build for tests, a tree of its own): RESTORE comes here
+; too, with the decimal flag as its mark, and IrqMain stands still at 1 MHz
+; (after a BRK too), where the memory can be read through the Ultimate: where
+; was a program that hangs? (tools/dev/hangread.py) A program that is
+; interrupted while it calculates in decimal stops as well.
+.ifdef NMISTOP
+NmiEntry:
+        sed
+.endif
 IrqEntry:
         pha
         txa
@@ -81,7 +90,9 @@ IrqExit:
         pla
         tax
         pla
+.ifndef NMISTOP
 NmiEntry:
+.endif
         rti
 
         .segment "CODE"
@@ -89,6 +100,12 @@ NmiEntry:
 ; BRK, as the C64's. BRKVector's handler gets block 1 with the I/O area, a
 ; GEOS program's usual view, whatever was set at the BRK (dropped here), and
 ; not the frame GEOS 128 leaves on the stack (docs/design/C128.md).
+.ifdef NMISTOP                  ; (as long as the other one)
+IrqBrk: lda #0
+        sta vicSpeed
+        jsr @stop               ; (hangread.py finds this address)
+@stop:  jmp @stop
+.else
 IrqBrk: pla
         pla
         pla
@@ -98,7 +115,14 @@ IrqBrk: pla
         pla
         pla
         jmp (BRKVector)
+.endif
 IrqMain:
+.ifdef NMISTOP
+        php                     ; (CODE's last six bytes)
+        pla
+        and #$08
+        bne IrqBrk
+.endif
         tsx
         lda $0106,x             ; the pushed status: BRK?
         and #$10
