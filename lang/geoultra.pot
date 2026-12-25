@@ -1792,11 +1792,6 @@ msgctxt "SER_ASK_DISK"
 msgid "{bold}Serial %1 from drive %2; class:{plain}"
 msgstr ""
 
-#. Serials page, dialogue box; %1 the class
-msgctxt "SER_ASK_FOR"
-msgid "{bold}Serial for %1 (4 hex):{plain}"
-msgstr ""
-
 #. Serials page, dialogue box, line 1; at most 170 pixels
 msgctxt "SER_NO_BOOT"
 msgid "{bold}No GEOS boot disk{plain}"
@@ -4655,4 +4650,19 @@ msgstr ""
 #. help panel, 80 columns: File boxes page, part 1 of 1
 msgctxt "HLP_ORDER"
 msgid "The names sorted, or in the disk's own order."
+msgstr ""
+
+#. on the 80-column screen while the 40-column one is in use, line 1 of 3
+msgctxt "SIDE_1"
+msgid "GeoUltra128 is running in 40 columns."
+msgstr ""
+
+#. line 2 of 3
+msgctxt "SIDE_2"
+msgid "Switch your monitor to the 40-column picture to go on."
+msgstr ""
+
+#. line 3 of 3: the desktop's geos menu
+msgctxt "SIDE_3"
+msgid "To come back here: geos > switch to 80 columns."
 msgstr ""

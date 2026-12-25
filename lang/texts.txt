@@ -417,7 +417,6 @@
 1107 SER_ASK_CLASS      170 "{bold}The application's class:{plain}" ; Serials page, dialogue box
 1108 SER_ASK_ITS        170 "{bold}Its serial (4 hex digits):{plain}" ; Serials page, dialogue box
 1109 SER_ASK_DISK       164 "{bold}Serial %1 from drive %2; class:{plain}" ; Serials page, dialogue box; %1 four hex digits, %2 A to D
-1110 SER_ASK_FOR        -   "{bold}Serial for %1 (4 hex):{plain}" ; Serials page, dialogue box; %1 the class
 1111 SER_NO_BOOT        170 "{bold}No GEOS boot disk{plain}" ; Serials page, dialogue box, line 1
 1112 SER_NO_BOOT2       170 "(GEOBOOT) on drives A-D." ; Serials page, dialogue box, line 2
 

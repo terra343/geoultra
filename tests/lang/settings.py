@@ -549,7 +549,7 @@ class Screens:
         """The Serials page and its questions."""
         tap, view, press = self.tap, self.view, self.press
         self.goto(9)
-        asks = "SER_ASK_OWN SER_ASK_CLASS SER_ASK_ITS SER_ASK_DISK SER_ASK_FOR SER_NO_BOOT SER_NO_BOOT2 SER_IN_USE"
+        asks = "SER_ASK_OWN SER_ASK_CLASS SER_ASK_ITS SER_ASK_DISK SER_NO_BOOT SER_NO_BOOT2 SER_IN_USE"
         view("serials", rest("SER_", asks) + [[("SER_IN_USE", n) for n in ("58B5", "4755")]])
         tap("SER_FIXED", t=3)
         view("serials-own", ["SER_ASK_OWN"])
@@ -566,7 +566,7 @@ class Screens:
         # number: its class in dataFileName
         self.v.mem_set(DATA_FILE_NAME, b"geoFile".ljust(13, b"\0"))
         self.call(self.s["SerFor"], t=4)
-        view("serials-for", [("SER_ASK_FOR", "geoFile")])
+        view("serials-for", ["SER_ASK_ITS"])
         press(*RIGHT, t=3)                              # (cancel)
 
     def end(self):

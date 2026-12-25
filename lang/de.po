@@ -1797,11 +1797,6 @@ msgctxt "SER_ASK_DISK"
 msgid "{bold}Serial %1 from drive %2; class:{plain}"
 msgstr "{bold}%1 (Laufwerk %2); Klasse:{plain}"
 
-#. Serials page, dialogue box; %1 the class
-msgctxt "SER_ASK_FOR"
-msgid "{bold}Serial for %1 (4 hex):{plain}"
-msgstr "{bold}Nummer für %1 (4 hex):{plain}"
-
 #. Serials page, dialogue box, line 1; at most 170 pixels
 msgctxt "SER_NO_BOOT"
 msgid "{bold}No GEOS boot disk{plain}"
