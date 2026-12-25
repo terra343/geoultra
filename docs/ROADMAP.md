@@ -174,6 +174,7 @@ Beta 7:
 - The Ultimate II+ and II+L on a C64: most of the work is done (the speed at 1 MHz, [#12](https://github.com/xahmol/geoultra/issues/12)); still to do: the start and the settings without the U64's turbo and palette, the cartridge and the REU as the II+ offers them, and tests on a real II+ and II+L
 - Once the start fixes of Beta 6 have proved themselves: all of the Ultimate's devices from its root listing instead of a fixed list (usb0-usb2, sd): any local device in paths, the desktop's sidebar and gush showing what the Ultimate lists, the home folder searched on USB sticks and SD (never on the network or in Temp); the Ultimate's FTP servers (`/ftp`: browse, copy, mount read-only) follow in 1.1
 - GeoUltra128 made ready for 1.0, where it is a full part of the release: tests on real C128s and what they bring up
+- The mouse wheel in GeoUltra's own lists (desktop, Settings, file boxes, gush): the Ultimate 64's "Mouse + Wheel" mode (firmware 3.15a), and a MouSTer or MicroMys in control port 1, which use the same signals; it can be switched off. If it causes trouble in the beta it moves to 1.1 ([#69](https://github.com/xahmol/geoultra/issues/69))
 
 A last beta before 1.0:
 
@@ -198,7 +199,7 @@ After 1.0:
 - The desktop's sidebar: sections that fold with a click on their heading (1.1)
 - For developers: the full technical documentation (1.1); an SDK for programs in assembler, with examples and guidance for AI agents (1.2); an extension for VS Code (1.3); later developing on the Ultimate 64 itself. C follows when the C library for it is ready. Plan in [SDK.md](design/SDK.md)
 - A new document on another drive or folder: the name box of a program's "Create" (geoWrite, geoPaint ...) with drive letters and a folder choice, as the file boxes have them ([#70](https://github.com/xahmol/geoultra/issues/70))
-- The mouse wheel: the Ultimate's "Mouse + Wheel" mode (MicroMys pulses on control port 1, firmware 3.15a) read by the 1351 driver; GeoUltra's own lists scroll with it, other programs perhaps through cursor keys ([#69](https://github.com/xahmol/geoultra/issues/69))
+- The mouse wheel in other programs: geoWrite and others one by one, as far as each allows ([#69](https://github.com/xahmol/geoultra/issues/69))
 - More programs tested: geoProgrammer 2.1 (assembler, linker, debugger), Wrong Is Write, programs built with Bo Zimmerman's geoModules, Bruce Thomas's GEOS games collection (104 games on five D81s), the Ultimate GEOS boot set's M64DBL (right button double-clicks)
 - Network programs, smallest first: fetching a file from a web address, a plain text editor for the Ultimate's files, a calendar desk accessory, a music desk accessory (Ultimate 64), GUlliver (Gopher first, later simple web sites such as FrogFind), GUru, a BBS terminal (PETSCII and ANSI; X-Modem behaviour from Bo Zimmerman's geoModules as a reference, read only)
 - Own colour sample pictures and a geoPublish sample document (the document format, as far as known: [GEOPUBLISH_FORMAT.md](reference/GEOPUBLISH_FORMAT.md))
