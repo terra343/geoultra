@@ -40,6 +40,7 @@ OvlFail:
         Stub BoxPress, 1
         Stub PtrDraw, 2         ; overlay 2: pptr.s
         Stub PtrPress, 2
+        Stub PtrBack, 2
         Stub SerDraw, 2         ; (pser.s, the Serials page)
         Stub SerPress, 2
         Stub SerFor, 2

@@ -16,10 +16,10 @@
         .include "texts.inc"
 
         .import ChoiceDraw, ChoicePress, FileEngine, sel, ButtonDraw, OnButton
-        .import IniFind, IniSet, dirty, NoRoom, TextWidth, DrawPage
+        .import Load, IniFind, IniSet, dirty, NoRoom, TextWidth, DrawPage
         .import names           ; (the core's; the folder browser's: each
                                 ; browser reads its folder anew)
-        .export Ov_PtrDraw, Ov_PtrPress
+        .export Ov_PtrDraw, Ov_PtrPress, Ov_PtrBack
 
 OWN_MAX         = 16            ; files offered (in the folder's order)
 OWN_LEN         = 16            ; a name and its zero
@@ -161,6 +161,39 @@ NewColour:
         sta r2H
         lda #FE_POINTER
         jmp FileEngine
+
+; Ov_PtrBack (settings.s DoCancel): the pointer in use as SETTINGS.INI has
+; it, when something was changed: the page shows each choice at once.
+Ov_PtrBack:
+        lda dirty
+        beq @end
+        jsr Load                ; (the file's text again, without the changes)
+        jsr OwnRead
+        jsr ReadColour
+        lda cur
+        beq @design
+        jsr Apply               ; an own one, then its colour
+        txa
+        bne @first              ; (not there any more)
+        lda #$FF
+        bne @set                ; (always)
+@design:
+        jsr PtrKey
+        jsr IniFind
+        bcs @first              ; (no pointer=: the first)
+        ldy #0
+        lda (r2),y
+        sec
+        sbc #'0'
+        cmp #POINTERS_N
+        bcc @set
+@first: lda #0
+@set:   sta r2L
+        lda colour
+        sta r2H
+        lda #FE_POINTER
+        jmp FileEngine
+@end:   rts
 
 ; ======================================================================
 ; A pointer of the user's own

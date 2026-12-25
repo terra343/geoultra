@@ -12,7 +12,7 @@
 
         .import FirstLoad, ReadChrome, Colours, PageColours
         .import TitleBar, MarkOn, MarkOff, RowTop, Dialog
-        .import OvlInit, DeskDraw, DeskPress, PtrDraw, PtrPress, SysDraw, SysPress
+        .import OvlInit, DeskDraw, DeskPress, PtrDraw, PtrPress, PtrBack, SysDraw, SysPress
         .import TimeDraw, TimePress, ThemeDraw, ThemePress, ThemeAsk, ReuDraw, ReuPress
         .import DriveDraw, DrivePress, StartDraw, StartPress, PrintDraw, PrintPress
         .import SerDraw, SerPress, SerFor, CompatDraw, CompatPress, LangDraw, LangPress, FreshAsk, BoxDraw, BoxPress
@@ -25,7 +25,7 @@
         .export Plain
         .import row
         .importzp SWATCH_X        ; (152: exported as zero page)
-        .export IniPaths, IniLoad, IniEmpty, IniSet, IniFind, iniLen, iniPath
+        .export Load, IniPaths, IniLoad, IniEmpty, IniSet, IniFind, iniLen, iniPath
         .export bpath, tpath, kinds, names, bOwner
 
 .if COLS80
@@ -606,8 +606,8 @@ DoSave: jsr ThemeAsk
 .endif
 :       rts
 
-; DoCancel: back to the desktop without writing; asked first when
-; something was changed.
+; DoCancel: back to the desktop without writing, the mouse pointer as it is
+; in SETTINGS.INI; asked first when something was changed.
 DoCancel:
         lda dirty
         ora themeDirty
@@ -618,7 +618,8 @@ DoCancel:
         cmp #YES
         beq @leave
         rts
-@leave: jmp EnterDeskTop
+@leave: jsr PtrBack             ; (the pointer page shows a choice at once)
+        jmp EnterDeskTop
 
 ; Stamp: format=1 in section A/X of the text in memory when it has no
 ; format= yet: the file's own format number (issue #24, DESIGN.md "Upgrades"; a reader that finds
