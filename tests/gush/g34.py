@@ -7,11 +7,13 @@ word in 80 columns, a tab, a word longer than the line, letters the font has
 not, CR, LF and CR LF, a form feed, 71 lines (two pages); a pipe, two files
 (a page each), an empty one; without input, a missing file, no driver, no
 printer, a VLIR file; gush whole afterwards (its screen's text lies where the driver
-runs). Through the print queue (part "queue"): the same dots.
-Usage: tests/gush/g34.py [direct|queue|errors]
+runs). Through the print queue (part "queue"): the same dots. With GU PDF A4
+(part "pdf"): each page's image.
+Usage: tests/gush/g34.py [direct|queue|errors|pdf]
 """
 import os
 import re
+import subprocess
 import sys
 import time
 
@@ -19,6 +21,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from gushvice import Gush, OUT, ROOT  # noqa: E402
 sys.path.insert(0, os.path.join(ROOT, "tests", "print"))
 import epsonstream  # noqa: E402
+from vicemon import RESP_CHECKPOINT  # noqa: E402
 
 DRIVER = b"GU Epson FX-80"
 PRNT_FILENAME = 0x8465
@@ -75,8 +78,8 @@ def wrap(text):
     return pages + ([page] if page else [])
 
 
-def dots(page):
-    """The page's dots as epsonstream gives them: (x/240", y/216")."""
+def pixels(page):
+    """The page's dots, 640 across: (x, y)."""
     out = set()
     for n, line in enumerate(page):
         for i, c in enumerate(line):
@@ -86,8 +89,77 @@ def dots(page):
             for r in range(8):
                 for k in range(6):
                     if FONT[g * 8 + r] & 0x80 >> k:
-                        out.add(((LEFT + i * 6 + k) * 3, ((TOP + n * PITCH + r) * 27 + 5) // 10))
+                        out.add((LEFT + i * 6 + k, TOP + n * PITCH + r))
     return out
+
+
+def dots(page):
+    """The same as epsonstream gives them: x/240", y/216"."""
+    return {(x * 3, (y * 27 + 5) // 10) for x, y in pixels(page)}
+
+
+def image(page):
+    """The same as a page of GU PDF A4: 752 rows of 80 bytes."""
+    out = bytearray(752 * 80)
+    for x, y in pixels(page):
+        out[y * 80 + x // 8] |= 0x80 >> x % 8
+    return bytes(out)
+
+
+def pdf(g):
+    """lp with GU PDF A4 (tests/print/pdf1.py: VICE has no Ultimate, so its
+    file engine calls for the Ultimate's files are answered here); the file."""
+    v, handle = g.v, 0x77
+    v.mem_set(PRNT_FILENAME, b"GU PDF A4".ljust(17, b"\0"))
+    v.mem_set(0x033F, b"\x60")
+    ext = v.mem_get(0xC0E4, 0xC0E5)
+    g.keys("lp TEXT FEED")
+    v.checkpoint((ext[0] | ext[1] << 8) + 30, temporary=False)
+
+    def word(n):
+        b = v.mem_get(n, n + 1)
+        return b[0] | b[1] << 8
+
+    def ours(n):
+        return bytes(v.mem_get(word(n), word(n) + 40)).split(b"\0")[0].upper().startswith(b"/USB0/GEOULTRA/PRINT")
+    out, tmp = bytearray(), bytearray()
+    v.events.clear()
+    g.keys("\r", settle=0)
+    while True:
+        v.resume()
+        try:
+            v.wait_event(RESP_CHECKPOINT, 25)
+        except Exception:
+            break
+        r = v.regs_get()
+        f, y, answer = r["A"], r["Y"], None
+        if f == 26:                                     # FE_HOME
+            v.mem_set(word(4), b"/USB0/GEOULTRA/\0")
+            answer = 0
+        elif f == 8 and ours(2) or f == 4 and y == handle:      # FE_MKDIR, FE_CLOSE
+            answer = 0
+        elif f == 13 and ours(2):                       # FE_OPEN
+            answer = handle
+        elif f == 15 and y == handle:                   # FE_WRITE
+            if word(6):
+                out += bytes(v.mem_get(word(4), word(4) + word(6) - 1))
+            answer = 0
+        elif f == 37 and v.mem_get(7, 7)[0] == 0:       # FE_PDFCOL: a band's colours, black
+            rows = word(10)
+            tmp = (tmp if rows else bytearray()) + bytes([1]) * 80
+            answer = 0
+        elif f == 37:                                   # the page's end: its colours, the new length
+            out += bytes((b & 15) if v.mem_get(7, 7)[0] == 1 else b >> 4 for b in tmp)
+            v.mem_set(2, bytes([len(out) & 255, len(out) >> 8 & 255]))
+            v.mem_set(6, bytes([len(out) >> 16]))
+            answer = 0
+        if answer is not None:
+            v.regs_set({"PC": 0x033F, "A": answer, "X": 0})
+        elif out and g.lines()[-1] == "$":              # (done: a call of gush's status line)
+            break
+        v.events.clear()
+    v.ping()
+    return bytes(out)
 
 
 def main():
@@ -100,9 +172,9 @@ def main():
     raw = os.path.join(OUT, "g34-%s.raw" % what)
     if os.path.exists(raw):
         os.remove(raw)
-    printer = [] if what == "errors" else ["-devicebackend4", "1", "-busdevice4", "-pr4drv", "raw", "-pr4output", "text",
+    printer = [] if what in ("errors", "pdf") else ["-devicebackend4", "1", "-busdevice4", "-pr4drv", "raw", "-pr4output", "text",
                                            "-pr4txtdev", "1", "-prtxtdev2", raw]
-    g = Gush("g34" + what, 6634 + ("direct", "queue", "errors").index(what), paths, extra=printer)
+    g = Gush("g34" + what, 6634 + ("direct", "queue", "errors", "pdf").index(what), paths, extra=printer)
     v, check = g.v, g.check
     kernal = {}
     for line in open(os.path.join(ROOT, "build", os.environ.get("GEOULTRA_KERNAL", "kernal64") + ".lbl")):
@@ -132,6 +204,16 @@ def main():
                   ["gush: lp: a document: cat gush | lp", "1"])
             v.mem_set(PRNT_FILENAME, b"no such driver\0")
             check("no driver", out("lp TEXT; echo $?", 2), ["gush: lp: no printer driver (Settings > Printing)", "1"])
+        elif what == "pdf":
+            path = os.path.join(OUT, "g34.pdf")
+            open(path, "wb").write(pdf(g))
+            check("GU PDF A4: the pages counted", g.lines()[-2:], ["3 pages", "$"])
+            pages = wrap(FILES["TEXT"]) + wrap(FILES["FEED"])
+            for n, page in enumerate(pages):            # (objects 3, 8, 13: the pages' images)
+                got = subprocess.run(["mutool", "show", "-b", path, str(3 + 5 * n)], capture_output=True).stdout
+                check("GU PDF A4, page %d: every dot" % (n + 1), got == image(page), True)
+            got = subprocess.run(["mutool", "info", path], capture_output=True)
+            check("a whole PDF of 3 pages", (b"Pages: 3" in got.stdout, b"repair" in got.stderr), (True, False))
         else:
             check("a file: its pages counted", out("lp TEXT"), "1 page")
             want += wrap(FILES["TEXT"])

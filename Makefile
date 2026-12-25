@@ -606,6 +606,8 @@ test-desktop80: system128
 	$(PYTHON) tests/drives/tobasic128.py 80
 	$(PYTHON) tests/drives/tobasic128.py 40
 	$(PYTHON) tests/desktop80/b1.py 40
+	$(PYTHON) tests/desktop80/b2.py 40
+	$(PYTHON) tests/desktop80/b2.py 80
 	$(PYTHON) tests/print/ep128.py 80 epson
 	$(PYTHON) tests/print/ep128.py 40 epson
 	$(PYTHON) tests/print/ep128.py 80 mps
@@ -935,6 +937,7 @@ test-gush: all build/gush/docpeek.cvt
 	$(PYTHON) tests/gush/g34.py direct
 	$(PYTHON) tests/gush/g34.py queue
 	$(PYTHON) tests/gush/g34.py errors
+	$(PYTHON) tests/gush/g34.py pdf
 
 # gush on the U64 (tests/gush/gu64.py): the Ultimate's file system, a desk
 # accessory; gush written onto drive A's test copy first.

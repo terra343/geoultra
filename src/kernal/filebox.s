@@ -392,6 +392,9 @@ OvGfRead:
 @file:  ldy #0
         lda (r5),y
         beq @next
+        and #$07                ; (a folder's entry has GEOS type 0: listed
+        cmp #5                  ; again as a file by a program that asks for
+        bcs @next               ; files that are not GEOS's, until 2026-12-25)
         ldy #OFF_GFILE_TYPE
         lda (r5),y
         cmp gfType
@@ -1633,6 +1636,9 @@ pEnd:   .byte 0
 
         jmp Info                ; entry 0 (GfCopy, the taller box only)
 
+.if ::MACHINE = 128
+        .import boxState
+.endif
 ; Info (GfCopy, the taller box): the info line below the 8 names: a
 ; file's size ("n blocks") on the left and its date ("12 Nov 26") on the
 ; right edge, measured; "folder" for a folder; nothing for "..", for an
@@ -1653,9 +1659,20 @@ Info:   lda #0
         beq @file
         cmp #K_DIR
         bne @end
+.if ::MACHINE = 128
+        lda boxState            ; (a text by number makes a box GeoUltra's
+        pha                     ; own, irq.s BoxKey: a program's stays its own)
+.endif
         lda #<(TX_BASE + T_BOX_FOLDER)
         ldx #>(TX_BASE + T_BOX_FOLDER)
+.if ::MACHINE = 128
+        jsr Left
+        pla
+        sta boxState
+        rts
+.else
         jmp Left
+.endif
 @file:  lda gfEnt + E_SIZE
         ora gfEnt + E_SIZE + 1
         beq Date

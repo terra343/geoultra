@@ -198,6 +198,12 @@ AskPath:
 @key:   jsr GetNextChar         ; (the IRQ keeps reading the keyboard)
         cmp #0
         beq @key
+        cmp #'A'                ; (capitals too: the C128's CAPS LOCK)
+        bcc :+
+        cmp #'Z' + 1
+        bcs :+
+        ora #$20
+:
         cmp #'y'
         beq @yes
         cmp #'n'

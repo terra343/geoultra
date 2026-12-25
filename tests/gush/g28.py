@@ -75,7 +75,7 @@ def main():
         g.run("clear")
         g.run("rm DST/F*", settle=2)
         check("rm asks about the first", g.lines()[-1].strip(), "gush: rm: remove DST/F01? (y/n/a)")
-        g.queue("y")
+        g.queue("Y")                          # (a capital: the C128's CAPS LOCK)
         g.queue("n")
         g.queue("\x16")                         # (RUN/STOP)
         check("yes, no, RUN/STOP: one file gone, no more questions", files("DST"), names[1:])

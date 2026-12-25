@@ -207,3 +207,20 @@ statements corrected).
 - **Full:** the C128's block 0 `$E000-$FEFF`, VDCLODATA (1 byte), CODE (7),
   KCODE (22).
 - **Not looked at:** the loader and the build tools changed during the sweep.
+
+**Thirty-second sweep, 2026-12-25** (3089a26..52f3bca, the rest of that
+night: BASIC 7.0, the taller file box in 80 columns, CAPS LOCK, the gates and
+moved stubs, gush's lp, the order arrow; the same two agents; each finding
+checked in the code or in x128 before it was fixed). No overrun, leak or
+unbalanced stack found.
+- **Fixed:** a folder's row in a program's file box made it count as
+  GeoUltra's own box: ENTER and ESC changed their meaning (filebox.s Info,
+  C128); gush's questions took no capitals, which CAPS LOCK gives.
+- **Fixed, found while checking that:** folders listed again as files for a
+  program that asks for files that are not GEOS's (filebox.s OvGfRead, C64
+  too; tests/desktop80/b2.py). Settings offered eight tasks on a C128.
+- **Open, rare:** ToBASIC with a program's file (r5) that cannot be staged on
+  the C128 (it loads below `$1300`): BASIC starts and runs the command
+  without it, and nothing is said (tobasic.s Load).
+- Documentation: 14 stale statements, corrected.
+- **Not looked at:** the boot code, vdc.s and draw80.s, tools/.
