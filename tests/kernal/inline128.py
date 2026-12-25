@@ -48,7 +48,7 @@ def main():
             s.write("front", STUB + 0x80, bytes([0x88, 1, 2, 3, 4, 5, 6, 7, 8]))        # i_BitmapUp's
             s.vice.regs_set({"PC": STUB, "FL": 0x20})
             s.vice.resume()
-            end = time.time() + 5
+            end = time.time() + 30             # (only a hang takes it all; a busy PC took more than 5)
             got = 0
             while not got and time.time() < end:
                 time.sleep(0.05)

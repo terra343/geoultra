@@ -103,12 +103,16 @@ class Vice:
             if t == rtype:
                 del self.events[i]
                 return d
+        before = self.sock.gettimeout()
         self.sock.settimeout(timeout)
-        while True:
-            t, err, rid, d = self._read_response()
-            if t == rtype:
-                return d
-            self.events.append((t, d))
+        try:
+            while True:
+                t, err, rid, d = self._read_response()
+                if t == rtype:
+                    return d
+                self.events.append((t, d))
+        finally:                    # (not left for the requests after it)
+            self.sock.settimeout(before)
 
     # --- commands --------------------------------------------------------
     def ping(self):

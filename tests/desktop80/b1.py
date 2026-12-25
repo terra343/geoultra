@@ -55,6 +55,7 @@ def main():
             d = Tasks(v, columns)
             d.at_mainloop()
             d.picture()
+            d.call("Neutral")                             # the desktop's colours put away, as before any program
             k = d.kernal
             back = ((0x6000, 0x7F3F), (0xA040, 0xBF7F)) if wide else ((0x6000, 0x7F3F),)
 
@@ -97,6 +98,9 @@ def main():
                         (v.mem_get(k["gfRows"], k["gfRows"], APP)[0], v.mem_get(k["dbGrow"], k["dbGrow"], APP)[0]), (ROWS, GROW))
                 d.check("%s: the files listed, the first one in the caller's buffer" % name,
                         (v.mem_get(k["gfFound"], k["gfFound"], APP)[0], chosen()), (12, "F01"))
+                if wide:
+                    d.check("%s: the box in two colours, none of the desktop's below it" % name,
+                            len(w1.colours(d.picture(), left * 2, top, right * 2, bottom + GROW)), 2)
                 d.click((left + 40) * scale, top + 4 + 6 * 14 + 6)
                 d.check("%s: a click on the seventh row" % name, chosen(), "F07")
                 d.click((left + 4) // 8 * 8 * scale + (56 + 5 * 10 + 5) * scale, top + 4 + 88 + GROW - 14 + 5)

@@ -28,6 +28,7 @@ def main():
     try:
         with start128.system128(options=["-VDC64KB", "-reuimage", reu], columns=columns) as v:
             d = Tasks(v, columns)
+            d.call("Neutral")                             # the desktop's colours put away, as before any program
             d.at_mainloop()
             k = d.kernal
 

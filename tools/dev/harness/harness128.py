@@ -554,12 +554,17 @@ class Oracle(harness.System):
     def run_to(self, at):
         v = self.vice
         cid = v.checkpoint(at, temporary=False)
-        v.resume()
-        try:
-            v.wait_event(RESP_CHECKPOINT, timeout=40)
-        except (TimeoutError, OSError):
-            v.ping()
-            r = v.regs_get()
+        for _ in range(8):
+            v.resume()
+            try:
+                v.wait_event(RESP_CHECKPOINT, timeout=5)
+                break
+            except (TimeoutError, OSError):
+                v.ping()                # stopped: there already? (the first
+                r = v.regs_get()        # case's hit got lost on a busy PC)
+                if r["PC"] == at:
+                    break
+        else:
             v.delete_checkpoint(cid)
             raise harness.CaseHang("did not return (PC $%04X, SP $%02X)" % (r["PC"], r["SP"]))
         v.delete_checkpoint(cid)
@@ -594,6 +599,8 @@ class Oracle(harness.System):
             block, rng = item.split(":")
             lo, hi = (int(n, 16) for n in rng.replace("$", "").split("-"))
             data = self.read(block, lo, hi)
+            if item == "io:$d011-$d011":        # not the raster line's top bit
+                data = bytes([data[0] & 0x7F])
             return data.hex() if len(data) <= 64 else "sha1 " + hashlib.sha1(data).hexdigest()
         a, size = harness.rreg(item)
         return int.from_bytes(self.read("zp", a, a + size - 1), "little")
