@@ -267,6 +267,12 @@ class Test:
               (fe(FE_COPY, s0=sub + "/LETTER.TXT", s1=sub + "/Copy of LETTER.TEXT")[0],
                "Copy of LETTER.TEXT" in self.listing(sub)), (0, True))
         check("long names: GU.TMP removed again", stat("/usb0/GU.TMP")[0], FILE_NOT_FOUND)
+        # the rename refused (FAT has no " in names): the copy in GU.TMP is not left there
+        # (found 2026-12-26: a 1 MB copy a week old on the user's stick)
+        rc = fe(FE_COPY, s0=HOME + "/LETTER.TXT", s1=HOME + '/A "LETTER".TEXT')[0]
+        check("long names: a name the stick refuses: an error, nothing left behind",
+              (rc != 0, stat("/usb0/GU.TMP/LETTER.TXT")[0] != 0, stat("/usb0/GU.TMP")[0]),
+              (True, True, FILE_NOT_FOUND))
         for n in self.listing(sub):
             fe(FE_DELETE, s0=sub + "/" + n)
         check("long names: cleaned up", fe(FE_RMDIR, s0=sub)[0], 0)

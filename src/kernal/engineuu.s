@@ -314,7 +314,8 @@ SameName:
 ; TMP_DIR at the top of the target's volume (made when missing; a file
 ; of the same name left there earlier deleted), RENAME from the
 ; volume's top to the target's path (a move, measured), the temporary
-; folder removed again. X = 0 or the error (the first one counts).
+; folder removed again, with the copy if that is still in it (2026-12-26: one of
+; 1 MB was left on a stick). X = 0 or the error (the first one counts).
 OvUVia:
         ldx #0                  ; the target's volume: fePath's first part
 @vol:   inx
@@ -379,18 +380,23 @@ OvUVia:
         bcc @new
         bcs @long
 :       jsr Exec
-@clean: txa                     ; TMP_DIR removed (the result kept on the
-        pha                     ; stack: module data is reloaded after
-        jsr Top                 ; each nested call)
-        lda #U_DELETE
+        .byte $2C               ; (bit abs: the ldx passed over)
+@long:  ldx #FE_BAD_PATH
+@clean: txa                     ; the copy, when it is still there (COPY or
+        pha                     ; RENAME failed; else an error, dropped), then
+        jsr Top                 ; TMP_DIR removed (the result kept on the
+        lda #U_DELETE           ; stack: module data is reloaded after
+        jsr UBegin              ; each nested call)
+        jsr PutTmpName
+        bcs :+
+        jsr Exec
+:       lda #U_DELETE
         jsr UBegin
         jsr PutTmp
         jsr Exec
         pla
         tax
 @end:   rts
-@long:  ldx #FE_BAD_PATH
-        bne @clean
 
 ; Top: into the volume's top (fePath's first cSrcFS characters). X = 0
 ; or the error.
