@@ -631,3 +631,28 @@ side's result never written; b36: "prompt after typing", one character
 more on our side) and pass alone each time. Suspected: the harness's
 key timing in warp (a key repeat). To look into before the next release.
 
+
+**Hand tests of 2026-12-25 (the user):**
+
+- On the U64, build of the main branch: the start, the four pointers,
+  pointers of one's own from the Companion, fast typing in geoWrite, the
+  order arrow, the hourglass with two panes, the date and time format,
+  gush's copy count, BlackJack's ALTER, geoDex 2.1 and LogiTron: good.
+  Pointer colours are not shown in Settings' choices: accepted. Cancel in
+  Settings kept the new pointer: fixed (e257c81). `ls -l | lp` gave no
+  sign of life while it printed: a line counter is being added. Open:
+  `lp` with a text file, GeoDOS (in "Hilfsmittel/GeoDOS" of the German
+  applications disk, drive and version to be noted).
+- On the C128 with an Ultimate II+ (firmware 3.14d): switching between
+  tasks works; Hibernate now with two and three tasks comes back after
+  the reset button and after a power cycle (from build 8a795df; before
+  it, a power cycle once hung at the start: most likely a session file
+  cut short by switching off while the stick was written). geoWrite 128,
+  geoCalc 128, geoFile 128, geoPaint 128 and geoSpell 128 start, and the
+  German geoWrite, geoPaint, geoSpell, geoMerge and geoLaser; geoWrite's
+  Drive button goes through all mounted drives. geoPaint 128 had no drive
+  letters: fixed (module 181). German geoChart and geoPublish asked for
+  another serial: a new private test disk, to be repeated.
+- Open: two single hangs on that C128, not repeated after a power cycle:
+  leaving geoFile 128 (the build before 8a795df) and geoSpell 128's double
+  click (8a795df). Not reproduced in x128.
