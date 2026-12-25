@@ -145,3 +145,12 @@ description: GeoUltra's known cartridge, ROM and Ultimate-hardware pitfalls - Me
 - Rule: Pointer80 (extension + 40) for the hourglass; after drawing in a
   long job, extension + 35 (the desktop's LoopMouse).
 - Check: tests/desktop80/g1.py. Source: the same.
+
+## A program's own VDC code uses GEOS 128's shadow variables
+- Symptom: GeoLudo in 80 columns light on black, its pawns' cards filled.
+- Cause: it writes scr80polar ($88BC) to register 24 for each fill; the kernal
+  had never set it, so the reverse bit went off.
+- Rule: a GEOS 128 variable that only programs read still needs its value
+  (HG2G's memory map; $88BC-$88BE); registers 24 and 26 from them (VdcShow).
+- Check: tests/desktop80/l1.py (GeoLudo, the user's hint).
+- Source: src/vdc/vdc.s, src/kernal/init.s, 2026-12-25.

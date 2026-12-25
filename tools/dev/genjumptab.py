@@ -57,7 +57,7 @@ def main(argv):
         out.append("        .import " + ", ".join(done + others))
     shadow = ['        .segment "JUMPSHADOW"', "JumpShadow:"]
     if c128:
-        out += ["        .import IoGate, IoGateInline, GetText",
+        out += ["        .import IoGate, IoGateInline, GetTextOwn",
                 "        .export JumpTable, JumpShadow, GetTextGate"]
     out.append('        .segment "JUMPTAB"')
     if c128:
@@ -76,7 +76,7 @@ def main(argv):
         out.append("        %-20s ; $%04X %s" % (op, addr, n))
     if c128:
         out.append("GetTextGate:\n        jsr IoGate")
-        out += shadow + ["        jmp GetText"]
+        out += shadow + ["        jmp GetTextOwn"]
     open(argv[2], "w").write("\n".join(out) + "\n")
     print("jump table: %d of %d entries implemented, %d through the disk driver"
           % (len(done) + len(vectors), len(names), len(vectors)))

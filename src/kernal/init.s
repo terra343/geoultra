@@ -8,7 +8,11 @@
 .if MACHINE = 128
         .import scrRight
 .endif
+.if MACHINE = 128
+        .include "vdc.inc"      ; (hw.inc in it)
+.else
         .include "hw.inc"
+.endif
 
         .import InterruptMain, DefMouseVector, DefFaultVector
         .import Rectangle, SetPattern
@@ -118,6 +122,10 @@ ColdStart:                      ; $4E80: the boot ROM jumps here
 .if MACHINE = 128
         lda #RAM_ALL            ; the display key's screen (after the VIC-II's
         sta CPU_PORT            ; registers: it blanks the VIC-II in 80 columns)
+        lda #VDC_POLAR          ; (GEOS 128's own: vdc.inc)
+        sta scr80polar
+        lda #MONO_COLORS
+        sta scr80colors
         jsr StartScreen
         lda #RAM_IO
         sta CPU_PORT

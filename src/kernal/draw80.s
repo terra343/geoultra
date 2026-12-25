@@ -193,7 +193,7 @@ B0_InitVdc:
         jsr ToVdc
         .addr VdcInit
 
-; B0_ShowVdc: the 80-column picture on (A not 0) or off. Destroys A, X.
+; B0_ShowVdc: the 80-column picture on or off, by graphMode. Destroys A, X.
 B0_ShowVdc:
         php
         jsr ToVdc

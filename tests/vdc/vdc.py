@@ -132,7 +132,8 @@ class Machine:
         self.put("front", SPRITES, bytes(512))
         self.put("io", 0xD015, [0])
         self.call("VdcInit", a=pal)
-        self.call("VdcShow", a=1)
+        self.put("front", 0x88BC, [0x40, 0xE0])     # scr80polar, scr80colors: init.s
+        self.call("VdcShow")
 
     def screens(self, fore, back):
         self.put("vdc", 0, fore)

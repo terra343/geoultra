@@ -376,6 +376,7 @@ IconAt: ldx dbIconTab
 DbSysIconPress:
         ldx r0L
         lda dbIconCmd,x
+        .export DbCommand, dbIconTab, dbIconCmd
 DbCommand:                      ; (GfPress: a double click, A = OPEN)
         cmp #OPEN               ; OPEN on a folder row: into the folder,
         bne @close              ; the dialog stays
@@ -963,6 +964,14 @@ OvGone: rts
 ; The box on the foreground screen: shadow (one card right and down) in
 ; the pattern of the position byte, white area, frame.
 OvDrawDlgBox:
+.if MACHINE = 128
+        .import boxState
+        lda boxState            ; a box is open: GeoUltra's own when its program
+        and #BOX_TEXT           ; fetched one of GeoUltra's texts for it, or as
+        asl a                   ; soon as it draws one (irq.s boxState)
+        ora #BOX_OPEN
+        sta boxState
+.endif
         jsr TallPlan            ; (module 158: dbGrow, the strip measured)
         jsr TallSave            ; (module 159: the strip saved)
         lda #ST_WR_FORE
@@ -999,6 +1008,9 @@ OvDrawDlgBox:
 ; (RecoverVector, or pattern 0).
 OvRestoreBox:
         ldy #0
+.if MACHINE = 128
+        sty boxState
+.endif
         lda (DBoxDesc),y
         and #$1F
         beq @box

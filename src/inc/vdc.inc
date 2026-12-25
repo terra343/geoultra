@@ -55,7 +55,14 @@
         .include "hw.inc"
         .assert MACHINE = 128, error, "vdc.inc: the C128 only"
 
+; GEOS 128's variables: two registers as they are to be while the 80-column
+; picture is shown. Programs take them for their own fills and copies
+; (GeoLudo: scr80polar with bit 7 to register 24, then the count).
+scr80polar      = $88BC         ; VDCR_CONTROL: reverse
+scr80colors     = $88BD         ; VDCR_COLORS
 vdcClrMode      = $88BE
+VDC_POLAR       = $40           ; as the kernal starts with them (init.s)
+MONO_COLORS     = $E0           ; the ground light grey, the pixels black
 
 ; Colour modes (VdcSetColorMode)
 VDC_MONO        = 0             ; 640 x 200

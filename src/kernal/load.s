@@ -907,6 +907,9 @@ OvInitEnv:
         .import glassTill       ; (an hourglass the last program left:
         lda #1                  ; its end at MainLoop, irq.s Sprites80)
         sta glassTill
+        .import boxState        ; (ENTER and ESC: irq.s BoxKey)
+        lda #0
+        sta boxState
 .endif
         lda #<Panic
         sta BRKVector

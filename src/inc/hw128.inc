@@ -65,3 +65,8 @@ c128RomBank     = $DF7F         ; ROM bank (firmware 3.14d: 5 bits, 3.15a: 7)
 ; The busy pointer in 80 columns (src/vdc/sprites.s VdcPointer, irq.s Pointer80)
 VP_GLASS        = 1             ; VdcPointer's A: the pointer an hourglass,
 VP_OWN          = $FF           ; the program's own picture again
+
+; boxState (irq.s): the dialog box that is open
+BOX_OPEN        = $01
+BOX_TEXT        = $40
+BOX_OWN         = $80

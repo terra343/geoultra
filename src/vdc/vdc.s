@@ -12,13 +12,11 @@
         .import spX1, spX2, spCol1, spCount, row
 
 SCREEN_PAGES    = $40           ; the bitmap and the rest of the first 16 KB
-FILL_CONTROL    = $40           ; VDCR_CONTROL: fill, reverse
 HSCROLL_BITMAP  = $80           ; VDCR_HSCROLL: bitmap, no attributes
 HSCROLL_COLOR   = $40           ; attributes on
 HSCROLL_NEW     = $07           ; the VDC's versions from 1 on: scroll at 7
 CHARSET_16K     = $2F
 CHARSET_64K     = $3F
-MONO_COLORS     = $E0           ; the ground light grey, the pixels black
 OFF_COLORS      = $00           ; black on black
 MONO_CARD       = $0E           ; the same as a colour card
 
@@ -38,6 +36,24 @@ cardLast:       .res 1
 VdcEnter:
         inc vdcBusy
         jmp VdcTempHideMouse
+
+; VdcShow: the 80-column picture on (graphMode, by scr80colors) or black, as
+; GEOS 128 has it in 40 columns; register 24 by scr80polar. Its RAM stays.
+; Destroys A, X.
+VdcShow:
+        inc vdcBusy
+        lda scr80polar
+        ldx #VDCR_CONTROL
+        jsr VdcPutReg
+        lda #OFF_COLORS
+        bit graphMode
+        bpl :+
+        lda scr80colors
+:       inx
+        inx
+        .assert VDCR_COLORS = VDCR_CONTROL + 2, error, "VdcShow"
+        jsr VdcPutReg
+                                ; (on into VdcLeave)
 
 ; VdcLeave: the VDC given back. Destroys N, Z.
 VdcLeave:
@@ -163,7 +179,7 @@ VdcInit:
         lda #CHARSET_16K
         jsr VdcPutReg
         lda #0
-        beq @ram
+        .byte $2C               ; (bit: skips the lda)
 @64:    lda #$80
 @ram:   sta vdc64K
         lda #0
@@ -172,18 +188,6 @@ VdcInit:
         jsr VdcSpriteInit
         lda #VDC_MONO
         jsr SetMode
-        jmp VdcLeave
-
-; VdcShow: the 80-column picture on (A not 0) or black (A = 0), as GEOS 128
-; has it in 40 columns. Its RAM stays. Destroys A, X.
-VdcShow:
-        inc vdcBusy
-        cmp #0
-        beq :+
-        lda #MONO_COLORS
-:       .assert OFF_COLORS = 0, error, "VdcShow"
-        ldx #VDCR_COLORS
-        jsr VdcPutReg
         jmp VdcLeave
 
 ; VdcSetColorMode: A = colour mode 0-4. A mode the VDC's RAM is too small
@@ -404,7 +408,7 @@ initRegs:
         .byte 10, $20, 11, $07                  ; no cursor
         .byte 12, 0, 13, 0, 14, 0, 15, 0        ; the bitmap at $0000
         .byte 22, $78, 23, 8
-        .byte VDCR_CONTROL, FILL_CONTROL
+        .byte VDCR_CONTROL, VDC_POLAR
         .byte 27, 0
         .byte VDCR_CHARSET, CHARSET_64K
         .byte 29, $18                           ; no underline

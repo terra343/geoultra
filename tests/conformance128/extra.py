@@ -183,7 +183,8 @@ case("SetMsePic in 40 columns", "SetMsePic", modes=("40",), r={"r0": POINTER},
      front={POINTER: bytes(16) + b"\xff" * 16}, compare=["changed:front", "changed:back"])
 
 # --- colour ---------------------------------------------------------------
-VDCMODE = "front:$88be-$88be"           # (the byte SetColorMode changes)
+VDCMODE = "front:$88bc-$88be"           # (registers 24 and 26 as they are to be; the
+                                        # byte SetColorMode changes)
 # mode 2's attributes: 25 rows of 80 at $4000. Modes 3 and 4: the
 # attributes are not compared, what SetColorMode leaves there depended on
 # the boot and on the cases run before (cause not found)

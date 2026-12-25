@@ -324,7 +324,11 @@ HandleInput:
         beq @fault
         jsr GetNextChar
         beq @fault
+.if MACHINE = 128
+        jsr BoxKey
+.else
         sta keyData
+.endif
         lda keyVector
         ora keyVector+1
         beq @fault
@@ -357,6 +361,50 @@ CallInput:
         CALLOUT inputVector
 CallMouse:
         CALLOUT mouseVector
+
+.if MACHINE = 128
+        .import DbCommand, dbIconTab, dbIconCmd
+        .export boxState
+        .segment "DATA"
+boxState:       .byte 0         ; BOX_OPEN: a dialog box is open (dialog.s);
+                                ; BOX_OWN: GeoUltra's own (dialog.s, gettext.s);
+                                ; BOX_TEXT: a text of GeoUltra's fetched since
+                                ; the program's start (load.s InitEnv: 0) or
+                                ; its last box: only its own programs do
+        .segment "IOCODE"
+; GetTextOwn: the info block's guText, for programs: GetText, and BOX_TEXT.
+        .import GetText
+        .export GetTextOwn
+GetTextOwn:
+        pha
+        lda boxState
+        ora #BOX_TEXT
+        sta boxState
+        pla
+        jmp GetText
+
+; BoxKey: keyData = the key A. In GeoUltra's own dialog boxes the keypad's
+; ENTER is RETURN, and ESC presses Cancel; programs' boxes get the keys as
+; they are, as from GEOS 128 (the user, 2026-12-25). Destroys A, X.
+BoxKey:
+        sta keyData
+        bit boxState
+        bpl @end
+        cmp #KEY_ENTER
+        bne @esc
+        lda #CR
+        sta keyData
+@end:   rts
+@esc:   cmp #KEY_ESC
+        bne @end
+        lda #CANCEL
+        ldx dbIconTab           ; the box's icons
+@icon:  dex
+        bmi @end                ; (none)
+        cmp dbIconCmd,x
+        bne @icon
+        jmp DbCommand           ; (does not come back here)
+.endif
 
         .segment "CODE"
 

@@ -148,6 +148,10 @@ pos:    .res 1                  ; its key's place (not in the overlay
                                 ; scratch: a module that draws a text by
                                 ; number may keep its own state there)
 
+.if MACHINE = 128
+        .import boxState
+.endif
+
 ; --- A text by its number, for PutString (module 170) ----------------------
 
         .segment "KCODE"
@@ -303,6 +307,14 @@ Place:  sta r1L
 KEY_ROOM        = 3
 
 NumberedOv:
+.if MACHINE = 128
+        lda boxState            ; (a box with one of GeoUltra's texts is
+        and #BOX_OPEN           ; its own: irq.s BoxKey)
+        beq :+
+        ora #BOX_OWN
+        sta boxState
+:
+.endif
         lda r0H
         and #7
         tax

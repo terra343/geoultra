@@ -131,8 +131,6 @@ LoShow: ldx #1
         ora #VIC_ON
 :       sta vicCtrl1
         stx vicSpeed
-        lda graphMode
-        and #GR_80
         jmp VdcShow
 VIC_ON          = $10           ; vicCtrl1: the picture on
 
