@@ -39,6 +39,12 @@ CASES = [
     dict(name="GetSerialNumber keeps r1-r3, X, Y", routine="GetSerialNumber", x=0x5A, y=0xA5,
          r={"r1": 0x1122, "r2": 0x3344, "r3": 0x5566}, compare=["r1", "r2", "r3", "X", "Y"]),
     # memory
+    # X stays the caller's (LogiTron counts its loop with it, 2026-12-25)
+    dict(name="FillRam keeps X", routine="FillRam", x=0x12, r={"r0": 300, "r1": A + 5, "r2L": 0x5A},
+         compare=["X", "r2L"]),
+    dict(name="FillRam whole pages keeps X", routine="FillRam", x=0x12, r={"r0": 512, "r1": A, "r2L": 0x5A},
+         mem={A: [0x11] * 520}, compare=["X", "mem:$4000-$4207"]),
+    dict(name="ClearRam keeps X", routine="ClearRam", x=0x12, r={"r0": 70, "r1": A + 1}, compare=["X"]),
     dict(name="FillRam", routine="FillRam", r={"r0": 300, "r1": A + 5, "r2L": 0x5A},
          mem={A: [0x11] * 320}, compare=["mem:$4000-$413F", "r2L"]),
     dict(name="ClearRam", routine="ClearRam", r={"r0": 70, "r1": A + 1},

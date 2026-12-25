@@ -7,10 +7,19 @@ Usage: tests/desktop80/r1.py 40|80
 import sys
 import time
 
-from t1 import Tasks
+from t1 import VAR, Tasks
 
 import start128
 
+
+
+def desktop_up(d):
+    """Waits until the desktop shows its list (a busy PC takes longer)."""
+    for _ in range(60):
+        d.on(1)
+        if d.byte("count") > 0 and bool(d.v.mem_get(0x3F, 0x3F, VAR)[0] & 0x80) == d.wide:
+            break
+    d.at_mainloop()
 
 
 def main():
@@ -18,6 +27,7 @@ def main():
     with start128.system128(options=["-VDC64KB"], columns=columns, rom=True) as v:
         d = Tasks(v, columns)
         time.sleep(6)                   # (the start itself, through the ROM)
+        desktop_up(d)
         before = d.picture()
         d.at_mainloop()
         cold = v.checkpoint(d.kernal["ColdStart"], temporary=True)
@@ -29,8 +39,8 @@ def main():
         d.check("%d columns: the kernal's cold start is reached" % columns,
                 v.regs_get()["PC"] == d.kernal["ColdStart"], True)
         v.delete_checkpoint(cold)
-        d.on(12)
-        d.at_mainloop()
+        d.on(2)
+        desktop_up(d)
         d.check("%d columns: the desktop as before" % columns, len(d.picture()) == len(before), True)
         d.check("%d columns: its list" % columns, d.byte("count") > 0, True)
     sys.exit(0 if d.ok else 1)

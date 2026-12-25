@@ -249,4 +249,19 @@ unbalanced stack found.
     509 of 512 bytes; the `.cfg` file sets the size).
 - **geoDex 2.1**, tried after BlackJack: GEOS 128's entries `$C2D7`-`$C2E3`
   called on a C64 (data.s, Entries128).
+- **Registers kept**, after LogiTron filled all memory at its start (its loop
+  counts with X over FillRam): for every conformance case that returns at
+  once, which of A, X, Y and r0-r15 GEOS 2.0 leaves as they were and ours does
+  not. Documented as kept but lost, and fixed: X in FillRam, ClearRam and
+  CalcBlksFree. Documented as destroyed (a few programs could still count on
+  it), not matched: Y in FindBAMBit, AllocateBlock and FreeBlock, r7 in
+  InvertLine and InvertRectangle, r0L in CRC, r0H in GetFile, r10L in DoMenu,
+  r8H in BMult and DMult.
+- **Random use of old programs** (tools/dev/harness/apprandom.py: icons, menus,
+  clicks and keys, 45 steps, two runs each): 112 programs and desk accessories
+  from the GEOS disks here. Two runs ended in a system error, both LogiTron,
+  now fixed. The 13 that did not come back to MainLoop within 25 seconds were
+  loops of the program's own as far as their screens show (geoDebugger loading,
+  a game's demonstration, no CMD hard drive); GeoDOS 64's "Testing hardware"
+  is not explained yet.
 - **Not looked at:** probe128.s, draw.s's lines and points, module 177 in full.

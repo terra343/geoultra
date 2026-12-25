@@ -39,7 +39,7 @@ CASES = [
     dict(name="1581 OpenDisk", routine="OpenDisk", mem={0x841E: [0] * 18},
          compare=["X", "r5", "mem:$841E-$842F", "mem:$848B-$848B"]),
     dict(name="1581 CalcBlksFree", routine="CalcBlksFree", pre=["GetDirHead"],
-         r={"r5": 0x8200}, compare=["r3", "r4"]),
+         r={"r5": 0x8200}, x=0x12, compare=["X", "r3", "r4"]),
     dict(name="1581 Get1stDirEntry", routine="Get1stDirEntry",
          compare=["X", "r1", "r5", "mem:$8000-$80FF"]),
     dict(name="1581 GetNxtDirEntry to the end", routine="Get1stDirEntry",

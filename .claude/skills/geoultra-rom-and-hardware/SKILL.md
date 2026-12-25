@@ -77,6 +77,13 @@ before the `php`. Check: a conformance case with `flags` "C" and "" and
 `after` storing the carry (tests/conformance/getstring.py CARRY). Source:
 #9, f449d11; the other routines' differences: SWEEPS.md, "Thirty-second".
 
+## A register HG2G does not list under "Destroys" is lost
+Symptom: a program goes wild after a harmless kernal call (LogiTron filled
+all memory: its loop counts with X over FillRam). Cause: our routine used X
+although "Destroys" says A, Y. Rule: compare the header comment and every
+exit with "Destroys" in GEOS_API_REFERENCE.md. Check: a conformance case with
+`x=0x12` and "X" in `compare`. Source: SWEEPS.md, "Registers kept" (2026-12-25).
+
 ## A reset does not reset the VIC-II (C128 cartridge start)
 - Symptom: the cartridge starts from the menu, hangs after power-on
   (BASIC ran first until the Ultimate was ready); `$D019/$D01A` = F1.

@@ -81,7 +81,7 @@ CASES = [
          mem={BUF: [0] * 173 + [ord(c) for c in "GEOS formax"] + [0] * 72},
          compare=["A", "mem:$848B-$848B"]),
     dict(name="CalcBlksFree", routine="CalcBlksFree", pre=["GetDirHead"],
-         r={"r5": 0x8200}, compare=["r3", "r4", "r5"]),
+         r={"r5": 0x8200}, x=0x12, compare=["X", "r3", "r4", "r5"]),
     dict(name="Get1stDirEntry", routine="Get1stDirEntry",
          compare=["X", "r1", "r5", "mem:$8000-$80FF"]),
     dict(name="GetNxtDirEntry to the end and the border", routine="Get1stDirEntry",

@@ -206,24 +206,25 @@ ClearRam:
         lda #0
         sta r2L
 
-; FillRam: r0 = count, r1 = address, r2L = value. Destroys A, Y, r0, r1.
+; FillRam: r0 = count, r1 = address, r2L = value. Destroys A, Y, r0, r1; X
+; is kept, as GEOS 2.0 does (LogiTron counts with it: until 2026-12-25 its
+; loop filled all memory).
 FillRam:
         lda r2L
-        ldy #0
-@page:  ldx r0H                 ; whole pages first
+        ldy r0H                 ; whole pages first
         beq @rest
+        ldy #0
 @full:  sta (r1),y
         iny
         bne @full
         inc r1H
         dec r0H                 ; (more whole pages: on; Y is 0 again)
         bne @full
-@rest:  ldx r0L
+@rest:  ldy r0L
         beq @end
-@byte:  sta (r1),y
-        iny
-        dex
-        bne @byte
+@byte:  dey
+        sta (r1),y
+        bne @byte               ; (dey's flag)
 @end:   rts
 
 ; i_FillRam: .word count, address, .byte value follow the jsr.

@@ -42,6 +42,9 @@ detail, the upgrade steps and the known problems. What is planned is in
 - BlackJack from DeskPack Plus: "Alter" (another bet) no longer hangs; the
   bet can be typed or clicked and the hand is played
   ([#9](https://github.com/xahmol/geoultra/issues/9)).
+- LogiTron, a puzzle, filled all memory at its start and ended in a system
+  error: FillRam and ClearRam now keep X, as GEOS 2.0 does; so does
+  CalcBlksFree.
 - geoDex 2.1 (DeskPack Plus) ended in "System error near $C2D9" when it was
   opened: it calls a routine only GEOS 128 has, on a C64 too.
 - A program that lists files that are not GEOS's (a text converter) no

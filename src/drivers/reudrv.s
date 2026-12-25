@@ -749,7 +749,8 @@ ChkDkGEOS:
 geosId: .byte "GEOS format V1.0"
 
 ; CalcBlksFree: r4 = free blocks, r3 = blocks of an empty disk. r5 =
-; directory header (1541 / 1571). Destroys A, Y.
+; directory header (1541 / 1571). Destroys A, Y; X is kept, as GEOS 2.0
+; does (no error comes back).
 CalcBlksFree:
         lda #0
         sta r4L
@@ -775,10 +776,12 @@ CalcBlksFree:
         cpy #4 + 4 * 35
         bne @side1
         pla
+        eor #DRV_1571
+        beq @both
         ldy #<664
-        ldx #>664
-        cmp #DRV_1571
+        lda #>664
         bne @total
+@both:
         ldy #$DD                ; side 2: counts at $DD-$FF
 @side2: cpy #$DD + 17           ; not track 53
         beq @skip2
@@ -787,7 +790,7 @@ CalcBlksFree:
 @skip2: iny
         bne @side2
         ldy #<1328
-        ldx #>1328
+        lda #>1328
         bne @total
 @1581:  ldy #$10                ; 40 tracks per BAM block, 6 bytes each
 @b2:    cpy #$10 + 6 * 39       ; not track 40
@@ -802,10 +805,9 @@ CalcBlksFree:
         tay
         bcc @b2                 ; 40 entries end at $100
         ldy #<3160
-        ldx #>3160
+        lda #>3160
 @total: sty r3L
-        stx r3H
-        ldx #0
+        sta r3H
         rts
 
 AddFree:
@@ -1711,8 +1713,10 @@ NatSure:
 
 ; FreeNative: CalcBlksFree on a native image: r4 = the free bits of tracks
 ; 1 .. drvTracks in the BAM (from 1/2 offset $20, 32 bytes a track), read
-; byte by byte from the REU; r3 = all blocks (tracks * 256).
+; byte by byte from the REU; r3 = all blocks (tracks * 256). X is kept.
 FreeNative:
+        txa
+        pha
         jsr NatSure
         ldx curDrive
         lda #0
@@ -1756,7 +1760,8 @@ FreeNative:
         dec blkHi
 @low:   dec blkLo
         jmp @byte
-@end:   ldx #0
+@end:   pla
+        tax
         rts
 
         .segment "OVL7"                 ; overlay module 7: 1571 allocation
