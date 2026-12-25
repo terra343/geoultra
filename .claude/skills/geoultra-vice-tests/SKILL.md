@@ -153,8 +153,12 @@ description: GeoUltra's known test-harness pitfalls - VICE and U64 tests in test
   `at_mainloop`).
 - Check: a checkpoint on IrqBrk shows the BRK's address.
 - Source: tests/desktop80/w2.py, 2026-12-24.
-- **A recorder in the engine's vector hangs the 80-column desktop.** Symptom:
-  h1.py 80 looped inside its own recorder, no box on the screen. Cause: the
-  80-column desktop calls the pointer's shape at a fixed distance from feVec
-  (icons.s Arrow, POINTER80 - FE_ENTRY). Rule: a stand-in for the engine has
-  that entry too (tests/desktop80/h1.py recorder). Source: 2026-12-25.
+
+## A stand-in for the engine without the pointer's entry
+- Symptom: in 80 columns no box on the screen; the CPU loops inside the
+  test's own recorder at $7F40.
+- Cause: the 80-column desktop calls the pointer's shape at a fixed distance
+  from feVec (icons.s Arrow, POINTER80 - FE_ENTRY).
+- Rule: a recorder put into feVec has that entry too.
+- Check: tests/desktop80/h1.py 80; its `recorder` is the model.
+- Source: 2026-12-25.

@@ -17,6 +17,7 @@
         .include "desktop.inc"
 
         .import SwapPane, ListRead, ListDraw, FileEngine, path, sortPending
+        .import Busy, Idle
         .import SortList, Derive, viewMode, tTitle, listL, stripL, listR
         .import paneR, iconCard, nameX, tIcons, Back, FreeRead
         .export SetGeom, DrawPanes, Reread, PaneSwitch, TwoPanes, PaneAt, panes, active
@@ -139,8 +140,10 @@ Sorted: lda sortPending
         beq @end
         lda #0
         sta sortPending
-        jmp SortList
-@end:   rts
+        jsr Busy
+        jsr SortList
+        jmp Idle                ; (and ListRead's hourglass, IdleKeep: it
+@end:   rts                     ; stayed after two panes, 2026-12-25)
 
 ; Plain: the pane in list.s drawn as the inactive one (its path line
 ; not inverted: list.s, PaneMark).

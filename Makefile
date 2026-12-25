@@ -191,6 +191,13 @@ build/gen/texts_en.bin: lang/texts.txt $(TEXTTOOLS)
 build/gen/texts_%.bin: lang/%.po lang/texts.txt $(TEXTTOOLS)
 	@mkdir -p build/gen
 	$(PYTHON) tools/dev/mktexts.py table lang/texts.txt $< $(VERSION3) $@
+# (the C128's: its home folder is GEOULTRA128)
+build/gen/texts128_en.bin: lang/texts.txt $(TEXTTOOLS)
+	@mkdir -p build/gen
+	$(PYTHON) tools/dev/mktexts.py table $< en $(VERSION3) $@ 128
+build/gen/texts128_%.bin: lang/%.po lang/texts.txt $(TEXTTOOLS)
+	@mkdir -p build/gen
+	$(PYTHON) tools/dev/mktexts.py table lang/texts.txt $< $(VERSION3) $@ 128
 
 # GeoUltra's desktop (docs/design/DESKTOP.md): src/desktop, on drive E.
 DESKSRCS = $(wildcard src/desktop/*.s)
@@ -543,11 +550,11 @@ $(K128BINS) &: $(K128OBJS) $(K128)/kernal128.cfg tools/dev/chkblock0.py
 	$(LD65) -C $(K128)/kernal128.cfg -m build/kernal128.map -Ln build/kernal128.lbl $(K128OBJS)
 build/overlays128s.bin: build/overlays128.bin
 	$(PYTHON) -c "import sys; d=open(sys.argv[1],'rb').read(); n=len(d)//0x1F0; assert len(d)==n*0x1F0; open(sys.argv[2],'wb').write(b''.join(d[i*0x1F0:(i+1)*0x1F0]+bytes(0x10) for i in range(n)))" $< $@
-$(K128)/image128.bin $(K128)/image128.inc &: $(K128BINS) build/overlays128s.bin build/sysdrive128.dnp $(GEN)/texts_en.bin $(GEN)/texts_de.bin $(K128)/fonts128.bin tools/dev/mkimage.py
+$(K128)/image128.bin $(K128)/image128.inc &: $(K128BINS) build/overlays128s.bin build/sysdrive128.dnp $(GEN)/texts128_en.bin $(GEN)/texts128_de.bin $(K128)/fonts128.bin tools/dev/mkimage.py
 	$(PYTHON) tools/dev/mkimage.py $(K128)/image128.bin $(K128)/image128.inc build/overlays128s.bin@REU \
 		build/kernal128lo.bin@C000 build/kernal128hi.bin@E000 \
 		build/reudrv128.bin@9000 build/init128.bin@4E80 build/kernal128ff.bin@FF05 build/kernal128b0l.bin@C100 build/kernal128b0.bin@E000 \
-		build/sysdrive128.dnp@BANK4 $(GEN)/texts_en.bin@BANKC $(GEN)/texts_de.bin@BANKD $(K128)/fonts128.bin@BANKE
+		build/sysdrive128.dnp@BANK4 $(GEN)/texts128_en.bin@BANKC $(GEN)/texts128_de.bin@BANKD $(K128)/fonts128.bin@BANKE
 $(K128)/load128.o: src/boot/load128.s $(K128)/image128.inc $(INCS)
 	$(CA65) -g -I src/inc -I $(K128) $(FOR128) -o $@ $<
 build/load128.bin: build/boot128.o $(K128)/load128.o src/boot/boot128.cfg
@@ -591,6 +598,8 @@ test-desktop80: system128
 	$(PYTHON) tests/desktop80/h1.py 80
 	$(PYTHON) tests/desktop80/r1.py 40
 	$(PYTHON) tests/desktop80/r1.py 80
+	$(PYTHON) tests/desktop80/p1.py 40
+	$(PYTHON) tests/desktop80/p1.py 80
 	$(PYTHON) tests/desktop80/m1.py 40
 	$(PYTHON) tests/desktop80/m1.py 80
 	$(PYTHON) tests/desktop80/k1.py 40

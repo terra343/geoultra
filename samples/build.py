@@ -17,8 +17,14 @@ seven):
     build/samples/geoultra-samples-de.d81
     build/samples/brochure-de.pdf, build/samples/quickstart-de.pdf
 
+The C128's (GeoUltra128: a brochure and a quick start guide of its own,
+samples/c128, 8 inches wide for the 80-column screen), in both languages:
+
+    build/samples/geoultra128-samples.d81, geoultra128-samples-de.d81
+    build/samples/brochure128.pdf, quickstart128.pdf (and -de)
+
 The screenshots the documents show are in samples/shots (made by
-samples/shots.py in VICE, committed). Needs c1541 (VICE) and ps2pdf
+samples/shots.py and shots128.py in VICE, committed). Needs c1541 (VICE) and ps2pdf
 (ghostscript).
 Usage: samples/build.py
 """
@@ -36,6 +42,8 @@ C1541 = localcfg.C1541
 FONTS = os.path.join(ROOT, "build", "fonts")
 DOCS = (("letter", "Letter"), ("brochure", "Brochure"), ("quickstart", "Quick start"))
 DOCS_DE = (("letter", "Brief"), ("brochure", "Brosch}re"), ("quickstart", "Schnellstart"))
+DOCS128 = {"": (("brochure", "Brochure 128"), ("quickstart", "Quick start 128")),
+           "de": (("brochure", "Brosch}re 128"), ("quickstart", "Schnellstart 128"))}
 FONTS_DE = ("guserifge", "gusansge", "gumonoge")
 
 
@@ -52,9 +60,9 @@ def splash():
     im.crop((0, 0, im.width, im.height * 500 // 600)).save(os.path.join(BUILD, "logo.png"))
 
 
-def gwgen(stem, ps=None, lang=""):
+def gwgen(stem, ps=None, lang="", folder=""):
     cmd = [sys.executable, os.path.join(ROOT, "tools", "gwgen.py"),
-           os.path.join(ROOT, "samples", lang, stem + ".toml"), CVT]
+           os.path.join(ROOT, "samples", folder, lang, stem + ".toml"), CVT]
     subprocess.run(cmd + (["--ps=" + ps] if ps else []), check=True)
 
 
@@ -94,6 +102,15 @@ def main():
     print(disk(os.path.join(BUILD, "geoultra-samples.d81"), [n for _, n in DOCS] + ["GeoUltra logo"]))
     print(disk(os.path.join(BUILD, "geoultra-samples-de.d81"), [n for _, n in DOCS_DE] + ["GeoUltra logo"],
                "GU Beispiele", FONTS_DE))
+    for lang, docs in DOCS128.items():
+        tag = "-" + lang if lang else ""
+        for stem, _ in docs:
+            ps = os.path.join(BUILD, stem + "128" + tag + ".ps")
+            gwgen(stem, ps, lang, "c128")
+            subprocess.run(["ps2pdf", ps, ps[:-3] + ".pdf"], check=True)
+        print(disk(os.path.join(BUILD, "geoultra128-samples%s.d81" % tag),
+                   [n for _, n in docs] + [(DOCS_DE if lang else DOCS)[0][1], "GeoUltra logo"],
+                   "GU128 Beispiele" if lang else "GU128 samples", FONTS_DE if lang else ()))
 
 
 if __name__ == "__main__":

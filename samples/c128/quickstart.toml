@@ -1,0 +1,168 @@
+# GeoUltra128's quick start guide for the Commodore 128, a geoWrite 2.1
+# document 8 inches wide, made by tools/gwgen.py (make samples); pictures
+# as in brochure.toml.
+
+[document]
+name = "Quick start 128"
+font = "GU Sans"
+width = 640
+size = 12
+info = "GeoUltra128's quick start guide for the Commodore 128, 8 inches wide."
+header = "GeoUltra128 quick start guide"
+header_font = "GU Sans"
+header_size = 9
+
+[[block]]
+text = "**GeoUltra128 quick start**"
+size = 24
+left = 80
+after = 1
+
+[[block]]
+text = "From the files on the stick to your first program, on a Commodore 128 with an Ultimate II+."
+font = "GU Serif"
+align = "justify"
+left = 80
+right = 80
+after = 1
+
+[[block]]
+text = "**1\tPut GeoUltra128 on the stick**"
+size = 14
+left = 80
+tabs = [104]
+keep = true
+
+[[block]]
+text = "Copy geoultra128.crt and geoultra128.cfg into one folder on the USB stick. Copy your GEOS 128 disk images onto the stick too; use copies, as programs write to them."
+font = "GU Serif"
+align = "justify"
+left = 104
+right = 80
+after = 1
+
+[[block]]
+text = "**2\tLoad the Ultimate's settings**"
+size = 14
+left = 80
+tabs = [104]
+keep = true
+
+[[block]]
+text = "In the Ultimate's file browser, select geoultra128.cfg and choose **Load Settings**: a 16 MB REU, the Command Interface and the printer emulation. Firmware 3.14d does not load this file by itself. To keep the settings for the next time, save them in the Ultimate's configuration menu."
+font = "GU Serif"
+align = "justify"
+left = 104
+right = 80
+after = 1
+
+[[block]]
+text = "**3\tChoose the screen and start**"
+size = 14
+left = 80
+tabs = [104]
+keep = true
+
+[[block]]
+text = "Set the 40/80 DISPLAY key: down for 80 columns, up for 40. Then run geoultra128.crt. The first time, GeoUltra128 asks for a home folder; with **Yes** it makes GEOULTRA128 on the stick, where its settings, your prints and the saved session go."
+font = "GU Serif"
+align = "justify"
+left = 104
+right = 80
+after = 1
+keep = true
+
+[[block]]
+picture = "../shots/c128/list.png"
+crop = [0, 0, 640, 144]
+scale = 1
+colour = true
+keep = true
+
+[[block]]
+text = ""
+
+[[block]]
+text = "**4\tMount your disk images**"
+size = 14
+left = 80
+tabs = [104]
+keep = true
+
+[[block]]
+text = "Click usb0 or usb1 in the sidebar and find an image. Click the mount icon at the right end of its line and pick a drive, A to D. The same images are mounted again at every start."
+font = "GU Serif"
+align = "justify"
+left = 104
+right = 80
+after = 1
+
+[[block]]
+text = "**5\tStart a program**"
+size = 14
+left = 80
+tabs = [104]
+keep = true
+
+[[block]]
+text = "Double-click a program, or a document: the program it belongs to starts with it. A program for 40 columns only needs the 40-column screen: **geos > switch to 40 columns**."
+font = "GU Serif"
+align = "justify"
+left = 104
+right = 80
+after = 1
+keep = true
+
+[[block]]
+picture = "../shots/c128/menu.png"
+crop = [0, 0, 640, 144]
+scale = 1
+colour = true
+keep = true
+
+[[block]]
+text = ""
+
+[[block]]
+text = "**6\tSwitch between programs**"
+size = 14
+left = 80
+tabs = [104]
+keep = true
+
+[[block]]
+text = "C= and RUN/STOP open the task list in any program; **new task** starts a fresh desktop while the program waits."
+font = "GU Serif"
+align = "justify"
+left = 104
+right = 80
+after = 1
+
+[[block]]
+text = "**7\tSwitch off**"
+size = 14
+left = 80
+tabs = [104]
+keep = true
+
+[[block]]
+text = "Changed disk images are written back to the stick a few seconds after a program writes. Wait for that before you switch off."
+font = "GU Serif"
+align = "justify"
+left = 104
+right = 80
+after = 1
+
+[[block]]
+text = "**If a program refuses to run**"
+size = 14
+left = 80
+keep = true
+
+[[block]]
+text = "Berkeley's applications are keyed to the serial number of the GEOS disk they were installed with. Set that number on the Serials page of Settings. Only for applications you own a licensed copy of."
+font = "GU Serif"
+align = "justify"
+left = 104
+right = 80
+after = 1

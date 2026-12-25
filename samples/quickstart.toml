@@ -10,7 +10,7 @@ info = "GeoUltra's quick start guide: from the files on the stick to printing a 
 header = "GeoUltra quick start guide"
 header_font = "GU Sans"
 header_size = 9
-footer = "The whole story: the user manual, docs/GEOULTRA_MANUAL"
+footer = "The whole story: the user manual, docs/manuals/GEOULTRA_MANUAL"
 footer_font = "GU Sans"
 footer_size = 9
 

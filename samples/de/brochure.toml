@@ -209,5 +209,5 @@ align = "justify"
 after = 1
 
 [[block]]
-text = "GeoUltra wird von Xander Mol mit Hilfe von KI (Claude von Anthropic) entwickelt und in VICE und auf einem Ultimate 64 getestet. Das Handbuch, docs/GEOULTRA_MANUAL (auf Englisch), erklärt die Installation und wie alles funktioniert. Diese Broschüre wurde mit KI übersetzt."
+text = "GeoUltra wird von Xander Mol mit Hilfe von KI (Claude von Anthropic) entwickelt und in VICE und auf einem Ultimate 64 getestet. Das Handbuch, docs/manuals/de/GEOULTRA_HANDBUCH, erklärt die Installation und wie alles funktioniert. Diese Broschüre wurde mit KI übersetzt."
 align = "justify"

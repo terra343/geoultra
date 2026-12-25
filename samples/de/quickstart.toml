@@ -12,7 +12,7 @@ info = "Schnellstart für GeoUltra: von den Dateien auf dem Stick bis zum gedruc
 header = "GeoUltra Schnellstart"
 header_font = "GU Sans GE"
 header_size = 9
-footer = "Alles im Detail: das Handbuch, docs/GEOULTRA_MANUAL (auf Englisch)"
+footer = "Alles im Detail: das Handbuch, docs/manuals/de/GEOULTRA_HANDBUCH"
 footer_font = "GU Sans GE"
 footer_size = 9
 

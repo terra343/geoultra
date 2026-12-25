@@ -1,0 +1,169 @@
+# GeoUltra128's quick start guide in German (translated from
+# samples/c128/quickstart.toml with AI, Claude), made by tools/gwgen.py
+# (make samples).
+
+[document]
+name = "Schnellstart 128"
+font = "GU Sans GE"
+width = 640
+size = 12
+charset = "de"
+info = "Schnellstart für GeoUltra128 auf dem Commodore 128, 8 Zoll breit."
+header = "GeoUltra128 Schnellstart"
+header_font = "GU Sans GE"
+header_size = 9
+
+[[block]]
+text = "**GeoUltra128 Schnellstart**"
+size = 24
+left = 80
+after = 1
+
+[[block]]
+text = "Von den Dateien auf dem Stick zum ersten Programm, auf einem Commodore 128 mit Ultimate II+."
+font = "GU Serif GE"
+align = "justify"
+left = 80
+right = 80
+after = 1
+
+[[block]]
+text = "**1\tGeoUltra128 auf den Stick**"
+size = 14
+left = 80
+tabs = [104]
+keep = true
+
+[[block]]
+text = "Kopieren Sie geoultra128.crt und geoultra128.cfg in einen Ordner auf dem USB-Stick. Kopieren Sie auch Ihre GEOS-128-Disk-Images auf den Stick; nehmen Sie Kopien, denn Programme schreiben darauf."
+font = "GU Serif GE"
+align = "justify"
+left = 104
+right = 80
+after = 1
+
+[[block]]
+text = "**2\tDie Einstellungen des Ultimate laden**"
+size = 14
+left = 80
+tabs = [104]
+keep = true
+
+[[block]]
+text = "Wählen Sie im Dateibrowser des Ultimate geoultra128.cfg und dann **Load Settings**: 16 MB REU, das Command Interface und die Druckeremulation. Firmware 3.14d lädt diese Datei nicht von selbst. Um die Einstellungen zu behalten, speichern Sie sie im Konfigurationsmenü des Ultimate."
+font = "GU Serif GE"
+align = "justify"
+left = 104
+right = 80
+after = 1
+
+[[block]]
+text = "**3\tBildschirm wählen und starten**"
+size = 14
+left = 80
+tabs = [104]
+keep = true
+
+[[block]]
+text = "Stellen Sie die Taste 40/80 DISPLAY ein: unten für 80 Zeichen, oben für 40. Starten Sie dann geoultra128.crt. Beim ersten Mal fragt GeoUltra128 nach einem Ordner; mit **Ja** legt es GEOULTRA128 auf dem Stick an, für seine Einstellungen, Ihre Ausdrucke und die gesicherte Sitzung."
+font = "GU Serif GE"
+align = "justify"
+left = 104
+right = 80
+after = 1
+keep = true
+
+[[block]]
+picture = "../../shots/c128/list-de.png"
+crop = [0, 0, 640, 144]
+scale = 1
+colour = true
+keep = true
+
+[[block]]
+text = ""
+
+[[block]]
+text = "**4\tIhre Disk-Images einbinden**"
+size = 14
+left = 80
+tabs = [104]
+keep = true
+
+[[block]]
+text = "Klicken Sie links auf usb0 oder usb1 und suchen Sie ein Image. Klicken Sie auf das Symbol am rechten Ende der Zeile und wählen Sie ein Laufwerk, A bis D. Dieselben Images sind bei jedem Start wieder da."
+font = "GU Serif GE"
+align = "justify"
+left = 104
+right = 80
+after = 1
+
+[[block]]
+text = "**5\tEin Programm starten**"
+size = 14
+left = 80
+tabs = [104]
+keep = true
+
+[[block]]
+text = "Klicken Sie doppelt auf ein Programm oder auf ein Dokument: Das passende Programm startet damit. Ein Programm nur für 40 Zeichen braucht diesen Bildschirm: **geos > auf 40 Zeichen umschalten**."
+font = "GU Serif GE"
+align = "justify"
+left = 104
+right = 80
+after = 1
+keep = true
+
+[[block]]
+picture = "../../shots/c128/menu-de.png"
+crop = [0, 0, 640, 144]
+scale = 1
+colour = true
+keep = true
+
+[[block]]
+text = ""
+
+[[block]]
+text = "**6\tZwischen Programmen wechseln**"
+size = 14
+left = 80
+tabs = [104]
+keep = true
+
+[[block]]
+text = "C= und RUN/STOP öffnen in jedem Programm die Liste der Tasks; **neuer Task** startet einen frischen Desktop, während das Programm wartet."
+font = "GU Serif GE"
+align = "justify"
+left = 104
+right = 80
+after = 1
+
+[[block]]
+text = "**7\tAusschalten**"
+size = 14
+left = 80
+tabs = [104]
+keep = true
+
+[[block]]
+text = "Geänderte Disk-Images werden einige Sekunden nach dem Schreiben auf den Stick zurückgeschrieben. Warten Sie das ab, bevor Sie ausschalten."
+font = "GU Serif GE"
+align = "justify"
+left = 104
+right = 80
+after = 1
+
+[[block]]
+text = "**Wenn ein Programm nicht startet**"
+size = 14
+left = 80
+keep = true
+
+[[block]]
+text = "Berkeleys Anwendungen sind an die Seriennummer der GEOS-Diskette gebunden, mit der sie installiert wurden. Tragen Sie diese Nummer in den Einstellungen auf der Seite für Seriennummern ein. Nur für Anwendungen, von denen Sie eine lizenzierte Kopie besitzen."
+font = "GU Serif GE"
+align = "justify"
+left = 104
+right = 80
+after = 1

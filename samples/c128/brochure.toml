@@ -1,0 +1,256 @@
+# GeoUltra128's sample brochure for the Commodore 128, a geoWrite 2.1
+# document 8 inches wide, made by tools/gwgen.py (make samples). Pictures:
+# x128 with the 80-column desktop (samples/shots128.py), dot for dot, its
+# lines doubled; geoWrite prints pictures of at most 144 lines, so a whole
+# screen is three of them.
+
+[document]
+name = "Brochure 128"
+font = "GU Serif"
+width = 640
+size = 12
+info = "GeoUltra128 for the Commodore 128: a sample geoWrite document 8 inches wide, made with GeoUltra's gwgen."
+footer = "GeoUltra128 - a GEOS-compatible system for the C128 with an Ultimate II+"
+footer_font = "GU Sans"
+footer_size = 9
+
+[[block]]
+text = ""
+after = 3
+
+[[block]]
+picture = "../../build/samples/logo.png"
+crop = [0, 12, 960, 432]
+scale = 0.3333333333333333
+colour = true
+
+[[block]]
+text = ""
+after = 1
+
+[[block]]
+text = "**GeoUltra128**"
+font = "GU Sans"
+size = 24
+align = "center"
+after = 1
+
+[[block]]
+text = "A GEOS-compatible system for the Commodore 128 with an Ultimate II+"
+font = "GU Sans"
+size = 14
+align = "center"
+after = 2
+
+[[block]]
+text = "*In development: a first look*"
+align = "center"
+after = 4
+
+[[block]]
+text = "GeoUltra128 brings GeoUltra to the Commodore 128, in 80 columns as well as in 40. It starts from a cartridge file on the Ultimate, keeps its drives as disk images in the REU and stores everything on the Ultimate's USB stick. It keeps the programming interface of GEOS 128 2.0 and aims to run the GEOS 128 applications you already have."
+align = "justify"
+left = 120
+right = 120
+after = 1
+
+[[block]]
+pagebreak = true
+
+[[block]]
+text = "**A desktop of 640 by 200 dots**"
+font = "GU Sans"
+size = 18
+left = 80
+after = 1
+keep = true
+
+[[block]]
+text = "The 80-column desktop is laid out for its screen, not doubled from the 40-column one: names, types, sizes, dates and times stand side by side, a click on a column's head sorts by it, and all tools fit in one line. It draws in colour on a C128 with 64 KB of video memory and in black and white with 16 KB."
+align = "justify"
+left = 80
+right = 80
+after = 1
+keep = true
+
+[[block]]
+picture = "../shots/c128/list.png"
+crop = [0, 0, 640, 144]
+scale = 1
+colour = true
+keep = true
+
+[[block]]
+picture = "../shots/c128/list.png"
+crop = [0, 144, 640, 144]
+scale = 1
+colour = true
+keep = true
+
+[[block]]
+picture = "../shots/c128/list.png"
+crop = [0, 288, 640, 112]
+scale = 1
+colour = true
+keep = true
+
+[[block]]
+text = ""
+
+[[block]]
+text = "Two panes show two folders side by side; drag a selection from one to the other to copy or move it."
+align = "justify"
+left = 80
+right = 80
+after = 1
+keep = true
+
+[[block]]
+picture = "../shots/c128/panes.png"
+crop = [0, 0, 640, 144]
+scale = 1
+colour = true
+keep = true
+
+[[block]]
+text = ""
+
+[[block]]
+pagebreak = true
+
+[[block]]
+text = "**40 or 80 columns, when you like**"
+font = "GU Sans"
+size = 18
+left = 80
+after = 1
+keep = true
+
+[[block]]
+text = "The 40/80 DISPLAY key chooses the screen at the start. Later, **geos > switch to 40 columns** and **switch to 80 columns** change it at any time. GEOS 64 programs made for 40 columns run on the 40-column screen; in 80 columns the C128 runs at 2 MHz."
+align = "justify"
+left = 80
+right = 80
+after = 1
+keep = true
+
+[[block]]
+picture = "../shots/c128/menu.png"
+crop = [0, 0, 640, 144]
+scale = 1
+colour = true
+keep = true
+
+[[block]]
+text = ""
+
+[[block]]
+text = "**Several programs at once**"
+font = "GU Sans"
+size = 18
+left = 80
+after = 1
+keep = true
+
+[[block]]
+text = "Press C= and RUN/STOP for the task list. Every task keeps its own memory in both banks, its own screen and its own mode: a 40-column program and an 80-column one can wait side by side."
+align = "justify"
+left = 80
+right = 80
+after = 1
+keep = true
+
+[[block]]
+picture = "../shots/c128/tasks.png"
+crop = [0, 64, 640, 144]
+scale = 1
+colour = true
+keep = true
+
+[[block]]
+text = ""
+
+[[block]]
+text = "**Your programs**"
+font = "GU Sans"
+size = 18
+left = 80
+after = 1
+keep = true
+
+[[block]]
+text = "GEOS 128 programs find the system they were made for: both memory banks, the 80-column drawing routines, the soft pointer, colour. The picture shows GeoLudo, a game by GeoUltra's author."
+align = "justify"
+left = 80
+right = 80
+after = 1
+keep = true
+
+[[block]]
+picture = "../shots/c128/ludo.png"
+crop = [0, 0, 640, 144]
+scale = 1
+colour = true
+keep = true
+
+[[block]]
+text = ""
+
+[[block]]
+text = "**The keys of the C128**"
+font = "GU Sans"
+size = 18
+left = 80
+after = 1
+keep = true
+
+[[block]]
+text = "The numeric keypad, the separate cursor keys and the C128's other keys work as in GEOS 128. In GeoUltra's own boxes ENTER is RETURN and ESC is Cancel."
+align = "justify"
+left = 80
+right = 80
+after = 2
+
+[[block]]
+text = "**What you need**"
+font = "GU Sans"
+size = 18
+left = 80
+after = 1
+keep = true
+
+[[block]]
+text = "-\ta Commodore 128 or C128D with an Ultimate II+ or II+L;\n-\tits REU set to 16 MB and its Command Interface on (geoultra128.cfg sets both);\n-\ta USB stick, and a mouse;\n-\ta monitor for 80 columns (RGBI), for 40 columns, or both;\n-\tyour own GEOS 128 applications as disk images."
+left = 80
+right = 80
+tabs = [104]
+after = 2
+
+[[block]]
+text = "**Good to know**"
+font = "GU Sans"
+size = 18
+left = 80
+after = 1
+keep = true
+
+[[block]]
+text = "GeoUltra128 is in development. The desktop has its 80-column design; Settings and the shell gush still use the 40-column screen's layout. It was tested so far in VICE and on one flat C128 with an Ultimate II+, firmware 3.14d."
+align = "justify"
+left = 80
+right = 80
+after = 1
+
+[[block]]
+text = "It is checked against the behaviour of GEOS 128 2.0, but it cannot promise that every GEOS application runs. GeoUltra128 contains no Berkeley Softworks code and ships no GEOS software: your applications, fonts and documents are your own copies."
+align = "justify"
+left = 80
+right = 80
+after = 1
+
+[[block]]
+text = "GeoUltra is developed by Xander Mol with the help of AI (Claude, by Anthropic)."
+align = "justify"
+left = 80
+right = 80
+after = 1

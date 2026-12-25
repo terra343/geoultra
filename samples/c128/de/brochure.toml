@@ -1,0 +1,255 @@
+# GeoUltra128's sample brochure in German (translated from
+# samples/c128/brochure.toml with AI, Claude), made by tools/gwgen.py (make
+# samples). Pictures: samples/shots128.py de.
+
+[document]
+name = "Broschüre 128"
+font = "GU Serif GE"
+width = 640
+size = 12
+charset = "de"
+info = "GeoUltra128 für den Commodore 128: ein geoWrite-Beispiel, 8 Zoll breit, erstellt mit gwgen von GeoUltra."
+footer = "GeoUltra128 - ein GEOS-kompatibles System für den C128 mit Ultimate II+"
+footer_font = "GU Sans GE"
+footer_size = 9
+
+[[block]]
+text = ""
+after = 3
+
+[[block]]
+picture = "../../../build/samples/logo.png"
+crop = [0, 12, 960, 432]
+scale = 0.3333333333333333
+colour = true
+
+[[block]]
+text = ""
+after = 1
+
+[[block]]
+text = "**GeoUltra128**"
+font = "GU Sans GE"
+size = 24
+align = "center"
+after = 1
+
+[[block]]
+text = "Ein GEOS-kompatibles System für den Commodore 128 mit Ultimate II+"
+font = "GU Sans GE"
+size = 14
+align = "center"
+after = 2
+
+[[block]]
+text = "*In Entwicklung: ein erster Blick*"
+align = "center"
+after = 4
+
+[[block]]
+text = "GeoUltra128 bringt GeoUltra auf den Commodore 128, in 80 Zeichen ebenso wie in 40. Es startet aus einer Moduldatei auf dem Ultimate, hält seine Laufwerke als Disk-Images in der REU und speichert alles auf dem USB-Stick des Ultimate. Es behält die Programmierschnittstelle von GEOS 128 2.0 und hat das Ziel, Ihre vorhandenen GEOS-128-Anwendungen auszuführen."
+align = "justify"
+left = 120
+right = 120
+after = 1
+
+[[block]]
+pagebreak = true
+
+[[block]]
+text = "**Ein Desktop mit 640 mal 200 Punkten**"
+font = "GU Sans GE"
+size = 18
+left = 80
+after = 1
+keep = true
+
+[[block]]
+text = "Der Desktop in 80 Zeichen ist für diesen Bildschirm entworfen und nicht der verdoppelte aus 40 Zeichen: Namen, Typ, Größe, Datum und Zeit stehen nebeneinander, ein Klick auf den Kopf einer Spalte sortiert danach, und alle Werkzeuge passen in eine Zeile. Mit 64 KB Videospeicher zeigt er Farben, mit 16 KB Schwarz und Weiß."
+align = "justify"
+left = 80
+right = 80
+after = 1
+keep = true
+
+[[block]]
+picture = "../../shots/c128/list-de.png"
+crop = [0, 0, 640, 144]
+scale = 1
+colour = true
+keep = true
+
+[[block]]
+picture = "../../shots/c128/list-de.png"
+crop = [0, 144, 640, 144]
+scale = 1
+colour = true
+keep = true
+
+[[block]]
+picture = "../../shots/c128/list-de.png"
+crop = [0, 288, 640, 112]
+scale = 1
+colour = true
+keep = true
+
+[[block]]
+text = ""
+
+[[block]]
+text = "Zwei Spalten zeigen zwei Ordner nebeneinander; ziehen Sie eine Auswahl hinüber, um sie zu kopieren oder zu verschieben."
+align = "justify"
+left = 80
+right = 80
+after = 1
+keep = true
+
+[[block]]
+picture = "../../shots/c128/panes-de.png"
+crop = [0, 0, 640, 144]
+scale = 1
+colour = true
+keep = true
+
+[[block]]
+text = ""
+
+[[block]]
+pagebreak = true
+
+[[block]]
+text = "**40 oder 80 Zeichen, wie Sie möchten**"
+font = "GU Sans GE"
+size = 18
+left = 80
+after = 1
+keep = true
+
+[[block]]
+text = "Die Taste 40/80 DISPLAY wählt den Bildschirm beim Start. Später wechseln **geos > auf 40 Zeichen umschalten** und **auf 80 Zeichen umschalten** jederzeit. GEOS-64-Programme für 40 Zeichen laufen auf dem Bildschirm mit 40 Zeichen; in 80 Zeichen arbeitet der C128 mit 2 MHz."
+align = "justify"
+left = 80
+right = 80
+after = 1
+keep = true
+
+[[block]]
+picture = "../../shots/c128/menu-de.png"
+crop = [0, 0, 640, 144]
+scale = 1
+colour = true
+keep = true
+
+[[block]]
+text = ""
+
+[[block]]
+text = "**Mehrere Programme zugleich**"
+font = "GU Sans GE"
+size = 18
+left = 80
+after = 1
+keep = true
+
+[[block]]
+text = "Drücken Sie C= und RUN/STOP für die Liste der Tasks. Jeder Task behält seinen Speicher in beiden Bänken, sein Bild und seinen Modus: Ein Programm mit 40 und eins mit 80 Zeichen können nebeneinander warten."
+align = "justify"
+left = 80
+right = 80
+after = 1
+keep = true
+
+[[block]]
+picture = "../../shots/c128/tasks-de.png"
+crop = [0, 64, 640, 144]
+scale = 1
+colour = true
+keep = true
+
+[[block]]
+text = ""
+
+[[block]]
+text = "**Ihre Programme**"
+font = "GU Sans GE"
+size = 18
+left = 80
+after = 1
+keep = true
+
+[[block]]
+text = "GEOS-128-Programme finden das System, für das sie gemacht sind: beide Speicherbänke, die Zeichenroutinen für 80 Zeichen, den Mauszeiger, Farbe. Das Bild zeigt GeoLudo, ein Spiel des Autors von GeoUltra."
+align = "justify"
+left = 80
+right = 80
+after = 1
+keep = true
+
+[[block]]
+picture = "../../shots/c128/ludo.png"
+crop = [0, 0, 640, 144]
+scale = 1
+colour = true
+keep = true
+
+[[block]]
+text = ""
+
+[[block]]
+text = "**Die Tasten des C128**"
+font = "GU Sans GE"
+size = 18
+left = 80
+after = 1
+keep = true
+
+[[block]]
+text = "Der Ziffernblock, die eigenen Cursortasten und die übrigen Tasten des C128 arbeiten wie in GEOS 128. In GeoUltras eigenen Dialogen ist ENTER wie RETURN und ESC wie Abbruch."
+align = "justify"
+left = 80
+right = 80
+after = 2
+
+[[block]]
+text = "**Was Sie brauchen**"
+font = "GU Sans GE"
+size = 18
+left = 80
+after = 1
+keep = true
+
+[[block]]
+text = "-\teinen Commodore 128 oder C128D mit Ultimate II+ oder II+L;\n-\tdessen REU mit 16 MB und Command Interface an (macht geoultra128.cfg);\n-\teinen USB-Stick und eine Maus;\n-\teinen Monitor für 80 Zeichen (RGBI), für 40 Zeichen oder für beides;\n-\tIhre eigenen GEOS-128-Anwendungen als Disk-Images."
+left = 80
+right = 80
+tabs = [104]
+after = 2
+
+[[block]]
+text = "**Gut zu wissen**"
+font = "GU Sans GE"
+size = 18
+left = 80
+after = 1
+keep = true
+
+[[block]]
+text = "GeoUltra128 ist in Entwicklung. Der Desktop hat sein eigenes Aussehen für 80 Zeichen; Einstellungen und die Shell gush verwenden noch das Layout für 40 Zeichen. Getestet wurde es bisher in VICE und auf einem flachen C128 mit Ultimate II+, Firmware 3.14d."
+align = "justify"
+left = 80
+right = 80
+after = 1
+
+[[block]]
+text = "Es wird mit dem Verhalten von GEOS 128 2.0 verglichen, kann aber nicht versprechen, dass jede GEOS-Anwendung läuft. GeoUltra128 enthält keinen Code von Berkeley Softworks und keine GEOS-Software: Ihre Anwendungen, Zeichensätze und Dokumente sind Ihre eigenen Kopien."
+align = "justify"
+left = 80
+right = 80
+after = 1
+
+[[block]]
+text = "GeoUltra wird von Xander Mol mit Hilfe von KI (Claude von Anthropic) entwickelt. Diese Broschüre wurde mit KI übersetzt."
+align = "justify"
+left = 80
+right = 80
+after = 1

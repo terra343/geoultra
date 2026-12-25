@@ -2,13 +2,14 @@
 """GeoUltra's texts to tables for the REU (docs/design/LOCALISATION.md).
 
 Usage: mktexts.py inc lang/texts.txt OUT.inc
-       mktexts.py table lang/texts.txt en|FILE.po VERSION OUT.bin
+       mktexts.py table lang/texts.txt en|FILE.po VERSION OUT.bin [128]
        mktexts.py pot lang/texts.txt OUT.pot
        mktexts.py strip lang/companion-de.po OUT.pot (the Companion's template)
        mktexts.py check lang/texts.txt FILE.po
 
 inc: the numbers as constants (T_NAME). table: a language's table, the same
-for the cartridge and for a pack on the stick. pot: the template for a new
+for the cartridge and for a pack on the stick; 128: for the C128, whose home
+folder is GEOULTRA128. pot: the template for a new
 language. check: what a translation lacks or has too many.
 
 A table (one REU bank at most; all numbers low byte first):
@@ -277,8 +278,10 @@ def main(argv):
             f.write("TX_BASE = $%04X          ; TX_BASE + T_NAME: a text as an address (PutString)\n" % BASE)
             f.write("TX_RIGHT = %d\n" % RIGHT)
             f.writelines("T_%-20s = %d\n" % (name, num) for num, name, _, _, _ in texts)
-    elif what == "table" and len(argv) == 6:
+    elif what == "table" and len(argv) in (6, 7):
         got, bad = translated(texts, argv[3])
+        if argv[6:] == ["128"]:
+            got = [(num, name, room, re.sub(r"\bGEOULTRA\b", "GEOULTRA128", text)) for num, name, room, text in got]
         fits(got, argv[3])
         name = language(argv[3])
         data = table(got, name, argv[4])
