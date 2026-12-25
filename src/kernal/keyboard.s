@@ -287,6 +287,7 @@ Rows:   cpx #K_EXTRA / 8
         sty vicKeyLines
         rts
 
+CPU_LINES       = $01           ; the 8502's port: bit 6 the CAPS LOCK key
         .segment "DRVEXT"
 ; The C128's extra keys: what GEOS 128 2.0 gives a program for them
 ; (observed in x128, tests/conformance128/keyboard.py): lines K0, K1, K2.
@@ -300,8 +301,21 @@ keyExtra:
 ; KeyPost (Emit, interrupt level): A = the table's code (not 0) for the
 ; modifiers held. CTRL + a letter gives $01-$1A; C= sets bit 7 (SHORTCUT),
 ; then GEOS 2.0's nine C= keys become { } | _ \ ~ ` { } (KeyFrom, KeyTo).
+; The C128's CAPS LOCK (bit 6 of the 8502's port, 0 when down): a-z as A-Z,
+; before C= (observed on GEOS 128 2.0, tests/kernal/keys128.py), and the
+; German umlauts behind z.
 ; Returns A, the code to queue. Destroys X, Y.
 KeyPost:
+.if MACHINE = 128
+        cmp #'a'
+        bcc @case
+        cmp #$7D + 1            ; (the umlauts: $7B-$7D; English keys give
+        bcs @case               ; none of these three without C=)
+        bit CPU_LINES
+        bvs @case
+        and #$DF
+@case:
+.endif
         tay
         lda modifiers
         and #MOD_CTRL
@@ -314,12 +328,10 @@ KeyPost:
         bcs @cbm
         and #$1F                ; $01-$1A
         tay
-@cbm:   tya
-        tax
-        lda modifiers
+@cbm:   lda modifiers
         and #MOD_CBM
         beq @end
-        txa
+        tya
         ora #SHORTCUT
         ldx #KEYS_N - 1
 @find:  cmp KeyFrom,x
@@ -329,7 +341,7 @@ KeyPost:
         rts
 @to:    lda KeyTo,x
         rts
-@end:   txa
+@end:   tya
         rts
 
 ; The C= list (keytabs.inc: English here; locale.s copies the German one

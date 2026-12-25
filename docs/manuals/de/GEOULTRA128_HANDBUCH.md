@@ -218,6 +218,7 @@ Programme so weitergegeben, wie GEOS 128 es tut:
 | Ziffernblock 0-9, +, -, . | dieselben Zeichen |
 | ENTER | in den eigenen Dialogboxen von GeoUltra128 wie RETURN |
 | ESC | in den eigenen Dialogboxen von GeoUltra128 wie Abbruch |
+| CAPS LOCK (auf deutschen Geräten ASCII/DIN) | solange sie unten ist, sind Buchstaben groß; die anderen Tasten bleiben, wie sie sind |
 | TAB, HELP, ALT, LINE FEED, NO SCROLL | gehen an das Programm; der Desktop benutzt sie nicht |
 
 In den Dialogboxen von Programmen bewirken ENTER und ESC das, was das

@@ -203,6 +203,7 @@ GEOS 128 does:
 | keypad 0-9, +, -, . | the same characters |
 | ENTER | in GeoUltra128's own dialogue boxes as RETURN |
 | ESC | in GeoUltra128's own dialogue boxes as Cancel |
+| CAPS LOCK (ASCII/DIN on German machines) | while it is down, letters are capitals; the other keys stay as they are |
 | TAB, HELP, ALT, LINE FEED, NO SCROLL | passed to the program; the desktop does not use them |
 
 In the dialogue boxes of programs, ENTER and ESC do what the program makes
