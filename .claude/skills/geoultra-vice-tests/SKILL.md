@@ -174,3 +174,15 @@ description: GeoUltra's known test-harness pitfalls - VICE and U64 tests in test
   overlay lies over it.
 - Check: run the test three times at once.
 - Source: tests/desktop80/i1.py, 2026-12-25.
+
+## An address that is in both of the C128's blocks
+- Symptom: a program started from a stop "at MainLoop" goes wrong after a
+  kernal call that worked (1 run in 4): it runs on in drawing code.
+- Cause: the kernal has code at `$E000` in block 1 and in block 0; a
+  checkpoint knows only the address. The stop came in graphics.s, with the
+  RAM at the top common, and the gate put that view back.
+- Rule: with the address, compare `mmuRam` (`$D506`, bit 3 clear: block 1),
+  as `at_mainloop` in tests/desktop80/w1.py does. The same with labels: the
+  nearest one in kernal128.lbl can be the other block's.
+- Check: VICE's CPU history (monitor command `$86`) shows the bytes run.
+- Source: tests/desktop80/b1.py, 2026-12-25.

@@ -31,6 +31,9 @@
         .import TextNum, FileDate       ; (textnum.s)
         .import SysRAMOp, OvlCall, IsMseInRegion, InvertRectangle
         .import PutString, PutDecimal, SetPattern, Rectangle, FrameRectangle
+.if MACHINE = 128
+        .import ImprintRectangle, RecoverRectangle
+.endif
         .import HorizontalLine, CopyString, CmpString, FindFTypes, ClassMatch
         .import folderT, folderS, frameCount, KGlass, IconAt
         .import gfLeft, gfTop, gfName, dbIndex, gfDrvOn, gfDrvPick
@@ -1115,14 +1118,11 @@ rowsKey:        .byte "BOXROWS=5", 0
 ; table): dbGrow = GF_GROW and the strip saved when the table has one
 ; file list, nothing of the program's lies left of the list's right edge
 ; and below its fifth row (it would be covered), the grown box with its
-; shadow ends above line 200, and boxrows=5 is not set. Else dbGrow = 0
+; shadow ends above line 200, and boxrows=5 is not set (80 columns: and
+; the strip fits in its place in the REU). Else dbGrow = 0
 ; (GEOS 2.0's box). Destroys A, X, Y, r0-r4.
 Plan:   lda #0
         sta dbGrow
-.if ::MACHINE = 128
-        bit graphMode           ; 80 columns: GEOS 2.0's box (the strip
-        bmi @end                ; below it is saved from the VIC-II's screen)
-.endif
         bit boxOpts             ; (bit 6: boxrows=5)
         bvs @end
         lda #0
@@ -1224,9 +1224,9 @@ Walk:   ldy #0
 @done:  clc
         rts
 
-; Save: the strip's card rows and cards (the box's bottom + 1 to the
-; grown shadow's bottom, its left to the shadow's right) and a new stamp
-; into the block, the block to bank 17 (GF_SGEN - 4); module 159 then
+; Save: the strip's card rows (80 columns: its lines) and cards (the box's
+; bottom + 1 to the grown shadow's bottom, its left to the shadow's right;
+; 80 columns: dbGrow = 0 when that is too wide) and a new stamp into the block, the block to bank 17 (GF_SGEN - 4); module 159 then
 ; copies the rows (TallSave). Destroys A, X, Y, r0-r4.
 Save:   jsr Block
         ldy #$91                ; (the old stamp)
@@ -1250,6 +1250,7 @@ Save:   jsr Block
         sbc gRow0
         sta gRows
         inc gRows
+.if ::MACHINE = 64
         lda r3H                 ; cards: left / 8 ...
         lsr a
         lda r3L
@@ -1275,6 +1276,47 @@ Save:   jsr Block
         sbc gCard0
         sta gCards
         inc gCards
+.else
+        ldx r3H                 ; cards: left / 8 ...
+        lda r3L
+        jsr Eighth
+        sta gCard0
+        ldy #40                 ; ... to (right + the shadow) / 8, at most
+        lda #8                  ; the screen's last (80 columns: a doubled
+        bit graphMode           ; box's shadow is 16 wide)
+        bpl :+
+        ldy #80
+        asl a
+:       sty pTH
+        clc
+        adc r4L
+        ldx r4H
+        bcc :+
+        inx
+:       jsr Eighth
+        cmp pTH
+        bcc :+
+        lda pTH
+        sbc #1                  ; (C set)
+:       sec
+        sbc gCard0
+        sta gCards
+        inc gCards
+        bit graphMode
+        bpl @fits
+        ldx r2H                 ; 80 columns: gRow0 and gRows in lines, from
+        inx                     ; the bottom + 1 on
+        stx gRow0
+        lda #GF_GROW + 8
+        sta gRows
+        lda gCards              ; too wide for its place: GEOS 2.0's box
+        cmp #(GF_SGEN - 4 - GF_STRIP) / (GF_GROW + 8) + 1
+        bcc @fits
+        lda #0
+        sta dbGrow
+        rts
+@fits:
+.endif
         inc gStamp              ; a new stamp, never 0
         bne :+
         inc gStamp
@@ -1283,6 +1325,17 @@ Save:   jsr Block
         jsr Block
         ldy #$90
         jmp SysRAMOp
+
+.if ::MACHINE = 128
+; Eighth: X/A = a pixel (0-655) -> A = its card.
+Eighth: stx pTL
+        lsr pTL
+        ror a
+        lsr pTL
+        ror a
+        lsr a
+        rts
+.endif
 
         .include "tallblk.inc"
 
@@ -1347,17 +1400,37 @@ Strip:  jsr Block
         bne @other
         ldy #$91
         jmp Rows
-@other: lda gRow0               ; r2: the card rows' lines
+@other: jsr Area
+        lda RecoverVector
+        ora RecoverVector+1
+        bne @vector
+        lda #0
+        jsr SetPattern
+        jmp Rectangle
+@vector:
+        CALLOUT RecoverVector
+
+; Area: r2-r4 = the strip's lines and pixels. Destroys A, X.
+Area:   lda gRow0               ; r2: the card rows' lines
+        ldx gRows
+.if ::MACHINE = 128
+        bit graphMode           ; (80 columns: they are lines)
+        bmi @lines
+.endif
         asl a
         asl a
         asl a
-        sta r2L
+        pha
+        txa
+        asl a
+        asl a
+        asl a
+        tax
+        pla
+@lines: sta r2L
+        txa
         clc
-        lda gRow0
-        adc gRows
-        asl a
-        asl a
-        asl a
+        adc r2L
         sec
         sbc #1
         sta r2H
@@ -1375,14 +1448,7 @@ Strip:  jsr Block
         txa
         sbc #0
         sta r4H
-        lda RecoverVector
-        ora RecoverVector+1
-        bne @vector
-        lda #0
-        jsr SetPattern
-        jmp Rectangle
-@vector:
-        CALLOUT RecoverVector
+        rts
 
 ; Card8: A = a card -> A/X = its x (A * 8).
 Card8:  ldx #0
@@ -1396,47 +1462,55 @@ Card8:  ldx #0
         ldx pTH
         rts
 
-; Rows: Y = the REU command ($90 stash, $91 fetch): each card row of the
-; strip ($A000 + row * 320 + card * 8, cards * 8 bytes) to or from
-; GF_STRIP on. Destroys A, X, Y, r0-r3L.
-Rows:   sty pOp
-        lda #<GF_STRIP
-        sta pXL                 ; (the REU address)
-        lda #>GF_STRIP
-        sta pXH
-        lda gCards              ; the length: cards * 8
+; Rows: Y = the REU command ($90 stash, $91 fetch): the strip to or from
+; GF_STRIP on: each of its card rows, cards * 8 bytes ($A000 + row * 320 +
+; card * 8). Destroys A, X, Y, r0-r3L (80 columns: r0-r11).
+Rows:
+.if ::MACHINE = 128
+        bit graphMode
+        bpl :+
+        jmp Rows80
+:
+.endif
+        sty pOp
+        lda gCards
         jsr Card8
         sta pLenL
         stx pLenH
+        lda gCard0
+        jsr Card8
+        sta pTL
+        txa
+        clc
+        adc #>SCREEN_BASE
+        sta pTH
+        lda #<320
+        sta pStepL
+        lda #>320
+        sta pStepH
+        lda gRow0
+        sta pFirst
+        clc
+        adc gRows
+        sta pEnd
+
+; Copy: pieces pFirst to pEnd - 1, pLenL/H bytes each, of an area whose
+; piece 0 is at pTL/H and the next pStepL/H further, one after the other
+; to or from GF_STRIP on (pOp).
+Copy:   lda #<GF_STRIP
+        sta pXL
+        lda #>GF_STRIP
+        sta pXH
         lda #0
         sta pIdx
-@row:   lda pIdx
-        cmp gRows
-        beq @end
-        clc
-        PORT128 "file box: its screen strip from SCREEN_BASE directly"
-        adc gRow0               ; r0 = row * 64 + row * 256 + $A000
+@piece: lda pIdx
+        cmp pEnd
+        bcs @end
+        cmp pFirst
+        bcc @next
+        lda pTL
         sta r0L
-        sta pTL
-        lda #0
-        sta r0H
-        ldx #6
-@x64:   asl r0L
-        rol r0H
-        dex
-        bne @x64
-        clc
-        lda r0H
-        adc pTL
-        adc #>SCREEN_BASE
-        sta r0H
-        lda gCard0              ; + card * 8
-        jsr Card8
-        clc
-        adc r0L
-        sta r0L
-        txa
-        adc r0H
+        lda pTH
         sta r0H
         lda pXL
         sta r1L
@@ -1450,16 +1524,87 @@ Rows:   sty pOp
         sta r3L
         ldy pOp
         jsr SysRAMOp
-        clc                     ; the next row's REU address
+        clc
         lda pXL
         adc pLenL
         sta pXL
         lda pXH
         adc pLenH
         sta pXH
+@next:  clc
+        lda pTL
+        adc pStepL
+        sta pTL
+        lda pTH
+        adc pStepH
+        sta pTH
         inc pIdx
-        bne @row
+.if ::MACHINE = 128
+        lda pIdx
+        cmp #BACK_SPLIT         ; (never in 40 columns: 25 rows)
+        bne @piece
+        clc
+        lda pTH
+        adc #>BACK_GAP
+        sta pTH
+.endif
+        jmp @piece
 @end:   rts
+
+.if ::MACHINE = 128
+; Rows80 (80 columns): the strip through the program's background screen,
+; with GEOS's own ways between it and the VDC: saving, the background's
+; lines to GF_STRIP, the picture into the background (ImprintRectangle),
+; the two exchanged; back again the other way round. The background is as
+; it was afterwards; interrupts are off meanwhile (a program may have code
+; of its own there).
+Rows80: php
+        sei
+        cpy #$91
+        beq @back
+        jsr Lines
+        jsr Area
+        jsr ImprintRectangle
+        ldy #$92
+        jsr Lines
+        plp
+        rts
+@back:  ldy #$92
+        jsr Lines
+        jsr Area
+        jsr RecoverRectangle
+        ldy #$91
+        jsr Lines
+        plp
+        rts
+
+; Lines: Y = the REU command ($90 stash, $91 fetch, $92 swap): the strip's
+; lines of the background screen (80 bytes each: 0-99 from $6000, 100-199
+; from $A040) to or from GF_STRIP on, gCards bytes of each.
+BACK_LOW        = $6000
+BACK_HIGH       = $A040
+BACK_SPLIT      = 100
+BACK_GAP        = BACK_HIGH - (BACK_LOW + BACK_SPLIT * 80)
+        .assert <BACK_GAP = 0, error, "Copy: the background's two parts"
+Lines:  sty pOp
+        lda gCard0
+        sta pTL
+        lda #>BACK_LOW
+        sta pTH
+        lda gCards
+        sta pLenL
+        lda #80
+        sta pStepL
+        lda #0
+        sta pLenH
+        sta pStepH
+        lda gRow0
+        sta pFirst
+        clc
+        adc gRows
+        sta pEnd
+        jmp Copy
+.endif
 
         .include "tallblk.inc"
 
@@ -1472,11 +1617,15 @@ gStamp: .byte 0
 pXL:    .byte 0                 ; Rows: the REU address, the length
 pXH:    .byte 0
 pIdx:   .byte 0
-pTL:    .byte 0
+pTL:    .byte 0                 ; Copy: the address in memory (pTH: Card8 too)
 pTH:    .byte 0
 pOp:    .byte 0
 pLenL:  .byte 0
 pLenH:  .byte 0
+pStepL: .byte 0
+pStepH: .byte 0
+pFirst: .byte 0
+pEnd:   .byte 0
 .endscope
 
         .segment "OVL160"

@@ -228,7 +228,8 @@ Serials (see "Serial numbers" in the GeoUltra user manual). It goes into
 **Four drives.** Berkeley's programs know drives A and B only. As on the
 C64, GeoUltra128 changes their drive switch in memory, so that the file box
 of geoWrite 128, geoSpell 128, geoCalc 128, geoFile 128 and geoMerge shows
-the letters A to D. **The year** in geoWrite 128, geoMerge and geoLaser is
+the letters A to D. In 40 and 80 columns the box shows eight files, and the
+size and date of the chosen one. **The year** in geoWrite 128, geoMerge and geoLaser is
 2026, not 1926. The files on your disks are not changed.
 
 ## Tasks
@@ -268,8 +269,6 @@ set its emulation (Epson FX-80 or MPS) in the Ultimate's menu.
   before the session is saved. Save your documents first, though.
 - **A start picture**, as on the C64.
 - **Settings and gush in the full 80 columns.**
-- **The larger file box** with file sizes, in 80 columns; it shows five names
-  there.
 - **Real disk drives** on the serial bus, as on the C64.
 - **CP/M and C64 mode** are not part of GeoUltra128.
 

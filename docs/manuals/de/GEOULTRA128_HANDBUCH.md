@@ -245,7 +245,8 @@ Version für den C64 kann also eine andere haben.
 **Vier Laufwerke.** Die Programme von Berkeley kennen nur die Laufwerke A und
 B. Wie auf dem C64 ändert GeoUltra128 ihre Laufwerksumschaltung im Speicher,
 so dass die Dateiauswahl von geoWrite 128, geoSpell 128, geoCalc 128, geoFile
-128 und geoMerge die Buchstaben A bis D zeigt. **Das Jahr** ist in geoWrite
+128 und geoMerge die Buchstaben A bis D zeigt. In 40 und 80 Zeichen zeigt sie acht
+Dateien und Größe und Datum der gewählten. **Das Jahr** ist in geoWrite
 128, geoMerge und geoLaser 2026, nicht 1926. Die Dateien auf den Disketten
 werden nicht geändert.
 
@@ -289,8 +290,6 @@ einstellen.
   Dokumente trotzdem vorher speichern.
 - **Ein Startbild**, wie auf dem C64.
 - **Einstellungen und gush in den ganzen 80 Zeichen.**
-- **Die größere Dateiauswahl** mit Dateigrößen, in 80 Zeichen; sie zeigt dort
-  fünf Namen.
 - **Echte Diskettenlaufwerke** am seriellen Bus, wie auf dem C64.
 - **CP/M und der C64-Modus** gehören nicht zu GeoUltra128.
 

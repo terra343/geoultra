@@ -75,14 +75,17 @@ class Desk:
         """The CPU stopped at the start of MainLoop. The C128's kernal reads
         appMain in two instructions (gate128.s CallOut): written between
         them, it jumped to the old low byte with the new high one, and a
-        System error box came up (about 1 run of w2 in 6, 2026-12-24)."""
+        System error box came up (about 1 run of w2 in 6, 2026-12-24).
+        MainLoop's address is also one of the drawing code in block 0
+        (graphics.s), seen while the RAM at the top is common: such a stop
+        is not MainLoop."""
         main = self.kernal["MainLoop"]
         cid = self.v.checkpoint(main, temporary=False)
         for _ in range(100):
             self.v.resume()
             time.sleep(0.02)
             self.v.ping()
-            if self.v.regs_get()["PC"] == main:
+            if self.v.regs_get()["PC"] == main and not self.v.mem_get(0xD506, 0xD506, "io")[0] & 0x08:
                 break
         else:
             self.check("MainLoop reached", False, True)
