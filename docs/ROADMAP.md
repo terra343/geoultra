@@ -158,18 +158,25 @@ the new upgrade path and German GEOS programs
 ([#32](https://github.com/xahmol/geoultra/issues/32)); the Ultimate II+
 basics follow in 1.0.
 
-First after Beta 3 (decided 2026-12-10), in this order: the speed at
-1 MHz for the Ultimate II+ ([#12](https://github.com/xahmol/geoultra/issues/12)),
-the REU's use reorganised (done in Beta 4), and
-resizing DNP images: from the desktop and gush, growing by itself when
-full, shrinking to what is used (done in Beta 5). Then:
+The order (decided 2026-12-25):
 
+In Beta 6, besides what is listed above:
+
+- Pointers of your own: pointer files in GEOULTRA/POINTERS (text, also editable on a PC), chosen on Settings > Look > Pointer and read at the start; a PC tool that turns a PNG into one ([#43](https://github.com/xahmol/geoultra/issues/43))
+- GeoUltra128 as a preview: a download of its own beside the C64 version's
+
+Beta 7:
 
 - The Ultimate II+ and II+L on a C64: most of the work is done (the speed at 1 MHz, [#12](https://github.com/xahmol/geoultra/issues/12)); still to do: the start and the settings without the U64's turbo and palette, the cartridge and the REU as the II+ offers them, and tests on a real II+ and II+L
 - All of the Ultimate's devices from its root listing instead of a fixed list (usb0-usb2, sd): any device name in paths, the desktop's sidebar and gush showing what the Ultimate lists (also network links), the home folder searched in a fixed order (USB sticks, SD, then others; never Temp)
-- The technical reference and the developer guide completed: GeoUltra's extension calls and file engine functions, with examples
-- Pointers of your own: pointer files in GEOULTRA/POINTERS (text, also editable on a PC), chosen on Settings > Look > Pointer and read at the start; a PC tool that turns a PNG into one ([#43](https://github.com/xahmol/geoultra/issues/43))
+- GeoUltra128 made ready for 1.0, where it is a full part of the release: the start picture, coming back from hibernation, and tests on real C128s
 
+A last beta before 1.0:
+
+- The technical reference and the developer guide completed: GeoUltra's extension calls and file engine functions, with examples
+- Corrections to the German texts, tests and documentation; no new features
+
+If the Ultimate's firmware 3.15a still has its problem with the REU on a C128 by then ([1541ultimate #1164](https://github.com/GideonZ/1541ultimate/issues/1164)), 1.0 comes out all the same and names the firmware the C128 version was tested with (3.14d).
 
 After 1.0:
 
