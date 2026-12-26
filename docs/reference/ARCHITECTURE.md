@@ -792,7 +792,10 @@ helpers both modules assemble in `src/inc/hibshared.inc`.
 - `HibResumeOvl` (module 9) from the cold start, after `MountAll`: with
   a UCI, C= not held, the file there, its signature and build ID this
   kernal's, and its mount table (per drive type, bank, tracks; the image
-  paths; the home path) the one just mounted, the parts are loaded
+  paths; the home path) the one just mounted (the same images, that is: ones
+  at other banks, after a session that unmounted and mounted, are first loaded
+  again at the session's, module 157's second part, `hibmoved.s`,
+  [#127](https://github.com/xahmol/geoultra/issues/127)), the parts are loaded
   back, the last one first and each one's length checked: a file cut short
   is seen before anything is overwritten, left there, and GeoUltra starts
   afresh. Then the file is deleted (an unplanned power-off later must not bring

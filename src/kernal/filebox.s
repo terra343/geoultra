@@ -1051,7 +1051,9 @@ Fold:   cmp #'a'
 
         .segment "OVL157"
 
+        .import SameMounts
         jmp BoxKeys             ; entry 0 (module 121's Keys)
+        jmp SameMounts          ; entry 3 (hibmoved.s, linked after this file)
 
 ; BoxKeys: SETTINGS.INI's file box keys (the text in TEXT, as module 121
 ; reads its own: InText, letters in any case), into boxOpts:

@@ -74,6 +74,9 @@ detail, the upgrade steps and the known problems. What is planned is in
 - A copy on the Ultimate's storage that fails at its last step no longer leaves
   the file in the folder `GU.TMP`
   ([#133](https://github.com/xahmol/geoultra/issues/133)).
+- A saved session comes back also when images were unmounted and mounted in it;
+  GeoUltra started afresh then, without a word
+  ([#127](https://github.com/xahmol/geoultra/issues/127)).
 - The task list (C= + RUN/STOP) has "hibernate now", "reboot" and "reboot
   fresh" too, with up to four tasks.
 - GeoUltra128 in 40 columns: the 80-column screen says so; it was black. The

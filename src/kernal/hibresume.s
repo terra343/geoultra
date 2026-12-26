@@ -147,9 +147,8 @@ oldBuild:       .byte 0         ; CheckFile: $80 the file is GeoUltra's, of
                                 ; another build
 
 ; CheckFile: Z set when the file's header has the signature and this
-; kernal's fingerprint, and its mount table ($01:0100-$03FF: per drive
-; type, bank and tracks, the image paths, the home path) is the one just
-; mounted.
+; kernal's fingerprint, and its mount table ($01:0100-$03FF) has the
+; images just mounted (SameMounts).
 CheckFile:
         lda #DOS_SEEK           ; bank 1 of the file from $0100
         jsr Begin
@@ -185,31 +184,13 @@ CheckFile:
         bpl @sig
         jsr Build
         bne @end
-        ldx #$20                ; per slot: type, bank, tracks (not the
-@slot:  ldy #3                  ; flags, which change in a session)
-@entry: lda BUF,x
-        cmp BUF+$400,x
-        bne @end
-        inx
-        dey
-        bne @entry
-        txa
-        clc
-        adc #29
-        tax
-        bpl @slot               ; ($20, $40, $60 and $80 done at $A0)
-        ldx #0                  ; the image paths and the home path
-@path:  lda BUF+$100,x
-        cmp BUF+$500,x
-        bne @end
-        cpx #32
-        bcs @next
-        lda BUF+$200,x
-        cmp BUF+$600,x
-        bne @end
-@next:  inx
-        bne @path
+        jsr SameMounts
+        txa                     ; (Z: the session can go on)
 @end:   rts
+
+SameMounts:                     ; X = 0: the same images mounted, and at the
+        jsr OvlCall             ; session's banks now (hibmoved.s, #127)
+        .byte 157, 3
 
 ; PageDma: X pages from bank A at $0100 to BUF + Y pages.
 PageDma:
