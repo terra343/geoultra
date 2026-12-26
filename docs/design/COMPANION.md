@@ -159,6 +159,23 @@ keeps the upgrade step.
 of an image; first images on the PC, with whole images copied to and from the
 stick, then images on the stick opened directly; each change written at once,
 the image as it was when opened kept beside it as a backup.
+
+What it takes over as ideas from DirMaster (Style, https://style64.org/dirmaster;
+its feature list read, no code), for GEOS disk images only (the user, 2026-12-27);
+proposed, to be decided with the user:
+- **Beta 7:** several files chosen with shift and ctrl, everything by keyboard
+  too, drag between the panes, undo in several steps, a file's GEOS information
+  (icon, class, author, description), a geoWrite document or geoPaint picture
+  looked at, the order of the files changed, a check for files that share blocks.
+- **After it:** a search through a folder of images, the block map as a picture,
+  validate (repair), two images compared, the directory saved as text or PDF.
+- **Not:** sector editing, BASIC and disassembly, other systems' picture formats,
+  other image kinds.
+
+Built 2026-12-27, without a window yet: `diskimage.py` (an image that is not
+sound can be read but not changed; a change is made in memory, checked, and
+written only when all of it worked; tests: `test_diskimage.py`).
+
 - Make, list, add, extract, delete, rename, folders (DNP): D64, D71, D81
   and DNP, all by `geosdisk.py`, which has them already; also between two
   images.
