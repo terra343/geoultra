@@ -171,6 +171,7 @@ In Beta 6, besides what is listed above:
 - The mouse wheel in GeoUltra's own lists (desktop, Settings, file boxes): the Ultimate 64's "Mouse + Wheel" mode, and a MouSTer or MicroMys in control port 1; it can be switched off; and in geoWrite 2 and geoWrite 128: done, in the main branch ([#69](https://github.com/xahmol/geoultra/issues/69))
 - gush: scrolling back through earlier output (about 380 lines), with the mouse wheel or C= and the cursor keys: done, in the main branch ([#69](https://github.com/xahmol/geoultra/issues/69))
 - GeoUltra Companion: PDFs of geoWrite documents and geoPaint pictures from a disk image on the PC: done, in the main branch
+- GeoUltra Companion as a program of its own for Windows, macOS (Apple silicon) and Linux, without Python: planned for Beta 6 if the builds work, else Beta 7; not signed, so Windows and macOS warn at the first start
 
 Beta 7:
 
