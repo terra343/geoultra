@@ -534,8 +534,9 @@ in Settings. The selection stays where it was. It works with the Ultimate
 MouSTer or MicroMys in control port 1. A MouSTer needs `mode=mouse` and
 `type=c1351` in its `MOUSTER.INI`. With the USB mouse the Ultimate decides
 how many rows a click is: "Mouse Wheel Sensitivity" in its U64 Specific
-Settings, 8 unless you change it; 1 is a row a click. The text in gush and in programs
-such as geoWrite does not scroll with it. Settings > Look > Pointer >
+Settings, 8 unless you change it; 1 is a row a click. In geoWrite 2 and geoWrite 128 it
+scrolls the text, a line a click. The text in gush and in other programs does
+not scroll with it. Settings > Look > Pointer >
 Wheel switches it off.
 
 **In the sidebar** the right button opens a menu for the line under the

@@ -581,7 +581,8 @@ Ein MouSTer braucht `mode=mouse` und `type=c1351` in seiner `MOUSTER.INI`.
 Bei der USB-Maus bestimmt der Ultimate, wie viele Zeilen ein Klick rollt:
 „Mouse Wheel Sensitivity“ in seinen U64 Specific Settings, ab Werk 8; mit 1
 ist es eine Zeile je Klick.
-Den Text in gush und in Programmen wie geoWrite rollt es nicht.
+In geoWrite 2 und geoWrite 128 rollt es den Text, je Klick eine Zeile; den
+Text in gush und in anderen Programmen nicht.
 Einstellungen > Aussehen > Zeiger > Mausrad schaltet es ab.
 
 **In der Seitenleiste** öffnet die rechte Taste ein Menü für die Zeile unter
