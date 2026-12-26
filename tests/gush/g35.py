@@ -9,6 +9,7 @@ Usage: tests/gush/g35.py
 import os
 import re
 import sys
+import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from gushvice import Gush, OUT, ROOT, COLS, ROWS_TEXT  # noqa: E402
@@ -60,12 +61,25 @@ def main():
         bits = bitmap()
         return [read(bits, r) for r in range(1, ROWS_TEXT + 1)]
 
+    def settled():
+        """The lines when they have stopped changing."""
+        last = None
+        while (now := shown()) != last:
+            last = now
+            v.resume()
+            time.sleep(1.5)
+            v.ping()
+        return now
+
     def word(name):
         return int.from_bytes(bytes(v.mem_get(g.lbl[name], g.lbl[name] + 1)), "little")
 
     def key(code, times=1):
+        step = {UP: STEP, DOWN: -STEP, WHEEL_UP: CLICK, WHEEL_DOWN: -CLICK}[code]
         for _ in range(times):
+            at = min(max(word("backAt") + step, 0), word("backCount"))
             g.keys([code], settle=0.3)
+            g.until(lambda: word("backAt"), at)                     # (taken)
 
     try:
         g.start()
@@ -81,9 +95,10 @@ def main():
         def view(title, back):
             check(title + ": so far back", word("backAt"), back)
             first = len(whole) - ROWS_TEXT - back
-            check(title + ": the lines", shown(), whole[first:first + ROWS_TEXT])
+            want = whole[first:first + ROWS_TEXT]
+            check(title + ": the lines", g.until(shown, want), want)
             check(title + ": the status line",
-                  ("Lines back: %d (a key ends it)" % back) in read(bitmap(), 0, 0xFC), True)
+                  g.until(lambda: ("Lines back: %d (a key ends it)" % back) in read(bitmap(), 0, 0xFC), True), True)
         key(WHEEL_UP)
         view("a click of the wheel", CLICK)
         g.png("g35-back")
@@ -98,8 +113,8 @@ def main():
         view("two clicks on", 2 * STEP - CLICK)
         key(DOWN, 2)
         check("the present: not scrolled back", word("backAt"), 0)
-        check("the present: dot by dot", bitmap()[320:], before[320:])
-        check("the status line has the path", "/" in read(bitmap(), 0, 0xFC), True)
+        check("the present: dot by dot", g.until(lambda: bitmap()[320:], before[320:]), before[320:])
+        check("the status line has the path", g.until(lambda: "/" in read(bitmap(), 0, 0xFC), True), True)
         key(DOWN)
         key(WHEEL_DOWN)
         check("no further than the present", (word("backAt"), bitmap()[320:] == before[320:]), (0, True))
@@ -108,18 +123,21 @@ def main():
         g.keys("e")
         g.until(lambda: (g.screen()[-1], shown()[-1]), ("$ e", "$ e"))      # (all of it drawn anew)
         check("a letter: the present, with it", (word("backAt"), shown()[-1], g.screen()[-1]), (0, "$ e", "$ e"))
-        check("a letter: the rest dot by dot", bitmap()[320:320 * ROWS_TEXT], before[320:320 * ROWS_TEXT])
+        rest = before[320:320 * ROWS_TEXT]
+        check("a letter: the rest dot by dot", g.until(lambda: bitmap()[320:320 * ROWS_TEXT], rest), rest)
         key(WHEEL_UP, 2)
         g.run("cho hello")
-        check("typed after a little way back: run", shown()[-3:], ["$ echo hello", "hello", "$"])
+        want = ["$ echo hello", "hello", "$"]
+        check("typed after a little way back: run", g.until(lambda: shown()[-3:], want), want)
         key(UP)
         g.click(100, 100)
-        check("a click: the present again", (word("backAt"), shown()), (0, g.screen()))
+        check("a click: the present again", g.until(lambda: (word("backAt"), shown() == g.screen()), (0, True)), (0, True))
         key(UP, 4)
-        view_rows = shown()
+        view_rows = settled()
         key(WHEEL_UP)
+        want = (view_rows[:-CLICK], KEPT)
         check("the ring's end passed: still in order",
-              (shown()[CLICK:], word("backCount")), (view_rows[:-CLICK], KEPT))
+              g.until(lambda: (shown()[CLICK:], word("backCount")), want), want)
         g.keys([0x10])                          # cursor up: the history, not the lines
         check("cursor up is the history's", g.until(lambda: (word("backAt"), g.screen()[-1]), (0, "$ echo hello")),
               (0, "$ echo hello"))
