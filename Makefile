@@ -728,6 +728,7 @@ test-uci: build/geoultra64.crt system128
 	$(PYTHON) tests/uci/drives128.py de "Buero 128/GEOPUBLISH" 23
 	$(PYTHON) tests/uci/drives128.py de "Grafik 128/GEOPAINT" 255
 	$(PYTHON) tests/uci/drives128.py de "Schreiben 128/GEOWRITE 128" 21
+	$(PYTHON) tests/uci/side128.py
 	$(PYTHON) tests/uci/ps128.py 80 real
 	$(PYTHON) tests/uci/ps128.py 80 c64
 	$(PYTHON) tests/uci/ps128.py 40 real
