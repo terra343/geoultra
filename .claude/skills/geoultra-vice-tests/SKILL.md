@@ -243,3 +243,7 @@ description: GeoUltra's known test-harness pitfalls - VICE and U64 tests in test
   `$05FB` for weeks; it showed when gush's code shifted (#143). Rule: compare
   the damaged address in main too before blaming the new code. Check:
   tests/lang/tools.py compares the memory under a desk accessory.
+- **One tree fails, a fresh one passes.** Symptom: a program "crashes" in one
+  tree only. Cause: a file under build/ was overwritten by hand (`xxd a b`
+  writes into b; psw.bin was a hex dump). Rule: compare build/ with a fresh
+  worktree's before looking for a bug; `cat FILES | xxd`. Source: 2026-12-26.

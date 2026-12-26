@@ -57,7 +57,7 @@ SNAPSHOTS = {"conformance": HARNESS + " tests/conformance/gstring.py",
 NEEDS = {"test-keys": "conformance"}            # (uses that suite's snapshot)
 SHOW = 10
 # $1 the job's folder: its layer over build/, then the command.
-ISOLATE = ('ip link set lo up && mount -t overlay overlay -o '
+ISOLATE = ('ip link set lo up && mount -t overlay overlay -o userxattr,'
            'lowerdir="$PWD/build",upperdir="$1/up",workdir="$1/work" "$PWD/build" && shift && exec "$@"')
 
 
