@@ -2,7 +2,7 @@
 """REU lent to a real program on the U64 (src/kernal/lend.s; the user's
 decisions of 2026-12-13; tests/kernal/lend.py is the VICE counterpart,
 which calls Lend itself). Here a program is started as the user would:
-DeskPack's Icon Editor from the test copy on drive C (FE_SELECT, then
+The Icon Editor from the test copy on drive C (FE_SELECT, then
 GetFile; class "Icon Editor V2.0", not one of GeoUltra's own), so
 StartAppl lends. Checked while it runs: ramExpSize 2 MB in all, the
 lending table in REU bank 1 ($E980: slot 0's first bank and count), its
@@ -25,7 +25,7 @@ sys.path.insert(0, os.path.join(ROOT, "tests", "engine"))
 from feu64 import U64  # noqa: E402
 
 HOME = "/USB0/GEOULTRA/"
-APP = "/c/Grafik/Icon Editor"
+APPS = ("/c/Utilities/Y2K Gazette12-26/Icon Editor 2.0", "/c/Grafik/Icon Editor")      # English, German disk
 CLASS = b"Icon Editor V2.0"
 APP_MAIN, RAM_EXP_SIZE, FILE_HEADER, O_GHFNAME = 0x849B, 0x88C3, 0x8100, 0x4D
 FE_SELECT, NAME = 21, 0x5100
@@ -133,8 +133,11 @@ def main():
         first = byte("legacyFirst")
         pool = first + 4 * OWN
         check("the desktop runs, nothing lent: ramExpSize", u.read(RAM_EXP_SIZE, 1)[0], OWN)
-        x, _, _ = u.fe(FE_SELECT, s0=APP, r1=NAME)
-        check("FE_SELECT %s" % APP, x, 0)
+        for app in APPS:
+            x, _, _ = u.fe(FE_SELECT, s0=app, r1=NAME)
+            if x == 0:
+                break
+        check("FE_SELECT %s" % app, x, 0)
         name = NAME
         code = [0xA9, 0x00, 0x8D, APP_MAIN & 0xFF, APP_MAIN >> 8, 0x8D, (APP_MAIN + 1) & 0xFF, APP_MAIN >> 8]
         code += ldw(name, 0x0E) + [0xA9, 0x00, 0x85, 0x02] + jsr(0xC208) + [0x60]     # GetFile

@@ -136,9 +136,8 @@ def main():
     finally:
         for n, d in keep.items():
             put(n, d)
-        u.boot()                                    # (the user's own theme again)
-        time.sleep(5)
         check("the user's files back as they were", all(get(n) == d for n, d in keep.items()), True)
+        u.stop()                                    # (a start would use the session up)
     print("themeu64: %s" % ("all passed" if ok else "FAILED"))
     sys.exit(0 if ok else 1)
 

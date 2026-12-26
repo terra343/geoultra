@@ -4,7 +4,8 @@ stage 1; src/kernal/filebox.s; tests/drives/filebox.py is the VICE
 counterpart). From the desktop, a DBGETFILES box is opened through
 appMain (code in the cassette buffer, $0340-$03FF) on drive C, the test
 copy of the apps DNP, whose root holds many folders: they are listed
-first, so the list is longer than the box's 5 rows. Checked: the
+first, so the list is longer than the box's 5 rows (boxrows=5 for
+the test; the taller box is filebox.py's). Checked: the
 generation byte in REU bank 17 is 0 after the cold start and set by the
 box, the folders listed with the box's own folder count, the four arrow
 parts (top, up, down, the end) moving the window with the selection in
@@ -149,7 +150,12 @@ def main():
         time.sleep(1.0)
 
     keep = get("HIBERNAT.BIN")
+    ini = get("SETTINGS.INI")
+    rows5 = (ini or b"").replace(b"[system]", b"[system]\r\nboxrows=5", 1)
+    if rows5 == (ini or b""):
+        rows5 += b"\r\n[system]\r\nboxrows=5\r\n"
     try:
+        put("SETTINGS.INI", rows5)                  # (the arrows' places are the 5-row box's)
         put("HIBERNAT.BIN", None)
         u.boot(crt)
         time.sleep(20)
@@ -202,6 +208,7 @@ def main():
         check("Cancel closes the box", u.read(DONE, 1)[0], 2)
     finally:
         u.stop()                                    # (first: a running GeoUltra
+        put("SETTINGS.INI", ini)
         put("HIBERNAT.BIN", keep)                   # would save over it)
     print("fileboxu64: %s" % ("all passed" if ok else "FAILED"))
     sys.exit(0 if ok else 1)
