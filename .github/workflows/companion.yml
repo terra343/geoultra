@@ -1,11 +1,7 @@
 # GeoUltra Companion as a standalone program for Windows, macOS and Linux
 # (docs/design/COMPANION.md, "Packaging"), with PyInstaller.
 #
-# NOT RUN YET: written 2026-12-23 without a way to try it here. Checked
-# locally only: the PyInstaller call on Linux (Python 3.12, PyInstaller
-# 6.22.3) and its --self-test, with the pictures and build information. The
-# Windows, macOS and AppImage parts are untested until the first run by
-# hand.
+# Windows and Linux built and started at the first run, 2026-12-27.
 #
 # Runs only by hand (Actions > Companion > Run workflow) and publishes
 # nothing: the programs are kept with the run for a few days, to try them;
@@ -14,11 +10,18 @@ name: Companion
 
 on:
   workflow_dispatch:
+    inputs:
+      system:
+        description: Which system
+        type: choice
+        options: [all, windows, macos, linux]
+        default: all
 
 permissions:
   contents: read
 
 env:
+  PYTHONUNBUFFERED: "1"                 # (so that a test that hangs shows how far it was)
   PYINSTALLER: pyinstaller==6.22.3
   CERTIFI: certifi==2026.11.20          # GitHub's certificates (tools/companion/github.py)
   # everything after PyInstaller's own options that is the same on all three;
@@ -32,6 +35,8 @@ env:
 
 jobs:
   windows:
+    if: inputs.system == 'all' || inputs.system == 'windows'
+    timeout-minutes: 20
     runs-on: windows-latest
     defaults:
       run:
@@ -58,6 +63,8 @@ jobs:
           retention-days: 7
 
   macos:
+    if: inputs.system == 'all' || inputs.system == 'macos'
+    timeout-minutes: 20
     runs-on: macos-latest               # Apple silicon; an Intel build needs an Intel runner
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09       # v5
@@ -79,6 +86,8 @@ jobs:
           retention-days: 7
 
   linux:
+    if: inputs.system == 'all' || inputs.system == 'linux'
+    timeout-minutes: 20
     runs-on: ubuntu-22.04               # an older glibc, so that it runs on more systems
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09       # v5

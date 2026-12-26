@@ -7,6 +7,7 @@ Skipped without a display or without tkinter.
 Usage: tests/companion/test_window.py [folder for screenshots]
        (or make test-companion; screenshots need ImageMagick's import)
 """
+import faulthandler
 import gc
 import os
 import subprocess
@@ -775,6 +776,7 @@ def splash(language, folder):
 
 
 if __name__ == "__main__":
+    faulthandler.dump_traceback_later(400, exit=True)   # (where it hangs, if it does)
     if SHOTS:
         os.makedirs(SHOTS, exist_ok=True)
     with tempfile.TemporaryDirectory() as temp:
