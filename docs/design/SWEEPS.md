@@ -323,3 +323,14 @@ in 80 columns, 1 MHz in 40; the desktop with one file in its folder):
   cursor stops, once), the file boxes, the task list.
 - **Needed as they are:** another folder, view, theme or pane layout, and the
   way back from a program.
+
+Thirty-fourth, first pass only (2026-12-26, a22c626..1cbaa07: what moved from
+Beta 7 to Beta 6): gush's lines kept, the wheel in geoWrite, Settings' notes, the
+Companion's disk images. No crash or data loss found in the 6502 code; gush's use
+of REU bank 1 from `$8900` overlaps nothing. Fixed: the Companion refused a whole
+image for one file it could not read; an image whose files share blocks, or a
+folder in itself, could keep it reading for hours; a "/" in a GEOS name cut the
+PDF's name; "only on an Ultimate 64" in Settings was wrong on one with its turbo
+registers off (now "not available here"). Left as they are: `OvOldWheel` puts the
+pointer's bit back even if a process of geoWrite had cleared it (none does). The
+second look, at high effort, is still to come before the release.
