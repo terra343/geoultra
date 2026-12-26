@@ -8,7 +8,7 @@ import time
 import tkinter as tk
 from tkinter import filedialog, simpledialog, ttk
 
-from . import diskimage
+from . import diskimage, viewer
 from .diskimage import DiskImage
 from .errors import Cancelled, CompanionError
 from .i18n import _, ngettext
@@ -16,6 +16,8 @@ from .window import PAD, Box, names_list, wrapping
 
 IMAGES = tuple("." + kind for kind in diskimage.KINDS)
 ICON_AT, CLASS_AT, AUTHOR_AT, ABOUT_AT = 5, 0x4D, 0x61, 0xA0    # in a GEOS header block
+VIEW_SIZE = 660, 340                     # of the part that shows a file, in dots
+RECORDS_SHOWN = 12
 DRAG = 6                                # dots the mouse moves before it is a drag
 
 
@@ -261,7 +263,7 @@ class DiskTab(ttk.Frame):
         row.grid(row=1, column=0, columnspan=2, sticky="w", pady=(PAD, 0))
         self.buttons = {}
         for n, (key, text, command) in enumerate((
-                ("copy", _("Copy to the other side"), self.copy), ("about", _("About the file..."), self.about),
+                ("copy", _("Copy to the other side"), self.copy), ("about", _("Show the file..."), self.about),
                 ("rename", _("Rename..."), self.rename), ("delete", _("Delete..."), self.delete),
                 ("undo", _("Undo"), self.undo), ("folder", _("New folder..."), self.new_folder),
                 ("new", _("New disk image..."), self.new_image))):
@@ -416,11 +418,12 @@ class DiskTab(ttk.Frame):
         self.enable()
         if not self.can("about"):
             return
-        f, image = self.pane.chosen()[0], self.pane.place.image
-        try:
-            AboutBox(self.app, f, image.read(f))
-        except CompanionError as e:
-            self.app.show_error(str(e))
+        f = self.pane.chosen()[0]
+        if f.copies:
+            AboutBox(self, f)
+        else:
+            self.app.show_info(_("{name} is a {kind} file; the Companion cannot read those.")
+                               .format(name=f.name, kind=f.cbm))
 
 
 class NewBox(Box):
@@ -487,44 +490,179 @@ class NewBox(Box):
         self.app.say(_("{file} was made.").format(file=os.path.basename(image.path)))
 
 
-class AboutBox(Box):
-    """What a file's directory entry and its GEOS header block say."""
+def details(entry, file):
+    """(title, text) lines: what a file's directory entry and its GEOS header
+    block say."""
+    header, lines = file.header if entry.geos else None, []
+    lines.append((_("Kind:"), geos_types().get(entry.geos) or entry.cbm))
+    if file.records is None:
+        size = len(file.data)
+    else:
+        size = sum(len(r) for r in file.records if r is not None)
+    lines.append((_("Size:"), _("{bytes} bytes, {blocks} blocks").format(bytes=size, blocks=entry.blocks)))
+    if header:
+        lines.append((_("Class:"), text_at(header, CLASS_AT, 20)))
+        if entry.geos in (5, 6, 14):            # (only programs have an author there)
+            lines.append((_("Author:"), text_at(header, AUTHOR_AT, 20)))
+    if entry.date:
+        lines.append((_("Date:"), "%04d-%02d-%02d %02d:%02d" % entry.date))
+    if file.records is not None:
+        sizes = ["%d: %d" % (n, len(r)) for n, r in enumerate(file.records) if r is not None]
+        text = ", ".join(sizes[:RECORDS_SHOWN]) + (", ..." if len(sizes) > RECORDS_SHOWN else "")
+        lines.append((_("Records:"), "%d (%s)" % (len(sizes), text)))
+    if header and text_at(header, ABOUT_AT, 96):
+        lines.append((_("Description:"), text_at(header, ABOUT_AT, 96)))
+    return lines
 
-    def __init__(self, app, entry, file):
-        super().__init__(app, entry.name)
+
+class AboutBox(Box):
+    """A file's details and, where the Companion can read it, what is in it
+    (viewer.py), with the files before and after it in the same list."""
+
+    def __init__(self, tab, entry):
+        super().__init__(tab.app, entry.name)
+        self.tab, self.image = tab, tab.pane.place.image
+        self.entries = [f for f in tab.pane.lines.values() if not f.folder and f.copies]
+        self.at = self.entries.index(entry)
         body = self.body
-        body.columnconfigure(1, weight=1)
-        header, lines = file.header if entry.geos else None, []
-        lines.append((_("Kind:"), geos_types().get(entry.geos) or entry.cbm))
+        body.columnconfigure(0, weight=1)
+        body.rowconfigure(1, weight=1)
+        self.top = ttk.Frame(body)
+        self.top.grid(row=0, column=0, sticky="ew")
+        self.shown = ttk.Frame(body, width=VIEW_SIZE[0], height=VIEW_SIZE[1])
+        self.shown.grid(row=1, column=0, sticky="nsew", pady=(PAD, 0))
+        self.shown.grid_propagate(False)        # (the box keeps its size from file to file)
+        self.shown.columnconfigure(0, weight=1)
+        self.shown.rowconfigure(0, weight=1)
+        row = ttk.Frame(body)
+        row.grid(row=2, column=0, sticky="ew", pady=(PAD, 0))
+        row.columnconfigure(4, weight=1)
+        self.buttons = {}
+        for column, key, text, command in ((0, "before", _("Previous file"), lambda: self.step(-1)),
+                                           (1, "after", _("Next file"), lambda: self.step(1)),
+                                           (2, "save", _("Save as..."), self.save), (5, "close", _("Close"), self.close)):
+            self.buttons[key] = ttk.Button(row, text=text, command=command)
+            self.buttons[key].grid(row=0, column=column, sticky="e", padx=(0, PAD) if column < 5 else 0)
+        self.pictures = ttk.Frame(body)
+        self.pictures.grid(row=3, column=0, sticky="w", pady=(PAD // 2, 0))
+        self.turn = [ttk.Button(self.pictures, text=text, command=lambda by=by: self.leaf(by))
+                     for text, by in ((_("Previous picture"), -1), (_("Next picture"), 1))]
+        self.which = ttk.Label(self.pictures)
+        for column, widget in enumerate((*self.turn, self.which)):
+            widget.grid(row=0, column=column, padx=(0, PAD))
+        self.bind("<Prior>", lambda e: self.step(-1))
+        self.bind("<Next>", lambda e: self.step(1))
+        self.fill()
+        self.ready(self.buttons["close"])
+
+    def step(self, by):
+        if 0 <= self.at + by < len(self.entries):
+            self.at += by
+            self.fill()
+
+    def fill(self):
+        """The box for the file at self.at."""
+        entry = self.entry = self.entries[self.at]
+        self.title(entry.name)
+        for widget in (*self.top.winfo_children(), *self.shown.winfo_children()):
+            widget.destroy()
+        self.view, self.number, problem = None, 0, ""
+        try:
+            self.file = self.image.read(entry)
+            self.lines = details(entry, self.file)
+            self.view = viewer.view(self.file)
+        except CompanionError as e:
+            problem = str(e)
+            self.file = getattr(self, "file", None)
+            self.lines = [(_("Kind:"), geos_types().get(entry.geos) or entry.cbm)]
+        header = self.file.header if self.file and entry.geos and not problem else None
+        self.top.columnconfigure(2, weight=1)
         if header:
-            lines.append((_("Class:"), text_at(header, CLASS_AT, 20)))
-            if entry.geos in (5, 6, 14):        # (only programs have an author there)
-                lines.append((_("Author:"), text_at(header, AUTHOR_AT, 20)))
-        if entry.date:
-            lines.append((_("Date:"), "%04d-%02d-%02d %02d:%02d" % entry.date))
-        if file.records is None:
-            size = len(file.data)
+            icon(self.top, header).grid(row=0, column=0, rowspan=3, sticky="nw", padx=(0, PAD))
+        ttk.Label(self.top, text=entry.name, font="TkHeadingFont").grid(row=0, column=1, columnspan=2, sticky="w")
+        for row, (title, text) in enumerate(self.lines, 1):
+            ttk.Label(self.top, text=title).grid(row=row, column=1, sticky="nw", padx=(0, PAD))
+            wrapping(self.top, text=text).grid(row=row, column=2, sticky="ew")
+        for key, by in (("before", -1), ("after", 1)):
+            self.buttons[key].state(["!disabled" if 0 <= self.at + by < len(self.entries) else "disabled"])
+        self.buttons["save"].state(["!disabled" if self.view else "disabled"])
+        if self.view and self.view.text is not None:
+            self.show_text(self.view.text)
+        elif self.view:
+            self.canvas = scrolled(self.shown, tk.Canvas(self.shown, background="#ffffff", highlightthickness=0))
+            self.leaf(0)
         else:
-            sizes = [len(r) if r is not None else 0 for r in file.records]
-            size = sum(sizes)
-            lines.append((_("Records:"), "%d (%s)" % (
-                len([r for r in file.records if r is not None]),
-                ", ".join("%d: %d" % (n, s) for n, s in enumerate(sizes) if s))))
-        lines.insert(1, (_("Size:"), _("{bytes} bytes, {blocks} blocks").format(bytes=size, blocks=entry.blocks)))
-        if header and text_at(header, ABOUT_AT, 96):
-            lines.append((_("Description:"), text_at(header, ABOUT_AT, 96)))
-        if header:
-            icon(body, header).grid(row=0, column=0, sticky="w", pady=(0, PAD))
-        ttk.Label(body, text=entry.name, font="TkHeadingFont").grid(row=0, column=1, sticky="w", pady=(0, PAD))
-        for row, (title, text) in enumerate(lines, 1):
-            ttk.Label(body, text=title).grid(row=row, column=0, sticky="nw", padx=(0, PAD))
-            label = wrapping(body, text=text)
-            label.configure(width=52)
-            label.grid(row=row, column=1, sticky="ew")
-        self.lines = lines
-        close = ttk.Button(body, text=_("Close"), command=self.close)
-        close.grid(row=len(lines) + 1, column=0, columnspan=2, sticky="e", pady=(PAD, 0))
-        self.ready(close)
+            wrapping(self.shown, text=problem or _("The Companion cannot show what is in this kind of file.")
+                     ).grid(row=0, column=0, sticky="new")
+        if self.view and len(self.view.pictures) > 1:
+            self.pictures.grid()
+        else:
+            self.pictures.grid_remove()
+
+    def show_text(self, text):
+        box = scrolled(self.shown, tk.Text(self.shown, wrap="word", font="TkFixedFont", relief="flat",
+                                           padx=PAD, pady=PAD), sideways=False)
+        box.insert("1.0", text)
+        box.configure(state="disabled")
+
+    def leaf(self, by):
+        """To another picture of the file."""
+        pictures = self.view.pictures
+        self.number = min(max(self.number + by, 0), len(pictures) - 1)
+        p = pictures[self.number]
+        # (kept in the box: tkinter does not keep it; small ones twice as large)
+        self.photo = tk.PhotoImage(master=self, data=p.ppm(), format="PPM")
+        if 2 * p.width <= VIEW_SIZE[0] and 2 * p.height <= VIEW_SIZE[1]:
+            self.photo = self.photo.zoom(2)
+        self.canvas.delete("all")
+        self.canvas.create_image(0, 0, image=self.photo, anchor="nw")
+        self.canvas.configure(scrollregion=(0, 0, self.photo.width(), self.photo.height()))
+        self.which["text"] = _("{n} of {all}").format(n=self.number + 1, all=len(pictures)) + (
+            ": " + p.name if p.name else "")
+        for button, on in zip(self.turn, (self.number > 0, self.number < len(pictures) - 1), strict=True):
+            button.state(["!disabled" if on else "disabled"])
+
+    def save(self):
+        """The file for other programs, in a format that fits it."""
+        names = {"pdf": _("PDF"), "docx": _("Word document"), "md": _("Markdown text"), "txt": _("Text"),
+                 "png": _("Picture (PNG)")}
+        path = self.ask_file([(names[k], "*." + k) for k in self.view.formats])
+        if not path:
+            return
+        kind = os.path.splitext(path)[1].lower()[1:]
+        if kind not in self.view.formats:
+            kind = self.view.formats[0]
+            path += "." + kind
+        picture = self.view.pictures[self.number] if self.view.pictures else None
+        try:
+            notes = viewer.save(self.image, self.file, kind, path, picture)
+        except CompanionError as e:
+            self.app.show_error(str(e))
+            return
+        for note in notes:
+            self.app.say(note)
+        self.app.say(_("Saved: {file}").format(file=path))
+        self.tab.shown()
+
+    def ask_file(self, types):
+        """Where to save (a method, so that a test can answer it)."""
+        base = os.path.splitext(diskimage.pc_name(self.entry))[0]
+        return filedialog.asksaveasfilename(parent=self, initialdir=self.tab.other().place.pc,
+                                            initialfile=base + types[0][1][1:],
+                                            defaultextension=types[0][1][1:], filetypes=types)
+
+
+def scrolled(parent, widget, sideways=True):
+    """WIDGET in its parent's only cell, with scroll bars."""
+    widget.grid(row=0, column=0, sticky="nsew")
+    down = ttk.Scrollbar(parent, command=widget.yview)
+    down.grid(row=0, column=1, sticky="ns")
+    widget.configure(yscrollcommand=down.set)
+    if sideways:
+        across = ttk.Scrollbar(parent, orient="horizontal", command=widget.xview)
+        across.grid(row=1, column=0, sticky="ew")
+        widget.configure(xscrollcommand=across.set)
+    return widget
 
 
 def icon(parent, header):
