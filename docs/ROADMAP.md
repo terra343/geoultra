@@ -168,15 +168,15 @@ In Beta 6, besides what is listed above:
 - The technical reference and the developer guide completed: GeoUltra's extension calls and file engine functions, with an example, and GeoUltra128: done, in the main branch
 - GeoUltra128: coming back from hibernation, done and tried on a real C128; the start picture, now kept until the desktop comes: done, in the main branch
 - GeoUltra128 as a beta: a download of its own beside the C64 version's: the archive is ready, it comes with the release
-- The mouse wheel in GeoUltra's own lists (desktop, Settings, file boxes): the Ultimate 64's "Mouse + Wheel" mode, and a MouSTer or MicroMys in control port 1; it can be switched off ([#69](https://github.com/xahmol/geoultra/issues/69))
+- The mouse wheel in GeoUltra's own lists (desktop, Settings, file boxes): the Ultimate 64's "Mouse + Wheel" mode, and a MouSTer or MicroMys in control port 1; it can be switched off; and in geoWrite 2 and geoWrite 128: done, in the main branch ([#69](https://github.com/xahmol/geoultra/issues/69))
+- gush: scrolling back through earlier output (about 380 lines), with the mouse wheel or C= and the cursor keys: done, in the main branch ([#69](https://github.com/xahmol/geoultra/issues/69))
+- GeoUltra Companion: PDFs of geoWrite documents and geoPaint pictures from a disk image on the PC: done, in the main branch
 
 Beta 7:
 
-- The Ultimate II+ and II+L on a C64: most of the work is done (the speed at 1 MHz, [#12](https://github.com/xahmol/geoultra/issues/12)); still to do: the start and the settings without the U64's turbo and palette, the cartridge and the REU as the II+ offers them, and tests on a real II+ and II+L
+- The Ultimate II+ and II+L on a C64: most of the work is done (the speed at 1 MHz, [#12](https://github.com/xahmol/geoultra/issues/12)); still to do: the cartridge and the REU as the II+ offers them, and tests on a real II+ and II+L
 - Once the start fixes of Beta 6 have proved themselves: all of the Ultimate's devices from its root listing instead of a fixed list (usb0-usb2, sd): any local device in paths, the desktop's sidebar and gush showing what the Ultimate lists, the home folder searched on USB sticks and SD (never on the network or in Temp); the Ultimate's FTP servers (`/ftp`: browse, copy, mount read-only) follow in 1.1
 - GeoUltra128 made ready for 1.0, where it is a full part of the release: tests on real C128s and what they bring up
-- The mouse wheel in geoWrite 2 ([#69](https://github.com/xahmol/geoultra/issues/69))
-- gush: scrolling back through earlier output (about 380 lines), with the mouse wheel or C= and the cursor keys ([#69](https://github.com/xahmol/geoultra/issues/69))
 
 A last beta before 1.0:
 
@@ -195,7 +195,7 @@ After 1.0:
 - Real drives on the serial bus (SD2IEC, 1541/1571/1581, CMD HD) beside the disk images ([#56](https://github.com/xahmol/geoultra/issues/56))
 - PostScript printing from geoPublish
 - Text and PostScript files that keep a GEOS header link (Wrong Is Write's output) copied to the Ultimate as plain files, and a way to make such a file plain on its drive
-- GeoUltra Companion on the PC, after its first version. In 1.1: PDFs of other PostScript files (geoLaser) with Ghostscript, when installed, and more to print from: the pages of the Ultimate's virtual printer (geoWrite documents and geoPaint pictures from a disk image come with Beta 7); then a file manager for disk images (D64, D71, D81 and DNP made, filled and changed), the same functions as commands and as an MCP server for AI agents, and gush scripts sent from the PC; in 1.2 a live gush console from the PC. geoPublish documents once their format is known well enough. Design in [COMPANION.md](design/COMPANION.md)
+- GeoUltra Companion on the PC, after its first version. In 1.1: PDFs of other PostScript files (geoLaser) with Ghostscript, when installed, and more to print from: the pages of the Ultimate's virtual printer (geoWrite documents and geoPaint pictures from a disk image come with Beta 6); then a file manager for disk images (D64, D71, D81 and DNP made, filled and changed), the same functions as commands and as an MCP server for AI agents, and gush scripts sent from the PC; in 1.2 a live gush console from the PC. geoPublish documents once their format is known well enough. Design in [COMPANION.md](design/COMPANION.md)
 - Extra programs as an image each on the stick (`GEOULTRA/apps`), listed on the desktop under Programs, with one place and one way for every program to keep its settings and files; GUlliver and GUru are the first. Design in [PROGRAMS.md](design/PROGRAMS.md)
 - A PRG on the stick started from there, in the desktop and in gush, without copying it to a drive first (1.1; [#103](https://github.com/xahmol/geoultra/issues/103))
 - The desktop's sidebar: sections that fold with a click on their heading (1.1)
