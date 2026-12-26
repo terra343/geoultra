@@ -198,7 +198,12 @@ Decided with the user, 2026-12-27, for Beta 7:
 Built 2026-12-27: the tab (`disktab.py`: panes, copy, rename, delete, undo, new
 folder, new image, details) and what is under it: `diskimage.py` (an image that is not
 sound can be read but not changed; a change is made in memory, checked, and
-written only when all of it worked; tests: `test_diskimage.py`).
+written only when all of it worked; tests: `test_diskimage.py`); the viewer and
+"Save as..." (`viewer.py`), documents made on import (`geosdoc.py`), the large icons
+(`iconview.py`), the stick in a pane (`Stick.write_image`: sent beside the old file, read
+back, compared, then renamed; an image is not replaced while GeoUltra runs), files
+dragged in from the system. Not built: dragging out of the window (copy to a PC
+folder does that), the order of the files, a 1581's partitions looked into.
 
 - Make, list, add, extract, delete, rename, folders (DNP): D64, D71, D81
   and DNP, all by `geosdisk.py`, which has them already; also between two

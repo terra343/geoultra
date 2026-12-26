@@ -1760,6 +1760,8 @@ def self_test():
     """Is everything a standalone program needs in it? An error ends it
     with a code other than 0."""
     import tempfile
+
+    from .disktab import take_drops
     with tempfile.TemporaryDirectory() as folder:
         os.environ["GEOULTRA_COMPANION_SETTINGS"] = os.path.join(folder, "settings.json")
         app = App()
@@ -1776,7 +1778,11 @@ def self_test():
             sys.exit("the German texts of the prints are missing")
         if app.pointer_tab.buttons["save"]["text"] == "Save on the Ultimate":
             sys.exit("the German texts of the pointers are missing")
+        if not take_drops(app, app.disk_tab, print):
+            sys.exit("files cannot be dragged in: tkinterdnd2 is missing")
         app.destroy()
+    from PIL import Image
+    Image.new("RGB", (8, 8)).resize((4, 4))     # (raises when Pillow is not whole)
     if psread.convert(psread.sample()).pages != 1:
         sys.exit("the PostScript converter does not work")
     documents.self_test()               # (raises when the system font is missing)
