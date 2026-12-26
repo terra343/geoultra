@@ -114,6 +114,37 @@ def names():
     check("nothing left of it", documents.file_name(doc), "document.pdf")
 
 
+def entry(data, name):
+    """Where NAME's directory entry is in a D64's directory."""
+    base = sum(21 for _ in range(17)) * 256
+    return data.index(name.encode() + b"\xa0", base) - 3
+
+
+def one_bad(temp):
+    """A file that cannot be read does not keep the others back; one with a
+    "/" in its name keeps it all; blocks shared by many files: refused, soon."""
+    good = open(image(temp, "d64"), "rb").read()
+    path = os.path.join(temp, "one.d64")
+    data = bytearray(good)
+    at = entry(data, "Colours")
+    data[at + 1], data[at + 2] = 99, 99
+    open(path, "wb").write(data)
+    disk = documents.Disk(path)
+    check("one file not readable: the other is there", ([d.name for d in disk.documents], disk.unread),
+          (["Dear all"], ["Colours"]))
+    check("and becomes a PDF", disk.pdf(disk.documents[0])[0][:5], b"%PDF-")
+    data = bytearray(good)
+    at = entry(data, "Dear all")
+    data[at + 3:at + 11] = b"No 1/2 x"
+    open(path, "wb").write(data)
+    found = [d for d in documents.Disk(path).documents if d.kind == documents.WRITE]
+    check("a name with a slash", [documents.file_name(d) for d in found], ["No 1_2 x.pdf"])
+    image_ = documents._Image(path)
+    image_.left = 0
+    check("the same blocks again and again: refused", error(image_.gfile, bytes(good[entry(good, "Dear all"):][:30])),
+          "BadImage")
+
+
 def damaged(temp):
     path = os.path.join(temp, "bad.d81")
     for title, data in (("empty", b""), ("a text", b"hello"), ("a size of no image", bytes(1000))):
@@ -150,5 +181,6 @@ if __name__ == "__main__":
         for kind in ("d64", "d81"):
             pdfs(temp, kind)
         folders(temp)
+        one_bad(temp)
         damaged(temp)
     finish()

@@ -497,7 +497,7 @@
 1189 PRN_IN_USE         220 "In use: %1" ; Printing page; %1 the printer driver's name
 
 # System page (turbo) and Theme page (palette) on a machine without them
-1190 SET_ONLY_U64       126 "only on an Ultimate 64" ; System page, in the place of the turbo's speed step; Theme page, above the palette's colours
+1190 SET_NOT_HERE       126 "not available here" ; System page, in the place of the turbo's speed step; Theme page, above the palette's colours
 # The desktop's Info box (176 pixels a line; the full box of a GEOS file 215 for
 # the kind, 240 for the others). The kinds: numbers in a row, by the entry's
 # kind, then the GEOS file types 1 to 15 (infobox.s KindLine).

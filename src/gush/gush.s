@@ -122,13 +122,15 @@ Tick:   lda minutes
         jsr Status
 @end:   rts
 
-; Status: the status line with the current directory and the time.
+; Status: the status line with the current directory and the time; scrolled
+; back: how far (back.s).
 Status: lda minutes
         sta shownMinute
         lda backAt              ; (scrolled back: how far, back.s)
         ora backAt+1
         beq :+
-        jmp BackStat
+        jmp BackStat            ; (overlay 5: never while a command runs, so
+                                ; overlay code may call Status: backAt is 0 then)
 :
         lda #<pwdBuf
         sta r0L

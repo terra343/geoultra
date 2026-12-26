@@ -310,7 +310,7 @@ class Screens:
         # System
         self.goto(2)
         spg = "SPG_DEF_ASK SPG_DEF_KEPT SPG_DEF_OLD SPG_DEF_DONE SPG_DEF_NO_OLD SPG_PICK_DRIVE SPG_STEP_IS"
-        view("system", rest("TAB_SYS_") + rest("SPG_", spg) + ["SET_ONLY_U64"])
+        view("system", rest("TAB_SYS_") + rest("SPG_", spg) + ["SET_NOT_HERE"])
         self.poke("noTurbo", 0)                         # (the stepper, as on an Ultimate 64)
         press(157, 51)
         view("system-set", [("SPG_STEP_IS", "14", "40", "48"), "SPG_STEP"])
@@ -423,7 +423,7 @@ class Screens:
         small = rest("THM_PREV_")
         self.goto(0)
         for i, part in enumerate(KIND):
-            low = ["THM_RGB", "THM_COLOUR", "THM_NONE", "SET_ONLY_U64"] if part == "THM_P_PALETTE" else ["THM_STYLE", "THM_INK"]
+            low = ["THM_RGB", "THM_COLOUR", "THM_NONE", "SET_NOT_HERE"] if part == "THM_P_PALETTE" else ["THM_STYLE", "THM_INK"]
             low += ["THM_TYPE", "THM_NONE"] if part == "THM_P_BYTYPE" else [] if i == 16 else ["THM_PAPER"]
             styles = ["THM_" + n for n in STYLE.get(part, "").split()]
             view("theme-%02d" % i, ["THM_THEME", "THM_PART_L", "THM_USE", "THM_COPY", "THM_PALETTE", "THM_DELETE", part]

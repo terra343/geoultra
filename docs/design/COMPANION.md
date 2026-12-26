@@ -100,7 +100,7 @@ The full design session follows with the file browser in 1.1.
   without it the Companion says where to get it. Ghostscript is not
   shipped with it (size, AGPL).
 - geoWrite documents and geoPaint pictures as PDFs from a disk image on the PC,
-  without GEOS: **built 2026-12-26 for Beta 7** (`documents.py`, the button
+  without GEOS: **built 2026-12-26, in Beta 6** (`documents.py`, the button
   "From a disk image..." on the tab Prints, `DiskBox` in window.py). A document goes
   through `gwtool.postscript` and `psread.py`; a picture is one image in the C64's 16
   colours. The image is only read; a damaged one is refused

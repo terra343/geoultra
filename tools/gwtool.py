@@ -112,9 +112,12 @@ def version(gf):
 
 def files_of(img):
     """(name, GeoFile) of every GEOS file, folders included."""
-    out = []
+    out, seen = [], set()
 
     def walk(start, prefix):
+        if start in seen:                       # (a damaged image: a folder in itself)
+            return
+        seen.add(start)
         for en in img.entries(start):
             name = en[3:19].split(b"\xa0")[0].decode("latin1")
             if en[0] & 0x07 == 6 and img.kind == "dnp":
@@ -334,6 +337,8 @@ def font_files(img, ids):
         if en[0x16] != FONT or not en[0x13]:
             continue
         gf = img.gfile(en)
+        if not gf.header:                       # (not readable: the Companion's images)
+            continue
         fid = gf.header[0x80] | gf.header[0x81] << 8     # (the header's font ID)
         if fid in ids:
             out.append(gf)

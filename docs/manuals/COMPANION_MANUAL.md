@@ -41,7 +41,8 @@ GeoUltra Companion is a program with a window for a PC (Windows, macOS,
 Linux). It upgrades GeoUltra on your Ultimate over the network: the new
 version goes to the stick, is checked there, and the old one is kept. And
 it fetches your prints from the Ultimate and makes PDFs of those GU
-PostScript wrote.
+PostScript wrote, and of the geoWrite documents and geoPaint pictures in a
+disk image on the PC.
 
 This first version works with an installed GeoUltra on a C64 (Ultimate 64
 family), one Ultimate at a time. The PC tools in a window are planned. It

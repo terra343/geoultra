@@ -12,6 +12,7 @@ from dataclasses import dataclass
 
 import gptool
 import gwtool
+import mkappsdnp
 
 from . import psread
 from .errors import CompanionError
@@ -35,6 +36,38 @@ class Document:
     file: object                        # (mkappsdnp.GeoFile)
 
 
+class _Image(gwtool.Image):
+    """An image that may be damaged: a file that cannot be read is empty (its
+    name in `unread`), and blocks that belong to many files at once do not
+    keep it reading for hours: `left` counts down."""
+
+    def __init__(self, path):
+        self.unread = []
+        super().__init__(path)
+        self.start()
+
+    def start(self):
+        self.left = 4 * (len(self.data) // 256)     # (a sound image: each block twice at most)
+
+    def chain(self, t, s):
+        blocks = super().chain(t, s)
+        self.left -= len(blocks)
+        if self.left < 0:
+            raise BadImage("the same blocks in many files")
+        return blocks
+
+    def gfile(self, en):
+        try:
+            return super().gfile(en)
+        except BadImage:
+            raise
+        except (SystemExit, Exception):
+            empty = mkappsdnp.GeoFile(bytes(en), None, None, None)
+            if empty.name not in self.unread:
+                self.unread.append(empty.name)
+            return empty
+
+
 class Disk:
     """The documents of the image PATH. The tools under it end the program
     (SystemExit) or stumble over a damaged image: both are BadImage here."""
@@ -46,7 +79,7 @@ class Disk:
         try:
             if os.path.getsize(path) > MAX_IMAGE or not os.path.getsize(path):
                 raise bad
-            self.image = gwtool.Image(path)
+            self.image = _Image(path)
             self.write = dict(gwtool.documents(self.image))
             found = [Document(n, WRITE, len(gwtool.pages(f)), f) for n, f in self.write.items()]
             found += [Document(n, PAINT, 1, f) for n, f in gptool.pictures(self.image)]
@@ -55,9 +88,11 @@ class Disk:
         except (SystemExit, Exception) as e:
             raise bad from e
         self.documents = sorted(found, key=lambda d: (d.name.lower(), d.kind))
+        self.unread = list(self.image.unread)
 
     def pdf(self, document, paper="a4", real=True):
         """The PDF of DOCUMENT, and what to tell about it."""
+        self.image.start()
         try:
             if document.kind == PAINT:
                 return picture(document, paper), []
@@ -126,6 +161,7 @@ def picture(document, paper="a4"):
 
 def file_name(document):
     """A name for DOCUMENT's PDF that every system takes."""
-    name = document.name.rpartition("/")[2]
+    # (a GEOS name may have a "/" itself; without the file: the last part)
+    name = document.file.name if document.file else document.name.rpartition("/")[2]
     name = "".join(c if c.isprintable() and c not in '\\/:*?"<>|' else "_" for c in name)
     return (name.strip(" .") or "document") + ".pdf"

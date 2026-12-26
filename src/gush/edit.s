@@ -91,7 +91,8 @@ Show:   lda linePos             ; the view follows the cursor
 
 ; EdPress (otherPressVec): a mouse press on the input line puts the
 ; cursor on the character pressed (or at the line's end); on the status
-; line's "x" (console.s ConStatus) gush ends as `exit` does. Only while the
+; line's "x" (console.s ConStatus) gush ends as `exit` does; scrolled back it
+; only brings the present screen again. Only while the
 ; editor has the keys (keyVector = EdKey: not while a question waits).
 EdPress:
         lda mouseData           ; (a press, not the release)

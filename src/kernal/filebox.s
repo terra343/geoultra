@@ -2209,7 +2209,7 @@ TYPE_FRAMES     = 50            ; within a second (frames: turbo-proof)
 ; OvWheel (entry 3, WheelCheck): the wheel's click taken (guMouse2, set by the
 ; mouse driver), and with a file list on the screen that has arrows, one row up
 ; or down; else for a screen of GeoUltra's that asks for it (WHEEL_MARK before
-; its keyVector routine) as a key code. Clicks that came while the last one was drawn count as one.
+; its keyVector routine) as a key code, else module 123 (geoWrite). Clicks that came while the last one was drawn count as one.
 ; Destroys A, X, Y, r0-r15 (from MainLoop).
 OvWheel:
         php

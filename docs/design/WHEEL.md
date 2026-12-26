@@ -1,10 +1,9 @@
 # The mouse wheel (#69)
 
-For Beta 6 when the user's test on the U64 is good, else Beta 7 (the user,
-2026-12-26): GeoUltra's own lists (the desktop, Settings, the file boxes, also
-when an old program opens them). gush keeps no lines that have left the
-screen, so there is nothing to scroll back to yet. It can be switched off. Other
-programs come after 1.0, one by one.
+In Beta 6 (the user, 2026-12-26): GeoUltra's own lists (the desktop, Settings,
+the file boxes, also when an old program opens them), gush's earlier lines and
+the text in geoWrite 2 and geoWrite 128. It can be switched off. Other programs
+come after 1.0, one by one.
 
 ## The signal
 
@@ -27,7 +26,7 @@ click types nothing.
    `KEY_WHEEL_UP` or `KEY_WHEEL_DOWN` ($FE, $FF): it has the two letters
    `WHEEL_MARK` right before its `keyVector` routine. So a dialog box, a name
    being typed and an old program (each with another routine there) get
-   nothing, and there is no flag to clear. Nor does it count with a menu open.
+   no key (an old program: module 123, "geoWrite" below), and there is no flag to clear. Nor does it count with a menu open.
 5. The desktop (`Key`, `ListKey`) moves the rows by one and leaves the cursor.
 
 6. Settings (`Wheel`) hands it to the pages with a list that scrolls, Serials
@@ -50,10 +49,10 @@ slow machine does not go on scrolling after the wheel has stopped.
   (firmware 3.23.5313) and "Mouse + Wheel", all good. The Ultimate sends as
   many clicks as its "Mouse Wheel Sensitivity" says (1-16, 8 by default), so
   that many rows; the MouSTer one.
-- gush (Beta 7): a row of the lines kept a click (back.s; GUSH.md, "Scrolling
+- gush: a row of the lines kept a click (back.s; GUSH.md, "Scrolling
   back"). Not yet tried on real hardware.
 
-## geoWrite (built 2026-12-26 for Beta 7)
+## geoWrite (built 2026-12-26 for Beta 6)
 
 geoWrite 2 has a process, every frame, that scrolls the text a line when the
 pointer is at the screen's top (y 0) or bottom (y 199); the text cursor

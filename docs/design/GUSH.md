@@ -48,7 +48,7 @@ settles what step 1 builds and how.
 <ul>
 <li><a href="#back-to-gush-after-a-program-81">Back to gush after a program (#81)</a></li>
 </ul></li>
-<li><a href="#scrolling-back-built-2026-12-26-for-beta-7-69">Scrolling back (built 2026-12-26 for Beta 7, #69)</a>
+<li><a href="#scrolling-back-built-2026-12-26-for-beta-6-69">Scrolling back (built 2026-12-26 for Beta 6, #69)</a>
 </li>
 </ul>
 <!-- /toc -->
@@ -102,6 +102,7 @@ GEOS 2.0's keyboard).
 | INST (KEY_INSERT) | the character under the cursor off |
 | cursor left / right | the cursor along the line |
 | cursor up / down | history: the older / newer line |
+| C= + cursor up / down, the wheel | earlier output and back ("Scrolling back") |
 | HOME / CLR | the cursor to the start / the screen cleared |
 | `<-` (KEY_LARROW) | completion: the name under the cursor completed from the folder's listing (a list when more fit) |
 | `↑` (`^` from the kernal) | `\|`, which the C64 keyboard lacks (user, 2026-11-06, found in the first hand test) |
@@ -233,8 +234,8 @@ GeoUltra's own desktop.
   (3.9 KB); overlay 2 `turbo`, `date`, `ntp` and `test`, `[`, `read`,
   `true`, `false` (2.4 KB); overlay 3 completion,
   `validate`, aliases and a document's program (3.6 KB); overlay 4
-  `ifconfig` and `wget` (2.9 KB); overlay 5 `ls`, `cat` and `more`
-  (2.6 KB, since 2026-12-24). At its start gush reads the records
+  `ifconfig` and `wget` (2.9 KB); overlay 5 `ls`, `cat`, `more`
+  and scrolling back (3.1 KB). At its start gush reads the records
   once (its index block from its own directory entry, which GetFile
   leaves in `dirEntryBuf`; drive E's blocks are reachable from every
   drive) into its REU bank 7, 4 KB each; a stub in the core (`jsr OvlGo
@@ -257,7 +258,7 @@ GeoUltra's own desktop.
   from the background buffer would show gush's data).
 - Zero page: gush's own `$80-$DF` (used to `$9F`), external commands'
   `$E0-$EF` (gush.cfg, src/cmds/cmd.cfg).
-- gush's application REU banks: 1 the history (128 lines), 2 `cp -r`,
+- gush's application REU banks: 1 the history (128 lines), drives.s's folders and the lines scrolled off, 2 `cp -r`,
   3 the high area around desk accessories, else the names for cp, mv and
   rm (globs.s), 4 scripts, 5 typed lines and
   pipelines (from `$8000` a third pipe area), 6 pipes, 7 the overlays: all eight in use (bank 0 is
@@ -743,7 +744,7 @@ prompt; without `start=gush` a program in gushrc starts each time, as before.
 SHIFT held skips gushrc, as it does the auto-exec list. Test:
 tests/gush/g33.py.
 
-## Scrolling back (built 2026-12-26 for Beta 7, #69)
+## Scrolling back (built 2026-12-26 for Beta 6, #69)
 
 `src/gush/back.s`; decided with the user the same day.
 

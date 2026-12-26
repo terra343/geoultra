@@ -36,7 +36,7 @@ Commands that live in `/e/bin` (wc, gufetch, info, lp) are in `src/cmds/`, not h
 - `gush.cfg`: APP $0400-$4FFF (size $4C00); OV1-OV5 each at $5000, size $1000, files `%O.1`-`%O.5` (CVT by `tools/vlircvt.py`); HIGH $6000-$7F3F (size $1F40); ZP $80-$DF (`$E0-$EF` belong to external commands).
 - Free bytes from `build/gush/gush.map` on 2026-12-25, texts by number (area end minus segment end). Recheck after every change; do not trust these numbers.
   - Core: CODE, DATA, BSS end at $4B8B, about 1,100 free (the C128's: $4429 of $44FF, 214; 2026-12-26).
-  - Free: OV1 59, OV2 1,604, OV3 441, OV4 1,113, OV5 924; HIGHBSS ends at $7C72, about 717 free.
+  - Free: OV1 47, OV2 1,604, OV3 441, OV4 1,113, OV5 924; HIGHBSS ends at $7C72, about 717 free.
 - OV1 has the least room, then OV3 (alias.s, and docrun.s with appfind.inc's folder table): new commands go to OV5 or OV2 unless they must be resident.
 - Overlays: `OvlInit` reads each record once into REU bank `OVL_BANK` (7); a stub fetches the overlay when another one is in place. Overlay code may call the core and its own overlay's stubs, never another overlay's (the return would land in other code; `gtables.py` checks this). An overlay's DATA comes back as built with each fetch: scratch only. Without the records the stubs run `OvlFail` (the line fails, quietly).
 - REU banks of gush: 0 MoveData's scratch, 1 history, `b:` folders and from $8900 the lines scrolled off (back.s), 2 cp -r (`TREE_BANK`), 3 HIGH (`HIGH_BANK`, while a desk accessory runs; else globs.s's list, and lp's (src/cmds/lp.s Flip)), 4 scripts, 5 typed lines (`LINE_BANK`) and from $8000 the third pipe area, 6 pipes, 7 overlays. A new bank use must be added to these comments in all files that name them.

@@ -915,7 +915,7 @@ class App(tk.Tk):
                 DiskBox(self, disk)
             else:
                 self.show_info(_("{file}: no geoWrite documents and no geoPaint pictures.")
-                               .format(file=os.path.basename(file)))
+                               .format(file=os.path.basename(file)) + (" " + unread(disk)).rstrip())
         self.run_job(lambda job: documents.Disk(file), done)
 
     def delete_print(self):
@@ -1638,6 +1638,12 @@ class SearchBox(Box):
             self.app.add(host, info.hostname or info.product)
 
 
+def unread(disk):
+    """What to say about the files of a disk image that could not be read."""
+    n = len(disk.unread)
+    return ngettext("{n} file on it cannot be read.", "{n} files on it cannot be read.", n).format(n=n) if n else ""
+
+
 class DiskBox(Box):
     """The documents of a disk image, to make PDFs of (documents.py)."""
 
@@ -1682,6 +1688,7 @@ class DiskBox(Box):
         close = ttk.Button(buttons, text=_("Close"), command=self.close)
         for button in (self.pdf_button, self.open_button, close):
             button.pack(side="left", padx=(PAD, 0))
+        self.state["text"] = unread(disk)
         self.refresh()
         self.ready(self.list)
 

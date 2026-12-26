@@ -162,10 +162,7 @@ class Image:
 
 
 def chain_data(blocks):
-    out = b""
-    for b in blocks:
-        out += b[2:256] if b[0] else b[2:b[1] + 1]
-    return out
+    return b"".join(b[2:256] if b[0] else b[2:b[1] + 1] for b in blocks)
 
 
 class GeoFile:

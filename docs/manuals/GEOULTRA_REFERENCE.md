@@ -357,7 +357,7 @@ hours=12             (9:42 pm; 21:42 without it)
 diskfonts=hide       (programs' font lists: only the system fonts)
 boxsort=off          (programs' file boxes in the disk's order; sorted without it)
 boxrows=5            (programs' file boxes with GEOS 2.0's 5 names; 8 and an info line without it)
-wheel=off            (the mouse wheel does nothing; it scrolls GeoUltra's lists without it)
+wheel=off            (the mouse wheel does nothing; without it: GeoUltra's lists, gush, geoWrite 2)
 autoexec=/a/CONFIGURE (one line per auto-exec program, in order)
 home=usb1            (the home folder on that device: usb0-usb2, sd; first or
                       without the key: the first device that has one; that

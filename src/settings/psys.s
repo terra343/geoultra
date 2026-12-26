@@ -36,9 +36,9 @@ Ov_SysDraw:
         stx noTurbo             ; the row stays, the stick may go to an
         txa                     ; Ultimate 64 again
         beq :+
-        lda #<(TX_BASE + T_SET_ONLY_U64)
+        lda #<(TX_BASE + T_SET_NOT_HERE)
         sta r0L
-        lda #>(TX_BASE + T_SET_ONLY_U64)
+        lda #>(TX_BASE + T_SET_NOT_HERE)
         sta r0H
         lda #<MINUS_X
         jsr AtX

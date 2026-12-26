@@ -1099,9 +1099,9 @@ PalDraw:
         jsr RowClear
         lda noPal               ; none (an Ultimate II+): a note; the theme
         beq :+                  ; can be edited for an Ultimate 64
-        lda #<(TX_BASE + T_SET_ONLY_U64)
+        lda #<(TX_BASE + T_SET_NOT_HERE)
         sta r0L
-        lda #>(TX_BASE + T_SET_ONLY_U64)
+        lda #>(TX_BASE + T_SET_NOT_HERE)
         sta r0H
         lda #<SWATCH_X
         sta r11L

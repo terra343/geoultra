@@ -759,8 +759,8 @@ DESIGN.md "System drive": drive E (device 12), read-only, outside A-D.
   OK leaves the chosen folders current.
 - Desk accessories are padded to whole blocks by `tools/dev/geosapp.py`
   (geos-oscar64 0.1.2's; before that by the Makefile): c1541 writes a short
-  last block full, and a desk accessory's header end address must cover
-  all it loads, or `LdDeskAcc` saves less of the application than
+  last block full, and a desk accessory's header end address must be the
+  byte after all it loads (#143), or `LdDeskAcc` saves less of the application than
   `ReadFile` overwrites (geoWrite crashed after GU Folder until this;
   docs/reference/GEOS_REFERENCE.md section 17).
 - Checked in VICE: GU Folder is the last entry of geoWrite 2.0's geos
@@ -956,7 +956,7 @@ the stack resident, before the overlay call) and `CRC`.
 | 105-114, 120 | the print queue: set-up, the driver caught, recording, writing, playing, the driver lent, waiting for room, a job played or passed over, `FE_SPOOL`; "is the queue playing?" for the write-back | spool.s |
 | 115 | the hibernation file's parts | hibernate.s |
 | 131 | tasks: the close question; the popup's hibernate now, reboot, reboot fresh | task.s |
-| 116, 123, 124 | the system fonts: one entry per font ID, searched, their rules | sysdrive.s |
+| 116, 123, 124 | the system fonts: one entry per font ID, searched, their rules; 123 also the wheel in geoWrite | sysdrive.s |
 | 117 | a folder's (or 1581 partition's) first directory block | folders.s |
 | 118 | drive B swapped with a document's drive (`FE_DRVSWAP`) and back | drvswap.s |
 | 119 | drive E in an occupied slot; the start picture's status line and its end | startpic.s (jump list), sysenter.s |
@@ -1188,7 +1188,8 @@ automatically when the cartridge is newer; `CONF_REBUILD=1` rebuilds both.
 `$8000-$9FFF` (VICE: 1 MiB, 7 bits; the Ultimate allows 256 banks, but we
 stay at or under 1 MiB). `$DE02` bit 1 = EXROM, bit 0 = GAME (set = active);
 `$02` switches the cartridge off. The I/O must be visible in `$01` before
-writing either register. VICE 3.10 has no TwoMegabyter (type 87); VICE
+writing either register. VICE 3.10 has no TwoMegabyter (type 88 from
+firmware 3.16 on, 87 in 3.15); VICE
 trunk r46306 (2026-10-27) still only has `megabyter.c`.
 
 **C128, Ultimate type 1 subtype 2** (firmware `c64_crt.cc`,

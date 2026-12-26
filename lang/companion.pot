@@ -1335,3 +1335,9 @@ msgstr ""
 #: tools/companion/window.py
 msgid "Paper:"
 msgstr ""
+
+#: tools/companion/window.py
+msgid "{n} file on it cannot be read."
+msgid_plural "{n} files on it cannot be read."
+msgstr[0] ""
+msgstr[1] ""
