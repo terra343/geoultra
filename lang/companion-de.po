@@ -1292,3 +1292,52 @@ msgstr "Zeiger {name} gelöscht."
 #: tools/companion/pointertab.py
 msgid "of {n}"
 msgstr "von {n}"
+
+#: tools/companion/documents.py
+#, python-brace-format
+msgid "{file} is no disk image the Companion can read (D64, D71, D81 or DNP), or it is damaged."
+msgstr "{file} ist kein Image, das der Companion lesen kann (D64, D71, D81 oder DNP), oder es ist beschädigt."
+
+#: tools/companion/documents.py
+#, python-brace-format
+msgid "{name} cannot be read: the document is damaged."
+msgstr "{name} lässt sich nicht lesen: Das Dokument ist beschädigt."
+
+#: tools/companion/documents.py
+#, python-brace-format
+msgid "{name}: a font is not on the disk; its text has the system font."
+msgstr "{name}: Ein Zeichensatz fehlt auf der Diskette; sein Text hat den Systemzeichensatz."
+
+#: tools/companion/window.py
+msgid "From a disk image..."
+msgstr "Aus einem Image..."
+
+#: tools/companion/window.py
+msgid "A disk image with geoWrite documents or geoPaint pictures"
+msgstr "Ein Image mit geoWrite-Dokumenten oder geoPaint-Bildern"
+
+#: tools/companion/window.py
+msgid "Disk images"
+msgstr "Images"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "{file}: no geoWrite documents and no geoPaint pictures."
+msgstr "{file}: keine geoWrite-Dokumente und keine geoPaint-Bilder."
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "The PDFs are saved in: {folder}. The disk image is only read."
+msgstr "Die PDFs kommen nach: {folder}. Das Image wird nur gelesen."
+
+#: tools/companion/window.py
+msgid "Kind"
+msgstr "Art"
+
+#: tools/companion/window.py
+msgid "Pages"
+msgstr "Seiten"
+
+#: tools/companion/window.py
+msgid "Paper:"
+msgstr "Papier:"

@@ -23,7 +23,7 @@ import tkinter.font
 import webbrowser
 from tkinter import filedialog, messagebox, simpledialog, ttk
 
-from . import (VERSION, archive, github, i18n, info, pointers, prints, psread, settings, ultimate,
+from . import (VERSION, archive, documents, github, i18n, info, pointers, prints, psread, settings, ultimate,
                upgrade)
 from .errors import Cancelled, CompanionError, NeedPassword
 from .i18n import _, ngettext
@@ -474,7 +474,8 @@ class App(tk.Tk):
                 (0, 3, "convert", _("Make PDF"), self.convert_prints),
                 (1, 0, "all", _("Select all"), self.select_all),
                 (1, 1, "delete", _("Delete..."), self.delete_print),
-                (1, 2, "delete_all", _("Delete all..."), self.delete_all)):
+                (1, 2, "delete_all", _("Delete all..."), self.delete_all),
+                (1, 3, "disk", _("From a disk image..."), self.open_disk)):
             self.print_buttons[key] = ttk.Button(buttons, text=text, command=command)
             self.print_buttons[key].grid(row=row, column=column, sticky="ew", padx=(0, PAD),
                                          pady=(0, PAD // 2))
@@ -642,6 +643,7 @@ class App(tk.Tk):
                                     for p in (record["pdf"], record["local"]))
         enable(self.print_buttons["open"], here)
         enable(self.print_buttons["print"], here)
+        enable(self.print_buttons["disk"], True)
         enable(self.print_buttons["convert"], any(map(prints.can_convert, records)))
         listed = self.prints.listed(u["address"]) if u else []
         enable(self.print_buttons["all"], listed)
@@ -898,6 +900,23 @@ class App(tk.Tk):
             self.say(ngettext("{n} PDF made.", "{n} PDFs made.", made).format(n=made))
             self.refresh()
         self.run_job(work, done, address)
+
+    def open_disk(self):
+        file = filedialog.askopenfilename(
+            parent=self, title=_("A disk image with geoWrite documents or geoPaint pictures"),
+            filetypes=[(_("Disk images"), "*.d64 *.d71 *.d81 *.dnp *.D64 *.D71 *.D81 *.DNP"),
+                       (_("All files"), "*")])
+        if file:
+            self.load_disk(file)
+
+    def load_disk(self, file):
+        def done(disk):
+            if disk.documents:
+                DiskBox(self, disk)
+            else:
+                self.show_info(_("{file}: no geoWrite documents and no geoPaint pictures.")
+                               .format(file=os.path.basename(file)))
+        self.run_job(lambda job: documents.Disk(file), done)
 
     def delete_print(self):
         self.delete_prints(self.chosen_prints(), everything=False)
@@ -1617,6 +1636,108 @@ class SearchBox(Box):
             host, info = self.found[chosen[0]]
             self.destroy()
             self.app.add(host, info.hostname or info.product)
+
+
+class DiskBox(Box):
+    """The documents of a disk image, to make PDFs of (documents.py)."""
+
+    def __init__(self, app, disk):
+        super().__init__(app, os.path.basename(disk.path))
+        self.disk, self.made = disk, ""
+        self.paper = tk.StringVar(self, "a4")
+        body = self.body
+        body.columnconfigure(0, weight=1)
+        body.rowconfigure(1, weight=1)
+        note = wrapping(body, text=_("The PDFs are saved in: {folder}. The disk image is only read.")
+                        .format(folder=app.print_folder()))
+        note.grid(row=0, columnspan=2, sticky="ew", pady=(0, PAD))
+        self.list = ttk.Treeview(body, columns=("name", "kind", "pages"), show="headings", height=10,
+                                 selectmode="extended")
+        for key, title, width in (("name", _("Name"), 300), ("kind", _("Kind"), 120),
+                                  ("pages", _("Pages"), 80)):
+            self.list.heading(key, text=title, anchor="w")
+            self.list.column(key, width=width, minwidth=60, stretch=key == "name")
+        self.list.grid(row=1, column=0, sticky="nsew")
+        scroll = ttk.Scrollbar(body, command=self.list.yview)
+        scroll.grid(row=1, column=1, sticky="ns")
+        self.list.configure(yscrollcommand=scroll.set)
+        for n, d in enumerate(disk.documents):
+            self.list.insert("", "end", str(n), values=(
+                d.name, "geoWrite" if d.kind == documents.WRITE else "geoPaint", d.pages))
+        self.list.bind("<<TreeviewSelect>>", lambda e: self.refresh())
+        paper = ttk.Frame(body)
+        paper.grid(row=2, columnspan=2, sticky="w", pady=(PAD, 0))
+        ttk.Label(paper, text=_("Paper:")).pack(side="left")
+        for value, text in (("a4", "A4"), ("letter", "Letter")):
+            ttk.Radiobutton(paper, text=text, value=value, variable=self.paper).pack(
+                side="left", padx=(PAD, 0))
+        self.bar = ttk.Progressbar(body, maximum=1000)
+        self.bar.grid(row=3, columnspan=2, sticky="ew", pady=PAD)
+        self.state = wrapping(body)
+        self.state.grid(row=4, columnspan=2, sticky="ew", pady=(0, PAD))
+        buttons = ttk.Frame(body)
+        buttons.grid(row=5, columnspan=2, sticky="e")
+        self.pdf_button = ttk.Button(buttons, text=_("Make PDF"), command=self.convert)
+        self.open_button = ttk.Button(buttons, text=_("Open"), command=self.open)
+        close = ttk.Button(buttons, text=_("Close"), command=self.close)
+        for button in (self.pdf_button, self.open_button, close):
+            button.pack(side="left", padx=(PAD, 0))
+        self.refresh()
+        self.ready(self.list)
+
+    def refresh(self):
+        busy = self.app.job is not None
+        self.pdf_button.state(["!disabled" if self.list.selection() and not busy else "disabled"])
+        self.open_button.state(["!disabled" if self.made and not busy else "disabled"])
+
+    def convert(self):
+        """A PDF of each chosen document; one that fails does not stop the others."""
+        chosen = [self.disk.documents[int(i)] for i in self.list.selection()]
+        folder, paper = self.app.print_folder(), self.paper.get()
+        if not chosen or self.app.job:
+            return
+
+        def work(job):
+            made, notes = [], []
+            for n, document in enumerate(chosen):
+                if job.cancelled():
+                    break
+                job.progress(n, len(chosen))
+                try:
+                    data, told = self.disk.pdf(document, paper)
+                    made.append(prints.save(folder, documents.file_name(document), data))
+                    notes += told
+                except (CompanionError, OSError) as e:
+                    notes.append(str(e))
+            return made, notes
+
+        def progress(done, total):
+            if self.alive():
+                self.bar["value"] = 1000 * done // total
+
+        def done(result):
+            made, notes = result
+            text = ngettext("{n} PDF made.", "{n} PDFs made.", len(made)).format(n=len(made))
+            for line in (*notes, text):
+                self.app.say(line)
+            if self.alive():
+                self.made = made[-1] if made else self.made
+                self.bar["value"] = 0
+                self.state["text"] = "\n".join((*notes[:4], text))
+                self.refresh()
+
+        def failed(error):
+            if self.alive():
+                self.state["text"] = str(error)
+                self.refresh()
+        self.app.run_job(work, done, failed=failed, progress=progress)
+        self.refresh()
+
+    def open(self):
+        try:
+            prints.open_file(self.made)
+        except (CompanionError, OSError) as e:
+            self.state["text"] = str(e)
 
 
 def self_test():

@@ -13,6 +13,8 @@ detail, the upgrade steps and the known problems. What is planned is in
 - Settings on a machine without the Ultimate 64's turbo or palette (an
   Ultimate II+ or II+L, a C128) says "only on an Ultimate 64" there; the
   speed step's buttons, which did nothing, are left out.
+- Companion: PDFs of the geoWrite documents and geoPaint pictures in a disk image
+  on the PC, without starting GEOS (Prints > From a disk image).
 
 ## 0.9.5 Beta 6 (not released yet)
 

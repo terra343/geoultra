@@ -241,6 +241,13 @@ Companion vom gewählten Ultimate geholt hat.
   die sich nicht löschen lässt, wird mit dem Grund genannt, die anderen
   werden trotzdem gelöscht. Noch nicht geholte Dateien werden nie gelöscht.
   **Abbrechen** beendet das nach der laufenden Datei.
+- **Aus einem Image...** macht PDFs aus den geoWrite-Dokumenten und
+  geoPaint-Bildern in einem Image auf dem PC (D64, D71, D81 oder DNP), ohne
+  GEOS zu starten und ohne einen Ultimate. In der Liste auswählen, A4 oder
+  Letter, dann **PDF erzeugen**. Das Image wird nur gelesen. Zeichensätze
+  kommen aus dem Hauptordner des Images; Text in einem Zeichensatz, der dort
+  fehlt, bekommt den Systemzeichensatz, und eine Meldung sagt es. Ein
+  geoPaint-Bild ist eine Seite in seinen Farben.
 - **Auf neue Ausdrucke warten** sieht alle paar Sekunden nach; neue Ausdrucke
   lassen sich dabei sofort öffnen oder drucken.
 

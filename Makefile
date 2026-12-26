@@ -1077,6 +1077,7 @@ test-companion:
 	$(PYTHON) tests/companion/test_upgrade.py
 	$(PYTHON) tests/companion/test_prints.py
 	$(PYTHON) tests/companion/test_psread.py
+	$(PYTHON) tests/companion/test_documents.py
 	$(PYTHON) tests/companion/test_pointers.py
 	$(PYTHON) tests/companion/test_window.py $(COMPANION_SHOTS)
 

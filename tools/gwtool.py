@@ -110,8 +110,8 @@ def version(gf):
     return cls[13:16]
 
 
-def documents(img):
-    """(name, GeoFile) of every geoWrite document, folders included."""
+def files_of(img):
+    """(name, GeoFile) of every GEOS file, folders included."""
     out = []
 
     def walk(start, prefix):
@@ -121,11 +121,14 @@ def documents(img):
                 walk(tuple(img.block(en[1], en[2])[0:2]), prefix + name + "/")
                 continue
             if en[0x15] == 1 and en[0x16]:
-                gf = img.gfile(en)
-                if version(gf):
-                    out.append((prefix + name, gf))
+                out.append((prefix + name, img.gfile(en)))
     walk(None, "")
     return out
+
+
+def documents(img):
+    """(name, GeoFile) of every geoWrite document, folders included."""
+    return [(name, gf) for name, gf in files_of(img) if version(gf)]
 
 
 def pages(gf):
@@ -408,6 +411,34 @@ def output(files, out):
             print(p)
 
 
+def postscript(img, docs, names, out, warn, fonts=None, paper="a4", real=True, clock=None,
+               lang="en"):
+    """The documents NAMES of DOCS (documents(img)) as one PostScript file OUT
+    (gwps.py). Fonts: from the image, the folder FONTS and build/fonts. (The
+    pages, the font IDs that were not found.)"""
+    import glob
+    import gwps
+    parts = [to_v2(n, docs[n], warn) for n in names]
+    gf = build("out", parts, warn)
+    recs = gf.records + [None] * (PIC_LAST + 1 - len(gf.records))
+    pg = [r for r in recs[:PAGES] if r]
+    files = font_files(img, fonts_of(parts))
+    for d in ([fonts] if fonts else []) + [os.path.join(os.path.dirname(os.path.dirname(
+            os.path.abspath(__file__))), "build", "fonts")]:
+        files += [read_cvt(f) for f in sorted(glob.glob(os.path.join(d, "*.cvt")))]
+    h = docs[names[0]].header
+    height = (h[0x90] | h[0x91] << 8) or 752
+    missing = gwps.write(out, pg, recs[HEADER_REC], recs[FOOTER_REC],
+                         {r: recs[r] for r in range(PIC_FIRST, PIC_LAST + 1) if recs[r]},
+                         gwps.Fonts(files), paper=paper, page_height=height,
+                         title_page=bool(h[0x8B] & 0x80), title=", ".join(names), real=real,
+                         head_h=h[0x8C] | h[0x8D] << 8, foot_h=h[0x8E] | h[0x8F] << 8,
+                         start_page=h[0x89] | h[0x8A] << 8, clock=clock, lang=lang,
+                         version=bytes(h[VERSION_AT:VERSION_AT + 4]))     # (the first
+                                                # document's: 1.x ones convert to V2.0)
+    return len(pg), missing
+
+
 def main(argv):
     args = [a for a in argv[1:] if not a.startswith("--")]
     with_fonts = "--fonts" in argv
@@ -460,39 +491,21 @@ def main(argv):
             print("warning: " + w)
         return
     if cmd == "ps" and len(args) >= 4:
-        import glob
-        import gwps
         img = Image(args[1])
         docs = dict(documents(img))
         for n in args[3:]:
             if n not in docs:
                 die("%s: no geoWrite document of that name in %s" % (n, args[1]))
-        parts = [to_v2(n, docs[n], warn) for n in args[3:]]
-        gf = build("out", parts, warn)
-        recs = gf.records + [None] * (PIC_LAST + 1 - len(gf.records))
-        pg = [r for r in recs[:PAGES] if r]
-        files = font_files(img, fonts_of(parts))
-        extra = next((a[8:] for a in argv if a.startswith("--fonts=")), None)
-        for d in ([extra] if extra else []) + [os.path.join(os.path.dirname(os.path.dirname(
-                os.path.abspath(__file__))), "build", "fonts")]:
-            files += [read_cvt(f) for f in sorted(glob.glob(os.path.join(d, "*.cvt")))]
-        h = docs[args[3]].header
-        height = (h[0x90] | h[0x91] << 8) or 752
         clock = next((tuple(int(x) for x in a[8:].split("-")) for a in argv
                       if a.startswith("--clock=")), None)
         if clock is not None and len(clock) != 5:
             die("--clock=YEAR-MONTH-DAY-HOUR-MINUTE")
-        missing = gwps.write(args[2], pg, recs[HEADER_REC], recs[FOOTER_REC],
-                             {r: recs[r] for r in range(PIC_FIRST, PIC_LAST + 1) if recs[r]},
-                             gwps.Fonts(files), paper="letter" if "--letter" in argv else "a4",
-                             page_height=height, title_page=bool(h[0x8B] & 0x80),
-                             title=", ".join(args[3:]), real="--bitmap" not in argv,
-                             head_h=h[0x8C] | h[0x8D] << 8, foot_h=h[0x8E] | h[0x8F] << 8,
-                             start_page=h[0x89] | h[0x8A] << 8, clock=clock,
-                             lang="de" if "--de" in argv else "en",
-                             version=bytes(h[VERSION_AT:VERSION_AT + 4]))     # (the first
-                                                    # document's: 1.x ones convert to V2.0)
-        print("%s: %d pages from %d document(s)" % (args[2], len(pg), len(parts)))
+        count, missing = postscript(
+            img, docs, args[3:], args[2], warn,
+            fonts=next((a[8:] for a in argv if a.startswith("--fonts=")), None),
+            paper="letter" if "--letter" in argv else "a4", real="--bitmap" not in argv,
+            clock=clock, lang="de" if "--de" in argv else "en")
+        print("%s: %d pages from %d document(s)" % (args[2], count, len(args) - 3))
         for fid in missing:
             warn("font ID %d, %d points: not found, drawn in the system font" % (fid >> 6, fid & 63))
         for w in warnings:
