@@ -356,8 +356,8 @@ def main():
         s = Screen(g)
         s.language()
         g.keys("gush\r")
-        g.until(lambda: len(g.lines()) >= 4, True, 40)
-        g.check("without the overlays", s.rows()[1:3], [t("SH_NOOVL1"), t("SH_NOOVL2")])
+        want = [t("SH_NOOVL1"), t("SH_NOOVL2")]         # (the first start's are there in English)
+        g.check("without the overlays", g.until(lambda: s.rows()[1:3], want, 40), want)
     finally:
         g.stop()
     sys.exit(0 if check.__self__.ok and g.ok else 1)

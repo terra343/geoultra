@@ -107,7 +107,7 @@ def main():
         check("into OUTER", path(), "/b/OUTER")
         g.keys([C | ord("v")], settle=0.5)
         settle(15)
-        check("SRC copied into OUTER", sorted(n.lower() for n in names()), ["..", "src"])
+        check("SRC copied into OUTER", g.until(lambda: sorted(n.lower() for n in names()), ["..", "src"], 60), ["..", "src"])
         cursor_to("SRC")
         g.keys([CR], settle=0.5)
         settle(3)
