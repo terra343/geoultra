@@ -89,13 +89,14 @@ on GitHub.
 
 At the top, one line names the chosen Ultimate, its address and the version
 of GeoUltra on it; a click on it goes to the list of Ultimates. Under it are
-four tabs:
+five tabs:
 
 - **Ultimates**: find, add, edit, check and remove them; the one chosen
   there is the one the other tabs work with;
 - **Upgrade**: puts a new version of GeoUltra on it;
 - **Prints**: fetches its prints;
-- **Pointers**: draws mouse pointers of your own and puts them on it.
+- **Pointers**: draws mouse pointers of your own and puts them on it;
+- **Disk images**: shows and changes what is in GEOS disk images.
 
 The Companion opens on the tab you used last, with the Ultimate you chose
 last; with no Ultimate in the list, on **Ultimates**. With the keyboard,
@@ -301,6 +302,72 @@ folder and GeoUltra128's (`GEOULTRA128`), every change is made in both.
 - **Open file...** and **Save file...** do the same on the PC. The files are
   text, as those of `mkpointer` (tools manual). Comments in a file written
   by hand are lost when the Companion saves it.
+
+# Disk images
+
+The tab **Disk images** works with GEOS disk images (D64, D71, D81 and DNP)
+without starting GEOS. It has two sides. Each shows a folder of the PC, the
+inside of a disk image, or a folder of the chosen Ultimate; the path of the
+side in use is in bold.
+
+- **PC folder...**, **Open image...** and **Ultimate** choose what a side shows;
+  a double click goes into a folder or an image, **Up** goes back.
+- **Copy to the other side** copies the chosen files. Several are chosen with
+  Shift and Ctrl. Dragging them to the other side does the same.
+- **Rename...**, **Delete...**, **New folder...** (DNP only) and **Undo**
+  change the image, not the PC's own files. **New disk image...** makes an
+  empty one.
+- **Large icons** switches between a list and the files' GEOS icons.
+- Keys: Return opens, Backspace goes up, F2 renames, F5 copies, Del deletes,
+  Ctrl+Z undoes.
+
+In the program without Python, files can also be dragged in from the PC's own
+file manager. From the source that needs `pip install tkinterdnd2`.
+
+## Your images are safe
+
+A change is made on a copy, checked, and only then written. When something does
+not fit or fails, the image stays as it was. Before the first change after you
+open it, the image is kept beside it, as `NAME.backup.d81` for example; the
+next time that copy is replaced.
+
+An image with damaged files, or whose map of free blocks is wrong, can be read
+but not changed; the line under the list says why. In GEOS, "Validate" puts the
+map in order.
+
+Do not open an image here that an emulator is using.
+
+## Copying to and from the PC
+
+- A GEOS file becomes a `.cvt` file on the PC, with everything in it, and a GEOS
+  file again when it is copied to an image. Other files are copied as they are,
+  their names in capitals and at most 16 characters long.
+- Word documents (`.docx`), Markdown texts (`.md`) and pictures can become
+  geoWrite and geoPaint documents: the Companion asks. From the source, pictures
+  need `pip install pillow`.
+- Files of the type REL and the partitions of a 1581 image are shown, but not
+  copied.
+
+## Looking at a file
+
+**Show the file...** or a double click shows a file's icon, class, author,
+description and size, and for these kinds what is in it: geoWrite documents and
+text scraps as text, geoPaint pictures, photo scraps, photo albums and fonts.
+**Previous file** and **Next file** go through the folder.
+
+**Save as...** saves it for other programs: a geoWrite document as PDF, Word,
+Markdown or text, a geoPaint picture as PNG or PDF, other pictures as PNG.
+
+## Images on the Ultimate
+
+**Ultimate** shows the storage of the Ultimate chosen in the first tab. Whole
+disk images can be copied to a folder there, and all files from there to the
+PC; what arrives on the stick is read back and compared. To change an image on
+the stick, copy it to the PC, change it, and copy it back.
+
+An image that is there already is only replaced after a question, and not while
+GeoUltra runs on that computer: it could have the image open and damage it. A
+C128 cannot be asked this, so make sure yourself.
 
 # When something goes wrong
 

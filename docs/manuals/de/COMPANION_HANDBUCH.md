@@ -94,13 +94,14 @@ willkommen.
 
 Oben steht in einer Zeile der gewählte Ultimate, seine Adresse und die
 Version von GeoUltra darauf; ein Klick darauf führt zur Liste der Ultimates.
-Darunter sind vier Reiter:
+Darunter sind fünf Reiter:
 
 - **Ultimates**: sie suchen, hinzufügen, bearbeiten, prüfen und entfernen;
   mit dem dort gewählten arbeiten die anderen Reiter;
 - **Aktualisieren**: bringt eine neue Version von GeoUltra darauf;
 - **Ausdrucke**: holt seine Ausdrucke;
-- **Zeiger**: zeichnet eigene Mauszeiger und legt sie darauf ab.
+- **Zeiger**: zeichnet eigene Mauszeiger und legt sie darauf ab;
+- **Images**: zeigt und ändert, was in GEOS-Images ist.
 
 Der Companion öffnet mit dem zuletzt benutzten Reiter und dem zuletzt
 gewählten Ultimate; steht keiner in der Liste, mit **Ultimates**. Mit der
@@ -316,6 +317,75 @@ den von GeoUltra128 (`GEOULTRA128`), gilt jede Änderung für beide.
   Dateien sind Text, wie die von `mkpointer` (Handbuch der Werkzeuge).
   Kommentare in einer selbst geschriebenen Datei gehen verloren, wenn der
   Companion sie speichert.
+
+# Images
+
+Der Reiter **Images** arbeitet mit GEOS-Images (D64, D71, D81 und DNP), ohne GEOS
+zu starten. Er hat zwei Seiten. Jede zeigt einen Ordner des PCs, das Innere eines
+Images oder einen Ordner des gewählten Ultimate; der Pfad der benutzten Seite
+ist fett.
+
+- **PC-Ordner...**, **Image öffnen...** und **Ultimate** wählen, was eine Seite
+  zeigt; ein Doppelklick geht in einen Ordner oder ein Image, **Hoch** zurück.
+- **Auf die andere Seite kopieren** kopiert die gewählten Dateien. Mehrere
+  lassen sich mit Umschalt und Strg wählen. Auf die andere Seite ziehen geht
+  auch.
+- **Umbenennen...**, **Löschen...**, **Neuer Ordner...** (nur DNP) und
+  **Rückgängig** ändern das Image, nicht die eigenen Dateien des PCs. **Neues
+  Image...** erzeugt ein leeres.
+- **Große Icons** wechselt zwischen einer Liste und den GEOS-Icons der Dateien.
+- Tasten: Eingabe öffnet, Rücktaste geht hoch, F2 benennt um, F5 kopiert, Entf
+  löscht, Strg+Z macht rückgängig.
+
+Beim Programm ohne Python lassen sich Dateien auch aus der Dateiverwaltung des PCs
+hereinziehen. Aus dem Quelltext braucht das `pip install tkinterdnd2`.
+
+## Die Images sind sicher
+
+Eine Änderung wird an einer Kopie gemacht, geprüft und erst dann geschrieben. Wenn
+etwas nicht passt oder nicht gelingt, bleibt das Image, wie es war. Vor der
+ersten Änderung nach dem Öffnen wird das Image daneben aufbewahrt, zum Beispiel
+als `NAME.backup.d81`; beim nächsten Mal wird diese Kopie ersetzt.
+
+Ein Image mit beschädigten Dateien oder einer falschen Belegungstabelle kann
+gelesen, aber nicht geändert werden; die Zeile unter der Liste sagt, warum. In
+GEOS bringt „Validate“ (Aufräumen) die Tabelle in Ordnung.
+
+Kein Image hier öffnen, das gerade ein Emulator benutzt.
+
+## Vom und zum PC kopieren
+
+- Eine GEOS-Datei wird auf dem PC eine `.cvt`-Datei, mit allem, was dazugehört,
+  und auf einem Image wieder eine GEOS-Datei. Andere Dateien werden unverändert
+  kopiert, ihre Namen in Großbuchstaben und höchstens 16 Zeichen lang.
+- Word-Dokumente (`.docx`), Markdown-Texte (`.md`) und Bilder können geoWrite- und
+  geoPaint-Dokumente werden: Der Companion fragt. Aus dem Quelltext brauchen
+  Bilder `pip install pillow`.
+- Dateien vom Typ REL und die Partitionen eines 1581-Images werden gezeigt, aber
+  nicht kopiert.
+
+## Eine Datei ansehen
+
+**Datei zeigen...** oder ein Doppelklick zeigt Icon, Klasse, Autor, Beschreibung und
+Größe einer Datei und bei diesen Arten auch den Inhalt: geoWrite-Dokumente und
+Text-Scraps als Text, geoPaint-Bilder, Foto-Scraps, Fotoalben und Zeichensätze.
+**Vorige Datei** und **Nächste Datei** gehen durch den Ordner.
+
+**Speichern als...** speichert sie für andere Programme: ein geoWrite-Dokument als
+PDF, Word, Markdown oder Text, ein geoPaint-Bild als PNG oder PDF, andere Bilder
+als PNG.
+
+## Images auf dem Ultimate
+
+**Ultimate** zeigt den Speicher des im ersten Reiter gewählten Ultimate. Ganze
+Images lassen sich dort in einen Ordner kopieren und alle Dateien von dort auf den
+PC; was auf dem Stick ankommt, wird zurückgelesen und verglichen. Um ein Image
+auf dem Stick zu ändern: auf den PC kopieren, ändern und zurückkopieren.
+
+Ein Image, das schon da ist, wird nur nach einer Frage ersetzt, und nicht,
+solange GeoUltra auf diesem Computer läuft: Es könnte das Image eingelegt haben
+und beschädigen. Bei einem C128 lässt sich das nicht prüfen, dort also selbst
+darauf achten.
 
 # Wenn etwas nicht klappt
 
