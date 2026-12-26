@@ -179,7 +179,24 @@ proposed, to be decided with the user:
 - **Not:** sector editing, BASIC and disassembly, other systems' picture formats,
   other image kinds.
 
-Built 2026-12-27, without a window yet: `diskimage.py` (an image that is not
+Decided with the user, 2026-12-27, for Beta 7:
+- **Viewer** (idea: GEOSFileViewer, Daniel England, GPL,
+  https://github.com/M3wP/GEOSFileViewer; its readme read, no code): geoWrite as
+  text with a button for the exact PDF, geoPaint in colour, fonts in every size,
+  photo albums, photo scraps and text scraps. In a box on request, with the
+  file's details, and previous and next.
+- **Lists:** a switch between rows with small icons and the full GEOS icons.
+- **Backup:** one an image, made anew at the first change after it is opened.
+- **Copy** is always exact (GEOS files as CVT). "Save as..." converts: geoWrite to
+  Word, Markdown or PDF, geoPaint to PNG or PDF. The other way, copying a .docx,
+  .md or picture into an image asks once whether to make a GEOS document of it.
+- **The stick** is a place in a pane: whole images copied to and from it, checked
+  after sending. Images opened there: later.
+- **Drag and drop** with the PC's own file manager in Beta 7 (tkinterdnd2, in the
+  standalone programs; without it the panes and buttons do the same).
+
+Built 2026-12-27: the tab (`disktab.py`: panes, copy, rename, delete, undo, new
+folder, new image, details) and what is under it: `diskimage.py` (an image that is not
 sound can be read but not changed; a change is made in memory, checked, and
 written only when all of it worked; tests: `test_diskimage.py`).
 
@@ -197,9 +214,6 @@ written only when all of it worked; tests: `test_diskimage.py`).
   write old blocks into it. So `ultimate.py`'s list of own names (`_OWN`)
   is not enough here: the user's own files need a rule of their own (only
   the file chosen, the old one kept until the new one is checked).
-- Drag and drop: inside the window with tkinter alone; to and from the
-  PC's own file manager needs a library (`tkinterdnd2`), so only in the
-  standalone programs. From source: buttons.
 
 **1.1, then: commands and AI.** The same functions without the window
 (`companion.py <command>`), and an MCP server over them for AI agents.
