@@ -8,9 +8,9 @@ import time
 import tkinter as tk
 from tkinter import filedialog, simpledialog, ttk
 
-from . import diskimage, geosdoc, viewer
+from . import diskimage, geosdoc, ultimate, viewer
 from .diskimage import DiskImage
-from .errors import Cancelled, CompanionError
+from .errors import Cancelled, CompanionError, NeedPassword
 from .i18n import _, ngettext
 from .iconview import AT, OWN, IconView
 from .iconview import image as icon_image
@@ -20,6 +20,7 @@ IMAGES = tuple("." + kind for kind in diskimage.KINDS)
 CLASS_AT, AUTHOR_AT, ABOUT_AT = 0x4D, 0x61, 0xA0    # in a GEOS header block
 VIEW_SIZE = 660, 340                     # of the part that shows a file, in dots
 RECORDS_SHOWN = 12
+MAX_REMOTE = 64 << 20                   # of a file fetched from a stick
 DRAG = 6                                # dots the mouse moves before it is a drag
 
 
@@ -50,24 +51,40 @@ class PcFile:
             self.size, self.when = 0, ""
 
 
+class StickFile:
+    """A line of a pane that shows a folder of an Ultimate."""
+
+    def __init__(self, entry):
+        self.name, self.folder, self.size = entry.name, entry.is_folder, entry.size
+        self.image = not self.folder and entry.name.lower().endswith(IMAGES)
+        m = entry.modify
+        self.when = "%s-%s-%s %s:%s" % (m[:4], m[4:6], m[6:8], m[8:10], m[10:12]) if m[:12].isdigit() else ""
+
+
 class Place:
     """Where a pane is; kept while the window is built again."""
 
     def __init__(self, folder):
         self.pc = folder if folder and os.path.isdir(folder) else os.path.expanduser("~")
         self.image, self.way = None, []         # (name, header block) of the folders gone into
+        # an Ultimate's stick: the Ultimate (of the settings' list), the folder, its StickFiles
+        self.stick, self.remote, self.files = None, "/", []
 
     @property
     def folder(self):
         return self.way[-1][1] if self.way else self.image.root
 
     def text(self):
+        if self.stick:
+            return "%s: %s" % (self.stick["name"], self.remote)
         if not self.image:
             return self.pc
         return self.image.path + "".join(" > " + name for name, _at in self.way)
 
     def lines(self):
         """What is there, folders first."""
+        if self.stick:
+            return self.files
         if self.image:
             return self.image.entries(self.folder)
         names = [n for n in os.listdir(self.pc) if not n.startswith(".")]
@@ -85,7 +102,8 @@ class Pane(ttk.Frame):
         top.grid(row=0, column=0, columnspan=2, sticky="ew")
         self.buttons = {}
         for key, text, command in (("up", _("Up"), self.up), ("pc", _("PC folder..."), self.choose_folder),
-                                   ("image", _("Open image..."), self.choose_image)):
+                                   ("image", _("Open image..."), self.choose_image),
+                                   ("stick", _("Ultimate"), self.show_stick)):
             self.buttons[key] = ttk.Button(top, text=text, command=command)
             self.buttons[key].pack(side="left", padx=(0, PAD // 2))
         self.where = wrapping(self)
@@ -168,7 +186,7 @@ class Pane(ttk.Frame):
             lines, problem = [], str(e)
         types = geos_types()
         for n, f in enumerate(lines):
-            if place.image:
+            if place.image and not place.stick:
                 kind = _("folder") if f.folder else types.get(f.geos) or f.cbm
                 size = "" if f.folder else ngettext("{n} block", "{n} blocks", f.blocks).format(n=f.blocks)
                 date = "%04d-%02d-%02d %02d:%02d" % f.date if f.date else ""
@@ -204,7 +222,12 @@ class Pane(ttk.Frame):
         if self.app.job or len(lines) != 1:
             return
         f, place = lines[0], self.place
-        if place.image:
+        if place.stick:
+            if f.folder:
+                self.to_stick(place.stick, place.remote.rstrip("/") + "/" + f.name)
+            elif f.image:
+                self.app.show_info(_("Copy the disk image to the PC first, change it there, and copy it back."))
+        elif place.image:
             if f.folder:
                 place.way.append((f.name, place.image.inside(f)))
                 self.go()
@@ -220,7 +243,12 @@ class Pane(ttk.Frame):
         place = self.place
         if self.app.job:
             return
-        if place.way:
+        if place.stick and place.remote != "/":
+            self.to_stick(place.stick, place.remote.rpartition("/")[0] or "/")
+            return
+        if place.stick:
+            place.stick = None
+        elif place.way:
             place.way.pop()
         elif place.image:
             place.image = None
@@ -232,6 +260,7 @@ class Pane(ttk.Frame):
         folder = filedialog.askdirectory(parent=self.app, mustexist=True, initialdir=self.place.pc)
         if folder:
             self.place.pc, self.place.image, self.place.way = os.path.normpath(folder), None, []
+            self.place.stick = None
             self.go()
 
     def choose_image(self):
@@ -244,7 +273,7 @@ class Pane(ttk.Frame):
 
     def open_image(self, path):
         def done(image):
-            self.place.image, self.place.way = image, []
+            self.place.image, self.place.way, self.place.stick = image, [], None
             self.place.pc = os.path.dirname(image.path)
             self.go()
         # (the same image in both panes: one object, so that both see each change)
@@ -253,6 +282,30 @@ class Pane(ttk.Frame):
             done(other)
         else:
             self.app.run_job(lambda job: DiskImage(path), done)
+
+    def show_stick(self):
+        """The chosen Ultimate's storage, where this pane last was on it."""
+        u, place = self.app.chosen(), self.place
+        if not u:
+            self.app.show_info(_("Add an Ultimate first: by its address, or with Search."))
+            return
+        same = place.stick and place.stick["address"] == u["address"]
+        self.to_stick(u, place.remote if same else "/")
+
+    def to_stick(self, u, folder, focus=True):
+        """The listing of FOLDER, fetched, then shown."""
+        address = u["address"]
+
+        def work(_job):
+            with self.app.stick(address) as stick:
+                return stick.listing(folder)
+
+        def done(listing):
+            place = self.place
+            place.stick, place.remote, place.image, place.way = u, folder, None, []
+            place.files = sorted(map(StickFile, listing.values()), key=lambda f: (not f.folder, f.name.lower()))
+            self.go(focus)
+        self.app.run_job(work, done, address)
 
     # --- dragging to the other pane ---
 
@@ -351,8 +404,7 @@ class DiskTab(ttk.Frame):
         busy, pane = self.app.job is not None, self.pane
         image, chosen = pane.place.image, pane.chosen()
         writable = bool(image and not image.fault)
-        there = self.other().place.image
-        on = {"copy": chosen and (not there or not there.fault) and (image or there),
+        on = {"copy": bool(chosen) and self.copies(chosen),
               "about": image and len(chosen) == 1 and not chosen[0].folder,
               "rename": writable and len(chosen) == 1, "delete": writable and chosen,
               "undo": writable and image.before, "folder": writable and image.kind == "dnp", "new": True}
@@ -362,6 +414,15 @@ class DiskTab(ttk.Frame):
             for button in p.buttons.values():
                 button.state(["disabled" if busy else "!disabled"])
             p.where["font"] = "TkHeadingFont" if p is pane else "TkDefaultFont"
+
+    def copies(self, chosen):
+        """Can CHOSEN go to the other side? Whole images only to a stick."""
+        here, there = self.pane.place, self.other().place
+        if here.stick:
+            return not (there.stick or there.image or any(f.folder for f in chosen))
+        if there.stick:
+            return not here.image and there.remote != "/" and all(f.image for f in chosen)
+        return not there.image.fault if there.image else bool(here.image)
 
     def can(self, key):
         return self.buttons[key].instate(["!disabled"])
@@ -402,6 +463,12 @@ class DiskTab(ttk.Frame):
             return
         here, there = self.pane.place, self.other().place
         chosen, image, target = self.pane.chosen(), here.image, there.image
+        if here.stick:
+            self.from_stick(chosen)
+            return
+        if there.stick:
+            self.send(chosen)
+            return
         convert, notes = None, []
         if not image:
             files = [f.path for f in chosen]
@@ -434,6 +501,106 @@ class DiskTab(ttk.Frame):
             def work(step, clash):
                 return len(image.extract(chosen, folder, clash, step))
         self.work(work, said)
+
+    def from_stick(self, chosen):
+        """Files of the Ultimate to the PC."""
+        here, folder = self.pane.place, self.other().place.pc
+        address, remote, total = here.stick["address"], here.remote, sum(f.size for f in chosen)
+        old = [f.name for f in chosen if os.path.lexists(os.path.join(folder, f.name))]
+        if old and not self.app.ask(_("Replace these files on the PC?") + "\n\n" + names_list(old)):
+            chosen = [f for f in chosen if f.name not in old]
+        if not chosen:
+            return
+
+        def work(job):
+            before = 0
+            with self.app.stick(address) as stick:
+                for f in chosen:
+                    def step(n, before=before):
+                        if job.cancelled():
+                            raise Cancelled(_("Stopped."))
+                        job.progress(before + n, total)
+                    data = stick.read(remote, f.name, MAX_REMOTE, step)
+                    if len(data) != f.size:
+                        raise CompanionError(_("{name} did not arrive whole.").format(name=f.name))
+                    try:
+                        path = os.path.join(folder, os.path.basename(f.name))
+                        diskimage.replace(path, path + ".part", data)
+                    except OSError as e:
+                        raise CompanionError(str(e)) from e
+                    before += f.size
+            return len(chosen)
+        self.copied(work, address)
+
+    def send(self, chosen):
+        """Disk images of the PC to the Ultimate, each checked there. One that is
+        there already is replaced only while GeoUltra does not run: it could have
+        it open and write old blocks into the new one."""
+        there = self.other().place
+        u, remote = there.stick, there.remote
+        address, total = u["address"], 2 * sum(f.size for f in chosen) or 1
+
+        def work(job):
+            before = 0
+            with self.app.stick(address) as stick:
+                names = stick.listing(remote)
+                old = [f.name for f in chosen if f.name.lower() in names]
+                if old and not self.may_replace(job, u, old):
+                    raise Cancelled(_("Nothing was copied."))
+                for f in chosen:
+                    def step(n, before=before):
+                        if job.cancelled():
+                            raise Cancelled(_("Stopped."))
+                        job.progress(before + n, total)
+                    try:
+                        with open(f.path, "rb") as file:
+                            data = file.read(MAX_REMOTE + 1)
+                    except OSError as e:
+                        raise CompanionError(str(e)) from e
+                    DiskImage(f.path)                   # (it must be one)
+                    stick.write_image(remote, f.name, data, f.name in old, step)
+                    before += 2 * f.size
+            return len(chosen)
+        self.copied(work, address, self.other())
+
+    def may_replace(self, job, u, names):
+        """Asked in the background job. A C128's memory is not read: at 2 MHz
+        that can change it."""
+        state = None
+        if u["machine"] != "C128":
+            try:
+                state = self.app.rest(u["address"]).geos_state()
+            except NeedPassword:
+                raise
+            except CompanionError:
+                pass                            # (then the question says so)
+        if state == ultimate.RUNNING:
+            raise CompanionError(_(
+                "GeoUltra (or GEOS) is running on {name} and may have the disk image open. Nothing was "
+                "copied. Leave GeoUltra and switch the computer off and on first, or copy it under "
+                "another name.").format(name=u["name"]))
+        question = _("Replace these disk images on {name}?").format(name=u["name"]) + "\n\n" + names_list(names)
+        if state != ultimate.STOPPED:
+            question += "\n\n" + _("Only when GeoUltra is not running there: it could damage them.")
+        return job.ask(question)
+
+    def copied(self, work, address, target=None):
+        """WORK for whole files, then the lists anew (TARGET: a stick's pane)."""
+        def end():
+            if target:
+                target.to_stick(target.place.stick, target.place.remote, focus=False)
+            else:
+                self.shown()
+
+        def done(n):
+            self.app.say(ngettext("{n} file copied.", "{n} files copied.", n).format(n=n))
+            end()
+
+        def failed(error):
+            if not isinstance(error, Cancelled):
+                self.app.show_error(str(error))
+            self.shown()
+        self.app.run_job(work, done, address, failed)
 
     def delete(self):
         self.enable()
@@ -545,7 +712,7 @@ class NewBox(Box):
         except CompanionError as e:
             self.state["text"] = str(e)
             return
-        self.pane.place.image, self.pane.place.way = image, []
+        self.pane.place.image, self.pane.place.way, self.pane.place.stick = image, [], None
         self.destroy()
         self.tab.shown()
         self.pane.list.focus_set()

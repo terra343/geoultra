@@ -478,6 +478,15 @@ class DiskImage:
                 h[4:20] = geosdisk.pad(name)
                 disk.put(self.inside(entry), h)
 
+    def rename_disk(self, name):
+        """The disk's own name."""
+        name = disk_name(name)
+        with self.change() as disk:
+            h = disk.get(self.root)
+            at = 0x90 if self.kind in ("d64", "d71") else 4
+            h[at:at + 16] = geosdisk.pad(name)
+            disk.put(self.root, h)
+
     def make_folder(self, name, folder=None):
         if self.kind != "dnp":
             raise ImageError(_("Only a DNP has folders."))

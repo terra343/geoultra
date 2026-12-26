@@ -871,6 +871,91 @@ def disks_tab(language, folder):
         app.leave()
 
 
+def disks_stick(language, folder):
+    """Disk images to and from the Ultimate's stick."""
+    from companion import diskimage
+    t = language + ": disk images on the stick: "
+    os.environ["GEOULTRA_COMPANION_SETTINGS"] = os.path.join(folder, language + "-stick.json")
+    pc = os.path.join(folder, language + "-stick")
+    os.makedirs(pc)
+    disk = diskimage.create(os.path.join(pc, "New.d81"), "New")
+    open(os.path.join(pc, "notes.txt"), "w").write("text")
+    with FakeUltimate({"/USB0/disks/Old.d64": bytes(174848), "/USB0/readme.txt": b"read me"}) as u:
+        app = TestApp(u.ports)
+        try:
+            app.language.set(language)
+            app.change_language()
+            for place in app.disk_places:
+                place.pc = pc
+            tab(app, "disks")
+            disks = app.disk_tab
+            disks.shown()
+            left, right = disks.panes
+
+            def names(pane):
+                return [f.name for f in pane.lines.values()]
+
+            def choose(pane, *wanted):
+                disks.activate(pane.number)
+                pane.list.selection_set([i for i, f in pane.lines.items() if f.name in wanted])
+                app.update()
+
+            def settle(work):
+                work()
+                app.wait()
+                app.wait()
+            settle(right.show_stick)
+            check(t + "no Ultimate: said", [b[0] for b in app.boxes], ["info"])
+            app.boxes.clear()
+            app.settings.ultimates.append(dict(u.entry))
+            app.fill_list(0)
+            settle(right.show_stick)
+            check(t + "its devices", "USB0" in names(right))
+            choose(left, "New.d81")
+            check(t + "not to its top", disks.can("copy"), False)
+            for name in ("USB0", "disks"):
+                choose(right, name)
+                settle(right.open)
+            check(t + "a folder", (names(right), right.place.remote), (["Old.d64"], "/USB0/disks"))
+            choose(left, "notes.txt")
+            check(t + "only disk images go there", disks.can("copy"), False)
+            choose(left, "New.d81")
+            shot(app, language + "-files-stick")
+            settle(disks.buttons["copy"].invoke)
+            check(t + "sent, whole, nothing else there", (names(right), u.fs.files["/USB0/disks/New.d81"] == open(
+                disk.path, "rb").read()), (["New.d81", "Old.d64"], True))
+            disk.add([])                                    # (another state of the image)
+            disk.rename_disk("Changed")
+            u.memory = RUNS
+            settle(disks.shown)
+            choose(left, "New.d81")
+            settle(disks.buttons["copy"].invoke)
+            check(t + "GeoUltra runs: not replaced", ([b[0] for b in app.boxes], u.fs.files["/USB0/disks/New.d81"] == open(
+                disk.path, "rb").read()), (["error"], False))
+            app.boxes.clear()
+            u.memory = (bytes(9), b"\x1b")
+            app.answer = False
+            choose(left, "New.d81")
+            settle(disks.buttons["copy"].invoke)
+            check(t + "asked, no: not replaced", u.fs.files["/USB0/disks/New.d81"] == open(disk.path, "rb").read(), False)
+            app.answer = True
+            choose(left, "New.d81")
+            settle(disks.buttons["copy"].invoke)
+            check(t + "asked, yes: replaced", u.fs.files["/USB0/disks/New.d81"] == open(disk.path, "rb").read())
+            check(t + "no part left", [f for f in u.fs.files if f.endswith(".part")], [])
+            choose(right, "Old.d64")
+            settle(disks.buttons["copy"].invoke)
+            check(t + "fetched", open(os.path.join(pc, "Old.d64"), "rb").read() == bytes(174848))
+            settle(right.up)
+            settle(right.up)
+            settle(right.up)
+            check(t + "up, and back to the PC", (right.place.stick, "New.d81" in names(right)), (None, True))
+            check(t + "nothing cut off", cut_off(app), [])
+            check(t + "no error", [b for b in app.boxes if b[0] != "ask"], [])
+        finally:
+            app.leave()
+
+
 def splash(language, folder):
     """The splash screen: its shortest time, a click, a fault in it."""
     t = language + ": splash: "
@@ -944,6 +1029,7 @@ if __name__ == "__main__":
             prints_tab(code, temp)
             disk_box(code, temp)
             disks_tab(code, temp)
+            disks_stick(code, temp)
             pointers_tab(code, temp)
             splash(code, temp)
     finish()
