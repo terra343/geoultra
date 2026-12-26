@@ -51,6 +51,24 @@ class PcFile:
             self.size, self.when = 0, ""
 
 
+def copied_text(n):
+    return ngettext("{n} file copied.", "{n} files copied.", n).format(n=n)
+
+
+def take_drops(app, widget, command):
+    """COMMAND(files) for files dragged onto WIDGET from the PC's own file
+    manager. That needs tkinterdnd2 (MIT, with tkdnd, https://pypi.org/project/tkinterdnd2);
+    the standalone programs have it. Without it: no dragging from outside."""
+    try:
+        from tkinterdnd2 import COPY, DND_FILES, TkinterDnD
+        TkinterDnD._require(app)
+        widget.drop_target_register(DND_FILES)
+        widget.dnd_bind("<<Drop>>", lambda e: (command(list(app.tk.splitlist(e.data))), COPY)[1])
+    except (ImportError, RuntimeError, AttributeError, tk.TclError):
+        return False
+    return True
+
+
 class StickFile:
     """A line of a pane that shows a folder of an Ultimate."""
 
@@ -149,6 +167,8 @@ class Pane(ttk.Frame):
         view.bind_class("press%s" % view, "<ButtonPress-1>", self.press)
         view.bind("<B1-Motion>", self.drag)
         view.bind("<ButtonRelease-1>", self.release)
+        # (after the drop has ended: a question would hold up the other program)
+        take_drops(self.app, view, lambda files: self.after(10, lambda: self.tab.dropped(self, files)))
 
     def picture(self, f):
         """The icon of a line, in the size of the view; kept, as tkinter does not."""
@@ -467,40 +487,62 @@ class DiskTab(ttk.Frame):
             self.from_stick(chosen)
             return
         if there.stick:
-            self.send(chosen)
+            self.send([f.path for f in chosen], there, self.other())
             return
-        convert, notes = None, []
         if not image:
-            files = [f.path for f in chosen]
-            chosen = None
-            n = len(geosdoc.convertible(files))
-            if n and self.app.ask(ngettext(
-                    "{n} file can become a GEOS document (Word and Markdown for geoWrite, pictures for "
-                    "geoPaint). Convert it? No copies it as it is.",
-                    "{n} files can become GEOS documents (Word and Markdown for geoWrite, pictures for "
-                    "geoPaint). Convert them? No copies them as they are.", n).format(n=n)):
-                def convert(path):
-                    return geosdoc.make(path, notes.append)
+            self.bring([f.path for f in chosen], there)
+            return
+        if target is image and there.folder == here.folder:
+            self.app.show_info(_("Both sides show the same folder."))
+            return
+        folder = there.folder if target else there.pc
+
+        def work(step, clash):
+            if target:
+                return target.add(image.items(chosen, step), folder, clash, step)
+            return len(image.extract(chosen, folder, clash, step))
+        self.work(work, copied_text)
+
+    def bring(self, files, place):
+        """FILES of the PC into the image PLACE shows."""
+        convert, notes = None, []
+        n = len(geosdoc.convertible(files))
+        if n and self.app.ask(ngettext(
+                "{n} file can become a GEOS document (Word and Markdown for geoWrite, pictures for "
+                "geoPaint). Convert it? No copies it as it is.",
+                "{n} files can become GEOS documents (Word and Markdown for geoWrite, pictures for "
+                "geoPaint). Convert them? No copies them as they are.", n).format(n=n)):
+            def convert(path):
+                return geosdoc.make(path, notes.append)
 
         def said(n):
             for note in notes:
                 self.app.say(note)
-            return ngettext("{n} file copied.", "{n} files copied.", n).format(n=n)
-        if target:
-            folder = there.folder
-            if target is image and folder == here.folder:
-                self.app.show_info(_("Both sides show the same folder."))
-                return
+            return copied_text(n)
+        image, folder = place.image, place.folder
+        self.work(lambda step, clash: image.add(diskimage.from_pc(files, step, convert), folder, clash, step), said)
 
-            def work(step, clash):
-                items = image.items(chosen, step) if image else diskimage.from_pc(files, step, convert)
-                return target.add(items, folder, clash, step)
+    def dropped(self, pane, files):
+        """FILES dragged here from the PC's own file manager."""
+        place, files = pane.place, [os.path.normpath(f) for f in files if os.path.exists(f)]
+        if not files or self.app.job:
+            return
+        images = [f for f in files if f.lower().endswith(IMAGES) and os.path.isfile(f)]
+        self.activate(pane.number)
+        if place.stick:
+            if len(images) < len(files) or place.remote == "/":
+                self.app.show_info(_("Only disk images can be copied to the Ultimate, into a folder of it."))
+            else:
+                self.send(files, place, pane)
+        elif place.image and not place.image.fault:
+            self.bring(files, place)
+        elif place.image:
+            self.app.show_error(place.image.fault)
+        elif images:                            # (a pane with a PC folder: shown there)
+            pane.open_image(images[0])
         else:
-            folder = there.pc
-
-            def work(step, clash):
-                return len(image.extract(chosen, folder, clash, step))
-        self.work(work, said)
+            place.pc = files[0] if os.path.isdir(files[0]) else os.path.dirname(files[0])
+            pane.go()
 
     def from_stick(self, chosen):
         """Files of the Ultimate to the PC."""
@@ -532,36 +574,36 @@ class DiskTab(ttk.Frame):
             return len(chosen)
         self.copied(work, address)
 
-    def send(self, chosen):
+    def send(self, paths, there, pane):
         """Disk images of the PC to the Ultimate, each checked there. One that is
         there already is replaced only while GeoUltra does not run: it could have
         it open and write old blocks into the new one."""
-        there = self.other().place
         u, remote = there.stick, there.remote
-        address, total = u["address"], 2 * sum(f.size for f in chosen) or 1
+        address, total = u["address"], 2 * sum(os.path.getsize(p) for p in paths) or 1
 
         def work(job):
             before = 0
             with self.app.stick(address) as stick:
                 names = stick.listing(remote)
-                old = [f.name for f in chosen if f.name.lower() in names]
+                old = [n for n in map(os.path.basename, paths) if n.lower() in names]
                 if old and not self.may_replace(job, u, old):
                     raise Cancelled(_("Nothing was copied."))
-                for f in chosen:
+                for path in paths:
                     def step(n, before=before):
                         if job.cancelled():
                             raise Cancelled(_("Stopped."))
                         job.progress(before + n, total)
                     try:
-                        with open(f.path, "rb") as file:
+                        with open(path, "rb") as file:
                             data = file.read(MAX_REMOTE + 1)
                     except OSError as e:
                         raise CompanionError(str(e)) from e
-                    DiskImage(f.path)                   # (it must be one)
-                    stick.write_image(remote, f.name, data, f.name in old, step)
-                    before += 2 * f.size
-            return len(chosen)
-        self.copied(work, address, self.other())
+                    DiskImage(path)                     # (it must be one)
+                    name = os.path.basename(path)
+                    stick.write_image(remote, name, data, name in old, step)
+                    before += 2 * len(data)
+            return len(paths)
+        self.copied(work, address, pane)
 
     def may_replace(self, job, u, names):
         """Asked in the background job. A C128's memory is not read: at 2 MHz
@@ -593,7 +635,7 @@ class DiskTab(ttk.Frame):
                 self.shown()
 
         def done(n):
-            self.app.say(ngettext("{n} file copied.", "{n} files copied.", n).format(n=n))
+            self.app.say(copied_text(n))
             end()
 
         def failed(error):
