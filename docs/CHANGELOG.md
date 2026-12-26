@@ -5,6 +5,12 @@ The changes in each release, newest first. Each release's notes on
 detail, the upgrade steps and the known problems. What is planned is in
 [ROADMAP.md](ROADMAP.md).
 
+## 0.9.6 Beta 7 (not released yet)
+
+- Settings on a machine without the Ultimate 64's turbo or palette (an
+  Ultimate II+ or II+L, a C128) says "only on an Ultimate 64" there; the
+  speed step's buttons, which did nothing, are left out.
+
 ## 0.9.5 Beta 6 (not released yet)
 
 - GeoUltra in German: the desktop, Settings, gush, GU PostScript, GU

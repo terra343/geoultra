@@ -2132,6 +2132,11 @@ msgctxt "PRN_IN_USE"
 msgid "In use: %1"
 msgstr ""
 
+#. System page, in the place of the turbo's speed step; Theme page, above the palette's colours; at most 126 pixels
+msgctxt "SET_ONLY_U64"
+msgid "only on an Ultimate 64"
+msgstr ""
+
 #. info box; at most 176 pixels
 msgctxt "KIND_ROOT"
 msgid "Kind: all drives"

@@ -1086,13 +1086,31 @@ SwatchPress:
 ; PalDraw: the palette read (ReadPal), the colour to change chosen in
 ; the paper row, its R, G, B with - and + in the style row, "default".
 PalDraw:
+        lda #CTRL_GET_PALETTE   ; is there one? (ReadPal fills pal again)
+        sta uciCmd + 1
+        lda #2
+        jsr Uci
+        stx noPal
         jsr ReadPal
         lda #STYLE_Y
         ldx #STYLE_X - 2
         jsr ClearRow
         lda #INK_ROW
         jsr RowClear
-        ldx #0                  ; R, G, B and their buttons
+        lda noPal               ; none (an Ultimate II+): a note; the theme
+        beq :+                  ; can be edited for an Ultimate 64
+        lda #<(TX_BASE + T_SET_ONLY_U64)
+        sta r0L
+        lda #>(TX_BASE + T_SET_ONLY_U64)
+        sta r0H
+        lda #<SWATCH_X
+        sta r11L
+        lda #>SWATCH_X
+        sta r11H
+        lda #INK_ROW * 8 + 6    ; (within RowClear's box and frame)
+        sta r1H
+        jsr PutString
+:       ldx #0                  ; R, G, B and their buttons
 @lab:   stx at
         lda RgbLo,x
         sta r0L
@@ -1805,6 +1823,7 @@ styleXHi:       .res STYLES_MAX
 posL:           .byte 0
 posH:           .byte 0
 palSel:         .byte 6         ; the palette's colour being changed
+noPal:          .byte 0         ; not 0: no palette to change here
 comp:           .byte 0         ; R, G or B
 len:            .byte 0
 hexText:        .res 3

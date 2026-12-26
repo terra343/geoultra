@@ -163,6 +163,7 @@ def main():
         for _ in range(3):                                  # menubar -> palette
             press(156, PART_Y - 3, t=3)
         check("the palette part (after icons by type, 15)", sbyte("themePart"), 16)
+        check("no palette here (as on an Ultimate II+): the note", sbyte("noPal") != 0, True)
         press(SWATCH_X + 6 * 8 + 3, PAPER_Y, t=3)          # blue
         press(118 + 40 + 7, STYLE_Y - 3, t=3)              # R +
         want = default[:]
