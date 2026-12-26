@@ -21,15 +21,15 @@ Spec keys ([file] table):
   cbmtype  CBM file type: USR (default), SEQ, PRG
   load     load address (default 0x0400)
   start    start vector (default = load)
-  end      end address for DESK_ACC (default: load + length - 1, the
+  end      end address for DESK_ACC (default: load + length, the
            length padded to whole 254-byte blocks, see below)
   appdata  list of up to 23 bytes for the application data area ($89)
 
 --set key=value overrides a spec key (e.g. --set version=V2.0).
 
 Desk accessories are padded with zeros to whole 254-byte data blocks, and
-the end address covers the padding: GEOS's LdDeskAcc saves (and RstrAppl
-restores) only load..end of the application, while ReadFile loads every
+the end address is the first byte after the padding: GEOS's LdDeskAcc saves (and RstrAppl
+restores) end - load bytes of the application, while ReadFile loads every
 byte the file's blocks hold, and some tools (VICE's c1541 -geoswrite)
 write a short last block as a full one. Without the padding the
 application's memory after the end address is overwritten and it crashes
@@ -110,7 +110,7 @@ def main():
                 'application memory; shorten it by %d bytes'
                 % (load + padded, load + padded - 0x8000))
         data = data + bytes(padded - len(data))
-    end = to_int(spec.get('end', load + len(data) - 1)) if gtype == 'DESK_ACC' else load - 1
+    end = to_int(spec.get('end', load + len(data))) if gtype == 'DESK_ACC' else load - 1
     if load + len(data) > 0x8000 and gtype != 'APPL_DATA':
         die('program ends at $%04X, beyond application memory' % (load + len(data)))
 

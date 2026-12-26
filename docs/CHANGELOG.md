@@ -51,6 +51,9 @@ detail, the upgrade steps and the known problems. What is planned is in
   On GeoUltra128 the four pointers and your own have a version for 80
   columns, GEOS 128's 16 x 8 dots
   ([#43](https://github.com/xahmol/geoultra/issues/43)).
+- GU Folder changed one byte of the program it was opened over; in gush the
+  command `exit` was "not found" afterwards
+  ([#143](https://github.com/xahmol/geoultra/issues/143)).
 - Fast typing: a key pressed while the one before was still held was lost,
   or the first key came twice when the second was released. Every key
   counts now as it goes down, as in GEOS 2.0.
