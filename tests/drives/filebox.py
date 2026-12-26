@@ -265,13 +265,26 @@ def main():
         v.mem_set(STUB + 9, b"\x00")                    # type 0 again, with
         v.mem_set(kern["boxOpts"], b"\x80")             # boxsort=off: the
         v.mem_set(BUF, bytes(17))                       # directory's order
+        colours = bytes(v.mem_get(0x8C00, 0x8C00 + 999))
+        cells = bytes((i * 7 + i // 40 * 3) & 0xFF for i in range(1000))  # a program in colour
+        v.mem_set(0x8C00, cells)
         v.mem_set(DONE, b"\x00")
         v.mem_set(APP_MAIN, bytes([STUB & 0xFF, STUB >> 8]))
         v.resume()
         time.sleep(4)
         v.ping()
         check("boxsort=off: the directory's order (written F40 first)", tab()[:3], ["F40", "F39", "F38"])
+        got = v.mem_get(0x8C00, 0x8C00 + 999)
+        # rows 16-23, below the dialog asked for; cards 8-32: the box and its shadow
+        check("a program's colours under the box's extra rows: as the row above (#135)",
+              [bytes(got[r * 40 + 8:r * 40 + 33]) == bytes(got[15 * 40 + 8:15 * 40 + 33]) for r in range(16, 24)],
+              [True] * 8)
+        check("beside and below the box they stay",
+              all(got[i] == cells[i] for i in range(1000) if i % 40 not in range(8, 33) or i // 40 not in range(16, 24)),
+              True)
         press(8 * (8 + 0x11) + 8, 32 + 0x4C + 6)        # Cancel
+        check("after Cancel the program's colours are back", bytes(v.mem_get(0x8C00, 0x8C00 + 999)) == cells, True)
+        v.mem_set(0x8C00, colours)
         v.mem_set(kern["boxOpts"], b"\xC0")            # and boxrows=5
         v.mem_set(BUF, bytes(17))
         v.mem_set(DONE, b"\x00")

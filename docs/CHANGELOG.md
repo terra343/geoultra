@@ -62,6 +62,8 @@ detail, the upgrade steps and the known problems. What is planned is in
 - The desktop's sidebar in 80 columns: the mount button was cut off on the
   right. After unmounting, two rows could show the arrow of the open drive.
 - GeoUltra128's Info box has the button for the start picture in 80 columns too.
+- The taller file box: a program's own colours no longer show through in its
+  lower part, as in GeoLudo ([#135](https://github.com/xahmol/geoultra/issues/135)).
 - gush: `reboot` always starts afresh; it could save the session and stay, with
   "error 0" ([#134](https://github.com/xahmol/geoultra/issues/134)).
 - Printing to PDF opens far fewer files on the stick (about a dozen instead of

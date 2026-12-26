@@ -757,6 +757,8 @@ OvGfFindSel:
         .segment "OVL155"
 
         jmp OvGfPress           ; entry 0
+        jmp StripTake           ; entry 3 (module 159, the strip saved)
+        jmp StripPut            ; entry 6 (module 159, the strip back)
 
 ; OvGfPress (otherPressVec, through GfPress): a press on a row selects its
 ; file; a second press on the same row in time is OPEN (a folder entered,
@@ -830,6 +832,103 @@ OvGfPress:
         rts
 @end:   lda #0
         rts
+
+; The colours of the taller box's strip (#135, 40 columns). A program in
+; colour that clears the colours under its dialog, such as GeoLudo, does so for
+; the height it asked for; its own showed through in the rows we add.
+; Take: the strip's cells kept in REU bank 17 (GF_STRIPCOL), then each of its
+; card rows given the colours of the row above it, the box's last normal one.
+; Put: the program's cells back. Destroy A, X, Y, r0-r4. Own code.
+        .scope StripColour
+Take:   lda #$90
+        .byte $2C               ; (bit abs: the next lda skipped)
+Put:    lda #$91
+        sta cOp
+.if ::MACHINE = 128
+        bit graphMode           ; (80 columns: no cells)
+        bpl :+
+        rts
+:
+.endif
+        jsr Block               ; (gRow0 to gStamp, module 158's)
+        ldy #$91
+        jsr SysRAMOp
+        lda #0                  ; r0 = the first row's cells: row x 40 + card
+        sta r0H
+        lda gRow0
+        asl a
+        asl a
+        asl a
+        sta r0L
+        asl a
+        rol r0H
+        asl a
+        rol r0H                 ; (C clear)
+        adc r0L
+        bcc :+
+        inc r0H
+        clc
+:       adc gCard0
+        sta r0L
+        lda r0H
+        adc #>COLOR_MATRIX
+        sta r0H
+        .assert <COLOR_MATRIX = 0, error, "filebox.s: COLOR_MATRIX"
+        lda #<GF_STRIPCOL
+        sta r1L
+        lda #>GF_STRIPCOL
+        sta r1H
+        lda gCards
+        sta r2L
+        lda #0
+        sta r2H
+@row:   lda #GF_BANK
+        sta r3L
+        ldy cOp
+        jsr SysRAMOp            ; (keeps r0-r3)
+        lda cOp                 ; ($90 take, $91 put)
+        lsr a
+        bcs @next
+        sec                     ; r4 = the row above
+        lda r0L
+        sbc #40
+        sta r4L
+        lda r0H
+        sbc #0
+        sta r4H
+        ldy gCards
+@cell:  dey
+        lda (r4),y
+        sta (r0),y
+        tya
+        bne @cell
+@next:  clc
+        lda r1L
+        adc gCards
+        sta r1L
+        bcc :+
+        inc r1H
+        clc
+:       lda r0L
+        adc #40
+        sta r0L
+        bcc :+
+        inc r0H
+:       dec gRows
+        bne @row
+@end:   rts
+
+        .include "tallblk.inc"
+
+cOp:    .byte 0
+gRow0:  .byte 0                 ; (tallblk.inc's order)
+gRows:  .byte 0
+gCard0: .byte 0
+gCards: .byte 0
+gStamp: .byte 0
+        .endscope
+StripTake = StripColour::Take
+StripPut  = StripColour::Put
 
 ; --- Module 156: the index kept sorted (GfInsert) -------------------------
 
@@ -1390,7 +1489,9 @@ SaveRows:
         ldy #$91
         jsr SysRAMOp
         ldy #$90
-        jmp Rows
+        jsr Rows
+        jsr OvlCall             ; (its colours)
+        .byte 155, 3
 @end:   rts
 
 ; Strip (RstrFrmDialogue, after the dialog's own area is recovered; only
@@ -1404,7 +1505,9 @@ Strip:  jsr Block
         cmp sStamp
         bne @other
         ldy #$91
-        jmp Rows
+        jsr Rows
+        jsr OvlCall             ; (its colours)
+        .byte 155, 6
 @other: jsr Area
         lda RecoverVector
         ora RecoverVector+1

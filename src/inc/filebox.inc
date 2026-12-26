@@ -13,6 +13,8 @@ GF_STRIP        = $E200         ; the taller box's strip: the screen below
                                 ; up to 40 cards (module 158); in 80
                                 ; columns 64 lines of up to 55 cards
 GF_STRIP_MAX    = 40 * 8 * 9    ; 9 card rows at most (64 lines)
+GF_STRIPCOL     = GF_STRIP + GF_STRIP_MAX ; the strip's cells of COLOR_MATRIX
+                                ; (40 columns; module 155)
 GF_SGEN         = $EFFF         ; the strip's stamp: whose strip it is
 GF_GEN          = $F1EF         ; the generation byte (bank 17): between
                                 ; [serials]' table and SERIALS_REFUSED, so
@@ -34,7 +36,7 @@ K_FILE          = 0
 K_DIR           = 1
 K_UP            = 2
         .assert GF_IDX + 2 * GF_CAP <= GF_STRIP, error, "filebox.inc: the index over the strip"
-        .assert GF_STRIP + GF_STRIP_MAX <= GF_SGEN, error, "filebox.inc: the strip over its stamp"
+        .assert GF_STRIPCOL + 40 * 9 <= GF_SGEN - 4, error, "filebox.inc: the strip over its stamp"
         .assert GF_SGEN < $F000, error, "filebox.inc: the stamp over [serials]"
         .assert (GF_TALL_ROWS + 1) * GF_ROW = (GF_ROWS * GF_ROW) + GF_GROW, error, "filebox.inc: the taller box's rows"
         .assert E_HDR + 2 <= GF_ELEN, error, "filebox.inc: an entry's fields"
