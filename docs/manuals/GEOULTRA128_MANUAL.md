@@ -340,14 +340,14 @@ folders; copying files; fast typing, the keypad and the cursor keys;
 geoPaint 128 with a drawing saved and opened again; geoWrite 128, geoCalc
 128, geoFile 128 and geoSpell 128 started, and the German geoWrite,
 geoPaint, geoSpell, geoMerge and geoLaser; geoWrite's Drive button through
-all drives; switching between tasks; hibernation with two and three tasks,
+all drives; switching between tasks and between the two screens; hibernation with two and three tasks,
 back after the reset button and after a power cycle; the cartridge that starts
 by itself when it is set as the Ultimate's cartridge. **Some hangs** there
 (on the switch from 80 to 40 columns, on leaving geoFile 128, on opening
 geoSpell 128) were seen while "PHI2 edge recovery" was off; with it on the
 switch no longer hung, and the other two have not come back so far. Tried in VICE only:
-the start picture, the switch between the screens, BASIC, opening a program of
-the other screen.
+the start picture, program files started in BASIC, opening a program of the
+other screen.
 
 **In VICE 3.10** (x128, with an REU of 16 MB): the kernal's routines are
 compared with GEOS 128 2.0 in 1129 cases, in 40 and in 80 columns.

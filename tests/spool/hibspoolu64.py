@@ -126,14 +126,14 @@ def main():
         u.write(HDR, HEADER)
         u.write(PAT, PATTERN)
         u.write(ZERO, bytes(256))
-        put_ops = [op(HDR, 0xE700, 19, 1, 0x90), op(PAT, 0x6000, 256, 27, 0x90)]
+        put_ops = [op(HDR, 0xE700, 19, 1, 0x90), op(PAT, 0xB000, 256, 27, 0x90)]
         if extra:
             put_ops.append(op(PAT, 0x0100, 256, base, 0x90))
         run(put_ops)
         call(kern["HibSuspend"], t=30)
         check("the file: system, scrap store, a task bank, swap, a legacy area, the queue's banks",
               size("HIBERNAT.BIN"), (1 + 2 + 1 + 1 + legacy + 2 + extra) * 65536)
-        wipe = [op(ZERO, 0x6000, 256, 27, 0x90)]
+        wipe = [op(ZERO, 0xB000, 256, 27, 0x90)]
         if extra:
             wipe.append(op(ZERO, 0x0100, 256, base, 0x90))
         run(wipe)
@@ -141,7 +141,7 @@ def main():
         time.sleep(30)
         check("the file used once: gone", size("HIBERNAT.BIN"), None)
         u.write(OUT, bytes(512))
-        get_ops = [op(OUT + 0x200, 0xE700, 19, 1, 0x91), op(OUT, 0x6000, 256, 27, 0x91)]
+        get_ops = [op(OUT + 0x200, 0xE700, 19, 1, 0x91), op(OUT, 0xB000, 256, 27, 0x91)]
         if extra:
             get_ops.append(op(OUT + 0x100, 0x0100, 256, base, 0x91))
         run(get_ops)

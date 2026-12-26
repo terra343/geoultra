@@ -244,9 +244,10 @@ def main():
         x = run(r(0x02, BAND) + r(0x04, WORK) + jsr(0x7909))
         check("GU PDF A4: StopPrint", x == 0, "X=%02X" % x)
         new = []
-        end = time.time() + 600                          # the spooler plays it
+        t0 = time.time()
+        end = t0 + 600                                  # the spooler plays it
         while time.time() < end and not new:
-            time.sleep(10)
+            time.sleep(3)
             f = ftp()
             try:
                 names = f.nlst(HOME + "print")
@@ -257,6 +258,7 @@ def main():
                 new = []                                # (the page's end still running)
             else:
                 new = sorted(n for n in set(names) - old if n.lower().endswith(".pdf"))
+        print("  the PDF was there %d s after StopPrint" % (time.time() - t0), flush=True)
         time.sleep(15)
         check("GU PDF A4: a PDF in GEOULTRA/print", len(new) == 1, new)
         if new:

@@ -14,7 +14,6 @@
 
         .import OvlCall, SysRAMOp
 
-U_SAVE_REU      = $22
 DEF_TRACKS      = 16            ; a DNP without a size: 1 MB
 
         .segment "OVL71"

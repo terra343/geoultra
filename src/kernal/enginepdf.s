@@ -1,5 +1,5 @@
-; File engine: FE_PDFCOL, the colour of GU PDF's pages (modules 136, a
-; band, and 137, a page's end;
+; File engine: FE_PDFCOL, the image and the colour of GU PDF's pages (modules
+; 136, a band or a strip, 137, the writing, 138, a strip kept, colour or not;
 ; docs/design/DESIGN.md "Colour in GU PDF", the user's decisions of
 ; 2026-12-02). GU PDF (src/printer/pdf.s) writes a page as a 640 x 752
 ; image mask; with colour it also needs the 80 x 94 cards' ink colours,
@@ -17,6 +17,10 @@
 ; first band to its end: the sign that the PDF is not whole yet (GeoUltra
 ; Companion, the manual). Own code.
 ;
+; The image's rows wait in the REU too (PDFSTRIP_AT): 32 strips of 8 rows
+; go into the file with one command, and so do the paper and the ink; until
+; then the driver opened the file for every strip and wrote pieces of 120 bytes.
+;
 ; Calls (A = FE_PDFCOL):
 ;   r2H = 0, a band: r0 = PrintBuffer's 80 colour bytes (0: none, black
 ;     ink on white paper: $01; the blank bands at a page's end too),
@@ -27,6 +31,10 @@
 ;     length (bytes 0-1, 2). The colour bytes written at that place: 1
 ;     their low nibbles (the cards' paper), 2 their high nibbles (the ink;
 ;     gupdf.tmp deleted after it). r0, r2L = the PDF's new length.
+;   r2H = 3, a strip: r0 = PrintBuffer's 80 cards (0: blank), r1 = the PDF's
+;     path, r4 = the rows before it (0 to 744), r3 and r2L = the PDF's length
+;     without it (bytes 0-1, 2; with those waiting). Every 32nd and the last
+;     one write those waiting.
 ; X = 0 or the error.
 
         .include "geos.inc"
@@ -36,7 +44,7 @@
 
         .import OvlCall, SysRAMOp
 
-PIECE           = 120           ; bytes per WRITE (as module 63)
+PIECE           = 120           ; colour bytes turned at a time
 COL_ROW         = 80            ; a band's colour bytes
 COL_LEN         = 94 * COL_ROW  ; a page's
         .assert COL_LEN <= PDFCOL_LEN, error, "enginepdf.s: the page's colours"
@@ -60,7 +68,10 @@ pCol            = feInfo + 7    ; $80: the page has colour (module 138)
 OvPdfCol:
         lda argR2+1
         beq Band
-        jsr Print
+        cmp #3
+        bne :+
+        jmp Strip
+:       jsr Print
         bne Ret
         jmp PageEnd             ; (module 137)
 
@@ -121,6 +132,17 @@ Band:   lda argR0
         bne Ret
         jmp Close
 Ret:    rts
+
+; A strip: into the REU; the waiting ones written when it is time.
+Strip:  jsr Stash
+        txa
+        bpl Ret                 ; (X = 0: not yet)
+        jsr Print
+        bne Ret
+Write:  jsr OvlCall
+        .byte 137, 3
+Stash:  jsr OvlCall
+        .byte 138, 3
 
 ; Print: into the home folder, then "print". X = 0 or the error, Z set when
 ; none.
@@ -208,31 +230,23 @@ TmpName:        .byte "gupdf.tmp", 0
         .scope Mod137
 
         jmp OvPageEnd           ; entry 0
+        jmp OvStrips            ; entry 3
 
         .include "feult.inc"
 
 ; OvPageEnd (module 136, in the print folder already): the page's colour
-; bytes written to the PDF from its end on, a piece at a time.
+; bytes, a piece at a time turned into the image's, to PDFSTRIP_AT (no strip
+; waits there now), then written to the PDF's end.
 OvPageEnd:
         jsr Scan                ; (module 138: pCol)
         lda #0
         sta pDone
         sta pDone+1
-        jsr OpenPdf
-        beq @piece
-        jmp Close               ; (a failed SEEK leaves it open: closed, the
-                                ; first error kept)
 @piece: jsr GetPiece
-        beq @shut               ; (all of them: X = 0)
-        lda #U_WRITE
-        jsr UBegin
-        lda pGot
-        jsr UPut
-        lda #0
-        jsr UPut
-        sta pIdx
-@byte:  ldx pIdx
-        lda diskBlkBuf,x
+        bne @turn
+        jmp Save                ; (all of them: pDone bytes)
+@turn:  ldx #0
+@byte:  lda diskBlkBuf,x
         bit pCol                ; a page without colour: every card black
         bmi :+                  ; on white
         lda #$01
@@ -245,13 +259,23 @@ OvPageEnd:
         lsr a
         lsr a
         lsr a
-@put:   jsr UPut
-        inc pIdx
-        lda pIdx
-        cmp pGot
+@put:   sta diskBlkBuf,x
+        inx
+        cpx pGot
         bne @byte
-        jsr Exec
-        bne @shut
+        lda #<diskBlkBuf        ; (r2: GetPiece's)
+        sta r0L
+        lda #>diskBlkBuf
+        sta r0H
+        lda pGot
+        sta r2L
+        lda pDone
+        sta r1L
+        lda pDone+1
+        adc #>PDFSTRIP_AT - 1   ; (C set)
+        sta r1H
+        ldy #REU_STASH
+        jsr SysRAMOp
         clc
         lda pDone
         adc pGot
@@ -259,12 +283,71 @@ OvPageEnd:
         bcc @piece
         inc pDone+1
         bcs @piece              ; (always)
+
+; OvStrips (module 136, in the print folder): the strips waiting (r4: the rows
+; before the last one) to the PDF, whose length counts all but that one (r3, r2L).
+OvStrips:
+        lda argR4+1             ; the strips but the last: rows / 8 modulo 32
+        lsr a
+        lda argR4
+        ror a
+        lsr a
+        lsr a
+        and #PDFSTRIPS - 1
+        sta pIdx
+        lsr a                   ; x 640: x 2.5 pages
+        sta pDone+1
+        lda #0
+        ror a
+        sta pDone
+        lda pIdx
+        asl a
+        adc pDone+1             ; (C clear)
+        sta pDone+1
+        sec                     ; the length without them
+        lda argR3
+        sbc pDone
+        sta argR0
+        lda argR3+1
+        sbc pDone+1
+        sta argR0+1
+        bcs :+
+        dec argR2
+:       clc                     ; and the last one
+        lda pDone
+        adc #<640
+        sta pDone
+        lda pDone+1
+        adc #>640
+        sta pDone+1
+
+; Save: pDone bytes from PDFSTRIP_AT to the PDF at its length (r0, r2L at the
+; call). X = 0 or the error.
+Save:   jsr OpenPdf
+        bne @shut               ; (a failed SEEK leaves it open: closed, the
+        lda #U_SAVE_REU         ; first error kept)
+        jsr UBegin
+        ldx #0                  ; address and length, 4 bytes each
+@arg:   lda @from,x
+        jsr UPut
+        inx
+        cpx #4
+        bne @arg
+        lda pDone
+        jsr UPut
+        lda pDone+1
+        jsr UPut
+        lda #0
+        jsr UPut
+        jsr UPut
+        jsr Exec
 @shut:  jmp Close
+@from:  .dword PDFCOL_BANK << 16 | PDFSTRIP_AT
 
         .include "pdfpiece.inc"
 
 ; OpenPdf: the PDF (its path's last part, r1 at the call) opened for
-; writing and set to its length + pDone (r0, r2L at the call). X = 0 or
+; writing and set to its length (r0, r2L at the call). X = 0 or
 ; the error, Z set when none; with an error the caller closes (the open
 ; may have worked and the SEEK failed).
 OpenPdf:
@@ -297,17 +380,13 @@ OpenPdf:
         bne @ch                 ; (always)
 @open:  jsr Exec
         bne @end
-        lda #U_SEEK             ; its length + pDone
+        lda #U_SEEK
         jsr UBegin
-        clc
         lda argR0
-        adc pDone
         jsr UPut
         lda argR0+1
-        adc pDone+1
         jsr UPut
         lda argR2
-        adc #0
         jsr UPut
         lda #0
         jsr UPut
@@ -342,6 +421,93 @@ Scan:   jsr OvlCall             ; (module 138)
         .scope Mod138
 
         jmp OvScan              ; entry 0
+
+        ; (falls into Stash: entry 3)
+
+; Stash (entry 3, module 136): the strip of 80 cards at r0 (0: blank; r4 = the
+; rows before it) as 8 rows of 80 bytes into the REU at PDFSTRIP_AT + 640 x its
+; number modulo 32. X = $80 when those waiting are to be written: the 32nd, or
+; the page's last; else 0.
+        lda argR4+1             ; its number: rows / 8 modulo 32
+        lsr a
+        lda argR4
+        ror a
+        lsr a
+        lsr a
+        and #PDFSTRIPS - 1
+        sta pIdx
+        lsr a                   ; x 640: x 2.5 pages; pDone = its place
+        sta pDone+1
+        lda #0
+        ror a
+        sta pDone
+        lda pIdx
+        asl a
+        adc pDone+1             ; (C clear)
+        adc #>PDFSTRIP_AT
+        sta pDone+1
+        ldy #0                  ; the row
+@row:   sty pGot
+        ldx #0
+        lda argR0
+        sta r5L
+        ora argR0+1
+        beq @put                ; (blank: A = 0)
+        lda argR0+1
+        sta r5H
+@card:  lda (r5),y
+        sta diskBlkBuf,x
+        lda r5L
+        clc
+        adc #8
+        sta r5L
+        bcc :+
+        inc r5H
+:       inx
+        cpx #80
+        bne @card
+        beq @stash              ; (always)
+@put:   sta diskBlkBuf,x
+        inx
+        cpx #80
+        bne @put
+@stash: stx r2L
+        lda #0
+        sta r2H
+        lda #<diskBlkBuf
+        sta r0L
+        lda #>diskBlkBuf
+        sta r0H
+        lda pDone
+        sta r1L
+        lda pDone+1
+        sta r1H
+        lda #PDFCOL_BANK
+        sta r3L
+        ldy #REU_STASH
+        jsr SysRAMOp
+        clc
+        lda pDone
+        adc #80
+        sta pDone
+        bcc :+
+        inc pDone+1
+:       ldy pGot
+        iny
+        cpy #8
+        bne @row
+        ldx #$80
+        lda pIdx
+        cmp #PDFSTRIPS - 1
+        beq @end
+        lda argR4+1
+        cmp #>(93 * 8)
+        bne @no
+        lda argR4
+        cmp #<(93 * 8)
+        beq @end
+@no:    ldx #0
+@end:   rts
 
 ; OvScan (module 137): pCol = $80 when a card of the page (its colour bytes
 ; at PDFCOL_AT) has colour, else 0. No colour means every

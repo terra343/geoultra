@@ -7,7 +7,8 @@
 ; 31-179) as far as no mounted drive uses them there; FE_MOUNT and the
 ; disk images gone into stay below (driveLimit, the file engine's
 ; Banks0). The queue's logical bank n: 27 + n for n < 2, spoolBase + n -
-; 2 after. Bank 27's first RING0 pages hold the playback's state.
+; 2 after. Bank 27's first RING0 pages hold the playback's state
+; and a PDF page's colours and strips (enginepdf.s).
 ;
 ; Recording: LdFile ends in SpoolLd (module 106): a file of GEOS type
 ; PRINTER loaded at $7900 is kept as it is in REU bank 27 (DRV_SAVE, the
@@ -134,9 +135,9 @@ AREA_LEN        = STRB + 256 - AREA
         .assert ST_AREA + AREA_LEN <= RING0 * 256, error, "spool.s: the playback's state runs into the ring"
 
 SPOOL_FIXED     = 2             ; banks 27-28
-RING0           = $60           ; the ring's first page (spoolring.inc); before
-                                ; it a PDF page's colours (enginepdf.s)
-        .assert PDFCOL_BANK = SPOOL_BANK && PDFCOL_AT + PDFCOL_LEN <= RING0 * 256, error, "spool.s: the PDF's colours run into the ring"
+RING0           = $B0           ; the ring's first page (spoolring.inc); before
+                                ; it a PDF page's colours and strips
+        .assert PDFCOL_BANK = SPOOL_BANK && PDFCOL_AT + PDFCOL_LEN <= PDFSTRIP_AT && PDFSTRIP_AT + PDFSTRIP_LEN <= RING0 * 256, error, "spool.s: the PDF's data runs into the ring"
 ST_BUFS         = $3A00         ; GEOS's buffers during a driver call
 BUFS            = fileHeader    ; (Keep: fileHeader, curDirHead, fileTrScTab
 BUFS_LEN        = dirEntryBuf + 30 - fileHeader ; and dirEntryBuf, $8100-$841D;

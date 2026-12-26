@@ -25,9 +25,10 @@
 ; The PDF's text is written by Emit from scripts (pdfdata.s, the file
 ; "GU PDF A4 data" or "GU PDF Ltr data" on drive E, read for StartPrint and StopPrint):
 ; text with codes (C_*) for the numbers and offsets. Files through GeoUltra's file engine
-; (guExtTable + FE_ENTRY): opened for each call (FO_WRITE for the first
-; page, else FO_APPEND), written through a buffer in the work area (r1),
-; closed again, so no Ultimate file stays open while other programs run.
+; (guExtTable + FE_ENTRY): opened at a page's start and end (FO_WRITE for the
+; first page, else FO_APPEND), written through a buffer in the work area (r1),
+; closed again; the image's rows go to FE_PDFCOL a strip at a time, which writes
+; 32 strips at once (2026-12-26: on a real stick each opening took long). So no Ultimate file stays open while other programs run.
 ; The program's name from FE_SPOOL 5 (the job's when the spooler plays
 ; it), the time from GEOS's clock. ASCII printing is not offered:
 ; StartASCII answers an error. The driver's own variables last through a
@@ -141,50 +142,61 @@ StartPrint:
         jmp End
 @err:   rts
 
-; PrintBuffer (r0 the cards, r1 the work area): the 8 rows (as many as
+; PrintBuffer (r0 the cards, r1 the work area, r2 the colours): the 8 rows (as many as
 ; the page still takes).
 PrintBuffer:
-        lda r0L
-        sta dat0
-        lda r0H
-        sta dat0+1
         jsr Begin
         jsr Full                ; (past the page: nothing)
-        bcs :+
-        jsr Band                ; (r2 the colours, before Open sets r2L)
-:       lda #FO_APPEND
-        jsr Open
-        bcs @err
+        bcc Strip
         ldx #0
-@row:   stx row
-        jsr Full
-        bcs @end
-        clc                     ; dat: the row's byte in the first card
-        lda dat0
-        adc row
-        sta dat
-        lda dat0+1
-        adc #0
-        sta dat+1
-        ldx #CARDS
-@card:  ldy #0
-        lda (dat),y
-        jsr Put
-        lda dat
         clc
+        rts
+
+; Strip: 8 rows more: r0 the cards (0: blank), r2 their colours (0: none).
+; They wait in the REU (FE_PDFCOL; the kernal puts the cards' bytes in rows),
+; 32 strips are written at once. X = 0, or the error with carry set.
+Strip:  lda r0L
+        pha
+        lda r0H
+        pha
+        lda r2L                 ; the colours (an error: the page end's)
+        sta r0L
+        lda r2H
+        sta r0H
+        lda #0
+        jsr PdfCol
+        pla
+        sta r0H
+        pla
+        sta r0L
+        lda pos                 ; the file's length without them
+        sta r3L
+        lda pos+1
+        sta r3H
+        lda pos+2
+        sta r2L
+        lda #3
+        jsr PdfCol
+        stx error
+        jsr Wb                  ; (r3 is wb: the buffer's start again)
+        clc
+        lda lines
         adc #8
-        sta dat
+        sta lines
         bcc :+
-        inc dat+1
-:       dex
-        bne @card
-        jsr Line
-        ldx row
-        inx
-        cpx #8
-        bcc @row
-@end:   jmp End
-@err:   rts
+        inc lines+1
+:       clc
+        lda pos
+        adc #<(8 * ROW_BYTES)
+        sta pos
+        lda pos+1
+        adc #>(8 * ROW_BYTES)
+        sta pos+1
+        bcc :+
+        inc pos+2
+:       ldx error
+        cpx #1
+        rts
 
 ; StopPrint (r1 the work area): the page's rows to its height (paper),
 ; the stream ended, the content, the page, the page tree, the xref and
@@ -193,26 +205,21 @@ StopPrint:
         jsr Begin
         jsr Scripts
         bcs @err
-        lda #FO_APPEND
-        jsr Open
-        bcc @blank
-@err:   rts
 @blank: jsr Full
         bcs @text
-        lda lines               ; a blank band: no colour (FE_PDFCOL gets
-        and #7                  ; all 94 bands)
-        bne :+
-        sta r2L                 ; (A = 0: no colours)
+        lda #0                  ; a blank strip, no colour (FE_PDFCOL gets
+        sta r0L                 ; all 94)
+        sta r0H
+        sta r2L
         sta r2H
-        jsr Band
-:       ldx #ROW_BYTES
-        lda #0
-:       jsr Put
-        dex
-        bne :-
-        jsr Line
-        jmp @blank
-@text:  lda #1                  ; the paper, then the ink (FE_PDFCOL 1, 2)
+        jsr Strip
+        bcc @blank
+        rts
+@text:  lda #FO_APPEND
+        jsr Open
+        bcc :+
+@err:   rts
+:       lda #1                  ; the paper, then the ink (FE_PDFCOL 1, 2)
         sta pass
 @pass:  lda pass                ; SStop, SStop2: an image ended, the next
         clc                     ; begun; SStop3 (pass 3): the page's rest
@@ -257,16 +264,12 @@ StopPrint:
         jmp End
 @err2:  rts
 
-; Full: C set when the page has all its rows. Line: a row counted.
+; Full: C set when the page has all its rows.
 Full:   lda lines+1
         cmp #>LINES
         bne :+
         lda lines
         cmp #<LINES
-:       rts
-Line:   inc lines
-        bne :+
-        inc lines+1
 :       rts
 
 ; End: the buffer written, the file closed. X = 0 or the error (the
@@ -403,19 +406,13 @@ Fe:     pha
         rts
 @go:    jmp (feVec)
 
-; Band: the band's ink colours to FE_PDFCOL (r2: PrintBuffer's, 0 none),
-; r4 the rows written before it. Errors are the page end's to report.
-Band:   lda r2L
-        sta r0L
-        lda r2H
-        sta r0H
+; PdfCol: FE_PDFCOL's call A, r4 = the rows before it.
+PdfCol: sta r2H
         jsr PathR1
-        lda lines               ; r4 = the rows written (the band: / 8; r4,
-        sta r4L                 ; dat, is set anew after it)
+        lda lines
+        sta r4L
         lda lines+1
         sta r4H
-        lda #0
-        sta r2H
         lda #FE_PDFCOL
         jmp Fe
 
@@ -441,7 +438,7 @@ Open:   sta r2L
 ; Flush: the buffer written (an error kept; nothing written after one).
 Flush:  lda used
         ora used+1
-        beq @end
+        beq Empty               ; (nothing: as it is)
         lda error
         bne @none
         lda wb0
@@ -456,11 +453,11 @@ Flush:  lda used
         lda #FE_WRITE
         jsr Fe
         stx error
-@none:  lda #0
+@none:
+Empty:  lda #0
         sta used
         sta used+1
-        jsr Wb
-@end:   rts
+        jmp Wb
 
 ; Put: A into the buffer, pos counted, written out when full. A, X, Y
 ; kept.
@@ -820,9 +817,7 @@ feA:    .res 1
 vec:    .res 2
 wb0:    .res 2
 used:   .res 2
-dat0:   .res 2
 pass:   .res 1                  ; StopPrint: 1 the paper, 2 the ink
-row:    .res 1
 at:     .res 1
 mark:   .res 1
 kid:    .res 1

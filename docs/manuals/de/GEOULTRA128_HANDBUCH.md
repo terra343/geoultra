@@ -366,14 +366,15 @@ Cursortasten; geoPaint 128 mit einem Bild, das gespeichert und wieder
 geöffnet wurde; der Start von geoWrite 128, geoCalc 128, geoFile 128 und
 geoSpell 128 und der deutschen geoWrite, geoPaint, geoSpell, geoMerge und
 geoLaser; die Laufwerksumschaltung von geoWrite über alle Laufwerke; der
-Wechsel zwischen Tasks; der Ruhezustand mit zwei und drei Tasks, zurück nach
+Wechsel zwischen Tasks und zwischen den beiden Bildschirmen; der Ruhezustand mit zwei und drei Tasks, zurück nach
 der Reset-Taste und nach dem Aus- und Einschalten; das Modul, das von selbst
 startet, wenn es im Ultimate als Modul eingestellt ist. **Einige Hänger** dort
 (beim Wechsel von 80 zu 40 Zeichen, beim Verlassen von geoFile 128, beim Öffnen
 von geoSpell 128) traten auf, während „PHI2 edge recovery“ ausgeschaltet war;
 mit der Einstellung blieb der Wechsel nicht mehr hängen, und die beiden anderen
-sind bisher nicht wieder aufgetreten. Nur in VICE ausprobiert: das Startbild, die Umschaltung der Bildschirme, BASIC und
-das Öffnen eines Programms für den anderen Bildschirm.
+sind bisher nicht wieder aufgetreten. Nur in VICE ausprobiert: das Startbild,
+Programmdateien in BASIC und das Öffnen eines Programms für den anderen
+Bildschirm.
 
 **In VICE 3.10** (x128, mit einer REU von 16 MB): Die Routinen des Kernals
 werden in 1129 Fällen mit GEOS 128 2.0 verglichen, in 40 und in 80 Zeichen.

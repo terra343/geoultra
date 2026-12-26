@@ -62,8 +62,8 @@ detail, the upgrade steps and the known problems. What is planned is in
 - The desktop's sidebar in 80 columns: the mount button was cut off on the
   right. After unmounting, two rows could show the arrow of the open drive.
 - GeoUltra128's Info box has the button for the start picture in 80 columns too.
-- Printing to PDF opens far fewer files on the stick (about 126 instead of 590
-  for a page), as the colours wait in the REU
+- Printing to PDF opens far fewer files on the stick (about a dozen instead of
+  590 for a page), as the page waits in the REU
   ([#130](https://github.com/xahmol/geoultra/issues/130)).
 - GU PostScript runs in GeoUltra128's 80 columns too; there "make PostScript"
   only drew the desktop again. In 40 columns the system font's letters in the

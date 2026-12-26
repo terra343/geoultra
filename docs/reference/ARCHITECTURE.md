@@ -427,7 +427,7 @@ applications call `$9030-$904D` directly.
   | `$F000-$F7FF` | per task slot its current folder (taskcwd.s `CWDS`) |
   | `$E990-$EFFF`, `$F800-$F9FF` | free (until 2026-11-16 the printer driver slots, which did not fit: now in bank 27 at `$2000`) |
 
-  Not in bank 1 (it comes back from HIBERNAT.BIN on a resume, after the cold start): the cold start's `fontsOn` and `guPrnFast` for a resumed session are in bank 17 at `$FF00` (the ROM mirror's unused last bank; sysdrive.inc `COLD_KEYS`). A PDF page's colours are in bank 27 at `$4000-$5D5F` (`PDFCOL_AT`), the print queue's ring from `$6000`. The `[serials]` table is there too, at `$F000` (serials.s: a count, 32 entries of a class and a serial).
+  Not in bank 1 (it comes back from HIBERNAT.BIN on a resume, after the cold start): the cold start's `fontsOn` and `guPrnFast` for a resumed session are in bank 17 at `$FF00` (the ROM mirror's unused last bank; sysdrive.inc `COLD_KEYS`). A PDF page's colours are in bank 27 at `$4000-$5D5F` (`PDFCOL_AT`), its strips not yet in the file at `$6000-$AFFF` (`PDFSTRIP_AT`), the print queue's ring from `$B000`. The `[serials]` table is there too, at `$F000` (serials.s: a count, 32 entries of a class and a serial).
   | `$FA00-$FAFF` | print queue: the job table, 16 of 16 bytes (`JOBTAB`) |
 - **InitForIO / DoneWithIO** live in the driver: they bank the C64 Kernal
   ROM in over `$E000` (for serial printer drivers), so they and anything
@@ -964,7 +964,7 @@ the stack resident, before the overlay call) and `CRC`.
 | 149 | `FE_PALETTE`: a task's palette sent and kept; before a task switch the Ultimate's own, after it the arriving task's (issue #19) | palette.s |
 | 150 | `FE_DOCFOLD`, and a program's start: a document's folder current again after the program was loaded from another folder of its drive, the program's folder kept for its own searches (issue #47) | docfold.s |
 | 151 | REU lent to programs from the pool: a program's REU beyond its own area while it runs, given back when its task ends (reumax=) | lend.s |
-| 152-162 | the file box (issue #62): set up, a folder entered, its keys; the list read into the REU; the rows, the selection, fileTrScTab; presses and arrows; the index kept sorted; the settings at the start (boxsort=, boxrows=); the taller box (how far it grows, the screen strip under it, the info line); the arrows' parts; typing to a name, cursor keys | filebox.s |
+| 152-162 | the file box (issue #62): set up, a folder entered, its keys; the list read into the REU; the rows, the selection, fileTrScTab; presses and arrows; the index kept sorted; the settings at the start (boxsort=, boxrows=); the taller box (how far it grows, the screen strip under it, the info line); the arrows' parts; typing to a name, cursor keys (157 also: a session's images that lie elsewhere in the REU loaded again, issue #127) | filebox.s, hibmoved.s |
 | 163 | a listed program's load: its century patch, its drive switch pointed at all drives (Berkeley's and Werner Weicht's programs) | y2k.s |
 | 164 | `FE_RMDIR`, `FE_RMHIDDEN` on the Ultimate: a folder's hidden entries found (FILE_STAT on "*") and deleted (issue #53) | engineult.s |
 | 165 | italic and outline text: each styled row built and drawn through DrawRow (issue #52) | text.s |

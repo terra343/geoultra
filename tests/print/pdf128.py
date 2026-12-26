@@ -76,6 +76,11 @@ def engine(d, out, log):
             if rows == 0:
                 tmp = bytearray()
             tmp[rows * 10:rows * 10 + 80] = bytes(v.mem_get(c, c + 79, APP)) if c else bytes([1]) * 80
+        elif f == 37 and byte(7) == 3:          # a strip of 80 cards, at the file's length
+            c = word(2)
+            assert word(8) | byte(6) << 16 == len(out), "a strip not at the file's length"
+            b = bytes(v.mem_get(c, c + 639, APP)) if c else bytes(640)
+            out += bytes(b[x * 8 + y0] for y0 in range(8) for x in range(80))
         elif f == 37:                           # the page's end: paper, ink
             at = word(2) | byte(6) << 16
             del out[at:]

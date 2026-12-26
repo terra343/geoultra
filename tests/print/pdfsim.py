@@ -130,6 +130,11 @@ class Machine:
             at = rows * 10
             self.tmp[at:at + 80] = bytes(m[r0 + i] if r0 else 1 for i in range(80))
             self.log.append("pdfcol band %d %s" % (rows // 8, "colour" if r0 else "none"))
+        elif f == 37 and m[7] == 3:                # FE_PDFCOL: a strip of 80 cards
+            path, at = self.string(r1), self.word(8) | m[6] << 16
+            self.log.append("strip %d" % (self.word(10) // 8) if at == len(self.files[path])
+                            else "strip at %d, the file %d" % (at, len(self.files[path])))
+            self.files[path] += bytes(m[r0 + i * 8 + y] if r0 else 0 for y in range(8) for i in range(80))
         elif f == 37:                              # FE_PDFCOL: the page's end, pass
             path, p = self.string(r1), m[7]        # 1 the paper (low nibbles), 2
             at = r0 | m[6] << 16                   # the ink (high); at the length
@@ -211,7 +216,10 @@ def run(paper, pages, bands, media):
     check("the folder made", "mkdir /USB0/GEOULTRA/print" in m.log, m.log[:4])
     modes = [l.split()[-1] for l in m.log if l.startswith("open /USB0")]
     check("made for page 1, appended to after", modes[:1] == ["1"] and set(modes[1:]) == {"2"}
-          and len(modes) == pages * (4 + bands), modes[:6])
+          and len(modes) == pages * 4, modes)
+    check("FE_PDFCOL: every strip once, in its order, at the file's length",
+          [l for l in m.log if l.startswith("strip")] == ["strip %d" % n for n in range(94)] * pages,
+          [l for l in m.log if l.startswith("strip")][:6])
     check("FE_PDFCOL: a band each, the page's end", [l for l in m.log if l.startswith("pdfcol")]
           == [("pdfcol band %d %s" % (min(b, 1) * 8 * b, "colour" if p == 0 else "none")).replace(" 8 ", " 8 ")
               for p in range(pages) for b in range(bands) for _ in [0]][:0] + [l for l in m.log if l.startswith("pdfcol")]

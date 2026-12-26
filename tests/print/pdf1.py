@@ -84,6 +84,13 @@ while True:
             tmp = bytearray()
         tmp[rows * 10:rows * 10 + 80] = bytes(v.mem_get(c, c + 79)) if c else bytes([1]) * 80
         answer = (0, 0)
+    elif f == 37 and v.mem_get(7, 7)[0] == 3:       # FE_PDFCOL: a strip of 80 cards, at
+        c = zp(2)                                   # the file's length (all written so far)
+        at = zp(8) | v.mem_get(6, 6)[0] << 16
+        log.append("strip %%d" %% (zp(10) // 8) if at == len(out) else "strip at %%d, not %%d" %% (at, len(out)))
+        b = bytes(v.mem_get(c, c + 639)) if c else bytes(640)
+        out += bytes(b[x * 8 + y] for y in range(8) for x in range(80))
+        answer = (0, 0)
     elif f == 37:                                   # FE_PDFCOL: the page's end, pass 1
         p = v.mem_get(7, 7)[0]                      # (paper) or 2 (ink), at the length
         at = zp(2) | v.mem_get(6, 6)[0] << 16       # given; the new length back
@@ -171,8 +178,11 @@ def main():
     path = opens[0][0] if opens else ""
     check("the file: GEOULTRA/print/<program>-20YYMMDD-HHMMSS.pdf",
           re.fullmatch(r"/USB0/GEOULTRA/print/[A-Za-z0-9]+-20\d{6}-\d{6}\.pdf", path) is not None, path)
-    check("made for page 1 (write), appended to for every other call",
-          [m for _, m in opens][:1] == ["1"] and all(m == "2" for _, m in opens[1:]) and len(opens) == 2 * (4 + ep1.BANDS),
+    check("every strip once, in its order, at the file's length",
+          [l for l in log if l.startswith("strip")] == ["strip %d" % n for n in range(94)] * 2,
+          [l for l in log if l.startswith("strip")])
+    check("made for page 1 (write), appended to for the page's start and end only",
+          [m for _, m in opens][:1] == ["1"] and all(m == "2" for _, m in opens[1:]) and len(opens) == 2 * 4,
           [m for _, m in opens])
     check("the folder made (FE_MKDIR, there already: not minded)", "mkdir /USB0/GEOULTRA/print" in log, log[:3])
     code, out, err = mutool("info", pdf)

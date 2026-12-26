@@ -8,7 +8,7 @@
 ; span - 1, bank 18 (desk accessory swap) and the tasks' legacy REU from
 ; bank 192 (span * ramExpSize banks). HibResume (entry 3, from the cold start after
 ; the mounts): with a valid file (signature, the same kernal, the same
-; mount table) and C= not held, the banks are loaded back, the file is
+; images; those in other REU banks now are loaded again, hibmoved.s) and C= not held, the banks are loaded back, the file is
 ; deleted (a later unplanned power-off must not bring back an old state)
 ; and Resume copies the RAM back in one DMA. The file's parts: module
 ; 115 (also the print queue: banks 27-28 and, with records in it, its
