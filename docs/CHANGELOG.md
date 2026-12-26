@@ -74,6 +74,10 @@ detail, the upgrade steps and the known problems. What is planned is in
   the print queue's, the drive letters) are as wide as OK in 80 columns (#140).
 - Scrolling the desktop's icon view and the lists in Settings draws only the
   list again (#141).
+- Settings answers at once: marking a line in the lists of Serials, Drives
+  and Start, or closing a drop-down list without another choice, no longer
+  draws the whole page again
+  ([#142](https://github.com/xahmol/geoultra/issues/142)).
 - Companion: also finds GeoUltra128's prints and its start folder (#138).
 - The lines at the sidebar's edges stay whole beside its headings and the
   open drive's arrow, which now has the colour of the sidebar's text (#137).

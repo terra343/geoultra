@@ -398,6 +398,8 @@ ListBelow:
 ListOpen:
         lda row
         sta openRow
+        lda #ST_WR_FORE         ; the list on the front screen only: what is
+        sta dispBufferOn        ; under it stays on the background one
         jsr ListBelow
         jsr Framed
         lda #0
@@ -429,7 +431,10 @@ ListOpen:
         bne :+
         dec r4H
 :       dec r4L
-        jmp InvertRectangle
+        jsr InvertRectangle
+        lda #ST_WR_FORE | ST_WR_BACK
+        sta dispBufferOn
+        rts
 
 ; ItemTop: A = the top of option `opt`'s line in the open list at tp.
 ; Destroys r1H, X, Y.
@@ -447,7 +452,8 @@ ItemTop:
 @end:   rts
 
 ; ListPress: the click with a list open: the option under the pointer
-; set; closed in any case (the page drawn again).
+; set; closed in any case: what was under it back from the background
+; screen, the page drawn again only when another option was set.
 ListPress:
         lda openRow
         sta row
@@ -455,10 +461,12 @@ ListPress:
         sta openRow
         jsr RowAt
         jsr ListBelow
+        jsr RecoverRectangle
+        jsr ListBelow
         inc r2L                 ; (inside the frame)
         dec r2H
         jsr IsMseInRegion
-        beq @close
+        beq @end
         ldx #0
         lda mouseYPos
         sec
@@ -469,8 +477,15 @@ ListPress:
         inx
         bne @which
 @got:   stx hit
-        jsr Pick
-@close: jmp DrawPage
+        ldx row
+        lda sel,x
+        pha
+        jsr Pick                ; (Choose: row may be another afterwards)
+        pla
+        cmp hit
+        beq @end
+        jmp DrawPage
+@end:   rts
 
 ; Table: A/X = the table: tbl, rows, labelR = the x after its widest
 ; label; its options' places (Layout). Destroys A, X, Y, r0, r11, tp, op,

@@ -807,8 +807,21 @@ BrowseBar:
         bcs @end
         cmp selRow
         beq Act                 ; (clicked again: open)
+        pha                     ; only the two rows change (not the page:
+        lda selRow                 ; about a second)
+        jsr SelInvert
+        pla
         sta selRow
-        jmp DrawPage
+        jmp SelInvert
+@end:   rts
+
+; SelInvert: the row of entry A inverted, when it is shown ($FF: none is).
+SelInvert:
+        sec
+        sbc top
+        cmp #LIST_ROWS
+        bcs @end
+        jmp RowInvert
 @end:   rts
 
 ; Act: the selected entry: a folder entered (".." up), an image mounted

@@ -207,7 +207,8 @@ def main():
             press(LIST_X + 20, LIST_TOP + 6, t=3)
             press(BTN_X + 10, LIST_TOP + 25, t=3)
             return settings_text()
-        press(*UP_XY, t=3)                                  # up at the top: drawn anew
+        goto(press, lambda a: v.mem_get(a, a)[0], s, PAGE_COMPAT, t=4)   # (drawn anew: the arrows
+        goto(press, lambda a: v.mem_get(a, a)[0], s, PAGE_SERIALS, t=4)  # draw a list that moves only)
         g.png("settings-s9-many")
         press(*DOWN_XY, t=3)                                # down a line: app1 first
         g.png("settings-s9-many-down")

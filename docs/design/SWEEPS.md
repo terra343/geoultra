@@ -294,3 +294,27 @@ unbalanced stack found.
   bytes `$0281`-`$0291` stay 0; the C128's pages 2 and 3 are not compared with
   GEOS 128's; INIT has 6 bytes free on the C64.
 - **Not looked at:** probe128.s, draw.s's lines and points, module 178 in full.
+
+**Redraws, above all in 80 columns (the user, 2026-12-26).** Every place that
+draws a whole page or list was read, the drawing timed in VICE (x128 at 2 MHz
+in 80 columns, 1 MHz in 40; the desktop with one file in its folder):
+
+| Drawn | 80 columns | 40 columns |
+| --- | --- | --- |
+| Settings, a page (with its help panel in 80) | 0.7-2.1 s | 0.6-1.5 s |
+| Desktop, everything (`Back`) | 1.2 s | 0.9 s |
+| Desktop, the list with its headers (`ListDraw`) | 0.4-0.5 s | 0.3 s |
+| Desktop, the sidebar (`SideRedraw`) | 0.2 s | 0.3 s |
+
+- **Fixed (#141):** scrolling the icon view and Settings' lists.
+- **Fixed (#142):** in Settings a click on a list line, a drop-down list closed
+  without another choice (what was under it comes from the background screen),
+  a page up or down in Start's browser.
+- **Open, small:** entering a folder in Settings' browsers and an option that
+  changes only its own row draw the page; a drag that starts on an unselected
+  entry, and a path or drive menu closed without a choice, draw the desktop's
+  list; the icon view draws all its icons when the cursor moves; a task opened
+  from the sidebar draws the list twice; the desktop's clipboard line shown or
+  cleared draws everything.
+- **Needed as they are:** another folder, view, theme or pane layout, and the
+  way back from a program.

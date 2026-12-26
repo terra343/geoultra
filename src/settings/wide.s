@@ -18,7 +18,7 @@ WIDE_SELF       = 1
         .include "settings.inc"
 .if COLS80
         .export HorizontalLine, VerticalLine, Rectangle, FrameRectangle
-        .export InvertRectangle, IsMseInRegion, BitmapUp, PutChar, PutString
+        .export InvertRectangle, RecoverRectangle, IsMseInRegion, BitmapUp, PutChar, PutString
         .export mouseUnits, scale, flushDue, PageScale, MouseUnits, Flush, ColourMode
         .export BoxColours, UnitsUp, Pixels
         .import noteHi, pcol
@@ -245,6 +245,10 @@ FrameRectangle:
 InvertRectangle:
         jsr Spans
         jsr $C12A
+        jmp Back
+RecoverRectangle:
+        jsr Spans
+        jsr $C12D
         jmp Back
 HorizontalLine:
         jsr Spans

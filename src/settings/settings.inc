@@ -10,7 +10,7 @@ COLS80          = 0
 .if COLS80
   .ifndef WIDE_SELF
         .global HorizontalLine, VerticalLine, Rectangle, FrameRectangle
-        .global InvertRectangle, IsMseInRegion, BitmapUp, PutChar, PutString
+        .global InvertRectangle, RecoverRectangle, IsMseInRegion, BitmapUp, PutChar, PutString
         .global mouseUnits
   .endif
 .define mouseXPos mouseUnits
@@ -20,6 +20,7 @@ VerticalLine    = $C121
 Rectangle       = $C124
 FrameRectangle  = $C127
 InvertRectangle = $C12A
+RecoverRectangle = $C12D
 IsMseInRegion   = $C2B3
 BitmapUp        = $C142
 PutChar         = $C145

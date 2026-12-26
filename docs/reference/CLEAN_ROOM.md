@@ -203,10 +203,42 @@ windows):
     (12 instructions, 16 bytes), so the figures above are the same
     before and after the rewrite.
 
+## Measured again with GeoUltra128, before Beta 6 (2026-12-26)
+
+The C128 version brought much new code: the 80-column drawing
+(`src/vdc`), the memory switching, the loaders. Two things were added to
+the tool: that code as a group of its own, and `--binary128`, which
+compares GeoUltra128's kernal with GEOS 128 2.0 in both RAM blocks
+(GeoUltra's side from the built files, because the test harness puts
+GEOS 128's font into the RAM and unused RAM holds the emulator's
+power-on pattern).
+
+- **Source:** 20 of 31,657 windows (0.1%; 23 of 27,313 before). The
+  longest run is BitmapLine's 14 instructions (above), the others are 12
+  or 13. **The C128's own code: none of 3,733 windows.** The desktop,
+  for calibration: two of 12.
+- **Binary, C64:** 40 runs, 1,047 of 20,480 bytes (42 runs, 1,090 bytes
+  before), the known kinds.
+- **Binary, C128:** 35 runs, 1,103 bytes. Nearly all are the pieces the
+  C128 shares with the C64 (`vlir.s`, `files.s`, `filewrite.s`,
+  `graphics.s`, the driver, the tables). New ones:
+  - **The 80-column system font's width table** (205, 25, 20 and 17
+    bytes): data, kept for the same reason as the 40-column one; the
+    glyphs are GeoUltra's own.
+  - **Reading and writing a VDC register** (25 bytes): the select, wait,
+    access sequence the 8563 prescribes, as in the C128's own ROM.
+  - **The table that doubles four pixels** (16 bytes): `$00 $03 $0C
+    $0F ...`, there is only one.
+  - Two runs behind the driver (181 and 39 bytes) are the emulator's
+    power-on pattern in unused memory, not code.
+
+Nothing had to be rewritten.
+
 ## Repeating it
 
     tools/dev/cleanroom.py PATH/TO/mist64/geos            # the source
     tools/dev/cleanroom.py PATH/TO/mist64/geos --binary   # and the RAM (VICE, GEOS_ORACLE)
+    tools/dev/cleanroom.py PATH/TO/mist64/geos --binary128 # and GeoUltra128 (GEOS_ORACLE128)
 
 Before a release: no shared source run longer than the desktop's
 calibration level without an entry under "forced" above, and no binary

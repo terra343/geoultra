@@ -152,8 +152,20 @@ ListPress:
         cpx sel
         bne :+
         ldx #$FF
-:       stx sel
-        jmp DrawPage
+:       txa
+        pha                     ; only the two rows change (not the page:
+        lda sel                 ; about a second)
+        jsr AutoInvert
+        pla
+        sta sel
+        jmp AutoInvert
+@end:   rts
+
+; AutoInvert: the row of entry A inverted, when it is shown ($FF: none is).
+AutoInvert:
+        cmp #AUTO_MAX
+        bcs @end
+        jmp RowInvert
 @end:   rts
 
 ; Place: the buttons right of "add" moved on when its text needs a wider
@@ -463,6 +475,18 @@ BrowseDraw:
         ldx #>bpath
         ldy #NOTE_Y
         jsr Line
+        jsr BrowseRows
+        lda #B_OPEN
+        jsr BtnDraw
+        lda #B_CANCEL
+        jsr BtnDraw
+        lda #B_PGUP
+        jsr BtnDraw
+        lda #B_PGDN
+        jmp BtnDraw
+
+; BrowseRows: the list's frame and its rows from top.
+BrowseRows:
         jsr ListBox
         lda #$FF
         jsr FrameRectangle
@@ -514,14 +538,7 @@ BrowseDraw:
         inx
         cpx #LIST_ROWS
         bcc @r
-@btn:   lda #B_OPEN
-        jsr BtnDraw
-        lda #B_CANCEL
-        jsr BtnDraw
-        lda #B_PGUP
-        jsr BtnDraw
-        lda #B_PGDN
-        jmp BtnDraw
+@btn:   rts
 
 ; BrowsePress: open, cancel, page up, down, an entry (chosen; again or
 ; open: a drive or folder entered, ".." up, a file added).
@@ -543,7 +560,7 @@ BrowsePress:
         bcs @top
         lda #0
 @top:   sta top
-        jmp DrawPage
+        jmp Paged
 :       lda #B_PGDN
         jsr BtnOn
         bcs :+
@@ -553,7 +570,7 @@ BrowsePress:
         cmp bcount
         bcs @end
         sta top
-        jmp DrawPage
+        jmp Paged
 :       jsr ListBox
         lda mouseYPos
         cmp r2L
@@ -575,9 +592,29 @@ BrowsePress:
         bcs @end
         cmp bsel
         beq Act
+        pha                     ; only the two rows change (not the page:
+        lda bsel                 ; about a second)
+        jsr SelInvert
+        pla
         sta bsel
-        jmp DrawPage
+        jmp SelInvert
 @end:   rts
+
+; SelInvert: the row of entry A inverted, when it is shown ($FF: none is).
+SelInvert:
+        sec
+        sbc top
+        cmp #LIST_ROWS
+        bcs @end
+        jmp RowInvert
+@end:   rts
+
+; Paged: the list alone drawn again.
+Paged:  jsr ListBox
+        lda #0
+        jsr SetPattern
+        jsr Rectangle
+        jmp BrowseRows
 
 ; Act: the chosen entry: ".." up, a drive or folder entered, a file's
 ; path added as the list's last autoexec= line (back to the list).

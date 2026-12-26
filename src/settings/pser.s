@@ -777,8 +777,13 @@ OnList: jsr ListBox
         cpx sel
         bne :+
         ldx #$FF
-:       stx sel
-        jsr DrawPage
+:       txa
+        pha                     ; only the two rows change (not the page:
+        lda sel                 ; about a second)
+        jsr SelInvert
+        pla
+        sta sel
+        jsr SelInvert
 @end:   clc
         rts
 @no:    sec
@@ -916,6 +921,15 @@ RowBase:
         clc
         adc #ROW_H
         bne @m
+@end:   rts
+
+; SelInvert: the row of entry A inverted, when it is shown ($FF: none is).
+SelInvert:
+        sec
+        sbc top
+        cmp #LIST_ROWS
+        bcs @end
+        jmp RowInvert
 @end:   rts
 
 ; RowInvert: row A inverted.
