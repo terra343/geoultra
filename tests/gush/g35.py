@@ -117,7 +117,7 @@ def main():
         check("the status line has the path", g.until(lambda: "/" in read(bitmap(), 0, 0xFC), True), True)
         key(DOWN)
         key(WHEEL_DOWN)
-        check("no further than the present", (word("backAt"), bitmap()[320:] == before[320:]), (0, True))
+        check("no further than the present", g.until(lambda: (word("backAt"), bitmap()[320:] == before[320:]), (0, True)), (0, True))
         key(UP, KEPT // STEP + 2)
         view("the oldest line", KEPT)
         g.keys("e")
