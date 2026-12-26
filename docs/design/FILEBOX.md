@@ -304,8 +304,8 @@ Notes for stage 1, from today's code:
 Stage 1 as built (2026-12-16; src/kernal/filebox.s, src/inc/filebox.inc,
 the resident part in dialog.s):
 - Modules 152 (set-up, a folder entered, RETURN/DEL), 153 (the reader),
-  154 (rows, the bar, fileTrScTab, the name selected) and 155 (presses, the colours under the taller box,
-  the arrows); module 100 entry 0 and module 11 entry 12 (the old press
+  154 (rows, the bar, fileTrScTab, the name selected) and 155 (presses, the
+  colours under the taller box, in 80 columns with 183, the arrows); module 100 entry 0 and module 11 entry 12 (the old press
   and arrows) are empty now. Resident in IOCODE: the stubs, GfFetch/
   GfStash, the generation check (Fresh), the box and row rectangles and
   the reading count (module 153 was 32 bytes too big with it).

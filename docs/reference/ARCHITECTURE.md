@@ -425,7 +425,8 @@ applications call `$9030-$904D` directly.
   | `$E800-$E97F` | per task slot its palette, 48 bytes (palette.s `PAL_SLOTS`, `FE_PALETTE`) |
   | `$E980-$E98F` | REU lent to programs: per task slot the first bank lent, then the number (lend.s, 2026-12-13) |
   | `$F000-$F7FF` | per task slot its current folder (taskcwd.s `CWDS`) |
-  | `$E990-$EFFF`, `$F800-$F9FF` | free (until 2026-11-16 the printer driver slots, which did not fit: now in bank 27 at `$2000`) |
+  | `$E990-$EFFF` | C128: the 80-column colours under the taller file box (filebox80.s); free on the C64 |
+  | `$F800-$F9FF` | free (until 2026-11-16 the printer driver slots, which did not fit: now in bank 27 at `$2000`) |
 
   Not in bank 1 (it comes back from HIBERNAT.BIN on a resume, after the cold start): the cold start's `fontsOn` and `guPrnFast` for a resumed session are in bank 17 at `$FF00` (the ROM mirror's unused last bank; sysdrive.inc `COLD_KEYS`). A PDF page's colours are in bank 27 at `$4000-$5D5F` (`PDFCOL_AT`), its strips not yet in the file at `$6000-$AFFF` (`PDFSTRIP_AT`), the print queue's ring from `$B000`. The `[serials]` table is there too, at `$F000` (serials.s: a count, 32 entries of a class and a serial).
   | `$FA00-$FAFF` | print queue: the job table, 16 of 16 bytes (`JOBTAB`) |
@@ -984,6 +985,7 @@ the stack resident, before the overlay call) and `CRC`.
 | 180 | C128: the pointer for 80 columns, a design or a file's `[pointer80]` (from module 86) | pointer80.s |
 | 181 | C128: geoPaint 128's drive switch (one `eor`), changed before module 163 looks for the others | flip128.s |
 | 182 | C128: in 40 columns, the text on the 80-column screen (desktop start, a task or session coming back) | sidenote.s |
+| 183 | C128: the colours under the taller file box in 80 columns, kept and put back (called by module 155) | filebox80.s |
 
 The scratch `$9F70-$9FFF` after the slot is shared by write-back and
 hibernation (from MainLoop) and the file engine (its work area during a

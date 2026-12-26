@@ -845,10 +845,15 @@ Take:   lda #$90
 Put:    lda #$91
         sta cOp
 .if ::MACHINE = 128
-        bit graphMode           ; (80 columns: no cells)
-        bpl :+
-        rts
-:
+        bit graphMode           ; (80 columns: the VDC's, filebox80.s)
+        bpl @cells
+        lsr a                   ; ($90 take, $91 put)
+        bcs @put
+        jsr OvlCall
+        .byte 183, 0
+@put:   jsr OvlCall
+        .byte 183, 3
+@cells:
 .endif
         jsr Block               ; (gRow0 to gStamp, module 158's)
         ldy #$91

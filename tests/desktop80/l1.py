@@ -4,7 +4,7 @@ in x128, 40 or 80 columns: it looks for GEOS 128 and the VDC's size, sets
 colour mode 2 and does its own fills in the VDC's RAM, with GEOS's shadow of
 register 24 (scr80polar): dark on light, the pawns in their colours (until
 2026-12-25 light on black, the shadow was 0). A game of four computer
-players: the board, six throws, its own switch to the other screen, and Exit:
+players: the board, the file box over it, six throws, its own switch to the other screen, and Exit:
 the desktop made for that one.
 The disk: LUDO_DISK (.env), a copy in a native image, drive A.
 Usage: tests/desktop80/l1.py 40|80 [folder for pictures]
@@ -108,7 +108,21 @@ def main():
         board = pixels()
         shot("board")
         d.check("%d columns: the board: each player's pawns, fields and home" % columns, missing(board, 700 * two), [])
-        d.click(300 * two, 190)
+        d.click(300 * two, 190)                         # (the menu closed)
+        d.on(2)
+        # The taller file box over the board (#135): the board's colours under the
+        # rows we add are put away, and come back.
+        menu(88 if two == 2 else 68, 12)
+        shot("box")
+        inside = b"".join(line[66 * two:250 * two] for line in pixels()[36:180])
+        d.check("%d columns: the file box: none of the board's colours in it" % columns,
+                [c for c in (VDC_COLOURS if wide() else VIC_COLOURS).values() if c in inside], [])
+        d.click(220 * two, 113)                         # Cancel
+        d.on(4)
+        shot("cancelled")
+        back = pixels()
+        d.check("%d columns: Cancel: the board as before" % columns,
+                [n for n in range(36, 200) if back[n][:190 * two] != board[n][:190 * two]], [])
         for _ in range(6):
             d.click(223 * two, 157)
             d.on(5)
