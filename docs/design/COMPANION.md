@@ -154,8 +154,11 @@ pointertab.py; tests: test_pointers.py, test_window.py). A tab "Pointers":
 Agreed with the user, in this order; none of it built or tried yet. 1.0
 keeps the upgrade step.
 
-**1.1, first: a file manager for disk images.** Two panes (the PC and
-the stick; either can show the inside of an image).
+**A file browser for disk images: Beta 7** (moved up from 1.1 by the user,
+2026-12-27). Decided the same day: two panes, each a PC folder or the inside
+of an image; first images on the PC, with whole images copied to and from the
+stick, then images on the stick opened directly; each change written at once,
+the image as it was when opened kept beside it as a backup.
 - Make, list, add, extract, delete, rename, folders (DNP): D64, D71, D81
   and DNP, all by `geosdisk.py`, which has them already; also between two
   images.
