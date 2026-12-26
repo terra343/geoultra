@@ -149,6 +149,8 @@ def main():
             f.quit()
             u.boot()
             print("drive C's image put back as it was")
+        u.stop()                                    # (before the user's session is put back)
+        time.sleep(3)
         if hib is not None:
             f = ftplib.FTP(u.ip, timeout=60)
             f.login()
