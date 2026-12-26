@@ -1286,3 +1286,52 @@ msgstr ""
 #: tools/companion/pointertab.py
 msgid "of {n}"
 msgstr ""
+
+#: tools/companion/documents.py
+#, python-brace-format
+msgid "{file} is no disk image the Companion can read (D64, D71, D81 or DNP), or it is damaged."
+msgstr ""
+
+#: tools/companion/documents.py
+#, python-brace-format
+msgid "{name} cannot be read: the document is damaged."
+msgstr ""
+
+#: tools/companion/documents.py
+#, python-brace-format
+msgid "{name}: a font is not on the disk; its text has the system font."
+msgstr ""
+
+#: tools/companion/window.py
+msgid "From a disk image..."
+msgstr ""
+
+#: tools/companion/window.py
+msgid "A disk image with geoWrite documents or geoPaint pictures"
+msgstr ""
+
+#: tools/companion/window.py
+msgid "Disk images"
+msgstr ""
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "{file}: no geoWrite documents and no geoPaint pictures."
+msgstr ""
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "The PDFs are saved in: {folder}. The disk image is only read."
+msgstr ""
+
+#: tools/companion/window.py
+msgid "Kind"
+msgstr ""
+
+#: tools/companion/window.py
+msgid "Pages"
+msgstr ""
+
+#: tools/companion/window.py
+msgid "Paper:"
+msgstr ""

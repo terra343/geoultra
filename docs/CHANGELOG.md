@@ -5,6 +5,20 @@ The changes in each release, newest first. Each release's notes on
 detail, the upgrade steps and the known problems. What is planned is in
 [ROADMAP.md](ROADMAP.md).
 
+## 0.9.6 Beta 7 (not released yet)
+
+- The mouse wheel scrolls the text in geoWrite 2 and geoWrite 128, a line a
+  click; geoWrite itself is not changed
+  ([#69](https://github.com/xahmol/geoultra/issues/69)).
+- Settings on a machine without the Ultimate 64's turbo or palette (an
+  Ultimate II+ or II+L, a C128) says "only on an Ultimate 64" there; the
+  speed step's buttons, which did nothing, are left out.
+- gush scrolls back through earlier output, up to 380 lines, with the mouse
+  wheel or C= and cursor up and down, in 40 and 80 columns
+  ([#69](https://github.com/xahmol/geoultra/issues/69)).
+- Companion: PDFs of the geoWrite documents and geoPaint pictures in a disk image
+  on the PC, without starting GEOS (Prints > From a disk image).
+
 ## 0.9.5 Beta 6 (not released yet)
 
 - GeoUltra in German: the desktop, Settings, gush, GU PostScript, GU

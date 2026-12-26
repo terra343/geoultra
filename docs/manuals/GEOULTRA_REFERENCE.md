@@ -89,6 +89,7 @@ current folder, the time and a close button.
 | INST | delete the character under the cursor |
 | cursor left / right | move along the line |
 | cursor up / down | the history: older / newer lines (128 kept, the newest 100 saved) |
+| C= + cursor up / down, the mouse wheel | scrolls back through earlier output, half a screen a key, a row a click; the last 380 lines are kept. Any other key or a click shows the present again |
 | HOME | the cursor to the line's start |
 | CLR | clear the screen |
 | `<-` | complete the name before the cursor |

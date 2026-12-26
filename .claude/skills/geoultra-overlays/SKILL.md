@@ -186,3 +186,4 @@ $9D80, from REU $020000, `jsr OvlCall / .byte module, entry`. Application overla
   (it keeps the port), not `jsr NAME`.
 - Check: NAME's address in build/kernal128.lbl: $Dxxx is under I/O.
 - Source: pointer80.s, 2026-12-25.
+- **Code added to a module's segment from another file came first** (OVL123, 2026-12-26: the font search ran the wheel's code, geoWrite went back to the desktop). Cause: ld65 puts the segment's parts in the order of the object files, not in that of the entries. Rule: the `jmp` table and everything else of a module in one file, or in a file linked later. Check: the `.map`, the first part of `OVLn` is the table's file.

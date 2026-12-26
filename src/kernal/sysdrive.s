@@ -792,6 +792,8 @@ Has:    sty count
                                         ; "System font folder")
         jmp FTypes                      ; entry 0 (module 15, OvFTypes)
         jmp Find                        ; entry 3 (module 15, OvFindFile)
+        jmp OvOldWheel                  ; entry 6 (filebox.s OvWheel; here for
+                                        ; the room)
 
         .include "sysenter.inc"         ; Enter, Leave, Usable (module 81)
 
@@ -857,6 +859,63 @@ Gone:   jsr Leave
         lda #SYSDRV_BANK
         sta sysShow
         rts
+
+
+; --- entry 6: the mouse's wheel in an old program (docs/design/WHEEL.md)
+
+        .import RunProcesses, frameCount, taskName
+
+; OvOldWheel (OvWheel): X = 1 (up) or 2 (down): in geoWrite the text a line up
+; or down. Version 2 has a process, each frame, that scrolls with the pointer at
+; the screen's top or bottom edge (behaviour read in mist64's geoWrite 2.1
+; source, https://github.com/mist64/geowrite, mouseScrollingProcess; no code
+; from it), and blocks it itself where that makes no sense. So the pointer's
+; place is changed for one pass of the processes, with the interrupt's hands
+; off it (mouseOn): the sprite stays where it is. geoWrite 1 has no such
+; process: nothing happens. Destroys A, X, Y, r0-r15 (from MainLoop).
+OvOldWheel:
+        ldy #NAME_N - 1         ; geoWrite by its permanent name (load.s)
+@name:  lda taskName,y
+        cmp wName,y
+        bne @end
+        dey
+        bpl @name
+        lda mouseOn             ; (on the stack: the module's own bytes are
+        pha                     ; fetched anew after the program's calls)
+        and #$7F
+        sta mouseOn
+        lda mouseYPos
+        pha
+        lda mouseXPos
+        pha
+        lda mouseXPos+1
+        pha
+        iny                     ; (0)
+        sty mouseXPos+1
+        dex
+        beq :+
+        ldy #SC_PIX_HEIGHT - 1
+:       sty mouseYPos
+        lda #SC_PIX_WIDTH / 2   ; (off the sides: they turn the page)
+        sta mouseXPos
+        lda frameCount          ; its process due: with the next interrupt
+@wait:  cmp frameCount
+        beq @wait
+        jsr RunProcesses
+        pla
+        sta mouseXPos+1
+        pla
+        sta mouseXPos
+        pla
+        sta mouseYPos
+        pla
+        and #$80
+        ora mouseOn
+        sta mouseOn
+@end:   rts
+
+wName:  .byte "geoWrite"
+NAME_N  = * - wName
 
         .endscope
 

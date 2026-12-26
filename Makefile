@@ -741,6 +741,7 @@ test-uci: build/geoultra64.crt system128
 	$(PYTHON) tests/uci/drives128.py de "Grafik 128/GEOPAINT" 255
 	$(PYTHON) tests/uci/drives128.py de "Schreiben 128/GEOWRITE 128" 21
 	$(PYTHON) tests/uci/side128.py
+	$(PYTHON) tests/uci/gwwheel128.py
 	$(PYTHON) tests/uci/ps128.py 80 real
 	$(PYTHON) tests/uci/ps128.py 80 c64
 	$(PYTHON) tests/uci/ps128.py 40 real
@@ -779,6 +780,8 @@ test-desktop80: system128
 	$(PYTHON) tests/desktop80/b2.py 80
 	$(PYTHON) tests/desktop80/s1.py
 	$(PYTHON) tests/desktop80/gush40.py
+	$(PYTHON) tests/desktop80/s4.py 40
+	$(PYTHON) tests/desktop80/s4.py 80
 	$(PYTHON) tests/desktop80/s2.py
 	$(PYTHON) tests/desktop80/both.py 40
 	$(PYTHON) tests/desktop80/both.py 80
@@ -1076,6 +1079,7 @@ test-companion:
 	$(PYTHON) tests/companion/test_upgrade.py
 	$(PYTHON) tests/companion/test_prints.py
 	$(PYTHON) tests/companion/test_psread.py
+	$(PYTHON) tests/companion/test_documents.py
 	$(PYTHON) tests/companion/test_pointers.py
 	$(PYTHON) tests/companion/test_window.py $(COMPANION_SHOTS)
 
@@ -1142,6 +1146,7 @@ test-gush: all build/gush/docpeek.cvt
 	$(PYTHON) tests/gush/g34.py queue
 	$(PYTHON) tests/gush/g34.py errors
 	$(PYTHON) tests/gush/g34.py pdf
+	$(PYTHON) tests/gush/g35.py
 
 # gush on the U64 (tests/gush/gu64.py): the Ultimate's file system, a desk
 # accessory; gush written onto drive A's test copy first.
@@ -1377,6 +1382,7 @@ test-desktop: all
 	$(PYTHON) tests/apps/pastepic.py
 	$(PYTHON) tests/apps/y2k.py
 	$(PYTHON) tests/apps/germanapps.py
+	$(PYTHON) tests/apps/gwwheel.py
 	$(PYTHON) tests/apps/installde.py
 
 test-desktop-u64: check-deploy all

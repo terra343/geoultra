@@ -113,6 +113,10 @@ def main():
         g.png("settings-s3")
         press(216 + 3, ROW_Y - 3)                           # turbo: off
         check("turbo off: turbo=off", ini(), b"[system]\r\nturbo=off\r\n")
+        press(150 + 7, STEP_Y - 3)                          # no turbo registers in VICE, as on an
+        check("no turbo here: a note, no stepper", (sbyte("noTurbo") != 0, ini()),    # Ultimate II+
+              (True, b"[system]\r\nturbo=off\r\n"))
+        v.mem_set(s["noTurbo"], b"\x00")                    # as if on an Ultimate 64
         press(150 + 7, STEP_Y - 3)                          # the stepper: -
         check("the stepper down: turbo=14, the row on step", (ini(), sbyte("sel", 0)),
               (b"[system]\r\nturbo=14\r\n", 2))

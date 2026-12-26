@@ -2132,6 +2132,11 @@ msgctxt "PRN_IN_USE"
 msgid "In use: %1"
 msgstr ""
 
+#. System page, in the place of the turbo's speed step; Theme page, above the palette's colours; at most 126 pixels
+msgctxt "SET_ONLY_U64"
+msgid "only on an Ultimate 64"
+msgstr ""
+
 #. info box; at most 176 pixels
 msgctxt "KIND_ROOT"
 msgid "Kind: all drives"
@@ -4200,6 +4205,11 @@ msgstr ""
 #. gush: lp, counting up while it prints; %1 how many (8 or more); at most 53 pixels
 msgctxt "SH_LP_LINES"
 msgid "%1 lines"
+msgstr ""
+
+#. gush: the status line while the console is scrolled back; %1 how many lines; at most 37 pixels
+msgctxt "SH_BACK"
+msgid "Lines back: %1 (a key ends it)"
 msgstr ""
 
 #. gush: lp given a geoWrite document, whose text cat can print through a pipe; %1 its name; "cat %1 | lp" is what to type; at most 53 pixels

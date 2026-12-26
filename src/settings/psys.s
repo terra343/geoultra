@@ -31,14 +31,26 @@ Ov_SysDraw:
         lda #<Rows
         ldx #>Rows
         jsr ChoiceDraw
-        lda #<Minus
+        lda #$FF                ; no turbo registers (an Ultimate II+, a
+        jsr Turbo               ; C128): a note in the stepper's place;
+        stx noTurbo             ; the row stays, the stick may go to an
+        txa                     ; Ultimate 64 again
+        beq :+
+        lda #<(TX_BASE + T_SET_ONLY_U64)
+        sta r0L
+        lda #>(TX_BASE + T_SET_ONLY_U64)
+        sta r0H
+        lda #<MINUS_X
+        jsr AtX
+        jmp @slow
+:       lda #<Minus
         ldx #>Minus
         jsr ButtonDraw
         lda #<Plus
         ldx #>Plus
         jsr ButtonDraw
         jsr StepDraw
-        lda #<(TX_BASE + T_SPG_SLOW)         ; the slow list's label
+@slow:  lda #<(TX_BASE + T_SPG_SLOW)         ; the slow list's label
         sta r0L
         lda #>(TX_BASE + T_SPG_SLOW)
         sta r0H
@@ -72,7 +84,9 @@ Ov_SysPress:
         cmp before
         beq :+
         jmp Apply
-:       lda #<Minus
+:       lda noTurbo             ; (no stepper there)
+        bne @add
+        lda #<Minus
         ldx #>Minus
         jsr OnButton
         bcs :+
@@ -89,7 +103,8 @@ Ov_SysPress:
         bcs @end
         inc step
         jmp NewStep
-:       lda #<Add
+:
+@add:   lda #<Add
         ldx #>Add
         jsr OnButton
         bcs :+
@@ -182,7 +197,8 @@ Apply:  lda sel
 @full:  lda #STEPS - 1
         jmp Turbo
 @off:   lda #0
-; Turbo: speed step A at once (FE_TURBO; no turbo registers: nothing).
+; Turbo: speed step A at once ($FF: only asked; FE_TURBO). X = 0, or an
+; error without turbo registers.
 Turbo:  sta r2L
         lda #FE_TURBO
         jmp FileEngine
@@ -232,8 +248,9 @@ StepDraw:
         ldx #>T_SPG_STEP_IS
         jsr Phrase
         lda #<STEP_X
-        sta r11L
-        lda #>STEP_X
+; AtX: the text at r0 in the stepper's line, from x = A.
+AtX:    sta r11L
+        lda #>STEP_X            ; (MINUS_X's too: both below 256)
         sta r11H
         lda #STEP_Y
         sta r1H
@@ -807,6 +824,7 @@ ROW_Y           = PAGE_TOP + 20 ; the turbo row's baseline
 STEP_Y          = ROW_Y + 18    ; the stepper's
 MINUS_X         = 150
 STEP_X          = MINUS_X + 18
+.assert >STEP_X = >MINUS_X, error, "AtX"
 PLUS_X          = 262
 LIST_TOP        = STEP_Y + 10   ; the slow list's box
 LIST_X          = 150
@@ -881,6 +899,7 @@ MhzE2:          .byte 1, 2, 3, 4, 6, 8, 10, 12, 14, 16, 20, 24, 32, 40, 48, 64
 step:           .byte 0         ; the stepper's speed step
 stepText:       .res 3          ; its digits (the step option's value)
 before:         .byte 0
+noTurbo:        .byte 0         ; not 0: no turbo registers here
 slowN:          .byte 0         ; names in the slow list
 slowSel:        .byte $FF       ; the selected one ($FF: none)
 tmp:            .byte 0

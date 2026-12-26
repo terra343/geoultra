@@ -230,6 +230,12 @@ fetched from the chosen Ultimate.
   deleted is named with the reason, and the others are still deleted. Files
   not fetched yet are never deleted. **Stop** ends it after the file it is
   at.
+- **From a disk image...** makes PDFs of the geoWrite documents and geoPaint
+  pictures in a disk image on the PC (D64, D71, D81 or DNP), without starting
+  GEOS and without an Ultimate. Choose them in the list, A4 or Letter, then
+  **Make PDF**. The image is only read. Fonts are taken from the image's main
+  folder; text in a font that is not there has the system font, and a
+  message says so. A geoPaint picture is one page in its colours.
 - **Watch for new prints** looks again every few seconds; with it, new prints
   can be opened or printed at once.
 

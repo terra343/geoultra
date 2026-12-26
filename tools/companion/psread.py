@@ -186,7 +186,9 @@ def _string(data):
                          else b"\\" + m.group(1), data) + b")"
 
 
-class _Pdf:
+class Pdf:
+    """A PDF file's objects (also documents.py's)."""
+
     def __init__(self):
         self.objects = []
 
@@ -466,7 +468,7 @@ def convert(data):
     paper = src.match(_PAGE_SIZE)
     src.expect("%%EndSetup")
 
-    pdf = _Pdf()
+    pdf = Pdf()
     root, tree = pdf.reserve(), pdf.reserve()
     info = pdf.add(b"<< /Title <feff" + title[9:].encode("utf-16-be").hex().encode()
                    + b"> /Producer (GeoUltra Companion) >>")

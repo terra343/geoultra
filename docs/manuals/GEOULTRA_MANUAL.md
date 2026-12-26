@@ -534,8 +534,9 @@ in Settings. The selection stays where it was. It works with the Ultimate
 MouSTer or MicroMys in control port 1. A MouSTer needs `mode=mouse` and
 `type=c1351` in its `MOUSTER.INI`. With the USB mouse the Ultimate decides
 how many rows a click is: "Mouse Wheel Sensitivity" in its U64 Specific
-Settings, 8 unless you change it; 1 is a row a click. The text in gush and in programs
-such as geoWrite does not scroll with it. Settings > Look > Pointer >
+Settings, 8 unless you change it; 1 is a row a click. In geoWrite 2 and geoWrite 128 it
+scrolls the text, a line a click. The text in gush and in other programs does
+not scroll with it. Settings > Look > Pointer >
 Wheel switches it off.
 
 **In the sidebar** the right button opens a menu for the line under the
@@ -1060,7 +1061,7 @@ so on their page.
 | ------- | ------------------------------- |
 | **Desktop** (Look) | the view, toolbar, clock and two panes; the sort order (name, date, size, type, or disk: the disk's own order); what happens when a copied file is already there (ask, replace, skip, or replace only an older one); whether deleting asks first; icon colours by type |
 | **Theme** (Look) | edits the themes (see "Themes"): choose one with - and +, "use" makes it the desktop's, "copy" starts a new one from it; each part of the screen's style, ink and paper, with a preview; on the Ultimate 64 the palette (the 16 colours themselves) |
-| **System** (System) | the turbo (full speed, off, or a step chosen with - and +, shown in MHz; it changes at once); the programs that must run at 1 MHz (add, remove); how long the system waits without input before it hibernates (off, 15 s, 30 s, 1 min, 5 min); **defaults**: every setting back to its default (the serial numbers, the favourites and the version stay; the old file is kept as `SETTINGS.OLD`; start GeoUltra again for all of them to apply) |
+| **System** (System) | the turbo (full speed, off, or a step chosen with - and +, shown in MHz; it changes at once; on a machine without it, such as an Ultimate II+, a note says so); the programs that must run at 1 MHz (add, remove); how long the system waits without input before it hibernates (off, 15 s, 30 s, 1 min, 5 min); **defaults**: every setting back to its default (the serial numbers, the favourites and the version stay; the old file is kept as `SETTINGS.OLD`; start GeoUltra again for all of them to apply) |
 | **Time** (System) | where the time comes from. **from the Ultimate** (the default): the Ultimate's own clock, with the time zone set in its menu. Or a time server from the list, or one you type: GeoUltra asks it at every start, and the **time zone** (in quarter hours) and **summer time** (the EU's rule, or off) set here count; a server sends UTC, so set both, or the clock is an hour or more off. **now** sets the clock at once. The date and time can also be set by hand |
 | **Drives** (Storage) | drives A-D with their images: "choose" browses the Ultimate for an image and mounts it, "none" unmounts it; long names on or off per drive; a DNP's size with "resize"; "new image" makes an empty D64, D71, D81 or DNP, in the folder last used or one picked with "choose folder" |
 | **REU** (Storage) | how the 16 MB are used (a cell per 64 KB: the system, each drive, the tasks' own REU, the print queue, free); **Area**: the part of the REU for programs' own REU and the print queue, 4 to 8 MB (6 by default; the drives get the rest, shown beside it); **Queue**: the print queue's part that programs never borrow, 128 KB to 2 MB (1 MB by default). Taken at the next start (see "The REU: its layout and settings") |

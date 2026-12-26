@@ -50,9 +50,10 @@ slow machine does not go on scrolling after the wheel has stopped.
   (firmware 3.23.5313) and "Mouse + Wheel", all good. The Ultimate sends as
   many clicks as its "Mouse Wheel Sensitivity" says (1-16, 8 by default), so
   that many rows; the MouSTer one.
-- To do: gush, once it keeps older lines.
+- gush (Beta 7): a row of the lines kept a click (back.s; GUSH.md, "Scrolling
+  back"). Not yet tried on real hardware.
 
-## geoWrite (investigated 2026-12-26; planned for Beta 7)
+## geoWrite (built 2026-12-26 for Beta 7)
 
 geoWrite 2 has a process, every frame, that scrolls the text a line when the
 pointer is at the screen's top (y 0) or bottom (y 199); the text cursor
@@ -67,9 +68,13 @@ Tried in VICE from outside (stops before and after `RunProcesses`): geoWrite
 2.1 English and the German one, 12 clicks up and 12 down, a line each, the screen at the end as at
 the start. geoWrite 1.1 has no such process: nothing happens, nothing breaks.
 
-To decide or find out before building: how the kernal knows it is geoWrite
-(its name in the file header loaded; other programs may do anything with a
-pointer at y 0); the pointer's sprite must not be drawn at the edge (`mouseYPos`
-changed with the interrupt kept from drawing it); x 0 or 319 also turns
-the page sideways, so x is kept off the edges; lines per click (three?), as a
-full redraw per line is slow at 1 MHz; geoWrite 128 in 80 columns.
+As built: `OvWheel` hands a click nobody took to `OvOldWheel` (module 123,
+sysdrive.s, there for its room): only when the running program's permanent
+name (`taskName`) starts with "geoWrite", so all its versions, the German one and
+geoWrite 128 in 80 columns. It waits for the next interrupt (the process is due
+then), puts `mouseYPos` at the edge and `mouseXPos` in the middle for one
+`RunProcesses`, and puts them back; bit 7 of `mouseOn` is off meanwhile, so the
+interrupt neither draws nor moves the pointer. One line a click, as in the lists.
+Under an open menu nothing happens. Tests: `tests/apps/gwwheel.py` (German
+geoWrite 2.1), `tests/uci/gwwheel128.py` (geoWrite 128). Not yet tried on real
+hardware; its speed at 1 MHz neither.

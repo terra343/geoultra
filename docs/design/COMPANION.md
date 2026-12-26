@@ -99,9 +99,13 @@ The full design session follows with the file browser in 1.1.
 - Other `.ps` files (geoLaser) with Ghostscript when it is installed;
   without it the Companion says where to get it. Ghostscript is not
   shipped with it (size, AGPL).
-- geoWrite documents printed directly, from an image or the PC, without
-  GEOS (`gwtool ps`, then as above).
-- geoPaint pictures to PDF or PNG, in colour (`gptool`).
+- geoWrite documents and geoPaint pictures as PDFs from a disk image on the PC,
+  without GEOS: **built 2026-12-26 for Beta 7** (`documents.py`, the button
+  "From a disk image..." on the tab Prints, `DiskBox` in window.py). A document goes
+  through `gwtool.postscript` and `psread.py`; a picture is one image in the C64's 16
+  colours. The image is only read; a damaged one is refused
+  (`tests/companion/test_documents.py`: 60 damaged ones, the picture dot for dot).
+  Not yet: images on the stick, loose `.cvt` files, PNG, fonts in subfolders.
 - The Ultimate's virtual printer: its pages (PNG or raw) fetched from the
   folder it writes to, also from other C64 programs, and joined to one PDF.
 

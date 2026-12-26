@@ -2251,7 +2251,7 @@ OvWheel:
         ldy #1
 @mark:  lda (r0),y
         cmp mark,y
-        bne @end
+        bne @old
         dey
         bpl @mark
         txa                     ; its own key code into the queue
@@ -2262,6 +2262,8 @@ OvWheel:
         jsr QueueKey
         plp
 @end:   rts
+@old:   jsr OvlCall             ; (an old program: X = 1 up, 2 down)
+        .byte 123, 6
 mark:   .byte WHEEL_MARK
 
 ; OvGfKeys (DbKey's first call, the keyVector of a dialog with OK or a

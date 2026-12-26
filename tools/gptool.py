@@ -170,6 +170,12 @@ def find(img, name):
     return gf
 
 
+def pictures(img):
+    """[(name, GeoFile)] of the geoPaint documents of an image, folders too."""
+    return [(n, gf) for n, gf in gwtool.files_of(img)
+            if gf.header and gf.header[0x4D:0x4D + 11] == b"Paint Image" and gf.records is not None]
+
+
 def cards_of(gf):
     """(bitmap 90 x 80 cards of 8 bytes, colours 90 x 80) of a document."""
     bits = [[bytes(8)] * CARDS for _ in range(ROWS)]

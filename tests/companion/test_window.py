@@ -671,6 +671,50 @@ def pointers_tab(language, folder):
         app.leave()
 
 
+def disk_box(language, folder):
+    """Prints > From a disk image: the box, a PDF of each document, opened."""
+    import test_documents
+    t = language + ": disk image: "
+    os.environ["GEOULTRA_COMPANION_SETTINGS"] = os.path.join(folder, language + "-disk.json")
+    temp, pc = os.path.join(folder, language + "-image"), os.path.join(folder, language + "-pdfs")
+    os.makedirs(temp)
+    image, opened, real = test_documents.image(temp, "d81"), [], prints.open_file
+    prints.open_file = lambda path: opened.append(os.path.basename(path))
+    app = TestApp(None)
+    try:
+        app.language.set(language)
+        app.change_language()
+        app.settings.print_folder = pc
+        tab(app, "prints")
+        check(t + "the button works without an Ultimate", app.print_buttons["disk"].instate(["!disabled"]))
+        check(t + "nothing of the tab cut off", cut_off(app), [])
+        app.load_disk(os.path.join(temp, "letter.md"))
+        app.wait()
+        check(t + "no image: said", [b[0] for b in app.boxes], ["error"])
+        app.boxes.clear()
+        app.load_disk(image)
+        app.wait()
+        box = next(w for w in app.winfo_children() if isinstance(w, window.DiskBox))
+        check(t + "its list", [box.list.item(i, "values")[0] for i in box.list.get_children()],
+              ["Colours", "Dear all"])
+        check(t + "nothing chosen: no PDF", box.pdf_button.instate(["disabled"]))
+        box.list.selection_set(box.list.get_children())
+        app.update()
+        box.pdf_button.invoke()
+        app.wait()
+        check(t + "two PDFs", sorted(os.listdir(pc)), ["Colours.pdf", "Dear all.pdf"])
+        check(t + "said", "2 PDF" in box.state["text"])
+        check(t + "nothing of the box cut off", cut_off(box), [])
+        shot(box, language + "-disk-image")
+        box.open_button.invoke()
+        check(t + "Open: the last one", opened, ["Dear all.pdf"])
+        box.close()
+        check(t + "no error", app.boxes, [])
+    finally:
+        prints.open_file = real
+        app.leave()
+
+
 def splash(language, folder):
     """The splash screen: its shortest time, a click, a fault in it."""
     t = language + ": splash: "
@@ -739,6 +783,7 @@ if __name__ == "__main__":
             dialogues(code, temp)
             versions(code, temp)
             prints_tab(code, temp)
+            disk_box(code, temp)
             pointers_tab(code, temp)
             splash(code, temp)
     finish()

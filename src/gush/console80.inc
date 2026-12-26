@@ -152,12 +152,56 @@ PutControl:
 ; VdcScroll: rows 2 to ROWS_LAST one row up, the last one cleared. Destroys
 ; A, X, Y.
 VdcScroll:
+        lda #1
+        clc
+        jsr VdcMove
+        ldy #ROWS_LAST
+        jmp VdcClearRow
+
+; VdcMove (ConMove): the text's rows A up, or with C set down: COPY_LEN bytes
+; at a time, from the end that is written over last. Destroys A, X, Y.
+VdcMove:
+        php
+        pha
         jsr TempHideMouse
+        pla
+        tay
+        lda rowLo,y             ; (row 0 is at 0: A rows in bytes)
+        sta moveBy
+        lda rowHi,y
+        sta moveBy+1
+        sty moveParts
+        sec
+        lda #ROWS_TEXT
+        sbc moveParts
+        asl a                   ; (ROW / COPY_LEN parts a row)
+        asl a
+        sta moveParts
+        .assert ROW / COPY_LEN = 4, error, "VdcMove: the parts"
+        plp
+        bcs @down
         lda #<ROW               ; (cell: the copy's destination)
         sta cell
         lda #>ROW
         sta cell+1
-        ldy #(ROWS_LAST - 1) * (ROW / COPY_LEN)
+        lda #COPY_LEN
+        ldx #0
+        beq @go
+@down:  sec                     ; from the last part of the last row
+        lda #0
+        sbc moveBy
+        sta moveBy
+        lda #0
+        sbc moveBy+1
+        sta moveBy+1
+        lda #<((ROWS_LAST + 1) * ROW - COPY_LEN)
+        sta cell
+        lda #>((ROWS_LAST + 1) * ROW - COPY_LEN)
+        sta cell+1
+        lda #<-COPY_LEN
+        ldx #>-COPY_LEN
+@go:    sta moveStep
+        stx moveStep+1
 @part:  jsr VdcOn
         jsr GetControl
         ora #VDC_COPY
@@ -166,11 +210,11 @@ VdcScroll:
         ldx #VDCR_FROM_HI + 1
         lda cell
         clc
-        adc #<ROW
+        adc moveBy
         jsr VdcPut              ; (C kept)
         dex
         lda cell+1
-        adc #>ROW
+        adc moveBy+1
         jsr VdcPut
         ldx #VDCR_COUNT
         lda #COPY_LEN
@@ -179,14 +223,17 @@ VdcScroll:
         jsr VdcOff
         lda cell
         clc
-        adc #COPY_LEN
+        adc moveStep
         sta cell
-        bcc :+
-        inc cell+1
-:       dey
+        lda cell+1
+        adc moveStep+1
+        sta cell+1
+        dec moveParts
         bne @part
-        ldy #ROWS_LAST
-        jmp VdcClearRow
+        rts
+moveBy:         .word 0         ; the source, from the destination
+moveStep:       .word 0
+moveParts:      .byte 0
 
 ; DateTime (ConStatus): the date and the time, as the user has them written
 ; (the desktop's dates.s), up to TIME_END in row 0. Destroys A, X, Y, r0.

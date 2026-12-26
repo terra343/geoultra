@@ -35,6 +35,9 @@
         .export scCloseHi       := SCREEN + 37
         .export scMore          := SCREEN + 38
         .export scMoreM1        := SCREEN + 39
+        .export ConMove         := SCREEN + 40
+        .export ConRow          := SCREEN + 43
+        .export ConRowOf        := SCREEN + 46
 
 GetBlock        = $C1E4         ; GEOS jump table
 ReadFile        = $C1FF

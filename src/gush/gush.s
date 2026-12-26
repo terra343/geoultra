@@ -10,6 +10,7 @@
         .import ConStatus
         .import EdKey, EdPress, Prompt, VarsInit, RunRc, HistLoad
         .import OvlInit, ovlOk, Print, Say, Fail, ArgR0, DrivesInit, Remember
+        .import backAt, BackStat
         .import ApiArgc, ApiGetVar, ApiSetVar, ApiReadIn, ApiDecimal, ApiKey, ApiColumn
         .export FileEngine, Status, pwdBuf, startDrive
         .export shownMinute
@@ -124,6 +125,11 @@ Tick:   lda minutes
 ; Status: the status line with the current directory and the time.
 Status: lda minutes
         sta shownMinute
+        lda backAt              ; (scrolled back: how far, back.s)
+        ora backAt+1
+        beq :+
+        jmp BackStat
+:
         lda #<pwdBuf
         sta r0L
         lda #>pwdBuf
