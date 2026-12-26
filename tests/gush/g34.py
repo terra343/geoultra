@@ -148,6 +148,11 @@ def pdf(g):
             rows = word(10)
             tmp = (tmp if rows else bytearray()) + bytes([1]) * 80
             answer = 0
+        elif f == 37 and v.mem_get(7, 7)[0] == 3:       # a strip of 80 cards
+            c = word(2)
+            b = bytes(v.mem_get(c, c + 639)) if c else bytes(640)
+            out += bytes(b[x * 8 + y0] for y0 in range(8) for x in range(80))
+            answer = 0
         elif f == 37:                                   # the page's end: its colours, the new length
             out += bytes((b & 15) if v.mem_get(7, 7)[0] == 1 else b >> 4 for b in tmp)
             v.mem_set(2, bytes([len(out) & 255, len(out) >> 8 & 255]))

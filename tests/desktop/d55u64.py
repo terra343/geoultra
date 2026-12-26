@@ -157,6 +157,7 @@ def main():
         check("the previous release runs", gu_up(ours=False), True)
         old_ver = bytes(u.read(0xC0E2, 2))
         print("previous release: %d.%d" % (old_ver[0], old_ver[1]))
+        press(*OK_XY, 5)                                    # (its first start's "GeoUltra was updated" box)
         top = bytes(u.read(0xA000 + 320 * 3, 8))            # (card row 3, column 0 closed)
         for _ in range(3):                                  # geos > GeoUltra > hibernate
             press(12, 5)                                    # now (d37u64's way; Beta 2's
@@ -187,7 +188,8 @@ def main():
               ((fetch("HIBERNAT.OLD") or b"") != b"", fetch("HIBERNAT.BIN") in (None, b"")), (True, True))
         ov = bytes(u.read(k["oldVer"], 8)).split(b"\0")[0].decode("latin1")
         if version() != "0.9.1":                            # (a build still numbered
-            check("\"GeoUltra was updated\" from 0.9.1", ov, "0.9.1")   # 0.9.1: no note)
+            want = os.environ.get("OLD_VERSION", "0.9.1")   # 0.9.1: no note; Beta 5: 0.9.4)
+            check("\"GeoUltra was updated\" from " + want, ov, want)
         for letter, image in (("a", "GEOS64.D81"), ("b", "prgtest.d64")):
             x, _, _ = u.fe(FE_MOUNTINFO, s0="/" + letter, r1=0x5200)
             got = bytes(u.read(0x5200, 64)).split(b"\0")[0].decode("latin1")

@@ -97,6 +97,8 @@ def main():
     try:
         u.boot(crt)
         time.sleep(20)
+        there = u.fe(1, s0=APP)[0]                  # FE_STAT: is drive C the apps DNP?
+        check("drive C has GeoLudo (MOUNTS.INI mounts geoultra-apps.dnp as C)", there, 0)
         x, a, regs = u.fe(FE_TASK, y=2, s0=APP)     # "open in new task": the
         check("FE_TASK: a new task opens it", x, 0)    # desktop's own Open
         time.sleep(25)
@@ -125,7 +127,7 @@ def main():
         press(68, 6, 2)                             # File > Load, Open
         press(12, 17, 5)
         shot("list")
-        press(100, 58, 2)                           # the save (".." is first)
+        press(100, 114, 2)                          # the save (after ".." and four folders)
         press(222, 63, 12)
         loaded = shot("loaded")
         w, h = start.size

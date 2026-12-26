@@ -230,3 +230,10 @@ mark it (an owner flag) before reuse.
   columns (rows below the box), is lines 87-99 in 80. Rule: imprint after the
   last use of the background screen's memory, on both screens.
   Source: psw.s Imprint, #131, 2026-12-26.
+
+- **A register that chooses a sub-function, not set by one caller.** Symptom:
+  gush's `reboot` answered "error 0" and stayed. Cause: FE_REBOOT got a mode in
+  Y (0 afresh, 1 and 2 keep the session) after gush's call was written; Y held
+  what HistSave left. Rule: when a call gets a new input, set it in every caller
+  (grep the FE_ name in all of src/). Check: tests/gush/gu64.py's last part.
+  Source: gush/sys.s CmdReboot, #134, 2026-12-26.

@@ -499,6 +499,7 @@ CmdReboot:
         beq :+
         jmp Words
 :       jsr HistSave
+        ldy #0                  ; (afresh: 1 and 2 save the session)
         lda #FE_REBOOT
         jsr FileEngine
         ldy #$FF
