@@ -23,6 +23,7 @@ def main():
     for line in open(os.path.join(ROOT, "build", "desktop", "desktop.lbl")):
         p = line.split()
         k.setdefault(p[2].lstrip("."), int(p[1], 16))
+    os.makedirs(OUT, exist_ok=True)      # a fresh tree does not have it yet
     one = os.path.join(OUT, "d69-file")
     open(one, "w").write("x\n")
     g = Gush("desktop-d69", 6869, [one + ",s"])
