@@ -63,6 +63,20 @@ What was checked in VICE and on the Ultimate, and the applications tried (moved 
 
 ## Verified on hardware
 
+- 2026-12-26, U64-II, **firmware 3.16** (as released), main as of that night:
+  no fault that comes from the firmware. The tests `*u64.py` for the file engine
+  (e3, e4), mounting and images (mnt, img, long, size, auto, imgcopy, hidden,
+  resizemove, spu, d16, d19), the desktop (home, s5, theme, keep, filebox),
+  tasks and hibernation (task, hibtask, hibspool, hibsplit, hibmove, lend),
+  Settings (s3c, s12), printing (prn: all drivers, PDF in colour and black), gush
+  (gu) and GeoLudo pass. The upgrade from Beta 5 (d55): its session is set aside
+  as HIBERNAT.OLD, drives and settings kept. Found there: gush's `reboot`
+  (#134, fixed), a program's colours in the taller file box (#135, open).
+- 2026-12-26, the same machine: a colour page with GU PDF A4 (pdftimeu64.py, 94
+  strips of random dots, USB stick): 95 s from the first call to the complete file
+  with the build of 25 December, 32 s with the colours in the REU, 5 s with
+  the rows there too (#130). The file read back dot for dot (prnu64.py).
+
 - 2026-12-19, U64-II (firmware 3.15a), merge-dnp 1ea7208: drives moved together (#91). Drive A grown 80 -> 100 tracks with FE_RESIZE while C (13 banks) and D (2) lay behind it: C moved 123 -> 43, D 136 -> 56, A loaded at 58; files on A, C and D found afterwards; A back to 80 tracks. Growing D to 24 tracks into the free stretch behind it (no move) also worked (gush: df 6144 blocks).
 - 2026-12-19, C128 flat with an Ultimate II+, firmware 3.14d, C64 mode: tests/smoke/gud64.c. LOAD_REU of a whole D64 to REU $400000 (address and length) works (block 18/0 as expected); the firmware's GEOS RAM disk commands do not (LOAD_INTO_RAMDISK trial: error 91; GET_RAMDISK_INFO only zeros), as they came with 3.15. The same machine on master 3.16-6-ga7c16e895: GeoUltra boots, but its jump table at $C167 reads $A2 for $A3 (one bit; GideonZ/1541ultimate#1164).
 

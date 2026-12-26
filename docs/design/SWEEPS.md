@@ -227,6 +227,8 @@ source and, the first three, shown by a failing test first). All fixed:
   `turbo -s`, the module files' figures.
 Test: tests/desktop80/s2.py (23 checks). A second look at high effort is still
 to come before Beta 6.
+Read afterwards (2026-12-26): draw80.s and tobasic128.s, left over from the
+sweep; no faults found. probe128.s is a test cartridge and does not ship.
 
 **Thirty-second sweep, 2026-12-25** (3089a26..52f3bca, the rest of that
 night: BASIC 7.0, the taller file box in 80 columns, CAPS LOCK, the gates and
