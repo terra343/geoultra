@@ -88,6 +88,12 @@ class Disk:
         return result.pdf, notes
 
 
+def self_test():
+    """Raises when a part the documents need is not in the standalone program."""
+    import gwps
+    gwps.system_font()
+
+
 def picture(document, paper="a4"):
     """The PDF of a geoPaint picture."""
     bits, colours = gptool.cards_of(document.file)

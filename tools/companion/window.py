@@ -1763,6 +1763,7 @@ def self_test():
         app.destroy()
     if psread.convert(psread.sample()).pages != 1:
         sys.exit("the PostScript converter does not work")
+    documents.self_test()               # (raises when the system font is missing)
     github.newest(True)                 # (raises when the certificates are missing)
 
 
