@@ -1,0 +1,537 @@
+"""The window's tab "Disk images": two panes, each a folder of the PC or the
+inside of a disk image, files copied between them (docs/design/COMPANION.md, "A
+file browser for disk images"). What is done to an image is in diskimage.py;
+the PC's own files are only read and added to, never renamed or deleted here.
+"""
+import os
+import time
+import tkinter as tk
+from tkinter import filedialog, simpledialog, ttk
+
+from . import diskimage
+from .diskimage import DiskImage
+from .errors import Cancelled, CompanionError
+from .i18n import _, ngettext
+from .window import PAD, Box, names_list, wrapping
+
+IMAGES = tuple("." + kind for kind in diskimage.KINDS)
+ICON_AT, CLASS_AT, AUTHOR_AT, ABOUT_AT = 5, 0x4D, 0x61, 0xA0    # in a GEOS header block
+DRAG = 6                                # dots the mouse moves before it is a drag
+
+
+def geos_types():
+    return {1: _("BASIC program"), 2: _("assembly program"), 3: _("data file"), 4: _("system file"),
+            5: _("desk accessory"), 6: _("application"), 7: _("document"), 8: _("font"),
+            9: _("printer driver"), 10: _("input driver"), 11: _("disk driver"), 12: _("system file"),
+            13: _("temporary file"), 14: _("auto-exec program"), 15: _("input driver (C128)")}
+
+
+def text_at(header, at, longest):
+    """A text in a GEOS header block, up to its zero."""
+    raw = bytes(header[at:at + longest]).split(b"\0")[0]
+    return "".join(chr(b) if 0x20 <= b < 0x7F else "\n" if b == 13 else "" for b in raw).strip()
+
+
+class PcFile:
+    """A line of a pane that shows a folder of the PC."""
+
+    def __init__(self, folder, name):
+        self.name, self.path = name, os.path.join(folder, name)
+        self.folder = os.path.isdir(self.path)
+        self.image = not self.folder and name.lower().endswith(IMAGES)
+        try:
+            state = os.stat(self.path)
+            self.size, self.when = state.st_size, time.strftime("%Y-%m-%d %H:%M", time.localtime(state.st_mtime))
+        except (OSError, ValueError):
+            self.size, self.when = 0, ""
+
+
+class Place:
+    """Where a pane is; kept while the window is built again."""
+
+    def __init__(self, folder):
+        self.pc = folder if folder and os.path.isdir(folder) else os.path.expanduser("~")
+        self.image, self.way = None, []         # (name, header block) of the folders gone into
+
+    @property
+    def folder(self):
+        return self.way[-1][1] if self.way else self.image.root
+
+    def text(self):
+        if not self.image:
+            return self.pc
+        return self.image.path + "".join(" > " + name for name, _at in self.way)
+
+    def lines(self):
+        """What is there, folders first."""
+        if self.image:
+            return self.image.entries(self.folder)
+        names = [n for n in os.listdir(self.pc) if not n.startswith(".")]
+        return sorted((PcFile(self.pc, n) for n in names), key=lambda f: (not f.folder, f.name.lower()))
+
+
+class Pane(ttk.Frame):
+    def __init__(self, parent, tab, number):
+        super().__init__(parent)
+        self.tab, self.app, self.number = tab, tab.app, number
+        self.lines, self.pressed = {}, None
+        self.columnconfigure(0, weight=1)
+        self.rowconfigure(2, weight=1)
+        top = ttk.Frame(self)
+        top.grid(row=0, column=0, columnspan=2, sticky="ew")
+        self.buttons = {}
+        for key, text, command in (("up", _("Up"), self.up), ("pc", _("PC folder..."), self.choose_folder),
+                                   ("image", _("Open image..."), self.choose_image)):
+            self.buttons[key] = ttk.Button(top, text=text, command=command)
+            self.buttons[key].pack(side="left", padx=(0, PAD // 2))
+        self.where = wrapping(self)
+        self.where.grid(row=1, column=0, columnspan=2, sticky="ew", pady=(PAD // 2, PAD // 2))
+        columns = (("name", _("Name"), 150), ("kind", _("Kind"), 110), ("size", _("Size"), 60),
+                   ("date", _("Date"), 120))
+        self.list = ttk.Treeview(self, columns=[c[0] for c in columns], show="headings", height=9,
+                                 selectmode="extended")
+        for key, title, width in columns:
+            self.list.heading(key, text=title, anchor="w")
+            self.list.column(key, width=width, minwidth=50, stretch=key in ("name", "kind"))
+        self.list.grid(row=2, column=0, sticky="nsew")
+        scroll = ttk.Scrollbar(self, command=self.list.yview)
+        scroll.grid(row=2, column=1, sticky="ns")
+        self.list.configure(yscrollcommand=scroll.set)
+        self.state_line = wrapping(self)
+        self.state_line.grid(row=3, column=0, columnspan=2, sticky="ew", pady=(PAD // 2, 0))
+        self.list.bind("<<TreeviewSelect>>", lambda e: self.tab.enable())
+        self.list.bind("<FocusIn>", lambda e: self.tab.activate(self.number))
+        self.list.bind("<Double-1>", lambda e: self.list.identify_row(e.y) and self.open())
+        for key, command in (("<Return>", self.open), ("<BackSpace>", self.up),
+                             ("<F2>", tab.rename), ("<F5>", tab.copy), ("<Delete>", tab.delete),
+                             ("<Control-z>", tab.undo)):
+            self.list.bind(key, lambda e, command=command: command())
+        self.list.bind("<ButtonPress-1>", self.press)
+        self.list.bind("<B1-Motion>", self.drag)
+        self.list.bind("<ButtonRelease-1>", self.release)
+
+    @property
+    def place(self):
+        return self.app.disk_places[self.number]
+
+    def chosen(self):
+        return [self.lines[i] for i in self.list.selection() if i in self.lines]
+
+    # --- the list ---
+
+    def fill(self, keep=True):
+        names = {f.name for f in self.chosen()} if keep else set()
+        self.list.delete(*self.list.get_children())
+        self.lines, place = {}, self.place
+        try:
+            lines = place.lines()
+            problem = ""
+        except (CompanionError, OSError) as e:
+            lines, problem = [], str(e)
+        types = geos_types()
+        for n, f in enumerate(lines):
+            if place.image:
+                kind = _("folder") if f.folder else types.get(f.geos) or f.cbm
+                size = "" if f.folder else ngettext("{n} block", "{n} blocks", f.blocks).format(n=f.blocks)
+                date = "%04d-%02d-%02d %02d:%02d" % f.date if f.date else ""
+            else:
+                kind = _("folder") if f.folder else _("disk image") if f.image else _("file")
+                size, date = "" if f.folder else "%d KB" % -(-f.size // 1024), f.when
+            self.lines[str(n)] = f
+            self.list.insert("", "end", str(n), values=(f.name, kind, size, date))
+        self.list.selection_set([i for i, f in self.lines.items() if f.name in names])
+        if lines and not self.list.focus():
+            self.list.focus("0")
+        self.where["text"] = place.text()
+        if problem:
+            self.state_line["text"] = problem
+        elif place.image:
+            text = _("{title}: {n} blocks free").format(title=place.image.title, n=place.image.free_blocks)
+            if place.image.fault:
+                text += ". " + _("Can only be read: {why}").format(why=place.image.fault)
+            self.state_line["text"] = text
+        else:
+            self.state_line["text"] = ""
+
+    def go(self, focus=True):
+        """To another place: the list from its top."""
+        self.app.settings.disk_folders[self.number] = self.place.pc
+        self.fill(keep=False)
+        self.tab.enable()
+        if focus:
+            self.list.focus_set()
+
+    def open(self):
+        lines = self.chosen()
+        if self.app.job or len(lines) != 1:
+            return
+        f, place = lines[0], self.place
+        if place.image:
+            if f.folder:
+                place.way.append((f.name, place.image.inside(f)))
+                self.go()
+            else:
+                self.tab.about()
+        elif f.folder:
+            place.pc = f.path
+            self.go()
+        elif f.image:
+            self.open_image(f.path)
+
+    def up(self):
+        place = self.place
+        if self.app.job:
+            return
+        if place.way:
+            place.way.pop()
+        elif place.image:
+            place.image = None
+        else:
+            place.pc = os.path.dirname(place.pc)
+        self.go()
+
+    def choose_folder(self):
+        folder = filedialog.askdirectory(parent=self.app, mustexist=True, initialdir=self.place.pc)
+        if folder:
+            self.place.pc, self.place.image, self.place.way = os.path.normpath(folder), None, []
+            self.go()
+
+    def choose_image(self):
+        file = filedialog.askopenfilename(
+            parent=self.app, title=_("Open a disk image"), initialdir=self.place.pc,
+            filetypes=[(_("Disk images"), " ".join("*%s *%s" % (e, e.upper()) for e in IMAGES)),
+                       (_("All files"), "*")])
+        if file:
+            self.open_image(os.path.normpath(file))
+
+    def open_image(self, path):
+        def done(image):
+            self.place.image, self.place.way = image, []
+            self.place.pc = os.path.dirname(image.path)
+            self.go()
+        # (the same image in both panes: one object, so that both see each change)
+        other = self.tab.other(self).place.image
+        if other and os.path.exists(path) and os.path.samefile(other.path, path):
+            done(other)
+        else:
+            self.app.run_job(lambda job: DiskImage(path), done)
+
+    # --- dragging to the other pane ---
+
+    def press(self, event):
+        row = self.list.identify_row(event.y)
+        self.pressed = (event.x, event.y, row, False) if row else None
+        if row in self.list.selection() and not event.state & 5:        # (shift, ctrl)
+            self.list.focus_set()               # (several chosen: they stay so for a drag)
+            self.list.focus(row)
+            return "break"
+        return None
+
+    def drag(self, event):
+        if self.pressed:
+            x, y, row, moving = self.pressed
+            if not moving and abs(event.x - x) + abs(event.y - y) > DRAG:
+                self.pressed = x, y, row, True
+                self.list["cursor"] = "hand2"
+
+    def release(self, event):
+        pressed, self.pressed = self.pressed, None
+        self.list["cursor"] = ""
+        if not pressed:
+            return
+        if not pressed[3]:
+            if not event.state & 5 and len(self.list.selection()) > 1:
+                self.list.selection_set(pressed[2])
+            return
+        if self.winfo_containing(event.x_root, event.y_root) is self.tab.other(self).list:
+            self.tab.activate(self.number)
+            self.tab.copy()
+
+
+class DiskTab(ttk.Frame):
+    def __init__(self, parent, app):
+        super().__init__(parent, padding=PAD)
+        self.app, self.active = app, 0
+        self.columnconfigure((0, 1), weight=1, uniform="pane")
+        self.rowconfigure(0, weight=1)
+        self.panes = [Pane(self, self, n) for n in (0, 1)]
+        for n, pane in enumerate(self.panes):
+            pane.grid(row=0, column=n, sticky="nsew", padx=(0, PAD) if n == 0 else (PAD, 0))
+        row = ttk.Frame(self)
+        row.grid(row=1, column=0, columnspan=2, sticky="w", pady=(PAD, 0))
+        self.buttons = {}
+        for n, (key, text, command) in enumerate((
+                ("copy", _("Copy to the other side"), self.copy), ("about", _("About the file..."), self.about),
+                ("rename", _("Rename..."), self.rename), ("delete", _("Delete..."), self.delete),
+                ("undo", _("Undo"), self.undo), ("folder", _("New folder..."), self.new_folder),
+                ("new", _("New disk image..."), self.new_image))):
+            self.buttons[key] = ttk.Button(row, text=text, command=command)
+            self.buttons[key].grid(row=n // 4, column=n % 4, sticky="ew", padx=(0, PAD), pady=(0, PAD // 2))
+        for pane in self.panes:
+            pane.fill()
+
+    @property
+    def pane(self):
+        return self.panes[self.active]
+
+    def other(self, pane=None):
+        return self.panes[1 - (pane or self.pane).number]
+
+    def activate(self, number):
+        if number != self.active:
+            self.active = number
+            self.enable()
+
+    def refresh(self):
+        """After any change in the window; the lists only when no job runs."""
+        self.enable()
+
+    def shown(self):
+        for pane in self.panes:
+            pane.fill()
+        self.enable()
+
+    def enable(self):
+        """Which buttons work; the active pane's place is bold."""
+        if len(getattr(self, "buttons", ())) < 7:
+            return                              # (still being built)
+        busy, pane = self.app.job is not None, self.pane
+        image, chosen = pane.place.image, pane.chosen()
+        writable = bool(image and not image.fault)
+        there = self.other().place.image
+        on = {"copy": chosen and (not there or not there.fault) and (image or there),
+              "about": image and len(chosen) == 1 and not chosen[0].folder,
+              "rename": writable and len(chosen) == 1, "delete": writable and chosen,
+              "undo": writable and image.before, "folder": writable and image.kind == "dnp", "new": True}
+        for key, button in self.buttons.items():
+            button.state(["!disabled" if on[key] and not busy else "disabled"])
+        for p in self.panes:
+            for button in p.buttons.values():
+                button.state(["disabled" if busy else "!disabled"])
+            p.where["font"] = "TkHeadingFont" if p is pane else "TkDefaultFont"
+
+    def can(self, key):
+        return self.buttons[key].instate(["!disabled"])
+
+    # --- what the buttons do ---
+
+    def work(self, work, text=None):
+        """WORK(step, clash) in the background; TEXT(its result) is said."""
+        def job_work(job):
+            answers = []
+
+            def step():
+                if job.cancelled():
+                    raise Cancelled(_("Stopped. Nothing on the disk image was changed."))
+
+            def clash(name):
+                if not answers:
+                    answers.append("replace" if job.ask(
+                        _("{name} is there already. Replace it, and all others that are there "
+                          "already? No keeps those that are there.").format(name=name)) else "skip")
+                return answers[0]
+            return work(step, clash)
+
+        def done(result):
+            self.shown()
+            if text:
+                self.app.say(text(result))
+
+        def failed(error):
+            self.shown()
+            if not isinstance(error, Cancelled):
+                self.app.show_error(str(error))
+        self.app.run_job(job_work, done, failed=failed)
+
+    def copy(self):
+        self.enable()
+        if not self.can("copy"):
+            return
+        here, there = self.pane.place, self.other().place
+        chosen, image, target = self.pane.chosen(), here.image, there.image
+        if not image:
+            files = [f.path for f in chosen]
+            chosen = None
+
+        def said(n):
+            return ngettext("{n} file copied.", "{n} files copied.", n).format(n=n)
+        if target:
+            folder = there.folder
+            if target is image and folder == here.folder:
+                self.app.show_info(_("Both sides show the same folder."))
+                return
+
+            def work(step, clash):
+                items = image.items(chosen, step) if image else diskimage.from_pc(files, step)
+                return target.add(items, folder, clash, step)
+        else:
+            folder = there.pc
+
+            def work(step, clash):
+                return len(image.extract(chosen, folder, clash, step))
+        self.work(work, said)
+
+    def delete(self):
+        self.enable()
+        if not self.can("delete"):
+            return
+        image, chosen = self.pane.place.image, self.pane.chosen()
+        question = ngettext("Delete {n} entry from the disk image?", "Delete {n} entries from the disk image?",
+                            len(chosen)).format(n=len(chosen)) + "\n\n" + names_list([f.name for f in chosen])
+        if any(f.folder for f in chosen):
+            question += "\n\n" + _("A folder is deleted with everything in it.")
+        if self.app.ask(question):
+            self.work(lambda step, clash: image.delete(chosen, step))
+
+    def ask_name(self, title, text, old=""):
+        """A question for a name (a method, so that a test can answer it)."""
+        with self.app.over_front() as parent:
+            return simpledialog.askstring(title, text, initialvalue=old, parent=parent)
+
+    def rename(self):
+        self.enable()
+        if not self.can("rename"):
+            return
+        place, (f,) = self.pane.place, self.pane.chosen()
+        name = self.ask_name(_("Rename"), _("New name (1 to 16 characters):"), f.name)
+        if name:
+            self.work(lambda step, clash: place.image.rename(f, name, place.folder))
+
+    def new_folder(self):
+        place = self.pane.place
+        name = self.ask_name(_("New folder"), _("Name of the folder (1 to 16 characters):"))
+        if name:
+            self.work(lambda step, clash: place.image.make_folder(name, place.folder))
+
+    def undo(self):
+        self.enable()
+        if self.can("undo"):
+            image = self.pane.place.image
+            self.work(lambda step, clash: image.undo(), lambda _r: _("The last change was undone."))
+
+    def new_image(self):
+        NewBox(self)
+
+    def about(self):
+        self.enable()
+        if not self.can("about"):
+            return
+        f, image = self.pane.chosen()[0], self.pane.place.image
+        try:
+            AboutBox(self.app, f, image.read(f))
+        except CompanionError as e:
+            self.app.show_error(str(e))
+
+
+class NewBox(Box):
+    """A new, empty disk image."""
+
+    def __init__(self, tab):
+        super().__init__(tab.app, _("New disk image"))
+        self.tab, body = tab, self.body
+        self.pane = tab.pane
+        self.kind = tk.StringVar(self, "d81")
+        self.name, self.size = tk.StringVar(self, _("My disk")), tk.IntVar(self, 8)
+        self.name.trace_add("write", lambda *a: self.refresh())
+        body.columnconfigure(1, weight=1)
+        ttk.Label(body, text=_("Name (1 to 16 characters):")).grid(row=0, column=0, sticky="w")
+        entry = ttk.Entry(body, textvariable=self.name, width=24)
+        entry.grid(row=0, column=1, sticky="ew", padx=(PAD, 0))
+        for row, (kind, text) in enumerate((("d64", _("D64: 165 KB, one side of a 1541 disk")),
+                                            ("d71", _("D71: 330 KB, a 1571 disk")),
+                                            ("d81", _("D81: 790 KB, a 1581 disk")),
+                                            ("dnp", _("DNP: up to 16 MB, with folders"))), 1):
+            ttk.Radiobutton(body, text=text, value=kind, variable=self.kind, command=self.refresh).grid(
+                row=row, column=0, columnspan=2, sticky="w", pady=(PAD // 2, 0))
+        size = ttk.Frame(body)
+        size.grid(row=5, column=0, columnspan=2, sticky="w", pady=(PAD // 2, 0), padx=(3 * PAD, 0))
+        ttk.Label(size, text=_("Size of the DNP in units of 64 KB (2 to 255):")).pack(side="left")
+        self.spin = ttk.Spinbox(size, from_=2, to=255, textvariable=self.size, width=5)
+        self.spin.pack(side="left", padx=(PAD, 0))
+        self.state = wrapping(body)
+        self.state.grid(row=6, column=0, columnspan=2, sticky="ew", pady=(PAD, 0))
+        buttons = ttk.Frame(body)
+        buttons.grid(row=7, column=0, columnspan=2, sticky="e", pady=(PAD, 0))
+        ttk.Button(buttons, text=_("Make it"), command=self.ok).pack(side="left")
+        ttk.Button(buttons, text=_("Cancel"), command=self.close).pack(side="left", padx=(PAD, 0))
+        self.bind("<Return>", lambda e: self.ok())
+        self.refresh()
+        self.ready(entry)
+
+    def path(self):
+        base = "".join("_" if c in '\\/:*?"<>|' else c for c in self.name.get()).strip(" .")
+        return os.path.join(self.pane.place.pc, (base or "disk") + "." + self.kind.get())
+
+    def refresh(self):
+        self.spin.state(["!disabled" if self.kind.get() == "dnp" else "disabled"])
+        self.state["text"] = _("Will be saved as: {file}").format(file=self.path())
+
+    def ok(self):
+        try:
+            tracks = None
+            if self.kind.get() == "dnp":
+                try:
+                    tracks = self.size.get()
+                except tk.TclError:
+                    tracks = 0
+                if not 2 <= tracks <= 255:
+                    raise CompanionError(_("The size of a DNP is 2 to 255 units."))
+            image = diskimage.create(self.path(), self.name.get(), tracks)
+        except CompanionError as e:
+            self.state["text"] = str(e)
+            return
+        self.pane.place.image, self.pane.place.way = image, []
+        self.destroy()
+        self.tab.shown()
+        self.pane.list.focus_set()
+        self.app.say(_("{file} was made.").format(file=os.path.basename(image.path)))
+
+
+class AboutBox(Box):
+    """What a file's directory entry and its GEOS header block say."""
+
+    def __init__(self, app, entry, file):
+        super().__init__(app, entry.name)
+        body = self.body
+        body.columnconfigure(1, weight=1)
+        header, lines = file.header if entry.geos else None, []
+        lines.append((_("Kind:"), geos_types().get(entry.geos) or entry.cbm))
+        if header:
+            lines.append((_("Class:"), text_at(header, CLASS_AT, 20)))
+            if entry.geos in (5, 6, 14):        # (only programs have an author there)
+                lines.append((_("Author:"), text_at(header, AUTHOR_AT, 20)))
+        if entry.date:
+            lines.append((_("Date:"), "%04d-%02d-%02d %02d:%02d" % entry.date))
+        if file.records is None:
+            size = len(file.data)
+        else:
+            sizes = [len(r) if r is not None else 0 for r in file.records]
+            size = sum(sizes)
+            lines.append((_("Records:"), "%d (%s)" % (
+                len([r for r in file.records if r is not None]),
+                ", ".join("%d: %d" % (n, s) for n, s in enumerate(sizes) if s))))
+        lines.insert(1, (_("Size:"), _("{bytes} bytes, {blocks} blocks").format(bytes=size, blocks=entry.blocks)))
+        if header and text_at(header, ABOUT_AT, 96):
+            lines.append((_("Description:"), text_at(header, ABOUT_AT, 96)))
+        if header:
+            icon(body, header).grid(row=0, column=0, sticky="w", pady=(0, PAD))
+        ttk.Label(body, text=entry.name, font="TkHeadingFont").grid(row=0, column=1, sticky="w", pady=(0, PAD))
+        for row, (title, text) in enumerate(lines, 1):
+            ttk.Label(body, text=title).grid(row=row, column=0, sticky="nw", padx=(0, PAD))
+            label = wrapping(body, text=text)
+            label.configure(width=52)
+            label.grid(row=row, column=1, sticky="ew")
+        self.lines = lines
+        close = ttk.Button(body, text=_("Close"), command=self.close)
+        close.grid(row=len(lines) + 1, column=0, columnspan=2, sticky="e", pady=(PAD, 0))
+        self.ready(close)
+
+
+def icon(parent, header):
+    """A header block's icon, 24 x 21 dots, each two dots large."""
+    canvas = tk.Canvas(parent, width=48, height=42, background="#ffffff", highlightthickness=0)
+    for y in range(21):
+        for x in range(24):
+            if header[ICON_AT + 3 * y + x // 8] & 0x80 >> x % 8:
+                canvas.create_rectangle(2 * x, 2 * y, 2 * x + 2, 2 * y + 2, fill="#000000", width=0)
+    return canvas

@@ -33,6 +33,7 @@ KINDS = ("d64", "d71", "d81", "dnp")
 MAX_IMAGE = 17 << 20                    # (a DNP has at most 255 tracks of 64 KB)
 MAX_FILE = 16 << 20                     # of the PC, to add
 NAME_MAX, RECORDS = 16, 127
+UNDO_STEPS, UNDO_BYTES = 20, 64 << 20  # kept to undo
 DIR, REL, PARTITION = 6, 4, 5           # CBM file types (PARTITION: a 1581's)
 SUFFIX = {".prg": 2, ".seq": 1, ".usr": 3, ".txt": 1}
 ERROR_BYTES = {175531: 683, 351062: 1366, 822400: 3200}
@@ -267,6 +268,7 @@ class DiskImage:
     def __init__(self, path):
         self.path = os.path.abspath(path)
         self.kept = ""                          # the backup made since it was opened
+        self.before = []                        # the disks before the last changes
         self.load()
 
     # --- reading -----------------------------------------------------------
@@ -385,7 +387,24 @@ class DiskImage:
             replace(self.path, part, data)
         except OSError as e:
             raise ImageError(str(e)) from e
+        self.before.append(self.disk)
+        room = max(1, UNDO_BYTES // len(data))
+        del self.before[:-min(UNDO_STEPS, room)]
         self.disk, self.stamp = disk, hashlib.sha256(data).digest()
+
+    def undo(self):
+        """The image as it was before the last change."""
+        if not self.before:
+            return
+        self.unchanged()
+        disk = self.before.pop()
+        kept = list(self.before)
+        try:
+            self.write(disk)
+        except ImageError:
+            self.before = [*kept, disk]
+            raise
+        self.before = kept
 
     def add(self, items, folder=None, clash=None, step=None):
         """ITEMS into a folder: GeoFile, or (name, [items]) for a folder with

@@ -4,7 +4,8 @@ is used in the main thread alone. Everything the actions do is in the
 other modules.
 
 Layout (docs/design/COMPANION.md, "The window"): one line with the chosen
-Ultimate, large tabs under it (Ultimates, Upgrade, Prints, Pointers: pointertab.py), then progress and
+Ultimate, large tabs under it (Ultimates, Upgrade, Prints, Pointers: pointertab.py,
+Disk images: disktab.py), then progress and
 messages, which take little or no room while nothing happens.
 
 Grid with weights, labels that wrap at the width they have, and
@@ -189,6 +190,8 @@ class App(tk.Tk):
         self.pointer_name = tk.StringVar(self, "")
         self.pointer_wide = tk.BooleanVar(self, False)
         self.pointer_tool = tk.StringVar(self, pointers.INK)
+        from .disktab import Place      # (it uses this module)
+        self.disk_places = [Place(folder) for folder in self.settings.disk_folders]
         # the tab to start on: the last one, the Ultimates when there is none
         self.tab = self.settings.tab if self.settings.ultimates else "ultimates"
         self.show_log = False
@@ -264,11 +267,13 @@ class App(tk.Tk):
         self.chosen_line.grid(row=0, sticky="ew", pady=(0, PAD))
         self.tabs = ttk.Notebook(top, style="Big.TNotebook")
         self.tabs.grid(row=1, sticky="nsew")
-        self.tab_titles = (_("Ultimates"), _("Upgrade"), _("Prints"), _("Pointers"))
+        self.tab_titles = (_("Ultimates"), _("Upgrade"), _("Prints"), _("Pointers"), _("Disk images"))
         from .pointertab import PointerTab      # (it uses this module)
         pages = [self.build_list(self.tabs), self.build_upgrade(self.tabs), self.build_prints(self.tabs)]
         self.pointer_tab = PointerTab(self.tabs, self)      # (last: it asks for the chosen Ultimate)
-        for page, title in zip([*pages, self.pointer_tab], self.tab_titles, strict=True):
+        from .disktab import DiskTab
+        self.disk_tab = DiskTab(self.tabs, self)
+        for page, title in zip([*pages, self.pointer_tab, self.disk_tab], self.tab_titles, strict=True):
             self.tabs.add(page, text=title)
         self.tabs.select(TABS.index(self.tab))
         self.tabs.enable_traversal()    # (Ctrl+Tab; the arrows work on a tab)
@@ -650,6 +655,7 @@ class App(tk.Tk):
         enable(self.print_buttons["delete"], any(not r["gone"] for r in records))
         enable(self.print_buttons["delete_all"], any(not r["gone"] for r in listed))
         self.pointer_tab.refresh()
+        self.disk_tab.refresh()
         self.watch_box.state(["!disabled" if u or self.watch.get() else "disabled"])
         self.folder_button.state(["!disabled" if not busy else "disabled"])
         self.print_info["text"] = (

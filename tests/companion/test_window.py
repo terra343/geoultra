@@ -715,6 +715,108 @@ def disk_box(language, folder):
         app.leave()
 
 
+def disks_tab(language, folder):
+    """The tab "Disk images": two panes, everything through its buttons and keys."""
+    import test_diskimage as made
+    from companion import diskimage, disktab
+    t = language + ": disk images: "
+    os.environ["GEOULTRA_COMPANION_SETTINGS"] = os.path.join(folder, language + "-files.json")
+    pc = os.path.join(folder, language + "-files")
+    os.makedirs(os.path.join(pc, "Old disks"))
+    open(os.path.join(pc, "notes.txt"), "w").write("text")
+    dnp = diskimage.create(os.path.join(pc, "Work.dnp"), "Work", 4)
+    dnp.make_folder("Letters")
+    dnp.add([made.geos_file("Records", made.VLIR), made.geos_file("Address book", data=made.SEQ)])
+    app = TestApp(None)
+    try:
+        app.language.set(language)
+        app.change_language()
+        for place in app.disk_places:
+            place.pc = pc
+        tab(app, "disks")
+        disks = app.disk_tab
+        disks.shown()
+        left, right = disks.panes
+
+        def names(pane):
+            return [pane.list.item(i, "values")[0] for i in pane.list.get_children()]
+
+        def choose(pane, *wanted):
+            disks.activate(pane.number)
+            pane.list.selection_set([i for i, f in pane.lines.items() if f.name in wanted])
+            app.update()
+
+        def press(key):
+            disks.buttons[key].invoke()
+            app.wait()
+        check(t + "the PC's folder", names(left),
+              ["Old disks", "notes.txt", "Work.backup.dnp", "Work.dnp"])
+        check(t + "nothing chosen: only a new image", [k for k in disks.buttons if disks.can(k)], ["new"])
+        choose(right, "Work.dnp")
+        right.open()
+        app.wait()
+        check(t + "the image", names(right), ["Letters", "Records", "Address book"])
+        choose(left, "notes.txt")
+        press("copy")
+        check(t + "copied to it", names(right)[-1], "NOTES")
+        choose(right, "Records")
+        shot(app, language + "-files")
+        press("about")
+        box = next(w for w in app.winfo_children() if isinstance(w, disktab.AboutBox))
+        check(t + "about: nothing cut off", cut_off(box), [])
+        check(t + "about: its records", box.lines[-2][1] if box.lines[-1][0] == i18n._("Description:")
+              else box.lines[-1][1], "5 (0: 700, 2: 1, 3: 254, 4: 508, 6: 3)")
+        shot(box, language + "-files-about")
+        box.close()
+        disks.ask_name = lambda title, text, old="": "Renamed"
+        press("rename")
+        check(t + "renamed", names(right)[1], "Renamed")
+        press("undo")
+        check(t + "undone", names(right)[1], "Records")
+        choose(right, "Records")
+        press("copy")
+        check(t + "to the PC", os.path.exists(os.path.join(pc, "Records.cvt")))
+        app.answer = False
+        choose(right, "Records", "Letters")
+        press("delete")
+        check(t + "delete: no", names(right)[:2], ["Letters", "Records"])
+        app.answer = True
+        press("delete")
+        check(t + "delete: yes", names(right), ["Address book", "NOTES"])
+        disks.ask_name = lambda title, text, old="": "Inner"
+        press("folder")
+        choose(right, "Inner")
+        right.open()
+        check(t + "into a folder", (names(right), right.where["text"].endswith("> Inner")), ([], True))
+        # the same image on the other side: both see a change
+        left.open_image(dnp.path)
+        app.wait()
+        choose(left, "Address book")
+        press("copy")
+        check(t + "from one folder of it to another", names(right), ["Address book"])
+        check(t + "the same image, one object", left.place.image is right.place.image)
+        right.up()
+        check(t + "up", names(right) == names(left) and "Inner" in names(right))
+        left.up()
+        check(t + "out of the image", "Work.dnp" in names(left))
+        disks.activate(0)
+        disks.buttons["new"].invoke()
+        new = next(w for w in app.winfo_children() if isinstance(w, disktab.NewBox))
+        check(t + "new: nothing cut off", cut_off(new), [])
+        shot(new, language + "-files-new")
+        new.name.set("Fresh")
+        new.ok()
+        app.update()
+        check(t + "new: made and opened", (names(left), left.place.image.title), ([], "Fresh"))
+        check(t + "nothing of the tab cut off", cut_off(app), [])
+        check(t + "no error", [b for b in app.boxes if b[0] != "ask"], [])
+        app.language.set("en" if language == "de" else "de")
+        app.change_language()
+        check(t + "another language: the places stay", app.disk_tab.panes[0].place.image.title, "Fresh")
+    finally:
+        app.leave()
+
+
 def splash(language, folder):
     """The splash screen: its shortest time, a click, a fault in it."""
     t = language + ": splash: "
@@ -779,11 +881,15 @@ if __name__ == "__main__":
         os.makedirs(SHOTS, exist_ok=True)
     with tempfile.TemporaryDirectory() as temp:
         for code in i18n.LANGUAGES:
+            if os.environ.get("ONLY"):          # (one part, while working on it)
+                globals()[os.environ["ONLY"]](code, temp)
+                continue
             session(code, temp)
             dialogues(code, temp)
             versions(code, temp)
             prints_tab(code, temp)
             disk_box(code, temp)
+            disks_tab(code, temp)
             pointers_tab(code, temp)
             splash(code, temp)
     finish()
