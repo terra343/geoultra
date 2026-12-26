@@ -169,6 +169,10 @@ proposed, to be decided with the user:
   looked at, the order of the files changed, a check for files that share blocks.
 - **After it:** a search through a folder of images, the block map as a picture,
   validate (repair), two images compared, the directory saved as text or PDF.
+- **Export and import of a file's parts** (idea: GEOSBuild, Daniel England, GPL,
+  https://github.com/M3wP/GEOSBuild; its readme read, no code): the header block, the
+  data or each VLIR record as files of their own with a small text file that lists
+  them, and a GEOS file made from such a folder. For developers; after Beta 7.
 - **Not:** sector editing, BASIC and disassembly, other systems' picture formats,
   other image kinds.
 
