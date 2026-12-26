@@ -15,16 +15,16 @@
 .endif
 
         .import InterruptMain, DefMouseVector, DefFaultVector
-        .import Rectangle, SetPattern
         .import pointerPic, UseSystemFont, RecoverRectangle
-        .import sysFlgCopy, DiskInit, ExtraColours, ClockInit
+        .import sysFlgCopy, DiskInit, ClockInit
         .import SafeStart
+        .include "startpic.inc"
         .import MountAll, SerialFromDisk, TurboInit, SaveJumpTab, HibResumeOvl, RtcClockOvl
         .import autoIdx, OvlCall, nationality
         .import PointerInit
         .import SysRAMOp, LEND_TABLE
         .importzp LEND_LEN
-        .export ColdStart
+        .export ColdStart, StartState, StartSay, StartClear
         .import startGush, FileEngine, guSafe
 
 DEFAULT_COLORS  = $BF             ; dark grey pixels on light grey
@@ -35,11 +35,20 @@ EnterDeskTop    = $C22C           ; GEOS jump table
 
         .segment "INIT"
 
+; ColdStart: A = START_MARK, Y = START_MARK2: the boot ROM's picture is on
+; the screen (X: bit 6, C128, in colour); it stays until the desktop comes.
 ColdStart:                      ; $4E80: the boot ROM jumps here
         .assert ColdStart = $4E80, lderror, "ColdStart must start INIT"
         sei
         cld
-        ldx #$FF
+        cmp #START_MARK
+        bne :+
+        cpy #START_MARK2
+        bne :+
+        txa
+        ora #PIC_ON
+        sta StartState
+:       ldx #$FF
         txs
         lda #RAM_IO
         sta CPU_PORT
@@ -104,14 +113,6 @@ ColdStart:                      ; $4E80: the boot ROM jumps here
         sta vicBorder
         lda #DEFAULT_COLORS
         sta screencolors
-        ldx #0                  ; colour matrix $8C00-$8FE7
-@col:   sta COLOR_MATRIX,x
-        sta COLOR_MATRIX+$100,x
-        sta COLOR_MATRIX+$200,x
-        sta COLOR_MATRIX+$2E8,x
-        inx
-        bne @col
-        jsr ExtraColours
 
         ldx #62                 ; mouse pointer: sprite 0 from $8A00,
 @spr:   lda pointerPic,x        ; and mousePicData, where MainLoop takes
@@ -142,6 +143,7 @@ ColdStart:                      ; $4E80: the boot ROM jumps here
         sta scr80polar
         lda #MONO_COLORS
         sta scr80colors
+        lda StartState
         jsr StartScreen
         lda #RAM_IO
         sta CPU_PORT
@@ -188,23 +190,7 @@ ColdStart:                      ; $4E80: the boot ROM jumps here
 
         lda #ST_WR_FORE | ST_WR_BACK
         sta dispBufferOn
-        lda #RAM_ALL            ; the patterns are under I/O
-        sta CPU_PORT
-        lda #2                  ; desktop background
-        jsr SetPattern
-        lda #0
-        sta r2L
-        sta r3L
-        sta r3H
-        lda #SC_PIX_HEIGHT - 1
-        sta r2H
-        lda SCR_RIGHT
-        sta r4L
-        lda SCR_RIGHT_HI
-        sta r4H
-        jsr Rectangle
-        lda #RAM_IO
-        sta CPU_PORT
+        jsr StartBegin          ; (no picture: the empty screen now)
 
         lda #IRQ_LINE           ; raster IRQ once per frame
         sta vicRaster
@@ -246,12 +232,15 @@ ColdStart:                      ; $4E80: the boot ROM jumps here
         jsr SerialFromDisk      ; the user's GEOS serial, when a boot disk is in
         jsr SaveJumpTab         ; the copy that StartAppl/EnterDeskTop restore
         cli
+        lda #STEP_CLOCK
+        jsr StartSay
         lda #0                  ; SETTINGS.INI [time] ntp=: the clocks from
         sta r0L                 ; that server (FE_NTP; without one the Ultimate's,
         sta r0H                 ; errors left: the Ultimate's clock stays)
         lda #FE_NTP
         jsr FileEngine
         jsr TaskInit            ; (task.s: this the only task)
+        jsr StartEnd            ; the picture's end
         jsr AutoStart           ; SETTINGS.INI autoexec=: run first, then the
         bit startGush           ; desktop (module 92; EnterDeskTop goes on
         bpl @loop               ; with them); start=gush: gush instead of
@@ -260,6 +249,20 @@ ColdStart:                      ; $4E80: the boot ROM jumps here
         sta guSafe              ; takes guSafe as "SHIFT held")
 @loop:  jmp EnterDeskTop          ; (no return)
 
+StartState:     .byte 0         ; the start picture (startpic.inc, PIC_*)
+
+StartSay:                       ; (startpic.s, module 119: these four)
+        jsr OvlCall
+        .byte MOD_START, START_SAY
+StartEnd:
+        jsr OvlCall
+        .byte MOD_START, START_END
+StartClear:
+        jsr OvlCall
+        .byte MOD_START, START_CLEAR
+StartBegin:
+        jsr OvlCall
+        .byte MOD_START, START_BEGIN
 AutoStart:
         jsr OvlCall
         .byte 92, 0
@@ -313,7 +316,8 @@ lendZero:       .res 16, 0
 .if MACHINE = 128
         .segment "INIT"
         .import FarToB0, B0_StartScreen
-StartScreen:
+        .export StartScreen
+StartScreen:                    ; A = StartState (screen80.s, LoStart)
         jsr FarToB0
         .addr B0_StartScreen - 1
 .endif

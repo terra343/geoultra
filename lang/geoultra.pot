@@ -3182,9 +3182,24 @@ msgctxt "OTHER_GEOS_2"
 msgid "so GeoUltra does not run it."
 msgstr ""
 
-#. a box at the start, on the empty screen, when the USB stick with GeoUltra's folder is not ready yet (up to 10 seconds); at most 196 pixels
+#. at the start, in the start picture's status line (240 pixels wide; plain ASCII letters only, this and the next three), when the USB stick with GeoUltra's folder is not ready yet (up to 10 seconds); at most 196 pixels
 msgctxt "WAIT_DRIVES"
 msgid "Waiting for the Ultimate's drives..."
+msgstr ""
+
+#. at the start, the same place; at most 196 pixels
+msgctxt "START_MOUNT"
+msgid "Mounting the disk images..."
+msgstr ""
+
+#. at the start, the same place; at most 196 pixels
+msgctxt "START_SESSION"
+msgid "Loading the hibernated session..."
+msgstr ""
+
+#. at the start, the same place; at most 196 pixels
+msgctxt "START_CLOCK"
+msgid "Setting the clock..."
 msgstr ""
 
 #. the options' box: its title; %1 the document's name (at most 16 letters); at most 31 letters without it; at most 170 pixels

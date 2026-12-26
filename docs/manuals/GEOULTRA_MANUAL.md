@@ -258,8 +258,9 @@ You can also make GeoUltra the Ultimate's start-up cartridge. The
 Command Interface in the Ultimate's own menu and save them. Without an
 REU the start screen says "No REU found: enable the REU (16 MB)".
 
-The start shows a splash picture while the system is copied into the
-REU, then the desktop. Keys held while it starts:
+The start picture stays until the desktop appears; its status line says
+what GeoUltra is doing (waiting for the Ultimate's drives, mounting the
+disk images, loading a hibernated session, setting the clock). Keys held while it starts:
 
 - **SHIFT**: the auto-exec programs are not run (see "Settings",
   Start page).

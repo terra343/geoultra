@@ -3192,6 +3192,21 @@ msgctxt "WAIT_DRIVES"
 msgid "Waiting for the Ultimate's drives..."
 msgstr "Warten auf die Laufwerke des Ultimate..."
 
+#. at the start, the same place
+msgctxt "START_MOUNT"
+msgid "Mounting the disk images..."
+msgstr "Images werden eingelegt..."
+
+#. at the start, the same place
+msgctxt "START_SESSION"
+msgid "Loading the hibernated session..."
+msgstr "Der Ruhezustand wird geladen..."
+
+#. at the start, the same place
+msgctxt "START_CLOCK"
+msgid "Setting the clock..."
+msgstr "Die Uhr wird gestellt..."
+
 msgctxt "PSW_TITLE"
 msgid "PostScript of %1"
 msgstr "PostScript von %1"

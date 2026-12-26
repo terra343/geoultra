@@ -636,11 +636,17 @@ $(K128BINS) &: $(K128OBJS) $(K128)/kernal128.cfg tools/dev/chkblock0.py
 	$(LD65) -C $(K128)/kernal128.cfg -m build/kernal128.map -Ln build/kernal128.lbl $(K128OBJS)
 build/overlays128s.bin: build/overlays128.bin
 	$(PYTHON) -c "import sys; d=open(sys.argv[1],'rb').read(); n=len(d)//0x1F0; assert len(d)==n*0x1F0; open(sys.argv[2],'wb').write(b''.join(d[i*0x1F0:(i+1)*0x1F0]+bytes(0x10) for i in range(n)))" $< $@
-$(K128)/image128.bin $(K128)/image128.inc &: $(K128BINS) build/overlays128s.bin build/sysdrive128.dnp $(GEN)/texts128_en.bin $(GEN)/texts128_de.bin $(K128)/fonts128.bin tools/dev/mkimage.py
+$(K128)/image128.bin $(K128)/image128.inc &: $(K128BINS) build/overlays128s.bin build/sysdrive128.dnp $(GEN)/texts128_en.bin $(GEN)/texts128_de.bin $(K128)/fonts128.bin $(K128)/splash40.bin tools/dev/mkimage.py
 	$(PYTHON) tools/dev/mkimage.py $(K128)/image128.bin $(K128)/image128.inc build/overlays128s.bin@REU \
 		build/kernal128lo.bin@C000 build/kernal128hi.bin@E000 \
 		build/reudrv128.bin@9000 build/init128.bin@4E80 build/kernal128ff.bin@FF05 build/kernal128b0l.bin@C100 build/kernal128b0.bin@E000 \
-		build/sysdrive128.dnp@BANK4 $(GEN)/texts128_en.bin@BANKC $(GEN)/texts128_de.bin@BANKD $(K128)/fonts128.bin@BANKE
+		build/sysdrive128.dnp@BANK4 $(GEN)/texts128_en.bin@BANKC $(GEN)/texts128_de.bin@BANKD $(K128)/fonts128.bin@BANKE \
+		$(K128)/splash40.bin@A000 $(K128)/splash40_col.bin@8C00
+# The start picture for the C128's 40 columns: the C64's (load128.s loads it).
+$(K128)/splash40.bin $(K128)/splash40_col.bin &: tools/dev/splash/mksplash.py tools/dev/splash/idi8b-logo.png \
+		tools/fonts/system9.py build/kernal128lo.bin build/gen/years.inc
+	GU_KERNAL=build/kernal128lo.bin $(PYTHON) tools/dev/splash/mksplash.py $(K128)/splash40.bin $(K128)/splash40_col.bin \
+		$(K128)/splash40.png "Starting GeoUltra ..."
 $(K128)/load128.o: src/boot/load128.s $(K128)/image128.inc $(INCS)
 	$(CA65) -g -I src/inc -I $(K128) $(FOR128) -o $@ $<
 build/load128.bin: build/boot128.o $(K128)/load128.o src/boot/boot128.cfg
@@ -717,6 +723,9 @@ test-uci: build/geoultra64.crt system128
 	$(PYTHON) tests/uci/serial128.py GEOS64.D64
 	$(PYTHON) tests/uci/example.py 40
 	$(PYTHON) tests/uci/example.py 80
+	$(PYTHON) tests/uci/start.py 64
+	$(PYTHON) tests/uci/start.py 40
+	$(PYTHON) tests/uci/start.py 80
 	$(PYTHON) tests/uci/h1.py 40
 	$(PYTHON) tests/uci/h1.py 80
 	$(PYTHON) tests/uci/drives128.py en "Office 128/GeoWrite 128" 21

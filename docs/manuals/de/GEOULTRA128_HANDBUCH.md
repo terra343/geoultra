@@ -133,10 +133,10 @@ Zuerst die Taste **40/80 DISPLAY** des C128 einstellen: unten für 80
 Zeichen, oben für 40. Dann im Dateibrowser des Ultimate `geoultra128.crt`
 auswählen und starten.
 
-Das Startbild (auf Englisch) erscheint, während das System in die REU kopiert
-wird, danach der Desktop. Das Bild steht auf dem 80-Zeichen-Bildschirm, mit
-64 KB Videospeicher farbig, mit 16 KB schwarz auf grau; der
-40-Zeichen-Bildschirm zeigt einige Zeilen Text. „No REU found“ und
+Das Startbild (auf Englisch) bleibt stehen, bis der Desktop erscheint; seine
+Statuszeile nennt, was GeoUltra128 gerade tut. Es steht auf dem benutzten
+Bildschirm, bei 80 Zeichen mit 64 KB Videospeicher farbig, mit 16 KB schwarz
+auf grau. „No REU found“ und
 „The REU is too small“ bedeuten, dass Schritt 3
 von oben fehlt.
 

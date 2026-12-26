@@ -167,6 +167,16 @@ $9D80, from REU $020000, `jsr OvlCall / .byte module, entry`. Application overla
 - Check: grep GetNextChar and pressFlag in src/desktop, src/settings, src/gush.
 - Source: sweep 33, Settings' server list, 2026-12-25.
 
+## OvlCall in the middle of running code
+- Symptom: a crash, or code skipped, right after a call of a module.
+- Cause: `OvlCall` returns to the caller of the stub it stands in, not to
+  the code after its `.byte module, entry`.
+- Rule: only as `label: jsr OvlCall / .byte MOD, ENTRY`, called with `jsr label`.
+  A module made of two sources: its jump list in the one linked first
+  (alphabetical), with an assert that it lies at $9D80.
+- Check: every `jsr OvlCall` stands directly at a label.
+- Source: init.s and startpic.s, the start picture, 2026-12-26.
+
 ## A C128 stub under I/O called at the cold start
 - Symptom: the C128 stops while starting (a crash, the stack at its end).
 - Cause: gate128.s's stubs of `IOCODE` (SetMsePic, the file routines ...) lie

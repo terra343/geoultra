@@ -3,6 +3,8 @@
         .include "geos.inc"
         .include "hw.inc"
         .include "kcalls.inc"
+        .include "startpic.inc"
+        .import StartSay, StartClear
 
         .import uciPresent, Begin, Put, Simple, cmdLen, dmaCmd, DmaGo, OvlCall
 .if MACHINE = 64
@@ -50,6 +52,8 @@ HibResume:
         ldx #$01                ; read
         jsr NameCmd
         bne @end
+        lda #STEP_SESSION       ; (startpic.s; before HP is filled)
+        jsr StartSay
         jsr CheckFile           ; (oldBuild 0: the module fresh from the REU)
         bne @close
         lda BUF+$309            ; the tasks saved (header + 8 to + 12: the
@@ -81,7 +85,11 @@ HibResume:
         jmp Resume
 .else
         sei
-        lda HP                  ; (the saved task: scratch, still there)
+        lda HP
+        pha
+        jsr StartClear          ; (the VDC as after a start without the
+                                ; start picture)
+        pla                     ; (the saved task: scratch, still there)
         jsr OvlCall             ; (task128.s SnapIn: no return)
         .byte 178, 3
 .endif

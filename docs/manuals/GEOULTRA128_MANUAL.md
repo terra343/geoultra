@@ -126,10 +126,9 @@ version there. The C64 version, in the C128's C64 mode, needs firmware
 Set the C128's **40/80 DISPLAY** key first: down for 80 columns, up for 40. Then
 select `geoultra128.crt` in the Ultimate's file browser and run it.
 
-The start picture shows while the system is copied into the REU, then the
-desktop appears. The picture is on the 80-column screen, in colour with 64 KB
-of video memory and in black on grey with 16 KB; the 40-column screen shows a
-few lines of text. "No REU found" and "The REU is too small" mean that step 3 above was not done.
+The start picture stays until the desktop appears; its status line says what
+GeoUltra128 is doing. It is on the screen in use: on 80 columns in colour with
+64 KB of video memory and in black on grey with 16 KB. "No REU found" and "The REU is too small" mean that step 3 above was not done.
 
 ![The start picture on the 80-column screen](../images/c128-start.png)
 

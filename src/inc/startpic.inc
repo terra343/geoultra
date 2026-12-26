@@ -1,0 +1,33 @@
+; The start picture kept during the cold start: what the boot ROMs
+; (src/boot/) tell ColdStart (init.s), and the steps StartSay writes in the
+; picture's status line (src/kernal/startpic.s, module 119).
+.ifndef STARTPIC_INC
+STARTPIC_INC    = 1
+
+START_MARK      = $5B           ; A at ColdStart: the picture is on the screen;
+START_MARK2     = $C6           ; Y the second mark; X (C128): PIC_COLOUR, PIC_VDC
+
+; StartState's bits
+PIC_ON          = $80           ; the picture is on the screen
+PIC_COLOUR      = $40           ; C128: a VDC with 64 KB, the picture its colours
+PIC_VDC         = $20           ; C128: the picture is in the VDC's RAM too
+PIC_BOX         = $01           ; no picture; a box is on the empty screen
+
+; The status line in the picture (the boot ROMs check it against
+; tools/dev/splash's): x, its first row, the last one is the screen's
+START_X         = 80
+START_X80       = 128           ; (80 columns)
+START_Y         = 188
+START_BASE      = 196           ; the text's baseline
+
+STEP_WAIT       = 0             ; StartSay's A: waiting for the drives,
+STEP_MOUNT      = 1             ; mounting the disks,
+STEP_SESSION    = 2             ; loading a hibernated session,
+STEP_CLOCK      = 3             ; setting the clock
+
+MOD_START       = 119           ; the module, its entries:
+START_END       = 6             ; the screen empty again
+START_SAY       = 9
+START_CLEAR     = 12            ; the same, always
+START_BEGIN     = 15            ; the screen empty when there is no picture
+.endif

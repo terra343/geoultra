@@ -140,6 +140,10 @@ change touches the C64's cartridge at all.
    without an REU, and turns the display on. Status messages are
    pre-drawn strips of the splash's status line in bank 0
    (`tools/dev/splash/mksplash.py --boot`); errors colour the line light red.
+   The picture stays: the loader hands ColdStart marks in A, X and Y
+   (`src/inc/startpic.inc`), and the kernal writes its own steps in the status
+   line (startpic.s) until the desktop is entered. Without the marks (a start
+   without this loader) a box in the middle of the empty screen says them.
 2. The loader checks the REU (later also the UCI, 16 MB and the `.cfg`
    start-up check, DESIGN.md), then stashes ROM banks 1..n into the REU
    at `$020000` (bank 2 of the REU map) by DMA from `$8000`.
@@ -955,7 +959,8 @@ the stack resident, before the overlay call) and `CRC`.
 | 116, 123, 124 | the system fonts: one entry per font ID, searched, their rules | sysdrive.s |
 | 117 | a folder's (or 1581 partition's) first directory block | folders.s |
 | 118 | drive B swapped with a document's drive (`FE_DRVSWAP`) and back | drvswap.s |
-| 119, 125 | drive E in an occupied slot; a handle's drive, also `/f` | sysenter.s |
+| 119 | drive E in an occupied slot; the start picture's status line and its end | startpic.s (jump list), sysenter.s |
+| 125 | a handle's drive, also `/f` | sysenter.s |
 | 121, 122 | FONTS.DNP loaded and relocated at the cold start | mount.s |
 | 126, 127 | serial numbers per application: SETTINGS.INI's `[serials]`, `FE_SERIALS`, the lookup | serials.s |
 | 128, 129, 130 | ToBASIC: `LOAD "name",dev[,1][:rest]` read (128), boot files of other GEOS systems refused (129), the program staged in REU bank 188 and fetched into place after the switch to BASIC (130) | tobasic.s |

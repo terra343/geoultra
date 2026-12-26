@@ -15,6 +15,7 @@ LOAD_ROM        = 0
 
         .include "hw.inc"
         .include "image128.inc"
+        .include "startpic.inc"
 
         .export Program
 
@@ -25,9 +26,10 @@ RAM_B0          = %00000000     ; common RAM; in block 0
 IMG_ROW         = 7             ; a row of the table: REU, address, length
 COLD_START      = $4E80         ; init.s
 TRAMPOLINE      = $0100         ; (the stack page: the same in both blocks)
-FF_ROW          = (IMG_COUNT - 3) * IMG_ROW     ; the page of the interrupt
+FF_ROW          = (IMG_COUNT - 5) * IMG_ROW     ; the page of the interrupt
                                 ; entry: for block 1 and for block 0
-B0_ROW          = (IMG_COUNT - 2) * IMG_ROW     ; block 0's own two
+B0_ROW          = (IMG_COUNT - 4) * IMG_ROW     ; block 0's own two
+PIC_ROW         = (IMG_COUNT - 2) * IMG_ROW     ; the 40 columns' picture, in block 1
 
         .segment "PROGRAM"
 
@@ -518,6 +520,10 @@ Program:
         jsr Fetch
         lda #RAM_B1
         sta mmuRam
+        ldx #PIC_ROW            ; the start picture in 40 columns: its bitmap
+        jsr Fetch               ; and its colours
+        ldx #PIC_ROW + IMG_ROW
+        jsr Fetch
         ldx #jumpEnd - jump - 1
 @copy:  lda jump,x
         sta TRAMPOLINE,x
@@ -553,6 +559,17 @@ Fetch:  lda table,x
 
 jump:   lda #RAM_IO             ; RAM block 1, I/O: the kernal
         sta mmuConfig
+.if LOAD_ROM
+        lda picColour           ; (init.s: the picture stays for now)
+        lsr a
+        ora #PIC_VDC
+        tax
+        .assert START_X80 = (STATUS_ADDR .mod VDC_LINE_LEN) * 8 && START_Y <= STATUS_ADDR / VDC_LINE_LEN, error, "startpic.inc"
+.else
+        ldx #0
+.endif
+        lda #START_MARK
+        ldy #START_MARK2
         jmp COLD_START
 jumpEnd:
 

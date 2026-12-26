@@ -215,11 +215,11 @@ def main():
     check("nothing after it, before it only ReuSize's mark",
           any(m.reu[1:IMG_REU]) or any(m.reu[IMG_REU + len(image):]), False)
     for i, (reu, at, n) in enumerate(rows):
-        block = 0 if i >= len(rows) - 2 else 1
+        block = 0 if len(rows) - 4 <= i < len(rows) - 2 else 1
         check("part %d at $%04X in RAM block %d" % (i, at, block),
               m.ram[block][at:at + n] == image[reu - IMG_REU:reu - IMG_REU + n])
     check("the interrupts' page in block 0 too",
-          m.ram[0][rows[-3][1]:rows[-3][1] + rows[-3][2]] == m.ram[1][rows[-3][1]:rows[-3][1] + rows[-3][2]])
+          m.ram[0][rows[-5][1]:rows[-5][1] + rows[-5][2]] == m.ram[1][rows[-5][1]:rows[-5][1] + rows[-5][2]])
     check("ROM bank 0 is selected again", m.bank, 0)
     clean = m.stashes
     for bank in (5, len(rom) - 1):

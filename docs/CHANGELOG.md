@@ -66,6 +66,10 @@ detail, the upgrade steps and the known problems. What is planned is in
   tasks nothing falls outside the box ([#136](https://github.com/xahmol/geoultra/issues/136)).
 - The task list draws only the two rows that change when the cursor keys move
   the choice; it drew the whole box again.
+- The start picture stays until the desktop comes, and its status line says
+  what GeoUltra is doing: waiting for the Ultimate's drives, mounting the disk
+  images, loading the hibernated session, setting the clock. GeoUltra128 shows
+  it on the 40-column screen too (#139).
 - Companion: also finds GeoUltra128's prints and its start folder (#138).
 - The lines at the sidebar's edges stay whole beside its headings and the
   open drive's arrow, which now has the colour of the sidebar's text (#137).

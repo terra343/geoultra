@@ -12,6 +12,7 @@
         .assert MACHINE = 64, error, "boot.s: the C64's boot ROM (boot128.s: the C128's)"
         .include "image.inc"
         .include "splash.inc"
+        .include "startpic.inc"
 
         .import __LOADER_LOAD__, __LOADER_RUN__
 
@@ -161,7 +162,11 @@ Loader: ldx #0                  ; the splash: CPU copies from the ROM
         tax
         cpx #IMG_COUNT * IMG_ROW
         bne @load
+        lda #START_MARK         ; (init.s: the picture stays for now)
+        ldy #START_MARK2
+        ldx #0
         jmp KERNAL
+        .assert START_X = STATUS_COL * 8 && START_Y / 8 = STATUS_ROW, error, "startpic.inc"
 
 ; ReuSize: C set when the REU has 16 MB. In a smaller one the banks from HALF
 ; on are the lower ones again: a mark in bank 0's first byte is seen there

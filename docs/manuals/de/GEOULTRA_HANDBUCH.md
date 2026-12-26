@@ -270,8 +270,9 @@ auf 16 MB stellen, dort das Command Interface einschalten und beides
 speichern. Ohne REU meldet der Startbildschirm „Keine REU gefunden: die REU
 einschalten (16 MB)“ (No REU found: enable the REU (16 MB)).
 
-Beim Start erscheint ein Startbild, während das System in die REU kopiert
-wird, dann der Desktop. Tasten, die beim Start gedrückt gehalten werden:
+Beim Start bleibt das Startbild stehen, bis der Desktop erscheint; seine
+Statuszeile nennt, was GeoUltra gerade tut (auf die Laufwerke des Ultimate
+warten, die Images einlegen, den Ruhezustand laden, die Uhr stellen). Tasten, die beim Start gedrückt gehalten werden:
 
 - **SHIFT**: Die Startprogramme (auto-exec) werden nicht ausgeführt (siehe
   „Einstellungen“, Seite Start).

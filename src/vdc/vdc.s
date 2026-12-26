@@ -140,8 +140,12 @@ VdcFillPages:
 
 ; VdcInit: the VDC from any state to the empty monochrome bitmap, the
 ; drawing's variables set. Input: A = 0: 60 Hz, else 50 Hz (PAL). Output:
-; vdc64K. The screen is off (black): VdcShow shows it. Destroys A, X, Y, r5.
+; vdc64K. A's bit 7: a picture at $0000 and its colours at ATTR_CLR2 stay on,
+; with the registers they need; bit 6 the VDC's 64 KB, known already (only the
+; bitmap may be drawn in until the next VdcInit). The screen is off (black): VdcShow shows it. Destroys A, X, Y, r5.
 VdcInit:
+        pha
+        and #1
         sta vdcPal
         lda #1
         sta vdcBusy             ; (nothing on the screen yet: no VdcEnter)
@@ -159,6 +163,8 @@ VdcInit:
         lda #HSCROLL_NEW
 :       ora #HSCROLL_BITMAP
         sta hscroll
+        pla
+        bmi @keep
         lda #0
         tay
         sta vdc64K
@@ -188,6 +194,17 @@ VdcInit:
         jsr VdcSpriteInit
         lda #VDC_MONO
         jsr SetMode
+        jmp VdcLeave
+@keep:  asl a
+        and #$80
+        sta vdc64K
+        bmi :+
+        ldx #VDCR_CHARSET
+        lda #CHARSET_16K
+        jsr VdcPutReg
+:       lda #VDC_MONO           ; (for the drawing: no colours changed)
+        sta vdcClrMode
+        jsr VdcSpriteInit
         jmp VdcLeave
 
 ; VdcSetColorMode: A = colour mode 0-4. A mode the VDC's RAM is too small

@@ -286,8 +286,9 @@ ImgDrop:
         .segment "OVL119"               ; overlay module 119: drive E in
         .scope Mod119                   ; an occupied slot
 
-        jmp Pick                        ; entry 0 (FreeSlot)
-        jmp Ok                          ; entry 3 (ShowE)
+        .export SlotPick, SlotOk        ; (the module's jump list: startpic.s,
+SlotPick = Pick                         ; linked before this file; entry 0,
+SlotOk  = Ok                            ; FreeSlot, and 3, ShowE)
 
 ; Pick (FreeSlot, no slot A-D empty): a slot to borrow for drive E when
 ; the engine function may (Ok): D, or C when the caller's drive is D;

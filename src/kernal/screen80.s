@@ -7,6 +7,7 @@
 ; Most of it lies under $D000 (segment VDCLOCODE), seen with I/O and 16 KB of
 ; common RAM only: entered with ToVdc (draw80.s).
 
+        .include "startpic.inc"
         .include "geos.inc"
 
 .if MACHINE = 128
@@ -74,7 +75,8 @@ B0_BlockTo:
         rts
 
 ; B0_StartScreen (cold start): the VDC set up, graphMode from the display
-; key, its picture on. Destroys A, X, Y, r5.
+; key, its picture on. A = StartState (startpic.inc): in 80 columns the start
+; picture stays in the VDC's RAM. Destroys A, X, Y, r5.
 B0_StartScreen:
         jsr StartVdc
 ApplyMode:
@@ -100,12 +102,19 @@ rights: .word 319, VDC_WIDTH - 1
         .segment "VDCLOCODE"
 
 ; LoStart: the VDC set up for PAL or NTSC, the display key read. Interrupts
-; off. Destroys A, X, Y, r5.
+; off. A = StartState. Destroys A, X, Y, r5.
 LoStart:
+        sta r5L
         lda mmuMode             ; bit 7 = 0: the key is down, 80 columns
         and #MODE_40_BIT
         eor #MODE_40_BIT
         sta graphMode
+        bpl @none               ; (40 columns: no picture to keep here)
+        lda r5L
+        and #PIC_VDC
+        bne @low
+@none:  lda #0
+        sta r5L
 @low:   bit vicCtrl1            ; PAL has lines past 287
         bmi @low
 @high:  bit vicCtrl1
@@ -118,7 +127,8 @@ LoStart:
         lda #0
         beq @init               ; (always)
 @pal:   lda #1
-@init:  jmp VdcInit
+@init:  ora r5L                 ; (PIC_ON, PIC_COLOUR)
+        jmp VdcInit
 
 ; LoShow: the picture of graphMode on, the other one off; 2 MHz in 80 columns
 ; (the VIC-II shows nothing then). Destroys A, X.

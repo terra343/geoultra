@@ -25,7 +25,8 @@
         .include "hw.inc"
         .include "drvflags.inc"
         .include "kcalls.inc"
-        .include "texts.inc"            ; (Waiting: T_WAIT_DRIVES)
+        .include "startpic.inc"
+        .import StartSay
         .include "sysdrive.inc"
         .include "filebox.inc"
 
@@ -137,6 +138,8 @@ MountAll:
         jsr LoadFonts           ; (there too; TEXT free until ReadList)
         jsr KeepDirty
         bcs @kept
+        lda #STEP_MOUNT
+        jsr StartSay
         jsr ReadList
         php                     ; (no list: no drives, as after a power-on;
         jsr ClearTable          ; the table of before a restart stayed, with
@@ -2256,14 +2259,15 @@ Switch: ldx homeWant
 
 ; QuarterOv: about a quarter second (raster line 248 comes once a frame).
 ; When homeTries says that a second has gone by (of 10 or of 5), the
-; waiting box first. Destroys A, X, Y, r0-r12.
+; step's text first. Destroys A, X, Y, r0-r12.
 QuarterOv:
         lda homeTries
         cmp #HOME_TRIES - WAIT_SAID
         beq @say
         cmp #HOME_TRIES / 2 - WAIT_SAID
         bne @wait
-@say:   jsr Waiting
+@say:   lda #STEP_WAIT                  ; (startpic.s)
+        jsr StartSay
 @wait:  ldy #12
 @frame: lda $D012
         cmp #248
@@ -2297,59 +2301,7 @@ Read:   stx drive
         lda #0                          ; (Z set: read)
 @end:   rts
 
-; Waiting: a box in the middle of the empty screen, "Waiting for the
-; Ultimate's drives..." (the user, 2026-12-24): the start went on for up to
-; 10 seconds without a sign. In English until a SETTINGS.INI has been read.
-; The font lies under the I/O chips; the text's window is set here, the
-; cold start sets it only after the mounts. Destroys A, X, Y, r0-r12.
-Waiting:
-        lda CPU_PORT
-        pha
-        lda #RAM_ALL
-        sta CPU_PORT
-        lda #0
-        sta windowTop
-        sta leftMargin
-        sta leftMargin+1
-        sta currentMode
-        jsr SetPattern                  ; (0: white)
-        lda #SC_PIX_HEIGHT - 1
-        sta windowBottom
-        lda #<(SC_PIX_WIDTH - 1)
-        sta rightMargin
-        lda #>(SC_PIX_WIDTH - 1)
-        sta rightMargin+1
-        jsr UseSystemFont
-        jsr i_Rectangle
-        .byte WAIT_Y, WAIT_Y + 23
-        .word WAIT_X, SC_PIX_WIDTH - 1 - WAIT_X
-        lda #$FF
-        jsr FrameRectangle
-        lda #<(TX_BASE + T_WAIT_DRIVES)
-        sta r0L
-        lda #>(TX_BASE + T_WAIT_DRIVES)
-        sta r0H
-        jsr Numbered                    ; r0 = the text itself
-        jsr StringWidth                 ; r2: its width; centred
-        lda #<SC_PIX_WIDTH
-        sec
-        sbc r2L
-        sta r11L
-        lda #>SC_PIX_WIDTH
-        sbc r2H
-        lsr a
-        sta r11H
-        ror r11L
-        lda #WAIT_Y + 15                ; the baseline
-        sta r1H
-        jsr PutString
-        pla
-        sta CPU_PORT
-        rts
-
-WAIT_SAID       = 4                     ; quarter seconds before the box
-WAIT_X          = 56
-WAIT_Y          = 88
+WAIT_SAID       = 4                     ; quarter seconds before the step's text
 
         .endscope
 
