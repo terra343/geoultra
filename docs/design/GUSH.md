@@ -48,7 +48,7 @@ settles what step 1 builds and how.
 <ul>
 <li><a href="#back-to-gush-after-a-program-81">Back to gush after a program (#81)</a></li>
 </ul></li>
-<li><a href="#scrolling-back-planned-for-beta-7-decided-by-the-user-2026-12-26-69">Scrolling back (planned for Beta 7; decided by the user 2026-12-26, #69)</a>
+<li><a href="#scrolling-back-built-2026-12-26-for-beta-7-69">Scrolling back (built 2026-12-26 for Beta 7, #69)</a>
 </li>
 </ul>
 <!-- /toc -->
@@ -743,27 +743,27 @@ prompt; without `start=gush` a program in gushrc starts each time, as before.
 SHIFT held skips gushrc, as it does the auto-exec list. Test:
 tests/gush/g33.py.
 
-## Scrolling back (planned for Beta 7; decided by the user 2026-12-26, #69)
+## Scrolling back (built 2026-12-26 for Beta 7, #69)
 
-Feasibility from the code, nothing built or measured yet:
+`src/gush/back.s`; decided with the user the same day.
 
-- **Kept:** `Scroll` (console.s) saves the shadow's first row before it goes,
-  80 bytes a line in both widths, in a ring in the application's REU bank 1
-  from `$8900` (the history has `$0000-$7FFF`, drives.s's nine pages
-  `$8000-$88FF`): 380 lines.
+- **Kept:** `Scroll` (console.s) hands the shadow's first row, before it goes,
+  to `BackKeep`: 80 bytes a line in both widths, in a ring in the
+  application's REU bank 1 from `$8900` (the history has `$0000-$7FFF`,
+  drives.s's nine pages `$8000-$88FF`): 380 lines. `clear` keeps nothing of
+  what it wipes.
 - **Shown:** at the prompt only (commands run inside `keyVector`, so no key
   or wheel click comes in between). The shadow stays the present screen: older
-  rows are drawn from the REU, any other key calls `ConRedraw`. The status line
-  says how far back. The cursor is not drawn meanwhile.
-- **Keys:** the wheel (`WHEEL_MARK` before the keyVector routine) and C= with
-  cursor up and down, both free in edit.s.
-- **Speed:** at 1 MHz a full redraw is estimated at 1.5 s: a row at a time,
-  the picture moved (REU or VDC copy) and only the new row drawn.
-- **Room:** the C64's core has about 1,400 bytes free, the C128's 411 (BSS to
-  `$4364` of `$44FF`), its HIGHBSS 149: only the save and the key's test
-  in the core, the view in an overlay (OV5 1,472 free).
+  rows are drawn from the REU (`OneRow`); any other key or a click brings the
+  present back (`BackEnd`), and the key then does its work. The status line
+  says how far back (`SH_BACK`, `Status`); no cursor meanwhile.
+- **Keys:** the wheel, a row a click as in the lists (the Ultimate sends
+  several clicks a notch), and C= with cursor up and down, 12 rows.
+- **Drawing:** the picture is moved (`ConMove`: MoveData, or the VDC's own
+  copy) and only the new rows drawn. At 1 MHz not measured.
+- **Room afterwards:** the C64's core about 1,100 bytes free, the C128's 214,
+  OV5 880-920.
 - **Not in it:** searching, copying from old lines, keeping them after gush
   ends, scrolling while a command runs.
-- **Tests:** a new g test in 40 and 80 columns (lines past the ring's end, the
-  present screen back dot by dot), then all of test-gush.
-
+- **Tests:** `tests/gush/g35.py` (450 lines, past the ring's end, read from
+  the bitmap, the present back dot by dot), `tests/desktop80/s4.py 40|80`.

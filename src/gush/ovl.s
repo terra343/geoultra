@@ -70,4 +70,7 @@ OvlFail:
         Stub CmdLs, 5           ; overlay 5: ls.s, view.s
         Stub CmdCat, 5
         Stub CmdMore, 5
+        Stub BackMove, 5        ; (back.s)
+        Stub BackEnd, 5
+        Stub BackStat, 5
 

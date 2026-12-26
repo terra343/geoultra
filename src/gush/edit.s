@@ -17,6 +17,7 @@
         .export histTop, histCount, histSlot, histBuf, Fetch, Keep
         .export linePos, prevKey, Show, InsCh, CmdHistory
         .import Print, Decimal, num
+        .import BackKey, BackAway
         .import Complete, HistSave, KeysSetting, FnKey
 
 StashRAM        = $C2C8         ; GEOS jump table
@@ -110,7 +111,9 @@ EdPress:
         Wide sbc, >((CLOSE_COL - 1) * CELL_W), scCloseHi
         bcc @end
         jmp ToDesktop           ; (cmds.s: as exit)
-@line:  lda mouseYPos           ; its row: 8 pixels each
+@line:  jsr BackAway            ; (scrolled back: only the present again)
+        bcs @end
+        lda mouseYPos           ; its row: 8 pixels each
         lsr a
         lsr a
         lsr a
@@ -148,7 +151,11 @@ EdPress:
 @end:   rts
 
 ; EdKey (keyVector): one key in keyData.
-EdKey:  lda #0                  ; the cursor off while the line changes
+        .byte WHEEL_MARK        ; (the kernal's filebox.s OvWheel)
+EdKey:  jsr BackKey             ; the lines kept? (back.s)
+        bcc :+
+        rts
+:       lda #0                  ; the cursor off while the line changes
         jsr ConCursor
         lda lastKey             ; (the key before: completion, a second <-)
         sta prevKey

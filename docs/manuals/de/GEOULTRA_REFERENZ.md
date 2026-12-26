@@ -96,6 +96,7 @@ Ordner, der Uhrzeit und einem Schließknopf.
 | INST | das Zeichen unter dem Cursor löschen |
 | Cursor links / rechts | in der Zeile bewegen |
 | Cursor auf / ab | der Verlauf: ältere / neuere Zeilen (128 bleiben erhalten, die neuesten 100 werden gespeichert) |
+| C= + Cursor auf / ab, das Mausrad | rollt durch frühere Ausgaben zurück, je Taste einen halben Bildschirm, je Klick eine Zeile; die letzten 380 Zeilen bleiben erhalten. Jede andere Taste oder ein Klick zeigt wieder das Aktuelle |
 | HOME | der Cursor an den Anfang der Zeile |
 | CLR | den Bildschirm löschen |
 | `<-` | den Namen vor dem Cursor vervollständigen |

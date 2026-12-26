@@ -50,7 +50,8 @@ slow machine does not go on scrolling after the wheel has stopped.
   (firmware 3.23.5313) and "Mouse + Wheel", all good. The Ultimate sends as
   many clicks as its "Mouse Wheel Sensitivity" says (1-16, 8 by default), so
   that many rows; the MouSTer one.
-- To do: gush, once it keeps older lines.
+- gush (Beta 7): a row of the lines kept a click (back.s; GUSH.md, "Scrolling
+  back"). Not yet tried on real hardware.
 
 ## geoWrite (built 2026-12-26 for Beta 7)
 

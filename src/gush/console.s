@@ -9,7 +9,7 @@
         .include "geos.inc"
         .include "gush.inc"
 
-        .import sinkOn, sinkPause, SinkPut
+        .import sinkOn, sinkPause, SinkPut, BackKeep
 .if SCREENS                             ; a screen part (gush.inc, screen.s)
         .import conCol, conRow, shadow
         .importzp glyph, cell, shPtr
@@ -22,7 +22,8 @@
   .endif
 .else
         .export ConInit, ConPut, ConPuts, ConNewLine, ConClear, ConCell, ConSet
-        .export ConRedraw
+        .export ConRedraw, ConMove, ConRow, ConRowOf
+        .exportzp shPtr
         .export ConCursor, ConStatus, conCol, conRow, shadow
         .define PART "CODE"
         .define PART_DATA "DATA"
@@ -64,6 +65,9 @@ Part:   jmp ConInit             ; the order of screen.s
         .byte COLS + 1, COLS, COLS - 1, COLS - 2, COLS - 3, CELL_W
         .word (CLOSE_COL - 1) * CELL_W
         .byte ROWS_TEXT - 1, ROWS_TEXT - 2
+        jmp ConMove
+        jmp ConRow
+        jmp ConRowOf
         .assert Part = SCREEN, lderror, "the screen part is not at its place"
 .endif
 
@@ -142,8 +146,22 @@ ConRedraw:
 .endif
         lda #1
         sta setRow
-@row:   ldx setRow
+@row:   lda setRow
+        tax
+        jsr ConRowOf
+        inc setRow
+        lda setRow
+        cmp #ROWS_LAST + 1
+        bne @row
+        rts
+
+; ConRowOf: the shadow's row X drawn in the screen's row A (1-24). ConRow: the
+; COLS characters at (shPtr) there. Destroy A, X, Y (ConRowOf shPtr).
+ConRowOf:
+        pha
         jsr ShadowAt
+        pla
+ConRow: sta setRow
         lda #0
         sta setCol
 @col:   ldy setCol
@@ -155,11 +173,48 @@ ConRedraw:
         lda setCol
         cmp #COLS
         bne @col
-        inc setRow
-        lda setRow
-        cmp #ROWS_LAST + 1
-        bne @row
         rts
+
+; ConMove (back.s): the text's rows A up, or with C set down, on the screen
+; alone, not in the shadow; the rows that come free (A of them) stay as they
+; are. A 1 to ROWS_TEXT - 1. Destroys A, X, Y, r0-r2.
+.if COLS80
+ConMove = VdcMove
+.else
+ConMove:
+        php
+        sta setRow
+        tay
+        lda rowLo + 1,y         ; up: from row 1 + A to row 1
+        sta r0L
+        lda rowHi + 1,y
+        sta r0H
+        lda rowLo + 1
+        sta r1L
+        lda rowHi + 1
+        sta r1H
+        sec                     ; the rows that stay, in bytes
+        lda #ROWS_TEXT
+        sbc setRow
+        tay
+        lda rowLo,y
+        sta r2L
+        lda rowHi,y
+        sec
+        sbc #>SCREEN_BASE
+        sta r2H
+        .assert <SCREEN_BASE = 0, error, "ConMove: the bitmap on a page"
+        plp
+        bcc @go
+        ldx #1                  ; down: the other way
+@swap:  lda r0L,x
+        ldy r1L,x
+        sta r1L,x
+        sty r0L,x
+        dex
+        bpl @swap
+@go:    jmp MoveData            ; (it copes with the overlap)
+.endif
 
 ; ConPuts: the zero-ended text at (r0) (CR: a new line). Destroys A, X,
 ; Y, r0.
@@ -233,6 +288,7 @@ Scroll: lda r0L                 ; (r0-r2 kept: callers print from r0)
         pha
         lda r2H
         pha
+        jsr BackKeep            ; (the row that goes: back.s)
 .if COLS80
         jsr VdcScroll
 .else
