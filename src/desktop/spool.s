@@ -739,32 +739,32 @@ CloseIcon:      .res PIC_ROOM
 ; height, routine.
 CancelRecs:
         .word CancelIcon
-        .byte 0, 0, 8, 16
+        .byte 0, 0, 8 | BTN_WIDE, 16
         .word Cancel0
         .word CancelIcon
-        .byte 0, 0, 8, 16
+        .byte 0, 0, 8 | BTN_WIDE, 16
         .word Cancel1
         .word CancelIcon
-        .byte 0, 0, 8, 16
+        .byte 0, 0, 8 | BTN_WIDE, 16
         .word Cancel2
         .word CancelIcon
-        .byte 0, 0, 8, 16
+        .byte 0, 0, 8 | BTN_WIDE, 16
         .word Cancel3
         .word CancelIcon
-        .byte 0, 0, 8, 16
+        .byte 0, 0, 8 | BTN_WIDE, 16
         .word Cancel4
         .assert ROWS = 5, error, "CancelRecs: one per line"
 PauseRec:
         .word PauseIcon
-        .byte 0, 0, 6, 16
+        .byte 0, 0, 6 | BTN_WIDE, 16
         .word Pause
 ResumeRec:
         .word PauseIcon
-        .byte 0, 0, 6, 16
+        .byte 0, 0, 6 | BTN_WIDE, 16
         .word Resume
 CloseRec:
         .word CloseIcon
-        .byte 0, 0, 7, 16
+        .byte 0, 0, 7 | BTN_WIDE, 16
         .word Close
 
 DlgHead:

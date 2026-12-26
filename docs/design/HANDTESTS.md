@@ -682,3 +682,23 @@ key timing in warp (a key repeat). To look into before the next release.
   typing after it, the switch off, after a new start and on again.
 - The USB mouse moves as many rows a click as the Ultimate's "Mouse Wheel
   Sensitivity" (4 there): in the manual.
+
+**Hand tests of 2026-12-26, part E (the user, C128 with an Ultimate II+, 3.14d, PHI2 edge recovery on; build 26 Dec 13:42):**
+
+- Good: the brochure printed from geoWrite 128 to PDF (four pages in about
+  5 1/2 minutes; 18 the night before, #130), "make PostScript" in 80 and 40
+  columns, the GeoUltra submenu's colours, the task list, the start picture
+  from the Info box, the sidebar, reboot from gush, geoultra-prg128.d81's
+  "c128 test" and "c64 test" in BASIC 7.0 and the reset back (the sheet said C64 mode for
+  the second: the sheet's mistake), hibernation over three power cycles, the
+  mouse wheel (MouSTer) in the desktop, the file box and Settings in 80
+  and 40 columns, pointer, buttons and typing.
+- Found: the Info box's picture button half as wide as OK in 80 columns, and
+  so all the desktop's own picture buttons and GU Folder's; the wheel in the icon view
+  drew the title and header again, in Settings the whole page: fixed the same
+  day. The Companion did not look in GEOULTRA128 (#138): fixed, confirmed.
+- GeoLudo: after Cancel in its Load box the board's colours do not come back
+  while a player chooses a pawn: GeoLudo's own (`!monochromeflag & gameflag`
+  with gameflag 2 is 0; menus.c).
+- Not done: a picture from drive C in geoPublish (E12), geoFile 128 and
+  geoSpell 128 started and left three times (E13).

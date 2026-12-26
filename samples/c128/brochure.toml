@@ -43,7 +43,7 @@ align = "center"
 after = 2
 
 [[block]]
-text = "*In development: a first look*"
+text = "*In beta: tested in VICE and on a real C128*"
 align = "center"
 after = 4
 
@@ -235,7 +235,7 @@ after = 1
 keep = true
 
 [[block]]
-text = "GeoUltra128 is in development. The desktop, Settings and the shell gush have their own layout for 80 columns. It was tested so far in VICE and on one flat C128 with an Ultimate II+, firmware 3.14d."
+text = "GeoUltra128 is in beta. The desktop, Settings and the shell gush have their own layout for 80 columns. It was tested so far in VICE and on one flat C128 with an Ultimate II+, firmware 3.14d."
 align = "justify"
 left = 80
 right = 80

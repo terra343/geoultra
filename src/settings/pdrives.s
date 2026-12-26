@@ -664,6 +664,20 @@ BrowseDraw:
         ldx #>shown
         ldy #PATH_Y
         jsr Line
+        jsr ListRows
+        lda #B_OPEN
+        jsr BtnDraw
+        lda #B_CANCEL
+        jsr BtnDraw
+        lda mode
+        cmp #M_PICK
+        bne :+
+        lda #B_HERE
+        jmp BtnDraw
+:       rts
+
+; ListRows: the list's frame, its rows from top and the scroll bar.
+ListRows:
         jsr ListBox             ; the list's frame (solid: the pattern
         lda #$FF                ; after ListBox, which ends with A = 1;
         jsr FrameRectangle      ; it was dotted until 2026-12-17)
@@ -673,7 +687,7 @@ BrowseDraw:
         clc
         adc top
         cmp count
-        bcs @btn
+        bcs @bar
         tax
         jsr NameAt
         ldy #0                  ; its name, cut, "/" after a folder
@@ -715,16 +729,7 @@ BrowseDraw:
         inx
         cpx #LIST_ROWS
         bcc @r
-@btn:   lda #B_OPEN
-        jsr BtnDraw
-        lda #B_CANCEL
-        jsr BtnDraw
-        lda mode
-        cmp #M_PICK
-        bne :+
-        lda #B_HERE
-        jsr BtnDraw
-:       jsr Bar                 ; the scroll bar (sbar.s, #68)
+@bar:   jsr Bar                 ; the scroll bar (sbar.s, #68)
         jmp SbarDraw
 
 ; Bar: the scroll bar's place (right of the list) and the list's state
@@ -771,9 +776,15 @@ BrowseBar:
         jsr Bar
         jsr SbarPress
         bcs :+
-        lda sbTop
+        lda sbTop               ; the list alone drawn again, if it moved
+        cmp top
+        beq @end
         sta top
-        jmp DrawPage
+        jsr ListBox
+        lda #0
+        jsr SetPattern
+        jsr Rectangle
+        jmp ListRows
 :       jsr ListBox             ; a row?
         lda mouseYPos           ; (the list's width: the scroll bar
         cmp r2L                 ; right of it was asked first)

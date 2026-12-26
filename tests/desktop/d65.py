@@ -26,6 +26,7 @@ from vicemon import RESP_CHECKPOINT  # noqa: E402
 
 DOWN, UP, HOME, CR, CBM = 17, 16, 18, 13, 0x80
 SEL_KEY = CBM                           # C= with a cursor key: selects on
+WHEEL_UP, WHEEL_DOWN = 0xFE, 0xFF
 STYLES = ("tSel", "tCur", "tScroll", "tIcons")
 
 
@@ -143,7 +144,23 @@ def main():
         view(2)
         round_trip("detailed")
         view(1)
-        step("icons, the cursor down", key(DOWN))
+        def icons(what):
+            """The icon view: the cells drawn, not the title, path and header."""
+            s.key(HOME)
+            step(what + ", the cursor down", key(DOWN), 0)
+            for i in range(3):
+                step(what + ", the wheel down (%d)" % i, key(WHEEL_DOWN), 0)
+            step(what + ", the wheel up", key(WHEEL_UP), 0)
+            step(what + ", selected on", key(SEL_KEY | DOWN), 0)
+            step(what + ", to the end", lambda: s.call(d["ListEnd"]), 0)
+            step(what + ", home", key(HOME), 0)
+        icons("icons")
+        speed.both(s)
+        v.mem_set(d["viewMode"], bytes([1]))
+        s.do(lambda: s.call(d["Derive"], d["Back"]))
+        s.do(lambda: s.call(d["DrawOther"], d["ListDraw"]))
+        icons("icons in two panes")
+        s.key(CBM | ord("p"))
         view(0)
         kept = [s.byte(d[x]) for x in STYLES]
         for styles in ((1, 0, 0, 0), (2, 2, 1, 0), (0, 1, 1, 1), (0, 2, 0, 1)):

@@ -48,6 +48,8 @@ settles what step 1 builds and how.
 <ul>
 <li><a href="#back-to-gush-after-a-program-81">Back to gush after a program (#81)</a></li>
 </ul></li>
+<li><a href="#scrolling-back-planned-for-beta-7-decided-by-the-user-2026-12-26-69">Scrolling back (planned for Beta 7; decided by the user 2026-12-26, #69)</a>
+</li>
 </ul>
 <!-- /toc -->
 

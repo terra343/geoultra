@@ -12,7 +12,7 @@
         .include "desktop.inc"
 
         .import ListDraw, Rows, Strip, Frame, Status, DrawRow, RowTexts, RowLook
-        .import RowY, RowBox, RowEntry, Fetch, ListRCard, SelCount
+        .import AlignTop, RowY, RowBox, RowEntry, Fetch, ListRCard, SelCount
         .import rowLook, listSeen, shownTop, selShown, sortPending, row, ry, top
         .import viewMode, tStatus, tSel, tCur, tIcons, rows, rowH, listTop, bottom
         .import listL, stripL, paneR, iconCard, cDesk, cIconP, pathY
@@ -50,7 +50,13 @@ Ov_ListShow:
 Show:
         jsr Seen
         bcs AllList
-        lda top                 ; d = the rows to go on (or back)
+        lda viewMode            ; the icon view: all its cells, not what is
+        cmp #VIEW_ICONS         ; above and below them
+        bne :+
+        jsr AlignTop
+        jsr Page
+        jmp @strip
+:       lda top                 ; d = the rows to go on (or back)
         sec
         sbc shownTop
         sta d
@@ -88,14 +94,11 @@ AllList:
 
 ; Seen: C clear when the list is on the screen as list.s's record of it
 ; says (listSeen, shownTop, rowLook); C set: ListDraw has to draw it
-; (not drawn since it was read, or the icon view).
+; (not drawn since it was read).
 Seen:   lda listSeen
         beq @no
         lda sortPending
         bne @no
-        lda viewMode
-        cmp #VIEW_ICONS
-        beq @no
         clc
         rts
 @no:    sec
@@ -114,7 +117,13 @@ Page:   jsr ListCards
         lsr a
         lsr a
         sta py1
-        jsr Blank
+        lda viewMode            ; (the icon view's cells have colours by type)
+        cmp #VIEW_ICONS
+        bne :+
+        lda cDesk
+        sta pcol
+        jsr Paint
+:       jsr Blank
         ldx listTop             ; the line above: the first row's gap
         dex
         stx r2L

@@ -328,7 +328,7 @@ aboutDlg:
         .byte 0
 splashRec:
         .word SplashIcon
-        .byte 0, 0, 6, 16
+        .byte 0, 0, 6 | BTN_WIDE, 16
         .word SplashBtn
 
 NameText:       .byte BOLDON, "GeoUltra", PLAINTEXT, 0

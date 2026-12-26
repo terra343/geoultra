@@ -917,9 +917,10 @@ release: build/geoultra64.crt build/geoultra64.cfg docs samples
 	cd build/release && zip -qr ../../$(RELEASE_NAME).zip $(RELEASE_NAME)
 	@echo "$(RELEASE_NAME).zip"; unzip -l $(RELEASE_NAME).zip
 
-# GeoUltra128's preview, an archive of its own (the user, 2026-12-25):
+# GeoUltra128, an archive of its own (the user, 2026-12-25; a beta as the
+# C64 version since 2026-12-26, a preview before):
 # make release128. The Companion refuses it: it upgrades the C64 version.
-RELEASE128_NAME = geoultra128-$(VERSION_MAJOR).$(VERSION_MINOR).$(VERSION_PATCH)$(if $(RELEASE_TAG),-$(RELEASE_TAG))-preview
+RELEASE128_NAME = geoultra128-$(VERSION_MAJOR).$(VERSION_MINOR).$(VERSION_PATCH)$(if $(RELEASE_TAG),-$(RELEASE_TAG))
 RELEASE128 = build/release128/$(RELEASE128_NAME)
 release128: build/geoultra128.crt build/geoultra128.cfg docs samples
 	rm -rf build/release128 && mkdir -p $(RELEASE128)/samples/de $(RELEASE128)/de

@@ -169,11 +169,11 @@ sizeDlg:
         .byte 0
 minusRec:
         .word MinusIcon
-        .byte 0, 0, 2, BTN_H
+        .byte 0, 0, 2 | BTN_WIDE, BTN_H
         .word Minus
 plusRec:
         .word PlusIcon
-        .byte 0, 0, 2, BTN_H
+        .byte 0, 0, 2 | BTN_WIDE, BTN_H
         .word Plus
 
 ; The icons: 2 cards by BTN_H rows, one packet of unique bytes each (a

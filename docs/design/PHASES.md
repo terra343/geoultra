@@ -44,8 +44,8 @@ version (phase 4, mostly the same cartridge), and later the C128
 scope below.)
 
 **The way to 1.0 (the user, 2026-12-25; newer than what follows):** Beta 6 =
-what is built, plus own pointers (#43), plus GeoUltra128 as a preview in a
-download of its own; both released together, after the second look at the
+what is built, plus own pointers (#43), plus GeoUltra128 in a download
+of its own (a beta as the C64 version, no longer a "preview": the user, 2026-12-26, after the hand tests on the C128); both released together, after the second look at the
 code, the full regression and the hand tests on the U64 and the C128. Beta 7 =
 the Ultimate II+/II+L on a C64, all of the Ultimate's devices, the rest of the
 C128. Then a last beta for the technical reference and developer guide, German

@@ -296,10 +296,16 @@ ListDraw:
 Scroll: jsr Bar
         jsr SbarPress
         bcs @no
-        lda sbTop
+        lda sbTop               ; the list alone drawn again, if it moved
+        cmp top
+        beq @same
         sta top
-        jsr DrawPage
-        clc
+        jsr ListBox
+        lda #0
+        jsr SetPattern
+        jsr Rectangle
+        jsr ListDraw
+@same:  clc
 @no:    rts
 
 ; Bar: the scroll bar's place and the list's state for sbar.s.

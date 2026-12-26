@@ -33,6 +33,10 @@ def main():
         d.mouse(15, 6, s=2)                         # geos > GeoUltra > GeoUltra info
         d.mouse(20, 20, s=2)
         d.mouse(140, 20, s=4)
+        d.save("a1-%d-info" % KB)
+        table = d.kernal["dbIconTab"]
+        d.check("%d KB: OK's and the picture button's width" % KB, [d.v.mem_get(a, a, "ram01")[0] for a in (table + 8, table + 16)],
+                [6 | 0x80, 6 | 0x80])
         d.click(423, 111)
         d.on(12)
         d.save("a1-%d" % KB)

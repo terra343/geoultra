@@ -1,6 +1,6 @@
 ---
 title: GeoUltra128 Benutzerhandbuch
-subtitle: "GeoUltra für den Commodore 128 mit einem Ultimate II+. Version 0.9.5, in Entwicklung"
+subtitle: "GeoUltra für den Commodore 128 mit einem Ultimate II+. Version 0.9.5, Beta"
 ---
 
 *Diese Übersetzung des englischen Handbuchs (GEOULTRA128_MANUAL) wurde mit KI (Claude) erstellt; maßgeblich ist das englische Original. Sie gehört zu Version 0.9.5.*
@@ -327,8 +327,8 @@ der C128 dafür hat; ob es läuft, hängt vom Programm ab, und Maschinenprogramm
 für den C64 laufen im C128-Modus nicht. Die Diskette in Laufwerk 8 wird nicht
 gebootet. Ein Reset bringt GeoUltra zurück.
 
-BASIC und der Reset zurück zu GeoUltra sind auf einem echten C128
-ausprobiert, Programmdateien nur in VICE.
+BASIC, der Reset zurück zu GeoUltra und Programmdateien, auf einem C128 und auf
+einem C64 gespeichert, sind auf einem echten C128 ausprobiert.
 
 # Drucken
 
@@ -359,7 +359,7 @@ einstellen.
 # Was getestet wurde
 
 **Auf einem echten C128** (einem flachen, europäischen, mit Ultimate II+,
-Firmware 3.14d), von Hand am 24. und 25. Dezember 2026: der Start in 40 und
+Firmware 3.14d), von Hand vom 24. bis 26. Dezember 2026: der Start in 40 und
 80 Zeichen; Images einlegen und herausnehmen; Ordner anlegen, umbenennen und
 löschen; Dateien kopieren; schnelles Tippen, der Ziffernblock und die
 Cursortasten; geoPaint 128 mit einem Bild, das gespeichert und wieder
@@ -372,9 +372,10 @@ startet, wenn es im Ultimate als Modul eingestellt ist. **Einige Hänger** dort
 (beim Wechsel von 80 zu 40 Zeichen, beim Verlassen von geoFile 128, beim Öffnen
 von geoSpell 128) traten auf, während „PHI2 edge recovery“ ausgeschaltet war;
 mit der Einstellung blieb der Wechsel nicht mehr hängen, und die beiden anderen
-sind bisher nicht wieder aufgetreten. Nur in VICE ausprobiert: das Startbild,
-Programmdateien in BASIC und das Öffnen eines Programms für den anderen
-Bildschirm.
+sind bisher nicht wieder aufgetreten. Das Mausrad (ein MouSTer), der
+Druck eines Dokuments mit vier Seiten als PDF und als PostScript, Programmdateien
+in BASIC 7.0 und der Ruhezustand über drei Mal Aus- und Einschalten waren dort
+auch gut. Andere C128 und der II+L wurden nicht ausprobiert.
 
 **In VICE 3.10** (x128, mit einer REU von 16 MB): Die Routinen des Kernals
 werden in 1129 Fällen mit GEOS 128 2.0 verglichen, in 40 und in 80 Zeichen.

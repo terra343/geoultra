@@ -166,8 +166,8 @@ In Beta 6, besides what is listed above:
 - GeoUltra Companion: an editor for your own mouse pointers, with import of pictures and sprites, and the pointers on the Ultimate listed, changed and deleted: done, in the main branch ([#43](https://github.com/xahmol/geoultra/issues/43))
 - The pointer designs, and your own, in GeoUltra128's 80 columns, in GEOS 128's 16 x 8 dots: done, in the main branch
 - The technical reference and the developer guide completed: GeoUltra's extension calls and file engine functions, with an example, and GeoUltra128: done, in the main branch
-- GeoUltra128: coming back from hibernation, done and tried on a real C128; the start picture: done, in the main branch, to be tried on a real C128
-- GeoUltra128 as a preview: a download of its own beside the C64 version's: the archive is ready, it comes with the release
+- GeoUltra128: coming back from hibernation, done and tried on a real C128; the start picture, now kept until the desktop comes: done, in the main branch
+- GeoUltra128 as a beta: a download of its own beside the C64 version's: the archive is ready, it comes with the release
 - The mouse wheel in GeoUltra's own lists (desktop, Settings, file boxes): the Ultimate 64's "Mouse + Wheel" mode, and a MouSTer or MicroMys in control port 1; it can be switched off ([#69](https://github.com/xahmol/geoultra/issues/69))
 
 Beta 7:

@@ -390,16 +390,16 @@ mountDlg:
 ; height, routine.
 DriveButtons:
         .word DriveIconA
-        .byte 0, 0, 6, 16
+        .byte 0, 0, 6 | BTN_WIDE, 16
         .word PickA
         .word DriveIconB
-        .byte 0, 0, 6, 16
+        .byte 0, 0, 6 | BTN_WIDE, 16
         .word PickB
         .word DriveIconC
-        .byte 0, 0, 6, 16
+        .byte 0, 0, 6 | BTN_WIDE, 16
         .word PickC
         .word DriveIconD
-        .byte 0, 0, 6, 16
+        .byte 0, 0, 6 | BTN_WIDE, 16
         .word PickD
 
 ejectDlg:

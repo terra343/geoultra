@@ -1,6 +1,6 @@
 ---
 title: GeoUltra128 user manual
-subtitle: "GeoUltra for the Commodore 128 with an Ultimate II+. Version 0.9.5, in development"
+subtitle: "GeoUltra for the Commodore 128 with an Ultimate II+. Version 0.9.5, beta"
 ---
 
 <!-- toc -->
@@ -304,8 +304,8 @@ wants it; whether it runs depends on what it does, and machine code for the
 C64 does not run in C128 mode. The disk in drive 8 is not booted. A reset
 brings GeoUltra back.
 
-BASIC and the reset back to GeoUltra were tried on a real C128; program files
-in VICE only.
+BASIC and the reset back to GeoUltra were tried on a real C128 and
+program files saved on a C128 and on a C64 too.
 
 # Printing
 
@@ -317,7 +317,8 @@ driver, and the PDF drivers made right files of test pages, on A4 and
 Letter paper. On a real C128 the PDF driver printed a brochure of four pages
 from geoWrite 128, rightly but slowly (about 5 minutes a page); it opens
 fewer files since, which has not been timed there yet. GU PostScript ("make
-PostScript" on a document) runs in 80 and 40 columns; tried in VICE. The
+PostScript" on a document) runs in 80 and 40 columns; tried in VICE and on
+a real C128. The
 Ultimate's virtual printer has not been tried on a C128 yet.
 
 With firmware 3.14d choosing a driver does not set the virtual printer:
@@ -333,7 +334,7 @@ set its emulation (Epson FX-80 or MPS) in the Ultimate's menu.
 # What was tested
 
 **On a real C128** (a flat one, European, with an Ultimate II+, firmware
-3.14d), by hand on 24 and 25 December 2026: the start in 40 and 80
+3.14d), by hand from 24 to 26 December 2026: the start in 40 and 80
 columns; mounting and unmounting images; making, renaming and deleting
 folders; copying files; fast typing, the keypad and the cursor keys;
 geoPaint 128 with a drawing saved and opened again; geoWrite 128, geoCalc
@@ -344,9 +345,10 @@ back after the reset button and after a power cycle; the cartridge that starts
 by itself when it is set as the Ultimate's cartridge. **Some hangs** there
 (on the switch from 80 to 40 columns, on leaving geoFile 128, on opening
 geoSpell 128) were seen while "PHI2 edge recovery" was off; with it on the
-switch no longer hung, and the other two have not come back so far. Tried in VICE only:
-the start picture, program files started in BASIC, opening a program of the
-other screen.
+switch no longer hung, and the other two have not come back so far. The mouse wheel
+(a MouSTer), printing a document of four pages to PDF and to PostScript, program
+files started in BASIC 7.0 and hibernation over three power cycles were good
+there too. Other C128s and the II+L have not been tried.
 
 **In VICE 3.10** (x128, with an REU of 16 MB): the kernal's routines are
 compared with GEOS 128 2.0 in 1129 cases, in 40 and in 80 columns.

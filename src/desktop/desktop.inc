@@ -34,6 +34,7 @@ SwapRAM         = $C2CE
 .ifndef COLS80
 COLS80          = 0
 .endif
+BTN_WIDE        = COLS80 * $80  ; a DBUSRICON's width: DOUBLE_B, as OK's own
 .if COLS80
   .ifndef WIDE_SELF
         .global Rectangle, FrameRectangle, InvertRectangle, RecoverRectangle

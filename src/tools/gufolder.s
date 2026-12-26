@@ -39,6 +39,8 @@ DBUSRICON       = 18
 guText          = $C0EB         ; GeoUltra: GetText (src/kernal/gettext.s)
 r2L             = $06
 DRIVE_LEN       = 24
+graphMode       = $3F           ; GEOS 128: bit 7, 80 columns
+c128Flag        = $C013         ; bit 7, a C128
         .include "texts.inc"
 FE_RUNSYS       = 22            ; the file engine (docs/design/FILE_ENGINE.md)
 
@@ -46,6 +48,12 @@ FE_RUNSYS       = 22            ; the file engine (docs/design/FILE_ENGINE.md)
 
 Start:  lda curDrive
         sta home                ; the application's drive
+        bit c128Flag            ; in 80 columns the gush button as wide as
+        bpl @show               ; the others (GEOS 128: DOUBLE_B in its width)
+        bit graphMode
+        bpl @show
+        lda #6 | $80
+        sta gushIcon + 4
 @show:  jsr DriveLine           ; "Drive X" in the dialog
         jsr Folders             ; "No folders" or nothing above it
         lda #<nameBuf

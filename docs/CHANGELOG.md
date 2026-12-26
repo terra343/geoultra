@@ -70,6 +70,10 @@ detail, the upgrade steps and the known problems. What is planned is in
   what GeoUltra is doing: waiting for the Ultimate's drives, mounting the disk
   images, loading the hibernated session, setting the clock. GeoUltra128 shows
   it on the 40-column screen too (#139).
+- GeoUltra128: the desktop's own buttons in its boxes ("splash", "Yes to all",
+  the print queue's, the drive letters) are as wide as OK in 80 columns (#140).
+- Scrolling the desktop's icon view and the lists in Settings draws only the
+  list again (#141).
 - Companion: also finds GeoUltra128's prints and its start folder (#138).
 - The lines at the sidebar's edges stay whole beside its headings and the
   open drive's arrow, which now has the colour of the sidebar's text (#137).

@@ -16,6 +16,7 @@ from s1 import ROOT, OUT, Gush, KEY_STUB, labels
 PAGE_POINTER, PAGE_SERIALS = 6, 9
 UP, DOWN = 0x04, 0x08
 MOUSE2, WHEEL_OFF = 0xC0E6, 0x10
+COUNT, DRAWN = 0x7F60, 0x7F6F                       # (free, beside KEY_STUB)
 PAGE_LEFT = 90
 ON_X = PAGE_LEFT + 10 + 50                          # (pptr.s MINUS_X, STEP, WHEEL_Y)
 OFF_X, WHEEL_Y = ON_X + 56, 16 + 20 + 10 + 21 + 20 + 20 + 20
@@ -76,10 +77,16 @@ def main():
         go(PAGE_POINTER)
         go(PAGE_SERIALS)
         first = page()
+        v.mem_set(DRAWN, b"\0")                     # (counts the whole page drawn: DrawPage's
+        kept = bytes(v.mem_get(s["DrawPage"], s["DrawPage"] + 2))       # first bytes to a stub)
+        v.mem_set(COUNT, bytes([0xEE, DRAWN & 0xFF, DRAWN >> 8]) + b"\x60")
+        v.mem_set(s["DrawPage"], bytes([0x4C, COUNT & 0xFF, COUNT >> 8]))
         wheel(DOWN)
         second = page()
         wheel(UP)
         check("a click down: other lines; up: the first ones", (second != first, page() == first), (True, True))
+        check("the page itself not drawn again", v.mem_get(DRAWN, DRAWN)[0], 0)
+        v.mem_set(s["DrawPage"], kept)
         press(*DOWN_ARROW)
         check("the down arrow does as the click did", page() == second, True)
         go(PAGE_POINTER)

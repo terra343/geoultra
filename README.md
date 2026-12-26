@@ -5,8 +5,9 @@ does its storage, RAM and system work through the Ultimate: disk images
 as REU RAM drives loaded and saved through the Ultimate Command
 Interface, the Ultimate's file system in the desktop, network time,
 printing to the Ultimate's printer emulation and to PDF, and on the
-Ultimate 64 family turbo speed and the palette. A version for the
-C128 is in development; one for the Ultimate II+ on a C64 is planned.
+Ultimate 64 family turbo speed and the palette. GeoUltra128,
+the version for the C128 with an Ultimate II+, is in beta too; one for the
+Ultimate II+ on a C64 is planned.
 
 ![GeoUltra's desktop with two panes: drive B's folders on the left, the sample documents on drive A on the right](docs/images/two-panes.png)
 
@@ -87,7 +88,7 @@ The documents are in three groups: `docs/manuals/` for users,
 | --- | --- |
 | [`GEOULTRA_MANUAL.md`](docs/manuals/GEOULTRA_MANUAL.md) ([PDF](docs/manuals/GEOULTRA_MANUAL.pdf)); in German: [`GEOULTRA_HANDBUCH.md`](docs/manuals/de/GEOULTRA_HANDBUCH.md) ([PDF](docs/manuals/de/GEOULTRA_HANDBUCH.pdf)) | **The user manual**: installing and starting, the desktop, drives and disk images, programs and tasks, Settings, themes, the REU's layout and settings, printing (with GU PostScript), fonts, serial numbers, limits, what was tested |
 | [`GEOULTRA_REFERENCE.md`](docs/manuals/GEOULTRA_REFERENCE.md) ([PDF](docs/manuals/GEOULTRA_REFERENCE.pdf)); in German: [`GEOULTRA_REFERENZ.md`](docs/manuals/de/GEOULTRA_REFERENZ.md) ([PDF](docs/manuals/de/GEOULTRA_REFERENZ.pdf)) | **The reference manual**: gush, the shell, with all its commands; the files on the stick and SETTINGS.INI's keys; error numbers |
-| [`GEOULTRA128_MANUAL.md`](docs/manuals/GEOULTRA128_MANUAL.md) ([PDF](docs/manuals/GEOULTRA128_MANUAL.pdf)); in German: [`GEOULTRA128_HANDBUCH.md`](docs/manuals/de/GEOULTRA128_HANDBUCH.md) ([PDF](docs/manuals/de/GEOULTRA128_HANDBUCH.pdf)) | **GeoUltra128**, the version for the C128 (in development): what you need, installing, the 40- and 80-column screens, the keyboard, what is not there yet, what was tested |
+| [`GEOULTRA128_MANUAL.md`](docs/manuals/GEOULTRA128_MANUAL.md) ([PDF](docs/manuals/GEOULTRA128_MANUAL.pdf)); in German: [`GEOULTRA128_HANDBUCH.md`](docs/manuals/de/GEOULTRA128_HANDBUCH.md) ([PDF](docs/manuals/de/GEOULTRA128_HANDBUCH.pdf)) | **GeoUltra128**, the version for the C128 (in beta): what you need, installing, the 40- and 80-column screens, the keyboard, what is not there yet, what was tested |
 | [`COMPANION_MANUAL.md`](docs/manuals/COMPANION_MANUAL.md) ([PDF](docs/manuals/COMPANION_MANUAL.pdf)); in German: [`COMPANION_HANDBUCH.md`](docs/manuals/de/COMPANION_HANDBUCH.md) ([PDF](docs/manuals/de/COMPANION_HANDBUCH.pdf)) | **GeoUltra Companion**, the PC program with a window (first version; the upgrade not yet tested with a real Ultimate): upgrading GeoUltra over the network, the old version kept; prints fetched and turned into PDFs |
 | [`ROADMAP.md`](docs/ROADMAP.md) | **What is fixed for the next release, planned, being looked into, and known limitations**: please check it before opening an issue |
 | [`CHANGELOG.md`](docs/CHANGELOG.md) | **What changed in each release**, newest first, with links to the issues |

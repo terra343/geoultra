@@ -44,7 +44,7 @@ STAT_R          = paneR
 PANE_DIV        = PANE_LEFT + PANE_W - 1          ; two panes: the line between them
         .import SideAt, SideMenu
         .export Frame, Place, SortNow, sortPending, RightPress, SwapPane
-        .export PaneInit, FreeRead, PutWhole, FullSpan
+        .export PaneInit, FreeRead, PutWhole, FullSpan, AlignTop
         .export EntryUnder, pick, last, Modifiers, mods, ClearSel, Select
         .export DrawRow, Status
         .export NameClip, RowLook, rowLook, RowTexts, Rows, Strip, listSeen, shownTop, selShown, SelCount

@@ -736,7 +736,7 @@ ask3Dlg:
 YESALL_X        = 8             ; (8 cards wide: between Yes and No)
 yesAllRec:
         .word YesAllIcon
-        .byte 0, 0, 8, 16
+        .byte 0, 0, 8 | BTN_WIDE, 16
         .word YesAll
 
 
