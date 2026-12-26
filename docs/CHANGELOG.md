@@ -5,6 +5,17 @@ The changes in each release, newest first. Each release's notes on
 detail, the upgrade steps and the known problems. What is planned is in
 [ROADMAP.md](ROADMAP.md).
 
+## 0.9.6 Beta 7 (not released yet)
+
+- GeoUltra Companion: the tab Disk images shows and changes what is in GEOS
+  disk images (D64, D71, D81 and DNP) without starting GEOS. Two sides, each
+  a folder of the PC, an image or a folder of the Ultimate; copying,
+  renaming, deleting, folders, new images and undo, with a backup of the
+  image before the first change; a list or the files' GEOS icons; files
+  dragged in from the PC. It shows geoWrite and geoPaint documents, scraps,
+  photo albums and fonts, and saves them as PDF, Word, Markdown, text or PNG;
+  Word, Markdown and pictures can become GEOS documents.
+
 ## 0.9.5 Beta 6 (not released yet)
 
 - GeoUltra in German: the desktop, Settings, gush, GU PostScript, GU

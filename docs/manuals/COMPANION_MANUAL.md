@@ -28,6 +28,13 @@ subtitle: "The PC program for GeoUltra: upgrading, prints and pointers. Version 
 <li><a href="#pictures-and-sprites">Pictures and sprites</a></li>
 <li><a href="#saving-and-choosing">Saving and choosing</a></li>
 </ul></li>
+<li><a href="#disk-images">Disk images</a>
+<ul>
+<li><a href="#your-images-are-safe">Your images are safe</a></li>
+<li><a href="#copying-to-and-from-the-pc">Copying to and from the PC</a></li>
+<li><a href="#looking-at-a-file">Looking at a file</a></li>
+<li><a href="#images-on-the-ultimate">Images on the Ultimate</a></li>
+</ul></li>
 <li><a href="#when-something-goes-wrong">When something goes wrong</a>
 </li>
 <li><a href="#what-the-companion-keeps-and-sends">What the Companion keeps and sends</a>

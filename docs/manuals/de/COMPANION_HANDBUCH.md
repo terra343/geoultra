@@ -31,6 +31,13 @@ lang: de
 <li><a href="#bilder-und-sprites">Bilder und Sprites</a></li>
 <li><a href="#speichern-und-wählen">Speichern und wählen</a></li>
 </ul></li>
+<li><a href="#images">Images</a>
+<ul>
+<li><a href="#die-images-sind-sicher">Die Images sind sicher</a></li>
+<li><a href="#vom-und-zum-pc-kopieren">Vom und zum PC kopieren</a></li>
+<li><a href="#eine-datei-ansehen">Eine Datei ansehen</a></li>
+<li><a href="#images-auf-dem-ultimate">Images auf dem Ultimate</a></li>
+</ul></li>
 <li><a href="#wenn-etwas-nicht-klappt">Wenn etwas nicht klappt</a>
 </li>
 <li><a href="#was-der-companion-aufbewahrt-und-sendet">Was der Companion aufbewahrt und sendet</a>
