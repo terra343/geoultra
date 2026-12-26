@@ -570,7 +570,7 @@ On disk each entry is preceded by the 2 link bytes of its 32-byte slot.
 | `$45` | O_GHGEOS_TYPE | GEOS type |
 | `$46` | O_GHSTR_TYPE | SEQUENTIAL / VLIR |
 | `$47` | O_GHST_ADDR | load address |
-| `$49` | O_GHEND_ADDR | end address (DA), else start-1 |
+| `$49` | O_GHEND_ADDR | end address (DA): the byte *after* the last one (`LdDeskAcc` saves end - start bytes), else start-1 |
 | `$4B` | O_GHST_VEC | init routine (executables) |
 | `$4D` | O_GHFNAME | permanent name / class: 12 chars padded with spaces + "V1.0" + 3 NULs |
 | `$60` | O_128_FLAGS | GEOS 128 40/80 flags |
@@ -817,7 +817,9 @@ does since 2026-11-16).
   `c1541 -geoswrite` from a CVT whose last block is short wrote that block
   full (`$FF`-padded) plus an empty block (found in GeoUltra, 2026-10-29):
   pad a DA binary to whole 254-byte blocks before packing, so the end
-  address covers what is loaded.
+  address covers what is loaded. The end address itself is the first byte
+  after the DA: with the last byte's address, one byte of the application
+  stays 0 (GeoUltra #143, 2026-12-26).
 - VICE 3.10's `c1541` with several `-geoswrite` in one call: a sequential
   GEOS file (desk accessory, scrap) after a VLIR file gets only its first
   block (link 0/255), without an error. One `c1541` call a file (found in

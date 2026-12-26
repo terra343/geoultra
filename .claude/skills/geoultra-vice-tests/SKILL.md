@@ -233,3 +233,13 @@ description: GeoUltra's known test-harness pitfalls - VICE and U64 tests in test
 - **A test on the U64 leaves GeoUltra running.** Then a deploy is refused and
   the user's restored session can be overwritten. Rule: the test stops it at
   its end, before the user's files go back. Source: geoludou64.py, 2026-12-26.
+- **The PC set at any moment.** Symptom: a hook that stops VICE and sets the PC
+  to its own code fails now and then, or in 3 of 4 runs, with a machine gone to
+  BASIC. Cause: the stop was inside the kernal's work (an overlay, a driver).
+  Rule: first run to `MainLoop` (sp5.py's mainloop()). A temporary breakpoint's
+  hit can get lost on a busy PC: a permanent one, the PC polled, then deleted.
+  Source: sp5.py, start.py, 2026-12-26.
+- **A change that "breaks" a test may only move a byte.** GU Folder zeroed
+  `$05FB` for weeks; it showed when gush's code shifted (#143). Rule: compare
+  the damaged address in main too before blaming the new code. Check:
+  tests/lang/tools.py compares the memory under a desk accessory.

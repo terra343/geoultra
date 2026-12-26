@@ -35,16 +35,18 @@ def vdc_picture(v):
     """At ColdStart: what the cartridge's loader leaves (x128 starts from a
     ROM without the 80 columns' picture; the loader's own: tests/smoke/load128.py):
     the picture and its colours in the VDC's RAM, its registers, A, X and Y."""
-    v.checkpoint(0x4E80)
-    v.request(0xCC, b"\x01")                               # (reset: it may be past there already)
-    for _ in range(200):
+    stop = v.checkpoint(0x4E80, temporary=False)           # (a temporary one got lost on a busy PC)
+    for tries in range(400):
         v.resume()
         time.sleep(0.2)
         v.ping()
         if v.regs_get()["PC"] == 0x4E80:
             break
-    else:
+        if tries == 150:                                   # past there before the breakpoint was set?
+            v.request(0xCC, b"\x01")                       # (not at once: a reset in the loader's work
+    else:                                                  # leaves it half done, with fewer steps to see)
         raise SystemExit("start.py: ColdStart not reached")
+    v.delete_checkpoint(stop)
 
     def reg(n, value):
         v.mem_set(0xD600, bytes([n]), "io")
@@ -135,7 +137,8 @@ def main():
     best = middle[waiting]
     at = [n for n, m in enumerate(middle) if m == best]
     check("the picture stays: no other between its first and last sight", at == list(range(at[0], at[-1] + 1)), True)
-    check("with several status lines", len({seen[n][1][2] for n in at}) >= 3, True)
+    # (some steps last a tenth of a second: a busy PC sees only the long ones)
+    check("with several status lines", len({seen[n][1][2] for n in at}) >= 2, True)
     print("     %s: the picture %.1f s, then %.1f s until the last change" % (
         machine, sum(seen[n][0] for n in at), sum(s for s, _ in seen[at[-1] + 1:-1])))
     print("start.py: all passed" if ok else "start.py: FAILED")

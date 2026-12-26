@@ -66,11 +66,22 @@ code = ([0x78, 0xA9, 0x30, 0x85, 0x01, 0xA9, 9] + jsr("SetDevice") + jsr("OpenDi
 v.mem_set(start, bytes(code))
 v.regs_set({"PC": start})
 v.resume(); time.sleep(15); v.ping()
+def mainloop():                             # to the start of a MainLoop pass: PC set
+    stop = v.checkpoint(lbl["MainLoop"], temporary=False)       # in the middle of the
+    for _ in range(100):                    # kernal's work (an overlay, a driver)
+        v.resume(); time.sleep(0.2); v.ping()       # crashed 3 of 4 runs
+        if v.regs_get()["PC"] == lbl["MainLoop"]:
+            break
+    else:
+        print("SP5 lost", v.regs_get(), v.mem_get(0x100, 0x1FF).hex())
+    v.delete_checkpoint(stop)
+mainloop()
 paused_log = v.mem_get(0x0280, 0x0280)[0]
 res = [0x78] + fe(2) + [0x58, 0x4C, 0xC3, 0xC1]           # resume, on in MainLoop
 v.mem_set(0x4C00, bytes(res))
 v.regs_set({"PC": 0x4C00})
 v.resume(); time.sleep(15); v.ping()
+mainloop()
 done = [0x78] + fe(0, 0x02DC) + [0x58, 0x4C, 0xC3, 0xC1]
 v.mem_set(0x4C80, bytes(done))
 v.regs_set({"PC": 0x4C80})

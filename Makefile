@@ -106,7 +106,7 @@ build/icons/%.icon: tools/dev/mkappicon.py
 	@mkdir -p build/icons
 	$(PYTHON) tools/dev/mkappicon.py $* $@
 
-build/tools/%.cvt: build/tools/%.bin src/tools/%.toml $(APPICONS)
+build/tools/%.cvt: build/tools/%.bin src/tools/%.toml $(GEOSAPP) $(APPICONS)
 	$(PYTHON) $(GEOSAPP) src/tools/$*.toml $< $@
 
 # GU PostScript (src/psw, docs/design/DESIGN.md "PostScript writer"): psw.s
