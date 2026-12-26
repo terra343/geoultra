@@ -139,7 +139,7 @@ def one_bad(temp):
     open(path, "wb").write(data)
     found = [d for d in documents.Disk(path).documents if d.kind == documents.WRITE]
     check("a name with a slash", [documents.file_name(d) for d in found], ["No 1_2 x.pdf"])
-    image_ = documents._Image(path)
+    image_ = documents.Image(path)
     image_.left = 0
     check("the same blocks again and again: refused", error(image_.gfile, bytes(good[entry(good, "Dear all"):][:30])),
           "BadImage")
