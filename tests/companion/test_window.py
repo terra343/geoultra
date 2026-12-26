@@ -739,7 +739,7 @@ def disks_tab(language, folder):
         left, right = disks.panes
 
         def names(pane):
-            return [pane.list.item(i, "values")[0] for i in pane.list.get_children()]
+            return [pane.lines[i].name for i in pane.list.get_children()]
 
         def choose(pane, *wanted):
             disks.activate(pane.number)
@@ -817,6 +817,31 @@ def disks_tab(language, folder):
         choose(right, "Inner")
         right.open()
         check(t + "into a folder", (names(right), right.where["text"].endswith("> Inner")), ([], True))
+        right.up()
+        app.disk_icons.set(True)
+        disks.change_view()
+        app.update()
+        check(t + "large icons: the same files", names(right), ["Inner", "Address book", "NOTES"])
+        right.list.event_generate("<ButtonPress-1>", x=178, y=30)
+        right.list.event_generate("<ButtonRelease-1>", x=178, y=30)
+        check(t + "large icons: a click", [f.name for f in right.chosen()], ["Address book"])
+        right.list.focus_force()
+        app.update()
+        right.list.event_generate("<Shift-Right>")
+        check(t + "large icons: the keys", [f.name for f in right.chosen()], ["Address book", "NOTES"])
+        shot(app, language + "-files-icons")
+        # dragged to the other side: copied
+        x = left.list.winfo_rootx() - right.list.winfo_rootx() + 30
+        right.list.event_generate("<ButtonPress-1>", x=178, y=30, warp=True)
+        right.list.event_generate("<B1-Motion>", x=150, y=30, state=0x100, warp=True)
+        right.list.event_generate("<ButtonRelease-1>", x=x, y=30, state=0x100, warp=True)
+        app.wait()
+        check(t + "dragged to the PC: both chosen files", sorted(f for f in os.listdir(pc) if f[0] in "AN"),
+              ["Address book.cvt", "NOTES.seq"])
+        app.disk_icons.set(False)
+        disks.change_view()
+        choose(right, "Inner")
+        right.open()
         # the same image on the other side: both see a change
         left.open_image(dnp.path)
         app.wait()

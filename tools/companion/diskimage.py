@@ -340,6 +340,11 @@ class DiskImage:
                              .format(name=entry.name, kind=entry.cbm))
         return self.disk.file(entry)
 
+    def icon(self, entry):
+        """The 63 bytes of a GEOS file's icon, or None."""
+        at = entry.raw[0x13], entry.raw[0x14]
+        return bytes(self.disk.get(at)[5:68]) if entry.geos and at[0] and self.disk.valid(at) else None
+
     @staticmethod
     def same(disk, entry):
         if bytes(disk.get(entry.block)[entry.offset:entry.offset + 30]) != entry.raw:

@@ -12,10 +12,12 @@ from . import diskimage, geosdoc, viewer
 from .diskimage import DiskImage
 from .errors import Cancelled, CompanionError
 from .i18n import _, ngettext
+from .iconview import AT, OWN, IconView
+from .iconview import image as icon_image
 from .window import PAD, Box, names_list, wrapping
 
 IMAGES = tuple("." + kind for kind in diskimage.KINDS)
-ICON_AT, CLASS_AT, AUTHOR_AT, ABOUT_AT = 5, 0x4D, 0x61, 0xA0    # in a GEOS header block
+CLASS_AT, AUTHOR_AT, ABOUT_AT = 0x4D, 0x61, 0xA0    # in a GEOS header block
 VIEW_SIZE = 660, 340                     # of the part that shows a file, in dots
 RECORDS_SHOWN = 12
 DRAG = 6                                # dots the mouse moves before it is a drag
@@ -88,29 +90,61 @@ class Pane(ttk.Frame):
             self.buttons[key].pack(side="left", padx=(0, PAD // 2))
         self.where = wrapping(self)
         self.where.grid(row=1, column=0, columnspan=2, sticky="ew", pady=(PAD // 2, PAD // 2))
-        columns = (("name", _("Name"), 150), ("kind", _("Kind"), 110), ("size", _("Size"), 60),
+        columns = (("kind", _("Kind"), 110), ("size", _("Size"), 60),
                    ("date", _("Date"), 120))
-        self.list = ttk.Treeview(self, columns=[c[0] for c in columns], show="headings", height=9,
-                                 selectmode="extended")
+        self.icons, self.images = tab.app.disk_icons, {}
+        rows = self.rows = ttk.Treeview(self, columns=[c[0] for c in columns], height=8, selectmode="extended",
+                                        style="Files.Treeview")
+        rows.heading("#0", text=_("Name"), anchor="w")
+        rows.column("#0", width=200, minwidth=90, stretch=True)
         for key, title, width in columns:
-            self.list.heading(key, text=title, anchor="w")
-            self.list.column(key, width=width, minwidth=50, stretch=key in ("name", "kind"))
-        self.list.grid(row=2, column=0, sticky="nsew")
-        scroll = ttk.Scrollbar(self, command=self.list.yview)
-        scroll.grid(row=2, column=1, sticky="ns")
-        self.list.configure(yscrollcommand=scroll.set)
+            rows.heading(key, text=title, anchor="w")
+            rows.column(key, width=width, minwidth=50, stretch=key == "kind")
+        self.large = IconView(self)
+        self.scroll = ttk.Scrollbar(self)
+        self.scroll.grid(row=2, column=1, sticky="ns")
         self.state_line = wrapping(self)
         self.state_line.grid(row=3, column=0, columnspan=2, sticky="ew", pady=(PAD // 2, 0))
-        self.list.bind("<<TreeviewSelect>>", lambda e: self.tab.enable())
-        self.list.bind("<FocusIn>", lambda e: self.tab.activate(self.number))
-        self.list.bind("<Double-1>", lambda e: self.list.identify_row(e.y) and self.open())
+        for view in (self.rows, self.large):
+            self.keys(view)
+        self.choose_view()
+
+    def choose_view(self):
+        """The rows or the large icons, as the switch says."""
+        self.list = self.large if self.icons.get() else self.rows
+        (self.rows if self.icons.get() else self.large).grid_forget()
+        self.list.grid(row=2, column=0, sticky="nsew")
+        self.scroll["command"] = self.list.yview
+        self.list.configure(yscrollcommand=self.scroll.set)
+
+    def keys(self, view):
+        tab = self.tab
+        view.bind("<<TreeviewSelect>>", lambda e: self.tab.enable())
+        view.bind("<FocusIn>", lambda e: self.tab.activate(self.number))
+        view.bind("<Double-1>", lambda e: self.row_at(e) and self.open())
         for key, command in (("<Return>", self.open), ("<BackSpace>", self.up),
                              ("<F2>", tab.rename), ("<F5>", tab.copy), ("<Delete>", tab.delete),
                              ("<Control-z>", tab.undo)):
-            self.list.bind(key, lambda e, command=command: command())
-        self.list.bind("<ButtonPress-1>", self.press)
-        self.list.bind("<B1-Motion>", self.drag)
-        self.list.bind("<ButtonRelease-1>", self.release)
+            view.bind(key, lambda e, command=command: command())
+        # (before the list's own answer to a press, or it would drop the others that are chosen)
+        view.bindtags(("press%s" % view, *view.bindtags()))
+        view.bind_class("press%s" % view, "<ButtonPress-1>", self.press)
+        view.bind("<B1-Motion>", self.drag)
+        view.bind("<ButtonRelease-1>", self.release)
+
+    def picture(self, f):
+        """The icon of a line, in the size of the view; kept, as tkinter does not."""
+        image = self.place.image
+        if f.folder:
+            dots = OWN["folder"]
+        elif not image:
+            dots = OWN["disk" if f.image else "paper"]
+        else:
+            dots = image.icon(f) or OWN["paper"]
+        key = dots, self.list is self.large
+        if key not in self.images:
+            self.images[key] = icon_image(self, dots, 2 if key[1] else 1)
+        return self.images[key]
 
     @property
     def place(self):
@@ -125,6 +159,8 @@ class Pane(ttk.Frame):
         names = {f.name for f in self.chosen()} if keep else set()
         self.list.delete(*self.list.get_children())
         self.lines, place = {}, self.place
+        if len(self.images) > 500:
+            self.images.clear()
         try:
             lines = place.lines()
             problem = ""
@@ -140,7 +176,7 @@ class Pane(ttk.Frame):
                 kind = _("folder") if f.folder else _("disk image") if f.image else _("file")
                 size, date = "" if f.folder else "%d KB" % -(-f.size // 1024), f.when
             self.lines[str(n)] = f
-            self.list.insert("", "end", str(n), values=(f.name, kind, size, date))
+            self.list.insert("", "end", str(n), text=" " + f.name, image=self.picture(f), values=(kind, size, date))
         self.list.selection_set([i for i, f in self.lines.items() if f.name in names])
         if lines and not self.list.focus():
             self.list.focus("0")
@@ -220,8 +256,12 @@ class Pane(ttk.Frame):
 
     # --- dragging to the other pane ---
 
+    def row_at(self, event):
+        view = self.list
+        return view.at(event.x, event.y) if view is self.large else view.identify_row(event.y)
+
     def press(self, event):
-        row = self.list.identify_row(event.y)
+        row = self.row_at(event)
         self.pressed = (event.x, event.y, row, False) if row else None
         if row in self.list.selection() and not event.state & 5:        # (shift, ctrl)
             self.list.focus_set()               # (several chosen: they stay so for a drag)
@@ -269,8 +309,19 @@ class DiskTab(ttk.Frame):
                 ("new", _("New disk image..."), self.new_image))):
             self.buttons[key] = ttk.Button(row, text=text, command=command)
             self.buttons[key].grid(row=n // 4, column=n % 4, sticky="ew", padx=(0, PAD), pady=(0, PAD // 2))
+        ttk.Checkbutton(row, text=_("Large icons"), variable=app.disk_icons, command=self.change_view).grid(
+            row=1, column=3, sticky="w")
         for pane in self.panes:
             pane.fill()
+
+    def change_view(self):
+        self.app.settings.disk_icons = self.app.disk_icons.get()
+        for pane in self.panes:
+            names = {f.name for f in pane.chosen()}
+            pane.choose_view()
+            pane.fill()
+            pane.list.selection_set([i for i, f in pane.lines.items() if f.name in names])
+        self.enable()
 
     @property
     def pane(self):
@@ -589,7 +640,8 @@ class AboutBox(Box):
         header = self.file.header if self.file and entry.geos and not problem else None
         self.top.columnconfigure(2, weight=1)
         if header:
-            icon(self.top, header).grid(row=0, column=0, rowspan=3, sticky="nw", padx=(0, PAD))
+            self.icon = icon_image(self, header[AT:AT + 63], 2)
+            tk.Label(self.top, image=self.icon, borderwidth=0).grid(row=0, column=0, rowspan=3, sticky="nw", padx=(0, PAD))
         ttk.Label(self.top, text=entry.name, font="TkHeadingFont").grid(row=0, column=1, columnspan=2, sticky="w")
         for row, (title, text) in enumerate(self.lines, 1):
             ttk.Label(self.top, text=title).grid(row=row, column=1, sticky="nw", padx=(0, PAD))
@@ -674,13 +726,3 @@ def scrolled(parent, widget, sideways=True):
         across.grid(row=1, column=0, sticky="ew")
         widget.configure(xscrollcommand=across.set)
     return widget
-
-
-def icon(parent, header):
-    """A header block's icon, 24 x 21 dots, each two dots large."""
-    canvas = tk.Canvas(parent, width=48, height=42, background="#ffffff", highlightthickness=0)
-    for y in range(21):
-        for x in range(24):
-            if header[ICON_AT + 3 * y + x // 8] & 0x80 >> x % 8:
-                canvas.create_rectangle(2 * x, 2 * y, 2 * x + 2, 2 * y + 2, fill="#000000", width=0)
-    return canvas

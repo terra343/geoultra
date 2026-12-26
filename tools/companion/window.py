@@ -192,6 +192,7 @@ class App(tk.Tk):
         self.pointer_tool = tk.StringVar(self, pointers.INK)
         from .disktab import Place      # (it uses this module)
         self.disk_places = [Place(folder) for folder in self.settings.disk_folders]
+        self.disk_icons = tk.BooleanVar(self, self.settings.disk_icons)
         # the tab to start on: the last one, the Ultimates when there is none
         self.tab = self.settings.tab if self.settings.ultimates else "ultimates"
         self.show_log = False
@@ -272,6 +273,8 @@ class App(tk.Tk):
         pages = [self.build_list(self.tabs), self.build_upgrade(self.tabs), self.build_prints(self.tabs)]
         self.pointer_tab = PointerTab(self.tabs, self)      # (last: it asks for the chosen Ultimate)
         from .disktab import DiskTab
+        ttk.Style(self).configure("Files.Treeview", rowheight=max(
+            24, tk.font.nametofont("TkDefaultFont").metrics("linespace") + 4))     # (an icon has 21)
         self.disk_tab = DiskTab(self.tabs, self)
         for page, title in zip([*pages, self.pointer_tab, self.disk_tab], self.tab_titles, strict=True):
             self.tabs.add(page, text=title)
