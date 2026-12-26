@@ -566,6 +566,10 @@ def run(crt):
                                                      else rows, rows[1:]), (True, ["$"]))
     check("gushrc run at its start", out("echo $G"), "from gushrc")
     ftp.delete("/USB0/GEOULTRA/gushrc")
+    try:                                            # (saved while idle: it would come back)
+        ftp.delete("/USB0/GEOULTRA/HIBERNAT.BIN")
+    except ftplib.error_perm:
+        pass
     ftp.quit()
     g.run("reboot", settle=1)                       # (last: it ends the session)
     time.sleep(25)

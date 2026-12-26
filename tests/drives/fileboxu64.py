@@ -7,8 +7,8 @@ copy of the apps DNP, whose root holds many folders: they are listed
 first, so the list is longer than the box's 5 rows (boxrows=5 for
 the test; the taller box is filebox.py's). Checked: the
 generation byte in REU bank 17 is 0 after the cold start and set by the
-box, the folders listed with the box's own folder count, the four arrow
-parts (top, up, down, the end) moving the window with the selection in
+box, the folders listed with the box's own folder count, four of the six
+arrow parts (top, up, down, the end) moving the window with the selection in
 view, the down part held for a second repeating at the real 50 frames a
 second (no button on the port: the driver leaves mouseData alone), a
 row clicked (a folder row gives the caller an empty name), Cancel.
@@ -35,7 +35,7 @@ SET_DEVICE, OPEN_DISK, DO_DLG_BOX = 0xC2B0, 0xC2A1, 0xC256
 DRIVE_C = 10
 DOC_TYPE = 7                                    # APPL_DATA: documents
 BOX_LEFT, BOX_TOP = 64 + 4, 32 + 4              # DEF_DB_POS + the offsets
-ICON_X = (BOX_LEFT // 8 + 9) * 8                # filebox.s ARROW_CARD
+ICON_X = (BOX_LEFT // 8 + 7) * 8                # filebox.s ARROW_CARD; six parts of 10 pixels
 ICON_Y = BOX_TOP + 88 - 14 + 5
 CANCEL_XY = (8 * (8 + 0x11) + 8, 32 + 0x4C + 6)
 GF_BANK, GF_GEN = 17, 0xF1EF
@@ -182,15 +182,15 @@ def main():
         check("more entries than rows, the folders first", (found > 5, dirs > 0, tab()[0].startswith("/")),
               (True, True, True))
         check("fileTrScTab: the first rows' names", len([n for n in tab() if n]), min(found, 15))
-        press(ICON_X + 30, ICON_Y)                              # down
+        press(ICON_X + 35, ICON_Y)                              # down
         check("down: one row on, the selection kept in view", (word("gfFirst"), word("gfSel")), (1, 1))
-        press(ICON_X + 42, ICON_Y)                              # the end
+        press(ICON_X + 55, ICON_Y)                              # the end
         check("the end: the last rows", (word("gfFirst"), word("gfSel")), (found - 5, found - 5))
-        press(ICON_X + 18, ICON_Y)                              # up
+        press(ICON_X + 25, ICON_Y)                              # up
         check("up: one row back", word("gfFirst"), found - 6)
-        press(ICON_X + 6, ICON_Y)                               # top
+        press(ICON_X + 5, ICON_Y)                               # top
         check("top: the first row", word("gfFirst"), 0)
-        press(ICON_X + 30, ICON_Y, hold=1.0)                    # down, held 1 s
+        press(ICON_X + 35, ICON_Y, hold=1.0)                    # down, held 1 s
         held = word("gfFirst")
         print("down held 1 s: %d rows" % held)
         check("down held a second: it repeats (50 frames: 1 + about 10 steps)",
