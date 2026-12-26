@@ -220,7 +220,7 @@ after = 1
 keep = true
 
 [[block]]
-text = "-\ta Commodore 128 or C128D with an Ultimate II+ or II+L;\n-\tits REU set to 16 MB and its Command Interface on (geoultra128.cfg sets both);\n-\ta USB stick, and a mouse;\n-\ta monitor for 80 columns (RGBI), for 40 columns, or both;\n-\tyour own GEOS 128 applications as disk images."
+text = "-\ta Commodore 128 or C128D with an Ultimate II+ or II+L;\n-\tits REU set to 16 MB, its Command Interface and PHI2 edge recovery on (geoultra128.cfg sets all three);\n-\ta USB stick, and a mouse;\n-\ta monitor for 80 columns (RGBI), for 40 columns, or both;\n-\tyour own GEOS 128 applications as disk images."
 left = 80
 right = 80
 tabs = [104]
@@ -235,7 +235,7 @@ after = 1
 keep = true
 
 [[block]]
-text = "GeoUltra128 is in development. The desktop has its 80-column design; Settings and the shell gush still use the 40-column screen's layout. It was tested so far in VICE and on one flat C128 with an Ultimate II+, firmware 3.14d."
+text = "GeoUltra128 is in development. The desktop, Settings and the shell gush have their own layout for 80 columns. It was tested so far in VICE and on one flat C128 with an Ultimate II+, firmware 3.14d."
 align = "justify"
 left = 80
 right = 80

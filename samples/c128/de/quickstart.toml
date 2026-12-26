@@ -50,7 +50,7 @@ tabs = [104]
 keep = true
 
 [[block]]
-text = "Wählen Sie im Dateibrowser des Ultimate geoultra128.cfg und dann **Load Settings**: 16 MB REU, das Command Interface und die Druckeremulation. Firmware 3.14d lädt diese Datei nicht von selbst. Um die Einstellungen zu behalten, speichern Sie sie im Konfigurationsmenü des Ultimate."
+text = "Wählen Sie im Dateibrowser des Ultimate geoultra128.cfg und dann **Load Settings**: 16 MB REU, das Command Interface, PHI2 edge recovery und die Druckeremulation. Firmware 3.14d lädt diese Datei nicht von selbst. Um die Einstellungen zu behalten, speichern Sie sie im Konfigurationsmenü des Ultimate."
 font = "GU Serif GE"
 align = "justify"
 left = 104

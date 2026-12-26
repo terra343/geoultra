@@ -219,7 +219,7 @@ after = 1
 keep = true
 
 [[block]]
-text = "-\teinen Commodore 128 oder C128D mit Ultimate II+ oder II+L;\n-\tdessen REU mit 16 MB und Command Interface an (macht geoultra128.cfg);\n-\teinen USB-Stick und eine Maus;\n-\teinen Monitor für 80 Zeichen (RGBI), für 40 Zeichen oder für beides;\n-\tIhre eigenen GEOS-128-Anwendungen als Disk-Images."
+text = "-\teinen Commodore 128 oder C128D mit Ultimate II+ oder II+L;\n-\tdessen REU mit 16 MB, Command Interface und PHI2 edge recovery an (macht geoultra128.cfg);\n-\teinen USB-Stick und eine Maus;\n-\teinen Monitor für 80 Zeichen (RGBI), für 40 Zeichen oder für beides;\n-\tIhre eigenen GEOS-128-Anwendungen als Disk-Images."
 left = 80
 right = 80
 tabs = [104]
@@ -234,7 +234,7 @@ after = 1
 keep = true
 
 [[block]]
-text = "GeoUltra128 ist in Entwicklung. Der Desktop hat sein eigenes Aussehen für 80 Zeichen; Einstellungen und die Shell gush verwenden noch das Layout für 40 Zeichen. Getestet wurde es bisher in VICE und auf einem flachen C128 mit Ultimate II+, Firmware 3.14d."
+text = "GeoUltra128 ist in Entwicklung. Der Desktop, die Einstellungen und die Shell gush haben ein eigenes Layout für 80 Zeichen. Getestet wurde es bisher in VICE und auf einem flachen C128 mit Ultimate II+, Firmware 3.14d."
 align = "justify"
 left = 80
 right = 80
