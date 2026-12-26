@@ -17,6 +17,7 @@
         .import viewMode, tStatus, tSel, tCur, tIcons, rows, rowH, listTop, bottom
         .import listL, stripL, paneR, iconCard, cDesk, cIconP, pathY
         .import Blank, Paint, px0, px1, py0, py1, pcol, FullSpan, text
+        .import CellPos, CellBox, CellName, cellY, DrawCell, step
         .import nameX, NameClip, paneDim, Other, CdPath, FreeRead, lettersDue, freeOK, freeVal, freeMB
 .if COLS80
         .import BackOnly, RowShow
@@ -54,7 +55,15 @@ Show:
         cmp #VIEW_ICONS         ; above and below them
         bne :+
         jsr AlignTop
-        jsr Page
+        lda top
+        cmp shownTop
+        bne @page
+        lda top+1
+        cmp shownTop+1
+        bne @page
+        jsr Cells
+        jmp Count
+@page:  jsr Page
         jmp @strip
 :       lda top                 ; d = the rows to go on (or back)
         sec
@@ -227,6 +236,82 @@ Changed:
         adc #7
         sta windowBottom
 :       jsr DrawRow
+        lda #SC_PIX_HEIGHT - 1
+        sta windowBottom
+@on:    inc row
+        lda row
+        cmp rows
+        bcc @draw
+        rts
+
+; Cells: Changed for the icon view: the cells that look otherwise than
+; drawn, cleared and drawn again. In 40 columns a name's last line lies in
+; the cell below (step cells on), as a row's: kept in one that stays, drawn
+; first in a cleared one whose neighbour above stays. (In 80 columns a name
+; lies in its cell.)
+Cells:  ldx #0
+        stx row
+@look:  jsr RowLook
+        ldx row
+        eor rowLook,x
+        sta dirty,x
+        beq @next
+        jsr CellPos
+        jsr CellBox
+        lda #0
+        jsr SetPattern
+        jsr Rectangle
+@next:  inc row
+        lda row
+        cmp rows
+        bcc @look
+        lda #0
+        sta row
+@draw:  ldx row
+        lda dirty,x
+        beq @on
+.if COLS80 = 0
+        txa                     ; the name above
+        sec
+        sbc step
+        bcc @below              ; (none)
+        tax
+        lda dirty,x
+        bne @below
+        stx old
+        jsr CellPos
+        lda cellY
+        sta windowTop
+        lda row
+        pha
+        lda old
+        sta row
+        jsr RowEntry            ; (there: this one is after it)
+        jsr Fetch
+        jsr CellPos
+        jsr CellName
+        pla
+        sta row
+        lda #0
+        sta windowTop
+@below: jsr CellPos
+        lda row                 ; the cell below stays: not into it
+        clc
+        adc step
+        tax
+        cpx rows
+        bcs @keep
+        lda dirty,x
+        bne @cell
+@keep:  lda cellY
+        clc
+        adc #ICON_CELL_H - 1
+        sta windowBottom
+@cell:
+.endif
+        jsr RowEntry            ; (there: past the end nothing changes)
+        jsr Fetch
+        jsr DrawCell
         lda #SC_PIX_HEIGHT - 1
         sta windowBottom
 @on:    inc row

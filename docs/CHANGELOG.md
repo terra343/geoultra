@@ -73,10 +73,11 @@ detail, the upgrade steps and the known problems. What is planned is in
 - GeoUltra128: the desktop's own buttons in its boxes ("splash", "Yes to all",
   the print queue's, the drive letters) are as wide as OK in 80 columns (#140).
 - Scrolling the desktop's icon view and the lists in Settings draws only the
-  list again (#141).
+  list again (#141), and moving the cursor in the icon view only the two icons
+  concerned.
 - Settings answers at once: marking a line in the lists of Serials, Drives
-  and Start, or closing a drop-down list without another choice, no longer
-  draws the whole page again
+  and Start, opening a folder there, or closing a drop-down list without
+  another choice, no longer draws the whole page again
   ([#142](https://github.com/xahmol/geoultra/issues/142)).
 - Companion: also finds GeoUltra128's prints and its start folder (#138).
 - The lines at the sidebar's edges stay whole beside its headings and the

@@ -187,7 +187,8 @@ ST_OFF          = 1             ; icons, status: 0 on
 LOOK_SEL        = 1             ; selected
 LOOK_CUR        = 2             ; the cursor's row
 STATUS_OTHER    = $FF           ; selShown+1: another text on the status line
-ROW_LOOKS       = 25            ; (more rows than fit on the screen)
+ICON_CELL_H     = 32            ; the icon view's cell in 40 columns (iconview.s)
+ROW_LOOKS       = 32            ; (more rows, or icon cells, 6 x 5, than fit)
 
 ; The view (theme.s viewMode) and the clock (clockMode)
 THM_STYLES      = 11            ; a theme record: style bytes, then colour

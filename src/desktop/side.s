@@ -681,7 +681,6 @@ TaskOpen:
         bcs @end
         jsr ListRead
         jsr SideArrows
-        jsr ListDraw
         lda #0                  ; the entry of that name
         sta cur
         sta cur+1
@@ -689,7 +688,7 @@ TaskOpen:
         cmp count
         lda cur+1
         sbc count+1
-        bcs @end                ; (not there: nothing)
+        bcs @none
         lda cur
         ldx cur+1
         jsr Fetch
@@ -706,6 +705,10 @@ TaskOpen:
         bne @seek
         inc cur+1
         bne @seek
+@none:  lda #0                  ; (not there: the folder, from its top)
+        sta cur
+        sta cur+1
+        jmp ListDraw
 @end:   rts
 
 diskGiven:      .byte 0         ; (DATA would do: a drive's letter, 0 none)

@@ -659,11 +659,7 @@ BrowseDraw:
         ldx #>(TX_BASE + T_DRV_PICK)
 :       ldy #HEAD_Y
         jsr Line
-        jsr PathShown
-        lda #<shown
-        ldx #>shown
-        ldy #PATH_Y
-        jsr Line
+        jsr PathLine
         jsr ListRows
         lda #B_OPEN
         jsr BtnDraw
@@ -676,6 +672,20 @@ BrowseDraw:
         jmp BtnDraw
 :       rts
 
+; PathLine: the folder's path.
+PathLine:
+        jsr PathShown
+        lda #<shown
+        ldx #>shown
+        ldy #PATH_Y
+        jmp Line
+
+; ListAnew: the list alone cleared and drawn.
+ListAnew:
+        jsr ListBox
+        lda #0
+        jsr SetPattern
+        jsr Rectangle
 ; ListRows: the list's frame, its rows from top and the scroll bar.
 ListRows:
         jsr ListBox             ; the list's frame (solid: the pattern
@@ -780,11 +790,7 @@ BrowseBar:
         cmp top
         beq @end
         sta top
-        jsr ListBox
-        lda #0
-        jsr SetPattern
-        jsr Rectangle
-        jmp ListRows
+        jmp ListAnew
 :       jsr ListBox             ; a row?
         lda mouseYPos           ; (the list's width: the scroll bar
         cmp r2L                 ; right of it was asked first)
@@ -828,11 +834,11 @@ SelInvert:
 ; on drive drv (and back to the drives).
 Act:    ldx selRow
         cpx count
-        bcs @end
+        bcs @stay
         jsr NameAt
         lda kinds,x
         cmp #K_MORE             ; the note: nothing to do
-        beq @end
+        beq @stay
         cmp #K_UDIR
         bne @image
         ldy #0                  ; ".."?
@@ -855,9 +861,26 @@ Act:    ldx selRow
         sta bpath,x
         jmp @read
 @into:  jsr Join                ; bpath "/" name
-        bcs @end
+        bcs @stay
 @read:  jsr ReadDir
-        jmp DrawPage
+        lda #PATH_Y - 8         ; another folder: its path, the list; the
+        sta r2L                 ; title, the buttons stay
+        lda #PATH_Y + 2
+        sta r2H
+        lda #<LETTER_X
+        sta r3L
+        lda #>LETTER_X
+        sta r3H
+        lda #<(SCREEN_RIGHT - 1)
+        sta r4L
+        lda #>(SCREEN_RIGHT - 1)
+        sta r4H
+        lda #0
+        jsr SetPattern
+        jsr Rectangle
+        jsr PathLine
+        jmp ListAnew
+@stay:  rts
 @image: ldx #$FF                ; tpath = bpath "/" name
 @p:     inx
         lda bpath,x

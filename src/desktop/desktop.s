@@ -302,8 +302,8 @@ MOpenTask:
 MQueue: jsr GotoFirstMenu       ; (geos > print queue: spool.s)
         jmp QueueWin
 
-; The clipboard menu (clip.s, overlay 3): the desktop drawn anew after
-; each (show and save use the background screen for the scraps' data).
+; The clipboard menu (clip.s, overlay 3): the desktop drawn anew after show
+; and save (they use the background screen for the scraps' data).
 MClipShow:
         jsr GotoFirstMenu
         jsr ClipShow
@@ -315,8 +315,7 @@ MClipSave:
         jmp Back
 MClipClear:
         jsr GotoFirstMenu
-        jsr ClipClear
-        jmp Back
+        jmp ClipClear           ; (its question gives back what was under it)
 MCopy:  jsr GotoFirstMenu
         jmp Copy
 MCut:   jsr GotoFirstMenu

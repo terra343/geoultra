@@ -45,9 +45,9 @@ def main():
 
     def counted(act):
         """act() run to its end; counts = how often ListDraw and DrawRow ran."""
-        names = {d["ListDraw"]: "ListDraw", d["DrawRow"]: "DrawRow"}
+        names = {d["ListDraw"]: "ListDraw", d["DrawRow"]: "DrawRow", d["DrawCell"]: "DrawCell"}
         cids = [v.checkpoint(a, temporary=False) for a in names]
-        counts.update(ListDraw=0, DrawRow=0)
+        counts.update(ListDraw=0, DrawRow=0, DrawCell=0)
         hit = s.hit
 
         def hit_counted():
@@ -74,9 +74,9 @@ def main():
                     n[0] % w // (1 if w == 40 else 8)))
         return "; ".join(out) or "the same"
 
-    def step(title, act, rows=None):
+    def step(title, act, rows=None, cells=None):
         """act, then the whole drawn again: no difference. ROWS: that many
-        rows drawn at most, and no ListDraw."""
+        rows drawn at most, and no ListDraw; CELLS: of the icon view."""
         counted(act)
         a = screen()
         shots.append((title, a))
@@ -92,6 +92,8 @@ def main():
         if rows is not None:
             check(title + ": ListDraw not used, at most %d rows drawn (%d)" % (rows, got["DrawRow"]),
                   (got["ListDraw"], got["DrawRow"] <= rows), (0, True))
+        if cells is not None:
+            check(title + ": at most %d cells drawn (%d)" % (cells, got["DrawCell"]), got["DrawCell"] <= cells, True)
 
     def key(k):
         return lambda: s.call(key=k)
@@ -147,7 +149,14 @@ def main():
         def icons(what):
             """The icon view: the cells drawn, not the title, path and header."""
             s.key(HOME)
-            step(what + ", the cursor down", key(DOWN), 0)
+            step(what + ", the cursor down", key(DOWN), 0, 2)
+            left, top, across = s.byte(d["gridCard"]) * 8, s.byte(d["gridTop"]), s.byte(d["step"])
+
+            def cell(n):
+                return lambda: s.press(left + n % across * 40 + 20, top + n // across * 32 + 12)
+            for n in (1, 1 + across, 1, across + 2, 2):         # (above and below each other: the names'
+                step(what + ", a click on cell %d" % n, cell(n), 0, 3)      # last line lies in the cell below)
+            step(what + ", selected on from there", key(SEL_KEY | DOWN), 0, 3)
             for i in range(3):
                 step(what + ", the wheel down (%d)" % i, key(WHEEL_DOWN), 0)
             step(what + ", the wheel up", key(WHEEL_UP), 0)

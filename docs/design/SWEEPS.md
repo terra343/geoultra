@@ -310,11 +310,16 @@ in 80 columns, 1 MHz in 40; the desktop with one file in its folder):
 - **Fixed (#142):** in Settings a click on a list line, a drop-down list closed
   without another choice (what was under it comes from the background screen),
   a page up or down in Start's browser.
-- **Open, small:** entering a folder in Settings' browsers and an option that
-  changes only its own row draw the page; a drag that starts on an unselected
-  entry, and a path or drive menu closed without a choice, draw the desktop's
-  list; the icon view draws all its icons when the cursor moves; a task opened
-  from the sidebar draws the list twice; the desktop's clipboard line shown or
-  cleared draws everything.
+- **Fixed after that:** a folder entered in Settings' browsers (its path and the
+  list only); the icon view's cursor and selection (only the cells that look
+  otherwise, as the list's rows: listshow.s Cells); a task opened from the
+  sidebar (the list once, not twice); the clipboard cleared (nothing drawn
+  anew). Checked against the whole page drawn afterwards, pixel for pixel:
+  tests/uci/redraw.py (80 and 40 columns), tests/desktop/d65.py.
+- **Left:** a drag that starts on an unselected entry, and a path or drive menu
+  closed without a choice, draw the desktop's list (0.3-0.5 s, seldom); an
+  option in Settings that changes others beside it draws its page.
+- **Looked at, nothing to gain:** the information panel (half a second after the
+  cursor stops, once), the file boxes, the task list.
 - **Needed as they are:** another folder, view, theme or pane layout, and the
   way back from a program.

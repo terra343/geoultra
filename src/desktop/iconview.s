@@ -16,13 +16,14 @@
 
         .import listL, listTop, bottom, rows, cur, row, RowEntry
         .import PutWhole
-        .import IsSelected, entryInfo, entryName, IconFor, Icons, TextWidth
+        .import RowLook, rowLook, entryInfo, entryName, IconFor, Icons, TextWidth
         .import EntryR0, EntryBack
         .import FileEngine, text, IsDotDot, stripL
         .import Paint, px0, px1, py0, py1, pcol, cIconT, cDesk, tByType, deskPrefs
         .export KindIcon, icon
         .export IconLayout, DrawCell, CellAt, IconsForget, step, bigOk
         .export gridCard, gridMargin
+        .export CellPos, cellY, CellBox = Box, CellName = Name ; (listshow.s)
 
 .if COLS80                      ; (units of two pixels:) 88 pixels, so that
 CELL_W          = 44            ; five fit beside the sidebar, and a second
@@ -31,7 +32,7 @@ NAME_LINE       = 9             ; of those on the applications disks)
 .else
 CELL_CARDS      = 5             ; a cell: 5 cards wide (the icon on 1-3)
 CELL_W          = CELL_CARDS * 8
-CELL_H          = 32            ; the icon (21 rows), the name, a gap
+CELL_H          = ICON_CELL_H   ; the icon (21 rows), the name, a gap
 .endif
 ICON_W          = 3             ; cards
 ICON_ROWS       = 21
@@ -123,9 +124,60 @@ IconLayout:
         .segment "CODE"
 
 ; DrawCell (ListDraw, the icon view): cell `row` (its entry fetched):
-; the icon, the name, the selection inverted, the cursor framed.
-; Destroys A, X, Y, r0-r4, r11.
+; the icon, the name, the selection inverted, the cursor framed; its look
+; into rowLook. Destroys A, X, Y, r0-r4, r11.
 DrawCell:
+        jsr CellPos
+        jsr Tint
+        jsr GetIcon
+        lda #<icon
+        sta r0L
+        lda #>icon
+        sta r0H
+        ldx card
+        inx
+.if COLS80
+        inx                     ; (a half card is a card of the screen)
+.endif
+        stx r1L
+        ldx cellY
+.if COLS80 = 0                  ; (80 columns: from the cell's first line, for
+        inx                     ; the room of the name's second line)
+.endif
+        stx r1H
+.if COLS80
+        lda #ICON_W | $80       ; DOUBLE_B: only its pixels doubled, not
+        sta r2L                 ; its place
+        lda #ICON_ROWS
+        sta r2H
+        jsr $C142               ; BitmapUp
+.else
+        lda #ICON_W
+        sta r2L
+        lda #ICON_ROWS
+        sta r2H
+        jsr BitmapUp
+.endif
+        jsr Name
+        jsr RowLook
+        ldx row
+        sta rowLook,x
+        and #LOOK_SEL           ; selected: the cell inverted
+        beq :+
+        jsr Box
+        jsr InvertRectangle
+:       ldx row                 ; the cursor: a frame round the cell
+        lda rowLook,x
+        and #LOOK_CUR
+        beq @end
+        jsr Box
+        lda #$FF
+        jmp FrameRectangle
+@end:   rts
+
+; CellPos: card, cellX and cellY (its top left corner) of cell `row`.
+; Destroys A, X, Y.
+CellPos:
         lda row                 ; its column and row
         ldx #0
 @div:   cmp gridCols
@@ -175,53 +227,7 @@ DrawCell:
 .endif
         adc gridTop
         sta cellY
-        jsr Tint
-        jsr GetIcon
-        lda #<icon
-        sta r0L
-        lda #>icon
-        sta r0H
-        ldx card
-        inx
-.if COLS80
-        inx                     ; (a half card is a card of the screen)
-.endif
-        stx r1L
-        ldx cellY
-.if COLS80 = 0                  ; (80 columns: from the cell's first line, for
-        inx                     ; the room of the name's second line)
-.endif
-        stx r1H
-.if COLS80
-        lda #ICON_W | $80       ; DOUBLE_B: only its pixels doubled, not
-        sta r2L                 ; its place
-        lda #ICON_ROWS
-        sta r2H
-        jsr $C142               ; BitmapUp
-.else
-        lda #ICON_W
-        sta r2L
-        lda #ICON_ROWS
-        sta r2H
-        jsr BitmapUp
-.endif
-        jsr Name
-        lda row                 ; selected: the cell inverted
-        jsr RowEntry
-        jsr IsSelected
-        beq :+
-        jsr Box
-        jsr InvertRectangle
-:       lda row                 ; the cursor: a frame round the cell
-        jsr RowEntry
-        cmp cur
-        bne @end
-        cpx cur+1
-        bne @end
-        jsr Box
-        lda #$FF
-        jmp FrameRectangle
-@end:   rts
+        rts
 
 ; Tint: the icon's colour cells (cards card+1 to card+3, the cell's
 ; three top rows: cellY on a cell row) in its group's ink on the desk's

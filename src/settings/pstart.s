@@ -620,7 +620,7 @@ Paged:  jsr ListBox
 ; path added as the list's last autoexec= line (back to the list).
 Act:    ldx bsel
         cpx bcount
-        bcs @end
+        bcs @stay
         jsr NameAt
         lda kinds,x
         cmp #FE_K_GEOS
@@ -648,9 +648,29 @@ Act:    ldx bsel
         sta bpath,x
         jmp @read
 @into:  jsr Join
-        bcs @end
+        bcs @stay
 @read:  jsr ReadDir
-        jmp DrawPage
+        lda #NOTE_Y - 8         ; another folder: its path, the list; the
+        sta r2L                 ; title, the buttons stay
+        lda #NOTE_Y + 2
+        sta r2H
+        lda #<LIST_X
+        sta r3L
+        lda #>LIST_X
+        sta r3H
+        lda #<(SCREEN_RIGHT - 1)
+        sta r4L
+        lda #>(SCREEN_RIGHT - 1)
+        sta r4H
+        lda #0
+        jsr SetPattern
+        jsr Rectangle
+        lda #<bpath
+        ldx #>bpath
+        ldy #NOTE_Y
+        jsr Line
+        jmp Paged
+@stay:  rts
 @file:  jsr Join                ; bpath "/" name: the path
         bcs @end
         lda #$FF                ; a new autoexec= line (after the others)
