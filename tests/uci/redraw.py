@@ -94,6 +94,7 @@ def main():
             d.check(title + ": as drawn anew, %s not used" % whole, (shown == anew, n), (True, 0))
 
         settings = None
+        rest()                                      # (its first jobs done: a click before that is lost)
         d.click(30 * cols // 40, byte("sideTops", 2) + 4)   # drive E, the third in the sidebar
         d.on(2)
         d.check("a folder with files", byte("count") > 5, True)
