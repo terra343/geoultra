@@ -89,9 +89,9 @@ def main():
         g.keys([KEY_HOME] + [KEY_DOWN] * i, settle=0.3)
         settle(0.5)
         return i
-    def move(name, folder):
+    def move(name, folder, want):
         """NAME cut in /b and pasted into FOLDER; (FOLDER's names, NAME
-        still in /b)."""
+        still in /b): WANT, waited for (a busy PC: more than the 10 s)."""
         here = names()
         cursor_to(name, here)
         g.keys([C | ord("x")], settle=0.5)
@@ -100,10 +100,10 @@ def main():
         settle(3)
         g.keys([C | ord("v")], settle=0.5)
         settle(10)
-        inside = sorted(n.lower() for n in names())
+        inside = g.until(lambda: sorted(n.lower() for n in names()), want[0], 60)
         g.keys([KEY_LEFT], settle=0.5)
         settle(3)
-        return inside, name.lower() in [n.lower() for n in names()]
+        return inside, g.until(lambda: name.lower() in [n.lower() for n in names()], want[1], 30)
     try:
         g.start()
         for line in ("cd /b", "mkdir -t 8 NEWT", "mkdir -t 8 OLDT", "mv DOCNEW NEWT/DOC",
@@ -116,9 +116,9 @@ def main():
         check("in /b", path(), "/b")
         v.mem_set(k["deskPrefs"], bytes([COPY_NEWER]))
         check("copy=newer: DOC (2020) onto NEWT's DOC (2025): left out, still in /b",
-              move("DOC", "NEWT"), (["..", "doc"], True))
+              move("DOC", "NEWT", (["..", "doc"], True)), (["..", "doc"], True))
         check("copy=newer: DOX (2025) onto OLDT's DOX (2020): replaced, gone from /b",
-              move("DOX", "OLDT"), (["..", "dox"], False))
+              move("DOX", "OLDT", (["..", "dox"], False)), (["..", "dox"], False))
         v.mem_set(k["deskPrefs"], b"\x00")
     finally:
         g.stop()

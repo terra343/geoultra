@@ -154,7 +154,7 @@ def no_device(u, crt):
     u._req("PUT", u.rest + "/machine:reboot")
     time.sleep(5)
     u._req("POST", u.rest + "/runners:run_prg", open(out + ".prg", "rb").read())
-    for _ in range(25):
+    for _ in range(90):                         # (25 s were too few on a busy PC)
         time.sleep(1)
         if u.read(0x428, 1) == b"\xab":
             break
