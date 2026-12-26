@@ -167,6 +167,9 @@ proposed, to be decided with the user:
   too, drag between the panes, undo in several steps, a file's GEOS information
   (icon, class, author, description), a geoWrite document or geoPaint picture
   looked at, the order of the files changed, a check for files that share blocks.
+  From D64 Explorer (Daniel England, GPL, https://github.com/M3wP/D64Explorer; its
+  readme read, no code): the details of a file beside the list, a VLIR file's
+  records with their sizes among them, and a 1581's partitions looked into.
 - **After it:** a search through a folder of images, the block map as a picture,
   validate (repair), two images compared, the directory saved as text or PDF.
 - **Export and import of a file's parts** (idea: GEOSBuild, Daniel England, GPL,
