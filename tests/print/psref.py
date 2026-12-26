@@ -26,6 +26,7 @@ made again with --print, or when build/geoultra64.crt is newer (#86).
 guide, samples/), its GU fonts from their bitmaps as for features.
 Usage: tests/print/psref.py [--print] [--pages=N] [--doc=features|FILE.cvt]
 """
+import atexit
 import os
 import re
 import shutil
@@ -62,7 +63,7 @@ def card(fid=9, style=0):
 
 
 def features_doc(german=False):
-    """The test document's CVT (build/harness/print/psfeat/PS features.cvt).
+    """The test document's CVT (build/harness/print/psfeat-PID/PS features.cvt: tests run side by side).
     GERMAN: a fourth page in the GE fonts (#32; psc64 only: GEOS 2.0's
     geoWrite has no GE fonts), and the header's and footer's keywords
     PAGE, DATE, TIME (#39; PAGES too: replaced anywhere, as geoWrite)."""
@@ -96,9 +97,10 @@ def features_doc(german=False):
         head = (ruler(80, 560, align=1) + card(9, 0x40) + b"GeoUltra PostScript test, page PAGE"  # has
                 + card(serif | 12) + b" (PAGES)\r")            # no year-2000 correction: psc64 only)
         foot = ruler(80, 560, align=2) + card() + b"printed DATE at TIME\r"
-    out = os.path.join(OUT, "psfeat")
+    out = os.path.join(OUT, "psfeat-%d" % os.getpid())
     shutil.rmtree(out, ignore_errors=True)
     os.makedirs(out)
+    atexit.register(shutil.rmtree, out, True)
     pages = [p1, p2, p3]
     if german:                          # GU Serif GE, Sans GE, Mono GE: their letters
         ge = [(f + 400) << 6 for f in (27, 28, 30)]     # in the DIN 66003 places

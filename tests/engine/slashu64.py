@@ -129,12 +129,10 @@ def main():
         gd = [sys.executable, os.path.join(TOOLS, "geosdisk.py")]
         src = os.path.join(d, "guslash.d64")
         empty = os.path.join(d, "gusl2.d64")
-        doc = os.path.join(ROOT, "build", "harness", "print", "psfeat", "PS features.cvt")
-        if not os.path.exists(doc):
-            sys.path.insert(0, os.path.join(ROOT, "tests", "print"))
-            sys.path.insert(0, TOOLS)
-            import psref
-            psref.features_doc()
+        sys.path.insert(0, os.path.join(ROOT, "tests", "print"))
+        sys.path.insert(0, TOOLS)
+        import psref
+        doc = psref.features_doc()
         subprocess.run(gd + ["new", src, "--name=SLASH", "--id=SL"], check=True, capture_output=True)
         subprocess.run(gd + ["add", src, doc], check=True, capture_output=True)
         open(src, "r+b").write(raw_rename(open(src, "rb").read(), "PS features", "MONTH/YEAR"))

@@ -133,7 +133,7 @@ def main():
         key(CR, 6)
         line = int.from_bytes(bytes(u.read(k["askLine"], 2)), "little")
         check("its application: 'Not mounted. Mount it?' (since 2026-11-18, side.s OpenAt)",
-              line, k["MountQ"])
+              line, 0xD800 + 264)            # TX_BASE + T_SIDE_MOUNT (lang/texts.txt)
         press(NO_XY, 4)                                 # No: nothing mounted
     finally:
         f = ftp()
