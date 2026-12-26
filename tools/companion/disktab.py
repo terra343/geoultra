@@ -8,7 +8,7 @@ import time
 import tkinter as tk
 from tkinter import filedialog, simpledialog, ttk
 
-from . import diskimage, viewer
+from . import diskimage, geosdoc, viewer
 from .diskimage import DiskImage
 from .errors import Cancelled, CompanionError
 from .i18n import _, ngettext
@@ -351,11 +351,22 @@ class DiskTab(ttk.Frame):
             return
         here, there = self.pane.place, self.other().place
         chosen, image, target = self.pane.chosen(), here.image, there.image
+        convert, notes = None, []
         if not image:
             files = [f.path for f in chosen]
             chosen = None
+            n = len(geosdoc.convertible(files))
+            if n and self.app.ask(ngettext(
+                    "{n} file can become a GEOS document (Word and Markdown for geoWrite, pictures for "
+                    "geoPaint). Convert it? No copies it as it is.",
+                    "{n} files can become GEOS documents (Word and Markdown for geoWrite, pictures for "
+                    "geoPaint). Convert them? No copies them as they are.", n).format(n=n)):
+                def convert(path):
+                    return geosdoc.make(path, notes.append)
 
         def said(n):
+            for note in notes:
+                self.app.say(note)
             return ngettext("{n} file copied.", "{n} files copied.", n).format(n=n)
         if target:
             folder = there.folder
@@ -364,7 +375,7 @@ class DiskTab(ttk.Frame):
                 return
 
             def work(step, clash):
-                items = image.items(chosen, step) if image else diskimage.from_pc(files, step)
+                items = image.items(chosen, step) if image else diskimage.from_pc(files, step, convert)
                 return target.add(items, folder, clash, step)
         else:
             folder = there.pc

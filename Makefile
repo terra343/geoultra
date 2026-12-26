@@ -1082,6 +1082,7 @@ test-companion:
 	$(PYTHON) tests/companion/test_documents.py
 	$(PYTHON) tests/companion/test_diskimage.py
 	$(PYTHON) tests/companion/test_viewer.py
+	$(PYTHON) tests/companion/test_geosdoc.py
 	$(PYTHON) tests/companion/test_pointers.py
 	$(PYTHON) tests/companion/test_window.py $(COMPANION_SHOTS)
 

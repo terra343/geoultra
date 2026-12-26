@@ -610,9 +610,10 @@ def create(path, name, tracks=None):
     return DiskImage(path)
 
 
-def from_pc(paths, step=None):
+def from_pc(paths, step=None, convert=None):
     """Files and folders of the PC as DiskImage.add takes them: a CVT becomes
-    its GEOS file, a Lynx archive its files, all others plain files."""
+    its GEOS file, a Lynx archive its files, all others plain files. CONVERT(path)
+    may give a GeoFile in place of a plain file, or None."""
     out = []
     for path in paths:
         if step:
@@ -623,7 +624,11 @@ def from_pc(paths, step=None):
                 if os.path.islink(path):
                     continue                    # (it could lead back here)
                 inner = sorted(os.path.join(path, n) for n in os.listdir(path))
-                out.append((cut_name(base, True), from_pc(inner, step)))
+                out.append((cut_name(base, True), from_pc(inner, step, convert)))
+                continue
+            made = convert(path) if convert else None
+            if made:
+                out.append(made)
                 continue
             if os.path.getsize(path) > MAX_FILE:
                 raise ImageError(_("{file} is too large for a disk image.").format(file=base))

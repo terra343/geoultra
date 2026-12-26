@@ -345,10 +345,8 @@ def font_files(img, ids):
     return out
 
 
-def save_new(out, name, pg, head, foot, pics, info):
-    """A new geoWrite 2.1 document NAME from page records (fromdocx,
-    frommd, gwgen) into OUT (output: a folder of CVTs, a new image, or added
-    to an image that is there)."""
+def new_document(name, pg, head, foot, pics, info):
+    """The GeoFile of a new geoWrite 2.1 document NAME from page records."""
     import datetime
     recs = list(pg) + [None] * (PIC_LAST + 1 - len(pg))
     recs[HEADER_REC], recs[FOOTER_REC] = head, foot
@@ -368,8 +366,13 @@ def save_new(out, name, pg, head, foot, pics, info):
         header[VERSION_AT + 3] = ord("1")   # wide (640 dots): "V2.1", or geoWrite 2.1
                                             # prints it as a 480-dot page (tests/print/
                                             # psref.py, 2026-11-19)
-    gf = GeoFile(bytes(entry), bytes(header), None, recs)
-    output([gf], out)
+    return GeoFile(bytes(entry), bytes(header), None, recs)
+
+
+def save_new(out, name, pg, head, foot, pics, info):
+    """new_document (fromdocx, frommd, gwgen) into OUT (output: a folder of
+    CVTs, a new image, or added to an image that is there)."""
+    output([new_document(name, pg, head, foot, pics, info)], out)
     print("%s: %d pages, %d pictures%s" % (name, len(pg), len(pics),
           ", header" if head else "") + (", footer" if foot else ""))
 
