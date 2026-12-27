@@ -40,6 +40,46 @@ Status: started 2026-12-27 on branch `gulliver`. The programs' places
   speaks HTTP itself over TCP, as gush's wget does (`src/gush/net.s`): status,
   type and where a page has moved to are needed.
 
+## One file for the C64 and the C128, 40 and 80 columns (the user, 2026-12-27)
+
+Looked into 2026-12-27; holds for GUlliver and GUru.
+
+**It can be done, on gush's model.** gush for the C128 (`src/gush/gush128.cfg`) is
+one program with its drawing part in it twice, 2.0 KB for 40 columns and 2.5 KB
+for 80, and loads the one it needs. Its main part draws nothing itself. The same
+file can serve the C64 too: both kernals have the same jump table and the same
+file engine calls, found through the information block. At the start:
+
+| Machine and screen | Drawing part | Scrolls by |
+|---|---|---|
+| C64, or C128 in 40 columns | 320 dots | REU copy of the bitmap (as the desktop) |
+| C128 in 80 columns | 640 dots, straight into the VDC | the VDC's own block copy |
+
+Rules that follow: the main part (fetching, reading, history, address book,
+settings) knows no coordinates; the layout gets its widths from the drawing part; a
+switch of screens lays the page out again from what is in the REU, without
+fetching it again. The C128 differs in more than its screen: the page goes to the
+REU at 1 MHz, and the program must never touch the VDC but through the drawing part.
+Mode in the file header: 40 and 80 columns; one image, one download for all.
+
+**Not a stretched 40-column picture.** What the 640 dots are for:
+
+- **GUlliver, pages:** lines over the whole width would be some 100 letters long,
+  too many to read well. So a side panel (bookmarks, history or the page's links,
+  can be switched off) beside a text of about 75 letters.
+- **GUlliver, texts and `<pre>`:** 80 letters of 8 dots over the whole width, the
+  panel gone; on 320 dots the same 80 letters need the font of 4 dots.
+- **GUru:** 80 x 24 letters of 8 x 8 dots and a status line. With 64 KB of VDC RAM
+  each cell has a colour of its own for letter and ground, and the VDC's 16 colours
+  are those of the PC's RGBI monitor: ANSI pages nearly as they were drawn. With
+  16 KB in one colour. On 320 dots as decided in NETWORK.md (4 x 6 dots, or 40
+  columns for PETSCII).
+
+**GUlliver and GUru in one program?** They share the connection (TCP), downloads,
+the address book, settings, and the 80-column text drawing. They do not share
+their core: a page is laid out once and scrolled, a terminal answers every byte
+as it comes and keeps its connection open.
+
 ## The way to HTTPS sites: a gateway
 
 Decided with the user, 2026-12-27: **both**. A gateway is an address in
