@@ -1077,6 +1077,7 @@ pot:
 # GUlliver's parts on a 6502 emulator, without VICE (docs/design/GULLIVER.md).
 test-gulliver:
 	$(PYTHON) tests/gulliver/read.py
+	$(PYTHON) tests/gulliver/web.py
 
 test-companion:
 	$(PYTHON) tests/companion/test_parts.py

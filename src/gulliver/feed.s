@@ -11,7 +11,7 @@
 ; server/u64feed of the site, the same author).
 
         .import RdStart, RdByte, RdEnd
-        .export FeedStart, FeedByte, FeedEnd, PostStart, PostByte
+        .export FeedStart, FeedByte, FeedEnd, PostStart, PostByte, PlainByte
 
 KEY_MAX         = 7             ; "summary"
 ROOM            = 8             ; the longest that one letter becomes: "&#x201C;"
@@ -335,17 +335,7 @@ PostByte:
         cmp #10
         beq @line
         stx newline
-        ldy #>Less
-        cmp #'<'
-        beq @less
-        ldy #>AndSign
-        cmp #'&'
-        beq @and
-        jmp RdByte
-@less:  lda #<Less
-        jmp Out
-@and:   lda #<AndSign
-        jmp Out
+        jmp PlainByte
 @line:  ldx newline
         inc newline
         cpx #1
@@ -356,4 +346,18 @@ PostByte:
 @r:     rts
 @para:  lda #<Para
         ldy #>Para
+        jmp Out
+
+; PlainByte: A, a byte of a text, as HTML writes it.
+PlainByte:
+        ldy #>Less
+        cmp #'<'
+        beq @less
+        ldy #>AndSign
+        cmp #'&'
+        beq @and
+        jmp RdByte
+@less:  lda #<Less
+        jmp Out
+@and:   lda #<AndSign
         jmp Out

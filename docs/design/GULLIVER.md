@@ -178,6 +178,28 @@ picture texts for letters beyond ASCII.
 The network on firmware 3.14d: the same commands as 3.15a, a read of 894 bytes at
 most; GUlliver asks for 512, as gush's wget.
 
+## Fetching (built 2026-12-27)
+
+- `url.s`: a link joined with its page's address as browsers do (`//host`, `/path`,
+  `../name`, `?query`, "." and ".." tidied); the scheme tells who takes it (http and
+  https GUlliver, telnet GUru, Gopher later, the others nobody). An https address
+  becomes the gateway's (`UrlGate`: "http://HOST:8064/read?a=" or FrogFind's, and
+  the address in its "%" form); that is then the page's own address, so the
+  gateway's links join by the same rules. 254 letters at most.
+- `http.s`: HTTP/1.0 over the Ultimate's TCP commands. It never waits for the page:
+  `HttpStep` takes at most 512 bytes of what has come and hands them on, so the
+  mouse and a stop button work meanwhile (connecting itself is one command, which
+  the Ultimate answers when it is through or gives up). A redirect gives its
+  address; the page of an error (404) is shown as browsers do.
+- `body.s`: by the server's type: HTML to the reader, our own feed and posts through
+  `feed.s`, other text and JSON as `<pre>`; files are left out until downloads.
+
+`tests/gulliver/web.py` (in `make test-gulliver`): 205 checks with a made-up server,
+its answers cut anywhere, slow, broken; `web.py --live URL` lets the same 6510 code
+fetch from the real network through the PC. Tried so: our feed and a post,
+FrogFind, example.com. **Not yet through an Ultimate**, nor in the emulated one.
+Not there: chunked answers (no server sent one to an HTTP/1.0 request so far).
+
 ## Order of work
 
 1. Fetch and read, tested on the PC against saved pages: the same pages through

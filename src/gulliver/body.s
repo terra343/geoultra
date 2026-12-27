@@ -1,0 +1,89 @@
+; GUlliver: a page's body to what reads it (docs/design/GULLIVER.md): HTML as it
+; is, idreamtin8bits.com's feed and posts through feed.s, any other text as it
+; stands in <pre>. BodyStart, BodyByte (A), BodyEnd, called by http.s. A file
+; (K_OTHER) is not shown: its bytes are left out until there are downloads.
+; Own code.
+
+        .include "web.inc"
+
+        .import RdStart, RdByte, RdEnd, FeedStart, FeedByte, FeedEnd, PostStart, PostByte, PlainByte
+        .import kind, url, pathAt
+        .export BodyStart, BodyByte, BodyEnd
+
+        .segment "BSS"
+
+take:   .res 2                  ; the routine for each byte
+at:     .res 1
+
+        .segment "RODATA"
+
+Pre:            .byte "<pre>"
+PreEnd:
+FeedPath:       .byte "/u64-feed.json", 0
+PostPath:       .byte "/u64-feed/", 0
+
+        .segment "CODE"
+
+BodyStart:
+        lda kind
+        beq @html
+        cmp #K_OTHER
+        beq @file
+        cmp #K_JSON
+        bne @text
+        ldx #0
+        jsr IsPath
+        bne @plain
+        lda #<FeedByte
+        ldy #>FeedByte
+        jsr Set
+        jmp FeedStart
+@text:  ldx #PostPath - FeedPath
+        jsr IsPath
+        bne @plain
+        lda #<PostByte
+        ldy #>PostByte
+        jsr Set
+        jmp PostStart
+@plain: lda #<PlainByte
+        ldy #>PlainByte
+        jsr Set
+        jsr RdStart
+        lda #0
+        sta at
+@pre:   ldx at
+        lda Pre,x
+        jsr RdByte
+        inc at
+        lda at
+        cmp #PreEnd - Pre
+        bcc @pre
+        rts
+@html:  lda #<RdByte
+        ldy #>RdByte
+        jsr Set
+        jmp RdStart
+@file:  lda #<Drop
+        ldy #>Drop
+        jsr Set
+        jmp RdStart
+
+Set:    sta take
+        sty take + 1
+Drop:   rts
+
+BodyByte:
+        jmp (take)
+
+BodyEnd = RdEnd
+
+; IsPath: Z set when the page's path begins with the text at FeedPath + X.
+IsPath: ldy pathAt
+@ch:    lda FeedPath,x
+        beq @r
+        cmp url,y
+        bne @r
+        inx
+        iny
+        bne @ch
+@r:     rts

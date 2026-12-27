@@ -1,0 +1,42 @@
+; GUlliver: what url.s, http.s and body.s share.
+.macro LoadW at, value
+        lda #<(value)
+        sta at
+        lda #>(value)
+        sta at + 1
+.endmacro
+.macro IncW at                  ; (in the zero page; no label, so that "@" ones go on)
+        inc at
+        bne *+4
+        inc at + 1
+.endmacro
+
+URL_SIZE        = 255           ; an address with its 0
+HOST_SIZE       = 64
+
+.enum                           ; the schemes (url.s Schemes)
+        U_HTTP
+        U_HTTPS
+        U_GOPHER
+        U_TELNET
+        U_OTHER                 ; "mailto:", "javascript:" ...
+.endenum
+
+.enum                           ; HttpStep's answers
+        HS_WAIT                 ; nothing came: try again a frame later
+        HS_MORE                 ; some came
+        HS_DONE
+        HS_REDIRECT             ; `location` has where to
+        HS_ERROR                ; X = why
+.endenum
+
+HE_ADDRESS      = 1             ; no address that can be fetched
+HE_NOT_HTTP     = 2             ; the answer is none
+; (other errors: the file engine's, FE_ULTIMATE with r4)
+
+.enum                           ; what the page is (http.s, from its type)
+        K_HTML
+        K_TEXT
+        K_JSON
+        K_OTHER                 ; a file: to download
+.endenum
