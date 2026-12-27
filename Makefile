@@ -732,6 +732,10 @@ test-uci: build/geoultra64.crt system128
 	$(PYTHON) tests/uci/view.py 80
 	$(PYTHON) tests/uci/h1.py 40
 	$(PYTHON) tests/uci/h1.py 80
+	$(PYTHON) tests/uci/hibmode.py 40 now
+	$(PYTHON) tests/uci/hibmode.py 40 idle
+	$(PYTHON) tests/uci/hibmode.py 80 now
+	$(PYTHON) tests/uci/hibmode.py 80 idle
 	$(PYTHON) tests/uci/drives128.py en "Office 128/GeoWrite 128" 21
 	$(PYTHON) tests/uci/drives128.py en "Office 128/GeoSpell 128" 23
 	$(PYTHON) tests/uci/drives128.py en "Office 128/GeoCalc 128" 23

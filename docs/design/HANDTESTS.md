@@ -724,10 +724,24 @@ key timing in warp (a key repeat). To look into before the next release.
   40-column font (F1); the buttons of Settings' Drives page dead after the wheel
   had been used (F6, a left-over wheel code in keyData); GU Folder refused in 80
   columns (G4); geoPublish's "Create" crashed (E12: it adds 14 to
-  OpenRecordFile's address in the jump table, info.s OpenGate). The fixes
-  are still to be confirmed on the C128.
+  OpenRecordFile's address in the jump table, info.s OpenGate). All
+  confirmed on the C128 in the retest below.
 - Seen: the information panel in 80 columns without having been chosen
   (`view=list`, also 40 columns' plain list), and empty on "../". Since the same
   day it is `view=panel` of its own, and on "../" it shows the folder.
 - Not done: clicks in the Serials page (F7, no serials there); a picture from
   drive C in geoPublish (E12, no document to open).
+
+**Retest of 2026-12-27 (the user, C128 with Ultimate II+ and U64-II, main 3992e69; R1-R9):**
+
+- Good on the C128: all start messages in the wide font, German (R1), Settings'
+  Drives buttons after the wheel (R2), GU Folder from gush in 80 columns and
+  `exit` (R3), geoPublish's "Create" gives an empty page (R4), "../" in the
+  information panel (R7), the German words on Settings' Desktop page (R8). On the
+  U64: Settings' Drives buttons after the wheel (R9).
+- R6: from 40 back to 80 columns the information panel is there again, with its
+  data, because it was chosen before: right, and to stay so (the user).
+- R5 not a fault: geoPublish places a picture from the photo scrap only, and
+  Photo Manager has no drive choice, so there is no Drive button in that step.
+  The sheet asked for something that does not exist. geoPublish's own file box
+  with drive C is not tried by hand on the C128.

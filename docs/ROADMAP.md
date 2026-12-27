@@ -180,6 +180,7 @@ Beta 7:
 - GeoUltra128 made ready for 1.0, where it is a full part of the release: tests on real C128s and what they bring up
 - GeoUltra128: geoBASIC hangs at its start (it follows a jump table entry into the kernal's code); programs that put routines of their own in place of jump table entries (P/S-Editor, Silben, Album Timer) looked at too
 - GeoUltra Companion, "From a disk image": a choice between the document's own fonts in dots, as GEOS prints them (as now), and smooth letters: a similar PDF font for each text font (Helvetica for California and University, for instance), every word where geoWrite has it and fitted to its width, so that lines and pages stay the same; symbol and picture fonts stay in dots
+- Photo Manager (and Text Manager, if it works the same way): drive letters in its file box, so that an album on any mounted drive can be opened without copying it first
 
 A last beta before 1.0:
 
