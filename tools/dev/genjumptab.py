@@ -17,6 +17,8 @@ under the I/O area. The entries in DIRECT keep their `jmp`: they work
 with I/O visible, or handle the stack or the configuration themselves.
 NewDisk too, as jmp ($900C): programs that install themselves from their
 original disk follow the entry to the driver's code (reudrv.s).
+OpenRecordFile is `jmp OpenGate` (info.s): geoPublish 1.0 changes the entry's
+address.
 One more entry, GetTextGate, is the info block's guText.
 """
 import re
@@ -30,6 +32,7 @@ DIRECT = set("""InterruptMain MainLoop Sleep CallRoutine DoInlineReturn InitForI
     CmpString CmpFString InitProcesses RestartProcess EnableProcess BlockProcess
     UnblockProcess FreezeProcess UnfreezeProcess StashRAM FetchRAM SwapRAM
     VerifyRAM DoRAMOp NewDisk""".split())
+OWN_GATE = {"OpenRecordFile": "OpenGate"}
 
 
 def main(argv):
@@ -59,7 +62,7 @@ def main(argv):
         out.append("        .import " + ", ".join(done + others))
     shadow = ['        .segment "JUMPSHADOW"', "JumpShadow:"]
     if c128:
-        out += ["        .import IoGate, IoGateInline, GetTextOwn",
+        out += ["        .import IoGate, IoGateInline, GetTextOwn, " + ", ".join(OWN_GATE.values()),
                 "        .export JumpTable, JumpShadow, GetTextGate"]
     out.append('        .segment "JUMPTAB"')
     if c128:
@@ -75,6 +78,8 @@ def main(argv):
             shadow.append("        %-20s ; %s" % (op if gated else ".res 3", n))
             if gated:
                 op = "jsr IoGateInline" if n.startswith("i_") else "jsr IoGate"
+                if n in OWN_GATE:
+                    op = "jmp " + OWN_GATE[n]
         out.append("        %-20s ; $%04X %s" % (op, addr, n))
     if c128:
         out.append("GetTextGate:\n        jsr IoGate")

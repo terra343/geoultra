@@ -210,3 +210,14 @@ exit with "Destroys" in GEOS_API_REFERENCE.md. Check: a conformance case with
   read. Rule: `$FF00` = `$7F` with interrupts off (psw/font.s RamOn; the
   kernal's `RAM_ALL` differs by machine). Check: tests/uci/ps128.py.
   Source: #131, 2026-12-26.
+
+## A program that computes with a jump table address
+- Symptom: geoPublish 1.0's "Create" crashed on GeoUltra128 ("System error near
+  $D637"), not on the C64.
+- Cause: it adds 14 to OpenRecordFile's address in the table ($C275), calls it
+  (past FindFile, dirEntryBuf filled by itself) and takes the 14 off again. The
+  C128's entry was `jsr IoGate`: a wild jump.
+- Rule: OpenRecordFile's entry stays a `jmp` to code where 14 bytes on is the
+  part after FindFile (vlir.s OpenFound, asserted; C128: info.s OpenGate).
+- Check: `tests/uci/drives128.py en64 "GEOS 64/GEOPUBLISH" 23 create`.
+- Source: the user's C128 hand test E12, 2026-12-27.

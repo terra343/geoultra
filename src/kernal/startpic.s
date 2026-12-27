@@ -18,7 +18,7 @@
         .import StringWidth, PutString, Numbered, ExtraColours
         .import StartState
 .if MACHINE = 128
-        .import StartScreen
+        .import StartScreen, ScreenFont
 .endif
 
 BOX_X           = 56            ; the box without the picture
@@ -140,7 +140,11 @@ StartSay:
         sta rightMargin
         lda SCR_RIGHT_HI
         sta rightMargin+1
+.if MACHINE = 128
+        jsr ScreenFont          ; (80 columns: the wide letters; LangFont is late)
+.else
         jsr UseSystemFont
+.endif
         bit StartState
         bpl @box
         lda #START_Y

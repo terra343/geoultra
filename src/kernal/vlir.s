@@ -21,6 +21,7 @@ IN_BLOCK0       = 1             ; (this file's code: RAM block 0, gate128.s)
         .export PointRecord, DeleteRecord, InsertRecord, AppendRecord, ReadRecord
         .export WriteRecord
 .else                           ; (the others reach them by gate128.s's stubs)
+        .export B0_OpenFound = OpenFound
         .export B0_OpenRecordFile = OpenRecordFile, B0_CloseRecordFile = CloseRecordFile, B0_UpdateRecordFile = UpdateRecordFile
         .export B0_NextRecord = NextRecord, B0_PreviousRecord = PreviousRecord, B0_PointRecord = PointRecord
         .export B0_DeleteRecord = DeleteRecord, B0_InsertRecord = InsertRecord, B0_AppendRecord = AppendRecord
@@ -62,6 +63,8 @@ OpenRecordFile:
                                 ; open in another task: FE_IN_TASK)
         txa
         bne Closed
+OpenFound:                      ; (geoPublish enters here: info.s OpenGate)
+        .assert OpenFound - OpenRecordFile = OPEN_FOUND, error, "OpenRecordFile: geoPublish's way in"
         ldx #STRUCT_MISMAT
         ldy #0
         lda (r5),y

@@ -342,6 +342,7 @@ name:   jsr FarToB0
         .segment "IOCODE"       ; the file routines': under I/O, for callers
                                 ; with all RAM only (the gate, the kernal)
         INB0 OpenRecordFile
+        INB0 OpenFound
         INB0 CloseRecordFile
         INB0 UpdateRecordFile
         INB0 NextRecord

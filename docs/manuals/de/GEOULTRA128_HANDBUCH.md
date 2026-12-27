@@ -202,7 +202,9 @@ er eine eigene Aufteilung:
 - **Anzeige > Anzeige > Informationsfeld** (oder der Knopf für die Anzeige in
   der Symbolleiste) lässt neben der Liste ein Feld stehen mit dem, was über
   den ausgewählten Eintrag bekannt ist: Symbol, Typ, Größe, Daten, Autor und
-  Kommentar. Es folgt etwa eine halbe Sekunde nach dem Stillstand.
+  Kommentar. Es folgt etwa eine halbe Sekunde nach dem Stillstand. Auf `../`
+  zeigt es den Ordner, in dem Sie sind. Die einfache Liste aus 40 Zeichen ist
+  hier die breite Liste; das Feld kommt nur, wenn Sie es wählen.
 - **Symbole**: fünf in einer Reihe, lange Namen in zwei Zeilen.
 - **Zwei Fenster** behalten die Seitenleiste: Ein Klick darin geht an das
   aktive Fenster.
@@ -302,6 +304,9 @@ so dass die Dateiauswahl von geoWrite 128, geoSpell 128, geoCalc 128, geoFile
 Dateien und Größe und Datum der gewählten. **Das Jahr** ist in geoWrite
 128, geoMerge und geoLaser 2026, nicht 1926. Die Dateien auf den Disketten
 werden nicht geändert.
+
+**Bekanntes Problem:** geoBASIC bleibt auf GeoUltra128 beim Start hängen; mit
+GeoUltra für den C64 läuft es.
 
 ## Tasks
 

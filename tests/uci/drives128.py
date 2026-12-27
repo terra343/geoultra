@@ -8,7 +8,10 @@ private DNP (skipped when it is missing), with images on A, B and C. Checked:
 its switch found (drvTog) and its own Drive answer; in geoPaint's Open box the
 letters, the Drive button A, B, C, A and a click on the letter C; the same in
 geoPublish (40 columns), with the disk names shown.
-Usage: tests/uci/drives128.py en|en64|de FOLDER/PROGRAM ANSWER
+With "create" (geoPublish): a new document made instead. geoPublish 1.0 adds 14 to
+OpenRecordFile's address in the jump table for that (info.s OpenGate; the
+user's hand test of 2026-12-27: "Create" crashed).
+Usage: tests/uci/drives128.py en|en64|de FOLDER/PROGRAM ANSWER [create]
 """
 import importlib.util
 import os
@@ -31,6 +34,7 @@ desktop, start = _h1.desktop, _h1.start
 
 DISKS = {"en": "geoultra-apps128-unkeyed.dnp", "en64": "geoultra-apps128.dnp", "de": "geoultra-apps128-de-2.dnp"}
 OPEN = {"en": (207, 86), "de": (400, 86)}              # (the German start box: buttons on the right)
+CREATE40 = {"en64": (103, 64), "de": (187, 63)}
 OPEN40 = {"en64": (103, 86), "de": (200, 86)}            # (geoPublish runs in 40 columns)
 DRIVE40, LETTER40_C, NAME = (224, 97), (102, 171), (32 + 194, 35 + 45, 58)
 DRIVE, LETTER_C = (445, 97), (205, 173)
@@ -48,6 +52,9 @@ def listed(entries):
 
 def main():
     disk, path, answer = sys.argv.pop(1), sys.argv.pop(1), int(sys.argv.pop(1), 0)
+    create = "create" in sys.argv
+    if create:
+        sys.argv.remove("create")
     folder, program = path.lower().split("/")
     apps = os.path.join(ROOT, "private", DISKS[disk])
     b_disk = localcfg.disk("GEOS_ORACLE81", "GEOS64.D81")
@@ -97,6 +104,21 @@ def main():
         if "publish" in program:                # (its box's part is loaded with the box; 40 columns)
             d.click(188, 111)                   # ("Switch to 40 columns for": yes)
             d.on(12)
+            if create:
+                d.click(*CREATE40[disk])
+                d.on(4)
+                for c in "TESTDOC":
+                    d.press(ord(c), s=0.4)
+                d.press(13, s=10)
+                d.on(15)
+                w, _, pix = v.screen_pixels()
+                page = {pix[(35 + y) * w + 32 + x] for y in range(30, 180) for x in range(205, 300)}
+                tools = {pix[(35 + y) * w + 32 + x] for y in range(40, 88) for x in range(33, 85)}
+                d.check(title + "a new document: its empty page, the tools beside it", (len(page), len(tools)), (1, 2))
+                d.check(title + "OpenRecordFile's entry as it was",
+                        int.from_bytes(bytes(v.mem_get(0xC275, 0xC276, APP)), "little"), d.kernal["OpenGate"])
+                v.display(os.path.join(ROOT, "build", "uci", "drives128-create-%s.png" % disk))
+                sys.exit(0 if d.ok else 1)
             d.click(*OPEN40[disk])
             d.on(5)
         d.check(title + "its switch found, its Drive answer", (word("drvTog") != 0, d.kbyte("drvAnswer")), (True, answer))

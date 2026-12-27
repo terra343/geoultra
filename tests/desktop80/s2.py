@@ -74,8 +74,11 @@ def main():
         d.rest(170, 122)
         d.on(2)
         d.check("on Existing: that one's", d.byte("shown"), EXISTING)
-        d.click(332, 32)                                # "icons" (its box at 216 units)
+        d.check("the wide list marked: the default", d.bytes("sel", 1)[0], 0)
+        d.click(300, 32)                                # the information panel
         d.check("a click on an option: set, changed", (d.bytes("sel", 1)[0], d.byte("dirty")), (1, 1))
+        d.click(454, 32)
+        d.check("icons", d.bytes("sel", 1)[0], 2)
         d.click(222, 32)
         d.check("and back", d.bytes("sel", 1)[0], 0)
 

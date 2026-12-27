@@ -186,7 +186,8 @@ of its own:
 - **view > view > information panel** (or the toolbar's view button) keeps
   a panel beside the list with what is known of the selected entry: its
   icon, type, size, dates, author and comment. It follows about half a second after
-  you stop moving.
+  you stop moving. On `../` it shows the folder you are in. The plain list chosen
+  in 40 columns is the wide list here; the panel comes only when you choose it.
 - **Icons**: five in a row, long names on two lines.
 - **Two panes** keep the sidebar: a click there goes to the active pane.
 - **Colours** follow the theme, as in 40 columns, on a C128 with 64 KB of
@@ -280,6 +281,9 @@ of geoWrite 128, geoSpell 128, geoCalc 128, geoFile 128, geoMerge and
 geoPublish shows the letters A to D. In 40 and 80 columns the box shows eight files, and the
 size and date of the chosen one. **The year** in geoWrite 128, geoMerge and geoLaser is
 2026, not 1926. The files on your disks are not changed.
+
+**Known problem:** geoBASIC hangs at its start on GeoUltra128; it works on
+GeoUltra for the C64.
 
 ## Tasks
 

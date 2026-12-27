@@ -47,9 +47,15 @@ Rows:   .byte 8
         .byte Y0                                ; the view
         .word TX_BASE + T_DSK_VIEW, SDesktop, KView
         .byte 3, 0
+.if COLS80                      ; (the wide list, also for 40 columns' "list",
+        .word COL1, TX_BASE + T_DSK_DETAILED, VDetail   ; is the default: the first)
+        .word SORT2, TX_BASE + T_VIEWS_PANEL, VPanel
+        .word COL3, TX_BASE + T_DSK_ICONS, VIcons
+.else
         .word COL1, TX_BASE + T_DSK_LIST, VList
         .word COL2, TX_BASE + T_DSK_ICONS, VIcons
         .word COL3, TX_BASE + T_DSK_DETAILED, VDetail
+.endif
         .byte Y0 + DY                           ; the toolbar
         .word TX_BASE + T_DSK_TOOLBAR, SDesktop, KBar
         .byte 3, 0
@@ -159,7 +165,11 @@ VName:          .byte "name", 0
 VDate:          .byte "date", 0
 VSize:          .byte "size", 0
 VType:          .byte "type", 0
+.if COLS80
+VPanel:         .byte "panel", 0
+.else
 VList:          .byte "list", 0
+.endif
 VIcons:         .byte "icons", 0
 VDetail:        .byte "detailed", 0
 V16:            .byte "16", 0

@@ -712,3 +712,22 @@ key timing in warp (a key repeat). To look into before the next release.
 - Typing after the wheel in geoWrite does something only while the cursor is
   still on the screen (W4).
 - Asked: PostScript as a choice in the Companion's "From a disk image" (W12).
+
+**Hand tests of 2026-12-27, C128 (the user, Ultimate II+, 3.14d, PHI2 edge recovery on; F1-F9, G1-G4, E12, E13):**
+
+- Good: the start picture until the desktop comes in 80 and 40 columns, the
+  sidebar's lines, the "splash" button, the icon view's scrolling, Settings'
+  drop-down lists, gush scrolling back and forward with C= + cursor keys (only
+  the header is seen drawn), geoFile 128 and geoSpell 128 started and left three
+  times without a hang.
+- Found, fixed the same day: the first start messages in 80 columns in the
+  40-column font (F1); the buttons of Settings' Drives page dead after the wheel
+  had been used (F6, a left-over wheel code in keyData); GU Folder refused in 80
+  columns (G4); geoPublish's "Create" crashed (E12: it adds 14 to
+  OpenRecordFile's address in the jump table, info.s OpenGate). The fixes
+  are still to be confirmed on the C128.
+- Seen: the information panel in 80 columns without having been chosen
+  (`view=list`, also 40 columns' plain list), and empty on "../". Since the same
+  day it is `view=panel` of its own, and on "../" it shows the folder.
+- Not done: clicks in the Serials page (F7, no serials there); a picture from
+  drive C in geoPublish (E12, no document to open).
