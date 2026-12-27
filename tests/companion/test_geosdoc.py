@@ -43,7 +43,7 @@ if __name__ == "__main__":
                                 error(file("bad.png", b"no picture")) != ""), (True, True))
         inner = file("folder/more/note.md", b"note")
         check("what can be converted, folders too",
-              geosdoc.convertible([md, plain, os.path.join(temp, "folder")]), [md, inner])
+              geosdoc.convertible([md, plain, os.path.join(temp, "folder")]), [md, os.path.normpath(inner)])
         image = diskimage.create(os.path.join(temp, "d.dnp"), "Disk", 4)
         image.add(diskimage.from_pc([md, plain, os.path.join(temp, "folder")],
                                     convert=lambda path: geosdoc.make(path, lambda text: None)))
