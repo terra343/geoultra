@@ -58,6 +58,13 @@ kept, typographic quotes and dashes made plain, links led through the gateway, i
 pictures as links, other files passed through up to 8 MB. The Companion's gateway
 is code of our own, in Python; nothing is copied from it.
 
+**The search** (tried 2026-12-27): DuckDuckGo wants programs to solve a picture
+puzzle, FrogFind's search says that DuckDuckGo does not answer it; that is not
+gone around. The Companion asks services meant for programs: Wikipedia (no key),
+Marginalia Search (small sites with much text; a key of one's own, free for
+private use by e-mail; the shared key "public" is mostly used up), and gives a
+link to FrogFind's search. A key is sent to its own service only.
+
 Which one is asked first when both are set: open.
 
 ## How it works (proposal)

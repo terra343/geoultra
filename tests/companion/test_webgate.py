@@ -6,6 +6,7 @@ Usage: tests/companion/test_webgate.py   (or make test-companion)
 """
 import http.client
 import http.server
+import json
 import random
 import re
 import threading
@@ -28,7 +29,16 @@ FILE = random.Random(1).randbytes(3000)
 class Site(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         seen.append((self.path, self.headers["User-Agent"]))
+        others.append(self.headers["API-Key"])
+        where = self.path.split("?")[0]
+        if where == "/small":
+            keys.append(self.headers["API-Key"])
         status, kind, data, more = {
+            "/wiki-en/w/api.php": (200, "application/json", json.dumps({"query": {"search": [{
+                "title": "GEOS (8-bit)", "snippet": 'An <span class="x">old</span> system'}]}}).encode(), ()),
+            "/small": (200, "application/json", b'{"results": [{"title": "Small site", "url": "http://a.b/", '
+                       b'"description": "Words"}]}', ()) if self.headers["API-Key"] == "my key"
+            else (429, "application/json", b"{}", ()),
             "/page": (200, "text/html; charset=utf-8", PAGE.encode(), ()),
             "/old": (200, "text/html", "<title>Alt</title><p>Gr\u00f6\u00dfe".encode("latin1"), ()),
             "/moved": (301, "text/html", b"", (("Location", "/page"),)),
@@ -36,7 +46,7 @@ class Site(http.server.BaseHTTPRequestHandler):
             "/inside": (302, "text/html", b"", (("Location", "http://192.168.1.1/"),)),
             "/file": (200, "application/octet-stream", FILE, ()),
             "/text": (200, "text/plain", b"a < b\n  c", ()),
-        }.get(self.path, (404, "text/html", b"<h1>Gone</h1>", ()))
+        }.get(where, (404, "text/html", b"<h1>Gone</h1>", ()))
         self.send_response(status)
         for key, value in (("Content-Type", kind), ("Content-Length", str(len(data))), *more):
             self.send_header(key, value)
@@ -47,7 +57,7 @@ class Site(http.server.BaseHTTPRequestHandler):
         pass
 
 
-seen = []
+seen, keys, others = [], [], []
 
 
 def main():
@@ -102,9 +112,22 @@ def main():
             check("not fetched: " + bad.replace(there, ""), (status, b"not on the Internet" in data), (502, True))
         for bad in ("file:///etc/passwd", "ftp://site.test/", "http://", "http://site.test:99999/"):
             check("refused: " + bad, read(bad)[0], 502)
-        status, _data, answer = ask("/?q=commodore+64")
-        check("a search goes to FrogFind", (status, answer.getheader("Location")),
-              (302, "http://frogfind.com/?q=commodore+64"))
+        webgate.WIKIPEDIA, webgate.MARGINALIA = there + "/wiki-%s", there + "/small?count=%d&query="
+        status, data, _a = ask("/?q=commodore+%3C64%3E")
+        text = data.decode()
+        check("a search: Wikipedia's results", status == 200 and '<p><a href="/read?a=%s">GEOS (8-bit)</a><br>An old system'
+              % urllib.parse.quote(there + "/wiki-en/wiki/GEOS_%288-bit%29", safe="") in text)
+        check("a search: the words as text", "<h1>commodore &lt;64&gt;</h1>" in text)
+        check("a search: FrogFind offered", '<a href="http://frogfind.com/?q=commodore+%3C64%3E">' in text)
+        check("a search: no key, no Marginalia", "Marginalia" in text, False)
+        gate.server.key = "my key"
+        text = ask("/?q=geos")[1].decode()
+        check("a search: Marginalia with the key", "Small site</a><br>Words" in text and keys, ["my key"])
+        gate.server.key = "bad"
+        check("a search: one does not answer, the other does",
+              [w in ask("/?q=geos")[1].decode() for w in ("Marginalia does not answer", "GEOS (8-bit)")], [True, True])
+        webgate.fetch(there + "/moved", resolve, {"API-Key": "secret"})
+        check("a key goes to the first address only", others[-2:], ["secret", None])
         check("nothing else", ask("/etc/passwd")[0], 404)
         check("it says that it works", b"gateway to the web" in ask("/")[1])
         deep = ("<div>" * 20000 + "x").encode()
