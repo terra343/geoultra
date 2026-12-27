@@ -24,6 +24,7 @@
         .export G_FrameRectangle = FrameRectangle, G_InvertLine = InvertLine, G_RecoverLine = RecoverLine, G_InvertRectangle = InvertRectangle
         .export G_RecoverRectangle = RecoverRectangle, G_ImprintRectangle = ImprintRectangle, G_BitmapUp = BitmapUp, G_BitmapClip = BitmapClip
         .export G_BitOtherClip = BitOtherClip, G_DrawPoint = DrawPoint, G_TestPoint = TestPoint, G_DrawLine = DrawLine
+        .export bmStore1, bmStore2      ; (gate128.s JtRamOp)
         .export rowLo, rowHi    ; variants below reach them by gate128.s's stubs)
         .import InlineLeaveRts
         .import B0_Rectangle, B0_RecoverRectangle, B0_ImprintRectangle, B0_FrameRectangle, B0_BitmapUp

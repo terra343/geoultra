@@ -10,7 +10,7 @@
 ; Folders (native drives, 1581 partitions) come first: ".." and "/name"
 ; rows. For DESK_ACC, FONT and APPLICATION the kernal's FindFTypes is
 ; still used (15 names), as it adds the parent folders' and drive E's
-; (rootmerge.s, sysdrive.s). The arrows: six parts (top, page up, up,
+; (rootmerge.s, sysdrive.s); a program's own in the jump table goes first. The arrows: six parts (top, page up, up,
 ; down, page down, the end), the moves repeat while the button is held. A generation byte
 ; in bank 17 tells a box that another task's box read meanwhile. Own
 ; code; Wheels' file box (mist64/geos dlgbox1h/1j, the names in
@@ -379,7 +379,9 @@ OvGfRead:
         sta gfDirs
         lda gfFound+1
         sta gfDirs+1
-@files: lda gfType              ; the kinds FindFTypes adds to: its list
+@files: jsr OwnFTypes           ; the program's own list
+        bne Merged
+        lda gfType              ; the kinds FindFTypes adds to: its list
         cmp #DESK_ACC
         beq Merged
         cmp #APPLICATION
@@ -431,8 +433,31 @@ OvGfRead:
         beq @file
 @end:   rts
 
+; OwnFTypes: Z clear when the program has put a FindFTypes of its own in the
+; jump table: geoBASIC, P/S-Editor, Silben and Checksummer do so while their
+; box is up, to have other files in it, as GEOS 2.0's box calls the entry
+; (#147; their code read for this, 2026-12-27). Destroys A.
+OwnFTypes:
+        lda JtFindFTypes + 1
+        cmp #<StdFTypes
+        bne :+
+        lda JtFindFTypes + 2
+        cmp #>StdFTypes
+:       rts
+JtFindFTypes    = $C23B
+.if MACHINE = 64
+        .import AppFTypes
+StdFTypes       = AppFTypes     ; (jumptab.txt)
+.else
+        .import FindFTypesGate
+StdFTypes       = FindFTypesGate
+.endif
+CallFTypes:
+        CALLOUT JtFindFTypes + 1
+
 ; Merged: DESK_ACC, APPLICATION, FONT: FindFTypes' 15 names (with the
-; parent folders' and drive E's) after the folders.
+; parent folders' and drive E's) after the folders; or those of the
+; program's own routine.
 Merged: inc gfSmall             ; (the index shifted through gfEnt:
         lda #<fileTrScTab       ; the names are in fileTrScTab)
         sta r6L
@@ -446,8 +471,13 @@ Merged: inc gfSmall             ; (the index shifted through gfEnt:
         sta r10L
         lda gfCls+1
         sta r10H
-        jsr FindFTypes
-        lda #0
+        jsr OwnFTypes
+        beq @std
+        jsr CallFTypes
+        clv
+        bvc @got                ; (always)
+@std:   jsr FindFTypes
+@got:   lda #0
         sta gfRow
 @one:   lda gfRow
         cmp #15

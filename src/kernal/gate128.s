@@ -136,6 +136,66 @@ Back:   php
         plp
         rts
 
+; Jump table entries with a gate of their own (genjumptab.py OWN_GATE): the
+; table has a `jmp` to it, as GEOS has, so that a program can put the address
+; of its own routine there and later the old one back, or call the old one.
+.macro  OWNGATE name, routine
+        .export .ident(.concat(.string(name), "Gate"))
+.ident(.concat(.string(name), "Gate")):
+        jsr VecGate
+        jmp routine
+.endmacro
+        .import AppFTypes, PutChar, RstrAppl, RstrFrmDialogue, EnterDeskTop
+        .segment "BFCODE"               ; ($BF80: below it the 80-column background screen)
+        .assert FindFTypesGate >= $A040 + 100*80, lderror, "gate128.s: BFCODE in the 80-column background screen"
+        OWNGATE FindFTypes, AppFTypes   ; (as jumptab.txt)
+        OWNGATE PutChar, PutChar
+        OWNGATE InvertRectangle, InvertRectangle
+        OWNGATE RstrAppl, RstrAppl
+        OWNGATE RstrFrmDialogue, RstrFrmDialogue
+        OWNGATE EnterDeskTop, EnterDeskTop
+
+; BitmapUpGate: geoBASIC 1.0 on a C128 (c128Flag) shows RAM block 0 at
+; $C000-$FFFF ($D506 = $xB), takes the two bytes after the first here for
+; BitmapUp's address there and searches and changes that (graphics.s
+; BitmapLine). So: an instruction with that address, which does nothing; and
+; below $C000, where block 1 stays visible (its code read for this,
+; 2026-12-27).
+        .import G_BitmapUp      ; (the 40 columns' own: B0_BitmapUp only
+        .export BitmapUpGate    ; chooses, draw80.s)
+BitmapUpGate:
+        bit G_BitmapUp
+        jsr VecGate
+        jmp BitmapUp
+        .assert BitmapUpGate < $C000, error, "BitmapUpGate: geoBASIC reads it with block 0 above"
+
+; JtRamOp (RepairJumpTab's and SaveJumpTab's transfer, load.s): SysRAMOp,
+; then BitmapLine's two stores in block 0 as built, as the C64's
+; (graphics.s). X from SysRAMOp; destroys A, Y.
+        .import SysRAMOp, bmStore1, bmStore2
+        .export JtRamOp
+JtRamOp:
+        jsr SysRAMOp
+        php
+        sei
+        lda CPU_PORT
+        pha
+        lda #RAM_IO
+        sta CPU_PORT
+        lda #RAM_B0_TOP
+        sta mmuRam
+        lda #$91                ; sta (zp),y
+        sta bmStore1
+        lda #r6
+        sta bmStore2+1
+        lda #RAM_B1
+        sta mmuRam
+        pla
+        sta CPU_PORT
+        plp
+        rts
+
+        .segment "KCODE"
 ; FarToB0, FarToB1: `jsr FarToB0`, `.addr routine - 1`: the routine in
 ; block 0 (in block 1, from block 0) in the place of this jsr's routine.
 FarToB1:

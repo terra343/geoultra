@@ -84,7 +84,10 @@ GeoUltra.*
 - A **USB stick** in the Ultimate, for GeoUltra128's home folder and your
   disk images. (The Ultimate II+ has no SD card slot.)
 - For the 80-column screen a monitor on the **RGBI** connector; for the 40
-  columns one on the video connector. One of them is enough.
+  columns one on the video connector. GeoUltra128 itself runs on either of
+  them, but many programs need one or the other: geoWrite 128 runs in 80
+  columns only, most GEOS 64 programs in 40 only. So have both connected,
+  or a monitor with both inputs.
 - A **1351 mouse** or a compatible one in port 1.
 - Your own GEOS programs as disk images (D64, D71, D81 or DNP).
 
@@ -149,7 +152,9 @@ C= held at power-on or reset a C128 goes to its C64 mode.
 
 ## 40 and 80 columns
 
-The 40/80 DISPLAY key chooses the screen at a fresh start. While GeoUltra128
+The 40/80 DISPLAY key chooses the screen when the C128 is switched on or
+reset. A restart from GeoUltra128 itself, also **reboot fresh**, stays on the
+screen in use. While GeoUltra128
 runs, **geos > switch to 40 columns** (or **80 columns**), the geos menu's
 last item, changes it. The desktop comes up on the other screen with the
 folders you had open. Press the key too if your monitor follows it.
@@ -282,9 +287,6 @@ geoPublish shows the letters A to D. In 40 and 80 columns the box shows eight fi
 size and date of the chosen one. **The year** in geoWrite 128, geoMerge and geoLaser is
 2026, not 1926. The files on your disks are not changed.
 
-**Known problem:** geoBASIC hangs at its start on GeoUltra128; it works on
-GeoUltra for the C64.
-
 ## Tasks
 
 Up to **four** tasks run side by side, in 40 and 80 columns; each keeps
@@ -361,7 +363,7 @@ document, geoSpell 128 and geoPaint 128 change between four drives, and a game o
 GeoLudo starts in both screens. That is a check that they start, not that all of each program
 works.
 
-**Not tried:** the C128D and C128DCR, the Ultimate II+L, NTSC machines,
+**Not tried:** the C128D and C128DCR, the Ultimate II+L, NTSC machines (only in the emulator),
 firmware other than 3.14d for daily use.
 
 Reports of what works and what does not are welcome: see `CONTRIBUTING.md`

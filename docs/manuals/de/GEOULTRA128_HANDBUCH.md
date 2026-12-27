@@ -90,7 +90,10 @@ wird, steht in der README unter „Use of AI“.*
 - Ein **USB-Stick** im Ultimate, für den Ordner von GeoUltra128 und die
   Disk-Images. (Der Ultimate II+ hat keinen Steckplatz für SD-Karten.)
 - Für den Bildschirm mit 80 Zeichen ein Monitor am **RGBI**-Anschluss, für
-  40 Zeichen einer am Videoanschluss. Einer von beiden genügt.
+  40 Zeichen einer am Videoanschluss. GeoUltra128 selbst läuft auf jedem von
+  beiden, aber viele Programme brauchen einen bestimmten: geoWrite 128 läuft
+  nur in 80 Zeichen, die meisten GEOS-64-Programme nur in 40. Also am besten
+  beide anschließen, oder einen Monitor mit beiden Eingängen.
 - Eine **Maus 1351** oder eine kompatible in Port 1.
 - Die eigenen GEOS-Programme als Disk-Images (D64, D71, D81 oder DNP).
 
@@ -161,7 +164,9 @@ beim Einschalten oder Reset geht ein C128 in seinen C64-Modus.
 
 ## 40 und 80 Zeichen
 
-Bei einem neuen Start wählt die Taste 40/80 DISPLAY den Bildschirm. Während
+Beim Einschalten oder Reset des C128 wählt die Taste 40/80 DISPLAY den
+Bildschirm. Ein Neustart aus GeoUltra128 heraus, auch der **komplette
+Neustart**, bleibt auf dem benutzten Bildschirm. Während
 GeoUltra128 läuft, wechselt ihn **geos > auf 40 Zeichen umschalten** (oder
 **auf 80 Zeichen umschalten**), der letzte Punkt des Menüs geos. Der
 Desktop erscheint auf dem anderen Bildschirm mit den Ordnern, die offen
@@ -305,9 +310,6 @@ Dateien und Größe und Datum der gewählten. **Das Jahr** ist in geoWrite
 128, geoMerge und geoLaser 2026, nicht 1926. Die Dateien auf den Disketten
 werden nicht geändert.
 
-**Bekanntes Problem:** geoBASIC bleibt auf GeoUltra128 beim Start hängen; mit
-GeoUltra für den C64 läuft es.
-
 ## Tasks
 
 Bis zu **vier** Tasks laufen nebeneinander, in 40 und in 80 Zeichen; jeder
@@ -390,7 +392,7 @@ GeoLudo beginnt auf beiden Bildschirmen. Damit ist geprüft, dass sie starten,
 nicht, dass alles in jedem Programm funktioniert.
 
 **Nicht ausprobiert:** der C128D und der C128DCR, der Ultimate II+L,
-NTSC-Geräte und andere Firmware als 3.14d im täglichen Gebrauch.
+NTSC-Geräte (nur im Emulator) und andere Firmware als 3.14d im täglichen Gebrauch.
 
 Berichte darüber, was funktioniert und was nicht, sind willkommen: siehe
 `CONTRIBUTING.md` dafür, was eine Fehlermeldung braucht; bitte auch das

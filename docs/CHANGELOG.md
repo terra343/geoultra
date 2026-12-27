@@ -5,6 +5,41 @@ The changes in each release, newest first. Each release's notes on
 detail, the upgrade steps and the known problems. What is planned is in
 [ROADMAP.md](ROADMAP.md).
 
+## 0.9.6 Beta 7 (in development)
+
+- GeoUltra128: geoBASIC works; it hung at its start. Programs that put a
+  routine of their own in the kernal's jump table for a while (P/S-Editor,
+  Silben, Album Timer) can do so on the C128 too
+  ([#146](https://github.com/xahmol/geoultra/issues/146)).
+- geoBASIC: the STOP key ends a running program, on the C64 as well
+  ([#146](https://github.com/xahmol/geoultra/issues/146)).
+- File boxes show the files a program chooses with a routine of its own
+  (geoBASIC, P/S-Editor, Silben, Checksummer), on both machines
+  ([#147](https://github.com/xahmol/geoultra/issues/147)).
+- Settings > Drives: a mouse click on the scroll bar of the list of images
+  scrolls it again; in Beta 6 it counted as a click on the row beside it, on
+  both machines (reported by RBT-pa on GitHub and by Werner on forum64.de;
+  [#149](https://github.com/xahmol/geoultra/issues/149)).
+- GeoUltra128: Save in Settings reacts to the mouse in 80 columns, and so do
+  programs' icons in the right fifth of that screen (reported by Werner on
+  forum64.de; [#150](https://github.com/xahmol/geoultra/issues/150)).
+- GeoUltra128: "reboot fresh" stays on the screen in use, 40 or 80 columns,
+  whatever the 40/80 DISPLAY key says (reported by Werner on forum64.de;
+  [#151](https://github.com/xahmol/geoultra/issues/151)).
+- GeoUltra128 starts on NTSC machines; Beta 6 hung there just before the
+  desktop (reported by Bruce Thomas, on a C128DCR;
+  [#152](https://github.com/xahmol/geoultra/issues/152)). Tried in the
+  emulator so far, not yet on a real NTSC C128.
+- GeoUltra128, 80 columns: a question from the task list ("GeoUltra is
+  saved", "Close this task?") that stays open for half a minute no longer
+  leaves its box on the screen
+  ([#153](https://github.com/xahmol/geoultra/issues/153)).
+- GeoUltra Companion for Linux: "Open" shows a print in the PC's own viewer;
+  the standalone program gave the viewer its own libraries, so that nothing
+  opened on Kubuntu (reported by 64_Friti on Discord;
+  [#154](https://github.com/xahmol/geoultra/issues/154)). On Linux and macOS
+  the window no longer waits until the viewer is closed.
+
 ## 0.9.5 Beta 6 (2026-12-27)
 
 - GeoUltra in German: the desktop, Settings, gush, GU PostScript, GU

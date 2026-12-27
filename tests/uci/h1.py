@@ -5,7 +5,7 @@ tasks, each with its own memory in both RAM blocks and its own picture;
 "hibernate now" from the task list; a new x128 (nothing left in its memory) goes on with the session;
 "reboot" from the task list keeps it, "reboot fresh"
 drops it, after a question.
-Usage: tests/uci/h1.py 40|80 [folder for pictures]
+Usage: tests/uci/h1.py 40|80 [--ntsc] [folder for pictures]
 """
 import os
 import sys
@@ -17,10 +17,11 @@ import t1  # noqa: E402  (tests/desktop80)
 from t1 import APP, DOWN, HOME, RETURN, UP, start128  # noqa: E402
 
 PORT = int(os.environ.get("C128_PORT", "6877"))
+VIDEO = []                              # x128's options for the video standard (--ntsc)
 
 
 def start(root, columns):
-    return start128.system128(options=["-VDC64KB", *options(root)], port=PORT, columns=columns, rom=True)
+    return start128.system128(options=["-VDC64KB", *VIDEO, *options(root)], port=PORT, columns=columns, rom=True)
 
 
 def desktop(d, seconds=60):
@@ -35,7 +36,12 @@ def desktop(d, seconds=60):
 def main():
     columns = int(sys.argv.pop(1))
     t = "%d: " % columns
-    root = stick("h1-%d" % columns)
+    if "--ntsc" in sys.argv:
+        sys.argv.remove("--ntsc")
+        VIDEO.append("-ntsc")
+        t1.TOP = sys.modules["w1"].TOP = 27     # (the VDC's picture is higher up there: 39 in PAL)
+        t = "NTSC, " + t
+    root = stick("h1-%d%s" % (columns, "-ntsc" if VIDEO else ""))
     home = os.path.join(root, "Usb0", "GEOULTRA128")
     vicestick.use128()
     with start(root, columns) as v:
@@ -79,8 +85,14 @@ def main():
         (d.save("h1-off") if d.wide else None)
         check(t + "HIBERNAT.BIN written", "HIBERNAT.BIN" in files, True)
         d.save("h1-saved") if d.wide else None
+        idle = d.kernal["hibIdle"]              # the automatic save would be due now: not while
+        v.mem_set(d.kernal["hibState"], b"\x80", APP)      # a box keeps the picture under it (it
+        v.mem_set(idle, b"\xf0\x05", APP)      # took that one's place in the REU: the box stayed)
+        d.on(3)
+        check(t + "no automatic save under the box", d.kbyte("hibState"), 0x80)
         d.press(RETURN, s=3)                    # "You can switch off now": OK
         check(t + "after its box: the screen as before", d.same(pic1, d.picture()), None)
+        check(t + "automatic saves on again", d.kbyte("hibLimit"), 6)
     with start(root, columns) as v:
         d.v = v
         check(t + "started again: the desktop", desktop(d), True)

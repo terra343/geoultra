@@ -181,6 +181,7 @@ class Machine:
         for _ in range(STEPS):
             cpu.step()
             if cpu.pc == COLD_START and self.config == 0x7E:
+                self.x = cpu.x
                 return True
             if cpu.pc == last:
                 return False
@@ -226,6 +227,13 @@ def main():
         m = Machine(rom, bank=bank)
         check("a start with ROM bank %d selected" % bank,
               m.run() is True and m.reu[IMG_REU:IMG_REU + len(image)] == image)
+    for keep, screen in ((0x18, "80"), (0x10, "40")):        # (startpic.inc KEEP_MARK, PIC_KEEP)
+        m = Machine(rom)
+        m.ram[0][0x0120:0x0123] = bytes([0x47, 0xB8, keep])
+        check("a restart in %s columns: the kernal is told, once" % screen,
+              (m.run(), m.x & 0x18, m.ram[0][0x0120]), (True, keep, 0))
+    m = Machine(rom)
+    check("no restart: the display key decides", (m.run(), m.x & 0x18), (True, 0))
     m = Machine(rom, spoil=(1, 2, 9, clean))
     check("a damaged DMA is done again", m.run() is True and m.reu[IMG_REU:IMG_REU + len(image)] == image)
     want, names = open(SPLASH + ".raw", "rb").read(), dict(re.findall(r"(\w+) += (\d+)", open(SPLASH + ".inc").read()))

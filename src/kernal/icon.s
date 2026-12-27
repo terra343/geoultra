@@ -181,9 +181,17 @@ iconRout:       .word 0
 FindIcon:
         lda mouseXPos+1         ; r1L = pointer card
         lsr
+.if MACHINE = 128
+        sta r1L                 ; (x goes to 639: its bit 9; without it no icon
+        lda mouseXPos           ; from 512 on was found, Settings' Save among them)
+        ror
+        lsr r1L
+        ror
+.else
         lda mouseXPos
         ror
         lsr
+.endif
         lsr
         sta r1L
         lda #0

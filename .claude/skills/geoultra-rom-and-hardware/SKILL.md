@@ -221,3 +221,27 @@ exit with "Destroys" in GEOS_API_REFERENCE.md. Check: a conformance case with
   part after FindFile (vlir.s OpenFound, asserted; C128: info.s OpenGate).
 - Check: `tests/uci/drives128.py en64 "GEOS 64/GEOPUBLISH" 23 create`.
 - Source: the user's C128 hand test E12, 2026-12-27.
+- Also: programs that put a routine of their own in an entry (FindFTypes,
+  PutChar, InvertRectangle, RstrAppl ...): with a `jsr` there it returns into
+  the next entry. Such an entry is a `jmp` to a gate of its own
+  (genjumptab.py OWN_GATE). And the kernal's own code that GEOS 2.0 reaches
+  through the entry must look there too: the file box called FindFTypes
+  directly and showed another list (#147, filebox.s OwnFTypes).
+- Also: geoBASIC follows entries into the code (BitmapUp, GetNextChar) for
+  addresses it writes to: with other bytes there it writes to a wild address
+  without any sign (its 18 zeros of the key queue, on the C64 until Beta 6).
+  A program that "works" may still do this: read what it does with the address.
+- Also: `$BF40-$BF7F` is free in 40 columns only: in 80 the background screen
+  goes to `$BF7F`. Gates put there passed every 40-column test and stopped the
+  80-column start (2026-12-27). Resident C128 code: try both widths.
+- Check: `tests/uci/basic128.py`, `tests/desktop/d57.py`, `tests/drives/filebox.py`.
+
+## The pointer's x in 80 columns has ten bits
+- Symptom: a button that starts at pixel 512 or further right does nothing (#150: Save in Settings).
+- Cause: x / 8 worked out as `lda hi`, `lsr`, `lda lo`, `ror`, `lsr`, `lsr`: only bit 8 is carried, bit 9 is lost.
+- Rule: on the C128 shift both high bits in (icon.s FindIcon). Tests that call a button's routine do not see it: click.
+- Check: `tests/uci/save128.py save`.
+- **Waiting for a raster line with interrupts on** (screen80.s LoStart, #152, 2026-12-27): NTSC has only the lines
+  256-262 with bit 8 of the raster set, and the frame's interrupt (line 250) lasts past them: the wait never ended,
+  on PAL (56 lines) it always did. **Rule:** `sei` round every wait for vicCtrl1 bit 7. **Check:** `grep "bit vicCtrl1"`;
+  tests with `-ntsc` (tests/uci/ntsc128.py, h1.py --ntsc). In x128 the NTSC 80-column picture starts at line 27, not 39.

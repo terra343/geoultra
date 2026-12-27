@@ -17,8 +17,14 @@ under the I/O area. The entries in DIRECT keep their `jmp`: they work
 with I/O visible, or handle the stack or the configuration themselves.
 NewDisk too, as jmp ($900C): programs that install themselves from their
 original disk follow the entry to the driver's code (reudrv.s).
-OpenRecordFile is `jmp OpenGate` (info.s): geoPublish 1.0 changes the entry's
-address.
+The entries in OWN_GATE are `jmp` to a gate of their own, because programs
+read or change the address in them: OpenRecordFile (info.s OpenGate:
+geoPublish), BitmapUp (gate128.s: geoBASIC), and those that programs point at
+a routine of theirs, which a `jsr` would return from into the next entry
+(FindFTypes: geoBASIC, P/S-Editor, Silben, Checksummer; PutChar: Silben;
+InvertRectangle: GeoText IIa; RstrAppl: Album Timer; RstrFrmDialogue:
+geoBASIC; EnterDeskTop: Auto Runner, MakeBoot).
+On both machines GetNextChar is `jmp NextCharGate` (info.s: geoBASIC).
 One more entry, GetTextGate, is the info block's guText.
 """
 import re
@@ -32,7 +38,10 @@ DIRECT = set("""InterruptMain MainLoop Sleep CallRoutine DoInlineReturn InitForI
     CmpString CmpFString InitProcesses RestartProcess EnableProcess BlockProcess
     UnblockProcess FreezeProcess UnfreezeProcess StashRAM FetchRAM SwapRAM
     VerifyRAM DoRAMOp NewDisk""".split())
-OWN_GATE = {"OpenRecordFile": "OpenGate"}
+OWN_BOTH = {"GetNextChar": "NextCharGate"}
+OWN_GATE = dict(OWN_BOTH, OpenRecordFile="OpenGate", **{n: n + "Gate" for n in (
+    "BitmapUp", "FindFTypes", "PutChar", "InvertRectangle", "RstrAppl",
+    "RstrFrmDialogue", "EnterDeskTop")})
 
 
 def main(argv):
@@ -60,6 +69,8 @@ def main(argv):
     others = [v for v in vectors.values() if not v.startswith("(")]
     if done or others:
         out.append("        .import " + ", ".join(done + others))
+    if not c128:
+        out.append("        .import " + ", ".join(OWN_BOTH.values()))
     shadow = ['        .segment "JUMPSHADOW"', "JumpShadow:"]
     if c128:
         out += ["        .import IoGate, IoGateInline, GetTextOwn, " + ", ".join(OWN_GATE.values()),
@@ -80,6 +91,8 @@ def main(argv):
                 op = "jsr IoGateInline" if n.startswith("i_") else "jsr IoGate"
                 if n in OWN_GATE:
                     op = "jmp " + OWN_GATE[n]
+        elif n in OWN_BOTH and n in exported:
+            op = "jmp " + OWN_BOTH[n]
         out.append("        %-20s ; $%04X %s" % (op, addr, n))
     if c128:
         out.append("GetTextGate:\n        jsr IoGate")

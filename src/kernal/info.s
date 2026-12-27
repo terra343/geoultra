@@ -10,6 +10,8 @@
         .export progColours, guClockFresh, guPrnFast, guHibOld, guSafe, guTaskBack
         .export nationality             ; (mount.s: charset=de, #32)
         .export guNoHome, guLang, guDates, guDecimal, guHours, driveLimit
+        .import GetNextChar
+        .export NextCharGate
 .if MACHINE = 64
         .import GetText
 .else
@@ -66,6 +68,19 @@ OpenGate:       jsr VecGate
                 jsr VecGate
                 jmp OpenFound
 .endif
+; NextCharGate: the jump table's GetNextChar. geoBASIC 1.0 takes the address
+; at the entry's target + 5 for a routine (GetNextChar, keyboard.s) and the
+; one at + 3 in that for the key queue's first variable, and writes there: so
+; the `jmp` must be 4 bytes from here (its code read for this, 2026-12-27).
+NextCharGate:
+.if MACHINE = 64
+                .res 4, $EA             ; nop
+.else
+                jsr VecGate
+                nop
+.endif
+                jmp GetNextChar
+                .assert * - NextCharGate = 7, error, "NextCharGate: geoBASIC's jmp at + 4"
                 .res $C0E0 - *, 0
 guSignature:    .byte "GU"              ; $C0E0: GeoUltra present
 guVersion:      .byte VERSION_MAJOR, VERSION_MINOR

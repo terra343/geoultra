@@ -69,7 +69,14 @@ StartClear:
         lda #0
         sta StartState
 .if MACHINE = 128
-        jsr StartScreen         ; (A = 0: no picture to keep)
+        lda graphMode           ; (no picture to keep, the same screen)
+        and #$80
+        lsr a
+        lsr a
+        lsr a
+        lsr a
+        ora #PIC_KEEP
+        jsr StartScreen
 .endif
         lda screencolors
         ldx #0                  ; colour matrix $8C00-$8FE7

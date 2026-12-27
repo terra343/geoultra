@@ -8,7 +8,9 @@ patch BitmapUp; GeoUltra's line routine had no such bytes and the search
 looped for ever with the interrupt off. Checked: geoBASIC runs (the
 clock ticks), it found the bytes (its patch address, $0A55, is
 BitmapLine's first store, graphics.s bmStore1), and after EnterDeskTop
-the kernal has put both stores back (JtRamOp).
+the kernal has put both stores back (JtRamOp). It finds the key queue
+through GetNextChar's entry (info.s NextCharGate, #146); before, it wrote
+its 18 zeros elsewhere and the STOP key did nothing.
 
 The German geoSpell (issue #51) draws its start screen with
 RECTANGLETO x = $3F01 (319 with its bytes swapped); GEOS 2.0 draws 33
@@ -102,6 +104,8 @@ def main():
         check("not in its search loop", 0x5000 <= pc < 0x5100, False)
         at = v.mem_get(0x0A55, 0x0A56)
         check("it found BitmapUp's store (its patch address)", at[0] | at[1] << 8, kl["bmStore1"])
+        at = v.mem_get(0x0A57, 0x0A58)
+        check("and the key queue, which it empties and watches (GetNextChar, #146)", at[0] | at[1] << 8, kl["qTail"])
         g.png("desktop-d57-basic")
         v.regs_set({"PC": ENTER_DESKTOP})
         run(10)

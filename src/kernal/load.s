@@ -40,11 +40,7 @@ JT_SIZE         = $0201         ; (GEOS 128's entries and GetTextGate)
 JT_COPY         = $1000         ; its copy in REU bank 1
         .import FindFile, ReadFile, GetFHdrInfo, CopyFString
         .import SysRAMOp, SaveState, RestoreState, InitGEOEnv
-.if MACHINE = 64
-        .import JtRamOp
-.else
-JtRamOp         = SysRAMOp      ; (geoBASIC's change is the C64's)
-.endif
+        .import JtRamOp         ; (graphics.s, on the C128 gate128.s)
         .import UseSystemFont, MainLoopCall, KeyReset, DoDlgBox, SetDevice, ovCur, Lend
         .import IrqEntry, NmiEntry, SetPattern, Rectangle, TodMode, OvlCall
         .import OvInitGEOEnv
@@ -296,7 +292,7 @@ RepairJumpTab:
         sta r2H
         lda #1                  ; SYS_BANK
         sta r3L
-        jmp JtRamOp             ; (graphics.s: also BitmapUp's stores back)
+        jmp JtRamOp             ; (also BitmapUp's stores back)
 
         .segment SEG_DLG         ; (under I/O, as in GEOS 2.0)
 
