@@ -55,6 +55,11 @@ file engine calls, found through the information block. At the start:
 | C64, or C128 in 40 columns | 320 dots | REU copy of the bitmap (as the desktop) |
 | C128 in 80 columns | 640 dots, straight into the VDC | the VDC's own block copy |
 
+**Firmware 3.14d is the measure** (the user, 2026-12-27): it is the one that works
+on the C128, so GUlliver and GUru use only commands it has. The network target
+(TCP) and the file commands are in it; the HTTP target and the Ultimate's native
+file commands (3.15) are not used, or only behind a test for them.
+
 Rules that follow: the main part (fetching, reading, history, address book,
 settings) knows no coordinates; the layout gets its widths from the drawing part; a
 switch of screens lays the page out again from what is in the REU, without
@@ -127,6 +132,25 @@ Which one is asked first when both are set: open.
 5. **History:** address and position; the last pages stay in the REU.
 
 Pictures: not in the first version (shown as their text).
+
+## The page as read (built 2026-12-27)
+
+`src/gulliver/read.s` takes the page a byte at a time, as it comes from the
+network, and keeps nothing but the tag or word it is in: the length of a page does
+not matter. Out come two streams (`doc.inc`): text with codes for breaks,
+paragraphs, headings, bold, italic, rules, list items, `<pre>`, links and their
+ends; and the links' addresses. The title is kept apart. Letters the fonts do not
+have become plain ones (an e with an accent an e, the euro sign EUR). About 140
+cycles a byte: 100 KB in 14 seconds at 1 MHz, half of that on the C128 at 2 MHz, no
+time worth naming with turbo.
+
+`tests/gulliver/webread.py` is the same in Python; `make test-gulliver` compares
+the two byte for byte (6502 emulator, seconds): small cases, whole pages and 400
+damaged ones. Not yet: forms (a search field), the fonts' umlauts, "..." in the
+picture texts for letters beyond ASCII.
+
+The network on firmware 3.14d: the same commands as 3.15a, a read of 894 bytes at
+most; GUlliver asks for 512, as gush's wget.
 
 ## Order of work
 
