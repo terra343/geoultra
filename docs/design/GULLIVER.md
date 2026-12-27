@@ -51,6 +51,13 @@ with FrogFind's two addresses, so that one can take the other's place:
   the home network only, answers only while it is switched on, and does not fetch
   addresses inside the home network (a page could otherwise ask for the router's).
 
+FrogFind's published source (https://github.com/ActionRetro/FrogFind, Action Retro,
+GPL-3, last changed in 2023; the live site is newer) is a reference for what a
+gateway does: the readable part of a page taken out, about twenty kinds of tags
+kept, typographic quotes and dashes made plain, links led through the gateway, its
+pictures as links, other files passed through up to 8 MB. The Companion's gateway
+is code of our own, in Python; nothing is copied from it.
+
 Which one is asked first when both are set: open.
 
 ## How it works (proposal)
