@@ -243,7 +243,9 @@ off by default and with a pairing code.
 - **Packaging:** run from source (`python3 tools/companion.py`) and as a
   standalone program per system, built by GitHub Actions with
   PyInstaller: a Windows .exe, a macOS .app (unsigned: the manual
-  explains right-click > Open at the first start), a Linux AppImage.
+  explains the first start), a Linux AppImage. All three built and passed their
+  tests on GitHub on 2026-12-27; the Mac one on an Intel Mac (`mac` in the
+  workflow; for Apple silicon GitHub had no machine free).
 - **Releases from GitHub:** on request ("check for update"): the newest
   release shown and installed in one go; betas (pre-releases) a choice,
   on by default until GeoUltra 1.0 (the user, 2026-12-23): then off

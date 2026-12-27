@@ -1,7 +1,7 @@
 # GeoUltra Companion as a standalone program for Windows, macOS and Linux
 # (docs/design/COMPANION.md, "Packaging"), with PyInstaller.
 #
-# Windows and Linux built and started at the first run, 2026-12-27.
+# Windows, Linux and macOS (Intel) built and started, 2026-12-27.
 #
 # Runs only by hand (Actions > Companion > Run workflow) and publishes
 # nothing: the programs are kept with the run for a few days, to try them;
