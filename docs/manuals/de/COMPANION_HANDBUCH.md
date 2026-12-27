@@ -78,8 +78,19 @@ Python für Windows und macOS von python.org enthält tkinter. Unter Linux
 kann es ein eigenes Paket sein: `sudo apt install python3-tk` auf Debian und
 Ubuntu, `sudo dnf install python3-tkinter` auf Fedora.
 
-**Als eigenständiges Programm**, ohne Python, für Windows, macOS und Linux:
-geplant; einen Download gibt es noch nicht.
+**Als eigenständiges Programm**, ohne Python: ab 0.9.5 Beta 6 auf der
+Release-Seite auf GitHub. Die Programme sind nicht signiert, deshalb warnt das
+System beim ersten Start:
+
+- **Windows:** `GeoUltra-Companion.exe`. Wenn Windows meldet, dass der PC
+  geschützt wurde: **Weitere Informationen**, dann **Trotzdem ausführen**.
+- **macOS:** `GeoUltra-Companion-macos.zip` entpacken und das Programm einmal
+  starten; macOS lehnt es ab. Dann Systemeinstellungen > Datenschutz &
+  Sicherheit und dort **Dennoch öffnen**. Von Hand hat es auf einem Mac noch
+  niemand ausprobiert, dort liefen nur die automatischen Tests: Rückmeldungen
+  sind willkommen.
+- **Linux** (x86-64): `GeoUltra-Companion-x86_64.AppImage`. Zuerst ausführbar
+  machen, in den Eigenschaften oder mit `chmod +x`.
 
 Beim Start erscheint kurz ein Bild mit der Version; ein Klick oder eine
 Taste schließt es sofort. Start ohne dieses Bild:

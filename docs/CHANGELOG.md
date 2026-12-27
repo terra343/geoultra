@@ -37,8 +37,8 @@ detail, the upgrade steps and the known problems. What is planned is in
   ([#69](https://github.com/xahmol/geoultra/issues/69)).
 - Companion: PDFs of the geoWrite documents and geoPaint pictures in a disk image
   on the PC, without starting GEOS (Prints > From a disk image).
-- GeoUltra Companion, a program for the PC (first version, run from the
-  source with Python): upgrades GeoUltra over the network, the old version
+- GeoUltra Companion, a program for the PC (first version; as a program of
+  its own for Windows, macOS and Linux, or from the source with Python): upgrades GeoUltra over the network, the old version
   kept, and fetches your prints, GU PostScript's turned into PDFs. It has
   tabs for the Ultimates, the upgrade, the prints and the pointers (an editor
   for your own, with import of pictures and sprites); several prints can be
