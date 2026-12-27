@@ -64,14 +64,14 @@ def system128(options=(), port=PORT, warp=True, columns=40, rom=False):
     function ROM, which stays there (a reboot goes through it)."""
     out = os.path.join(ROOT, "build", "harness", "c128")
     os.makedirs(out, exist_ok=True)
-    vice = subprocess.Popen(
+    vice = vicemon.launch(
         [localcfg.X128_HEADLESS, "-default", "+sound", "-sounddev", "dummy"]
         + (["-warp"] if warp else []) +
         ["-binarymonitor", "-binarymonitoraddress", "127.0.0.1:%d" % port,
          "-80col" if rom and columns == 80 else "-40col",
          "-reu", "-reusize", "16384", "-reuimage", os.path.join(ROOT, "build", "system128.reu")]
         + (["-cartfrom", os.path.join(ROOT, "build", "load128.bin")] if rom else [])
-        + list(options), stdout=open(os.path.join(out, "start.log"), "w"), stderr=subprocess.STDOUT)
+        + list(options), port, stdout=open(os.path.join(out, "start.log"), "w"), stderr=subprocess.STDOUT)
     try:
         v = vicemon.Vice(port=port)
         if not rom:

@@ -33,7 +33,7 @@
         .import counts
         .import RowY, RowBox, ry, row, viewMode, ListRCard, IsImage
         .export Ov_ListPress, Ov_ListKey, Ov_ListEnd, Ov_SelAll, Ov_PaneLetters
-        .import lettersDue, Drive, FileEngine, rootsSeen
+        .import lettersDue, Drive, RootOf, FileEngine, rootsSeen
         .import sortMode, sortDue, SortArrow, listR, sortPrev
 Ov_ListEnd = ListEnd
 Ov_SelAll = SelAll
@@ -510,8 +510,8 @@ LetterUnder:
 
 ; ReadRoots: rootN = the Ultimate's roots (the root listing's Ultimate
 ; folders, ROOTS_MAX at most), their names in roots.
-ROOTS_MAX       = 4
-ROOT_LEN        = 8             ; a root's name and its zero (defined
+ROOTS_MAX       = 7
+ROOT_LEN        = 16            ; a root's name and its zero (defined
                                 ; before use: zero page addressing)
 ReadRoots:
         lda #0
@@ -536,6 +536,7 @@ ReadRoots:
         asl a
         asl a
         asl a
+        asl a
         clc
         adc #<roots
         sta r2L
@@ -553,7 +554,8 @@ ReadRoots:
         lda rinfo               ; (FI_KIND)
         cmp #K_UDIR
         bne @entry
-        lda rootN               ; (a name kept within its 8 bytes)
+        lda rootN               ; (a name kept within its bytes)
+        asl a
         asl a
         asl a
         asl a
@@ -742,6 +744,7 @@ AddRoots:
         lda #M_ROOT
         sta mkind,y
         lda li                  ; its name from roots + li * ROOT_LEN
+        asl a
         asl a
         asl a
         asl a
@@ -974,6 +977,7 @@ rhover: .byte 0
 rtmp:   .byte 0
 rinfo:  .res INFO_LEN
 roots:  .res ROOTS_MAX * ROOT_LEN
+        .res 61 - ROOT_LEN      ; (FE_LONG_MAX + 1: the last one's name may be longer)
 rpath:  .res ROOT_LEN + 2
 
 lset:   .res LETTERS                ; BuildSet: the letters shown
@@ -1572,32 +1576,16 @@ SideTarget:
         rts
 @hit:   lda sideLetters,x
         bmi @fav
-        ldx #RootSd - Roots     ; an Ultimate root ('0', '1', 's'), or
-        cmp #'s'                ; "/" and the drive's letter
-        beq @root
-        ldx #RootUsb1 - Roots
-        cmp #'1'
-        beq @root
-        ldx #RootUsb2 - Roots
-        cmp #'2'
-        beq @root
-        ldx #RootUsb0 - Roots
-        cmp #'0'
-        beq @root
-        sta dropPath+1
-        lda #'/'
-        sta dropPath
-        lda #0
-        sta dropPath+2
+        jsr RootOf              ; (open.s: a drive's or a device's path)
+        sta r6L
+        stx r6H
+        ldy #$FF
+:       iny
+        lda (r6),y
+        sta dropPath,y
+        bne :-
         clc
         rts
-@root:  ldy #0
-:       lda Roots,x
-        sta dropPath,y
-        beq @ok
-        inx
-        iny
-        bne :-
 @fav:   cmp #CODE_REC           ; (a recent document: none)
         bcs @no
         and #$0F
@@ -1719,12 +1707,6 @@ Flip:   tax
         jsr RowBox
         jmp InvertRectangle
 @end:   rts
-
-Roots:
-RootUsb0:       .byte "/usb0", 0
-RootUsb1:       .byte "/usb1", 0
-RootUsb2:       .byte "/usb2", 0
-RootSd:         .byte "/sd", 0
 
 ; Far: C set when A (a signed difference) is DRAG_MIN or more away.
 Far:    bpl :+
