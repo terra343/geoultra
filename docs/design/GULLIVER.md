@@ -25,10 +25,15 @@ Status: started 2026-12-27 on branch `gulliver`. The programs' places
   GUlliver itself opens only `http://`.
 - **Few sites still answer plain HTTP** with a page: info.cern.ch does;
   c64.org and text.npr.org only send on to HTTPS.
-- **FrogFind** (frogfind.com, plain HTTP, turns pages into simple HTML) answers
-  every request with "Internet connection error", its home page as well; a forum
-  reports an outage in August 2026 too. Its addresses now: `/?q=WORDS` and
-  `/read?a=URL` (`read.php` is sent on). It may be used, not relied on.
+- **FrogFind** (frogfind.com, plain HTTP, turns pages into simple HTML 3.2)
+  works for GUlliver: it answers a program that gives a name of its own
+  ("GUlliver/0.1 (Commodore 64; GEOS)"), and "Internet connection error" to
+  curl's name (found by the user). Its addresses now: `/?q=WORDS` and
+  `/read?a=URL` (`read.php` is sent on). An address that comes from outside gets
+  a page "You're about to visit" with a link "Continue" first, against scrapers:
+  GUlliver shows that page as it is and does not go around it. Its search
+  answered "DuckDuckGo is not answering FrogFind right now", and a forum reports
+  an outage in August 2026: good to have, not to depend on.
 - The names: no other program called GUlliver or GUru was found (a short web
   search). Others in this field: geoGopher, geoLink, geoTelnet.
 - The Ultimate's HTTP target gives no status code for a raw exchange. GUlliver
@@ -37,10 +42,16 @@ Status: started 2026-12-27 on branch `gulliver`. The programs' places
 
 ## The way to HTTPS sites: a gateway
 
-An address in GUlliver's settings through which every `https://` page and every
-search goes. Any gateway that takes FrogFind's two addresses fits. Which one is
-the default, and whether the Companion has one of its own, is to be decided
-with the user.
+Decided with the user, 2026-12-27: **both**. A gateway is an address in
+GUlliver's settings through which every `https://` page and every search goes,
+with FrogFind's two addresses, so that one can take the other's place:
+- **FrogFind:** nothing to install.
+- **The GeoUltra Companion:** a small web server on the PC that fetches the page
+  and sends simple HTML. No one else's server; the PC must be on. It listens in
+  the home network only, answers only while it is switched on, and does not fetch
+  addresses inside the home network (a page could otherwise ask for the router's).
+
+Which one is asked first when both are set: open.
 
 ## How it works (proposal)
 
