@@ -702,3 +702,13 @@ key timing in warp (a key repeat). To look into before the next release.
   with gameflag 2 is 0; menus.c).
 - Not done: a picture from drive C in geoPublish (E12), geoFile 128 and
   geoSpell 128 started and left three times (E13).
+
+**Hand tests of 2026-12-27 (the user, U64-II; W1-W12):**
+
+- All good: the wheel in geoWrite 2 (text up and down, the pointer stays, the
+  page's top and end, nothing under an open menu), gush scrolling back with
+  the wheel and C= + cursor keys, `exit` after GU Folder (#143), Settings'
+  Theme page, the Companion's PDF from a disk image.
+- Typing after the wheel in geoWrite does something only while the cursor is
+  still on the screen (W4).
+- Asked: PostScript as a choice in the Companion's "From a disk image" (W12).
