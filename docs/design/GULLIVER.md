@@ -75,7 +75,8 @@ Mode in the file header: 40 and 80 columns; one image, one download for all.
   16 KB in one colour. On 320 dots as decided in NETWORK.md (4 x 6 dots, or 40
   columns for PETSCII).
 
-**GUlliver and GUru in one program?** They share the connection (TCP), downloads,
+**Two programs that work together** (the user, 2026-12-27; also the side panel
+above): a telnet link in GUlliver starts GUru, each can be a task of its own. They share the connection (TCP), downloads,
 the address book, settings, and the 80-column text drawing. They do not share
 their core: a page is laid out once and scrolled, a terminal answers every byte
 as it comes and keeps its connection open.
