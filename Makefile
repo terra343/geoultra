@@ -1077,6 +1077,7 @@ pot:
 test-companion:
 	$(PYTHON) tests/companion/test_parts.py
 	$(PYTHON) tests/companion/test_upgrade.py
+	$(PYTHON) tests/companion/test_webgate.py
 	$(PYTHON) tests/companion/test_prints.py
 	$(PYTHON) tests/companion/test_psread.py
 	$(PYTHON) tests/companion/test_documents.py
