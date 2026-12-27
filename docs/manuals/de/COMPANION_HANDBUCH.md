@@ -351,9 +351,13 @@ ist fett.
 - **Umbenennen...**, **Löschen...**, **Neuer Ordner...** (nur DNP) und
   **Rückgängig** ändern das Image, nicht die eigenen Dateien des PCs. **Neues
   Image...** erzeugt ein leeres.
+- **Reihenfolge** ändert die Reihenfolge der Dateien im Image, wie GEOS sie
+  zeigt: die gewählten Dateien einen Platz nach oben oder unten, ganz nach oben
+  oder ans Ende, oder alle nach Name oder Art.
 - **Große Icons** wechselt zwischen einer Liste und den GEOS-Icons der Dateien.
 - Tasten: Eingabe öffnet, Rücktaste geht hoch, F2 benennt um, F5 kopiert, Entf
-  löscht, Strg+Z macht rückgängig.
+  löscht, Strg+Z macht rückgängig, Alt mit den Cursortasten verschiebt die
+  gewählten Dateien nach oben oder unten.
 
 Beim Programm ohne Python lassen sich Dateien auch aus der Dateiverwaltung des PCs
 hereinziehen. Aus dem Quelltext braucht das `pip install tkinterdnd2`.

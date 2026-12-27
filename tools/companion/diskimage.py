@@ -487,6 +487,39 @@ class DiskImage:
             h[at:at + 16] = geosdisk.pad(name)
             disk.put(self.root, h)
 
+    def order(self, sort, folder=None, chosen=()):
+        """Another order of a folder's files, as GEOS and the desktop's "as on
+        the disk" show them. SORT(its entries) gives them in the new order; the
+        CHOSEN ones must be of the directory itself, not of GEOS's border."""
+        folder = folder or self.root
+        with self.change() as disk:
+            border = disk.border() if folder == self.root else None
+            for e in chosen:
+                self.same(disk, e)
+                if e.block == border:
+                    raise ImageError(_("{name} lies on the border of GEOS's desktop; put it on the disk there first.")
+                                     .format(name=e.name))
+            old = [e for e in disk.entries(folder) if e.block != border]
+            for place, e in zip(old, sort(list(old)), strict=True):
+                put_entry(disk, place, e.raw)           # (the free entries stay where they are)
+                if e.folder:                            # (its header says where its entry is)
+                    at = e.raw[1], e.raw[2]
+                    h = disk.get(at)
+                    h[0x24:0x27] = bytes((*place.block, place.offset))
+                    disk.put(at, h)
+
+    def move(self, chosen, by, folder=None):
+        """The chosen files BY places on (back: below 0), as one row."""
+        raws = [e.raw for e in chosen]
+
+        def moved(entries):
+            row = [e for e in entries if e.raw in raws]
+            rest = [e for e in entries if e.raw not in raws]
+            first = next(n for n, e in enumerate(entries) if e.raw in raws)
+            at = min(max(first + by, 0), len(rest))
+            return rest[:at] + row + rest[at:]
+        self.order(moved, folder, chosen)
+
     def make_folder(self, name, folder=None):
         if self.kind != "dnp":
             raise ImageError(_("Only a DNP has folders."))

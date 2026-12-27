@@ -1819,3 +1819,35 @@ msgstr[1] "{n} Dateien können GEOS-Dokumente werden (Word und Markdown für geo
 #: tools/companion/disktab.py
 msgid "Only disk images can be copied to the Ultimate, into a folder of it."
 msgstr "Auf den Ultimate lassen sich nur Images kopieren, und nur in einen Ordner."
+
+#: tools/companion/disktab.py
+msgid "Order"
+msgstr "Reihenfolge"
+
+#: tools/companion/disktab.py
+msgid "One place up"
+msgstr "Einen Platz nach oben"
+
+#: tools/companion/disktab.py
+msgid "One place down"
+msgstr "Einen Platz nach unten"
+
+#: tools/companion/disktab.py
+msgid "To the top"
+msgstr "Ganz nach oben"
+
+#: tools/companion/disktab.py
+msgid "To the end"
+msgstr "Ans Ende"
+
+#: tools/companion/disktab.py
+msgid "All by name"
+msgstr "Alle nach Name"
+
+#: tools/companion/disktab.py
+msgid "All by kind"
+msgstr "Alle nach Art"
+
+#: tools/companion/diskimage.py
+msgid "{name} lies on the border of GEOS's desktop; put it on the disk there first."
+msgstr "{name} liegt auf dem Rand des GEOS-DeskTops; dort zuerst auf die Diskette legen."

@@ -1813,3 +1813,35 @@ msgstr[1] ""
 #: tools/companion/disktab.py
 msgid "Only disk images can be copied to the Ultimate, into a folder of it."
 msgstr ""
+
+#: tools/companion/disktab.py
+msgid "Order"
+msgstr ""
+
+#: tools/companion/disktab.py
+msgid "One place up"
+msgstr ""
+
+#: tools/companion/disktab.py
+msgid "One place down"
+msgstr ""
+
+#: tools/companion/disktab.py
+msgid "To the top"
+msgstr ""
+
+#: tools/companion/disktab.py
+msgid "To the end"
+msgstr ""
+
+#: tools/companion/disktab.py
+msgid "All by name"
+msgstr ""
+
+#: tools/companion/disktab.py
+msgid "All by kind"
+msgstr ""
+
+#: tools/companion/diskimage.py
+msgid "{name} lies on the border of GEOS's desktop; put it on the disk there first."
+msgstr ""

@@ -10,7 +10,7 @@ detail, the upgrade steps and the known problems. What is planned is in
 - GeoUltra Companion: the tab Disk images shows and changes what is in GEOS
   disk images (D64, D71, D81 and DNP) without starting GEOS. Two sides, each
   a folder of the PC, an image or a folder of the Ultimate; copying,
-  renaming, deleting, folders, new images and undo, with a backup of the
+  renaming, deleting, the order of the files, folders, new images and undo, with a backup of the
   image before the first change; a list or the files' GEOS icons; files
   dragged in from the PC. It shows geoWrite and geoPaint documents, scraps,
   photo albums and fonts, and saves them as PDF, Word, Markdown, text or PNG;

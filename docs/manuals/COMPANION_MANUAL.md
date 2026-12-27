@@ -334,9 +334,12 @@ side in use is in bold.
 - **Rename...**, **Delete...**, **New folder...** (DNP only) and **Undo**
   change the image, not the PC's own files. **New disk image...** makes an
   empty one.
+- **Order** changes the order of the files in the image, as GEOS shows them: the
+  chosen files one place up or down, to the top or to the end, or all of them by
+  name or by kind.
 - **Large icons** switches between a list and the files' GEOS icons.
 - Keys: Return opens, Backspace goes up, F2 renames, F5 copies, Del deletes,
-  Ctrl+Z undoes.
+  Ctrl+Z undoes, Alt with the cursor keys moves the chosen files up or down.
 
 In the program without Python, files can also be dragged in from the PC's own
 file manager. From the source that needs `pip install tkinterdnd2`.

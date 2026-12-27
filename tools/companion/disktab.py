@@ -21,6 +21,7 @@ CLASS_AT, AUTHOR_AT, ABOUT_AT = 0x4D, 0x61, 0xA0    # in a GEOS header block
 VIEW_SIZE = 660, 340                     # of the part that shows a file, in dots
 RECORDS_SHOWN = 12
 MAX_REMOTE = 64 << 20                   # of a file fetched from a stick
+FAR = 1 << 20                           # places: to the top or the end
 DRAG = 6                                # dots the mouse moves before it is a drag
 
 
@@ -162,6 +163,8 @@ class Pane(ttk.Frame):
                              ("<F2>", tab.rename), ("<F5>", tab.copy), ("<Delete>", tab.delete),
                              ("<Control-z>", tab.undo)):
             view.bind(key, lambda e, command=command: command())
+        for key, by in (("Up", -1), ("Left", -1), ("Down", 1), ("Right", 1)):
+            view.bind("<Alt-%s>" % key, lambda e, by=by: self.tab.move(by) or "break")
         # (before the list's own answer to a press, or it would drop the others that are chosen)
         view.bindtags(("press%s" % view, *view.bindtags()))
         view.bind_class("press%s" % view, "<ButtonPress-1>", self.press)
@@ -215,7 +218,12 @@ class Pane(ttk.Frame):
                 size, date = "" if f.folder else "%d KB" % -(-f.size // 1024), f.when
             self.lines[str(n)] = f
             self.list.insert("", "end", str(n), text=" " + f.name, image=self.picture(f), values=(kind, size, date))
-        self.list.selection_set([i for i, f in self.lines.items() if f.name in names])
+        marked = [i for i, f in self.lines.items() if f.name in names]
+        self.list.selection_set(marked)
+        if marked:
+            self.list.focus(marked[0])
+            if self.list is self.rows:
+                self.rows.see(marked[0])
         if lines and not self.list.focus():
             self.list.focus("0")
         self.where["text"] = place.text()
@@ -383,7 +391,17 @@ class DiskTab(ttk.Frame):
             self.buttons[key] = ttk.Button(row, text=text, command=command)
             self.buttons[key].grid(row=n // 4, column=n % 4, sticky="ew", padx=(0, PAD), pady=(0, PAD // 2))
         ttk.Checkbutton(row, text=_("Large icons"), variable=app.disk_icons, command=self.change_view).grid(
-            row=1, column=3, sticky="w")
+            row=1, column=4, sticky="w")
+        self.buttons["order"] = ttk.Menubutton(row, text=_("Order"))
+        self.buttons["order"].grid(row=1, column=3, sticky="ew", padx=(0, PAD), pady=(0, PAD // 2))
+        menu = self.order_menu = tk.Menu(self.buttons["order"], tearoff=False)
+        for text, key, by in ((_("One place up"), "Alt+\u2191", -1), (_("One place down"), "Alt+\u2193", 1),
+                              (_("To the top"), "", -FAR), (_("To the end"), "", FAR)):
+            menu.add_command(label=text, accelerator=key, command=lambda by=by: self.move(by))
+        menu.add_separator()
+        menu.add_command(label=_("All by name"), command=self.by_name)
+        menu.add_command(label=_("All by kind"), command=self.by_kind)
+        self.buttons["order"]["menu"] = menu
         for pane in self.panes:
             pane.fill()
 
@@ -419,7 +437,7 @@ class DiskTab(ttk.Frame):
 
     def enable(self):
         """Which buttons work; the active pane's place is bold."""
-        if len(getattr(self, "buttons", ())) < 7:
+        if len(getattr(self, "buttons", ())) < 8:
             return                              # (still being built)
         busy, pane = self.app.job is not None, self.pane
         image, chosen = pane.place.image, pane.chosen()
@@ -427,7 +445,10 @@ class DiskTab(ttk.Frame):
         on = {"copy": bool(chosen) and self.copies(chosen),
               "about": image and len(chosen) == 1 and not chosen[0].folder,
               "rename": writable and len(chosen) == 1, "delete": writable and chosen,
-              "undo": writable and image.before, "folder": writable and image.kind == "dnp", "new": True}
+              "undo": writable and image.before, "folder": writable and image.kind == "dnp", "new": True,
+              "order": writable and pane.lines}
+        for n in range(4):                      # (the four that move what is chosen)
+            self.order_menu.entryconfigure(n, state="normal" if chosen else "disabled")
         for key, button in self.buttons.items():
             button.state(["!disabled" if on[key] and not busy else "disabled"])
         for p in self.panes:
@@ -675,6 +696,26 @@ class DiskTab(ttk.Frame):
         name = self.ask_name(_("New folder"), _("Name of the folder (1 to 16 characters):"))
         if name:
             self.work(lambda step, clash: place.image.make_folder(name, place.folder))
+
+    def move(self, by):
+        """The chosen files BY places on in their folder."""
+        self.enable()
+        place, chosen = self.pane.place, self.pane.chosen()
+        if self.can("order") and chosen:
+            self.work(lambda step, clash: place.image.move(chosen, by, place.folder))
+
+    def sort(self, key):
+        self.enable()
+        place = self.pane.place
+        if self.can("order"):
+            self.work(lambda step, clash: place.image.order(lambda entries: sorted(entries, key=key), place.folder))
+
+    def by_name(self):
+        self.sort(lambda e: (not e.folder, e.name.lower()))
+
+    def by_kind(self):
+        """Folders, then as GEOS numbers its file types, by name in each."""
+        self.sort(lambda e: (not e.folder, e.geos or 256, e.name.lower()))
 
     def undo(self):
         self.enable()

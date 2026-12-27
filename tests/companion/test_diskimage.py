@@ -104,6 +104,18 @@ def work(temp, kind):
     message = error(image.add, [geos_file("Small", data=b"x"), geos_file("Big", data=bytes(17 << 20))])
     check(t + "full: said", "not enough room" in message)
     check(t + "full: the file is untouched", raw(path) == before and "Small" not in names(image))
+    # another order: the same files, nothing else
+    was, kept = names(image), {e.name: content(image.read(e)) for e in image.entries()}
+    image.move([one(image, was[3]), one(image, was[5])], -1)
+    check(t + "two moved up as one row", names(image), [*was[:2], was[3], was[5], was[2], was[4], *was[6:]])
+    image.move([one(image, was[3])], 1 << 20)
+    check(t + "to the end", names(image)[-1], was[3])
+    image.move([one(image, was[3])], -1 << 20)
+    check(t + "to the top", names(image)[0], was[3])
+    image.order(lambda entries: sorted(entries, key=lambda e: e.name))
+    again = DiskImage(path)
+    check(t + "by name, sound", (names(again), again.fault), (sorted(was), ""))
+    check(t + "each still its own", {e.name: content(again.read(e)) for e in again.entries()} == kept)
     # an entry from before a change
     old = one(image, "File 3")
     image.delete([old])
@@ -135,6 +147,13 @@ def folders(temp):
     check("folders: sound, and geosdisk reads them", (DiskImage(path).fault, tool_reads(path)), ("", 0))
     image.rename(one(image, "A/B"), "C")
     check("folders: renamed, the header too", bytes(image.disk.get(where)[4:20]), geosdisk.pad("C"))
+    image.add([geos_file("Plain", data=b"p")])
+    image.move([one(image, "C")], 1)
+    entry = one(image, "C")
+    check("folders: moved, its header knows where", (names(image), bytes(image.disk.get(where)[0x24:0x27])),
+          (["Plain", "C"], bytes((*entry.block, entry.offset))))
+    check("folders: moved, all in it still there", (names(image, where), DiskImage(path).fault), (["In it", "Deeper"], ""))
+    image.delete([one(image, "Plain")])
     # to the PC and back
     out = os.path.join(temp, "out")
     os.makedirs(out)

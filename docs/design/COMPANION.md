@@ -203,7 +203,8 @@ written only when all of it worked; tests: `test_diskimage.py`); the viewer and
 (`iconview.py`), the stick in a pane (`Stick.write_image`: sent beside the old file, read
 back, compared, then renamed; an image is not replaced while GeoUltra runs), files
 dragged in from the system. Not built: dragging out of the window (copy to a PC
-folder does that), the order of the files, a 1581's partitions looked into.
+folder does that), a 1581's partitions looked into. The order of the files: built
+as well (`DiskImage.order`: only the entries change places).
 
 - Make, list, add, extract, delete, rename, folders (DNP): D64, D71, D81
   and DNP, all by `geosdisk.py`, which has them already; also between two
