@@ -16,6 +16,11 @@ on:
         type: choice
         options: [all, windows, macos, linux]
         default: all
+      mac:
+        description: Which Mac (latest is Apple silicon; GitHub often has none free)
+        type: choice
+        options: [macos-latest, macos-15-intel]
+        default: macos-latest
 
 permissions:
   contents: read
@@ -67,7 +72,7 @@ jobs:
   macos:
     if: inputs.system == 'all' || inputs.system == 'macos'
     timeout-minutes: 20
-    runs-on: macos-latest               # Apple silicon; an Intel build needs an Intel runner
+    runs-on: ${{ inputs.mac }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09       # v5
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1   # v6
@@ -83,7 +88,7 @@ jobs:
       - run: ditto -c -k --keepParent "dist/GeoUltra Companion.app" dist/GeoUltra-Companion-macos.zip
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
-          name: companion-macos
+          name: companion-${{ inputs.mac }}
           path: dist/GeoUltra-Companion-macos.zip
           retention-days: 7
 

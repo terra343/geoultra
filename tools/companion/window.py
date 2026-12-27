@@ -201,6 +201,7 @@ class App(tk.Tk):
         self.protocol("WM_DELETE_WINDOW", self.leave)
         self.splash, self.timer, self.begun, self.skipped = None, None, False, False
         shown = time.monotonic()
+        self.withdraw()                 # (until begin(): on the screen when it is whole)
         if splash:
             self.show_splash()
         self.build()
@@ -220,7 +221,6 @@ class App(tk.Tk):
             if hasattr(self, "log"):    # (the window is built)
                 self.begin()
         try:
-            self.withdraw()
             self.splash = Splash(self, skip)
             self.update()               # (on the screen before the window is built)
         except Exception:
@@ -350,7 +350,9 @@ class App(tk.Tk):
     def spread_tabs(self, _event=None):
         """The tabs over the whole width."""
         width = self.tabs.winfo_width()
-        if width <= 1:                  # (not on the screen yet)
+        # (on macOS <Configure> comes before smallest() has given the window its
+        # size: spreading then never ends, as said there)
+        if width <= 1 or not self.sized:        # (not on the screen yet)
             return
         text = sum(int(self.tk.call("font", "measure", self.tab_font, t))
                    for t in self.tab_titles)
