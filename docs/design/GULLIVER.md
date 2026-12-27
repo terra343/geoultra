@@ -1,0 +1,75 @@
+# GUlliver, the web browser (design)
+
+Status: started 2026-12-27 on branch `gulliver`. The programs' places
+(`GEOULTRA/apps`, `data`) are in [PROGRAMS.md](PROGRAMS.md).
+
+## Decided with the user
+
+- 2026-11-26: a GEOS application; Gopher is a mode of it, with the same
+  display and history; an address book shared with GUru (the BBS terminal);
+  bookmarks; linked files downloaded to the stick or a drive; a page saved as
+  a geoWrite document or printed.
+- 2026-12-27: **web pages first**, Gopher after it. **Two fonts:** pages in the
+  normal font, text files and `<pre>` in a fixed font of 4 dots a letter (80 to
+  a line of 320 dots), with a menu item that switches. **A start page** of its
+  own, shown without a connection: bookmarks, a search field, a few known places.
+- When it comes out: open, to be decided when its speed of progress is known.
+  Beta 6, Beta 7 and 1.0 do not wait for it.
+- One program for 40 and 80 columns, English and German, as all of GeoUltra.
+
+## What was found out (2026-12-27)
+
+- **No HTTPS on the Ultimate.** Neither firmware 3.15a nor the source of
+  2026-12-22 has TLS: the HTTP target (`http_target.cc`, `http_request.cc`)
+  opens a plain socket. A 6510 cannot do it in a bearable time either. So
+  GUlliver itself opens only `http://`.
+- **Few sites still answer plain HTTP** with a page: info.cern.ch does;
+  c64.org and text.npr.org only send on to HTTPS.
+- **FrogFind** (frogfind.com, plain HTTP, turns pages into simple HTML) answers
+  every request with "Internet connection error", its home page as well; a forum
+  reports an outage in August 2026 too. Its addresses now: `/?q=WORDS` and
+  `/read?a=URL` (`read.php` is sent on). It may be used, not relied on.
+- The names: no other program called GUlliver or GUru was found (a short web
+  search). Others in this field: geoGopher, geoLink, geoTelnet.
+- The Ultimate's HTTP target gives no status code for a raw exchange. GUlliver
+  speaks HTTP itself over TCP, as gush's wget does (`src/gush/net.s`): status,
+  type and where a page has moved to are needed.
+
+## The way to HTTPS sites: a gateway
+
+An address in GUlliver's settings through which every `https://` page and every
+search goes. Any gateway that takes FrogFind's two addresses fits. Which one is
+the default, and whether the Companion has one of its own, is to be decided
+with the user.
+
+## How it works (proposal)
+
+1. **Fetch:** HTTP/1.0 over TCP (`FE_UCI`); up to 5 redirects; the body goes
+   to the REU as it comes, so its length is not bound by the C64's memory. A
+   page that is too long is shown as far as it goes, and GUlliver says so.
+   RUN/STOP ends it.
+2. **Read:** the HTML once from start to end, into a compact list in the REU:
+   words, changes of style, links (number and address), breaks. Taken: titles,
+   headings, paragraphs, breaks, rules, lists, links, bold, italic, `<pre>`,
+   simple forms with one field (a search). Tables as one row of cells after the
+   other. Scripts, styles and comments skipped. UTF-8 and the named characters
+   to the fonts' own; what they do not have as a near letter or "?".
+3. **Lay out:** lines by measured width, their places kept in the REU, so that
+   scrolling back does not read the page again; again for another width or font.
+4. **Show:** only what changes is drawn; scrolled through the REU as in the
+   desktop. Links underlined; clicked, or chosen with the keyboard.
+5. **History:** address and position; the last pages stay in the REU.
+
+Pictures: not in the first version (shown as their text).
+
+## Order of work
+
+1. Fetch and read, tested on the PC against saved pages: the same pages through
+   a small model in Python and through the 6510 code, compared.
+2. Layout and display, scrolling, links, history, address line; 40 columns, then 80.
+3. Start page, bookmarks, the search, the gateway's setting.
+4. The groundwork of PROGRAMS.md: its folder, its settings, started as an image.
+5. Gopher; downloads; saving as geoWrite and printing.
+
+Tests use a web server on the PC with pages of our own; no test needs the
+Internet. The emulated Ultimate has TCP, so this works without a U64.
