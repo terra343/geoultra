@@ -10,9 +10,7 @@ This is a plan, not a promise: there are no dates, and the order can
 change. The details and the reasons behind each item are in the design
 record, [docs/design/DESIGN.md](design/DESIGN.md).
 
-## Fixed for the next release
-
-In the main branch (build from source); in the next release.
+## Fixed in 0.9.5 Beta 6 (released 2026-12-27)
 
 - gush: alias, function keys bound to commands, a one-key read for menu scripts ([#82](https://github.com/xahmol/geoultra/issues/82))
 - gush: a document's name starts its program with it; `info FILE` shows the GEOS header ([#83](https://github.com/xahmol/geoultra/issues/83))
@@ -147,7 +145,7 @@ In the main branch (build from source); in the next release.
 
 ## In progress
 
-- The C128: GeoUltra128 on a C128 with an Ultimate II+, in the main branch (build from source): 40 and 80 columns, GEOS 128 and 64 programs, its own 80-column desktop, gush and Settings ([manual](manuals/GEOULTRA128_MANUAL.md)); design in [C128.md](design/C128.md)
+- The C128: GeoUltra128 on a C128 with an Ultimate II+, a beta since 0.9.5 Beta 6: 40 and 80 columns, GEOS 128 and 64 programs, its own 80-column desktop, gush and Settings ([manual](manuals/GEOULTRA128_MANUAL.md)); design in [C128.md](design/C128.md)
 - Speed at 1 MHz: the rest of the desktop and the kernal measured action by action, and every unnecessary redraw removed ([#12](https://github.com/xahmol/geoultra/issues/12), [#20](https://github.com/xahmol/geoultra/issues/20))
 
 ## Planned
@@ -162,16 +160,16 @@ The order (decided 2026-12-25):
 
 In Beta 6, besides what is listed above:
 
-- Pointers of your own, from files or made of a PNG: done, in the main branch ([#43](https://github.com/xahmol/geoultra/issues/43))
-- GeoUltra Companion: an editor for your own mouse pointers, with import of pictures and sprites, and the pointers on the Ultimate listed, changed and deleted: done, in the main branch ([#43](https://github.com/xahmol/geoultra/issues/43))
-- The pointer designs, and your own, in GeoUltra128's 80 columns, in GEOS 128's 16 x 8 dots: done, in the main branch
-- The technical reference and the developer guide completed: GeoUltra's extension calls and file engine functions, with an example, and GeoUltra128: done, in the main branch
-- GeoUltra128: coming back from hibernation, done and tried on a real C128; the start picture, now kept until the desktop comes: done, in the main branch
-- GeoUltra128 as a beta: a download of its own beside the C64 version's: the archive is ready, it comes with the release
-- The mouse wheel in GeoUltra's own lists (desktop, Settings, file boxes): the Ultimate 64's "Mouse + Wheel" mode, and a MouSTer or MicroMys in control port 1; it can be switched off; and in geoWrite 2 and geoWrite 128: done, in the main branch ([#69](https://github.com/xahmol/geoultra/issues/69))
-- gush: scrolling back through earlier output (about 380 lines), with the mouse wheel or C= and the cursor keys: done, in the main branch ([#69](https://github.com/xahmol/geoultra/issues/69))
-- GeoUltra Companion: PDFs of geoWrite documents and geoPaint pictures from a disk image on the PC: done, in the main branch
-- GeoUltra Companion as a program of its own for Windows, macOS and Linux, without Python: the builds work, in Beta 6; not signed, so Windows and macOS warn at the first start
+- Pointers of your own, from files or made of a PNG: done ([#43](https://github.com/xahmol/geoultra/issues/43))
+- GeoUltra Companion: an editor for your own mouse pointers, with import of pictures and sprites, and the pointers on the Ultimate listed, changed and deleted: done ([#43](https://github.com/xahmol/geoultra/issues/43))
+- The pointer designs, and your own, in GeoUltra128's 80 columns, in GEOS 128's 16 x 8 dots: done
+- The technical reference and the developer guide completed: GeoUltra's extension calls and file engine functions, with an example, and GeoUltra128: done
+- GeoUltra128: coming back from hibernation, done and tried on a real C128; the start picture, now kept until the desktop comes: done
+- GeoUltra128 as a beta: a download of its own beside the C64 version's: done
+- The mouse wheel in GeoUltra's own lists (desktop, Settings, file boxes): the Ultimate 64's "Mouse + Wheel" mode, and a MouSTer or MicroMys in control port 1; it can be switched off; and in geoWrite 2 and geoWrite 128: done ([#69](https://github.com/xahmol/geoultra/issues/69))
+- gush: scrolling back through earlier output (about 380 lines), with the mouse wheel or C= and the cursor keys: done ([#69](https://github.com/xahmol/geoultra/issues/69))
+- GeoUltra Companion: PDFs of geoWrite documents and geoPaint pictures from a disk image on the PC: done
+- GeoUltra Companion as a program of its own for Windows, macOS and Linux, without Python: done; not signed, so Windows and macOS warn at the first start
 
 Beta 7:
 
