@@ -303,3 +303,71 @@ class Read:
 
 def read(page):
     return Read().run(page)
+
+
+# --- idreamtin8bits.com's feed (src/gulliver/feed.s)
+
+FIELDS = {"title": 160, "date": 10, "slug": 100, "summary": 240}
+
+
+def feed_html(data):
+    """The feed's JSON as the HTML feed.s makes of it."""
+    out = [b"<title>IDreamtIn8Bits.com</title><h1>IDreamtIn8Bits.com</h1>"]
+    fields, known, value_next, i = dict.fromkeys(FIELDS, b""), None, False, 0
+    while i < len(data):
+        c, i = data[i:i + 1], i + 1
+        if c in b",[":
+            value_next = False
+        elif c == b"{":
+            fields, value_next = dict.fromkeys(FIELDS, b""), False
+        elif c == b":":
+            value_next = True
+        elif c == b"}":
+            value_next = False
+            if fields["title"] and fields["slug"]:
+                out += [b"<h2><a href=/u64-feed/", fields["slug"], b".txt>", fields["title"], b"</a></h2><p>",
+                        fields["date"] and fields["date"] + b": ", fields["summary"]]
+                fields = dict.fromkeys(FIELDS, b"")
+        elif c == b'"':
+            text, room, i = string(data, i, FIELDS.get(known, 0) if value_next else 7)
+            if value_next and known:
+                fields[known] = text
+            if not value_next:
+                name = text.decode("latin1")
+                known = name if name in FIELDS else None
+    return b"".join(out)
+
+
+def string(data, i, room):
+    """(a JSON string from I on as HTML, at most ROOM bytes, where it ends)."""
+    out, full = b"", False
+
+    def put(b):
+        nonlocal out
+        if not full and len(out) < room:
+            out += b
+    while i < len(data) and data[i:i + 1] != b'"':
+        c, i = data[i:i + 1], i + 1
+        if c == b"\\" and i < len(data):
+            c, i = data[i:i + 1], i + 1
+            if c == b"u":
+                full = full or len(out) + 8 >= room
+                for b in (b"&", b"#", b"x", *(data[i + n:i + n + 1] for n in range(4)), *([b";"] if len(data) >= i + 4 else [])):
+                    put(b)
+                i += 4
+                continue
+            c = b" " if c in b"nrt" else c
+        if c >= b" ":
+            if c in b"<&":
+                if len(out) + 8 < room:
+                    for n in range(len(word := b"&lt;" if c == b"<" else b"&amp;")):
+                        put(word[n:n + 1])
+            else:
+                put(c)
+    return out, room, i + 1
+
+
+def post_html(data):
+    """A post's text as HTML."""
+    text = data.replace(b"\r", b"").replace(b"&", b"&amp;").replace(b"<", b"&lt;")
+    return re.sub(b"\n\n+", b"\n<p>", text)

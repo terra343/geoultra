@@ -133,6 +133,32 @@ Which one is asked first when both are set: open.
 
 Pictures: not in the first version (shown as their text).
 
+## Sources that need no gateway (the user, 2026-12-27)
+
+**idreamtin8bits.com's own feed.** The site itself is https only
+(`/api/c64-feed.json`, 470 KB, all posts in full), but its BBS server keeps a slim
+copy for 8-bit machines over plain HTTP, made for U64 BBC BASIC's text demo
+(`server/u64feed` in the site's repository, renewed every hour):
+- `http://bbs.idreamtin8bits.com/u64-feed.json`: the latest ten posts (title, date,
+  slug, summary; about 3 KB);
+- `http://bbs.idreamtin8bits.com/u64-feed/SLUG.txt`: a post's text, at most 400
+  lines.
+
+`src/gulliver/feed.s` makes HTML of both as they come in, for the page's reader: a
+page "IDreamtIn8Bits.com" with a heading, a link and the summary for each post, and
+the post's text in paragraphs that fit GUlliver's own width, not the server's 38
+letters. So it gets history, bookmarks and the 80 columns' list of links like any
+page. It is a fixed place on the start page, and a good first one: it works on every
+Ultimate, without the Companion and without FrogFind. A link to
+`idreamtin8bits.com/blogs/SLUG` on another page can go to the text as well (to
+build with the fetch; a post older than the ten falls back to the gateway).
+
+Possible later, on the server's side: all posts and not ten, the projects and the
+files (`/api/applications-feed.json`) in the slim copy, and links kept in the texts.
+
+**The BBS** (`bbs.idreamtin8bits.com`, port 6510 in PETSCII, 6500 in ASCII) is the same for
+GUru: the first entry in its address book.
+
 ## The page as read (built 2026-12-27)
 
 `src/gulliver/read.s` takes the page a byte at a time, as it comes from the

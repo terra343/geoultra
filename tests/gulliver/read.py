@@ -4,6 +4,7 @@ VICE: every page must give the same text, codes, links and title as webread.py;
 pages of our own, small cases with what they must give, and damaged ones. Says how
 many cycles a byte takes. Usage: tests/gulliver/read.py [PAGE.html ...]
 """
+import multiprocessing
 import os
 import random
 import subprocess
@@ -11,14 +12,15 @@ import sys
 
 from py65.devices.mpu6502 import MPU
 
-from webread import read
+from webread import feed_html, post_html, read
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, "build", "gulliver", "test")
 STUB = """
         .export DocOut, LinkOut
         .export RunStart, RunByte, RunEnd
-        .import RdStart, RdByte, RdEnd
+        .import RdStart, RdByte, RdEnd, FeedStart, FeedByte, PostStart, PostByte
+        .export RunFeedStart, RunFeedByte, RunPostStart, RunPostByte
         .segment "CODE"
 DocOut:  sta $F000
         ldx #$EE                        ; (what it may destroy, it does)
@@ -33,6 +35,10 @@ LinkOut: sta $F001
 RunStart = RdStart
 RunByte = RdByte
 RunEnd = RdEnd
+RunFeedStart = FeedStart
+RunFeedByte = FeedByte
+RunPostStart = PostStart
+RunPostByte = PostByte
 """
 CFG = """MEMORY { ZP: start = $80, size = $60; M: start = $0400, size = $4000, file = %O; B: start = $5000, size = $1000; }
 SEGMENTS { ZEROPAGE: load = ZP, type = zp; CODE: load = M, type = ro; RODATA: load = M, type = ro; BSS: load = B, type = bss; }
@@ -54,17 +60,17 @@ CASES = [
 class Reader:
     def __init__(self):
         os.makedirs(OUT, exist_ok=True)
-        at = {n: os.path.join(OUT, n) for n in ("stub.s", "stub.o", "read.o", "t.cfg", "t.bin", "t.lbl")}
+        at = {n: os.path.join(OUT, n) for n in ("stub.s", "stub.o", "read.o", "feed.o", "t.cfg", "t.bin", "t.lbl")}
         open(at["stub.s"], "w").write(STUB)
         open(at["t.cfg"], "w").write(CFG)
         src = os.path.join(ROOT, "src", "gulliver")
-        for source, to in ((os.path.join(src, "read.s"), "read.o"), (at["stub.s"], "stub.o")):
+        for source, to in ((os.path.join(src, "read.s"), "read.o"), (os.path.join(src, "feed.s"), "feed.o"), (at["stub.s"], "stub.o")):
             subprocess.run(["ca65", "-g", "-I", src, "-o", at[to], source], check=True)
-        subprocess.run(["ld65", "-C", at["t.cfg"], "-Ln", at["t.lbl"], "-o", at["t.bin"], at["read.o"], at["stub.o"]], check=True)
+        subprocess.run(["ld65", "-C", at["t.cfg"], "-Ln", at["t.lbl"], "-o", at["t.bin"], at["read.o"], at["feed.o"], at["stub.o"]], check=True)
         self.lbl = {p[2].lstrip("."): int(p[1], 16) for p in (line.split() for line in open(at["t.lbl"]))}
         self.code = open(at["t.bin"], "rb").read()
 
-    def run(self, page):
+    def run(self, page, kind=""):
         c = MPU()
         m = c.memory
         m[0x80:0xE0] = [0xAA] * 0x60
@@ -88,9 +94,9 @@ class Reader:
                 c.step()
                 if c.processorCycles > until:
                     raise RuntimeError("%s hangs at $%04X" % (name, c.pc))
-        call("RunStart")
+        call("Run%sStart" % kind)
         for b in page:
-            call("RunByte", b)
+            call("Run%sByte" % kind, b)
         call("RunEnd")
         t = self.lbl["title"]
         title = bytes(m[t:t + 64]).split(b"\0")[0].decode("latin1")
@@ -108,10 +114,10 @@ def shown(doc):
 def main():
     r, failed, passed = Reader(), 0, 0
 
-    def check(title, page, want=None):
+    def check(title, page, want=None, kind="", html=None, result=None):
         nonlocal failed, passed
-        doc, links, name, cycles = r.run(page)
-        model = read(page)
+        doc, links, name, cycles = result or r.run(page, kind)
+        model = read(html(page) if html else page)
         good = (doc, links, name) == model and (want is None or shown(doc) == want)
         passed, failed = passed + good, failed + (not good)
         if not good:
@@ -125,6 +131,7 @@ def main():
         cycles = check(os.path.basename(f), page)
         print("%s: %d bytes, %d cycles a byte, %d bytes of text and codes" % (
             os.path.basename(f), len(page), cycles // max(1, len(page)), len(read(page)[0])))
+    damaged = []
     whole = "".join(p for p, _w in CASES).encode()
     for n in range(400):
         rnd = random.Random(n)
@@ -132,9 +139,30 @@ def main():
         for _i in range(rnd.randrange(60)):
             at = rnd.randrange(len(page))
             page[at:at + rnd.randrange(3)] = bytes(rnd.choice(b"<>/&;#\"'=-! \n\x00\x80\xc3\xe2\xffabx1") for _j in range(rnd.randrange(3)))
-        check("damaged page %d" % n, bytes(page))
+        damaged.append(("damaged page %d" % n, bytes(page), "", None))
     check("a long address", b"<a href=" + b"x" * 254 + b">a</a><a href=" + b"x" * 255 + b">b</a>", "{13}a{14}b")
     check("long names and a long title", b"<" + b"a" * 300 + b" " + b"b" * 300 + b"=1><title>" + b"T" * 90 + b"</title>&" + b"c" * 30, None)
+    here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "pages")
+    feed = open(os.path.join(here, "u64-feed.json"), "rb").read()
+    post = open(os.path.join(here, "u64-bbcbasic-release.txt"), "rb").read()
+    check("the feed", feed, None, "Feed", feed_html)
+    check("a post", post, None, "Post", post_html)
+    small = (b'{"about": "x", "blogs": [{"slug":"a-b", "title":"A \\"b\\" \\u201cc\\u201d <d> & e\\\\", "x":{"y":1},'
+             b'"title2":"no"},{"title":"T","date":"2026-01-02","slug":"t","summary":"S\\nt"}]}')
+    check("a small feed", small.replace(b'"x":{"y":1},', b""), "{3}{1}IDreamtIn8Bits.com{4}{3}{2}{13}A \"b\" \"c\" <d> & e\\{14}{4}{2}"
+          "{3}{2}{13}T{14}{4}{2}2026-01-02: S t", "Feed", feed_html)
+    check("a small post", b"a <b>\nc & d\r\n\n\n\ne\n", "a <b> c & d{2}e", "Post", post_html)
+    for n in range(60):
+        rnd = random.Random(n)
+        page = bytearray(small * 2)
+        for _i in range(rnd.randrange(1, 25)):
+            at = rnd.randrange(len(page))
+            page[at:at + rnd.randrange(3)] = bytes(rnd.choice(b'"{}[]:,\\u<&a \n') for _j in range(rnd.randrange(3)))
+        damaged.append(("damaged feed %d" % n, bytes(page), "Feed", feed_html))
+    with multiprocessing.Pool(min(4, os.cpu_count() or 1)) as pool:
+        results = pool.starmap(r.run, [(page, kind) for _t, page, kind, _h in damaged], 10)
+    for (title, page, kind, html), result in zip(damaged, results):
+        check(title, page, None, kind, html, result)
     print("%d pages the same in both, %d not" % (passed, failed))
     sys.exit(failed > 0)
 
