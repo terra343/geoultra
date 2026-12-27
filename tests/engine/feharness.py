@@ -36,7 +36,7 @@ FO_READ, FO_WRITE, FO_APPEND = 0, 1, 2
 class Engine:
     """VICE with GeoUltra, drive B a fresh copy of the reference D81."""
 
-    def __init__(self, name, port):
+    def __init__(self, name, port, vice=None, options=(), before=None):
         os.makedirs(OUT, exist_ok=True)
         self.name = name
         self.ok = True
@@ -56,10 +56,12 @@ class Engine:
             parts = line.split()
             labels[parts[2].lstrip(".")] = int(parts[1], 16)
         self.ext, self.folder_t, self.folder_s = labels["ExtTable"], labels["folderT"], labels["folderS"]
-        cmd = [harness.VICE, "-default", "+sound", "-sounddev", "dummy", "-warp", "-binarymonitor",
+        cmd = [vice or harness.VICE, "-default", *options, "+sound", "-sounddev", "dummy", "-warp", "-binarymonitor",
                "-binarymonitoraddress", "127.0.0.1:%d" % port,
                "-cartcrt", os.path.join(ROOT, "build", "geoultra64.crt"),
                "-reu", "-reusize", "16384", "-reuimage", apprun.REU_IMAGE, "-reuimagerw"]
+        if before:                              # (drive B's D81 is there, VICE not yet)
+            before(self.ref)
         self.proc = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         self.v = Vice(port=port)
         self.t = harness.jumptab()
