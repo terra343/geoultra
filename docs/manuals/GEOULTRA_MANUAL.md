@@ -887,7 +887,7 @@ mounting it.
 | A-D: D81 | a 1581 disk image | start and open | 1581 partitions act as folders | yes |
 | A-D: DNP | a native (CMD) disk image (up to 16 MB as a format; the REU holds 7.3 MB for all mounted drives together, see "The REU: its layout and settings") | start and open | yes, nested | yes |
 | E | GeoUltra's system drive in the cartridge | start | yes | no |
-| usb0, usb1, usb2, sd | the Ultimate's own file system | **not** started or opened | yes | yes |
+| usb0, usb1, usb2, sd; behind a USB hub usb12 and so on | the Ultimate's own file system | **not** started or opened | yes | yes |
 
 In practice:
 

@@ -121,7 +121,7 @@ in its folder; a line's first word also from gush's commands. Pressing
 | --- | --- |
 | `/a` ... `/d` | GEOS drives A-D (their folders and 1581 partitions) |
 | `/e` | the system drive, read-only (`/e/bin`: external commands) |
-| `/usb0`, `/usb1`, `/usb2`, `/sd` | the Ultimate's file system |
+| `/usb0`, `/usb1`, `/usb2`, `/sd` | the Ultimate's file system; a stick behind a USB hub has the hub's port and its own (`/usb12`), a card reader's slots are `/usb0l1` and so on |
 | `/` | the list of the above |
 
 Relative paths, `.` and `..` work as usual. A drive's name and a colon

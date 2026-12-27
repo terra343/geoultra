@@ -131,7 +131,7 @@ passenden Namen auf.
 | --- | --- |
 | `/a` ... `/d` | die GEOS-Laufwerke A-D (ihre Ordner und 1581-Partitionen) |
 | `/e` | das Systemlaufwerk, nur lesbar (`/e/bin`: externe Befehle) |
-| `/usb0`, `/usb1`, `/usb2`, `/sd` | das Dateisystem des Ultimate |
+| `/usb0`, `/usb1`, `/usb2`, `/sd` | das Dateisystem des Ultimate; ein Stick an einem USB-Hub hat dessen Anschluss und den eigenen (`/usb12`), die Fächer eines Kartenlesers heißen `/usb0l1` usw. |
 | `/` | die Liste der oben genannten |
 
 Relative Pfade, `.` und `..` funktionieren wie üblich. Der Name eines

@@ -154,6 +154,13 @@ description: GeoUltra's known test-harness pitfalls - VICE and U64 tests in test
 - Check: a checkpoint on IrqBrk shows the BRK's address.
 - Source: tests/desktop80/w2.py, 2026-12-24.
 
+## An old VICE answers for the new one
+- Symptom: a test reads nonsense, the same test on another port passes; the PC
+  is busy. Cause: a test stopped halfway left its VICE running, which still
+  listens on the port, so the monitor talked to that one. Rule: start VICE with
+  `vicemon.launch` (the port must be free; VICE ends with the test). Check:
+  `ps -eo pid,args | grep x128`. Source: 2026-12-27, nine left from the day before.
+
 ## A stand-in for the engine without the pointer's entry
 - Symptom: in 80 columns no box on the screen; the CPU loops inside the
   test's own recorder at $7F40.

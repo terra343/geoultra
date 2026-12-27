@@ -960,7 +960,7 @@ wurde.
 | A-D: D81 | ein Disk-Image einer 1581 | starten und öffnen | 1581-Partitionen dienen als Ordner | ja |
 | A-D: DNP | ein Native-Disk-Image (CMD) (als Format bis zu 16 MB; die REU fasst 7,3 MB für alle eingelegten Laufwerke zusammen, siehe „Die REU: Aufteilung und Einstellungen“) | starten und öffnen | ja, verschachtelt | ja |
 | E | das Systemlaufwerk von GeoUltra im Modul | starten | ja | nein |
-| usb0, usb1, usb2, sd | das eigene Dateisystem des Ultimate | **nicht** gestartet oder geöffnet | ja | ja |
+| usb0, usb1, usb2, sd; an einem USB-Hub usb12 usw. | das eigene Dateisystem des Ultimate | **nicht** gestartet oder geöffnet | ja | ja |
 
 In der Praxis:
 

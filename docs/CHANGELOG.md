@@ -5,6 +5,14 @@ The changes in each release, newest first. Each release's notes on
 detail, the upgrade steps and the known problems. What is planned is in
 [ROADMAP.md](ROADMAP.md).
 
+## 0.9.6 Beta 7 (not released yet)
+
+- Every USB stick, card reader and SD card the Ultimate lists can be used,
+  also behind a USB hub (`usb12`) or in a card reader (`usb0l1`), in paths,
+  the desktop's sidebar and gush (`usb12:`). GeoUltra's own folder is still
+  looked for on `usb0`, `usb1`, `usb2` and `sd`
+  ([#14](https://github.com/xahmol/geoultra/issues/14)).
+
 ## 0.9.5 Beta 6 (not released yet)
 
 - GeoUltra in German: the desktop, Settings, gush, GU PostScript, GU
