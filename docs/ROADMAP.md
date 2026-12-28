@@ -189,7 +189,8 @@ Beta 7:
 
 A last beta before 1.0:
 
-- Corrections to the German texts, tests and documentation; no new features
+- Corrections to the German texts, tests and documentation; no new features but one:
+- A system overview in GeoUltra info: machine, memory, the Ultimate's network address, drives, tasks, printing, time server, as `gufetch` shows in gush ([#162](https://github.com/xahmol/geoultra/issues/162))
 
 If the Ultimate's firmware 3.15a still has its problem with the REU on a C128 by then ([1541ultimate #1164](https://github.com/GideonZ/1541ultimate/issues/1164)), 1.0 comes out all the same and names the firmware the C128 version was tested with (3.14d).
 
