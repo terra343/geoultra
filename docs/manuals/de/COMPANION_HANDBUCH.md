@@ -357,6 +357,11 @@ ist fett.
 - **Auf die andere Seite kopieren** kopiert die gewählten Dateien. Mehrere
   lassen sich mit Umschalt und Strg wählen. Auf die andere Seite ziehen geht
   auch.
+- Ein Klick mit der **rechten Maustaste** auf eine Datei zeigt ein Menü mit dem,
+  was mit ihr möglich ist.
+- Ein Klick auf den Titel einer **Spalte** sortiert die Liste danach, ein zweiter
+  Klick umgekehrt, ein dritter zeigt wieder die Reihenfolge auf der Diskette. Das
+  ändert nur die Ansicht, nicht das Image.
 - **Umbenennen...**, **Löschen...**, **Neuer Ordner...** (nur DNP) und
   **Rückgängig** ändern das Image, nicht die eigenen Dateien des PCs. **Neues
   Image...** erzeugt ein leeres.
@@ -402,7 +407,8 @@ Größe einer Datei und bei diesen Arten auch den Inhalt: geoWrite-Dokumente und
 Text-Scraps als Text, geoPaint-Bilder, Foto-Scraps, Fotoalben und Zeichensätze.
 **Vorige Datei** und **Nächste Datei** gehen durch den Ordner.
 
-**Speichern als...** speichert sie für andere Programme: ein geoWrite-Dokument als
+**Speichern als...**, auch direkt im Reiter und im Menü der rechten Maustaste,
+speichert sie für andere Programme: ein geoWrite-Dokument als
 PDF, Word, Markdown oder Text, ein geoPaint-Bild als PNG oder PDF, andere Bilder
 als PNG.
 

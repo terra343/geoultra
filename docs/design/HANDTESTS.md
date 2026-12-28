@@ -771,3 +771,24 @@ key timing in warp (a key repeat). To look into before the next release.
   80 columns (#158), Photo Manager and Text Manager.
 - Not in this round: the same on firmware 3.14d, the recommended one for the C128;
   a short round with it before the release of Beta 7.
+
+**Beta 7, 2026-12-29 (the user, main bc0f915; U64-II with firmware 3.16, C128 with Ultimate II+ and firmware 3.14d, the recommended one; the Companion on Windows, main 420c625; A1-A8, B1-B10, C0-C12):**
+
+- All good on the U64: the stick and the SD card in the sidebar and in gush, a file
+  copied between them (#14). No USB hub or card reader to test with (A6-A8).
+- All good on the C128, C1-C12: the start picture in colour, the sidebar, the desktop
+  after VDC Solitaire, VDC Tet (#161) and MahJong VDC (#157), geoChopsticks (#158),
+  geoWrite, 40 and 80 columns, hibernation, four starts after power-off. The
+  80-column picture is at the height of BASIC's (#159).
+- The Companion's tab "Disk images": opening, large icons, dragging, a Word document
+  into an image, rename, delete, undo and the order are good. A double click did
+  nothing: the first click chose the file, and the press on a chosen file (kept for
+  a drag) ended before the list's own double click. The test had called the command
+  itself; it now clicks twice. With it "Save as..." could not be reached (B3, B4).
+- Asked for and added the same day: a menu for the right mouse button, sorting by a
+  click on the column titles, a picture beside the pointer while dragging, "Save
+  as..." in the tab itself.
+- Still to do by hand: B3, B4, B9 and B10 with the next build. For B9 the image must
+  be a file on the PC side ("Up" leaves an open image); inside an image only its
+  files can be chosen.
+- The sheet's `dir` in gush does not exist; it is `ls`.

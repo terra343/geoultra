@@ -339,6 +339,11 @@ side in use is in bold.
   a double click goes into a folder or an image, **Up** goes back.
 - **Copy to the other side** copies the chosen files. Several are chosen with
   Shift and Ctrl. Dragging them to the other side does the same.
+- A click with the **right mouse button** on a file shows a menu with what can be
+  done with it.
+- A click on the title of a **column** sorts the list by it, a second click the
+  other way round, a third shows the order on the disk again. This changes the
+  view only, not the image.
 - **Rename...**, **Delete...**, **New folder...** (DNP only) and **Undo**
   change the image, not the PC's own files. **New disk image...** makes an
   empty one.
@@ -383,7 +388,8 @@ description and size, and for these kinds what is in it: geoWrite documents and
 text scraps as text, geoPaint pictures, photo scraps, photo albums and fonts.
 **Previous file** and **Next file** go through the folder.
 
-**Save as...** saves it for other programs: a geoWrite document as PDF, Word,
+**Save as...**, also in the tab itself and in the menu of the right mouse button,
+saves it for other programs: a geoWrite document as PDF, Word,
 Markdown or text, a geoPaint picture as PNG or PDF, other pictures as PNG.
 
 ## Images on the Ultimate

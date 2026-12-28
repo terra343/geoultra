@@ -824,7 +824,42 @@ def disks_tab(language, folder):
         box.close()
         disks.undo()
         app.wait()
+        # a real double click: the first click of it chooses the file (hand test, 2026-12-29)
+        for large in (False, True):
+            app.disk_icons.set(large)
+            disks.change_view()
+            app.update()
+            x, y = (60, 30) if large else (60, 0)
+            if not large:
+                box_at = right.list.bbox(right.list.get_children()[0])
+                x, y = box_at[0] + 60, box_at[1] + box_at[3] // 2
+            for _n in (1, 2):
+                right.list.event_generate("<ButtonPress-1>", x=x, y=y)
+                right.list.event_generate("<ButtonRelease-1>", x=x, y=y)
+            app.update()
+            app.update()
+            check(t + "a double click opens (large icons: %s)" % large, right.where["text"].endswith("> Letters"))
+            if right.place.way:
+                right.up()
+        app.disk_icons.set(False)
+        disks.change_view()
+        was = names(right)
+        right.sort_by("#0")
+        check(t + "sorted by a click on Name", names(right), sorted(was, key=lambda n: (n != "Letters", n.lower())))
+        right.sort_by("#0")
+        check(t + "again: backwards, folders first", names(right),
+              ["Letters", *sorted((n for n in was if n != "Letters"), key=str.lower, reverse=True)])
+        check(t + "the arrow on the title", right.rows.heading("#0")["text"][-1], "\u25bc")
+        shot(app, language + "-files-sorted")
+        right.sort_by("size")
+        right.sort_by("size")
+        right.sort_by("size")
+        check(t + "a third time: as on the disk", names(right), was)
         choose(right, "Records")
+        menu = disks.file_menu(right)
+        check(t + "the right button's menu", [menu.entrycget(n, "state") for n in range(menu.index("end") + 1)],
+              ["disabled"] + 5 * ["normal"])
+        menu.destroy()
         disks.ask_name = lambda title, text, old="": "Renamed"
         press("rename")
         check(t + "renamed", names(right)[1], "Renamed")
@@ -862,10 +897,14 @@ def disks_tab(language, folder):
         x = left.list.winfo_rootx() - right.list.winfo_rootx() + 30
         right.list.event_generate("<ButtonPress-1>", x=178, y=30, warp=True)
         right.list.event_generate("<B1-Motion>", x=150, y=30, state=0x100, warp=True)
+        check(t + "the picture beside the pointer", right.dragged and right.dragged["text"].strip(),
+              i18n.ngettext("{n} file", "{n} files", 2).format(n=2))
+        shot(app, language + "-files-drag")
         right.list.event_generate("<ButtonRelease-1>", x=x, y=30, state=0x100, warp=True)
         app.wait()
         check(t + "dragged to the PC: both chosen files", sorted(f for f in os.listdir(pc) if f[0] in "AN"),
               ["Address book.cvt", "NOTES.seq"])
+        check(t + "the picture is gone", right.dragged, None)
         app.disk_icons.set(False)
         disks.change_view()
         choose(right, "Inner")

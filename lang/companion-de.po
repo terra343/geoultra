@@ -1541,6 +1541,12 @@ msgid "Show the file..."
 msgstr "Datei zeigen..."
 
 #: tools/companion/disktab.py
+msgid "{n} file"
+msgid_plural "{n} files"
+msgstr[0] "{n} Datei"
+msgstr[1] "{n} Dateien"
+
+#: tools/companion/disktab.py
 msgid "New folder..."
 msgstr "Neuer Ordner..."
 

@@ -114,7 +114,8 @@ class Pane(ttk.Frame):
     def __init__(self, parent, tab, number):
         super().__init__(parent)
         self.tab, self.app, self.number = tab, tab.app, number
-        self.lines, self.pressed = {}, None
+        self.lines, self.pressed, self.dragged, self.menu = {}, None, None, None
+        self.sorted = None                      # (column, backwards): the view only, not the image
         self.columnconfigure(0, weight=1)
         self.rowconfigure(2, weight=1)
         top = ttk.Frame(self)
@@ -129,13 +130,15 @@ class Pane(ttk.Frame):
         self.where.grid(row=1, column=0, columnspan=2, sticky="ew", pady=(PAD // 2, PAD // 2))
         columns = (("kind", _("Kind"), 110), ("size", _("Size"), 60),
                    ("date", _("Date"), 120))
+        self.titles = {"#0": _("Name"), **{c[0]: c[1] for c in columns}}
         self.icons, self.images = tab.app.disk_icons, {}
         rows = self.rows = ttk.Treeview(self, columns=[c[0] for c in columns], height=8, selectmode="extended",
                                         style="Files.Treeview")
-        rows.heading("#0", text=_("Name"), anchor="w")
+        rows.heading("#0", text=_("Name"), anchor="w", command=lambda: self.sort_by("#0"))
         rows.column("#0", width=200, minwidth=90, stretch=True)
         for key, title, width in columns:
             rows.heading(key, text=title, anchor="w")
+            rows.heading(key, command=lambda key=key: self.sort_by(key))
             rows.column(key, width=width, minwidth=50, stretch=key == "kind")
         self.large = IconView(self)
         self.scroll = ttk.Scrollbar(self)
@@ -158,7 +161,6 @@ class Pane(ttk.Frame):
         tab = self.tab
         view.bind("<<TreeviewSelect>>", lambda e: self.tab.enable())
         view.bind("<FocusIn>", lambda e: self.tab.activate(self.number))
-        view.bind("<Double-1>", lambda e: self.row_at(e) and self.open())
         for key, command in (("<Return>", self.open), ("<BackSpace>", self.up),
                              ("<F2>", tab.rename), ("<F5>", tab.copy), ("<Delete>", tab.delete),
                              ("<Control-z>", tab.undo)):
@@ -168,6 +170,11 @@ class Pane(ttk.Frame):
         # (before the list's own answer to a press, or it would drop the others that are chosen)
         view.bindtags(("press%s" % view, *view.bindtags()))
         view.bind_class("press%s" % view, "<ButtonPress-1>", self.press)
+        # (here too, and not in the list's own bindings: a press on what is chosen never gets there)
+        view.bind_class("press%s" % view, "<Double-ButtonPress-1>", self.double)
+        for event in ("<Button-2>", "<Control-Button-1>") if self.tk.call("tk", "windowingsystem") == "aqua" else (
+                "<Button-3>", ):
+            view.bind(event, self.show_menu)
         view.bind("<B1-Motion>", self.drag)
         view.bind("<ButtonRelease-1>", self.release)
         # (after the drop has ended: a question would hold up the other program)
@@ -191,6 +198,26 @@ class Pane(ttk.Frame):
     def place(self):
         return self.app.disk_places[self.number]
 
+    def sort_by(self, key):
+        """A click on a column's title: up, down, then as the place has them."""
+        self.sorted = (key, False) if not self.sorted or self.sorted[0] != key else \
+            (key, True) if not self.sorted[1] else None
+        self.fill()
+        self.tab.enable()
+
+    def in_order(self, lines):
+        """LINES as (file, kind, size, date), sorted as chosen, folders first."""
+        for key in ("#0", "kind", "size", "date"):
+            arrow = "" if not self.sorted or self.sorted[0] != key else " \u25bc" if self.sorted[1] else " \u25b2"
+            self.rows.heading(key, text=self.titles[key] + arrow)
+        if not self.sorted:
+            return lines
+        column, backwards = self.sorted
+        by = {"#0": lambda e: e[0].name.lower(), "kind": lambda e: (e[1].lower(), e[0].name.lower()),
+              "size": lambda e: getattr(e[0], "blocks", None) or getattr(e[0], "size", 0), "date": lambda e: e[3]}
+        lines = sorted(lines, key=by[column], reverse=backwards)
+        return sorted(lines, key=lambda e: not e[0].folder)
+
     def chosen(self):
         return [self.lines[i] for i in self.list.selection() if i in self.lines]
 
@@ -207,8 +234,8 @@ class Pane(ttk.Frame):
             problem = ""
         except (CompanionError, OSError) as e:
             lines, problem = [], str(e)
-        types = geos_types()
-        for n, f in enumerate(lines):
+        types, shown = geos_types(), []
+        for f in lines:
             if place.image and not place.stick:
                 kind = _("folder") if f.folder else types.get(f.geos) or f.cbm
                 size = "" if f.folder else ngettext("{n} block", "{n} blocks", f.blocks).format(n=f.blocks)
@@ -216,6 +243,8 @@ class Pane(ttk.Frame):
             else:
                 kind = _("folder") if f.folder else _("disk image") if f.image else _("file")
                 size, date = "" if f.folder else "%d KB" % -(-f.size // 1024), f.when
+            shown.append((f, kind, size, date))
+        for n, (f, kind, size, date) in enumerate(self.in_order(shown)):
             self.lines[str(n)] = f
             self.list.insert("", "end", str(n), text=" " + f.name, image=self.picture(f), values=(kind, size, date))
         marked = [i for i, f in self.lines.items() if f.name in names]
@@ -350,16 +379,59 @@ class Pane(ttk.Frame):
             return "break"
         return None
 
+    def double(self, event):
+        """Opens the file or folder. Its press ends here: no drag, no release."""
+        row, self.pressed = self.row_at(event), None
+        if row:
+            self.tab.activate(self.number)
+            self.list.selection_set(row)
+            self.after_idle(self.open)          # (a box must not come up within the click)
+        return "break" if row else None         # (not on the titles: a quick second click sorts too)
+
+    def show_menu(self, event):
+        """The right button: what can be done with the file under it."""
+        self.tab.activate(self.number)
+        self.list.focus_set()
+        row = self.row_at(event)
+        if row not in self.list.selection():
+            self.list.selection_set(row or ())
+        self.tab.enable()
+        if self.menu:
+            self.menu.destroy()
+        self.menu = self.tab.file_menu(self)
+        try:
+            self.menu.tk_popup(event.x_root, event.y_root)
+        finally:
+            self.menu.grab_release()
+        return "break"
+
     def drag(self, event):
-        if self.pressed:
-            x, y, row, moving = self.pressed
-            if not moving and abs(event.x - x) + abs(event.y - y) > DRAG:
-                self.pressed = x, y, row, True
-                self.list["cursor"] = "hand2"
+        if not self.pressed:
+            return
+        x, y, row, moving = self.pressed
+        if not moving and abs(event.x - x) + abs(event.y - y) > DRAG:
+            self.pressed = x, y, row, True
+            self.list["cursor"] = "hand2"
+            self.dragged = self.drag_picture(row)
+        if self.dragged:                        # (beside the pointer: under it is where it will be dropped)
+            self.dragged.place(x=event.x_root - self.app.winfo_rootx() + 14,
+                               y=event.y_root - self.app.winfo_rooty() + 10)
+
+    def drag_picture(self, row):
+        """The icon that goes along with the pointer, with the name or how many."""
+        n, f = len(self.list.selection()), self.lines[row]
+        text = ngettext("{n} file", "{n} files", n).format(n=n) if n > 1 else f.name
+        label = tk.Label(self.app, image=self.picture(f), text=" " + text, compound="left", background="#ffffff",
+                         foreground="#000000", borderwidth=1, relief="solid", padx=4, pady=2)
+        label.lift()
+        return label
 
     def release(self, event):
         pressed, self.pressed = self.pressed, None
         self.list["cursor"] = ""
+        if self.dragged:
+            self.dragged.destroy()
+            self.dragged = None
         if not pressed:
             return
         if not pressed[3]:
@@ -392,6 +464,8 @@ class DiskTab(ttk.Frame):
             self.buttons[key].grid(row=n // 4, column=n % 4, sticky="ew", padx=(0, PAD), pady=(0, PAD // 2))
         ttk.Checkbutton(row, text=_("Large icons"), variable=app.disk_icons, command=self.change_view).grid(
             row=1, column=4, sticky="w")
+        self.buttons["save"] = ttk.Button(row, text=_("Save as..."), command=self.save_as)
+        self.buttons["save"].grid(row=0, column=4, sticky="ew", padx=(0, PAD), pady=(0, PAD // 2))
         self.buttons["order"] = ttk.Menubutton(row, text=_("Order"))
         self.buttons["order"].grid(row=1, column=3, sticky="ew", padx=(0, PAD), pady=(0, PAD // 2))
         menu = self.order_menu = tk.Menu(self.buttons["order"], tearoff=False)
@@ -437,13 +511,14 @@ class DiskTab(ttk.Frame):
 
     def enable(self):
         """Which buttons work; the active pane's place is bold."""
-        if len(getattr(self, "buttons", ())) < 8:
+        if len(getattr(self, "buttons", ())) < 9:
             return                              # (still being built)
         busy, pane = self.app.job is not None, self.pane
         image, chosen = pane.place.image, pane.chosen()
         writable = bool(image and not image.fault)
         on = {"copy": bool(chosen) and self.copies(chosen),
               "about": image and len(chosen) == 1 and not chosen[0].folder,
+              "save": image and len(chosen) == 1 and not chosen[0].folder,
               "rename": writable and len(chosen) == 1, "delete": writable and chosen,
               "undo": writable and image.before, "folder": writable and image.kind == "dnp", "new": True,
               "order": writable and pane.lines}
@@ -702,12 +777,20 @@ class DiskTab(ttk.Frame):
         self.enable()
         place, chosen = self.pane.place, self.pane.chosen()
         if self.can("order") and chosen:
+            self.unsorted()
             self.work(lambda step, clash: place.image.move(chosen, by, place.folder))
+
+    def unsorted(self):
+        """The image's own order is about to change: shown as it is there."""
+        for pane in self.panes:
+            if pane.place.image is self.pane.place.image:
+                pane.sorted = None
 
     def sort(self, key):
         self.enable()
         place = self.pane.place
         if self.can("order"):
+            self.unsorted()
             self.work(lambda step, clash: place.image.order(lambda entries: sorted(entries, key=key), place.folder))
 
     def by_name(self):
@@ -726,16 +809,38 @@ class DiskTab(ttk.Frame):
     def new_image(self):
         NewBox(self)
 
+    def file_menu(self, pane):
+        """The right button's menu: the same commands as the buttons'."""
+        menu, chosen = tk.Menu(self, tearoff=False), pane.chosen()
+        inside = len(chosen) == 1 and (chosen[0].folder or not pane.place.image and chosen[0].image)
+        for text, key, command, on in (
+                (_("Open"), "Return", pane.open, inside),
+                (_("Show the file..."), "", self.about, self.can("about")),
+                (_("Save as..."), "", self.save_as, self.can("save")),
+                (_("Copy to the other side"), "F5", self.copy, self.can("copy")),
+                (_("Rename..."), "F2", self.rename, self.can("rename")),
+                (_("Delete..."), "Del", self.delete, self.can("delete"))):
+            menu.add_command(label=text, accelerator=key, command=command, state="normal" if on else "disabled")
+        return menu
+
     def about(self):
+        """The box with what is in the chosen file, or None."""
         self.enable()
         if not self.can("about"):
-            return
+            return None
         f = self.pane.chosen()[0]
         if f.copies:
-            AboutBox(self, f)
-        else:
-            self.app.show_info(_("{name} is a {kind} file; the Companion cannot read those.")
-                               .format(name=f.name, kind=f.cbm))
+            return AboutBox(self, f)
+        self.app.show_info(_("{name} is a {kind} file; the Companion cannot read those.")
+                           .format(name=f.name, kind=f.cbm))
+        return None
+
+    def save_as(self):
+        """The file's box, and at once its question where to save (a kind that
+        cannot be shown: the box says so)."""
+        box = self.about()
+        if box and box.view:
+            box.save()
 
 
 class NewBox(Box):
