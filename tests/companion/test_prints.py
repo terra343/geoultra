@@ -359,9 +359,8 @@ def no_geoultra(temp):
         check("no GEOULTRA folder", error(s.look), "Refused")
 
 
-def opening(temp):
-    """open_file with a real program in xdg-open's place, and what the
-    standalone program for Linux gives the programs it starts."""
+def xdg_open(temp):
+    """A shell script as xdg-open (not on Windows, which has no such scripts)."""
     path, bin_folder = os.path.join(temp, "v.pdf"), os.path.join(temp, "bin")
     Path(path).write_bytes(PDF)
     os.mkdir(bin_folder)
@@ -380,6 +379,13 @@ def opening(temp):
         check("xdg-open: got the file", out.read_text(), path)
     finally:
         os.environ["PATH"] = before
+
+
+def opening(temp):
+    """open_file with a real program in xdg-open's place, and what the
+    standalone program for Linux gives the programs it starts."""
+    if os.name != "nt":
+        xdg_open(temp)
     for text, frozen, had, wanted in (
             ("as before", True, {"LD_LIBRARY_PATH": "/ours", "LD_LIBRARY_PATH_ORIG": "/theirs"},
              {"LD_LIBRARY_PATH": "/theirs"}),
