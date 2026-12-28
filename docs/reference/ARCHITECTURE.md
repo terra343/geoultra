@@ -523,8 +523,9 @@ block count only.
 
 `src/kernal/mount.s` (cold start, `INIT`): with a UCI (unlocked on
 firmware 3.15 when not mapped), the home folder `GEOULTRA` is looked for
-on `/USB0`, `/USB1`, `/SD`, or created with an empty `MOUNTS.INI`
-(`[drives]`) on the first present. Every `A=` to `D=` line of `[drives]`
+on `/USB0`, `/USB1`, `/USB2`, the other USB devices the Ultimate's root lists
+(`/USB12`, `/USB0L1`; four at most, `DEVS`, module 171) and `/SD`; without one the
+desktop asks before it makes one (`home.s`). Every `A=` to `D=` line of `[drives]`
 is mounted: the image's folder, `OPEN_FILE $01`, the type from the
 extension (D64, D71, D81, DNP; a DNP's tracks from `FILE_INFO`), one
 `LOAD_REU` of the whole image into the next free banks from 31, then the
@@ -979,7 +980,7 @@ the stack resident, before the overlay call) and `CRC`.
 | 168 | `FE_RESIZE`: a DNP drive at another size | engineresize.s |
 | 169 | the drives' banks moved together; a task's drives and BAM after a switch (#91, #95) | enginecompact.s |
 | 170 | a text by its number for PutString: `$D800` + the number for an address; `LangFont` at the cold start: the language's font and dialogue buttons (docs/design/LOCALISATION.md) | gettext.s |
-| 171 | `[system]` `language=`, `dates=`, `decimal=`, `hours=` read into guLang, guDates, guDecimal, guHours (`$C0ED`-`$C0F0`) at the cold start; also `y2k=` and `charset=` | mount.s |
+| 171 | `[system]` `language=`, `dates=`, `decimal=`, `hours=` read into guLang, guDates, guDecimal, guHours (`$C0ED`-`$C0F0`) at the cold start; also `y2k=` and `charset=`; the devices the home folder is looked for on (`DEVS`) | mount.s |
 | 172 | cold start: SETTINGS.INI or MOUNTS.INI missing, the .TMP of a save cut short read and renamed (#94) | mount.s |
 | 173 | a task switch: each task's current folder kept and put back; on to modules 97 and 169 | taskcwd.s |
 | 174 | texts with a number in them, for the kernal's dialogues | textnum.s |

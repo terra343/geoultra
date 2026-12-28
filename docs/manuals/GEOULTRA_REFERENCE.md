@@ -320,8 +320,8 @@ see "Checking a disk" in the user manual.
 
 # Files on the stick
 
-GeoUltra's home folder `GEOULTRA` (on `/USB0`, `/USB1`, `/USB2` or `/SD`, the
-first found):
+GeoUltra's home folder `GEOULTRA` (on `/USB0`, `/USB1`, `/USB2`, another USB
+device such as `/USB12`, or `/SD`, the first found):
 
 | File or folder | |
 | ------- | ------------------------------- |
@@ -359,7 +359,7 @@ boxsort=off          (programs' file boxes in the disk's order; sorted without i
 boxrows=5            (programs' file boxes with GEOS 2.0's 5 names; 8 and an info line without it)
 wheel=off            (the mouse wheel does nothing; without it: GeoUltra's lists, gush, geoWrite 2)
 autoexec=/a/CONFIGURE (one line per auto-exec program, in order)
-home=usb1            (the home folder on that device: usb0-usb2, sd; first or
+home=usb1            (the home folder on that device: usb0, usb12 ..., sd; first or
                       without the key: the first device that has one; that
                       device is waited for, up to 10 s)
 reu=6                (the area for programs' REU and the print queue, MB: 4-8; default 6)

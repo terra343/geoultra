@@ -171,7 +171,8 @@ That is all. At the first start GeoUltra makes its home folder
 `GEOULTRA` on the first of `/USB0`, `/USB1`, `/USB2` and `/SD` it finds, with
 an empty list of disk images to mount. The Ultimate names a USB stick
 after the port it is in: a stick in the Ultimate 64's internal
-port is `/USB2`.
+port is `/USB2`, one behind a USB hub for example `/USB12`. Those behind a
+hub or in a card reader come after `/USB2` and before `/SD`.
 
 ## Upgrading from an earlier version
 
@@ -798,7 +799,8 @@ drivers. It cannot be written to.
 **Where GeoUltra keeps what.** Its home folder `GEOULTRA` (settings,
 mount list, hibernated session, the backup copies of images, the PDF
 and PostScript prints in `GEOULTRA/print`; see the reference manual, "Files on the stick")
-is on the first of `/USB0`, `/USB1`, `/USB2` and `/SD` (the SD card: Ultimate 64
+is on the first of `/USB0`, `/USB1`, `/USB2`, sticks behind a USB hub or in a
+card reader (such as `/USB12`) and `/SD` (the SD card: Ultimate 64
 and C64 Ultimate) that **already has one**. When none has one, the
 desktop asks "No GEOULTRA folder found. Make a new one?": **Yes**
 makes it on the first of them that is present and starts GeoUltra
@@ -813,7 +815,8 @@ in at the first start it is on `/USB0`. To keep it on the stick that
 stays in, either move the whole `GEOULTRA` folder there on a PC and
 leave no `GEOULTRA` folder on a device searched earlier (`/USB0` is
 searched first), or, when both have one, choose that device under
-**Home** on Settings' Start page (System group). From the next fresh
+**Home** on Settings' Start page (System group; a device behind a hub stands
+there in the place of a `usb` one that is not there). From the next fresh
 start GeoUltra then takes the folder on that device, with its own
 settings, mount list and session. The choice is kept in the first
 device's `SETTINGS.INI`, so set it there; choosing **first** later,

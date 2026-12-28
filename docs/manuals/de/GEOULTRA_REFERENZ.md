@@ -343,8 +343,8 @@ Benutzerhandbuch.
 
 # Dateien auf dem Stick
 
-Der GeoUltra-Ordner `GEOULTRA` (auf `/USB0`, `/USB1`, `/USB2` oder `/SD`,
-dem ersten gefundenen):
+Der GeoUltra-Ordner `GEOULTRA` (auf `/USB0`, `/USB1`, `/USB2`, einem
+anderen USB-Gerät wie `/USB12` oder `/SD`, dem ersten gefundenen):
 
 | Datei oder Ordner | |
 | ------- | ------------------------------- |
@@ -382,7 +382,7 @@ boxsort=off          (programs' file boxes in the disk's order; sorted without i
 boxrows=5            (programs' file boxes with GEOS 2.0's 5 names; 8 and an info line without it)
 wheel=off            (the mouse wheel does nothing; without it: GeoUltra's lists, gush, geoWrite 2)
 autoexec=/a/CONFIGURE (one line per auto-exec program, in order)
-home=usb1            (the home folder on that device: usb0-usb2, sd; first or
+home=usb1            (the home folder on that device: usb0, usb12 ..., sd; first or
                       without the key: the first device that has one; that
                       device is waited for, up to 10 s)
 reu=6                (the area for programs' REU and the print queue, MB: 4-8; default 6)

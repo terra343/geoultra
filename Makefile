@@ -684,6 +684,10 @@ test-uci: build/geoultra64.crt system128
 	$(PYTHON) tests/uci/devices.py
 	$(PYTHON) tests/uci/devices128.py 40
 	$(PYTHON) tests/uci/devices128.py 80
+	$(PYTHON) tests/uci/homes.py 64
+	$(PYTHON) tests/uci/homes.py 128
+	$(PYTHON) tests/uci/homes.py ask
+	$(PYTHON) tests/uci/homes.py settings
 	$(PYTHON) tests/uci/gushdevices.py
 	$(PYTHON) tests/uci/basic128.py
 	$(PYTHON) tests/uci/basicapp128.py

@@ -309,6 +309,13 @@ def home():
             ("home: a version that is none", {"/SD/GEOULTRA/SETTINGS.INI":
                                               b"[system]\nversion=../../x\n"},
              ("/SD/GEOULTRA", "")),
+            # behind a hub and in a card reader (#14), before the SD card
+            ("home: behind a hub", {"/USB12/GEOULTRA/SETTINGS.INI": b"[system]\nversion=0.9.6\n",
+                                    "/SD/GEOULTRA/SETTINGS.INI": b"[system]\nversion=0.9.2\n"},
+             ("/USB12/GEOULTRA", "0.9.6")),
+            ("home: home=usb0l1", {"/USB0/GEOULTRA/SETTINGS.INI": b"[system]\nhome=usb0l1\n",
+                                   "/USB0L1/GEOULTRA/SETTINGS.INI": b"[system]\nversion=0.9.6\n"},
+             ("/USB0L1/GEOULTRA", "0.9.6")),
             ("home: none", {}, ("", ""))):
         with FakeUltimate(files) as u, ultimate.Stick("127.0.0.1", port=u.ports["ftp"]) as stick:
             check(title, ultimate.home_and_version(stick), want)

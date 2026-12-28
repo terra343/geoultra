@@ -62,9 +62,9 @@ FLUSH_AT        = 760           ; the buffer written from here; the
 DATA_AT         = 770           ; scripts read to here (r1: 1920; pdfdata.cfg)
 DATA_MAX        = 1920 - DATA_AT
 NAME_LEN        = 13            ; FE_SPOOL 5's name
-; the longest: "/USB0/", HOME_NAME, "/print/", 12, "-20YYMMDD-HHMMSS.pdf" and
-; a zero: 54 on the C64 (PATH_MAX 56), 57 on the C128 (PATH_MAX 59).
-PATH_MAX        = 48 + .strlen(HOME_NAME)
+; the longest: "/USB123L1/" (mount.s DEV_NAME), HOME_NAME, "/print/", 12,
+; "-20YYMMDD-HHMMSS.pdf" and a zero: 58 on the C64, 61 on the C128.
+PATH_MAX        = 50 + .strlen(HOME_NAME)
 
 ; zero page (every entry may destroy r0-r15; kept over the file engine)
 wb              = r3            ; the buffer's next byte

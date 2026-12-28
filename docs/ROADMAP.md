@@ -174,7 +174,7 @@ In Beta 6, besides what is listed above:
 
 Beta 7:
 
-- Once the start fixes of Beta 6 have proved themselves: all of the Ultimate's devices from its root listing instead of a fixed list (usb0-usb2, sd): any local device in paths, the desktop's sidebar and gush showing what the Ultimate lists, done, but for the home folder: still to be searched on every USB stick and SD card (never on the network or in Temp); the Ultimate's FTP servers (`/ftp`: browse, copy, mount read-only) follow in 1.1
+- Once the start fixes of Beta 6 have proved themselves: all of the Ultimate's devices from its root listing instead of a fixed list (usb0-usb2, sd): any local device in paths, the desktop's sidebar and gush showing what the Ultimate lists, the home folder searched on every USB stick and SD card (never on the network or in Temp): done; the Ultimate's FTP servers (`/ftp`: browse, copy, mount read-only) follow in 1.1
 - Reported by Werner on forum64.de after Beta 6: the scroll bar in Settings > Drives ([#149](https://github.com/xahmol/geoultra/issues/149)), Save in Settings in 80 columns ([#150](https://github.com/xahmol/geoultra/issues/150)), a fresh restart on the screen in use ([#151](https://github.com/xahmol/geoultra/issues/151)): done
 - GeoUltra128 on NTSC C128s ([#152](https://github.com/xahmol/geoultra/issues/152)), reported by Bruce Thomas on a C128DCR: fixed, confirmed by Bruce Thomas and CeeAytch
 - The desk accessory ScreenPhoto on GeoUltra 64 ([#156](https://github.com/xahmol/geoultra/issues/156)), reported by Fritigern: done

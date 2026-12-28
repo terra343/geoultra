@@ -181,7 +181,9 @@ Das ist alles. Beim ersten Start legt GeoUltra seinen Ordner `GEOULTRA` auf
 dem ersten Gerät an, das es von `/USB0`, `/USB1`, `/USB2` und `/SD` findet,
 mit einer leeren Liste einzulegender Disk-Images. Der Ultimate benennt einen
 USB-Stick nach dem Anschluss, in dem er steckt: Ein Stick im internen
-Anschluss des Ultimate 64 ist `/USB2`.
+Anschluss des Ultimate 64 ist `/USB2`, einer an einem USB-Hub zum Beispiel
+`/USB12`. Sticks an einem Hub oder in einem Kartenleser kommen nach `/USB2`
+und vor `/SD`.
 
 ## Aktualisieren einer früheren Version
 
@@ -860,9 +862,10 @@ Druckertreiber. Darauf kann nicht geschrieben werden.
 (Einstellungen, die Liste der eingelegten Images, die gespeicherte Sitzung,
 die Sicherungskopien der Images, die PDF- und PostScript-Ausdrucke in
 `GEOULTRA/print`; siehe das Referenzhandbuch, „Dateien auf dem Stick“) liegt
-auf dem ersten von `/USB0`, `/USB1`, `/USB2` und `/SD` (die SD-Karte:
-Ultimate 64 und C64 Ultimate), auf dem es **schon einen gibt**. Gibt es auf
-keinem einen, fragt der Desktop „Kein Ordner GEOULTRA da.
+auf dem ersten von `/USB0`, `/USB1`, `/USB2`, Sticks an einem USB-Hub oder in
+einem Kartenleser (etwa `/USB12`) und `/SD` (die SD-Karte: Ultimate 64 und
+C64 Ultimate), auf dem es **schon einen gibt**. Gibt es auf keinem einen,
+fragt der Desktop „Kein Ordner GEOULTRA da.
 Einen neuen anlegen?“ (No GEOULTRA folder found. Make a new one?): **Ja** (Yes) legt ihn
 auf dem ersten vorhandenen Gerät an und startet GeoUltra neu; **Nein** (No)
 macht ohne weiter (keine Einstellungen, keine eingelegten Images), sodass
@@ -877,7 +880,8 @@ liegen, der eingesteckt bleibt, entweder den ganzen Ordner `GEOULTRA` am PC
 dorthin verschieben und auf keinem früher durchsuchten Gerät einen Ordner
 `GEOULTRA` zurücklassen (`/USB0` wird zuerst durchsucht), oder, wenn beide
 einen haben, dieses Gerät unter **GeoUltra-Ordner** (Home) auf der Seite
-Start der Einstellungen (Gruppe System) wählen. Ab dem nächsten Start ohne
+Start der Einstellungen (Gruppe System) wählen; ein Gerät an einem Hub steht
+dort an der Stelle eines `usb`-Geräts, das nicht da ist. Ab dem nächsten Start ohne
 Sitzung nimmt GeoUltra dann den Ordner auf diesem Gerät, mit seinen eigenen
 Einstellungen, seiner Liste der Images und seiner Sitzung. Die Wahl steht in
 der `SETTINGS.INI` des ersten Geräts, sie ist also dort zu treffen; später

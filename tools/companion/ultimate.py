@@ -26,7 +26,7 @@ from .i18n import _
 
 HTTP_PORT, FTP_PORT = 80, 21
 BLOCK = 16384
-ROOTS = ("/USB0", "/USB1", "/USB2", "/SD")      # where GeoUltra looks for its home folder
+ROOTS = ("/USB0", "/USB1", "/USB2", "/SD")      # there or not, GeoUltra looks here for its home folder
 RUNNING, STOPPED, UNSURE = "running", "stopped", "unsure"
 MOST_FOLDERS = 300                              # the start folder's search ends there
 
@@ -422,13 +422,26 @@ def ini_value(text, section, key):
 
 def _named_root(value):
     """What GeoUltra makes of a home= value (src/kernal/mount.s, HomeDev):
-    "first", a device of ROOTS, or None."""
+    "first", a device ("/USB0", "/USB12", "/SD") or None."""
     value = value.lower()
     if value.startswith("f"):
         return "first"
     if value.startswith("s"):
         return "/SD"
-    return "/USB" + value[3] if value[3:4] in ("0", "1", "2") else None
+    name = re.match(r"usb[0-9][0-9a-z]*", value)
+    return "/" + name[0].upper() if name else None
+
+
+def roots(stick):
+    """The devices GeoUltra looks at, in its order (mount.s, module 171):
+    ROOTS, and before the SD card the USB devices the Ultimate lists behind a
+    hub or in a card reader ("/USB12", "/USB0L1")."""
+    try:
+        names = [e.name.upper() for e in stick.listing("/").values() if e.is_folder]
+    except Refused:
+        names = []
+    more = ["/" + n for n in names if re.fullmatch(r"USB[0-9][0-9A-Z]*", n) and "/" + n not in ROOTS]
+    return (*ROOTS[:-1], *more, ROOTS[-1])
 
 
 def home_and_version(stick, name="GEOULTRA"):
@@ -447,7 +460,7 @@ def home_and_version(stick, name="GEOULTRA"):
 
     def named(text):
         return _named_root(ini_value(text, "system", "home"))
-    root = first = next((r for r in ROOTS if stick.is_folder(r + "/" + name)), "")
+    root = first = next((r for r in roots(stick) if stick.is_folder(r + "/" + name)), "")
     if not first:
         return "", ""
     text = settings(first)
@@ -468,14 +481,15 @@ def find_start_folders(stick, step=None, depth=3, most=MOST_FOLDERS, found=None)
     stick with hundreds of folders left none of the MOST for the SD card).
     FOUND: a list they are added to as they are found."""
     found = [] if found is None else found
+    tops = roots(stick)
     turns = {}                          # (root, level): folders queued so far
     todo, seen = [], 0
 
     def queue(folder, level, root):
         turn = turns[root, level] = turns.get((root, level), 0) + 1
         likely = "geoultra" in folder.rsplit("/", 1)[-1].lower()
-        heapq.heappush(todo, (level > 0 and not likely, level, turn, ROOTS.index(root), folder))
-    for r in ROOTS:
+        heapq.heappush(todo, (level > 0 and not likely, level, turn, tops.index(root), folder))
+    for r in tops:
         queue(r, 0, r)
     while todo and seen < most:
         _, level, _, device, folder = heapq.heappop(todo)
@@ -491,7 +505,7 @@ def find_start_folders(stick, step=None, depth=3, most=MOST_FOLDERS, found=None)
         if level < depth:
             for e in entries.values():
                 if e.is_folder:
-                    queue(folder + "/" + e.name, level + 1, ROOTS[device])
+                    queue(folder + "/" + e.name, level + 1, tops[device])
     return found
 
 

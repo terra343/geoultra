@@ -9,8 +9,8 @@ detail, the upgrade steps and the known problems. What is planned is in
 
 - Every USB stick, card reader and SD card the Ultimate lists can be used,
   also behind a USB hub (`usb12`) or in a card reader (`usb0l1`), in paths,
-  the desktop's sidebar and gush (`usb12:`). GeoUltra's own folder is still
-  looked for on `usb0`, `usb1`, `usb2` and `sd`
+  the desktop's sidebar and gush (`usb12:`). GeoUltra's own folder is
+  looked for on all of them, the SD card last, and can be chosen with `home=`
   ([#14](https://github.com/xahmol/geoultra/issues/14)).
 - GeoUltra Companion: the tab Disk images shows and changes what is in GEOS
   disk images (D64, D71, D81 and DNP) without starting GEOS. Two sides, each

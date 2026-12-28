@@ -157,6 +157,7 @@ def main():
 
         # 5. found on device 1, home=usb2 there; usb2's own (a .TMP) says usb1
         folder(SETTINGS_TMP=b"[system]\r\nhome=usb1\r\n")
+        call("DevFirst")                                # (FindHome's table of devices)
         v.mem_set(k["drive"], b"\x01")
         v.mem_set(k["homeWant"], b"\x02")
         call("HomeSwitch")
