@@ -417,10 +417,11 @@ def output(files, out):
 
 
 def postscript(img, docs, names, out, warn, fonts=None, paper="a4", real=True, clock=None,
-               lang="en"):
+               lang="en", smooth=False):
     """The documents NAMES of DOCS (documents(img)) as one PostScript file OUT
     (gwps.py). Fonts: from the image, the folder FONTS and build/fonts. (The
-    pages, the font IDs that were not found.)"""
+    pages, the font IDs that were not found.) SMOOTH: GEOS's text fonts as a
+    printer's (gwps.SMOOTH)."""
     import glob
     import gwps
     parts = [to_v2(n, docs[n], warn) for n in names]
@@ -438,7 +439,7 @@ def postscript(img, docs, names, out, warn, fonts=None, paper="a4", real=True, c
                          gwps.Fonts(files), paper=paper, page_height=height,
                          title_page=bool(h[0x8B] & 0x80), title=", ".join(names), real=real,
                          head_h=h[0x8C] | h[0x8D] << 8, foot_h=h[0x8E] | h[0x8F] << 8,
-                         start_page=h[0x89] | h[0x8A] << 8, clock=clock, lang=lang,
+                         start_page=h[0x89] | h[0x8A] << 8, clock=clock, lang=lang, smooth=smooth,
                          version=bytes(h[VERSION_AT:VERSION_AT + 4]))     # (the first
                                                 # document's: 1.x ones convert to V2.0)
     return len(pg), missing

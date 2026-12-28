@@ -261,7 +261,14 @@ Companion vom gewählten Ultimate geholt hat.
   Letter, dann **PDF erzeugen**. Das Image wird nur gelesen. Zeichensätze
   kommen aus dem Hauptordner des Images; Text in einem Zeichensatz, der dort
   fehlt, bekommt den Systemzeichensatz, und eine Meldung sagt es. Ein
-  geoPaint-Bild ist eine Seite in seinen Farben.
+  geoPaint-Bild ist eine Seite in seinen Farben. **Buchstaben der
+  geoWrite-Dokumente** bestimmt, wie der Text aussieht: in Punkten, wie GEOS
+  ihn druckt, oder glatt. Glatte Buchstaben ersetzen die gängigen
+  Textzeichensätze: zum Beispiel Helvetica für California, University und den
+  Systemzeichensatz, Times für Roma, Courier für Commodore. Jedes Wort bleibt
+  an seinem Platz, Zeilen und Seiten ändern sich also nicht. Zeichensätze für
+  Symbole, Bilder und Überschriften und Fassungen für andere Sprachen als
+  Englisch und Deutsch bleiben in Punkten.
 - **Auf neue Ausdrucke warten** sieht alle paar Sekunden nach; neue Ausdrucke
   lassen sich dabei sofort öffnen oder drucken.
 

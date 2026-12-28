@@ -249,6 +249,12 @@ fetched from the chosen Ultimate.
   **Make PDF**. The image is only read. Fonts are taken from the image's main
   folder; text in a font that is not there has the system font, and a
   message says so. A geoPaint picture is one page in its colours.
+  **Letters of geoWrite documents** chooses how the text looks: in dots, as
+  GEOS prints it, or smooth. Smooth letters take the place of the common text
+  fonts: Helvetica for California, University and the system font, Times for
+  Roma, Courier for Commodore, for instance. Each word stays where it is, so
+  lines and pages do not change. Fonts for symbols, pictures and headings,
+  and versions for other languages than English and German, stay in dots.
 - **Watch for new prints** looks again every few seconds; with it, new prints
   can be opened or printed at once.
 

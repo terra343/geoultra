@@ -728,6 +728,14 @@ def disk_box(language, folder):
         shot(box, language + "-disk-image")
         box.open_button.invoke()
         check(t + "Open: the last one", opened, ["Dear all.pdf"])
+        asked, pdf = [], box.disk.pdf
+        box.disk.pdf = lambda *args, **kw: asked.append(kw) or pdf(*args, **kw)
+        box.list.selection_set(box.list.get_children()[1])
+        for letters in ("dots", "smooth"):
+            box.letters.set(letters)
+            box.pdf_button.invoke()
+            app.wait()
+        check(t + "dots, then smooth letters", asked, [{"smooth": False}, {"smooth": True}])
         box.close()
         check(t + "no error", app.boxes, [])
     finally:

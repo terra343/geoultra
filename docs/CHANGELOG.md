@@ -52,6 +52,9 @@ detail, the upgrade steps and the known problems. What is planned is in
   saved", "Close this task?") that stays open for half a minute no longer
   leaves its box on the screen
   ([#153](https://github.com/xahmol/geoultra/issues/153)).
+- GeoUltra Companion, "From a disk image": geoWrite documents with smooth
+  letters instead of GEOS's dots, when you choose so; lines and pages stay
+  the same.
 - GeoUltra Companion for Linux: "Open" shows a print in the PC's own viewer;
   the standalone program gave the viewer its own libraries, so that nothing
   opened on Kubuntu (reported by 64_Friti on Discord;
