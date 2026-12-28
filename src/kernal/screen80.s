@@ -14,7 +14,7 @@
         .include "vdc.inc"
         .export scrRight, B0_SetNewMode, B0_StartScreen, B0_NormalizeX
         .import ToVdc, FarToB1, ScreenFont
-        .import VdcNormalizeX, VdcInit, VdcShow
+        .import VdcNormalizeX, VdcInit, VdcShow, SetMode, VdcRamType, vdcBusy
 
         .segment "DATA"
 
@@ -48,6 +48,7 @@ B0_NormalizeX = VdcNormalizeX
         .addr .ident(.concat("Lo", .string(name)))
 .endmacro
         LOWERS Show             ; (task128.s)
+        LOWERS Restore          ; (load.s)
         LOWERS SetColorMode
         LOWERS ColorCard
         LOWERS ColorRectangle
@@ -143,8 +144,32 @@ LoStart:
 @pal:   lda #1
 @init:  plp
         ora r5L                 ; (PIC_ON, PIC_COLOUR)
+        sta startPic            ; (LoRestore)
         jmp VdcInit
 
+; LoRestore (InitMachine: a program or the desktop starts): the VDC's registers
+; as this kernal needs them, whatever a program left in them, and monochrome;
+; then LoShow (24 and 26). GEOS 128 2.0 does the same at its warm start: a table
+; of registers, then SetColorMode 0 (observed, all registers; and read in
+; mist64/geos, kernal/hw/hw1b.s and kernal/c128/vdc_init.s, for the behaviour
+; only). Not under the start picture, whose colours are on without vdcClrMode
+; saying so. Destroys A, X, Y.
+LoRestore:
+        lda startPic
+        bmi LoShow
+        inc vdcBusy             ; (no VdcEnter: the pointer's drawing would go
+        lda r5L                 ; to the wrong addresses before register 28)
+        pha
+        lda r5H
+        pha
+        jsr VdcRamType
+        lda #VDC_MONO
+        jsr SetMode
+        pla
+        sta r5H
+        pla
+        sta r5L
+        dec vdcBusy
 ; LoShow: the picture of graphMode on, the other one off; 2 MHz in 80 columns
 ; (the VIC-II shows nothing then). Destroys A, X.
 LoShow: ldx #1
@@ -159,6 +184,10 @@ LoShow: ldx #1
         jmp VdcShow
 VIC_ON          = $10           ; vicCtrl1: the picture on
 
+        .segment "VDCLODATA"
+startPic:       .byte 0         ; bit 7: the start picture is on (LoStart), until SetColorMode
+        .segment "VDCLOCODE"
+
 ; --- Colour cards -------------------------------------------------------------------
 
         .import VdcSetColorMode, VdcColorCard, VdcColorRectangle
@@ -168,6 +197,7 @@ cardAt          = r5
 
 ; LoSetColorMode: A = the mode; 80 columns only.
 LoSetColorMode:
+        lsr startPic            ; (bit 7 off)
         bit graphMode
         bpl :+
         jmp VdcSetColorMode

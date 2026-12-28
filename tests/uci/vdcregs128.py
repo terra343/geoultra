@@ -19,6 +19,11 @@ h1 = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(h1)
 
 PROGRAM = 0x0400
+# (every register but the light pen's and those of a transfer: GEOS 128 2.0
+# puts all of these back when a program ends, tried 2026-12-28)
+ALL = {0: 0x5F, 1: 0x55, 2: 0x47, 3: 0x68, 4: 0x23, 5: 0x03, 6: 0x1C, 7: 0x23, 8: 0x03, 9: 0x05, 10: 0x61,
+       11: 0x04, 12: 0x10, 13: 0x20, 14: 1, 15: 1, 20: 0x50, 21: 0x20, 22: 0x59, 23: 0x0A, 24: 0x20, 25: 0x86,
+       26: 0x0E, 27: 2, 28: 0x2F, 29: 0x1B, 34: 0x5C, 35: 0x45, 36: 0x06}
 ENTER_DESKTOP = 0xC22C
 
 
@@ -57,7 +62,8 @@ def main():
             return w, h, bytes(pix[w * h // 4:])
         leave(d, {})
         before = picture()
-        for title, values in (("24 and 26 (VDC Solitaire)", {24: 0x20, 26: 0x0E}), ("2 (MahJong VDC)", {2: 0x20})):
+        for title, values in (("24 and 26 (VDC Solitaire)", {24: 0x20, 26: 0x0E}), ("2 (MahJong VDC)", {2: 0x20}),
+                              ("28 (the RAM's type)", {28: 0x2F}), ("0 to 36", ALL)):
             leave(d, values)
             d.check("the picture after a program changed register " + title, picture() == before, True)
         sys.exit(0 if d.ok else 1)

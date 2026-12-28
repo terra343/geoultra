@@ -5,7 +5,7 @@
         .include "geos.inc"
         .include "vdc.inc"
 
-        .export VdcInit, VdcShow, VdcSetColorMode, VdcColorCard, VdcColorRectangle
+        .export VdcInit, VdcShow, SetMode, VdcRamType, VdcSetColorMode, VdcColorCard, VdcColorRectangle
         .export VdcSeek, VdcReadAt, VdcWriteAt, VdcPutReg, VdcGetReg, VdcFillPages
         .export VdcEnter, VdcLeave, vdcBusy, vdc64K, vdcPal
         .import VdcTempHideMouse, VdcSpriteInit, Span, RowVdc
@@ -15,8 +15,6 @@ SCREEN_PAGES    = $40           ; the bitmap and the rest of the first 16 KB
 HSCROLL_BITMAP  = $80           ; VDCR_HSCROLL: bitmap, no attributes
 HSCROLL_COLOR   = $40           ; attributes on
 HSCROLL_NEW     = $07           ; the VDC's versions from 1 on: scroll at 7
-CHARSET_16K     = $2F
-CHARSET_64K     = $3F
 OFF_COLORS      = $00           ; black on black
 MONO_CARD       = $0E           ; the same as a colour card
 
@@ -175,13 +173,11 @@ VdcInit:
         jsr VdcReadAt           ; (r5 is 0 again)
         cmp #0
         beq @64
-        ldx #VDCR_CHARSET
-        lda #CHARSET_16K
-        jsr VdcPutReg
         lda #0
         .byte $2C               ; (bit: skips the lda)
 @64:    lda #$80
 @ram:   sta vdc64K
+        jsr VdcRamType
         lda #0
         ldx #SCREEN_PAGES
         jsr VdcFillPages
@@ -192,14 +188,20 @@ VdcInit:
 @keep:  asl a
         and #$80
         sta vdc64K
-        bmi :+
-        ldx #VDCR_CHARSET
-        lda #CHARSET_16K
-        jsr VdcPutReg
-:       lda #VDC_MONO           ; (for the drawing: no colours changed)
+        jsr VdcRamType
+        lda #VDC_MONO           ; (for the drawing: no colours changed)
         sta vdcClrMode
         jsr VdcSpriteInit
         jmp VdcLeave
+
+; VdcRamType: register 28, the RAM's addressing, by vdc64K. Destroys A, X.
+VdcRamType:
+        lda #CHARSET_64K
+        bit vdc64K
+        bmi :+
+        lda #CHARSET_16K
+:       ldx #VDCR_CHARSET
+        jmp VdcPutReg
 
 ; PutRegs: the VDC's registers from initRegs, from offset Y on. Destroys A,
 ; X, Y.

@@ -898,16 +898,16 @@ OvInitMachine:
         lda #RAM_ALL
         sta CPU_PORT
 .if MACHINE = 128
-        .import FarToB0, B0_Show
-        jsr @show               ; (the VDC's registers 24 and 26 again: VDC
-.endif                          ; Solitaire and VDC Tet leave them changed)
+        .import FarToB0, B0_Restore
+        jsr @show               ; (the VDC's registers: VDC Solitaire, VDC Tet
+.endif                          ; and MahJong VDC leave some changed)
         jsr KeyReset
         lda #0
         sta numSleep
 .if MACHINE = 128
         beq OvInitEnv           ; (always)
 @show:  jsr FarToB0
-        .addr B0_Show - 1
+        .addr B0_Restore - 1
 .endif
 OvInitEnv:
         jsr OvInitGEOEnv        ; (in this module: dialog.s)

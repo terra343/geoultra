@@ -16,9 +16,9 @@
         .import CallInput, CallSync
         .import glyphWidth, cellWidth, rowNo, clipLo, clipEnd   ; (text.s)
         .import VdcNormalizeX
-        .import VdcBitRows, VdcInit, VdcShow, VdcPointer
+        .import VdcBitRows, VdcPointer
         .export vdcParPattern, VdcAppCall13, VdcAppCall14, ToVdc
-        .export B0_DrawCell80, B0_DrawRow80, B0_Sprites80, B0_InitVdc, B0_ShowVdc
+        .export B0_DrawCell80, B0_DrawRow80, B0_Sprites80
 
 RAM_B0_8K       = %01001010     ; mmuRam: 8 KB common RAM at the top
 RAM_B0_16K      = %01001011     ; 16 KB
@@ -185,19 +185,6 @@ B0_Sprites80:
         php
         jsr ToVdc
         .addr VdcPointer
-
-; B0_InitVdc (cold start): the VDC set up, its picture off. Destroys A, X,
-; Y, r5.
-B0_InitVdc:
-        php
-        jsr ToVdc
-        .addr VdcInit
-
-; B0_ShowVdc: the 80-column picture on or off, by graphMode. Destroys A, X.
-B0_ShowVdc:
-        php
-        jsr ToVdc
-        .addr VdcShow
 
 ; --- Text in 80 columns -------------------------------------------------------------
 ;
