@@ -46,6 +46,7 @@ JT_COPY         = $1000         ; its copy in REU bank 1
         .import OvInitGEOEnv
         .export OvInitMachine, OvInitEnv
         .import taskName
+        .import DaBack
         .import ScrapFind, SpoolLd, Y2kApp, Y2kDa, y2kOn, drvAnswer, drvKeep
         .import WriteBackNow, AppGate, RefusedMsg, ownDesk, FileEngine
 
@@ -350,11 +351,12 @@ LdDeskAcc:
         jsr ReadFile
         txa
         bne RstrAppl
-        jsr Y2kDa               ; a known version's century (issue #10)
         lda drvAnswer           ; no drive letters of the program's in the
         sta drvKeep             ; accessory's file boxes (issue #62;
         lda #0                  ; back in RstrAppl)
         sta drvAnswer
+        jsr Y2kDa               ; a known version's century (issue #10), and
+                                ; letters of its own (docfold.s DaDrives)
         jsr UseSystemFont
         jsr InitEnv
         lda loadR10
@@ -367,8 +369,7 @@ LdDeskAcc:
 ; RstrAppl: back from a desk accessory to the application, as it was
 ; before LdDeskAcc (X = 0 to the caller). Does not return.
 RstrAppl:
-        lda drvKeep             ; the program's drive letters again (issue
-        sta drvAnswer           ; #62; LdDeskAcc put them aside)
+        jsr DaBack              ; the program's drive letters and drive again
         ldy #REU_FETCH
         jsr SwapArea
         ldy #REU_FETCH

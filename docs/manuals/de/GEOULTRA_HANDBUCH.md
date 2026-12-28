@@ -1045,6 +1045,13 @@ Sie öffnen den gewählten Namen auf dem Laufwerk, das sie für ihres halten,
 und ein Buchstabe könnte dazu führen, dass sie eine gleichnamige Datei auf
 einem anderen Laufwerk öffnen oder sie später beim Speichern überschreiben.
 
+Photo Manager 2.1 und Text Manager 2.1 haben keinen eigenen Laufwerksknopf:
+Sie benutzen das Laufwerk, von dem sie gestartet wurden. Auch ihre
+Dateiauswahl hat die Buchstaben. Ein Buchstabe zeigt die Alben dieses
+Laufwerks in derselben Box, und das Hilfsprogramm arbeitet von da an auf
+diesem Laufwerk (**Create** legt ein neues Album dort an). Nach dem Beenden
+ist wieder das vorherige Laufwerk aktuell.
+
 Wird ein Programm mit einem Dokument auf C oder D gestartet (ein Doppelklick
 auf dem Desktop), nimmt dieses Laufwerk bis zur Rückkehr zum Desktop den
 Platz von B ein (siehe oben).

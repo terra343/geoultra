@@ -682,6 +682,7 @@ vice128: build/boot128.bin
 # SUITES=test-uci: one after the other they take half an hour.
 test-uci: build/geoultra64.crt system128
 	$(PYTHON) tests/uci/basic128.py
+	$(PYTHON) tests/uci/photodrv128.py
 	$(PYTHON) tests/uci/standin.py engine-e3 tests/engine/e3u64.py build/geoultra64.crt
 	$(PYTHON) tests/uci/standin.py engine-e4 tests/engine/e4u64.py build/geoultra64.crt
 	$(PYTHON) tests/uci/standin.py engine-long tests/engine/longu64.py build/geoultra64.crt
@@ -1359,6 +1360,7 @@ test-desktop: all
 	$(PYTHON) tests/desktop/d56.py
 	$(PYTHON) tests/desktop/d56.py root
 	$(PYTHON) tests/desktop/d57.py
+	$(PYTHON) tests/desktop/photodrv.py
 	$(PYTHON) tests/desktop/d58.py
 	$(PYTHON) tests/desktop/d59.py
 	$(PYTHON) tests/desktop/d60.py

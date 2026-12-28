@@ -124,7 +124,9 @@ Y2kDa:
         .segment "OVL134"
 
         jmp AppLoaded
-        jmp OvY2kDa
+        jsr OvY2kDa             ; entry 3 (Y2kDa)
+        jsr OvlCall             ; (drive letters: docfold.s; no return here)
+        .byte 150, 9
 
 ; AppLoaded (Y2kApp's entry: once per program start, after its load):
 ; the century, then a document's folder made current (docfold.s, module

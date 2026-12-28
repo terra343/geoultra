@@ -964,6 +964,12 @@ box without letters: they open the chosen name on the drive they think
 is theirs, and a letter could make them open, or later save over, a
 file of the same name on another drive.
 
+Photo Manager 2.1 and Text Manager 2.1 have no drive button of their own:
+they use the drive they were started from. Their file box has the letters
+too. A letter shows that drive's albums in the same box, and the accessory
+works on that drive from then on (**Create** makes a new album there).
+When you quit it, the drive from before is current again.
+
 When a program is started with a document on C or D (a double click on
 the desktop), that drive takes B's place until you return to the
 desktop (see above).

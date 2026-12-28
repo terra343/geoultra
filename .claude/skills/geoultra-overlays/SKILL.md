@@ -54,6 +54,8 @@ $9D80, from REU $020000, `jsr OvlCall / .byte module, entry`. Application overla
   survive a nested call outside the module (resident BSS, $9F70-$9FFF
   scratch, the stack). A stub is always its own `jsr`, never inline in a
   routine's middle (OvlCall would return from the whole routine).
+- Case: drvlist.s Here (2026-12-28) kept the old drive in `at` over OpenDisk:
+  0 afterwards, so the drive was not put back. On the stack now.
 - Case: #95, the task switch (module 96) set its target slot and then
   wrote the open VLIR file (UpdateRecordFile). With that file on a DNP the
   BAM's module loaded meanwhile and the target came back as 0: the new

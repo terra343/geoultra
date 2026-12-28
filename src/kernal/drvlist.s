@@ -16,10 +16,36 @@
         .import SetPattern, IsMseInRegion
         .import gfLeft, gfTop, dbIndex, gfDrvOn
         .import gfDrvPick, dbGrow, drvAnswer, drvPick
+        .import SetDevice, DbGetFiles, GfBoxRect
+        .import gfType, gfCls, gfName
+        .import drvKeep
+        .export DaBack
+
+        .segment SEG_DA
+daDrive:        .byte 0         ; the drive before a letter in a desk
+                                ; accessory's box changed it (load.s), or 0
+boxIdx:         .byte 0         ; dbIndex of the box's DBGETFILES bytes
+
+; DaBack (RstrAppl, a desk accessory's end): the drive as it was before a
+; letter in the accessory's box changed it, and the program's own drive letters
+; (issue #62; LdDeskAcc put them aside). Destroys A, X, Y, r1, r4, r5.
+DaBack: lda daDrive
+        beq @same
+        jsr Go
+        lda #0
+        sta daDrive
+@same:  lda drvKeep
+        sta drvAnswer
+        rts
+Go:     jsr SetDevice
+        jmp OpenDisk            ; X = error
 .if MACHINE = 128
         .import gfW             ; (bit 7: the list is doubled, 80 columns)
 .endif
 
+OpenDisk        = $C2A1         ; GEOS jump table (the driver may be any)
+DRV_HERE        = $7F           ; drvAnswer: the box switches itself (Here;
+                                ; also in docfold.s)
 LET_W           = 11            ; a letter's button
 LET_H           = 11
 LET_PITCH       = 13
@@ -44,6 +70,9 @@ OvLetters:
         sec
         sbc #3
         tay
+        iny
+        sty boxIdx
+        dey
         lda (DBoxDesc),y
         and #$40
         bne @on
@@ -140,11 +169,55 @@ OvLetterPress:
         ora #$80
         sta gfDrvPick
 @end:   rts
-@own:   sta drvPick             ; a changed program's: its own Drive answer;
+@own:   ldx drvAnswer
+        cpx #DRV_HERE
+        beq Here
+        sta drvPick             ; a changed program's: its own Drive answer;
         lda drvAnswer           ; its switch routine takes drvPick (GuNext)
         sta gfDrvPick
         rts
 
+; Here: A = a drive: the box itself changes to it, for a program that uses the
+; current drive (docfold.s DaDrives): the box's area cleared and drawn again
+; with that drive's list. A drive that cannot be read: the one before again.
+; gfDrvPick stays 0 (the dialog goes on).
+Here:   tax                     ; (the old one on the stack: OpenDisk may load
+        lda curDrive            ; another module over this one's variables)
+        pha
+        txa
+        jsr Go
+        pla
+        tay
+        txa
+        beq @ok
+        tya
+        jsr Go
+        jmp @draw
+@ok:    lda daDrive             ; (the first one: back there at its end)
+        bne @draw
+        sty daDrive
+@draw:  jsr GfBoxRect
+        lda #0
+        jsr SetPattern
+        jsr Rectangle
+        lda gfType              ; as at the dialog's start
+        sta r7L
+        lda gfCls
+        sta r10L
+        lda gfCls+1
+        sta r10H
+        lda gfName
+        sta r5L
+        lda gfName+1
+        sta r5H
+        lda dbIndex
+        pha
+        lda boxIdx
+        sta dbIndex
+        jsr DbGetFiles
+        pla
+        sta dbIndex
+        rts
 ; Box: r2-r4 = letter at's button.
 Box:    lda gfTop
         clc
