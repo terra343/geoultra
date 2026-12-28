@@ -84,11 +84,13 @@ System beim ersten Start:
 
 - **Windows:** `GeoUltra-Companion.exe`. Wenn Windows meldet, dass der PC
   geschützt wurde: **Weitere Informationen**, dann **Trotzdem ausführen**.
-- **macOS:** `GeoUltra-Companion-macos.zip` entpacken und das Programm einmal
+- **macOS:** zwei Versionen: `GeoUltra-Companion-macos-apple-silicon.zip` für
+  Macs ab dem M1, `GeoUltra-Companion-macos-intel.zip` für Intel-Macs (bei
+  Beta 6 gab es nur die Intel-Version). Entpacken und das Programm einmal
   starten; macOS lehnt es ab. Dann Systemeinstellungen > Datenschutz &
-  Sicherheit und dort **Dennoch öffnen**. Von Hand hat es auf einem Mac noch
-  niemand ausprobiert, dort liefen nur die automatischen Tests: Rückmeldungen
-  sind willkommen.
+  Sicherheit und dort **Dennoch öffnen**. Ein Anwender berichtet, dass die
+  Apple-Silicon-Version, aus dem Quelltext gebaut, auf dem eigenen Mac gut
+  läuft. Weitere Berichte sind willkommen.
 - **Linux** (x86-64): `GeoUltra-Companion-x86_64.AppImage`. Zuerst ausführbar
   machen, in den Eigenschaften oder mit `chmod +x`.
 
@@ -259,7 +261,14 @@ Companion vom gewählten Ultimate geholt hat.
   Letter, dann **PDF erzeugen**. Das Image wird nur gelesen. Zeichensätze
   kommen aus dem Hauptordner des Images; Text in einem Zeichensatz, der dort
   fehlt, bekommt den Systemzeichensatz, und eine Meldung sagt es. Ein
-  geoPaint-Bild ist eine Seite in seinen Farben.
+  geoPaint-Bild ist eine Seite in seinen Farben. **Buchstaben der
+  geoWrite-Dokumente** bestimmt, wie der Text aussieht: in Punkten, wie GEOS
+  ihn druckt, oder glatt. Glatte Buchstaben ersetzen die gängigen
+  Textzeichensätze: zum Beispiel Helvetica für California, University und den
+  Systemzeichensatz, Times für Roma, Courier für Commodore. Jedes Wort bleibt
+  an seinem Platz, Zeilen und Seiten ändern sich also nicht. Zeichensätze für
+  Symbole, Bilder und Überschriften und Fassungen für andere Sprachen als
+  Englisch und Deutsch bleiben in Punkten.
 - **Auf neue Ausdrucke warten** sieht alle paar Sekunden nach; neue Ausdrucke
   lassen sich dabei sofort öffnen oder drucken.
 

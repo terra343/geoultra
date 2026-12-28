@@ -10,10 +10,13 @@
         .export progColours, guClockFresh, guPrnFast, guHibOld, guSafe, guTaskBack
         .export nationality             ; (mount.s: charset=de, #32)
         .export guNoHome, guLang, guDates, guDecimal, guHours, driveLimit
+        .import GetNextChar
+        .export NextCharGate
 .if MACHINE = 64
         .import GetText
 .else
-        .import GetTextGate
+        .import GetTextGate, VecGate, OpenRecordFile, OpenFound
+        .export OpenGate
 GetText         = GetTextGate           ; (the jump table's last entry)
 .endif
 
@@ -52,6 +55,32 @@ Reboot: sei
 
 basicBuf:       .res 59                 ; ToBASIC: command, saved bytes,
                                         ; a staged program (tobasic.s)
+.if MACHINE = 128
+; OpenGate: the jump table's OpenRecordFile on the C128, in place of the
+; `jsr IoGate` the others have. geoPublish 1.0 adds 14 to the address in the
+; table ($C275), calls it and takes the 14 off again: on GEOS 2.0's kernal,
+; and on our C64's (vlir.s), that skips the search for the file, whose entry
+; it has put in dirEntryBuf itself (r5, r1). So 14 bytes on the same must
+; begin here. Here, as this page is there in every configuration.
+OpenGate:       jsr VecGate
+                jmp OpenRecordFile
+                .res OPEN_FOUND - (* - OpenGate), 0
+                jsr VecGate
+                jmp OpenFound
+.endif
+; NextCharGate: the jump table's GetNextChar. geoBASIC 1.0 takes the address
+; at the entry's target + 5 for a routine (GetNextChar, keyboard.s) and the
+; one at + 3 in that for the key queue's first variable, and writes there: so
+; the `jmp` must be 4 bytes from here (its code read for this, 2026-12-27).
+NextCharGate:
+.if MACHINE = 64
+                .res 4, $EA             ; nop
+.else
+                jsr VecGate
+                nop
+.endif
+                jmp GetNextChar
+                .assert * - NextCharGate = 7, error, "NextCharGate: geoBASIC's jmp at + 4"
                 .res $C0E0 - *, 0
 guSignature:    .byte "GU"              ; $C0E0: GeoUltra present
 guVersion:      .byte VERSION_MAJOR, VERSION_MINOR

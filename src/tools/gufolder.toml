@@ -6,4 +6,4 @@ class   = "GU Folder"
 version = "V0.1"
 author  = "GeoUltra"
 info    = "The drives' current folders: open, up (DEL), next drive"
-mode    = "40"
+mode    = "40_80"                       # (the C128's 80 columns: gufolder.s makes its button wide)

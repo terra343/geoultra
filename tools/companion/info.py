@@ -19,6 +19,18 @@ FIRST_YEAR = "2026"
 PROJECT = "https://github.com/xahmol/geoultra"
 
 
+def own_libraries_only(environ=os.environ):
+    """The standalone program for Linux sets LD_LIBRARY_PATH to its own
+    libraries (PyInstaller); the programs it starts (xdg-open and the viewer,
+    lp, the browser) must not get those: a print did not open on Kubuntu
+    (64_Friti, 2026-12-27). This program itself has read it already."""
+    if getattr(sys, "frozen", False) and sys.platform.startswith("linux"):
+        before = environ.pop("LD_LIBRARY_PATH_ORIG", None)
+        environ.pop("LD_LIBRARY_PATH", None)
+        if before:
+            environ["LD_LIBRARY_PATH"] = before
+
+
 def _checked(date, commit):
     """(date, commit) when they look like that, else None."""
     if (isinstance(date, str) and re.fullmatch(r"\d{4}-\d\d-\d\d", date)

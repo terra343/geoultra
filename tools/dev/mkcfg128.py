@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The C128 kernal's ld65 configuration, from the C64's (kernal64.cfg) and
-the C128's own areas (kernal128.cfg): the overlay modules, the disk driver,
-the cold start and $BF40 are the same.
+the C128's own areas (kernal128.cfg): the overlay modules, the disk driver
+and the cold start are the same.
 
 Usage: mkcfg128.py kernal64.cfg kernal128.cfg OUT.cfg
 """

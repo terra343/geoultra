@@ -78,6 +78,8 @@ ROOT_POOL       = 48            ; seven names such as "/usb12"
         .segment "ZEROPAGE"
 
 mp:             .res 2          ; a menu table (FitMenu, MoveMenu, Marks)
+fitN:           .res 1          ; FitMenu, MenuLefts, Marks: a count
+fitY:           .res 1          ; and a place
 ; The Ultimate's devices in the sidebar (Ultimate): anew with each drawing of
 ; it, so also after a program or desk accessory that used this memory (Back)
 rootPool:       .res ROOT_POOL
@@ -205,7 +207,7 @@ SideAt: lda mouseXPos+1         ; x left of its line
 @none:  sec
         rts
 
-; Key (keyVector): the actions' keys (C= + c, x, v, r, n, o, f; DEL),
+; Key (keyVector): the actions' keys (KeyActs: C= + a letter or 8; DEL),
 ; else the list's.
         .byte WHEEL_MARK        ; (filebox.s OvWheel: the wheel's clicks as keys)
 Key:
@@ -292,12 +294,12 @@ KeyActs:
         .byte SHORTCUT | 'f', SHORTCUT | 'i', SHORTCUT | 'a', SHORTCUT | 'g'
         .byte SHORTCUT | KEY_LEFT, SHORTCUT | KEY_RIGHT
         .byte SHORTCUT | 'p', SHORTCUT | ' ', SHORTCUT | 't', SHORTCUT | 'm'
-        .byte SHORTCUT | 'w'
+        .byte SHORTCUT | 'w', SHORTCUT | '8'
 KeyActs_n = * - KeyActs
 ActDo:  .word Copy-1, Cut-1, Paste-1, Rename-1, NewFolder-1, Delete-1, Open-1
         .word FavAdd-1, Info-1, SelAll-1, Gush-1, HistBack-1, HistForward-1
         .word TwoPanes-1, PaneSwitch-1, CopyOther-1, MoveOther-1
-        .word OpenTask-1
+        .word OpenTask-1, ModeKey-1
         .assert (* - ActDo) / 2 = KeyActs_n, error, "an action per key"
 
 ; The file menu's items: the menus closed, then the action.
@@ -1363,6 +1365,11 @@ Leave:  jsr PanesKeep
 C128_FLAG       = $C013         ; (info.s c128Flag; GEOS's own)
 SetNewMode      = $C2DD         ; GEOS 128's jump table
         .export ModeGo
+; ModeKey (C=8): the same by the keyboard; nothing on the C64.
+ModeKey:
+        bit C128_FLAG
+        bmi ModeGo
+        rts
 ModeSwitch:
         jsr GotoFirstMenu
 ModeGo: jsr Leave
@@ -1667,8 +1674,6 @@ dname:          .res 64         ; (also inifile.s SortSave's value)
 uInfo:          .res 16
         .export daNames         ; (actions.s OtherAsk)
 daNames:        .res DA_MAX * DA_NAME_LEN
-fitN:           .res 1          ; FitMenu, MenuLefts, Marks: a count
-fitY:           .res 1          ; and a place
 themeItems:     .res THEMES_MAX * THEME_ITEM    ; (Marks too)
 
 ; --- Overlay 9: the geos menu's parts (the core is full) ---------------

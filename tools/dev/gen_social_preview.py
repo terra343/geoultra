@@ -72,8 +72,8 @@ def main():
     draw.text((TEXT_X, TITLE_Y), "GeoUltra", font=f_title, fill=C_CYAN)
     draw.text((TEXT_X, VERS_Y), "v0.9.5 Beta 6", font=f_vers, fill=C_YELLOW)
     for i, line in enumerate(("A GEOS-compatible system",
-                              "for the C64 with an",
-                              "Ultimate")):
+                              "for the C64 and C128",
+                              "with an Ultimate")):
         draw.text((TEXT_X, DESC_Y + 34 * i), line, font=f_desc, fill=C_WHITE)
     draw.text((TEXT_X, URL_Y), "github.com/xahmol/geoultra", font=f_url, fill=C_GREEN)
     canvas.save(OUT_PATH, 'PNG')

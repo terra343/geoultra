@@ -84,16 +84,31 @@ def pictures(top):
     return [w for w in widgets(top) if isinstance(w, tk.Label) and w["image"]]
 
 
+def too_narrow(top):
+    """The screen is narrower than the window asks for (GitHub's Apple
+    silicon Mac: 1024 pixels, the German window 1056)."""
+    return top.winfo_reqwidth() > top.winfo_screenwidth()
+
+
+def opened(app):
+    """The window's state; as wide as such a screen, macOS calls it zoomed."""
+    state = app.state()
+    return "normal" if state == "zoomed" and too_narrow(app) else state
+
+
 def cut_off(top):
-    """The widgets with a text that get less room than they ask for."""
+    """The widgets with a text that get less room than they ask for; on a
+    screen too narrow for the window only their height is looked at."""
     top.update()
+    narrow = too_narrow(top)
     out = []
     for w in widgets(top):
         # (what is on a tab behind, or hidden while idle, is not looked at)
         if w.winfo_viewable() and isinstance(w, (tk.Label, ttk.Label, ttk.Button,
                                                  ttk.Checkbutton, ttk.Radiobutton)):
-            if (w.winfo_width() < w.winfo_reqwidth() or w.winfo_height() < w.winfo_reqheight()
-                    or w.winfo_rootx() + w.winfo_width() > top.winfo_rootx() + top.winfo_width()
+            if (not narrow and (w.winfo_width() < w.winfo_reqwidth() or w.winfo_rootx()
+                                + w.winfo_width() > top.winfo_rootx() + top.winfo_width())
+                    or w.winfo_height() < w.winfo_reqheight()
                     or w.winfo_rooty() + w.winfo_height() > top.winfo_rooty()
                     + top.winfo_height()):
                 out.append(str(w["text"]))
@@ -140,6 +155,10 @@ def session(language, folder):
         check(t + "empty window: starts on the Ultimates", app.tab, "ultimates")
         check(t + "empty window: the line says none", app.chosen_line["text"],
               i18n._("No Ultimate chosen. Add one on the Ultimates tab."))
+        print("%s: screen %dx%d, usable %s, window %dx%d, asks for %dx%d, state %s" % (
+            language, app.winfo_screenwidth(), app.winfo_screenheight(), app.maxsize(),
+            app.winfo_width(), app.winfo_height(), app.winfo_reqwidth(), app.winfo_reqheight(),
+            app.state()))
         check(t + "empty window, nothing cut off", all_tabs(app), [])
         check(t + "idle: no progress line, no message box",
               (app.progress_box.winfo_ismapped(), app.log_frame.winfo_ismapped()), (0, 0))
@@ -709,6 +728,14 @@ def disk_box(language, folder):
         shot(box, language + "-disk-image")
         box.open_button.invoke()
         check(t + "Open: the last one", opened, ["Dear all.pdf"])
+        asked, pdf = [], box.disk.pdf
+        box.disk.pdf = lambda *args, **kw: asked.append(kw) or pdf(*args, **kw)
+        box.list.selection_set(box.list.get_children()[1])
+        for letters in ("dots", "smooth"):
+            box.letters.set(letters)
+            box.pdf_button.invoke()
+            app.wait()
+        check(t + "dots, then smooth letters", asked, [{"smooth": False}, {"smooth": True}])
         box.close()
         check(t + "no error", app.boxes, [])
     finally:
@@ -726,7 +753,7 @@ def splash(language, folder):
 
     def until_there(app, seconds=5):
         end = time.monotonic() + seconds
-        while app.state() != "normal" and time.monotonic() < end:
+        while opened(app) != "normal" and time.monotonic() < end:
             app.update()
             time.sleep(0.01)
         app.update()
@@ -742,7 +769,7 @@ def splash(language, folder):
     shot(app.splash, "companion-%s-splash" % language)
     took = until_there(app) - before
     check(t + "1.5 seconds", 1.5 <= took < 4)
-    check(t + "gone, the window is there", (app.splash, app.state(),
+    check(t + "gone, the window is there", (app.splash, opened(app),
           [w for w in app.winfo_children() if isinstance(w, window.Splash)]), (None, "normal", []))
     app.leave()
 
@@ -766,12 +793,12 @@ def splash(language, folder):
         try:
             app = TestApp(None, True)
             until_there(app)
-            check(t + title + ": the window opens", (app.state(), app.boxes), ("normal", []))
+            check(t + title + ": the window opens", (opened(app), app.boxes), ("normal", []))
             app.leave()
         finally:
             window.picture, window.info.build = real
     app = TestApp(None)
-    check(t + "--no-splash", (app.splash, app.state()), (None, "normal"))
+    check(t + "--no-splash", (app.splash, opened(app)), (None, "normal"))
     app.leave()
 
 

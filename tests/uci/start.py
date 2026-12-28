@@ -19,6 +19,7 @@ from t1 import APP, start128                                     # (tests/deskto
 
 ROOT = vicestick.ROOT
 PORT = int(os.environ.get("C128_PORT", "6877"))
+fonts = []                                                  # the system font at a status line, and with the desktop
 HOME_TRIES, LATE = 40, 30                                   # mount.s: quarter seconds left to look; then the stick is "ready"
 
 
@@ -64,6 +65,11 @@ def vdc_picture(v):
     v.regs_set({"A": 0x5B, "Y": 0xC6, "X": 0x60})
 
 
+def font(v, bank):
+    """The system font in use: its head and the widths' table."""
+    return bytes(v.mem_get(FONT, FONT + 199, "ram" if bank == "ram" else bank))
+
+
 def record(v, vdc, bank, ready, seconds=100):
     """[seconds seen, picture] of each different picture, until the desktop
     has been still for some seconds; and which of them was there while the
@@ -82,19 +88,23 @@ def record(v, vdc, bank, ready, seconds=100):
             tries = v.mem_get(TRIES, TRIES, bank)[0]
             waited |= LATE < tries < HOME_TRIES
             if waited and tries == LATE:
+                fonts.append(font(v, bank))
                 ready()
                 came, waiting = time.time(), len(seen) - 1
         elif seen[-1][0] > 4 and time.time() - came > 12:
             break
+    fonts.append(font(v, bank))
     return seen, waiting
 
 
 def main():
-    global TRIES
+    global TRIES, FONT
     machine = sys.argv.pop(1)
     for line in open(os.path.join(ROOT, "build", "kernal%s.lbl" % ("64" if machine == "64" else "128"))):
         if line.split()[2] == ".homeTries":
             TRIES = int(line.split()[1], 16)
+        if line.split()[2] == ".SystemFont":
+            FONT = int(line.split()[1], 16)
     root = vicestick.stick("start-" + machine)
     name = "GEOULTRA" if machine == "64" else "GEOULTRA128"
     home, aside = os.path.join(root, "Usb0", name), os.path.join(root, "Usb0", "later")
@@ -139,6 +149,8 @@ def main():
     check("the picture stays: no other between its first and last sight", at == list(range(at[0], at[-1] + 1)), True)
     # (some steps last a tenth of a second: a busy PC sees only the long ones)
     check("with several status lines", len({seen[n][1][2] for n in at}) >= 2, True)
+    if machine != "64":                                     # (the C64 has one font; German letters come late)
+        check("the status line has the desktop's font", len(fonts) == 2 and fonts[0] == fonts[1], True)
     print("     %s: the picture %.1f s, then %.1f s until the last change" % (
         machine, sum(seen[n][0] for n in at), sum(s for s, _ in seen[at[-1] + 1:-1])))
     print("start.py: all passed" if ok else "start.py: FAILED")

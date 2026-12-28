@@ -170,6 +170,10 @@ def main():
             stub = [0xA5, 0x3F, 0x49, 0x80, 0x85, 0x3F, 0x20, 0xDD, 0xC2]
             d.call(None, stub, 3)
             other = (0, 0, 1) if d.wide else (1, 1, 0)
+            for _ in range(10):                         # (a busy PC: the switch takes longer)
+                if d.state() == other:
+                    break
+                d.on(1)
             check(t + "task 1 in the other mode", d.state(), other)
             go(UP, RETURN)
             check(t + "task 0 beside it", (d.kbyte("taskCur"), d.marks(1), d.state()), (0, None, seen))

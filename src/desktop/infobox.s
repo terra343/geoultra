@@ -22,6 +22,7 @@
         .export Ov_Info, Ov_Validate, Ov_DriveInfo
 .if COLS80
         .import KindIcon, icon, Paint, Blank, pcol, cDesk, topY, bottom, titleEnd, Frame, boldOn, TextWidth
+        .import TitleName, EntryBack
         .export Ov_Panel
 .endif
 Ov_Info = Info
@@ -102,8 +103,15 @@ Gather: lda count
         bne :+
 @none:  sec
         rts
-:
-        ldx #0                  ; line1: the name in bold (cut to fit)
+:       jsr NameLine
+        jsr EntryR0             ; (a "/" in the name: #26)
+        jsr Stat
+        clc
+        rts
+
+; NameLine: line1 = entryName in bold (cut to fit). Destroys A, X.
+NameLine:
+        ldx #0
         lda #BOLDON
         sta line1
 @name:  lda entryName,x
@@ -116,8 +124,10 @@ Gather: lda count
         sta line1 + 1,x
         lda #0
         sta line1 + 2,x
-        jsr EntryR0             ; (a "/" in the name: #26)
-        lda #<info
+        rts
+
+; Stat: info, vErr, fileHeader (FE_STAT) and line2-line5 of the path at r0.
+Stat:   lda #<info
         sta r1L
         lda #>info
         sta r1H
@@ -137,9 +147,7 @@ Gather: lda count
 :       jsr KindLine
         jsr SizeLine
         jsr DateLine
-        jsr ClassLine
-        clc
-        rts
+        jmp ClassLine
 
 ; Full: a GEOS file's full Info box (#60): the lines above, line6 its
 ; author (an application's, header $61) or its program (a document's,
@@ -496,7 +504,63 @@ PANEL_MID       = (PANEL_LEFT + SCREEN_RIGHT + 1) / 2
 PANEL_DY        = 10
 PANEL_COM_W     = (PANEL_R - PANEL_X) * 2 ; pixels
 
+; On ".." and in an empty folder: the folder shown (the user, 2026-12-27:
+; an empty panel looks like a fault).
 Ov_Panel:
+        jsr DrawPanel
+        lda count               ; (entryName, entryInfo: the cursor's again)
+        ora count+1
+        beq :+
+        lda cur
+        ldx cur+1
+        jmp Fetch
+:       rts
+
+; GatherHere (the panel, on ".." or in an empty folder): the same of the
+; folder shown: its name in entryName, its kind also in entryInfo (for
+; KindIcon), line3 how many entries it has. The caller fetches the entry
+; under the cursor again.
+GatherHere:
+        jsr TitleName           ; r0
+        ldy #0
+@copy:  lda (r0),y
+        sta entryName,y
+        beq @named
+        iny
+        cpy #NAME_LEN
+        bcc @copy
+        lda #0
+        sta entryName,y
+@named: jsr EntryBack
+        jsr NameLine
+        lda #<path
+        sta r0L
+        lda #>path
+        sta r0H
+        jsr Stat
+        lda info + FI_KIND
+        sta entryInfo + FI_KIND
+        lda count               ; (".." not counted; list.s Status)
+        ldx count+1
+        ldy path + 1
+        beq :+
+        sec
+        sbc #1
+        bcs :+
+        dex
+        bpl :+
+        lda #0                  ; (empty)
+        tax
+:       sta num1
+        stx num1+1
+        ldy #T_STAT_ENTRY
+        jsr Plural
+        tya
+        adc #0
+        ldx #2
+        jmp ToLine
+
+DrawPanel:
         lda #PANEL_LEFT / 8
         sta px0
         lda #39
@@ -523,7 +587,7 @@ Ov_Panel:
         jsr VerticalLine
         jsr Gather
         bcc :+
-        jmp Frame               ; (nothing: empty)
+        jsr GatherHere
 :       lda #0
         sta line6
         ldx #PANEL_COMS - 1

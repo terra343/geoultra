@@ -375,6 +375,7 @@ UNOPENED_VLIR   = 7
 INV_RECORD      = 8
 OUT_OF_RECORDS  = 9
 STRUCT_MISMAT   = 10
+OPEN_FOUND      = 14            ; OpenRecordFile + 14: past its FindFile (geoPublish 1.0; info.s OpenGate)
 alarmTmtVector  = $84AD
 BRKVector       = $84AF
 dataFileName    = $8442

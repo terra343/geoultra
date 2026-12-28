@@ -38,6 +38,7 @@ MACHINE         = 64
 .define SEG_FF          "CODE"
 .define SEG_SMALL       "IOCODE"
 .define SEG_DLG         "IOCODE"
+.define SEG_DA          "IOCODE"        ; (drvlist.s DaBack)
 .define SEG_EXT         "KEXT"
 .define SEG_BF          "BFCODE"
 .define SEG_CLIP        "KCODE"
@@ -50,6 +51,7 @@ MACHINE         = 64
 .define SEG_FF          "CODEFF"
 .define SEG_SMALL       "KCODE"
 .define SEG_DLG         "CODE"
+.define SEG_DA          "BFCODE"
 .define SEG_EXT         "CODE"
 .define SEG_BF          "CODE"
 .define SEG_CLIP        "CODE"

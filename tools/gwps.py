@@ -125,6 +125,37 @@ def real_family(fam):
     return fam in PS_FONTS or fam in NATIONAL_FAM
 
 
+# Smooth letters (the Companion's choice, Writer.smooth; not in the C64
+# writer): the text fonts of GEOS by their file's name (their IDs are used
+# again by other makers' fonts) as (LaserWriter family, a bold face, an
+# italic one). Decorative, symbol and picture fonts are not in the list: they
+# stay in dots. The system font (IDs 0 and 128) prints as Helvetica.
+SMOOTH = {
+    "bsw": (28, False, False), "university": (28, False, False),
+    "california": (28, False, False), "hearst": (28, False, False),
+    "channing": (28, False, False), "putnam": (28, False, False),
+    "ormond": (28, False, False), "tolman": (28, False, True),
+    "leconte": (28, True, False), "roma": (27, False, False),
+    "durant": (27, False, False), "bowditch": (27, True, False),
+    "commodore": (30, False, False),
+}
+SMOOTH_GERMAN = ("_ge", " ge", "_gec", " fn")       # (the names' ends of German versions)
+CAPITAL = {27: 0.662, 28: 0.718, 30: 0.562}         # a capital's height at size 1 (Adobe's AFM)
+
+
+def smooth_font(name):
+    """(family, bold, italic, German letters) for a font file's NAME, None
+    for one that stays in dots (other countries' versions too: their
+    letters have no vector in NATIONAL)."""
+    name, german = name.strip().lower(), False
+    for end in SMOOTH_GERMAN:
+        if name.endswith(end):
+            name, german = name[:-len(end)], True
+            break
+    found = SMOOTH.get(name)
+    return found + (german,) if found else None
+
+
 SYSTEM_IDS = (0, 128)
 PIC_DOWN = -2                           # a picture 2 rows above its line's top: over
                                         # the line above's leading (geoWrite's printout)
@@ -209,6 +240,7 @@ class Fonts:
         self.cache = {}
         self.sys = system_font()
         self.missing = set()
+        self.smooth_of = {}             # font ID -> smooth()'s answer
 
     def get(self, fid):
         fam, size = fid >> 6, fid & 63
@@ -223,6 +255,22 @@ class Fonts:
             else:
                 self.cache[fid] = Font(rec)
         return self.cache[fid]
+
+
+    def smooth(self, fid):
+        """For smooth letters: (family, bold, italic, German letters, size,
+        dots down) of the font FID, None when it stays in dots. The size makes
+        a capital as high as the bitmap's H (GEOS's point sizes are not those
+        of a printer's font), dots down puts its foot where the H has it."""
+        if fid not in self.smooth_of:
+            f, gf = self.get(fid), self.files.get(fid >> 6)
+            face = smooth_font("bsw" if f is self.sys else gf.name)
+            if face:
+                rows = [r for r in range(f.height) if any(f.bit(0x48, r, c) for c in range(f.width(0x48)))]
+                high = rows[-1] - rows[0] + 1 if rows else 0
+                face = face + (round(high / CAPITAL[face[0]]), rows[-1] + 1 - f.base) if high else None
+            self.smooth_of[fid] = face
+        return self.smooth_of[fid]
 
 
 class Ruler:
@@ -443,6 +491,17 @@ class Writer:
         self.type3 = {}                 # (fid, style) -> name; glyphs used
         self.glyphs = {}                # name -> {code: Font.cell}
         self.pages = []
+        self.real, self.smooth = True, False
+
+    def printer_font(self, fid):
+        """(family, bold, italic, national suffix or None, size, dots down)
+        of a font that prints as real text; None: from its bitmaps."""
+        fam = fid >> 6
+        if self.real and real_family(fam):
+            base, suffix = NATIONAL_FAM.get(fam, (fam, None))
+            return base, False, False, suffix, fid & 63, 0
+        face = self.fonts.smooth(fid) if self.smooth else None
+        return face and face[:3] + ("DE" if face[3] else None,) + face[4:]
 
     def type3_font(self, fid, style):
         key = (fid if fid >> 6 not in SYSTEM_IDS else 9, style & (BOLD | UNDERLINE | REVERSE | ITALIC | OUTLINE))
@@ -462,7 +521,7 @@ class Writer:
             for t in tokens(rec):
                 if t[0] == "font":
                     fid, style = t[1], t[2]
-                elif t[0] == "c" and not (real_family(fid >> 6) and self.real):
+                elif t[0] == "c" and not self.printer_font(fid):
                     name, st = self.type3_font(fid, style)
                     c = t[1]
                     if c not in self.glyphs[name]:
@@ -483,8 +542,7 @@ class Writer:
                 runs.append({"x": x, "fid": fid, "style": style, "codes": [c], "end": x + w})
         y = top + ln.base
         for r in runs:
-            fam = r["fid"] >> 6
-            if real_family(fam) and self.real:
+            if self.printer_font(r["fid"]):
                 ops += self.real_text(r, y)
             else:
                 name, st = self.type3_font(r["fid"], r["style"])
@@ -497,11 +555,11 @@ class Writer:
         return ops
 
     def real_text(self, r, y):
-        """A run in a LaserWriter font: each word at geoWrite's x (the
+        """A run in a printer's font: each word at geoWrite's x (the
         bitmap widths decide the layout), underline and reverse drawn."""
-        fam, size, style = r["fid"] >> 6, r["fid"] & 63, r["style"]
-        base, suffix = NATIONAL_FAM.get(fam, (fam, None))
-        name = PS_FONTS[base][(1 if style & BOLD else 0) + (2 if style & ITALIC else 0)]
+        style = r["style"]
+        base, bold, italic, suffix, size, down = self.printer_font(r["fid"])
+        name = PS_FONTS[base][(1 if bold or style & BOLD else 0) + (2 if italic or style & ITALIC else 0)]
         f = self.fonts.get(r["fid"])
         ops = []
         if style & REVERSE:
@@ -517,7 +575,7 @@ class Writer:
             if c in (0x20, None):
                 if word:                # (scaled to geoWrite's width: W, OW)
                     ww = sum(word_w for _, word_w in word)
-                    ops.append("%d %d M %s %d %s" % (x - ww, y, ps_string([k for k, _ in word]), ww,
+                    ops.append("%d %d M %s %d %s" % (x - ww, y + down, ps_string([k for k, _ in word]), ww,
                                                     "OW" if style & OUTLINE else "W"))
                     word = []
                 if c is None:
@@ -528,7 +586,7 @@ class Writer:
             word.append((c, w))
             x += w
         if style & UNDERLINE:
-            ops.append("%d %d %d 1 BOX" % (r["x"], y + 1, r["end"] - r["x"]))
+            ops.append("%d %d %d 1 BOX" % (r["x"], y + down + 1, r["end"] - r["x"]))
         if style & REVERSE:
             ops.append("0 setgray")
         return ops
@@ -679,7 +737,7 @@ def fill_keywords(rec, page_no, clock, lang="en"):
 
 def write(path, pages_, header, footer, pics, fonts, paper="a4", page_height=752, title_page=False,
           title="geoWrite document", real=True, head_h=None, foot_h=None, version=b"V2.1",
-          start_page=1, clock=None, lang="en"):
+          start_page=1, clock=None, lang="en", smooth=False):
     """pages_: page records (2.x); header, footer: records or None; pics:
     {record: data}; fonts: a Fonts. The header's and footer's keywords
     filled per page (start_page: the file header's; clock: (year, month,
@@ -695,6 +753,7 @@ def write(path, pages_, header, footer, pics, fonts, paper="a4", page_height=752
     w = Writer(fonts, paper, width, page_height)
     w.pics = pics
     w.real = real                       # False: every font from its bitmaps
+    w.smooth = smooth                   # True: GEOS's text fonts as real text too (SMOOTH)
     filled = [[fill_keywords(r, start_page + n, clock, lang) if r else None
                for r in (header, footer)] for n in range(len(pages_))]
     # the first pass: PAGE as every digit, so the C64 writer, which looks

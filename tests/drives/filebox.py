@@ -35,6 +35,7 @@ from vicemon import RESP_CHECKPOINT  # noqa: E402
 
 FILES = 40
 TABLE, BUF, DONE, STUB = 0x03A0, 0x03C0, 0x03FF, 0x0340
+OWN = 0x02E0
 KEYS = 0x0200                                           # keys(): the stub
 FILE_TAB = 0x8300
 APP_MAIN = 0x849B
@@ -284,6 +285,22 @@ def main():
         check("applications (FindFTypes' list copied): gush, selected",
               (word("gfFound"), tab()[0], name()), (1, "gush", "gush"))
         press(8 * (8 + 0x11) + 8, 32 + 0x4C + 6)        # Cancel
+        # a program's own FindFTypes in the jump table (geoBASIC, P/S-Editor): "OWN"
+        # to (r6), one name less in r7H, X = 0
+        v.mem_set(OWN, bytes([0xA0, 3, 0xB9, (OWN + 16) & 0xFF, OWN >> 8, 0x91, 0x0E, 0x88, 0x10, 0xF8,
+                              0xC6, 0x11, 0xA2, 0, 0x60, 0]) + b"OWN\0")
+        entry = bytes(v.mem_get(0xC23C, 0xC23D))
+        v.mem_set(0xC23C, bytes([OWN & 0xFF, OWN >> 8]))
+        v.mem_set(STUB + 9, b"\x00")
+        v.mem_set(DONE, b"\x00")
+        v.mem_set(APP_MAIN, bytes([STUB & 0xFF, STUB >> 8]))
+        v.resume()
+        time.sleep(4)
+        v.ping()
+        check("the program's own FindFTypes called: its list, not the 40 files (#147)",
+              (word("gfFound"), tab()[0], name()), (1, "OWN", "OWN"))
+        press(8 * (8 + 0x11) + 8, 32 + 0x4C + 6)        # Cancel
+        v.mem_set(0xC23C, entry)
         v.mem_set(STUB + 9, b"\x00")                    # type 0 again, with
         v.mem_set(kern["boxOpts"], b"\x80")             # boxsort=off: the
         v.mem_set(BUF, bytes(17))                       # directory's order
