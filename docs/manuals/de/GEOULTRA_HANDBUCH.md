@@ -127,9 +127,11 @@ erzeugen.
   neuer oder ein **Commodore 64 Ultimate** mit Firmware **1.2.0** oder neuer
   (der C64 Ultimate nummeriert seine Firmware selbst; 1.2.0 entspricht
   3.15). Ältere Firmware kennt den Modultyp von GeoUltra (Megabyter) nicht
-  und antwortet „This command is not supported on this architecture“. (Der
-  Ultimate II+ an einem C64 ist geplant; für den C128 gibt es GeoUltra128, in
-  Entwicklung, mit eigenem Handbuch.)
+  und antwortet „This command is not supported on this architecture“.
+- Oder ein **C64 mit Ultimate II+ oder II+L**: Tester benutzen GeoUltra dort.
+  Es läuft mit den 1 MHz des C64, also langsamer als auf einem Ultimate 64,
+  und ohne Turbo und Palette. Der Autor hat diese Kombination nicht getestet.
+  (Für den C128 gibt es GeoUltra128, mit eigenem Handbuch.)
 - Die **REU** des Ultimate auf **16 MB** gestellt und sein **Command
   Interface** eingeschaltet. Die Konfigurationsdatei, die mit GeoUltra
   kommt, stellt beides ein (siehe unten).
@@ -1645,9 +1647,9 @@ bei GEOS 2.0.
 
 # Grenzen und bekannte Probleme
 
-- **Nur die Ultimate-64-Familie** in dieser Version. Der Ultimate II+ (an
-  einem C64) folgt später; der C128 hat eine eigene Version, GeoUltra128, in
-  Entwicklung.
+- **Entwickelt und getestet auf der Ultimate-64-Familie.** Tester benutzen es
+  auch an einem C64 mit Ultimate II+ oder II+L; der Autor hat diese
+  Kombination nicht getestet. Der C128 hat eine eigene Version, GeoUltra128.
 - **Noch keine echten Diskettenlaufwerke** am seriellen Bus; GEOS-Laufwerke
   sind Disk-Images.
 - **Nicht jede GEOS-Anwendung läuft.** Siehe „Was getestet wurde“.

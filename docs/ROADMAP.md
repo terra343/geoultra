@@ -153,8 +153,9 @@ record, [docs/design/DESIGN.md](design/DESIGN.md).
 Before 1.0 (the Ultimate 64 family: Ultimate 64, Ultimate 64 Elite,
 C64 Ultimate; and a C64 with an Ultimate II+ or II+L). Beta 3 brought
 the new upgrade path and German GEOS programs
-([#32](https://github.com/xahmol/geoultra/issues/32)); the Ultimate II+
-basics follow in 1.0.
+([#32](https://github.com/xahmol/geoultra/issues/32)).
+On a C64 with an Ultimate II+ or II+L testers use GeoUltra already; I have
+not tested that combination myself.
 
 The order (decided 2026-12-25):
 
@@ -173,7 +174,6 @@ In Beta 6, besides what is listed above:
 
 Beta 7:
 
-- The Ultimate II+ and II+L on a C64: most of the work is done (the speed at 1 MHz, [#12](https://github.com/xahmol/geoultra/issues/12)); still to do: the cartridge and the REU as the II+ offers them, and tests on a real II+ and II+L
 - Once the start fixes of Beta 6 have proved themselves: all of the Ultimate's devices from its root listing instead of a fixed list (usb0-usb2, sd): any local device in paths, the desktop's sidebar and gush showing what the Ultimate lists, the home folder searched on USB sticks and SD (never on the network or in Temp); the Ultimate's FTP servers (`/ftp`: browse, copy, mount read-only) follow in 1.1
 - Reported by Werner on forum64.de after Beta 6: the scroll bar in Settings > Drives ([#149](https://github.com/xahmol/geoultra/issues/149)), Save in Settings in 80 columns ([#150](https://github.com/xahmol/geoultra/issues/150)), a fresh restart on the screen in use ([#151](https://github.com/xahmol/geoultra/issues/151)): done
 - GeoUltra128 on NTSC C128s ([#152](https://github.com/xahmol/geoultra/issues/152)), reported by Bruce Thomas on a C128DCR: fixed, confirmed by Bruce Thomas and CeeAytch
@@ -217,6 +217,7 @@ After 1.0:
 
 ## Being looked into
 
+- Speed at 1 MHz (a C64 with an Ultimate II+ or II+L, or the turbo off): much improved up to Beta 6; what is still slow is taken up as it is reported ([#12](https://github.com/xahmol/geoultra/issues/12), [#20](https://github.com/xahmol/geoultra/issues/20))
 - Two panes: the left pane can take up to 10 seconds to appear after a program ends; halved in Beta 4, to be measured again on the hardware ([#28](https://github.com/xahmol/geoultra/issues/28))
 - Tests: three VICE tests fail now and then in the long full run and pass on their own: the Settings time page ([#37](https://github.com/xahmol/geoultra/issues/37)) and GetString's comparison with GEOS 2.0 ([#38](https://github.com/xahmol/geoultra/issues/38)); gush's wc test stalled once ([#40](https://github.com/xahmol/geoultra/issues/40); it now waits for the prompt)
 - A freeze at the start after saving settings, on a C128 in C64 mode with an Ultimate II+ (the session resumed is the first suspect) ([#55](https://github.com/xahmol/geoultra/issues/55))
