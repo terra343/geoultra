@@ -136,7 +136,8 @@ passenden Namen auf.
 
 Relative Pfade, `.` und `..` funktionieren wie üblich. Der Name eines
 Laufwerks und ein Doppelpunkt wechseln das Laufwerk wie bei DOS: `b:` geht
-zurück in den Ordner, der auf Laufwerk B zuletzt benutzt wurde. Auf
+zurück in den Ordner, der auf Laufwerk B zuletzt benutzt wurde. Ebenso mit
+einem Gerät des Ultimate: `usb0:`, `usb12:`, `sd:`. Auf
 GEOS-Laufwerken sind Namen exakt, und Groß- und Kleinschreibung zählt; auf
 dem Ultimate zählt sie nicht. GEOS erlaubt „/“ im Namen einer Datei (etwa
 ein Fotoalbum namens `MONTH/YEAR`); in einem Pfad als `\/` eingeben:

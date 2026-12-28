@@ -60,7 +60,7 @@ gemeint.
 Zwei Hinweise vorab:
 
 - **GeoUltra128 ist jünger als die Version für den C64.** Es lief bisher
-  auf einem einzigen echten C128. „Was getestet wurde“ zählt auf, was
+  auf wenigen echten C128. „Was getestet wurde“ zählt auf, was
   ausprobiert wurde, „Was noch fehlt“, was noch nicht geht. Am besten mit
   Kopien der Disk-Images arbeiten.
 - Es verspricht **nicht**, dass jedes GEOS-Programm läuft, ebenso wenig wie
@@ -81,7 +81,7 @@ wird, steht in der README unter „Use of AI“.*
 ## Was gebraucht wird
 
 - Ein **Commodore 128**: gemacht für den flachen C128, den C128D und den
-  C128DCR; ausprobiert auf einem flachen.
+  C128DCR; ausprobiert auf einem flachen (PAL) und auf zwei C128DCR (NTSC).
 - Ein **Ultimate II+** oder **II+L**. Ausprobiert ist die Firmware
   **3.14d**. Mit Firmware 3.15a zeigen viele C128 ein zerstörtes
   Ultimate-Menü, und Übertragungen zwischen der REU und dem Speicher des
@@ -306,7 +306,8 @@ keine der beiden Dateien: dann die Nummer eintippen.
 **Vier Laufwerke.** Die Programme von Berkeley kennen nur die Laufwerke A und
 B. Wie auf dem C64 ändert GeoUltra128 ihre Laufwerksumschaltung im Speicher,
 so dass die Dateiauswahl von geoWrite 128, geoSpell 128, geoCalc 128, geoFile
-128, geoMerge und geoPublish die Buchstaben A bis D zeigt. In 40 und 80 Zeichen zeigt sie acht
+128, geoMerge und geoPublish die Buchstaben A bis D zeigt, ebenso die von Photo Manager und
+Text Manager (2.1). In 40 und 80 Zeichen zeigt sie acht
 Dateien und Größe und Datum der gewählten. **Das Jahr** ist in geoWrite
 128, geoMerge und geoLaser 2026, nicht 1926. Die Dateien auf den Disketten
 werden nicht geändert.
@@ -383,7 +384,13 @@ mit der Einstellung blieb der Wechsel nicht mehr hängen, und die beiden anderen
 sind bisher nicht wieder aufgetreten. Das Mausrad (ein MouSTer), der
 Druck eines Dokuments mit vier Seiten als PDF und als PostScript, Programmdateien
 in BASIC 7.0 und der Ruhezustand über drei Mal Aus- und Einschalten waren dort
-auch gut. Andere C128 und der II+L wurden nicht ausprobiert.
+auch gut. Für Beta 7 wurden dort der Start, die Programme, die den Videochip
+verändert hinterlassen, 40 und 80 Zeichen und der Ruhezustand noch einmal
+ausprobiert, mit Firmware 3.14d.
+
+**Auf zwei NTSC-C128DCR mit einem Ultimate II+L:** GeoUltra128 startet, bestätigt
+von Bruce Thomas und CeeAytch; Bruce Thomas hat auch Spiele und mit geoBASIC
+gemachte Programme ausprobiert.
 
 **In VICE 3.10** (x128, mit einer REU von 16 MB): Die Routinen des Kernals
 werden in 1129 Fällen mit GEOS 128 2.0 verglichen, in 40 und in 80 Zeichen.
@@ -392,8 +399,7 @@ Dokument, geoSpell 128 und geoPaint 128 wechseln zwischen vier Laufwerken, und e
 GeoLudo beginnt auf beiden Bildschirmen. Damit ist geprüft, dass sie starten,
 nicht, dass alles in jedem Programm funktioniert.
 
-**Nicht ausprobiert:** der C128D und der C128DCR, der Ultimate II+L,
-NTSC-Geräte (nur im Emulator) und andere Firmware als 3.14d im täglichen Gebrauch.
+**Nicht ausprobiert:** der C128D im Kunststoffgehäuse und andere Firmware als 3.14d im täglichen Gebrauch.
 
 Berichte darüber, was funktioniert und was nicht, sind willkommen: siehe
 `CONTRIBUTING.md` dafür, was eine Fehlermeldung braucht; bitte auch das

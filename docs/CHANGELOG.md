@@ -10,14 +10,14 @@ detail, the upgrade steps and the known problems. What is planned is in
 - Every USB stick, card reader and SD card the Ultimate lists can be used,
   also behind a USB hub (`usb12`) or in a card reader (`usb0l1`), in paths,
   the desktop's sidebar and gush (`usb12:`). GeoUltra's own folder is
-  looked for on all of them, the SD card last, and can be chosen with `home=`
+  looked for on up to seven USB devices and, last, the SD card, and can be chosen with `home=`
   ([#14](https://github.com/xahmol/geoultra/issues/14)).
 - GeoUltra Companion: the tab Disk images shows and changes what is in GEOS
   disk images (D64, D71, D81 and DNP) without starting GEOS. Two sides, each
   a folder of the PC, an image or a folder of the Ultimate; copying,
   renaming, deleting, the order of the files, folders, new images and undo, with a backup of the
   image before the first change; a list or the files' GEOS icons; files
-  dragged in from the PC. It shows geoWrite and geoPaint documents, scraps,
+  dragged in from the PC; a menu on the right mouse button, sorting by column. It shows geoWrite and geoPaint documents, scraps,
   photo albums and fonts, and saves them as PDF, Word, Markdown, text or PNG;
   Word, Markdown and pictures can become GEOS documents.
 - Photo Manager and Text Manager (2.1): drive letters in their file box, on both

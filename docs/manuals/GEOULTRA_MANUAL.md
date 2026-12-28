@@ -213,6 +213,12 @@ report it as an issue on GitHub (github.com/xahmol/geoultra/issues)
 and keep the `GEOULTRA` folder as it is, so the problem can be
 replayed.
 
+**From 0.9.5 Beta 6 to 0.9.6 Beta 7:** nothing to do beyond replacing the
+two files; a session hibernated by Beta 6 is kept as `HIBERNAT.OLD`.
+GeoUltra now finds its folder on every USB device of the Ultimate, also
+behind a hub. If you have a second `GEOULTRA` folder on such a device,
+choose the right one in Settings (or with `home=`).
+
 **From 0.9.4 Beta 5 to 0.9.5 Beta 6:** nothing to do beyond replacing the
 two files; a session hibernated by Beta 5 is kept as `HIBERNAT.OLD`. If
 the clock is an hour or more off, look at Settings > System > Time: with
@@ -284,7 +290,8 @@ disk images, loading a hibernated session, setting the clock). Keys held while i
 *A folder on the Ultimate: disk images with the mount icon at the right end of their lines.*
 
 The desktop's sidebar lists the drives A-E and the Ultimate's own
-roots (usb0, usb1, usb2, sd). To put a disk image on a drive:
+roots: every USB stick, card reader and SD card it lists (usb0, sd; a stick
+behind a USB hub is usb12, for example). To put a disk image on a drive:
 
 1. Click **usb0** (or wherever your images are) in the sidebar and
    find the image.

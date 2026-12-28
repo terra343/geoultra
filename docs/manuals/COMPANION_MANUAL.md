@@ -1,6 +1,6 @@
 ---
 title: GeoUltra Companion
-subtitle: "The PC program for GeoUltra: upgrading, prints and pointers. Version 0.1"
+subtitle: "The PC program for GeoUltra: upgrading, prints, disk images and pointers. Version 0.1"
 ---
 
 <!-- toc -->
@@ -49,7 +49,8 @@ Linux). It upgrades GeoUltra on your Ultimate over the network: the new
 version goes to the stick, is checked there, and the old one is kept. And
 it fetches your prints from the Ultimate and makes PDFs of those GU
 PostScript wrote, and of the geoWrite documents and geoPaint pictures in a
-disk image on the PC.
+disk image on the PC. It also shows and changes what is in GEOS disk images,
+without starting GEOS.
 
 This first version works with an installed GeoUltra on a C64 (Ultimate 64
 family), one Ultimate at a time. The PC tools in a window are planned. It
@@ -441,7 +442,8 @@ Please report problems as an issue on GitHub
 
 - Its settings are in `.geoultra-companion.json` in your home folder:
   the list of Ultimates, the language, the folders for copies and
-  prints. No passwords. Which prints were fetched is in
+  prints, and for the disk images the PC folder of each side and the choice of
+  large icons. No passwords. Which prints were fetched is in
   `.geoultra-companion-prints.json` beside it.
 - It contacts the Ultimates in your list, your local network when you
   click **Search**, and GitHub when you click **Check for a release** or

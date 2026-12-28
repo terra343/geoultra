@@ -1,6 +1,6 @@
 ---
 title: GeoUltra Companion
-subtitle: "Das PC-Programm zu GeoUltra: Aktualisieren, Ausdrucke und Zeiger. Version 0.1"
+subtitle: "Das PC-Programm zu GeoUltra: Aktualisieren, Ausdrucke, Disk-Images und Zeiger. Version 0.1"
 lang: de
 ---
 
@@ -52,7 +52,8 @@ macOS, Linux). Es aktualisiert GeoUltra auf dem Ultimate über das Netzwerk:
 Die neue Version kommt auf den Stick und wird dort geprüft, die alte wird
 aufbewahrt. Außerdem holt es die Ausdrucke vom Ultimate und macht aus denen
 von GU PostScript PDFs, ebenso aus den geoWrite-Dokumenten und geoPaint-Bildern
-in einem Image auf dem PC.
+in einem Image auf dem PC. Es zeigt und ändert auch, was in GEOS-Disk-Images
+ist, ohne GEOS zu starten.
 
 Diese erste Version arbeitet mit einem installierten GeoUltra auf einem
 C64 (Ultimate-64-Familie), und immer nur mit einem Ultimate auf einmal. Die
@@ -466,7 +467,8 @@ Probleme bitte als Issue auf GitHub melden
 
 - Seine Einstellungen stehen in `.geoultra-companion.json` im
   Benutzerordner des PCs: die Liste der Ultimates, die Sprache, die Ordner
-  für Kopien und Ausdrucke. Keine Passwörter. Welche Ausdrucke geholt sind,
+  für Kopien und Ausdrucke, und für die Disk-Images der PC-Ordner jeder Seite
+  und die Wahl der großen Icons. Keine Passwörter. Welche Ausdrucke geholt sind,
   steht daneben in `.geoultra-companion-prints.json`.
 - Er nimmt Verbindung auf mit den Ultimates in der Liste, mit dem lokalen
   Netzwerk bei einem Klick auf **Suchen** und mit GitHub bei einem Klick auf

@@ -229,6 +229,13 @@ Hilft auch das nicht, das Problem bitte als Issue auf GitHub melden
 (github.com/xahmol/geoultra/issues) und den Ordner `GEOULTRA` aufbewahren,
 wie er ist, damit sich das Problem nachstellen lässt.
 
+**Von 0.9.5 Beta 6 auf 0.9.6 Beta 7:** außer dem Ersetzen der beiden Dateien
+ist nichts zu tun; eine von Beta 6 im Ruhezustand gespeicherte Sitzung wird
+als `HIBERNAT.OLD` aufbewahrt. GeoUltra findet seinen Ordner jetzt auf jedem
+USB-Gerät des Ultimate, auch an einem Hub. Gibt es auf so einem Gerät einen
+zweiten Ordner `GEOULTRA`, in den Einstellungen (oder mit `home=`) den
+richtigen wählen.
+
 **Von 0.9.4 Beta 5 auf 0.9.5 Beta 6:** außer dem Ersetzen der beiden Dateien
 ist nichts zu tun; eine von Beta 5 im Ruhezustand gespeicherte Sitzung wird
 als `HIBERNAT.OLD` aufbewahrt. Geht die Uhr eine Stunde oder mehr falsch, bei
@@ -299,7 +306,9 @@ warten, die Images einlegen, den Ruhezustand laden, die Uhr stellen). Tasten, di
 *Ein Ordner auf dem Ultimate: Disk-Images mit dem Einlegen-Symbol am rechten Ende ihrer Zeilen.*
 
 Die Seitenleiste des Desktops zeigt die Laufwerke A-E und die eigenen
-Hauptverzeichnisse des Ultimate (usb0, usb1, usb2, sd). So kommt ein
+Hauptverzeichnisse des Ultimate: jeden USB-Stick, jeden Kartenleser und jede
+SD-Karte, die er auflistet (usb0, sd; ein Stick an einem USB-Hub heißt zum
+Beispiel usb12). So kommt ein
 Disk-Image in ein Laufwerk:
 
 1. In der Seitenleiste auf **usb0** klicken (oder dorthin, wo die Images

@@ -56,8 +56,8 @@ files on the stick. Where they say `GEOULTRA`, read `GEOULTRA128`.
 
 Two warnings:
 
-- **GeoUltra128 is younger than the C64 version.** It has run on one real
-  C128 so far. "What was tested" lists what was tried and "Not there yet"
+- **GeoUltra128 is younger than the C64 version.** It has run on a few
+  real C128s so far. "What was tested" lists what was tried and "Not there yet"
   what is missing. Work with copies of your disk images.
 - It does **not** promise that every GEOS program runs, and neither does
   the C64 version: GEOS has many versions, add-ons and later developments,
@@ -76,7 +76,7 @@ GeoUltra.*
 ## What you need
 
 - A **Commodore 128**: made for the flat C128, the C128D and the C128DCR;
-  tried on a flat one.
+  tried on a flat one (PAL) and on two C128DCRs (NTSC).
 - An **Ultimate II+** or **II+L**. The firmware tried is **3.14d**. With
   firmware 3.15a many C128s show a garbled Ultimate menu and transfers
   between the REU and the C128's memory go wrong (firmware issue
@@ -283,7 +283,7 @@ copy-protected boot disks have neither file: with those, type the number.
 **Four drives.** Berkeley's programs know drives A and B only. As on the
 C64, GeoUltra128 changes their drive switch in memory, so that the file box
 of geoWrite 128, geoSpell 128, geoCalc 128, geoFile 128, geoMerge and
-geoPublish shows the letters A to D. In 40 and 80 columns the box shows eight files, and the
+geoPublish shows the letters A to D, and that of Photo Manager and Text Manager (2.1) too. In 40 and 80 columns the box shows eight files, and the
 size and date of the chosen one. **The year** in geoWrite 128, geoMerge and geoLaser is
 2026, not 1926. The files on your disks are not changed.
 
@@ -354,7 +354,12 @@ geoSpell 128) were seen while "PHI2 edge recovery" was off; with it on the
 switch no longer hung, and the other two have not come back so far. The mouse wheel
 (a MouSTer), printing a document of four pages to PDF and to PostScript, program
 files started in BASIC 7.0 and hibernation over three power cycles were good
-there too. Other C128s and the II+L have not been tried.
+there too. For Beta 7 the start, the programs that leave the video chip changed, 40
+and 80 columns and hibernation were tried again there, with firmware 3.14d.
+
+**On two NTSC C128DCRs with an Ultimate II+L:** GeoUltra128 starts, confirmed by
+Bruce Thomas and CeeAytch; Bruce Thomas also tried games and programs made with
+geoBASIC.
 
 **In VICE 3.10** (x128, with an REU of 16 MB): the kernal's routines are
 compared with GEOS 128 2.0 in 1129 cases, in 40 and in 80 columns.
@@ -363,7 +368,7 @@ document, geoSpell 128 and geoPaint 128 change between four drives, and a game o
 GeoLudo starts in both screens. That is a check that they start, not that all of each program
 works.
 
-**Not tried:** the C128D and C128DCR, the Ultimate II+L, NTSC machines (only in the emulator),
+**Not tried:** the C128D with its plastic case, and
 firmware other than 3.14d for daily use.
 
 Reports of what works and what does not are welcome: see `CONTRIBUTING.md`

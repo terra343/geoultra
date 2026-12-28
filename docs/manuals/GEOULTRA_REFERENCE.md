@@ -126,7 +126,8 @@ in its folder; a line's first word also from gush's commands. Pressing
 
 Relative paths, `.` and `..` work as usual. A drive's name and a colon
 switches drives as on DOS: `b:` goes back to the folder you were last in
-on drive B. On GEOS drives names are exact and case-sensitive; on the
+on drive B. The same with a device of the Ultimate: `usb0:`, `usb12:`,
+`sd:`. On GEOS drives names are exact and case-sensitive; on the
 Ultimate case-insensitive. GEOS allows "/" in a file's name (such as a
 photo album named `MONTH/YEAR`); in a path type it as `\/`:
 `cp /c/MONTH\/YEAR /b`. Completion with the <- key and patterns such as
