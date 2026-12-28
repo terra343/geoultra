@@ -200,6 +200,26 @@ fetch from the real network through the PC. Tried so: our feed and a post,
 FrogFind, example.com. **Not yet through an Ultimate**, nor in the emulated one.
 Not there: chunked answers (no server sent one to an HTTP/1.0 request so far).
 
+## Laid out (built 2026-12-28)
+
+`src/gulliver/lay.s` makes lines of the stream, a byte at a time as the reader does:
+the first lines of a page show while the rest still comes, and for another width or
+font the stream is taken from the REU again. A line is 8 bytes (`doc.inc`, LN_*):
+where it begins, the style and the number of links there, its indent, its length.
+So any line can be drawn alone, and 8192 of them fit in one bank of the REU.
+
+- Lines break after a space, by the letters' measured widths; a word wider than the
+  page is cut. All lines are of one height; one empty line between paragraphs, none
+  at the top, none twice (but in `<pre>`).
+- Lists are indented by their depth, a bullet stands before each item. A link, bold
+  and headings go on over the end of a line.
+- It knows no screen: the drawing part gives the width, the indent and the widths of
+  the letters (40 and 80 columns, `<pre>` in the narrow font).
+
+`tests/gulliver/weblay.py` is the same in Python; `lay.py` (in `make test-gulliver`)
+compares the two for pages and random streams, and checks that no letter is lost and
+no line too wide. About 185 cycles a byte, and the letters' widths on top.
+
 ## Order of work
 
 1. Fetch and read, tested on the PC against saved pages: the same pages through

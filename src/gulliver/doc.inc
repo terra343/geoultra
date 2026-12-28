@@ -19,3 +19,21 @@ DOC_LINKEND     = 14
 
 URL_MAX         = 254           ; a longer address is no link
 TITLE_MAX       = 63
+
+; A line as lay.s makes it (LINE_LEN bytes, `line`); tests/gulliver/weblay.py has
+; the same.
+LN_POS          = 0             ; its first byte in the page's stream (24 bits)
+LN_STYLE        = 3             ; LS_* there, and what it is
+LN_LINK         = 4             ; links begun before it (with LS_LINK the last goes on)
+LN_X            = 6             ; its indent
+LN_COUNT        = 7             ; its bytes, codes with them
+LINE_LEN        = 8
+
+LS_BOLD         = $01
+LS_ITALIC       = $02
+LS_HEAD         = $04
+LS_PRE          = $08
+LS_LINK         = $10
+LS_BLANK        = $20           ; an empty line (no bytes)
+LS_RULE         = $40           ; a rule across the page (no bytes)
+LS_ITEM         = $80           ; a list's bullet stands before it
