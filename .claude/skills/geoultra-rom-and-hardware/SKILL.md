@@ -243,10 +243,13 @@ exit with "Destroys" in GEOS_API_REFERENCE.md. Check: a conformance case with
   BitmapUp's store in GEOS 2.0) and write there without looking, on both machines, when it quits (#158).
   docfold.s BasicApp empties it at the load, so that it searches; it finds graphics.s bmStore1, on the C128
   gate128.s BasicStores.
+- Also: code recognised by its bytes may have a later version (#158: geoBASIC's runtime of 1996 has seven bytes
+  more there; CLICKSUBJ changed ReadFile's size check in the C128's block 0 and got "swap error"). One sample
+  program does not prove it: look for others.
 - Also: CallRoutine is a jump in GEOS; anything a gate leaves on the stack breaks a routine that drops its
   caller's return address (#158: "System error near $3084"). gate128.s Out leaves nothing when I/O is visible.
   How it was found: VICE's history of the last 3,392 instructions (binary monitor command $86).
-- Check: `tests/uci/basic128.py`, `tests/desktop/d57.py`, `tests/drives/filebox.py`.
+- Check: `tests/uci/basic128.py`, `tests/uci/basicapp128.py`, `tests/desktop/d57.py`, `tests/drives/filebox.py`.
 
 ## A program leaves the VDC's timing changed
 
