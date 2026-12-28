@@ -198,7 +198,7 @@ SideAt: lda mouseXPos+1         ; x left of its line
 @none:  sec
         rts
 
-; Key (keyVector): the actions' keys (C= + c, x, v, r, n, o, f; DEL),
+; Key (keyVector): the actions' keys (KeyActs: C= + a letter or 8; DEL),
 ; else the list's.
         .byte WHEEL_MARK        ; (filebox.s OvWheel: the wheel's clicks as keys)
 Key:
@@ -285,12 +285,12 @@ KeyActs:
         .byte SHORTCUT | 'f', SHORTCUT | 'i', SHORTCUT | 'a', SHORTCUT | 'g'
         .byte SHORTCUT | KEY_LEFT, SHORTCUT | KEY_RIGHT
         .byte SHORTCUT | 'p', SHORTCUT | ' ', SHORTCUT | 't', SHORTCUT | 'm'
-        .byte SHORTCUT | 'w'
+        .byte SHORTCUT | 'w', SHORTCUT | '8'
 KeyActs_n = * - KeyActs
 ActDo:  .word Copy-1, Cut-1, Paste-1, Rename-1, NewFolder-1, Delete-1, Open-1
         .word FavAdd-1, Info-1, SelAll-1, Gush-1, HistBack-1, HistForward-1
         .word TwoPanes-1, PaneSwitch-1, CopyOther-1, MoveOther-1
-        .word OpenTask-1
+        .word OpenTask-1, ModeKey-1
         .assert (* - ActDo) / 2 = KeyActs_n, error, "an action per key"
 
 ; The file menu's items: the menus closed, then the action.
@@ -1321,6 +1321,11 @@ Leave:  jsr PanesKeep
 C128_FLAG       = $C013         ; (info.s c128Flag; GEOS's own)
 SetNewMode      = $C2DD         ; GEOS 128's jump table
         .export ModeGo
+; ModeKey (C=8): the same by the keyboard; nothing on the C64.
+ModeKey:
+        bit C128_FLAG
+        bmi ModeGo
+        rts
 ModeSwitch:
         jsr GotoFirstMenu
 ModeGo: jsr Leave

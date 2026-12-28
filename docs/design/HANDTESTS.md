@@ -745,3 +745,16 @@ key timing in warp (a key repeat). To look into before the next release.
   Photo Manager has no drive choice, so there is no Drive button in that step.
   The sheet asked for something that does not exist. geoPublish's own file box
   with drive C is not tried by hand on the C128.
+
+**Beta 7 fixes, 2026-12-28 (the user, C128 with Ultimate II+, main 517528e; S1-S8):**
+
+- All good: Save in Settings by mouse in 80 columns (#150), Drives' scroll bar
+  (#149), the complete restart in 80 and in 40 columns against the 40/80 DISPLAY
+  key (#151), the question from the task list open for 40 seconds (#153),
+  geoBASIC (#146, #147), usb1 opened after going from 80 to 40 columns (no
+  "System error near $AD60", #155).
+- Asked for: a shortcut key between 40 and 80 columns (C=8, the same day).
+- The C128 ran the Ultimate firmware's test build 24d66478 (GideonZ/1541ultimate
+  #1272). Before this, GeoUltra128 of Beta 6 on that firmware: the Ultimate's
+  menu readable, three starts after power-off, 40/80 five times, geoWrite 128,
+  two tasks and hibernation: all good.

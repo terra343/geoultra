@@ -156,7 +156,7 @@ The 40/80 DISPLAY key chooses the screen when the C128 is switched on or
 reset. A restart from GeoUltra128 itself, also **reboot fresh**, stays on the
 screen in use. While GeoUltra128
 runs, **geos > switch to 40 columns** (or **80 columns**), the geos menu's
-last item, changes it. The desktop comes up on the other screen with the
+last item, changes it, and so does **C=8** on the desktop. The desktop comes up on the other screen with the
 folders you had open. Press the key too if your monitor follows it.
 
 A session that comes back after hibernation or a reboot shows the screen it

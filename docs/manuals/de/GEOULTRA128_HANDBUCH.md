@@ -168,7 +168,8 @@ Beim Einschalten oder Reset des C128 wählt die Taste 40/80 DISPLAY den
 Bildschirm. Ein Neustart aus GeoUltra128 heraus, auch der **komplette
 Neustart**, bleibt auf dem benutzten Bildschirm. Während
 GeoUltra128 läuft, wechselt ihn **geos > auf 40 Zeichen umschalten** (oder
-**auf 80 Zeichen umschalten**), der letzte Punkt des Menüs geos. Der
+**auf 80 Zeichen umschalten**), der letzte Punkt des Menüs geos, oder auf
+dem Desktop **C=8**. Der
 Desktop erscheint auf dem anderen Bildschirm mit den Ordnern, die offen
 waren. Folgt der Monitor der Taste, dann auch sie umstellen.
 

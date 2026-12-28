@@ -7,6 +7,12 @@ detail, the upgrade steps and the known problems. What is planned is in
 
 ## 0.9.6 Beta 7 (in development)
 
+- GeoUltra128: C=8 on the desktop switches between 40 and 80 columns, as the
+  item in the geos menu does.
+- GeoUltra 64: programs that ask for a screen line's address while the C64's
+  ROM is switched in no longer crash: the desk accessory ScreenPhoto (reported
+  by Fritigern on Discord;
+  [#156](https://github.com/xahmol/geoultra/issues/156)).
 - GeoUltra128: geoBASIC works; it hung at its start. Programs that put a
   routine of their own in the kernal's jump table for a while (P/S-Editor,
   Silben, Album Timer) can do so on the C128 too

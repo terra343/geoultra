@@ -24,7 +24,8 @@ a routine of theirs, which a `jsr` would return from into the next entry
 (FindFTypes: geoBASIC, P/S-Editor, Silben, Checksummer; PutChar: Silben;
 InvertRectangle: GeoText IIa; RstrAppl: Album Timer; RstrFrmDialogue:
 geoBASIC; EnterDeskTop: Auto Runner, MakeBoot).
-On both machines GetNextChar is `jmp NextCharGate` (info.s: geoBASIC).
+On both machines GetNextChar is `jmp NextCharGate` (info.s: geoBASIC); on the
+C64 GetScanLine is `jmp ScanGate` (graphics.s: ScreenPhoto).
 One more entry, GetTextGate, is the info block's guText.
 """
 import re
@@ -39,6 +40,7 @@ DIRECT = set("""InterruptMain MainLoop Sleep CallRoutine DoInlineReturn InitForI
     UnblockProcess FreezeProcess UnfreezeProcess StashRAM FetchRAM SwapRAM
     VerifyRAM DoRAMOp NewDisk""".split())
 OWN_BOTH = {"GetNextChar": "NextCharGate"}
+OWN_64 = dict(OWN_BOTH, GetScanLine="ScanGate")
 OWN_GATE = dict(OWN_BOTH, OpenRecordFile="OpenGate", **{n: n + "Gate" for n in (
     "BitmapUp", "FindFTypes", "PutChar", "InvertRectangle", "RstrAppl",
     "RstrFrmDialogue", "EnterDeskTop")})
@@ -70,7 +72,7 @@ def main(argv):
     if done or others:
         out.append("        .import " + ", ".join(done + others))
     if not c128:
-        out.append("        .import " + ", ".join(OWN_BOTH.values()))
+        out.append("        .import " + ", ".join(OWN_64.values()))
     shadow = ['        .segment "JUMPSHADOW"', "JumpShadow:"]
     if c128:
         out += ["        .import IoGate, IoGateInline, GetTextOwn, " + ", ".join(OWN_GATE.values()),
@@ -91,8 +93,8 @@ def main(argv):
                 op = "jsr IoGateInline" if n.startswith("i_") else "jsr IoGate"
                 if n in OWN_GATE:
                     op = "jmp " + OWN_GATE[n]
-        elif n in OWN_BOTH and n in exported:
-            op = "jmp " + OWN_BOTH[n]
+        elif n in OWN_64 and n in exported:
+            op = "jmp " + OWN_64[n]
         out.append("        %-20s ; $%04X %s" % (op, addr, n))
     if c128:
         out.append("GetTextGate:\n        jsr IoGate")

@@ -37,6 +37,11 @@ description: GeoUltra's known cartridge, ROM and Ultimate-hardware pitfalls - Me
 - Rule: no kernal code or data above $D000 on the block path, or $01 = $35
   around it and the caller's value given back.
 - Source: 5a66c1c; ARCHITECTURE.md "The KERNAL ROM window"; desktop81.py.
+- **Other kernal calls between InitForIO and DoneWithIO** (#156, ScreenPhoto, 2026-12-28): 49 jump table routines
+  are below $D000 in GEOS 2.0 but above it here (drawing, processes, MoveData, StashRAM ...), so with the ROM in the
+  call runs ROM code. GetScanLine has a gate in KCODE (graphics.s ScanGate, genjumptab.py OWN_64); the others not (no
+  report yet, KCODE is full). C64 only: the C128's InitForIO keeps the RAM in. **Check:** conformance/graphics.py
+  "after InitForIO"; a program that crashes with the PC in $2020 or the ROM: look for `jsr $C25C` first.
 
 ## UCI and engine status ignored, files left open
 - Symptom: silent data loss; the one open file blocks the next call.

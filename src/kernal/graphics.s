@@ -5,6 +5,7 @@
 ; Destroys); checked against GEOS 2.0 with the conformance harness.
 
         .include "geos.inc"
+        .include "hw.inc"
 .if MACHINE = 128
         .import CallOut, FarToB0
 .endif
@@ -81,6 +82,25 @@ bitMask:
         .segment SEG_B0_HI
 
         .include "scanline.inc"
+
+.if MACHINE = 64
+; ScanGate: the jump table's GetScanLine. Programs call it between InitForIO
+; and DoneWithIO too, with the C64's ROM over $E000-$FFFF (ScreenPhoto, #156);
+; GEOS 2.0 has the routine at $CA7D, below the ROM. (The C128's InitForIO
+; keeps the RAM in.) X = y, returns r5 and r6, destroys A.
+        .export ScanGate
+        .segment "KCODE"
+ScanGate:
+        lda CPU_PORT
+        pha
+        lda #RAM_ALL
+        sta CPU_PORT
+        jsr GetScanLine
+        pla
+        sta CPU_PORT
+        rts
+        .segment SEG_B0_HI
+.endif
 
 ; SetPattern: A = system pattern 0-31; curPattern points to its 8 bytes.
 SetPattern:

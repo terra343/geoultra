@@ -17,7 +17,11 @@ GU_DATES        = $C0EE         ; guDates (info.s): 0 12 Nov 1986, 1
                                 ; 12.11.1986, 2 1986-11-12, 3 11/12/1986
 CENTURY         = 80            ; a GEOS year from here on is 19yy
 
+.if MACHINE = 64
+        .segment "IOCODE"       ; (all callers have $01 = RAM_ALL; made room in
+.else                           ; KCODE for graphics.s ScanGate)
         .segment "KCODE"
+.endif
 
 ; TextNum: text A/X (low, high) with r0 in decimal for its %1, drawn at
 ; r11, baseline r1H (PutString). HexText: the same with r0 as four hex

@@ -247,3 +247,9 @@ description: GeoUltra's known test-harness pitfalls - VICE and U64 tests in test
   tree only. Cause: a file under build/ was overwritten by hand (`xxd a b`
   writes into b; psw.bin was a hex dump). Rule: compare build/ with a fresh
   worktree's before looking for a bug; `cat FILES | xxd`. Source: 2026-12-26.
+- **A routine put in appMain, read after a fixed wait.** Symptom: a value is
+  the one of the read before (drive B named as drive A), and the next calls
+  do nothing. Cause: on a busy PC the desktop had not run the code at $849B
+  yet; the next stub then saved that code's address as the desktop's. Rule:
+  clear the result first, then wait until $849B holds the desktop's address
+  again (hibmoveu64.py, turn()). Source: 2026-12-28, one regression of many.
