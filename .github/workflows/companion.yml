@@ -1,7 +1,8 @@
 # GeoUltra Companion as a standalone program for Windows, macOS and Linux
 # (docs/design/COMPANION.md, "Packaging"), with PyInstaller.
 #
-# Windows, Linux and macOS (Intel) built and started, 2026-12-27.
+# Windows, Linux and macOS (Intel) built and started, 2026-12-27; macOS (Apple
+# silicon) 2026-12-28.
 #
 # Runs only by hand (Actions > Companion > Run workflow) and publishes
 # nothing: the programs are kept with the run for a few days, to try them;
@@ -17,10 +18,10 @@ on:
         options: [all, windows, macos, linux]
         default: all
       mac:
-        description: Which Mac (latest is Apple silicon; GitHub often has none free)
+        description: Which Mac (GitHub does not always have an Apple silicon one free)
         type: choice
-        options: [macos-latest, macos-15-intel]
-        default: macos-latest
+        options: [both, apple-silicon, intel]
+        default: both
 
 permissions:
   contents: read
@@ -70,7 +71,11 @@ jobs:
   macos:
     if: inputs.system == 'all' || inputs.system == 'macos'
     timeout-minutes: 20
-    runs-on: ${{ inputs.mac }}
+    strategy:
+      fail-fast: false
+      matrix:
+        mac: ${{ fromJSON(inputs.mac == 'both' && '["apple-silicon","intel"]' || format('["{0}"]', inputs.mac)) }}
+    runs-on: ${{ matrix.mac == 'intel' && 'macos-15-intel' || 'macos-latest' }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09       # v5
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1   # v6
@@ -83,11 +88,11 @@ jobs:
       # Not signed (docs/design/COMPANION.md): the manual explains the first start
       - run: python -m PyInstaller $OPTIONS --onedir --icon tools/companion/pictures/icon.icns --name "GeoUltra Companion" tools/companion.py
       - run: '"dist/GeoUltra Companion.app/Contents/MacOS/GeoUltra Companion" --self-test'
-      - run: ditto -c -k --keepParent "dist/GeoUltra Companion.app" dist/GeoUltra-Companion-macos.zip
+      - run: ditto -c -k --keepParent "dist/GeoUltra Companion.app" dist/GeoUltra-Companion-macos-${{ matrix.mac }}.zip
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
-          name: companion-${{ inputs.mac }}
-          path: dist/GeoUltra-Companion-macos.zip
+          name: companion-macos-${{ matrix.mac }}
+          path: dist/GeoUltra-Companion-macos-${{ matrix.mac }}.zip
           retention-days: 7
 
   linux:

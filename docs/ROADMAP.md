@@ -183,6 +183,7 @@ Beta 7:
 - GeoUltra128: an error at $AD60 when opening usb0 ([#155](https://github.com/xahmol/geoultra/issues/155)): cause still to be found
 - GeoUltra128 made ready for 1.0, where it is a full part of the release: tests on real C128s and what they bring up
 - GeoUltra128: geoBASIC, and programs that put routines of their own in place of jump table entries (P/S-Editor, Silben, Album Timer): done ([#146](https://github.com/xahmol/geoultra/issues/146)); on both machines, file boxes with a program's own choice of files: done ([#147](https://github.com/xahmol/geoultra/issues/147))
+- GeoUltra Companion for Macs with Apple silicon: done, tried by CeeAytch
 - GeoUltra Companion, "From a disk image": a choice between the document's own fonts in dots, as GEOS prints them (as now), and smooth letters: a similar PDF font for each text font (Helvetica for California and University, for instance), every word where geoWrite has it and fitted to its width, so that lines and pages stay the same; symbol and picture fonts stay in dots
 - Photo Manager and Text Manager: drive letters in their file box, so that an album on any mounted drive can be opened without copying it first: done
 

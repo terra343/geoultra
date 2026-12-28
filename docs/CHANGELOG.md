@@ -9,6 +9,8 @@ detail, the upgrade steps and the known problems. What is planned is in
 
 - Photo Manager and Text Manager (2.1): drive letters in their file box, on both
   machines, so that an album on any mounted drive can be opened.
+- GeoUltra Companion: a version of its own for Macs with Apple silicon, beside the
+  Intel one (asked for and tried by CeeAytch).
 - GeoUltra128: C=8 on the desktop switches between 40 and 80 columns, as the
   item in the geos menu does.
 - GeoUltra 64: programs that ask for a screen line's address while the C64's

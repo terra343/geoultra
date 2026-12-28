@@ -79,11 +79,12 @@ the first start:
 
 - **Windows:** `GeoUltra-Companion.exe`. When Windows says that it protected
   your PC: **More info**, then **Run anyway**.
-- **macOS:** unpack `GeoUltra-Companion-macos.zip` and start the program
+- **macOS:** two versions: `GeoUltra-Companion-macos-apple-silicon.zip` for
+  Macs with an M1 or later, `GeoUltra-Companion-macos-intel.zip` for Intel
+  Macs (Beta 6 had the Intel version only). Unpack it and start the program
   once; macOS refuses it. Then System Settings > Privacy & Security, and
-  there **Open Anyway**. A user reports that it works well on an M1 Mac
-  with macOS 27.3.1 (the program is made for Intel Macs; macOS runs it
-  there with Rosetta). Other reports are welcome.
+  there **Open Anyway**. A user reports that the Apple silicon version, built
+  from the source, works well on their own Mac. Other reports are welcome.
 - **Linux** (x86-64): `GeoUltra-Companion-x86_64.AppImage`. Make it
   executable first, in its properties or with `chmod +x`.
 
