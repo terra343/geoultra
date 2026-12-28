@@ -1229,6 +1229,10 @@ regression:
 # and callers (tools/dev/xref.py), for reading instead of searching src/.
 xref: all
 	$(PYTHON) tools/dev/xref.py
+# Code that nothing uses, for the code sweeps (the skill geoultra-dead-code).
+.PHONY: deadcode
+deadcode: all
+	$(PYTHON) tools/dev/deadcode.py
 
 # The keyboard against GEOS 2.0's (tests/kernal/keys.py) and the German one
 # against German GEOS 2.0's (keysde.py, #32): need the GEOS 2.0 snapshot of
