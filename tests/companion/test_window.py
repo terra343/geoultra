@@ -140,6 +140,10 @@ def session(language, folder):
         check(t + "empty window: starts on the Ultimates", app.tab, "ultimates")
         check(t + "empty window: the line says none", app.chosen_line["text"],
               i18n._("No Ultimate chosen. Add one on the Ultimates tab."))
+        print("%s: screen %dx%d, usable %s, window %dx%d, asks for %dx%d, state %s" % (
+            language, app.winfo_screenwidth(), app.winfo_screenheight(), app.maxsize(),
+            app.winfo_width(), app.winfo_height(), app.winfo_reqwidth(), app.winfo_reqheight(),
+            app.state()))
         check(t + "empty window, nothing cut off", all_tabs(app), [])
         check(t + "idle: no progress line, no message box",
               (app.progress_box.winfo_ismapped(), app.log_frame.winfo_ismapped()), (0, 0))
