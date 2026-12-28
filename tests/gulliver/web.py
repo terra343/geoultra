@@ -27,7 +27,8 @@ OTHER = ["mailto:x@y.z", "javascript:void(0)", "ftp://x/y", "data:text/html,x", 
 class Net:
     """The Ultimate's network target with one made-up server, or the real network."""
 
-    def __init__(self, answer=None, rnd=None, live=False, refuse=False):
+    def __init__(self, answer=None, rnd=None, live=False, refuse=False, bare=False):
+        self.bare = bare
         self.answer, self.rnd, self.live, self.refuse = answer, rnd, live, refuse
         self.sent, self.to, self.open, self.at = b"", None, False, 0
 
@@ -38,6 +39,10 @@ class Net:
             command = bytes(m[sim.word(2):sim.word(2) + m[4]])
             assert 2 <= len(command) <= 128 and command[0] == 3, command
             reply, c.x = self.command(command), 0
+            m[10:12] = b"00"
+            if self.bare and command[1] == 0x10 and reply[:2] in (b"\0\0", b"\xff\xff"):
+                m[10:12] = b"01" if reply[0] == 0 else b"02"    # (as VICE's emulated Ultimate: no length)
+                reply = b""
             if reply is None:
                 c.x, reply = 0x4F, b""
             assert len(reply) <= sim.word(8), "a reply that is too long"
@@ -178,7 +183,7 @@ def main():
     ok = b"HTTP/1.1 200 OK\r\n"
 
     def fetched(title, url, answer, want, model=None):
-        net = Net(answer, rnd)
+        net = Net(answer, rnd, bare=rnd.random() < .3)
         a, x, doc, links, name = web.fetch(url, net)
         good = a == want and not net.open and (model is None or (doc, links, name) == model)
         check(title, good, a, x, shown(doc)[:200], links, repr(name), net.open)

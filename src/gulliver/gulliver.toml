@@ -1,0 +1,8 @@
+[file]
+name    = "GUlliver"
+type    = "APPLICATION"
+class   = "GUlliver"
+version = "V0.1"
+author  = "GeoUltra"
+info    = "Web pages for GeoUltra 64 and 128, 40 and 80 columns; needs a network cable on the Ultimate"
+mode    = "40_80"

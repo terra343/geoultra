@@ -34,6 +34,10 @@ HE_ADDRESS      = 1             ; no address that can be fetched
 HE_NOT_HTTP     = 2             ; the answer is none
 ; (other errors: the file engine's, FE_ULTIMATE with r4)
 
+ROWS            = 16            ; lines of a page on the screen
+TOP_Y           = 28            ; its first dot
+STATUS_Y        = 190           ; the status line's
+
 .enum                           ; what the page is (http.s, from its type)
         K_HTML
         K_TEXT

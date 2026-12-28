@@ -224,6 +224,16 @@ HttpStep:
         jsr Send
         txa
         bne @error
+        lda r3H                 ; no length word: the emulated Ultimate's (VICE)
+        bne @length             ; "01,CONNECTION CLOSED" or "02,NO DATA"; the
+        lda r3L                 ; firmware sends 0 or $FFFF with them
+        cmp #2
+        bcs @length
+        lda r4H
+        cmp #'1'
+        bne @wait
+        beq @end
+@length:
         lda reply
         and reply + 1
         cmp #$FF

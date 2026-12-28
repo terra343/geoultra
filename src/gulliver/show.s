@@ -1,0 +1,590 @@
+; GUlliver: the page on the screen (docs/design/GULLIVER.md "The program"), with
+; GEOS's own drawing routines, so that one program does for the C64 and the C128 in
+; 40 and 80 columns; only the widths differ (ShowInit). The page is ROWS lines of
+; ROW_H from TOP_Y down, a scroll bar at its right, the address above it and the
+; status line below. Lines are drawn as they come: ShowMore draws what is still
+; missing, a few at a time, so the mouse stays quick. Own code.
+
+        .include "geos.inc"
+        .include "web.inc"
+        .include "doc.inc"
+
+        .import LineGet, PageFlush, lines, inLine, textBuf
+        .import layWidth, layStep, url, base
+        .export ShowInit, ShowPage, ShowMore, ShowAddress, ShowStatus, ShowBar
+        .export CharWidth, LinkAt, Clear, Say
+        .export top, drawn, wide
+
+SmallPutChar    = $C202         ; GEOS jump table
+Rectangle       = $C124
+SetPattern      = $C139
+HorizontalLine  = $C118
+FrameRectangle  = $C127
+GetRealSize     = $C1B1
+UseSystemFont   = $C14B
+C128_KIND       = $C013         ; bit 7: a C128
+GMODE           = $3F           ; GEOS 128: bit 7: 80 columns
+
+ROW_H           = 10
+BASE            = 7             ; the letters' baseline in a row
+ADDR_Y          = 16            ; the address
+SPOTS_MAX       = 40            ; links on the screen, a piece for each line
+
+        .segment "ZEROPAGE" : zeropage
+
+sp:     .res 2                  ; Say's text
+
+        .segment "BSS"
+
+wide:           .res 1          ; $80: 80 columns
+left:           .res 1          ; the page's first dot
+barX:           .res 2          ; the scroll bar's
+edgeX:          .res 2          ; the screen's last dot
+widths:         .res 128        ; the letters', from $20
+top:            .res 2          ; the first line shown
+drawn:          .res 1          ; rows done
+row:            .res 1
+rowY:           .res 1
+at:             .res 1
+styleNow:       .res 1
+linkNow:        .res 2
+tmp:            .res 2          ; (Mode; ShowMore: rows to do, kept by Row)
+spots:          .res 1
+spotRow:        .res SPOTS_MAX  ; a link's piece: its row, from and to, number
+spotL:          .res SPOTS_MAX
+spotLH:         .res SPOTS_MAX
+spotR:          .res SPOTS_MAX
+spotRH:         .res SPOTS_MAX
+spotN:          .res SPOTS_MAX
+spotNH:         .res SPOTS_MAX
+lineAt:         .res 2
+thumbAt:        .res 1
+
+        .segment "CODE"
+
+; ShowInit: the screen's kind, the letters' widths, layWidth and layStep.
+ShowInit:
+        lda C128_KIND
+        and GMODE
+        and #$80
+        sta wide
+        beq @40
+        LoadW layWidth, 600
+        LoadW barX, 620
+        LoadW edgeX, 639
+        lda #24
+        ldx #8
+        bne @set
+@40:    LoadW layWidth, 297    ; (a space may stand past it)
+        LoadW barX, 308
+        LoadW edgeX, 319
+        lda #14
+        ldx #4
+@set:   sta layStep
+        stx left
+        jsr UseSystemFont
+        lda #$20
+        sta at
+@ch:    lda at
+        ldx #0
+        jsr GetRealSize
+        tya
+        ldx at
+        sta widths - $20,x
+        inc at
+        lda at
+        cmp #$7F
+        bne @ch
+        rts
+
+; CharWidth (for lay.s): A = a letter, X = its LS_*: A = its width in dots.
+CharWidth:
+        tay
+        txa
+        and #LS_BOLD | LS_HEAD
+        cmp #1                  ; (bold: a dot wider)
+        lda widths - $20,y
+        adc #0
+        rts
+
+; Mode: currentMode of styleNow.
+Mode:   ldx #0
+        lda styleNow
+        and #LS_BOLD | LS_HEAD
+        beq :+
+        ldx #SET_BOLD
+:       txa
+        ldx styleNow
+        stx tmp
+        lsr tmp                   ; LS_BOLD
+        lsr tmp                   ; LS_ITALIC
+        bcc :+
+        ora #SET_ITALIC
+:       tay
+        txa
+        and #LS_LINK
+        beq :+
+        tya
+        ora #SET_UNDERLINE
+        tay
+:       sty currentMode
+        rts
+
+; Clear: rows A to X - 1 (dots) in the pattern 0, the page's width and the bar's.
+Clear:  sta r2L
+        dex
+        stx r2H
+        lda #0
+        sta r3L
+        sta r3H
+        lda edgeX
+        sta r4L
+        lda edgeX + 1
+        sta r4H
+        lda #0
+        jsr SetPattern
+        jmp Rectangle
+
+; ShowPage: from `top`, all anew: ShowMore draws.
+ShowPage:
+        lda #TOP_Y - 1
+        ldx #STATUS_Y - 2
+        jsr Clear
+        lda #0
+        sta drawn
+        sta spots
+        jmp ShowBar
+
+; ShowMore: up to A rows more, as far as there are lines. C set: something drawn.
+ShowMore:
+        sta row
+        lda drawn
+        cmp #ROWS
+        bcs @none
+        jsr IsLine
+        bcs @none
+        lda row
+        pha
+        jsr PageFlush
+        pla
+        sta tmp
+@row:   jsr Row
+        inc drawn
+        dec tmp
+        beq @some
+        lda drawn
+        cmp #ROWS
+        bcs @some
+        jsr IsLine
+        bcc @row
+@some:  sec
+        rts
+@none:  clc
+        rts
+
+; IsLine: lineAt = top + drawn; C set: no such line (yet).
+IsLine: lda top
+        clc
+        adc drawn
+        sta lineAt
+        lda top + 1
+        adc #0
+        sta lineAt + 1
+        lda lineAt
+        cmp lines
+        lda lineAt + 1
+        sbc lines + 1
+        rts
+
+; Row: line lineAt in row `drawn`.
+Row:    lda tmp
+        pha
+        lda lineAt
+        ldx lineAt + 1
+        jsr LineGet
+        lda drawn               ; its place
+        asl
+        sta rowY
+        asl
+        asl
+        adc rowY
+        .assert ROW_H = 10, error, "show.s: Row"
+        adc #TOP_Y
+        sta rowY
+        lda inLine + LN_STYLE
+        and #LS_BLANK
+        bne @end
+        lda inLine + LN_STYLE
+        and #LS_RULE
+        bne @rule
+        lda inLine + LN_STYLE
+        sta styleNow
+        bpl :+
+        jsr Bullet
+:       lda rowY
+        clc
+        adc #BASE
+        sta r1H
+        lda left
+        clc
+        adc inLine + LN_X
+        sta r11L
+        lda #0
+        adc #0
+        sta r11H
+        lda inLine + LN_LINK
+        sta linkNow
+        lda inLine + LN_LINK + 1
+        sta linkNow + 1
+        lda styleNow
+        and #LS_LINK
+        beq :+
+        jsr SpotOn
+:       jsr Mode
+        lda #0
+        sta at
+@byte:  ldx at
+        cpx inLine + LN_COUNT
+        bcs @eol
+        inc at
+        lda textBuf,x
+        cmp #$20
+        bcc @code
+        jsr SmallPutChar
+        jmp @byte
+@code:  jsr Code
+        jsr Mode
+        jmp @byte
+@eol:   lda styleNow
+        and #LS_LINK
+        beq @end
+        jsr SpotOff
+@end:   lda #0
+        sta currentMode
+        pla
+        sta tmp
+        rts
+@rule:  jsr Across
+        lda rowY
+        clc
+        adc #ROW_H / 2
+        sta r11L
+        lda #$FF
+        jsr HorizontalLine
+        jmp @end
+
+; Across: r3, r4 = the page's first and last dot.
+Across: lda left
+        sta r3L
+        ldx #0
+        stx r3H
+        clc
+        adc layWidth
+        sta r4L
+        txa
+        adc layWidth + 1
+        sta r4H
+        rts
+
+; Bullet: before an item, 3 dots each way (5 wide in 80 columns).
+Bullet: lda #1
+        jsr SetPattern
+        lda rowY
+        clc
+        adc #3
+        sta r2L
+        adc #2
+        sta r2H
+        lda left
+        clc
+        adc inLine + LN_X
+        sec
+        sbc #8
+        sta r3L
+        ldx #0
+        stx r3H
+        clc
+        adc #2
+        bit wide
+        bpl :+
+        adc #2
+:       sta r4L
+        stx r4H
+        jmp Rectangle
+
+; Code: A = a DOC_* code in a line.
+Code:   cmp #DOC_BOLD
+        beq @bold
+        cmp #DOC_BOLDEND
+        beq @noBold
+        cmp #DOC_ITALIC
+        beq @italic
+        cmp #DOC_ITALICEND
+        beq @noItalic
+        cmp #DOC_LINK
+        beq @link
+        cmp #DOC_LINKEND
+        bne @r
+        lda styleNow
+        and #LS_LINK
+        beq @r
+        jsr SpotOff
+        lda #<~LS_LINK
+        bne @and
+@bold:  lda #LS_BOLD
+@or:    ora styleNow
+@set:   sta styleNow
+@r:     rts
+@noBold:
+        lda #<~LS_BOLD
+@and:   and styleNow
+        jmp @set
+@italic:
+        lda #LS_ITALIC
+        bne @or
+@noItalic:
+        lda #<~LS_ITALIC
+        bne @and
+@link:  inc linkNow
+        bne :+
+        inc linkNow + 1
+:       jsr SpotOn
+        lda #LS_LINK
+        bne @or
+
+; SpotOn, SpotOff: a piece of link linkNow begins, ends at r11.
+SpotOn: ldx spots
+        cpx #SPOTS_MAX
+        bcs @r
+        lda drawn
+        sta spotRow,x
+        lda r11L
+        sta spotL,x
+        lda r11H
+        sta spotLH,x
+        lda linkNow             ; (counted from 1 in the lines)
+        sec
+        sbc #1
+        sta spotN,x
+        lda linkNow + 1
+        sbc #0
+        sta spotNH,x
+@r:     rts
+SpotOff:
+        ldx spots
+        cpx #SPOTS_MAX
+        bcs @r
+        lda r11L
+        sta spotR,x
+        lda r11H
+        sta spotRH,x
+        inc spots
+@r:     rts
+
+; LinkAt: the link under the pointer: A/X = its number; C set: none.
+LinkAt: lda mouseYPos
+        sec
+        sbc #TOP_Y
+        bcc @none
+        ldx #$FF
+@div:   inx
+        sbc #ROW_H              ; (C is set until it goes below 0)
+        bcs @div
+        stx row
+        ldy spots
+@spot:  dey
+        bmi @none
+        lda spotRow,y
+        cmp row
+        bne @spot
+        lda mouseXPos
+        cmp spotL,y
+        lda mouseXPos + 1
+        sbc spotLH,y
+        bcc @spot
+        lda mouseXPos
+        cmp spotR,y
+        lda mouseXPos + 1
+        sbc spotRH,y
+        bcs @spot
+        lda spotN,y
+        ldx spotNH,y
+        clc
+        rts
+@none:  sec
+        rts
+
+; ShowBar: the scroll bar: a frame, and in it where the page is.
+ShowBar:
+        jsr BarX
+        lda #TOP_Y
+        sta r2L
+        lda #STATUS_Y - 4
+        sta r2H
+        lda #0
+        jsr SetPattern
+        jsr Rectangle
+        jsr BarX
+        lda #$FF
+        jsr FrameRectangle
+        lda lines + 1           ; all of it on the screen?
+        bne @long
+        lda lines
+        cmp #ROWS + 1
+        bcc @r
+@long:  jsr Thumb
+        lda #1
+        jsr SetPattern
+        jsr BarX
+        lda r3L
+        clc
+        adc #2
+        sta r3L
+        bcc :+
+        inc r3H
+:       lda r4L
+        sec
+        sbc #2
+        sta r4L
+        bcs :+
+        dec r4H
+:       lda thumbAt
+        clc
+        adc #TOP_Y + 2
+        sta r2L
+        adc #THUMB_H - 1
+        sta r2H
+        jmp Rectangle
+@r:     rts
+
+THUMB_H         = 12
+THUMB_WAY       = STATUS_Y - 4 - TOP_Y - 3 - THUMB_H + 1
+
+BarX:   lda barX
+        sta r3L
+        lda barX + 1
+        sta r3H
+        lda edgeX
+        sta r4L
+        lda edgeX + 1
+        sta r4H
+        rts
+
+; Thumb: thumbAt = THUMB_WAY * top / (lines - ROWS), by halves of the way.
+Thumb:  lda lines               ; r0 = the last `top`
+        sec
+        sbc #ROWS
+        sta r0L
+        lda lines + 1
+        sbc #0
+        sta r0H
+        lda #0
+        sta r1L                 ; r1/r2L: the product, 24 bits
+        sta r1H
+        sta r2L
+        ldy #8
+        lda #THUMB_WAY
+        sta r2H
+@mul:   asl r1L
+        rol r1H
+        rol r2L
+        asl r2H
+        bcc @m
+        lda r1L
+        clc
+        adc top
+        sta r1L
+        lda r1H
+        adc top + 1
+        sta r1H
+        bcc @m
+        inc r2L
+@m:     dey
+        bne @mul
+        ldx #0                  ; how often r0 goes into it (THUMB_WAY at most)
+@div:   lda r1L
+        sec
+        sbc r0L
+        sta r1L
+        lda r1H
+        sbc r0H
+        sta r1H
+        lda r2L
+        sbc #0
+        sta r2L
+        bcc @done
+        inx
+        cpx #THUMB_WAY
+        bcc @div
+@done:  stx thumbAt
+        rts
+
+; ShowAddress: the page's address in the line above it.
+ShowAddress:
+        lda #ADDR_Y - 1
+        ldx #TOP_Y - 1
+        jsr Clear
+        lda #TOP_Y - 2
+        jsr Line
+        lda #ADDR_Y + BASE
+        sta r1H
+        lda #<base
+        ldy #>base
+        jmp Say
+
+; ShowStatus: the text at A/Y in the status line.
+ShowStatus:
+        sta sp
+        sty sp + 1
+        lda #STATUS_Y - 2
+        ldx #200
+        jsr Clear
+        lda #STATUS_Y - 2
+        jsr Line
+        lda #STATUS_Y + BASE
+        sta r1H
+        jmp SayOn
+
+; Line: a line across the screen at A.
+Line:   sta r11L
+        lda #0
+        sta r3L
+        sta r3H
+        lda edgeX
+        sta r4L
+        lda edgeX + 1
+        sta r4H
+        lda #$FF
+        jmp HorizontalLine
+
+; Say: the text at A/Y from the page's left at r1H, as much as fits.
+Say:    sta sp
+        sty sp + 1
+SayOn:  lda left
+        sta r11L
+        lda #0
+        sta r11H
+        sta currentMode
+        sta at
+@ch:    ldy at
+        lda (sp),y
+        beq @r
+        lda edgeX               ; (12: the widest letter)
+        sec
+        sbc #12
+        tax
+        lda edgeX + 1
+        sbc #0
+        tay
+        cpx r11L
+        tya
+        sbc r11H
+        bcc @r
+        ldy at
+        lda (sp),y
+        cmp #$20
+        bcc :+
+        jsr SmallPutChar
+:       inc at
+        bne @ch
+@r:     rts

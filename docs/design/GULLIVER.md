@@ -220,6 +220,30 @@ So any line can be drawn alone, and 8192 of them fit in one bank of the REU.
 compares the two for pages and random streams, and checks that no letter is lost and
 no line too wide. About 185 cycles a byte, and the letters' widths on top.
 
+## The program (first version, 2026-12-28)
+
+`make gulliver` builds `build/gulliver/gulliver.cvt`, one file for the C64 and the C128
+in 40 and 80 columns; it is in no cartridge or release yet.
+
+- `gulliver.s`: start page (HTML of its own, read like any page), menus, keys, clicks,
+  the address box, redirects (5), and a history of 64 pages that go back to where
+  they were. Everything goes on from appMain a piece at a time, so a page can be read,
+  left or stopped while it comes.
+- `page.s`: the page in the application's REU banks: text (64 KB, the rest is left out
+  and GUlliver says so), addresses, lines, the history.
+- `show.s`: 16 lines of 10 dots, the scroll bar, address and status line, with GEOS's
+  own drawing routines; which links are where on the screen.
+
+Still to come: scrolling by moving the picture instead of drawing it again; the
+narrow font for `<pre>`; the side panel in 80 columns; a switch of screens while a page
+is open; bookmarks, search and settings (the gateway is FrogFind's address, fixed);
+forms; German; saying so on a GEOS that is not GeoUltra. Not tried on real hardware.
+
+`tests/uci/gulliver.py 40|80`: in x128 with the emulated Ultimate and a web server of its
+own: an address typed, a page sent on, its lines as the model has them, scrolling, a
+link, back, the end, a server that is not there. VICE's Ultimate answers a closed
+connection without the two length bytes the firmware sends (0): `http.s` takes both.
+
 ## Order of work
 
 1. Fetch and read, tested on the PC against saved pages: the same pages through
