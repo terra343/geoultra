@@ -739,6 +739,7 @@ test-uci: build/geoultra64.crt system128
 	$(PYTHON) tests/uci/save128.py down
 	$(PYTHON) tests/uci/example.py 40
 	$(PYTHON) tests/uci/example.py 80
+	$(PYTHON) tests/uci/vdcregs128.py
 	$(PYTHON) tests/uci/redraw.py 80
 	$(PYTHON) tests/uci/redraw.py 40
 	$(PYTHON) tests/uci/start.py 64

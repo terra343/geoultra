@@ -36,6 +36,9 @@ detail, the upgrade steps and the known problems. What is planned is in
 - GeoUltra128: the 80-column desktop is no longer shifted after quitting
   MahJong VDC, which leaves a timing register of the VDC changed (reported by
   Bruce Thomas; [#157](https://github.com/xahmol/geoultra/issues/157)).
+- GeoUltra128: the 80-column desktop no longer has a black background after
+  VDC Solitaire and VDC Tet, which leave the VDC's picture reversed (reported
+  by Bruce Thomas).
 - Programs made with geoBASIC run on GeoUltra128; they stopped with a system
   error. On both machines such a program no longer changes two bytes of the
   kernal when it quits. Tried with ten programs, nine of them from a disk by

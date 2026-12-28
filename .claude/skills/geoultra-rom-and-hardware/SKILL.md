@@ -259,6 +259,11 @@ exit with "Destroys" in GEOS_API_REFERENCE.md. Check: a conformance case with
   registers that every screen needs are in vdc.s timingRegs, set again by each
   SetColorMode, which the desktop calls at its start. **Check:** tests/vdc/vdc.py
   "SetColorMode after a program changed the timing".
+- **The same with registers 24 and 26** (the picture reversed, black behind
+  every theme: VDC Solitaire, VDC Tet, 2026-12-28): InitMachine (load.s) shows
+  the picture again (B0_Show, from scr80polar and scr80colors) at each start of
+  a program or the desktop. **Check:** tests/uci/vdcregs128.py; a test program
+  that writes the VDC must switch the I/O area on ($FF00 bit 0 off) first.
 
 ## The pointer's x in 80 columns has ten bits
 - Symptom: a button that starts at pixel 512 or further right does nothing (#150: Save in Settings).
