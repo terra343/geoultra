@@ -686,6 +686,7 @@ test-uci: build/geoultra64.crt system128
 	$(PYTHON) tests/uci/devices128.py 80
 	$(PYTHON) tests/uci/gushdevices.py
 	$(PYTHON) tests/uci/basic128.py
+	$(PYTHON) tests/uci/basicapp128.py
 	$(PYTHON) tests/uci/photodrv128.py
 	$(PYTHON) tests/uci/standin.py engine-e3 tests/engine/e3u64.py build/geoultra64.crt
 	$(PYTHON) tests/uci/standin.py engine-e4 tests/engine/e4u64.py build/geoultra64.crt

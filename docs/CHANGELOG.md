@@ -35,8 +35,8 @@ detail, the upgrade steps and the known problems. What is planned is in
   Bruce Thomas; [#157](https://github.com/xahmol/geoultra/issues/157)).
 - Programs made with geoBASIC run on GeoUltra128; they stopped with a system
   error. On both machines such a program no longer changes two bytes of the
-  kernal when it quits
-  ([#158](https://github.com/xahmol/geoultra/issues/158)).
+  kernal when it quits. Tried with ten programs, nine of them from a disk by
+  Bruce Thomas ([#158](https://github.com/xahmol/geoultra/issues/158)).
 - GeoUltra128: geoBASIC works; it hung at its start. Programs that put a
   routine of their own in the kernal's jump table for a while (P/S-Editor,
   Silben, Album Timer) can do so on the C128 too
