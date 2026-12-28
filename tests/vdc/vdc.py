@@ -407,7 +407,7 @@ def bit_cases(m):
 
 # --- the set-up ------------------------------------------------------------------------
 def part_setup(port, name, only):
-    # 60 Hz: GEOS 128's; 50 Hz: 312 lines, the sync at line 256
+    # The sync where the C128's KERNAL has it: line 232 at 60 Hz (#159), 256 at 50 Hz
     for options, k64, pal in ((["-VDC64KB", "-VDCRevision", "2"], 0x80, 1),
                               (["-VDC16KB", "-VDCRevision", "0"], 0, 1),
                               (["-VDC16KB", "-VDCRevision", "1", "-ntsc"], 0, 0),
@@ -433,7 +433,7 @@ def part_setup(port, name, only):
                 height = {3: 4, 4: 2}.get(is_mode, 8)
                 lines = (regs[4] + 1) * height
                 sync = regs[7] * height
-                want = (312, 256) if pal else ({3: 260, 4: 258}.get(is_mode, 264), 224)
+                want = (312, 256) if pal else ({3: 260, 4: 258}.get(is_mode, 264), 232)
                 check("colour mode %d: %s: lines, sync, cells, cards on" % (mode, title),
                       [None if (lines, sync) == want else "%d lines, sync at %d" % (lines, sync),
                        None if regs[9] & 0x1F == height - 1 else "cells of %d" % ((regs[9] & 0x1F) + 1),

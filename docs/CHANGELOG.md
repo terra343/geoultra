@@ -26,6 +26,9 @@ detail, the upgrade steps and the known problems. What is planned is in
   Intel one (asked for and tried by CeeAytch).
 - GeoUltra128: C=8 on the desktop switches between 40 and 80 columns, as the
   item in the geos menu does.
+- GeoUltra128 on an NTSC C128: the 80-column picture stands 8 lines higher, where
+  BASIC's is, and no longer too low as in GEOS 128 (reported by Bruce Thomas,
+  [#159](https://github.com/xahmol/geoultra/issues/159)).
 - GeoUltra 64: programs that ask for a screen line's address while the C64's
   ROM is switched in no longer crash: the desk accessory ScreenPhoto (reported
   by Fritigern on Discord;

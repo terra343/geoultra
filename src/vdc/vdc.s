@@ -421,10 +421,11 @@ MODE1_LINES     = 176
 modeRows:       .byte 25, MODE1_LINES / 8, 25, 50, 100
 modeCell:       .byte 7, 7, 7, 3, 1
 modeRefresh:    .byte 5, 5, 5, 4, 2
-; 60 Hz as GEOS 128 2.0 has them (observed), then 50 Hz: 312 lines, the
-; sync at line 256 as the C128's KERNAL has it.
+; 60 Hz: 264 lines, then 50 Hz: 312 lines. The sync at line 232 and at line
+; 256 as the C128's KERNAL has it, so that the picture stands where BASIC's
+; does. (GEOS 128 2.0 has line 224 at 60 Hz (observed): 8 lines too low, #159.)
 modeTotal:      .byte $20, $20, $20, $40, $80, $26, $26, $26, 77, 155
-modeSync:       .byte $1C, $1C, $1C, $38, $70, $20, $20, $20, 64, 128
+modeSync:       .byte $1D, $1D, $1D, $3A, $74, $20, $20, $20, 64, 128
 
 ; VDC register, value; $80 ends. The KERNAL's timing for 80 columns (Mapping
 ; the Commodore 128, "VDC registers"), a bitmap from $0000, 64 KB addressing
