@@ -639,7 +639,7 @@ build/overlays128s.bin: build/overlays128.bin
 $(K128)/image128.bin $(K128)/image128.inc &: $(K128BINS) build/overlays128s.bin build/sysdrive128.dnp $(GEN)/texts128_en.bin $(GEN)/texts128_de.bin $(K128)/fonts128.bin $(K128)/splash40.bin tools/dev/mkimage.py
 	$(PYTHON) tools/dev/mkimage.py $(K128)/image128.bin $(K128)/image128.inc build/overlays128s.bin@REU \
 		build/kernal128lo.bin@C000 build/kernal128hi.bin@E000 \
-		build/reudrv128.bin@9000 build/init128.bin@4E80 build/kernal128ff.bin@FF05 build/kernal128b0l.bin@C100 build/kernal128b0.bin@E000 \
+		build/reudrv128.bin@9000 build/kbf128.bin@BF80 build/init128.bin@4E80 build/kernal128ff.bin@FF05 build/kernal128b0l.bin@C100 build/kernal128b0.bin@E000 \
 		build/sysdrive128.dnp@BANK4 $(GEN)/texts128_en.bin@BANKC $(GEN)/texts128_de.bin@BANKD $(K128)/fonts128.bin@BANKE \
 		$(K128)/splash40.bin@A000 $(K128)/splash40_col.bin@8C00
 # The start picture for the C128's 40 columns: the C64's (load128.s loads it).
@@ -681,6 +681,8 @@ vice128: build/boot128.bin
 # 80 columns; GeoUltra128's hibernation. Best with make regression
 # SUITES=test-uci: one after the other they take half an hour.
 test-uci: build/geoultra64.crt system128
+	$(PYTHON) tests/uci/basic128.py
+	$(PYTHON) tests/uci/photodrv128.py
 	$(PYTHON) tests/uci/standin.py engine-e3 tests/engine/e3u64.py build/geoultra64.crt
 	$(PYTHON) tests/uci/standin.py engine-e4 tests/engine/e4u64.py build/geoultra64.crt
 	$(PYTHON) tests/uci/standin.py engine-long tests/engine/longu64.py build/geoultra64.crt
@@ -721,6 +723,11 @@ test-uci: build/geoultra64.crt system128
 	$(PYTHON) tests/uci/standin.py --80 hibmove--80 tests/desktop/hibmoveu64.py build/geoultra64.crt
 	$(PYTHON) tests/uci/serial128.py GEOS128.D64
 	$(PYTHON) tests/uci/serial128.py GEOS64.D64
+	$(PYTHON) tests/uci/drvlist128.py 40
+	$(PYTHON) tests/uci/drvlist128.py 80
+	$(PYTHON) tests/uci/save128.py save
+	$(PYTHON) tests/uci/save128.py up
+	$(PYTHON) tests/uci/save128.py down
 	$(PYTHON) tests/uci/example.py 40
 	$(PYTHON) tests/uci/example.py 80
 	$(PYTHON) tests/uci/redraw.py 80
@@ -728,8 +735,19 @@ test-uci: build/geoultra64.crt system128
 	$(PYTHON) tests/uci/start.py 64
 	$(PYTHON) tests/uci/start.py 40
 	$(PYTHON) tests/uci/start.py 80
+	$(PYTHON) tests/uci/view.py 40
+	$(PYTHON) tests/uci/view.py 80
 	$(PYTHON) tests/uci/h1.py 40
 	$(PYTHON) tests/uci/h1.py 80
+	$(PYTHON) tests/uci/h1.py 40 --ntsc
+	$(PYTHON) tests/uci/h1.py 80 --ntsc
+	$(PYTHON) tests/uci/ntsc128.py 40 64
+	$(PYTHON) tests/uci/ntsc128.py 80 16
+	$(PYTHON) tests/uci/ntsc128.py 80 64 2
+	$(PYTHON) tests/uci/hibmode.py 40 now
+	$(PYTHON) tests/uci/hibmode.py 40 idle
+	$(PYTHON) tests/uci/hibmode.py 80 now
+	$(PYTHON) tests/uci/hibmode.py 80 idle
 	$(PYTHON) tests/uci/drives128.py en "Office 128/GeoWrite 128" 21
 	$(PYTHON) tests/uci/drives128.py en "Office 128/GeoSpell 128" 23
 	$(PYTHON) tests/uci/drives128.py en "Office 128/GeoCalc 128" 23
@@ -737,7 +755,9 @@ test-uci: build/geoultra64.crt system128
 	$(PYTHON) tests/uci/drives128.py en "Office 128/GeoMerge" 23
 	$(PYTHON) tests/uci/drives128.py en "Graphics 128/GeoPaint 128" 255
 	$(PYTHON) tests/uci/drives128.py en64 "GEOS 64/GEOPUBLISH" 23
+	$(PYTHON) tests/uci/drives128.py en64 "GEOS 64/GEOPUBLISH" 23 create
 	$(PYTHON) tests/uci/drives128.py de "Buero 128/GEOPUBLISH" 23
+	$(PYTHON) tests/uci/drives128.py de "Buero 128/GEOPUBLISH" 23 create
 	$(PYTHON) tests/uci/drives128.py de "Grafik 128/GEOPAINT" 255
 	$(PYTHON) tests/uci/drives128.py de "Schreiben 128/GEOWRITE 128" 21
 	$(PYTHON) tests/uci/side128.py
@@ -780,6 +800,8 @@ test-desktop80: system128
 	$(PYTHON) tests/desktop80/b2.py 80
 	$(PYTHON) tests/desktop80/s1.py
 	$(PYTHON) tests/desktop80/gush40.py
+	$(PYTHON) tests/desktop80/gufolder.py 40
+	$(PYTHON) tests/desktop80/gufolder.py 80
 	$(PYTHON) tests/desktop80/s4.py 40
 	$(PYTHON) tests/desktop80/s4.py 80
 	$(PYTHON) tests/desktop80/s2.py
@@ -1341,6 +1363,7 @@ test-desktop: all
 	$(PYTHON) tests/desktop/d56.py
 	$(PYTHON) tests/desktop/d56.py root
 	$(PYTHON) tests/desktop/d57.py
+	$(PYTHON) tests/desktop/photodrv.py
 	$(PYTHON) tests/desktop/d58.py
 	$(PYTHON) tests/desktop/d59.py
 	$(PYTHON) tests/desktop/d60.py

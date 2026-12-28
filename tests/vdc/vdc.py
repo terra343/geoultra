@@ -439,7 +439,17 @@ def part_setup(port, name, only):
                        None if regs[9] & 0x1F == height - 1 else "cells of %d" % ((regs[9] & 0x1F) + 1),
                        None if bool(regs[25] & 0x40) == bool(is_mode) else "$%02X" % regs[25],
                        None if m.get("front", CLR_MODE, 1)[0] == is_mode else "vdcClrMode"])
+            # what a program left in the timing (MahJong VDC: register 2)
+            timing = (0, 1, 2, 3, 12, 13, 22, 23, 27, 34, 35)
             m.call("VdcSetColorMode", a=0)
+            before = m.registers()
+            for n in timing:
+                m.call("VdcPutReg", x=n, a=before[n] ^ 0x21)
+            m.call("VdcSetColorMode", a=0)
+            after = m.registers()
+            check("SetColorMode after a program changed the timing: %s" % title,
+                  ["register %d: $%02X, not $%02X" % (n, after[n], before[n])
+                   for n in timing if after[n] != before[n]])
             # a whole screen of noise through the drawing: with 16 KB too
             m.screens(bytes(cases.SCREEN), cases.NOISE_BACK)
             m.call("VdcRecoverRectangle", r={"r2L": 0, "r2H": 199, "r3": 0, "r4": 639})

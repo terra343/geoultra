@@ -102,24 +102,38 @@ rights: .word 319, VDC_WIDTH - 1
         .segment "VDCLOCODE"
 
 ; LoStart: the VDC set up for PAL or NTSC, the display key read. Interrupts
-; off. A = StartState. Destroys A, X, Y, r5.
+; on or off. A = StartState. Destroys A, X, Y, r5.
 LoStart:
         sta r5L
-        lda mmuMode             ; bit 7 = 0: the key is down, 80 columns
+        and #PIC_KEEP
+        beq @key
+        lda r5L                 ; the screen as before the restart
+        .assert PIC_KEEP80 << 4 = $80, error, "screen80.s: PIC_KEEP80"
+        asl a
+        asl a
+        asl a
+        asl a
+        and #$80
+        jmp @mode
+@key:   lda mmuMode             ; bit 7 = 0: the key is down, 80 columns
         and #MODE_40_BIT
         eor #MODE_40_BIT
-        sta graphMode
+@mode:  sta graphMode
         bpl @none               ; (40 columns: no picture to keep here)
         lda r5L
+        and #PIC_ON | PIC_COLOUR | PIC_VDC
+        sta r5L
         and #PIC_VDC
         bne @low
 @none:  lda #0
         sta r5L
-@low:   bit vicCtrl1            ; PAL has lines past 287
-        bmi @low
+@low:   php                     ; (StartClear comes here with interrupts on:
+        sei                     ; the frame's, from line 250, lasts past
+:       bit vicCtrl1            ; NTSC's last line, 262: #152)
+        bmi :-
 @high:  bit vicCtrl1
         bpl @high
-@line:  lda vicRaster
+@line:  lda vicRaster           ; PAL has lines past 287
         cmp #$20
         bcs @pal
         bit vicCtrl1
@@ -127,7 +141,8 @@ LoStart:
         lda #0
         beq @init               ; (always)
 @pal:   lda #1
-@init:  ora r5L                 ; (PIC_ON, PIC_COLOUR)
+@init:  plp
+        ora r5L                 ; (PIC_ON, PIC_COLOUR)
         jmp VdcInit
 
 ; LoShow: the picture of graphMode on, the other one off; 2 MHz in 80 columns

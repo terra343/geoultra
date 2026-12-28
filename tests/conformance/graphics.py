@@ -16,6 +16,11 @@ CASES = [
          compare=["r5", "r6"]),
     dict(name="GetScanLine y=100 back only", routine="GetScanLine", x=100, disp=0x40,
          compare=["r5", "r6"]),
+    # between InitForIO and DoneWithIO, the C64's ROM in (ScreenPhoto, #156)
+    dict(name="GetScanLine y=77 after InitForIO", pre=["InitForIO"], routine="GetScanLine", x=77,
+         after=[0x20, 0x5F, 0xC2], compare=["r5", "r6"]),
+    dict(name="GetScanLine y=199 after InitForIO, fore only", pre=["InitForIO"], disp=0x80,
+         routine="GetScanLine", x=199, after=[0x20, 0x5F, 0xC2], compare=["r5", "r6"]),
     dict(name="HorizontalLine in one card", routine="HorizontalLine", a=0xFF,
          r={"r3": 9, "r4": 14, "r11L": 20}, compare=SCREENS + ["r11L"]),
     dict(name="HorizontalLine across cards", routine="HorizontalLine", a=0xA5,

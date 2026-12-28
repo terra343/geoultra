@@ -6,8 +6,9 @@ as REU RAM drives loaded and saved through the Ultimate Command
 Interface, the Ultimate's file system in the desktop, network time,
 printing to the Ultimate's printer emulation and to PDF, and on the
 Ultimate 64 family turbo speed and the palette. GeoUltra128,
-the version for the C128 with an Ultimate II+, is in beta too; one for the
-Ultimate II+ on a C64 is planned.
+the version for the C128 with an Ultimate II+, is in beta too. Testers
+also use GeoUltra on a C64 with an Ultimate II+ or II+L, at the C64's own
+1 MHz; I have not tested that combination myself.
 
 ![GeoUltra's desktop with two panes: drive B's folders on the left, the sample documents on drive A on the right](docs/images/two-panes.png)
 

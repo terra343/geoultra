@@ -8,6 +8,7 @@
         .include "hw.inc"
         .include "kcalls.inc"
         .include "engine.inc"
+        .include "startpic.inc"
 
         .import guClockFresh    ; (info.s, $C0FB)
         .import OvlCall, SysRAMOp, turboWant, turboNow
@@ -185,6 +186,18 @@ OvReboot:
         jsr UExec
 @reboot:                        ; GeoUltra restarts itself: the cartridge's
 .if ::MACHINE = 128
+        lda #KEEP_1             ; it starts on the screen in use now, whatever
+        sta KEEP_MARK           ; the display key says (load128.s)
+        lda #KEEP_2
+        sta KEEP_MARK + 1
+        lda graphMode
+        and #$80
+        lsr a
+        lsr a
+        lsr a
+        lsr a
+        ora #PIC_KEEP
+        sta KEEP_MARK + 2
         jmp $C000               ; (BootGEOS, info.s: straight into it)
 @end:   rts
 .else

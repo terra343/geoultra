@@ -94,6 +94,17 @@ def main():
             f.storbinary("STOR " + HOME + name, io.BytesIO(data))
         f.quit()
 
+    def turn(tick):
+        """Waits for the desktop to have run the code put at $849B: it puts
+        TICK back there first. (A fixed wait was too short on a busy PC: the
+        name of the drive before was read again, 2026-12-28.)"""
+        end = time.monotonic() + 30
+        while int.from_bytes(bytes(u.read(0x849B, 2)), "little") != tick:
+            if time.monotonic() > end:
+                raise SystemExit("hibmoveu64: the desktop does not run")
+            time.sleep(0.2)
+        time.sleep(0.5)
+
     def call(routine, t=10):
         tick = int.from_bytes(bytes(u.read(0x849B, 2)), "little")    # (the desktop's, either screen)
         u.write(KEY_STUB, bytes([0xA9, tick & 0xFF, 0x8D, 0x9B, 0x84, 0xA9, tick >> 8, 0x8D, 0x9C, 0x84,
@@ -117,8 +128,9 @@ def main():
             tick = int.from_bytes(bytes(u.read(0x849B, 2)), "little")    # (the desktop's, either screen)
             code = [0xA9, tick & 0xFF, 0x8D, 0x9B, 0x84, 0xA9, tick >> 8, 0x8D, 0x9C, 0x84] + code + [0x60]
             u.write(CODE, bytes(code))
+            u.write(0x0340, bytes(8))
             u.write(0x849B, bytes([CODE & 0xFF, CODE >> 8]))
-            time.sleep(2)
+            turn(tick)
             out.append((bank, u.read(0x0340, 8).rstrip(b"\xa0").decode("latin-1").upper()))
         return out
 

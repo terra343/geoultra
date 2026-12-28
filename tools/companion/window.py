@@ -1662,6 +1662,7 @@ class DiskBox(Box):
         super().__init__(app, os.path.basename(disk.path))
         self.disk, self.made = disk, ""
         self.paper = tk.StringVar(self, "a4")
+        self.letters = tk.StringVar(self, "dots")
         body = self.body
         body.columnconfigure(0, weight=1)
         body.rowconfigure(1, weight=1)
@@ -1688,12 +1689,18 @@ class DiskBox(Box):
         for value, text in (("a4", "A4"), ("letter", "Letter")):
             ttk.Radiobutton(paper, text=text, value=value, variable=self.paper).pack(
                 side="left", padx=(PAD, 0))
+        letters = ttk.Frame(body)
+        letters.grid(row=3, columnspan=2, sticky="w", pady=(PAD, 0))
+        ttk.Label(letters, text=_("Letters of geoWrite documents:")).pack(side="left")
+        for value, text in (("dots", _("in dots, as in GEOS")), ("smooth", _("smooth"))):
+            ttk.Radiobutton(letters, text=text, value=value, variable=self.letters).pack(
+                side="left", padx=(PAD, 0))
         self.bar = ttk.Progressbar(body, maximum=1000)
-        self.bar.grid(row=3, columnspan=2, sticky="ew", pady=PAD)
+        self.bar.grid(row=4, columnspan=2, sticky="ew", pady=PAD)
         self.state = wrapping(body)
-        self.state.grid(row=4, columnspan=2, sticky="ew", pady=(0, PAD))
+        self.state.grid(row=5, columnspan=2, sticky="ew", pady=(0, PAD))
         buttons = ttk.Frame(body)
-        buttons.grid(row=5, columnspan=2, sticky="e")
+        buttons.grid(row=6, columnspan=2, sticky="e")
         self.pdf_button = ttk.Button(buttons, text=_("Make PDF"), command=self.convert)
         self.open_button = ttk.Button(buttons, text=_("Open"), command=self.open)
         close = ttk.Button(buttons, text=_("Close"), command=self.close)
@@ -1712,6 +1719,7 @@ class DiskBox(Box):
         """A PDF of each chosen document; one that fails does not stop the others."""
         chosen = [self.disk.documents[int(i)] for i in self.list.selection()]
         folder, paper = self.app.print_folder(), self.paper.get()
+        smooth = self.letters.get() == "smooth"
         if not chosen or self.app.job:
             return
 
@@ -1722,7 +1730,7 @@ class DiskBox(Box):
                     break
                 job.progress(n, len(chosen))
                 try:
-                    data, told = self.disk.pdf(document, paper)
+                    data, told = self.disk.pdf(document, paper, smooth=smooth)
                     made.append(prints.save(folder, documents.file_name(document), data))
                     notes += told
                 except (CompanionError, OSError) as e:

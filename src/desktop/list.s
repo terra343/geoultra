@@ -31,6 +31,9 @@
         .export entryInfo, entryName, cur, top, sel, IsSelected, Fetch
         .export Modifiers, mods, IsDotDot, row, RowEntry, path
         .export EntryR0, EntryBack, EscCh
+.if COLS80
+        .export TitleName
+.endif
         .import lettersDue
         .import IconsForget, DrawCell, CellAt, step, tbMode, stripL, listR, paneR
         .import panes, paneDim

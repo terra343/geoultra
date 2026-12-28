@@ -90,25 +90,26 @@ class Disk:
         self.documents = sorted(found, key=lambda d: (d.name.lower(), d.kind))
         self.unread = list(self.image.unread)
 
-    def pdf(self, document, paper="a4", real=True):
-        """The PDF of DOCUMENT, and what to tell about it."""
+    def pdf(self, document, paper="a4", real=True, smooth=False):
+        """The PDF of DOCUMENT, and what to tell about it. SMOOTH: a printer's
+        letters for GEOS's text fonts (gwps.SMOOTH), words and lines stay."""
         self.image.start()
         try:
             if document.kind == PAINT:
                 return picture(document, paper), []
-            return self._text(document, paper, real)
+            return self._text(document, paper, real, smooth)
         except CompanionError:
             raise
         except (SystemExit, Exception) as e:
             raise BadImage(_("{name} cannot be read: the document is damaged.")
                            .format(name=document.name)) from e
 
-    def _text(self, document, paper, real):
+    def _text(self, document, paper, real, smooth):
         handle, path = tempfile.mkstemp(suffix=".ps")
         os.close(handle)
         try:
             _count, missing = gwtool.postscript(self.image, self.write, [document.name], path,
-                                                lambda text: None, paper=paper, real=real)
+                                                lambda text: None, paper=paper, real=real, smooth=smooth)
             with open(path, "rb") as f:
                 result = psread.convert(f.read())
         finally:

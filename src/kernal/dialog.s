@@ -27,7 +27,7 @@
         .export DoDlgBox, RstrFrmDialogue, SaveState, RestoreState, InitGEOEnv
         .export gfLeft, gfTop, dbIndex, gfDrvOn                  ; (module 87,
                                                                  ; drvlist.s)
-        .export gfDrvPick, gfName, DlgRect, IconAt, arrowPic
+        .export DbGetFiles, gfDrvPick, gfName, DlgRect, IconAt, arrowPic
         .export gfFound, gfFirst, gfSel, gfDirs, gfUp, gfType, gfCls
         .export gfRows, gfGen, gfEnt, gfN, gfRow, gfHold
         .export GfRead, GfDraw, GfInvert, GfCopy, GfFindSel, GfLetters

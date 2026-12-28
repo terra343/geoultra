@@ -22,6 +22,7 @@ LOAD_ROM        = 0
 RAM0_IO         = %00111110     ; mmuConfig: RAM block 0, with I/O ...
 RAM0_ALL        = %00111111     ; ... and without
 RAM_B1          = %01000000     ; mmuRam: DMA and VIC-II in block 1, no
+keepScreen      = $2B           ; PIC_KEEP and PIC_KEEP80, or 0
 RAM_B0          = %00000000     ; common RAM; in block 0
 IMG_ROW         = 7             ; a row of the table: REU, address, length
 COLD_START      = $4E80         ; init.s
@@ -449,6 +450,18 @@ Program:
         sei
         lda #RAM0_IO
         sta mmuConfig
+        lda #0                  ; a restart: the screen it left, once
+                                ; (startpic.inc KEEP_MARK)
+        ldx KEEP_MARK
+        cpx #KEEP_1
+        bne :+
+        ldx KEEP_MARK + 1
+        cpx #KEEP_2
+        bne :+
+        sta KEEP_MARK
+        lda KEEP_MARK + 2
+        and #PIC_KEEP | PIC_KEEP80
+:       sta keepScreen
 .if LOAD_ROM
         lda #0
         sta picShown
@@ -563,10 +576,11 @@ jump:   lda #RAM_IO             ; RAM block 1, I/O: the kernal
         lda picColour           ; (init.s: the picture stays for now)
         lsr a
         ora #PIC_VDC
+        ora keepScreen
         tax
         .assert START_X80 = (STATUS_ADDR .mod VDC_LINE_LEN) * 8 && START_Y <= STATUS_ADDR / VDC_LINE_LEN, error, "startpic.inc"
 .else
-        ldx #0
+        ldx keepScreen
 .endif
         lda #START_MARK
         ldy #START_MARK2

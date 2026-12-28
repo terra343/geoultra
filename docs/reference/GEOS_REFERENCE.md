@@ -902,6 +902,25 @@ themselves, or the programs crash:
   bytes it loops for ever with the interrupt off. On quitting it restores
   only the opcode. A replacement kernal needs that layout in BitmapUp's
   line routine (GeoUltra #50, 2026-12-12).
+  On a C128 (`$C013` bit 7) it sets `$D506` to `$xB` (16 KB common RAM at
+  the top: RAM block 0 from `$C000` up), takes the two bytes after the first
+  at the entry's target as BitmapUp's address in block 0, and searches and
+  changes that. GetNextChar (`$C2A7`), on both machines: the word at target
+  + 5 is a routine, the word at + 3 in that the key queue's first variable;
+  GEOS 2.0's queue is `$87D7` (next to read), `$87D8` (next free), `$87D9`,
+  `$87DA`-`$87E9` (16 keys). It clears the two indexes and 16 bytes from
+  `$87DA`, and polls `$87D8` and the key before it for STOP (`$16`).
+- Applications that put a `FindFTypes` of their own in the jump table
+  (`$C23C`) around DoDlgBox, to choose the files in a DBGETFILES box:
+  geoBASIC (two classes in one list), P/S-Editor (also the opcode at
+  `$C23B`), Silben, Checksummer. The kernal's file box must call the entry.
+  Others replaced for a while: PutChar (Silben), InvertRectangle (GeoText
+  IIa), RstrAppl (Album Timer), RstrFrmDialogue (geoBASIC), GetNextChar
+  (key layout tools), EnterDeskTop (GeoTerm, boot makers). So the entries
+  must stay `jmp`: a `jsr` returns into the next entry. geoDex and geoMerge
+  change DoDlgBox's code only on GEOS 1.2 (`$C00F` = `$12`); geoPublish
+  looks at SmallPutChar's code only on a C64 (GeoUltra #146, #147; found by
+  a search of 21,930 program parts, 2026-12-27).
 
 ## 17a. Serial numbers and copy protection
 

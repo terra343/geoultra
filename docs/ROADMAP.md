@@ -10,9 +10,7 @@ This is a plan, not a promise: there are no dates, and the order can
 change. The details and the reasons behind each item are in the design
 record, [docs/design/DESIGN.md](design/DESIGN.md).
 
-## Fixed for the next release
-
-In the main branch (build from source); in the next release.
+## Fixed in 0.9.5 Beta 6 (released 2026-12-27)
 
 - gush: alias, function keys bound to commands, a one-key read for menu scripts ([#82](https://github.com/xahmol/geoultra/issues/82))
 - gush: a document's name starts its program with it; `info FILE` shows the GEOS header ([#83](https://github.com/xahmol/geoultra/issues/83))
@@ -147,7 +145,7 @@ In the main branch (build from source); in the next release.
 
 ## In progress
 
-- The C128: GeoUltra128 on a C128 with an Ultimate II+, in the main branch (build from source): 40 and 80 columns, GEOS 128 and 64 programs, its own 80-column desktop, gush and Settings ([manual](manuals/GEOULTRA128_MANUAL.md)); design in [C128.md](design/C128.md)
+- The C128: GeoUltra128 on a C128 with an Ultimate II+, a beta since 0.9.5 Beta 6: 40 and 80 columns, GEOS 128 and 64 programs, its own 80-column desktop, gush and Settings ([manual](manuals/GEOULTRA128_MANUAL.md)); design in [C128.md](design/C128.md)
 - Speed at 1 MHz: the rest of the desktop and the kernal measured action by action, and every unnecessary redraw removed ([#12](https://github.com/xahmol/geoultra/issues/12), [#20](https://github.com/xahmol/geoultra/issues/20))
 
 ## Planned
@@ -155,29 +153,39 @@ In the main branch (build from source); in the next release.
 Before 1.0 (the Ultimate 64 family: Ultimate 64, Ultimate 64 Elite,
 C64 Ultimate; and a C64 with an Ultimate II+ or II+L). Beta 3 brought
 the new upgrade path and German GEOS programs
-([#32](https://github.com/xahmol/geoultra/issues/32)); the Ultimate II+
-basics follow in 1.0.
+([#32](https://github.com/xahmol/geoultra/issues/32)).
+On a C64 with an Ultimate II+ or II+L testers use GeoUltra already; I have
+not tested that combination myself.
 
 The order (decided 2026-12-25):
 
 In Beta 6, besides what is listed above:
 
-- Pointers of your own, from files or made of a PNG: done, in the main branch ([#43](https://github.com/xahmol/geoultra/issues/43))
-- GeoUltra Companion: an editor for your own mouse pointers, with import of pictures and sprites, and the pointers on the Ultimate listed, changed and deleted: done, in the main branch ([#43](https://github.com/xahmol/geoultra/issues/43))
-- The pointer designs, and your own, in GeoUltra128's 80 columns, in GEOS 128's 16 x 8 dots: done, in the main branch
-- The technical reference and the developer guide completed: GeoUltra's extension calls and file engine functions, with an example, and GeoUltra128: done, in the main branch
-- GeoUltra128: coming back from hibernation, done and tried on a real C128; the start picture, now kept until the desktop comes: done, in the main branch
-- GeoUltra128 as a beta: a download of its own beside the C64 version's: the archive is ready, it comes with the release
-- The mouse wheel in GeoUltra's own lists (desktop, Settings, file boxes): the Ultimate 64's "Mouse + Wheel" mode, and a MouSTer or MicroMys in control port 1; it can be switched off; and in geoWrite 2 and geoWrite 128: done, in the main branch ([#69](https://github.com/xahmol/geoultra/issues/69))
-- gush: scrolling back through earlier output (about 380 lines), with the mouse wheel or C= and the cursor keys: done, in the main branch ([#69](https://github.com/xahmol/geoultra/issues/69))
-- GeoUltra Companion: PDFs of geoWrite documents and geoPaint pictures from a disk image on the PC: done, in the main branch
-- GeoUltra Companion as a program of its own for Windows, macOS and Linux, without Python: the builds work, in Beta 6; not signed, so Windows and macOS warn at the first start
+- Pointers of your own, from files or made of a PNG: done ([#43](https://github.com/xahmol/geoultra/issues/43))
+- GeoUltra Companion: an editor for your own mouse pointers, with import of pictures and sprites, and the pointers on the Ultimate listed, changed and deleted: done ([#43](https://github.com/xahmol/geoultra/issues/43))
+- The pointer designs, and your own, in GeoUltra128's 80 columns, in GEOS 128's 16 x 8 dots: done
+- The technical reference and the developer guide completed: GeoUltra's extension calls and file engine functions, with an example, and GeoUltra128: done
+- GeoUltra128: coming back from hibernation, done and tried on a real C128; the start picture, now kept until the desktop comes: done
+- GeoUltra128 as a beta: a download of its own beside the C64 version's: done
+- The mouse wheel in GeoUltra's own lists (desktop, Settings, file boxes): the Ultimate 64's "Mouse + Wheel" mode, and a MouSTer or MicroMys in control port 1; it can be switched off; and in geoWrite 2 and geoWrite 128: done ([#69](https://github.com/xahmol/geoultra/issues/69))
+- gush: scrolling back through earlier output (about 380 lines), with the mouse wheel or C= and the cursor keys: done ([#69](https://github.com/xahmol/geoultra/issues/69))
+- GeoUltra Companion: PDFs of geoWrite documents and geoPaint pictures from a disk image on the PC: done
+- GeoUltra Companion as a program of its own for Windows, macOS and Linux, without Python: done; not signed, so Windows and macOS warn at the first start
 
 Beta 7:
 
-- The Ultimate II+ and II+L on a C64: most of the work is done (the speed at 1 MHz, [#12](https://github.com/xahmol/geoultra/issues/12)); still to do: the cartridge and the REU as the II+ offers them, and tests on a real II+ and II+L
 - Once the start fixes of Beta 6 have proved themselves: all of the Ultimate's devices from its root listing instead of a fixed list (usb0-usb2, sd): any local device in paths, the desktop's sidebar and gush showing what the Ultimate lists, the home folder searched on USB sticks and SD (never on the network or in Temp); the Ultimate's FTP servers (`/ftp`: browse, copy, mount read-only) follow in 1.1
+- Reported by Werner on forum64.de after Beta 6: the scroll bar in Settings > Drives ([#149](https://github.com/xahmol/geoultra/issues/149)), Save in Settings in 80 columns ([#150](https://github.com/xahmol/geoultra/issues/150)), a fresh restart on the screen in use ([#151](https://github.com/xahmol/geoultra/issues/151)): done
+- GeoUltra128 on NTSC C128s ([#152](https://github.com/xahmol/geoultra/issues/152)), reported by Bruce Thomas on a C128DCR: fixed, confirmed by Bruce Thomas and CeeAytch
+- The desk accessory ScreenPhoto on GeoUltra 64 ([#156](https://github.com/xahmol/geoultra/issues/156)), reported by Fritigern: done
+- GeoUltra128: the 80-column screen after MahJong VDC ([#157](https://github.com/xahmol/geoultra/issues/157)), reported by Bruce Thomas: fixed, confirmed on a real C128
+- Programs made with geoBASIC on GeoUltra128 ([#158](https://github.com/xahmol/geoultra/issues/158)): fixed, confirmed on a real C128
+- GeoUltra128: an error at $AD60 when opening usb0 ([#155](https://github.com/xahmol/geoultra/issues/155)): cause still to be found
 - GeoUltra128 made ready for 1.0, where it is a full part of the release: tests on real C128s and what they bring up
+- GeoUltra128: geoBASIC, and programs that put routines of their own in place of jump table entries (P/S-Editor, Silben, Album Timer): done ([#146](https://github.com/xahmol/geoultra/issues/146)); on both machines, file boxes with a program's own choice of files: done ([#147](https://github.com/xahmol/geoultra/issues/147))
+- GeoUltra Companion for Macs with Apple silicon: done, tried by CeeAytch
+- GeoUltra Companion, "From a disk image": a choice between the document's own fonts in dots, as GEOS prints them (as now), and smooth letters: a similar PDF font for each text font (Helvetica for California and University, for instance), every word where geoWrite has it and fitted to its width, so that lines and pages stay the same; symbol and picture fonts stay in dots: done
+- Photo Manager and Text Manager: drive letters in their file box, so that an album on any mounted drive can be opened without copying it first: done
 
 A last beta before 1.0:
 
@@ -210,7 +218,6 @@ After 1.0:
 
 ## Being looked into
 
-- Two panes: the left pane can take up to 10 seconds to appear after a program ends; halved in Beta 4, to be measured again on the hardware ([#28](https://github.com/xahmol/geoultra/issues/28))
 - Tests: three VICE tests fail now and then in the long full run and pass on their own: the Settings time page ([#37](https://github.com/xahmol/geoultra/issues/37)) and GetString's comparison with GEOS 2.0 ([#38](https://github.com/xahmol/geoultra/issues/38)); gush's wc test stalled once ([#40](https://github.com/xahmol/geoultra/issues/40); it now waits for the prompt)
 - A freeze at the start after saving settings, on a C128 in C64 mode with an Ultimate II+ (the session resumed is the first suspect) ([#55](https://github.com/xahmol/geoultra/issues/55))
 - Files whose names start with a period (`.hidden`, a Mac's `.DS_Store`) on the stick are not shown (the Ultimate's listings leave them out); a folder holding them can be deleted since Beta 4, after a question ([#53](https://github.com/xahmol/geoultra/issues/53))

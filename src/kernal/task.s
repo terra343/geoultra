@@ -19,6 +19,9 @@
         .include "texts.inc"
         .include "hw.inc"
 
+.if MACHINE = 128
+        .import hibLimit
+.endif
         .import OvlCall, HibTick, RtcCheck, SysRAMOp, EnterDeskTop, DoDlgBox
         .import legacyBase, legacyFirst, taskSlots, SysFindFile, indexTS, vlirDrive, bamDrive
         .import progColours, guSafe
@@ -1547,6 +1550,12 @@ Session:
 AskClose:
         ldy #0
 AskBox: sty askAt
+.if ::MACHINE = 128
+        lda hibLimit            ; no automatic save while the box is open: it
+        pha                     ; would put the picture with the box where
+        lda #0                  ; DlgScreen keeps the one without (slot bank
+        sta hibLimit            ; B, task128.s Out)
+.endif
         lda RecoverVector       ; the program's recovery set aside
         pha
         lda RecoverVector+1
@@ -1627,6 +1636,10 @@ AskBox: sty askAt
         sta RecoverVector+1
         pla
         sta RecoverVector
+.if ::MACHINE = 128
+        pla
+        sta hibLimit
+.endif
         cpx #YES
         rts
 

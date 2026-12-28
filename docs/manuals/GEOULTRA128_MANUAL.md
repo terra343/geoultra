@@ -84,7 +84,10 @@ GeoUltra.*
 - A **USB stick** in the Ultimate, for GeoUltra128's home folder and your
   disk images. (The Ultimate II+ has no SD card slot.)
 - For the 80-column screen a monitor on the **RGBI** connector; for the 40
-  columns one on the video connector. One of them is enough.
+  columns one on the video connector. GeoUltra128 itself runs on either of
+  them, but many programs need one or the other: geoWrite 128 runs in 80
+  columns only, most GEOS 64 programs in 40 only. So have both connected,
+  or a monitor with both inputs.
 - A **1351 mouse** or a compatible one in port 1.
 - Your own GEOS programs as disk images (D64, D71, D81 or DNP).
 
@@ -149,9 +152,11 @@ C= held at power-on or reset a C128 goes to its C64 mode.
 
 ## 40 and 80 columns
 
-The 40/80 DISPLAY key chooses the screen at a fresh start. While GeoUltra128
+The 40/80 DISPLAY key chooses the screen when the C128 is switched on or
+reset. A restart from GeoUltra128 itself, also **reboot fresh**, stays on the
+screen in use. While GeoUltra128
 runs, **geos > switch to 40 columns** (or **80 columns**), the geos menu's
-last item, changes it. The desktop comes up on the other screen with the
+last item, changes it, and so does **C=8** on the desktop. The desktop comes up on the other screen with the
 folders you had open. Press the key too if your monitor follows it.
 
 A session that comes back after hibernation or a reboot shows the screen it
@@ -186,7 +191,8 @@ of its own:
 - **view > view > information panel** (or the toolbar's view button) keeps
   a panel beside the list with what is known of the selected entry: its
   icon, type, size, dates, author and comment. It follows about half a second after
-  you stop moving.
+  you stop moving. On `../` it shows the folder you are in. The plain list chosen
+  in 40 columns is the wide list here; the panel comes only when you choose it.
 - **Icons**: five in a row, long names on two lines.
 - **Two panes** keep the sidebar: a click there goes to the active pane.
 - **Colours** follow the theme, as in 40 columns, on a C128 with 64 KB of
@@ -357,7 +363,7 @@ document, geoSpell 128 and geoPaint 128 change between four drives, and a game o
 GeoLudo starts in both screens. That is a check that they start, not that all of each program
 works.
 
-**Not tried:** the C128D and C128DCR, the Ultimate II+L, NTSC machines,
+**Not tried:** the C128D and C128DCR, the Ultimate II+L, NTSC machines (only in the emulator),
 firmware other than 3.14d for daily use.
 
 Reports of what works and what does not are welcome: see `CONTRIBUTING.md`

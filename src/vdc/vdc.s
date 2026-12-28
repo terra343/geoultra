@@ -150,14 +150,8 @@ VdcInit:
         lda #1
         sta vdcBusy             ; (nothing on the screen yet: no VdcEnter)
         ldy #0
-@reg:   ldx initRegs,y
-        bmi @regs
-        lda initRegs + 1,y
-        jsr VdcPutReg
-        iny
-        iny
-        bne @reg
-@regs:  lda vdcAddr             ; the scroll's zero differs by version
+        jsr PutRegs
+        lda vdcAddr             ; the scroll's zero differs by version
         and #VDC_VERSION
         beq :+
         lda #HSCROLL_NEW
@@ -207,10 +201,24 @@ VdcInit:
         jsr VdcSpriteInit
         jmp VdcLeave
 
+; PutRegs: the VDC's registers from initRegs, from offset Y on. Destroys A,
+; X, Y.
+PutNext:
+        lda initRegs + 1,y
+        jsr VdcPutReg
+        iny
+        iny
+PutRegs:
+        ldx initRegs,y
+        bpl PutNext
+        rts
+
 ; VdcSetColorMode: A = colour mode 0-4. A mode the VDC's RAM is too small
 ; for, or an unknown one, gives monochrome. A colour mode starts with black
-; on light grey in every card (GEOS 128: whatever was there). Destroys A, X,
-; Y, r5.
+; on light grey in every card (GEOS 128: whatever was there). The timing and
+; the picture's place are set again too: a program may have left them changed
+; (MahJong VDC writes register 2 when it ends: it takes the status for a
+; register's number). Destroys A, X, Y, r5.
 VdcSetColorMode:
         pha
         jsr VdcEnter
@@ -228,6 +236,9 @@ VdcSetColorMode:
 ; SetMode: A = a mode the VDC can do. Destroys A, X, Y, r5.
 SetMode:
         sta vdcClrMode
+        ldy #timingRegs - initRegs
+        jsr PutRegs
+        lda vdcClrMode
         ldy #0
         sty r5L
         ldx #>ATTR_CLR2
@@ -420,14 +431,15 @@ modeSync:       .byte $1C, $1C, $1C, $38, $70, $20, $20, $20, 64, 128
 ; (tested by VdcInit), black.
 initRegs:
         .byte VDCR_COLORS, OFF_COLORS
+        .byte VDCR_CONTROL, VDC_POLAR
+        .byte VDCR_CHARSET, CHARSET_64K
+timingRegs:                             ; (SetMode: these again)
         .byte 0, $7E, 1, VDC_LINE, 2, $66, 3, $49
         .byte 5, 0, 8, 0
         .byte 10, $20, 11, $07                  ; no cursor
         .byte 12, 0, 13, 0, 14, 0, 15, 0        ; the bitmap at $0000
         .byte 22, $78, 23, 8
-        .byte VDCR_CONTROL, VDC_POLAR
         .byte 27, 0
-        .byte VDCR_CHARSET, CHARSET_64K
         .byte 29, $18                           ; no underline
         .byte 34, $7D, 35, $64
         .byte $80

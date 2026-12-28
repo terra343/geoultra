@@ -21,7 +21,7 @@ CLOCK = (470, 13)                       # the clock: right of x, above y
 REST = (620, 185)                       # the pointer's place for a picture
 STUB = 0xC0A0
 VAR, APP = "ram00", "ram01"             # GEOS's zero page; its variables, the program
-RETURN, DOWN, INFO, PANES = 13, 17, 0x80 + ord("i"), 0x80 + ord("p")
+RETURN, DOWN, HOME, INFO, PANES = 13, 17, 18, 0x80 + ord("i"), 0x80 + ord("p")
 
 
 def table(*path):
@@ -263,6 +263,16 @@ def main():
         d.key(DOWN)
         d.on(1.5)
         check("the cursor down: the panel follows", (d.byte("panelCur"), d.picture() != panel), (old + 1, True))
+        d.key(HOME)                                     # "..": the folder shown itself
+        d.on(1.5)
+        here = d.picture()
+        d.save("w1-panel-dotdot")
+        rows = [ink(here, 530, 70, 636, 77), ink(here, 474, 80, 636, 87)]
+        check("on '../': the folder's kind and its entries", (d.byte("cur"), rows), (0, [True, True]))
+        check("the cursor's entry in memory again", d.text("entryName"), "..")
+        for _ in range(old + 1):
+            d.key(DOWN)
+        d.on(1.5)
         d.click(560, 150)
         check("a click in the panel: nothing", d.byte("cur"), old + 1)
 

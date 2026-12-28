@@ -8,7 +8,14 @@ patch BitmapUp; GeoUltra's line routine had no such bytes and the search
 looped for ever with the interrupt off. Checked: geoBASIC runs (the
 clock ticks), it found the bytes (its patch address, $0A55, is
 BitmapLine's first store, graphics.s bmStore1), and after EnterDeskTop
-the kernal has put both stores back (JtRamOp).
+the kernal has put both stores back (JtRamOp). It finds the key queue
+through GetNextChar's entry (info.s NextCharGate, #146); before, it wrote
+its 18 zeros elsewhere and the STOP key did nothing.
+
+A program made with geoBASIC (#158, Samp Appl2 of 1988; GEOS_BASICAPP_DNP,
+skipped when missing) holds the address of GEOS 2.0's store, $E45C, and
+damaged the kernal there when it quit. Checked: it searches (docfold.s
+BasicApp) and finds BitmapLine's first store; its Quit leaves the kernal as it was.
 
 The German geoSpell (issue #51) draws its start screen with
 RECTANGLETO x = $3F01 (319 with its bytes swapped); GEOS 2.0 draws 33
@@ -37,6 +44,7 @@ C1541 = localcfg.C1541
 GDOS = os.environ.get("GEOS_GDOS_DNP", os.path.expanduser("~/geos-dev/u64-usb/ramapps.DNP"))
 DE = os.environ.get("GEOS_DE_DIR", os.path.expanduser("~/geos-dev/german"))
 D3A = os.path.join(DE, "GEOS64_V2.0_M&T_DE_uninstalliert", "GEOS64_V2.0_D3A.D64")
+MADE = os.environ.get("GEOS_BASICAPP_DNP", os.path.join(ROOT, "private", "geoultra-apps-de.dnp"))
 KEY_DOWN, KEY_HOME, CR = 17, 18, 13
 CLOCK = 0x8516                                  # year .. seconds (8516-851B)
 ENTER_DESKTOP = 0xC22C
@@ -54,11 +62,13 @@ def main():
     os.environ["APPRUN_DRIVE_A"] = empty
     toml = os.path.join(out, "d57.toml")
     open(toml, "w").write('[dnp]\nout = "d57-apps.dnp"\nname = "Hangs test"\nid = "HT"\n'
-                          'tracks = 8\nstrict = true\n\n[sources]\ng = "%s"\ngdos = "%s"\nde = "%s"\n\n'
+                          'tracks = 8\nstrict = true\n\n[sources]\ng = "%s"\ngdos = "%s"\nde = "%s"\n%s\n'
                           '[[folder]]\npath = ""\nfiles = ["g:GEOBOOT"]\n\n'
-                          '[[folder]]\npath = "Programming"\nfiles = ["gdos:GeoBasic"]\n\n'
+                          '[[folder]]\npath = "Programming"\nfiles = ["gdos:GeoBasic"%s]\n\n'
                           '[[folder]]\npath = "Schreiben"\nfiles = ["de:GEOSPELL", "de:GeoDictionary"]\n'
-                          % (harness.ORACLE_DISK, GDOS, D3A))
+                          % ((harness.ORACLE_DISK, GDOS, D3A) + (
+                              ('made = "%s"\n' % MADE, ', "made:Programmieren/geoBASIC/Samp Appl2"')
+                              if os.path.exists(MADE) else ("", ""))))
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "mkappsdnp.py"), toml], cwd=out,
                    check=True, capture_output=True)
     from gushvice import Gush
@@ -102,11 +112,26 @@ def main():
         check("not in its search loop", 0x5000 <= pc < 0x5100, False)
         at = v.mem_get(0x0A55, 0x0A56)
         check("it found BitmapUp's store (its patch address)", at[0] | at[1] << 8, kl["bmStore1"])
+        at = v.mem_get(0x0A57, 0x0A58)
+        check("and the key queue, which it empties and watches (GetNextChar, #146)", at[0] | at[1] << 8, kl["qTail"])
         g.png("desktop-d57-basic")
         v.regs_set({"PC": ENTER_DESKTOP})
         run(10)
         st = v.mem_get(kl["bmStore1"], kl["bmStore1"] + 3)
         check("EnterDeskTop: both stores put back (sta (r5),y / sta (r6),y)", bytes(st), b"\x91\x0c\x91\x0e")
+        if os.path.exists(MADE):
+            old = bytes(v.mem_get(0xE400, 0xE4FF))          # ($E45C: GEOS 2.0's store)
+            g.keys([KEY_HOME, KEY_DOWN, KEY_DOWN, CR], settle=1)    # "..", GeoBasic, Samp Appl2
+            check("a program made with geoBASIC runs (#158)", run(15) and run(5), True)
+            at = v.mem_get(0x0A55, 0x0A56)
+            check("it searched and found BitmapUp's store", at[0] | at[1] << 8, kl["bmStore1"])
+            g.png("desktop-d57-made")
+            g.click(100, 111)                               # its Quit
+            run(10)
+            check("its Quit: the desktop", path(), b"/b/Programming")
+            check("the kernal at GEOS 2.0's store as before", bytes(v.mem_get(0xE400, 0xE4FF)) == old, True)
+        else:
+            print("skip: no %s (the user's own)" % MADE)
         g.keys([KEY_HOME, CR], settle=1)                    # ".."
         time.sleep(4)
         v.ping()

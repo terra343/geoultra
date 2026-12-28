@@ -9,6 +9,7 @@ Usage: tests/companion/test_documents.py   (or make test-companion)
 """
 import os
 import random
+import re
 import shutil
 import subprocess
 import sys
@@ -18,6 +19,7 @@ from fakes import ROOT, check, finish
 from companion import documents, psread
 
 import gptool                                           # noqa: E402
+import gwps                                             # noqa: E402
 import gwtool                                           # noqa: E402
 
 TOOL = str(ROOT / "tools" / "geosdisk.py")
@@ -105,6 +107,52 @@ def folders(temp):
     check("a document in a folder", [n for n in names if "/" in n] != [], True)
 
 
+def system_font_record():
+    import mkfont
+    import system9
+    return mkfont.build(system9)
+
+
+class FontFile:
+    """A font file made here: the system font's letters under another name."""
+
+    def __init__(self, name, family, size):
+        self.name, self.records = name, [None] * size + [system_font_record()]
+        self.header = bytearray(256)
+        self.header[0x80] = family
+
+
+def smooth(temp):
+    """Smooth letters: the printer's font of each text font, every word
+    where the dots have it, fonts for symbols and pictures left in dots."""
+    check("smooth: fonts by name", [gwps.smooth_font(n) for n in ("California", "ROMA", "LeConte", "University_GE")],
+          [(28, False, False, False), (27, False, False, False), (28, True, False, False), (28, False, False, True)])
+    check("smooth: these stay in dots", [gwps.smooth_font(n) for n in ("Evans", "Dwinelle", "University_FR", "Romana")],
+          [None] * 4)
+
+    def word(family, size, style, text):
+        fid = family << 6 | size
+        return bytes([gwps.ESC_NEWCARDSET, fid & 255, fid >> 8, style]) + text
+    page = (word(0, 9, 0, b"The quick ") + word(1, 10, gwps.BOLD, b"brown {fox ") + word(2, 12, 0, b"jumps\r") + b"\0")
+    got = []
+    for on in (False, True):
+        path = os.path.join(temp, "smooth.ps")
+        fonts = gwps.Fonts([FontFile("Roma_GE", 1, 10), FontFile("Evans", 2, 12)])
+        gwps.write(path, [page], None, None, {}, fonts, smooth=on)
+        with open(path, "rb") as f:
+            data = f.read()
+        check("smooth %s: a PDF" % on, psread.convert(data).pdf[:5], b"%PDF-")
+        got.append(data.decode("latin-1").split("%%Page: 1 1")[1])
+    check("smooth: the fonts of the page", re.findall(r"/([A-Z]\S+) \d+ SG|/(\S+) \d+ SF", got[1]),
+          [("", "Helvetica"), ("Times-Bold", ""), ("", "G2_12_0")])
+    dots = {t: int(x) for x, t in re.findall(r"(\d+) \d+ M \((\S+)", got[0])}
+    text = {t: int(x) for x, t in re.findall(r"(\d+) \d+ M \((\S+?)\)", got[1])}
+    check("smooth: words where the dots have them", [text["The"], text["brown"]], [dots["The"], dots["brown"]])
+    # a word's stretched width: the bitmap's, to the next word
+    f = gwps.system_font()
+    check("smooth: a word's width", "(quick) %d W" % sum(f.real(c, 0) for c in b"quick") in got[1])
+
+
 def names():
     doc = documents.Document("Letters/A: b/c", "write", 1, None)
     check("a file name every system takes", documents.file_name(doc), "c.pdf")
@@ -181,6 +229,7 @@ if __name__ == "__main__":
         for kind in ("d64", "d81"):
             pdfs(temp, kind)
         folders(temp)
+        smooth(temp)
         one_bad(temp)
         damaged(temp)
     finish()
