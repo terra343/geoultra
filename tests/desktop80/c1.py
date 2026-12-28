@@ -49,6 +49,7 @@ def main():
             v.mem_set(d.lbl["lastMin"], b"\xff", APP)
             old = None
             for h, m in TIMES:
+                d.at_mainloop()         # (not between the clock's reads of the hour and the minute)
                 v.mem_set(HOUR, bytes([h, m]), APP)
                 settled(m, old)
                 now = bar()
