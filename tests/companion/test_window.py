@@ -926,6 +926,16 @@ def disks_tab(language, folder):
         right.up()
         check(t + "up", names(right) == names(left) and "Inner" in names(right))
         app.update()                            # (the other side's focus arrives)
+        # a folder deleted here while the other side is in it: that side goes up
+        disks.ask_name = lambda title, text, old="": "Short lived"
+        disks.activate(0)
+        press("folder")
+        choose(right, "Short lived")
+        right.open()
+        choose(left, "Short lived")
+        press("delete")
+        check(t + "its folder deleted: the other side is one up",
+              (right.place.way, names(right)), ([], names(left)))
         was = names(left)
         choose(left, was[0])
         disks.move(1)

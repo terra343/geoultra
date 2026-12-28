@@ -101,10 +101,15 @@ class Place:
         return self.image.path + "".join(" > " + name for name, _at in self.way)
 
     def lines(self):
-        """What is there, folders first."""
+        """What is there, folders first. A folder that is gone (deleted or
+        undone from the other side): the last one above it that is there."""
         if self.stick:
             return self.files
         if self.image:
+            for n, (_name, at) in enumerate(self.way):
+                if not self.image.has_folder(at):
+                    del self.way[n:]
+                    break
             return self.image.entries(self.folder)
         names = [n for n in os.listdir(self.pc) if not n.startswith(".")]
         return sorted((PcFile(self.pc, n) for n in names), key=lambda f: (not f.folder, f.name.lower()))
@@ -1048,9 +1053,14 @@ class AboutBox(Box):
         if not path:
             return
         kind = os.path.splitext(path)[1].lower()[1:]
+        asked = [path]                          # (the box to choose the file asked about that one)
         if kind not in self.view.formats:
             kind = self.view.formats[0]
             path += "." + kind
+        also = [path] + ([viewer.pictures_folder(path)] if kind == "md" else [])
+        old = [os.path.basename(p) for p in also if p not in asked and os.path.lexists(p)]
+        if old and not self.app.ask(_("Replace these files on the PC?") + "\n\n" + names_list(old)):
+            return
         picture = self.view.pictures[self.number] if self.view.pictures else None
         try:
             notes = viewer.save(self.image, self.file, kind, path, picture)

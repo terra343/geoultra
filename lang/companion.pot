@@ -1534,6 +1534,10 @@ msgstr ""
 msgid "Show the file..."
 msgstr ""
 
+#: tools/companion/diskimage.py
+msgid "The folder is not there any more."
+msgstr ""
+
 #: tools/companion/disktab.py
 msgid "{n} file"
 msgid_plural "{n} files"

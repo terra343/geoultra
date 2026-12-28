@@ -237,6 +237,11 @@ def save(image, file, kind, path, picture=None):
     return notes
 
 
+def pictures_folder(path):
+    """Where a Markdown text's pictures go (tools/gwmd.py, write)."""
+    return os.path.splitext(path)[0] + "_files"
+
+
 def png(width, height, rows):
     """A PNG of RGB rows."""
     import struct

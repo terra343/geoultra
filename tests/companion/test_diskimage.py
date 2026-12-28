@@ -176,6 +176,52 @@ def folders(temp):
     check("folders: deleted with all in it: the room is back", image.free_blocks, free)
 
 
+def alike(temp):
+    """Names that look alike, and folders gone meanwhile (the sweep of 2026-12-29)."""
+    def plain(name, data):
+        gf = geosdisk.plain("X", data)
+        return gf._replace(entry=diskimage.renamed(gf.entry, name)) if hasattr(gf, "_replace") else \
+            type(gf)(diskimage.renamed(gf.entry, name), None, data, None)
+    image, asked = create(os.path.join(temp, "alike.d64"), "Alike"), []
+
+    def clash(name):
+        asked.append(name)
+        return "replace"
+    image.add([plain(b"\xb0\xb1", b"keep me")])
+    image.add([plain(b"\xad\xae", b"new")], clash=clash)
+    check("alike: both shown as ??, both there, nothing asked",
+          ([image.read(e).data for e in image.entries()], names(image), asked), ([b"keep me", b"new"], ["??", "??"], []))
+    image.add([plain(b"\xad\xae", b"newer")], clash=clash)
+    check("alike: the same bytes: asked and replaced",
+          (sorted(image.read(e).data for e in image.entries()), asked), ([b"keep me", b"newer"], ["??"]))
+    image.add([plain(b"\xc1\xc2", b"shifted")])
+    check("alike: shifted letters stay so", diskimage.raw_name(image.entries()[-1].raw), b"\xc1\xc2")
+    image.add([plain(b"TWICE", b"1"), plain(b"TWICE", b"2")], clash=clash)
+    check("alike: two of one name both arrive", (names(image)[-2:], asked), (["TWICE", "TWICE 2"], ["??"]))
+    # two names of the disk that are one on the PC
+    image.add([plain(b"A/B", b"slash"), plain(b"A_B", b"line")])
+    out = os.path.join(temp, "alike")
+    os.makedirs(out)
+    made = image.extract(image.entries()[-2:], out, clash=lambda name: "replace")
+    check("alike: both on the PC", [(os.path.basename(m), raw(m)) for m in made],
+          [("A_B.prg", b"slash"), ("A_B (2).prg", b"line")])
+    # a folder that was deleted or undone from the other side
+    dnp = create(os.path.join(temp, "gone.dnp"), "Gone", 4)
+    dnp.make_folder("Outer")
+    outer = dnp.inside(one(dnp, "Outer"))
+    dnp.make_folder("Inner", outer)
+    inner = dnp.inside(one(dnp, "Inner", outer))
+    dnp.undo()
+    before = raw(dnp.path)
+    check("gone: not there after undo", (dnp.has_folder(outer), dnp.has_folder(inner)), (True, False))
+    dnp.delete([one(dnp, "Outer")])
+    before = raw(dnp.path)
+    for what in (lambda: dnp.add([geos_file("Lost", data=b"x")], outer), lambda: dnp.make_folder("Lost", outer),
+                 lambda: dnp.order(list, outer)):
+        check("gone: refused", bool(error(what)))
+    check("gone: the image as it was", raw(dnp.path) == before)
+
+
 def from_the_pc(temp):
     path = os.path.join(temp, "pc.d64")
     image = create(path, "PC")
@@ -286,7 +332,7 @@ def many(temp):
 
 
 PARTS = {**{kind: lambda temp, kind=kind: work(temp, kind) for kind in diskimage.KINDS},
-         "folders": folders, "pc": from_the_pc, "damaged": damaged, "many": many}
+         "folders": folders, "alike": alike, "pc": from_the_pc, "damaged": damaged, "many": many}
 
 
 if __name__ == "__main__":

@@ -334,3 +334,16 @@ PDF's name; "only on an Ultimate 64" in Settings was wrong on one with its turbo
 registers off (now "not available here"). Left as they are: `OvOldWheel` puts the
 pointer's bit back even if a process of geoWrite had cleared it (none does). The
 second look, at high effort, is still to come before the release.
+
+Thirty-fifth, first pass (2026-12-29, v0.9.5-beta6..4781ae1, for Beta 7). In the
+kernal, desktop, gush and Settings nothing that harms files or crashes. In the
+Companion's tab Disk images two ways to lose a file, both fixed: added files were
+renamed to their shown name, in which other bytes are "?", so "replace" could
+delete another file; and a folder deleted or undone from one side stayed open on
+the other, where a file copied into it was lost. Fixed too: two files with one name
+on the PC, and "Save as..." with an ending added after the question to replace. Not
+a fault: the drive picked in Photo Manager's box stays after Cancel, but the box
+comes only after file > close, with no album open. Open, not serious: `ROOT_POOL`
+(desktop.s, 48 bytes) is two bytes short with four hub devices beside usb0-usb2, and
+the SD card's line in the sidebar is then missing; `daDrive` (drvlist.s) is not
+cleared when an accessory ends through EnterDeskTop; ctxmenu.s:127 is dead code.

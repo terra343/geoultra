@@ -328,6 +328,12 @@ class DiskImage:
     def entries(self, folder=None):
         return self.disk.entries(folder or self.root)
 
+    def has_folder(self, folder):
+        """Is FOLDER, a header block, the top or a folder in it at any depth?"""
+        def below(at):
+            return any(self.inside(e) == folder or below(self.inside(e)) for e in self.entries(at) if e.folder)
+        return folder is None or folder == self.root or below(self.root)
+
     def inside(self, entry):
         """The folder an entry stands for."""
         return entry.raw[1], entry.raw[2]
@@ -353,11 +359,15 @@ class DiskImage:
     # --- changing ----------------------------------------------------------
 
     @contextmanager
-    def change(self):
-        """The disk to change; written at the end when nothing went wrong."""
+    def change(self, folder=None):
+        """The disk to change; written at the end when nothing went wrong.
+        FOLDER, where the change is: it must still be there (it can have been
+        deleted or undone from the other side of the window)."""
         if self.fault:
             raise ImageError(self.fault)
         self.unchanged()
+        if not self.has_folder(folder):
+            raise ImageError(_("The folder is not there any more."))
         disk = copy.copy(self.disk)
         disk.data, disk.free = bytearray(self.disk.data), dict(self.disk.free)
         try:
@@ -414,8 +424,11 @@ class DiskImage:
     def add(self, items, folder=None, clash=None, step=None):
         """ITEMS into a folder: GeoFile, or (name, [items]) for a folder with
         its files. CLASH(name) says what to do with a name that is there:
-        "replace", "skip", or a new name. Returns how many files were added."""
-        count = [0]
+        "replace", "skip", or a new name. Returns how many files were added.
+        A file keeps its name's bytes, and only the same bytes are the same
+        name: shown_name shows different ones alike ("?"). Two of ITEMS with
+        one name both arrive, the second under another name."""
+        count, added = [0], set()
 
         def put(disk, where, items):
             for item in items:
@@ -433,10 +446,12 @@ class DiskImage:
                         hit = find(disk, where, name)
                     put(disk, (hit.raw[1], hit.raw[2]), item[1])
                     continue
-                name = shown_name(item.entry)
-                hit = find(disk, where, name)
+                name = raw_name(item.entry)
+                if (where, name) in added:
+                    name = other_name(disk, where, name)
+                hit = find_raw(disk, where, name)
                 while hit:
-                    what = clash(name) if clash else "skip"
+                    what = clash(shown_name(item.entry)) if clash else "skip"
                     if what == "skip":
                         break
                     if what == "replace":
@@ -444,14 +459,15 @@ class DiskImage:
                             raise ImageError(_("{name} is there already, and is a folder.").format(name=name))
                         erase(disk, hit)
                         break
-                    name = disk_name(what, bool(item.entry[0x16]))
-                    hit = find(disk, where, name)
+                    name = disk_name(what, bool(item.entry[0x16])).encode("ascii")
+                    hit = find_raw(disk, where, name)
                 if hit and what == "skip":
                     continue
+                added.add((where, name))
                 item = GeoFile(renamed(item.entry, name), item.header, item.data, item.records)
                 disk.add(item, where if where != disk.root() else "")
                 count[0] += 1
-        with self.change() as disk:
+        with self.change(folder) as disk:
             put(disk, folder or self.root, items)
         return count[0]
 
@@ -468,7 +484,7 @@ class DiskImage:
         name = disk_name(name, bool(entry.geos) or entry.folder)
         if name == entry.name:
             return
-        with self.change() as disk:
+        with self.change(folder) as disk:
             self.same(disk, entry)
             if find(disk, folder or self.root, name):
                 raise ImageError(_("{name} is there already.").format(name=name))
@@ -492,7 +508,7 @@ class DiskImage:
         the disk" show them. SORT(its entries) gives them in the new order; the
         CHOSEN ones must be of the directory itself, not of GEOS's border."""
         folder = folder or self.root
-        with self.change() as disk:
+        with self.change(folder) as disk:
             border = disk.border() if folder == self.root else None
             for e in chosen:
                 self.same(disk, e)
@@ -524,7 +540,7 @@ class DiskImage:
         if self.kind != "dnp":
             raise ImageError(_("Only a DNP has folders."))
         name = disk_name(name)
-        with self.change() as disk:
+        with self.change(folder) as disk:
             if find(disk, folder or self.root, name):
                 raise ImageError(_("{name} is there already.").format(name=name))
             make_folder(disk, folder or self.root, name)
@@ -540,9 +556,11 @@ class DiskImage:
             out.append((e.name, self.items(self.entries(self.inside(e)), step)) if e.folder else self.read(e))
         return out
 
-    def extract(self, entries, target, clash=None, step=None):
-        """ENTRIES into the PC's folder TARGET. Returns the files written."""
-        made = []
+    def extract(self, entries, target, clash=None, step=None, written=None):
+        """ENTRIES into the PC's folder TARGET. Returns the files written. Two
+        that get the same name on the PC ("a/b", "a_b") both arrive: one
+        WRITTEN here is never replaced."""
+        made, written = [], set() if written is None else written
         for e in entries:
             if step:
                 step()
@@ -550,10 +568,12 @@ class DiskImage:
             try:
                 if e.folder:
                     os.makedirs(path, exist_ok=True)
-                    made += self.extract(self.entries(self.inside(e)), path, clash, step)
+                    made += self.extract(self.entries(self.inside(e)), path, clash, step, written)
                     continue
                 gf = self.read(e)
-                if os.path.lexists(path):
+                if os.path.normcase(path).lower() in written:
+                    path = free_path(path)
+                elif os.path.lexists(path):
                     what = clash(os.path.basename(path)) if clash else "skip"
                     if what == "skip":
                         continue
@@ -572,6 +592,7 @@ class DiskImage:
             except OSError as err:
                 raise ImageError(str(err)) from err
             made.append(path)
+            written.add(os.path.normcase(path).lower())
         return made
 
 
@@ -584,8 +605,30 @@ def find(disk, folder, name):
     return None
 
 
+def raw_name(raw):
+    """The bytes of the name in a directory entry."""
+    return bytes(raw[3:19]).split(b"\xa0")[0]
+
+
+def find_raw(disk, folder, name):
+    return next((e for e in disk.entries(folder) if raw_name(e.raw) == name), None)
+
+
+def other_name(disk, folder, name):
+    """NAME (bytes) with a number behind it that no file of FOLDER has."""
+    n = 2
+    while True:
+        end = b" %d" % n
+        new = name[:NAME_MAX - len(end)] + end
+        if not find_raw(disk, folder, new):
+            return new
+        n += 1
+
+
 def renamed(raw, name):
-    return bytes(raw[:3]) + geosdisk.pad(name) + bytes(raw[19:30])
+    """The entry RAW with another NAME, text or the bytes of one."""
+    name = name if isinstance(name, bytes) else name.encode("latin1")
+    return bytes(raw[:3]) + name[:NAME_MAX].ljust(NAME_MAX, b"\xa0") + bytes(raw[19:30])
 
 
 def put_entry(disk, entry, raw):
@@ -687,8 +730,11 @@ def from_pc(paths, step=None, convert=None):
             if b"formatted GEOS file" in data[30:60]:
                 out.append(checked(geosdisk.read_cvt(base, data)))
             elif cbmarc.is_lynx(data) and data[:2] == b"\x01\x08":
-                out += [checked(geosdisk.from_bytes(cut_name(cbmarc.petscii_name(n)), d, k))
-                        for n, k, d in cbmarc.lynx_read(data)]
+                for n, k, d in cbmarc.lynx_read(data):
+                    gf = geosdisk.from_bytes(cut_name(cbmarc.petscii_name(n)), d, k)
+                    if not gf.entry[0x16] and good_name(bytes(n)):          # (its own bytes)
+                        gf = GeoFile(renamed(gf.entry, bytes(n)), gf.header, gf.data, gf.records)
+                    out.append(checked(gf))
             else:
                 stem, ext = os.path.splitext(base)
                 kind = SUFFIX.get(ext.lower())
@@ -701,6 +747,11 @@ def from_pc(paths, step=None, convert=None):
     return out
 
 
+def good_name(name):
+    """Can the bytes NAME stay as they are (letters, PETSCII ones too)?"""
+    return 1 <= len(name) <= NAME_MAX and all(b >= 0x20 and b != 0xA0 for b in name)
+
+
 def checked(gf):
     """A file from outside: its entry must be one a directory can have."""
     if len(gf.entry) != 30 or gf.entry[0] & 7 not in (1, 2, 3):
@@ -709,5 +760,6 @@ def checked(gf):
         raise ValueError("header")
     if gf.records is not None and not (gf.entry[0x16] and len(gf.records) <= RECORDS):
         raise ValueError("records")
-    return GeoFile(renamed(gf.entry, cut_name(shown_name(gf.entry), bool(gf.entry[0x16]))),
+    name = raw_name(gf.entry)
+    return GeoFile(renamed(gf.entry, name if good_name(name) else cut_name(shown_name(gf.entry), bool(gf.entry[0x16]))),
                    gf.header, gf.data, gf.records)
