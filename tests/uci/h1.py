@@ -39,7 +39,7 @@ def main():
     if "--ntsc" in sys.argv:
         sys.argv.remove("--ntsc")
         VIDEO.append("-ntsc")
-        t1.TOP = sys.modules["w1"].TOP = 27     # (the VDC's picture is higher up there: 39 in PAL)
+        t1.TOP = sys.modules["w1"].TOP = 19     # (the VDC's picture is higher up there: 39 in PAL)
         t = "NTSC, " + t
     root = stick("h1-%d%s" % (columns, "-ntsc" if VIDEO else ""))
     home = os.path.join(root, "Usb0", "GEOULTRA128")
