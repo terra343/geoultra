@@ -28,8 +28,9 @@ detail, the upgrade steps and the known problems. What is planned is in
   [#151](https://github.com/xahmol/geoultra/issues/151)).
 - GeoUltra128 starts on NTSC machines; Beta 6 hung there just before the
   desktop (reported by Bruce Thomas, on a C128DCR;
-  [#152](https://github.com/xahmol/geoultra/issues/152)). Tried in the
-  emulator so far, not yet on a real NTSC C128.
+  [#152](https://github.com/xahmol/geoultra/issues/152)). Confirmed
+  by Bruce Thomas and CeeAytch, each on an NTSC C128DCR with an Ultimate
+  II+L.
 - GeoUltra128, 80 columns: a question from the task list ("GeoUltra is
   saved", "Close this task?") that stays open for half a minute no longer
   leaves its box on the screen

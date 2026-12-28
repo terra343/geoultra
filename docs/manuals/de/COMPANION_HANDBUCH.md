@@ -86,9 +86,10 @@ System beim ersten Start:
   geschützt wurde: **Weitere Informationen**, dann **Trotzdem ausführen**.
 - **macOS:** `GeoUltra-Companion-macos.zip` entpacken und das Programm einmal
   starten; macOS lehnt es ab. Dann Systemeinstellungen > Datenschutz &
-  Sicherheit und dort **Dennoch öffnen**. Von Hand hat es auf einem Mac noch
-  niemand ausprobiert, dort liefen nur die automatischen Tests: Rückmeldungen
-  sind willkommen.
+  Sicherheit und dort **Dennoch öffnen**. Ein Anwender berichtet, dass es auf einem
+  M1-Mac mit macOS 27.3.1 gut läuft (das Programm ist für Intel-Macs
+  gemacht; macOS führt es dort mit Rosetta aus). Weitere Berichte sind
+  willkommen.
 - **Linux** (x86-64): `GeoUltra-Companion-x86_64.AppImage`. Zuerst ausführbar
   machen, in den Eigenschaften oder mit `chmod +x`.
 

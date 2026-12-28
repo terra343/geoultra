@@ -81,8 +81,9 @@ the first start:
   your PC: **More info**, then **Run anyway**.
 - **macOS:** unpack `GeoUltra-Companion-macos.zip` and start the program
   once; macOS refuses it. Then System Settings > Privacy & Security, and
-  there **Open Anyway**. Nobody has tried it on a Mac by hand yet, only the
-  automatic tests ran there: reports are welcome.
+  there **Open Anyway**. A user reports that it works well on an M1 Mac
+  with macOS 27.3.1 (the program is made for Intel Macs; macOS runs it
+  there with Rosetta). Other reports are welcome.
 - **Linux** (x86-64): `GeoUltra-Companion-x86_64.AppImage`. Make it
   executable first, in its properties or with `chmod +x`.
 
