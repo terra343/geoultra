@@ -241,6 +241,15 @@ exit with "Destroys" in GEOS_API_REFERENCE.md. Check: a conformance case with
   80-column start (2026-12-27). Resident C128 code: try both widths.
 - Check: `tests/uci/basic128.py`, `tests/desktop/d57.py`, `tests/drives/filebox.py`.
 
+## A program leaves the VDC's timing changed
+
+- **Symptom:** after a program's end the 80-column desktop is shifted, 40/80
+  does not help, a reboot does (#157, MahJong VDC, 2026-12-28). **Cause:** the
+  program wrote register 2; only VdcInit (cold start) set the timing. **Rule:**
+  registers that every screen needs are in vdc.s timingRegs, set again by each
+  SetColorMode, which the desktop calls at its start. **Check:** tests/vdc/vdc.py
+  "SetColorMode after a program changed the timing".
+
 ## The pointer's x in 80 columns has ten bits
 - Symptom: a button that starts at pixel 512 or further right does nothing (#150: Save in Settings).
 - Cause: x / 8 worked out as `lda hi`, `lsr`, `lda lo`, `ror`, `lsr`, `lsr`: only bit 8 is carried, bit 9 is lost.

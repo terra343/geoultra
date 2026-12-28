@@ -13,6 +13,9 @@ detail, the upgrade steps and the known problems. What is planned is in
   ROM is switched in no longer crash: the desk accessory ScreenPhoto (reported
   by Fritigern on Discord;
   [#156](https://github.com/xahmol/geoultra/issues/156)).
+- GeoUltra128: the 80-column desktop is no longer shifted after quitting
+  MahJong VDC, which leaves a timing register of the VDC changed (reported by
+  Bruce Thomas; [#157](https://github.com/xahmol/geoultra/issues/157)).
 - GeoUltra128: geoBASIC works; it hung at its start. Programs that put a
   routine of their own in the kernal's jump table for a while (P/S-Editor,
   Silben, Album Timer) can do so on the C128 too
