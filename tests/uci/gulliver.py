@@ -4,17 +4,18 @@ an emulated Ultimate, its web server a small one here (no page from the Internet
 address typed; a page that is sent on to another; its lines as weblay.py makes them
 with the program's own letter widths; the end of it; a link clicked; back, where it
 was; a page that does not come. Pictures: build/uci/gulliver-*.png.
-Usage: tests/uci/gulliver.py 64|40|80 [--live ADDRESS ...]: only pictures of
-these, from the real network.
+Usage: tests/uci/gulliver.py 64|40|80
 """
 import contextlib
 import http.server
 import importlib.util
+import json
 import os
 import subprocess
 import sys
 import threading
 import time
+import urllib.parse
 
 import vicestick
 import t1
@@ -35,6 +36,11 @@ PAGE = "<title>T</title><h1>A long page</h1>" + "".join(
     "<p>Paragraph %d has <b>bold</b> and <i>italic</i> words and <a href=/two>link %d</a>, enough of them for "
     "more than one line in both widths.<ul><li>one<li>two</ul>" % (n, n) for n in range(40)) + "<pre>a  b\n  c</pre><hr>The end"
 PAGES = {"/long": PAGE, "/two": "<h2>Page two</h2><p>Here is <a href=long>the long one</a>."}
+SAVED = os.path.join(ROOT, "tests", "gulliver", "pages")
+FEED = open(os.path.join(SAVED, "u64-feed.json")).read()        # (idreamtin8bits.com's, saved)
+PAGES["/u64-feed.json"] = FEED
+for _p in json.loads(FEED)["blogs"]:                    # (one post is saved: it stands for all)
+    PAGES["/u64-feed/%s.txt" % _p["slug"]] = open(os.path.join(SAVED, "u64-bbcbasic-release.txt")).read()
 
 
 class Web(http.server.BaseHTTPRequestHandler):
@@ -43,7 +49,8 @@ class Web(http.server.BaseHTTPRequestHandler):
         self.send_response(302 if self.path == "/moved" else 200 if body else 404)
         if self.path == "/moved":
             self.send_header("Location", "/long")
-        self.send_header("Content-Type", "text/html")
+        self.send_header("Content-Type", "application/json" if self.path.endswith("json") else
+                         "text/plain" if self.path.endswith("txt") else "text/html")
         self.end_headers()
         self.wfile.write((body or "<p>Not here").encode())
 
@@ -132,15 +139,15 @@ def c128(columns):
 
 
 def main():
-    machine, *live = sys.argv[1:]
+    machine = sys.argv[1]
     del sys.argv[1:]
     with c64() if machine == "64" else c128(int(machine)) as d:
         d.lbl = t1.table("gulliver", "gulliver.lbl")
-        run(d, machine, live[1:])
+        run(d, machine)
         sys.exit(0 if d.ok else 1)
 
 
-def run(d, t, live):
+def run(d, t):
     def shot(name):
         d.shot("gulliver-%s-%s" % (t, name))
 
@@ -176,11 +183,6 @@ def run(d, t, live):
         return ready()
     check("the start page", (ready(), text("base")), (True, "gulliver:start"))
     shot("start")
-    for n, address in enumerate(live):
-        print(address, go(address), word("lines"), "lines")
-        shot("live%d" % n)
-    if live:
-        return
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Web)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     site = "127.0.0.1:%d" % server.server_port
@@ -206,6 +208,15 @@ def run(d, t, live):
         d.press(SPACE, s=0.3)
     check("the page's end", (ready(), word("top")), (True, len(model) - ROWS))
     shot("end")
+    feed = webread.read(webread.feed_html(FEED.encode()))
+    check("idreamtin8bits.com's posts", (go(site + "/u64-feed.json"), word("links")), (True, len(feed[1])))
+    shot("feed")
+    spot = [d.byte(k) for k in ("spotL", "spotLH", "spotRow")]
+    d.click(spot[0] + 256 * spot[1] + 4, 28 + 10 * spot[2] + 5)
+    d.on(2)
+    check("a post", (ready(), text("base"), word("lines") > 100),
+          (True, "http://%s%s" % (site, urllib.parse.urlsplit(feed[1][0].decode()).path), True))
+    shot("post")
     check("no server there", (go("127.0.0.1:1/x"), word("lines") > 2, d.byte("loading")), (True, True, 0))
     shot("none")
 
