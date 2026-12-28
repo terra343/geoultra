@@ -13,6 +13,7 @@ test, docs/design/HANDTESTS.md).
 import ftplib
 import io
 import os
+import re
 import subprocess
 import sys
 import time
@@ -148,9 +149,12 @@ def no_device(u, crt):
     here = os.path.dirname(os.path.abspath(__file__))
     subprocess.run(["ca65", os.path.join(here, "reunoise.s"), "-o", out + ".o"], check=True)
     subprocess.run(["ld65", "-C", os.path.join(here, "reunoise.cfg"), out + ".o", "-o", out + ".prg"], check=True)
-    names = b"/USB0/\0/USB1/\0/USB2/\0/SD/\0"
-    assert crt.count(names) == 1
-    crt = crt.replace(names, b"/QSB0/\0/QSB1/\0/QSB2/\0/QD/\0")
+    for code, at in ((rb"\xa9U\x9d\xa1\x4d", 1),            # (mount.s, module 171: First's lda #'U', sta DEVS+1,x;
+                     (rb"\xa0\x00\x20..\xc9U\xd0", 6),      # Add's cmp #'U', for what the Ultimate lists;
+                     (rb"\x60/SD/\x00", 2)):                # SdName)
+        found = [m.start() + at for m in re.finditer(code, crt, re.S)]
+        assert len(found) == 1, "mount.s, module 171: %r is there %d times" % (code, len(found))
+        crt = crt[:found[0]] + b"Q" + crt[found[0] + 1:]
     u._req("PUT", u.rest + "/machine:reboot")
     time.sleep(5)
     u._req("POST", u.rest + "/runners:run_prg", open(out + ".prg", "rb").read())
