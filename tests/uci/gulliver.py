@@ -1,21 +1,24 @@
 #!/usr/bin/env python3
-"""GUlliver on GeoUltra128 in 40 or 80 columns, x128 with an emulated Ultimate,
-its web server a small one here (no page from the Internet): the start page; an
+"""GUlliver on GeoUltra 64 (64), or GeoUltra128 in 40 or 80 columns, in VICE with
+an emulated Ultimate, its web server a small one here (no page from the Internet): the start page; an
 address typed; a page that is sent on to another; its lines as weblay.py makes them
 with the program's own letter widths; the end of it; a link clicked; back, where it
 was; a page that does not come. Pictures: build/uci/gulliver-*.png.
-Usage: tests/uci/gulliver.py 40|80
+Usage: tests/uci/gulliver.py 64|40|80 [--live ADDRESS ...]: only pictures of
+these, from the real network.
 """
+import contextlib
 import http.server
 import importlib.util
 import os
 import subprocess
 import sys
 import threading
+import time
 
 import vicestick
 import t1
-from t1 import APP, HOME, RETURN
+from t1 import APP, HOME, RETURN  # noqa: E402
 
 ROOT = vicestick.ROOT
 sys.path.insert(0, os.path.join(ROOT, "tests", "gulliver"))
@@ -48,99 +51,163 @@ class Web(http.server.BaseHTTPRequestHandler):
         pass
 
 
-def main():
-    columns = int(sys.argv.pop(1))
-    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Web)
-    threading.Thread(target=server.serve_forever, daemon=True).start()
-    site = "127.0.0.1:%d" % server.server_port
-    root = vicestick.stick("gulliver-%d" % columns)
-    home = os.path.join(root, "Usb0", "GEOULTRA128")
+CVT = os.path.join(ROOT, "build", "gulliver", "gulliver.cvt")
+
+
+def stick(name, folder, letter):
+    """A stick with GUlliver's disk on drive LETTER."""
+    root = vicestick.stick(name)
+    home = os.path.join(root, "Usb0", folder)
     os.makedirs(home)
-    disk = os.path.join(home, "a.d81")
-    subprocess.run(["c1541", "-format", "gulliver,gu", "d81", disk, "-geoswrite",
-                    os.path.join(ROOT, "build", "gulliver", "gulliver.cvt")], check=True, capture_output=True)
+    subprocess.run([vicestick.localcfg.C1541, "-format", "gulliver,gu", "d81", os.path.join(home, "x.d81"),
+                    "-geoswrite", CVT], check=True, capture_output=True)
     open(os.path.join(home, "MOUNTS.INI"), "w", newline="").write(
-        "[geoultra]\r\nformat=1\r\n[drives]\r\nA=/usb0/GEOULTRA128/a.d81\r\n")
+        "[geoultra]\r\nformat=1\r\n[drives]\r\n%s=/usb0/%s/x.d81\r\n" % (letter, folder))
     open(os.path.join(home, "SETTINGS.INI"), "w", newline="").write(
         "[geoultra]\r\nformat=1\r\n[system]\r\nversion=0.9.5\r\n[desktop]\r\n")
+    return root
+
+
+class C64:
+    """GeoUltra 64 with GUlliver, as t1.Tasks has the C128."""
+
+    def __init__(self):
+        sys.path.insert(0, os.path.join(ROOT, "tests", "gush"))
+        import gushvice
+        gushvice.harness.VICE = os.path.join(vicestick.BIN, "x64sc")
+        self.g = gushvice.Gush("gulliver", int(os.environ.get("C128_PORT", "6893")), [],
+                               vicestick.options(stick("gulliver-64", "GEOULTRA", "B")))
+        self.v, self.ok = self.g.v, True
+        self.g.start(8, "GUlliver")
+
+    def get(self, a, b):
+        return bytes(self.v.mem_get(a, b))
+
+    def byte(self, name):
+        return self.get(self.lbl[name], self.lbl[name])[0]
+
+    def on(self, s=1.0):
+        self.v.resume()
+        time.sleep(s)
+        self.v.ping()
+
+    def press(self, code, s=1.0):
+        self.g.queue([code], s)
+
+    def click(self, x, y):
+        self.g.click(x, y)
+
+    check = t1.Tasks.check
+
+    def shot(self, name):
+        os.replace(self.g.png(name), os.path.join(ROOT, "build", "uci", name + ".png"))
+
+
+@contextlib.contextmanager
+def c64():
+    d = C64()
+    try:
+        yield d
+    finally:
+        d.g.stop()
+
+
+@contextlib.contextmanager
+def c128(columns):
+    root = stick("gulliver-%d" % columns, "GEOULTRA128", "A")
     vicestick.use128()
     with h1.start(root, columns) as v:
         d = t1.Tasks(v, columns)
-        t = "%d: " % columns
+        d.get = lambda a, b: bytes(v.mem_get(a, b, APP))
 
         def shot(name):
             import screen128
-            screen128.save_png(v.screen_pixels(vdc=columns == 80),
-                               os.path.join(ROOT, "build", "uci", "gulliver-%d-%s.png" % (columns, name)), columns == 80)
-
-        def word(name):
-            return int.from_bytes(bytes(v.mem_get(d.lbl[name], d.lbl[name] + 1, APP)), "little")
-
-        def text(name):
-            return bytes(v.mem_get(d.lbl[name], d.lbl[name] + 254, APP)).split(b"\0")[0].decode("latin1")
-
-        took = [0]
-
-        def ready(seconds=20):
-            for _ in range(seconds):
-                d.on(1)
-                took[0] += 1
-                if DEBUG:
-                    print(" ", took[0], *("%s %d" % (n, f(n)) for n, f in (("loading", d.byte), ("redraw", d.byte), (
-                        "drawn", d.byte), ("lines", word), ("total", word), ("hState", d.byte), ("menuNumber", lambda _n: v.mem_get(
-                            0x84B7, 0x84B7, APP)[0]))))
-                if not d.byte("loading") and not d.byte("redraw") and d.byte("drawn") >= min(ROWS, word("lines")):
-                    return True
-            return False
-
-        def go(address):
-            d.press(SHORTCUT | ord("o"), s=2)
-            for c in address:
-                d.press(ord(c), s=0.1)
-            shot("typed")
-            took[0] = 0
-            d.press(RETURN, s=0.2)
-            return ready()
-
-        def check(title, got, want):            # (what follows needs it: the first that fails ends the test)
-            d.check(t + title, got, want)
-            if not d.ok:
-                shot("failed")
-                sys.exit(1)
-        check("the desktop", h1.desktop(d), True)
+            screen128.save_png(v.screen_pixels(vdc=columns == 80), os.path.join(ROOT, "build", "uci", name + ".png"),
+                               columns == 80)
+        d.shot = shot
+        d.check("%d: the desktop" % columns, h1.desktop(d), True)
         for key, s in ((HOME, 0.5), (RETURN, 4), (HOME, 0.5), (DOWN, 0.5), (RETURN, 5)):
             d.key(key, s)
+        yield d
+
+
+def main():
+    machine, *live = sys.argv[1:]
+    del sys.argv[1:]
+    with c64() if machine == "64" else c128(int(machine)) as d:
         d.lbl = t1.table("gulliver", "gulliver.lbl")
-        check("the start page", (ready(), text("base")), (True, "gulliver:start"))
-        shot("start")
-        check("a page sent on", (go(site + "/moved"), text("base")), (True, "http://%s/long" % site))
-        print("  (%s: %d bytes, %d s)" % (t[:-2], len(PAGE), took[0]))
-        shot("long")
-        widths = bytes(v.mem_get(d.lbl["widths"], d.lbl["widths"] + 95, APP))
-        doc = webread.read(PAGE.encode())[0]
-        model = weblay.layout(doc, word("layWidth"), d.byte("layStep"),
-                              lambda c, s: widths[c - 32] + bool(s & (weblay.S_BOLD | weblay.S_HEAD)))
-        check("its lines", word("lines"), len(model))
-        for _ in range(2):
-            d.press(SPACE, s=2)
-        check("two pages down", (word("top"), ready()), (2 * (ROWS - 1), True))
-        shot("down")
-        n = 0
-        spot = [v.mem_get(d.lbl[k] + n, d.lbl[k] + n, APP)[0] for k in ("spotL", "spotLH", "spotRow")]
-        d.click(spot[0] + 256 * spot[1] + 4, 28 + 10 * spot[2] + 5)
-        d.on(2)
-        check("a link clicked", (ready(), text("base")), (True, "http://%s/two" % site))
-        shot("two")
-        d.press(BACK, s=2)
-        check("back, where it was", (ready(), text("base"), word("top")),
-                (True, "http://%s/long" % site, 2 * (ROWS - 1)))
-        for _ in range(30):
-            d.press(SPACE, s=0.5)
-        check("the page's end", (ready(), word("top")), (True, len(model) - ROWS))
-        shot("end")
-        check("no server there", (go("127.0.0.1:1/x"), word("lines") > 2, d.byte("loading")), (True, True, 0))
-        shot("none")
+        run(d, machine, live[1:])
         sys.exit(0 if d.ok else 1)
+
+
+def run(d, t, live):
+    def shot(name):
+        d.shot("gulliver-%s-%s" % (t, name))
+
+    def check(title, got, want):            # (what follows needs it: the first that fails ends the test)
+        d.check("%s: %s" % (t, title), got, want)
+        if not d.ok:
+            shot("failed")
+            sys.exit(1)
+
+    def word(name):
+        return int.from_bytes(d.get(d.lbl[name], d.lbl[name] + 1), "little")
+
+    def text(name):
+        return d.get(d.lbl[name], d.lbl[name] + 254).split(b"\0")[0].decode("latin1")
+
+    def ready(seconds=20):
+        for n in range(seconds):
+            d.on(1)
+            if DEBUG:
+                print(" ", n, *("%s %d" % (k, f(k)) for k, f in (("loading", d.byte), ("redraw", d.byte), (
+                    "drawn", d.byte), ("lines", word), ("total", word), ("hState", d.byte))))
+            if not d.byte("loading") and not d.byte("redraw") and d.byte("drawn") >= min(ROWS, word("lines")):
+                d.on(0.5)                   # (the bar and the status line after it)
+                return True
+        return False
+
+    def go(address):
+        d.press(SHORTCUT | ord("o"), s=2)
+        for c in address:
+            d.press(ord(c), s=0.1)
+        shot("typed")
+        d.press(RETURN, s=0.2)
+        return ready()
+    check("the start page", (ready(), text("base")), (True, "gulliver:start"))
+    shot("start")
+    for n, address in enumerate(live):
+        print(address, go(address), word("lines"), "lines")
+        shot("live%d" % n)
+    if live:
+        return
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Web)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    site = "127.0.0.1:%d" % server.server_port
+    check("a page sent on", (go(site + "/moved"), text("base")), (True, "http://%s/long" % site))
+    shot("long")
+    widths = d.get(d.lbl["widths"], d.lbl["widths"] + 95)
+    doc = webread.read(PAGE.encode())[0]
+    model = weblay.layout(doc, word("layWidth"), d.byte("layStep"),
+                          lambda c, s: widths[c - 32] + bool(s & (weblay.S_BOLD | weblay.S_HEAD)))
+    check("its lines", word("lines"), len(model))
+    for _ in range(2):
+        d.press(SPACE, s=2)
+    check("two pages down", (word("top"), ready()), (2 * (ROWS - 1), True))
+    shot("down")
+    spot = [d.byte(k) for k in ("spotL", "spotLH", "spotRow")]
+    d.click(spot[0] + 256 * spot[1] + 4, 28 + 10 * spot[2] + 5)
+    d.on(2)
+    check("a link clicked", (ready(), text("base")), (True, "http://%s/two" % site))
+    shot("two")
+    d.press(BACK, s=2)
+    check("back, where it was", (ready(), text("base"), word("top")), (True, "http://%s/long" % site, 2 * (ROWS - 1)))
+    for _ in range(20):
+        d.press(SPACE, s=0.3)
+    check("the page's end", (ready(), word("top")), (True, len(model) - ROWS))
+    shot("end")
+    check("no server there", (go("127.0.0.1:1/x"), word("lines") > 2, d.byte("loading")), (True, True, 0))
+    shot("none")
 
 
 if __name__ == "__main__":

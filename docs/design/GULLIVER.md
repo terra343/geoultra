@@ -239,7 +239,7 @@ narrow font for `<pre>`; the side panel in 80 columns; a switch of screens while
 is open; bookmarks, search and settings (the gateway is FrogFind's address, fixed);
 forms; German; saying so on a GEOS that is not GeoUltra. Not tried on real hardware.
 
-`tests/uci/gulliver.py 40|80`: in x128 with the emulated Ultimate and a web server of its
+`tests/uci/gulliver.py 64|40|80`: in x64sc and x128 with the emulated Ultimate and a web server of its
 own: an address typed, a page sent on, its lines as the model has them, scrolling, a
 link, back, the end, a server that is not there. VICE's Ultimate answers a closed
 connection without the two length bytes the firmware sends (0): `http.s` takes both.

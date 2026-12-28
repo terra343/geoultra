@@ -1117,6 +1117,7 @@ gulliver: build/gulliver/gulliver.cvt
 
 # GUlliver itself, in x128 with an emulated Ultimate (system128 and the cartridge first).
 test-gulliver-vice: gulliver
+	$(PYTHON) tests/uci/gulliver.py 64
 	$(PYTHON) tests/uci/gulliver.py 40
 	$(PYTHON) tests/uci/gulliver.py 80
 

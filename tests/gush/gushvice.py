@@ -104,8 +104,8 @@ class Gush:
         else:
             self.v = Vice(port=port)
 
-    def start(self, wait=4):
-        """Up to MainLoop, then gush from drive B."""
+    def start(self, wait=4, program="gush"):
+        """Up to MainLoop, then gush (or another program) from drive B."""
         v = self.v
         v.resume()
         time.sleep(5)
@@ -126,7 +126,7 @@ class Gush:
         end = start + len(code)
         code += [0x4C, end & 0xFF, end >> 8]
         v.mem_set(start, bytes(code))
-        v.mem_set(NAME, b"gush\0")
+        v.mem_set(NAME, program.encode("latin1") + b"\0")
         v.mem_set(0x02F0, b"\xEE")
         v.regs_set({"PC": start})
         v.resume()
