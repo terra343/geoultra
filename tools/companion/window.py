@@ -4,7 +4,8 @@ is used in the main thread alone. Everything the actions do is in the
 other modules.
 
 Layout (docs/design/COMPANION.md, "The window"): one line with the chosen
-Ultimate, large tabs under it (Ultimates, Upgrade, Prints, Pointers: pointertab.py), then progress and
+Ultimate, large tabs under it (Ultimates, Upgrade, Prints, Pointers: pointertab.py,
+Disk images: disktab.py), then progress and
 messages, which take little or no room while nothing happens.
 
 Grid with weights, labels that wrap at the width they have, and
@@ -189,6 +190,9 @@ class App(tk.Tk):
         self.pointer_name = tk.StringVar(self, "")
         self.pointer_wide = tk.BooleanVar(self, False)
         self.pointer_tool = tk.StringVar(self, pointers.INK)
+        from .disktab import Place      # (it uses this module)
+        self.disk_places = [Place(folder) for folder in self.settings.disk_folders]
+        self.disk_icons = tk.BooleanVar(self, self.settings.disk_icons)
         # the tab to start on: the last one, the Ultimates when there is none
         self.tab = self.settings.tab if self.settings.ultimates else "ultimates"
         self.show_log = False
@@ -264,11 +268,15 @@ class App(tk.Tk):
         self.chosen_line.grid(row=0, sticky="ew", pady=(0, PAD))
         self.tabs = ttk.Notebook(top, style="Big.TNotebook")
         self.tabs.grid(row=1, sticky="nsew")
-        self.tab_titles = (_("Ultimates"), _("Upgrade"), _("Prints"), _("Pointers"))
+        self.tab_titles = (_("Ultimates"), _("Upgrade"), _("Prints"), _("Pointers"), _("Disk images"))
         from .pointertab import PointerTab      # (it uses this module)
         pages = [self.build_list(self.tabs), self.build_upgrade(self.tabs), self.build_prints(self.tabs)]
         self.pointer_tab = PointerTab(self.tabs, self)      # (last: it asks for the chosen Ultimate)
-        for page, title in zip([*pages, self.pointer_tab], self.tab_titles, strict=True):
+        from .disktab import DiskTab
+        ttk.Style(self).configure("Files.Treeview", rowheight=max(
+            24, tk.font.nametofont("TkDefaultFont").metrics("linespace") + 4))     # (an icon has 21)
+        self.disk_tab = DiskTab(self.tabs, self)
+        for page, title in zip([*pages, self.pointer_tab, self.disk_tab], self.tab_titles, strict=True):
             self.tabs.add(page, text=title)
         self.tabs.select(TABS.index(self.tab))
         self.tabs.enable_traversal()    # (Ctrl+Tab; the arrows work on a tab)
@@ -652,6 +660,7 @@ class App(tk.Tk):
         enable(self.print_buttons["delete"], any(not r["gone"] for r in records))
         enable(self.print_buttons["delete_all"], any(not r["gone"] for r in listed))
         self.pointer_tab.refresh()
+        self.disk_tab.refresh()
         self.watch_box.state(["!disabled" if u or self.watch.get() else "disabled"])
         self.folder_button.state(["!disabled" if not busy else "disabled"])
         self.print_info["text"] = (
@@ -1761,6 +1770,8 @@ def self_test():
     """Is everything a standalone program needs in it? An error ends it
     with a code other than 0."""
     import tempfile
+
+    from .disktab import take_drops
     with tempfile.TemporaryDirectory() as folder:
         os.environ["GEOULTRA_COMPANION_SETTINGS"] = os.path.join(folder, "settings.json")
         app = App()
@@ -1777,7 +1788,11 @@ def self_test():
             sys.exit("the German texts of the prints are missing")
         if app.pointer_tab.buttons["save"]["text"] == "Save on the Ultimate":
             sys.exit("the German texts of the pointers are missing")
+        if not take_drops(app, app.disk_tab, print):
+            sys.exit("files cannot be dragged in: tkinterdnd2 is missing")
         app.destroy()
+    from PIL import Image
+    Image.new("RGB", (8, 8)).resize((4, 4))     # (raises when Pillow is not whole)
     if psread.convert(psread.sample()).pages != 1:
         sys.exit("the PostScript converter does not work")
     documents.self_test()               # (raises when the system font is missing)

@@ -743,6 +743,270 @@ def disk_box(language, folder):
         app.leave()
 
 
+def disks_tab(language, folder):
+    """The tab "Disk images": two panes, everything through its buttons and keys."""
+    import test_diskimage as made
+    from companion import diskimage, disktab
+    t = language + ": disk images: "
+    os.environ["GEOULTRA_COMPANION_SETTINGS"] = os.path.join(folder, language + "-files.json")
+    pc = os.path.join(folder, language + "-files")
+    os.makedirs(os.path.join(pc, "Old disks"))
+    open(os.path.join(pc, "notes.txt"), "w").write("text")
+    dnp = diskimage.create(os.path.join(pc, "Work.dnp"), "Work", 4)
+    dnp.make_folder("Letters")
+    dnp.add([made.geos_file("Records", made.VLIR), made.geos_file("Address book", data=made.SEQ)])
+    app = TestApp(None)
+    try:
+        app.language.set(language)
+        app.change_language()
+        for place in app.disk_places:
+            place.pc = pc
+        tab(app, "disks")
+        disks = app.disk_tab
+        disks.shown()
+        left, right = disks.panes
+
+        def names(pane):
+            return [pane.lines[i].name for i in pane.list.get_children()]
+
+        def choose(pane, *wanted):
+            disks.activate(pane.number)
+            pane.list.selection_set([i for i, f in pane.lines.items() if f.name in wanted])
+            app.update()
+
+        def press(key):
+            disks.buttons[key].invoke()
+            app.wait()
+        check(t + "the PC's folder", names(left),
+              ["Old disks", "notes.txt", "Work.backup.dnp", "Work.dnp"])
+        check(t + "nothing chosen: only a new image", [k for k in disks.buttons if disks.can(k)], ["new"])
+        choose(right, "Work.dnp")
+        right.open()
+        app.wait()
+        check(t + "the image", names(right), ["Letters", "Records", "Address book"])
+        choose(left, "notes.txt")
+        press("copy")
+        check(t + "copied to it", names(right)[-1], "NOTES")
+        choose(right, "Records")
+        shot(app, language + "-files")
+        press("about")
+        box = next(w for w in app.winfo_children() if isinstance(w, disktab.AboutBox))
+        check(t + "about: nothing cut off", cut_off(box), [])
+        check(t + "about: its records", box.lines[-2][1] if box.lines[-1][0] == i18n._("Description:")
+              else box.lines[-1][1], "5 (0: 700, 2: 1, 3: 254, 4: 508, 6: 3)")
+        shot(box, language + "-files-about")
+        check(t + "nothing to see in this kind", box.view, None)
+        box.close()
+        import test_viewer
+        test_viewer.fill(right.place.image)
+        disks.shown()
+        choose(right, "Letter")
+        press("about")
+        box = next(w for w in app.winfo_children() if isinstance(w, disktab.AboutBox))
+        check(t + "a document's text", "quick brown fox" in box.view.text)
+        check(t + "a document: nothing cut off", cut_off(box), [])
+        shot(box, language + "-files-letter")
+        box.ask_file = lambda types: os.path.join(pc, "Letter.docx")
+        box.buttons["save"].invoke()
+        check(t + "saved for Word", os.path.getsize(os.path.join(pc, "Letter.docx")) > 1000)
+        box.buttons["after"].invoke()
+        app.update()
+        check(t + "the next file", (box.entry.name, box.which["text"]), ("Album", i18n._("{n} of {all}").format(
+            n=1, all=2) + ": First"))
+        box.turn[1].invoke()
+        app.update()
+        check(t + "its next picture", (box.number, box.photo.width()), (1, 48))
+        check(t + "an album: nothing cut off", cut_off(box), [])
+        shot(box, language + "-files-album")
+        box.ask_file = lambda types: os.path.join(pc, "second")
+        box.buttons["save"].invoke()
+        check(t + "saved as a picture", open(os.path.join(pc, "second.png"), "rb").read(4), b"\x89PNG")
+        box.close()
+        disks.undo()
+        app.wait()
+        choose(right, "Records")
+        disks.ask_name = lambda title, text, old="": "Renamed"
+        press("rename")
+        check(t + "renamed", names(right)[1], "Renamed")
+        press("undo")
+        check(t + "undone", names(right)[1], "Records")
+        choose(right, "Records")
+        press("copy")
+        check(t + "to the PC", os.path.exists(os.path.join(pc, "Records.cvt")))
+        app.answer = False
+        choose(right, "Records", "Letters")
+        press("delete")
+        check(t + "delete: no", names(right)[:2], ["Letters", "Records"])
+        app.answer = True
+        press("delete")
+        check(t + "delete: yes", names(right), ["Address book", "NOTES"])
+        disks.ask_name = lambda title, text, old="": "Inner"
+        press("folder")
+        choose(right, "Inner")
+        right.open()
+        check(t + "into a folder", (names(right), right.where["text"].endswith("> Inner")), ([], True))
+        right.up()
+        app.disk_icons.set(True)
+        disks.change_view()
+        app.update()
+        check(t + "large icons: the same files", names(right), ["Inner", "Address book", "NOTES"])
+        right.list.event_generate("<ButtonPress-1>", x=178, y=30)
+        right.list.event_generate("<ButtonRelease-1>", x=178, y=30)
+        check(t + "large icons: a click", [f.name for f in right.chosen()], ["Address book"])
+        right.list.focus_force()
+        app.update()
+        right.list.event_generate("<Shift-Right>")
+        check(t + "large icons: the keys", [f.name for f in right.chosen()], ["Address book", "NOTES"])
+        shot(app, language + "-files-icons")
+        # dragged to the other side: copied
+        x = left.list.winfo_rootx() - right.list.winfo_rootx() + 30
+        right.list.event_generate("<ButtonPress-1>", x=178, y=30, warp=True)
+        right.list.event_generate("<B1-Motion>", x=150, y=30, state=0x100, warp=True)
+        right.list.event_generate("<ButtonRelease-1>", x=x, y=30, state=0x100, warp=True)
+        app.wait()
+        check(t + "dragged to the PC: both chosen files", sorted(f for f in os.listdir(pc) if f[0] in "AN"),
+              ["Address book.cvt", "NOTES.seq"])
+        app.disk_icons.set(False)
+        disks.change_view()
+        choose(right, "Inner")
+        right.open()
+        disks.dropped(right, [os.path.join(pc, "notes.txt"), os.path.join(pc, "gone.txt")])
+        app.wait()
+        check(t + "dropped from outside: copied", names(right), ["NOTES"])
+        disks.dropped(left, [dnp.path])
+        app.wait()
+        check(t + "an image dropped on a PC folder: opened", left.place.image is right.place.image)
+        left.up()
+        # the same image on the other side: both see a change
+        left.open_image(dnp.path)
+        app.wait()
+        choose(left, "Address book")
+        press("copy")
+        check(t + "from one folder of it to another", names(right), ["NOTES", "Address book"])
+        check(t + "the same image, one object", left.place.image is right.place.image)
+        right.up()
+        check(t + "up", names(right) == names(left) and "Inner" in names(right))
+        app.update()                            # (the other side's focus arrives)
+        was = names(left)
+        choose(left, was[0])
+        disks.move(1)
+        app.wait()
+        check(t + "one place down, still chosen", (names(left)[:2], [f.name for f in left.chosen()]),
+              ([was[1], was[0]], [was[0]]))
+        left.list.focus_force()
+        left.list.event_generate("<Alt-Up>")
+        app.wait()
+        check(t + "back with the keys", names(left), was)
+        disks.by_name()
+        app.wait()
+        check(t + "by name, folders first", names(left),
+              [f.name for f in sorted(left.lines.values(), key=lambda f: (not f.folder, f.name.lower()))])
+        check(t + "the other side shows it too", names(right), names(left))
+        left.up()
+        check(t + "out of the image", "Work.dnp" in names(left))
+        disks.activate(0)
+        disks.buttons["new"].invoke()
+        new = next(w for w in app.winfo_children() if isinstance(w, disktab.NewBox))
+        check(t + "new: nothing cut off", cut_off(new), [])
+        shot(new, language + "-files-new")
+        new.name.set("Fresh")
+        new.ok()
+        app.update()
+        check(t + "new: made and opened", (names(left), left.place.image.title), ([], "Fresh"))
+        check(t + "nothing of the tab cut off", cut_off(app), [])
+        check(t + "no error", [b for b in app.boxes if b[0] != "ask"], [])
+        app.language.set("en" if language == "de" else "de")
+        app.change_language()
+        check(t + "another language: the places stay", app.disk_tab.panes[0].place.image.title, "Fresh")
+    finally:
+        app.leave()
+
+
+def disks_stick(language, folder):
+    """Disk images to and from the Ultimate's stick."""
+    from companion import diskimage
+    t = language + ": disk images on the stick: "
+    os.environ["GEOULTRA_COMPANION_SETTINGS"] = os.path.join(folder, language + "-stick.json")
+    pc = os.path.join(folder, language + "-stick")
+    os.makedirs(pc)
+    disk = diskimage.create(os.path.join(pc, "New.d81"), "New")
+    open(os.path.join(pc, "notes.txt"), "w").write("text")
+    with FakeUltimate({"/USB0/disks/Old.d64": bytes(174848), "/USB0/readme.txt": b"read me"}) as u:
+        app = TestApp(u.ports)
+        try:
+            app.language.set(language)
+            app.change_language()
+            for place in app.disk_places:
+                place.pc = pc
+            tab(app, "disks")
+            disks = app.disk_tab
+            disks.shown()
+            left, right = disks.panes
+
+            def names(pane):
+                return [f.name for f in pane.lines.values()]
+
+            def choose(pane, *wanted):
+                disks.activate(pane.number)
+                pane.list.selection_set([i for i, f in pane.lines.items() if f.name in wanted])
+                app.update()
+
+            def settle(work):
+                work()
+                app.wait()
+                app.wait()
+            settle(right.show_stick)
+            check(t + "no Ultimate: said", [b[0] for b in app.boxes], ["info"])
+            app.boxes.clear()
+            app.settings.ultimates.append(dict(u.entry))
+            app.fill_list(0)
+            settle(right.show_stick)
+            check(t + "its devices", "USB0" in names(right))
+            choose(left, "New.d81")
+            check(t + "not to its top", disks.can("copy"), False)
+            for name in ("USB0", "disks"):
+                choose(right, name)
+                settle(right.open)
+            check(t + "a folder", (names(right), right.place.remote), (["Old.d64"], "/USB0/disks"))
+            choose(left, "notes.txt")
+            check(t + "only disk images go there", disks.can("copy"), False)
+            choose(left, "New.d81")
+            shot(app, language + "-files-stick")
+            settle(disks.buttons["copy"].invoke)
+            check(t + "sent, whole, nothing else there", (names(right), u.fs.files["/USB0/disks/New.d81"] == open(
+                disk.path, "rb").read()), (["New.d81", "Old.d64"], True))
+            disk.add([])                                    # (another state of the image)
+            disk.rename_disk("Changed")
+            u.memory = RUNS
+            settle(disks.shown)
+            choose(left, "New.d81")
+            settle(disks.buttons["copy"].invoke)
+            check(t + "GeoUltra runs: not replaced", ([b[0] for b in app.boxes], u.fs.files["/USB0/disks/New.d81"] == open(
+                disk.path, "rb").read()), (["error"], False))
+            app.boxes.clear()
+            u.memory = (bytes(9), b"\x1b")
+            app.answer = False
+            choose(left, "New.d81")
+            settle(disks.buttons["copy"].invoke)
+            check(t + "asked, no: not replaced", u.fs.files["/USB0/disks/New.d81"] == open(disk.path, "rb").read(), False)
+            app.answer = True
+            choose(left, "New.d81")
+            settle(disks.buttons["copy"].invoke)
+            check(t + "asked, yes: replaced", u.fs.files["/USB0/disks/New.d81"] == open(disk.path, "rb").read())
+            check(t + "no part left", [f for f in u.fs.files if f.endswith(".part")], [])
+            choose(right, "Old.d64")
+            settle(disks.buttons["copy"].invoke)
+            check(t + "fetched", open(os.path.join(pc, "Old.d64"), "rb").read() == bytes(174848))
+            settle(right.up)
+            settle(right.up)
+            settle(right.up)
+            check(t + "up, and back to the PC", (right.place.stick, "New.d81" in names(right)), (None, True))
+            check(t + "nothing cut off", cut_off(app), [])
+            check(t + "no error", [b for b in app.boxes if b[0] != "ask"], [])
+        finally:
+            app.leave()
+
+
 def splash(language, folder):
     """The splash screen: its shortest time, a click, a fault in it."""
     t = language + ": splash: "
@@ -808,11 +1072,16 @@ if __name__ == "__main__":
         os.makedirs(SHOTS, exist_ok=True)
     with tempfile.TemporaryDirectory() as temp:
         for code in i18n.LANGUAGES:
+            if os.environ.get("ONLY"):          # (one part, while working on it)
+                globals()[os.environ["ONLY"]](code, temp)
+                continue
             session(code, temp)
             dialogues(code, temp)
             versions(code, temp)
             prints_tab(code, temp)
             disk_box(code, temp)
+            disks_tab(code, temp)
+            disks_stick(code, temp)
             pointers_tab(code, temp)
             splash(code, temp)
     finish()

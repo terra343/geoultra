@@ -36,7 +36,7 @@ class Document:
     file: object                        # (mkappsdnp.GeoFile)
 
 
-class _Image(gwtool.Image):
+class Image(gwtool.Image):
     """An image that may be damaged: a file that cannot be read is empty (its
     name in `unread`), and blocks that belong to many files at once do not
     keep it reading for hours: `left` counts down."""
@@ -79,7 +79,7 @@ class Disk:
         try:
             if os.path.getsize(path) > MAX_IMAGE or not os.path.getsize(path):
                 raise bad
-            self.image = _Image(path)
+            self.image = Image(path)
             self.write = dict(gwtool.documents(self.image))
             found = [Document(n, WRITE, len(gwtool.pages(f)), f) for n, f in self.write.items()]
             found += [Document(n, PAINT, 1, f) for n, f in gptool.pictures(self.image)]
@@ -122,6 +122,16 @@ class Disk:
             notes.append(_("{name}: a font is not on the disk; its text has the system font.")
                          .format(name=document.name))
         return result.pdf, notes
+
+
+def pdf_of(path, file, paper="a4"):
+    """The PDF of one GeoFile of the image PATH, and what to tell about it."""
+    disk = Disk.__new__(Disk)
+    disk.path = path
+    disk.image = Image(path)                    # (the document's fonts are there)
+    kind = WRITE if gwtool.version(file) else PAINT
+    disk.write = {file.name: file}
+    return disk.pdf(Document(file.name, kind, 1, file), paper)
 
 
 def self_test():

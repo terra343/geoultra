@@ -159,7 +159,8 @@ class Stick:
 
     read and listing take absolute folders; write, rename, delete and
     make_folder take paths below the start folder, only the names in _OWN.
-    Outside those there is only delete_print (prints.py).
+    Outside those there are only delete_print (prints.py), the pointers and
+    write_image (disktab.py).
     """
 
     def __init__(self, host, folder="/", port=FTP_PORT, password="", timeout=20):
@@ -351,6 +352,47 @@ class Stick:
         with self._errors(name):
             self.ftp.cwd(folder)
             self.ftp.delete(name)
+
+    # writing: whole disk images the user copies there (disktab.py)
+
+    @staticmethod
+    def _image(folder, name):
+        if not (clean_folder(folder) == folder and folder.count("/") >= 1
+                and re.fullmatch(r"[^/\\\x00-\x1f*?:\"<>|]{1,120}\.(d64|d71|d81|dnp)", name, re.IGNORECASE)):
+            raise AssertionError("not a disk image: %r %r" % (folder, name))
+
+    def write_image(self, folder, name, data, replace=False, step=None):
+        """DATA beside the file first, read back and compared, then in its
+        place. The caller has made sure that GeoUltra has no image open that
+        is replaced."""
+        self._image(folder, name)
+        part, done = name + PART, 0
+
+        def sent(block):
+            nonlocal done
+            done += len(block)
+            if step:
+                step(done)
+        try:
+            with self._errors(name):
+                self.ftp.cwd(folder)
+                self.ftp.storbinary("STOR " + part, io.BytesIO(data), BLOCK, sent)
+            back = self.read(folder, part, len(data) + BLOCK, (lambda n: step(len(data) + n)) if step else None)
+            if back != data:
+                raise Refused(_("{name} did not arrive whole on the stick. Is there enough room on it?")
+                              .format(name=name))
+        except (Refused, Cancelled):
+            with contextlib.suppress(CompanionError), self._errors(part):
+                self.ftp.delete(part)
+            raise
+        there = name.lower() in self.listing(folder)
+        with self._errors(name):
+            if there and not replace:           # (it came while this one was sent)
+                self.ftp.delete(part)
+                raise Refused(_("{name} is there already.").format(name=name))
+            if there:
+                self.ftp.delete(name)
+            self.ftp.rename(part, name)
 
     def make_folder(self, path):
         """samples or samples/de below the start folder, when missing."""

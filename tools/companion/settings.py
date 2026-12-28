@@ -2,7 +2,7 @@
 
     {"format": 1, "language": "", "betas": true, "pc_folder": "...",
      "print_folder": "...", "open_new": false, "print_new": false,
-     "tab": "upgrade", "chosen": ["<address>", "<folder>"],
+     "tab": "upgrade", "disk_folders": ["...", "..."], "chosen": ["<address>", "<folder>"],
      "ultimates": [{"name": "...", "address": "...", "folder": "/USB0/...",
                     "machine": "C64", "installed": {"version", "sha256"}}]}
 
@@ -15,7 +15,7 @@ import pathlib
 
 FORMAT = 1
 MACHINES = ("C64", "C128")
-TABS = ("ultimates", "upgrade", "prints", "pointers")      # of the window
+TABS = ("ultimates", "upgrade", "prints", "pointers", "disks")      # of the window
 
 
 def path():
@@ -49,6 +49,8 @@ class Settings:
         self.print_folder = ""          # "": prints.default_folder()
         self.open_new = self.print_new = False  # what a new print gets
         self.tab = "ultimates"          # the window's last one
+        self.disk_folders = ["", ""]    # the PC folders of the file browser's panes
+        self.disk_icons = False         # ... with large icons
         self.chosen = []                # the last chosen Ultimate: [address, folder]
         self.ultimates = []
         self.damaged = None             # where a file that could not be read went
@@ -78,6 +80,10 @@ class Settings:
         self.print_new = raw.get("print_new") is True
         if raw.get("tab") in TABS:
             self.tab = raw["tab"]
+        folders = raw.get("disk_folders")
+        if isinstance(folders, list) and len(folders) == 2:
+            self.disk_folders = [_text(f) for f in folders]
+        self.disk_icons = raw.get("disk_icons") is True
         chosen = raw.get("chosen")
         if isinstance(chosen, list) and len(chosen) == 2:
             self.chosen = [_text(c) for c in chosen]
@@ -96,7 +102,8 @@ class Settings:
         data = {"format": FORMAT, "language": self.language, "betas": self.betas,
                 "pc_folder": self.pc_folder, "print_folder": self.print_folder,
                 "open_new": self.open_new, "print_new": self.print_new,
-                "tab": self.tab, "chosen": self.chosen,
+                "tab": self.tab, "disk_folders": self.disk_folders,
+                "disk_icons": self.disk_icons, "chosen": self.chosen,
                 "ultimates": self.ultimates}
         new.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         os.replace(new, file)

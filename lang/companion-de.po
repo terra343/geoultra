@@ -1359,3 +1359,507 @@ msgid "{n} file on it cannot be read."
 msgid_plural "{n} files on it cannot be read."
 msgstr[0] "{n} Datei darauf ist nicht lesbar."
 msgstr[1] "{n} Dateien darauf sind nicht lesbar."
+
+#: tools/companion/disktab.py
+msgid "BASIC program"
+msgstr "BASIC-Programm"
+
+#: tools/companion/disktab.py
+msgid "assembly program"
+msgstr "Maschinenprogramm"
+
+#: tools/companion/disktab.py
+msgid "data file"
+msgstr "Datendatei"
+
+#: tools/companion/disktab.py
+msgid "system file"
+msgstr "Systemdatei"
+
+#: tools/companion/disktab.py
+msgid "desk accessory"
+msgstr "Hilfsmittel"
+
+#: tools/companion/disktab.py
+msgid "application"
+msgstr "Anwendung"
+
+#: tools/companion/disktab.py
+msgid "document"
+msgstr "Dokument"
+
+#: tools/companion/disktab.py
+msgid "font"
+msgstr "Zeichensatz"
+
+#: tools/companion/disktab.py
+msgid "printer driver"
+msgstr "Druckertreiber"
+
+#: tools/companion/disktab.py
+msgid "input driver"
+msgstr "Eingabetreiber"
+
+#: tools/companion/disktab.py
+msgid "disk driver"
+msgstr "Laufwerkstreiber"
+
+#: tools/companion/disktab.py
+msgid "temporary file"
+msgstr "temporäre Datei"
+
+#: tools/companion/disktab.py
+msgid "auto-exec program"
+msgstr "Startprogramm"
+
+#: tools/companion/disktab.py
+msgid "input driver (C128)"
+msgstr "Eingabetreiber (C128)"
+
+#: tools/companion/disktab.py
+msgid "Rename"
+msgstr "Umbenennen"
+
+#: tools/companion/disktab.py
+msgid "New name (1 to 16 characters):"
+msgstr "Neuer Name (1 bis 16 Zeichen):"
+
+#: tools/companion/disktab.py
+msgid "New folder"
+msgstr "Neuer Ordner"
+
+#: tools/companion/disktab.py
+msgid "Name of the folder (1 to 16 characters):"
+msgstr "Name des Ordners (1 bis 16 Zeichen):"
+
+#: tools/companion/disktab.py
+msgid "New disk image"
+msgstr "Neues Image"
+
+#: tools/companion/disktab.py
+msgid "Kind:"
+msgstr "Art:"
+
+#: tools/companion/disktab.py
+msgid "Size:"
+msgstr "Größe:"
+
+#: tools/companion/disktab.py
+msgid "PDF"
+msgstr "PDF"
+
+#: tools/companion/disktab.py
+msgid "Word document"
+msgstr "Word-Dokument"
+
+#: tools/companion/disktab.py
+msgid "Markdown text"
+msgstr "Markdown-Text"
+
+#: tools/companion/disktab.py
+msgid "Text"
+msgstr "Text"
+
+#: tools/companion/disktab.py
+msgid "Picture (PNG)"
+msgstr "Bild (PNG)"
+
+#: tools/companion/disktab.py
+msgid "Up"
+msgstr "Hoch"
+
+#: tools/companion/disktab.py
+msgid "PC folder..."
+msgstr "PC-Ordner..."
+
+#: tools/companion/disktab.py
+msgid "Open image..."
+msgstr "Image öffnen..."
+
+#: tools/companion/disktab.py
+msgid "Date"
+msgstr "Datum"
+
+#: tools/companion/disktab.py
+msgid "Open a disk image"
+msgstr "Image öffnen"
+
+#: tools/companion/disktab.py
+msgid "Only when GeoUltra is not running there: it could damage them."
+msgstr "Nur wenn GeoUltra dort nicht läuft: Es könnte sie beschädigen."
+
+#: tools/companion/disktab.py
+msgid "A folder is deleted with everything in it."
+msgstr "Ein Ordner wird mit allem gelöscht, was darin ist."
+
+#: tools/companion/disktab.py
+msgid "My disk"
+msgstr "Meine Disk"
+
+#: tools/companion/disktab.py
+msgid "Will be saved as: {file}"
+msgstr "Wird gespeichert als: {file}"
+
+#: tools/companion/disktab.py
+msgid "Class:"
+msgstr "Klasse:"
+
+#: tools/companion/disktab.py
+msgid "Date:"
+msgstr "Datum:"
+
+#: tools/companion/disktab.py
+msgid "Records:"
+msgstr "Datensätze:"
+
+#: tools/companion/disktab.py
+msgid "Description:"
+msgstr "Beschreibung:"
+
+#: tools/companion/disktab.py
+msgid "Previous file"
+msgstr "Vorige Datei"
+
+#: tools/companion/disktab.py
+msgid "Next file"
+msgstr "Nächste Datei"
+
+#: tools/companion/disktab.py
+msgid "Save as..."
+msgstr "Speichern als..."
+
+#: tools/companion/disktab.py
+msgid "folder"
+msgstr "Ordner"
+
+#: tools/companion/disktab.py
+msgid "Copy to the other side"
+msgstr "Auf die andere Seite kopieren"
+
+#: tools/companion/disktab.py
+msgid "Show the file..."
+msgstr "Datei zeigen..."
+
+#: tools/companion/disktab.py
+msgid "New folder..."
+msgstr "Neuer Ordner..."
+
+#: tools/companion/disktab.py
+msgid "New disk image..."
+msgstr "Neues Image..."
+
+#: tools/companion/disktab.py
+msgid "Both sides show the same folder."
+msgstr "Beide Seiten zeigen denselben Ordner."
+
+#: tools/companion/disktab.py
+msgid "The last change was undone."
+msgstr "Die letzte Änderung wurde rückgängig gemacht."
+
+#: tools/companion/disktab.py
+msgid "D64: 165 KB, one side of a 1541 disk"
+msgstr "D64: 165 KB, eine Seite einer 1541-Diskette"
+
+#: tools/companion/disktab.py
+msgid "D71: 330 KB, a 1571 disk"
+msgstr "D71: 330 KB, eine 1571-Diskette"
+
+#: tools/companion/disktab.py
+msgid "D81: 790 KB, a 1581 disk"
+msgstr "D81: 790 KB, eine 1581-Diskette"
+
+#: tools/companion/disktab.py
+msgid "DNP: up to 16 MB, with folders"
+msgstr "DNP: bis 16 MB, mit Ordnern"
+
+#: tools/companion/disktab.py
+msgid "{file} was made."
+msgstr "{file} wurde erzeugt."
+
+#: tools/companion/disktab.py
+msgid "{bytes} bytes, {blocks} blocks"
+msgstr "{bytes} Bytes, {blocks} Blöcke"
+
+#: tools/companion/disktab.py
+msgid "Author:"
+msgstr "Autor:"
+
+#: tools/companion/disktab.py
+msgid "{n} of {all}"
+msgstr "{n} von {all}"
+
+#: tools/companion/disktab.py
+msgid "Saved: {file}"
+msgstr "Gespeichert: {file}"
+
+#: tools/companion/disktab.py
+msgid "disk image"
+msgstr "Image"
+
+#: tools/companion/disktab.py
+msgid "file"
+msgstr "Datei"
+
+#: tools/companion/disktab.py
+msgid "{title}: {n} blocks free"
+msgstr "{title}: {n} Blöcke frei"
+
+#: tools/companion/disktab.py
+msgid "Copy the disk image to the PC first, change it there, and copy it back."
+msgstr "Das Image zuerst auf den PC kopieren, dort ändern und zurückkopieren."
+
+#: tools/companion/disktab.py
+msgid "Large icons"
+msgstr "Große Icons"
+
+#: tools/companion/disktab.py
+msgid "Stopped. Nothing on the disk image was changed."
+msgstr "Angehalten. Auf dem Image wurde nichts geändert."
+
+#: tools/companion/disktab.py
+msgid "Nothing was copied."
+msgstr "Es wurde nichts kopiert."
+
+#: tools/companion/disktab.py
+msgid "GeoUltra (or GEOS) is running on {name} and may have the disk image open. Nothing was copied. Leave GeoUltra and switch the computer off and on first, or copy it under another name."
+msgstr "GeoUltra (oder GEOS) läuft auf {name} und hat das Image vielleicht eingelegt. Es wurde nichts kopiert. Zuerst GeoUltra verlassen und den Computer aus- und einschalten, oder das Image unter einem anderen Namen kopieren."
+
+#: tools/companion/disktab.py
+msgid "Replace these disk images on {name}?"
+msgstr "Diese Images auf {name} ersetzen?"
+
+#: tools/companion/disktab.py
+msgid "{name} is a {kind} file; the Companion cannot read those."
+msgstr "{name} ist eine {kind}-Datei; solche kann der Companion nicht lesen."
+
+#: tools/companion/disktab.py
+msgid "Name (1 to 16 characters):"
+msgstr "Name (1 bis 16 Zeichen):"
+
+#: tools/companion/disktab.py
+msgid "Size of the DNP in units of 64 KB (2 to 255):"
+msgstr "Größe der DNP in Einheiten von 64 KB (2 bis 255):"
+
+#: tools/companion/disktab.py
+msgid "Make it"
+msgstr "Erzeugen"
+
+#: tools/companion/disktab.py
+msgid "The size of a DNP is 2 to 255 units."
+msgstr "Eine DNP hat 2 bis 255 Einheiten."
+
+#: tools/companion/disktab.py
+msgid "Previous picture"
+msgstr "Voriges Bild"
+
+#: tools/companion/disktab.py
+msgid "Next picture"
+msgstr "Nächstes Bild"
+
+#: tools/companion/disktab.py
+msgid "Replace these files on the PC?"
+msgstr "Diese Dateien auf dem PC ersetzen?"
+
+#: tools/companion/disktab.py
+msgid "Can only be read: {why}"
+msgstr "Kann nur gelesen werden: {why}"
+
+#: tools/companion/disktab.py
+msgid "{name} did not arrive whole."
+msgstr "{name} kam nicht vollständig an."
+
+#: tools/companion/disktab.py
+msgid "The Companion cannot show what is in this kind of file."
+msgstr "Den Inhalt solcher Dateien kann der Companion nicht zeigen."
+
+#: tools/companion/disktab.py
+msgid "{name} is there already. Replace it, and all others that are there already? No keeps those that are there."
+msgstr "{name} ist schon da. Ersetzen, und auch alle anderen, die schon da sind? Bei Nein bleiben die vorhandenen."
+
+#: tools/companion/diskimage.py
+msgid "A name on a disk image has 1 to 16 letters, digits and signs, without accents or umlauts."
+msgstr "Ein Name auf einem Image hat 1 bis 16 Buchstaben, Ziffern und Zeichen, ohne Akzente und Umlaute."
+
+#: tools/companion/diskimage.py
+msgid "Give the disk image a name that ends in .d64, .d71, .d81 or .dnp."
+msgstr "Der Name des Images muss auf .d64, .d71, .d81 oder .dnp enden."
+
+#: tools/companion/diskimage.py
+msgid "The disk image is damaged: a file goes on outside of it."
+msgstr "Das Image ist beschädigt: Eine Datei geht außerhalb davon weiter."
+
+#: tools/companion/diskimage.py
+msgid "Only a DNP has folders."
+msgstr "Nur eine DNP hat Ordner."
+
+#: tools/companion/diskimage.py
+msgid "The disk image is damaged: a file runs in a circle."
+msgstr "Das Image ist beschädigt: Eine Datei läuft im Kreis."
+
+#: tools/companion/diskimage.py
+msgid "{file} is no disk image (D64, D71, D81 or DNP)."
+msgstr "{file} ist kein Image (D64, D71, D81 oder DNP)."
+
+#: tools/companion/diskimage.py
+msgid "There is not enough room on the disk image. Nothing was changed."
+msgstr "Auf dem Image ist nicht genug Platz. Es wurde nichts geändert."
+
+#: tools/companion/diskimage.py
+msgid "{name} is a partition; the Companion does not delete those."
+msgstr "{name} ist eine Partition; solche löscht der Companion nicht."
+
+#: tools/companion/disktab.py
+msgid "{name} is there already."
+msgstr "{name} ist schon da."
+
+#: tools/companion/diskimage.py
+msgid "This is no disk image the Companion knows."
+msgstr "Ein solches Image kennt der Companion nicht."
+
+#: tools/companion/diskimage.py
+msgid "{name} is a {kind} file; the Companion cannot copy those."
+msgstr "{name} ist eine {kind}-Datei; solche kann der Companion nicht kopieren."
+
+#: tools/companion/diskimage.py
+msgid "{name} is not there any more."
+msgstr "{name} ist nicht mehr da."
+
+#: tools/companion/diskimage.py
+msgid "The change was not made: {why}"
+msgstr "Die Änderung wurde nicht gemacht: {why}"
+
+#: tools/companion/diskimage.py
+msgid "{file} was changed by another program. Open it again."
+msgstr "{file} wurde von einem anderen Programm geändert. Bitte neu öffnen."
+
+#: tools/companion/diskimage.py
+msgid "The disk image is damaged: a folder where none can be."
+msgstr "Das Image ist beschädigt: ein Ordner, wo keiner sein kann."
+
+#: tools/companion/disktab.py
+msgid "{file} is too large for a disk image."
+msgstr "{file} ist zu groß für ein Image."
+
+#: tools/companion/diskimage.py
+msgid "{file} is damaged and cannot be added."
+msgstr "{file} ist beschädigt und kann nicht hinzugefügt werden."
+
+#: tools/companion/diskimage.py
+msgid "The disk image is damaged: {one} and {other} share blocks."
+msgstr "Das Image ist beschädigt: {one} und {other} benutzen dieselben Blöcke."
+
+#: tools/companion/diskimage.py
+msgid "{name} lies in blocks that the disk image has marked as free. Validate it in GEOS first."
+msgstr "{name} liegt in Blöcken, die im Image als frei gelten. Das Image zuerst in GEOS aufräumen (Validate)."
+
+#: tools/companion/diskimage.py
+msgid "{name} was never closed. Validate the disk image in GEOS first."
+msgstr "{name} wurde nie geschlossen. Das Image zuerst in GEOS aufräumen (Validate)."
+
+#: tools/companion/diskimage.py
+msgid "the directory"
+msgstr "das Verzeichnis"
+
+#: tools/companion/diskimage.py
+msgid "{name} is there already, and is no folder."
+msgstr "{name} ist schon da und kein Ordner."
+
+#: tools/companion/diskimage.py
+msgid "{name} has no GEOS header block; it cannot be copied."
+msgstr "{name} hat keinen GEOS-Infoblock und kann nicht kopiert werden."
+
+#: tools/companion/diskimage.py
+msgid "{name} is there already, and is a folder."
+msgstr "{name} ist schon da und ein Ordner."
+
+#: tools/companion/viewer.py
+msgid "{name} cannot be shown: the file is damaged."
+msgstr "{name} kann nicht gezeigt werden: Die Datei ist beschädigt."
+
+#: tools/companion/viewer.py
+msgid "{n} points"
+msgstr "{n} Punkt"
+
+#: tools/companion/viewer.py
+msgid "{name} cannot be converted: the document is damaged."
+msgstr "{name} kann nicht umgewandelt werden: Das Dokument ist beschädigt."
+
+#: tools/companion/disktab.py
+msgid "picture"
+msgstr "Bild"
+
+#: tools/companion/geosdoc.py
+msgid "Pictures need Pillow, a part of Python that is not installed here (pip install pillow)."
+msgstr "Für Bilder fehlt Pillow, ein Zusatz für Python (pip install pillow)."
+
+#: tools/companion/geosdoc.py
+msgid "{file} cannot be converted. Copy it as it is, or leave it out."
+msgstr "{file} kann nicht umgewandelt werden. Unverändert kopieren oder weglassen."
+
+#: tools/companion/geosdoc.py
+msgid "{file}: the picture is too large."
+msgstr "{file}: Das Bild ist zu groß."
+
+#: tools/companion/geosdoc.py
+msgid "Made from {file} by GeoUltra Companion."
+msgstr "Aus {file} mit GeoUltra Companion erzeugt."
+
+#: tools/companion/disktab.py
+msgid "{n} file copied."
+msgid_plural "{n} files copied."
+msgstr[0] "{n} Datei kopiert."
+msgstr[1] "{n} Dateien kopiert."
+
+#: tools/companion/disktab.py
+msgid "{n} block"
+msgid_plural "{n} blocks"
+msgstr[0] "{n} Block"
+msgstr[1] "{n} Blöcke"
+
+#: tools/companion/disktab.py
+msgid "Delete {n} entry from the disk image?"
+msgid_plural "Delete {n} entries from the disk image?"
+msgstr[0] "{n} Eintrag vom Image löschen?"
+msgstr[1] "{n} Einträge vom Image löschen?"
+
+#: tools/companion/disktab.py
+msgid "{n} file can become a GEOS document (Word and Markdown for geoWrite, pictures for geoPaint). Convert it? No copies it as it is."
+msgid_plural "{n} files can become GEOS documents (Word and Markdown for geoWrite, pictures for geoPaint). Convert them? No copies them as they are."
+msgstr[0] "{n} Datei kann ein GEOS-Dokument werden (Word und Markdown für geoWrite, Bilder für geoPaint). Umwandeln? Bei Nein wird sie unverändert kopiert."
+msgstr[1] "{n} Dateien können GEOS-Dokumente werden (Word und Markdown für geoWrite, Bilder für geoPaint). Umwandeln? Bei Nein werden sie unverändert kopiert."
+
+#: tools/companion/disktab.py
+msgid "Only disk images can be copied to the Ultimate, into a folder of it."
+msgstr "Auf den Ultimate lassen sich nur Images kopieren, und nur in einen Ordner."
+
+#: tools/companion/disktab.py
+msgid "Order"
+msgstr "Reihenfolge"
+
+#: tools/companion/disktab.py
+msgid "One place up"
+msgstr "Einen Platz nach oben"
+
+#: tools/companion/disktab.py
+msgid "One place down"
+msgstr "Einen Platz nach unten"
+
+#: tools/companion/disktab.py
+msgid "To the top"
+msgstr "Ganz nach oben"
+
+#: tools/companion/disktab.py
+msgid "To the end"
+msgstr "Ans Ende"
+
+#: tools/companion/disktab.py
+msgid "All by name"
+msgstr "Alle nach Name"
+
+#: tools/companion/disktab.py
+msgid "All by kind"
+msgstr "Alle nach Art"
+
+#: tools/companion/diskimage.py
+msgid "{name} lies on the border of GEOS's desktop; put it on the disk there first."
+msgstr "{name} liegt auf dem Rand des GEOS-DeskTops; dort zuerst auf die Diskette legen."

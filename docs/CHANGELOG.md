@@ -12,6 +12,14 @@ detail, the upgrade steps and the known problems. What is planned is in
   the desktop's sidebar and gush (`usb12:`). GeoUltra's own folder is still
   looked for on `usb0`, `usb1`, `usb2` and `sd`
   ([#14](https://github.com/xahmol/geoultra/issues/14)).
+- GeoUltra Companion: the tab Disk images shows and changes what is in GEOS
+  disk images (D64, D71, D81 and DNP) without starting GEOS. Two sides, each
+  a folder of the PC, an image or a folder of the Ultimate; copying,
+  renaming, deleting, the order of the files, folders, new images and undo, with a backup of the
+  image before the first change; a list or the files' GEOS icons; files
+  dragged in from the PC. It shows geoWrite and geoPaint documents, scraps,
+  photo albums and fonts, and saves them as PDF, Word, Markdown, text or PNG;
+  Word, Markdown and pictures can become GEOS documents.
 - Photo Manager and Text Manager (2.1): drive letters in their file box, on both
   machines, so that an album on any mounted drive can be opened.
 - GeoUltra Companion: a version of its own for Macs with Apple silicon, beside the
