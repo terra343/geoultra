@@ -179,7 +179,8 @@ Beta 7:
 - GeoUltra128 on NTSC C128s ([#152](https://github.com/xahmol/geoultra/issues/152)), reported by Bruce Thomas on a C128DCR: fixed, confirmed by Bruce Thomas and CeeAytch
 - The desk accessory ScreenPhoto on GeoUltra 64 ([#156](https://github.com/xahmol/geoultra/issues/156)), reported by Fritigern: done
 - GeoUltra128: the 80-column screen after MahJong VDC ([#157](https://github.com/xahmol/geoultra/issues/157)), reported by Bruce Thomas: fixed, to be confirmed on the real machine
-- GeoUltra128: programs made with geoBASIC that stop with a system error ([#158](https://github.com/xahmol/geoultra/issues/158)), and an error at $AD60 when opening usb0 ([#155](https://github.com/xahmol/geoultra/issues/155)): causes still to be found
+- Programs made with geoBASIC on GeoUltra128 ([#158](https://github.com/xahmol/geoultra/issues/158)): fixed, to be confirmed on the real machine
+- GeoUltra128: an error at $AD60 when opening usb0 ([#155](https://github.com/xahmol/geoultra/issues/155)): cause still to be found
 - GeoUltra128 made ready for 1.0, where it is a full part of the release: tests on real C128s and what they bring up
 - GeoUltra128: geoBASIC, and programs that put routines of their own in place of jump table entries (P/S-Editor, Silben, Album Timer): done ([#146](https://github.com/xahmol/geoultra/issues/146)); on both machines, file boxes with a program's own choice of files: done ([#147](https://github.com/xahmol/geoultra/issues/147))
 - GeoUltra Companion, "From a disk image": a choice between the document's own fonts in dots, as GEOS prints them (as now), and smooth letters: a similar PDF font for each text font (Helvetica for California and University, for instance), every word where geoWrite has it and fitted to its width, so that lines and pages stay the same; symbol and picture fonts stay in dots

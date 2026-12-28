@@ -10,6 +10,10 @@ document, an endless program run and ended with the STOP key (which it sees in
 the queue); back in the desktop, the stores are as built (gate128.s JtRamOp);
 its Open box, for which it puts a FindFTypes of its own in the table
 (gate128.s OWNGATE; filebox.s OwnFTypes, #147).
+Then a program made with it (#158, Samp Appl2 of 1988; GEOS_BASICAPP_DNP,
+skipped when missing): it calls a routine through CallRoutine that drops its
+return address; started with GEOS 2.0's address of BitmapUp's stores in it, it
+must search (docfold.s BasicApp), and after its Quit the kernal is as before.
 The program is the user's own (GEOS_GDOS_DNP, as tests/desktop/d57.py).
 Usage: tests/uci/basic128.py
 """
@@ -29,6 +33,7 @@ _h1 = importlib.util.module_from_spec(_spec)            # (tests/desktop80 has a
 _spec.loader.exec_module(_h1)
 desktop, start = _h1.desktop, _h1.start
 GDOS = os.environ.get("GEOS_GDOS_DNP", os.path.expanduser("~/geos-dev/u64-usb/ramapps.DNP"))
+MADE = os.environ.get("GEOS_BASICAPP_DNP", os.path.join(ROOT, "private", "geoultra-apps-de.dnp"))
 CLOCK, ENTER_DESKTOP, STOP = 0x8516, 0xC22C, 0x16
 
 
@@ -41,7 +46,9 @@ def main():
     os.makedirs(home)
     toml = os.path.join(home, "basic128.toml")       # (the image comes beside it)
     open(toml, "w").write('[dnp]\nout = "a.dnp"\nname = "Basic test"\nid = "BT"\ntracks = 8\nstrict = true\n\n'
-                          '[sources]\ngdos = "%s"\n\n[[folder]]\npath = ""\nfiles = ["gdos:GeoBasic"]\n' % GDOS)
+                          '[sources]\ngdos = "%s"\n%s\n[[folder]]\npath = ""\nfiles = ["gdos:GeoBasic"%s]\n'
+                          % ((GDOS, 'made = "%s"\n' % MADE, ', "made:Programmieren/geoBASIC/Samp Appl2"')
+                             if os.path.exists(MADE) else (GDOS, "", "")))
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "mkappsdnp.py"), toml], cwd=home,
                    check=True, capture_output=True)
     open(os.path.join(home, "MOUNTS.INI"), "w", newline="").write(
@@ -98,11 +105,29 @@ def main():
         d.on(4)
         v.display(os.path.join(ROOT, "build", "uci", "basic128-open.png"))
         d.check("its Open box: a FindFTypes of its own in the table", word(0xC23C), 0x56EE)
+        listed = bytes(v.mem_get(0x8300, 0x8300 + 33, APP))     # (17 bytes a name; the program made with it too)
         d.check("the box called it (kernal: module 153), the document listed", (
-            d.kbyte("gfSmall"), bytes(v.mem_get(0x8300, 0x8304, APP))), (1, b"TEST\0"))
+            d.kbyte("gfSmall"), b"TEST" in [listed[n:n + 17].split(b"\0")[0] for n in (0, 17)]), (1, True))
         d.click(240, 111)                                   # Cancel
         d.on(3)
         d.check("Cancel: the entry as before", word(0xC23C), entry)
+        if not os.path.exists(MADE):
+            print("skip: no %s (the user's own)" % MADE)
+            sys.exit(0 if d.ok else 1)
+        v.regs_set({"PC": ENTER_DESKTOP})
+        d.check("EnterDeskTop again", desktop(d), True)
+
+        def old():                                          # $E45C: GEOS 2.0's store
+            return bytes(v.mem_get(0xE400, 0xE4FF, APP))
+        before = old()
+        for key, n in ((HOME, 0.5), (DOWN, 0.5), (DOWN, 0.5), (RETURN, 8)):     # Samp Appl2
+            d.key(key, n)
+        v.display(os.path.join(ROOT, "build", "uci", "basic128-made.png"))
+        d.check("a program made with geoBASIC runs, the clock too (#158)", ticks(), True)
+        d.check("it found the stores made for it", hex(word(0x0A55)), hex(d.kernal["BasicStores"]))
+        d.click(100, 111)                                   # Quit
+        d.check("its Quit: the desktop", desktop(d), True)
+        d.check("the kernal where GEOS 2.0's stores are: as before", old() == before, True)
         sys.exit(0 if d.ok else 1)
 
 

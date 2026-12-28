@@ -33,6 +33,9 @@
 
         .export appDrv, appT, appS
         .import folderT, folderS
+.if MACHINE = 128
+        .import BasicStores     ; (gate128.s)
+.endif
 
 GetPtrCurDkNm   = $C298         ; GEOS jump table
 CopyFString     = $C268
@@ -51,7 +54,70 @@ appS:           .byte 0
         .scope Mod150
 
         jmp OvDocFold           ; entry 0: FE_DOCFOLD (engine.s)
-        jmp OvAtStart           ; entry 3: a program loaded (y2k.s)
+        jsr BasicApp            ; entry 3: a program loaded (y2k.s): made with
+        jmp OvAtStart           ; geoBASIC? then a document's folder
+
+; BasicApp: a program made with geoBASIC (its header names "basic" as the
+; creator) keeps the address of BitmapUp's stores that it changes (graphics.s
+; BitmapLine), as found when it was made: $E45C in GEOS 2.0, other code here,
+; which it damaged when it quit (#158). With that address empty it searches
+; at its start, as geoBASIC itself does. The address's place comes from the
+; routine that reads it (the search is in record 1, not loaded yet).
+; Destroys A, X, Y, r0, r1.
+O_GHCREATOR     = $75
+BASIC_LEN       = 5
+BASIC_PAT       = 18
+BASIC_VAR       = 6             ; (the variable's address in it)
+BasicApp:
+.if ::MACHINE = 128
+        lda #$91                ; the stores it finds as built (a program that
+        sta BasicStores         ; crashed left them changed)
+        lda #r6
+        sta BasicStores+3
+.endif
+        ldx #BASIC_LEN - 1
+@name:  lda BasicName,x
+        cmp fileHeader + O_GHCREATOR,x
+        bne @end
+        dex
+        bpl @name
+        inx
+        stx r0L
+        lda #$04                ; (applications from $0400)
+        sta r0H
+@at:    ldy #BASIC_PAT - 1
+@byte:  lda BasicPat,y
+        beq @any
+        cmp (r0),y
+        bne @next
+@any:   dey
+        bpl @byte
+        ldy #BASIC_VAR          ; found: its variable's address
+        lda (r0),y
+        sta r1L
+        iny
+        lda (r0),y
+        sta r1H
+        lda #0
+        tay
+        sta (r1),y
+        iny
+        sta (r1),y
+        rts
+@next:  inc r0L
+        bne @at
+        inc r0H
+        lda r0H
+        cmp r7H                 ; (the end of what was loaded)
+        bcc @at
+@end:   rts
+BasicName: .byte "basic"
+        .assert * - BasicName = BASIC_LEN, error
+; lda var+1 / sta r1H / lda var / sta r1L / rts, then jsr to it / ldy #0 /
+; lda #$11 (0: any)
+BasicPat: .byte $AD, 0, 0, $85, r1H, $AD, 0, 0, $85, r1L, $60
+          .byte $20, 0, 0, $A0, 0, $A9, $11
+        .assert * - BasicPat = BASIC_PAT, error
 
 ; OvDocFold (FE_DOCFOLD): r0L = 1: the current drive's current folder
 ; waits for the next program start; 0: nothing waits. X = 0.

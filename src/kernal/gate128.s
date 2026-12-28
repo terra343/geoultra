@@ -168,6 +168,17 @@ BitmapUpGate:
         jsr VecGate
         jmp BitmapUp
         .assert BitmapUpGate < $C000, error, "BitmapUpGate: geoBASIC reads it with block 0 above"
+; What a program made with geoBASIC looks for from here on (2.0's BitmapUp:
+; jsr BitmapLine / inc r1H, and there sta (r5),y / sta (r6),y): it changes the
+; two stores, for pictures that let the background through, and knows block 1
+; only. Never run: such pictures cover the background here, and nothing is
+; damaged (y2k.s BasicApp, #158).
+        .export BasicStores
+        jsr BasicStores
+        inc r1H
+BasicStores:
+        sta (r5),y
+        sta (r6),y
 
 ; JtRamOp (RepairJumpTab's and SaveJumpTab's transfer, load.s): SysRAMOp,
 ; then BitmapLine's two stores in block 0 as built, as the C64's
@@ -319,6 +330,9 @@ Leaving:
 ; routine is reached by an rti from the stack (until 2026-12-25 an interrupt
 ; in between could change the address: the wrong routine ran). An inline
 ; routine's pair (inlPort, inlSP): irq.s IrqMain keeps it.
+; With I/O visible already (a program's own CallRoutine) nothing is left on the
+; stack, as GEOS's jump leaves nothing: the routine may drop its caller's
+; return address (programs made with geoBASIC do, #158).
 CallOut:
         php
         sei
@@ -348,6 +362,8 @@ Out:    sta outTo+1
         cmp #KERNAL_PAGE
         bcs @jump
         lda CPU_PORT
+        cmp #RAM_IO
+        beq @jump
         pha
         lda #RAM_IO
         sta CPU_PORT

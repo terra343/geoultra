@@ -97,6 +97,14 @@ CASES = [
          compare=["mem:$4380-$4380"]),
     dict(name="CallRoutine", routine="CallRoutine", a=0x00, x=0x43,
          mem={0x4300: [0xA9, 0x99, 0x8D, RES & 0xFF, RES >> 8, 0x60]}, compare=["mem:$4380-$4380"]),
+    # a routine that drops the return address of its CallRoutine and so goes
+    # back a level higher (programs made with geoBASIC, #158)
+    dict(name="CallRoutine, its return address dropped", routine="CallRoutine", a=0x00, x=0x43,
+         mem={0x4300: [0x20, 0x09, 0x43, 0xA9, 1, 0x8D, RES & 0xFF, RES >> 8, 0x60,
+                       0xA9, 0x16, 0xA2, 0x43, 0x20, 0xD8, 0xC1,
+                       0xA9, 2, 0x8D, (RES + 1) & 0xFF, RES >> 8, 0x60,
+                       0x68, 0x68, 0xA9, 3, 0x8D, (RES + 2) & 0xFF, RES >> 8, 0x60],
+              RES: [0, 0, 0]}, compare=["mem:$4380-$4382"]),
     dict(name="CallRoutine NULL", routine="CallRoutine", a=0, x=0,
          mem={RES: [0x11]}, compare=["mem:$4380-$4380"]),
     # REU
