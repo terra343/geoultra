@@ -211,6 +211,17 @@ drive letter as a device; the sidebar and gush keep a name per line
 instead of a one-character code; the home searched USB*, SD, then
 others (never Temp; Flash and network links to decide); the cold
 start's search moved out of INIT (full) into a module.
+**Built 2026-12-27 on branch `devices`, for Beta 7, but for the home
+folder's search:** the firmware names a stick USB and the ports on the way
+to it (USB12: hub in port 1, its port 2) and adds L1, L2 for a card
+reader's further slots, so a fixed list cannot do. Taken as devices: "sd..."
+and "usb" with a digit; not Temp, Flash (the Ultimate's own settings and
+ROMs) and ftp (1.1). FE_READDIR on "/" lists the Ultimate's own root
+(modules 38, 40), the desktop's sidebar keeps the paths in rootPool
+(desktop.s), gush six devices' folders (drives.s). Tests: tests/uci/
+devices.py, devices128.py, gushdevices.py. The home folder on such a
+device (FindHome, `home=`, Settings' list) waits for what Beta 6's
+start shows.
 **Speed sweep, step 2** (2026-12-03): tools/dev/profile.py measures any
 action (frameCount until MainLoop idles): the file menu 40-56 -> 37
 frames (VerticalLine's address once per card); a drive's list 89-180

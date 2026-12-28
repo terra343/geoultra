@@ -159,6 +159,53 @@ keeps the upgrade step.
 of an image; first images on the PC, with whole images copied to and from the
 stick, then images on the stick opened directly; each change written at once,
 the image as it was when opened kept beside it as a backup.
+
+What it takes over as ideas from DirMaster (Style, https://style64.org/dirmaster;
+its feature list read, no code), for GEOS disk images only (the user, 2026-12-27);
+proposed, to be decided with the user:
+- **Beta 7:** several files chosen with shift and ctrl, everything by keyboard
+  too, drag between the panes, undo in several steps, a file's GEOS information
+  (icon, class, author, description), a geoWrite document or geoPaint picture
+  looked at, the order of the files changed, a check for files that share blocks.
+  From D64 Explorer (Daniel England, GPL, https://github.com/M3wP/D64Explorer; its
+  readme read, no code): the details of a file beside the list, a VLIR file's
+  records with their sizes among them, and a 1581's partitions looked into.
+- **After it:** a search through a folder of images, the block map as a picture,
+  validate (repair), two images compared, the directory saved as text or PDF.
+- **Export and import of a file's parts** (idea: GEOSBuild, Daniel England, GPL,
+  https://github.com/M3wP/GEOSBuild; its readme read, no code): the header block, the
+  data or each VLIR record as files of their own with a small text file that lists
+  them, and a GEOS file made from such a folder. For developers; after Beta 7.
+- **Not:** sector editing, BASIC and disassembly, other systems' picture formats,
+  other image kinds.
+
+Decided with the user, 2026-12-27, for Beta 7:
+- **Viewer** (idea: GEOSFileViewer, Daniel England, GPL,
+  https://github.com/M3wP/GEOSFileViewer; its readme read, no code): geoWrite as
+  text with a button for the exact PDF, geoPaint in colour, fonts in every size,
+  photo albums, photo scraps and text scraps. In a box on request, with the
+  file's details, and previous and next.
+- **Lists:** a switch between rows with small icons and the full GEOS icons.
+- **Backup:** one an image, made anew at the first change after it is opened.
+- **Copy** is always exact (GEOS files as CVT). "Save as..." converts: geoWrite to
+  Word, Markdown or PDF, geoPaint to PNG or PDF. The other way, copying a .docx,
+  .md or picture into an image asks once whether to make a GEOS document of it.
+- **The stick** is a place in a pane: whole images copied to and from it, checked
+  after sending. Images opened there: later.
+- **Drag and drop** with the PC's own file manager in Beta 7 (tkinterdnd2, in the
+  standalone programs; without it the panes and buttons do the same).
+
+Built 2026-12-27: the tab (`disktab.py`: panes, copy, rename, delete, undo, new
+folder, new image, details) and what is under it: `diskimage.py` (an image that is not
+sound can be read but not changed; a change is made in memory, checked, and
+written only when all of it worked; tests: `test_diskimage.py`); the viewer and
+"Save as..." (`viewer.py`), documents made on import (`geosdoc.py`), the large icons
+(`iconview.py`), the stick in a pane (`Stick.write_image`: sent beside the old file, read
+back, compared, then renamed; an image is not replaced while GeoUltra runs), files
+dragged in from the system. Not built: dragging out of the window (copy to a PC
+folder does that), a 1581's partitions looked into. The order of the files: built
+as well (`DiskImage.order`: only the entries change places).
+
 - Make, list, add, extract, delete, rename, folders (DNP): D64, D71, D81
   and DNP, all by `geosdisk.py`, which has them already; also between two
   images.
@@ -173,9 +220,6 @@ the image as it was when opened kept beside it as a backup.
   write old blocks into it. So `ultimate.py`'s list of own names (`_OWN`)
   is not enough here: the user's own files need a rule of their own (only
   the file chosen, the old one kept until the new one is checked).
-- Drag and drop: inside the window with tkinter alone; to and from the
-  PC's own file manager needs a library (`tkinterdnd2`), so only in the
-  standalone programs. From source: buttons.
 
 **1.1, then: commands and AI.** The same functions without the window
 (`companion.py <command>`), and an MCP server over them for AI agents.
@@ -201,8 +245,9 @@ off by default and with a pairing code.
   standalone program per system, built by GitHub Actions with
   PyInstaller: a Windows .exe, a macOS .app (unsigned: the manual
   explains the first start), a Linux AppImage. All three built and passed their
-  tests on GitHub on 2026-12-27; the Mac one on an Intel Mac (`mac` in the
-  workflow; for Apple silicon GitHub had no machine free).
+  tests on GitHub on 2026-12-27; the Mac one on an Intel Mac. The Apple
+  silicon one was built there on 2026-12-28 (`mac` in the workflow: both,
+  apple-silicon or intel) and works on CeeAytch's Mac, built from the source.
 - **Releases from GitHub:** on request ("check for update"): the newest
   release shown and installed in one go; betas (pre-releases) a choice,
   on by default until GeoUltra 1.0 (the user, 2026-12-23): then off

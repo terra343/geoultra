@@ -714,9 +714,16 @@ ThemeSave:
         jsr SetLine
 ViewSave:
         lda viewMode
+.if COLS80                      ; (two panes have no panel: their list is
+        bne :+                  ; saved as the wide list, 2)
+        lda panes
+        asl a
+:
+.endif
         ldx #KEY_VIEW
-        ldy #ViewWords - Words  ; (0: no branch on Z)
-        jmp Word
+        ldy #ViewWords - Words
+        .assert ViewWords = Words, error, "ViewSave: Z set (beq)"
+        beq Word                ; (0: always)
 PanesSave:
         lda panes
         ldx #KEY_PANES
@@ -792,7 +799,7 @@ Word:   sta at
         cmp #0
         bne @ch
         dec at
-        jmp @skip
+        bpl @skip               ; (always)
 @here:  tya
         clc
         adc #<Words
@@ -1103,7 +1110,11 @@ KIcols:         .byte "iconcolours", 0
 KPrinter:       .byte "printer", 0
 KHours:         .byte "hours", 0
 First:                                  ; a value's first character
-ViewFirst:      .byte "lid", 0          ; list, icons, detailed
+.if COLS80                      ; "list" is not known here: 40 columns' plain
+ViewFirst:      .byte "pid", 0          ; list, not the panel (the user, 2026-12-27)
+.else
+ViewFirst:      .byte "lid", 0          ; list, icons, detailed ("panel", of
+.endif                                  ; 80 columns, is not known: the theme's)
 ClockFirst:     .byte "so1", 0          ; show (also without the key, and
                                         ; 24, until Beta 5), off, 12
 ToolbarFirst:   .byte "18o", 0          ; 16, 8, off (its height in pixels)
@@ -1112,7 +1123,11 @@ SortFirst:      .byte "ndsto", 0        ; name, date, size, type, off
 CopyFirst:      .byte "arsn", 0         ; ask, replace, skip, newer
 DelFirst:       .byte "an", 0           ; ask, now
 Words:
+.if COLS80
+ViewWords:      .byte "panel", 0, "icons", 0, "detailed", 0
+.else
 ViewWords:      .byte "list", 0, "icons", 0, "detailed", 0
+.endif
 ClockWords:     .byte "show", 0, "off", 0
 ToolbarWords:   .byte "16", 0, "8", 0, "off", 0
 PanesWords:     .byte "1", 0, "2", 0

@@ -13,13 +13,15 @@ import time
 from pages import goto
 from s1 import ROOT, OUT, Gush, KEY_STUB, labels
 
-PAGE_POINTER, PAGE_SERIALS = 6, 9
+PAGE_DRIVES, PAGE_POINTER, PAGE_SERIALS = 4, 6, 9
+KEYDATA, WHEEL_UP, WHEEL_DOWN = 0x8504, 0xFE, 0xFF
 UP, DOWN = 0x04, 0x08
 MOUSE2, WHEEL_OFF = 0xC0E6, 0x10
 COUNT, DRAWN = 0x03E0, 0x03EF                       # (free: Settings begins at $0400)
 PAGE_LEFT = 90
 ON_X = PAGE_LEFT + 10 + 50                          # (pptr.s MINUS_X, STEP, WHEEL_Y)
 OFF_X, WHEEL_Y = ON_X + 56, 16 + 20 + 10 + 21 + 20 + 20 + 20
+NEW_IMAGE, FORM_CANCEL = (90 + 20 + 10, 157 + 5), (90 + 20 + 48 + 10, 157 + 5)     # (pdrives.s BtnDefs)
 DOWN_ARROW = (244 + 4, 16 + 20 + 3 * 14 + 4 + 3 + 5 * 11 + 2 - 4)     # (s9.py)
 
 
@@ -116,6 +118,17 @@ def main():
         go(PAGE_SERIALS)
         wheel(DOWN)
         check("on: the list goes again", page() != first, True)
+        # a wheel's key code left over from the program before: a click is a click
+        for code in (WHEEL_UP, WHEEL_DOWN):
+            go(PAGE_DRIVES)
+            rows = page()
+            v.mem_set(KEYDATA, bytes([code]))
+            press(*NEW_IMAGE, t=5)
+            form = page()
+            check("$%02X left over: the Drives page's \"new image\" opens its form" % code, form != rows, True)
+            v.mem_set(KEYDATA, bytes([code]))
+            press(*FORM_CANCEL, t=5)
+            check("$%02X left over: its Cancel goes back" % code, page() == rows, True)
     finally:
         g.stop()
     print("wheel: all passed" if g.ok else "wheel: FAILED")

@@ -780,7 +780,7 @@ BrowsePress:
         jmp ToForm
 @open:  lda #B_OPEN
         jsr BtnOn
-        bcs :+
+        bcs BrowseBar
         jmp Act
 BrowseBar:
         jsr Bar

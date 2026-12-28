@@ -484,7 +484,9 @@ DrawPage:
 Press:  lda mouseData
         bpl :+                  ; (a release: nothing)
         rts
-:
+:       lda #0                  ; a real click: no wheel's key code left over, also
+        sta keyData             ; from the program before (WheelKeyed; the Drives
+                                ; and Serials pages took each click for the wheel)
 .if COLS80
         jsr @wide
         ldx page                ; (after a click on the page's own tab too)

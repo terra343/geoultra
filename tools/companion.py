@@ -24,7 +24,8 @@ def main():
         sys.exit("GeoUltra Companion needs Python's tkinter, which is not installed "
                  "(Debian and Ubuntu: sudo apt install python3-tk; Fedora: sudo dnf "
                  "install python3-tkinter; macOS with Homebrew: brew install python-tk).")
-    from companion import window
+    from companion import info, window
+    info.own_libraries_only()
     if sys.argv[1:] == ["--self-test"]:
         window.self_test()
     else:

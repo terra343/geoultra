@@ -6,8 +6,12 @@ responses are STX, API version, body length (4), response type, error
 code, request id (4), body. Events (stopped, resumed, checkpoint hit)
 arrive with request id 0xFFFFFFFF.
 """
+import ctypes
+import signal
 import socket
 import struct
+import subprocess
+import threading
 import time
 
 STX = 0x02
@@ -43,6 +47,25 @@ OP_EXEC = 0x04
 
 class ViceError(Exception):
     pass
+
+
+def launch(cmd, port, **options):
+    """VICE as a subprocess.Popen, its monitor to be at PORT. Not when something
+    listens there already: a VICE left by an earlier test would answer in its
+    place. And it ends with this program, however that ends (a test stopped
+    halfway left its VICE running at full speed: 2026-12-27, nine of them)."""
+    for tries in range(11):                 # (the one before may be ending)
+        with socket.socket() as probe:
+            if probe.connect_ex(("127.0.0.1", port)):
+                break
+        time.sleep(0.5)
+    else:
+        raise ViceError("port %d is in use: an earlier VICE still runs? (ps, then kill it by its number)" % port)
+    if threading.current_thread() is threading.main_thread():   # (the signal is tied to the thread)
+        libc = ctypes.CDLL(None)
+        if hasattr(libc, "prctl"):
+            options["preexec_fn"] = lambda: libc.prctl(1, signal.SIGKILL)   # PR_SET_PDEATHSIG
+    return subprocess.Popen(cmd, **options)
 
 
 class Vice:

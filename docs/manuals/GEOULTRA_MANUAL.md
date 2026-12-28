@@ -122,9 +122,11 @@ fonts.
   later, or a **Commodore 64 Ultimate** with firmware **1.2.0** or later
   (the C64 Ultimate numbers its firmware itself; 1.2.0 matches 3.15).
   Older firmware does not know GeoUltra's cartridge type (Megabyter) and
-  answers "This command is not supported on this architecture". (The
-  Ultimate II+ on a C64 is planned; for the C128 there is GeoUltra128, in
-  development, with a manual of its own.)
+  answers "This command is not supported on this architecture".
+- Or a **C64 with an Ultimate II+ or II+L**: testers use GeoUltra there. It
+  runs at the C64's own 1 MHz, so slower than on an Ultimate 64, and
+  without the turbo and the palette. The author has not tested this
+  combination. (For the C128 there is GeoUltra128, with a manual of its own.)
 - The Ultimate's **REU** set to **16 MB** and its **Command
   Interface** enabled. The configuration file that comes with
   GeoUltra sets both (below).
@@ -887,7 +889,7 @@ mounting it.
 | A-D: D81 | a 1581 disk image | start and open | 1581 partitions act as folders | yes |
 | A-D: DNP | a native (CMD) disk image (up to 16 MB as a format; the REU holds 7.3 MB for all mounted drives together, see "The REU: its layout and settings") | start and open | yes, nested | yes |
 | E | GeoUltra's system drive in the cartridge | start | yes | no |
-| usb0, usb1, usb2, sd | the Ultimate's own file system | **not** started or opened | yes | yes |
+| usb0, usb1, usb2, sd; behind a USB hub usb12 and so on | the Ultimate's own file system | **not** started or opened | yes | yes |
 
 In practice:
 
@@ -961,6 +963,12 @@ on the U64 with a MegaPatch geoWrite 2.1). Other programs keep their
 box without letters: they open the chosen name on the drive they think
 is theirs, and a letter could make them open, or later save over, a
 file of the same name on another drive.
+
+Photo Manager 2.1 and Text Manager 2.1 have no drive button of their own:
+they use the drive they were started from. Their file box has the letters
+too. A letter shows that drive's albums in the same box, and the accessory
+works on that drive from then on (**Create** makes a new album there).
+When you quit it, the drive from before is current again.
 
 When a program is started with a document on C or D (a double click on
 the desktop), that drive takes B's place until you return to the
@@ -1508,9 +1516,9 @@ only install from a 1541 or 1571 disk, as on GEOS 2.0.
 
 # Limits and known problems
 
-- **Ultimate 64 family only** in this version. The Ultimate II+ (on a
-  C64) follows later; the C128 has a version of its own, GeoUltra128, in
-  development.
+- **Made and tested on the Ultimate 64 family.** Testers also use it on a C64
+  with an Ultimate II+ or II+L; the author has not tested that combination.
+  The C128 has a version of its own, GeoUltra128.
 - **No real disk drives** on the serial bus yet; GEOS drives are disk
   images.
 - **Not every GEOS application runs.** See "What was tested".

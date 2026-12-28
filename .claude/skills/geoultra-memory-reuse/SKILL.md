@@ -237,3 +237,19 @@ mark it (an owner flag) before reuse.
   what HistSave left. Rule: when a call gets a new input, set it in every caller
   (grep the FE_ name in all of src/). Check: tests/gush/gu64.py's last part.
   Source: gush/sys.s CmdReboot, #134, 2026-12-26.
+
+## A kernal variable that still holds the program before's value
+- Symptom: the buttons of Settings' Drives page do nothing, all else works;
+  some time later they do again.
+- Cause: the page told the wheel from a click by `keyData`, which keeps the
+  last key code: $FE/$FF after the wheel was turned in the desktop. Every click
+  was taken for the wheel until another key was pressed.
+- Rule: what tells two kinds of event apart is set by both, not only by one
+  (settings.s `Press` clears `keyData`, `Wheel` has it set).
+- Check: a test that puts the other event's value there first (tests/settings/wheel.py).
+- Source: the user's C128, hand test of 2026-12-27.
+- **The slot's picture, two users** (task.s AskBox and the automatic save, 2026-12-27): on the C128 DlgScreen
+  keeps the picture under a box in slot bank B (task128.s Out), and the automatic hibernation puts the picture
+  there too, 30 s after the last key, from the box's own MainLoop: the box came back as "the picture under it".
+  **Rule:** before MainLoop runs (DoDlgBox) while something of yours lies in a slot bank, keep hibLimit at 0.
+  **Check:** `grep "177, 0"` and what runs until the 177, 3 after it; tests/uci/h1.py makes the save due.

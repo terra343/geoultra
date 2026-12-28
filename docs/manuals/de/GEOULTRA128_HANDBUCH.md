@@ -90,7 +90,10 @@ wird, steht in der README unter „Use of AI“.*
 - Ein **USB-Stick** im Ultimate, für den Ordner von GeoUltra128 und die
   Disk-Images. (Der Ultimate II+ hat keinen Steckplatz für SD-Karten.)
 - Für den Bildschirm mit 80 Zeichen ein Monitor am **RGBI**-Anschluss, für
-  40 Zeichen einer am Videoanschluss. Einer von beiden genügt.
+  40 Zeichen einer am Videoanschluss. GeoUltra128 selbst läuft auf jedem von
+  beiden, aber viele Programme brauchen einen bestimmten: geoWrite 128 läuft
+  nur in 80 Zeichen, die meisten GEOS-64-Programme nur in 40. Also am besten
+  beide anschließen, oder einen Monitor mit beiden Eingängen.
 - Eine **Maus 1351** oder eine kompatible in Port 1.
 - Die eigenen GEOS-Programme als Disk-Images (D64, D71, D81 oder DNP).
 
@@ -161,9 +164,12 @@ beim Einschalten oder Reset geht ein C128 in seinen C64-Modus.
 
 ## 40 und 80 Zeichen
 
-Bei einem neuen Start wählt die Taste 40/80 DISPLAY den Bildschirm. Während
+Beim Einschalten oder Reset des C128 wählt die Taste 40/80 DISPLAY den
+Bildschirm. Ein Neustart aus GeoUltra128 heraus, auch der **komplette
+Neustart**, bleibt auf dem benutzten Bildschirm. Während
 GeoUltra128 läuft, wechselt ihn **geos > auf 40 Zeichen umschalten** (oder
-**auf 80 Zeichen umschalten**), der letzte Punkt des Menüs geos. Der
+**auf 80 Zeichen umschalten**), der letzte Punkt des Menüs geos, oder auf
+dem Desktop **C=8**. Der
 Desktop erscheint auf dem anderen Bildschirm mit den Ordnern, die offen
 waren. Folgt der Monitor der Taste, dann auch sie umstellen.
 
@@ -202,7 +208,9 @@ er eine eigene Aufteilung:
 - **Anzeige > Anzeige > Informationsfeld** (oder der Knopf für die Anzeige in
   der Symbolleiste) lässt neben der Liste ein Feld stehen mit dem, was über
   den ausgewählten Eintrag bekannt ist: Symbol, Typ, Größe, Daten, Autor und
-  Kommentar. Es folgt etwa eine halbe Sekunde nach dem Stillstand.
+  Kommentar. Es folgt etwa eine halbe Sekunde nach dem Stillstand. Auf `../`
+  zeigt es den Ordner, in dem Sie sind. Die einfache Liste aus 40 Zeichen ist
+  hier die breite Liste; das Feld kommt nur, wenn Sie es wählen.
 - **Symbole**: fünf in einer Reihe, lange Namen in zwei Zeilen.
 - **Zwei Fenster** behalten die Seitenleiste: Ein Klick darin geht an das
   aktive Fenster.
@@ -385,7 +393,7 @@ GeoLudo beginnt auf beiden Bildschirmen. Damit ist geprüft, dass sie starten,
 nicht, dass alles in jedem Programm funktioniert.
 
 **Nicht ausprobiert:** der C128D und der C128DCR, der Ultimate II+L,
-NTSC-Geräte und andere Firmware als 3.14d im täglichen Gebrauch.
+NTSC-Geräte (nur im Emulator) und andere Firmware als 3.14d im täglichen Gebrauch.
 
 Berichte darüber, was funktioniert und was nicht, sind willkommen: siehe
 `CONTRIBUTING.md` dafür, was eine Fehlermeldung braucht; bitte auch das

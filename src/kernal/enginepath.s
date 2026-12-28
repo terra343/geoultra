@@ -4,7 +4,7 @@
 ; A path: parts separated by "/"; "/" first: from the top, else from the
 ; current directory (FE_CD); "." and ".." anywhere, ".." at the top stays
 ; there; at most FE_PATH_MAX bytes after that. The top: "a"-"d" (GEOS
-; drives A-D), "e" (drive E), "usb0", "usb1", "sd" (the Ultimate). On a
+; drives A-D), "e" (drive E), "usb0", "usb12", "sd" ... (the Ultimate). On a
 ; GEOS drive every part but the last must be a folder (native folder or
 ; 1581 partition); the last part is left in feName for the function.
 
@@ -297,27 +297,37 @@ Top:    ldy #1
 @eNo:   sec
         rts
 
-; Ultimate: is the top part one of the Ultimate's (Tops)? Then C set
-; and, for a function that takes Ultimate paths (feUlt), X = 0 with
-; fePos at the "/" before the last part and feName nonzero, or at the
+; Ultimate: is the top part one of the Ultimate's storage devices: "sd...",
+; or "usb" and a digit (then what follows: behind a hub "usb12", a card
+; reader's slot "usb0l1"; which of them are there, the Ultimate says)?
+; Then C set and, for a function that takes Ultimate paths (feUlt), X = 0
+; with fePos at the "/" before the last part and feName nonzero, or at the
 ; path's end for the top itself (feName 0); else X = FE_NOT_SUPPORTED.
 ; Not one: C set, X = FILE_NOT_FOUND.
 Ultimate:
+        ldx #TopSd - Tops
+        lda fePath+1
+        ora #$20                ; (either case: FAT's names are not exact)
+        cmp #'s'
+        beq @ch
         ldx #0
-@name:  lda Tops,x
-        beq @nf
-        ldy #1
-@ch:    lda Tops,x
-        beq @endT
-        lda fePath,y            ; (either case: FAT's names are not exact;
-        ora #$20                ; digits, "/" and 0 cannot match a letter
-        cmp Tops,x              ; by it: Tops holds letters and digits)
-        bne @skipT
-        inx
+@ch:    ldy #0
+@next:  lda Tops,x
+        beq @top3
         iny
-        bne @ch
-@endT:  cpy feEnd
-        bne @nextT
+        lda fePath,y
+        ora #$20                ; (digits, "/" and 0 cannot match a letter)
+        cmp Tops,x
+        bne @nf
+        inx
+        bne @next
+@top3:  cpx #TopSd - Tops - 1   ; "usb": its port
+        bne @is
+        lda fePath+4
+        eor #'0'
+        cmp #10
+        bcs @nf
+@is:
         jsr ImgProbe            ; (module 88: a disk image on the way:
         bcc @img                ; gone into, the walk goes on in it)
         txa
@@ -352,11 +362,6 @@ Ultimate:
         ldx #0
 @ret:   sec
         rts
-@skipT: inx
-        lda Tops,x
-        bne @skipT
-@nextT: inx
-        bne @name
 @nf:    ldx #FILE_NOT_FOUND
         sec
 @img:   rts
@@ -365,6 +370,7 @@ ImgProbe:
         jsr OvlCall
         .byte 88, 0
 
-Tops:   .byte "usb0", 0, "usb1", 0, "usb2", 0, "sd", 0, 0
+Tops:   .byte "usb", 0
+TopSd:  .byte "sd", 0
 
         .endscope

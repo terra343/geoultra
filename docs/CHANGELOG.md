@@ -5,7 +5,79 @@ The changes in each release, newest first. Each release's notes on
 detail, the upgrade steps and the known problems. What is planned is in
 [ROADMAP.md](ROADMAP.md).
 
-## 0.9.5 Beta 6 (not released yet)
+## 0.9.6 Beta 7 (in development)
+
+- Every USB stick, card reader and SD card the Ultimate lists can be used,
+  also behind a USB hub (`usb12`) or in a card reader (`usb0l1`), in paths,
+  the desktop's sidebar and gush (`usb12:`). GeoUltra's own folder is still
+  looked for on `usb0`, `usb1`, `usb2` and `sd`
+  ([#14](https://github.com/xahmol/geoultra/issues/14)).
+- GeoUltra Companion: the tab Disk images shows and changes what is in GEOS
+  disk images (D64, D71, D81 and DNP) without starting GEOS. Two sides, each
+  a folder of the PC, an image or a folder of the Ultimate; copying,
+  renaming, deleting, the order of the files, folders, new images and undo, with a backup of the
+  image before the first change; a list or the files' GEOS icons; files
+  dragged in from the PC. It shows geoWrite and geoPaint documents, scraps,
+  photo albums and fonts, and saves them as PDF, Word, Markdown, text or PNG;
+  Word, Markdown and pictures can become GEOS documents.
+- Photo Manager and Text Manager (2.1): drive letters in their file box, on both
+  machines, so that an album on any mounted drive can be opened.
+- GeoUltra Companion: a version of its own for Macs with Apple silicon, beside the
+  Intel one (asked for and tried by CeeAytch).
+- GeoUltra128: C=8 on the desktop switches between 40 and 80 columns, as the
+  item in the geos menu does.
+- GeoUltra128 on an NTSC C128: the 80-column picture stands 8 lines higher, where
+  BASIC's is, and no longer too low as in GEOS 128 (reported by Bruce Thomas,
+  [#159](https://github.com/xahmol/geoultra/issues/159)).
+- GeoUltra 64: programs that ask for a screen line's address while the C64's
+  ROM is switched in no longer crash: the desk accessory ScreenPhoto (reported
+  by Fritigern on Discord;
+  [#156](https://github.com/xahmol/geoultra/issues/156)).
+- GeoUltra128: the 80-column desktop is no longer shifted after quitting
+  MahJong VDC, which leaves a timing register of the VDC changed (reported by
+  Bruce Thomas; [#157](https://github.com/xahmol/geoultra/issues/157)).
+- Programs made with geoBASIC run on GeoUltra128; they stopped with a system
+  error. On both machines such a program no longer changes two bytes of the
+  kernal when it quits. Tried with ten programs, nine of them from a disk by
+  Bruce Thomas ([#158](https://github.com/xahmol/geoultra/issues/158)).
+- GeoUltra128: geoBASIC works; it hung at its start. Programs that put a
+  routine of their own in the kernal's jump table for a while (P/S-Editor,
+  Silben, Album Timer) can do so on the C128 too
+  ([#146](https://github.com/xahmol/geoultra/issues/146)).
+- geoBASIC: the STOP key ends a running program, on the C64 as well
+  ([#146](https://github.com/xahmol/geoultra/issues/146)).
+- File boxes show the files a program chooses with a routine of its own
+  (geoBASIC, P/S-Editor, Silben, Checksummer), on both machines
+  ([#147](https://github.com/xahmol/geoultra/issues/147)).
+- Settings > Drives: a mouse click on the scroll bar of the list of images
+  scrolls it again; in Beta 6 it counted as a click on the row beside it, on
+  both machines (reported by RBT-pa on GitHub and by Werner on forum64.de;
+  [#149](https://github.com/xahmol/geoultra/issues/149)).
+- GeoUltra128: Save in Settings reacts to the mouse in 80 columns, and so do
+  programs' icons in the right fifth of that screen (reported by Werner on
+  forum64.de; [#150](https://github.com/xahmol/geoultra/issues/150)).
+- GeoUltra128: "reboot fresh" stays on the screen in use, 40 or 80 columns,
+  whatever the 40/80 DISPLAY key says (reported by Werner on forum64.de;
+  [#151](https://github.com/xahmol/geoultra/issues/151)).
+- GeoUltra128 starts on NTSC machines; Beta 6 hung there just before the
+  desktop (reported by Bruce Thomas, on a C128DCR;
+  [#152](https://github.com/xahmol/geoultra/issues/152)). Confirmed
+  by Bruce Thomas and CeeAytch, each on an NTSC C128DCR with an Ultimate
+  II+L.
+- GeoUltra128, 80 columns: a question from the task list ("GeoUltra is
+  saved", "Close this task?") that stays open for half a minute no longer
+  leaves its box on the screen
+  ([#153](https://github.com/xahmol/geoultra/issues/153)).
+- GeoUltra Companion, "From a disk image": geoWrite documents with smooth
+  letters instead of GEOS's dots, when you choose so; lines and pages stay
+  the same.
+- GeoUltra Companion for Linux: "Open" shows a print in the PC's own viewer;
+  the standalone program gave the viewer its own libraries, so that nothing
+  opened on Kubuntu (reported by 64_Friti on Discord;
+  [#154](https://github.com/xahmol/geoultra/issues/154)). On Linux and macOS
+  the window no longer waits until the viewer is closed.
+
+## 0.9.5 Beta 6 (2026-12-27)
 
 - GeoUltra in German: the desktop, Settings, gush, GU PostScript, GU
   Folder, the kernal's boxes and all messages, chosen in Settings >

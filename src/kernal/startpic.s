@@ -18,7 +18,7 @@
         .import StringWidth, PutString, Numbered, ExtraColours
         .import StartState
 .if MACHINE = 128
-        .import StartScreen
+        .import StartScreen, ScreenFont
 .endif
 
 BOX_X           = 56            ; the box without the picture
@@ -69,7 +69,14 @@ StartClear:
         lda #0
         sta StartState
 .if MACHINE = 128
-        jsr StartScreen         ; (A = 0: no picture to keep)
+        lda graphMode           ; (no picture to keep, the same screen)
+        and #$80
+        lsr a
+        lsr a
+        lsr a
+        lsr a
+        ora #PIC_KEEP
+        jsr StartScreen
 .endif
         lda screencolors
         ldx #0                  ; colour matrix $8C00-$8FE7
@@ -140,7 +147,11 @@ StartSay:
         sta rightMargin
         lda SCR_RIGHT_HI
         sta rightMargin+1
+.if MACHINE = 128
+        jsr ScreenFont          ; (80 columns: the wide letters; LangFont is late)
+.else
         jsr UseSystemFont
+.endif
         bit StartState
         bpl @box
         lda #START_Y

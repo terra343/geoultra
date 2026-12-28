@@ -16,7 +16,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, os.path.join(ROOT, "tools", "dev", "harness"))
 import apprun  # noqa: E402
 import harness  # noqa: E402
-from vicemon import Vice, Vice128, RESP_CHECKPOINT  # noqa: E402
+from vicemon import Vice, Vice128, launch, RESP_CHECKPOINT  # noqa: E402
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "tools"))
 import localcfg  # noqa: E402
 
@@ -90,7 +90,7 @@ class Gush:
                 del extra[at:at + 2]
                 ports.append(n)
         cmd += extra
-        self.proc = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        self.proc = launch(cmd, port, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         if harness.C128:
             import start128
             self.v = Vice128(port=port)

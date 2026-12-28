@@ -5,6 +5,7 @@
 ; Destroys); checked against GEOS 2.0 with the conformance harness.
 
         .include "geos.inc"
+        .include "hw.inc"
 .if MACHINE = 128
         .import CallOut, FarToB0
 .endif
@@ -24,6 +25,7 @@
         .export G_FrameRectangle = FrameRectangle, G_InvertLine = InvertLine, G_RecoverLine = RecoverLine, G_InvertRectangle = InvertRectangle
         .export G_RecoverRectangle = RecoverRectangle, G_ImprintRectangle = ImprintRectangle, G_BitmapUp = BitmapUp, G_BitmapClip = BitmapClip
         .export G_BitOtherClip = BitOtherClip, G_DrawPoint = DrawPoint, G_TestPoint = TestPoint, G_DrawLine = DrawLine
+        .export bmStore1, bmStore2      ; (gate128.s JtRamOp)
         .export rowLo, rowHi    ; variants below reach them by gate128.s's stubs)
         .import InlineLeaveRts
         .import B0_Rectangle, B0_RecoverRectangle, B0_ImprintRectangle, B0_FrameRectangle, B0_BitmapUp
@@ -80,6 +82,25 @@ bitMask:
         .segment SEG_B0_HI
 
         .include "scanline.inc"
+
+.if MACHINE = 64
+; ScanGate: the jump table's GetScanLine. Programs call it between InitForIO
+; and DoneWithIO too, with the C64's ROM over $E000-$FFFF (ScreenPhoto, #156);
+; GEOS 2.0 has the routine at $CA7D, below the ROM. (The C128's InitForIO
+; keeps the RAM in.) X = y, returns r5 and r6, destroys A.
+        .export ScanGate
+        .segment "KCODE"
+ScanGate:
+        lda CPU_PORT
+        pha
+        lda #RAM_ALL
+        sta CPU_PORT
+        jsr GetScanLine
+        pla
+        sta CPU_PORT
+        rts
+        .segment SEG_B0_HI
+.endif
 
 ; SetPattern: A = system pattern 0-31; curPattern points to its 8 bytes.
 SetPattern:

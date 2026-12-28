@@ -32,6 +32,7 @@
         .import ListAgain, PaneInit, DrawPanes, PaneSwitch, TwoPanes, PaneAt, panes, active
         .import CopyOther, MoveOther, CdPath, DrawOther
         .export SideAt
+        .exportzp rootPool
         .export dropReq, dropPath, sideCount, sideTops, sideLetters
         .export dname
         .import text
@@ -73,9 +74,17 @@ THEMES_MAX      = 10            ; theme files the menu lists (themefile.s and
                                 ; 2026-11-13)
 MENU_ITEMS      = 7             ; a menu table's first item (after its frame)
 
+ROOT_POOL       = 48            ; seven names such as "/usb12"
         .segment "ZEROPAGE"
 
 mp:             .res 2          ; a menu table (FitMenu, MoveMenu, Marks)
+fitN:           .res 1          ; FitMenu, MenuLefts, Marks: a count
+fitY:           .res 1          ; and a place
+; The Ultimate's devices in the sidebar (Ultimate): anew with each drawing of
+; it, so also after a program or desk accessory that used this memory (Back)
+rootPool:       .res ROOT_POOL
+rootEnd:        .res 1          ; where the next goes; 0: none
+rootAt:         .res 1          ; OpenCode's place
 
         .segment "CODE"
 
@@ -166,7 +175,7 @@ Press:
 @end:   rts
 
 ; SideAt: C clear and A = the code of the sidebar's line under the pointer
-; (sideLetters: a drive's letter, an Ultimate root's digit or 's',
+; (sideLetters: a drive's letter, an Ultimate device's code (RootOf),
 ; CODE_FAV, CODE_REC + the slot); C set: none there, or no sidebar.
 ; Destroys A, X, tmp.
 SideAt: lda mouseXPos+1         ; x left of its line
@@ -198,7 +207,7 @@ SideAt: lda mouseXPos+1         ; x left of its line
 @none:  sec
         rts
 
-; Key (keyVector): the actions' keys (C= + c, x, v, r, n, o, f; DEL),
+; Key (keyVector): the actions' keys (KeyActs: C= + a letter or 8; DEL),
 ; else the list's.
         .byte WHEEL_MARK        ; (filebox.s OvWheel: the wheel's clicks as keys)
 Key:
@@ -285,12 +294,12 @@ KeyActs:
         .byte SHORTCUT | 'f', SHORTCUT | 'i', SHORTCUT | 'a', SHORTCUT | 'g'
         .byte SHORTCUT | KEY_LEFT, SHORTCUT | KEY_RIGHT
         .byte SHORTCUT | 'p', SHORTCUT | ' ', SHORTCUT | 't', SHORTCUT | 'm'
-        .byte SHORTCUT | 'w'
+        .byte SHORTCUT | 'w', SHORTCUT | '8'
 KeyActs_n = * - KeyActs
 ActDo:  .word Copy-1, Cut-1, Paste-1, Rename-1, NewFolder-1, Delete-1, Open-1
         .word FavAdd-1, Info-1, SelAll-1, Gush-1, HistBack-1, HistForward-1
         .word TwoPanes-1, PaneSwitch-1, CopyOther-1, MoveOther-1
-        .word OpenTask-1
+        .word OpenTask-1, ModeKey-1
         .assert (* - ActDo) / 2 = KeyActs_n, error, "an action per key"
 
 ; The file menu's items: the menus closed, then the action.
@@ -486,8 +495,9 @@ Sidebar:
         jsr SideItem
         jmp Ultimate
 
-; OpenCode: openCode = the sidebar code of the drive or Ultimate root
-; the list is in ('a'-'e', '0', '1', '2', 's'; 0 at "/"), for its arrow.
+; OpenCode: openCode = the sidebar code of the drive or Ultimate device
+; the list is in ('a'-'e', or RootOf's code of a device; 0: neither), for
+; its arrow. Destroys A, X, Y.
 OpenCode:
         lda #0
         sta openCode
@@ -497,19 +507,37 @@ OpenCode:
         beq @set                ; "/b" or "/b/...": the letter
         cpx #'/'
         beq @set
-        cmp #'u'                ; "/usb0" to "/usb2": the digit
-        bne :+
-        lda path + 4
-        bne @set
-:       cmp #'s'                ; "/sd"
-        bne @end
-@set:   sta openCode
+        ldx #0                  ; from each place in rootPool: a name there
+@from:  stx rootAt              ; ("/usb0": only at its start) that is the
+        ldy #0                  ; path's first part
+@ch:    lda rootPool,x
+        beq @zero
+        cmp path,y
+        bne @next
+        inx
+        iny
+        bne @ch
+@zero:  tya                     ; (no name starts with its zero)
+        beq @next
+        lda path,y
+        beq @is
+        cmp #'/'
+        beq @is
+@next:  ldx rootAt
+        inx
+        cpx rootEnd
+        bcc @from
 @end:   rts
+@is:    ldx rootAt
+        inx
+        txa
+@set:   sta openCode
+        rts
 
-; Ultimate: "ULTIMATE" and a line for each of the Ultimate's roots that
+; Ultimate: "ULTIMATE" and a line for each of the Ultimate's devices that
 ; is there (the root listing's Ultimate folders: none without a Command
-; Interface); its sidebar code '0' (usb0), '1' (usb1), '2' (usb2), 's' (sd), for
-; Drive (open.s).
+; Interface); their paths ("/usb0", "/usb12", "/sd") one after another in
+; rootPool, a line's code its path's place there + 1 (RootOf, open.s).
 Ultimate:
         lda #<rootPath
         sta r0L
@@ -518,10 +546,11 @@ Ultimate:
         lda #FE_OPENDIR
         jsr FileEngine
         sta handle
-        txa
-        bne @end
         lda #0
-        sta any
+        sta rootEnd
+        txa
+        beq @entry
+        jmp SideLists
 @entry: lda #<uInfo
         sta r1L
         lda #>uInfo
@@ -541,34 +570,49 @@ Ultimate:
         lda uInfo               ; (FI_KIND)
         cmp #K_UDIR
         bne @entry
-        lda any                 ; the heading before the first
+        ldx rootEnd             ; the heading before the first
         bne @line
-        inc any
         jsr SideGap
         lda #T_SIDE_ULTIMATE
         jsr SideHeading
-@line:  lda #<dname
+@line:  ldx rootEnd             ; its path into rootPool
+        lda #'/'
+        sta rootPool,x
+        ldy #0
+@copy:  inx
+        cpx #ROOT_POOL          ; (full: no more lines; the path line's
+        bcs @close              ; list and typed paths still have them)
+        lda dname,y
+        sta rootPool,x
+        beq @in
+        iny
+        bne @copy
+@in:    inx
+        ldy rootEnd
+        iny
+        sty code
+        stx rootEnd
+        jsr OpenCode            ; (the open one is known only now)
+        lda #<dname
         sta itemText
         lda #>dname
         sta itemText+1
         lda #0
         sta itemName+1
         sta itemEject
-        lda dname               ; its code: "usb0" '0', "usb1" '1', "sd" 's'
-        ldx dname + 2           ; (a two-letter name: its first letter;
-        beq :+                  ; dname + 3 still holds an earlier name's)
-        lda dname + 3
-:       ldx #IC_SD
+        lda dname
+        ldx #IC_SD
         cmp #'s'
         beq :+
         ldx #IC_USB
 :       stx itemIcon
+        lda code
         jsr SideItem
         jmp @entry
 @close: ldy handle
         lda #FE_CLOSE
         jsr FileEngine
-@end:   jmp SideLists           ; favourites, recent documents (side.s)
+        jmp SideLists           ; favourites, recent documents (side.s)
 
 ; SideRedraw: the sidebar cleared and drawn again (side.s, mount.s); the
 ; current drive put back.
@@ -1321,6 +1365,11 @@ Leave:  jsr PanesKeep
 C128_FLAG       = $C013         ; (info.s c128Flag; GEOS's own)
 SetNewMode      = $C2DD         ; GEOS 128's jump table
         .export ModeGo
+; ModeKey (C=8): the same by the keyboard; nothing on the C64.
+ModeKey:
+        bit C128_FLAG
+        bmi ModeGo
+        rts
 ModeSwitch:
         jsr GotoFirstMenu
 ModeGo: jsr Leave
@@ -1592,7 +1641,6 @@ sideCount:      .byte 0
 sideLetters:    .res SIDE_MAX   ; each sidebar line's code (Drive)
 sideTops:       .res SIDE_MAX   ; and its top pixel row
 handle:         .byte 0
-any:            .byte 0
 tmp:            .byte 0
 at:             .byte 0
 daCount:        .byte 0
@@ -1626,8 +1674,6 @@ dname:          .res 64         ; (also inifile.s SortSave's value)
 uInfo:          .res 16
         .export daNames         ; (actions.s OtherAsk)
 daNames:        .res DA_MAX * DA_NAME_LEN
-fitN:           .res 1          ; FitMenu, MenuLefts, Marks: a count
-fitY:           .res 1          ; and a place
 themeItems:     .res THEMES_MAX * THEME_ITEM    ; (Marks too)
 
 ; --- Overlay 9: the geos menu's parts (the core is full) ---------------

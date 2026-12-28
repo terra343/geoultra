@@ -31,6 +31,9 @@
         .export entryInfo, entryName, cur, top, sel, IsSelected, Fetch
         .export Modifiers, mods, IsDotDot, row, RowEntry, path
         .export EntryR0, EntryBack, EscCh
+.if COLS80
+        .export TitleName
+.endif
         .import lettersDue
         .import IconsForget, DrawCell, CellAt, step, tbMode, stripL, listR, paneR
         .import panes, paneDim
@@ -71,7 +74,7 @@ cutPath = text
 ; The list's right edge (the strip from STRIP_LEFT), the status line
 LIST_RIGHT      = STRIP_LEFT - 3
 STATUS_Y        = 192
-FREE_PRE_MAX    = 5             ; "USB0" and ":"
+FREE_PRE_MAX    = 8             ; "USB12L1" and ":"
 PHRASE_NAME     = 20            ; Phrase: a name's characters, at most
 TASK_GAP        = 3             ; spaces after "2 tasks"
 ST_BUF_LEN      = 80            ; stBuf: a status line in any language, its

@@ -38,7 +38,7 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import harness  # noqa: E402
-from vicemon import Vice, RESP_CHECKPOINT  # noqa: E402
+from vicemon import Vice, launch, RESP_CHECKPOINT  # noqa: E402
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))), "tools"))
 import localcfg  # noqa: E402
 
@@ -128,7 +128,7 @@ def main():
            "-cartcrt", CARTRIDGE,
            "-reu", "-reusize", "16384", "-reuimage", REU_IMAGE, "-reuimagerw" if keep else "+reuimagerw"]
     cmd += os.environ.get("APPRUN_VICE_ARGS", "").split()     # e.g. a printer
-    proc = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    proc = launch(cmd, PORT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     v = Vice(port=PORT)
     try:
         v.resume()

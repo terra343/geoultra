@@ -127,9 +127,11 @@ erzeugen.
   neuer oder ein **Commodore 64 Ultimate** mit Firmware **1.2.0** oder neuer
   (der C64 Ultimate nummeriert seine Firmware selbst; 1.2.0 entspricht
   3.15). Ältere Firmware kennt den Modultyp von GeoUltra (Megabyter) nicht
-  und antwortet „This command is not supported on this architecture“. (Der
-  Ultimate II+ an einem C64 ist geplant; für den C128 gibt es GeoUltra128, in
-  Entwicklung, mit eigenem Handbuch.)
+  und antwortet „This command is not supported on this architecture“.
+- Oder ein **C64 mit Ultimate II+ oder II+L**: Tester benutzen GeoUltra dort.
+  Es läuft mit den 1 MHz des C64, also langsamer als auf einem Ultimate 64,
+  und ohne Turbo und Palette. Der Autor hat diese Kombination nicht getestet.
+  (Für den C128 gibt es GeoUltra128, mit eigenem Handbuch.)
 - Die **REU** des Ultimate auf **16 MB** gestellt und sein **Command
   Interface** eingeschaltet. Die Konfigurationsdatei, die mit GeoUltra
   kommt, stellt beides ein (siehe unten).
@@ -960,7 +962,7 @@ wurde.
 | A-D: D81 | ein Disk-Image einer 1581 | starten und öffnen | 1581-Partitionen dienen als Ordner | ja |
 | A-D: DNP | ein Native-Disk-Image (CMD) (als Format bis zu 16 MB; die REU fasst 7,3 MB für alle eingelegten Laufwerke zusammen, siehe „Die REU: Aufteilung und Einstellungen“) | starten und öffnen | ja, verschachtelt | ja |
 | E | das Systemlaufwerk von GeoUltra im Modul | starten | ja | nein |
-| usb0, usb1, usb2, sd | das eigene Dateisystem des Ultimate | **nicht** gestartet oder geöffnet | ja | ja |
+| usb0, usb1, usb2, sd; an einem USB-Hub usb12 usw. | das eigene Dateisystem des Ultimate | **nicht** gestartet oder geöffnet | ja | ja |
 
 In der Praxis:
 
@@ -1042,6 +1044,13 @@ MegaPatch-geoWrite 2.1). Andere Programme behalten ihre Box ohne Buchstaben:
 Sie öffnen den gewählten Namen auf dem Laufwerk, das sie für ihres halten,
 und ein Buchstabe könnte dazu führen, dass sie eine gleichnamige Datei auf
 einem anderen Laufwerk öffnen oder sie später beim Speichern überschreiben.
+
+Photo Manager 2.1 und Text Manager 2.1 haben keinen eigenen Laufwerksknopf:
+Sie benutzen das Laufwerk, von dem sie gestartet wurden. Auch ihre
+Dateiauswahl hat die Buchstaben. Ein Buchstabe zeigt die Alben dieses
+Laufwerks in derselben Box, und das Hilfsprogramm arbeitet von da an auf
+diesem Laufwerk (**Create** legt ein neues Album dort an). Nach dem Beenden
+ist wieder das vorherige Laufwerk aktuell.
 
 Wird ein Programm mit einem Dokument auf C oder D gestartet (ein Doppelklick
 auf dem Desktop), nimmt dieses Laufwerk bis zur Rückkehr zum Desktop den
@@ -1645,9 +1654,9 @@ bei GEOS 2.0.
 
 # Grenzen und bekannte Probleme
 
-- **Nur die Ultimate-64-Familie** in dieser Version. Der Ultimate II+ (an
-  einem C64) folgt später; der C128 hat eine eigene Version, GeoUltra128, in
-  Entwicklung.
+- **Entwickelt und getestet auf der Ultimate-64-Familie.** Tester benutzen es
+  auch an einem C64 mit Ultimate II+ oder II+L; der Autor hat diese
+  Kombination nicht getestet. Der C128 hat eine eigene Version, GeoUltra128.
 - **Noch keine echten Diskettenlaufwerke** am seriellen Bus; GEOS-Laufwerke
   sind Disk-Images.
 - **Nicht jede GEOS-Anwendung läuft.** Siehe „Was getestet wurde“.

@@ -33,7 +33,8 @@ def run(n, kb):
     try:
         v = vicemon.Vice(port=PORT + n)
         v.checkpoint(KERNAL, temporary=False)
-        v.resume()
+        v.request(vicemon.CMD_RESET, b"\x01")  # (off and on: on a busy PC the start is past
+        v.resume()                              # the kernal's before the stop is set)
         if kb == 16384:                         # (stands at the kernal's start)
             v.wait_event(vicemon.RESP_CHECKPOINT)
         else:

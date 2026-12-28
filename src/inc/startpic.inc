@@ -11,6 +11,8 @@ START_MARK2     = $C6           ; Y the second mark; X (C128): PIC_COLOUR, PIC_V
 PIC_ON          = $80           ; the picture is on the screen
 PIC_COLOUR      = $40           ; C128: a VDC with 64 KB, the picture its colours
 PIC_VDC         = $20           ; C128: the picture is in the VDC's RAM too
+PIC_KEEP        = $10           ; C128: not the display key's screen but
+PIC_KEEP80      = $08           ; this one (1: 80 columns), as before a restart
 PIC_BOX         = $01           ; no picture; a box is on the empty screen
 
 ; The status line in the picture (the boot ROMs check it against
@@ -19,6 +21,14 @@ START_X         = 80
 START_X80       = 128           ; (80 columns)
 START_Y         = 188
 START_BASE      = 196           ; the text's baseline
+
+; C128: what FE_REBOOT (enginesys.s) leaves in the stack page for the loader
+; (load128.s): two marks, then PIC_KEEP and PIC_KEEP80 for the screen in use. A
+; restart stayed in 80 columns only with the 40/80 key down (Werner on
+; forum64.de, 2026-12-27). A start from power-on or reset follows the key.
+KEEP_MARK       = $0120         ; (above CartStart's stub, far below the stack)
+KEEP_1          = $47
+KEEP_2          = $B8
 
 STEP_WAIT       = 0             ; StartSay's A: waiting for the drives,
 STEP_MOUNT      = 1             ; mounting the disks,

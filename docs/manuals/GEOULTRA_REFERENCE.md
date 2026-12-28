@@ -121,7 +121,7 @@ in its folder; a line's first word also from gush's commands. Pressing
 | --- | --- |
 | `/a` ... `/d` | GEOS drives A-D (their folders and 1581 partitions) |
 | `/e` | the system drive, read-only (`/e/bin`: external commands) |
-| `/usb0`, `/usb1`, `/usb2`, `/sd` | the Ultimate's file system |
+| `/usb0`, `/usb1`, `/usb2`, `/sd` | the Ultimate's file system; a stick behind a USB hub has the hub's port and its own (`/usb12`), a card reader's slots are `/usb0l1` and so on |
 | `/` | the list of the above |
 
 Relative paths, `.` and `..` work as usual. A drive's name and a colon
@@ -370,7 +370,7 @@ spool=512            (the print queue's part never lent, KB: 128-2048; default 1
 
 [desktop]
 theme=GeoUltra
-view=list            (list, icons, detailed)
+view=list            (list, icons, detailed; panel: GeoUltra128 in 80 columns)
 sort=name            (name, date, size, type, off: the disk's own order;
                       "-" in front: reversed)
 clock=show           (show, off; until Beta 5 also 24 and 12: 12 becomes hours=12 above)

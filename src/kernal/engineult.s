@@ -258,6 +258,7 @@ FAT_OUT         = feInfo + FI_DATE
         .scope Mod38
 
         jmp OvUOpen             ; entry 0
+        jmp OvURoot             ; entry 3
 
         .include "feult.inc"
         .include "fecd.inc"
@@ -312,6 +313,26 @@ OvUOpen:
         ldy #REU_STASH
         jsr HandleOp
         lda feHandle
+        ldx #0
+@end:   rts
+
+; OvURoot (module 40): the Ultimate's own root, read into the slots of
+; feHandle as UList says (feH not kept). X = 0 or the error.
+OvURoot:
+        lda #'/'
+        sta fePath
+        lda #0
+        sta fePath+1
+        jsr UCdAll
+        txa
+        bne @end
+        lda #U_OPENDIR
+        jsr UBegin
+        jsr UNoData
+        jsr UExec
+        txa
+        bne @end
+        jsr UList
         ldx #0
 @end:   rts
 
@@ -405,12 +426,19 @@ OvUReadDir:
 
         .include "fereu.inc"
         .include "feinfo.inc"
-        .include "feult.inc"
         .include "fecd.inc"
         .include "fegive.inc"
 
 ; OvRoot (FE_READDIR on "/"; H_BLKT the next slot): the drives A-D that
-; are there, drive E, then (with a UCI) the Ultimate's tops it can enter.
+; are there, drive E, then (with a UCI) the Ultimate's storage: what its own
+; root lists as USB... or SD and can be entered. A stick is named after its
+; port, behind a hub after each port on the way ("USB12"), a card reader's
+; slots "USB0L1" (GideonZ/1541ultimate, UsbDevice::get_pathname and
+; usb_scsi.cc). Not Temp, Flash (the Ultimate's own settings) and ftp.
+; H_BLKT 5: the root to be listed (module 47: REU bank FE_UBANK + handle,
+; H_UCOUNT); ROOT_1 on: that listing's entries, the USB ones first
+; (H_BLKS 0), then SD (1).
+ROOT_1          = 6
 OvRoot: ldx feH + H_BLKT
         cpx #4
         bcs @e
@@ -424,36 +452,85 @@ OvRoot: ldx feH + H_BLKT
         lda #0
         sta fileHeader+2
         lda #FE_K_DRIVE
-        bne @give
+        jmp @give
 @e:     bne @tops               ; (4: drive E, always there)
         inc feH + H_BLKT
         lda #'e'
         bne @drive
 @tops:  lda uciPresent
-        beq Eod
-        lda TopAt-5,x
-        beq Eod
-        inc feH + H_BLKT
-        tay                     ; "/" and its name to fePath (fileHeader:
-        ldx #0                  ; the name at fileHeader + 1 for Give)
-        lda #'/'
-@copy:  sta fePath,x
-        inx
-        lda Tops-1,y
-        iny
-        cmp #0
-        bne @copy
-        sta fePath,x
-        jsr UCdAll
+        bne :+
+@eod:   ldx #FE_END_OF_DIR
+        rts
+:       cpx #ROOT_1
+        bcs @slot
+        jsr URoot               ; (H_UNEXT 0: H_BLKT and H_BLKS)
         txa
-        bne OvRoot              ; (not there: the next)
+        bne @eod
+        .assert H_BLKT = H_UNEXT, error, "OvRoot: H_BLKS cleared by UList"
+@first: lda #ROOT_1
+        sta feH + H_BLKT
+@slot:  lda feH + H_BLKT
+        sec
+        sbc #ROOT_1
+        cmp feH + H_UCOUNT
+        bcc @entry
+        lda feH + H_BLKS        ; the end: once more, for SD
+        bne @eod
+        inc feH + H_BLKS
+        bne @first
+@entry: inc feH + H_BLKT
+        sta r1H                 ; (entry * FE_USLOT)
+        lda #0
+        lsr r1H
+        ror a
+        lsr r1H
+        ror a
+        sta r1L
+        lda #<fileHeader        ; its attribute byte and name
+        sta r0L
+        lda #>fileHeader
+        sta r0H
+        lda #FE_USLOT
+        sta r2L
+        lda #0
+        sta r2H
+        lda feHandle
+        clc
+        adc #FE_UBANK
+        sta r3L
+        ldy #REU_FETCH
+        jsr SysRAMOp
+        lda #'/'
+        sta fePath
+        ldx #0                  ; in small letters, as paths are shown
+@low:   inx
+        lda fePath,x
+        beq @kind
+        ora #$20
+        sta fePath,x
+        bne @low
+@kind:  lda feH + H_BLKS
+        asl a
+        tax
+        lda fePath+1
+        cmp Tops,x
+        bne @slot
+        lda fePath+2
+        cmp Tops+1,x
+        bne @slot
+        jsr UCdAll              ; (no medium in it: not listed)
+        txa
+        bne @slot
         lda #FE_K_UDIR
 @give:  jsr InfoKind
         jmp Give
         .assert fePath = fileHeader, error, "OvRoot: the name in fePath"
 
-Tops:   .byte "usb0", 0, "usb1", 0, "usb2", 0, "sd", 0
-TopAt:  .byte 1, 6, 11, 16, 0   ; (each name's place in Tops, plus one)
+        .assert FE_USLOT = 64, error, "OvRoot: 64 bytes a slot"
+URoot:  jsr OvlCall             ; the Ultimate's root into H_UCOUNT slots
+        .byte 38, 3
+
+Tops:   .byte "ussd"            ; (H_BLKS: USB..., SD)
 
         .endscope
 

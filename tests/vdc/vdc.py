@@ -407,7 +407,7 @@ def bit_cases(m):
 
 # --- the set-up ------------------------------------------------------------------------
 def part_setup(port, name, only):
-    # 60 Hz: GEOS 128's; 50 Hz: 312 lines, the sync at line 256
+    # The sync where the C128's KERNAL has it: line 232 at 60 Hz (#159), 256 at 50 Hz
     for options, k64, pal in ((["-VDC64KB", "-VDCRevision", "2"], 0x80, 1),
                               (["-VDC16KB", "-VDCRevision", "0"], 0, 1),
                               (["-VDC16KB", "-VDCRevision", "1", "-ntsc"], 0, 0),
@@ -433,13 +433,23 @@ def part_setup(port, name, only):
                 height = {3: 4, 4: 2}.get(is_mode, 8)
                 lines = (regs[4] + 1) * height
                 sync = regs[7] * height
-                want = (312, 256) if pal else ({3: 260, 4: 258}.get(is_mode, 264), 224)
+                want = (312, 256) if pal else ({3: 260, 4: 258}.get(is_mode, 264), 232)
                 check("colour mode %d: %s: lines, sync, cells, cards on" % (mode, title),
                       [None if (lines, sync) == want else "%d lines, sync at %d" % (lines, sync),
                        None if regs[9] & 0x1F == height - 1 else "cells of %d" % ((regs[9] & 0x1F) + 1),
                        None if bool(regs[25] & 0x40) == bool(is_mode) else "$%02X" % regs[25],
                        None if m.get("front", CLR_MODE, 1)[0] == is_mode else "vdcClrMode"])
+            # what a program left in the timing (MahJong VDC: register 2)
+            timing = (0, 1, 2, 3, 12, 13, 22, 23, 27, 34, 35)
             m.call("VdcSetColorMode", a=0)
+            before = m.registers()
+            for n in timing:
+                m.call("VdcPutReg", x=n, a=before[n] ^ 0x21)
+            m.call("VdcSetColorMode", a=0)
+            after = m.registers()
+            check("SetColorMode after a program changed the timing: %s" % title,
+                  ["register %d: $%02X, not $%02X" % (n, after[n], before[n])
+                   for n in timing if after[n] != before[n]])
             # a whole screen of noise through the drawing: with 16 KB too
             m.screens(bytes(cases.SCREEN), cases.NOISE_BACK)
             m.call("VdcRecoverRectangle", r={"r2L": 0, "r2H": 199, "r3": 0, "r4": 639})

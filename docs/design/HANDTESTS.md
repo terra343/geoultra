@@ -702,3 +702,72 @@ key timing in warp (a key repeat). To look into before the next release.
   with gameflag 2 is 0; menus.c).
 - Not done: a picture from drive C in geoPublish (E12), geoFile 128 and
   geoSpell 128 started and left three times (E13).
+
+**Hand tests of 2026-12-27 (the user, U64-II; W1-W12):**
+
+- All good: the wheel in geoWrite 2 (text up and down, the pointer stays, the
+  page's top and end, nothing under an open menu), gush scrolling back with
+  the wheel and C= + cursor keys, `exit` after GU Folder (#143), Settings'
+  Theme page, the Companion's PDF from a disk image.
+- Typing after the wheel in geoWrite does something only while the cursor is
+  still on the screen (W4).
+- Asked: PostScript as a choice in the Companion's "From a disk image" (W12).
+
+**Hand tests of 2026-12-27, C128 (the user, Ultimate II+, 3.14d, PHI2 edge recovery on; F1-F9, G1-G4, E12, E13):**
+
+- Good: the start picture until the desktop comes in 80 and 40 columns, the
+  sidebar's lines, the "splash" button, the icon view's scrolling, Settings'
+  drop-down lists, gush scrolling back and forward with C= + cursor keys (only
+  the header is seen drawn), geoFile 128 and geoSpell 128 started and left three
+  times without a hang.
+- Found, fixed the same day: the first start messages in 80 columns in the
+  40-column font (F1); the buttons of Settings' Drives page dead after the wheel
+  had been used (F6, a left-over wheel code in keyData); GU Folder refused in 80
+  columns (G4); geoPublish's "Create" crashed (E12: it adds 14 to
+  OpenRecordFile's address in the jump table, info.s OpenGate). All
+  confirmed on the C128 in the retest below.
+- Seen: the information panel in 80 columns without having been chosen
+  (`view=list`, also 40 columns' plain list), and empty on "../". Since the same
+  day it is `view=panel` of its own, and on "../" it shows the folder.
+- Not done: clicks in the Serials page (F7, no serials there); a picture from
+  drive C in geoPublish (E12, no document to open).
+
+**Retest of 2026-12-27 (the user, C128 with Ultimate II+ and U64-II, main 3992e69; R1-R9):**
+
+- Good on the C128: all start messages in the wide font, German (R1), Settings'
+  Drives buttons after the wheel (R2), GU Folder from gush in 80 columns and
+  `exit` (R3), geoPublish's "Create" gives an empty page (R4), "../" in the
+  information panel (R7), the German words on Settings' Desktop page (R8). On the
+  U64: Settings' Drives buttons after the wheel (R9).
+- R6: from 40 back to 80 columns the information panel is there again, with its
+  data, because it was chosen before: right, and to stay so (the user).
+- R5 not a fault: geoPublish places a picture from the photo scrap only, and
+  Photo Manager has no drive choice, so there is no Drive button in that step.
+  The sheet asked for something that does not exist. geoPublish's own file box
+  with drive C is not tried by hand on the C128.
+
+**Beta 7 fixes, 2026-12-28 (the user, C128 with Ultimate II+, main 517528e; S1-S8):**
+
+- All good: Save in Settings by mouse in 80 columns (#150), Drives' scroll bar
+  (#149), the complete restart in 80 and in 40 columns against the 40/80 DISPLAY
+  key (#151), the question from the task list open for 40 seconds (#153),
+  geoBASIC (#146, #147), usb1 opened after going from 80 to 40 columns (no
+  "System error near $AD60", #155).
+- Asked for: a shortcut key between 40 and 80 columns (C=8, the same day).
+- The C128 ran the Ultimate firmware's test build 24d66478 (GideonZ/1541ultimate
+  #1272). Before this, GeoUltra128 of Beta 6 on that firmware: the Ultimate's
+  menu readable, three starts after power-off, 40/80 five times, geoWrite 128,
+  two tasks and hibernation: all good.
+
+**Beta 7 fixes, second part, 2026-12-28 (the user, main 8ecbcce; U64-II with firmware 3.16, C128 with Ultimate II+ and the test build 24d66478, PHI2 edge recovery on; A1-A5, B1-B6):**
+
+- All good on the U64: ScreenPhoto (#156), Photo Manager's drive letters with an
+  album opened from another drive, the drive from before back after "quit", and
+  Text Manager's letters.
+- ScreenPhoto has no choice of a part of the screen, as the sheet said: it takes
+  the whole screen (320 x 200) at once, into the clipboard.
+- All good on the C128: C=8 between 40 and 80 columns, the 80-column desktop after
+  MahJong VDC (#157), Samp Appl2, a program made with geoBASIC, from 40 and from
+  80 columns (#158), Photo Manager and Text Manager.
+- Not in this round: the same on firmware 3.14d, the recommended one for the C128;
+  a short round with it before the release of Beta 7.

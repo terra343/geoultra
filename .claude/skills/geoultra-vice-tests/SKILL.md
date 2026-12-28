@@ -154,6 +154,13 @@ description: GeoUltra's known test-harness pitfalls - VICE and U64 tests in test
 - Check: a checkpoint on IrqBrk shows the BRK's address.
 - Source: tests/desktop80/w2.py, 2026-12-24.
 
+## An old VICE answers for the new one
+- Symptom: a test reads nonsense, the same test on another port passes; the PC
+  is busy. Cause: a test stopped halfway left its VICE running, which still
+  listens on the port, so the monitor talked to that one. Rule: start VICE with
+  `vicemon.launch` (the port must be free; VICE ends with the test). Check:
+  `ps -eo pid,args | grep x128`. Source: 2026-12-27, nine left from the day before.
+
 ## A stand-in for the engine without the pointer's entry
 - Symptom: in 80 columns no box on the screen; the CPU loops inside the
   test's own recorder at $7F40.
@@ -247,3 +254,9 @@ description: GeoUltra's known test-harness pitfalls - VICE and U64 tests in test
   tree only. Cause: a file under build/ was overwritten by hand (`xxd a b`
   writes into b; psw.bin was a hex dump). Rule: compare build/ with a fresh
   worktree's before looking for a bug; `cat FILES | xxd`. Source: 2026-12-26.
+- **A routine put in appMain, read after a fixed wait.** Symptom: a value is
+  the one of the read before (drive B named as drive A), and the next calls
+  do nothing. Cause: on a busy PC the desktop had not run the code at $849B
+  yet; the next stub then saved that code's address as the desktop's. Rule:
+  clear the result first, then wait until $849B holds the desktop's address
+  again (hibmoveu64.py, turn()). Source: 2026-12-28, one regression of many.

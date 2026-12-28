@@ -7,11 +7,13 @@ Usage: tests/companion/test_prints.py   (or make test-companion)
 """
 import json
 import os
+import sys
 import tempfile
+import time
 from pathlib import Path
 
 from fakes import USER_FILES, FakeUltimate, check, finish
-from companion import errors, prints, psread, settings, ultimate
+from companion import errors, info, prints, psread, settings, ultimate
 
 HOME = "/USB0/GEOULTRA"
 PRINT = HOME + "/print"
@@ -357,6 +359,48 @@ def no_geoultra(temp):
         check("no GEOULTRA folder", error(s.look), "Refused")
 
 
+def xdg_open(temp):
+    """A shell script as xdg-open (not on Windows, which has no such scripts)."""
+    path, bin_folder = os.path.join(temp, "v.pdf"), os.path.join(temp, "bin")
+    Path(path).write_bytes(PDF)
+    os.mkdir(bin_folder)
+    tool, out = Path(bin_folder, "xdg-open"), Path(temp, "out")
+    before, os.environ["PATH"] = os.environ["PATH"], bin_folder + os.pathsep + os.environ["PATH"]
+    try:
+        for name, script, wanted in (
+                ("opens", 'printf "%s" "$1" > "' + str(out) + '"', ""),
+                ("an error is said", "echo no viewer >&2; exit 3", "CompanionError"),
+                ("the viewer stays open", "sleep 8 & sleep 8", "")):
+            tool.write_text("#!/bin/sh\n" + script + "\n")
+            tool.chmod(0o755)
+            at = time.monotonic()
+            check("xdg-open: " + name, error(prints.open_file, path, "linux"), wanted)
+            check("xdg-open: %s, not waited for" % name, time.monotonic() - at < 5, True)
+        check("xdg-open: got the file", out.read_text(), path)
+    finally:
+        os.environ["PATH"] = before
+
+
+def opening(temp):
+    """open_file with a real program in xdg-open's place, and what the
+    standalone program for Linux gives the programs it starts."""
+    if os.name != "nt":
+        xdg_open(temp)
+    for text, frozen, had, wanted in (
+            ("as before", True, {"LD_LIBRARY_PATH": "/ours", "LD_LIBRARY_PATH_ORIG": "/theirs"},
+             {"LD_LIBRARY_PATH": "/theirs"}),
+            ("none before", True, {"LD_LIBRARY_PATH": "/ours", "X": "1"}, {"X": "1"}),
+            ("from the source: untouched", False, {"LD_LIBRARY_PATH": "/theirs"},
+             {"LD_LIBRARY_PATH": "/theirs"})):
+        sys.frozen, system, sys.platform = frozen, sys.platform, "linux"
+        try:
+            info.own_libraries_only(had)
+        finally:
+            sys.platform = system
+            del sys.frozen
+        check("library path: " + text, had, wanted)
+
+
 def commands(temp):
     path = os.path.join(temp, "o.pdf")
     Path(path).write_bytes(PDF)
@@ -369,6 +413,10 @@ def commands(temp):
           "Refused")
     ran = []
 
+    class Started:
+        def wait(self, _seconds):
+            return 0
+
     class Done:
         returncode, stderr = 0, b""
 
@@ -376,7 +424,7 @@ def commands(temp):
         ran.append(command)
         return Done
     for platform in ("linux", "darwin"):
-        prints.open_file(path, platform, run)
+        prints.open_file(path, platform, lambda command, **_: ran.append(command) or Started())
         prints.print_file(path, platform, run)
     check("commands", ran, [["xdg-open", path], ["lp", "--", path], ["open", path],
                             ["lp", "--", path]])
@@ -406,7 +454,7 @@ def kept(temp):
 
 if __name__ == "__main__":
     names()
-    for part in (saving, sessions, several, both_versions, no_geoultra, commands, kept):
+    for part in (saving, sessions, several, both_versions, no_geoultra, commands, opening, kept):
         with tempfile.TemporaryDirectory() as temp:
             part(temp)
     finish()

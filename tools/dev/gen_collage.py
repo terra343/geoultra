@@ -77,4 +77,5 @@ def main():
     print(out, img.size)
 
 
-main()
+if __name__ == "__main__":
+    main()

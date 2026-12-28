@@ -42,6 +42,7 @@ TYPES = (".pdf", ".ps")
 TEMP = "gupdf.tmp"                      # (src/kernal/enginepdf.s)
 SETTLE = 4.0
 LONG_QUIET = 120.0
+OPEN_WAIT = 2.0                         # xdg-open and open: this long for an error
 STALE_TMP = 600.0
 MAX_PRINT = 64 << 20
 # why a file is not fetched yet
@@ -533,13 +534,34 @@ def _command(command, platform_run):
             or result.returncode))
 
 
-def open_file(path, platform=None, run=subprocess.run, start=None):
+def _open(command, start, wait=OPEN_WAIT):
+    """COMMAND started; its message when it ends with an error within WAIT
+    seconds. Still running then: xdg-open may stay until the viewer is
+    closed, so nothing waits for it, and what it says goes to a file (the
+    viewer would keep a pipe open)."""
+    with tempfile.TemporaryFile() as said:
+        try:
+            code = start(command, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                         stderr=said, start_new_session=True).wait(wait)
+        except subprocess.TimeoutExpired:
+            return
+        except OSError as e:
+            raise CompanionError(_("{program} could not be run: {reason}").format(
+                program=command[0], reason=e.strerror or type(e).__name__)) from e
+        if code:
+            said.seek(0)
+            raise CompanionError(_("{program} could not be run: {reason}").format(
+                program=command[0],
+                reason=printable(said.read().decode("utf-8", "replace"), 200) or code))
+
+
+def open_file(path, platform=None, start=None):
     """PATH in the PC's program for it."""
     platform = platform or sys.platform
     if platform == "win32":
         _windows(start, path, "open")
     else:
-        _command(["open" if platform == "darwin" else "xdg-open", path], run)
+        _open(["open" if platform == "darwin" else "xdg-open", path], start or subprocess.Popen)
 
 
 def print_file(path, platform=None, run=subprocess.run, start=None):

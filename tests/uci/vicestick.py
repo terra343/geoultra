@@ -35,7 +35,11 @@ def stick(name, usb=("Usb0",)):
 
 
 def options(root, log=2):
-    return ["-uci", "-uciroot", root, "-uciallowwrites", "-uciloglevel", str(log)]
+    # Port64's VICE from Fix20 RC3 on answers as firmware 3.15a only when asked
+    # (before, vice-uci's own changes did so always)
+    with open(os.path.join(BIN, "x64sc"), "rb") as f:
+        as315a = ["-ucidos315a"] if b"-ucidos315a" in f.read() else []
+    return ["-uci", "-uciroot", root, "-uciallowwrites", "-uciloglevel", str(log)] + as315a
 
 
 def use128():

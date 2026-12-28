@@ -36,7 +36,7 @@ class Document:
     file: object                        # (mkappsdnp.GeoFile)
 
 
-class _Image(gwtool.Image):
+class Image(gwtool.Image):
     """An image that may be damaged: a file that cannot be read is empty (its
     name in `unread`), and blocks that belong to many files at once do not
     keep it reading for hours: `left` counts down."""
@@ -79,7 +79,7 @@ class Disk:
         try:
             if os.path.getsize(path) > MAX_IMAGE or not os.path.getsize(path):
                 raise bad
-            self.image = _Image(path)
+            self.image = Image(path)
             self.write = dict(gwtool.documents(self.image))
             found = [Document(n, WRITE, len(gwtool.pages(f)), f) for n, f in self.write.items()]
             found += [Document(n, PAINT, 1, f) for n, f in gptool.pictures(self.image)]
@@ -90,25 +90,26 @@ class Disk:
         self.documents = sorted(found, key=lambda d: (d.name.lower(), d.kind))
         self.unread = list(self.image.unread)
 
-    def pdf(self, document, paper="a4", real=True):
-        """The PDF of DOCUMENT, and what to tell about it."""
+    def pdf(self, document, paper="a4", real=True, smooth=False):
+        """The PDF of DOCUMENT, and what to tell about it. SMOOTH: a printer's
+        letters for GEOS's text fonts (gwps.SMOOTH), words and lines stay."""
         self.image.start()
         try:
             if document.kind == PAINT:
                 return picture(document, paper), []
-            return self._text(document, paper, real)
+            return self._text(document, paper, real, smooth)
         except CompanionError:
             raise
         except (SystemExit, Exception) as e:
             raise BadImage(_("{name} cannot be read: the document is damaged.")
                            .format(name=document.name)) from e
 
-    def _text(self, document, paper, real):
+    def _text(self, document, paper, real, smooth):
         handle, path = tempfile.mkstemp(suffix=".ps")
         os.close(handle)
         try:
             _count, missing = gwtool.postscript(self.image, self.write, [document.name], path,
-                                                lambda text: None, paper=paper, real=real)
+                                                lambda text: None, paper=paper, real=real, smooth=smooth)
             with open(path, "rb") as f:
                 result = psread.convert(f.read())
         finally:
@@ -121,6 +122,16 @@ class Disk:
             notes.append(_("{name}: a font is not on the disk; its text has the system font.")
                          .format(name=document.name))
         return result.pdf, notes
+
+
+def pdf_of(path, file, paper="a4"):
+    """The PDF of one GeoFile of the image PATH, and what to tell about it."""
+    disk = Disk.__new__(Disk)
+    disk.path = path
+    disk.image = Image(path)                    # (the document's fonts are there)
+    kind = WRITE if gwtool.version(file) else PAINT
+    disk.write = {file.name: file}
+    return disk.pdf(Document(file.name, kind, 1, file), paper)
 
 
 def self_test():

@@ -39,7 +39,13 @@ MOD_CTRL        = $04
 ; The queue and the rows are where GEOS 2.0's kernal has its own keyboard
 ; variables ($87DA-$880D: private to the kernal, no program's; ColdStart
 ; clears them), as the kernal's DATA has no room.
+; geoBASIC finds them through GetNextChar (info.s NextCharGate), empties the
+; queue itself (the indexes and 16 bytes from qTail + 3) and watches it for
+; the STOP key (the byte before the free slot: qTail + 2 + index).
+qTail           = $87D7         ; next key to read (MainLoop)
+qHead           = $87D8         ; next free slot (written by the IRQ)
 keyQueue        = $87DA         ; QUEUE_SIZE bytes
+        .assert qHead = qTail + 1 && keyQueue = qTail + 3 && QUEUE_SIZE = 16, error, "geoBASIC's key queue"
 rowsNow         = keyQueue + QUEUE_SIZE ; a column's rows, a bit set = held:
                                 ; this scan
 rowsWas         = rowsNow + KEY_COLS    ; the scan before
@@ -48,8 +54,6 @@ rowsSeen        = rowsWas + KEY_COLS    ; what has been dealt with
 
         .segment "DATA"
 
-qHead:          .byte 0         ; next free slot (written by the IRQ)
-qTail:          .byte 0         ; next key to read (MainLoop)
 lastKey:        .byte $FF       ; matrix index of the key pressed last ($FF:
                                 ; none, or released): it repeats
 repeatCount:    .byte 0
@@ -231,6 +235,8 @@ NoCode: rts
 
 ; GetNextChar: returns A = next key from the queue, 0 if none (Z set
 ; accordingly); clears KEYPRESS_BIT when the queue is empty. Destroys X.
+; (Its first three instructions as they are: geoBASIC takes qTail's address
+; from the third, info.s NextCharGate.)
 GetNextChar:
         php
         sei

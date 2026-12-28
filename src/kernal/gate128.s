@@ -136,6 +136,77 @@ Back:   php
         plp
         rts
 
+; Jump table entries with a gate of their own (genjumptab.py OWN_GATE): the
+; table has a `jmp` to it, as GEOS has, so that a program can put the address
+; of its own routine there and later the old one back, or call the old one.
+.macro  OWNGATE name, routine
+        .export .ident(.concat(.string(name), "Gate"))
+.ident(.concat(.string(name), "Gate")):
+        jsr VecGate
+        jmp routine
+.endmacro
+        .import AppFTypes, PutChar, RstrAppl, RstrFrmDialogue, EnterDeskTop
+        .segment "BFCODE"               ; ($BF80: below it the 80-column background screen)
+        .assert FindFTypesGate >= $A040 + 100*80, lderror, "gate128.s: BFCODE in the 80-column background screen"
+        OWNGATE FindFTypes, AppFTypes   ; (as jumptab.txt)
+        OWNGATE PutChar, PutChar
+        OWNGATE InvertRectangle, InvertRectangle
+        OWNGATE RstrAppl, RstrAppl
+        OWNGATE RstrFrmDialogue, RstrFrmDialogue
+        OWNGATE EnterDeskTop, EnterDeskTop
+
+; BitmapUpGate: geoBASIC 1.0 on a C128 (c128Flag) shows RAM block 0 at
+; $C000-$FFFF ($D506 = $xB), takes the two bytes after the first here for
+; BitmapUp's address there and searches and changes that (graphics.s
+; BitmapLine). So: an instruction with that address, which does nothing; and
+; below $C000, where block 1 stays visible (its code read for this,
+; 2026-12-27).
+        .import G_BitmapUp      ; (the 40 columns' own: B0_BitmapUp only
+        .export BitmapUpGate    ; chooses, draw80.s)
+BitmapUpGate:
+        bit G_BitmapUp
+        jsr VecGate
+        jmp BitmapUp
+        .assert BitmapUpGate < $C000, error, "BitmapUpGate: geoBASIC reads it with block 0 above"
+; What a program made with geoBASIC looks for from here on (2.0's BitmapUp:
+; jsr BitmapLine / inc r1H, and there sta (r5),y / sta (r6),y): it changes the
+; two stores, for pictures that let the background through, and knows block 1
+; only. Never run: such pictures cover the background here, and nothing is
+; damaged (y2k.s BasicApp, #158).
+        .export BasicStores
+        jsr BasicStores
+        inc r1H
+BasicStores:
+        sta (r5),y
+        sta (r6),y
+
+; JtRamOp (RepairJumpTab's and SaveJumpTab's transfer, load.s): SysRAMOp,
+; then BitmapLine's two stores in block 0 as built, as the C64's
+; (graphics.s). X from SysRAMOp; destroys A, Y.
+        .import SysRAMOp, bmStore1, bmStore2
+        .export JtRamOp
+JtRamOp:
+        jsr SysRAMOp
+        php
+        sei
+        lda CPU_PORT
+        pha
+        lda #RAM_IO
+        sta CPU_PORT
+        lda #RAM_B0_TOP
+        sta mmuRam
+        lda #$91                ; sta (zp),y
+        sta bmStore1
+        lda #r6
+        sta bmStore2+1
+        lda #RAM_B1
+        sta mmuRam
+        pla
+        sta CPU_PORT
+        plp
+        rts
+
+        .segment "KCODE"
 ; FarToB0, FarToB1: `jsr FarToB0`, `.addr routine - 1`: the routine in
 ; block 0 (in block 1, from block 0) in the place of this jsr's routine.
 FarToB1:
@@ -259,6 +330,9 @@ Leaving:
 ; routine is reached by an rti from the stack (until 2026-12-25 an interrupt
 ; in between could change the address: the wrong routine ran). An inline
 ; routine's pair (inlPort, inlSP): irq.s IrqMain keeps it.
+; With I/O visible already (a program's own CallRoutine) nothing is left on the
+; stack, as GEOS's jump leaves nothing: the routine may drop its caller's
+; return address (programs made with geoBASIC do, #158).
 CallOut:
         php
         sei
@@ -288,6 +362,8 @@ Out:    sta outTo+1
         cmp #KERNAL_PAGE
         bcs @jump
         lda CPU_PORT
+        cmp #RAM_IO
+        beq @jump
         pha
         lda #RAM_IO
         sta CPU_PORT
@@ -342,6 +418,7 @@ name:   jsr FarToB0
         .segment "IOCODE"       ; the file routines': under I/O, for callers
                                 ; with all RAM only (the gate, the kernal)
         INB0 OpenRecordFile
+        INB0 OpenFound
         INB0 CloseRecordFile
         INB0 UpdateRecordFile
         INB0 NextRecord

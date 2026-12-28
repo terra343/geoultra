@@ -237,30 +237,39 @@ class Disk:
             die("%s: %r is there already" % (self.path, path))
         at, off = self.free_slot(parent)
         header, first = self.alloc(), self.alloc()
-        ident = self.get((1, 1))[0x16:0x18]
+        self.put(header, self.folder_header(name, header, first, phdr, at, off))
+        self.put(first, b"\x00\xff")
+        b = self.get(at)
+        b[off:off + 30] = self.folder_entry(name, header)
+        self.put(at, b)
+
+    def folder_header(self, name, header, first, parent, at, off):
+        """The header block of a folder of PARENT (its header block) whose
+        entry is at block AT, offset OFF."""
         h = bytearray(256)
         h[0:2] = bytes(first)
         h[2] = ord("H")
         h[4:20] = pad(name)
         h[0x14:0x16] = b"\xa0\xa0"
-        h[0x16:0x18] = ident
+        h[0x16:0x18] = self.get((1, 1))[0x16:0x18]
         h[0x18] = 0xA0
         h[0x19:0x1B] = b"1H"
         h[0x1B:0x1D] = b"\xa0\xa0"
         h[0x20:0x22] = bytes(header)
-        h[0x22:0x24] = bytes(phdr)
+        h[0x22:0x24] = bytes(parent)
         h[0x24:0x26] = bytes(at)
         h[0x26] = off
-        self.put(header, h)
-        self.put(first, b"\x00\xff")
+        return h
+
+    @staticmethod
+    def folder_entry(name, header, date=(0, 0, 0, 0, 0)):
         e = bytearray(30)
         e[0] = 0x86
         e[1:3] = bytes(header)
         e[3:19] = pad(name)
+        e[0x17:0x1C] = bytes(date)
         e[0x1C:0x1E] = (2).to_bytes(2, "little")
-        b = self.get(at)
-        b[off:off + 30] = e
-        self.put(at, b)
+        return e
 
     def alloc(self, near=None):
         """A free block, the tracks nearest the directory track first
