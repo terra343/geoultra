@@ -178,8 +178,8 @@ Beta 7:
 - Reported by Werner on forum64.de after Beta 6: the scroll bar in Settings > Drives ([#149](https://github.com/xahmol/geoultra/issues/149)), Save in Settings in 80 columns ([#150](https://github.com/xahmol/geoultra/issues/150)), a fresh restart on the screen in use ([#151](https://github.com/xahmol/geoultra/issues/151)): done
 - GeoUltra128 on NTSC C128s ([#152](https://github.com/xahmol/geoultra/issues/152)), reported by Bruce Thomas on a C128DCR: fixed, confirmed by Bruce Thomas and CeeAytch
 - The desk accessory ScreenPhoto on GeoUltra 64 ([#156](https://github.com/xahmol/geoultra/issues/156)), reported by Fritigern: done
-- GeoUltra128: the 80-column screen after MahJong VDC ([#157](https://github.com/xahmol/geoultra/issues/157)), reported by Bruce Thomas: fixed, to be confirmed on the real machine
-- Programs made with geoBASIC on GeoUltra128 ([#158](https://github.com/xahmol/geoultra/issues/158)): fixed, to be confirmed on the real machine
+- GeoUltra128: the 80-column screen after MahJong VDC ([#157](https://github.com/xahmol/geoultra/issues/157)), reported by Bruce Thomas: fixed, confirmed on a real C128
+- Programs made with geoBASIC on GeoUltra128 ([#158](https://github.com/xahmol/geoultra/issues/158)): fixed, confirmed on a real C128
 - GeoUltra128: an error at $AD60 when opening usb0 ([#155](https://github.com/xahmol/geoultra/issues/155)): cause still to be found
 - GeoUltra128 made ready for 1.0, where it is a full part of the release: tests on real C128s and what they bring up
 - GeoUltra128: geoBASIC, and programs that put routines of their own in place of jump table entries (P/S-Editor, Silben, Album Timer): done ([#146](https://github.com/xahmol/geoultra/issues/146)); on both machines, file boxes with a program's own choice of files: done ([#147](https://github.com/xahmol/geoultra/issues/147))

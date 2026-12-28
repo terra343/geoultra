@@ -758,3 +758,16 @@ key timing in warp (a key repeat). To look into before the next release.
   #1272). Before this, GeoUltra128 of Beta 6 on that firmware: the Ultimate's
   menu readable, three starts after power-off, 40/80 five times, geoWrite 128,
   two tasks and hibernation: all good.
+
+**Beta 7 fixes, second part, 2026-12-28 (the user, main 8ecbcce; U64-II with firmware 3.16, C128 with Ultimate II+ and the test build 24d66478, PHI2 edge recovery on; A1-A5, B1-B6):**
+
+- All good on the U64: ScreenPhoto (#156), Photo Manager's drive letters with an
+  album opened from another drive, the drive from before back after "quit", and
+  Text Manager's letters.
+- ScreenPhoto has no choice of a part of the screen, as the sheet said: it takes
+  the whole screen (320 x 200) at once, into the clipboard.
+- All good on the C128: C=8 between 40 and 80 columns, the 80-column desktop after
+  MahJong VDC (#157), Samp Appl2, a program made with geoBASIC, from 40 and from
+  80 columns (#158), Photo Manager and Text Manager.
+- Not in this round: the same on firmware 3.14d, the recommended one for the C128;
+  a short round with it before the release of Beta 7.
