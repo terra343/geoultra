@@ -56,9 +56,15 @@ FAMILIES = [
 # German variants (#32; the user, 2026-12-09): ä ö ü ß Ä Ö Ü § in the DIN
 # 66003 places as German GEOS's fonts, their own IDs (base + 400: as
 # Berkeley's national fonts, Roma_GE, an ID of their own), for German
-# documents; Serif, Sans and Mono for now.
+# documents; Serif, Sans and Mono for now. The same three for the other
+# languages (the user, 2026-12-29): the name's end, the ID's offset
+# (tools/gwps.py NATIONAL), the character set and its letters' name.
 GE = ("GU Serif", "GU Sans", "GU Mono")
-GE_OFFSET = 400
+NATIONAL = [("GE", 400, "de", "German letters as German GEOS"),
+            ("NL", 420, "nl", "with Dutch letters"),
+            ("FR", 440, "fr", "French letters as Berkeley's"),
+            ("SE", 460, "sv", "Swedish letters as Berkeley's"),
+            ("SP", 480, "es", "Spanish letters as Berkeley's")]
 
 PCF_MAP = {"GU Sans": "9=8", "GU School": "9=8", "GU Mono": "9=8"}
 
@@ -68,21 +74,23 @@ def main():
         sys.exit(__doc__.strip().split("\n")[2].strip())
     out = sys.argv[1]
     os.makedirs(out, exist_ok=True)
-    families = [f + ("",) for f in FAMILIES] + [
-        (f[0] + " GE", f[1] + GE_OFFSET) + f[2:] + ("de",) for f in FAMILIES if f[0] in GE]
-    for name, fid, otf, pcf, pcf_sizes, fix, follows, charset in families:
+    families = [f + ("", "") for f in FAMILIES] + [
+        (f[0] + " " + end, f[1] + offset) + f[2:] + (charset, said)
+        for end, offset, charset, said in NATIONAL for f in FAMILIES if f[0] in GE]
+    for name, fid, otf, pcf, pcf_sizes, fix, follows, charset, said in families:
+        plain = name[:-3] if charset else name
         sizes = SIZES if otf else pcf_sizes
         target = os.path.join(out, name.lower().replace(" ", "") + ".cvt")
         info = "GeoUltra's font after %s; widths as %s. Licences: README." % (follows, follows.split(" (")[0])
         if charset:
-            info = "GeoUltra's font after %s, German letters as German GEOS. Licences: README." % follows.split(" (")[0]
+            info = "GeoUltra's font after %s, %s. Licences: README." % (follows.split(" (")[0], said)
         args = [sys.executable, os.path.join(ROOT, "tools", "mkgeosfont.py"),
                 os.path.join(SRC, "texgyre", otf + ".otf") if otf else "-",
                 str(fid), name, sizes, target, "--info", info[:95]]
         if pcf:
             args += ["--pcf", os.path.join(SRC, "adobe75", pcf + "%02d.pcf.gz"), "--pcf-sizes", pcf_sizes]
-            if name.replace(" GE", "") in PCF_MAP:
-                args += ["--pcf-map", PCF_MAP[name.replace(" GE", "")]]
+            if plain in PCF_MAP:
+                args += ["--pcf-map", PCF_MAP[plain]]
         if charset:
             args += ["--charset", charset]
         fixfile = os.path.join(ROOT, "tools", "fonts", fix + "_fix.py")

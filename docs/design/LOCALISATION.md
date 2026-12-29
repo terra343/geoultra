@@ -310,6 +310,97 @@ moving the texts frees less room than hoped. Before a text moves:
 - **Tight places:** the menu bar (150 pixels for five titles), System's
   tabs, the options on the Desktop page (22-28 pixels), button images.
 
+## Language packs: Dutch, French, Swedish, Spanish (started 2026-12-29)
+
+The user (2026-12-29): a first pack, Dutch; French, Spanish and Swedish in
+the same go; each with its own letters in the system font and the smallest
+set of GU fonts, as decided for German. The machinery is built once for all
+of them; only the texts cost the same per language (941 for the C64 side,
+about 18,000 characters in English, and the Companion's). Dutch is the
+pilot: the user can review it.
+
+**Proposal for the pack (not yet built, not yet approved):**
+- One file a language, `GEOULTRA/lang/<language>.gul`: the table of
+  mktexts.py as it is, with three parts more, now built in for German only:
+  gush's letters (6x8 dots, both widths) and the C128's 80-column system
+  fonts. `language=nl` in SETTINGS.INI; the cold start loads the file over
+  bank 13 and checks its name, layout, version, length and sum; English
+  when anything is wrong. A text number the pack lacks comes in English
+  (GetText does so now).
+- **System font:** as for German: the table holds the whole system font with the
+  language's letters at 129 and up, copied over the resident one. Programs
+  never use those codes, so only GeoUltra's own texts change.
+- The Language page lists the packs found on the stick.
+- The Companion gets the same languages from `lang/companion-<language>.po`.
+
+**GU fonts for documents (built):** GU Serif, GU Sans and GU Mono with each
+language's letters, in the places its GEOS fonts have them
+(tools/mkgeosfont.py `CHARSETS`, tools/dev/mkgufonts.py, tools/gwps.py `NATIONAL`:
+the PostScript writers print them as real fonts):
+
+| Name | ID | `@` | `[` | `\` | `]` | `{` | `|` | `}` | `~` |
+|------|----|---|---|---|---|---|---|---|---|
+| GE | + 400 | § | Ä | Ö | Ü | ä | ö | ü | ß |
+| NL | + 420 | @ | é | è | ó | ë | ö | ü | ï |
+| FR | + 440 | à | ° | ç | § | é | ù | è | ¨ |
+| SE | + 460 | @ | Ä | Ö | Å | ä | ö | å | ~ |
+| SP | + 480 | @ | Ñ | ç | ¿ | ñ | £ | ¡ | ¨ |
+
+FR, SE and SP are the places of Berkeley's International FontPack (Roma_FR,
+Roma_SE, Roma_SP, looked at 2026-12-29; no glyph data taken). It has no á é í
+ó ú for Spanish and no ê for French. **NL is GeoUltra's own proposal:** the FontPack
+has no Dutch font and the one Dutch GEOS disk known here no national ones.
+At 9 and 10 points the ring of Å and å is a short bar.
+
+**Room for the letters** (the system font in bytes, at average widths;
+measured 2026-12-29):
+
+| | letters | C64 (room 872) | C128, 80 columns (room 1010) |
+|---|---|---|---|
+| Dutch, Swedish | 7 | 794 | 992 |
+| Spanish, all | 16 | 866 | 1082 |
+| French, all | 28 | 962 | 1205 |
+| Polish, all | 18 | 879 | 1104 |
+| Czech, all | 30 | 975 | 1218 |
+
+So Dutch and Swedish fit now. French keeps to the letters its texts use
+(at most about 15). For Spanish and French the C128's room must grow: it has
+space free under the I/O area. The C64 has 6 bytes free there.
+
+## Polish and Czech: first impact assessment (2026-12-29, asked by the user)
+
+Possible, with the same packs, but each is more work than the four above. In
+order of weight:
+1. **Room for the letters on the C64.** All 18 Polish letters are about 7
+   bytes over the room; narrow letters or leaving out capitals no
+   text uses solves that. All 30 Czech ones are about 100 bytes over, so code or
+   data must first move out from under the I/O area. The number of codes is
+   enough (31, from 129 to 159). Capitals with accents are drawn 6 rows high,
+   as Ä Ö Ü are now.
+2. **Three plural forms** (1, 2-4, 5 and more; Polish goes by the last
+   digits). The C64 side has pairs, "%1 entry" and "%1 entries": about ten
+   groups in the desktop, the file box, gush and gufetch. Each needs a third
+   text and one shared routine that picks the form. The Companion reads the
+   rule from the PO file already.
+3. **Documents.** No Polish or Czech GEOS, keyboard or font layout was found
+   (a short search; the FontPack has none), so there is nothing to be
+   compatible with. The places in a GEOS font are ten at most: the nine small Polish
+   letters fit, without capitals; the fifteen small Czech ones do not. A
+   layout above 127 does not work in existing programs.
+   The fonts GU's are made from (TeX Gyre) have every letter of both. A
+   PostScript printer's own fonts mostly do not, so these pages
+   would need the letters sent along as dots; not checked further.
+4. **Texts:** about 15-25% longer than English is to be expected (German has the
+   same and fits); the fit check of the build decides. Word order and cases:
+   texts with a name in them (%3) must be worded so that the name needs no
+   ending.
+5. **Review:** the user reads neither language, so a native speaker is needed
+   before a release; without one it stays out.
+
+Advice: first the four, then Polish (only the plurals and a few bytes stand
+in the way), then Czech, each when a native speaker offers to review.
+GeoUltra's own texts and the Companion first; fonts for documents only on request.
+
 ## Order
 
 - **Before 1.0 (groundwork):** the text mechanism (the table in the
