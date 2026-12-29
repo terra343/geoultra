@@ -116,7 +116,7 @@ stated only where HG2G or a test says so. Written with an AI from the code
 | Call | GEOS 2.0 / HG2G | GeoUltra | What to do | Basis |
 |---|---|---|---|---|
 | Driver calls at `$7900` | print while the program waits | a driver loaded with `GetFile`/`LdFile` has its entries replaced (all but `GetDimensions`): calls go into a queue and return; MainLoop plays them | load the driver with `GetFile`; do not read or checksum its entries | T `tests/spool/sp3.py` <!-- src: src/kernal/spool.s:189-205,386-470 --> |
-| `StartPrint`, `StopPrint` errors | `X` reports the printer | `X` = 0 once queued; printer errors pause the queue instead. `StartPrint` gives `DEV_NOT_FOUND` when a paused queue is full | keep the error check; do not expect it to report the printer | C <!-- src: src/kernal/spool.s:500-560,1090-1095 --> |
+| `StartPrint`, `StopPrint` errors | `X` reports the printer | `X` = 0 once queued; printer errors pause the queue instead. a call that does not fit a paused, full queue gives `DEV_NOT_FOUND` (`StartPrint` when no whole page fits) | keep the error check; do not expect it to report the printer | C <!-- src: src/kernal/spool.s:500-560,1090-1095 --> |
 
 ## 2. The file box (`DBGETFILES`) as a program sees it
 

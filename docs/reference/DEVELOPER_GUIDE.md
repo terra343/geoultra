@@ -3,7 +3,9 @@
 How to write a GEOS program that uses GeoUltra's additions, and how to
 build and test it. What the additions are, address by address, is in
 the [technical reference](TECHNICAL_REFERENCE.md); where calls differ
-from GEOS 2.0 in [`DIFFERENCES.md`](DIFFERENCES.md); the GEOS 2.0
+from GEOS 2.0 in [`DIFFERENCES.md`](DIFFERENCES.md); printer drivers in
+[`PRINTER_DRIVERS.md`](PRINTER_DRIVERS.md); finding faults in
+[`DEBUGGING.md`](DEBUGGING.md); the GEOS 2.0
 interface itself in [`GEOS_REFERENCE.md`](GEOS_REFERENCE.md) and
 [`GEOS_API_REFERENCE.md`](GEOS_API_REFERENCE.md).
 

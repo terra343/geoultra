@@ -383,7 +383,7 @@ room:           .byte 0         ; (Init: the legacy area's banks)
         jmp Load                ; entry 0 (SpoolLd)
 
 ; Load: ReadFile as LdFile would (X its error); a printer driver at
-; $7900: kept in REU bank 1, its entries but GetDimensions caught.
+; $7900: kept in REU bank 27 (DRV_SAVE), its entries but GetDimensions caught.
 Load:   jsr ReadFile
         txa
         beq :+

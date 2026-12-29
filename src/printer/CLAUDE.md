@@ -38,7 +38,7 @@ Four GEOS PRINTER files (type "PRINTER", `load = 0x7900`, built by the Makefile 
 - Timing under GEOS 2.0: the drivers run there too, so the first branch of `Timing` must give the standard timing without the signature.
 
 ## Tests (tests/print/)
-- `make test-print` runs ep1.py, mp1.py, pdfsim.py, pdf1.py, gwcross.py, gwbroch.py and the PostScript tests (psref, psc64, psent). In VICE the serial bytes are caught at the ROM's routines and decoded by `epsonstream.py` / `cbmstream.py` and compared dot for dot; `epcall.s` is the Epson caller. `pdfsim.py` runs the PDF driver on py65 with the file engine answered by the test.
+- `make test-print` runs ep1.py, mp1.py, pdfsim.py, pdf1.py, gwcross.py, gwbroch.py and the PostScript tests (psref, psc64, psent). In VICE the bytes come from VICE's own printer (device 4, raw output to a file) and are decoded by `epsonstream.py` / `cbmstream.py` and compared dot for dot; `epcall.s` is the Epson caller. `pdfsim.py` runs the PDF driver on py65 with the file engine answered by the test.
 - U64 only (ask the user first): `prnu64.py` (all drivers, the Ultimate's printer, PDF read back with mutool), `prnultu64.py` (printer setup), `pickupu64.py`, `epsonspeed.py` and `epsondirect.py` (measurements, not pass/fail).
 - A changed driver size or work-buffer use needs the PDF/Epson/MPS tests plus a spooled run.
 

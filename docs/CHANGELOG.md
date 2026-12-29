@@ -23,7 +23,7 @@ detail, the upgrade steps and the known problems. What is planned is in
   file engine already refused this ([#163](https://github.com/xahmol/geoultra/issues/163)).
 - German texts: ten corrections.
 - CVT files made by other programs are recognised in more cases: when " V1.0" is missing in their signature, and, when a file is read (gush's `cat`), sequential ones marked "PRG".
-- For developers: a description of the GEOS file structures (`docs/reference/FILE_FORMATS.md`), the calls that differ from GEOS 2.0 and the file box as programs see it (`docs/reference/DIFFERENCES.md`), five more complete example programs in assembler (`docs/examples/`), and the developer guide explains them. The first example, guinfo, did not return to the desktop with a click: repaired.
+- For developers: a description of the GEOS file structures (`docs/reference/FILE_FORMATS.md`), the calls that differ from GEOS 2.0 and the file box as programs see it (`docs/reference/DIFFERENCES.md`), writing a printer driver (`docs/reference/PRINTER_DRIVERS.md`), finding faults in a program of your own (`docs/reference/DEBUGGING.md`), five more complete example programs in assembler (`docs/examples/`), and the developer guide explains them. The first example, guinfo, did not return to the desktop with a click: repaired.
 
 ## 0.9.6 Beta 7 (2026-12-29)
 

@@ -110,6 +110,8 @@ nearly full disk, a disk with lost blocks).
 | --- | --- |
 | [`TECHNICAL_REFERENCE.md`](docs/reference/TECHNICAL_REFERENCE.md) | For programmers: what GeoUltra adds to and changes from GEOS 2.0 (detection, extension jump table, file engine, drives, REU, tasks, ToBASIC) |
 | [`DEVELOPER_GUIDE.md`](docs/reference/DEVELOPER_GUIDE.md) | Writing GEOS programs that use GeoUltra's additions: detection, the file engine, building and testing, 40 and 80 columns, with six complete programs in `docs/examples/` |
+| [`PRINTER_DRIVERS.md`](docs/reference/PRINTER_DRIVERS.md) | Writing a printer driver: the entries, the print queue, a small example |
+| [`DEBUGGING.md`](docs/reference/DEBUGGING.md) | Finding faults in a program of your own: labels, VICE, common mistakes |
 | [`DIFFERENCES.md`](docs/reference/DIFFERENCES.md) | What a program notices: calls that differ from GEOS 2.0 or do more, the file box as programs see it, GeoUltra128 and GEOS 128 |
 | [`FILE_FORMATS.md`](docs/reference/FILE_FORMATS.md) | GEOS file structures: directory, file header, VLIR, disk images, programs, fonts, geoWrite, geoPaint, scraps and albums, CVT; each compared with real files where possible |
 | [`ARCHITECTURE.md`](docs/reference/ARCHITECTURE.md) | How it is built: cartridge, boot, kernal, overlays, REU map, drivers, tests |
