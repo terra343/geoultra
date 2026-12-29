@@ -60,7 +60,7 @@ Commands that live in `/e/bin` (wc, gufetch, info, lp) are in `src/cmds/`, not h
 - Names and numbers: whole sentences with `%1`-`%3`; set the parts with `PhStr`, `PhNum`, `PhLong` (X = 0-2), then `SayPhrase` or `Phrase`. `phW` (a number's width) goes back to 1 after each phrase.
 - Width: `SH_` texts are checked in console columns (53), a `%n` counted as 2: allow for what goes in.
 - `help NAME` matches the name at the start of an `SH_U_*` line, so the name stays first in every language. Answers: `SH_YNA` holds the language's yes, no, all letters; y, n, a always work.
-- German letters are codes 129-135, drawn by `tools/fonts/gush6.py`.
+- A language's letters are codes 129 up (German: 129-135), drawn by `tools/fonts/gush6.py`; at the start `Letters` (`src/inc/gushletters.inc`, in the console and `lp`) fetches those of the language in use from its text table and sets `lettersEnd`. German's are built in, English draws them too; room for LETTERS_MAX.
 - External modules (`src/cmds`) fetch their own texts with `gushtext.inc` (`guText`, their own buffer); no API entry for it.
 
 ## File engine

@@ -54,7 +54,8 @@ LIST_BELOW      = 3             ; its bottom under the baseline
 ITEM_H          = 12            ; an open list's line
 ITEM_BASE       = 9             ; its baseline
 ROWS_MAX        = 8             ; rows a page has, at most
-OPTS_MAX        = 5             ; options a row has, at most (Layout)
+OPTS_MAX        = 5             ; options a row has, at most (Layout; a
+                                ; list may have more: all at the first one's x)
 OPT_GAP         = 3             ; at least this between a text and the next
                                 ; option, and between label and options
 LABEL_X         = PAGE_LEFT + 2
@@ -760,8 +761,12 @@ OptTabX:
 ; Destroys A, Y.
 OptX:   lda opt
         pha
+        jsr IsList
+        asl a                   ; (C: a list, the first option's place)
         lda opAt
-        sta opt
+        bcc :+
+        lda #0
+:       sta opt
         lda row
         jsr Index
         pla

@@ -32,7 +32,7 @@ record, [docs/design/DESIGN.md](design/DESIGN.md).
 - gush: geoWrite documents and text scraps in `cat` and `more`, `ls` filters by type and date, `cp -u` ([#84](https://github.com/xahmol/geoultra/issues/84))
 - The desktop draws only the rows that change, and scrolls and clears through the REU: faster lists at 1 MHz ([#12](https://github.com/xahmol/geoultra/issues/12), [#20](https://github.com/xahmol/geoultra/issues/20))
 - Times with 24 or 12 hours, chosen in Settings > System > Language
-- GeoUltra in German: desktop, Settings, gush, GU PostScript, GU Folder, the boxes and all messages, and the manuals ([#33](https://github.com/xahmol/geoultra/issues/33)); other languages follow as packs after 1.0
+- GeoUltra in German: desktop, Settings, gush, GU PostScript, GU Folder, the boxes and all messages, and the manuals ([#33](https://github.com/xahmol/geoultra/issues/33)); Dutch, French, Spanish and Swedish as packs on the stick, decided 2026-12-29: the packs and Dutch are built, in the next beta; design in [LOCALISATION.md](design/LOCALISATION.md)
 - A right-click menu in the desktop's sidebar: drives, the Ultimate's roots, favourites, recent documents ([#75](https://github.com/xahmol/geoultra/issues/75))
 - Desk accessories no longer leave an empty file "foreground buff" (reported by Bruce Thomas; [#80](https://github.com/xahmol/geoultra/issues/80))
 - The desktop's menu bar is there at once, also while a note waits for OK ([#100](https://github.com/xahmol/geoultra/issues/100))
@@ -198,7 +198,7 @@ If the Ultimate's firmware 3.15a still has its problem with the REU on a C128 by
 After 1.0:
 
 - GeoUltra128: calls of programs to the C128's KERNAL through its jump table, which GeoDOS 64 V2.991 uses at its start ([#160](https://github.com/xahmol/geoultra/issues/160)). In the emulator that version does not get through its start under GEOS 128 2.0 either, so it may not run even then
-- Further languages as language packs on the stick: Dutch, French, Swedish and Spanish ([#33](https://github.com/xahmol/geoultra/issues/33)); design in [LOCALISATION.md](design/LOCALISATION.md). Before that, in 1.0: corrections to the German texts through Weblate
+- Further languages as language packs, when a native speaker offers to check them (Polish and Czech were looked at, [#33](https://github.com/xahmol/geoultra/issues/33)). In 1.0: corrections to the German texts through Weblate
 - GU Pointer, an editor for your own mouse pointers (from Settings > Look > Pointer and the desktop): draw, the hot spot, try it at once; imports from geoPaint (copy and paste), SpritePad and raw sprite files, and GEOS 2.0 Preference Manager's pointer ([#43](https://github.com/xahmol/geoultra/issues/43))
 - Epson printing: a choice between true proportions (80 dpi) and the page height GEOS 2.0 prints
 - GU PDF colour options: as on screen (default), ink on white paper, or black and white

@@ -24,11 +24,10 @@ for part in (("tests", "gush"), ("tools", "dev"), ("tools",)):
     sys.path.insert(0, os.path.join(ROOT, *part))
 from gushvice import COLS, Gush, KEY_STUB, OUT  # noqa: E402
 import mktexts  # noqa: E402
+import packs  # noqa: E402
 import letters  # noqa: E402  (tools/fonts, found by mktexts)
 
 LANG = sys.argv[1] if len(sys.argv) > 1 else "en"
-BANK = {"en": 12, "de": 13, "nl": 13}                    # (reumap.inc REU_TEXTS, REU_TEXTS_DE)
-GU_LANG = 0xC0ED
 STUB = 0x7F42                                   # (free RAM above gush's HIGHBSS)
 BATCH = 16
 
@@ -113,7 +112,7 @@ class Screen:
 
     def language(self):
         if LANG != "en":
-            self.v.mem_set(GU_LANG, bytes([BANK[LANG]]))
+            packs.use(self.v, LANG)
 
     def stub(self, code):
         """CODE (which ends in rts) run once from MainLoop; done when

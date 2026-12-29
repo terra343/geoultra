@@ -11,7 +11,7 @@
         .include "geos.inc"
         .include "gush.inc"
 
-        .import ConPut, ConNewLine, conCol, sinkOn
+        .import ConPut, ConNewLine, conCol, sinkOn, lettersEnd
         .import FileEngine, argc, ArgR0, Print, Fail
         .import inHandle, ReadIn
         .export Ov_CmdCat := CmdCat
@@ -333,11 +333,8 @@ Bytes:  ldy from
         cmp #127
         bcc @put
         beq @dot
-        cmp #129 + 7            ; a language's letters (129 up, its own
-        bcs @dot                ; output in a file among them): shown when
-        ldx guLang              ; that language is in use
-        cpx #REU_TEXTS_EN
-        bne @put
+        cmp lettersEnd          ; the letters of the language in use (129 up,
+        bcc @put                ; its own output in a file among them)
 @dot:   lda #'.'
 @put:   jsr Letter
         bcs @end

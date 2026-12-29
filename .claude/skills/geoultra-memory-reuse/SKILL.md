@@ -253,3 +253,8 @@ mark it (an owner flag) before reuse.
   there too, 30 s after the last key, from the box's own MainLoop: the box came back as "the picture under it".
   **Rule:** before MainLoop runs (DoDlgBox) while something of yours lies in a slot bank, keep hibLimit at 0.
   **Check:** `grep "177, 0"` and what runs until the 177, 3 after it; tests/uci/h1.py makes the save due.
+- **GetText's zero, one past a table.** Symptom: gush crashed the second time its
+  console started. Cause: GetText puts a zero into the last byte of the buffer it is given, used or
+  not; the buffer was the end of the font, and the byte after it code. Rule: give it a byte
+  more than you want, with nothing else in it. Check: an assert on the place
+  (src/inc/gushletters.inc). Source: 2026-12-29.

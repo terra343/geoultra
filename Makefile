@@ -175,7 +175,7 @@ build/gen/gushfont.inc: tools/fonts/gush6.py tools/fonts/letters.py
 	@mkdir -p build/gen
 	$(PYTHON) $< $@
 
-build/gush/%.o: src/gush/%.s src/gush/gush.inc $(wildcard src/inc/*.inc) build/gen/gushfont.inc build/gen/texts.inc
+build/gush/%.o: src/gush/%.s src/gush/gush.inc $(wildcard src/inc/*.inc) build/gen/gushfont.inc build/gen/gushfont_max.inc build/gen/texts.inc
 	@mkdir -p build/gush
 	$(CA65) -g -I src/inc -I src/gush -I build/gen -o $@ $<
 
@@ -191,8 +191,11 @@ build/gush/gush.cvt: build/gush/gush.bin src/gush/gush.toml tools/dev/vlircvt.py
 GUSH128OBJS = $(patsubst src/gush/%.s,build/gush128/%.o,$(filter-out src/gush/console.s,$(GUSHSRCS))) \
               build/gush128/console40.o build/gush128/console80.o build/gush128/dates.o
 GUSH128DEPS = src/gush/gush.inc src/gush/console80.inc $(wildcard src/inc/*.inc) build/gen/gushfont.inc \
-              build/gen/gushfont80.inc build/gen/texts.inc
+              build/gen/gushfont80.inc build/gen/gushfont_max.inc build/gen/texts.inc
 
+build/gen/gushfont_max.inc: tools/fonts/gush6.py tools/fonts/letters.py
+	@mkdir -p build/gen
+	$(PYTHON) tools/fonts/gush6.py $@ max
 build/gen/gushfont80.inc: tools/fonts/gush6.py tools/fonts/letters.py
 	@mkdir -p build/gen
 	$(PYTHON) $< $@ 80
@@ -317,7 +320,7 @@ build/settings80/settings.cvt: $(SETSRCS) $(wildcard src/settings/*.inc) build/g
 # External gush commands (docs/reference/GUSH_COMMANDS.md): src/cmds/NAME.s linked
 # at gush's transient area (src/cmds/cmd.cfg), a GEOS APPL_DATA file of
 # class "gush cmd" (src/cmds/NAME.toml).
-build/cmds/%.cvt: src/cmds/%.s src/cmds/%.toml src/cmds/cmd.cfg src/cmds/gushapi.inc src/cmds/gushtext.inc build/gen/texts.inc build/gen/gushfont.inc $(wildcard src/inc/*.inc)
+build/cmds/%.cvt: src/cmds/%.s src/cmds/%.toml src/cmds/cmd.cfg src/cmds/gushapi.inc src/cmds/gushtext.inc build/gen/texts.inc build/gen/gushfont.inc build/gen/gushfont_max.inc $(wildcard src/inc/*.inc)
 	@mkdir -p build/cmds
 	$(CA65) -I src/inc -I src/cmds -I build/gen -o build/cmds/$*.o $<
 	$(LD65) -C src/cmds/cmd.cfg -m build/cmds/$*.map -o build/cmds/$*.bin build/cmds/$*.o
@@ -775,6 +778,7 @@ test-uci: build/geoultra64.crt system128 packs
 	$(PYTHON) tests/uci/langpack.py 40 nl
 	$(PYTHON) tests/uci/langpack.py 80 nl
 	$(PYTHON) tests/uci/langpack.py 80 missing
+	$(PYTHON) tests/uci/langlist.py
 	$(PYTHON) tests/uci/example64.py A
 	$(PYTHON) tests/uci/example64.py B
 	$(PYTHON) tests/uci/cvtread.py
@@ -978,7 +982,7 @@ deploy: check-deploy release
 # another name or a browser saves one over the other (#31).
 RELEASE_TAG ?= beta7
 RELEASE_NAME = geoultra-$(VERSION_MAJOR).$(VERSION_MINOR).$(VERSION_PATCH)$(if $(RELEASE_TAG),-$(RELEASE_TAG))-crt
-release: build/geoultra64.crt build/geoultra64.cfg docs samples
+release: build/geoultra64.crt build/geoultra64.cfg docs samples packs
 	rm -rf build/release && mkdir -p build/release/$(RELEASE_NAME)/samples
 	cp build/geoultra64.crt build/geoultra64.cfg LICENSE README.pdf \
 	   docs/manuals/GEOULTRA_MANUAL.pdf docs/manuals/GEOULTRA_REFERENCE.pdf docs/manuals/TOOLS_MANUAL.pdf \
@@ -990,6 +994,7 @@ release: build/geoultra64.crt build/geoultra64.cfg docs samples
 	mkdir -p build/release/$(RELEASE_NAME)/samples/de
 	cp build/samples/geoultra-samples-de.d81 build/samples/brochure-de.pdf build/samples/quickstart-de.pdf \
 	   build/release/$(RELEASE_NAME)/samples/de/
+	mkdir -p build/release/$(RELEASE_NAME)/lang && cp $(PACKS64) build/release/$(RELEASE_NAME)/lang/
 	cd build/release && zip -qr ../../$(RELEASE_NAME).zip $(RELEASE_NAME)
 	@echo "$(RELEASE_NAME).zip"; unzip -l $(RELEASE_NAME).zip
 
@@ -998,7 +1003,7 @@ release: build/geoultra64.crt build/geoultra64.cfg docs samples
 # make release128. The Companion refuses it: it upgrades the C64 version.
 RELEASE128_NAME = geoultra128-$(VERSION_MAJOR).$(VERSION_MINOR).$(VERSION_PATCH)$(if $(RELEASE_TAG),-$(RELEASE_TAG))
 RELEASE128 = build/release128/$(RELEASE128_NAME)
-release128: build/geoultra128.crt build/geoultra128.cfg docs samples
+release128: build/geoultra128.crt build/geoultra128.cfg docs samples packs
 	rm -rf build/release128 && mkdir -p $(RELEASE128)/samples/de $(RELEASE128)/de
 	cp build/geoultra128.crt build/geoultra128.cfg LICENSE README.pdf docs/manuals/GEOULTRA128_MANUAL.pdf \
 	   docs/manuals/GEOULTRA_MANUAL.pdf docs/manuals/GEOULTRA_REFERENCE.pdf $(RELEASE128)/
@@ -1009,6 +1014,7 @@ release128: build/geoultra128.crt build/geoultra128.cfg docs samples
 	   $(RELEASE128)/samples/
 	cp build/samples/geoultra128-samples-de.d81 build/samples/brochure128-de.pdf build/samples/quickstart128-de.pdf \
 	   $(RELEASE128)/samples/de/
+	mkdir -p $(RELEASE128)/lang && cp $(PACKS128) $(RELEASE128)/lang/
 	cd build/release128 && zip -qr ../../$(RELEASE128_NAME).zip $(RELEASE128_NAME)
 	@echo "$(RELEASE128_NAME).zip"; unzip -l $(RELEASE128_NAME).zip
 .PHONY: release128
@@ -1329,22 +1335,28 @@ build/fonts/.done: tools/dev/mkgufonts.py tools/mkgeosfont.py $(FONTSRCS)
 
 # Texts by number (docs/design/LOCALISATION.md) in VICE: GetText, the
 # desktop's menus in English and German.
-test-lang: all
+test-lang: all packs
 	$(PYTHON) tests/lang/texts.py
 	$(PYTHON) tests/lang/menus.py en
 	$(PYTHON) tests/lang/menus.py de
+	$(PYTHON) tests/lang/menus.py nl
 	$(PYTHON) tests/desktop/d64.py en
 	$(PYTHON) tests/desktop/d64.py de
 	$(PYTHON) tests/lang/boxes.py en
 	$(PYTHON) tests/lang/boxes.py de
+	$(PYTHON) tests/lang/boxes.py nl
 	$(PYTHON) tests/lang/buttons.py en
 	$(PYTHON) tests/lang/buttons.py de
+	$(PYTHON) tests/lang/buttons.py nl
 	$(PYTHON) tests/lang/tools.py en
 	$(PYTHON) tests/lang/tools.py de
+	$(PYTHON) tests/lang/tools.py nl
 	$(PYTHON) tests/lang/settings.py en
 	$(PYTHON) tests/lang/settings.py de
+	$(PYTHON) tests/lang/settings.py nl
 	$(PYTHON) tests/lang/gush.py en
 	$(PYTHON) tests/lang/gush.py de
+	$(PYTHON) tests/lang/gush.py nl
 
 test-fonts: all
 	$(PYTHON) tests/fonts/mkgeosfont_test.py

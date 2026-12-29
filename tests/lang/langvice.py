@@ -17,9 +17,9 @@ import gwps  # noqa: E402
 import letters  # noqa: E402  (tools/fonts, by mktexts)
 import mkfont  # noqa: E402
 import mktexts  # noqa: E402
+import packs  # noqa: E402
 
-GU_LANG, GU_DATES, GU_HOURS, ENTER_DESKTOP = 0xC0ED, 0xC0EE, 0xC0F0, 0xC22C
-BANK = {"en": 12, "de": 13, "nl": 13}                    # (reumap.inc REU_TEXTS, REU_TEXTS_DE)
+GU_DATES, GU_HOURS, ENTER_DESKTOP = 0xC0EE, 0xC0F0, 0xC22C
 
 
 def labels(*path):
@@ -61,7 +61,7 @@ class Lang:
         time.sleep(14)
         v.ping()
         if self.lang != "en":                           # the desktop started again in it
-            v.mem_set(GU_LANG, bytes([BANK[self.lang]]))
+            packs.use(v, self.lang)
             app = bytes(v.mem_get(0x849B, 0x849C))
             sub, ovl = KEY_STUB + 16, self.kern["OvlCall"]      # (LangFont's stub: init.s)
             v.mem_set(KEY_STUB, bytes([0xA9, app[0], 0x8D, 0x9B, 0x84, 0xA9, app[1], 0x8D, 0x9C, 0x84,

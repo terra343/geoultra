@@ -265,3 +265,9 @@ description: GeoUltra's known test-harness pitfalls - VICE and U64 tests in test
   but not `build/system128.reu` and `build/load128.bin`, which start128.py uses.
   Rule: `make build/system128.reu build/load128.bin` before a single C128 test
   (the suites do it). Source: openfile.py, 2026-12-29.
+- **VICE stops a little after a checkpoint's event.** Symptom: registers and
+  memory put back after a stub, yet the program crashes at once, or not every time. Cause:
+  the CPU ran on past the stub's end (or into a waiting interrupt) before the
+  monitor had it. Rule: a stub run in a stopped program ends in a `jmp` to
+  itself, with interrupts off. Check: PC and `$01` after wait_event.
+  Source: tests/lang/packs.py, 2026-12-29.

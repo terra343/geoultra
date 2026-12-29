@@ -39,6 +39,10 @@ WORK            = DRIVER - WORK_LEN
 FLIP_LEN        = $7F40 - WORK
 FLIP_BANK       = 3             ; (gush's prog.s HIGH_BANK)
 
+guLang          = $C0ED         ; the info block: the language's bank
+REU_TEXTS_EN    = 12            ; (reumap.inc REU_TEXTS)
+COLS80          = 0             ; (gushletters.inc: 6 pixels a letter)
+
 GetFile         = $C208         ; GEOS jump table
 OpenDisk        = $C2A1
 SwapRAM         = $C2CE
@@ -64,6 +68,7 @@ Main:   lda #0
         sta lines+1
         sta length
         sta wasCr
+        jsr Letters             ; (the language's, in the font)
         jsr GU_ARGC
         sta argc
         cmp #2
@@ -464,7 +469,7 @@ Glyph:  cmp #' '
         beq @end
         cmp #127                ; (127: the font's cursor)
         beq @not
-        cmp #136
+        cmp lettersEnd
         bcc @has
 @not:   lda #'?'
 @has:   sec
@@ -711,9 +716,11 @@ Flip:   lda #<WORK
 
 Font:
         .include "gushfont.inc"
+        .include "gushletters.inc"
         .segment "BSS"
 
 argc:           .res 1
+lettersEnd:     .res 1          ; the code after the language's last letter
 word:           .res 1
 handle:         .res 1
 error:          .res 1

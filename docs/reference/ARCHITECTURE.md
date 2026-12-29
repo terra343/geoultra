@@ -981,7 +981,7 @@ the stack resident, before the overlay call) and `CRC`.
 | 169 | the drives' banks moved together; a task's drives and BAM after a switch (#91, #95) | enginecompact.s |
 | 170 | a text by its number for PutString: `$D800` + the number for an address; `LangFont` at the cold start: the language's font and dialogue buttons (docs/design/LOCALISATION.md) | gettext.s |
 | 171 | `[system]` `language=`, `dates=`, `decimal=`, `hours=` read into guLang, guDates, guDecimal, guHours (`$C0ED`-`$C0F0`) at the cold start; also `y2k=` and `charset=`; the devices the home folder is looked for on (`DEVS`) | mount.s |
-| 172 | cold start: SETTINGS.INI or MOUNTS.INI missing, the .TMP of a save cut short read and renamed (#94) | mount.s |
+| 172 | cold start: SETTINGS.INI or MOUNTS.INI missing, the .TMP of a save cut short read and renamed (#94); entry 3: a language pack, `lang/<language>.gul`, checked and put over the German texts (docs/design/LOCALISATION.md, "Language packs") | mount.s |
 | 173 | a task switch: each task's current folder kept and put back; on to modules 97 and 169 | taskcwd.s |
 | 174 | texts with a number in them, for the kernal's dialogues | textnum.s |
 | 175 | the file box's date in `dates=`'s form | textnum.s |
@@ -990,7 +990,7 @@ the stack resident, before the overlay call) and `CRC`.
 | 179 | C128: BASIC 7.0 started | tobasic128.s |
 | 180 | C128: the pointer for 80 columns, a design or a file's `[pointer80]` (from module 86) | pointer80.s |
 | 181 | C128: geoPaint 128's drive switch (one `eor`), changed before module 163 looks for the others | flip128.s |
-| 182 | C128: in 40 columns, the text on the 80-column screen (desktop start, a task or session coming back) | sidenote.s |
+| 182 | C128: in 40 columns, the text on the 80-column screen (desktop start, a task or session coming back); entry 3: the file box's arrows for module 152 | sidenote.s |
 | 183 | C128: the colours under the taller file box in 80 columns, kept and put back (called by module 155) | filebox80.s |
 
 The scratch `$9F70-$9FFF` after the slot is shared by write-back and

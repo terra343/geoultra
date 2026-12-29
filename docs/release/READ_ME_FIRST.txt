@@ -24,6 +24,11 @@ GEOULTRA_MANUAL.pdf
     the REU, printing, fonts, serial numbers, limits, what was tested.
     Start with "Getting started".
 
+lang
+    Language packs (nl.gul: Dutch; made with AI, corrections welcome).
+    Copy the one you want into a folder "lang" in your GEOULTRA
+    folder, then choose the language in Settings > System > Language.
+
 GEOULTRA_REFERENCE.pdf
     gush (the shell) and its commands, the files on the stick and
     SETTINGS.INI's keys, what error numbers mean.

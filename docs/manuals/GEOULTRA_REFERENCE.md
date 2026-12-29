@@ -350,7 +350,8 @@ protection=bypass    (the bypass; leave out for off)
 y2k=off              (no year-2000 correction, see the user manual, "Limits and known problems"; on without it)
 backup=off           (no backup copy in BACKUP/ before an image's first write;
                       without the key: images up to 2 MB; backup=all: every image)
-language=de          (GeoUltra in German; English without it)
+language=de          (GeoUltra in German; English without it; nl, or another
+                     language: its pack lang/nl.gul in the GEOULTRA folder)
 charset=de           (programs' characters as in German GEOS; as in English GEOS without it)
 dates=dot            (12.11.1986; iso: 1986-11-12; us: 11/12/1986; without it 12 Nov 1986)
 decimal=comma        (1,5; a point without it)

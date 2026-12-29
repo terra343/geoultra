@@ -28,11 +28,11 @@ import gwps  # noqa: E402
 import letters  # noqa: E402  (tools/fonts, by mktexts)
 import mkfont  # noqa: E402
 import mktexts  # noqa: E402
+import packs  # noqa: E402
 import pages  # noqa: E402
 
-GU_LANG, ENTER_DESKTOP = 0xC0ED, 0xC22C
+ENTER_DESKTOP = 0xC22C
 DATA_FILE_NAME = 0x8442
-BANK = {"en": 12, "de": 13, "nl": 13}            # (reumap.inc REU_TEXTS, REU_TEXTS_DE)
 PORT = {"en": 6745, "de": 6746, "nl": 6746}
 BLOCKS = (range(300, 500), range(1000, 1200))
 # Texts VICE cannot show: no Ultimate (its errors, a mounted image), no
@@ -273,7 +273,7 @@ class Screens:
         v = self.v
         self.settle(14)
         if self.lang != "en":                           # the desktop started again in it
-            v.mem_set(GU_LANG, bytes([BANK[self.lang]]))    # (as menus.py)
+            packs.use(v, self.lang)    # (as menus.py)
             app = bytes(v.mem_get(0x849B, 0x849C))
             sub, ovl = KEY_STUB + 16, self.kern["OvlCall"]
             v.mem_set(KEY_STUB, bytes([0xA9, app[0], 0x8D, 0x9B, 0x84, 0xA9, app[1], 0x8D, 0x9C, 0x84,
@@ -345,7 +345,7 @@ class Screens:
         tap("English", area=(83, 16, 320, 44))          # GeoUltra's own: the others follow it
         tap("Deutsch", area=(83, 44, 320, 176))
         self.check("%s language: programs, dates and numbers follow, 24 hours" % self.lang,
-                   list(self.v.mem_get(self.s["sel"], self.s["sel"] + 4)), [1, 1, 1, 1, 0])
+                   list(self.v.mem_get(self.s["sel"], self.s["sel"] + 4)), [1, 1, 1, 0, 1])
         self.check("%s language: asked for a fresh start later" % self.lang, self.v.mem_get(self.s["langNew"], self.s["langNew"])[0], 0x81)
         self.look()
         tap("Deutsch", area=(83, 16, 320, 44))

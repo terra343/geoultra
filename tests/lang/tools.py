@@ -13,7 +13,8 @@ import os
 import sys
 import time
 
-from langvice import BANK, GU_LANG, ROOT, Lang, labels
+import packs
+from langvice import ROOT, Lang, labels
 
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 from gushvice import Gush, KEY_STUB  # noqa: E402
@@ -32,7 +33,7 @@ def language(g, lang):
     """The texts and the font of LANG, by gush's MainLoop (LangFont: init.s)."""
     v = g.v
     v.ping()
-    v.mem_set(GU_LANG, bytes([BANK[lang]]))
+    packs.use(v, lang)
     app, ovl = bytes(v.mem_get(0x849B, 0x849C)), labels(os.environ.get("GEOULTRA_KERNAL", "kernal64") + ".lbl")["OvlCall"]
     sub = KEY_STUB + 13
     v.mem_set(KEY_STUB, bytes([0xA9, app[0], 0x8D, 0x9B, 0x84, 0xA9, app[1], 0x8D, 0x9C, 0x84,

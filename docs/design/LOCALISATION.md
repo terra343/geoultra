@@ -78,7 +78,8 @@ way GeoUltra's own texts are stored changes (below).
 
 - **German in 1.0, not 1.1:** all of the UI and gush's messages and help.
   Weblate and the German manual too (the user, later that day: corrections
-  must be possible as soon as people see the German). The packs stay in 1.1.
+  must be possible as soon as people see the German). The packs stay in 1.1
+  (since 2026-12-29: in 1.0).
 - **One kernal service** fetches a text by number, for all of GeoUltra's
   programs and the kernal's own dialogues (code in an overlay module; no
   copy per program).
@@ -319,25 +320,41 @@ of them; only the texts cost the same per language (941 for the C64 side,
 about 18,000 characters in English, and the Companion's). Dutch is the
 pilot: the user can review it.
 
-**Proposal for the pack (not yet built, not yet approved):**
-- One file a language, `GEOULTRA/lang/<language>.gul`: the table of
-  mktexts.py as it is, with three parts more, now built in for German only:
-  gush's letters (6x8 dots, both widths) and the C128's 80-column system
-  fonts. `language=nl` in SETTINGS.INI; the cold start loads the file over
-  bank 13 and checks its name, layout, version, length and sum; English
-  when anything is wrong. A text number the pack lacks comes in English
-  (GetText does so now).
-- **System font:** as for German: the table holds the whole system font with the
-  language's letters at 129 and up, copied over the resident one. Programs
-  never use those codes, so only GeoUltra's own texts change.
-- The Language page lists the packs found on the stick.
-- The Companion gets the same languages from `lang/companion-<language>.po`.
+**Decided by the user, 2026-12-29:** all four in 1.0, as files on the stick;
+French, Spanish and Swedish come as drafts made by AI that nobody has reviewed,
+marked as such, corrections welcome (Dutch is reviewed by the user); no manuals in
+these languages for now; the fonts' layouts as below.
+
+**The pack (built 2026-12-29, tested in VICE only):**
+- One file a language and machine, `lang/<language>.gul` in the home folder
+  (`make packs`; in the release archives' lang/; the C128's own, as its texts
+  name GEOULTRA128): the table of mktexts.py, 25 KB (C128: 30), with these parts
+  more, found through the index's word 0 (`src/inc/packs.inc`): the number of letters,
+  gush's letters in both widths, the C128's four system fonts.
+- `[system] language=nl`: at the cold start mount.s module 172 loads the file over
+  the German table (REU bank 13) and compares its layout number and sum.
+  English when it is missing or damaged. A pack of another GeoUltra version is
+  taken: a text it lacks comes in English. So **a text whose meaning or
+  %1 changes gets a new number**, or an old pack shows the wrong one.
+- A plain reboot brings a session back in the language it had; as for German, a
+  change needs "reboot fresh" (Settings asks).
+- **Settings > System > Language** lists English, Deutsch and the packs in lang/
+  (pcompat.s `Scan`): known ones by name, others by their file's name; eight at
+  most. The choice sets dates, numbers and time too; programs' characters
+  become English.
+- gush and `lp` take their letters from the pack through text number 0
+  (`src/inc/gushletters.inc`); there is room for the most letters a
+  language in letters.py has.
+- Tests: tests/uci/langpack.py (good, missing, damaged, cut, wrong names; C64, C128 in
+  40 and 80 columns), tests/uci/langlist.py (chosen in Settings, fresh start in it),
+  `make test-lang` with nl (tests/lang/packs.py puts the file into VICE's REU).
+- The Companion has the same languages from `lang/companion-<language>.po`. It
+  does not copy packs to the stick yet.
 
 **Dutch texts (drafted 2026-12-29, by AI, for the user's review):** `lang/nl.po` (all
 941; every width checked by mktexts.py) and `lang/companion-nl.po` (the Companion shows
 Dutch now). Letters: `tools/fonts/accents.py` puts them together from the base
-letters of the three screen fonts. Looked at in VICE with the Dutch table in German's place
-in a scratch copy: `tests/lang/*.py nl`. Not in the cartridge.
+letters of the three screen fonts. Tested in VICE: `tests/lang/*.py nl`.
 
 **GU fonts for documents (built):** GU Serif, GU Sans and GU Mono with each
 language's letters, in the places its GEOS fonts have them
@@ -369,9 +386,10 @@ measured 2026-12-29):
 | Polish, all | 18 | 879 | 1104 |
 | Czech, all | 30 | 975 | 1218 |
 
-So Dutch and Swedish fit now. French keeps to the letters its texts use
-(at most about 15). For Spanish and French the C128's room must grow: it has
-space free under the I/O area. The C64 has 6 bytes free there.
+So Dutch and Swedish fitted at once. French and Spanish keep to the letters their
+texts use (12 each in letters.py): at most 840 bytes on the C64 and 1,056 on the
+C128, whose room grew to that (the file box's arrows moved out to module 182;
+nothing is free there otherwise: `$D8C0` up belongs to the printer driver).
 
 ## Polish and Czech: first impact assessment (2026-12-29, asked by the user)
 
@@ -416,7 +434,7 @@ GeoUltra's own texts and the Companion first; fonts for documents only on reques
   regression (the error texts first, for #75).
 - **1.0 too (since 2026-12-23):** the German translation of the UI and
   gush, in a beta before the release; the German manuals; Weblate linked.
-- **1.1:** the pack format; then the other languages as packs.
+- **1.0 (decided 2026-12-29):** the pack format, Dutch, French, Spanish, Swedish. **Later:** other languages as packs.
 
 **Weblate, what it needs:** `lang/*.po` as they are (gettext PO, one file
 a language), `lang/geoultra.pot` and `lang/companion.pot` as the templates
