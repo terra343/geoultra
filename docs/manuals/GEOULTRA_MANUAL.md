@@ -1265,6 +1265,11 @@ faster than the serial bus standard allows. The Ultimate's emulation
 takes it (a fully black page in 210 s instead of 261 s); a real printer
 may not, so leave it on standard for one.
 
+**Text pages:** in **draft** or **NLQ** (near letter quality) geoWrite sends
+plain text without fonts or pictures. GU PDF makes text pages of it: Courier, 80
+letters by 66 lines, text that you can search and copy in a PDF reader; draft
+and NLQ look the same. Choose **high** for the document as you see it.
+
 **Programs that print by themselves:** the German geoWrite 2.2, with
 Werner Weicht's patches, prints its **NLQ** quality without the GEOS
 printer driver: it sends the text itself to device 4, in the character

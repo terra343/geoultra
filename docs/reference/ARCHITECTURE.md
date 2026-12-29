@@ -950,7 +950,7 @@ the stack resident, before the overlay call) and `CRC`.
 | 88-90 | disk images gone into like folders: recognised, shown, entered, dropped | engineimg.s |
 | 91 | a native image's size on mounting (`tracks=`) | enginesize.s |
 | 92, 93 | auto-exec files and SETTINGS.INI's `[system]` at the cold start; 93 also the user's own pointer file | autoexec.s |
-| 94 | the date's roll-over (NextDay) | time.s |
+| 94 | the date's roll-over (NextDay); entry 3: the text of GU PDF's text pages (`src/inc/pdftext.inc`, called by module 136) | time.s |
 | 95-99 | tasks: the popup, the switch and a new task, the table and closing, `FE_TASK` | task.s |
 | 100 | the file box's press; the text prompt's set-up (InitTextPrompt, from getstring.s, linked after dialog.s) | dialog.s, getstring.s |
 | 101-104 | the scrap store: find, delete, save (data, entry) | scrap.s |

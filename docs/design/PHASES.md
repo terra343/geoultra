@@ -161,6 +161,14 @@ height, colour in GU PDF and its backgrounds, the home device for sticks,
 later MegaPatch) need room: a page list that scrolls (or two columns),
 then a Compatibility page (year 2000, the protection bypass). Until then
 the year-2000 switch is an INI key only.
+**Text pages in GU PDF, before 1.0** (the user, 2026-12-29: "GU PDF learns text
+pages"; built the same day, tested in VICE, not yet in a PDF from the U64): draft and
+NLQ give Courier text, not a picture of it, so it can be searched and a page takes 1 to
+6 KB. A text page keeps the five objects of a page of dots, so the driver's xref and
+updates serve both, in one document too. 80 x 66 on both papers (12 points a line on
+A4, 11.6 on Letter); German programs' umlauts follow `charset=de`. How: `src/printer/pdf.s`,
+`src/inc/pdftext.inc`; tests: `tests/print/pdfsim.py`, `tests/uci/pdftext.py`.
+
 **Colour in GU PDF, before 1.0** (the user, 2026-12-02; built and
 hand-tested on the U64 the same day): per page, besides the 640 x 752
 image mask, two 80 x 94 images over the Ultimate 64's default palette

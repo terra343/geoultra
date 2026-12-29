@@ -30,10 +30,17 @@
 ; closed again; the image's rows go to FE_PDFCOL a strip at a time, which writes
 ; 32 strips at once (2026-12-26: on a real stick each opening took long). So no Ultimate file stays open while other programs run.
 ; The program's name from FE_SPOOL 5 (the job's when the spooler plays
-; it), the time from GEOS's clock. ASCII printing is not offered:
-; StartASCII answers an error. The driver's own variables last through a
+; it), the time from GEOS's clock. The driver's own variables last through a
 ; job (GEOS keeps a driver loaded; the spooler puts it back into its
 ; slot after each call).
+;
+; Text pages (StartASCII, PrintASCII; since 2026-12-29, #165) are real text in
+; Courier 12, 66 lines of 80, that a PDF reader can search and copy. SetNLQ
+; changes nothing. A text page has five objects too: 3 + 5k the text, + 1 its
+; length, + 2 the font and place, + 3 the font, + 4 the page; its scripts are the
+; data file's second part. The kernal keeps the text in the REU
+; (FE_PDFCOL 4 and 7) and writes it at the page's end (5 and 6: the
+; passes 1 and 2 of a page of dots, plus TEXT).
 
         .include "geos.inc"
 
@@ -61,6 +68,7 @@ ROW_BYTES       = CARDS         ; 640 dots
 FLUSH_AT        = 760           ; the buffer written from here; the
 DATA_AT         = 770           ; scripts read to here (r1: 1920; pdfdata.cfg)
 DATA_MAX        = 1920 - DATA_AT
+TEXT            = 4             ; mode; FE_PDFCOL's calls for a text page: + 0-3
 NAME_LEN        = 13            ; FE_SPOOL 5's name
 ; the longest: "/USB123L1/" (mount.s DEV_NAME), HOME_NAME, "/print/", 12,
 ; "-20YYMMDD-HHMMSS.pdf" and a zero: 58 on the C64, 61 on the C128.
@@ -102,19 +110,24 @@ InitForPrint:
         dex
         bpl :-
 SetNLQ:
+        rts
+
+; PrintASCII (r0 the string, zero-ended; r1 the work area): to the kernal.
 PrintASCII:
-        rts
+        jsr Begin
+        lda #TEXT + 3
+        jmp PdfCol
 
-; StartASCII: not offered (X = an error, carry set).
+; StartASCII: as StartPrint, for a page of text.
 StartASCII:
-        ldx #DEV_NOT_FOUND
-        sec
-        rts
-
+        lda #TEXT
+        bne Start               ; (always)
 ; StartPrint (r1 the work area): the file made (the first page) or
 ; opened at its end; the page's image begun. X = 0, or the file engine's
 ; error with carry set.
 StartPrint:
+        lda #0
+Start:  sta mode
         jsr Begin
         jsr Scripts
         bcs @err
@@ -131,15 +144,19 @@ StartPrint:
         bcs @err
         lda #0                  ; SFirst
         beq @go                 ; (always)
-@more:  lda #FO_APPEND
-        jsr Open
+@more:  jsr OpenAdd
         bcs @err
         lda #1                  ; SImage
 @go:    jsr Script
         lda #0
         sta lines
         sta lines+1
-        jmp End
+        jsr End
+        bcs @err
+        lda mode                ; (0: a page of dots: X = 0, carry clear)
+        beq @err
+        jsr PdfCol
+        cpx #1
 @err:   rts
 
 ; PrintBuffer (r0 the cards, r1 the work area, r2 the colours): the 8 rows (as many as
@@ -205,6 +222,8 @@ StopPrint:
         jsr Begin
         jsr Scripts
         bcs @err
+        lda mode
+        bne @text
 @blank: jsr Full
         bcs @text
         lda #0                  ; a blank strip, no colour (FE_PDFCOL gets
@@ -215,8 +234,7 @@ StopPrint:
         jsr Strip
         bcc @blank
         rts
-@text:  lda #FO_APPEND
-        jsr Open
+@text:  jsr OpenAdd
         bcc :+
 @err:   rts
 :       lda #1                  ; the paper, then the ink (FE_PDFCOL 1, 2)
@@ -230,7 +248,6 @@ StopPrint:
         beq @done
         jsr End                 ; (closed: the kernal appends its bytes)
         bcs @err2
-        jsr PathR1
         lda pos                 ; at the file's end (r0, r2L)
         sta r0L
         lda pos+1
@@ -238,9 +255,8 @@ StopPrint:
         lda pos+2
         sta r2L
         lda pass
-        sta r2H
-        lda #FE_PDFCOL
-        jsr Fe
+        ora mode
+        jsr PdfCol
         stx error
         cpx #1
         bcs @err2
@@ -250,8 +266,7 @@ StopPrint:
         sta pos+1
         lda r2L
         sta pos+2
-        lda #FO_APPEND
-        jsr Open
+        jsr OpenAdd
         bcs @err2
         inc pass
         bne @pass               ; (always)
@@ -310,6 +325,7 @@ Wb:     lda wb0
         rts
 
 ; Scripts: the file pdfdata on drive E read into the work area (DATA_AT).
+; For a text page the file's second part (DATA_MAX bytes on), read over the first.
 ; Carry set and X the error when it cannot be read.
 Scripts:
         lda #<DataPath
@@ -323,20 +339,26 @@ Scripts:
         stx error
         cpx #1
         bcs @end
-        pha
-        tay
-        jsr Data
+        sta handle
+        lda mode
+        sta pass                ; (parts to read before the right one: 0 or not)
+@part:  jsr Data
         sta r1L
         stx r1H
         lda #<DATA_MAX
         sta r2L
         lda #>DATA_MAX
         sta r2H
+        ldy handle
         lda #FE_READ
         jsr Fe
         stx error
-        pla
-        tay
+        lda pass
+        beq @read
+        lda #0
+        sta pass
+        beq @part               ; (always)
+@read:  ldy handle
         lda #FE_CLOSE
         jsr Fe
         ldx error
@@ -416,13 +438,14 @@ PdfCol: sta r2H
         lda #FE_PDFCOL
         jmp Fe
 
-; PathR1: r1 = path. Open: path opened, A the mode. Carry set and X the
-; error.
+; PathR1: r1 = path. OpenAdd: path opened to write at its end. Open: path
+; opened, A the mode. Carry set and X the error.
 PathR1: lda #<path
         sta r1L
         lda #>path
         sta r1H
         rts
+OpenAdd:lda #FO_APPEND
 Open:   sta r2L
         lda #<path
         sta r0L
@@ -537,12 +560,10 @@ CodeHi: .byte >CObj, >CRef, >COnum, >CAt, >CEntry, >CNum, >CKids, >CSub, >CPage
 CObj:   jsr Obj
         jsr Num0
         lda #W_OBJ
-        jsr At
         bne Text                ; (always)
 CRef:   jsr Obj
         jsr Num0
         lda #W_REF
-        jsr At
 Text:   jsr PutText
         jmp EmitNext
 COnum:  jsr Obj
@@ -561,7 +582,6 @@ CEntry: jsr Val                 ; vals + A as 10 digits, " 00000 n "
         lda #10
         jsr Num
         lda #W_INUSE
-        jsr At
         bne Text                ; (always)
 CNum:   jsr Val
         jsr Num0
@@ -576,7 +596,6 @@ CKids:  lda #0                  ; "7 0 R 12 0 R ..." (7 + 5k)
         jsr Small
         jsr Num0
         lda #W_REF
-        jsr At
         jsr PutText
         inc kid
         lda kid
@@ -615,8 +634,9 @@ Val:    tax
         bne :-
         rts
 
-; PutText: the zero-ended text A/X.
+; PutText: the data file's text A (W_*), zero-ended.
 PutText:
+        jsr At
         sta tp
         stx tp+1
         ldy #0
@@ -691,10 +711,7 @@ Digits: sta width
 ; the program's letters and digits ("print" when none), then
 ; "-20YYMMDD-HHMMSS.pdf" from GEOS's clock.
 MakeName:
-        lda #<path
-        sta r1L
-        lda #>path
-        sta r1H
+        jsr PathR1
         lda #FE_HOME            ; ("/USB0/GEOULTRA/")
         jsr Fe
         ldx #$FF
@@ -703,7 +720,6 @@ MakeName:
         bne :-
         stx at
         lda #W_FOLDER
-        jsr At
         jsr Add
         lda #<path              ; (there already: an error, not minded)
         sta r0L
@@ -747,10 +763,8 @@ MakeName:
         cmp mark
         bne :+
         lda #W_FOLDER           ; none: "print"
-        jsr At
         jsr Add
 :       lda #W_STAMP
-        jsr At
         jsr Add                 ; "-20"
         ldy #0
 @t:     cpy #3
@@ -771,12 +785,12 @@ MakeName:
         cpy #6
         bcc @t
         lda #W_EXT
-        jsr At
-; Add: the zero-ended text A/X added to path (its zero too, not
+; Add: the data file's text A (W_*), zero-ended, added to path (its zero too, not
 ; counted). Char: A added to path. Both keep Y.
-Add:    sta tp
+Add:    sty addY
+        jsr At
+        sta tp
         stx tp+1
-        sty addY
         ldy #0
 :       ldx at
         lda (tp),y              ; (Z: its zero, after ldx)
@@ -817,6 +831,7 @@ feA:    .res 1
 vec:    .res 2
 wb0:    .res 2
 used:   .res 2
+mode:   .res 1                  ; TEXT: this page is text, else 0
 pass:   .res 1                  ; StopPrint: 1 the paper, 2 the ink
 at:     .res 1
 mark:   .res 1

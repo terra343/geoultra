@@ -1,5 +1,5 @@
 ; File engine: FE_PDFCOL, the image and the colour of GU PDF's pages (modules
-; 136, a band or a strip, 137, the writing, 138, a strip kept, colour or not;
+; 136, the calls, 137, the writing, 138, a band or a strip kept, colour or not;
 ; docs/design/DESIGN.md "Colour in GU PDF", the user's decisions of
 ; 2026-12-02). GU PDF (src/printer/pdf.s) writes a page as a 640 x 752
 ; image mask; with colour it also needs the 80 x 94 cards' ink colours,
@@ -35,6 +35,11 @@
 ;     path, r4 = the rows before it (0 to 744), r3 and r2L = the PDF's length
 ;     without it (bytes 0-1, 2; with those waiting). Every 32nd and the last
 ;     one write those waiting.
+;   r2H = PDF_START, PDF_LINE, PDF_TEXT, PDF_LEN: a text page (since
+;     2026-12-29; geoWrite's draft and near letter quality): begun (gupdf.tmp
+;     made), a string at r0 added, and at the page's end its text and then that
+;     text's length in decimal written, with r0, r1, r2L as for 1 and 2 (after
+;     the length gupdf.tmp is deleted). The text itself: pdftext.inc, module 94.
 ; X = 0 or the error.
 
         .include "geos.inc"
@@ -47,6 +52,7 @@
 PIECE           = 120           ; colour bytes turned at a time
 COL_ROW         = 80            ; a band's colour bytes
 COL_LEN         = 94 * COL_ROW  ; a page's
+        .assert PDF_TEXT = PDF_START + 1 && PDF_LEN = PDF_START + 2, error, "pdf.s passes 4 + the pass"
         .assert COL_LEN <= PDFCOL_LEN, error, "enginepdf.s: the page's colours"
 
 ; In the work area (they survive UExec's overlay calls), over feInfo as
@@ -67,65 +73,44 @@ pCol            = feInfo + 7    ; $80: the page has colour (module 138)
 
 OvPdfCol:
         lda argR2+1
-        beq Band
-        cmp #3
         bne :+
+        jmp Band
+:       cmp #3
+        bcc @end
+        bne Text
         jmp Strip
-:       jsr Print
-        bne Ret
-        jmp PageEnd             ; (module 137)
+@end:   jsr Print
+        bne @ret
+        jsr End137
+        jmp PageEnd
+@ret:   rts
 
-; A band: its ink colours into the REU at band x 80; the page's first makes
+; A text page's calls.
+Text:   cmp #PDF_LINE
+        beq ToText
+        cmp #PDF_START
+        beq @start
+        jsr Print
+        bne @ret
+        jsr ToText
+        jsr Save137
+        jmp PageEnd
+@ret:   rts
+@start: jsr ToText
+        jmp MakeTmp
+ToText: jsr OvlCall
+        .byte 94, 3
+Save137:jsr OvlCall
+        .byte 137, 6
+
+; A band: its colours into the REU (module 138); the page's first makes
 ; gupdf.tmp.
-Band:   lda argR0
-        sta r0L
-        lda argR0+1
-        sta r0H
-        ora r0L
-        bne :+
-        lda #<diskBlkBuf        ; (0: none: black ink on white, $01; the whole
-        sta r0L                 ; byte: ink and paper; a page without colour:
-        lda #>diskBlkBuf        ; module 138 decides)
-        sta r0H
-        ldx #COL_ROW - 1
-        lda #$01
-@none:  sta diskBlkBuf,x
-        dex
-        bpl @none
-:       lda argR4               ; r1 = rows x 10 (x 2, + x 8)
-        asl a
-        sta r1L
-        sta r2L
-        lda argR4+1
-        rol a
-        sta r1H
-        sta r2H
-        asl r1L
-        rol r1H
-        asl r1L
-        rol r1H
-        clc
-        lda r1L
-        adc r2L
-        sta r1L
-        lda r1H
-        adc r2H
-        adc #>PDFCOL_AT         ; (C clear: under 7520)
-        sta r1H
-        .assert <PDFCOL_AT = 0, error, "enginepdf.s: PDFCOL_AT"
-        lda #COL_ROW
-        sta r2L
-        lda #0
-        sta r2H
-        lda #PDFCOL_BANK
-        sta r3L
-        ldy #REU_STASH
-        jsr SysRAMOp
+Band:   jsr Keep138
         ldx #0
         lda argR4
         ora argR4+1
         bne Ret                 ; (X = 0)
-        jsr Print
+MakeTmp:jsr Print
         bne Ret
         lda #UO_ALWAYS          ; the sign that a page is being written
         jsr OpenTmp
@@ -143,6 +128,8 @@ Write:  jsr OvlCall
         .byte 137, 3
 Stash:  jsr OvlCall
         .byte 138, 3
+Keep138:jsr OvlCall
+        .byte 138, 6
 
 ; Print: into the home folder, then "print". X = 0 or the error, Z set when
 ; none.
@@ -155,8 +142,9 @@ Print:  jsr Home
         jsr PutName
         jmp Exec
 
-PageEnd:                        ; (r2H 1: module 137, then gupdf.tmp away;
-        jsr End137              ; an error of the delete is dropped)
+; PageEnd: a pass written (X its error): the new length, after the second
+; one gupdf.tmp away (an error of the delete is dropped).
+PageEnd:
         txa
         bne @end
         clc                     ; r0, r2L = the PDF's new length
@@ -169,6 +157,7 @@ PageEnd:                        ; (r2H 1: module 137, then gupdf.tmp away;
         bcc :+
         inc argR2
 :       lda argR2+1             ; (after the ink, the second pass)
+        and #3                  ; (PDF_LEN: 4 + 2)
         cmp #2
         bne @end
         lda #U_DELETE
@@ -231,6 +220,7 @@ TmpName:        .byte "gupdf.tmp", 0
 
         jmp OvPageEnd           ; entry 0
         jmp OvStrips            ; entry 3
+        jmp Save                ; entry 6: a text page's text or length
 
         .include "feult.inc"
 
@@ -422,12 +412,61 @@ Scan:   jsr OvlCall             ; (module 138)
 
         jmp OvScan              ; entry 0
 
-        ; (falls into Stash: entry 3)
+        jmp OvStash             ; entry 3
+        ; (falls into OvBand: entry 6)
 
-; Stash (entry 3, module 136): the strip of 80 cards at r0 (0: blank; r4 = the
+; OvBand (entry 6, module 136): a band's colours into the REU at band x 80.
+OvBand: lda argR0
+        sta r0L
+        lda argR0+1
+        sta r0H
+        ora r0L
+        bne :+
+        lda #<diskBlkBuf        ; (0: none: black ink on white, $01; the whole
+        sta r0L                 ; byte: ink and paper; a page without colour:
+        lda #>diskBlkBuf        ; module 138 decides)
+        sta r0H
+        ldx #COL_ROW - 1
+        lda #$01
+@none:  sta diskBlkBuf,x
+        dex
+        bpl @none
+:       lda argR4               ; r1 = rows x 10 (x 2, + x 8)
+        asl a
+        sta r1L
+        sta r2L
+        lda argR4+1
+        rol a
+        sta r1H
+        sta r2H
+        asl r1L
+        rol r1H
+        asl r1L
+        rol r1H
+        clc
+        lda r1L
+        adc r2L
+        sta r1L
+        lda r1H
+        adc r2H
+        adc #>PDFCOL_AT         ; (C clear: under 7520)
+        sta r1H
+        .assert <PDFCOL_AT = 0, error, "enginepdf.s: PDFCOL_AT"
+        lda #COL_ROW
+        sta r2L
+        lda #0
+        sta r2H
+        lda #PDFCOL_BANK
+        sta r3L
+        ldy #REU_STASH
+        jsr SysRAMOp
+        rts
+
+; OvStash (entry 3, module 136): the strip of 80 cards at r0 (0: blank; r4 = the
 ; rows before it) as 8 rows of 80 bytes into the REU at PDFSTRIP_AT + 640 x its
 ; number modulo 32. X = $80 when those waiting are to be written: the 32nd, or
 ; the page's last; else 0.
+OvStash:
         lda argR4+1             ; its number: rows / 8 modulo 32
         lsr a
         lda argR4

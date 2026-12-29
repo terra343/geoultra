@@ -14,9 +14,10 @@
         .import CallOut
 .endif
         .include "hw.inc"
+        .include "engine.inc"
 
         .export ClockInit, TodMode, TimeUpdate, AlarmTick
-        .import OvlCall
+        .import OvlCall, SysRAMOp, nationality
 
 month           = year + 1
 day             = year + 2
@@ -218,6 +219,7 @@ AlarmTick:
         .scope Mod94                    ; roll-over (MainLoop, TimeUpdate)
 
         jmp NextDay             ; entry 0
+        jmp PdfText             ; entry 3 (enginepdf.s; here for the room)
 
 ; NextDay: day + 1, then month and year (leap years every fourth year).
 NextDay:
@@ -251,5 +253,7 @@ NextDay:
 
 daysInMonth:
         .byte 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31
+
+        .include "pdftext.inc"
 
         .endscope

@@ -1367,6 +1367,12 @@ Emulation des Ultimate nimmt das an (eine ganz schwarze Seite in 210 s statt
 261 s); ein echter Drucker vielleicht nicht, also für einen solchen auf
 Standard lassen.
 
+**Textseiten:** In den Qualitäten **draft** (Entwurf) und **NLQ** sendet geoWrite
+reinen Text ohne Schriften und Bilder. GU PDF macht daraus Textseiten: Courier, 80
+Zeichen mal 66 Zeilen, als Text, den man im PDF-Programm suchen und kopieren kann;
+Entwurf und NLQ sehen gleich aus. Für das Dokument, wie es auf dem Bildschirm
+steht, die Qualität **Hoch** (high) wählen.
+
 **Programme, die selbst drucken:** Das deutsche geoWrite 2.2 mit den Patches
 von Werner Weicht druckt seine Qualität **NLQ** ohne den
 GEOS-Druckertreiber: Es sendet den Text selbst an Gerät 4, im Zeichencode
