@@ -421,7 +421,14 @@ order of weight:
 5. **Review:** the user reads neither language, so a native speaker is needed
    before a release; without one it stays out.
 
-Advice: first the four, then Polish (only the plurals and a few bytes stand
+**Decided by the user, 2026-12-29:** Polish comes in 1.0 after all, after French,
+Spanish and Swedish, as an AI draft that nobody has reviewed, marked as such (this
+replaces point 5 for Polish; Czech still waits for a native speaker). Its limits:
+the nine small letters and only the capitals its texts use (room: 1); counts
+worded without a plural form ("Pliki: 5"), so no new code; no letters in
+documents, no keyboard; "Polski" as its name in Settings (pcompat.s PackNames).
+
+Advice before that: first the four, then Polish (only the plurals and a few bytes stand
 in the way), then Czech, each when a native speaker offers to review.
 GeoUltra's own texts and the Companion first; fonts for documents only on request.
 
