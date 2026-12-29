@@ -322,7 +322,7 @@ pilot: the user can review it.
 
 **Decided by the user, 2026-12-29:** all four in 1.0, as files on the stick;
 French, Spanish and Swedish come as drafts made by AI that nobody has reviewed,
-marked as such, corrections welcome (Dutch is reviewed by the user); no manuals in
+marked as such, corrections welcome (Dutch is reviewed by the user: done 2026-12-30); no manuals in
 these languages for now; the fonts' layouts as below.
 
 **The pack (built 2026-12-29, tested in VICE only):**
@@ -351,10 +351,11 @@ these languages for now; the fonts' layouts as below.
 - The Companion has the same languages from `lang/companion-<language>.po`. It
   does not copy packs to the stick yet.
 
-**Dutch texts (drafted 2026-12-29, by AI, for the user's review):** `lang/nl.po` (all
+**Dutch texts (drafted 2026-12-29 by AI; read and corrected by the user, a native speaker, 2026-12-30):** `lang/nl.po` (all
 941; every width checked by mktexts.py) and `lang/companion-nl.po` (the Companion shows
 Dutch now). Letters: `tools/fonts/accents.py` puts them together from the base
 letters of the three screen fonts. Tested in VICE: `tests/lang/*.py nl`.
+The menu bar has "beeld": "weergave" is 15 pixels too wide on the C64.
 
 **GU fonts for documents (built):** GU Serif, GU Sans and GU Mono with each
 language's letters, in the places its GEOS fonts have them

@@ -1197,6 +1197,7 @@ Referenzhandbuch listet die Schlüssel auf).
 
 Englisch und Deutsch sind im Modul. Weitere Sprachen sind Dateien auf dem Stick, je
 Sprache eine (`nl.gul` für Niederländisch). Sie liegen im Ordner `lang` des Downloads.
+Die niederländischen Texte sind mit KI erstellt und muttersprachlich geprüft.
 
 1. Lege im GEOULTRA-Ordner (GeoUltra128: GEOULTRA128) einen Ordner `lang` an und kopiere
    die Datei der Sprache hinein. Nimm die Dateien deiner Version und deines Rechners: die

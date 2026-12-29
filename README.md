@@ -278,7 +278,9 @@ taken in VICE by a script. The German samples (`samples/de`) are the
 AI's translation, reviewed and corrected by Xander. GeoUltra's German
 texts (`lang/de.po`) and the German manuals (`docs/manuals/de`) are the
 AI's translation as well, checked for length and place on the screen by
-tests; corrections by native speakers are welcome.
+tests; corrections by native speakers are welcome. The Dutch texts
+(`lang/nl.po`, `lang/companion-nl.po`) are the AI's translation too, read
+and corrected by Xander, a native speaker.
 Tests reduce the risk of mistakes; they do not exclude them.
 
 Clean-room: the AI reads GEOS reference sources (the reassembled GEOS 2.0

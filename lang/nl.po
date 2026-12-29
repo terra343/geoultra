@@ -1,4 +1,5 @@
-# GeoUltra in Dutch. Drafted by AI (Claude); corrections welcome.
+# GeoUltra in Dutch. Drafted by AI (Claude), checked by a native speaker
+# (Xander Mol, 2026-12-30); corrections welcome.
 msgid ""
 msgstr ""
 "Project-Id-Version: GeoUltra\n"
@@ -14,7 +15,7 @@ msgstr "Te weinig ruimte op de drive."
 #. error box, line 2
 msgctxt "ERR_DIR_FULL"
 msgid "The directory is full."
-msgstr "De inhoudsopgave is vol."
+msgstr "De map is vol."
 
 #. error box, line 2
 msgctxt "ERR_LOCKED"
@@ -734,7 +735,7 @@ msgstr "sla over"
 #. Desktop page, option of Existing: only an older one is replaced
 msgctxt "DSK_NEWER"
 msgid "newer"
-msgstr "nieuw"
+msgstr "nieuwer"
 
 #. Desktop page, label
 msgctxt "DSK_DELETE"
@@ -1409,7 +1410,7 @@ msgstr "het oude bestand: SETTINGS.OLD."
 #. System page, dialogue box, up to 3 lines (broken at its words)
 msgctxt "SPG_DEF_DONE"
 msgid "Back to the defaults: start GeoUltra again to use all."
-msgstr "Terug naar standaard: start GeoUltra opnieuw voor alles."
+msgstr "Terug naar standaard: actief na nieuwe start GeoUltra."
 
 #. System page, dialogue box: the old file could not be kept
 msgctxt "SPG_DEF_NO_OLD"
@@ -1614,7 +1615,7 @@ msgstr "{bold}Nu schoon herstarten?{plain}"
 #. dialog, line 2; line 3 is FRESH_2
 msgctxt "LANG_FRESH_2"
 msgid "Then it is in the new language."
-msgstr "Dan is het in de nieuwe taal."
+msgstr "Dan is de nieuwe taal actief."
 
 #. Language page, option of Dates: an example
 msgctxt "LANG_DATE_NAME"
@@ -2744,7 +2745,7 @@ msgstr "{bold}Open een map op drive A-D.{plain}"
 #. dialog
 msgctxt "CLIP_EXISTS"
 msgid "{bold}A file of that name is there.{plain}"
-msgstr "{bold}Er is al een bestand zo.{plain}"
+msgstr "{bold}Die naam is er al.{plain}"
 
 #. dialog
 msgctxt "CLIP_LARGE"
@@ -4514,7 +4515,7 @@ msgstr "Er is bij het kopiëren al een bestand met die naam: elke"
 #. help panel, 80 columns: Desktop page, part 2 of 2
 msgctxt "HLP_EXISTING2"
 msgid "time, replace it, skip it, or replace only an older one."
-msgstr "keer vragen, vervangen, overslaan, of alleen een ouder."
+msgstr "keer vragen, vervangen, overslaan, of alleen een oudere."
 
 #. help panel, 80 columns: Desktop page, part 1 of 1
 msgctxt "HLP_DELETE"
@@ -4534,7 +4535,7 @@ msgstr "thema die geeft, of alles in de kleur van het bureaublad."
 #. help panel, 80 columns: System page, part 1 of 2
 msgctxt "HLP_TURBO"
 msgid "The speed of an Ultimate 64: as fast as it goes,"
-msgstr "De snelheid van een Ultimate 64: zo snel het gaat,"
+msgstr "De snelheid van een Ultimate 64: zo snel mogelijk,"
 
 #. help panel, 80 columns: System page, part 2 of 2
 msgctxt "HLP_TURBO2"

@@ -32,7 +32,8 @@ GEOULTRA128_MANUAL.pdf
     Read "Getting started" and "What was tested" first.
 
 GEOULTRA_MANUAL.pdf, lang
-    Language packs (nl.gul: Dutch; made with AI, corrections welcome).
+    Language packs (nl.gul: Dutch; made with AI, checked by a native
+    speaker; corrections welcome).
     Copy the one you want into a folder "lang" in your GEOULTRA128
     folder, then choose the language in Settings > System > Language.
 

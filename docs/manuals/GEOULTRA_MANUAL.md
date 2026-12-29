@@ -1105,6 +1105,7 @@ keys).
 
 GeoUltra has English and German in the cartridge. More languages are files on the
 stick, one a language (`nl.gul` for Dutch). They come in the download's folder `lang`.
+The Dutch texts were made with AI and checked by a native speaker.
 
 1. Make a folder `lang` in your GEOULTRA folder (GeoUltra128: GEOULTRA128) and copy the
    language's file into it. Take the files of your own version and machine: those of
