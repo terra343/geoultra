@@ -300,6 +300,9 @@ GeoUltra.
 
 ## File formats
 
+GEOS's own (file header, VLIR, fonts, geoWrite, geoPaint, disk images, CVT):
+[`FILE_FORMATS.md`](FILE_FORMATS.md). GeoUltra's:
+
 - **CVT** (GEOS files on PC file systems): the usual Convert format;
   GeoUltra writes it when GEOS files are copied to the Ultimate's file
   system and reads it back.

@@ -1,0 +1,8 @@
+[file]
+name    = "readtext"
+type    = "APPLICATION"
+class   = "readtext"
+version = "V1.0"
+author  = "GeoUltra example"
+info    = "Reads SETTINGS.INI from the Ultimate"
+mode    = "40_80"

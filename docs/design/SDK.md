@@ -13,6 +13,8 @@ are agreed with the user (2026-12-23): assembler first, C later.
   (0.1.2, 2026-12-23):** it needs a patched Oscar64 (its manual, section
   10) and lists 20 functions as tested. So the SDK starts with assembler;
   C joins when the library is ready.
+  Confirmed by the user on 2026-12-29: the examples and the SDK are in assembler
+  only for now; whether geos-oscar64 is good and stable enough is decided later.
 - **Assembler:** the GeoUltra tools and drivers are built with ca65/ld65
   and `tools/dev/geosapp.py`; the include files are `src/inc/`.
 - **Test bench:** `tools/dev/harness/` runs a program in VICE, clicks and
@@ -24,6 +26,26 @@ are agreed with the user (2026-12-23): assembler first, C later.
 What is missing: a stable, documented description of GeoUltra's own calls
 (FE_*, tasks, texts), a project to start from, a test bench that works
 outside this repository, and one command for all of it.
+
+## What the documentation still lacks (2026-12-29)
+
+Done that day: the GEOS file structures (`docs/reference/FILE_FORMATS.md`) and
+five more examples. Still missing, the most useful first:
+
+1. Which of GeoUltra's calls stay as they are and which are internal (extension
+   table, information block, `FE_*` numbers), and how a program asks. A promise
+   to programmers: the user decides.
+2. Where GeoUltra differs from GEOS 2.0, call by call; now spread over
+   ARCHITECTURE.md (sources: sysdrive.s, scrap.s, rootmerge.s, load.s).
+3. The file box (DBGETFILES) as a program sees it: folders, drive buttons, what
+   comes back (dialog.s, filebox.s, drvlist.s).
+4. Writing a printer driver for GeoUltra (src/printer/CLAUDE.md, spool.s), and an
+   input driver with the wheel (WHEEL.md).
+5. What is different on GeoUltra128 from HG2G's GEOS 128, for programmers
+   (C128.md "Findings").
+6. Debugging a program of one's own: label files, VICE's monitor, apprun.py
+   outside this repository.
+7. The records of geoFile, geoCalc and geoDex, and the rest of geoPublish's.
 
 ## Parts
 

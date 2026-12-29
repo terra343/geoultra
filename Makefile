@@ -742,8 +742,13 @@ test-uci: build/geoultra64.crt system128
 	$(PYTHON) tests/uci/save128.py save
 	$(PYTHON) tests/uci/save128.py up
 	$(PYTHON) tests/uci/save128.py down
-	$(PYTHON) tests/uci/example.py 40
-	$(PYTHON) tests/uci/example.py 80
+	$(PYTHON) tests/uci/example.py 40 A
+	$(PYTHON) tests/uci/example.py 40 B
+	$(PYTHON) tests/uci/example.py 80 A
+	$(PYTHON) tests/uci/example.py 80 B
+	$(PYTHON) tests/uci/example64.py A
+	$(PYTHON) tests/uci/example64.py B
+	$(PYTHON) tests/uci/cvtread.py
 	$(PYTHON) tests/uci/vdcregs128.py
 	$(PYTHON) tests/uci/redraw.py 80
 	$(PYTHON) tests/uci/redraw.py 40
@@ -997,7 +1002,8 @@ docs: doctoc $(DOCPDFS)
 # list and one section instead of the whole file.
 DOCTOC_MORE = $(addprefix docs/design/,DESIGN.md DECISIONS_DETAIL.md PHASES.md \
               VERIFIED.md SWEEPS.md HANDTESTS.md DESKTOP.md FILE_ENGINE.md \
-              GUSH.md SETTINGS.md) docs/reference/ARCHITECTURE.md
+              GUSH.md SETTINGS.md) docs/reference/ARCHITECTURE.md docs/reference/FILE_FORMATS.md \
+              docs/reference/DEVELOPER_GUIDE.md docs/reference/TECHNICAL_REFERENCE.md
 doctoc:
 	$(PYTHON) tools/dev/mdtoc.py $(DOCPDFS:.pdf=.md) $(DOCTOC_MORE)
 

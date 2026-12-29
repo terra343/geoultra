@@ -635,7 +635,7 @@ extension table; overlay modules 12-14 with the shared helpers in
   (tests/drives/filedialog.py): geoWrite 2.0's Open dialog on a copy of the
   user's DNP lists the new folder first, RETURN enters it, DEL goes up. The disk name in an application's dialog
   ("On disk:") is the application's own text and stays.
-- Not yet: 1581 partitions, renaming and moving folders, `MoveFile`, long
+- Not yet: renaming and moving folders, `MoveFile`, long
   names, GU Folder, the setting to switch the folders in file dialogs off.
 
 ## 1581 partitions as folders
@@ -774,7 +774,9 @@ DESIGN.md "System drive": drive E (device 12), read-only, outside A-D.
   E (block by block: c1541 3.10's `-geosread` writes no record data of a
   VLIR file) and patches it into a copy of the cartridge: geoWrite lists
   it in its font menu with its point sizes and types with it.
-- No fonts of GeoUltra's own yet: the cartridge's E holds GU Folder only.
+- What the cartridge's E holds: `src/sysdrive.toml` (the desktop, Settings,
+  gush and its commands, GU Folder, GU System, GU PostScript, GeoUltra's fonts
+  and printer drivers).
 
 ## Hibernation
 
@@ -789,7 +791,7 @@ helpers both modules assemble in `src/inc/hibshared.inc`.
   the header (signature, now `GUHIB4`, and the build ID) to bank 1 at `$0400` and
   `GEOULTRA/HIBERNAT.BIN` (created or overwritten) with four parts, each
   one SEEK + `SAVE_REU`: bank 1, bank 19, bank 18 (desk accessory swap),
-  banks 192-199 (the applications' REU), 704 KB. Returns X = 0.
+  banks 192-199 (the applications' REU). Returns X = 0.
   Since 2026-11-15 the parts are module 115's (`hibernate.s`, for
   saving and loading alike): bank 1, the scrap store (29-30), the task
   banks, bank 18, the tasks' legacy REU, the print queue's banks 27-28

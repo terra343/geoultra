@@ -1,0 +1,8 @@
+[file]
+name    = "counter"
+type    = "APPLICATION"
+class   = "counter"
+version = "V1.0"
+author  = "GeoUltra example"
+info    = "Counts its starts in a VLIR document"
+mode    = "40_80"

@@ -612,6 +612,9 @@ The interchange format for GEOS files on non-GEOS media (`c1541
    `"SEQ formatted GEOS file V1.0"` for sequential files and
    `"PRG formatted GEOS file V1.0"` for VLIR files (as VICE c1541
    `-geosread` writes them; verified 2026-10-24).
+   Reading: accept both before either structure, and without " V1.0". Of 88
+   real CVT files (2026-12-29) all 10 sequential ones say "PRG", and 18 VLIR ones
+   have zeros for " V1.0"; the entry's structure byte decides.
 2. **File header block**: 254 bytes (header from offset 2).
 3. Sequential file: the data, sector by sector.
    VLIR file: a 254-byte **record table** replacing the index block: per

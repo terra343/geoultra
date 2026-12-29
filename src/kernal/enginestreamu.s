@@ -22,8 +22,9 @@
         .import OvlCall, SysRAMOp
 
 CVT_DATA        = 2 * 254       ; a sequential CVT's data starts here
-SIG_AT          = 30            ; the signature in a CVT's first block
-SIG_LEN         = 28
+SIG_AT          = 30 + 3        ; the signature in a CVT's first block, after the
+                                ; directory entry and "SEQ" or "PRG" (some
+                                ; writers leave " V1.0" after it out)
 U_PIECE         = 120           ; data bytes per WRITE_DATA (as module 45)
 
         .segment "OVL61"
@@ -151,31 +152,22 @@ Cvt:    ldx #0
         jsr UExec
         txa
         bne @end
-        ldy #SIG_LEN - 1        ; " formatted GEOS file V1.0"
-@rest:  lda diskBlkBuf + SIG_AT,y
+        ldy #SIG_LEN - 1
+@sig:   lda diskBlkBuf + SIG_AT,y
         cmp Sig,y
         bne @none
         dey
-        cpy #3
-        bcs @rest
-@kind:  lda diskBlkBuf + SIG_AT,y       ; "SEQ" or "PRG"
-        cmp Sig,y
-        bne @prg
-        dey
-        bpl @kind
-        lda #<CVT_DATA          ; SEQ: its data
+        bpl @sig
+        lda diskBlkBuf + OFF_GSTRUC_TYPE
+        cmp #VLIR               ; the entry says it, not "SEQ" or "PRG": that
+        beq @vlir               ; comes before sequential files too
+        lda #<CVT_DATA          ; sequential: its data
         sta feH + H_UPOS
         lda #>CVT_DATA
         sta feH + H_UPOS+1
 @none:  ldx #0
 @end:   rts
-@prg:   ldy #2
-@vlir:  lda diskBlkBuf + SIG_AT,y
-        cmp Prg,y
-        bne @none
-        dey
-        bpl @vlir
-        ldx #STRUCT_MISMAT
+@vlir:  ldx #STRUCT_MISMAT
         rts
 
 ; Reply: the reply's data to diskBlkBuf (one page at most).
@@ -188,9 +180,8 @@ Reply:  lda #<diskBlkBuf
         inc uEnd+1
         rts
 
-Sig:    .byte "SEQ formatted GEOS file V1.0"
-Prg:    .byte "PRG"
-        .assert Prg - Sig = SIG_LEN, error, "Sig: SIG_LEN"
+Sig:    .byte " formatted GEOS file"
+SIG_LEN         = * - Sig
 
         .endscope
 

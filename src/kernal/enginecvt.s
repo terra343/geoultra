@@ -25,6 +25,7 @@
 U_PIECE         = 120           ; data bytes per WRITE_DATA (as module 45)
 SIG             = diskBlkBuf + 2 + 30   ; the signature in the first block
 SIG_LEN         = 28
+SIG_READ        = 23            ; ... as far as every writer has it (some leave " V1.0" out)
 OFF_FNAME       = 3             ; (directory entry, as enginexfer.s)
 OFF_DATE        = 23
 CVT_HEAD        = 2 * 254       ; the signature and header blocks
@@ -447,7 +448,7 @@ OvHead: lda #0
 @read:  ldx #>diskBlkBuf
         jsr Read
         bne @seek
-        ldx #SIG_LEN - 1        ; "SEQ" or "PRG", then the rest as ours
+        ldx #SIG_READ - 1       ; "SEQ" or "PRG", then " formatted GEOS file"
 @sig:   lda SIG,x
         cpx #3
         bcs @same

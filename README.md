@@ -109,7 +109,8 @@ nearly full disk, a disk with lost blocks).
 | File | Contents |
 | --- | --- |
 | [`TECHNICAL_REFERENCE.md`](docs/reference/TECHNICAL_REFERENCE.md) | For programmers: what GeoUltra adds to and changes from GEOS 2.0 (detection, extension jump table, file engine, drives, REU, tasks, ToBASIC) |
-| [`DEVELOPER_GUIDE.md`](docs/reference/DEVELOPER_GUIDE.md) | Writing GEOS programs that use GeoUltra's additions: detection, the file engine, building and testing, with an example in `docs/examples/` |
+| [`DEVELOPER_GUIDE.md`](docs/reference/DEVELOPER_GUIDE.md) | Writing GEOS programs that use GeoUltra's additions: detection, the file engine, building and testing, 40 and 80 columns, with six complete programs in `docs/examples/` |
+| [`FILE_FORMATS.md`](docs/reference/FILE_FORMATS.md) | GEOS file structures: directory, file header, VLIR, disk images, programs, fonts, geoWrite, geoPaint, scraps and albums, CVT; each compared with real files where possible |
 | [`ARCHITECTURE.md`](docs/reference/ARCHITECTURE.md) | How it is built: cartridge, boot, kernal, overlays, REU map, drivers, tests |
 | [`GUSH_COMMANDS.md`](docs/reference/GUSH_COMMANDS.md) | Writing external gush commands |
 | [`PSW.md`](docs/reference/PSW.md) | GU PostScript inside: how it works, its tests |

@@ -1,0 +1,8 @@
+[file]
+name    = "columns"
+type    = "APPLICATION"
+class   = "columns"
+version = "V1.0"
+author  = "GeoUltra example"
+info    = "40 and 80 columns, colour, a loop of its own"
+mode    = "40_80"
