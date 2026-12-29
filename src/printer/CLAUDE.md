@@ -12,7 +12,7 @@ Four GEOS PRINTER files (type "PRINTER", `load = 0x7900`, built by the Makefile 
 | GU PDF A4 data, GU PDF Ltr data | pdfdata.s (+ pdfscript.inc) | APPL_DATA files on drive E: the PDF text (scripts) the PDF driver reads |
 - Other files: `printer.cfg` (ld65 config of the four drivers), `pdfdata.cfg` (the scripts, assembled at 0), `prnserial.inc` (shared serial part, included into epson.s and mps.s only).
 - Epson and MPS talk to device 4 on the serial bus with their own routines (`prnserial.inc`, any KERNAL ROM, also JiffyDOS): channel 0 (Epson, `PRN_SA = $60`) or 7 (MPS, `$67`). Open, Put and Close run between InitForIO and DoneWithIO (I/O mapped, interrupts off).
-- PDF has no ASCII mode: `StartASCII` returns an error. A page is one 640 x 752 image mask, plus (since 2026-12-02) the paper and ink colour images appended by the kernal (`FE_PDFCOL`, `src/kernal/enginepdf.s`; the bands' colour bytes wait in REU bank 27 at `PDFCOL_AT`, the image's strips at `PDFSTRIP_AT`, 32 written with one command; an empty gupdf.tmp in the print folder says that a page is not done).
+- PDF text pages (`StartASCII`, since 2026-12-29, #165): Courier text, 80 x 66, collected in REU bank 27 at `PDFSTRIP_AT` by the kernal (`FE_PDFCOL` `PDF_*`, `src/inc/pdftext.inc` in module 94) and written at the page's end; their scripts are the second part of the data file (`pdfdata.s`, segment TEXT). A page of dots is one 640 x 752 image mask, plus (since 2026-12-02) the paper and ink colour images appended by the kernal (`FE_PDFCOL`, `src/kernal/enginepdf.s`; the bands' colour bytes wait in REU bank 27 at `PDFCOL_AT`, the image's strips at `PDFSTRIP_AT`, 32 written with one command; an empty gupdf.tmp in the print folder says that a page is not done).
 - The Ultimate's printer is set up for the chosen driver by the desktop, not here: `src/desktop/prnult.s` (overlay 9).
 
 ## The GEOS interface (HG2G chapter 11, entries 20-176 to 20-183)
@@ -27,8 +27,8 @@ Four GEOS PRINTER files (type "PRINTER", `load = 0x7900`, built by the Makefile 
 - Free bytes up to $7F3F from `build/printer/*.map` on 2026-12-18 (recheck after every change, do not trust these numbers):
   - epson: CODE $052F + BSS $18, ends $7E46: 249 bytes free.
   - mps: ends $7CFE: 577 bytes free.
-  - pdfa4 and pdfletter: 28 and 27 bytes free since 2026-12-26 (the image's rows are made in the kernal, `FE_PDFCOL` 3); the scripts stay in the data file.
-  - pdfdata.cfg: size 1920 - 770 = 1150, A4 data 1142 bytes (8 free), Letter 1141 (9 free). `pdf.s` DATA_MAX and the cfg must agree.
+  - pdfa4 and pdfletter: 4 and 3 bytes free since 2026-12-29 (text pages), 28 and 27 before (the image's rows are made in the kernal, `FE_PDFCOL` 3); the scripts stay in the data file.
+  - pdfdata.cfg: two parts of 1920 - 770 = 1150 bytes, the dots' (1142 used) and the text pages' (667 used). `pdf.s` DATA_MAX and the cfg must agree.
 - Below the driver the background screen ($7680-$78FF) holds geoWrite's bands (see `tests/print/gwbroch.py`); the driver must not touch it.
 
 ## Where output goes, and settings

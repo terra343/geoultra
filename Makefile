@@ -711,6 +711,9 @@ test-uci: build/geoultra64.crt system128 packs
 	$(PYTHON) tests/uci/homes.py ask
 	$(PYTHON) tests/uci/homes.py settings
 	$(PYTHON) tests/uci/gushdevices.py
+	$(PYTHON) tests/uci/pdftext.py
+	$(PYTHON) tests/uci/pdftext.py de
+	$(PYTHON) tests/uci/pdftext.py 128
 	$(PYTHON) tests/uci/basic128.py
 	$(PYTHON) tests/uci/basicapp128.py
 	$(PYTHON) tests/uci/photodrv128.py

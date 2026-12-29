@@ -315,6 +315,10 @@ mFile           = feInfo + 8    ; a native image's own tracks
 mResz           = feInfo + 9    ; F_RESIZED | F_DIRTY when mounted at another size
 FE_FIRST_BANK   = REU_DRIVES_FIRST ; drives (reumap.inc; mount.s the same),
                                 ; to driveLimit - 2 (spool.s)
+PDF_START       = 4             ; FE_PDFCOL's r2H for a text page (enginepdf.s,
+PDF_TEXT        = 5             ; pdftext.inc): begun, its text, that one's length,
+PDF_LEN         = 6             ; a string of it (pdf.s: 4 + 0, 1, 2, 3)
+PDF_LINE        = 7
 PDFCOL_BANK     = 27            ; the print queue's bank: a PDF page's colour
 PDFCOL_AT       = $4000         ; bytes (enginepdf.s), before the queue's
 PDFCOL_LEN      = $2000         ; ring (spool.s RING0),

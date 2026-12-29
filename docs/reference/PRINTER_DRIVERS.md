@@ -75,7 +75,7 @@ So a driver must:
 - use only `r0`-`r15` of the zero page, or save and restore what else it uses (the spooler saves none of it for you); <!-- src: src/kernal/spool.s:907-960 -->
 - set `X` = 0 at `StartPrint`, `StartASCII` and `StopPrint` when all is well. Another value pauses the queue with that error and keeps the record to try again. <!-- src: src/kernal/spool.s:1115-1140 -->
 
-**Errors the program sees:** not the printer's. They appear later, as "print paused". The playback checks `X` of `StartPrint`, `StartASCII` and `StopPrint`. So a driver without text pages must return an error at `StartASCII` (GU PDF does), and one that has them `X` = 0. <!-- src: src/kernal/spool.s Play; tests/spool/sp7.py -->
+**Errors the program sees:** not the printer's. They appear later, as "print paused". The playback checks `X` of `StartPrint`, `StartASCII` and `StopPrint`. So a driver without text pages must return an error at `StartASCII`, and one that has them `X` = 0. <!-- src: src/kernal/spool.s Play; tests/spool/sp7.py -->
 
 **Four driver slots:** jobs with the same driver share one, with its variables as the last played call left them: set everything a document needs in `InitForPrint`. A slot that a waiting job uses is not given to another driver; only a fifth different driver, with four in use by waiting jobs, replaces one. <!-- src: src/kernal/spool.s Load; tests/spool/sp7.py -->
 

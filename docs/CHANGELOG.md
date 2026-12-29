@@ -22,13 +22,15 @@ detail, the upgrade steps and the known problems. What is planned is in
   calls, a VLIR file that another task has open. GeoUltra's desktop, gush and
   file engine already refused this ([#163](https://github.com/xahmol/geoultra/issues/163)).
 - Print queue: a waiting job keeps its own printer driver, however often other
-  programs load one ([#164](https://github.com/xahmol/geoultra/issues/164)); a text page that the driver refuses, as GU PDF does,
+  programs load one ([#164](https://github.com/xahmol/geoultra/issues/164)); a text page that the driver refuses
   pauses the queue with the error and no longer disappears ([#165](https://github.com/xahmol/geoultra/issues/165)); text lines
   of 255 characters and more are printed whole ([#166](https://github.com/xahmol/geoultra/issues/166)).
 - Language packs: GeoUltra in more languages from a file on the stick (folder `lang` in
   the GEOULTRA folder), chosen in Settings > System > Language. The first one is Dutch;
   the Companion shows Dutch too. GU Serif, GU Sans and GU Mono with the letters of Dutch,
   French, Swedish and Spanish ([#33](https://github.com/xahmol/geoultra/issues/33)).
+- GU PDF prints text pages (geoWrite's draft and near letter quality) as real text that a
+  PDF reader can search and copy, 80 letters by 66 lines ([#165](https://github.com/xahmol/geoultra/issues/165)).
 - German texts: ten corrections.
 - CVT files made by other programs are recognised in more cases: when " V1.0" is missing in their signature, and, when a file is read (gush's `cat`), sequential ones marked "PRG".
 - For developers: a description of the GEOS file structures (`docs/reference/FILE_FORMATS.md`), the calls that differ from GEOS 2.0 and the file box as programs see it (`docs/reference/DIFFERENCES.md`), writing a printer driver (`docs/reference/PRINTER_DRIVERS.md`), finding faults in a program of your own (`docs/reference/DEBUGGING.md`), five more complete example programs in assembler (`docs/examples/`), and the developer guide explains them. The first example, guinfo, did not return to the desktop with a click: repaired.
