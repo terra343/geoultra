@@ -20,9 +20,7 @@ SLOT = 1024
 def font(wide, language, charset):
     en, de = (letters._load("system9" + wide), letters._load("system9" + wide + "de"))
     base = de if charset else en
-    shapes = {c: (de.WIDTHS[ord(d) - 32], de.GLYPHS[d])
-              for c, d in zip(letters.LETTERS["de"], "{|}~[\\]")}
-    return mkfont.build(letters.WithLetters(base, language, shapes))
+    return mkfont.build(letters.WithLetters(base, language, letters.shapes(en, de, bool(wide))))
 
 
 def main(argv):

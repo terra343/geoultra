@@ -26,11 +26,27 @@ def _load(name):
 
 EN, DE = _load("system9"), _load("system9de")
 
-LETTERS = {"en": "", "de": "\u00e4\u00f6\u00fc\u00df\u00c4\u00d6\u00dc"}
+LETTERS = {"en": "", "de": "\u00e4\u00f6\u00fc\u00df\u00c4\u00d6\u00dc",
+           # Dutch, French, Swedish, Spanish (2026-12-29): what their texts use
+           "nl": "\u00eb\u00ef\u00f6\u00fc\u00e9\u00e8\u00f3\u00c9",
+           "fr": "\u00e9\u00e8\u00ea\u00e0\u00e2\u00e7\u00f9\u00fb\u00ee\u00f4\u00c9\u00c0",
+           "sv": "\u00e5\u00e4\u00f6\u00c5\u00c4\u00d6\u00e9",
+           "es": "\u00e1\u00e9\u00ed\u00f3\u00fa\u00f1\u00bf\u00a1\u00c1\u00c9\u00da\u00cd"}
 
-# a letter: its width and rows, as in system9.py
-SHAPES = dict((c, (DE.WIDTHS[ord(d) - 32], DE.GLYPHS[d]))
-              for c, d in zip(LETTERS["de"], "{|}~[\\]"))
+accents = _load("accents")
+
+
+def shapes(base, de, wide=False):
+    """Every letter of LETTERS from BASE (system9.py or system9w.py) and its
+    German version DE."""
+    out = {c: (de.WIDTHS[ord(d) - 32], de.GLYPHS[d]) for c, d in zip(LETTERS["de"], "{|}~[\\]")}
+    for c in accents.LETTERS:
+        ink, rows = accents.build(c, base.GLYPHS.get, wide)
+        out[c] = (ink + 1, rows)
+    return out
+
+
+SHAPES = shapes(EN, DE)
 
 
 class WithLetters:

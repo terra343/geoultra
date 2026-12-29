@@ -20,7 +20,7 @@ from langvice import GU_DATES, GU_HOURS, ROOT, Lang
 sys.path.insert(0, os.path.join(ROOT, "tests", "desktop"))
 import d52  # noqa: E402  (its two disks)
 
-PORT = {"en": 6746, "de": 6747}
+PORT = {"en": 6746, "de": 6747, "nl": 6747}
 SMALL_OK, FULL_OK = (220, 112), (244, 161)      # (d52.py, d12.py)
 SMALL, FULL = (64, 256, 32, 128), (32, 288, 24, 176)
 DETAILED = 2

@@ -1,0 +1,4712 @@
+# GeoUltra in Dutch. Drafted by AI (Claude); corrections welcome.
+msgid ""
+msgstr ""
+"Project-Id-Version: GeoUltra\n"
+"Language: nl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. error box, line 2
+msgctxt "ERR_NO_ROOM"
+msgid "Not enough room on the drive."
+msgstr "Te weinig ruimte op de drive."
+
+#. error box, line 2
+msgctxt "ERR_DIR_FULL"
+msgid "The directory is full."
+msgstr "De inhoudsopgave is vol."
+
+#. error box, line 2
+msgctxt "ERR_LOCKED"
+msgid "The drive cannot be written to."
+msgstr "De drive is alleen-lezen."
+
+#. error box, line 2
+msgctxt "ERR_EXISTS"
+msgid "A file of that name is there."
+msgstr "Er is al een bestand met die naam."
+
+#. error box, line 2
+msgctxt "ERR_NOT_EMPTY"
+msgid "The folder is not empty."
+msgstr "De map is niet leeg."
+
+#. error box, line 2
+msgctxt "ERR_NOT_FOUND"
+msgid "Not found."
+msgstr "Niet gevonden."
+
+#. error box, line 2: a copy onto a GEOS drive
+msgctxt "ERR_IMAGE"
+msgid "Disk images stay on the Ultimate"
+msgstr "Images blijven op de Ultimate"
+
+#. error box, line 2: a disk image
+msgctxt "ERR_MOUNTED"
+msgid "It is mounted: open its drive."
+msgstr "Is gekoppeld: open die drive."
+
+#. error box, line 2: a disk image
+msgctxt "ERR_NO_SLOT"
+msgid "It needs an empty drive A-D."
+msgstr "Een lege drive A-D is nodig."
+
+#. error box, line 2: a disk image
+msgctxt "ERR_NO_REU"
+msgid "Not enough free REU for it."
+msgstr "Te weinig vrije REU hiervoor."
+
+#. error box, line 2
+msgctxt "ERR_IN_IMAGE"
+msgid "Mount the disk image to open it."
+msgstr "Koppel eerst het image."
+
+#. error box, line 2: a file
+msgctxt "ERR_IN_TASK"
+msgid "It is open in another task."
+msgstr "Is open in een andere taak."
+
+#. error box, line 2
+msgctxt "ERR_NO_TASK"
+msgid "No room for another task."
+msgstr "Geen ruimte voor nog een taak."
+
+#. no error: after the printer driver's name on line 1
+msgctxt "ERR_PRINTER"
+msgid "is the printer now."
+msgstr "is nu de printer."
+
+#. error box, line 2
+msgctxt "ERR_LONG"
+msgid "Name or path too long for that."
+msgstr "Naam of pad is te lang."
+
+#. error box, line 2, after the file's name; %1 two hex digits
+msgctxt "ERR_NUMBER"
+msgid "failed: error $%1"
+msgstr "mislukt: fout $%1"
+
+#. menu bar
+msgctxt "MENU_FILE"
+msgid "file"
+msgstr "bestand"
+
+#. menu bar
+msgctxt "MENU_VIEW"
+msgid "view"
+msgstr "beeld"
+
+#. menu bar
+msgctxt "MENU_GO"
+msgid "go"
+msgstr "ga"
+
+#. menu bar
+msgctxt "MENU_CLIP"
+msgid "clipboard"
+msgstr "knipsel"
+
+#. geos > GeoUltra
+msgctxt "SYS_INFO"
+msgid "GeoUltra info"
+msgstr "over GeoUltra"
+
+#. geos > GeoUltra
+msgctxt "SYS_SETTINGS"
+msgid "settings"
+msgstr "instellingen"
+
+#. geos > GeoUltra: the shell's name
+msgctxt "SYS_GUSH"
+msgid "gush{right}{cbm}{bold}G{plain}"
+msgstr "gush{right}{cbm}{bold}G{plain}"
+
+#. geos > GeoUltra
+msgctxt "SYS_VALID"
+msgid "validate disk"
+msgstr "schijf controleren"
+
+#. geos > GeoUltra
+msgctxt "SYS_QUEUE"
+msgid "print queue"
+msgstr "afdrukwachtrij"
+
+#. geos > GeoUltra
+msgctxt "SYS_HIB"
+msgid "hibernate now"
+msgstr "nu in slaapstand"
+
+#. geos > GeoUltra: a USB stick
+msgctxt "SYS_REMOVE"
+msgid "remove stick"
+msgstr "stick verwijderen"
+
+#. geos > GeoUltra
+msgctxt "SYS_REBOOT"
+msgid "reboot"
+msgstr "herstarten"
+
+#. geos > GeoUltra: without the saved session
+msgctxt "SYS_FRESH"
+msgid "reboot fresh"
+msgstr "vers herstarten"
+
+#. geos > GeoUltra
+msgctxt "SYS_BASIC"
+msgid "BASIC"
+msgstr "BASIC"
+
+#. file menu
+msgctxt "FILE_OPEN"
+msgid "open{right}{cbm}{bold}O{plain}"
+msgstr "openen{right}{cbm}{bold}O{plain}"
+
+#. file menu
+msgctxt "FILE_TASK"
+msgid "open in new task{right}{cbm}{bold}W{plain}"
+msgstr "openen in nieuwe taak{right}{cbm}{bold}W{plain}"
+
+#. file menu
+msgctxt "FILE_INFO"
+msgid "info{right}{cbm}{bold}I{plain}"
+msgstr "info{right}{cbm}{bold}I{plain}"
+
+#. file menu
+msgctxt "FILE_COPY"
+msgid "copy{right}{cbm}{bold}C{plain}"
+msgstr "kopiëren{right}{cbm}{bold}C{plain}"
+
+#. file menu
+msgctxt "FILE_CUT"
+msgid "cut{right}{cbm}{bold}X{plain}"
+msgstr "knippen{right}{cbm}{bold}X{plain}"
+
+#. file menu
+msgctxt "FILE_PASTE"
+msgid "paste{right}{cbm}{bold}V{plain}"
+msgstr "plakken{right}{cbm}{bold}V{plain}"
+
+#. file menu: to the other pane
+msgctxt "FILE_COPYOTHER"
+msgid "copy to other{right}{cbm}{bold}T{plain}"
+msgstr "kopie naar andere{right}{cbm}{bold}T{plain}"
+
+#. file menu: to the other pane
+msgctxt "FILE_MOVEOTHER"
+msgid "move to other{right}{cbm}{bold}M{plain}"
+msgstr "verplaats naar andere{right}{cbm}{bold}M{plain}"
+
+#. file menu; DEL: the key
+msgctxt "FILE_DELETE"
+msgid "delete{right}DEL"
+msgstr "wissen{right}DEL"
+
+#. file menu
+msgctxt "FILE_RENAME"
+msgid "rename{right}{cbm}{bold}R{plain}"
+msgstr "hernoemen{right}{cbm}{bold}R{plain}"
+
+#. file menu
+msgctxt "FILE_NEW"
+msgid "new folder{right}{cbm}{bold}N{plain}"
+msgstr "nieuwe map{right}{cbm}{bold}N{plain}"
+
+#. file menu
+msgctxt "FILE_ALL"
+msgid "select all{right}{cbm}{bold}A{plain}"
+msgstr "alles selecteren{right}{cbm}{bold}A{plain}"
+
+#. file menu: added to the sidebar
+msgctxt "FILE_FAV"
+msgid "favourite{right}{cbm}{bold}F{plain}"
+msgstr "favoriet{right}{cbm}{bold}F{plain}"
+
+#. view menu
+msgctxt "VIEW_THEME"
+msgid "theme"
+msgstr "thema"
+
+#. view menu
+msgctxt "VIEW_VIEW"
+msgid "view"
+msgstr "weergave"
+
+#. view menu
+msgctxt "VIEW_CLOCK"
+msgid "clock"
+msgstr "klok"
+
+#. view menu
+msgctxt "VIEW_TOOLBAR"
+msgid "toolbar"
+msgstr "werkbalk"
+
+#. view menu
+msgctxt "VIEW_PANES"
+msgid "two panes{right}{cbm}{bold}P{plain}"
+msgstr "twee panelen{right}{cbm}{bold}P{plain}"
+
+#. view menu
+msgctxt "VIEW_REFRESH"
+msgid "refresh"
+msgstr "vernieuwen"
+
+#. view > view
+msgctxt "VIEWS_LIST"
+msgid "list"
+msgstr "lijst"
+
+#. view > view
+msgctxt "VIEWS_ICONS"
+msgid "icons"
+msgstr "iconen"
+
+#. view > view
+msgctxt "VIEWS_DETAILED"
+msgid "detailed"
+msgstr "details"
+
+#. view > toolbar
+msgctxt "TOOLBAR_TWO"
+msgid "two lines"
+msgstr "twee regels"
+
+#. view > toolbar
+msgctxt "TOOLBAR_ONE"
+msgid "one line"
+msgstr "één regel"
+
+#. view > toolbar
+msgctxt "TOOLBAR_OFF"
+msgid "off"
+msgstr "uit"
+
+#. view > clock
+msgctxt "CLOCK_ON"
+msgid "on"
+msgstr "aan"
+
+#. view > clock
+msgctxt "CLOCK_OFF"
+msgid "off"
+msgstr "uit"
+
+#. go menu
+msgctxt "GO_BACK"
+msgid "back"
+msgstr "terug"
+
+#. go menu
+msgctxt "GO_FORWARD"
+msgid "forward"
+msgstr "vooruit"
+
+#. go menu: the folder above
+msgctxt "GO_UP"
+msgid "up"
+msgstr "omhoog"
+
+#. go menu
+msgctxt "GO_ROOT"
+msgid "root /"
+msgstr "hoofdmap /"
+
+#. go menu: GeoUltra's own folder
+msgctxt "GO_HOME"
+msgid "home"
+msgstr "thuis"
+
+#. go menu
+msgctxt "GO_FONTS"
+msgid "system fonts"
+msgstr "systeemlettertypen"
+
+#. go menu: of the list
+msgctxt "GO_TOP"
+msgid "top"
+msgstr "begin"
+
+#. go menu: of the list
+msgctxt "GO_END"
+msgid "end"
+msgstr "einde"
+
+#. clipboard menu
+msgctxt "CLIP_SHOW"
+msgid "show"
+msgstr "tonen"
+
+#. clipboard menu
+msgctxt "CLIP_SAVE"
+msgid "save as file"
+msgstr "bewaren als bestand"
+
+#. clipboard menu
+msgctxt "CLIP_CLEAR"
+msgid "clear"
+msgstr "leegmaken"
+
+#. side panel: heading
+msgctxt "SIDE_DRIVES"
+msgid "Drives"
+msgstr "Drives"
+
+#. side panel: heading; the product's name
+msgctxt "SIDE_ULTIMATE"
+msgid "Ultimate"
+msgstr "Ultimate"
+
+#. side panel: heading; with SIDE_RECENT in a row (side.s)
+msgctxt "SIDE_FAV"
+msgid "Favourites"
+msgstr "Favorieten"
+
+#. side panel: heading; the last documents opened
+msgctxt "SIDE_RECENT"
+msgid "Recent"
+msgstr "Recent"
+
+#. status line; %1 is 1
+msgctxt "STAT_ENTRY"
+msgid "%1 entry"
+msgstr "%1 item"
+
+#. status line; %1 is not 1
+msgctxt "STAT_ENTRIES"
+msgid "%1 entries"
+msgstr "%1 items"
+
+#. status line; %1 is 1
+msgctxt "STAT_ENTRY_SEL"
+msgid "%1 entry, %2 selected"
+msgstr "%1 item, %2 gekozen"
+
+#. status line
+msgctxt "STAT_ENTRIES_SEL"
+msgid "%1 entries, %2 selected"
+msgstr "%1 items, %2 gekozen"
+
+#. status line with two panes
+msgctxt "STAT_SEL"
+msgid "%1 selected"
+msgstr "%1 gekozen"
+
+#. status line; %1 is 1; a task: a program open beside others
+msgctxt "STAT_TASK"
+msgid "%1 task"
+msgstr "%1 taak"
+
+#. status line; %1 is not 1
+msgctxt "STAT_TASKS"
+msgid "%1 tasks"
+msgstr "%1 taken"
+
+#. status line; %3 a drive: "B:"
+msgctxt "STAT_KB"
+msgid "%3 %1 KB free"
+msgstr "%3 %1 KB vrij"
+
+#. status line; %3 a drive: "USB0:"
+msgctxt "STAT_MB"
+msgid "%3 %1 MB free"
+msgstr "%3 %1 MB vrij"
+
+#. status line with two panes
+msgctxt "STAT_KB_PANE"
+msgid "%3 %1 KB"
+msgstr "%3 %1 KB"
+
+#. status line with two panes
+msgctxt "STAT_MB_PANE"
+msgid "%3 %1 MB"
+msgstr "%3 %1 MB"
+
+#. status line: a long folder; %1 the entries so far
+msgctxt "STAT_READING"
+msgid "reading... %1"
+msgstr "lezen... %1"
+
+#. status line: a long folder
+msgctxt "STAT_SORTING"
+msgid "sorting..."
+msgstr "sorteren..."
+
+#. detailed list: the column's heading
+msgctxt "COL_SIZE"
+msgid "Size"
+msgstr "Grootte"
+
+#. detailed list: the column's heading
+msgctxt "COL_DATE"
+msgid "Date"
+msgstr "Datum"
+
+#. status line; how many there are is not known
+msgctxt "PROG_COPY"
+msgid "Copying %1: %3"
+msgstr "Kopieert %1: %3"
+
+#. status line
+msgctxt "PROG_MOVE"
+msgid "Moving %1: %3"
+msgstr "Verplaatst %1: %3"
+
+#. status line
+msgctxt "PROG_DELETE"
+msgid "Deleting %1: %3"
+msgstr "Wist %1: %3"
+
+#. status line
+msgctxt "PROG_COPY_OF"
+msgid "Copying %1 of %2: %3"
+msgstr "Kopieert %1 van %2: %3"
+
+#. status line
+msgctxt "PROG_MOVE_OF"
+msgid "Moving %1 of %2: %3"
+msgstr "Verplaatst %1 van %2: %3"
+
+#. status line
+msgctxt "PROG_DELETE_OF"
+msgid "Deleting %1 of %2: %3"
+msgstr "Wist %1 van %2: %3"
+
+#. status line, after one of the six above: the blocks of the file done so far
+msgctxt "PROG_BLOCKS"
+msgid ", %1 blocks"
+msgstr ", %1 blokken"
+
+#. Settings: the side list, a group of pages
+msgctxt "SET_G_LOOK"
+msgid "Look"
+msgstr "Uiterlijk"
+
+#. Settings: the side list, a group of pages
+msgctxt "SET_G_SYSTEM"
+msgid "System"
+msgstr "Systeem"
+
+#. Settings: the side list, a group of pages
+msgctxt "SET_G_STORAGE"
+msgid "Storage"
+msgstr "Opslag"
+
+#. Settings: the side list, a group of pages
+msgctxt "SET_G_PRINTING"
+msgid "Printing"
+msgstr "Afdrukken"
+
+#. Settings: the side list, a group of pages
+msgctxt "SET_G_PROGRAMS"
+msgid "Programs"
+msgstr "Programma's"
+
+#. Settings: a page's tab, group Look
+msgctxt "TAB_LOOK_THEME"
+msgid "Theme"
+msgstr "Thema"
+
+#. Settings: a page's tab, group Look
+msgctxt "TAB_LOOK_DESKTOP"
+msgid "Desktop"
+msgstr "Bureaublad"
+
+#. Settings: a page's tab, group Look: the mouse pointer
+msgctxt "TAB_LOOK_POINTER"
+msgid "Pointer"
+msgstr "Aanwijzer"
+
+#. Settings: a page's tab, group System
+msgctxt "TAB_SYS_SYSTEM"
+msgid "System"
+msgstr "Systeem"
+
+#. Settings: a page's tab, group System
+msgctxt "TAB_SYS_START"
+msgid "Start"
+msgstr "Start"
+
+#. Settings: a page's tab, group System
+msgctxt "TAB_SYS_TIME"
+msgid "Time"
+msgstr "Tijd"
+
+#. Settings: a page's tab, group System
+msgctxt "TAB_SYS_LANGUAGE"
+msgid "Language"
+msgstr "Taal"
+
+#. Settings: a page's tab, group Storage
+msgctxt "TAB_STOR_DRIVES"
+msgid "Drives"
+msgstr "Drives"
+
+#. Settings: a page's tab, group Storage
+msgctxt "TAB_STOR_REU"
+msgid "REU"
+msgstr "REU"
+
+#. Settings: a page's tab, group Storage
+msgctxt "TAB_STOR_TASKS"
+msgid "Tasks"
+msgstr "Taken"
+
+#. Settings: a page's tab, group Printing
+msgctxt "TAB_PRINT"
+msgid "Printing"
+msgstr "Afdrukken"
+
+#. Settings: a page's tab, group Programs
+msgctxt "TAB_PROG_COMPAT"
+msgid "Compatibility"
+msgstr "Compatibiliteit"
+
+#. Settings: a page's tab, group Programs
+msgctxt "TAB_PROG_SERIALS"
+msgid "Serials"
+msgstr "Serienummers"
+
+#. Settings: a page's tab, group Programs
+msgctxt "TAB_PROG_BOXES"
+msgid "File boxes"
+msgstr "Vensters"
+
+#. Settings: the title bar
+msgctxt "SET_TITLE"
+msgid "{bold}Settings{plain}"
+msgstr "{bold}Instellingen{plain}"
+
+#. Settings: a button at the bottom, bold
+msgctxt "SET_OK"
+msgid "{bold}OK{plain}"
+msgstr "{bold}OK{plain}"
+
+#. Settings: a button at the bottom, bold
+msgctxt "SET_CANCEL"
+msgid "{bold}Cancel{plain}"
+msgstr "{bold}Annuleer{plain}"
+
+#. Settings: a button at the bottom, bold
+msgctxt "SET_SAVE"
+msgid "{bold}Save{plain}"
+msgstr "{bold}Bewaar{plain}"
+
+#. Settings: dialogue box
+msgctxt "SET_LEAVE"
+msgid "{bold}Leave without saving?{plain}"
+msgstr "{bold}Stoppen zonder bewaren?{plain}"
+
+#. Settings: dialogue box; %1 two hex digits
+msgctxt "SET_NOT_SAVED"
+msgid "{bold}Not saved: error $%1{plain}"
+msgstr "{bold}Niet bewaard: fout $%1{plain}"
+
+#. Settings: dialogue box: no room for the change
+msgctxt "SET_INI_FULL"
+msgid "{bold}SETTINGS.INI is full.{plain}"
+msgstr "{bold}SETTINGS.INI is vol.{plain}"
+
+#. Settings: dialogue box, line 1
+msgctxt "SET_THEMES_MAX"
+msgid "{bold}Room for %1 themes.{plain}"
+msgstr "{bold}Ruimte voor %1 thema's.{plain}"
+
+#. Settings: dialogue box, line 2
+msgctxt "SET_THEMES_DEL"
+msgid "Delete one first."
+msgstr "Wis er eerst een."
+
+#. Desktop page, label
+msgctxt "DSK_VIEW"
+msgid "View"
+msgstr "Weergave"
+
+#. Desktop page, option of View
+msgctxt "DSK_LIST"
+msgid "list"
+msgstr "lijst"
+
+#. Desktop page, option of View
+msgctxt "DSK_ICONS"
+msgid "icons"
+msgstr "iconen"
+
+#. Desktop page, option of View
+msgctxt "DSK_DETAILED"
+msgid "detailed"
+msgstr "details"
+
+#. Desktop page, label
+msgctxt "DSK_TOOLBAR"
+msgid "Toolbar"
+msgstr "Werkbalk"
+
+#. Desktop page, option of Toolbar
+msgctxt "DSK_TWO_LINES"
+msgid "two lines"
+msgstr "twee regels"
+
+#. Desktop page, option of Toolbar
+msgctxt "DSK_ONE_LINE"
+msgid "one line"
+msgstr "één regel"
+
+#. Desktop page, option of Toolbar, Clock, Colours
+msgctxt "DSK_OFF"
+msgid "off"
+msgstr "uit"
+
+#. Desktop page, label
+msgctxt "DSK_CLOCK"
+msgid "Clock"
+msgstr "Klok"
+
+#. Desktop page, option of Clock
+msgctxt "DSK_ON"
+msgid "on"
+msgstr "aan"
+
+#. Desktop page, label: one list or two side by side
+msgctxt "DSK_PANES"
+msgid "Panes"
+msgstr "Panelen"
+
+#. Desktop page, option of Panes
+msgctxt "DSK_ONE_LIST"
+msgid "one list"
+msgstr "één lijst"
+
+#. Desktop page, option of Panes
+msgctxt "DSK_TWO_PANES"
+msgid "two panes"
+msgstr "twee panelen"
+
+#. Desktop page, label
+msgctxt "DSK_SORT"
+msgid "Sort by"
+msgstr "Volgorde"
+
+#. Desktop page, option of Sort by
+msgctxt "DSK_NAME"
+msgid "name"
+msgstr "naam"
+
+#. Desktop page, option of Sort by
+msgctxt "DSK_DATE"
+msgid "date"
+msgstr "datum"
+
+#. Desktop page, option of Sort by
+msgctxt "DSK_SIZE"
+msgid "size"
+msgstr "maat"
+
+#. Desktop page, option of Sort by
+msgctxt "DSK_TYPE"
+msgid "type"
+msgstr "type"
+
+#. Desktop page, option of Sort by: as they are on the disk
+msgctxt "DSK_DISK"
+msgid "disk"
+msgstr "schijf"
+
+#. Desktop page, label: a file of that name is there when copying
+msgctxt "DSK_EXISTING"
+msgid "Existing"
+msgstr "Dubbel"
+
+#. Desktop page, option of Existing
+msgctxt "DSK_ASK"
+msgid "ask"
+msgstr "vraag"
+
+#. Desktop page, option of Existing
+msgctxt "DSK_REPLACE"
+msgid "replace"
+msgstr "vervang"
+
+#. Desktop page, option of Existing
+msgctxt "DSK_SKIP"
+msgid "skip"
+msgstr "sla over"
+
+#. Desktop page, option of Existing: only an older one is replaced
+msgctxt "DSK_NEWER"
+msgid "newer"
+msgstr "nieuw"
+
+#. Desktop page, label
+msgctxt "DSK_DELETE"
+msgid "Delete"
+msgstr "Wissen"
+
+#. Desktop page, option of Delete
+msgctxt "DSK_ASK_FIRST"
+msgid "ask first"
+msgstr "na vraag"
+
+#. Desktop page, option of Delete
+msgctxt "DSK_AT_ONCE"
+msgid "at once"
+msgstr "direct"
+
+#. Desktop page, label: the icons'
+msgctxt "DSK_COLOURS"
+msgid "Colours"
+msgstr "Kleuren"
+
+#. Desktop page, option of Colours
+msgctxt "DSK_BY_TYPE"
+msgid "by type"
+msgstr "per type"
+
+#. File boxes page, label
+msgctxt "BOX_SIZE"
+msgid "Size"
+msgstr "Maat"
+
+#. File boxes page, option of Size
+msgctxt "BOX_8"
+msgid "8 names"
+msgstr "8 namen"
+
+#. File boxes page, option of Size
+msgctxt "BOX_5"
+msgid "5 names"
+msgstr "5 namen"
+
+#. File boxes page, label
+msgctxt "BOX_ORDER"
+msgid "Order"
+msgstr "Volgorde"
+
+#. File boxes page, option of Order
+msgctxt "BOX_BY_NAME"
+msgid "by name"
+msgstr "op naam"
+
+#. File boxes page, option of Order
+msgctxt "BOX_AS_DISK"
+msgid "as on disk"
+msgstr "als op schijf"
+
+#. File boxes page, note of up to 3 lines, part 1 of 2
+msgctxt "BOX_NOTE_SIZE"
+msgid "8 names: with the selected file's size and date;"
+msgstr "8 namen: met grootte en datum van het gekozen bestand;"
+
+#. File boxes page, note, part 2
+msgctxt "BOX_NOTE_SIZE2"
+msgid "5 when the box has no room."
+msgstr "5 als het venster geen ruimte heeft."
+
+#. File boxes page, note of up to 2 lines (broken at its words)
+msgctxt "BOX_NOTE_ORDER"
+msgid "Folders always come first. From the next fresh start."
+msgstr "Mappen komen altijd eerst. Vanaf de volgende verse start."
+
+#. Pointer page: an arrow
+msgctxt "PTR_CLASSIC"
+msgid "classic"
+msgstr "klassiek"
+
+#. Pointer page: a large arrow
+msgctxt "PTR_LARGE"
+msgid "large"
+msgstr "groot"
+
+#. Pointer page
+msgctxt "PTR_HAND"
+msgid "hand"
+msgstr "hand"
+
+#. Pointer page
+msgctxt "PTR_CROSS"
+msgid "cross"
+msgstr "kruis"
+
+#. Pointer page, label
+msgctxt "PTR_COLOUR"
+msgid "Colour"
+msgstr "Kleur"
+
+#. Pointer page, note
+msgctxt "PTR_NOTE"
+msgid "In use at once, and at every start."
+msgstr "Meteen in gebruik, en bij elke start."
+
+#. Pointer page, label: a pointer of the user's own, from a file
+msgctxt "PTR_OWN"
+msgid "Own"
+msgstr "Eigen"
+
+#. Pointer page, after "Own": no pointer of the user's own in use
+msgctxt "PTR_NO_OWN"
+msgid "none"
+msgstr "geen"
+
+#. Pointer page, note, second line; POINTERS is a folder's name
+msgctxt "PTR_NOTE2"
+msgid "Own: the files in the folder POINTERS."
+msgstr "Eigen: de bestanden in de map POINTERS."
+
+#. Pointer page, label: the mouse's wheel scrolls lists, on or off
+msgctxt "PTR_WHEEL"
+msgid "Wheel"
+msgstr "Wiel"
+
+#. Pointer page, a colour of the C64
+msgctxt "COLOUR_BLACK"
+msgid "black"
+msgstr "zwart"
+
+#. Pointer page, a colour of the C64
+msgctxt "COLOUR_WHITE"
+msgid "white"
+msgstr "wit"
+
+#. Pointer page, a colour of the C64
+msgctxt "COLOUR_RED"
+msgid "red"
+msgstr "rood"
+
+#. Pointer page, a colour of the C64
+msgctxt "COLOUR_CYAN"
+msgid "cyan"
+msgstr "cyaan"
+
+#. Pointer page, a colour of the C64
+msgctxt "COLOUR_PURPLE"
+msgid "purple"
+msgstr "paars"
+
+#. Pointer page, a colour of the C64
+msgctxt "COLOUR_GREEN"
+msgid "green"
+msgstr "groen"
+
+#. Pointer page, a colour of the C64
+msgctxt "COLOUR_BLUE"
+msgid "blue"
+msgstr "blauw"
+
+#. Pointer page, a colour of the C64
+msgctxt "COLOUR_YELLOW"
+msgid "yellow"
+msgstr "geel"
+
+#. Pointer page, a colour of the C64
+msgctxt "COLOUR_ORANGE"
+msgid "orange"
+msgstr "oranje"
+
+#. Pointer page, a colour of the C64
+msgctxt "COLOUR_BROWN"
+msgid "brown"
+msgstr "bruin"
+
+#. Pointer page, a colour of the C64
+msgctxt "COLOUR_LIGHT_RED"
+msgid "light red"
+msgstr "lichtrood"
+
+#. Pointer page, a colour of the C64
+msgctxt "COLOUR_DARK_GREY"
+msgid "dark grey"
+msgstr "donkergrijs"
+
+#. Pointer page, a colour of the C64
+msgctxt "COLOUR_GREY"
+msgid "grey"
+msgstr "grijs"
+
+#. Pointer page, a colour of the C64
+msgctxt "COLOUR_LIGHT_GREEN"
+msgid "light green"
+msgstr "lichtgroen"
+
+#. Pointer page, a colour of the C64
+msgctxt "COLOUR_LIGHT_BLUE"
+msgid "light blue"
+msgstr "lichtblauw"
+
+#. Pointer page, a colour of the C64
+msgctxt "COLOUR_LIGHT_GREY"
+msgid "light grey"
+msgstr "lichtgrijs"
+
+#. Theme page, label
+msgctxt "THM_THEME"
+msgid "Theme"
+msgstr "Thema"
+
+#. Theme page, label
+msgctxt "THM_PART_L"
+msgid "Part"
+msgstr "Deel"
+
+#. Theme page, label
+msgctxt "THM_STYLE"
+msgid "Style"
+msgstr "Stijl"
+
+#. Theme page, label: the text's colour
+msgctxt "THM_INK"
+msgid "Ink"
+msgstr "Inkt"
+
+#. Theme page, label: the background's colour
+msgctxt "THM_PAPER"
+msgid "Paper"
+msgstr "Papier"
+
+#. Theme page, label (the palette)
+msgctxt "THM_RGB"
+msgid "RGB"
+msgstr "RGB"
+
+#. Theme page, label (the palette)
+msgctxt "THM_COLOUR"
+msgid "Colour"
+msgstr "Kleur"
+
+#. Theme page, label (icons by type)
+msgctxt "THM_TYPE"
+msgid "Type"
+msgstr "Type"
+
+#. Theme page, button: the desktop's theme from now on
+msgctxt "THM_USE"
+msgid "use"
+msgstr "neem"
+
+#. Theme page, button: a new theme from this one
+msgctxt "THM_COPY"
+msgid "copy"
+msgstr "kopie"
+
+#. Theme page, button
+msgctxt "THM_PALETTE"
+msgid "palette"
+msgstr "palet"
+
+#. Theme page, button
+msgctxt "THM_DELETE"
+msgid "delete"
+msgstr "wissen"
+
+#. Theme page, button: no palette, no colour of its own
+msgctxt "THM_NONE"
+msgid "none"
+msgstr "geen"
+
+#. Theme page, a part of the screen
+msgctxt "THM_PART"
+msgid "border"
+msgstr "rand"
+
+#. Theme page, a part of the screen
+msgctxt "THM_P_DESK"
+msgid "desk"
+msgstr "bureaublad"
+
+#. Theme page, a part of the screen
+msgctxt "THM_P_MENUBAR"
+msgid "menubar"
+msgstr "menubalk"
+
+#. Theme page, a part of the screen
+msgctxt "THM_P_SIDEBAR"
+msgid "sidebar"
+msgstr "zijbalk"
+
+#. Theme page, a part of the screen
+msgctxt "THM_P_HEADINGS"
+msgid "headings"
+msgstr "koppen"
+
+#. Theme page, a part of the screen
+msgctxt "THM_P_TITLEBAR"
+msgid "titlebar"
+msgstr "titelbalk"
+
+#. Theme page, a part of the screen
+msgctxt "THM_P_ROWS"
+msgid "rows"
+msgstr "rijen"
+
+#. Theme page, a part of the screen
+msgctxt "THM_P_COLUMNS"
+msgid "columns"
+msgstr "kolommen"
+
+#. Theme page, a part of the screen
+msgctxt "THM_P_ICONS"
+msgid "icons"
+msgstr "iconen"
+
+#. Theme page, a part of the screen
+msgctxt "THM_P_SELECTION"
+msgid "selection"
+msgstr "selectie"
+
+#. Theme page, a part of the screen
+msgctxt "THM_P_CURSOR"
+msgid "cursor"
+msgstr "cursor"
+
+#. Theme page, a part of the screen
+msgctxt "THM_P_SCROLLBAR"
+msgid "scrollbar"
+msgstr "schuifbalk"
+
+#. Theme page, a part of the screen
+msgctxt "THM_P_STATUS"
+msgid "status"
+msgstr "status"
+
+#. Theme page, a part of the screen
+msgctxt "THM_P_TOOLBAR"
+msgid "toolbar"
+msgstr "werkbalk"
+
+#. Theme page, a part of the screen
+msgctxt "THM_P_PROGRAMS"
+msgid "programs"
+msgstr "programma's"
+
+#. Theme page, a part of the screen
+msgctxt "THM_P_BYTYPE"
+msgid "icons by type"
+msgstr "icoon per type"
+
+#. Theme page, a part of the screen
+msgctxt "THM_P_PALETTE"
+msgid "palette"
+msgstr "palet"
+
+#. Theme page, a style of the menubar
+msgctxt "THM_STYLES"
+msgid "plain"
+msgstr "gewoon"
+
+#. Theme page, a style of the menubar
+msgctxt "THM_S_CLOCK"
+msgid "clock"
+msgstr "klok"
+
+#. Theme page, a style of the sidebar
+msgctxt "THM_S_WIDE"
+msgid "wide"
+msgstr "breed"
+
+#. Theme page, a style of the sidebar
+msgctxt "THM_S_NARROW"
+msgid "narrow"
+msgstr "smal"
+
+#. Theme page, a style of the headings
+msgctxt "THM_S_INVERTED"
+msgid "inverted"
+msgstr "negatief"
+
+#. Theme page, a style of the headings
+msgctxt "THM_S_BAND"
+msgid "band"
+msgstr "band"
+
+#. Theme page, a style of the headings
+msgctxt "THM_S_UNDERLINED"
+msgid "underlined"
+msgstr "lijn"
+
+#. Theme page, a style of the headings
+msgctxt "THM_S_PLAIN"
+msgid "plain"
+msgstr "gewoon"
+
+#. Theme page, a style of the titlebar
+msgctxt "THM_S_STRIPES"
+msgid "stripes"
+msgstr "strepen"
+
+#. Theme page, a style of the titlebar
+msgctxt "THM_S_SOLID"
+msgid "solid"
+msgstr "vol"
+
+#. Theme page, a style of the titlebar
+msgctxt "THM_S_LINE"
+msgid "line"
+msgstr "lijn"
+
+#. Theme page, a style of the titlebar
+msgctxt "THM_S_NONE"
+msgid "none"
+msgstr "geen"
+
+#. Theme page, a style of the rows: their height
+msgctxt "THM_S_9"
+msgid "9"
+msgstr "9"
+
+#. Theme page, a style of the rows: their height
+msgctxt "THM_S_8"
+msgid "8"
+msgstr "8"
+
+#. Theme page, a style of the columns
+msgctxt "THM_S_NAME"
+msgid "name"
+msgstr "naam"
+
+#. Theme page, a style of the columns
+msgctxt "THM_S_DETAILED"
+msgid "detailed"
+msgstr "details"
+
+#. Theme page, a style of the icons, status line, icons by type
+msgctxt "THM_S_ON"
+msgid "on"
+msgstr "aan"
+
+#. Theme page, a style of the icons, status line, icons by type
+msgctxt "THM_S_OFF"
+msgid "off"
+msgstr "uit"
+
+#. Theme page, a style of the selection
+msgctxt "THM_S_INVERT"
+msgid "invert"
+msgstr "negatief"
+
+#. Theme page, a style of the selection
+msgctxt "THM_S_BAR"
+msgid "bar"
+msgstr "balk"
+
+#. Theme page, a style of the selection
+msgctxt "THM_S_FRAME"
+msgid "frame"
+msgstr "kader"
+
+#. Theme page, a style of the cursor
+msgctxt "THM_S_DOTTED"
+msgid "dotted"
+msgstr "gestippeld"
+
+#. Theme page, a style of the cursor
+msgctxt "THM_S_MARK"
+msgid "mark"
+msgstr "teken"
+
+#. Theme page, a style of the cursor
+msgctxt "THM_S_UNDERLINE"
+msgid "underline"
+msgstr "lijn"
+
+#. Theme page, a style of the scrollbar
+msgctxt "THM_S_ARROWS"
+msgid "arrows"
+msgstr "pijlen"
+
+#. Theme page, a style of the scrollbar
+msgctxt "THM_S_THIN"
+msgid "thin"
+msgstr "dun"
+
+#. Theme page, a type of icon
+msgctxt "THM_TYPES"
+msgid "applications"
+msgstr "toepassingen"
+
+#. Theme page, a type of icon
+msgctxt "THM_T_DOCS"
+msgid "documents"
+msgstr "documenten"
+
+#. Theme page, a type of icon
+msgctxt "THM_T_DAS"
+msgid "desk accessories"
+msgstr "bureau-accessoires"
+
+#. Theme page, a type of icon
+msgctxt "THM_T_SYSTEM"
+msgid "system files"
+msgstr "systeembestanden"
+
+#. Theme page, a type of icon
+msgctxt "THM_T_FOLDERS"
+msgid "folders, drives"
+msgstr "mappen, drives"
+
+#. Theme page, a type of icon
+msgctxt "THM_T_ULTIMATE"
+msgid "Ultimate files"
+msgstr "Ultimate-bestanden"
+
+#. Theme page, dialogue box, line 1; %1 the theme's name
+msgctxt "THM_USE_ASK"
+msgid "{bold}Use the theme %1{plain}"
+msgstr "{bold}Thema %1 gebruiken{plain}"
+
+#. Theme page, dialogue box, line 2
+msgctxt "THM_USE_ASK2"
+msgid "for the desktop?"
+msgstr "voor het bureaublad?"
+
+#. Theme page, dialogue box, line 1; %1 the theme's name
+msgctxt "THM_DEL_ASK"
+msgid "{bold}Delete the theme %1?{plain}"
+msgstr "{bold}Thema %1 wissen?{plain}"
+
+#. Theme page, dialogue box, line 2
+msgctxt "THM_DEL_ASK2"
+msgid "Its file goes at once."
+msgstr "Het bestand is meteen weg."
+
+#. Theme page, dialogue box, line 1
+msgctxt "THM_IN_USE"
+msgid "{bold}This theme is in use.{plain}"
+msgstr "{bold}Dit thema is in gebruik.{plain}"
+
+#. Theme page, dialogue box, line 2
+msgctxt "THM_IN_USE2"
+msgid "Use another one first."
+msgstr "Kies eerst een ander."
+
+#. Theme page, dialogue box: before another one is shown
+msgctxt "THM_SAVE_ASK"
+msgid "{bold}Save this theme first?{plain}"
+msgstr "{bold}Dit thema eerst bewaren?{plain}"
+
+#. Theme page, dialogue box
+msgctxt "THM_NEW_NAME"
+msgid "{bold}The new theme's name:{plain}"
+msgstr "{bold}Naam van het nieuwe thema:{plain}"
+
+#. Theme page, the small picture of a desktop: the menu bar
+msgctxt "THM_PREV_MENU"
+msgid "geos  file  view"
+msgstr "geos  bestand"
+
+#. Theme page, the small picture of a desktop: the side bar
+msgctxt "THM_PREV_DRIVES"
+msgid "Drives"
+msgstr "Drives"
+
+#. Theme page, the small picture of a desktop: a file
+msgctxt "THM_PREV_LETTER"
+msgid "letter"
+msgstr "brief"
+
+#. Theme page, the small picture of a desktop: a file
+msgctxt "THM_PREV_PICTURE"
+msgid "picture"
+msgstr "plaatje"
+
+#. Theme page, the small picture of a desktop: a file
+msgctxt "THM_PREV_NOTES"
+msgid "notes"
+msgstr "notities"
+
+#. Theme page, the small picture of a desktop: the status line
+msgctxt "THM_PREV_STATUS"
+msgid "3 entries"
+msgstr "3 items"
+
+#. System page, label
+msgctxt "SPG_TURBO"
+msgid "Turbo"
+msgstr "Turbo"
+
+#. System page, label: the programs that run at 1 MHz; also the title of the list to pick one
+msgctxt "SPG_SLOW"
+msgid "At 1 MHz"
+msgstr "Op 1 MHz"
+
+#. System page, label: after so much time without input
+msgctxt "SPG_HIBERNATE"
+msgid "Hibernate"
+msgstr "Slaapstand"
+
+#. System page, option of Turbo
+msgctxt "SPG_FULL"
+msgid "full speed"
+msgstr "volle snelheid"
+
+#. System page, option of Turbo, Hibernate
+msgctxt "SPG_OFF"
+msgid "off"
+msgstr "uit"
+
+#. System page, option of Turbo
+msgctxt "SPG_STEP"
+msgid "step"
+msgstr "stap"
+
+#. System page; %2 the C64's, %3 the Ultimate 64-II's speed at that step
+msgctxt "SPG_STEP_IS"
+msgid "step %1: %2/%3 MHz"
+msgstr "stap %1: %2/%3 MHz"
+
+#. System page, option of Hibernate
+msgctxt "SPG_15S"
+msgid "15 s"
+msgstr "15 s"
+
+#. System page, option of Hibernate
+msgctxt "SPG_30S"
+msgid "30 s"
+msgstr "30 s"
+
+#. System page, option of Hibernate
+msgctxt "SPG_1MIN"
+msgid "1 min"
+msgstr "1 min"
+
+#. System page, option of Hibernate
+msgctxt "SPG_5MIN"
+msgid "5 min"
+msgstr "5 min"
+
+#. System page, button: a program to the list
+msgctxt "SPG_ADD"
+msgid "add..."
+msgstr "erbij..."
+
+#. System page, button
+msgctxt "SPG_REMOVE"
+msgid "remove"
+msgstr "weghalen"
+
+#. System page, button: every setting back to its default
+msgctxt "SPG_DEFAULTS"
+msgid "defaults"
+msgstr "standaard"
+
+#. System page, the list to pick a program: its drive
+msgctxt "SPG_PICK_DRIVE"
+msgid "Drive %1"
+msgstr "Drive %1"
+
+#. System page, dialogue box, line 1
+msgctxt "SPG_DEF_ASK"
+msgid "{bold}Back to the defaults?{plain}"
+msgstr "{bold}Alles terug naar standaard?{plain}"
+
+#. System page, dialogue box, line 2
+msgctxt "SPG_DEF_KEPT"
+msgid "Serials and favourites stay;"
+msgstr "Serienummers, favorieten blijven;"
+
+#. System page, dialogue box, line 3
+msgctxt "SPG_DEF_OLD"
+msgid "the old file: SETTINGS.OLD."
+msgstr "het oude bestand: SETTINGS.OLD."
+
+#. System page, dialogue box, up to 3 lines (broken at its words)
+msgctxt "SPG_DEF_DONE"
+msgid "Back to the defaults: start GeoUltra again to use all."
+msgstr "Terug naar standaard: start GeoUltra opnieuw voor alles."
+
+#. System page, dialogue box: the old file could not be kept
+msgctxt "SPG_DEF_NO_OLD"
+msgid "Not done: no SETTINGS.OLD."
+msgstr "Niet gedaan: geen SETTINGS.OLD."
+
+#. Time page, label
+msgctxt "TIM_SERVER"
+msgid "Server"
+msgstr "Server"
+
+#. Time page, label
+msgctxt "TIM_CLOCK"
+msgid "Clock"
+msgstr "Klok"
+
+#. Time page, label
+msgctxt "TIM_ZONE"
+msgid "Zone"
+msgstr "Zone"
+
+#. Time page, label: summer time
+msgctxt "TIM_SUMMER"
+msgid "Summer"
+msgstr "Zomertijd"
+
+#. Time page, label
+msgctxt "TIM_DATE"
+msgid "Date"
+msgstr "Datum"
+
+#. Time page, option of Summer
+msgctxt "TIM_EU"
+msgid "EU rule"
+msgstr "EU-regel"
+
+#. Time page, option of Summer
+msgctxt "TIM_OFF"
+msgid "off"
+msgstr "uit"
+
+#. Time page, button: the clock set by the server
+msgctxt "TIM_NOW"
+msgid "now"
+msgstr "nu"
+
+#. Time page, button: date and time by hand
+msgctxt "TIM_SET"
+msgid "set..."
+msgstr "zet..."
+
+#. Time page, the servers' list: no server, the Ultimate's own clock
+msgctxt "TIM_NONE"
+msgid "from the Ultimate"
+msgstr "van de Ultimate"
+
+#. Time page, the servers' list: one to type in
+msgctxt "TIM_CUSTOM"
+msgid "custom..."
+msgstr "andere..."
+
+#. Time page, beside the button now
+msgctxt "TIM_FROM_SERVER"
+msgid "from the server"
+msgstr "van de server"
+
+#. Time page, dialogue box
+msgctxt "TIM_SERVER_ASK"
+msgid "{bold}Time server:{plain}"
+msgstr "{bold}Tijdserver:{plain}"
+
+#. Time page, dialogue box
+msgctxt "TIM_SERVER_HINT"
+msgid "for example pool.ntp.org"
+msgstr "bijvoorbeeld pool.ntp.org"
+
+#. Time page, dialogue box
+msgctxt "TIM_DATE_ASK"
+msgid "{bold}Date and time:{plain}"
+msgstr "{bold}Datum en tijd:{plain}"
+
+#. Time page, dialogue box
+msgctxt "TIM_DATE_HINT"
+msgid "as YYYY-MM-DD HH:MM"
+msgstr "als YYYY-MM-DD HH:MM"
+
+#. Time page, dialogue box
+msgctxt "TIM_NO_TIME"
+msgid "{bold}No time from the server.{plain}"
+msgstr "{bold}Geen tijd van de server.{plain}"
+
+#. Time page, dialogue box, line 1
+msgctxt "TIM_OFF_ASK"
+msgid "{bold}Use this time?{plain}"
+msgstr "{bold}Deze tijd gebruiken?{plain}"
+
+#. Time page, dialogue box, line 2
+msgctxt "TIM_OFF_NOTE"
+msgid "The time server is switched off."
+msgstr "De tijdserver gaat dan uit."
+
+#. Time page, dialogue box
+msgctxt "TIM_BAD_DATE"
+msgid "{bold}Not a date.{plain}"
+msgstr "{bold}Dat is geen datum.{plain}"
+
+#. Start page, title
+msgctxt "STA_TITLE"
+msgid "{bold}Run at the start{plain}"
+msgstr "{bold}Bij de start uitvoeren{plain}"
+
+#. Start page, note: SHIFT held at the start runs none
+msgctxt "STA_NOTE"
+msgid "Auto-exec files, in order; SHIFT skips"
+msgstr "Auto-exec-bestanden, op volgorde; SHIFT: niet"
+
+#. Start page, label: the device whose folder GEOULTRA is used
+msgctxt "STA_HOME"
+msgid "Home"
+msgstr "Thuis"
+
+#. Start page, option of Home: the first device that has one; the others are usb0 to sd
+msgctxt "STA_FIRST"
+msgid "first"
+msgstr "eerste"
+
+#. Start page, title of the list to pick one
+msgctxt "STA_CHOOSE"
+msgid "{bold}An auto-exec file{plain}"
+msgstr "{bold}Een auto-exec-bestand{plain}"
+
+#. Start page, button
+msgctxt "STA_ADD"
+msgid "add"
+msgstr "erbij"
+
+#. Start page, button
+msgctxt "STA_REMOVE"
+msgid "remove"
+msgstr "eruit"
+
+#. Start page, button: the line one up
+msgctxt "STA_UP"
+msgid "up"
+msgstr "op"
+
+#. Start page, button: the line one down
+msgctxt "STA_DOWN"
+msgid "down"
+msgstr "neer"
+
+#. Start page, button
+msgctxt "STA_OPEN"
+msgid "open"
+msgstr "open"
+
+#. Start page, button
+msgctxt "STA_CANCEL"
+msgid "cancel"
+msgstr "annuleer"
+
+#. Language page, label: the character set of programs
+msgctxt "LANG_PROGRAMS"
+msgid "Programs"
+msgstr "Programma's"
+
+#. Language page, label
+msgctxt "LANG_DATES"
+msgid "Dates"
+msgstr "Datums"
+
+#. Language page, label
+msgctxt "LANG_NUMBERS"
+msgid "Numbers"
+msgstr "Getallen"
+
+#. dialog after saving another language, line 1
+msgctxt "LANG_FRESH_1"
+msgid "{bold}Reboot fresh now?{plain}"
+msgstr "{bold}Nu vers herstarten?{plain}"
+
+#. dialog, line 2; line 3 is FRESH_2
+msgctxt "LANG_FRESH_2"
+msgid "Then it is in the new language."
+msgstr "Dan is het in de nieuwe taal."
+
+#. Language page, option of Dates: an example
+msgctxt "LANG_DATE_NAME"
+msgid "12 Nov 1986"
+msgstr "12 nov 1986"
+
+#. Language page, note of up to 4 lines, part 1 of 2; the menu's own words (GEOS, SYS_FRESH)
+msgctxt "LANG_NOTE"
+msgid "Language, programs: after geos > GeoUltra > reboot fresh."
+msgstr "Taal, programma's: na geos > over GeoUltra > vers herstarten."
+
+#. Language page, note, part 2
+msgctxt "LANG_NOTE2"
+msgid "Programs in German: German GEOS's keyboard and umlauts."
+msgstr "Programma's Duits: toetsenbord en umlauten van Duits GEOS."
+
+#. dialog: reboot fresh stopped, a drive could not be written back to its image
+msgctxt "LANG_FRESH_BAD"
+msgid "Not started: a drive is not saved."
+msgstr "Niet gestart: drive niet bewaard."
+
+#. Language page, label: the time of day with 24 or 12 hours
+msgctxt "LANG_TIME"
+msgid "Time"
+msgstr "Tijd"
+
+#. Compatibility page, label
+msgctxt "CMP_Y2K"
+msgid "Year 2000"
+msgstr "Jaar 2000"
+
+#. Compatibility page, label
+msgctxt "CMP_BACKUP"
+msgid "Backup copy"
+msgstr "Reservekopie"
+
+#. Compatibility page, label
+msgctxt "CMP_BYPASS"
+msgid "Bypass"
+msgstr "Omzeilen"
+
+#. Compatibility page, label: install mode
+msgctxt "CMP_INSTALL"
+msgid "Install"
+msgstr "Installeren"
+
+#. Compatibility page, option of Year 2000, Bypass, Install
+msgctxt "CMP_ON"
+msgid "on"
+msgstr "aan"
+
+#. Compatibility page, option of Year 2000, Bypass, Install
+msgctxt "CMP_OFF"
+msgid "off"
+msgstr "uit"
+
+#. Compatibility page, option of Backup copy
+msgctxt "CMP_NONE"
+msgid "none"
+msgstr "geen"
+
+#. Compatibility page, option of Backup copy
+msgctxt "CMP_SMALL"
+msgid "small images"
+msgstr "kleine images"
+
+#. Compatibility page, option of Backup copy
+msgctxt "CMP_ALL"
+msgid "all"
+msgstr "alle"
+
+#. Compatibility page, note of 2 lines
+msgctxt "CMP_NOTE_START"
+msgid "The first three: from the next fresh start."
+msgstr "De eerste drie: vanaf de volgende verse start."
+
+#. Compatibility page, note of 2 lines, part 1 of 2
+msgctxt "CMP_NOTE_BYPASS"
+msgid "Bypass: for applications you own a licensed copy of;"
+msgstr "Omzeilen: voor toepassingen met een eigen licentie;"
+
+#. Compatibility page, note, part 2
+msgctxt "CMP_NOTE_BYPASS2"
+msgid "your responsibility."
+msgstr "op eigen verantwoording."
+
+#. Compatibility page, note of 1 line
+msgctxt "CMP_NOTE_INSTALL"
+msgid "Install: now, until the next start."
+msgstr "Installeren: nu, tot de volgende start."
+
+#. Compatibility page, dialogue box: Bypass; up to 5 lines, part 1 of 3
+msgctxt "CMP_DISCLAIMER"
+msgid "For applications you own a licensed copy of."
+msgstr "Voor toepassingen met een eigen licentie."
+
+#. Compatibility page, dialogue box, part 2
+msgctxt "CMP_DISCLAIMER2"
+msgid "GEOS software is still under copyright;"
+msgstr "Op GEOS-software rust nog auteursrecht;"
+
+#. Compatibility page, dialogue box, part 3
+msgctxt "CMP_DISCLAIMER3"
+msgid "use is your own responsibility."
+msgstr "gebruik is op eigen verantwoording."
+
+#. Compatibility page, dialogue box: Install; up to 5 lines in all, part 1 of 2
+msgctxt "CMP_INST_FOR"
+msgid "Only for installing programs"
+msgstr "Alleen om programma's te installeren"
+
+#. Compatibility page, dialogue box, part 2
+msgctxt "CMP_INST_FOR2"
+msgid "from their original disk images (D64)."
+msgstr "van hun originele schijfimages (D64)."
+
+#. Compatibility page, dialogue box, next line
+msgctxt "CMP_INST_AFTER"
+msgid "Start GeoUltra afresh afterwards;"
+msgstr "Start GeoUltra daarna vers op;"
+
+#. Compatibility page, dialogue box, next line
+msgctxt "CMP_INST_MANUAL"
+msgid "see the manual before normal work."
+msgstr "lees de handleiding voor gewoon gebruik."
+
+#. Language page, option of Time: an example
+msgctxt "LANG_24"
+msgid "21:42"
+msgstr "21:42"
+
+#. Language page, option of Time: an example, with CLOCK_PM's word
+msgctxt "LANG_12"
+msgid "9:42 pm"
+msgstr "9:42 pm"
+
+#. Serials page, label
+msgctxt "SER_LABEL"
+msgid "Serial"
+msgstr "Serienr."
+
+#. Serials page, option of Serial
+msgctxt "SER_BOOT"
+msgid "boot disk"
+msgstr "bootschijf"
+
+#. Serials page, option of Serial: a number typed in; the third one is GeoUltra
+msgctxt "SER_FIXED"
+msgid "fixed"
+msgstr "vast"
+
+#. Serials page; %1 four hex digits
+msgctxt "SER_IN_USE"
+msgid "In use: %1 (the rows: at the next start)"
+msgstr "In gebruik: %1 (de rijen: volgende start)"
+
+#. Serials page, title of the list
+msgctxt "SER_LIST"
+msgid "{bold}Per application{plain}"
+msgstr "{bold}Per toepassing{plain}"
+
+#. Serials page, button
+msgctxt "SER_ADD"
+msgid "add"
+msgstr "erbij"
+
+#. Serials page, button
+msgctxt "SER_REMOVE"
+msgid "remove"
+msgstr "weghalen"
+
+#. Serials page, button: the serial number of a GEOS boot disk
+msgctxt "SER_DISK"
+msgid "from disk"
+msgstr "van schijf"
+
+#. Serials page, below the list, line 1
+msgctxt "SER_DISC1"
+msgid "For applications you own a licensed copy of."
+msgstr "Voor toepassingen met een eigen licentie."
+
+#. Serials page, below the list, line 2
+msgctxt "SER_DISC2"
+msgid "GEOS is under copyright: your responsibility."
+msgstr "GEOS heeft auteursrecht: eigen verantwoording."
+
+#. Serials page, dialogue box
+msgctxt "SER_ASK_OWN"
+msgid "{bold}Serial number (4 hex digits):{plain}"
+msgstr "{bold}Serienummer (4 hexcijfers):{plain}"
+
+#. Serials page, dialogue box
+msgctxt "SER_ASK_CLASS"
+msgid "{bold}The application's class:{plain}"
+msgstr "{bold}Klasse van de toepassing:{plain}"
+
+#. Serials page, dialogue box
+msgctxt "SER_ASK_ITS"
+msgid "{bold}Its serial (4 hex digits):{plain}"
+msgstr "{bold}Serienummer (4 hexcijfers):{plain}"
+
+#. Serials page, dialogue box; %1 four hex digits, %2 A to D
+msgctxt "SER_ASK_DISK"
+msgid "{bold}Serial %1 from drive %2; class:{plain}"
+msgstr "{bold}Nummer %1, drive %2; klasse:{plain}"
+
+#. Serials page, dialogue box, line 1
+msgctxt "SER_NO_BOOT"
+msgid "{bold}No GEOS boot disk{plain}"
+msgstr "{bold}Geen GEOS-bootschijf{plain}"
+
+#. Serials page, dialogue box, line 2
+msgctxt "SER_NO_BOOT2"
+msgid "(GEOBOOT) on drives A-D."
+msgstr "(GEOBOOT) op drives A-D."
+
+#. Drives page: a drive without an image
+msgctxt "DRV_EMPTY"
+msgid "(none)"
+msgstr "(geen)"
+
+#. Drives page, button: an image for the drive
+msgctxt "DRV_CHOOSE"
+msgid "choose"
+msgstr "kies"
+
+#. Drives page, button: the drive's image taken out
+msgctxt "DRV_NONE"
+msgid "none"
+msgstr "geen"
+
+#. Drives page, button: it says how it is
+msgctxt "DRV_LONG_ON"
+msgid "long names on"
+msgstr "lange naam aan"
+
+#. Drives page, button: it says how it is
+msgctxt "DRV_LONG_OFF"
+msgid "long names off"
+msgstr "lange naam uit"
+
+#. Drives page: a DNP's tracks
+msgctxt "DRV_TRACKS"
+msgid "tracks"
+msgstr "tracks"
+
+#. Drives page, button: a DNP to that many tracks
+msgctxt "DRV_RESIZE"
+msgid "resize"
+msgstr "maat"
+
+#. Drives page, button
+msgctxt "DRV_NEW"
+msgid "new image"
+msgstr "nieuw image"
+
+#. Drives page, button
+msgctxt "DRV_OPEN"
+msgid "open"
+msgstr "openen"
+
+#. Drives page, button
+msgctxt "DRV_CANCEL"
+msgid "cancel"
+msgstr "annuleer"
+
+#. Drives page, button: the new image
+msgctxt "DRV_MAKE"
+msgid "make"
+msgstr "maak"
+
+#. Drives page, button
+msgctxt "DRV_FOLDER"
+msgid "choose folder"
+msgstr "map kiezen"
+
+#. Drives page, button
+msgctxt "DRV_HERE"
+msgid "use this folder"
+msgstr "deze map"
+
+#. Drives page, title of the list; %1 A to D
+msgctxt "DRV_CHOOSE_FOR"
+msgid "{bold}Drive %1: an image{plain}"
+msgstr "{bold}Drive %1: een image{plain}"
+
+#. Drives page, title of the form
+msgctxt "DRV_NEW_TITLE"
+msgid "{bold}A new disk image{plain}"
+msgstr "{bold}Een nieuw schijfimage{plain}"
+
+#. Drives page, title of the list
+msgctxt "DRV_PICK"
+msgid "{bold}The new image's folder{plain}"
+msgstr "{bold}De map van het nieuwe image{plain}"
+
+#. Drives page, last line of a list that is not complete
+msgctxt "DRV_MORE"
+msgid "(more here, not shown)"
+msgstr "(er is meer, niet getoond)"
+
+#. Drives page, the form's label
+msgctxt "DRV_TYPE"
+msgid "Type"
+msgstr "Type"
+
+#. Drives page, the form's label
+msgctxt "DRV_NAME"
+msgid "Name"
+msgstr "Naam"
+
+#. Drives page, the form's label: the folder
+msgctxt "DRV_IN"
+msgid "In"
+msgstr "In"
+
+#. Drives page, the form: a type of image; the others are D64 (1541) ...
+msgctxt "DRV_DNP"
+msgid "DNP (native)"
+msgstr "DNP (native)"
+
+#. Drives page, dialogue box of up to 3 lines, part 1 of 2; %1 A to D
+msgctxt "DRV_UNMOUNT"
+msgid "Unmount drive %1?"
+msgstr "Drive %1 ontkoppelen?"
+
+#. Drives page, dialogue box, part 2
+msgctxt "DRV_UNMOUNT2"
+msgid "Its changes are written back first."
+msgstr "Wijzigingen worden eerst bewaard."
+
+#. Drives page, dialogue box; %1 A to D
+msgctxt "DRV_MOUNT"
+msgid "Mount it on drive %1?"
+msgstr "Koppelen aan drive %1?"
+
+#. Drives page, dialogue box
+msgctxt "DRV_NAME_ASK"
+msgid "The new image's name:"
+msgstr "Naam van het nieuwe image:"
+
+#. Drives page, dialogue box
+msgctxt "DRV_E_ROOM"
+msgid "Not enough free REU for it."
+msgstr "Te weinig vrije REU hiervoor."
+
+#. Drives page, dialogue box: a DNP made smaller
+msgctxt "DRV_E_SIZE"
+msgid "Files lie beyond that size."
+msgstr "Er staan bestanden buiten die maat."
+
+#. Drives page, dialogue box
+msgctxt "DRV_E_EXISTS"
+msgid "A file of that name is there."
+msgstr "Er is al een bestand met die naam."
+
+#. Drives page, dialogue box
+msgctxt "DRV_E_ULTIMATE"
+msgid "The Ultimate refused it."
+msgstr "De Ultimate weigerde het."
+
+#. Drives page, dialogue box: that image is mounted already
+msgctxt "DRV_E_MOUNTED"
+msgid "Another drive has that image."
+msgstr "Een andere drive heeft dat image."
+
+#. Drives page, dialogue box; %1 two hex digits
+msgctxt "DRV_E_NUMBER"
+msgid "It did not work: error $%1"
+msgstr "Het lukte niet: fout $%1"
+
+#. REU page, label
+msgctxt "REU_AREA"
+msgid "Area"
+msgstr "Gebied"
+
+#. REU page, label: the print queue
+msgctxt "REU_QUEUE"
+msgid "Queue"
+msgstr "Wachtrij"
+
+#. REU page, beside Queue
+msgctxt "REU_NEVER_LENT"
+msgid "never lent"
+msgstr "nooit geleend"
+
+#. REU page, beside Area; %1 as 7.3
+msgctxt "REU_DRIVES"
+msgid "drives %1 MB"
+msgstr "drives %1 MB"
+
+#. REU, Tasks page: 128, 256, 512
+msgctxt "REU_KB"
+msgid "%1 KB"
+msgstr "%1 KB"
+
+#. REU, Tasks page: 1 to 8
+msgctxt "REU_MB"
+msgid "%1 MB"
+msgstr "%1 MB"
+
+#. REU page, what a cell's colour is
+msgctxt "REU_L_SYSTEM"
+msgid "system"
+msgstr "systeem"
+
+#. REU page, what a cell's colour is; %1 A to D
+msgctxt "REU_DRIVE"
+msgid "drive %1"
+msgstr "drive %1"
+
+#. REU page, what a cell's colour is
+msgctxt "REU_L_TASKS"
+msgid "tasks"
+msgstr "taken"
+
+#. REU page, what a cell's colour is: the print queue
+msgctxt "REU_L_QUEUE"
+msgid "queue"
+msgstr "wachtrij"
+
+#. REU page, what a cell's colour is
+msgctxt "REU_L_FREE"
+msgid "free"
+msgstr "vrij"
+
+#. Tasks page, label: how many
+msgctxt "TSK_TASKS"
+msgid "Tasks"
+msgstr "Taken"
+
+#. Tasks page, label: each task's own REU
+msgctxt "TSK_OWN"
+msgid "Own REU"
+msgstr "Eigen REU"
+
+#. Tasks page, label: a program's REU in all
+msgctxt "TSK_MOST"
+msgid "At most"
+msgstr "Hooguit"
+
+#. Tasks page, note of 3 lines, part 1 of 3
+msgctxt "TSK_NOTE_OWN"
+msgid "Each task has its own REU;"
+msgstr "Elke taak heeft een eigen REU;"
+
+#. Tasks page, note, part 2
+msgctxt "TSK_NOTE_OWN2"
+msgid "a program may borrow free REU while it runs,"
+msgstr "een programma mag vrije REU lenen zolang het loopt,"
+
+#. Tasks page, note, part 3
+msgctxt "TSK_NOTE_OWN3"
+msgid "up to 'at most' in all (REU page: Area)."
+msgstr "tot 'hooguit' samen (REU-pagina: Gebied)."
+
+#. Tasks page, note of 1 line
+msgctxt "TSK_NOTE_START"
+msgid "From the next fresh start."
+msgstr "Vanaf de volgende verse start."
+
+#. Printing page, label
+msgctxt "PRN_PRINTER"
+msgid "Printer"
+msgstr "Printer"
+
+#. Printing page, label: the serial bus
+msgctxt "PRN_TIMING"
+msgid "Timing"
+msgstr "Timing"
+
+#. Printing page, label: in the programs' lists
+msgctxt "PRN_FONTS"
+msgid "Fonts"
+msgstr "Letters"
+
+#. Printing page, label
+msgctxt "PRN_PAPER"
+msgid "Paper"
+msgstr "Papier"
+
+#. Printing page, label: of GU PostScript
+msgctxt "PRN_LOOK"
+msgid "PS look"
+msgstr "PS-uiterlijk"
+
+#. Printing page, option of Timing
+msgctxt "PRN_STANDARD"
+msgid "standard"
+msgstr "standaard"
+
+#. Printing page, option of Timing
+msgctxt "PRN_FAST"
+msgid "fast"
+msgstr "snel"
+
+#. Printing page, option of Fonts
+msgctxt "PRN_ALL"
+msgid "all"
+msgstr "alle"
+
+#. Printing page, option of Fonts
+msgctxt "PRN_SYSTEM_ONLY"
+msgid "system only"
+msgstr "van systeem"
+
+#. Printing page, option of PS look
+msgctxt "PRN_REAL_TEXT"
+msgid "real text"
+msgstr "echte tekst"
+
+#. Printing page, option of PS look
+msgctxt "PRN_C64"
+msgid "C64 look"
+msgstr "C64-beeld"
+
+#. Printing page, note of 3 lines, part 1 of 2
+msgctxt "PRN_NOTE_IEC"
+msgid "Epson, MPS: GeoUltra switches on the Ultimate's SoftIEC"
+msgstr "Epson, MPS: GeoUltra zet SoftIEC-drive en printer van de"
+
+#. Printing page, note, part 2
+msgctxt "PRN_NOTE_IEC2"
+msgid "drive and printer and sets its emulation (not saved there)."
+msgstr "Ultimate aan en kiest de emulatie (daar niet bewaard)."
+
+#. Printing page, note of 1 line
+msgctxt "PRN_NOTE_FILES"
+msgid "PDF, PostScript: files in GEOULTRA/print."
+msgstr "PDF, PostScript: bestanden in GEOULTRA/print."
+
+#. Printing page, note of 1 line
+msgctxt "PRN_NOTE_START"
+msgid "Timing and fonts: from the next start."
+msgstr "Timing en letters: vanaf de volgende start."
+
+#. Printing page; %1 the printer driver's name
+msgctxt "PRN_IN_USE"
+msgid "In use: %1"
+msgstr "In gebruik: %1"
+
+#. System page, in the place of the turbo's speed step; Theme page, above the palette's colours
+msgctxt "SET_NOT_HERE"
+msgid "not available here"
+msgstr "hier niet beschikbaar"
+
+#. info box
+msgctxt "KIND_ROOT"
+msgid "Kind: all drives"
+msgstr "Soort: alle drives"
+
+#. info box
+msgctxt "KIND_DRIVE"
+msgid "Kind: drive"
+msgstr "Soort: drive"
+
+#. info box
+msgctxt "KIND_FOLDER"
+msgid "Kind: folder"
+msgstr "Soort: map"
+
+#. info box
+msgctxt "KIND_GEOS"
+msgid "Kind: GEOS file"
+msgstr "Soort: GEOS-bestand"
+
+#. info box
+msgctxt "KIND_CBM"
+msgid "Kind: CBM file"
+msgstr "Soort: CBM-bestand"
+
+#. info box
+msgctxt "KIND_UFILE"
+msgid "Kind: file on the Ultimate"
+msgstr "Soort: bestand op de Ultimate"
+
+#. info box
+msgctxt "KIND_UFOLDER"
+msgid "Kind: folder on the Ultimate"
+msgstr "Soort: map op de Ultimate"
+
+#. info box
+msgctxt "KIND_BASIC"
+msgid "Kind: BASIC program"
+msgstr "Soort: BASIC-programma"
+
+#. info box
+msgctxt "KIND_MACHINE"
+msgid "Kind: machine code program"
+msgstr "Soort: machinetaalprogramma"
+
+#. info box
+msgctxt "KIND_DATA"
+msgid "Kind: data file"
+msgstr "Soort: gegevensbestand"
+
+#. info box
+msgctxt "KIND_SYSTEM"
+msgid "Kind: system file"
+msgstr "Soort: systeembestand"
+
+#. info box
+msgctxt "KIND_ACCESSORY"
+msgid "Kind: desk accessory"
+msgstr "Soort: bureau-accessoire"
+
+#. info box
+msgctxt "KIND_APPL"
+msgid "Kind: GEOS application"
+msgstr "Soort: GEOS-toepassing"
+
+#. info box
+msgctxt "KIND_DOCUMENT"
+msgid "Kind: GEOS document"
+msgstr "Soort: GEOS-document"
+
+#. info box
+msgctxt "KIND_FONT"
+msgid "Kind: font"
+msgstr "Soort: lettertype"
+
+#. info box
+msgctxt "KIND_PRINTER"
+msgid "Kind: printer driver"
+msgstr "Soort: printerdriver"
+
+#. info box
+msgctxt "KIND_INPUT"
+msgid "Kind: input driver"
+msgstr "Soort: invoerdriver"
+
+#. info box
+msgctxt "KIND_DISK"
+msgid "Kind: disk driver"
+msgstr "Soort: schijfdriver"
+
+#. info box
+msgctxt "KIND_BOOT"
+msgid "Kind: boot file"
+msgstr "Soort: bootbestand"
+
+#. info box
+msgctxt "KIND_TEMP"
+msgid "Kind: temporary file"
+msgstr "Soort: tijdelijk bestand"
+
+#. info box
+msgctxt "KIND_AUTO"
+msgid "Kind: auto-exec program"
+msgstr "Soort: auto-exec-programma"
+
+#. info box
+msgctxt "KIND_INPUT128"
+msgid "Kind: input driver (128)"
+msgstr "Soort: invoerdriver (128)"
+
+#. info box; %1 is 1
+msgctxt "SIZE_BLOCK"
+msgid "Size: %1 block"
+msgstr "Grootte: %1 blok"
+
+#. info box; %1 is not 1
+msgctxt "SIZE_BLOCKS"
+msgid "Size: %1 blocks"
+msgstr "Grootte: %1 blokken"
+
+#. info box; %1 is 1
+msgctxt "SIZE_BYTE"
+msgid "Size: %1 byte"
+msgstr "Grootte: %1 byte"
+
+#. info box; %1 is not 1
+msgctxt "SIZE_BYTES"
+msgid "Size: %1 bytes"
+msgstr "Grootte: %1 bytes"
+
+#. info box
+msgctxt "SIZE_KB"
+msgid "Size: %1 KB"
+msgstr "Grootte: %1 KB"
+
+#. info box; %3 the date and time: "12 Nov 1986  21:42"
+msgctxt "INFO_DATE"
+msgid "Date: %3"
+msgstr "Datum: %3"
+
+#. info box; %3 a GEOS file's class: "geoWrite    V2.1"
+msgctxt "INFO_CLASS"
+msgid "Class: %3"
+msgstr "Klasse: %3"
+
+#. info box; an application's
+msgctxt "INFO_AUTHOR"
+msgid "Author: %3"
+msgstr "Auteur: %3"
+
+#. info box; %3 the program that made the document
+msgctxt "INFO_PROGRAM"
+msgid "Program: %3"
+msgstr "Programma: %3"
+
+#. the month, short, in a date
+msgctxt "MON_JAN"
+msgid "Jan"
+msgstr "jan"
+
+#. the month, short, in a date
+msgctxt "MON_FEB"
+msgid "Feb"
+msgstr "feb"
+
+#. the month, short, in a date
+msgctxt "MON_MAR"
+msgid "Mar"
+msgstr "mrt"
+
+#. the month, short, in a date
+msgctxt "MON_APR"
+msgid "Apr"
+msgstr "apr"
+
+#. the month, short, in a date
+msgctxt "MON_MAY"
+msgid "May"
+msgstr "mei"
+
+#. the month, short, in a date
+msgctxt "MON_JUN"
+msgid "Jun"
+msgstr "jun"
+
+#. the month, short, in a date
+msgctxt "MON_JUL"
+msgid "Jul"
+msgstr "jul"
+
+#. the month, short, in a date
+msgctxt "MON_AUG"
+msgid "Aug"
+msgstr "aug"
+
+#. the month, short, in a date
+msgctxt "MON_SEP"
+msgid "Sep"
+msgstr "sep"
+
+#. the month, short, in a date
+msgctxt "MON_OCT"
+msgid "Oct"
+msgstr "okt"
+
+#. the month, short, in a date
+msgctxt "MON_NOV"
+msgid "Nov"
+msgstr "nov"
+
+#. the month, short, in a date
+msgctxt "MON_DEC"
+msgid "Dec"
+msgstr "dec"
+
+#. the day of the week, short; the clock
+msgctxt "DAY_SUN"
+msgid "Sun"
+msgstr "zo"
+
+#. the day of the week, short; the clock
+msgctxt "DAY_MON"
+msgid "Mon"
+msgstr "ma"
+
+#. the day of the week, short; the clock
+msgctxt "DAY_TUE"
+msgid "Tue"
+msgstr "di"
+
+#. the day of the week, short; the clock
+msgctxt "DAY_WED"
+msgid "Wed"
+msgstr "wo"
+
+#. the day of the week, short; the clock
+msgctxt "DAY_THU"
+msgid "Thu"
+msgstr "do"
+
+#. the day of the week, short; the clock
+msgctxt "DAY_FRI"
+msgid "Fri"
+msgstr "vr"
+
+#. the day of the week, short; the clock
+msgctxt "DAY_SAT"
+msgid "Sat"
+msgstr "za"
+
+#. the clock, 12-hour: before noon
+msgctxt "CLOCK_AM"
+msgid "am"
+msgstr "am"
+
+#. the clock, 12-hour: after noon
+msgctxt "CLOCK_PM"
+msgid "pm"
+msgstr "pm"
+
+#. validate report: its title
+msgctxt "VAL_TITLE"
+msgid "{bold}validate disk"
+msgstr "{bold}schijf controleren"
+
+#. validate report; both are 1
+msgctxt "VAL_1F_1B"
+msgid "%1 file, %2 block in use"
+msgstr "%1 bestand, %2 blok bezet"
+
+#. validate report; %2 is 1
+msgctxt "VAL_NF_1B"
+msgid "%1 files, %2 block in use"
+msgstr "%1 bestanden, %2 blok bezet"
+
+#. validate report; %1 is 1
+msgctxt "VAL_1F_NB"
+msgid "%1 file, %2 blocks in use"
+msgstr "%1 bestand, %2 blokken bezet"
+
+#. validate report
+msgctxt "VAL_NF_NB"
+msgid "%1 files, %2 blocks in use"
+msgstr "%1 bestanden, %2 blokken bezet"
+
+#. validate report; the next line says what changed; BAM: the disk's list of free blocks
+msgctxt "VAL_ANEW"
+msgid "the BAM written anew:"
+msgstr "de BAM is opnieuw geschreven:"
+
+#. validate report; %1 is 1
+msgctxt "VAL_FREED_1"
+msgid "%1 block freed, %2 taken"
+msgstr "%1 blok vrijgegeven, %2 bezet"
+
+#. validate report; %1 is not 1
+msgctxt "VAL_FREED"
+msgid "%1 blocks freed, %2 taken"
+msgstr "%1 blokken vrij, %2 bezet"
+
+#. validate report
+msgctxt "VAL_BORDER"
+msgid "the border block is bad"
+msgstr "het randblok is fout"
+
+#. validate report
+msgctxt "VAL_DIRPAGE"
+msgid "directory page %1 is bad"
+msgstr "inhoudspagina %1 is fout"
+
+#. validate report; the file's, named in the line above
+msgctxt "VAL_HEADER"
+msgid "its header block is bad"
+msgstr "het kopblok is fout"
+
+#. validate report; the file's, named in the line above
+msgctxt "VAL_INDEX"
+msgid "its VLIR index is bad"
+msgstr "de VLIR-index is fout"
+
+#. validate report
+msgctxt "VAL_RECORD"
+msgid "VLIR record %1 is bad"
+msgstr "VLIR-record %1 is fout"
+
+#. validate report
+msgctxt "VAL_FILE"
+msgid "the file is bad"
+msgstr "het bestand is fout"
+
+#. validate report
+msgctxt "VAL_FOLDER"
+msgid "the folder's header is bad"
+msgstr "de kop van de map is fout"
+
+#. validate report
+msgctxt "VAL_OPEN"
+msgid "the disk cannot be opened"
+msgstr "de schijf kan niet open"
+
+#. validate report
+msgctxt "VAL_LINK"
+msgid "a link to %1/%2, off the disk"
+msgstr "verwijst naar %1/%2, buiten schijf"
+
+#. validate report
+msgctxt "VAL_UNREAD"
+msgid "block %1/%2 cannot be read"
+msgstr "blok %1/%2 is niet leesbaar"
+
+#. validate report
+msgctxt "VAL_TWICE"
+msgid "block %1/%2 is used twice"
+msgstr "blok %1/%2 is dubbel in gebruik"
+
+#. validate report
+msgctxt "VAL_DEEP"
+msgid "folders too deep at %1/%2"
+msgstr "mappen te diep bij %1/%2"
+
+#. validate report
+msgctxt "VAL_BEFORE"
+msgid "the block before it: %1/%2"
+msgstr "het blok ervoor: %1/%2"
+
+#. validate report
+msgctxt "VAL_NONE"
+msgid "no block before it"
+msgstr "geen blok ervoor"
+
+#. validate report
+msgctxt "VAL_LEFT"
+msgid "the disk is left as it was"
+msgstr "de schijf is niet veranderd"
+
+#. validate report
+msgctxt "VAL_EDISK"
+msgid "a disk error"
+msgstr "een schijffout"
+
+#. validate report
+msgctxt "VAL_ENOTGEOS"
+msgid "only drives A-D can be checked"
+msgstr "alleen drives A-D gaan hier"
+
+#. validate report
+msgctxt "VAL_ELOCK"
+msgid "drive E cannot be changed"
+msgstr "drive E is niet te wijzigen"
+
+#. validate report
+msgctxt "VAL_ENOREU"
+msgid "no REU bank free for the check"
+msgstr "geen REU-bank vrij hiervoor"
+
+#. clipboard box: the text scrap's size
+msgctxt "CLIP_TEXT"
+msgid "Text: %1 bytes"
+msgstr "Tekst: %1 bytes"
+
+#. clipboard box: the picture's width and height
+msgctxt "CLIP_PICTURE"
+msgid "Picture: %1 x %2"
+msgstr "Plaatje: %1 x %2"
+
+#. clipboard box: how many
+msgctxt "CLIP_OTHERS"
+msgid "Other scraps: %1"
+msgstr "Andere knipsels: %1"
+
+#. dialog; %3 a letter; the next line names the image
+msgctxt "EJECT_ASK"
+msgid "{bold}Unmount drive %3?{plain}"
+msgstr "{bold}Drive %3 ontkoppelen?{plain}"
+
+#. dialog, line 1; %3 a letter
+msgctxt "GROW_FULL"
+msgid "{bold}Drive %3 is full.{plain}"
+msgstr "{bold}Drive %3 is vol.{plain}"
+
+#. dialog of a drive's size, line 1; %3 a letter
+msgctxt "RESIZE_NOW"
+msgid "Drive %3: %1 tracks now"
+msgstr "Drive %3: nu %1 tracks"
+
+#. dialog of a drive's size, line 2
+msgctxt "RESIZE_NEW"
+msgid "New size: %1 tracks (%2 KB)"
+msgstr "Nieuw: %1 tracks (%2 KB)"
+
+#. note after an update, line 2: the versions; line 1 is NOTE_UPDATED
+msgctxt "NOTE_FROM_TO"
+msgid "from %3 to %4."
+msgstr "van %3 naar %4."
+
+#. dialog, line 1; %3 a program (up to 12 letters); line 2 is PICK_SERIAL
+msgctxt "PICK_REFUSED"
+msgid "{bold}%3 refused to run{plain}"
+msgstr "{bold}%3 start niet{plain}"
+
+#. status line; %3 a letter
+msgctxt "STAT_WRITEBACK"
+msgid "Drive %3 not written back: stick missing?"
+msgstr "Drive %3 niet teruggeschreven: stick weg?"
+
+#. menu bar: job %1 of %2, %3 percent of it
+msgctxt "Q_PRINTING_PCT"
+msgid "printing %1/%2, %3%%"
+msgstr "drukt af %1/%2, %3%%"
+
+#. menu bar: job %1 of %2
+msgctxt "Q_PRINTING"
+msgid "printing %1/%2"
+msgstr "drukt af %1/%2"
+
+#. menu bar, when the longer text does not fit: %3 percent
+msgctxt "Q_SHORT_PCT"
+msgid "print %3%%"
+msgstr "druk %3%%"
+
+#. menu bar, when the longer text does not fit: job %1 of %2
+msgctxt "Q_SHORT"
+msgid "print %1/%2"
+msgstr "druk %1/%2"
+
+#. menu bar: the printing
+msgctxt "Q_PAUSED"
+msgid "print paused"
+msgstr "afdruk wacht"
+
+#. menu bar, when the longer text does not fit; the print queue's window: the job's state (43 pixels)
+msgctxt "Q_SHORT_PAUSED"
+msgid "paused"
+msgstr "pauze"
+
+#. print queue: a job's pages; %1 is 1
+msgctxt "Q_PAGE"
+msgid "%1 page"
+msgstr "%1 pag."
+
+#. print queue: a job's pages; %1 is not 1
+msgctxt "Q_PAGES"
+msgid "%1 pages"
+msgstr "%1 pag."
+
+#. print queue: a job's state
+msgctxt "Q_PRINTS"
+msgid "printing"
+msgstr "drukt af"
+
+#. print queue: a job's state
+msgctxt "Q_WAITING"
+msgid "waiting"
+msgstr "wacht"
+
+#. print queue: a job's state
+msgctxt "Q_CANCELLED"
+msgid "cancelled"
+msgstr "gestopt"
+
+#. print queue: the job came from the desktop itself
+msgctxt "Q_DESKTOP"
+msgid "desktop"
+msgstr "bureaublad"
+
+#. print queue, its title line: why it stands still
+msgctxt "Q_ERROR"
+msgid "printer error"
+msgstr "printerfout"
+
+#. print queue: its title
+msgctxt "Q_TITLE"
+msgid "{bold}Print queue{plain}"
+msgstr "{bold}Afdrukwachtrij{plain}"
+
+#. dialog Mount on drive: a drive without an image
+msgctxt "FREE_DRIVE"
+msgid "free"
+msgstr "vrij"
+
+#. list of places; %3 a letter
+msgctxt "DRIVE_LETTER"
+msgid "drive %3"
+msgstr "drive %3"
+
+#. file list of all drives: the folder of the fonts installed
+msgctxt "INSTALLED_FONTS"
+msgid "installed fonts"
+msgstr "eigen lettertypen"
+
+#. print queue
+msgctxt "Q_NO_JOBS"
+msgid "No print jobs."
+msgstr "Geen afdruktaken."
+
+#. dialog
+msgctxt "DEL_ASK"
+msgid "{bold}Delete the selection?{plain}"
+msgstr "{bold}De selectie wissen?{plain}"
+
+#. dialog; a name is typed below
+msgctxt "RENAME_TO"
+msgid "{bold}Rename to:{plain}"
+msgstr "{bold}Nieuwe naam:{plain}"
+
+#. dialog; a name is typed below
+msgctxt "NEW_FOLDER"
+msgid "{bold}New folder:{plain}"
+msgstr "{bold}Nieuwe map:{plain}"
+
+#. clipboard box: its title
+msgctxt "CLIP_TITLE"
+msgid "{bold}Clipboard{plain}"
+msgstr "{bold}Klembord{plain}"
+
+#. clipboard box
+msgctxt "CLIP_NOTEXT"
+msgid "Text: none"
+msgstr "Tekst: geen"
+
+#. clipboard box
+msgctxt "CLIP_NOPICTURE"
+msgid "Picture: none"
+msgstr "Plaatje: geen"
+
+#. dialog
+msgctxt "CLIP_ASK"
+msgid "{bold}Clear the clipboard?{plain}"
+msgstr "{bold}Het klembord leegmaken?{plain}"
+
+#. dialog
+msgctxt "CLIP_EMPTY"
+msgid "{bold}The clipboard is empty.{plain}"
+msgstr "{bold}Het klembord is leeg.{plain}"
+
+#. dialog: saving the clipboard as a file needs one
+msgctxt "CLIP_FOLDER"
+msgid "{bold}Open a folder on drive A-D.{plain}"
+msgstr "{bold}Open een map op drive A-D.{plain}"
+
+#. dialog
+msgctxt "CLIP_EXISTS"
+msgid "{bold}A file of that name is there.{plain}"
+msgstr "{bold}Er is al een bestand zo.{plain}"
+
+#. dialog
+msgctxt "CLIP_LARGE"
+msgid "{bold}Too large to save here.{plain}"
+msgstr "{bold}Te groot om hier te bewaren.{plain}"
+
+#. dialog
+msgctxt "CLIP_FAILED"
+msgid "{bold}It could not be saved.{plain}"
+msgstr "{bold}Bewaren is niet gelukt.{plain}"
+
+#. dialog; a name is typed below
+msgctxt "CLIP_SAVE_AS"
+msgid "{bold}Save the scrap as:{plain}"
+msgstr "{bold}Knipsel bewaren als:{plain}"
+
+#. hibernate, line 1
+msgctxt "SAVED_1"
+msgid "{bold}GeoUltra is saved.{plain}"
+msgstr "{bold}GeoUltra is bewaard.{plain}"
+
+#. hibernate, line 2
+msgctxt "SAVED_2"
+msgid "You can switch off now."
+msgstr "Uitschakelen kan nu."
+
+#. dialog, line 1
+msgctxt "NOT_SAVED_1"
+msgid "{bold}Not saved:{plain}"
+msgstr "{bold}Niet bewaard:{plain}"
+
+#. dialog, line 2
+msgctxt "NOT_SAVED_2"
+msgid "a drive could not be written."
+msgstr "een drive was niet te schrijven."
+
+#. dialog, line 1
+msgctxt "FRESH_1"
+msgid "{bold}Reboot fresh?{plain}"
+msgstr "{bold}Vers herstarten?{plain}"
+
+#. dialog, line 2: what is lost
+msgctxt "FRESH_2"
+msgid "Other tasks and the session go."
+msgstr "Andere taken en de sessie vervallen."
+
+#. dialog, line 1
+msgctxt "BASIC_1"
+msgid "{bold}Leave GeoUltra for BASIC?{plain}"
+msgstr "{bold}GeoUltra verlaten voor BASIC?{plain}"
+
+#. dialog, line 2
+msgctxt "BASIC_2"
+msgid "A reset brings it back."
+msgstr "Een reset brengt het terug."
+
+#. dialog, line 1: a program for BASIC
+msgctxt "PRG_1"
+msgid "{bold}Run it in BASIC?{plain}"
+msgstr "{bold}In BASIC uitvoeren?{plain}"
+
+#. dialog, line 2
+msgctxt "PRG_2"
+msgid "A reset brings GeoUltra back."
+msgstr "Een reset brengt GeoUltra terug."
+
+#. dialog, line 1; drives are the letters A-D
+msgctxt "FONT_NOLETTER_1"
+msgid "{bold}No drive letter free.{plain}"
+msgstr "{bold}Geen driveletter vrij.{plain}"
+
+#. dialog, line 2
+msgctxt "FONT_NOLETTER_2"
+msgid "Free one to install fonts."
+msgstr "Maak er een vrij voor lettertypen."
+
+#. dialog: fonts installed
+msgctxt "FONT_RESTART"
+msgid "{bold}Done. Restart now?{plain}"
+msgstr "{bold}Klaar. Nu herstarten?{plain}"
+
+#. dialog, line 2 below FONT_RESTART
+msgctxt "FONT_FROMDIR"
+msgid "Fonts from GEOULTRA/fonts"
+msgstr "Letters uit GEOULTRA/fonts"
+
+#. dialog, line 1
+msgctxt "HOME_1"
+msgid "{bold}No GEOULTRA folder found.{plain}"
+msgstr "{bold}Map GEOULTRA ontbreekt.{plain}"
+
+#. dialog, line 2
+msgctxt "HOME_2"
+msgid "Make a new one?"
+msgstr "Een nieuwe maken?"
+
+#. dialog, line 3: what to do instead
+msgctxt "HOME_3"
+msgid "No: put the stick in, reboot."
+msgstr "Nee: stick erin, herstarten."
+
+#. dialog; four buttons A-D below
+msgctxt "MOUNT_ON"
+msgid "{bold}Mount on drive:{plain}"
+msgstr "{bold}Koppelen aan drive:{plain}"
+
+#. dialog, line 1
+msgctxt "NOTHERE_1"
+msgid "{bold}Not opened here{plain}"
+msgstr "{bold}Kan hier niet open{plain}"
+
+#. dialog, line 2
+msgctxt "NOTHERE_2"
+msgid "GEOS files open from drives A-E:"
+msgstr "GEOS-bestanden openen op A-E:"
+
+#. dialog, line 3
+msgctxt "NOTHERE_3"
+msgid "copy it to one of them first."
+msgstr "kopieer het daar eerst naartoe."
+
+#. note, line 1
+msgctxt "SAFE_1"
+msgid "Safe start (CTRL held):"
+msgstr "Veilige start (CTRL):"
+
+#. note, line 2 (one sentence over the lines 2-4)
+msgctxt "SAFE_2"
+msgid "this session uses the"
+msgstr "deze sessie gebruikt de"
+
+#. note, line 3
+msgctxt "SAFE_3"
+msgid "defaults. Fix the settings"
+msgstr "standaard. Herstel de keuzes"
+
+#. note, line 4
+msgctxt "SAFE_4"
+msgid "in Settings, then restart."
+msgstr "in Instellingen en herstart."
+
+#. note after an update, line 1; line 2 is NOTE_FROM_TO
+msgctxt "NOTE_UPDATED"
+msgid "GeoUltra was updated"
+msgstr "GeoUltra is bijgewerkt"
+
+#. note, line 3 (one sentence over two lines)
+msgctxt "NOTE_KEPT_1"
+msgid "A session of another build"
+msgstr "Een sessie van een andere versie"
+
+#. note, line 4
+msgctxt "NOTE_KEPT_2"
+msgid "is kept as HIBERNAT.OLD."
+msgstr "is bewaard als HIBERNAT.OLD."
+
+#. dialog, line 2 below PICK_REFUSED
+msgctxt "PICK_SERIAL"
+msgid "(its serial). Set it in Settings?"
+msgstr "(serienummer). Nu instellen?"
+
+#. note, line 1
+msgctxt "PICK_NOTE_1"
+msgid "{bold}PostScript printed{plain}"
+msgstr "{bold}PostScript-afdruk{plain}"
+
+#. note, line 2
+msgctxt "PICK_NOTE_2"
+msgid "moved to GEOULTRA/print."
+msgstr "verplaatst naar GEOULTRA/print."
+
+#. dialog, line 1
+msgctxt "STICK_1"
+msgid "{bold}You can remove the stick.{plain}"
+msgstr "{bold}De stick kan eruit.{plain}"
+
+#. dialog, line 2
+msgctxt "STICK_2"
+msgid "Put it back in the same port,"
+msgstr "Steek hem terug in dezelfde poort"
+
+#. dialog, line 3
+msgctxt "STICK_3"
+msgid "then click OK."
+msgstr "en klik dan op OK."
+
+#. dialog, line 1
+msgctxt "STICK_BACK_1"
+msgid "{bold}The stick is not back yet.{plain}"
+msgstr "{bold}De stick is er nog niet.{plain}"
+
+#. dialog, line 2; line 3 is STICK_3
+msgctxt "STICK_BACK_2"
+msgid "Put it in the port it came from,"
+msgstr "Gebruik dezelfde poort als eerst,"
+
+#. dialog, line 1
+msgctxt "RESIZE_REU_1"
+msgid "No room left in the REU"
+msgstr "Geen ruimte meer in de REU"
+
+#. dialog, line 2
+msgctxt "RESIZE_REU_2"
+msgid "for a larger drive."
+msgstr "voor een grotere drive."
+
+#. dialog; the next line names the image
+msgctxt "SIDE_MOUNT"
+msgid "{bold}Not mounted. Mount it?{plain}"
+msgstr "{bold}Niet gekoppeld. Koppelen?{plain}"
+
+#. dialog; the next line names it
+msgctxt "SIDE_REMOVE"
+msgid "{bold}Remove from favourites?{plain}"
+msgstr "{bold}Uit de favorieten halen?{plain}"
+
+#. dialog, line 2 below GROW_FULL
+msgctxt "GROW_MORE"
+msgid "Make it 16 tracks larger?"
+msgstr "16 tracks groter maken?"
+
+#. dialog; the next line names the file
+msgctxt "REPLACE_ASK"
+msgid "{bold}Replace it?{plain}"
+msgstr "{bold}Vervangen?{plain}"
+
+#. dialog; the next line names the folder
+msgctxt "DEL_FOLDER"
+msgid "{bold}Delete everything in it?{plain}"
+msgstr "{bold}Alles erin wissen?{plain}"
+
+#. dialog while deleting; the next line names the folder
+msgctxt "DEL_HIDDEN"
+msgid "{bold}Delete hidden files too?{plain}"
+msgstr "{bold}Ook verborgen bestanden?{plain}"
+
+#. context menu
+msgctxt "CTX_OPEN"
+msgid "open"
+msgstr "openen"
+
+#. context menu: a printer driver, in place of open
+msgctxt "CTX_PRINTER"
+msgid "use as printer"
+msgstr "als printer gebruiken"
+
+#. context menu
+msgctxt "CTX_TASK"
+msgid "open in new task"
+msgstr "openen in nieuwe taak"
+
+#. context menu: a disk image
+msgctxt "CTX_MOUNT"
+msgid "mount"
+msgstr "koppelen"
+
+#. context menu: a geoWrite document
+msgctxt "CTX_PS"
+msgid "make PostScript"
+msgstr "PostScript maken"
+
+#. context menu: a font
+msgctxt "CTX_INSTALL"
+msgid "install as system font"
+msgstr "als systeemletter"
+
+#. context menu: a font
+msgctxt "CTX_UNINSTALL"
+msgid "uninstall"
+msgstr "verwijderen"
+
+#. context menu
+msgctxt "CTX_COPY"
+msgid "copy"
+msgstr "kopiëren"
+
+#. context menu
+msgctxt "CTX_CUT"
+msgid "cut"
+msgstr "knippen"
+
+#. context menu
+msgctxt "CTX_PASTE"
+msgid "paste"
+msgstr "plakken"
+
+#. context menu
+msgctxt "CTX_RENAME"
+msgid "rename"
+msgstr "hernoemen"
+
+#. context menu
+msgctxt "CTX_DELETE"
+msgid "delete"
+msgstr "wissen"
+
+#. context menu
+msgctxt "CTX_INFO"
+msgid "info"
+msgstr "info"
+
+#. context menu: add to them
+msgctxt "CTX_FAV"
+msgid "favourite"
+msgstr "favoriet"
+
+#. context menu
+msgctxt "CTX_NEW"
+msgid "new folder"
+msgstr "nieuwe map"
+
+#. context menu; opens a submenu; with two panes
+msgctxt "CTX_PANE"
+msgid "other pane  >"
+msgstr "ander paneel  >"
+
+#. context menu; opens a submenu
+msgctxt "CTX_DISK"
+msgid "disk  >"
+msgstr "schijf  >"
+
+#. context menu, submenu of other pane
+msgctxt "CTX_COPY_OTHER"
+msgid "copy to other"
+msgstr "kopie naar andere"
+
+#. context menu, submenu of other pane
+msgctxt "CTX_MOVE_OTHER"
+msgid "move to other"
+msgstr "verplaats naar andere"
+
+#. context menu, submenu of disk
+msgctxt "CTX_VALIDATE"
+msgid "validate disk"
+msgstr "schijf controleren"
+
+#. context menu, submenu of disk: a DNP image made as small as its files allow
+msgctxt "CTX_FIT"
+msgid "fit to files"
+msgstr "passend maken"
+
+#. context menu, submenu of disk
+msgctxt "CTX_SIZE"
+msgid "size..."
+msgstr "grootte..."
+
+#. dialogue button (a picture made from it by mktexts.py, for every program's dialogues)
+msgctxt "BTN_OK"
+msgid "OK"
+msgstr "OK"
+
+#. dialogue button, as BTN_OK
+msgctxt "BTN_CANCEL"
+msgid "Cancel"
+msgstr "Annul."
+
+#. dialogue button, as BTN_OK
+msgctxt "BTN_YES"
+msgid "Yes"
+msgstr "Ja"
+
+#. dialogue button, as BTN_OK
+msgctxt "BTN_NO"
+msgid "No"
+msgstr "Nee"
+
+#. dialogue button, as BTN_OK
+msgctxt "BTN_OPEN"
+msgid "Open"
+msgstr "Open"
+
+#. dialogue button, as BTN_OK: another disk
+msgctxt "BTN_DISK"
+msgid "Disk"
+msgstr "Disk"
+
+#. file box of a program: a long folder; %1 the entries so far
+msgctxt "BOX_READING"
+msgid "reading... %1"
+msgstr "lezen... %1"
+
+#. file box of a program: the line below the names, for a folder
+msgctxt "BOX_FOLDER"
+msgid "folder"
+msgstr "map"
+
+#. file box of a program: a file's size; %1 is 1
+msgctxt "BOX_BLOCK"
+msgid "%1 block"
+msgstr "%1 blok"
+
+#. file box of a program: a file's size; %1 is not 1
+msgctxt "BOX_BLOCKS"
+msgid "%1 blocks"
+msgstr "%1 blokken"
+
+#. the kernal's dialogue when no desktop is found; goes on in DESK_2
+msgctxt "DESK_1"
+msgid "{bold}Please mount a disk"
+msgstr "{bold}Koppel een schijf"
+
+#. the kernal's dialogue, line 2 (bold too)
+msgctxt "DESK_2"
+msgid "with a desktop"
+msgstr "met een bureaublad"
+
+#. the kernal's dialogue when a program crashed; %1 four hex digits, an address
+msgctxt "PANIC"
+msgid "{bold}System error near $%1"
+msgstr "{bold}Systeemfout bij $%1"
+
+#. the kernal's dialogue when GEOS's Configure is started; goes on in REFUSED_2
+msgctxt "REFUSED_1"
+msgid "{bold}Configure is not"
+msgstr "{bold}Configure is niet"
+
+#. the kernal's dialogue, line 2 (bold too)
+msgctxt "REFUSED_2"
+msgid "for GeoUltra"
+msgstr "voor GeoUltra"
+
+#. the task list (C= TAB): its title
+msgctxt "TASK_TITLE"
+msgid "{bold}Tasks{plain}"
+msgstr "{bold}Taken{plain}"
+
+#. the task list: a task that shows the desktop
+msgctxt "TASK_DESKTOP"
+msgid "Desktop"
+msgstr "Bureaublad"
+
+#. the task list: its item
+msgctxt "TASK_NEW"
+msgid "new task"
+msgstr "nieuwe taak"
+
+#. the task list: its item
+msgctxt "TASK_CLOSE"
+msgid "close task"
+msgstr "taak sluiten"
+
+#. dialogue; the next line names its program, or TASK_ASK_DESK
+msgctxt "TASK_ASK_1"
+msgid "{bold}Close this task?{plain}"
+msgstr "{bold}Deze taak sluiten?{plain}"
+
+#. dialogue, below TASK_ASK_1: the task shows the desktop
+msgctxt "TASK_ASK_DESK"
+msgid "the desktop"
+msgstr "het bureaublad"
+
+#. dialogue, line 3
+msgctxt "TASK_ASK_2"
+msgid "Changes not saved are lost."
+msgstr "Wat niet is bewaard, vervalt."
+
+#. dialogue when another GEOS's boot program is started; goes on in OTHER_GEOS_2
+msgctxt "OTHER_GEOS_1"
+msgid "This starts another GEOS system,"
+msgstr "Dit start een ander GEOS-systeem;"
+
+#. dialogue, line 2
+msgctxt "OTHER_GEOS_2"
+msgid "so GeoUltra does not run it."
+msgstr "GeoUltra voert het niet uit."
+
+#. at the start, in the start picture's status line (240 pixels wide; plain ASCII letters only, this and the next three), when the USB stick with GeoUltra's folder is not ready yet (up to 10 seconds)
+msgctxt "WAIT_DRIVES"
+msgid "Waiting for the Ultimate's drives..."
+msgstr "Wacht op de drives van de Ultimate..."
+
+#. at the start, the same place
+msgctxt "START_MOUNT"
+msgid "Mounting the disk images..."
+msgstr "Schijfimages koppelen..."
+
+#. at the start, the same place
+msgctxt "START_SESSION"
+msgid "Loading the hibernated session..."
+msgstr "Bewaarde sessie laden..."
+
+#. at the start, the same place
+msgctxt "START_CLOCK"
+msgid "Setting the clock..."
+msgstr "De klok zetten..."
+
+#. the options' box: its title; %1 the document's name (at most 16 letters); at most 31 letters without it
+msgctxt "PSW_TITLE"
+msgid "PostScript of %1"
+msgstr "PostScript van %1"
+
+#. the choices now: paper, text as the printer's own fonts
+msgctxt "PSW_A4_REAL"
+msgid "Paper A4, real text"
+msgstr "Papier A4, echte tekst"
+
+#. the same: text drawn as on the C64's screen
+msgctxt "PSW_A4_C64"
+msgid "Paper A4, C64 look"
+msgstr "Papier A4, C64-beeld"
+
+#. Letter is the American paper size: stays
+msgctxt "PSW_LETTER_REAL"
+msgid "Paper Letter, real text"
+msgstr "Papier Letter, echte tekst"
+
+#. as above
+msgctxt "PSW_LETTER_C64"
+msgid "Paper Letter, C64 look"
+msgstr "Papier Letter, C64-beeld"
+
+#. the progress box; the document's name below
+msgctxt "PSW_WRITING"
+msgid "Writing PostScript:"
+msgstr "PostScript schrijven:"
+
+#. the progress box, last line: the document is being read
+msgctxt "PSW_READING"
+msgid "reading"
+msgstr "lezen"
+
+#. the progress box, last line: the page being written
+msgctxt "PSW_PAGE"
+msgid "page %1"
+msgstr "pagina %1"
+
+#. the report; the document's name below; GEOULTRA/print is a folder's name
+msgctxt "PSW_DONE"
+msgid "Written to GEOULTRA/print:"
+msgstr "Geschreven in GEOULTRA/print:"
+
+#. as above
+msgctxt "PSW_READ"
+msgid "This document cannot be read:"
+msgstr "Document is niet leesbaar:"
+
+#. as above: the file could not be written
+msgctxt "PSW_OUT"
+msgid "No file in GEOULTRA/print for:"
+msgstr "Geen bestand in GEOULTRA/print:"
+
+#. as above: the program's own file is damaged
+msgctxt "PSW_SELF"
+msgid "GU PostScript is damaged, for:"
+msgstr "GU PostScript is beschadigd, voor:"
+
+#. %1 the drive's letter; at most 23 letters
+msgctxt "GUF_DRIVE"
+msgid "Drive %1"
+msgstr "Drive %1"
+
+#. the drive has none
+msgctxt "GUF_NONE"
+msgid "No folders"
+msgstr "Geen map"
+
+#. sidebar menu: the folder in the other pane (two panes switched on)
+msgctxt "SM_OTHER"
+msgid "open in other pane"
+msgstr "open in ander paneel"
+
+#. sidebar menu: a favourite or recent document out of its list; the file stays
+msgctxt "SM_DROP"
+msgid "remove from list"
+msgstr "uit de lijst halen"
+
+#. sidebar menu: a favourite one place up
+msgctxt "SM_UP"
+msgid "move up"
+msgstr "naar boven"
+
+#. sidebar menu: a favourite one place down
+msgctxt "SM_DOWN"
+msgid "move down"
+msgstr "naar beneden"
+
+#. sidebar menu: a recent document's folder
+msgctxt "SM_GOTO"
+msgid "go to its folder"
+msgstr "ga naar de map"
+
+#. sidebar menu: the recent documents, all; asks first
+msgctxt "SM_CLEAR"
+msgid "clear list..."
+msgstr "lijst wissen..."
+
+#. sidebar menu: a drive; asks first
+msgctxt "SM_UNMOUNT"
+msgid "unmount..."
+msgstr "ontkoppelen..."
+
+#. sidebar menu: the disk image selected in the list, on this drive
+msgctxt "SM_MOUNT"
+msgid "mount selected"
+msgstr "selectie koppelen"
+
+#. sidebar menu: a USB stick or SD card, as geos > GeoUltra > remove stick
+msgctxt "SM_STICK"
+msgid "remove stick..."
+msgstr "stick verwijderen..."
+
+#. dialogue: Yes, No
+msgctxt "SM_CLEAR_ASK"
+msgid "{bold}Clear the recent list?{plain}"
+msgstr "{bold}De recente lijst wissen?{plain}"
+
+#. gush: the start
+msgctxt "SH_HELLO"
+msgid "gush, the GeoUltra shell"
+msgstr "gush, de shell van GeoUltra"
+
+#. gush: the start
+msgctxt "SH_NOOVL1"
+msgid "gush: its overlays could not be read: file"
+msgstr "gush: de overlays waren niet te lezen: bestands-"
+
+#. gush: the start
+msgctxt "SH_NOOVL2"
+msgid "and system commands, test and read fail."
+msgstr "en systeemcommando's, test en read werken niet."
+
+#. gush: help; command names stay
+msgctxt "SH_HELP1"
+msgid "commands: [ alias cat cd clear cp date df echo exit"
+msgstr "commando's: [ alias cat cd clear cp date df echo"
+
+#. gush: help; command names stay
+msgctxt "SH_HELP2"
+msgid "false free help history ifconfig ls mkdir mkimg more"
+msgstr "exit false free help history ifconfig ls mkdir mkimg"
+
+#. gush: help; command names stay
+msgctxt "SH_HELP3"
+msgid "mount mv ntp pwd read reboot resize rm rmdir set"
+msgstr "more mount mv ntp pwd read reboot resize rm rmdir"
+
+#. gush: help; command names stay
+msgctxt "SH_HELP4"
+msgid "source test true turbo umount unalias unset validate"
+msgstr "set source test true turbo umount unalias unset"
+
+#. gush: help; command names stay
+msgctxt "SH_HELP5"
+msgid "wget; in /e/bin: gufetch info lp wc;"
+msgstr "validate wget; in /e/bin: gufetch info lp wc;"
+
+#. gush: help; command names stay
+msgctxt "SH_HELP6"
+msgid "if/while/for; NAME=value, $NAME; help NAME: its use."
+msgstr "if/while/for; NAAM=waarde, $NAAM; help NAAM: uitleg"
+
+#. gush: help; command names stay
+msgctxt "SH_HELP7"
+msgid "a program's, document's or script's name starts it."
+msgstr "de naam van programma, document of script start het."
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_CAT"
+msgid "cat [path...]"
+msgstr "cat [pad...]"
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_CD"
+msgid "cd [path | -]"
+msgstr "cd [pad | -]"
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_DATE"
+msgid "date [YYYY-MM-DD HH:MM[:SS]]"
+msgstr "date [YYYY-MM-DD HH:MM[:SS]]"
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_CLEAR"
+msgid "clear"
+msgstr "clear"
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_CP"
+msgid "cp [-frRu] source... target"
+msgstr "cp [-frRu] bron... doel"
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_DF"
+msgid "df [path]"
+msgstr "df [pad]"
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_ECHO"
+msgid "echo [-n] words..."
+msgstr "echo [-n] woorden..."
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_EXIT"
+msgid "exit [N]"
+msgstr "exit [N]"
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_FALSE"
+msgid "false"
+msgstr "false"
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_FREE"
+msgid "free"
+msgstr "free"
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_HELP"
+msgid "help [command]"
+msgstr "help [commando]"
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_HISTORY"
+msgid "history"
+msgstr "history"
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_IFCONFIG"
+msgid "ifconfig"
+msgstr "ifconfig"
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_LS"
+msgid "ls [-l] [-t type] [-n date] [-o date] [path...]"
+msgstr "ls [-l] [-t type] [-n datum] [-o datum] [pad...]"
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_MKDIR"
+msgid "mkdir [-p] [-t tracks] path..."
+msgstr "mkdir [-p] [-t tracks] pad..."
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_MKIMG"
+msgid "mkimg [-t tracks] type path [name]"
+msgstr "mkimg [-t tracks] type pad [naam]"
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_MORE"
+msgid "more path..."
+msgstr "more pad..."
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_MOUNT"
+msgid "mount [image /drive]"
+msgstr "mount [image /drive]"
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_MV"
+msgid "mv [-fRu] source... target"
+msgstr "mv [-fRu] bron... doel"
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_NTP"
+msgid "ntp [server]"
+msgstr "ntp [server]"
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_PWD"
+msgid "pwd"
+msgstr "pwd"
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_READ"
+msgid "read [-n count] name..."
+msgstr "read [-n aantal] naam..."
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_REBOOT"
+msgid "reboot"
+msgstr "reboot"
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_RESIZE"
+msgid "resize [-t tracks] /drive"
+msgstr "resize [-t tracks] /drive"
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_RM"
+msgid "rm [-fr] path..."
+msgstr "rm [-fr] pad..."
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_RMDIR"
+msgid "rmdir [-f] path..."
+msgstr "rmdir [-f] pad..."
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_SET"
+msgid "set"
+msgstr "set"
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_SOURCE"
+msgid "source file [words]"
+msgstr "source bestand [woorden]"
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_TEST"
+msgid "test expr (also [ expr ]: -e -f -d -z -n = != -eq...)"
+msgstr "test expr (ook [ expr ]: -e -f -d -z -n = != -eq...)"
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_TRUE"
+msgid "true"
+msgstr "true"
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_TURBO"
+msgid "turbo [-s] [step]"
+msgstr "turbo [-s] [stap]"
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_UNSET"
+msgid "unset name..."
+msgstr "unset naam..."
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_UMOUNT"
+msgid "umount /drive"
+msgstr "umount /drive"
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_VALIDATE"
+msgid "validate [path]"
+msgstr "validate [pad]"
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_WGET"
+msgid "wget [-O name] http://host[:port]/path"
+msgstr "wget [-O naam] http://host[:poort]/pad"
+
+#. gush: about the command line; %1 a word of it
+msgctxt "SH_NOHELP"
+msgid "no help for %1"
+msgstr "geen hulp voor %1"
+
+#. gush: about the command line; %1 a word of it
+msgctxt "SH_NOTFOUND"
+msgid "%1: not found"
+msgstr "%1: niet gevonden"
+
+#. gush: about the command line; %1 a word of it
+msgctxt "SH_NOPROG"
+msgid "%1: no program"
+msgstr "%1: geen programma"
+
+#. gush: about the command line; %1 a word of it
+msgctxt "SH_TOOMANY"
+msgid "gush: too many words (32 at most)"
+msgstr "gush: te veel woorden (hooguit 32)"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+msgctxt "SH_E_SPACE"
+msgid "disk full"
+msgstr "schijf vol"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+msgctxt "SH_E_NOTFOUND"
+msgid "no such file or folder"
+msgstr "bestand of map bestaat niet"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+msgctxt "SH_E_DRIVE"
+msgid "no such drive"
+msgstr "drive bestaat niet"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+msgctxt "SH_E_PROTECT"
+msgid "write protected"
+msgstr "schrijfbeveiligd"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+msgctxt "SH_E_EXISTS"
+msgid "exists already"
+msgstr "bestaat al"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+msgctxt "SH_E_NOTEMPTY"
+msgid "folder not empty"
+msgstr "map niet leeg"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+msgctxt "SH_E_CANCELLED"
+msgid "cancelled"
+msgstr "afgebroken"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+msgctxt "SH_E_BADPATH"
+msgid "bad path"
+msgstr "ongeldig pad"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+msgctxt "SH_E_NOTFOLDER"
+msgid "not a folder"
+msgstr "geen map"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+msgctxt "SH_E_ISFOLDER"
+msgid "is a folder"
+msgstr "is een map"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+msgctxt "SH_E_NOTSUPP"
+msgid "not supported"
+msgstr "niet ondersteund"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+msgctxt "SH_E_ULTIMATE"
+msgid "the Ultimate refused"
+msgstr "de Ultimate weigerde"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+msgctxt "SH_E_NOSLOT"
+msgid "no free drive letter for E"
+msgstr "geen driveletter vrij voor E"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+msgctxt "SH_E_HIDDEN"
+msgid "folder holds hidden files"
+msgstr "map bevat verborgen bestanden"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+msgctxt "SH_E_DEEP"
+msgid "scripts nested too deep (4 at most)"
+msgstr "scripts te diep genest (hooguit 4)"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+msgctxt "SH_E_ONEREDIR"
+msgid "one output redirection at a time"
+msgstr "één omleiding van de uitvoer tegelijk"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+msgctxt "SH_E_LONG"
+msgid "script too long (16 KB at most)"
+msgstr "script te lang (hooguit 16 KB)"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+msgctxt "SH_E_NOSERVER"
+msgid "no server (SETTINGS.INI [time] ntp=)"
+msgstr "geen server (SETTINGS.INI [time] ntp=)"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+msgctxt "SH_E_CLOCK"
+msgid "clock setting off (Ultimate menu, Allow SetDate)"
+msgstr "klok zetten staat uit (Ultimate-menu, Allow SetDate)"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+msgctxt "SH_E_NOTURBO"
+msgid "no turbo (an Ultimate 64 has it)"
+msgstr "geen turbo (een Ultimate 64 heeft die)"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+msgctxt "SH_E_WORDS"
+msgid "wrong words (see help)"
+msgstr "verkeerde woorden (zie help)"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+msgctxt "SH_E_OWNDRIVE"
+msgid "gush runs from there"
+msgstr "gush draait vanaf die drive"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+msgctxt "SH_E_NOROOM"
+msgid "no room in the REU"
+msgstr "geen ruimte in de REU"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+msgctxt "SH_E_NODOC"
+msgid "a desk accessory takes no document"
+msgstr "een bureau-accessoire neemt geen document"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+msgctxt "SH_E_ONEDOC"
+msgid "one document at a time"
+msgstr "één document tegelijk"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+msgctxt "SH_E_OTHERFOLDER"
+msgid "not in the program's folder"
+msgstr "niet in de map van het programma"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+msgctxt "SH_E_TOOMANY"
+msgid "too many entries"
+msgstr "te veel items"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+msgctxt "SH_E_MODULE"
+msgid "not a gush command, or for a newer gush"
+msgstr "geen gush-commando, of voor een nieuwere gush"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+msgctxt "SH_E_URL"
+msgid "bad URL (http:// only)"
+msgstr "ongeldige URL (alleen http://)"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+msgctxt "SH_E_HTTP"
+msgid "the answer ended early"
+msgstr "het antwoord brak af"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+msgctxt "SH_E_TIMEOUT"
+msgid "no answer in time"
+msgstr "geen antwoord op tijd"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
+msgctxt "SH_E_TRACKS"
+msgid "a DNP: 2-255, its files must fit"
+msgstr "een DNP: 2-255, de bestanden moeten passen"
+
+#. gush: an error without a text of its own; %1 its number
+msgctxt "SH_ERROR"
+msgid "error %1"
+msgstr "fout %1"
+
+#. gush: scripts and control flow; keywords stay
+msgctxt "SH_OPEN"
+msgid "gush: a block left open (if/while/for)"
+msgstr "gush: een blok staat nog open (if/while/for)"
+
+#. gush: scripts and control flow; keywords stay
+msgctxt "SH_NOIF"
+msgid "gush: elif, else or fi without if"
+msgstr "gush: elif, else of fi zonder if"
+
+#. gush: scripts and control flow; keywords stay
+msgctxt "SH_NOLOOP"
+msgid "gush: done without while or for"
+msgstr "gush: done zonder while of for"
+
+#. gush: scripts and control flow; keywords stay
+msgctxt "SH_BADFOR"
+msgid "gush: for NAME in words"
+msgstr "gush: for NAAM in woorden"
+
+#. gush: scripts and control flow; keywords stay
+msgctxt "SH_BLOCKDEEP"
+msgid "gush: blocks nested too deep"
+msgstr "gush: blokken te diep genest"
+
+#. gush: scripts and control flow; keywords stay
+msgctxt "SH_STOPPED"
+msgid "^C (stopped)"
+msgstr "^C (gestopt)"
+
+#. gush: scripts and control flow; keywords stay
+msgctxt "SH_VARSFULL"
+msgid "gush: no room for more variables"
+msgstr "gush: geen ruimte voor meer variabelen"
+
+#. gush: scripts and control flow; keywords stay
+msgctxt "SH_PIPEFULL"
+msgid "gush: pipe full (32 KB): the rest left out"
+msgstr "gush: pipe vol (32 KB): de rest weggelaten"
+
+#. gush: a name typed or "source": the file is a program or other data
+msgctxt "SH_NOTTEXT"
+msgid "%1: no text file, not run as a script"
+msgstr "%1: geen tekstbestand, niet als script uitgevoerd"
+
+#. gush: the line after SH_NOTTEXT, for a file named .prg
+msgctxt "SH_PRGWHERE"
+msgid "a PRG runs from a GEOS drive: cp it there"
+msgstr "een PRG start vanaf een GEOS-drive: kopieer het (cp)"
+
+#. gush: cp, mv, rm: too many files match a * or ?
+msgctxt "SH_MANYNAMES"
+msgid "gush: more than 1024 names for one pattern"
+msgstr "gush: meer dan 1024 namen voor één patroon"
+
+#. gush: scripts and control flow; keywords stay
+msgctxt "SH_NOTREAD"
+msgid "%1: the script could not be read and was not run"
+msgstr "%1: script was niet te lezen en is niet uitgevoerd"
+
+#. gush: a question; %1 a name or path. The keys: SH_YNA
+msgctxt "SH_Q_OVERWRITE"
+msgid "overwrite %1? (y/n/a) "
+msgstr "%1 overschrijven? (j/n/a) "
+
+#. gush: a question; %1 a name or path. The keys: SH_YNA
+msgctxt "SH_Q_REMOVE"
+msgid "remove %1? (y/n/a) "
+msgstr "%1 verwijderen? (j/n/a) "
+
+#. gush: a question; %1 a name or path. The keys: SH_YNA
+msgctxt "SH_Q_HIDDEN"
+msgid "delete the hidden files in %1? (y/n/a) "
+msgstr "verborgen bestanden in %1 wissen? (j/n/a) "
+
+#. gush: a question; %1 a name or path. The keys: SH_YNA
+msgctxt "SH_Q_GROW"
+msgid "add 16 tracks to the full drive %1? (y/n/a) "
+msgstr "16 tracks bij de volle drive %1? (j/n/a) "
+
+#. gush: a question; %1 a name or path. The keys: SH_YNA
+msgctxt "SH_Q_RUN"
+msgid "leave GeoUltra and run %1? (y/n/a) "
+msgstr "GeoUltra verlaten en %1 starten? (j/n/a) "
+
+#. gush: the letters for yes, no, all in a question (y, n and a always work too)
+msgctxt "SH_YNA"
+msgid "yna"
+msgstr "jna"
+
+#. gush: cp, mv, more, df, free, resize
+msgctxt "SH_CP_ARGS"
+msgid "gush: a source and a target, please"
+msgstr "gush: een bron en een doel, graag"
+
+#. gush: cp, mv, more, df, free, resize
+msgctxt "SH_CP_BLOCKS"
+msgid "%1 blocks"
+msgstr "%1 blokken"
+
+#. gush: cp, mv, more, df, free, resize
+msgctxt "SH_MORE"
+msgid "-- more (space, return, q) --"
+msgstr "-- meer (spatie, return, q) --"
+
+#. gush: cp, mv, more, df, free, resize
+msgctxt "SH_DF"
+msgid "%1 blocks free of %2 blocks"
+msgstr "%1 blokken vrij van %2 blokken"
+
+#. gush: cp, mv, more, df, free, resize
+msgctxt "SH_FREE_BANKS"
+msgid "%1 banks (64 KB each)"
+msgstr "%1 banken (elk 64 KB)"
+
+#. gush: cp, mv, more, df, free, resize
+msgctxt "SH_FREE_TOTAL"
+msgid "drives: %1 of %2 banks used, %3 free"
+msgstr "drives: %1 van %2 banken bezet, %3 vrij"
+
+#. gush: cp, mv, more, df, free, resize
+msgctxt "SH_TRACKS"
+msgid "%1 tracks (64 KB each)"
+msgstr "%1 tracks (elk 64 KB)"
+
+#. gush: turbo
+msgctxt "SH_TURBO_STEP"
+msgid "turbo: step %1 of 15"
+msgstr "turbo: stap %1 van 15"
+
+#. gush: turbo
+msgctxt "SH_TURBO_MHZ"
+msgid "%1 MHz (U64, Elite I), %2 MHz (Elite II, C64U)"
+msgstr "%1 MHz (U64, Elite I), %2 MHz (Elite II, C64U)"
+
+#. gush: ifconfig; the four labels padded to one width with their spaces
+msgctxt "SH_IF_OFF"
+msgid "  disabled"
+msgstr "  uitgeschakeld"
+
+#. gush: ifconfig; the four labels padded to one width with their spaces
+msgctxt "SH_IF_DOWN"
+msgid "  link down"
+msgstr "  geen verbinding"
+
+#. gush: ifconfig; the four labels padded to one width with their spaces
+msgctxt "SH_IF_NONE"
+msgid "no network interface"
+msgstr "geen netwerkinterface"
+
+#. gush: ifconfig; the four labels padded to one width with their spaces
+msgctxt "SH_IF_ADDR"
+msgid "  address  "
+msgstr "  adres    "
+
+#. gush: ifconfig; the four labels padded to one width with their spaces
+msgctxt "SH_IF_MASK"
+msgid "  netmask  "
+msgstr "  netmask  "
+
+#. gush: ifconfig; the four labels padded to one width with their spaces
+msgctxt "SH_IF_GW"
+msgid "  gateway  "
+msgstr "  gateway  "
+
+#. gush: ifconfig; the four labels padded to one width with their spaces
+msgctxt "SH_IF_MAC"
+msgid "  mac      "
+msgstr "  mac      "
+
+#. gush: wget; %1 the file, %2 its bytes
+msgctxt "SH_WGET"
+msgid "%1: %2 bytes"
+msgstr "%1: %2 bytes"
+
+#. gush: validate's report
+msgctxt "SH_V_1F1B"
+msgid "%1 file, %2 block in use"
+msgstr "%1 bestand, %2 blok bezet"
+
+#. gush: validate's report
+msgctxt "SH_V_NF1B"
+msgid "%1 files, %2 block in use"
+msgstr "%1 bestanden, %2 blok bezet"
+
+#. gush: validate's report
+msgctxt "SH_V_1FNB"
+msgid "%1 file, %2 blocks in use"
+msgstr "%1 bestand, %2 blokken bezet"
+
+#. gush: validate's report
+msgctxt "SH_V_NFNB"
+msgid "%1 files, %2 blocks in use"
+msgstr "%1 bestanden, %2 blokken bezet"
+
+#. gush: validate's report
+msgctxt "SH_V_BAM1"
+msgid "the BAM written anew: %1 block freed, %2 taken"
+msgstr "de BAM opnieuw geschreven: %1 blok vrij, %2 bezet"
+
+#. gush: validate's report
+msgctxt "SH_V_BAM"
+msgid "the BAM written anew: %1 blocks freed, %2 taken"
+msgstr "de BAM opnieuw geschreven: %1 blokken vrij, %2 bezet"
+
+#. gush: validate, the bad part (valid.s: VE_ order, numbers in a row)
+msgctxt "SH_V_OPEN"
+msgid "the disk cannot be opened"
+msgstr "de schijf kan niet worden geopend"
+
+#. gush: validate, the bad part (valid.s: VE_ order, numbers in a row)
+msgctxt "SH_V_BORDER"
+msgid "the border block is bad"
+msgstr "het randblok is fout"
+
+#. gush: validate, the bad part (valid.s: VE_ order, numbers in a row)
+msgctxt "SH_V_DIRPAGE"
+msgid "directory page %1 is bad"
+msgstr "pagina %1 van de inhoudsopgave is fout"
+
+#. gush: validate, the bad part (valid.s: VE_ order, numbers in a row)
+msgctxt "SH_V_HEADER"
+msgid "its header block is bad"
+msgstr "het kopblok is fout"
+
+#. gush: validate, the bad part (valid.s: VE_ order, numbers in a row)
+msgctxt "SH_V_INDEX"
+msgid "its VLIR index is bad"
+msgstr "de VLIR-index is fout"
+
+#. gush: validate, the bad part (valid.s: VE_ order, numbers in a row)
+msgctxt "SH_V_RECORD"
+msgid "VLIR record %1 is bad"
+msgstr "VLIR-record %1 is fout"
+
+#. gush: validate, the bad part (valid.s: VE_ order, numbers in a row)
+msgctxt "SH_V_FILE"
+msgid "the file is bad"
+msgstr "het bestand is fout"
+
+#. gush: validate, the bad part (valid.s: VE_ order, numbers in a row)
+msgctxt "SH_V_FOLDER"
+msgid "the folder's header is bad"
+msgstr "de kop van de map is fout"
+
+#. gush: validate, what is wrong at track %1, sector %2 (numbers in a row)
+msgctxt "SH_V_LINK"
+msgid "a link to %1/%2, outside the disk"
+msgstr "een verwijzing naar %1/%2, buiten de schijf"
+
+#. gush: validate, what is wrong at track %1, sector %2 (numbers in a row)
+msgctxt "SH_V_UNREAD"
+msgid "block %1/%2 cannot be read"
+msgstr "blok %1/%2 is niet te lezen"
+
+#. gush: validate, what is wrong at track %1, sector %2 (numbers in a row)
+msgctxt "SH_V_TWICE"
+msgid "block %1/%2 is used twice"
+msgstr "blok %1/%2 is dubbel in gebruik"
+
+#. gush: validate, what is wrong at track %1, sector %2 (numbers in a row)
+msgctxt "SH_V_DEEP"
+msgid "folders too deep at %1/%2"
+msgstr "mappen te diep bij %1/%2"
+
+#. gush: validate, what is wrong at track %1, sector %2 (numbers in a row)
+msgctxt "SH_V_BEFORE"
+msgid "the block before it: %1/%2"
+msgstr "het blok ervoor: %1/%2"
+
+#. gush: validate, what is wrong at track %1, sector %2 (numbers in a row)
+msgctxt "SH_V_NOBEFORE"
+msgid "no block before it"
+msgstr "geen blok ervoor"
+
+#. gush: wc without files or input
+msgctxt "SH_WC_NOINPUT"
+msgid "gush: wc: files, or an input (| or <)"
+msgstr "gush: wc: bestanden, of invoer (| of <)"
+
+#. gufetch: a label, padded to one width (9) with its spaces
+msgctxt "SH_F_BUILD"
+msgid "build    "
+msgstr "build    "
+
+#. gufetch: a label, padded to one width (9) with its spaces
+msgctxt "SH_F_MACHINE"
+msgid "machine  "
+msgstr "machine  "
+
+#. gufetch: a label, padded to one width (9) with its spaces
+msgctxt "SH_F_SPEED"
+msgid "speed    "
+msgstr "snelheid "
+
+#. gufetch: a label, padded to one width (9) with its spaces
+msgctxt "SH_F_MEMORY"
+msgid "memory   "
+msgstr "geheugen "
+
+#. gufetch: a label, padded to one width (9) with its spaces
+msgctxt "SH_F_DRIVE"
+msgid "drive %1  "
+msgstr "drive %1  "
+
+#. gufetch: a label, padded to one width (9) with its spaces
+msgctxt "SH_F_TASKS"
+msgid "tasks    "
+msgstr "taken    "
+
+#. gufetch: a label, padded to one width (9) with its spaces
+msgctxt "SH_F_PRINTING"
+msgid "printing "
+msgstr "afdruk   "
+
+#. gufetch: a label, padded to one width (9) with its spaces
+msgctxt "SH_F_THEME"
+msgid "theme    "
+msgstr "thema    "
+
+#. gufetch: a label, padded to one width (9) with its spaces
+msgctxt "SH_F_ADDRESS"
+msgid "address  "
+msgstr "adres    "
+
+#. gufetch: a label, padded to one width (9) with its spaces
+msgctxt "SH_F_DATE"
+msgid "date     "
+msgstr "datum    "
+
+#. gufetch: a label, padded to one width (9) with its spaces
+msgctxt "SH_F_NTP"
+msgid "ntp      "
+msgstr "ntp      "
+
+#. gufetch: a line's value, beside the logo and a label (38 columns less the label's 9)
+msgctxt "SH_F_NOULT"
+msgid "no Ultimate"
+msgstr "geen Ultimate"
+
+#. gufetch: a line's value, beside the logo and a label (38 columns less the label's 9)
+msgctxt "SH_F_REU"
+msgid "REU 16 MB; programs %1 KB"
+msgstr "REU 16 MB; programma's %1 KB"
+
+#. gufetch: a line's value, beside the logo and a label (38 columns less the label's 9)
+msgctxt "SH_F_SYSTEM"
+msgid "system "
+msgstr "systeem "
+
+#. gufetch: a line's value, beside the logo and a label (38 columns less the label's 9)
+msgctxt "SH_F_EMPTY"
+msgid "empty"
+msgstr "leeg"
+
+#. gufetch: a line's value, beside the logo and a label (38 columns less the label's 9)
+msgctxt "SH_F_FREE"
+msgid "%1 free"
+msgstr "%1 vrij"
+
+#. gufetch: a line's value, beside the logo and a label (38 columns less the label's 9)
+msgctxt "SH_F_NOTHING"
+msgid "nothing waiting"
+msgstr "niets wacht"
+
+#. gufetch: a line's value, beside the logo and a label (38 columns less the label's 9)
+msgctxt "SH_F_JOB"
+msgid "%1 job waiting"
+msgstr "%1 taak wacht"
+
+#. gufetch: a line's value, beside the logo and a label (38 columns less the label's 9)
+msgctxt "SH_F_JOBS"
+msgid "%1 jobs waiting"
+msgstr "%1 taken wachten"
+
+#. gufetch: a line's value, beside the logo and a label (38 columns less the label's 9)
+msgctxt "SH_F_DOWN"
+msgid "no address (link down)"
+msgstr "geen adres (geen verbinding)"
+
+#. gufetch: a line's value, beside the logo and a label (38 columns less the label's 9)
+msgctxt "SH_F_NONET"
+msgid "no network"
+msgstr "geen netwerk"
+
+#. gufetch: a line's value, beside the logo and a label (38 columns less the label's 9)
+msgctxt "SH_F_OTHER"
+msgid "drive"
+msgstr "drive"
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_ALIAS"
+msgid "alias [name[=text]...]"
+msgstr "alias [naam[=tekst]...]"
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_UNALIAS"
+msgid "unalias -a | name..."
+msgstr "unalias -a | naam..."
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_GUFETCH"
+msgid "gufetch [-s]"
+msgstr "gufetch [-s]"
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_INFO"
+msgid "info path..."
+msgstr "info pad..."
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_WC"
+msgid "wc [path...]"
+msgstr "wc [pad...]"
+
+#. gush: about the command line; %1 a word of it
+msgctxt "SH_ALIAS_NAME"
+msgid "%1: no name for an alias"
+msgstr "%1: geen naam voor een alias"
+
+#. gush: about the command line
+msgctxt "SH_ALIAS_LONG"
+msgid "line too long with its aliases"
+msgstr "regel te lang met de aliassen"
+
+#. gush: a document's name typed; %2 its program's class (geoWrite)
+msgctxt "SH_NOAPP"
+msgid "%1: its program %2 was not found"
+msgstr "%1: programma %2 niet gevonden"
+
+#. gush: the start, SHIFT held; gushrc is the start script's name
+msgctxt "SH_RCSKIP"
+msgid "gushrc skipped (SHIFT held)"
+msgstr "gushrc overgeslagen (SHIFT ingedrukt)"
+
+#. gush: help NAME; starts with the command's name, which stays
+msgctxt "SH_U_LP"
+msgid "lp [path...]"
+msgstr "lp [pad...]"
+
+#. gush: lp (prints text) without files or input
+msgctxt "SH_LP_NOINPUT"
+msgid "gush: lp: files, or an input (| or <)"
+msgstr "gush: lp: bestanden, of invoer (| of <)"
+
+#. gush: lp, the printer driver chosen is on no drive; the names of Settings' pages
+msgctxt "SH_LP_DRIVER"
+msgid "gush: lp: no printer driver (Settings > Printing)"
+msgstr "gush: lp: geen printer (Instellingen > Afdrukken)"
+
+#. gush: lp, when it is done; %1 = 1
+msgctxt "SH_LP_PAGE"
+msgid "%1 page"
+msgstr "%1 pagina"
+
+#. gush: lp, when it is done; %1 how many
+msgctxt "SH_LP_PAGES"
+msgid "%1 pages"
+msgstr "%1 pagina's"
+
+#. gush: lp, the printer is off or not there
+msgctxt "SH_LP_ANSWER"
+msgid "gush: lp: the printer does not answer"
+msgstr "gush: lp: de printer antwoordt niet"
+
+#. gush: lp, counting up while it prints; %1 how many (8 or more)
+msgctxt "SH_LP_LINES"
+msgid "%1 lines"
+msgstr "%1 regels"
+
+#. gush: the status line while the console is scrolled back; %1 how many lines
+msgctxt "SH_BACK"
+msgid "Lines back: %1 (a key ends it)"
+msgstr "Regels terug: %1 (toets: verder)"
+
+#. gush: lp given a geoWrite document, whose text cat can print through a pipe; %1 its name; "cat %1 | lp" is what to type
+msgctxt "SH_LP_DOC"
+msgid "gush: lp: a document: cat %1 | lp"
+msgstr "gush: lp: een document: cat %1 | lp"
+
+#. gush: the start script names a program, and gush is back after a program; %1 its name
+msgctxt "SH_RCHELD"
+msgid "gushrc: %1 starts the first time only"
+msgstr "gushrc: %1 start alleen de eerste keer"
+
+#. sidebar menu, info on a drive, line 1; %3 its letter
+msgctxt "DRV_INFO"
+msgid "{bold}Drive %3{plain}"
+msgstr "{bold}Drive %3{plain}"
+
+#. the same, last line
+msgctxt "DRV_FREE"
+msgid "%1 KB free of %2 KB"
+msgstr "%1 KB vrij van %2 KB"
+
+#. button: the question before a file is replaced or a folder deleted, between Yes and No
+msgctxt "PIC_YESALL"
+msgid "Yes to all"
+msgstr "Ja, alles"
+
+#. button: GeoUltra info, shows the start picture
+msgctxt "PIC_SPLASH"
+msgid "splash"
+msgstr "beeld"
+
+#. button: the print queue's window, takes one job out of the queue
+msgctxt "PIC_CANCEL"
+msgid "cancel"
+msgstr "annuleer"
+
+#. button: the print queue's window, printing waits
+msgctxt "PIC_PAUSE"
+msgid "pause"
+msgstr "pauze"
+
+#. button: the print queue's window, printing goes on
+msgctxt "PIC_RESUME"
+msgid "resume"
+msgstr "verder"
+
+#. button: the print queue's window
+msgctxt "PIC_CLOSE"
+msgid "close"
+msgstr "sluiten"
+
+#. button: GeoUltra info, shows the system at a glance (GU System)
+msgctxt "PIC_SYSTEM"
+msgid "system"
+msgstr "syst."
+
+#. GU System: the first line, at the right: how to go back
+msgctxt "SYS_BACK"
+msgid "a key or a click: the desktop"
+msgstr "toets of klik: het bureaublad"
+
+#. view > view, in 80 columns in the place of "list": the list with a panel beside it that shows what is known of the entry
+msgctxt "VIEWS_PANEL"
+msgid "information panel"
+msgstr "informatiepaneel"
+
+#. geos menu of GeoUltra128, on the 80-column screen
+msgctxt "GEOS_TO40"
+msgid "switch to 40 columns"
+msgstr "naar 40 kolommen"
+
+#. geos menu of GeoUltra128, on the 40-column screen
+msgctxt "GEOS_TO80"
+msgid "switch to 80 columns"
+msgstr "naar 80 kolommen"
+
+#. gush: cp, mv: how many files are done, counting up
+msgctxt "SH_CP_FILES"
+msgid "%1 files"
+msgstr "%1 bestanden"
+
+#. dialog, GeoUltra128: a program that does not run on the 80-column screen; the next line is its name; YES, NO
+msgctxt "OTHER_40"
+msgid "{bold}Switch to 40 columns for{plain}"
+msgstr "{bold}Naar 40 kolommen voor{plain}"
+
+#. dialog, GeoUltra128: a program that does not run on the 40-column screen; the next line is its name; YES, NO
+msgctxt "OTHER_80"
+msgid "{bold}Switch to 80 columns for{plain}"
+msgstr "{bold}Naar 80 kolommen voor{plain}"
+
+#. help panel, 80 columns: Desktop page, part 1 of 2
+msgctxt "HLP_P_DESKTOP"
+msgid "How GeoUltra's desktop looks and works. Most changes"
+msgstr "Hoe het bureaublad van GeoUltra eruitziet en werkt. Meestal"
+
+#. help panel, 80 columns: Desktop page, part 2 of 2
+msgctxt "HLP_P_DESKTOP2"
+msgid "show when the desktop starts again: after OK."
+msgstr "te zien als het bureaublad opnieuw start: na OK."
+
+#. help panel, 80 columns: System page, part 1 of 3
+msgctxt "HLP_P_SYSTEM"
+msgid "The turbo, programs that need 1 MHz, and"
+msgstr "De turbo, programma's die 1 MHz nodig hebben en"
+
+#. help panel, 80 columns: System page, part 2 of 3
+msgctxt "HLP_P_SYSTEM2"
+msgid "hibernation. \"defaults\" sets everything"
+msgstr "de slaapstand. \"standaard\" zet alles"
+
+#. help panel, 80 columns: System page, part 3 of 3
+msgctxt "HLP_P_SYSTEM3"
+msgid "back, but keeps the serial numbers."
+msgstr "terug, maar houdt de serienummers."
+
+#. help panel, 80 columns: Time page, part 1 of 3
+msgctxt "HLP_P_TIME"
+msgid "Where date and time come from:"
+msgstr "Waar datum en tijd vandaan komen:"
+
+#. help panel, 80 columns: Time page, part 2 of 3
+msgctxt "HLP_P_TIME2"
+msgid "the Ultimate's own clock, a time server, or"
+msgstr "de klok van de Ultimate, een tijdserver, of"
+
+#. help panel, 80 columns: Time page, part 3 of 3
+msgctxt "HLP_P_TIME3"
+msgid "set by hand. A server needs your time zone."
+msgstr "met de hand. Een server heeft de tijdzone nodig."
+
+#. help panel, 80 columns: Drives page, part 1 of 2
+msgctxt "HLP_P_DRIVES"
+msgid "The disk images on drives A to D: choose"
+msgstr "De schijfimages op drives A tot D: kies er"
+
+#. help panel, 80 columns: Drives page, part 2 of 2
+msgctxt "HLP_P_DRIVES2"
+msgid "one, take it out, or make a new, empty one."
+msgstr "een, haal het eruit, of maak een nieuw, leeg image."
+
+#. help panel, 80 columns: Pointer page, part 1 of 2
+msgctxt "HLP_P_POINTER"
+msgid "The mouse pointer's shape and colour. A program"
+msgstr "Vorm en kleur van de muisaanwijzer. Een programma"
+
+#. help panel, 80 columns: Pointer page, part 2 of 2
+msgctxt "HLP_P_POINTER2"
+msgid "can show a pointer of its own while it runs."
+msgstr "kan zijn eigen aanwijzer tonen zolang het loopt."
+
+#. help panel, 80 columns: Start page, part 1 of 2
+msgctxt "HLP_P_START"
+msgid "Programs that run before the desktop at a cold start,"
+msgstr "Programma's die voor het bureaublad lopen bij een koude"
+
+#. help panel, 80 columns: Start page, part 2 of 2
+msgctxt "HLP_P_START2"
+msgid "from top to bottom. Hold SHIFT at power-on to skip them."
+msgstr "start, van boven naar beneden. SHIFT bij inschakelen: niet."
+
+#. help panel, 80 columns: Printing page, part 1 of 2
+msgctxt "HLP_P_PRINT"
+msgid "The printer and what programs print with. PDF"
+msgstr "De printer en waarmee programma's afdrukken. PDF"
+
+#. help panel, 80 columns: Printing page, part 2 of 2
+msgctxt "HLP_P_PRINT2"
+msgid "and PostScript become files in GEOULTRA128/print."
+msgstr "en PostScript worden bestanden in GEOULTRA128/print."
+
+#. help panel, 80 columns: Serials page, part 1 of 2
+msgctxt "HLP_P_SERIALS"
+msgid "GEOS programs tie themselves to a serial number. Give"
+msgstr "GEOS-programma's binden zich aan een serienummer. Geef elke"
+
+#. help panel, 80 columns: Serials page, part 2 of 2
+msgctxt "HLP_P_SERIALS2"
+msgid "each licensed copy the number it was installed with."
+msgstr "kopie met licentie het nummer van haar installatie."
+
+#. help panel, 80 columns: Compatibility page, part 1 of 2
+msgctxt "HLP_P_COMPAT"
+msgid "Help for old programs. These settings count from the"
+msgstr "Hulp voor oude programma's. Dit geldt vanaf de volgende"
+
+#. help panel, 80 columns: Compatibility page, part 2 of 2
+msgctxt "HLP_P_COMPAT2"
+msgid "next start; install mode counts at once, until then."
+msgstr "start; Installeren geldt meteen, tot dan toe."
+
+#. help panel, 80 columns: Language page, part 1 of 2
+msgctxt "HLP_P_LANG"
+msgid "GeoUltra's language and how it"
+msgstr "De taal van GeoUltra en hoe het"
+
+#. help panel, 80 columns: Language page, part 2 of 2
+msgctxt "HLP_P_LANG2"
+msgid "writes dates, numbers and the time."
+msgstr "datums, getallen en de tijd schrijft."
+
+#. help panel, 80 columns: Tasks page, part 1 of 2
+msgctxt "HLP_P_TASKS"
+msgid "How many programs can be open at once, and how"
+msgstr "Hoeveel programma's er tegelijk open kunnen zijn, en"
+
+#. help panel, 80 columns: Tasks page, part 2 of 2
+msgctxt "HLP_P_TASKS2"
+msgid "much REU each may use. Taken at the next start."
+msgstr "hoeveel REU elk krijgt. Geldt vanaf de volgende start."
+
+#. help panel, 80 columns: File boxes page, part 1 of 2
+msgctxt "HLP_P_BOXES"
+msgid "The boxes in which programs let you"
+msgstr "De vensters waarmee programma's een bestand"
+
+#. help panel, 80 columns: File boxes page, part 2 of 2
+msgctxt "HLP_P_BOXES2"
+msgid "open a file. Taken at the next start."
+msgstr "laten openen. Geldt vanaf de volgende start."
+
+#. help panel, 80 columns: Desktop page, part 1 of 2
+msgctxt "HLP_VIEW"
+msgid "A list with one line per file, large"
+msgstr "Een lijst met een regel per bestand, grote"
+
+#. help panel, 80 columns: Desktop page, part 2 of 2
+msgctxt "HLP_VIEW2"
+msgid "icons, or a list with size, type and date."
+msgstr "iconen, of een lijst met grootte, type en datum."
+
+#. help panel, 80 columns: Desktop page, part 1 of 2
+msgctxt "HLP_TOOLBAR"
+msgid "The buttons under the menu bar: in two lines, in"
+msgstr "De knoppen onder de menubalk: in twee regels, in"
+
+#. help panel, 80 columns: Desktop page, part 2 of 2
+msgctxt "HLP_TOOLBAR2"
+msgid "one, or none, which leaves more room for files."
+msgstr "één, of geen; dan is er meer ruimte voor bestanden."
+
+#. help panel, 80 columns: Desktop page, part 1 of 2
+msgctxt "HLP_CLOCK"
+msgid "Date and time in the menu bar. 12"
+msgstr "Datum en tijd in de menubalk. 12 of"
+
+#. help panel, 80 columns: Desktop page, part 2 of 2
+msgctxt "HLP_CLOCK2"
+msgid "or 24 hours: on the Language page."
+msgstr "24 uur: op de pagina Taal."
+
+#. help panel, 80 columns: Desktop page, part 1 of 2
+msgctxt "HLP_PANES"
+msgid "One list of files, or two side by side,"
+msgstr "Eén lijst met bestanden, of twee naast elkaar,"
+
+#. help panel, 80 columns: Desktop page, part 2 of 2
+msgctxt "HLP_PANES2"
+msgid "to copy and move from one to the other."
+msgstr "om van de een naar de ander te kopiëren."
+
+#. help panel, 80 columns: Desktop page, part 1 of 2
+msgctxt "HLP_SORT"
+msgid "The order of the files. \"disk\""
+msgstr "De volgorde van de bestanden. \"schijf\""
+
+#. help panel, 80 columns: Desktop page, part 2 of 2
+msgctxt "HLP_SORT2"
+msgid "leaves them in the disk's own order."
+msgstr "houdt de volgorde van de schijf aan."
+
+#. help panel, 80 columns: Desktop page, part 1 of 2
+msgctxt "HLP_EXISTING"
+msgid "A file of that name is already there when copying: ask each"
+msgstr "Er is bij het kopiëren al een bestand met die naam: elke"
+
+#. help panel, 80 columns: Desktop page, part 2 of 2
+msgctxt "HLP_EXISTING2"
+msgid "time, replace it, skip it, or replace only an older one."
+msgstr "keer vragen, vervangen, overslaan, of alleen een ouder."
+
+#. help panel, 80 columns: Desktop page, part 1 of 1
+msgctxt "HLP_DELETE"
+msgid "Ask before files are deleted, or delete them at once."
+msgstr "Vragen voordat bestanden worden gewist, of direct wissen."
+
+#. help panel, 80 columns: Desktop page, part 1 of 2
+msgctxt "HLP_COLOURS"
+msgid "Each type of icon in a colour of its own, as the"
+msgstr "Elk soort icoon in een eigen kleur, zoals het"
+
+#. help panel, 80 columns: Desktop page, part 2 of 2
+msgctxt "HLP_COLOURS2"
+msgid "theme gives them, or all in the desk's colour."
+msgstr "thema die geeft, of alles in de kleur van het bureaublad."
+
+#. help panel, 80 columns: System page, part 1 of 2
+msgctxt "HLP_TURBO"
+msgid "The speed of an Ultimate 64: as fast as it goes,"
+msgstr "De snelheid van een Ultimate 64: zo snel het gaat,"
+
+#. help panel, 80 columns: System page, part 2 of 2
+msgctxt "HLP_TURBO2"
+msgid "1 MHz, or a step you choose. It changes at once."
+msgstr "1 MHz, of een gekozen stap. Het verandert meteen."
+
+#. help panel, 80 columns: System page, part 1 of 2
+msgctxt "HLP_HIBERNATE"
+msgid "After this long without input GeoUltra saves"
+msgstr "Na zo lang zonder invoer bewaart GeoUltra"
+
+#. help panel, 80 columns: System page, part 2 of 2
+msgctxt "HLP_HIBERNATE2"
+msgid "the session. The next start goes on from there."
+msgstr "de sessie. De volgende start gaat daar verder."
+
+#. help panel, 80 columns: Time page, part 1 of 2
+msgctxt "HLP_SUMMER"
+msgid "An hour ahead in summer, by the EU's rule. It counts for the"
+msgstr "In de zomer een uur later, volgens de EU-regel. Geldt voor de"
+
+#. help panel, 80 columns: Time page, part 2 of 2
+msgctxt "HLP_SUMMER2"
+msgid "time from a server; the Ultimate's own clock is left alone."
+msgstr "tijd van een server; de klok van de Ultimate blijft gelijk."
+
+#. help panel, 80 columns: Start page, part 1 of 2
+msgctxt "HLP_HOME"
+msgid "The device whose GEOULTRA128 folder GeoUltra"
+msgstr "Het apparaat waarvan GeoUltra de map GEOULTRA128"
+
+#. help panel, 80 columns: Start page, part 2 of 2
+msgctxt "HLP_HOME2"
+msgid "uses. \"first\" takes the first one found."
+msgstr "gebruikt. \"eerste\" neemt de eerste die er is."
+
+#. help panel, 80 columns: Printing page, part 1 of 2
+msgctxt "HLP_PRINTER"
+msgid "A printer on the serial bus, Epson or MPS,"
+msgstr "Een printer op de seriële bus, Epson of MPS,"
+
+#. help panel, 80 columns: Printing page, part 2 of 2
+msgctxt "HLP_PRINTER2"
+msgid "or a PDF file on A4 or US Letter paper."
+msgstr "of een PDF-bestand op A4 of US Letter."
+
+#. help panel, 80 columns: Printing page, part 1 of 3
+msgctxt "HLP_TIMING"
+msgid "How fast GeoUltra sends to a printer"
+msgstr "Hoe snel GeoUltra naar een printer op de"
+
+#. help panel, 80 columns: Printing page, part 2 of 3
+msgctxt "HLP_TIMING2"
+msgid "on the serial bus. If a page comes"
+msgstr "seriële bus zendt. Komt een pagina er"
+
+#. help panel, 80 columns: Printing page, part 3 of 3
+msgctxt "HLP_TIMING3"
+msgid "out wrong, take the standard one."
+msgstr "verkeerd uit, kies dan standaard."
+
+#. help panel, 80 columns: Printing page, part 1 of 2
+msgctxt "HLP_FONTS"
+msgid "The fonts in the programs' font menus: the"
+msgstr "De lettertypen in de menu's van programma's: die van"
+
+#. help panel, 80 columns: Printing page, part 2 of 2
+msgctxt "HLP_FONTS2"
+msgid "disk's own and GeoUltra's, or GeoUltra's only."
+msgstr "de schijf en van GeoUltra, of alleen van GeoUltra."
+
+#. help panel, 80 columns: Printing page, part 1 of 2
+msgctxt "HLP_PAPER"
+msgid "The paper size GU PostScript starts with."
+msgstr "Het papier waarmee GU PostScript begint."
+
+#. help panel, 80 columns: Printing page, part 2 of 2
+msgctxt "HLP_PAPER2"
+msgid "Its box lets you change it for a print."
+msgstr "Het venster ervan laat een andere keus toe."
+
+#. help panel, 80 columns: Printing page, part 1 of 2
+msgctxt "HLP_LOOK"
+msgid "GU PostScript prints known fonts as real, sharp text,"
+msgstr "GU PostScript drukt bekende letters af als echte, scherpe"
+
+#. help panel, 80 columns: Printing page, part 2 of 2
+msgctxt "HLP_LOOK2"
+msgid "or every letter with its dots, as on the screen."
+msgstr "tekst, of elke letter met zijn punten, als op het scherm."
+
+#. help panel, 80 columns: Serials page, part 1 of 2
+msgctxt "HLP_SERIAL"
+msgid "The number GeoUltra gives to programs: that"
+msgstr "Het nummer dat GeoUltra aan programma's geeft: dat"
+
+#. help panel, 80 columns: Serials page, part 2 of 2
+msgctxt "HLP_SERIAL2"
+msgid "of your boot disk, a fixed one, or your own."
+msgstr "van de bootschijf, een vast, of een eigen nummer."
+
+#. help panel, 80 columns: Compatibility page, part 1 of 2
+msgctxt "HLP_Y2K"
+msgid "Old programs often take the year 00 to be"
+msgstr "Oude programma's houden het jaar 00 vaak voor"
+
+#. help panel, 80 columns: Compatibility page, part 2 of 2
+msgctxt "HLP_Y2K2"
+msgid "1900. This corrects the dates they write."
+msgstr "1900. Dit verbetert de datums die ze schrijven."
+
+#. help panel, 80 columns: Compatibility page, part 1 of 2
+msgctxt "HLP_BACKUP"
+msgid "A copy of a disk image, made before GeoUltra first"
+msgstr "Een kopie van een schijfimage, voordat GeoUltra er voor"
+
+#. help panel, 80 columns: Compatibility page, part 2 of 2
+msgctxt "HLP_BACKUP2"
+msgid "writes to it: never, for images up to 2 MB, or for all."
+msgstr "het eerst op schrijft: nooit, tot 2 MB, of altijd."
+
+#. help panel, 80 columns: Compatibility page, part 1 of 2
+msgctxt "HLP_BYPASS"
+msgid "For licensed copies whose disk protection cannot"
+msgstr "Voor kopieën met licentie waarvan de schijfbeveiliging niet"
+
+#. help panel, 80 columns: Compatibility page, part 2 of 2
+msgctxt "HLP_BYPASS2"
+msgid "work from an image. Off unless a program needs it."
+msgstr "vanaf een image kan werken. Uit, tenzij het nodig is."
+
+#. help panel, 80 columns: Language page, part 1 of 2
+msgctxt "HLP_LANGUAGE"
+msgid "The language of GeoUltra's own programs and messages. It"
+msgstr "De taal van GeoUltra's eigen programma's en meldingen. Zet"
+
+#. help panel, 80 columns: Language page, part 2 of 2
+msgctxt "HLP_LANGUAGE2"
+msgid "also sets the four rows below; change those afterwards."
+msgstr "ook de vier rijen eronder; wijzig die daarna."
+
+#. help panel, 80 columns: Language page, part 1 of 2
+msgctxt "HLP_PROGRAMS"
+msgid "The characters of GEOS programs. Deutsch: umlauts"
+msgstr "De tekens van GEOS-programma's. Deutsch: umlauten en"
+
+#. help panel, 80 columns: Language page, part 2 of 2
+msgctxt "HLP_PROGRAMS2"
+msgid "and the German keyboard, for German programs."
+msgstr "het Duitse toetsenbord, voor Duitse programma's."
+
+#. help panel, 80 columns: Language page, part 1 of 1
+msgctxt "HLP_DATES"
+msgid "How GeoUltra writes a date."
+msgstr "Hoe GeoUltra een datum schrijft."
+
+#. help panel, 80 columns: Language page, part 1 of 1
+msgctxt "HLP_NUMBERS"
+msgid "A point or a comma in numbers such as 1.5."
+msgstr "Een punt of een komma in getallen als 1.5."
+
+#. help panel, 80 columns: Language page, part 1 of 1
+msgctxt "HLP_TIME"
+msgid "The time with 24 hours (21:42) or with 12 (9:42 pm)."
+msgstr "De tijd met 24 uur (21:42) of met 12 (9:42 pm)."
+
+#. help panel, 80 columns: File boxes page, part 1 of 2
+msgctxt "HLP_SIZE"
+msgid "Eight names at once with a line about"
+msgstr "Acht namen tegelijk met een regel over het"
+
+#. help panel, 80 columns: File boxes page, part 2 of 2
+msgctxt "HLP_SIZE2"
+msgid "the file, or five, as on GEOS 2.0."
+msgstr "bestand, of vijf, zoals in GEOS 2.0."
+
+#. help panel, 80 columns: File boxes page, part 1 of 1
+msgctxt "HLP_ORDER"
+msgid "The names sorted, or in the disk's own order."
+msgstr "De namen gesorteerd, of in de volgorde van de schijf."
+
+#. on the 80-column screen while the 40-column one is in use, line 1 of 3
+msgctxt "SIDE_1"
+msgid "GeoUltra128 is running in 40 columns."
+msgstr "GeoUltra128 draait in 40 kolommen."
+
+#. line 2 of 3
+msgctxt "SIDE_2"
+msgid "Switch your monitor to the 40-column picture to go on."
+msgstr "Zet de monitor op het beeld met 40 kolommen om door te gaan."
+
+#. line 3 of 3: the desktop's geos menu
+msgctxt "SIDE_3"
+msgid "To come back here: geos > switch to 80 columns."
+msgstr "Weer terug: geos > naar 80 kolommen."

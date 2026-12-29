@@ -416,7 +416,7 @@ def texts():
     i18n.use("en")
     check("en: plural", i18n.ngettext("{n} file", "{n} files", 1), "{n} file")
     old = {k: os.environ.pop(k, None) for k in ("LC_ALL", "LC_MESSAGES", "LANG")}
-    for value, want in (("de_AT.UTF-8", "de"), ("nl_NL.UTF-8", "en"), ("C", "en")):
+    for value, want in (("de_AT.UTF-8", "de"), ("nl_NL.UTF-8", "nl"), ("Dutch_Netherlands", "nl"), ("fr_FR.UTF-8", "en"), ("C", "en")):
         os.environ["LANG"] = value
         check("language of the PC: " + value, i18n.system_language(), want)
     del os.environ["LANG"]

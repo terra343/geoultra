@@ -32,8 +32,8 @@ import pages  # noqa: E402
 
 GU_LANG, ENTER_DESKTOP = 0xC0ED, 0xC22C
 DATA_FILE_NAME = 0x8442
-BANK = {"en": 12, "de": 13}              # (reumap.inc REU_TEXTS, REU_TEXTS_DE)
-PORT = {"en": 6745, "de": 6746}
+BANK = {"en": 12, "de": 13, "nl": 13}            # (reumap.inc REU_TEXTS, REU_TEXTS_DE)
+PORT = {"en": 6745, "de": 6746, "nl": 6746}
 BLOCKS = (range(300, 500), range(1000, 1200))
 # Texts VICE cannot show: no Ultimate (its errors, a mounted image), no
 # second theme file, no empty drive to mount on.

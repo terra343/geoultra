@@ -333,6 +333,12 @@ pilot: the user can review it.
 - The Language page lists the packs found on the stick.
 - The Companion gets the same languages from `lang/companion-<language>.po`.
 
+**Dutch texts (drafted 2026-12-29, by AI, for the user's review):** `lang/nl.po` (all
+941; every width checked by mktexts.py) and `lang/companion-nl.po` (the Companion shows
+Dutch now). Letters: `tools/fonts/accents.py` puts them together from the base
+letters of the three screen fonts. Looked at in VICE with the Dutch table in German's place
+in a scratch copy: `tests/lang/*.py nl`. Not in the cartridge.
+
 **GU fonts for documents (built):** GU Serif, GU Sans and GU Mono with each
 language's letters, in the places its GEOS fonts have them
 (tools/mkgeosfont.py `CHARSETS`, tools/dev/mkgufonts.py, tools/gwps.py `NATIONAL`:

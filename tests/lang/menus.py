@@ -13,7 +13,7 @@ import sys
 
 from langvice import Lang, mktexts
 
-BASE, PORT = 0xD800, {"en": 6742, "de": 6743}
+BASE, PORT = 0xD800, {"en": 6742, "de": 6743, "nl": 6743}
 MENUS = ("geosMenu", "fileMenu", "viewMenu", "goMenu", "clipMenu")
 
 

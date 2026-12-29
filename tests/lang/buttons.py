@@ -14,7 +14,7 @@ import time
 
 from langvice import ROOT, Lang, mktexts
 
-PORT = {"en": 6752, "de": 6753}
+PORT = {"en": 6752, "de": 6753, "nl": 6753}
 STUB, SYS_DB_DATA, ANS_ALL = 0x033C, 0x851D, 20     # (STUB: the cassette buffer)
 
 
