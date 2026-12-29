@@ -149,7 +149,7 @@ msgstr "herstarten"
 #. geos > GeoUltra: without the saved session
 msgctxt "SYS_FRESH"
 msgid "reboot fresh"
-msgstr "vers herstarten"
+msgstr "schoon herstarten"
 
 #. geos > GeoUltra
 msgctxt "SYS_BASIC"
@@ -804,7 +804,7 @@ msgstr "5 als het venster geen ruimte heeft."
 #. File boxes page, note of up to 2 lines (broken at its words)
 msgctxt "BOX_NOTE_ORDER"
 msgid "Folders always come first. From the next fresh start."
-msgstr "Mappen komen altijd eerst. Vanaf de volgende verse start."
+msgstr "Mappen komen altijd eerst. Vanaf de volgende schone start."
 
 #. Pointer page: an arrow
 msgctxt "PTR_CLASSIC"
@@ -1589,7 +1589,7 @@ msgstr "Getallen"
 #. dialog after saving another language, line 1
 msgctxt "LANG_FRESH_1"
 msgid "{bold}Reboot fresh now?{plain}"
-msgstr "{bold}Nu vers herstarten?{plain}"
+msgstr "{bold}Nu schoon herstarten?{plain}"
 
 #. dialog, line 2; line 3 is FRESH_2
 msgctxt "LANG_FRESH_2"
@@ -1604,7 +1604,7 @@ msgstr "12 nov 1986"
 #. Language page, note of up to 4 lines, part 1 of 2; the menu's own words (GEOS, SYS_FRESH)
 msgctxt "LANG_NOTE"
 msgid "Language, programs: after geos > GeoUltra > reboot fresh."
-msgstr "Taal, programma's: na geos > over GeoUltra > vers herstarten."
+msgstr "Taal, programma's: na geos > over GeoUltra > schoon herstarten."
 
 #. Language page, note, part 2
 msgctxt "LANG_NOTE2"
@@ -1669,7 +1669,7 @@ msgstr "alle"
 #. Compatibility page, note of 2 lines
 msgctxt "CMP_NOTE_START"
 msgid "The first three: from the next fresh start."
-msgstr "De eerste drie: vanaf de volgende verse start."
+msgstr "De eerste drie: vanaf de volgende schone start."
 
 #. Compatibility page, note of 2 lines, part 1 of 2
 msgctxt "CMP_NOTE_BYPASS"
@@ -1714,7 +1714,7 @@ msgstr "van hun originele schijfimages (D64)."
 #. Compatibility page, dialogue box, next line
 msgctxt "CMP_INST_AFTER"
 msgid "Start GeoUltra afresh afterwards;"
-msgstr "Start GeoUltra daarna vers op;"
+msgstr "Start GeoUltra daarna schoon op;"
 
 #. Compatibility page, dialogue box, next line
 msgctxt "CMP_INST_MANUAL"
@@ -2054,7 +2054,7 @@ msgstr "tot 'hooguit' samen (REU-pagina: Gebied)."
 #. Tasks page, note of 1 line
 msgctxt "TSK_NOTE_START"
 msgid "From the next fresh start."
-msgstr "Vanaf de volgende verse start."
+msgstr "Vanaf de volgende schone start."
 
 #. Printing page, label
 msgctxt "PRN_PRINTER"
@@ -2764,7 +2764,7 @@ msgstr "een drive was niet te schrijven."
 #. dialog, line 1
 msgctxt "FRESH_1"
 msgid "{bold}Reboot fresh?{plain}"
-msgstr "{bold}Vers herstarten?{plain}"
+msgstr "{bold}Schoon herstarten?{plain}"
 
 #. dialog, line 2: what is lost
 msgctxt "FRESH_2"
