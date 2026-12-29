@@ -428,6 +428,23 @@ the nine small letters and only the capitals its texts use (room: 1); counts
 worded without a plural form ("Pliki: 5"), so no new code; no letters in
 documents, no keyboard; "Polski" as its name in Settings (pcompat.s PackNames).
 
+**Italian, Danish, Norwegian and Finnish too (the user, 2026-12-29):** also in 1.0, so nine
+packs; AI drafts that nobody has reviewed, marked as such. Why: where the C64 sold well
+(Italy and the Nordic countries; there are hardly any figures by country). Order of
+work: Spanish, Italian, Swedish, French, Danish, Norwegian, Finnish, Polish.
+- Letters: Danish and Norwegian æ ø å Æ Ø Å (æ and Æ are new drawings, wide ones), é
+  where a text needs it; Finnish ä ö and the capitals used, as Swedish; Italian à è é ì
+  ò ù and È. All within the room above by their number; to be measured.
+- Norwegian is bokmål, `no`.
+- Finnish: a noun takes another ending after a number and after most verbs, and its words
+  are long: counts worded as for Polish ("Tiedostoja: 5"), names (%1) placed so that they
+  need no ending.
+- Fonts for documents: Finnish takes GU's SE ones. Danish, Norwegian and Italian: the
+  places of Berkeley's FontPack where it has them (to be looked up), else the national
+  ISO 646 ones, as an own proposal to the user first.
+- Settings' list has room for ten languages, English and German among them
+  (pcompat.s LANGS_MAX, the open list's height): eleven are needed.
+
 Advice before that: first the four, then Polish (only the plurals and a few bytes stand
 in the way), then Czech, each when a native speaker offers to review.
 GeoUltra's own texts and the Companion first; fonts for documents only on request.
@@ -441,7 +458,7 @@ GeoUltra's own texts and the Companion first; fonts for documents only on reques
   regression (the error texts first, for #75).
 - **1.0 too (since 2026-12-23):** the German translation of the UI and
   gush, in a beta before the release; the German manuals; Weblate linked.
-- **1.0 (decided 2026-12-29):** the pack format, Dutch, French, Spanish, Swedish. **Later:** other languages as packs.
+- **1.0 (decided 2026-12-29):** the pack format; Dutch, French, Spanish, Swedish, Polish, Italian, Danish, Norwegian, Finnish. **Later:** other languages as packs.
 
 **Weblate, what it needs:** `lang/*.po` as they are (gettext PO, one file
 a language), `lang/geoultra.pot` and `lang/companion.pot` as the templates
