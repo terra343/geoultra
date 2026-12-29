@@ -31,7 +31,8 @@ def main():
     home = os.path.join(root, "Usb0", "GEOULTRA128")
     os.makedirs(home)
     open(os.path.join(home, "SETTINGS.INI"), "w", newline="").write(
-        "[geoultra]\r\nformat=1\r\n[system]\r\nversion=" + vicestick.version() + "\r\nhibernate=%d\r\n" % (0 if how == "now" else 10))
+        "[geoultra]\r\nformat=1\r\n[system]\r\nversion=" + vicestick.version() + "\r\nhibernate=%d\r\n" % (0 if how == "now" else 10)
+        + "columns=%d\r\n" % columns)             # (#167: not for a session that comes back)
     other = (1, 1, 0) if columns == 40 else (0, 0, 1)
     t = "%d, %s: " % (columns, how)
     with start(root, columns) as v:

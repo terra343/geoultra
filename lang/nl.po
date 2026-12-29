@@ -1536,6 +1536,26 @@ msgctxt "STA_FIRST"
 msgid "first"
 msgstr "eerste"
 
+#. Start page of GeoUltra128, label: the screen it starts on, 40 or 80 columns; at most 60 pixels
+msgctxt "STA_SCREEN"
+msgid "Columns"
+msgstr "Kolommen"
+
+#. Start page, option of Columns: as the C128's 40/80 DISPLAY key says; at most 58 pixels
+msgctxt "STA_KEY"
+msgid "40/80 key"
+msgstr "40/80-toets"
+
+#. Start page, option of Columns; at most 30 pixels
+msgctxt "STA_40"
+msgid "40"
+msgstr "40"
+
+#. Start page, option of Columns; at most 30 pixels
+msgctxt "STA_80"
+msgid "80"
+msgstr "80"
+
 #. Start page, title of the list to pick one
 msgctxt "STA_CHOOSE"
 msgid "{bold}An auto-exec file{plain}"
@@ -4550,6 +4570,16 @@ msgstr "Het apparaat waarvan GeoUltra de map GEOULTRA128"
 msgctxt "HLP_HOME2"
 msgid "uses. \"first\" takes the first one found."
 msgstr "gebruikt. \"eerste\" neemt de eerste die er is."
+
+#. help panel, 80 columns: Start page, part 1 of 2
+msgctxt "HLP_SCREEN"
+msgid "The screen after a start. A session that comes"
+msgstr "Het scherm na een start. Een sessie die"
+
+#. help panel, 80 columns: Start page, part 2 of 2
+msgctxt "HLP_SCREEN2"
+msgid "back shows the screen it was left on."
+msgstr "terugkomt, toont het scherm waarop ze was."
 
 #. help panel, 80 columns: Printing page, part 1 of 2
 msgctxt "HLP_PRINTER"

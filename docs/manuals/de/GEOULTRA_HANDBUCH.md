@@ -894,7 +894,7 @@ ersten Start beide Sticks, liegt er auf `/USB0`. Soll er auf dem Stick
 liegen, der eingesteckt bleibt, entweder den ganzen Ordner `GEOULTRA` am PC
 dorthin verschieben und auf keinem früher durchsuchten Gerät einen Ordner
 `GEOULTRA` zurücklassen (`/USB0` wird zuerst durchsucht), oder, wenn beide
-einen haben, dieses Gerät unter **GeoUltra-Ordner** (Home) auf der Seite
+einen haben, dieses Gerät in der Zeile **Ordner** (Home) auf der Seite
 Start der Einstellungen (Gruppe System) wählen; ein Gerät an einem Hub steht
 dort an der Stelle eines `usb`-Geräts, das nicht da ist. Ab dem nächsten Start ohne
 Sitzung nimmt GeoUltra dann den Ordner auf diesem Gerät, mit seinen eigenen

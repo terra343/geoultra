@@ -18,7 +18,7 @@
         .import StringWidth, PutString, Numbered, ExtraColours
         .import StartState
 .if MACHINE = 128
-        .import StartScreen, ScreenFont
+        .import StartScreen, ScreenFont, GetChar, OvlCall
 .endif
 
 BOX_X           = 56            ; the box without the picture
@@ -36,6 +36,9 @@ ModStart:
         jmp StartSay            ; entry 9
         jmp StartClear          ; entry 12
         jmp StartBegin          ; entry 15
+.if MACHINE = 128
+        jmp StartKey            ; entry 18
+.endif
         .assert ModStart = $9D80, lderror, "startpic.s: module 119's jump list must come first"
 
 ; StartBegin: the screen empty when the picture is not on it (C128: when the
@@ -53,11 +56,72 @@ StartBegin:
         rts
 
 ; StartEnd: the screen empty when the picture or a box is on it. Destroys
-; A, X, Y, r2-r12.
+; A, X, Y, r2-r12. C128: on the screen of columns= from here on, but after a
+; restart from within GeoUltra (PIC_KEEP) the one in use stays; a session that
+; comes back does not get here.
 StartEnd:
         lda StartState
+.if MACHINE = 64
         bne StartClear
         rts
+.else
+        and #PIC_WISH | PIC_KEEP
+        cmp #PIC_WISH
+        beq @wish
+        lda StartState
+        and #<~(PIC_KEEP | PIC_KEEP80 | PIC_WISH | PIC_WISH80)
+        bne StartClear
+        rts
+@wish:  lda StartState
+        and #PIC_WISH80
+        beq :+
+        lda #$80
+:       sta graphMode
+        jsr StartClear          ; (StartScreen: the VDC, scrRight, rightMargin)
+        lda CPU_PORT
+        pha
+        lda #RAM_ALL            ; (scrRight and the font lie under the I/O)
+        sta CPU_PORT
+        jsr ScreenFont
+        lda SCR_RIGHT
+        sta mouseRight
+        lda SCR_RIGHT_HI
+        sta mouseRight+1
+        pla
+        sta CPU_PORT
+        rts
+
+; StartKey (mount.s SysKeys): A = the first letter of a key in [system], r1 the
+; text after it. columns=40 or 80 into StartState; every other one to module 171.
+StartKey:
+        cmp #'C'
+        bne @other
+        ldy #0
+        lda (r1),y
+        and #$DF
+        cmp #'O'                ; (CHARSET= is the other one with a C)
+        bne @c
+@find:  jsr GetChar
+        beq @end
+        cmp #13
+        beq @end
+        cmp #'='
+        bne @find
+        jsr GetChar
+        ldx #PIC_WISH | PIC_WISH80
+        cmp #'8'
+        beq @set
+        ldx #PIC_WISH
+        cmp #'4'
+        bne @end
+@set:   txa
+        ora StartState
+        sta StartState
+@end:   rts
+@c:     lda #'C'
+@other: jsr OvlCall
+        .byte 171, 0
+.endif
 
 ; StartClear: the screen empty: GEOS's colours and the background pattern
 ; (C128: the VDC set up anew). Destroys as StartEnd.
@@ -66,9 +130,13 @@ StartClear:
         pha
         lda #RAM_ALL            ; (the patterns are under I/O)
         sta CPU_PORT
+.if MACHINE = 64
         lda #0
         sta StartState
-.if MACHINE = 128
+.else
+        lda StartState          ; (what the start still needs)
+        and #PIC_KEEP | PIC_KEEP80 | PIC_WISH | PIC_WISH80
+        sta StartState
         lda graphMode           ; (no picture to keep, the same screen)
         and #$80
         lsr a
@@ -171,7 +239,14 @@ StartSay:
         lda #START_BASE
         bne @put                ; (always)
 
-@box:   lda #PIC_BOX
+@box:
+.if MACHINE = 128
+        lda StartState
+        and #PIC_KEEP | PIC_KEEP80 | PIC_WISH | PIC_WISH80
+        ora #PIC_BOX
+.else
+        lda #PIC_BOX
+.endif
         sta StartState
         lda #BOX_Y
         sta r2L

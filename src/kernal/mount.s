@@ -30,6 +30,7 @@
         .include "sysdrive.inc"
         .include "filebox.inc"
 
+        .export GetChar                ; (startpic.s StartKey)
         .export MountAll, SerialFromDisk, TurboInit, PointerInit
         .export serialSet, sdWalk, sdDrive
         .export startGush, turboOff, turboStep
@@ -700,9 +701,13 @@ ReadSettings:
         jmp @line
 @end:   rts
 
-SysKeys:                        ; (below)
-        jsr OvlCall
+SysKeys:                        ; (below; the C128's by way of startpic.s,
+        jsr OvlCall             ; which has columns=)
+.if MACHINE = 128
+        .byte MOD_START, START_KEY
+.else
         .byte 171, 0
+.endif
 
 ; PointerInit (cold start, after MountAll: the modules are there):
 ; SETTINGS.INI's pointer design (pointer.s, module 86; 0, the classic

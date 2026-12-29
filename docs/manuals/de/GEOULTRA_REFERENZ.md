@@ -387,6 +387,8 @@ autoexec=/a/CONFIGURE (one line per auto-exec program, in order)
 home=usb1            (the home folder on that device: usb0, usb12 ..., sd; first or
                       without the key: the first device that has one; that
                       device is waited for, up to 10 s)
+columns=80           (GeoUltra128: the desktop comes up in 80 columns, or 40, whatever the
+                      40/80 key says; without it, as the key says)
 reu=6                (the area for programs' REU and the print queue, MB: 4-8; default 6)
 legacy=1024          (each task's own REU, KB: 512-4096; default 512)
 reumax=2048          (a program's REU at most with what it borrows, KB: 512-4096; default 2048)

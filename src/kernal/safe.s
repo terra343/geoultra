@@ -15,6 +15,10 @@
         .import guSafe, startGush, turboOff, turboStep, hibLimit
         .import serialSet, sdWalk, sdDrive, serialNumber, SetDevice, FindFile, GetFHdrInfo
         .include "kcalls.inc"
+.if MACHINE = 128
+        .include "startpic.inc"
+        .import StartState
+.endif
 .ifdef BYPASS
         .import bypassOn        ; (the serial bypass module: BYPASS=1 only)
 .endif
@@ -35,6 +39,11 @@ SafeStart:
         stx $DC00
         and #$04
         bne @end
+.if ::MACHINE = 128
+        lda StartState          ; columns=: the display key's screen
+        and #<~PIC_WISH
+        sta StartState
+.endif
         lda #$80
         sta guSafe
         lda #0

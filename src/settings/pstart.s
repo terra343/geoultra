@@ -10,7 +10,9 @@
 ; key; the kernal's mount.s HomeDev, module 166; the user's decision of
 ; 2026-12-17; a device behind a hub or in a card reader in the place of a
 ; usb0-usb2 that is not there, HomeFill). Written with
-; OK or Save, as the other pages. Own design and code.
+; OK or Save, as the other pages. GeoUltra128 has a row more: the screen a
+; start ends on ([system] columns=40 or 80; without it the 40/80 key's; the
+; kernal's startpic.s, issue #167). Own design and code.
 
         .include "geos.inc"
         .include "engine.inc"
@@ -815,10 +817,12 @@ NOTE_Y          = 37
 LIST_X          = PAGE_LEFT + 6
 LIST_R          = 300
 LIST_TOP        = 42
-ROW_H           = 11
+ROW_H           = 10
+c128Flag        = $C013         ; the info block: $80 on a C128
 LIST_ROWS       = 8             ; (AUTO_MAX; the home row below the box)
-HOME_Y          = LIST_TOP + LIST_ROWS * ROW_H + 15
-        .assert HOME_Y - 9 > LIST_TOP + LIST_ROWS * ROW_H + 2 && HOME_Y + 2 < BTN_Y, error, "pstart.s: the home row between the list and the buttons"
+HOME_Y          = LIST_TOP + LIST_ROWS * ROW_H + 13
+SCREEN_Y        = HOME_Y + 13   ; GeoUltra128: the screen it starts on (#167)
+        .assert HOME_Y - 9 > LIST_TOP + LIST_ROWS * ROW_H + 2 && SCREEN_Y + 2 < BTN_Y, error, "pstart.s: the two rows between the list and the buttons"
 LIST_CHARS      = 30
 TEXT_X          = LIST_X + 4
 AUTO_MAX        = 8             ; (the kernal's autoexec.s)
@@ -860,7 +864,7 @@ BtnDefs:
         .byte LIST_TOP + LIST_ROWS * ROW_H - 11, 14
         .word PlusB
 
-; HomeFill: the home row's devices, once each time this overlay is read:
+; HomeFill: on a C128 the row of its screen; the home row's devices, once each time this overlay is read:
 ; usb0-usb2 and sd, but a USB device that is there under another name
 ; ("usb12") takes the place of one that is not, from usb2 down; the one in
 ; the INI text too, there or not. Destroys A, X, Y, r0-r4.
@@ -869,6 +873,10 @@ HomeFill:
         beq :+
         rts
 :       inc filled
+        bit c128Flag
+        bpl :+
+        inc HomeRows
+:
         lda #0                  ; first which of them are there, then the
         sta placing             ; others' places
         jsr HomeList
@@ -995,7 +1003,7 @@ placing:        .byte 0
 HOME_NAME_MAX   = 8             ; ("usb123l1"; mount.s DEV_NAME)
 HOME_LEN        = HOME_NAME_MAX + 2 ; a name, its zero, and whether it is there
 
-HomeRows:       .byte 1
+HomeRows:       .byte 1         ; (2 on a C128: HomeFill)
         .byte HOME_Y
         .word TX_BASE + T_STA_HOME, SSystem, KHome
         .byte 5, 0
@@ -1006,6 +1014,15 @@ HomeRows:       .byte 1
         .word PAGE_LEFT + 120, Usb1T, Usb1T
         .word PAGE_LEFT + 156, Usb2T, Usb2T
         .word PAGE_LEFT + 192, SdT, SdT
+        .byte SCREEN_Y
+        .word TX_BASE + T_STA_SCREEN, SSystem, KColumns
+        .byte 3, 0
+        .word PAGE_LEFT + 48, TX_BASE + T_STA_KEY, 0
+        .word PAGE_LEFT + 120, TX_BASE + T_STA_40, V40 ; (its boxes
+        .word PAGE_LEFT + 156, TX_BASE + T_STA_80, V80 ; under Home's)
+KColumns:       .byte "columns", 0
+V40:            .byte "40", 0
+V80:            .byte "80", 0
 VFirst:         .byte "first", 0        ; (the value; the devices' names are
 UsbTs:                                  ; shown as they are written)
 Usb0T:          .byte "usb0", 0, 0, 0, 0, 0, 0

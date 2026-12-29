@@ -166,7 +166,14 @@ beim Einschalten oder Reset geht ein C128 in seinen C64-Modus.
 
 Beim Einschalten oder Reset des C128 wählt die Taste 40/80 DISPLAY den
 Bildschirm. Ein Neustart aus GeoUltra128 heraus, auch der **komplette
-Neustart**, bleibt auf dem benutzten Bildschirm. Während
+Neustart**, bleibt auf dem benutzten Bildschirm. Soll die Taste stehen
+bleiben, wie sie ist, zum Beispiel auf 40 für das Menü des Ultimate, dann den
+Bildschirm unter **Einstellungen > System > Start** in der Zeile **Zeichen**
+wählen: **40/80-Taste** (wie die Taste steht), **40** oder **80**. Das
+Startbild erscheint weiterhin auf dem Bildschirm der Taste, denn die
+Einstellungen werden erst danach gelesen, und seine Meldungen sind dort zu
+sehen; der Desktop kommt dann auf dem gewählten Bildschirm. Beim sicheren
+Start (CTRL) gilt wieder die Taste. Während
 GeoUltra128 läuft, wechselt ihn **geos > auf 40 Zeichen umschalten** (oder
 **auf 80 Zeichen umschalten**), der letzte Punkt des Menüs geos, oder auf
 dem Desktop **C=8**. Der

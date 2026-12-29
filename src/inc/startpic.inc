@@ -13,6 +13,8 @@ PIC_COLOUR      = $40           ; C128: a VDC with 64 KB, the picture its colour
 PIC_VDC         = $20           ; C128: the picture is in the VDC's RAM too
 PIC_KEEP        = $10           ; C128: not the display key's screen but
 PIC_KEEP80      = $08           ; this one (1: 80 columns), as before a restart
+PIC_WISH        = $04           ; C128: SETTINGS.INI's [system] columns= read, and
+PIC_WISH80      = $02           ; which (1: 80 columns): StartEnd goes there (#167)
 PIC_BOX         = $01           ; no picture; a box is on the empty screen
 
 ; The status line in the picture (the boot ROMs check it against
@@ -40,4 +42,5 @@ START_END       = 6             ; the screen empty again
 START_SAY       = 9
 START_CLEAR     = 12            ; the same, always
 START_BEGIN     = 15            ; the screen empty when there is no picture
+START_KEY       = 18            ; C128: a key of [system] (mount.s SysKeys)
 .endif

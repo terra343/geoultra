@@ -31,7 +31,7 @@ Module context. The project's conventions are in the root CLAUDE.md. Load the sk
 | ptheme.s | Theme page (editor) | OV5 |
 | preu.s | REU page, Tasks page | OV6 |
 | pdrives.s | Drives page (drives, folder browser, new image form) | OV7 |
-| pstart.s | Start page (auto-exec list, home device) | OV8 |
+| pstart.s | Start page (auto-exec list, home device; C128: the screen after a start) | OV8 |
 
 ## Memory
 - `settings.cfg`: APP $0400-$4FFF (size $4C00), overlays OV1-OV8 each at $5000, size $1000, SPARE $7F40-$7FFF (`textBuf`; GEOS leaves it to the application, past the background screen).

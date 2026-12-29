@@ -710,6 +710,11 @@ test-uci: build/geoultra64.crt system128 packs
 	$(PYTHON) tests/uci/homes.py 128
 	$(PYTHON) tests/uci/homes.py ask
 	$(PYTHON) tests/uci/homes.py settings
+	$(PYTHON) tests/uci/startscreen.py 40 80
+	$(PYTHON) tests/uci/startscreen.py 80 40
+	$(PYTHON) tests/uci/startscreen.py 40 click
+	$(PYTHON) tests/uci/startscreen.py 40 safe
+	$(PYTHON) tests/uci/startscreen.py 80 bad
 	$(PYTHON) tests/uci/gushdevices.py
 	$(PYTHON) tests/uci/pdftext.py
 	$(PYTHON) tests/uci/pdftext.py de

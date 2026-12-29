@@ -359,6 +359,10 @@
 1049 STA_NOTE           220 "Auto-exec files, in order; SHIFT skips" ; Start page, note: SHIFT held at the start runs none
 1050 STA_HOME           66  "Home" ; Start page, label: the device whose folder GEOULTRA is used
 1051 STA_FIRST          33  "first" ; Start page, option of Home: the first device that has one; the others are usb0 to sd
+1489 STA_SCREEN         60  "Columns" ; Start page of GeoUltra128, label: the screen it starts on, 40 or 80 columns
+1490 STA_KEY            58  "40/80 key" ; Start page, option of Columns: as the C128's 40/80 DISPLAY key says
+1491 STA_40             30  "40" ; Start page, option of Columns
+1492 STA_80             30  "80" ; Start page, option of Columns
 1052 STA_CHOOSE         220 "{bold}An auto-exec file{plain}" ; Start page, title of the list to pick one
 1053 STA_ADD            48  "add" ; Start page, button
 1054 STA_REMOVE         44  "remove" ; Start page, button
@@ -1029,6 +1033,8 @@
 1446 HLP_SUMMER2        -   "time from a server; the Ultimate's own clock is left alone." ; help panel, 80 columns: Time page, part 2 of 2
 1447 HLP_HOME           -   "The device whose GEOULTRA128 folder GeoUltra" ; help panel, 80 columns: Start page, part 1 of 2
 1448 HLP_HOME2          -   "uses. "first" takes the first one found." ; help panel, 80 columns: Start page, part 2 of 2
+1493 HLP_SCREEN         -   "The screen after a start. A session that comes" ; help panel, 80 columns: Start page, part 1 of 2
+1494 HLP_SCREEN2        -   "back shows the screen it was left on." ; help panel, 80 columns: Start page, part 2 of 2
 1449 HLP_PRINTER        -   "A printer on the serial bus, Epson or MPS," ; help panel, 80 columns: Printing page, part 1 of 2
 1450 HLP_PRINTER2       -   "or a PDF file on A4 or US Letter paper." ; help panel, 80 columns: Printing page, part 2 of 2
 1451 HLP_TIMING         -   "How fast GeoUltra sends to a printer" ; help panel, 80 columns: Printing page, part 1 of 3

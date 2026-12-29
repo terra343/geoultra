@@ -1530,12 +1530,32 @@ msgstr "Startprogramme, der Reihe nach; SHIFT: keine"
 #. Start page, label: the device whose folder GEOULTRA is used; at most 66 pixels
 msgctxt "STA_HOME"
 msgid "Home"
-msgstr "GeoUltra-Ordner"
+msgstr "Ordner"
 
 #. Start page, option of Home: the first device that has one; the others are usb0 to sd; at most 33 pixels
 msgctxt "STA_FIRST"
 msgid "first"
 msgstr "erstes"
+
+#. Start page of GeoUltra128, label: the screen it starts on, 40 or 80 columns; at most 60 pixels
+msgctxt "STA_SCREEN"
+msgid "Columns"
+msgstr "Zeichen"
+
+#. Start page, option of Columns: as the C128's 40/80 DISPLAY key says; at most 58 pixels
+msgctxt "STA_KEY"
+msgid "40/80 key"
+msgstr "40/80-Taste"
+
+#. Start page, option of Columns; at most 30 pixels
+msgctxt "STA_40"
+msgid "40"
+msgstr "40"
+
+#. Start page, option of Columns; at most 30 pixels
+msgctxt "STA_80"
+msgid "80"
+msgstr "80"
 
 #. Start page, title of the list to pick one; at most 220 pixels
 msgctxt "STA_CHOOSE"
@@ -4516,6 +4536,16 @@ msgstr "Das Gerät, dessen Ordner GEOULTRA128 GeoUltra"
 msgctxt "HLP_HOME2"
 msgid "uses. \"first\" takes the first one found."
 msgstr "benutzt. \"erstes\" nimmt das erste gefundene."
+
+#. help panel, 80 columns: Start page, part 1 of 2
+msgctxt "HLP_SCREEN"
+msgid "The screen after a start. A session that comes"
+msgstr "Der Bildschirm nach einem Start. Eine Sitzung,"
+
+#. help panel, 80 columns: Start page, part 2 of 2
+msgctxt "HLP_SCREEN2"
+msgid "back shows the screen it was left on."
+msgstr "die zurückkommt, zeigt den, auf dem sie war."
 
 #. help panel, 80 columns: Printing page, part 1 of 2
 msgctxt "HLP_PRINTER"

@@ -42,6 +42,8 @@ RowHelp:
         Help T_HLP_SUMMER, 2
         .word TX_BASE + T_STA_HOME
         Help T_HLP_HOME, 2
+        .word TX_BASE + T_STA_SCREEN
+        Help T_HLP_SCREEN, 2
         .word TX_BASE + T_PRN_PRINTER
         Help T_HLP_PRINTER, 2
         .word TX_BASE + T_PRN_TIMING

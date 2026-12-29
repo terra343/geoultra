@@ -154,7 +154,12 @@ C= held at power-on or reset a C128 goes to its C64 mode.
 
 The 40/80 DISPLAY key chooses the screen when the C128 is switched on or
 reset. A restart from GeoUltra128 itself, also **reboot fresh**, stays on the
-screen in use. While GeoUltra128
+screen in use. If your key has to stay where it is, for example up for the
+Ultimate's own menu, choose the screen in **Settings > System > Start**, in
+the line **Columns**: **40/80 key** (as the key says), **40** or **80**. The start
+picture still comes on the key's screen, as the settings are read only after
+it, and its messages can be seen there; then the desktop comes up on the
+screen you chose. A safe start (CTRL) goes by the key again. While GeoUltra128
 runs, **geos > switch to 40 columns** (or **80 columns**), the geos menu's
 last item, changes it, and so does **C=8** on the desktop. The desktop comes up on the other screen with the
 folders you had open. Press the key too if your monitor follows it.
