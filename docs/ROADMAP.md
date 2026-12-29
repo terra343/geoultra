@@ -190,6 +190,7 @@ A last beta before 1.0:
 
 - GeoUltra128 made ready for 1.0, where it is a full part of the release: tests on real C128s and what they bring up
 - GeoUltra128: an error at $AD60 when opening usb0 ([#155](https://github.com/xahmol/geoultra/issues/155)): cause not found; it did not come back in a new test of Beta 7
+- GeoUltra128: programs' calls to the C128's KERNAL through its jump table, as on GEOS 128. GeoDOS 64 V2.95 and V2.991 run on GEOS 128 2.0 on a real C128 (Bruce Thomas); on GeoUltra128 V2.991 stops at its start for want of these calls ([#160](https://github.com/xahmol/geoultra/issues/160))
 - Corrections to the German texts, tests and documentation; no further new features
 - Done, in the next beta: the system overview in GeoUltra info ([#162](https://github.com/xahmol/geoultra/issues/162)), the screen GeoUltra128 starts on as a setting ([#167](https://github.com/xahmol/geoultra/issues/167)), and the small mistakes found in Beta 7 (see the [changelog](CHANGELOG.md))
 
@@ -197,7 +198,6 @@ If the Ultimate's firmware 3.15a still has its problem with the REU on a C128 by
 
 After 1.0:
 
-- GeoUltra128: calls of programs to the C128's KERNAL through its jump table, which GeoDOS 64 V2.991 uses at its start ([#160](https://github.com/xahmol/geoultra/issues/160)). In the emulator that version does not get through its start under GEOS 128 2.0 either, so it may not run even then
 - Further languages as language packs, when a native speaker offers to check them (Czech was looked at, [#33](https://github.com/xahmol/geoultra/issues/33)). In 1.0: corrections to the German texts through Weblate
 - GU Pointer, an editor for your own mouse pointers (from Settings > Look > Pointer and the desktop): draw, the hot spot, try it at once; imports from geoPaint (copy and paste), SpritePad and raw sprite files, and GEOS 2.0 Preference Manager's pointer ([#43](https://github.com/xahmol/geoultra/issues/43))
 - Epson printing: a choice between true proportions (80 dpi) and the page height GEOS 2.0 prints
