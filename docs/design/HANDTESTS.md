@@ -788,7 +788,11 @@ key timing in warp (a key repeat). To look into before the next release.
 - Asked for and added the same day: a menu for the right mouse button, sorting by a
   click on the column titles, a picture beside the pointer while dragging, "Save
   as..." in the tab itself.
-- Still to do by hand: B3, B4, B9 and B10 with the next build. For B9 the image must
-  be a file on the PC side ("Up" leaves an open image); inside an image only its
-  files can be chosen.
+- Second round, the same night, with the Companion of 4781ae1: B3, B4 and B9 good (the
+  double click, a PDF, a changed image copied to the Ultimate). B10: mounted in
+  GeoUltra the move was there, but the other files stood in another order than in the
+  Companion. Checked in the images the user kept: one file moved, the others in their
+  old order, no faults, no file changed. The desktop sorts its list (by name, unless
+  chosen otherwise), which explains the difference; with the "=" order it should show
+  the disk's own. Not said in the sheet: whether the Word document opened in geoWrite.
 - The sheet's `dir` in gush does not exist; it is `ls`.
