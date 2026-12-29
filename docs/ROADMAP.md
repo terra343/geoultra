@@ -197,6 +197,7 @@ If the Ultimate's firmware 3.15a still has its problem with the REU on a C128 by
 
 After 1.0:
 
+- GeoUltra128: calls of programs to the C128's KERNAL through its jump table, which GeoDOS 64 V2.991 uses at its start ([#160](https://github.com/xahmol/geoultra/issues/160)). In the emulator that version does not get through its start under GEOS 128 2.0 either, so it may not run even then
 - Further languages as language packs on the stick: Dutch, French, Swedish and Spanish ([#33](https://github.com/xahmol/geoultra/issues/33)); design in [LOCALISATION.md](design/LOCALISATION.md). Before that, in 1.0: corrections to the German texts through Weblate
 - GU Pointer, an editor for your own mouse pointers (from Settings > Look > Pointer and the desktop): draw, the hot spot, try it at once; imports from geoPaint (copy and paste), SpritePad and raw sprite files, and GEOS 2.0 Preference Manager's pointer ([#43](https://github.com/xahmol/geoultra/issues/43))
 - Epson printing: a choice between true proportions (80 dpi) and the page height GEOS 2.0 prints

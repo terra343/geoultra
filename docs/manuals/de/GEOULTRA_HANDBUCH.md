@@ -382,7 +382,12 @@ Von oben nach unten:
   steht auch in den Menüs. GeoUltra-Info (GeoUltra info) zeigt die Version
   mit dem Zeitstempel des Builds (v0.9.0-20261120-1310: Version 0.9.0,
   erstellt am 20. November 2026 um 13:10); der Knopf „Startbild“ (splash)
-  zeigt das Startbild noch einmal. Die Hilfsmittel auf Laufwerk E (GU
+  zeigt das Startbild noch einmal, und „System“ (system) zeigt das System auf
+  einen Blick: Rechner, Takt und Speicher, jeden Netzwerkanschluss mit
+  Adresse, Netzmaske, Gateway und MAC-Adresse, die Laufwerke mit ihren
+  freien Blöcken, Tasks, Druckaufträge, Design, Datum und Zeitserver (wie
+  `gufetch` und `ifconfig` in gush). Eine Taste oder ein Klick führt zurück
+  zum Desktop. Die Hilfsmittel auf Laufwerk E (GU
   Folder) stehen im Menü geos direkt nach GeoUltra, auch in dem jeder
   Anwendung.
 - **Die Symbolleiste**: Knöpfe für die häufigsten Aufgaben (siehe „Die
@@ -683,7 +688,7 @@ der Laufwerke A-D).
 
 | geos > GeoUltra | |
 | --- | --- |
-| GeoUltra-Info (GeoUltra info) | die Version und ihr Erstellungsdatum; „Startbild“ (splash) zeigt das Startbild |
+| GeoUltra-Info (GeoUltra info) | die Version und ihr Erstellungsdatum; „System“ (system) zeigt das System auf einen Blick (Rechner, Netzwerk, Laufwerke), „Startbild“ (splash) zeigt das Startbild |
 | Einstellungen (settings) | die Einstellungen von GeoUltra (siehe „Einstellungen“) |
 | gush (C=G) | die Shell (das Referenzhandbuch, „gush, die Shell“) |
 | Diskette überprüfen (validate disk) | überprüft die Diskette des gezeigten Ordners und schreibt ihre BAM neu (siehe „Eine Diskette überprüfen“) |

@@ -180,6 +180,12 @@ steht. Läuft GeoUltra128 mit 40 Zeichen, dann steht das auf dem
 80 Zeichen läuft der C128 mit 2 MHz, und der 40-Zeichen-Chip zeigt dann kein
 Bild. Bleibt der Monitor dunkel, dann zuerst seinen anderen Eingang wählen.
 
+Das Menü des Ultimate selbst erscheint nur auf dem 40-Zeichen-Bildschirm. Mit
+80 Zeichen öffnet sein Knopf das Menü zwar auch, aber es ist nicht zu sehen,
+und der C128 steht still, als wäre er abgestürzt. Den Knopf noch einmal
+drücken, dann läuft alles weiter. Also zuerst auf 40 Zeichen umschalten
+(**C=8** auf dem Desktop), dann das Menü öffnen.
+
 In der Datei eines Programms steht, für welchen Bildschirm es gemacht ist:
 
 - **beide**: Es startet auf dem Bildschirm, der gerade benutzt wird;

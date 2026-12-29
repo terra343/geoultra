@@ -165,6 +165,11 @@ was left on, whatever the key says. While GeoUltra128 runs in 40 columns, the
 empty: in 80 columns the C128 runs at 2 MHz, and the 40-column chip has no
 picture then. So if your monitor shows nothing, try its other input first.
 
+The Ultimate's own menu can only be shown on the 40-column screen. In 80
+columns its button opens the menu all the same, but you do not see it, and
+the C128 stands still as if it hung. Press the button again and everything
+goes on. So go to 40 columns first (**C=8** on the desktop), then open the menu.
+
 Programs say in their file which screen they are made for:
 
 - **both**: they start on the screen in use;
