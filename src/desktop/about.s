@@ -9,6 +9,7 @@
 
         .import TextR0          ; (errors.s; macro Picture)
         .import Dialog, FileEngine, Back
+        .import RunE, appName, docShort, docDrive ; (open.s)
         .export Ov_About
 Ov_About = About
 
@@ -22,7 +23,9 @@ ColorRectangle  = $C2FB
 KBitmapUp       = $C142         ; (the kernal's: wide.s BitmapUp doubles)
 .endif
 ANS_SPLASH      = 21            ; About: the splash button
+ANS_SYSTEM      = 22            ; and the system button
 LINE_B          = 32            ; About: the version line's room
+DBI_X_1         = 9             ; (between DBI_X_0 and DBI_X_2)
 ABOUT_Y         = 14            ; About: the first line's baseline
 ABOUT_DY        = 11
 
@@ -31,7 +34,8 @@ ABOUT_DY        = 11
 ; About (geos > GeoUltra info): the name, the version with the build's
 ; time stamp (vMAJOR.MINOR.PATCH-YYYYMMDD-HHMM, from the kernal's info
 ; block, as the Makefile set it), the release ("Beta 1") and the copyright;
-; OK and "splash" (the boot splash from drive E, ShowSplash). The user,
+; OK, "system" (GU System on drive E, src/tools/gusystem.s: the system at a
+; glance, #162) and "splash" (the boot splash from drive E, ShowSplash). The user,
 ; 2026-11-13.
 About:  jsr GotoFirstMenu
         ldy #0
@@ -73,6 +77,7 @@ About:  jsr GotoFirstMenu
         lda #0
         jsr Put
         Picture SplashIcon, T_PIC_SPLASH
+        Picture SystemIcon, T_PIC_SYSTEM
         lda #<aboutDlg
         sta r0L
         lda #>aboutDlg
@@ -81,12 +86,27 @@ About:  jsr GotoFirstMenu
         lda sysDBData
         cmp #ANS_SPLASH
         beq ShowSplash
+        cmp #ANS_SYSTEM
+        beq :+
         rts
+:       ldx #SystemEnd - SystemName - 1
+@name:  lda SystemName,x
+        sta appName,x
+        dex
+        bpl @name
+        lda #0                  ; (no document)
+        sta docShort
+        lda #8
+        sta docDrive
+        jmp RunE                ; (the core's: this overlay may go)
 
-; SplashBtn (DBUSRICON): the dialog ended with ANS_SPLASH.
+; SplashBtn, SystemBtn (DBUSRICON): the dialog ended with ANS_SPLASH, ANS_SYSTEM.
 SplashBtn:
         lda #ANS_SPLASH
-        sta sysDBData
+        bne Answer              ; (always)
+SystemBtn:
+        lda #ANS_SYSTEM
+Answer: sta sysDBData
         jmp RstrFrmDialogue
 
 ; ShowSplash: drive E's "GU Splash" (8000 bytes of bitmap, 1000 of colours,
@@ -325,11 +345,17 @@ aboutDlg:
         .byte OK, DBI_X_0, DBI_Y_2
         .byte DBUSRICON, DBI_X_2, DBI_Y_2
         .word splashRec
+        .byte DBUSRICON, DBI_X_1, DBI_Y_2
+        .word systemRec
         .byte 0
 splashRec:
         .word SplashIcon
         .byte 0, 0, 6 | BTN_WIDE, 16
         .word SplashBtn
+systemRec:
+        .word SystemIcon
+        .byte 0, 0, 6 | BTN_WIDE, 16
+        .word SystemBtn
 
 NameText:       .byte BOLDON, "GeoUltra", PLAINTEXT, 0
 DevText:        .byte "Beta 7", 0     ; (the release: "Beta 4", none at 1.0)
@@ -340,6 +366,9 @@ SplashPath:     .byte "/e/GU Splash 80", 0
 .else
 SplashPath:     .byte "/e/GU Splash", 0
 .endif
+SystemName:     .byte "GU System", 0
+SystemEnd:
+SystemIcon:     .res PIC_ROOM
 SplashIcon:     .res PIC_ROOM   ; (ShowAbout: from the language's table)
 
         .include "digits.inc"

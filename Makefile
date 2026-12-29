@@ -79,7 +79,7 @@ checkcfg: check-deploy
 # GeoUltra's own GEOS files, assembled at $0400 and packed as CVT by
 # tools/dev/geosapp.py (a copy of geos-oscar64 0.1.2's: it pads desk
 # accessories to whole blocks), written to a D64 with VICE's c1541.
-SYSFILES = build/tools/gufolder.cvt build/gush/gush.cvt build/cmds/wc.cvt build/cmds/gufetch.cvt build/cmds/info.cvt build/cmds/lp.cvt build/desktop/desktop.cvt \
+SYSFILES = build/tools/gufolder.cvt build/tools/gusystem.cvt build/gush/gush.cvt build/cmds/wc.cvt build/cmds/gufetch.cvt build/cmds/info.cvt build/cmds/lp.cvt build/desktop/desktop.cvt \
            build/settings/settings.cvt build/tools/splash.cvt build/fonts/.done \
            build/printer/epson.cvt build/printer/mps.cvt \
            build/printer/pdfa4.cvt build/printer/pdfa4data.cvt \
@@ -87,8 +87,8 @@ SYSFILES = build/tools/gufolder.cvt build/gush/gush.cvt build/cmds/wc.cvt build/
 
 build/tools/%.bin: src/tools/%.s src/tools/%.cfg
 	@mkdir -p build/tools
-	$(CA65) -I build/gen -o build/tools/$*.o $<
-	$(LD65) -C src/tools/$*.cfg -o $@ build/tools/$*.o
+	$(CA65) -g -I src/inc -I src/cmds -I build/gen -o build/tools/$*.o $<
+	$(LD65) -C src/tools/$*.cfg -m build/tools/$*.map -Ln build/tools/$*.lbl -o $@ build/tools/$*.o
 
 # GU Folder's gush button, drawn like the system icons (tools/dev/mkicons.py).
 build/gen/gushicon.inc: tools/dev/mkicons.py tools/fonts/system9.py
@@ -96,6 +96,7 @@ build/gen/gushicon.inc: tools/dev/mkicons.py tools/fonts/system9.py
 	$(PYTHON) tools/dev/mkicons.py --icon $@ GushIcon gush
 
 build/tools/gufolder.bin: build/gen/gushicon.inc build/gen/texts.inc
+build/tools/gusystem.bin: src/cmds/gufetch.s src/cmds/gushtext.inc build/gen/texts.inc $(wildcard src/inc/*.inc)
 
 # The file icons of GeoUltra's own programs (tools/dev/mkappicon.py: a
 # picture of what each does with the logo's U as a badge; splash the U).
@@ -684,6 +685,10 @@ test-uci: build/geoultra64.crt system128
 	$(PYTHON) tests/uci/devices.py
 	$(PYTHON) tests/uci/devices128.py 40
 	$(PYTHON) tests/uci/devices128.py 80
+	$(PYTHON) tests/uci/devices128.py 80 many
+	$(PYTHON) tests/uci/system128.py 40
+	$(PYTHON) tests/uci/system128.py 80
+	$(PYTHON) tests/uci/system128.py 40 de
 	$(PYTHON) tests/uci/homes.py 64
 	$(PYTHON) tests/uci/homes.py 128
 	$(PYTHON) tests/uci/homes.py ask
@@ -1386,6 +1391,8 @@ test-desktop: all
 	$(PYTHON) tests/desktop/d65.py
 	$(PYTHON) tests/desktop/d68.py
 	$(PYTHON) tests/desktop/d69.py
+	$(PYTHON) tests/desktop/d70.py en
+	$(PYTHON) tests/desktop/d70.py de
 	$(PYTHON) tests/desktop/d66.py
 	$(PYTHON) tests/desktop/d67.py
 	$(PYTHON) tests/desktop/d31.py

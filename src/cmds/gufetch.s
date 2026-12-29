@@ -11,8 +11,18 @@
 ; no command for it) and the time since the cold start (no room left in
 ; the kernal's resident part for a counter). Own code, GeoUltra.
 
+; Also the lines of the desktop's "system" screen: src/tools/gusystem.s includes
+; this file with GU_SYSTEM defined and has gush's calls of its own.
+
+.ifndef GU_SYSTEM
         .include "geos.inc"
         .include "gushapi.inc"
+.else
+FE_OPEN         = 13            ; (gushapi.inc's)
+FE_READ         = 14
+FE_CLOSE        = 4
+FO_READ         = 0
+.endif
 
 FE_DF           = 16
 FE_MOUNTINFO    = 23
@@ -26,16 +36,24 @@ U_CONTROL       = 4             ; the Ultimate's targets and commands
 C_HWINFO        = $28
 U_NET           = 3
 N_IPADDR        = $05
+.ifndef GU_SYSTEM
+c128Flag        = $C013         ; bit 7, a C128
+graphMode       = $3F           ; GEOS 128: bit 7, 80 columns
+.endif
 GU_VERSION      = $C0E2         ; (kernal info.s: major, minor)
 GU_BUILD        = $C0F5         ; (patch; year from 2000, month, day, hour,
                                 ; minute)
 LOGO_W          = 14            ; the logo's columns (with its gap)
 LINE_MAX        = 64            ; a SETTINGS.INI line kept
+.ifdef GU_SYSTEM
+NAME_W          = 24
+.else
 NAME_W          = 10            ; an image's name shown, at most (a
                                 ; drive's line: "drive c  " 9, "native " 7,
                                 ; the name and "~" 11, " " 1, 5 digits,
                                 ; " free" 5: 38; 11 wrapped on the U64,
                                 ; the user's screenshot 2026-12-10)
+.endif
 CHUNK           = 256
 
         .segment "ZEROPAGE"
@@ -44,6 +62,7 @@ tp:             .res 2          ; a text being printed or compared
 
         .segment "CODE"
 
+.ifndef GU_SYSTEM
         .byte "GCMD", GU_API_VERSION
         jmp Main
 
@@ -91,13 +110,14 @@ Main:   lda #0
         jsr GU_FAIL
         sec
         rts
+.endif
 
 ; --- the lines ---------------------------------------------------------
 
 ; Title: "GeoUltra 0.9.2".
 Title:  lda #<TitleT
         ldy #>TitleT
-        jsr Start
+        jsr Label
         lda GU_VERSION
         jsr Num
         jsr Dot
@@ -138,7 +158,7 @@ Machine:
         jmp Say
 
 ; Speed: "N MHz" (the U64's step; the Elite II's table when the product
-; name has "-II"); 1 MHz without turbo registers.
+; name has "-II"); 1 or, in 80 columns, 2 MHz without turbo registers.
 Speed:  lda #<(TX_BASE + T_SH_F_SPEED)
         ldy #>(TX_BASE + T_SH_F_SPEED)
         jsr Start
@@ -146,10 +166,16 @@ Speed:  lda #<(TX_BASE + T_SH_F_SPEED)
         sta r2L
         lda #FE_TURBO
         jsr GU_FILEENGINE
-        lda #1
         cpx #0
-        bne @mhz
-        ldx r1L
+        beq @turbo
+        lda #1                  ; (a C128: 2 MHz with the 80-column screen)
+        bit c128Flag
+        bpl @mhz
+        bit graphMode
+        bpl @mhz
+        lda #2
+        bne @mhz                ; (always)
+@turbo: ldx r1L
         lda MhzU64,x
         bit elite
         bpl @mhz
@@ -204,10 +230,15 @@ Drives: lda #'a'
 DriveLabel:
         lda #<(TX_BASE + T_SH_F_DRIVE)
         ldy #>(TX_BASE + T_SH_F_DRIVE)
-        jsr Start               ; "drive %1  "
+        jsr Label               ; "drive %1  "
         lda drive
         jsr GU_PUTC
+.ifdef GU_SYSTEM
+        jsr Tail
+        jmp Column
+.else
         jmp Tail
+.endif
 
 OneDrive:
         jsr DriveLabel
@@ -368,6 +399,7 @@ Ntp:    lda ntp
         ldy #>ntp
         jmp Say
 
+.ifndef GU_SYSTEM              ; (there: every interface, all of it)
 ; Address: net0's address (the network target), or none.
 Address:
         lda #<(TX_BASE + T_SH_F_ADDRESS)
@@ -406,6 +438,8 @@ Address:
 @none:  lda #<(TX_BASE + T_SH_F_NONET)
         ldy #>(TX_BASE + T_SH_F_NONET)
         jmp Say
+
+.endif
 
 ; When: GEOS's date and time, "2026-12-10 16:40".
 When:   lda #<(TX_BASE + T_SH_F_DATE)
@@ -591,7 +625,13 @@ Value:  stx tp
 ; Start: a line begun: the logo's row (or its width in spaces, past the
 ; logo; nothing with -s), then the label at A/Y (Out: a text's number
 ; too).
-Start:  pha
+.ifdef GU_SYSTEM
+Start:  jsr Label               ; (the values in a column)
+        jmp Column
+Label:  jmp Out
+.else
+Start:
+Label:  pha
         tya
         pha
         lda short
@@ -608,6 +648,7 @@ Start:  pha
         tay
         pla
         jmp Out
+.endif
 
         .include "gushtext.inc"
 
@@ -708,6 +749,7 @@ Uci:    sta r1L
 
 ; --- texts -------------------------------------------------------------
 
+.ifndef GU_SYSTEM
 LOGO_ROWS       = 4
 Logo0:  .byte "  ___ _   _   ", 0
 Logo1:  .byte " / __| | | |  ", 0
@@ -717,6 +759,7 @@ LogoE:  .byte "              ", 0
 LogoLo: .byte <Logo0, <Logo1, <Logo2, <Logo3, <LogoE
 LogoHi: .byte >Logo0, >Logo1, >Logo2, >Logo3, >LogoE
         .assert LogoE - Logo3 = LOGO_W + 1, error, "gufetch: the logo's rows differ in width"
+.endif
 
 TitleT:         .byte "GeoUltra ", 0
 MhzT:           .byte " MHz", 0

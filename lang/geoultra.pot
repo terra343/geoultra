@@ -4262,6 +4262,16 @@ msgctxt "PIC_CLOSE"
 msgid "close"
 msgstr ""
 
+#. button: GeoUltra info, shows the system at a glance (GU System); at most 48 pixels
+msgctxt "PIC_SYSTEM"
+msgid "system"
+msgstr ""
+
+#. GU System: the first line, at the right: how to go back; at most 160 pixels
+msgctxt "SYS_BACK"
+msgid "a key or a click: the desktop"
+msgstr ""
+
 #. view > view, in 80 columns in the place of "list": the list with a panel beside it that shows what is known of the entry
 msgctxt "VIEWS_PANEL"
 msgid "information panel"

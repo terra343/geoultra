@@ -4219,6 +4219,14 @@ msgctxt "PIC_SPLASH"
 msgid "splash"
 msgstr "Startbild"
 
+msgctxt "PIC_SYSTEM"
+msgid "system"
+msgstr "System"
+
+msgctxt "SYS_BACK"
+msgid "a key or a click: the desktop"
+msgstr "Taste oder Klick: Desktop"
+
 msgctxt "PIC_CANCEL"
 msgid "cancel"
 msgstr "Abbrechen"

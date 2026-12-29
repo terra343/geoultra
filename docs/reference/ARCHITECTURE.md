@@ -754,6 +754,9 @@ DESIGN.md "System drive": drive E (device 12), read-only, outside A-D.
   dialog is built in the stack page above the stack pointer: neither the
   overlay slot (`DoDlgBox` calls overlays) nor EnterDeskTop's own dialog
   (it lives in overlay module 0) can hold it.
+- GU System (`src/tools/gusystem.s`, #162): the system at a glance, an
+  application (an accessory on drive E would take a place in every program's
+  geos menu). Its lines are gufetch's source, included with `GU_SYSTEM` defined.
 - GU Folder (`src/tools/gufolder.s`, 133 bytes): one `DBGETFILES` dialog
   for a file type no file has, so the kernal lists only `..` and the
   folders; OPEN/RETURN/DEL move through them, DISK goes to the next drive,
@@ -969,7 +972,7 @@ the stack resident, before the overlay call) and `CRC`.
 | 141, 142 | the German system font, data only (fetched by module 140) | localefont.s |
 | 143-148 | `FE_VALIDATE`: the start (the map's REU bank, the disk's own blocks), the directory (border block, pages, native folders), a file, the BAM compared and written, the report, the map (a block marked, a chain followed) | enginevalid.s |
 | 149 | `FE_PALETTE`: a task's palette sent and kept; before a task switch the Ultimate's own, after it the arriving task's (issue #19) | palette.s |
-| 150 | `FE_DOCFOLD`, and a program's start: a document's folder current again after the program was loaded from another folder of its drive, the program's folder kept for its own searches (issue #47) | docfold.s |
+| 150 | `FE_DOCFOLD`, and a program's start: a document's folder current again after the program was loaded from another folder of its drive, the program's folder kept for its own searches (issue #47); geoBASIC's start on the C128 (BasicApp); the drive letters of Photo and Text Manager (DaDrives) | docfold.s |
 | 151 | REU lent to programs from the pool: a program's REU beyond its own area while it runs, given back when its task ends (reumax=) | lend.s |
 | 152-162 | the file box (issue #62): set up, a folder entered, its keys; the list read into the REU; the rows, the selection, fileTrScTab; presses and arrows; the index kept sorted; the settings at the start (boxsort=, boxrows=); the taller box (how far it grows, the screen strip under it, the info line); the arrows' parts; typing to a name, cursor keys (157 also: a session's images that lie elsewhere in the REU loaded again, issue #127) | filebox.s, hibmoved.s |
 | 163 | a listed program's load: its century patch, its drive switch pointed at all drives (Berkeley's and Werner Weicht's programs) | y2k.s |

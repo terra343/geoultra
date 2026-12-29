@@ -188,12 +188,10 @@ In Beta 6, besides what is listed above:
 
 A last beta before 1.0:
 
-- GeoUltra Companion: a disk's name with question marks ("?EO?LTRA SAMPLES") when its capitals are the shifted ones
-- The sample brochure, English and German, still says "Beta 6, version 0.9.5"
 - GeoUltra128 made ready for 1.0, where it is a full part of the release: tests on real C128s and what they bring up
 - GeoUltra128: an error at $AD60 when opening usb0 ([#155](https://github.com/xahmol/geoultra/issues/155)): cause not found; it did not come back in a new test of Beta 7
-- Corrections to the German texts, tests and documentation; no new features but one:
-- A system overview in GeoUltra info: machine, memory, the Ultimate's network address, drives, tasks, printing, time server, as `gufetch` shows in gush ([#162](https://github.com/xahmol/geoultra/issues/162))
+- Corrections to the German texts, tests and documentation; no further new features
+- Done, in the next beta: the system overview in GeoUltra info ([#162](https://github.com/xahmol/geoultra/issues/162)), and the small mistakes found in Beta 7 (see the [changelog](CHANGELOG.md))
 
 If the Ultimate's firmware 3.15a still has its problem with the REU on a C128 by then ([1541ultimate #1164](https://github.com/GideonZ/1541ultimate/issues/1164)), 1.0 comes out all the same and names the firmware the C128 version was tested with (3.14d).
 

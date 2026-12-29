@@ -357,7 +357,12 @@ From top to bottom:
   clock setting leaves them out). Everything the toolbar does is in the
   menus too. GeoUltra info shows the version with the build's time
   stamp (v0.9.0-20261120-1310: version 0.9.0, built 20 November 2026
-  at 13:10); its "splash" button shows the start picture again. Drive
+  at 13:10); its "splash" button shows the start picture again, and
+  "system" the system at a glance on one screen: the machine, its speed
+  and memory, each network interface with its address, netmask, gateway
+  and MAC address, the drives with their free blocks, tasks, print queue, theme, date
+  and time server (as `gufetch` and `ifconfig` in gush). A key or a click
+  goes back to the desktop. Drive
   E's desk accessories (GU Folder) come first after GeoUltra in the geos menu, in
   every application's too.
 - **The toolbar**: buttons for the things done most (see "The
@@ -624,7 +629,7 @@ A-D).
 
 | geos > GeoUltra | |
 | --- | --- |
-| GeoUltra info | the version and its build date; "splash" shows the start picture |
+| GeoUltra info | the version and its build date; "system" the system at a glance (machine, network, drives), "splash" the start picture |
 | settings | GeoUltra Settings (see "Settings") |
 | gush (C=G) | the shell (the reference manual, "gush, the shell") |
 | validate disk | checks the disk of the folder shown and writes its BAM anew (see "Checking a disk") |

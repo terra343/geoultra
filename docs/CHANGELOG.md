@@ -5,6 +5,20 @@ The changes in each release, newest first. Each release's notes on
 detail, the upgrade steps and the known problems. What is planned is in
 [ROADMAP.md](ROADMAP.md).
 
+## Next beta (not yet released)
+
+- GeoUltra info has a button "system": the system at a glance on one screen
+  (machine, speed, memory, network interfaces, drives, tasks, printing, theme,
+  time server), what `gufetch` and `ifconfig` show in gush; in English and
+  German, on GeoUltra and GeoUltra128
+  ([#162](https://github.com/xahmol/geoultra/issues/162)).
+- The sidebar has room for all devices: with three sticks, four devices
+  behind a hub and an SD card, the last one was missing.
+- `gufetch` on a C128: 2 MHz in 80 columns (it always said 1 MHz).
+- GeoUltra Companion: a disk's name with shifted capitals is shown as it is,
+  not with question marks.
+- The sample brochure no longer names an old version.
+
 ## 0.9.6 Beta 7 (2026-12-29)
 
 - Every USB stick, card reader and SD card the Ultimate lists can be used,
