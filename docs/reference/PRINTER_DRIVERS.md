@@ -52,7 +52,8 @@ When a PRINTER file with load address `$7900` is loaded through `GetFile`/`LdFil
 **At the program's call** the spooler records the request and returns:
 
 - Kept: the 640 bytes of a band, its 80 colour bytes, an ASCII string. Not kept: the program's work buffer and `StopPrint`'s `r0`. <!-- src: src/kernal/spool.s:590-640 -->
-- A string must be at most 254 characters. At 255 the record holds no text; above that only the first byte, without its zero (read in the code, not run). <!-- src: src/kernal/spool.s:620-635 -->
+- A string of more than 254 characters is kept in parts: the driver gets
+  several `PrintASCII` calls for it. So a call does not mean a new line. <!-- src: src/kernal/spool.s Cut; tests/spool/sp7.py -->
 - `X` = 0, or `DEV_NOT_FOUND` when the call did not fit a paused queue and was dropped. Do not rely on the carry. <!-- src: src/kernal/spool.s:545-552; src/inc/spoolput.inc -->
 - A full queue: the call waits while earlier records are printed. `StartPrint` waits for room for a whole page. At most 15 jobs wait. <!-- src: src/kernal/spool.s:498,525-545,1030-1055 -->
 
@@ -72,11 +73,11 @@ So a driver must:
 - clear `StopPrint`'s scratch area itself if it needs zeros; <!-- src: src/kernal/spool.s:826-865 -->
 - not keep pointers to the program's buffers, or read the program's memory;
 - use only `r0`-`r15` of the zero page, or save and restore what else it uses (the spooler saves none of it for you); <!-- src: src/kernal/spool.s:907-960 -->
-- set `X` = 0 at `StartPrint` and `StopPrint` when all is well. Another value pauses the queue with that error and keeps the record to try again. <!-- src: src/kernal/spool.s:1115-1140 -->
+- set `X` = 0 at `StartPrint`, `StartASCII` and `StopPrint` when all is well. Another value pauses the queue with that error and keeps the record to try again. <!-- src: src/kernal/spool.s:1115-1140 -->
 
-**Errors the program sees:** not the printer's. They appear later, as "print paused". The playback checks `X` of `StartPrint` and `StopPrint` only, not of `StartASCII`. <!-- src: src/kernal/spool.s:1115-1125 --> Open: a text job to a driver that refuses `StartASCII` (GU PDF does) then seems to be lost without a message (read in the code, not run). <!-- src: src/printer/pdf.s:109-113 -->
+**Errors the program sees:** not the printer's. They appear later, as "print paused". The playback checks `X` of `StartPrint`, `StartASCII` and `StopPrint`. So a driver without text pages must return an error at `StartASCII` (GU PDF does), and one that has them `X` = 0. <!-- src: src/kernal/spool.s Play; tests/spool/sp7.py -->
 
-Open: there are 4 driver slots, taken in turn at each load, without a look at waiting jobs. A fifth load may replace the driver of a job still queued (not run). <!-- src: src/kernal/spool.s:406-430 -->
+**Four driver slots:** jobs with the same driver share one, with its variables as the last played call left them: set everything a document needs in `InitForPrint`. A slot that a waiting job uses is not given to another driver; only a fifth different driver, with four in use by waiting jobs, replaces one. <!-- src: src/kernal/spool.s Load; tests/spool/sp7.py -->
 
 The queue is on by default. Its variable `spOn` exists for the tests; a program should not change it. <!-- src: src/kernal/spool.s:204-207 -->
 

@@ -1431,6 +1431,8 @@ test-desktop: all
 	$(PYTHON) tests/spool/sp3.py
 	$(PYTHON) tests/spool/sp4.py
 	$(PYTHON) tests/spool/sp5.py
+	$(PYTHON) tests/spool/sp7.py text
+	$(PYTHON) tests/spool/sp7.py slots
 	$(PYTHON) tests/apps/geoludo.py
 	$(PYTHON) tests/apps/geowrite.py
 	$(PYTHON) tests/apps/clipboard.py
