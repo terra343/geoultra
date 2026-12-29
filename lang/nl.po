@@ -1748,8 +1748,8 @@ msgstr "vast"
 
 #. Serials page; %1 four hex digits
 msgctxt "SER_IN_USE"
-msgid "In use: %1 (the rows: at the next start)"
-msgstr "In gebruik: %1 (de rijen: volgende start)"
+msgid "In use: %1 (changes: at the next start)"
+msgstr "In gebruik: %1 (wijzigingen: volgende start)"
 
 #. Serials page, title of the list
 msgctxt "SER_LIST"

@@ -1744,7 +1744,7 @@ msgstr ""
 
 #. Serials page; %1 four hex digits; at most 226 pixels
 msgctxt "SER_IN_USE"
-msgid "In use: %1 (the rows: at the next start)"
+msgid "In use: %1 (changes: at the next start)"
 msgstr ""
 
 #. Serials page, title of the list; at most 150 pixels

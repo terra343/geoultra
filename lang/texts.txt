@@ -407,7 +407,7 @@
 1096 SER_LABEL          60  "Serial" ; Serials page, label
 1097 SER_BOOT           60  "boot disk" ; Serials page, option of Serial
 1098 SER_FIXED          40  "fixed" ; Serials page, option of Serial: a number typed in; the third one is GeoUltra
-1099 SER_IN_USE         226 "In use: %1 (the rows: at the next start)" ; Serials page; %1 four hex digits
+1099 SER_IN_USE         226 "In use: %1 (changes: at the next start)" ; Serials page; %1 four hex digits
 1100 SER_LIST           150 "{bold}Per application{plain}" ; Serials page, title of the list
 1101 SER_ADD            56  "add" ; Serials page, button
 1102 SER_REMOVE         56  "remove" ; Serials page, button
