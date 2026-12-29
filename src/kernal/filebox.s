@@ -40,7 +40,10 @@
         .import gfFound, gfFirst, gfSel, gfDirs, gfUp, gfType, gfCls
         .import gfRows, gfGen, gfEnt, gfN, gfRow, gfHold
         .import GfRead, GfDraw, GfInvert, GfCopy, GfFindSel, GfLetters
-        .import GfLetterPress, GfPress, GfArrow, GfKeys, DlgRect, arrowPic
+        .import GfLetterPress, GfPress, GfArrow, GfKeys, DlgRect
+.if MACHINE = 64
+        .import arrowPic
+.endif
         .import GfFetch, GfStash, GfBoxRect, GfRowRect, GenRegs, Fresh
         .import GfCount, NewGen, GfInsert, gfKey, gfLo, gfHi, gfC, gfSmall
         .import boxOpts, dbGrow, sStamp, DlgRect, GetCharWidth, infoBuf
@@ -51,7 +54,6 @@
 OFF_FNAME       = 3             ; the name in a directory entry
 OFF_DATE        = 23            ; year, month, day, hour, minute
 SCRATCH         = $9F70         ; the modules' scratch (overlay.s)
-ARROW_BYTES     = 98            ; arrowPic's length (dialog.s)
 ARROW_CARD      = 7             ; the arrows' card from the box's left card
 ARROW_PARTS     = 6             ; top, page up, up, down, page down, end
 ARROW_PART      = 10            ; a part's width in pixels
@@ -197,11 +199,7 @@ OvGetFiles:
         sbc #14
         sta r1H
 .if MACHINE = 128
-        ldx #ARROW_BYTES        ; (it lies at $D000-$DFFF, where the
-@copy:  lda arrowPic-1,x        ; bitmap routines find the I/O: a copy in
-        sta SCRATCH-1,x         ; the modules' scratch)
-        dex
-        bne @copy
+        jsr Arrows              ; (arrowPic to the modules' scratch)
         lda #<SCRATCH
         sta r0L
         lda #>SCRATCH
@@ -303,6 +301,10 @@ OvGfOpen:
         sec
         rts
 
+.if MACHINE = 128
+Arrows: jsr OvlCall             ; (sidenote.s)
+        .byte 182, 3
+.endif
 
 ; --- Module 153: the list read into the REU (GfRead) ----------------------
 

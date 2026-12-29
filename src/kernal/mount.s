@@ -72,6 +72,7 @@ DEV_SD          = DEV_N - 1
 DEV_FREE        = '-'           ; at DEVS + 4: a place without a device yet
         .assert TABLE + $A0 <= DEVS && DEVS + DEV_N * DEV_LEN <= LOG, error, "mount.s: DEVS"
         .include "reumap.inc"
+        .include "packs.inc"
 FIRST_BANK      = REU_DRIVES_FIRST ; drives (reumap.inc), to legacyFirst - 1
 SYS_BANK        = 1
 
@@ -143,6 +144,7 @@ MountAll:
         bcs @nohome
         jsr ReadSettings        ; (in the home folder)
         jsr HomeSwitch          ; (home= another device: its folder)
+        jsr LangPack            ; (language= one on the stick; TEXT still it)
         jsr LoadFonts           ; (there too; TEXT free until ReadList)
         jsr KeepDirty
         bcs @kept
@@ -203,6 +205,9 @@ HomeSwitch:
 Quarter:
         jsr OvlCall
         .byte 166, 6
+LangPack:                       ; (a language pack, below)
+        jsr OvlCall
+        .byte 172, 3
 NoHome: jsr OvlCall             ; (no home folder found; there too)
         .byte 166, 3
 NoUci:  jsr OvlCall             ; (no Ultimate interface; there too)
@@ -2312,6 +2317,7 @@ WAIT_SAID       = 4                     ; quarter seconds before the step's text
         .scope Mod172
 
         jmp TmpText                     ; entry 0 (ReadText)
+        jmp Pack                        ; entry 3 (LangPack)
 
 DOS_RENAME      = $0A
 
@@ -2407,6 +2413,160 @@ TmpText:
 
 TmpExt:         .byte "TMP"
 IniExt:         .byte "INI"
+
+; Pack (MountAll, SETTINGS.INI in TEXT, the home folder current): with
+; language= another one than English and German (module 171), the file
+; lang/<language>.gul (mktexts.py "pack") into the REU over the German
+; texts, and guLang on them. English stays when the file is not there or
+; is not whole: the table's layout and sum are compared. Another GeoUltra version's is taken: a text it lacks comes in
+; English (GetText). A bad file has spoiled the German table until the next
+; cold start, which brings it back from the cartridge. The key's section
+; is not checked (no other has a "language"). Destroys A, X, Y, r0, r1.
+PACK_NAME_MAX   = 8
+
+Pack:   lda guLang
+        cmp #REU_TEXTS
+        bne @none
+        lda #<TEXT
+        sta r1L
+        lda #>TEXT
+        sta r1H
+@line:  ldx #0
+@char:  jsr AtEnd
+        bcs @none
+        jsr GetChar             ; (keeps X)
+        cmp #' '                ; (the line's end: the next one is next)
+        bcc @line
+        ora #$20
+        cmp LangKey,x
+        bne @skip
+        inx
+        cpx #LANG_KEY
+        bne @char
+        beq @name
+@skip:  jsr SkipLine
+        jmp @line
+@close: jmp CloseFile
+@none:  rts
+@name:  ldx #LANG_DIR - 1
+@dir:   lda LangDir,x
+        sta path,x
+        dex
+        bpl @dir
+        ldx #LANG_DIR
+@copy:  jsr GetChar             ; (0 at the text's end; letters only: no
+        ora #$20                ; other folder's file)
+        cmp #'a'
+        bcc @named
+        cmp #'z' + 1
+        bcs @named
+        sta path,x
+        inx
+        cpx #LANG_DIR + PACK_NAME_MAX
+        bne @copy
+@named: ldy #0
+@ext:   lda PackExt,y
+        sta path,x
+        inx
+        iny
+        cpy #PACK_EXT
+        bne @ext
+        lda #$01
+        jsr OpenFile
+        bne @none
+        lda #DRV_NATIVE         ; its size in SCRATCH (whole pages, below 64 KB)
+        sta type
+        jsr ImageSize
+        lda SCRATCH+1
+        sta pages
+        beq @close
+        lda SCRATCH
+        ora SCRATCH+2
+        ora SCRATCH+3
+        bne @close
+        ldx #9
+        sta cmdBuf+2            ; (0)
+@zero:  sta cmdBuf,x            ; LOAD_REU: to the bank's start, its size
+        dex
+        cpx #2
+        bne @zero
+        lda #REU_TEXTS_DE
+        sta cmdBuf+4
+        lda pages
+        sta cmdBuf+7            ; (cmdBuf: TARGET_DOS, as ImageSize left it)
+        lda #DOS_LOAD_REU
+        sta cmdBuf+1
+        lda #10
+        sta cmdLen
+        jsr Simple
+        php
+        jsr CloseFile
+        plp
+        bne @bad
+        lda #0                  ; the first page: the header
+        sta page
+        jsr Page
+        lda SCRATCH+4
+        cmp #PACK_LAYOUT
+        bne @bad
+        lda SCRATCH+$12         ; the sum of its bytes from the index on
+        sta r1L
+        lda SCRATCH+$13
+        sta r1H
+        ldy #PACK_INDEX
+        ldx #0
+        txa
+@sum:   clc                     ; X/A: the sum, high and low
+        adc SCRATCH,y
+        bcc :+
+        inx
+:       iny
+        bne @sum
+        inc page
+        ldy page
+        cpy pages
+        beq @compare
+        pha
+        jsr Page                ; (Y = 0; keeps X)
+        pla
+        jmp @sum
+@compare:
+        cmp r1L
+        bne @bad
+        cpx r1H
+        bne @bad
+        lda #REU_TEXTS_DE
+        sta guLang
+@bad:   rts
+
+; Page: SCRATCH = the bank's page `page`. Y = 0; destroys A.
+Page:   lda #<SCRATCH
+        sta reuC64
+        lda #>SCRATCH
+        sta reuC64+1
+        lda page
+        sta reuAddr+1
+        lda #REU_TEXTS_DE
+        sta reuAddr+2
+        ldy #0
+        sty reuAddr
+        sty reuLen
+        sty reuCtrl
+        lda #1
+        sta reuLen+1
+        lda #REU_FETCH
+        REU_RUN
+        ldy #0
+        rts
+
+LangKey:        .byte "language="
+LANG_KEY        = * - LangKey
+LangDir:        .byte "lang/"
+LANG_DIR        = * - LangDir
+PackExt:        .byte ".gul", 0
+PACK_EXT        = * - PackExt
+pages:          .res 1
+page:           .res 1
 
         .endscope
 

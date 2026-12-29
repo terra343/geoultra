@@ -12,6 +12,7 @@ descenders on row 7.
 """
 import sys
 
+import accents
 import letters
 
 # Each glyph: 8 rows of 5 columns, "#" set. Rows may be left out at the
@@ -150,6 +151,20 @@ def wide(byte):
         if byte & 0x80 >> i:
             out |= 0xC0 >> at
     return 0xFF if byte == 0xFC else out                # (the cursor: the whole cell)
+
+
+def letter_bytes(language, columns80=False):
+    """A language's letters in the order of letters.py, 8 bytes each (a pack's:
+    tools/dev/mktexts.py; the German ones are in the font itself)."""
+    data = []
+    for letter in letters.LETTERS[language]:
+        rows = LETTERS.get(letter)
+        if rows is None:
+            ink, lines = accents.build(letter, lambda c: dict(enumerate(G[c])), height=8)
+            left = max(0, 5 - ink) // 2
+            rows = [("." * left + lines.get(y, "")).ljust(5, ".") for y in range(8)]
+        data += glyph_bytes(rows)
+    return bytes(wide(b) for b in data) if columns80 else bytes(data)
 
 
 def main():

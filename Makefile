@@ -237,6 +237,20 @@ build/gen/texts128_%.bin: lang/%.po lang/texts.txt $(TEXTTOOLS)
 	@mkdir -p build/gen
 	$(PYTHON) tools/dev/mktexts.py table lang/texts.txt $< $(VERSION3) $@ 128
 
+# The language packs for the stick (lang/ in the home folder; docs/design/
+# LOCALISATION.md, "Language packs"): every translation the cartridge has not.
+PACK_LANGS = $(filter-out de companion-%,$(basename $(notdir $(wildcard lang/*.po))))
+PACKS64 = $(PACK_LANGS:%=build/packs/%.gul)
+PACKS128 = $(PACK_LANGS:%=build/packs128/%.gul)
+packs: $(PACKS64) $(PACKS128)
+.PHONY: packs
+build/packs/%.gul: lang/%.po lang/texts.txt $(TEXTTOOLS)
+	@mkdir -p $(@D)
+	$(PYTHON) tools/dev/mktexts.py pack lang/texts.txt $< $(VERSION3) $@
+build/packs128/%.gul: lang/%.po lang/texts.txt $(TEXTTOOLS)
+	@mkdir -p $(@D)
+	$(PYTHON) tools/dev/mktexts.py pack lang/texts.txt $< $(VERSION3) $@ 128
+
 # GeoUltra's desktop (docs/design/DESKTOP.md): src/desktop, on drive E.
 DESKSRCS = $(wildcard src/desktop/*.s)
 # The copyright's years (YEARS above); written only when they change.
@@ -384,7 +398,7 @@ KDEFS   += -D NMISTOP=1
 endif
 DRVSRCS  = $(wildcard src/drivers/*.s)
 INPSRCS  = src/input/mouse1351.s
-INCS     = $(wildcard src/inc/*.inc)
+INCS     = $(wildcard src/inc/*.inc src/kernal/*.inc)
 KOBJS    = $(patsubst src/kernal/%.s,$(KOBJ)/%.o,$(KSRCS)) \
            $(patsubst src/drivers/%.s,$(KOBJ)/%.o,$(DRVSRCS)) \
            $(KOBJ)/mouse1351.o $(KOBJ)/jumptab.o $(KOBJ)/sysfont.o $(KOBJ)/sysicons.o
@@ -681,7 +695,7 @@ vice128: build/boot128.bin
 # VICE with a UCI, VICE_UCI_BIN), for GeoUltra and for GeoUltra128 in 40 and
 # 80 columns; GeoUltra128's hibernation. Best with make regression
 # SUITES=test-uci: one after the other they take half an hour.
-test-uci: build/geoultra64.crt system128
+test-uci: build/geoultra64.crt system128 packs
 	$(PYTHON) tests/uci/devices.py
 	$(PYTHON) tests/uci/devices128.py 40
 	$(PYTHON) tests/uci/devices128.py 80
@@ -748,6 +762,19 @@ test-uci: build/geoultra64.crt system128
 	$(PYTHON) tests/uci/example.py 80 B
 	$(PYTHON) tests/uci/openfile.py 40
 	$(PYTHON) tests/uci/openfile.py 80
+	$(PYTHON) tests/uci/langpack.py 64 nl
+	$(PYTHON) tests/uci/langpack.py 64 capitals
+	$(PYTHON) tests/uci/langpack.py 64 missing
+	$(PYTHON) tests/uci/langpack.py 64 damaged
+	$(PYTHON) tests/uci/langpack.py 64 cut
+	$(PYTHON) tests/uci/langpack.py 64 part
+	$(PYTHON) tests/uci/langpack.py 64 layout
+	$(PYTHON) tests/uci/langpack.py 64 de
+	$(PYTHON) tests/uci/langpack.py 64 folder
+	$(PYTHON) tests/uci/langpack.py 64 long
+	$(PYTHON) tests/uci/langpack.py 40 nl
+	$(PYTHON) tests/uci/langpack.py 80 nl
+	$(PYTHON) tests/uci/langpack.py 80 missing
 	$(PYTHON) tests/uci/example64.py A
 	$(PYTHON) tests/uci/example64.py B
 	$(PYTHON) tests/uci/cvtread.py

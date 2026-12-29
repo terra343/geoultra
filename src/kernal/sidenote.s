@@ -5,6 +5,7 @@
 ; be shown: at 2 MHz the VIC-II has no picture. Module 182, called when the
 ; desktop starts (sysdrive.s OvRefused) and when a task or a session comes
 ; back (task128.s Arrive). Own design and code; empty for the C64.
+; Here too, for want of room under the I/O area: the file box's arrows.
 
         .include "geos.inc"
 
@@ -15,6 +16,20 @@
 
         .segment "OVL182"
         .scope Mod182
+
+        jmp SideNote            ; entry 0
+        jmp Arrows              ; entry 3 (filebox.s, module 152)
+
+; Arrows: arrowPic in the modules' scratch, for BitmapUp. Destroys A, X.
+SCRATCH         = $9F70
+Arrows: ldx #ARROW_BYTES
+:       lda arrowPic-1,x
+        sta SCRATCH-1,x
+        dex
+        bne :-
+        rts
+        .include "arrows.inc"
+ARROW_BYTES     = * - arrowPic
 
 STATE           = $22           ; the drawing state of the program: pattern,
 STATE_END       = $38           ; font, mode, window ($22-$38, as task.s Popup)

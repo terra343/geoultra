@@ -3,13 +3,16 @@
 
 Usage: mktexts.py inc lang/texts.txt OUT.inc
        mktexts.py table lang/texts.txt en|FILE.po VERSION OUT.bin [128]
+       mktexts.py pack lang/texts.txt FILE.po VERSION OUT.gul [128]
        mktexts.py pot lang/texts.txt OUT.pot
        mktexts.py strip lang/companion-de.po OUT.pot (the Companion's template)
        mktexts.py check lang/texts.txt FILE.po
 
 inc: the numbers as constants (T_NAME). table: a language's table, the same
 for the cartridge and for a pack on the stick; 128: for the C128, whose home
-folder is GEOULTRA128. pot: the template for a new
+folder is GEOULTRA128. pack: a language's file for the stick (lang/ in the home
+folder; mount.s module 172 loads it): its table with the parts the cartridge
+has for German only, in whole pages. pot: the template for a new
 language. check: what a translation lacks or has too many.
 
 A table (one REU bank at most; all numbers low byte first):
@@ -23,7 +26,8 @@ A table (one REU bank at most; all numbers low byte first):
   $001C  the six system icons with this language's words (mkicons.py), laid
          out as the kernal's from SysIconOK on: offset, length; offset 0: the
          kernal's own, English
-  $0020  2048 words: per number the text's offset, 0: not there
+  $0020  2048 words: per number the text's offset, 0: not there. Number 0 is
+         no text: its word is a pack's own parts' offset (PACK_*), else 0
   $1020  the texts, each with a zero at its end
 """
 import os
@@ -33,12 +37,14 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path[:0] = [os.path.join(ROOT, "tools", "fonts"), os.path.join(ROOT, "tools"), os.path.join(ROOT, "tools", "dev")]
 import letters  # noqa: E402
+import gush6  # noqa: E402
 import mkicons  # noqa: E402
 import mkfont  # noqa: E402
 import system9  # noqa: E402
 
 PIC_ROOM = 112                  # a PIC_ button's bytes in a program, the zero after them included
 NUMBERS, INDEX, TEXTS, LAYOUT = 2048, 0x20, 0x1020, 1
+PACK_FONT = 0x500               # a pack's fonts for the C128, one this far after the other (font128.s)
 BASE = 0xD800                                           # (gettext.s: a number as an address)
 RIGHT = 9                                               # {right}: the rest right-aligned (a menu's
                                                         # key); GEOS's FORWARDSPACE, which draws nothing
@@ -229,7 +235,27 @@ def picture(name, width, text, language):
     return data
 
 
-def table(texts, language, version):
+def parts(language, c128):
+    """A pack's own parts (index word 0; src/inc/packs.inc PACK_*), their offsets from
+    where they start: the number of letters; the offsets of gush's letters in
+    6 and in 8 pixels; the C128's four system fonts (font128.s), or 0."""
+    small, large = gush6.letter_bytes(language), gush6.letter_bytes(language, True) if c128 else b""
+    sizes, data = [7, 7 + len(small)], small + large
+    four = b""
+    if c128:
+        import mkfonts128
+        for wide in ("", "w"):
+            for charset in (0, 1):
+                font = mkfonts128.font(wide, language, charset)
+                if len(font) > PACK_FONT:
+                    fail("%s: a font of %d bytes for the C128, room for %d" % (language, len(font), PACK_FONT))
+                four += font.ljust(PACK_FONT, b"\0")
+    return len(letters.LETTERS[language]), sizes[0], sizes[1] if c128 else 0, 7 + len(data) if c128 else 0, data + four
+
+
+def table(texts, language, version, pack=None):
+    """The language's table; PACK (None, False, True): the file of a pack for
+    the C64 (False) or the C128."""
     index, body, at = bytearray(2 * NUMBERS), bytearray(), {}
     for num, name, room, text in texts:
         data = (picture(name, room, text, language) if name.startswith("PIC_") else encode(text, name)) + b"\0"
@@ -241,8 +267,14 @@ def table(texts, language, version):
     for part in (fonts(language) or [b"", b""]) + [buttons(texts, language)]:
         places += (TEXTS + len(body) if part else 0).to_bytes(2, "little") + len(part).to_bytes(2, "little")
         body += part
+    if pack is not None:
+        at = TEXTS + len(body)
+        count, small, large, four, data = parts(language, pack)
+        index[0:2] = at.to_bytes(2, "little")
+        body += bytes([count]) + b"".join((at + o if o else 0).to_bytes(2, "little") for o in (small, large, four)) + data
+        body += bytes(-(TEXTS + len(body)) % 256)       # (whole pages: the loader's sum)
     size = TEXTS + len(body)
-    if size > 0x10000:
+    if size > 0xFFFF:
         fail("%s: %d bytes, more than a bank" % (language, size))
     head = b"GUTX" + bytes([LAYOUT]) + language.encode().ljust(8, b"\0")
     head += bytes(int(v) for v in version.split(".")) + size.to_bytes(2, "little")
@@ -278,13 +310,13 @@ def main(argv):
             f.write("TX_BASE = $%04X          ; TX_BASE + T_NAME: a text as an address (PutString)\n" % BASE)
             f.write("TX_RIGHT = %d\n" % RIGHT)
             f.writelines("T_%-20s = %d\n" % (name, num) for num, name, _, _, _ in texts)
-    elif what == "table" and len(argv) in (6, 7):
+    elif what in ("table", "pack") and len(argv) in (6, 7):
         got, bad = translated(texts, argv[3])
         if argv[6:] == ["128"]:
             got = [(num, name, room, re.sub(r"\bGEOULTRA\b", "GEOULTRA128", text)) for num, name, room, text in got]
         fits(got, argv[3])
         name = language(argv[3])
-        data = table(got, name, argv[4])
+        data = table(got, name, argv[4], argv[6:] == ["128"] if what == "pack" else None)
         open(argv[5], "wb").write(data)
         print("texts %s: %d of %d, %d bytes" % (name, len(got), len(texts), len(data)))
         for line in bad:
