@@ -318,16 +318,11 @@ another language the cold start copies that language's over them (module
 
 ## File list in dialogs (DBGETFILES)
 
-The box (124 x 88 pixels at the command's offset), five rows of 14 with
-the names in bold, up to 15 files from `FindFTypes` (names in
-`fileTrScTab`), the arrow icon from six files on, the name already in the
-caller's buffer selected and the selection kept in view when scrolling,
-as GEOS 2.0. The selected name is always copied to the buffer (r5). The
-arrow picture is GeoUltra's own; `AddIcon` is split so the arrow icon can
-be placed at a computed position (`IconAt`). The row click and arrow
-routines live in `KEXT`. Conformance cases compare the list with GEOS
-2.0 pixel for pixel (the oracle disk has at most three files of a type,
-so the arrows are checked with `apprun.py`-style runs only).
+`src/kernal/filebox.s` (80 columns: `filebox80.s`; the box's commands:
+`dialog.s`; drive letters: `drvlist.s`): the whole folder sorted in the REU, up
+to 1700 entries, folders first, eight rows with a line for the file's size and
+date, or GEOS 2.0's five. The design and why: [FILEBOX.md](../design/FILEBOX.md);
+what a program sees of it: [DIFFERENCES.md](DIFFERENCES.md), section 2.
 
 ## Text input
 
@@ -969,7 +964,7 @@ the stack resident, before the overlay call) and `CRC`.
 | 125 | a handle's drive, also `/f` | sysenter.s |
 | 121, 122 | FONTS.DNP loaded and relocated at the cold start | mount.s |
 | 126, 127 | serial numbers per application: SETTINGS.INI's `[serials]`, `FE_SERIALS`, the lookup | serials.s |
-| 128, 129, 130 | ToBASIC: `LOAD "name",dev[,1][:rest]` read (128), boot files of other GEOS systems refused (129), the program staged in REU bank 188 and fetched into place after the switch to BASIC (130) | tobasic.s |
+| 128, 129, 130 | ToBASIC: `LOAD "name",dev[,1][:rest]` read (128), boot files of other GEOS systems refused (129), the program staged in the REU (the file engine's first listing bank, reumap.inc) and fetched into place after the switch to BASIC (130) | tobasic.s |
 | 140 | the German character set: the keyboard tables (`FE_KEYS`, the cold start) and the German system font fetched over the resident one | locale.s |
 | 141, 142 | the German system font, data only (fetched by module 140) | localefont.s |
 | 143-148 | `FE_VALIDATE`: the start (the map's REU bank, the disk's own blocks), the directory (border block, pages, native folders), a file, the BAM compared and written, the report, the map (a block marked, a chain followed) | enginevalid.s |
@@ -1064,8 +1059,8 @@ Programs on GeoUltra's drives (2026-11-26): with r5 = 0 and a command
 `LOAD "name",dev[,1][:rest]` for a drive 8-11 that holds the file,
 `ToBASIC` first calls module 128 (by the stub `BasicLoad`, before
 `HibSuspend`), which reads the command, finds the file and has module
-130 copy it block by block into REU bank 188 (the file engine's listing
-bank, free during the call). Within `$0801-$9FFF` (at `$0801` without
+130 copy it block by block into the REU (the file engine's first listing
+bank, `REU_LISTINGS` in reumap.inc, free during the call). Within `$0801-$9FFF` (at `$0801` without
 `,1`, at its own address with it) the command becomes what followed
 `:` or `RUN` (with `,1` too when it loads at `$0801`; the desktop and
 gush always give `,1`: src/inc/prgrun.inc), r7 the program's end; after the `sei` that ends GEOS one

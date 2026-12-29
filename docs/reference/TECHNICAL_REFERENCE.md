@@ -124,9 +124,11 @@ partitions on 1581 drives. The current folder is kept per drive.
   are written back to the image on the Ultimate automatically.
   `driveType` holds GEOS's drive type with the RAM flag.
 - **E** (device 12) is the system drive: read-only, with GeoUltra's own
-  applications, desk accessories, fonts and printer drivers. `FindFile`,
-  `GetFile` and `FindFTypes` look on E after the current drive, so
-  programs find GeoUltra's tools and fonts from every disk.
+  applications, desk accessories, fonts and printer drivers. `FindFile` and
+  `GetFile` look on E after the current drive, for desk accessories, fonts and
+  printer drivers, and `FindFTypes` adds E's desk accessories and fonts, so
+  programs find GeoUltra's tools and fonts from every disk. Call by call, with
+  the folders above the current one: [DIFFERENCES.md](DIFFERENCES.md).
 - System fonts: fonts installed in `GEOULTRA/fonts` are found from every
   drive, as drive E's are.
 - A native folder without a name in its header (as some PC tools make

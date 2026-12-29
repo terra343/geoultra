@@ -29,23 +29,18 @@ outside this repository, and one command for all of it.
 
 ## What the documentation still lacks (2026-12-29)
 
-Done that day: the GEOS file structures (`docs/reference/FILE_FORMATS.md`) and
+Done that day: the GEOS file structures (`docs/reference/FILE_FORMATS.md`), the differences from
+GEOS 2.0 and GEOS 128 with the file box (`docs/reference/DIFFERENCES.md`), and
 five more examples. Still missing, the most useful first:
 
 1. Which of GeoUltra's calls stay as they are and which are internal (extension
    table, information block, `FE_*` numbers), and how a program asks. No promise is
    made yet (the user, 2026-12-29); decided again when the SDK starts.
-2. Where GeoUltra differs from GEOS 2.0, call by call; now spread over
-   ARCHITECTURE.md (sources: sysdrive.s, scrap.s, rootmerge.s, load.s).
-3. The file box (DBGETFILES) as a program sees it: folders, drive buttons, what
-   comes back (dialog.s, filebox.s, drvlist.s).
-4. Writing a printer driver for GeoUltra (src/printer/CLAUDE.md, spool.s), and an
+2. Writing a printer driver for GeoUltra (src/printer/CLAUDE.md, spool.s), and an
    input driver with the wheel (WHEEL.md).
-5. What is different on GeoUltra128 from HG2G's GEOS 128, for programmers
-   (C128.md "Findings").
-6. Debugging a program of one's own: label files, VICE's monitor, apprun.py
+3. Debugging a program of one's own: label files, VICE's monitor, apprun.py
    outside this repository.
-7. The records of geoFile, geoCalc and geoDex, and the rest of geoPublish's.
+4. The records of geoFile, geoCalc and geoDex, and the rest of geoPublish's.
 
 ## Parts
 

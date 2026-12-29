@@ -1002,7 +1002,7 @@ docs: doctoc $(DOCPDFS)
 # list and one section instead of the whole file.
 DOCTOC_MORE = $(addprefix docs/design/,DESIGN.md DECISIONS_DETAIL.md PHASES.md \
               VERIFIED.md SWEEPS.md HANDTESTS.md DESKTOP.md FILE_ENGINE.md \
-              GUSH.md SETTINGS.md) docs/reference/ARCHITECTURE.md docs/reference/FILE_FORMATS.md \
+              GUSH.md SETTINGS.md) docs/reference/ARCHITECTURE.md docs/reference/FILE_FORMATS.md docs/reference/DIFFERENCES.md \
               docs/reference/DEVELOPER_GUIDE.md docs/reference/TECHNICAL_REFERENCE.md
 doctoc:
 	$(PYTHON) tools/dev/mdtoc.py $(DOCPDFS:.pdf=.md) $(DOCTOC_MORE)
