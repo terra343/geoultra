@@ -17,6 +17,9 @@ detail, the upgrade steps and the known problems. What is planned is in
 - `gufetch` on a C128: 2 MHz in 80 columns (it always said 1 MHz).
 - GeoUltra Companion: a disk's name with shifted capitals is shown as it is,
   not with question marks.
+- GeoUltra Companion: Fetch also brings the pages printed with GU Epson FX-80 and
+  GU MPS, which the Ultimate saves as PNG pictures
+  ([#169](https://github.com/xahmol/geoultra/issues/169)).
 - The sample brochure no longer names an old version.
 - With several tasks: a program can no longer delete or rename, with GEOS's own
   calls, a VLIR file that another task has open. GeoUltra's desktop, gush and

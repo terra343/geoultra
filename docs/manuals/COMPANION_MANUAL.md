@@ -224,9 +224,10 @@ can be used by an older one.
 # Prints
 
 GeoUltra's PDF drivers and GU PostScript write into the folder
-`print` in `GEOULTRA` on the stick, GeoUltra128's in `GEOULTRA128`; the
-Companion looks in both. The tab **Prints** shows what the Companion
-fetched from the chosen Ultimate.
+`print` in `GEOULTRA` on the stick, GeoUltra128's in `GEOULTRA128`. The
+Ultimate's own printer emulation, used by GU Epson FX-80 and GU Commodore
+MPS, saves its pages there too. The Companion looks in both folders. The tab
+**Prints** shows what it fetched from the chosen Ultimate.
 
 - **Fetch** copies the new files to the PC: into "GeoUltra prints" in your
   Documents folder, or the folder you choose under the list. The files stay
@@ -236,6 +237,8 @@ fetched from the chosen Ultimate.
   and words where they were; a message names them. PostScript of other
   programs (geoLaser) is fetched without a PDF, and so are files written
   by GeoUltra 0.9.3 Beta 4a and older: make those again in GeoUltra.
+- The pages of GU Epson FX-80 and GU Commodore MPS are pictures, one PNG file a page;
+  they are fetched as they are.
 - **Open** (or a double click) shows the file in your PC's own program,
   **Print...** sends it to the PC's default printer, after a question. Both
   work on one file at a time.

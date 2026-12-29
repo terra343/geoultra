@@ -302,7 +302,7 @@ class Stick:
         """A print the user picked, in GeoUltra's print folder: nothing else
         outside the Companion's own files can be deleted."""
         if not (re.fullmatch(r"(/[^/]+)*/GEOULTRA(128)?/print", folder, re.IGNORECASE)
-                and re.fullmatch(r"[^/\\\x00-\x1f]+\.(pdf|ps)", name, re.IGNORECASE)):
+                and re.fullmatch(r"[^/\\\x00-\x1f]+\.(pdf|ps|png)", name, re.IGNORECASE)):
             raise AssertionError("not a print: %r %r" % (folder, name))
         with self._errors(name):
             self.ftp.cwd(folder)
