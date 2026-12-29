@@ -794,5 +794,5 @@ key timing in warp (a key repeat). To look into before the next release.
   Companion. Checked in the images the user kept: one file moved, the others in their
   old order, no faults, no file changed. The desktop sorts its list (by name, unless
   chosen otherwise), which explains the difference; with the "=" order it should show
-  the disk's own. Not said in the sheet: whether the Word document opened in geoWrite.
+  the disk's own. The Word document from B6 opened in geoWrite.
 - The sheet's `dir` in gush does not exist; it is `ls`.
