@@ -5,10 +5,10 @@ GeoUltra128 is GeoUltra for the Commodore 128, a GEOS-compatible system,
 with an Ultimate II+ or II+L cartridge. It runs in the C128's own mode,
 in 40 and in 80 columns.
 
-This is a BETA, as GeoUltra for the C64. It was tested in VICE and on one
-real C128 (a flat one, with an Ultimate II+). Leave "PHI2 edge recovery"
-in the Ultimate's menu on (geoultra128.cfg does it): without it that C128
-hung now and then. Use it with copies of your disk
+This is a BETA, as GeoUltra for the C64. It was tested in VICE, on a flat
+PAL C128 with an Ultimate II+, and by two users on NTSC C128DCRs with an
+Ultimate II+L. Leave "PHI2 edge recovery" in the Ultimate's menu on
+(geoultra128.cfg does it): without it the PAL C128 hung now and then. Use it with copies of your disk
 images, not for work you cannot lose. For a Commodore 64 or an Ultimate
 64 there is a download of its own: GeoUltra.
 

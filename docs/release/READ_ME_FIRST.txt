@@ -33,10 +33,11 @@ TOOLS_MANUAL.pdf
     pictures (in the source repository's tools folder).
 
 COMPANION_MANUAL.pdf
-    GeoUltra Companion, a program for the PC (first version, run from
-    the source with Python): upgrades GeoUltra over the network,
-    fetches your prints, makes PDFs of documents in a disk image, and
-    mouse pointers of your own.
+    GeoUltra Companion, a program for the PC (Windows, macOS, Linux; a
+    download of its own on the release page): upgrades GeoUltra over the
+    network, fetches your prints, shows and changes what is in disk
+    images on the PC, makes PDFs of documents in them, and mouse
+    pointers of your own.
 
 de/
     The four manuals in German. GeoUltra itself in German: Settings >
