@@ -295,24 +295,7 @@ Put:    sta about,y
         iny
         rts
 
-; PutStr: the zero-ended text at A/X into about at Y; Y on.
-PutStr: sta r0L
-        stx r0H
-        sty tmpY2
-        ldy #0
-@c:     lda (r0),y
-        beq @end
-        sty tmpX
-        ldy tmpY2
-        sta about,y
-        inc tmpY2
-        ldy tmpX
-        iny
-        bne @c
-@end:   ldy tmpY2
-        rts
-
-; Put2: A (0-99) with two digits; PutNum8: A; PutNum: A/X in decimal.
+; Put2: A (0-99) with two digits; PutNum8: A in decimal.
 Put2:   cmp #10
         bcs PutNum8
         pha
@@ -321,7 +304,7 @@ Put2:   cmp #10
         pla
 PutNum8:
         ldx #0
-PutNum: jsr Digits              ; (keeps Y)
+        jsr Digits              ; (keeps Y)
         ldx #0
 @c:     lda digits,x
         beq @end
@@ -383,7 +366,6 @@ digit:  .res 1
 digits: .res 6
 about:  .res LINE_B             ; About's version line
 tmpX2:  .res 1
-tmpY2:  .res 1
 handle: .res 1                  ; ShowSplash: the file
 .if COLS80
 spLine: .res 1                  ; the picture's line

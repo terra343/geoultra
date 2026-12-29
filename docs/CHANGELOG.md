@@ -18,6 +18,7 @@ detail, the upgrade steps and the known problems. What is planned is in
 - GeoUltra Companion: a disk's name with shifted capitals is shown as it is,
   not with question marks.
 - The sample brochure no longer names an old version.
+- German texts: ten corrections.
 
 ## 0.9.6 Beta 7 (2026-12-29)
 

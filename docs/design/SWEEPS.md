@@ -346,4 +346,11 @@ a fault: the drive picked in Photo Manager's box stays after Cancel, but the box
 comes only after file > close, with no album open. Open, not serious: `ROOT_POOL`
 (desktop.s, 48 bytes) is two bytes short with four hub devices beside usb0-usb2, and
 the SD card's line in the sidebar is then missing; `daDrive` (drvlist.s) is not
-cleared when an accessory ends through EnterDeskTop; ctxmenu.s:127 is dead code.
+cleared when an accessory ends through EnterDeskTop; ctxmenu.s:127 is dead code
+(all three fixed 2026-12-29, fd2ba88).
+
+Dead code (2026-12-29, `make deadcode`): of 43 candidates nine were unused and are
+out (about.s PutStr, graphics.s ImprintLine, text.s EraseLast, out.s PutNL, five
+variables or names). Of the 33 left most are places in the code with a name,
+published addresses or programs' starts. `gStamp` in filebox80.s only seems dead: its place in a
+block that Block copies counts.

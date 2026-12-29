@@ -27,7 +27,6 @@ random          = $850A         ; word
 
         .segment "DATA"
 
-mulA:   .res 1
 saveX:  .res 1
 saveY:  .res 1
 sign:   .res 1

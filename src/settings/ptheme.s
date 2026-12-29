@@ -1811,7 +1811,6 @@ TPlus:          .byte "+", 0
 
 ; Scratch (overlay data: fetched anew with the overlay)
 at:             .byte 0
-tmp2:           .byte 0
 new:            .byte 0
 row:            .byte 0
 rows:           .byte 0

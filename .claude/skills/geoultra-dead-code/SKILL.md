@@ -39,6 +39,9 @@ Rule (the user, 2026-12-28): every code sweep looks for dead code.
 - **Names made by macros** (LOWER, LOWERS, INB0, the overlays' Ov_ stubs): the
   object files show most; the script skips a name whose bare form is used in
   its file.
+- **Variables in a block that is copied whole:** gStamp in filebox80.s has no
+  user there, but Block copies gRow0 to gStamp from module 158's: the same
+  variables in the same order (2026-12-29).
 - **Used by tests only** ("named in tests or tools"): decide whether the test
   needs it (VdcGetReg: tests/vdc); if so, say so in its header comment.
 - **Compatibility:** an entry that GEOS 2.0 or HG2G has stays, used or not.

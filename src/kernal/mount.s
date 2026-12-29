@@ -443,7 +443,6 @@ LogHome:
         rts
 
 ; ChangeDir: to path. Z set when it worked.
-ChangeDirName:
 ChangeDir:
         lda #DOS_CD
         jmp PathCmd
