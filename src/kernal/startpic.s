@@ -18,7 +18,7 @@
         .import StringWidth, PutString, Numbered, ExtraColours
         .import StartState
 .if MACHINE = 128
-        .import StartScreen, ScreenFont, GetChar, OvlCall
+        .import StartScreen, ScreenFont, OvlCall, GetChar
 .endif
 
 BOX_X           = 56            ; the box without the picture
@@ -45,40 +45,42 @@ ModStart:
 ; screen in use is the 80 columns' and only the other one has it).
 StartBegin:
         lda StartState
+.if MACHINE = 64
         beq StartClear
-.if MACHINE = 128
-        bit graphMode
-        bpl :+
-        and #PIC_VDC
-        beq StartClear
-:
-.endif
         rts
+.else
+        bit graphMode
+        bpl @narrow
+        ldx #ST_WR_FORE         ; (until StartEnd: in 80 columns the back buffer
+        stx dispBufferOn        ; lies where the 40-column picture is)
+        and #PIC_VDC
+        bne @note
+        jsr StartClear
+        jmp @note
+@narrow:
+        tax
+        beq StartClear
+        rts
+@note:  jsr OvlCall             ; 80 columns: the other screen says so
+        .byte MOD_START128, START_NOTE
+        rts
+.endif
 
 ; StartEnd: the screen empty when the picture or a box is on it. Destroys
-; A, X, Y, r2-r12. C128: on the screen of columns= from here on, but after a
-; restart from within GeoUltra (PIC_KEEP) the one in use stays; a session that
-; comes back does not get here.
+; A, X, Y, r2-r12. C128: on the screen the desktop comes up on from here
+; (twoscreens.s StartMode).
 StartEnd:
-        lda StartState
 .if MACHINE = 64
+        lda StartState
         bne StartClear
         rts
 .else
-        and #PIC_WISH | PIC_KEEP
-        cmp #PIC_WISH
-        beq @wish
-        lda StartState
-        and #<~(PIC_KEEP | PIC_KEEP80 | PIC_WISH | PIC_WISH80)
-        bne StartClear
-        rts
-@wish:  lda StartState
-        and #PIC_WISH80
-        beq :+
-        lda #$80
-:       sta graphMode
-        jsr StartClear          ; (StartScreen: the VDC, scrRight, rightMargin)
-        lda CPU_PORT
+        jsr OvlCall             ; graphMode
+        .byte MOD_START128, START_MODE
+        lda #ST_WR_FORE | ST_WR_BACK
+        sta dispBufferOn
+        jsr StartClear          ; (StartScreen: the VDC, the clock, scrRight,
+        lda CPU_PORT            ; rightMargin)
         pha
         lda #RAM_ALL            ; (scrRight and the font lie under the I/O)
         sta CPU_PORT
@@ -90,7 +92,9 @@ StartEnd:
         pla
         sta CPU_PORT
         rts
+.endif
 
+.if MACHINE = 128
 ; StartKey (mount.s SysKeys): A = the first letter of a key in [system], r1 the
 ; text after it. columns=40 or 80 into StartState; every other one to module 171.
 StartKey:
@@ -121,6 +125,7 @@ StartKey:
 @c:     lda #'C'
 @other: jsr OvlCall
         .byte 171, 0
+        rts
 .endif
 
 ; StartClear: the screen empty: GEOS's colours and the background pattern

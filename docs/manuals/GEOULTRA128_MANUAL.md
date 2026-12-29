@@ -130,8 +130,10 @@ Set the C128's **40/80 DISPLAY** key first: down for 80 columns, up for 40. Then
 select `geoultra128.crt` in the Ultimate's file browser and run it.
 
 The start picture stays until the desktop appears; its status line says what
-GeoUltra128 is doing. It is on the screen in use: on 80 columns in colour with
-64 KB of video memory and in black on grey with 16 KB. "No REU found" and "The REU is too small" mean that step 3 above was not done.
+GeoUltra128 is doing. It is on the 80-column screen, whatever the key says: in
+colour with 64 KB of video memory and in black on grey with 16 KB. The 40-column
+screen shows it too, with the line "Starting on 80 columns; hold 4 for 40": hold
+**4** until the desktop appears to get the desktop in 40 columns. "No REU found" and "The REU is too small" mean that step 3 above was not done.
 
 ![The start picture on the 80-column screen](../images/c128-start.png)
 
@@ -156,10 +158,9 @@ The 40/80 DISPLAY key chooses the screen when the C128 is switched on or
 reset. A restart from GeoUltra128 itself, also **reboot fresh**, stays on the
 screen in use. If your key has to stay where it is, for example up for the
 Ultimate's own menu, choose the screen in **Settings > System > Start**, in
-the line **Columns**: **40/80 key** (as the key says), **40** or **80**. The start
-picture still comes on the key's screen, as the settings are read only after
-it, and its messages can be seen there; then the desktop comes up on the
-screen you chose. A safe start (CTRL) goes by the key again. While GeoUltra128
+the line **Columns**: **40/80 key** (as the key says), **40** or **80**. That is
+the screen the desktop comes up on; the start itself is always on the
+80-column screen. A safe start (CTRL) goes by the key again. While GeoUltra128
 runs, **geos > switch to 40 columns** (or **80 columns**), the geos menu's
 last item, changes it, and so does **C=8** on the desktop. The desktop comes up on the other screen with the
 folders you had open. Press the key too if your monitor follows it.

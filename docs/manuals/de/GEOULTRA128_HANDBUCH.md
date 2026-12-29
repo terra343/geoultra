@@ -137,9 +137,11 @@ Zeichen, oben für 40. Dann im Dateibrowser des Ultimate `geoultra128.crt`
 auswählen und starten.
 
 Das Startbild (auf Englisch) bleibt stehen, bis der Desktop erscheint; seine
-Statuszeile nennt, was GeoUltra128 gerade tut. Es steht auf dem benutzten
-Bildschirm, bei 80 Zeichen mit 64 KB Videospeicher farbig, mit 16 KB schwarz
-auf grau. „No REU found“ und
+Statuszeile nennt, was GeoUltra128 gerade tut. Es steht auf dem
+80-Zeichen-Bildschirm, gleich wie die Taste steht: mit 64 KB Videospeicher
+farbig, mit 16 KB schwarz auf grau. Auch der 40-Zeichen-Bildschirm zeigt es,
+mit der Zeile „Starting on 80 columns; hold 4 for 40“: **4** gedrückt halten,
+bis der Desktop erscheint, dann kommt er mit 40 Zeichen. „No REU found“ und
 „The REU is too small“ bedeuten, dass Schritt 3
 von oben fehlt.
 
@@ -169,10 +171,9 @@ Bildschirm. Ein Neustart aus GeoUltra128 heraus, auch der **komplette
 Neustart**, bleibt auf dem benutzten Bildschirm. Soll die Taste stehen
 bleiben, wie sie ist, zum Beispiel auf 40 für das Menü des Ultimate, dann den
 Bildschirm unter **Einstellungen > System > Start** in der Zeile **Zeichen**
-wählen: **40/80-Taste** (wie die Taste steht), **40** oder **80**. Das
-Startbild erscheint weiterhin auf dem Bildschirm der Taste, denn die
-Einstellungen werden erst danach gelesen, und seine Meldungen sind dort zu
-sehen; der Desktop kommt dann auf dem gewählten Bildschirm. Beim sicheren
+wählen: **40/80-Taste** (wie die Taste steht), **40** oder **80**. Auf diesem
+Bildschirm erscheint der Desktop; der Start selbst läuft immer auf dem
+80-Zeichen-Bildschirm. Beim sicheren
 Start (CTRL) gilt wieder die Taste. Während
 GeoUltra128 läuft, wechselt ihn **geos > auf 40 Zeichen umschalten** (oder
 **auf 80 Zeichen umschalten**), der letzte Punkt des Menüs geos, oder auf

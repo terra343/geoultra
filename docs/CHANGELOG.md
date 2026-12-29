@@ -33,7 +33,8 @@ detail, the upgrade steps and the known problems. What is planned is in
   PDF reader can search and copy, 80 letters by 66 lines ([#165](https://github.com/xahmol/geoultra/issues/165)).
 - Settings > Programs > Serials: the line with the number in use says plainly that changes count from the next start (reported by Werner on forum64.de).
 - GeoUltra128: Settings > System > Start > Columns, the screen the desktop comes up on after a
-  start: as the C128's 40/80 key says (as before), always 40 or always 80 columns
+  start: as the C128's 40/80 key says (as before), always 40 or always 80 columns. The start picture is always on the 80-column screen; until the
+  desktop comes the 40-column screen shows it too, with a line that says so, and 4 held gives 40 columns
   ([#167](https://github.com/xahmol/geoultra/issues/167), suggested by Werner on forum64.de).
 - German texts: ten corrections, and the Start page's "GeoUltra-Ordner" is now "Ordner".
 - CVT files made by other programs are recognised in more cases: when " V1.0" is missing in their signature, and, when a file is read (gush's `cat`), sequential ones marked "PRG".

@@ -239,10 +239,15 @@ zero:           .byte 0
 ; ======================================================================
 
         .segment "OVL178"
+        .import StartMode, StartNote
         .scope Mod178
 
+ModStart:
         jmp Out                 ; entry 0 (SnapOut)
         jmp In                  ; entry 3 (SnapIn)
+        jmp StartMode           ; entry 6 (twoscreens.s, the module's rest; that
+        jmp StartNote           ; entry 9  file comes after this one by name)
+        .assert ModStart = $9D80, lderror, "task128.s: module 178's jump list must come first"
 
 ; Out: both RAM blocks to slot A's banks. Returns A = 0 (Z set); when In
 ; fetches the slot later, once more, with A = 1, in the memory of then.

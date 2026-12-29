@@ -960,7 +960,7 @@ the stack resident, before the overlay call) and `CRC`.
 | 116, 123, 124 | the system fonts: one entry per font ID, searched, their rules; 123 also the wheel in geoWrite | sysdrive.s |
 | 117 | a folder's (or 1581 partition's) first directory block | folders.s |
 | 118 | drive B swapped with a document's drive (`FE_DRVSWAP`) and back | drvswap.s |
-| 119 | drive E in an occupied slot; the start picture's status line and its end; C128: `[system]` `columns=` read (StartKey, before module 171) and the screen changed to it (StartEnd) | startpic.s (jump list), sysenter.s |
+| 119 | drive E in an occupied slot; the start picture's status line and its end; C128: `[system]` `columns=` read (StartKey, before module 171) | startpic.s (jump list), sysenter.s |
 | 125 | a handle's drive, also `/f` | sysenter.s |
 | 121, 122 | FONTS.DNP loaded and relocated at the cold start | mount.s |
 | 126, 127 | serial numbers per application: SETTINGS.INI's `[serials]`, `FE_SERIALS`, the lookup | serials.s |

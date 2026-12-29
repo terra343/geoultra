@@ -116,9 +116,8 @@ LoStart:
         asl a
         and #$80
         jmp @mode
-@key:   lda mmuMode             ; bit 7 = 0: the key is down, 80 columns
-        and #MODE_40_BIT
-        eor #MODE_40_BIT
+@key:   lda #$80                ; a start is always in 80 columns, whatever the
+                                ; display key says (#167); then twoscreens.s
 @mode:  sta graphMode
         bpl @none               ; (40 columns: no picture to keep here)
         lda r5L
