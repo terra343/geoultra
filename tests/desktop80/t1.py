@@ -97,9 +97,15 @@ class Tasks(Desk):
         return self.picture()
 
     def state(self):
-        """Which screen is on: graphMode, 2 MHz, the VIC-II's picture."""
-        return (self.v.mem_get(0x3F, 0x3F, VAR)[0] >> 7, self.v.mem_get(0xD030, 0xD030, "io")[0] & 1,
-                self.v.mem_get(0xD011, 0xD011, "io")[0] >> 4 & 1)
+        """Which screen is on: graphMode, 2 MHz, the VIC-II's picture. (The kernal
+        goes to 1 MHz for each REU transfer: seen so in 80 columns, look again.)"""
+        for _ in range(5):
+            now = (self.v.mem_get(0x3F, 0x3F, VAR)[0] >> 7, self.v.mem_get(0xD030, 0xD030, "io")[0] & 1,
+                   self.v.mem_get(0xD011, 0xD011, "io")[0] >> 4 & 1)
+            if now[:2] != (1, 0):
+                break
+            self.on(0.1)
+        return now
 
 
 def main():
