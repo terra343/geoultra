@@ -188,6 +188,8 @@ In Beta 6, besides what is listed above:
 
 A last beta before 1.0:
 
+- GeoUltra Companion: a disk's name with question marks ("?EO?LTRA SAMPLES") when its capitals are the shifted ones
+- The sample brochure, English and German, still says "Beta 6, version 0.9.5"
 - GeoUltra128 made ready for 1.0, where it is a full part of the release: tests on real C128s and what they bring up
 - GeoUltra128: an error at $AD60 when opening usb0 ([#155](https://github.com/xahmol/geoultra/issues/155)): cause not found; it did not come back in a new test of Beta 7
 - Corrections to the German texts, tests and documentation; no new features but one:
