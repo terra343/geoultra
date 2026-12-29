@@ -18,6 +18,9 @@ detail, the upgrade steps and the known problems. What is planned is in
 - GeoUltra Companion: a disk's name with shifted capitals is shown as it is,
   not with question marks.
 - The sample brochure no longer names an old version.
+- With several tasks: a program can no longer delete or rename, with GEOS's own
+  calls, a VLIR file that another task has open. GeoUltra's desktop, gush and
+  file engine already refused this ([#163](https://github.com/xahmol/geoultra/issues/163)).
 - German texts: ten corrections.
 - CVT files made by other programs are recognised in more cases: when " V1.0" is missing in their signature, and, when a file is read (gush's `cat`), sequential ones marked "PRG".
 - For developers: a description of the GEOS file structures (`docs/reference/FILE_FORMATS.md`), the calls that differ from GEOS 2.0 and the file box as programs see it (`docs/reference/DIFFERENCES.md`), five more complete example programs in assembler (`docs/examples/`), and the developer guide explains them. The first example, guinfo, did not return to the desktop with a click: repaired.

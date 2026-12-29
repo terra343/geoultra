@@ -27,9 +27,9 @@ IN_BLOCK0       = 1             ; (this file's code: RAM block 0, gate128.s)
 .endif
         .import saveFlag
 .if MACHINE = 64
-        .import FindFile, DirName
+        .import FindFile, DirName, TaskOpen
 .else
-        .import B0_FindFile, B0_DirName
+        .import B0_FindFile, B0_DirName, FarToB1, TaskOpen
 FindFile        = B0_FindFile
 DirName         = B0_DirName
 .endif
@@ -289,7 +289,7 @@ BldGDirEntry:
         rts
 
 ; DeleteFile: r0 = name. Removes the entry and frees the file's blocks.
-; X = error. Destroys A, Y, r1-r9.
+; X = error (FE_IN_TASK: open in another task). Destroys A, Y, r1-r9.
 DeleteFile:
         jsr FindRemove
         txa
@@ -391,13 +391,25 @@ FreeChain:
         jmp @block
 @end:   rts
 
+; FindFree: FindFile for a file about to be deleted or renamed: X =
+; FE_IN_TASK when another task has it open, as OpenRecordFile and the file
+; engine (the other task would go on writing in blocks that are free).
+FindFree:
+        jsr FindFile
+.if MACHINE = 64
+        jmp TaskOpen            ; (task.s: X = an error of FindFile's: kept)
+.else
+        jsr FarToB1             ; (the same in block 1; back to the caller:
+        .addr TaskOpen - 1      ; block 0 has no room for more)
+.endif
+
 ; FindRemove: r0 = name. Finds the file and clears its entry on disk.
 FindRemove:
         lda r0L
         sta r6L
         lda r0H
         sta r6H
-        jsr FindFile
+        jsr FindFree
         txa
         bne @end
         tay
@@ -449,13 +461,13 @@ FastDelFile:
 @end:   rts
 
 ; RenameFile: r6 = old name, r0 = new name (at most 16 characters).
-; X = error. Destroys A, Y, r4-r6.
+; X = error (FE_IN_TASK: open in another task). Destroys A, Y, r4-r6.
 RenameFile:
         lda r0L
         pha
         lda r0H
         pha
-        jsr FindFile
+        jsr FindFree
         pla
         sta r0H
         pla

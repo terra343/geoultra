@@ -260,3 +260,8 @@ description: GeoUltra's known test-harness pitfalls - VICE and U64 tests in test
   yet; the next stub then saved that code's address as the desktop's. Rule:
   clear the result first, then wait until $849B holds the desktop's address
   again (hibmoveu64.py, turn()). Source: 2026-12-28, one regression of many.
+- **A C128 test on yesterday's kernal.** Symptom: a fix does nothing on
+  GeoUltra128, or an old fault "comes back". Cause: `make` builds the cartridge
+  but not `build/system128.reu` and `build/load128.bin`, which start128.py uses.
+  Rule: `make build/system128.reu build/load128.bin` before a single C128 test
+  (the suites do it). Source: openfile.py, 2026-12-29.

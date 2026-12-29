@@ -746,6 +746,8 @@ test-uci: build/geoultra64.crt system128
 	$(PYTHON) tests/uci/example.py 40 B
 	$(PYTHON) tests/uci/example.py 80 A
 	$(PYTHON) tests/uci/example.py 80 B
+	$(PYTHON) tests/uci/openfile.py 40
+	$(PYTHON) tests/uci/openfile.py 80
 	$(PYTHON) tests/uci/example64.py A
 	$(PYTHON) tests/uci/example64.py B
 	$(PYTHON) tests/uci/cvtread.py

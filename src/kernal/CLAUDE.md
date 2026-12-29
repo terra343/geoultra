@@ -26,7 +26,7 @@ Module context; the project rules are in the root CLAUDE.md. Before touching ove
 ## Memory (`kernal64.cfg`, `build/kernal64.map` on 2026-12-25; recheck after every build)
 - Free bytes per memory area (area size minus the segment end): `$C000` KLO (RODATA, DATA, KSTATE, KCODE) 4; `$D000` KIO (IODATA, IOCODE, runs with `$01` = `$30`) 73; `$E000` KHI (CODE, to `$FE7F`) 10; `FE80` input driver 18; `$BF40` BFCODE 1; INIT (`$4E80-$5FFF`) 50; `$9000-$9C7F` driver area 1 (KEXT `$9A90-$9C7E`; DRVEXT full up to it).
 - The resident segments are nearly full. A new routine usually goes into an overlay module, or another resident one moves out; say so in the commit.
-- The C128 (2026-12-27): BFCODE is at `$BF80` there, not `$BF40` (jump table gates, `JtRamOp`; the 80-column background screen is `$A040-$BF7F`), 43 free; block 0 `$CF2C-$CFFF` free; the information page 102 before `guSignature` ($C0E0), the C64 118.
+- The C128 (2026-12-27): BFCODE is at `$BF80` there, not `$BF40` (jump table gates, `JtRamOp`; the 80-column background screen is `$A040-$BF7F`), 43 free; block 0 `$CF2C-$CFFF` free, but its `$E000-$FEFF` (B0CODE to VDCDATA) is full to the byte since 2026-12-29: work that need not be there goes to block 1 (filewrite.s FindFree); the information page 102 before `guSignature` ($C0E0), the C64 118.
 - KCODE and CODE hold what interrupts, ToBASIC and the NMI may reach; the I/O area's code must not be called from the IRQ.
 - INIT is cold-start code run once from `$4E80`; applications overwrite it later. `$4000-$4E7F` holds mount.s buffers.
 - Zero page and `$8000-$88FF` follow the contract in the root CLAUDE.md.
