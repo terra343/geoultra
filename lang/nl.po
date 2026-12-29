@@ -2114,22 +2114,22 @@ msgstr "C64-beeld"
 #. Printing page, note of 3 lines, part 1 of 2
 msgctxt "PRN_NOTE_IEC"
 msgid "Epson, MPS: GeoUltra switches on the Ultimate's SoftIEC"
-msgstr "Epson, MPS: GeoUltra zet SoftIEC-drive en printer van de"
+msgstr "Epson, MPS: GeoUltra zet SoftIEC en printer van de"
 
 #. Printing page, note, part 2
 msgctxt "PRN_NOTE_IEC2"
 msgid "drive and printer and sets its emulation (not saved there)."
-msgstr "Ultimate aan en kiest de emulatie (daar niet bewaard)."
+msgstr "Ultimate aan, met de emulatie (daar niet bewaard)."
 
 #. Printing page, note of 1 line
 msgctxt "PRN_NOTE_FILES"
 msgid "PDF, PostScript: files in GEOULTRA/print."
-msgstr "PDF, PostScript: bestanden in GEOULTRA/print."
+msgstr "PDF, PostScript: in GEOULTRA/print."
 
 #. Printing page, note of 1 line
 msgctxt "PRN_NOTE_START"
 msgid "Timing and fonts: from the next start."
-msgstr "Timing en letters: vanaf de volgende start."
+msgstr "Timing, letters: vanaf de volgende start."
 
 #. Printing page; %1 the printer driver's name
 msgctxt "PRN_IN_USE"
