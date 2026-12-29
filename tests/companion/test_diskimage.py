@@ -277,6 +277,12 @@ def damaged(temp):
     outside = bytearray(data)
     outside[good.disk.off(*first):good.disk.off(*first) + 2] = bytes((99, 0))
     check("a file that leaves the image: said", "outside" in opened(outside).fault)
+    # a name from a C64's own format command: capitals are shifted letters (found with Beta 7)
+    shifted = bytearray(data)
+    at = good.disk.off(*good.root) + (0x90 if good.kind in ("d64", "d71") else 4)
+    shifted[at:at + 16] = b"\xc7EO\xd5LTRA".ljust(16, b"\xa0")
+    opened(shifted)
+    check("the disk's name with shifted letters", DiskImage(path).title, "GEOULTRA")
     for title, bad in (("empty", b""), ("a text", b"hello"), ("40 tracks", bytes(196608))):
         open(path, "wb").write(bad)
         try:

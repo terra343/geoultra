@@ -124,8 +124,6 @@ Ov_SidePop:
         cmp #'e'
         beq @group
         ldx #SG_ROOT
-        cmp #'s'
-        beq @group
         cmp #'a'
         bcc @group
         jsr DriveHas            ; (a drive: hasImage, isNative, isImg)

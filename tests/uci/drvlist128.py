@@ -46,7 +46,7 @@ def main():
     open(os.path.join(home, "MOUNTS.INI"), "w", newline="").write(
         "[geoultra]\r\nformat=1\r\n[drives]\r\nA=/usb0/GEOULTRA128/disk00.d64\r\n")
     open(os.path.join(home, "SETTINGS.INI"), "w", newline="").write(
-        "[geoultra]\r\nformat=1\r\n[system]\r\nversion=0.9.5\r\n[desktop]\r\n")
+        "[geoultra]\r\nformat=1\r\n[system]\r\nversion=" + vicestick.version() + "\r\n[desktop]\r\n")
     vicestick.use128()
     with h1.start(root, columns) as v:
         d = t1.Tasks(v, columns)

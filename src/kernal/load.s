@@ -47,7 +47,7 @@ JT_COPY         = $1000         ; its copy in REU bank 1
         .export OvInitMachine, OvInitEnv
         .import taskName
         .import DaBack
-        .import ScrapFind, SpoolLd, Y2kApp, Y2kDa, y2kOn, drvAnswer, drvKeep
+        .import daDrive, ScrapFind, SpoolLd, Y2kApp, Y2kDa, y2kOn, drvAnswer, drvKeep
         .import WriteBackNow, AppGate, RefusedMsg, ownDesk, FileEngine
 
 DA_BANK         = 18
@@ -355,6 +355,7 @@ LdDeskAcc:
         sta drvKeep             ; accessory's file boxes (issue #62;
         lda #0                  ; back in RstrAppl)
         sta drvAnswer
+        sta daDrive             ; (left by one that ended in EnterDeskTop)
         jsr Y2kDa               ; a known version's century (issue #10), and
                                 ; letters of its own (docfold.s DaDrives)
         jsr UseSystemFont

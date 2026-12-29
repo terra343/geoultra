@@ -315,7 +315,10 @@ class DiskImage:
         """The disk's own name."""
         h = self.disk.get(self.root)
         at = 0x90 if self.kind in ("d64", "d71") else 4
-        return shown_name(b"\x82\0\0" + bytes(h[at:at + 16]) + bytes(3) + b"\1")
+        name = bytes(h[at:at + 16]).split(b"\xa0")[0]
+        # (GEOS's own are ASCII; formatted elsewhere: PETSCII, also with shifted letters)
+        return "".join(chr(b - 0x80) if 0xC1 <= b <= 0xDA else chr(b) if 0x20 <= b < 0x7F else "?"
+                       for b in name)
 
     @property
     def free_blocks(self):

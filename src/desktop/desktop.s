@@ -74,7 +74,7 @@ THEMES_MAX      = 10            ; theme files the menu lists (themefile.s and
                                 ; 2026-11-13)
 MENU_ITEMS      = 7             ; a menu table's first item (after its frame)
 
-ROOT_POOL       = 48            ; seven names such as "/usb12"
+ROOT_POOL       = 56            ; usb0-usb2, four behind a hub, SD: 50 bytes
         .segment "ZEROPAGE"
 
 mp:             .res 2          ; a menu table (FitMenu, MoveMenu, Marks)

@@ -1566,7 +1566,7 @@ EntryPath:
 
 ; SideTarget: C clear when the pointer is over a sidebar drive or
 ; favourite line (one list: the sidebar shown), dropPath then its path:
-; "/a" ... "/e", "/usb0", "/usb1", "/usb2", "/sd", or the favourite's folder. A
+; "/a" ... "/e", a device of the Ultimate ("/usb0", "/sd"), or the favourite's folder. A
 ; recent document's line is no target. The lines as desktop.s's Press
 ; finds them (sideTops, sideLetters).
 SideTarget:

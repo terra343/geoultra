@@ -316,7 +316,7 @@ OvUOpen:
         ldx #0
 @end:   rts
 
-; OvURoot (module 40): the Ultimate's own root, read into the slots of
+; OvURoot (module 38): the Ultimate's own root, read into the slots of
 ; feHandle as UList says (feH not kept). X = 0 or the error.
 OvURoot:
         lda #'/'

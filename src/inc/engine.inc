@@ -103,7 +103,7 @@ FE_P_GEOS       = 1             ; a GEOS drive A-D (feName: the last
                                 ; part, empty for the drive itself)
                                 ; (2: was drive E; E is a GEOS drive now,
                                 ; shown in a free slot: sysenter.s)
-FE_P_ULTIMATE   = 3             ; /usb0, /usb1, /sd: the walk leaves fePos
+FE_P_ULTIMATE   = 3             ; /usb0, /usb12, /sd ...: the walk leaves fePos
                                 ; at the "/" before the last part (feName
                                 ; nonzero) or at the path's end (the top
                                 ; itself, feName 0); only when feUlt is set,

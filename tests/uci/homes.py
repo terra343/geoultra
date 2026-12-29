@@ -45,7 +45,7 @@ def make(root, folder, homes, letter, d81):
         with open(os.path.join(path, "MOUNTS.INI"), "w", newline="") as f:
             f.write("[geoultra]\r\nformat=1\r\n[drives]\r\n%s=/%s/%s/x.d81\r\n" % (letter, top.upper(), folder))
         with open(os.path.join(path, "SETTINGS.INI"), "w", newline="") as f:
-            f.write("[geoultra]\r\nformat=1\r\n[system]\r\nversion=0.9.5\r\n" + ("home=%s\r\n" % home if home else ""))
+            f.write("[geoultra]\r\nformat=1\r\n[system]\r\nversion=" + vicestick.version() + "\r\n" + ("home=%s\r\n" % home if home else ""))
 
 
 def case64(n):
