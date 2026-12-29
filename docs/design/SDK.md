@@ -33,8 +33,8 @@ Done that day: the GEOS file structures (`docs/reference/FILE_FORMATS.md`) and
 five more examples. Still missing, the most useful first:
 
 1. Which of GeoUltra's calls stay as they are and which are internal (extension
-   table, information block, `FE_*` numbers), and how a program asks. A promise
-   to programmers: the user decides.
+   table, information block, `FE_*` numbers), and how a program asks. No promise is
+   made yet (the user, 2026-12-29); decided again when the SDK starts.
 2. Where GeoUltra differs from GEOS 2.0, call by call; now spread over
    ARCHITECTURE.md (sources: sysdrive.s, scrap.s, rootmerge.s, load.s).
 3. The file box (DBGETFILES) as a program sees it: folders, drive buttons, what

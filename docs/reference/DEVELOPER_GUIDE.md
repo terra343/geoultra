@@ -37,6 +37,10 @@ and its successors:
 
 - **Detect** with the signature "GU" at `$C0E0`, then read the version
   at `$C0E2` (major, minor) if you need a newer function.
+- **GeoUltra's own calls may still change.** There is no promise yet that the
+  extension table, the file engine's numbers or their registers stay as they
+  are in the next version. Read the version (`$C0E2`), and test your program again
+  with each release.
 - **Do not** jump into the kernal outside the jump table, read its
   internal tables, program the REU's registers directly (use `DoRAMOp`
   and friends: your program gets banks of its own, `ramExpSize` says how many), or talk to
