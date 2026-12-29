@@ -1,9 +1,9 @@
 ---
 title: GeoUltra128 Benutzerhandbuch
-subtitle: "GeoUltra für den Commodore 128 mit einem Ultimate II+. Version 0.9.5, Beta"
+subtitle: "GeoUltra für den Commodore 128 mit einem Ultimate II+. Version 0.9.6, Beta"
 ---
 
-*Diese Übersetzung des englischen Handbuchs (GEOULTRA128_MANUAL) wurde mit KI (Claude) erstellt; maßgeblich ist das englische Original. Sie gehört zu Version 0.9.5.*
+*Diese Übersetzung des englischen Handbuchs (GEOULTRA128_MANUAL) wurde mit KI (Claude) erstellt; maßgeblich ist das englische Original. Sie gehört zu Version 0.9.6.*
 
 <!-- toc -->
 <ul>

@@ -401,7 +401,7 @@ $(GEN)/jumptab.s: src/kernal/jumptab.txt tools/dev/genjumptab.py $(KSRCS) $(INPS
 # start then reads its real-time clock).
 VERSION_MAJOR = 0
 VERSION_MINOR = 9
-VERSION_PATCH = 5
+VERSION_PATCH = 6
 VERDEFS = -D VERSION_MAJOR=$(VERSION_MAJOR) -D VERSION_MINOR=$(VERSION_MINOR) -D VERSION_PATCH=$(VERSION_PATCH)
 #
 # SOURCE_DATE_EPOCH=<seconds> fixes every date in the build (this stamp,
@@ -937,7 +937,7 @@ deploy: check-deploy release
 # "-crt": GitHub names its own source archive of every release
 # geoultra-<tag>.zip (and its folder geoultra-<tag>), so ours needs
 # another name or a browser saves one over the other (#31).
-RELEASE_TAG ?= beta6
+RELEASE_TAG ?= beta7
 RELEASE_NAME = geoultra-$(VERSION_MAJOR).$(VERSION_MINOR).$(VERSION_PATCH)$(if $(RELEASE_TAG),-$(RELEASE_TAG))-crt
 release: build/geoultra64.crt build/geoultra64.cfg docs samples
 	rm -rf build/release && mkdir -p build/release/$(RELEASE_NAME)/samples

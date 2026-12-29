@@ -10,6 +10,21 @@ This is a plan, not a promise: there are no dates, and the order can
 change. The details and the reasons behind each item are in the design
 record, [docs/design/DESIGN.md](design/DESIGN.md).
 
+## Fixed in 0.9.6 Beta 7 (released 2026-12-29)
+
+- All of the Ultimate's devices from its root listing instead of a fixed list (usb0-usb2, sd): any local device in paths, the desktop's sidebar and gush showing what the Ultimate lists, the home folder searched on up to seven USB devices and the SD card (never on the network or in Temp) ([#14](https://github.com/xahmol/geoultra/issues/14)): done; the Ultimate's FTP servers (`/ftp`: browse, copy, mount read-only) follow in 1.1
+- Reported by Werner on forum64.de after Beta 6: the scroll bar in Settings > Drives ([#149](https://github.com/xahmol/geoultra/issues/149)), Save in Settings in 80 columns ([#150](https://github.com/xahmol/geoultra/issues/150)), a fresh restart on the screen in use ([#151](https://github.com/xahmol/geoultra/issues/151))
+- GeoUltra128 on NTSC C128s ([#152](https://github.com/xahmol/geoultra/issues/152)), reported by Bruce Thomas on a C128DCR: fixed, confirmed by Bruce Thomas and CeeAytch
+- The desk accessory ScreenPhoto on GeoUltra 64 ([#156](https://github.com/xahmol/geoultra/issues/156)), reported by Fritigern
+- GeoUltra128: the black background after VDC Solitaire and VDC Tet ([#161](https://github.com/xahmol/geoultra/issues/161)), reported by Bruce Thomas, and the height of the 80-column picture on NTSC ([#159](https://github.com/xahmol/geoultra/issues/159))
+- GeoUltra128: the 80-column screen after MahJong VDC ([#157](https://github.com/xahmol/geoultra/issues/157)), reported by Bruce Thomas: fixed, confirmed on a real C128
+- Programs made with geoBASIC on GeoUltra128 ([#158](https://github.com/xahmol/geoultra/issues/158)): fixed, confirmed on a real C128
+- GeoUltra128: geoBASIC, and programs that put routines of their own in place of jump table entries (P/S-Editor, Silben, Album Timer): done ([#146](https://github.com/xahmol/geoultra/issues/146)); on both machines, file boxes with a program's own choice of files: done ([#147](https://github.com/xahmol/geoultra/issues/147))
+- GeoUltra Companion for Macs with Apple silicon: done, tried by CeeAytch
+- GeoUltra Companion, "From a disk image": a choice between the document's own fonts in dots, as GEOS prints them (as now), and smooth letters: a similar PDF font for each text font (Helvetica for California and University, for instance), every word where geoWrite has it and fitted to its width, so that lines and pages stay the same; symbol and picture fonts stay in dots
+- Photo Manager and Text Manager: drive letters in their file box, so that an album on any mounted drive can be opened without copying it first
+- GeoUltra Companion: a file browser for disk images (D64, D71, D81 and DNP) in two panes: images made, files added, copied, renamed and deleted, on the PC; whole images copied to and from the stick
+
 ## Fixed in 0.9.5 Beta 6 (released 2026-12-27)
 
 - gush: alias, function keys bound to commands, a one-key read for menu scripts ([#82](https://github.com/xahmol/geoultra/issues/82))
@@ -171,24 +186,10 @@ In Beta 6, besides what is listed above:
 - GeoUltra Companion: PDFs of geoWrite documents and geoPaint pictures from a disk image on the PC: done
 - GeoUltra Companion as a program of its own for Windows, macOS and Linux, without Python: done; not signed, so Windows and macOS warn at the first start
 
-Beta 7:
-
-- Once the start fixes of Beta 6 have proved themselves: all of the Ultimate's devices from its root listing instead of a fixed list (usb0-usb2, sd): any local device in paths, the desktop's sidebar and gush showing what the Ultimate lists, the home folder searched on up to seven USB devices and the SD card (never on the network or in Temp): done ([#14](https://github.com/xahmol/geoultra/issues/14)): done; the Ultimate's FTP servers (`/ftp`: browse, copy, mount read-only) follow in 1.1
-- Reported by Werner on forum64.de after Beta 6: the scroll bar in Settings > Drives ([#149](https://github.com/xahmol/geoultra/issues/149)), Save in Settings in 80 columns ([#150](https://github.com/xahmol/geoultra/issues/150)), a fresh restart on the screen in use ([#151](https://github.com/xahmol/geoultra/issues/151)): done
-- GeoUltra128 on NTSC C128s ([#152](https://github.com/xahmol/geoultra/issues/152)), reported by Bruce Thomas on a C128DCR: fixed, confirmed by Bruce Thomas and CeeAytch
-- The desk accessory ScreenPhoto on GeoUltra 64 ([#156](https://github.com/xahmol/geoultra/issues/156)), reported by Fritigern: done
-- GeoUltra128: the 80-column screen after MahJong VDC ([#157](https://github.com/xahmol/geoultra/issues/157)), reported by Bruce Thomas: fixed, confirmed on a real C128
-- Programs made with geoBASIC on GeoUltra128 ([#158](https://github.com/xahmol/geoultra/issues/158)): fixed, confirmed on a real C128
-- GeoUltra128: an error at $AD60 when opening usb0 ([#155](https://github.com/xahmol/geoultra/issues/155)): cause not found; it did not come back in a new test of Beta 7
-- GeoUltra128 made ready for 1.0, where it is a full part of the release: tests on real C128s and what they bring up
-- GeoUltra128: geoBASIC, and programs that put routines of their own in place of jump table entries (P/S-Editor, Silben, Album Timer): done ([#146](https://github.com/xahmol/geoultra/issues/146)); on both machines, file boxes with a program's own choice of files: done ([#147](https://github.com/xahmol/geoultra/issues/147))
-- GeoUltra Companion for Macs with Apple silicon: done, tried by CeeAytch
-- GeoUltra Companion, "From a disk image": a choice between the document's own fonts in dots, as GEOS prints them (as now), and smooth letters: a similar PDF font for each text font (Helvetica for California and University, for instance), every word where geoWrite has it and fitted to its width, so that lines and pages stay the same; symbol and picture fonts stay in dots: done
-- Photo Manager and Text Manager: drive letters in their file box, so that an album on any mounted drive can be opened without copying it first: done
-- GeoUltra Companion: a file browser for disk images (D64, D71, D81 and DNP) in two panes: images made, files added, copied, renamed and deleted, on the PC; whole images copied to and from the stick: done
-
 A last beta before 1.0:
 
+- GeoUltra128 made ready for 1.0, where it is a full part of the release: tests on real C128s and what they bring up
+- GeoUltra128: an error at $AD60 when opening usb0 ([#155](https://github.com/xahmol/geoultra/issues/155)): cause not found; it did not come back in a new test of Beta 7
 - Corrections to the German texts, tests and documentation; no new features but one:
 - A system overview in GeoUltra info: machine, memory, the Ultimate's network address, drives, tasks, printing, time server, as `gufetch` shows in gush ([#162](https://github.com/xahmol/geoultra/issues/162))
 

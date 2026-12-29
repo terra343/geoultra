@@ -1,6 +1,6 @@
 ---
 title: GeoUltra128 user manual
-subtitle: "GeoUltra for the Commodore 128 with an Ultimate II+. Version 0.9.5, beta"
+subtitle: "GeoUltra for the Commodore 128 with an Ultimate II+. Version 0.9.6, beta"
 ---
 
 <!-- toc -->

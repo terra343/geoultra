@@ -5,7 +5,7 @@ The changes in each release, newest first. Each release's notes on
 detail, the upgrade steps and the known problems. What is planned is in
 [ROADMAP.md](ROADMAP.md).
 
-## 0.9.6 Beta 7 (in development)
+## 0.9.6 Beta 7 (2026-12-29)
 
 - Every USB stick, card reader and SD card the Ultimate lists can be used,
   also behind a USB hub (`usb12`) or in a card reader (`usb0l1`), in paths,
