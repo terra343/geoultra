@@ -17,7 +17,7 @@ pGot            = feInfo + 5    ; bytes in diskBlkBuf
 pIdx            = feInfo + 6    ; the string's index
 TEXT_LEN        = PDFCOL_AT + 94 * 80   ; (behind the colour bytes)
         .assert TEXT_LEN + 2 <= PDFSTRIP_AT, error, "pdftext.inc: TEXT_LEN"
-LONGEST         = 255 * (NextLineEnd - NextLine)        ; a string of CRs
+LONGEST         = 256 * (NextLineEnd - NextLine)        ; 256 CRs in a string
 TEXT_MAX        = PDFSTRIP_LEN - LONGEST - 256  ; past it, strings are left out (a
                                 ; page of 66 lines by 80 has some 6 KB)
 
@@ -85,7 +85,14 @@ Line:   lda pDone+1
         jsr Flush
 :       ldy pIdx
         iny
-        bne @byte               ; (at most 255 bytes: spool.s)
+        bne @byte
+        jsr Flush               ; 256 characters done (outside the queue:
+        lda pDone+1             ; spool.s passes at most 254): the next, if
+        cmp #>TEXT_MAX          ; there is room for as many
+        bcs KeepLen
+        inc r5H
+        ldy #0
+        beq @byte               ; (always)
 @full:  ldx #0
         rts
 @german:

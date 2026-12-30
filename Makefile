@@ -717,9 +717,11 @@ test-uci: build/geoultra64.crt system128 packs
 	$(PYTHON) tests/uci/startscreen.py 80 hold
 	$(PYTHON) tests/uci/startscreen.py 80 bad
 	$(PYTHON) tests/uci/startscreen.py 80 both
+	$(PYTHON) tests/uci/startscreen.py 80 empty
 	$(PYTHON) tests/uci/gushdevices.py
 	$(PYTHON) tests/uci/pdftext.py
 	$(PYTHON) tests/uci/pdftext.py de
+	$(PYTHON) tests/uci/pdftext.py long
 	$(PYTHON) tests/uci/pdftext.py 128
 	$(PYTHON) tests/uci/basic128.py
 	$(PYTHON) tests/uci/basicapp128.py

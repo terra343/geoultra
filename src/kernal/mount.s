@@ -30,7 +30,6 @@
         .include "sysdrive.inc"
         .include "filebox.inc"
 
-        .export GetChar                ; (startpic.s StartKey)
         .export MountAll, SerialFromDisk, TurboInit, PointerInit
         .export serialSet, sdWalk, sdDrive
         .export startGush, turboOff, turboStep

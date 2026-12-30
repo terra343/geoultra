@@ -18,7 +18,7 @@
         .import StringWidth, PutString, Numbered, ExtraColours
         .import StartState
 .if MACHINE = 128
-        .import StartScreen, ScreenFont, OvlCall, GetChar
+        .import StartScreen, ScreenFont, OvlCall
 .endif
 
 BOX_X           = 56            ; the box without the picture
@@ -59,8 +59,9 @@ StartBegin:
         jmp @note
 @narrow:
         tax
-        beq StartClear
-        rts
+        bne :+
+        jmp StartClear
+:       rts
 @note:  jsr OvlCall             ; 80 columns: the other screen says so
         .byte MOD_START128, START_NOTE
         rts
@@ -107,13 +108,12 @@ StartKey:
         and #$DF
         cmp #'O'                ; (CHARSET= is the other one with a C)
         bne @c
-@find:  jsr GetChar
-        beq @end
-        cmp #13
-        beq @end
-        cmp #'='
-        bne @find
-        jsr GetChar
+        ldy #6                  ; "OLUMNS=": only looked at, r1 stays: the line
+        lda (r1),y              ; is passed over by the caller (SkipLine; until
+        cmp #'='                ; 2026-12-30 "columns=" alone took the next
+        bne @end                ; line with it)
+        iny
+        lda (r1),y
         cmp #'8'
         beq @80
         cmp #'4'

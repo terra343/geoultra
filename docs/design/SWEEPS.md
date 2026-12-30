@@ -357,9 +357,9 @@ have run over the code behind gush's 80-column font; on the C128 the KERNAL's `$
 `$C7` (the RAM blocks of LOAD and of a file's name) held leftovers at a program's
 start, now 1 and 0 as GEOS 128 2.0 leaves them; `columns=80` and `columns=40` both in SETTINGS.INI: the
 last counts; mktexts.py and mkimage.py refuse a text PutString would cut and an image
-that ends in an empty bank. Left: a line `columns=` without a value takes the
-next line with it (hand-edited only; module 119 is full); a string of 256 characters
-or more to GU PDF outside the queue is cut (no program known). No room is left in KB0, KDRV, modules
+that ends in an empty bank. Also fixed, the same day: a line `columns=` without a
+value took the next line with it in a file with Linux line ends; a string of 256 characters
+or more to GU PDF outside the queue was cut (no program known). No room is left in KB0, KDRV, modules
 22, 102, 113, 141, 157, 171, the desktop's OVL4 in 80 columns and Settings' SPARE.
 
 Dead code (2026-12-29, `make deadcode`): of 43 candidates nine were unused and are

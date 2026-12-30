@@ -19,6 +19,10 @@ detail, the upgrade steps and the known problems. What is planned is in
 - A program that cannot be loaded: the desktop shows the error with the
   program's name. Until now it was only drawn again
   ([#160](https://github.com/xahmol/geoultra/issues/160)).
+- GeoUltra128: a line `columns=` without a value in `SETTINGS.INI` no longer takes
+  the next line with it (files with Linux line ends only).
+- GU PDF: a text of 256 characters and more at once is printed whole outside the
+  print queue too.
 - GeoUltra128: a start whose desktop comes up in 40 columns left out its last
   step (the empty screen, that screen's font, the pointer's right edge); the
   desktop made up for most of it.
