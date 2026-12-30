@@ -5,7 +5,7 @@
 
         .include "web.inc"
 
-        .export UrlJoin, UrlGate, UrlSplit, UrlBase
+        .export UrlJoin, UrlGate, UrlSplit, UrlBase, IsAlnum, FindPath
         .export url, base, gate, scheme, host, port, pathAt
 
         .segment "ZEROPAGE" : zeropage
@@ -478,13 +478,17 @@ UrlBase:
         bne @c
         rts
 
-; UrlSplit: host, port (80 when none is given) and pathAt of url. C set when
+; UrlSplit: host, port (80, Gopher's 70, when none is given) and pathAt of url. C set when
 ; there is no host or its port is none.
 UrlSplit:
         jsr FindPath
         bcs @bad
         lda #80
-        sta port
+        ldx scheme
+        cpx #U_GOPHER
+        bne :+
+        lda #70
+:       sta port
         lda #0
         sta port + 1
         ldx from

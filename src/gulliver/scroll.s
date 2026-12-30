@@ -6,8 +6,8 @@
         .include "geos.inc"
         .include "web.inc"
 
-        .import wide
-        .export ScrollDots
+        .import wide, textBuf
+        .export ScrollDots, PutDots
 
 TempHideMouse   = $C2D7         ; GEOS 128's jump table: until MainLoop
 MMU_CONFIG      = $FF00
@@ -18,11 +18,12 @@ VDCR_ADDR_HI    = 18            ; and 19: where to
 VDCR_CONTROL    = 24
 VDC_COPY        = $80           ; there: the count copies, else it fills
 VDCR_COUNT      = 30            ; starts it
+VDCR_DATA       = 31            ; a byte there, and one on
 VDCR_FROM_HI    = 32            ; and 33: where from
 BITMAP          = $A000         ; 40 columns: 320 bytes a row of cells
 CELLS           = 38            ; the page's width in cells, without the bar
 CELLS80         = 76
-DOTS            = STATUS_Y - 2 - TOP_Y
+DOTS            = ROWS * 10     ; the rows alone: a picture's dots go to a row's edge
 
         .segment "ZEROPAGE" : zeropage
 
@@ -111,6 +112,62 @@ ScrollDots:
         bne @line
         rts
 
+; PutDots: X bytes (75 at most) of textBuf into dot line A, from the second cell on.
+; Destroys A, X, Y.
+PutDots:
+        stx count
+        bit wide
+        bmi @80
+        jsr Address40
+        clc
+        adc #8
+        sta to
+        bcc :+
+        inx
+:       stx to + 1
+        ldx #0
+        ldy #0
+@byte:  lda textBuf,x
+        sta (to),y
+        tya
+        clc
+        adc #8
+        tay
+        bcc :+
+        inc to + 1
+:       inx
+        cpx count
+        bcc @byte
+        rts
+@80:    pha
+        jsr TempHideMouse
+        pla
+        jsr Address80
+        clc
+        adc #1
+        sta to
+        bcc :+
+        inx
+:       stx to + 1
+        jsr VdcOn
+        ldx #VDCR_ADDR_HI
+        lda to + 1
+        jsr Put
+        inx
+        lda to
+        jsr Put
+        ldx #VDCR_DATA
+        jsr At
+        ldy #0
+@vdc:   lda textBuf,y
+:       bit VDC_ADDR
+        bpl :-
+        sta VDC_DATA
+        iny
+        cpy count
+        bcc @vdc
+        jmp VdcOff
+
 ; Address40: A = a dot line: A/X = its first byte. (A cell row is 5 * 64 bytes.)
 Address40:
         pha
@@ -163,14 +220,7 @@ Address80:
 ; VdcLine: CELLS80 bytes from `from` to `to`, by the VDC. It has one register
 ; pointer, which the interrupt uses too: off meanwhile, a line at a time.
 VdcLine:
-        php
-        pla
-        sei
-        sta flags
-        lda MMU_CONFIG
-        sta config
-        and #<~MMU_NO_IO
-        sta MMU_CONFIG
+        jsr VdcOn
         ldx #VDCR_CONTROL
         jsr At
         lda VDC_DATA
@@ -195,11 +245,20 @@ VdcLine:
         ldx #VDCR_CONTROL       ; (waits until it is done)
         lda control
         jsr Put
-        lda config
+VdcOff: lda config
         sta MMU_CONFIG
         lda flags
         pha
         plp
+        rts
+VdcOn:  php
+        pla
+        sei
+        sta flags
+        lda MMU_CONFIG
+        sta config
+        and #<~MMU_NO_IO
+        sta MMU_CONFIG
         rts
 Put:    jsr At
         sta VDC_DATA

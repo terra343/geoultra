@@ -3,6 +3,7 @@ plain HTTP to it, it fetches the page, over HTTPS where needed, and answers with
 simple HTML. The two addresses are FrogFind's, so that either can be used:
 
     /read?a=ADDRESS   the readable part of a page; other files as they are
+    /pic?a=ADDRESS    a picture in a page, black and white and small (picture()); &w=BYTES a line
     /?q=WORDS         a search: Wikipedia, Marginalia when there is a key, a link to FrogFind
 
 What FrogFind (Action Retro, https://github.com/ActionRetro/FrogFind) does was the
@@ -10,9 +11,11 @@ example; the code is our own. Only computers of the home network are answered,
 and no address inside that network is ever fetched: a page could otherwise make
 this PC ask the router or a printer for something.
 """
+import hashlib
 import html
 import http.client
 import http.server
+import io
 import ipaddress
 import json
 import re
@@ -45,7 +48,14 @@ EMPTY = {"br", "hr", "img", "input", "meta", "link", "wbr", "source", "col", "ar
 ROLES = {"navigation", "menu", "menubar", "search", "complementary", "contentinfo", "dialog"}
 ASIDE = {"nav", "navigation", "navbar", "navbox", "menu", "dropdown", "sidebar", "breadcrumb", "breadcrumbs", "toc",
          "share", "sharing", "social", "cookie", "cookies", "noprint", "editsection", "references", "reflist"}
+CHECKS = ("just a moment", "client challenge", "attention required", "are you a robot", "verify you are human",
+          "privacy gate", "access denied")      # titles of pages that stand before a site
 LITTLE = 300                                    # letters: less left than this, and all is shown
+SMALL, PLAIN_ALT = 32, 120                      # dots: smaller is an icon; without a description
+PIC_WIDE, PIC_ROWS, ROW = 37, 15, 10            # a picture: bytes a line, lines of text high, dots each
+LINK_MAX = 150                                  # a picture's address longer than this gets a short name
+LONG, LONG_MAX = {}, 5000                       # those: name -> address, while the Companion runs
+PIXELS = 40_000_000                             # a larger one is refused
 BLOCK = KEEP - {"b", "i", "br"}
 PLAIN = str.maketrans({"\u2018": "'", "\u2019": "'", "\u201a": "'", "\u201c": '"', "\u201d": '"', "\u201e": '"',
                        "\u2013": "-", "\u2014": "-", "\u2212": "-", "\u2010": "-", "\u2011": "-", "\u2026": "...",
@@ -142,7 +152,7 @@ class Reader(HTMLParser):
         self.all_parts = all_parts              # (menus too)
         self.address, self.title = address, ""
         self.out, self.open, self.parts = [], [], []    # parts: (start, end) of an article in out
-        self.skipped, self.in_title, self.starts = [], False, []
+        self.skipped, self.in_title, self.starts, self.to, self.ended = [], False, [], "", ""
 
     def link(self, to):
         """Where a link leads, through the gateway; "" for one that cannot be followed."""
@@ -168,6 +178,43 @@ class Reader(HTMLParser):
         return attrs.get("role") in ROLES or any(
             re.split("[-_]+", n)[-1] in ASIDE and not n.startswith(("has-", "with-", "no-")) for n in names)
 
+    def image(self, attrs):
+        """A picture: its description in brackets, a link that loads it. In a link, that
+        one ends for it and goes on after it."""
+        text = " ".join((attrs.get("alt") or "").split())
+        sizes = [int(attrs[k]) for k in ("width", "height") if re.fullmatch("[0-9]{1,5}", attrs.get(k) or "")]
+        source = attrs.get("src") or ""
+        if not source or source.startswith("data:"):    # (loaded later by a program: where from?)
+            source = attrs.get("data-src") or (attrs.get("data-srcset") or attrs.get("srcset") or "").strip().split(" ")[0]
+        to = self.link(source).replace("/read?", "/pic?", 1) if source else ""
+        if len(to) > LINK_MAX:                  # (GUlliver's addresses end at 254, its own part too)
+            address = urllib.parse.unquote(to.split("=", 1)[1])
+            to = "/pic?n=" + hashlib.sha256(address.encode()).hexdigest()[:16]
+            if len(LONG) >= LONG_MAX:
+                LONG.pop(next(iter(LONG)), None)
+            LONG[to[7:]] = address
+        kind = urllib.parse.urlsplit(source).path.lower()[-4:]
+        if kind in (".svg", ".ico") or (sizes and min(sizes) < SMALL) or (
+                not text and "alt" in attrs and (kind == ".gif" or max(sizes, default=PLAIN_ALT) < PLAIN_ALT)):
+            to = ""                             # (an icon, an ornament, or a drawing in SVG)
+        if not to:
+            if text:
+                self.handle_data(" [%s] " % text)
+            return
+        within = self.to if any(kept == "a" for _tag, kept in self.open) else ""
+        if within:
+            self.out.append("</a>")
+        if self.out and self.out[-1] == "</a>":
+            self.out.append(" ")
+        self.out.append('<a href="%s">' % html.escape(to))
+        self.handle_data("[%s]" % ("picture" if within and text else text or "picture"))
+        self.out.append("</a>")
+        self.out.append(" ")
+        if within:                              # (the description stands for what the link was)
+            self.out.append('<a href="%s">' % html.escape(within))
+            if text:
+                self.handle_data(text)
+
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
         if self.skipped:
@@ -178,17 +225,19 @@ class Reader(HTMLParser):
             if tag not in EMPTY:
                 self.skipped.append(tag)
             return
+        if tag == self.ended and (tag == "a" or attrs.get("class")) and not any(t == "pre" for t, _kept in self.open):
+            self.out.append(" ")                # (labels in a row, kept apart by the style sheet only)
+        self.ended = ""
         if tag == "title":
             self.in_title = not self.title
         elif tag == "base" and attrs.get("href"):
             self.address = urllib.parse.urljoin(self.address, attrs["href"])
         elif tag == "img":
-            text = (attrs.get("alt") or "").strip()
-            if text:
-                self.handle_data(" [%s] " % text)
+            self.image(attrs)
         elif tag == "a":
             to = self.link(attrs.get("href") or "")
             self.open.append((tag, "a" if to else ""))
+            self.to = to
             if to:
                 self.out.append('<a href="%s">' % html.escape(to))
         elif tag in EMPTY:
@@ -209,6 +258,7 @@ class Reader(HTMLParser):
             if tag == self.skipped[-1]:
                 self.skipped.pop()
             return
+        self.ended = tag if tag in ("a", "span") else ""
         if tag == "title":
             self.in_title = False
         if tag not in [t for t, _kept in self.open]:
@@ -225,6 +275,7 @@ class Reader(HTMLParser):
     def handle_data(self, data):
         if self.skipped:
             return
+        self.ended = ""
         if self.in_title:
             self.title += data
             return
@@ -271,6 +322,13 @@ def page(title, body):
     return ("<html><head><title>%s</title></head><body>\n%s\n</body></html>\n" % (title, body)).encode()
 
 
+def once(m):
+    """A picture whose description is the text beside it (a card's title): "[picture]"."""
+    near = [re.sub("<[^>]*>", "\n", t) for t in (m.string[max(0, m.start() - 400):m.start()], m.string[m.end():m.end() + 400])]
+    said = any(m[2] == line.strip() for t in near for line in t.split("\n"))
+    return m[1] + ("[picture]" if said else "[%s]" % m[2]) + "</a>"
+
+
 def simple(address, charset, data, kind="text/html"):
     """The page DATA, fetched at ADDRESS, as simple HTML."""
     if not charset:
@@ -290,10 +348,57 @@ def simple(address, charset, data, kind="text/html"):
         body = reader.text()
         if len(re.sub("<[^>]*>", "", body)) >= LITTLE:
             break                               # (else a menu may be all there is)
+    body = re.sub(r'(<a href="/pic[^"]*">)\[([^<]*)\]</a>', once, body)
     title = reader.title or urllib.parse.urlsplit(address).hostname or ""
+    letters = len(re.sub("<[^>]*>", "", body))
+    if any(c in title.lower() for c in CHECKS) and letters < 4 * LITTLE:
+        body = note(address, "This site first wants to know who is there: a check for robots, or a consent. "
+                    "GUlliver cannot give that, and the gateway does not go around it.") + body
+    elif letters < LITTLE and re.search(r"<script\b", text, re.IGNORECASE):
+        body = note(address, "There is hardly any text in this page. Often that means that it is made by a program in "
+                    "the browser (JavaScript) or wants a login, which GUlliver does not have.") + body
     if "<h1>" not in body:                      # (its name on top)
         body = "<h1>%s</h1>\n%s" % (html.escape(" ".join(title.translate(PLAIN).split()), quote=False), body)
     return page(title, body)
+
+
+def note(address, text):
+    """What the gateway itself has to say about a page that is as good as empty."""
+    host = html.escape(urllib.parse.urlsplit(address).hostname or "", quote=False)
+    return "<h1>%s</h1>\n<p><b>%s</b>\n<p>What it sent:\n" % (host, text)
+
+
+# --- a picture ------------------------------------------------------------------------
+
+def picture(data, wide=PIC_WIDE):
+    """A picture file as GUlliver shows it: "GP", its bytes a line, its height in lines of
+    text (10 dots each), then the dots, a bit each, 1 is ink. WIDE: the bytes a line that
+    fit; more than 40: the C128's 80 columns, whose dots are half as wide."""
+    try:
+        from PIL import Image, ImageOps
+    except ImportError as e:
+        raise GateError("For pictures the Companion needs Pillow (pip install pillow).") from e
+    twice = 2 if wide > 40 else 1
+    try:
+        with Image.open(io.BytesIO(data)) as im:
+            if im.width * im.height > PIXELS:
+                raise GateError("The picture is too large.")
+            im.draft("RGB", (wide * 16, PIC_ROWS * ROW * 2))    # (a JPEG: read smaller at once)
+            im = ImageOps.exif_transpose(im).convert("RGBA")
+    except GateError:
+        raise
+    except Exception as e:                      # (Pillow's many: a file that is damaged or none)
+        raise GateError("This is no picture the Companion can read.") from e
+    paper = Image.new("RGBA", im.size, "white")
+    paper.alpha_composite(im)
+    grey = paper.convert("L")
+    scale = min(1, wide * 8 / twice / grey.width, PIC_ROWS * ROW / grey.height)
+    size = max(1, round(grey.width * scale * twice)), max(1, round(grey.height * scale))
+    grey = ImageOps.autocontrast(grey.resize(size, Image.Resampling.LANCZOS), cutoff=1)
+    line, rows = min(wide, (size[0] + 7) // 8), min(PIC_ROWS, (size[1] + ROW - 1) // ROW)
+    whole = Image.new("1", (line * 8, rows * ROW), 1)
+    whole.paste(grey.convert("1"), (0, 0))      # (Floyd and Steinberg's dots)
+    return b"GP" + bytes((line, rows)) + bytes(255 - b for b in whole.tobytes())
 
 
 # --- a search ------------------------------------------------------------------------
@@ -372,6 +477,15 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 self.answer(200, kind, data)
             except GateError as e:
                 self.answer(502, "text/html; charset=utf-8", page("No page", "<h1>No page</h1>\n<p>%s</p>" % html.escape(str(e))))
+        elif url.path == "/pic" and (asked.get("a") or asked.get("n")):
+            address = asked["a"][0].strip() if asked.get("a") else LONG.get(asked["n"][0], "")
+            wide = (asked.get("w") or [""])[0]
+            try:
+                *_rest, data = fetch(address, self.server.resolve)
+                self.answer(200, "application/x-gu-picture", picture(
+                    data, min(int(wide), 80) if re.fullmatch("[1-9][0-9]?", wide) else PIC_WIDE))
+            except GateError as e:
+                self.answer(502, "text/html; charset=utf-8", page("No picture", "<p>%s</p>" % html.escape(str(e))))
         elif url.path == "/":
             self.answer(200, "text/html; charset=utf-8", page(
                 "GeoUltra Companion", "<h1>GeoUltra Companion</h1>\n<p>The gateway to the web for GUlliver works.</p>"))

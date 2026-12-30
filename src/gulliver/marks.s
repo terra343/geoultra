@@ -3,7 +3,9 @@
 ; the gateway in data/gulliver/SETTINGS.INI; and the search, which goes through the
 ; gateway. Both files with GeoUltra's own INI code. A file is read each time it is
 ; needed: another task may have changed it. Its text is in the background screen
-; meanwhile, which only the kernal's boxes use: what was there waits in the REU.
+; meanwhile, which only the kernal's boxes use: what was there waits in the REU. So does
+; this code itself but for a few routines (segment MARKS): it is fetched each time to
+; run behind the text (Overlay).
 ; Own code.
 
         .include "geos.inc"
@@ -11,9 +13,9 @@
         .include "engine.inc"
 
         .import FileEngine, typed, url, base, gate, scheme, UrlGate, RdByte, title
-        .import textBuf, ThemeRead
+        .import textBuf, picsOn, ThemeRead, __MARKS_RUN__, __MARKS_SIZE__
         .export IniRead, iniFolder
-        .export MarksInit, MarkAdd, MarkDrop, MarksHtml, SearchUrl, GateFor, GateSave, GateAgain, gateHost, gateKind, Send
+        .export MarksInit, MarkAdd, MarkDrop, MarksHtml, SearchUrl, GateFor, GateSave, GateAgain, gateHost, gateKind, Send, PicSwitch
 
 StashRAM        = $C2C8         ; GEOS jump table
 FetchRAM        = $C2CB
@@ -27,7 +29,7 @@ HOST_LEN        = 60            ; the gateway's: typed's
 
         .segment "ZEROPAGE" : zeropage
 
-mp:     .res 2                  ; Send's text
+mp:     .res 2                  ; Send's text, Overlay's routine
 
         .segment "BSS"
 
@@ -35,11 +37,26 @@ gateHost:       .res HOST_LEN + 8
 gateKind:       .res 1          ; whose it is: GATE_*
 value:          .res VALUE_MAX + 1
 n:              .res 1          ; the address's number
+entry:          .res 1          ; (Overlay)
 kind:           .res 1          ; (Init)
 withDrop:       .res 1          ; $80: MarksHtml: "remove" after each
 iniFolder:      .res 2
 
         .segment "RODATA"
+
+ReadPart:       .byte "/read?a=", 0
+SearchPart:     .byte "/?q=", 0
+PartAt:         .byte 0, SearchPart - ReadPart
+
+        .segment "MARKS"
+
+Jumps:  jmp ThemeRead           ; (entry n at 3 * n: Overlay)
+        jmp Init
+        jmp GateNew
+        jmp Add
+        jmp Drop
+        jmp List
+        jmp Switch
 
 Shared:         .byte "shared", 0
 Own:            .byte "gulliver", 0
@@ -52,12 +69,12 @@ SecAddresses:   .byte "addresses", 0
 KeyLink:        .byte "link", 0
 KeyGateway:     .byte "gateway", 0
 KeyFormat:      .byte "format", 0
+KeyPictures:    .byte "pictures", 0
+Click:          .byte "click", 0
+Always:         .byte "always", 0
 Format1:        .byte "1", 0
 HttpText:       .byte "http://", 0
 Frog:           .byte "http://frogfind.com", 0
-ReadPart:       .byte "/read?a=", 0
-SearchPart:     .byte "/?q=", 0
-PartAt:         .byte 0, SearchPart - ReadPart
 HeadHtml:       .byte "<h2>Addresses</h2>", 0
 ItemHtml:       .byte "<li><a href=", '"', 0
 MidHtml:        .byte '"', ">", 0
@@ -74,6 +91,8 @@ TFull:          .byte "Not kept: the list is full.", 0
 TNoFile:        .byte "Not saved: GeoUltra's folder could not be used.", 0
 TSet:           .byte "The gateway is set.", 0
 TAuto:          .byte "The gateway: automatic.", 0
+TAll:           .byte "All pictures are loaded from now on.", 0
+TClick:         .byte "A picture is loaded with a click on it.", 0
 
         .segment "CODE"
 
@@ -82,33 +101,48 @@ TAuto:          .byte "The gateway: automatic.", 0
         ldy #>(at)
 .endmacro
 
-; The background screen's part borrowed (Borrow) and given back (Return, which
-; keeps A and Y: a message) around each of the five.
 MarksInit:                      ; (the theme)
-        jsr Borrow
-        jsr ThemeRead
-        jmp Return
+        ldx #0
+        beq Overlay
+GateAgain:
+        ldx #3
+        bne Overlay
+GateSave:
+        ldx #6
+        bne Overlay
 MarkAdd:
-        jsr Borrow
-        jsr Add
-        jmp Return
+        ldx #9
+        bne Overlay
 MarkDrop:
-        jsr Borrow
-        jsr Drop
-        jmp Return
+        ldx #12
+        bne Overlay
+PicSwitch:
+        ldx #18
+        bne Overlay
 MarksHtml:
         ror withDrop
-        jsr Borrow
-        jsr List
-        jmp Return
-GateAgain:
-        jsr Borrow
-        jsr Init
-        jmp Return
-GateSave:
-        jsr Borrow
-        jsr GateNew
-Return: pha
+        ldx #15
+; Overlay: the routine at Jumps + X. The background screen's part from `text` to MARKS' end
+; is borrowed for it and given back, which keeps A and Y (a message).
+Overlay:
+        stx entry
+        jsr Keep
+        jsr StashRAM
+        LoadW r0, __MARKS_RUN__
+        LoadW r1, __MARKS_RUN__
+        LoadW r2, __MARKS_SIZE__
+        lda #TEXT_BANK
+        sta r3L
+        jsr FetchRAM
+        lda #<Jumps
+        clc
+        adc entry
+        sta mp
+        lda #>Jumps
+        adc #0
+        sta mp + 1
+        jsr @run
+        pha
         tya
         pha
         jsr Keep
@@ -117,14 +151,56 @@ Return: pha
         tay
         pla
         rts
-Borrow: jsr Keep
-        jmp StashRAM
+@run:   jmp (mp)
 Keep:   LoadW r0, text
         LoadW r1, KEEP_AT
-        LoadW r2, TEXT_MAX + 1
+        LoadW r2, __MARKS_RUN__ + __MARKS_SIZE__ - text
         lda #KEEP_BANK
         sta r3L
         rts
+
+; GateFor: `gate` = the gateway's address for a page (X = 0) or a search (1).
+GateFor:
+        lda PartAt,x
+        pha
+        ldx #$FF
+@host:  inx
+        lda gateHost,x
+        sta gate,x
+        bne @host
+        pla
+        tay
+@part:  lda ReadPart,y
+        sta gate,x
+        beq @r
+        inx
+        iny
+        bne @part
+@r:     rts
+
+; SearchUrl: url = the search for what is in `typed`. C set: too long.
+SearchUrl:
+        ldx #$FF
+@copy:  inx
+        lda typed,x
+        sta url,x
+        bne @copy
+        ldx #1
+        jsr GateFor
+        jmp UrlGate
+
+; Send: the text at A/Y to RdByte.
+Send:   sta mp                  ; the text at A/Y to RdByte
+        sty mp + 1
+@ch:    ldy #0
+        lda (mp),y
+        beq @r
+        jsr RdByte
+        IncW mp
+        jmp @ch
+@r:     rts
+
+        .segment "MARKS"
 
 ; Init (GateAgain): gateHost, gateKind: the user's own from the settings; else the one
 ; the Companion on the PC wrote into its own file, so that the two never write the
@@ -139,6 +215,20 @@ Init:
         bne @frog
         jsr LoadSet
         bcs @r
+        LoadW r0, Own           ; the pictures ("always", else with a click)
+        LoadW r1, KeyPictures
+        jsr IniFind
+        ldx #0
+        bcs :+
+        tay
+        beq :+
+        ldy #0
+        lda (r2),y
+        and #$DF
+        cmp #'A'
+        bne :+
+        ldx #$80
+:       stx picsOn
         lda #GATE_OWN
         jsr @look
         bcc @r
@@ -202,25 +292,6 @@ Save:   sta r0L
         cpx #1
 @r:     rts
 
-; GateFor: `gate` = the gateway's address for a page (X = 0) or a search (1).
-GateFor:
-        lda PartAt,x
-        pha
-        ldx #$FF
-@host:  inx
-        lda gateHost,x
-        sta gate,x
-        bne @host
-        pla
-        tay
-@part:  lda ReadPart,y
-        sta gate,x
-        beq @r
-        inx
-        iny
-        bne @part
-@r:     rts
-
 ; GateNew (GateSave): `typed` as the gateway from now on. A/Y = a message.
 GateNew:
         ldx #0                  ; "http://" when it is not there
@@ -280,16 +351,29 @@ GateNew:
 NoFile: Text TNoFile
         rts
 
-; SearchUrl: url = the search for what is in `typed`. C set: too long.
-SearchUrl:
-        ldx #$FF
-@copy:  inx
-        lda typed,x
-        sta url,x
-        bne @copy
-        ldx #1
-        jsr GateFor
-        jmp UrlGate
+; Switch (PicSwitch): all pictures loaded, or no longer. A/Y = a message.
+Switch: lda picsOn
+        eor #$80
+        sta picsOn
+        jsr LoadSet
+        bcs NoFile
+        LoadW r0, Own
+        LoadW r1, KeyPictures
+        LoadW r2, Always
+        bit picsOn
+        bmi :+
+        LoadW r2, Click
+:       jsr IniSet
+        bcs NoFile
+        Text Own
+        jsr Save
+        bcs NoFile
+        bit picsOn
+        bmi :+
+        Text TClick
+        rts
+:       Text TAll
+        rts
 
 ; Add (MarkAdd): the page's address and title (when it has one) into the
 ; list. A/Y = a message.
@@ -552,15 +636,7 @@ Item:   lda n
         pla
         jsr RdByte
         Text DropEnd
-Send:   sta mp                  ; the text at A/Y to RdByte
-        sty mp + 1
-@ch:    ldy #0
-        lda (mp),y
-        beq @r
-        jsr RdByte
-        IncW mp
-        jmp @ch
-@r:
+        jmp Send
 Sent:   rts
 
 INI_FOLDER      = 1             ; (inifile.inc: a program's own folder)

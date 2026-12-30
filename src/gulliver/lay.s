@@ -13,7 +13,8 @@
 
         .import CharWidth               ; A = a letter, X = its LS_*: A = its width; may destroy X, Y
         .import LineOut                 ; `line` is ready; may destroy A, X, Y
-        .export LayStart, LayByte, line, layWidth, layStep
+        .import PicRows                 ; A = the rows of the picture link layLink loads, 0: none; may destroy X, Y
+        .export LayStart, LayByte, line, layWidth, layStep, layLink
 
 COUNT_MAX       = 250           ; a line's bytes: LN_COUNT is one byte
 
@@ -44,7 +45,10 @@ gap:            .res 1          ; an empty line before what comes next
 out:            .res 1          ; that is no longer in the list
 any:            .res 1          ; a line was made
 arg:            .res 1          ; the code whose byte comes next
+drew:           .res 1          ; a picture was just made: no space begins the line after it
+rows:           .res 1          ; its rows to come
 CLEARED         = * - pos
+layLink         = link
 
 STATE           = 6             ; pos, style, link: copied together
         .assert sPos = pos + STATE && bPos = sPos + STATE, error, "lay.s: Restart, Mark, Wrap copy them"
@@ -142,6 +146,13 @@ Code:   cmp #DOC_END
 @linkend:
         lda style
         and #<~LS_LINK
+        sta style
+        jsr Next
+        jsr PicRows
+        cmp #0
+        beq :+
+        jmp Picture
+:       jmp Long
 @set:   sta style
 @next:  jsr Next
         jmp Long
@@ -246,7 +257,15 @@ Finish: lda has
 
 ; Char: A = a letter or a space.
 Char:   sta char
-        lda has
+        lda drew
+        beq :+
+        lda #0
+        sta drew
+        lda char
+        cmp #' '
+        bne :+
+        jmp NewLine
+:       lda has
         bne @on
         inc has
         lda out
@@ -358,6 +377,25 @@ Long:   lda pos
         jsr EndLine
 @new:   jmp Restart
 @r:     rts
+
+; Picture: a picture of A rows, from here.
+Picture:
+        sta rows
+        jsr Finish
+        jsr Restart
+        lda indent
+        pha
+        lda #0                  ; (LN_X: the row)
+        sta indent
+@row:   lda #LS_PICTURE
+        jsr Empty
+        inc indent
+        dec rows
+        bne @row
+        pla
+        sta indent
+        inc drew
+        rts
 
 ; Blank: an empty line. Empty: A = LS_BLANK or LS_RULE.
 Blank:  lda #LS_BLANK

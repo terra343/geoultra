@@ -37,3 +37,5 @@ LS_LINK         = $10
 LS_BLANK        = $20           ; an empty line (no bytes)
 LS_RULE         = $40           ; a rule across the page (no bytes)
 LS_ITEM         = $80           ; a list's bullet stands before it
+LS_PICTURE      = LS_BLANK | LS_RULE    ; a row of a picture, that of LN_LINK's last link; LN_X
+                                ; is the row (no bytes)

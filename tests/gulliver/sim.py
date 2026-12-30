@@ -17,7 +17,7 @@ class Sim:
     """MODULES: names in src/gulliver (or SRC). HOOKS: names imported by them -> a function
     of the processor. USED: what the test calls or reads (so that it is linked)."""
 
-    def __init__(self, name, modules, hooks, used, src=SRC):
+    def __init__(self, name, modules, hooks, used, src=SRC, zero=()):
         out = os.path.join(ROOT, "build", "gulliver", name)
         os.makedirs(out, exist_ok=True)
 
@@ -27,6 +27,8 @@ class Sim:
             f.write('        .segment "CODE"\n')
             for h in hooks:
                 f.write("        .export %s\n%s:     nop\n        rts\n" % (h, h))
+            for z in zero:                      # (a variable of another module, 0; as a routine it stops)
+                f.write("        .export %s\n%s:     .byte 0\n" % (z, z))
             for n, u in enumerate(used):
                 f.write("        .import %s\n        .export use%d\nuse%d = %s\n" % (u, n, n, u))
         with open(at("t.cfg"), "w") as f:

@@ -2,14 +2,15 @@
 ; through the Ultimate's network target, with FE_UCI, commands that firmware
 ; 3.14d has (gush's wget uses the same). It never waits: HttpStart connects and
 ; asks, HttpStep takes what has come and gives the body on, a byte at a time, so
-; GUlliver stays usable meanwhile; HttpStop gives up. Own code.
+; GUlliver stays usable meanwhile; HttpStop gives up. Gopher (gopher.s) goes the same
+; way. Own code.
 
         .include "geos.inc"
         .include "web.inc"
 
         .import FileEngine
         .import UrlSplit, url, scheme, host, port, pathAt
-        .import BodyStart, BodyByte, BodyEnd
+        .import BodyStart, BodyByte, BodyEnd, GophAsk, GophKind
         .export HttpStart, HttpStep, HttpStop
         .export location, status, kind, total
 
@@ -62,7 +63,7 @@ length:         .res 3          ; the body's, when the server says it
 hasLength:      .res 1
 total:          .res 3          ; the body's bytes so far
 CLEARED = * - hState            ; (by HttpStart)
-location:       .res URL_SIZE   ; where a redirect goes, else empty
+location:       .res URL_SIZE   ; where a redirect goes, else empty (gopher.s: a menu's line)
 
         .segment "RODATA"
 
@@ -72,6 +73,7 @@ Proto:          .byte " HTTP/1.0", CR, LF, "Host: ", 0
 Rest:           .byte CR, LF, "User-Agent: Mozilla/2.0 (compatible; GUlliver/0.1; Commodore 64)", CR, LF
                 .byte "Accept: text/html, text/plain", CR, LF
                 .byte "Connection: close", CR, LF, CR, LF, 0
+LineEnd:        .byte CR, LF, 0
 Names:          .byte "content-type", 0
 NLocation:      .byte "location", 0
 NLength:        .byte "content-length", 0
@@ -90,9 +92,11 @@ HttpStart:
         sta location
         lda #F_NONE
         sta field
-        lda scheme
+        lda scheme              ; (U_HTTP is 0)
+        beq :+
+        cmp #U_GOPHER
         bne @no
-        jsr UrlSplit
+:       jsr UrlSplit
         bcs @no
         lda #N_TCP              ; host and port: a socket
         jsr Cmd
@@ -117,6 +121,9 @@ HttpStart:
         inc open
         lda #3                  ; the request, in pieces
         sta cmdLen
+        lda scheme
+        cmp #U_GOPHER
+        beq @gopher
         lda #<Get
         ldy #>Get
         jsr Text
@@ -137,7 +144,7 @@ HttpStart:
         jsr Text
         lda #<Rest
         ldy #>Rest
-        jsr Text
+@last:  jsr Text
         jsr Flush
         txa
         beq @r
@@ -148,6 +155,23 @@ HttpStart:
 @r:     rts
 @no:    ldx #HE_ADDRESS
         rts
+@gopher:                        ; Gopher: the selector is all it asks for, and the
+        lda #<location          ; answer begins with the page
+        ldy #>location
+        jsr GophAsk
+        lda #<location
+        ldy #>location
+        jsr Text
+        lda #0
+        sta location
+        lda #H_BODY
+        sta hState
+        jsr GophKind
+        sta kind
+        jsr BodyStart
+        lda #<LineEnd
+        ldy #>LineEnd
+        jmp @last
 
 ; Text: the zero-ended text at A/Y into the request; sent when a piece is full.
 ; An error shows at the next Flush (a socket that is gone stays so).

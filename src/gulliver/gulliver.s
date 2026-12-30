@@ -10,13 +10,16 @@
 
         .import ShowInit, ShowPage, ShowScroll, ShowMore, ShowAddress, ShowStatus, ShowBar, LinkAt, Clear
         .import top, drawn, wide, ShowTitle, Paint, PaintMenu, MenuGone, thumbAt, thumbH
-        .import PageNew, LinkGet, lines, cut, textBuf, ReuDo
+        .import GophSearch, GophWords
+        .import PicClick, PicTick, PicStop, PicSwitch, picsOn, picLink, picNext
+        .import PageNew, PageFlush, LinkGet, LineGet, LineOf, inLine, docAt, lines, cut, textBuf, ReuDo
         .import HttpStart, HttpStep, HttpStop, location, total
         .import UrlJoin, UrlGate, UrlBase, url, base, gate, scheme
         .import RdStart, RdByte, RdEnd
         .import __BSS_RUN__, __BSS_SIZE__, __TEXTS_RUN__, __TEXTS_SIZE__, __ONCE_SIZE__
+        .import __MARKS_LOAD__, __MARKS_RUN__, __MARKS_SIZE__
         .import MarksInit, MarkAdd, MarkDrop, MarksHtml, SearchUrl, GateFor, GateSave, GateAgain, gateHost, gateKind, Send
-        .export FileEngine, typed
+        .export FileEngine, typed, note, Status, ByGate
 
 DoMenu          = $C151         ; GEOS jump table
 GotoFirstMenu   = $C1BD
@@ -24,7 +27,6 @@ DoDlgBox        = $C256
 EnterDeskTop    = $C22C
 StartMouseMode  = $C14E
 StashRAM        = $C2C8
-TEXT_BANK       = 6             ; GUlliver's own pages (page.s has the banks)
 FetchRAM        = $C2CB
 i_Rectangle     = $C19F
 SetPattern      = $C139
@@ -53,6 +55,9 @@ histBack:       .res 1          ; pages before it
 histFor:        .res 1          ; pages after it (gone back from)
 histTopL:       .res HIST_MAX   ; where each was
 histTopH:       .res HIST_MAX
+histPosL:       .res HIST_MAX   ; its place in the text (PlaceOf)
+histPosH:       .res HIST_MAX
+wantPos:        .res 2
 wantTop:        .res 2          ; go there when the lines are there
 typed:          .res TYPED_MAX + 1
 status:         .res 48
@@ -75,6 +80,10 @@ Begin:  LoadW r0, __TEXTS_RUN__ ; our own pages to the REU: BSS lies over them
         LoadW r2, __TEXTS_SIZE__
         lda #TEXT_BANK
         sta r3L
+        jsr StashRAM
+        LoadW r0, __MARKS_LOAD__ ; (marks.s: where it runs)
+        LoadW r1, __MARKS_RUN__
+        LoadW r2, __MARKS_SIZE__
         jsr StashRAM
         lda #<__BSS_RUN__       ; (GEOS clears no memory)
         sta r0L
@@ -155,6 +164,7 @@ Tick:   lda menuNumber          ; (nothing over an open menu)
         jsr ShowMore
         lda loading
         bne @r
+        jsr PicTick
         lda lines               ; the bar once more when the page is complete
         cmp lastLines
         bne @bar
@@ -195,31 +205,58 @@ Box:    lda r0L
         LoadW r5, typed         ; (what DBGETSTRING fills)
         jmp DoDlgBox
 
-; Wanted: back on a page seen before: to its line, as soon as it is there.
+; Wanted: back on a page seen before: to its line, as soon as it is there. It is the line's
+; number, and its place in the text for when that is another line now (pictures).
 Wanted: lda wantTop
         ora wantTop + 1
         beq @r
-        lda wantTop
-        clc
-        adc #ROWS
-        tax
-        lda wantTop + 1
-        adc #0
-        cpx lines
-        sbc lines + 1
-        bcc @go
         lda loading
-        bne @r
-        sta wantTop             ; (shorter by now: at its top)
-        sta wantTop + 1
-        rts
+        beq @go
+        lda docAt + 1           ; (2 KB on: enough for the lines below it)
+        sec
+        sbc #8
+        bcc @r
+        cmp wantPos + 1
+        bcc @r
 @go:    lda wantTop
         ldx wantTop + 1
-        ldy #0
+        cmp lines
+        txa
+        sbc lines + 1
+        bcs @seek
+        lda wantTop
+        jsr LineGet
+        jsr PlaceOf
+        cmp wantPos
+        bne @seek
+        cpx wantPos + 1
+        bne @seek
+        lda wantTop
+        ldx wantTop + 1
+        jmp @there
+@seek:  lda wantPos
+        ldx wantPos + 1
+        jsr LineOf
+@there: ldy #0
         sty wantTop
         sty wantTop + 1
         jmp SetTop
 @r:     rts
+
+; PlaceOf: A/X = the place in the text of the line LineGet got; for a picture's row the
+; end of its link's.
+PlaceOf:
+        lda inLine + LN_STYLE
+        and #LS_PICTURE
+        eor #LS_PICTURE
+        cmp #1                  ; (C clear: a picture)
+        lda inLine + LN_POS
+        ldx inLine + LN_POS + 1
+        bcs :+
+        sbc #0                  ; (1 less)
+        bcs :+
+        dex
+:       rts
 
 ; Fetch: what has come of the page.
 Fetch:  jsr HttpStep
@@ -331,7 +368,20 @@ Decimal:
         rts
 
 ; Go: to the address in url (UrlJoin's scheme): a new entry in the history.
-Go:     jsr KeepTop
+GoNot:  rts
+Go:     jsr GophSearch          ; a search of Gopher's: what for?
+        bcc @go
+        lda #0
+        sta typed
+        lda #<TSearch
+        ldy #>TSearch
+        jsr Typed
+        bcs GoNot
+        lda #<typed
+        ldy #>typed
+        jsr GophWords
+        bcs GoNot
+@go:    jsr KeepTop
         inc histAt
         lda histAt
         and #HIST_MAX - 1
@@ -399,6 +449,8 @@ Open:   jsr Stop
         jmp RdEnd
 @web:   lda scheme
         cmp #U_HTTP
+        beq @http
+        cmp #U_GOPHER
         beq @http
         cmp #U_HTTPS
         beq :+
@@ -527,7 +579,8 @@ ByGate: ldy #$FF
         rts
 
 ; Stop: no more of the page that comes.
-Stop:   lda loading
+Stop:   jsr PicStop
+        lda loading
         beq :+
         lda #0
         sta loading
@@ -555,6 +608,15 @@ KeepTop:
         sta histTopL,x
         lda top + 1
         sta histTopH,x
+        jsr PageFlush
+        lda top
+        ldx top + 1
+        jsr LineGet
+        jsr PlaceOf
+        ldy histAt
+        sta histPosL,y
+        txa
+        sta histPosH,y
         rts
 
 ; HistReu: r0-r3 for url and the history's entry.
@@ -599,6 +661,10 @@ Again:  txa
         sta wantTop
         lda histTopH,x
         sta wantTop + 1
+        lda histPosL,x
+        sta wantPos
+        lda histPosH,x
+        sta wantPos + 1
         jsr Stop
         jsr HistReu
         jsr FetchRAM
@@ -630,8 +696,12 @@ Press:  lda mouseData
         bmi @none
         jsr LinkAt
         bcs @bar
+        sta picLink
+        stx picLink + 1
         jsr LinkGet
         bcs @none
+        jsr PicClick            ; (a picture is loaded into the page)
+        bcc @none
         jsr Stop
         lda #<textBuf
         ldy #>textBuf
@@ -837,7 +907,11 @@ OGeos:  lda #0
         ldx #<GeosMenu
         ldy #>GeosMenu
         bne Opens
-OPage:  lda #1
+OPage:  LoadW PicItem, TPics
+        bit picsOn
+        bpl :+
+        LoadW PicItem, TPicsOn
+:       lda #1
         ldx #<PageMenu
         ldy #>PageMenu
         bne Opens
@@ -969,11 +1043,22 @@ MReload:
         jmp Reload
 MStop:  jsr GotoFirstMenu
 Halt:   lda loading
-        beq :+
+        beq Quiet
         jsr Stop
         jsr RdEnd               ; (what came is the page)
         jmp Recover
-:       rts
+Quiet:  jsr PicStop
+        lda #0
+        tay
+        jmp Noted
+MPics:  jsr GotoFirstMenu
+        jsr PicSwitch
+        pha
+        lda #0                  ; (this page's too)
+        sta picNext
+        sta picNext + 1
+        pla
+        jmp Noted
 MBack:  jsr GotoFirstMenu
         jmp Back
 MFor:   jsr GotoFirstMenu
@@ -1046,7 +1131,8 @@ StartPage:
         .byte "<p>Web pages on GeoUltra. Choose a place, or type an address with C= O."
         .byte "<ul><li><a href=http://bbs.idreamtin8bits.com/u64-feed.json>IDreamtIn8Bits.com: the latest posts</a>"
         .byte "<li><a href=http://frogfind.com/>FrogFind</a>: pages made simple"
-        .byte "<li><a href=http://info.cern.ch/>info.cern.ch</a>: where the web began</ul>"
+        .byte "<li><a href=http://info.cern.ch/>info.cern.ch</a>: where the web began"
+        .byte "<li><a href=gopher://gopher.floodgap.com/>Floodgap</a>: Gopher, menus and texts from before the web</ul>"
         .byte 0
 ByFrog: .byte "<p>Pages over https and the search (C= S) go through FrogFind, which often finds nothing. Better: "
         .byte "the GeoUltra Companion on your PC, with 'Web pages for GUlliver' switched on. GUlliver "
@@ -1064,7 +1150,7 @@ NoPage: .byte "<h2>This page did not come</h2><p>The address was not found, the 
 NotHttp:
         .byte "<h2>This page did not come</h2><p>The answer is not that of a web server.", 0
 OtherPage:
-        .byte "<h2>Not for GUlliver</h2><p>It opens web pages, http:// and, through a gateway, https://.", 0
+        .byte "<h2>Not for GUlliver</h2><p>It opens web pages, http:// and, through a gateway, https://; and gopher://.", 0
 NoGate: .byte "<h2>The gateway does not answer</h2><p>Is the GeoUltra Companion on, with "
         .byte "'Web pages for GUlliver' switched on? Does the PC's firewall let it answer? C= R tries again.<p><a href=", '"', "http://frogfind.com", 0
 NoGateEnd:
@@ -1100,10 +1186,10 @@ GX1:    .word 90
         .byte MENU_ACTION
         .word MQuit
 PageMenu:
-        .byte 14, 14 + 14 * 4 + 1
+        .byte 14, 14 + 14 * 5 + 1
 PX0:    .word 29
 PX1:    .word 146
-        .byte 4 | VERTICAL
+        .byte 5 | VERTICAL
         .word TOpen
         .byte MENU_ACTION
         .word MOpen
@@ -1116,6 +1202,10 @@ PX1:    .word 146
         .word TKeep
         .byte MENU_ACTION
         .word MKeep
+PicItem:
+        .word TPics
+        .byte MENU_ACTION
+        .word MPics
 GoMenu: .byte 14, 14 + 14 * 5 + 1
 OX0:    .word 57
 OX1:    .word 146
@@ -1141,6 +1231,9 @@ TGo:    .byte "go", 0
 TAbout: .byte "about GUlliver", 0
 TGateM: .byte "gateway", 0
 TKeep:  .byte "keep the address  ", CBM_LOGO, " D", 0
+TPics:  .byte "  always show pictures", 0
+TPicsOn:
+        .byte "* always show pictures", 0
 TList:  .byte "addresses  ", CBM_LOGO, " L", 0
 TFind:  .byte "search  ", CBM_LOGO, " S", 0
 TQuit:  .byte "quit  ", CBM_LOGO, " Q", 0

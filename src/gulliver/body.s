@@ -7,7 +7,8 @@
         .include "web.inc"
 
         .import RdStart, RdByte, RdEnd, FeedStart, FeedByte, FeedEnd, PostStart, PostByte, PlainByte
-        .import kind, url, pathAt
+        .import GophStart, GophByte, GophEnd
+        .import kind, url, pathAt, picking, PicByte
         .export BodyStart, BodyByte, BodyEnd
 
         .segment "BSS"
@@ -25,8 +26,12 @@ PostPath:       .byte "/u64-feed/", 0
         .segment "CODE"
 
 BodyStart:
+        lda picking
+        bne @picture
         lda kind
         beq @html
+        cmp #K_GOPHER
+        beq @menu
         cmp #K_OTHER
         beq @file
         cmp #K_JSON
@@ -63,6 +68,14 @@ BodyStart:
         ldy #>RdByte
         jsr Set
         jmp RdStart
+@menu:  lda #<GophByte
+        ldy #>GophByte
+        jsr Set
+        jmp GophStart
+@picture:
+        lda #<PicByte           ; (which sees whether it is one)
+        ldy #>PicByte
+        jmp Set
 @file:  lda #<Drop
         ldy #>Drop
         jsr Set
@@ -75,7 +88,14 @@ Drop:   rts
 BodyByte:
         jmp (take)
 
-BodyEnd = RdEnd
+BodyEnd:
+        lda picking
+        bne Drop
+        lda kind
+        cmp #K_GOPHER
+        beq :+
+        jmp RdEnd
+:       jmp GophEnd
 
 ; IsPath: Z set when the page's path begins with the text at FeedPath + X.
 IsPath: ldy pathAt

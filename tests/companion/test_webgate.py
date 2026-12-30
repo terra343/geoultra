@@ -6,6 +6,7 @@ Usage: tests/companion/test_webgate.py   (or make test-companion)
 """
 import http.client
 import http.server
+import io
 import json
 import random
 import re
@@ -92,7 +93,7 @@ def main():
         check("<pre> as it was", "<pre>  two\n    lines</pre>" in text)
         check("cells in a row", "<p>a b" in text)
         check("other characters, and < kept as text", "\u20ac - caf\u00e9 &lt;tag&gt;" in text)
-        check("links to nowhere are text", "noneplace" in text)
+        check("links to nowhere are text", "none place" in text)
         check("its own name is given", seen[0], ("/page", webgate.AGENT))
         check("no paragraph without text", re.search(r"<p>\s*<", text.replace("<p><a", "").replace("<p><b", "")), None)
         long = "Words and words. " * 40
@@ -132,6 +133,59 @@ def main():
         check("it says that it works", b"gateway to the web" in ask("/")[1])
         deep = ("<div>" * 20000 + "x").encode()
         check("a page with 20000 tags in each other", b"x" in webgate.simple("http://a.b/", None, deep))
+        def pictures(text):
+            return webgate.simple("https://a.b/x/", None, b"<title>T</title><p>" + text)
+        there2 = "/pic?a=https%3A%2F%2Fa.b%2F"
+        check("a picture: its description loads it", ('<a href="%sx%%2Fp.jpg">[A cat]</a>' % there2).encode() in pictures(b'<img src=p.jpg alt="A cat">'))
+        check("without a description", b">[picture]</a>" in pictures(b"<img src=p.jpg>"))
+        check("loaded later by a program", ("%sq.png" % there2).encode() in pictures(b'<img src="data:image/gif;base64,R0" data-src=/q.png alt=Q>'))
+        long = b"https://c.d/" + b"y" * 300 + b".jpg?w=1&h=2"
+        name = re.search(rb'"/pic[?]n=([0-9a-f]{16})"', pictures(b'<img src="' + long.replace(b"&", b"&amp;") + b'">'))
+        check("a long address gets a short name", name and webgate.LONG[name[1].decode()], long.decode())
+        for title, tag in (("an ornament", b'<img src=p.jpg alt="" width=60 height=60>'), ("an icon", b'<img src=p.png width=16 height=16>'),
+                           ("no address", b"<img>")):
+            check(title + ": left out", b"[" in pictures(tag), False)
+        check("SVG: its description only", (b"[Logo]" in pictures(b"<img src=l.svg alt=Logo>"), b"/pic?" in pictures(b"<img src=l.svg alt=Logo>")), (True, False))
+        check("a title is not said twice", re.sub(b' href="[^"]*"', b"", pictures(b'<li><a href=/x>A title</a><img src=p.jpg alt="A title"><h3>A title</h3>')).split(b"<li>")[1].split(b"</h3>")[0],
+              b"<a>A title</a> <a>[picture]</a> \n<h3>A title")
+        check("labels in a row", [t in pictures(h) for t, h in ((b"C64 demo", b"<span class=t>C64</span><span class=t>demo</span>"), (b"Once", b"<span>O</span><span>nce</span>"),
+              (b"a=1", b"<pre><span class=x>a</span><span class=y>=1</span></pre>"))], [True] * 3)
+        inside = pictures(b'See <a href=/big><img src=p.jpg alt="A cat"></a> now')
+        check("in a link: both can be clicked", re.sub(rb' href="[^"]*%2F(\w+)[^"]*"', rb" \1", inside).split(b"</h1>")[-1].split(b"\n</body")[0].split(b"See ")[1],
+              b"<a p>[picture]</a> <a big>A cat</a> now")
+        try:
+            from PIL import Image
+        except ImportError:
+            print("skipped: pictures (no Pillow)")
+        else:
+            half = Image.new("RGB", (640, 310), "white")
+            half.paste("black", (0, 0, 320, 310))
+            for kind in ("PNG", "JPEG", "GIF"):
+                f = io.BytesIO()
+                half.save(f, kind)
+                for wide, line, rows, ink in ((37, 37, 15, 18), (76, 76, 15, 38)):
+                    got = webgate.picture(f.getvalue(), wide)
+                    check("%s in %d bytes" % (kind, wide), (got[:4], len(got)), (b"GP" + bytes((line, rows)), 4 + line * rows * 10))
+                    check("%s in %d: black at the left, white at the right" % (kind, wide), (got[4], got[4 + ink - 2], got[4 + line - 2]), (255, 255, 0))
+            f = io.BytesIO()
+            Image.new("RGBA", (20, 12), (0, 0, 0, 0)).save(f, "PNG")
+            check("a small one keeps its size; no colour is white", webgate.picture(f.getvalue()), b"GP\3\2" + bytes(60))
+            for n in range(60):                 # damaged files: only our own error
+                r, bad = random.Random(n), bytearray(f.getvalue())
+                for _i in range(4):
+                    bad[r.randrange(len(bad))] = r.randrange(256)
+                try:
+                    webgate.picture(bytes(bad[:r.randrange(len(bad))]))
+                except webgate.GateError:
+                    pass
+            check("60 damaged pictures: no other error", True)
+        says = webgate.simple("https://a.b/", None, b"<title>Just a moment...</title><script>x</script>")
+        check("a check for robots: said so", b"check for robots" in says and b"<h1>a.b</h1>" in says)
+        says = webgate.simple("https://a.b/", None, b"<title>App</title><script src=x></script><p>Hello")
+        check("made by a program: said so", b"JavaScript" in says and b"Hello" in says)
+        check("a short page is just a page", b"JavaScript" in webgate.simple("https://a.b/", None, b"<title>App</title><p>Hello"), False)
+        long = b"<title>Just a moment in time</title><script>x</script><p>" + b"A story. " * 200
+        check("a long page of that name too", b"check for robots" in webgate.simple("https://a.b/", None, long), False)
         for n in range(200):                    # damaged pages: never an error
             r = random.Random(n)
             broken = bytearray(PAGE.encode())

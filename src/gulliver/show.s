@@ -10,11 +10,11 @@
         .include "doc.inc"
 
         .import LineGet, PageFlush, lines, inLine, textBuf
-        .import layWidth, layStep, url, base, ScrollDots
+        .import layWidth, layStep, url, base, ScrollDots, PicRow
         .export ShowInit, ShowPage, ShowScroll, ShowMore, ShowAddress, ShowStatus, ShowBar
         .export CharWidth, LinkAt, Clear, Say
-        .import title, titleStyle
-        .export top, drawn, wide, ShowTitle, thumbAt, thumbH
+        .import title, titleStyle, ByGate
+        .export rowY, top, drawn, wide, ShowTitle, thumbAt, thumbH
 
 SmallPutChar    = $C202         ; GEOS jump table
 Rectangle       = $C124
@@ -35,6 +35,7 @@ BOX_X           = 67            ; the address's box
 TRACK_Y         = BAR_Y + ARROW_H + 1   ; between the arrows
 TRACK_H         = BAR_END - ARROW_H - TRACK_Y
 THUMB_MIN       = 10
+SHOWN_MAX       = 110           ; an address's letters above the page
 SPOTS_MAX       = 40            ; links on the screen, a piece for each line
 
         .segment "ZEROPAGE" : zeropage
@@ -73,6 +74,7 @@ thumbAt:        .res 1          ; the thumb's first dot and its height; 255: non
 thumbH:         .res 1
 shown:          .res 1          ; the title's letters that fit
 titleW:         .res 2
+shownUrl:       .res SHOWN_MAX + 1
 
         .segment "CODE"
 
@@ -81,6 +83,7 @@ titleW:         .res 2
         .include "gulfixed.inc"         ; Fixed40, Fixed80 (tools/fonts/narrow4.py)
         .include "icons.inc"            ; Icons
 NoTitle:        .byte "GUlliver", 0
+ReadText:       .byte "/read?a=", 0
 
         .segment "CODE"
 
@@ -241,7 +244,7 @@ ShowScroll:
         jsr ScrollDots
         jsr Dots
         sta tmp
-        lda #STATUS_Y - 2
+        lda #TOP_Y + ROWS * ROW_H
         sec
         sbc tmp
         ldx #STATUS_Y - 3
@@ -388,7 +391,12 @@ Row:    lda tmp
         adc #TOP_Y
         sta rowY
         lda inLine + LN_STYLE
-        and #LS_BLANK
+        and #LS_PICTURE
+        cmp #LS_PICTURE
+        bne :+
+        jsr PicRow
+        jmp @end
+:       and #LS_BLANK
         bne @end
         lda inLine + LN_STYLE
         and #LS_RULE
@@ -953,13 +961,61 @@ ShowAddress:
         jsr FrameRectangle
         lda #TOOL_Y + 3 + BASE
         sta r1H
-        LoadW sp, base
+        jsr OwnUrl
         lda #BOX_X + 4
         jsr FromX
         lda r3L
         sta r11L
         lda r3H
         jmp SayAt
+
+; OwnUrl: sp = the page's address; of one through the gateway its own, not the gateway's.
+OwnUrl: LoadW sp, base
+        jsr ByGate              ; Y = where the gateway's ends
+        bcs @r
+        ldx #0
+@read:  lda ReadText,x
+        beq @its
+        cmp base,y
+        bne @r
+        iny
+        inx
+        bne @read
+@its:   ldx #0
+@ch:    lda base,y
+        beq @end
+        iny
+        cmp #'%'
+        bne @put
+        lda base,y              ; ("%3A": our own and the Companion's: capitals)
+        beq @end
+        iny
+        jsr Hex
+        asl
+        asl
+        asl
+        asl
+        sta tmp
+        lda base,y
+        beq @end
+        iny
+        jsr Hex
+        ora tmp
+        cmp #' '
+        bcc @ch
+@put:   sta shownUrl,x
+        inx
+        cpx #SHOWN_MAX
+        bcc @ch
+@end:   lda #0
+        sta shownUrl,x
+        LoadW sp, shownUrl
+@r:     rts
+Hex:    cmp #'A'
+        bcc :+
+        sbc #'A' - 10 - '0'
+:       and #$0F
+        rts
 
 ; ShowStatus: the text at A/Y in the status line.
 ShowStatus:

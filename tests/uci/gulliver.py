@@ -3,12 +3,14 @@
 an emulated Ultimate, its web server a small one here (no page from the Internet): the start page; an
 address typed; a page that is sent on to another; its lines as weblay.py makes them
 with the program's own letter widths; the end of it; a link clicked; back, where it
-was; a page that does not come. Pictures: build/uci/gulliver-*.png.
-Usage: tests/uci/gulliver.py 64|40|80 [THEME]
-With the name of a theme: only the start page, in its colours.
+was; pictures in a page; a page that does not come. Screens: build/uci/gulliver-*.png.
+Usage: tests/uci/gulliver.py 64|40|80 [THEME|pictures]
+With the name of a theme: only the start page, in its colours; "pictures": only those.
 """
 import contextlib
 import http.server
+import io
+import socketserver
 import importlib.util
 import json
 import os
@@ -18,20 +20,26 @@ import threading
 import time
 import urllib.parse
 
+from PIL import Image, ImageDraw
+
 import vicestick
 import t1
 from t1 import APP, HOME, RETURN  # noqa: E402
 
 ROOT = vicestick.ROOT
 sys.path.insert(0, os.path.join(ROOT, "tests", "gulliver"))
+sys.path.insert(1, os.path.join(ROOT, "tools"))
 import weblay  # noqa: E402
 import webread  # noqa: E402
+from companion import webgate  # noqa: E402
 
 spec = importlib.util.spec_from_file_location("uci_h1", os.path.join(ROOT, "tests", "uci", "h1.py"))
 h1 = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(h1)
 
 THEME = sys.argv[2] if len(sys.argv) > 2 else ""
+ONLY = THEME == "pictures"
+THEME = "" if ONLY else THEME
 DEBUG = os.environ.get("GULLIVER_DEBUG")
 ROWS, SHORTCUT, BACK, SPACE, DOWN, UP, LEFT = 15, 0x80, 20, 32, 17, 16, 8     # web.inc, geos.inc
 WHEEL_UP, WHEEL_DOWN = 0xFE, 0xFF
@@ -55,13 +63,53 @@ for _p in json.loads(FEED)["blogs"]:                    # (one post is saved: it
     PAGES["/u64-feed/%s.txt" % _p["slug"]] = open(os.path.join(SAVED, "u64-bbcbasic-release.txt")).read()
 
 
+
+def drawing(kind, size):
+    """A picture file as a site has it: a ball before a sky, in colour."""
+    f, im = io.BytesIO(), Image.linear_gradient("L").resize(size).convert("RGB")
+    draw = ImageDraw.Draw(im)
+    r = min(size) // 3
+    x, y = size[0] // 2, size[1] // 2
+    draw.ellipse((x - r, y - r, x + r, y + r), "red", "black", 6)
+    draw.rectangle((0, 0, size[0] - 1, size[1] - 1), None, "black", 5)
+    im.save(f, kind)
+    return f.getvalue()
+
+
+PICTURES = {"one": drawing("JPEG", (800, 400)), "two": drawing("PNG", (120, 60)), "none": b"<p>Not here"}
+PAGES["/read?a=https://example.com/p"] = "<title>Pictures</title><p>Before it." + "".join(
+    '<p><a href="/pic?a=%s">[%s]</a> and after it.' % (n, n) for n in PICTURES) + "<p>Text below them." * 20
+
+
 ASKED = []                      # the server's requests
+
+
+class Gopher(socketserver.StreamRequestHandler):
+    def handle(self):
+        asked = self.rfile.readline().decode().rstrip("\r\n")
+        ASKED.append(asked)
+        at = "127.0.0.1\t%d\r\n" % self.server.server_address[1]
+        self.wfile.write({"": "iWelcome to a hole of our own\t\tx\t1\r\ni%s\t\tx\t1\r\n1Another menu\tmenu\t" % ("*" * 70) + at +
+                          "0A text\ta text\t" + at + "7Search here\tfind\t" + at + "9A program\tp\t" + at + ".\r\n",
+                          "a text": "A text <over> Gopher\r\n  with two lines\r\n"}.get(asked, "1Found\tmenu\t" + at).encode())
 
 
 class Web(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         ASKED.append(self.path)
         body = PAGES.get(self.path)
+        if self.path.startswith("/pic?"):       # (as the Companion's gateway answers)
+            asked = urllib.parse.parse_qs(self.path[5:])
+            try:
+                body = webgate.picture(PICTURES[asked["a"][0]], int(asked["w"][0]))
+            except webgate.GateError:
+                self.send_error(502)
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", "application/x-gu-picture")
+            self.end_headers()
+            self.wfile.write(body)
+            return
         self.send_response(302 if self.path == "/moved" else 200 if body else 404)
         if self.path == "/moved":
             self.send_header("Location", "/long")
@@ -155,7 +203,7 @@ def c128(columns):
         yield d
 
 
-def addresses(d, t, check, go, ready, text, word, shot, site):
+def addresses(d, t, check, go, ready, text, word, shot, site, hole):
     """Addresses kept and removed, the gateway, a search (marks.s)."""
     home = os.path.join(vicestick.ROOT, "build", "uci", "gulliver-" + t, "Usb0", "GEOULTRA" + "128" * (t != "64"))
     kept, own = (os.path.join(home, "data", *n) for n in (("shared", "ADDRESS.INI"), ("gulliver", "SETTINGS.INI")))
@@ -181,6 +229,20 @@ def addresses(d, t, check, go, ready, text, word, shot, site):
                 d.on(2)
                 return ready()
         return False
+    check("a Gopher menu", (go(hole), word("links"), text("title"), ASKED[-1]), (True, 3, "127.0.0.1", ""))
+    shot("gopher")
+    check("a text from it", (find(lambda i, n: i == 1), text("base"), ASKED[-1]), (True, hole + "0a%20text", "a text"))
+    shot("gophertext")
+    d.press(SHORTCUT | ord("b"), s=2)
+    ready()
+    find(lambda i, n: i == 2)
+    shot("gopherask")
+    for c in "two words":
+        d.press(ord(c), s=0.1)
+    d.press(RETURN, s=2)
+    check("a search there", (ready(), ASKED[-1], text("base")), (True, "find\ttwo words", hole + "7find%09two%20words"))
+    d.press(SHORTCUT | ord("r"), s=2)
+    check("again: the same, not asked for", (ready(), ASKED[-1]), (True, "find\ttwo words"))
     check("a page to keep", go(site + "/two"), True)
     d.press(SHORTCUT | ord("d"), s=3)
     ready()
@@ -191,7 +253,7 @@ def addresses(d, t, check, go, ready, text, word, shot, site):
     want = ["[addresses]", "link=http://%s/two" % site, "format=1", "link=http://%s/long T" % site, ""]
     check("both, once", read(kept), want)
     d.press(SHORTCUT | ord("h"), s=2)
-    check("on the start page", (ready(), word("links")), (True, 5))
+    check("on the start page", (ready(), word("links")), (True, 6))
     for _ in range(3):
         d.press(SPACE, s=0.5)
     ready()
@@ -264,10 +326,94 @@ def addresses(d, t, check, go, ready, text, word, shot, site):
     check("a search through it", (ready(), ASKED[-1]), (True, "/?q=two%20words%20%26%20more"))
     check("a page over https through it", (go("https://example.com/a"), text("base"), ASKED[-1]),
           (True, "http://%s/read?a=https://example.com/a" % site, "/read?a=https://example.com/a"))
+    check("above it its own address", text("shownUrl"), "https://example.com/a")
     d.press(SHORTCUT | ord("d"), s=3)
     ready()
     check("kept as its own address, not the gateway's", read(kept)[-2], "link=https://example.com/a T")
     shot("gated")
+
+
+def pictures(d, t, check, go, ready, text, word, shot, scrolled):
+    """A page's pictures (pics.s), the gateway being the test's server."""
+
+    def byte(name, n=0):
+        return d.get(d.lbl[name] + n, d.lbl[name] + n)[0]
+    wide = 75 if t == "80" else 37
+
+    def click(n):
+        """Link N (from 0), on the screen, clicked; until its picture is there or not."""
+        for i in range(byte("spots")):
+            if byte("spotN", i) == n:
+                d.click(byte("spotL", i) + 256 * byte("spotLH", i) + 4, 33 + 10 * byte("spotRow", i) + 5)
+                break
+        d.on(1)
+        for _ in range(20):
+            if not byte("picking") and byte("want", 1) == 255:
+                break
+            d.on(1)
+        ready()
+    check("a page with pictures", (go("https://example.com/p"), word("links"), byte("picCount")), (True, 3, 0))
+    lines, base = word("lines"), text("base")
+    shot("pictures")
+    click(0)
+    rows = webgate.picture(PICTURES["one"], wide)[3]
+    check("a picture loaded with a click", (byte("picCount"), word("lines"), ASKED[-1], text("base"), word("top")),
+          (1, lines + rows + 1, "/pic?a=one&w=%d" % wide, base, 0))
+    shot("picture")
+    if t != "80":                               # its dots, on the screen from the row after its link's
+        dots = webgate.picture(PICTURES["one"], wide)[4:]
+        y = 33 + 10 * (byte("spotRow", 0) + 1)
+        last = 182 - y                          # (the page's last dot line: the picture goes on below)
+        got = b"".join(d.get(at, at + 7)[k:k + 1] for n in (0, 50, last) for x in (0, 17, 36) for at, k in (
+            (0xA000 + 320 * ((y + n) // 8) + 8 * (x + 1), (y + n) % 8),))
+        check("its dots", got, bytes(dots[wide * n + x] for n in (0, 50, last) for x in (0, 17, 36)))
+    keep = d.v.mem_get(0x3A, 0x3C)
+    d.v.mem_set(0x3A, bytes([120, 0, 100]))     # (the pointer over the page)
+    d.on(1)
+    scrolled("over a picture", (DOWN,) * 5)
+    scrolled("back over it", (UP,) * 3)
+    d.press(HOME, s=1)
+    ready()
+    d.v.mem_set(0x3A, keep)
+    click(0)
+    check("once more: it is there already", (byte("picCount"), word("lines")), (1, lines + rows + 1))
+    for _ in range(rows):
+        d.press(DOWN, s=0.2)
+    ready()
+    small = webgate.picture(PICTURES["two"], wide)[3]
+    click(1)
+    check("a second one", (byte("picCount"), word("lines"), ASKED[-1]), (2, lines + rows + small + 2, "/pic?a=two&w=%d" % wide))
+    for _ in range(small):
+        d.press(DOWN, s=0.2)
+    ready()
+    top = word("top")
+    click(2)
+    check("none there: the page as it was", (byte("picCount"), word("lines"), word("top"), ASKED[-1]),
+          (2, lines + rows + small + 2, top, "/pic?a=none&w=%d" % wide))
+    shot("nopicture")
+    if t == "64":                               # the setting, in the menu
+        d.click(40, 7)
+        d.on(1)
+        shot("picmenu")
+        check("the whole menu in its colours", {d.get(0x8C00 + 40 * y + x, 0x8C00 + 40 * y + x)[0]
+              for y in range(2, 11) for x in range(4, 18)}, {0xBF})
+        d.click(60, 14 + 14 * 4 + 7)
+        d.on(3)
+        ready()
+        own = os.path.join(vicestick.ROOT, "build", "uci", "gulliver-64", "Usb0", "GEOULTRA", "data", "gulliver", "SETTINGS.INI")
+        check("always: in the settings", (byte("picsOn"), "pictures=always" in open(own).read()), (0x80, True))
+        shot("always")
+    else:
+        d.v.mem_set(d.lbl["picsOn"], b"\x80", APP)
+    d.press(SHORTCUT | ord("r"), s=3)
+    ready()
+    for _ in range(20):
+        if byte("picCount") == 2 and word("picNext") >= 3 and not byte("picking"):
+            break
+        d.on(1)
+    check("all of a page loaded by itself", (ready(), byte("picCount"), word("lines"), word("top")),
+          (True, 2, lines + rows + small + 2, top - 1))         # (its first row was at the top: from its link on)
+    check("another page: none", (go("https://example.com/a"), byte("picCount"), word("links")), (True, 0, 0))
 
 
 def main():
@@ -329,6 +475,8 @@ def run(d, t):
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Web)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     site = "127.0.0.1:%d" % server.server_port
+    gopher = socketserver.ThreadingTCPServer(("127.0.0.1", 0), Gopher)
+    threading.Thread(target=gopher.serve_forever, daemon=True).start()
     check("a page sent on", (go(site + "/moved"), text("base")), (True, "http://%s/long" % site))
     shot("long")
     widths = d.get(d.lbl["widths"], d.lbl["widths"] + 95)
@@ -365,6 +513,15 @@ def run(d, t):
 
     def picture(name):
         return os.path.join(ROOT, "build", "uci", "gulliver-%s-%s.png" % (t, name))
+    if ONLY:                                    # (the gateway as the Companion writes it)
+        comp = os.path.join(ROOT, "build", "uci", "gulliver-" + t, "Usb0", "GEOULTRA" + "128" * (t != "64"),
+                            "data", "gulliver", "COMPANION.INI")
+        os.makedirs(os.path.dirname(comp), exist_ok=True)
+        open(comp, "w").write("[gulliver]\ngateway=http://%s\n" % site)
+        d.press(SHORTCUT | ord("h"), s=2)
+        ready()
+        pictures(d, t, check, go, ready, text, word, shot, scrolled)
+        return
     keep = d.v.mem_get(0x3A, 0x3C)
     d.v.mem_set(0x3A, bytes([120, 0, 100]))         # the pointer over the page
     d.on(1)
@@ -421,7 +578,8 @@ def run(d, t):
     shot("post")
     check("a text file in the fixed font", (go(site + "/table.txt"), word("lines")), (True, len(TABLE.splitlines())))
     shot("table")
-    addresses(d, t, check, go, ready, text, word, shot, site)
+    addresses(d, t, check, go, ready, text, word, shot, site, "gopher://127.0.0.1:%d/" % gopher.server_address[1])
+    pictures(d, t, check, go, ready, text, word, shot, scrolled)
     check("no server there", (go("127.0.0.1:1/x"), word("lines") > 2, d.byte("loading")), (True, True, 0))
     shot("none")
 

@@ -12,7 +12,7 @@ from urllib.parse import quote, urldefrag, urljoin, urlsplit
 
 from read import shown
 from sim import Sim
-from webread import feed_html, post_html, read
+from webread import feed_html, post_html, gopher_html, read
 
 WAIT, MORE, DONE, REDIRECT, ERROR = range(5)
 SCHEMES = ["http", "https", "gopher", "telnet"]
@@ -82,7 +82,7 @@ class Net:
         if self.live:
             data = self.s.recv(most)
         else:
-            assert self.sent.endswith(b"\r\n\r\n"), "asked before it reads"
+            assert self.sent.endswith(b"\r\n"), "asked before it reads"
             if self.at < len(self.answer) and self.rnd.random() < .2:
                 return b"\xff\xff"
             data = self.answer[self.at:self.at + self.rnd.choice((1, 2, 7, 100, 512, 512, 512))][:most]
@@ -92,9 +92,9 @@ class Net:
 
 class Web:
     def __init__(self):
-        self.sim = Sim("web", ["read", "feed", "url", "http", "body"], {"DocOut": None, "FileEngine": None, "LinkOut": None}, [
-            "title", "url", "base", "gate", "scheme", "location", "status", "kind", "UrlJoin", "UrlGate", "UrlBase", "HttpStart",
-            "HttpStep", "HttpStop"])
+        self.sim = Sim("web", ["read", "feed", "url", "http", "body", "gopher"], {"DocOut": None, "FileEngine": None, "LinkOut": None}, [
+            "title", "url", "base", "gate", "scheme", "location", "status", "kind", "UrlJoin", "UrlGate", "UrlBase", "HttpStart", "GophSearch", "GophWords",
+            "HttpStep", "HttpStop"], zero=("picking", "PicByte"))
         self.order = sorted(self.sim.hooks)
 
     def join(self, base, link):
@@ -118,7 +118,7 @@ class Web:
         s.fresh()
         s.hooks = dict(zip(self.order, (writer(doc), net.engine(s), writer(links))))
         s.put("url", url)
-        s.m[s.lbl["scheme"]] = 0
+        s.m[s.lbl["scheme"]] = 2 * url.startswith("gopher:")
         _a, x, _c = s.call("HttpStart")
         a = ERROR if x else WAIT
         while a in (WAIT, MORE):
@@ -204,6 +204,37 @@ def main():
     path = "/a?" + "q" * 220
     net = fetched("a long request", "http://a.org:8064" + path, ok + b"\r\nx", DONE, read(b"x"))
     check("the request", net.to == ("a.org", 8064) and net.sent.startswith(b"GET " + path.encode() + b" HTTP/1.0\r\nHost: a.org\r\nUser-Agent: "), net.to, net.sent)
+    menu = (b"iWelcome <&> all\t\terror.host\t1\r\ni\t\tx\t1\r\n\r\n1A menu\t/a b\tg.org\t70\r\n0Text\t/t\"x\tg.org\t7070\t+\r\n"
+            b"7Find\t/v2/vs\tg.org\t70\r\nhWeb\tURL:http://a.org/?x=1&y=2\ta\t70\r\nhPage\t/p.html\ta\t70\r\n9Zip\t/z\ta\t70\r\n"
+            b"1Broken\t/x\r\n3Gone\t\ta\t1\r\niLong " + b"x" * 300 + b"\r\n.\r\n")
+    for n in range(6):
+        fetched("a menu %d" % n, "gopher://g.org/", menu, DONE, read(gopher_html(menu, "g.org")))
+    for cut in range(0, len(menu), 7):
+        fetched("a menu cut off at %d" % cut, "gopher://g.org/1/x", menu[:cut], DONE, read(gopher_html(menu[:cut], "g.org")))
+    links = web.fetch("gopher://g.org/", Net(menu, rnd))[3]
+    check("where its links lead", links == [b"gopher://g.org:70/1/a%20b", b"gopher://g.org:7070/0/t%22x", b"gopher://g.org:70/7/v2/vs",
+                                            b"http://a.org/?x=1&y=2", b"gopher://a:70/h/p.html"], links)
+    for url, to, asked in (("gopher://g.org/", 70, b""), ("gopher://g.org:7070/1", 7070, b""), ("gopher://g.org/0/a%20b%2", 70, b"/a b%2"),
+                           ("gopher://g.org/7/s%09two%20words", 70, b"/s\ttwo words"), ("gopher://g.org/1/a%0D%0Ab%00c", 70, b"/abc")):
+        net = Net(b"x\r\n", rnd)
+        web.fetch(url, net)
+        check("asked: " + url, (net.to, net.sent) == (("g.org", to), asked + b"\r\n"), net.to, net.sent)
+    fetched("a text over Gopher", "gopher://g.org/0/t", b"a <b>\r\n  c\r\n", DONE, read(b"<pre>a &lt;b>\r\n  c\r\n"))
+    fetched("a page over Gopher", "gopher://g.org/h/t", page, DONE, read(page))
+    fetched("a file over Gopher", "gopher://g.org/9/t", b"\1\2<b>", DONE, read(b""))
+    s = web.sim
+    for url, words, want in (("gopher://g.org/7/s", "two words & more", "gopher://g.org/7/s%09two%20words%20%26%20more"),
+                             ("gopher://g.org/7/s%09x", None, ""), ("gopher://g.org/1/s", None, ""), ("gopher://g.org/", None, ""),
+                             ("gopher://g.org/7/" + "s" * 200, "w" * 60, None)):
+        s.fresh()
+        s.put("url", url)
+        s.m[s.lbl["scheme"]] = 2
+        _a, _x, ask = s.call("GophSearch")
+        check("a search to ask for: " + url[:40], bool(ask) == (words is not None))
+        if words:
+            s.m[0x3000:0x3000 + len(words) + 1] = words.encode() + b"\0"
+            _a, _x, bad = s.call("GophWords", 0x00, 0, 0x30)
+            check("its words", (bool(bad), None if bad else s.text("url")) == (want is None, want), bad, s.text("url"))
     net = Net(b"", rnd, refuse=True)
     check("no such host", web.fetch("http://nowhere/", net)[:2] == (ERROR, 0x4F) and not net.open)
     print("%d passed, %d failed" % (passed, failed))

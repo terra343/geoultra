@@ -7,17 +7,19 @@
 ;   4  where each link's address begins in bank 2, 2 bytes each
 ;   5  the history's addresses (gulliver.s); from $8000 the part of the background
 ;      screen that marks.s borrows
-;   6  GUlliver's own pages (gulliver.s, TEXTS), each at the address it was linked for
+;   7  the pictures (pics.s)
+;   6  GUlliver's own pages (gulliver.s, TEXTS) and marks.s, each at the address it was
+;      linked for
 ; Own code.
 
         .include "geos.inc"
         .include "web.inc"
         .include "doc.inc"
 
-        .import LayStart, LayByte, line
+        .import LayStart, LayByte, line, PicsNew
         .export PageNew, PageAgain, DocOut, LinkOut, LineOut
-        .export PageFlush, LineGet, LinkGet, ReuDo
-        .export lines, cut, textBuf, inLine
+        .export docAt, LineOf, PageFlush, LineGet, LinkGet, ReuDo
+        .export lines, links, cut, textBuf, inLine
 
 StashRAM        = $C2C8         ; GEOS jump table
 FetchRAM        = $C2CB
@@ -44,6 +46,7 @@ linkAt:         .res 2
 links:          .res 2          ; begun
 lines:          .res 2
 cut:            .res 1          ; the page was too long
+seek:           .res 2          ; (LineOf)
 newLink:        .res 1          ; the next byte of LinkOut begins an address
 inLine:         .res LINE_LEN   ; the line LineGet got
 
@@ -61,6 +64,7 @@ PageNew:
         sta cut
         lda #1
         sta newLink
+        jsr PicsNew
 NoLines:
         lda #0
         sta lines
@@ -92,7 +96,11 @@ PageAgain:
         bne @byte
         inc again + 1
         bne @page
-@end:   rts                     ; (docBuf holds the last piece again)
+@end:   lda cut                 ; (docBuf holds the last piece again)
+        beq :+
+        lda #DOC_END            ; (a page that was too long has none)
+        jmp LayByte
+:       rts
 
 ; DocOut (from read.s): A = the text's next byte. Destroys A, X, Y, r0-r3.
 DocOut: ldx cut
@@ -236,6 +244,35 @@ LineGet:
         jsr ReuDo
         jsr FetchRAM
 @r:     rts
+
+; LineOf: A/X = the last line that begins at or before place A/X of the text (0: none).
+; Destroys Y, r0-r3, again.
+LineOf: sta again
+        stx again + 1
+        lda lines
+        sta seek
+        lda lines + 1
+        sta seek + 1
+@one:   lda seek                ; from the last one back
+        ora seek + 1
+        beq @end
+        lda seek
+        bne :+
+        dec seek + 1
+:       dec seek
+        lda seek
+        ldx seek + 1
+        jsr LineAt
+        LoadW r0, inLine
+        jsr FetchRAM
+        lda again
+        cmp inLine + LN_POS
+        lda again + 1
+        sbc inLine + LN_POS + 1
+        bcc @one
+@end:   lda seek
+        ldx seek + 1
+        rts
 
 ; LinkGet: the address of link A/X (from 0) in textBuf. C set: there is none.
 LinkGet:

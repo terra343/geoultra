@@ -151,18 +151,44 @@ from the Ultimate to the PC, and that direction is what a firewall blocks:
 | Not: a login or consent first | nu.nl, Amazon; web mail, banks, forums' members' pages |
 
 A page gives text, headings, lists and links; a table becomes a line for each row; a picture its
-description. Forms, cookies and logins are not passed on. At most 4 MB of a page and
+description. Forms, cookies and logins are not passed on.
+The gateway says so in plain words when a page is a check for robots or as good as empty (the user, 2026-12-30). At most 4 MB of a page and
 8 MB of another file are taken.
 
-**Pictures** (asked by the user, 2026-12-30; feasible, not begun). The gateway makes them: scaled to the
-page's width, black and white with dithering, as a small file in a format of our own that
-GUlliver only copies. 304 dots wide and 150 high is 5.7 KB, before compression; the page's
-place in the REU has room for more than ten of them. Needed: the size of each picture in
-the page (so that the text can be laid out before the picture is there), a picture as a
-run of lines in the lay-out, copying from the REU while scrolling, and Pillow in the Companion (it is
-packed in already). Proposed: a line with the picture's description that loads it when
-clicked, and a setting to load them with the page. Colour: 8 by 8 cells do not fit lines of 10
-dots; perhaps later for a picture on a screen of its own. FrogFind's own pictures would not work.
+**Pictures** (asked and decided by the user, 2026-12-30: loaded with a click, and a setting
+that loads them always). Only through the Companion's gateway. In a page each picture is a
+link with its description, `[A cat]` or `[picture]`, to `/pic?a=ADDRESS`; an address over 150
+characters gets a short name (`/pic?n=...`), which the Companion knows as long as it runs.
+Left out: icons (a side under 32 dots), pictures without a description that say they are small,
+drawings in SVG (their description stands there). A picture in a link becomes two links: itself,
+and its description for where the link went.
+
+- **The gateway** (`webgate.py picture()`, with Pillow) makes it black and white with
+  Floyd and Steinberg's dots, no wider than the page and at most 150 dots high, never larger
+  than it was: `GP`, bytes a line, height in rows of text (10 dots), the dots (1 is ink).
+  GUlliver adds `&w=37`, or `&w=75` in 80 columns, whose dots are half as wide. At most 5.6 KB,
+  or 11.3 KB in 80 columns; refused: over 40 million dots, or a file Pillow cannot read.
+- **GUlliver** (`pics.s`) fetches one at a time when the page is complete, into REU bank 7
+  (64 KB: 11 of the largest, 5 in 80 columns, 24 in all), and lays the page out again: `lay.s`
+  leaves the rows free after the link (`PicRows`; lines of the style `LS_PICTURE`, LN_X the row).
+  The line at the top stays there, and nothing is drawn again when the picture is not on the
+  screen. `PicRow` copies a row's dots into the bitmap, or the VDC's memory. Without room, one
+  that was clicked takes the place of all the others; those loaded by themselves end there.
+- **The setting:** "always show pictures" in the menu page (`pictures=always` or `click` in
+  `data/gulliver/SETTINGS.INI`). RUN/STOP ends the loading of the rest.
+- Not there: colour (8 by 8 cells do not fit rows of 10 dots), a place of the right size before
+  the picture is there, FrogFind's own pictures, saving one as a geoPaint document or a scrap.
+
+Tried through the gateway (2026-12-30), the first three pictures of each page: Wikipedia, BBC
+News, NOS, Hackaday, Ars Technica, pagetable.com, c64-wiki.com and idreamtin8bits.com gave them.
+
+**Copy and save** (the user, 2026-12-30; to build, in this order): (1) to GeoUltra's clipboard:
+a selection made by dragging (C= C, a text scrap with its styles), the page's address, a
+loaded picture (a photo scrap); (2) the whole page as a geoWrite document, instead of on the
+clipboard: styles, lists, links underlined, loaded pictures (geoWrite allows 144 lines, ours
+are up to 150), title, address and date at the top, at most 61 pages, and it says when
+something is left out; made by GUlliver itself, so without the Companion too; (3) GUru: copy
+a part of the screen or all of it as text or as a picture, paste by typing the clipboard's text.
 
 ## How it works (proposal)
 
@@ -182,7 +208,7 @@ dots; perhaps later for a picture on a screen of its own. FrogFind's own picture
    desktop. Links underlined; clicked, or chosen with the keyboard.
 5. **History:** address and position; the last pages stay in the REU.
 
-Pictures: not in the first version (shown as their text).
+Pictures: see above.
 
 ## Sources that need no gateway (the user, 2026-12-27)
 
@@ -331,6 +357,19 @@ own: an address typed, a page sent on, its lines as the model has them, scrollin
 link, back, the end, a server that is not there. VICE's Ultimate answers a closed
 connection without the two length bytes the firmware sends (0): `http.s` takes both.
 
+## Gopher (2026-12-30)
+
+`src/gulliver/gopher.s`; it goes through the same connection as web pages (`http.s`) and needs no
+gateway. `gopher://HOST:PORT/TYPE SELECTOR`, port 70 when none is given. A menu becomes a page in
+the fixed font, whose 76 letters a line in 40 columns hold the usual 70. Links: texts (type 0),
+menus (1, marked "/"), searches (7, marked "?": a click asks for the words, which stay in the
+address) and web addresses (h). Other types are shown with "[file]" and cannot be opened yet.
+Addresses are kept and gone back to like those of web pages.
+
+Checked: against a model in Python, menus cut off at any place, two real servers through the
+6510 code on the PC (gopher.floodgap.com, sdf.org), and in the emulator with a server of
+the test's own. Not on real hardware.
+
 ## Order of work
 
 1. Fetch and read, tested on the PC against saved pages: the same pages through
@@ -338,7 +377,7 @@ connection without the two length bytes the firmware sends (0): `http.s` takes b
 2. Layout and display, scrolling, links, history, address line; 40 columns, then 80.
 3. Start page, bookmarks, the search, the gateway's setting.
 4. The groundwork of PROGRAMS.md: its folder, its settings, started as an image.
-5. Gopher; downloads; saving as geoWrite and printing.
+5. Gopher (done 2026-12-30); pictures through the gateway; downloads; saving as geoWrite and printing.
 
 Tests use a web server on the PC with pages of our own; no test needs the
 Internet. The emulated Ultimate has TCP, so this works without a U64.

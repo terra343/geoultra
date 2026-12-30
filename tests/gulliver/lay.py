@@ -25,6 +25,12 @@ CASES = [                               # (page, what 100 dots, 12 or more lette
     ("<p><b></b></p>", []), ("abcdefghijklmnopqrstuvwxyz", ["abcdefghijkl", "mnopqrstuvwx", "yz"]),
 ]
 
+PICTURES = [                            # (the same, with a picture of two rows for the first link)
+    ("<a href=/p>[c]</a> d", ["[c]", "====", "====", "d"]), ("<p><a href=/p>[c]</a> </p>d", ["[c]", "====", "====", "", "d"]),
+    ("a <a href=/p>[c]</a>d <a href=/q>e</a>", ["a [c]", "====", "====", "d e"]),
+    ("<li><a href=/p>[c]</a> d", [" *[c]", "====", "====", "  d"]),
+]
+
 
 def char_width(c, style):
     """Letters of different widths; <pre> 4 dots, bold one more."""
@@ -33,10 +39,10 @@ def char_width(c, style):
 
 class Lay:
     def __init__(self):
-        self.sim = Sim("lay", ["lay"], {"CharWidth": None, "LineOut": None}, [
-            "LayStart", "LayByte", "line", "layWidth", "layStep"])
+        self.sim = Sim("lay", ["lay"], {"CharWidth": None, "LineOut": None, "PicRows": None}, [
+            "LayStart", "LayByte", "line", "layWidth", "layStep", "layLink"])
 
-    def run(self, doc, width):
+    def run(self, doc, width, pictures=None):
         sim, lines = self.sim, []
 
         def measure(c):
@@ -47,8 +53,12 @@ class Lay:
             n = sim.m[sim.lbl["line"]:sim.lbl["line"] + 8]
             lines.append((n[0] | n[1] << 8 | n[2] << 16, n[3], n[4] | n[5] << 8, n[6], n[7]))
             c.a = c.x = c.y = 0xEE
-        names = sorted(sim.hooks)               # (as the stub has them: CharWidth, LineOut)
-        sim.hooks = dict(zip(names, (measure, take)))
+
+        def rows(c):
+            c.a = (pictures or {}).get(sim.word(sim.lbl["layLink"]), 0)
+            c.x = c.y = 0xEE
+        names = sorted(sim.hooks)               # (as the stub has them)
+        sim.hooks = dict(zip(names, (measure, take, rows)))
         sim.fresh()
         at = sim.lbl["layWidth"]
         sim.m[at], sim.m[at + 1], sim.m[sim.lbl["layStep"]] = width & 255, width >> 8, STEP
@@ -60,7 +70,7 @@ class Lay:
         return lines, cycles
 
 
-def sound(doc, lines, width):
+def sound(doc, lines, width, pictures):
     """What must hold for every page, whatever the model says."""
     seen, letters, skip = [], [], False
     for n, b in enumerate(doc):
@@ -79,12 +89,15 @@ def sound(doc, lines, width):
             here.pop()
         if x + sum(char_width(doc[n], S_PRE if style & S_PRE else 0) for n in here) > width:
             return "a line too wide"
+    if pictures:                                # (a space after one is left out)
+        seen, letters = ([n for n in ns if doc[n] != 32] for ns in (seen, letters))
     return None if seen == letters else "letters left out or twice"
 
 
 def main():
     lay, failed, passed = Lay(), 0, 0
-    jobs = [("%r" % p, read(p.encode())[0], 100, want) for p, want in CASES]
+    jobs = [("%r" % p, read(p.encode())[0], 100, want, None) for p, want in CASES]
+    jobs += [("%r, a picture" % p, read(p.encode())[0], 100, want, {1: 2}) for p, want in PICTURES]
     docs = [(repr(p), read(p.encode())[0]) for p, _w in PAGES]
     here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "pages")
     docs += [("the feed", read(feed_html(open(os.path.join(here, "u64-feed.json"), "rb").read()))[0]),
@@ -103,12 +116,13 @@ def main():
                 if code in (3, 10):
                     doc.append(rnd.randrange(8))
         docs.append(("random %d" % n, bytes(doc) + b"\0"))
-    jobs += [("%s, %d dots" % (t, w), d, w, None) for t, d in docs for w in (290, 460)]
+    jobs += [("%s, %d dots" % (t, w), d, w, None, None) for t, d in docs for w in (290, 460)]
+    jobs += [("%s, pictures" % t, d, 290, None, {n: 1 + n % 15 for n in range(1, 40, 2)}) for t, d in docs]
     with multiprocessing.Pool(min(4, os.cpu_count() or 1)) as pool:
-        results = pool.starmap(lay.run, [(d, w) for _t, d, w, _w in jobs], 8)
-    for (title, doc, width, want), (lines, cycles) in zip(jobs, results):
-        model = layout(doc, width, STEP, char_width)
-        wrong = "not as the model" if lines != model else sound(doc, lines, width)
+        results = pool.starmap(lay.run, [(d, w, p) for _t, d, w, _w, p in jobs], 8)
+    for (title, doc, width, want, pictures), (lines, cycles) in zip(jobs, results):
+        model = layout(doc, width, STEP, char_width, pictures)
+        wrong = "not as the model" if lines != model else sound(doc, lines, width, pictures)
         if not wrong and want is not None and words(doc, lines) != want:
             wrong = "not as it must look"
         passed, failed = passed + (not wrong), failed + bool(wrong)

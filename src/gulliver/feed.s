@@ -11,7 +11,7 @@
 ; server/u64feed of the site, the same author).
 
         .import RdStart, RdByte, RdEnd
-        .export FeedStart, FeedByte, FeedEnd, PostStart, PostByte, PlainByte
+        .export FeedStart, FeedByte, FeedEnd, PostStart, PostByte, PlainByte, Out
 
 KEY_MAX         = 7             ; "summary"
 ROOM            = 8             ; the longest that one letter becomes: "&#x201C;"

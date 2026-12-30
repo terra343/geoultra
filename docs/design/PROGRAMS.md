@@ -1,9 +1,10 @@
 # Extra programs and their data (design)
 
-Status: decided with the user on 2026-12-23, nothing built yet. For every
-program of GeoUltra's own outside the cartridge: GUlliver (Gopher and
-simple web pages) and GUru (the BBS terminal) first, both planned after
-1.0. Other people's programs may use the same places. Existing GEOS
+Status: decided with the user on 2026-12-23. For every
+program of GeoUltra's own outside the cartridge: GUlliver (the web and
+Gopher) and GUru (the BBS terminal) first. Both are being built and go out
+as a preview beside 1.0, a separate download (the user, 2026-12-30), after
+tests on real hardware. Other people's programs may use the same places. Existing GEOS
 applications are not affected.
 
 ## Delivered as an image per program

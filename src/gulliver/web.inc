@@ -34,6 +34,7 @@ HE_ADDRESS      = 1             ; no address that can be fetched
 HE_NOT_HTTP     = 2             ; the answer is none
 ; (other errors: the file engine's, FE_ULTIMATE with r4)
 
+TEXT_BANK       = 6             ; the REU bank of GUlliver's own pages and of marks.s
 ROWS            = 15            ; lines of a page on the screen
 TOP_Y           = 33            ; its first dot
 TOOL_Y          = 16            ; the buttons and the address
@@ -49,6 +50,7 @@ STATUS_Y        = 186           ; the status line's
         K_TEXT
         K_JSON
         K_OTHER                 ; a file: to download
+        K_GOPHER                ; a menu of Gopher's
 .endenum
 
 ; whose gateway is in use (marks.s gateKind)

@@ -10,11 +10,15 @@ OFF = {BOLDEND: S_BOLD, ITALICEND: S_ITALIC, HEADEND: S_HEAD, PREEND: S_PRE, LIN
 COUNT_MAX = 250
 
 
-def layout(doc, width, step, char_width):
-    """[(position, style, links before, indent, bytes)] for each line."""
+S_PICTURE = S_BLANK | S_RULE
+
+
+def layout(doc, width, step, char_width, pictures=None):
+    """[(position, style, links before, indent, bytes)] for each line. PICTURES: the rows
+    of the picture that a link loads, by its number from 1."""
     lines = []
     pos = style = links = indent = 0
-    item = gap = leave = False
+    item = gap = leave = drew = False
     start, brk, line_w, word_w, has = (0, 0, 0), None, 0, 0, False
     arg = None
 
@@ -33,7 +37,10 @@ def layout(doc, width, step, char_width):
             if arg == ITEM:
                 indent, item, leave = max(1, min(c, 7)) * step, True, False
             arg, fresh = None, True
+        elif c == 32 and drew:
+            drew, fresh = False, True
         elif c >= 32:
+            drew = False
             if not has:
                 has = True
                 if leave:
@@ -86,6 +93,12 @@ def layout(doc, width, step, char_width):
         else:
             links += c == LINK
             style = (style | ON.get(c, 0)) & ~OFF.get(c, 0)
+            rows = (pictures or {}).get(links, 0) if c == LINKEND else 0
+            if rows:
+                if has:
+                    put(None, pos - start[0])
+                lines += [(pos, S_PICTURE, links, n, 0) for n in range(rows)]
+                drew = fresh = True
         if fresh:
             start, brk, line_w, word_w, has = (pos, style, links), None, 0, 0, False
         elif arg is None and pos - start[0] >= COUNT_MAX:
@@ -109,5 +122,5 @@ def words(doc, lines):
             if b >= 32 and not skip:
                 text += chr(b)
             skip = b in (HEAD, ITEM) and not skip
-        out.append(" " * (x // 8 - bool(s & S_ITEM)) + "*" * bool(s & S_ITEM) + ("----" if s & S_RULE else text.rstrip()))
+        out.append(" " * (x // 8 - bool(s & S_ITEM)) + "*" * bool(s & S_ITEM) + ("====" if s & S_PICTURE == S_PICTURE else "----" if s & S_RULE else text.rstrip()))
     return out
