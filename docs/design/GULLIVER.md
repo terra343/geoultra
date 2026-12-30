@@ -165,7 +165,9 @@ never writes GUlliver's settings, and GUlliver never writes this file. GUlliver 
 order: the address the user typed (`SETTINGS.INI`; an empty box takes it away), the
 Companion's, FrogFind. It looks each time the start page opens and when the gateway does not
 answer; with a new address it asks once more. When there is no answer it says so and offers
-the same page through FrogFind.
+the same page through FrogFind and BoingSearch. The same offer comes when a site itself answers
+with an error and next to no text (Cloudflare's "error code: 1010" for a browser it does not
+know, seen on a U64, 2026-12-30).
 
 **Pages over plain http go through the Companion too** when it is there (the user, 2026-12-30,
 after BoingSearch's logo could not be opened on a U64): only the gateway makes pictures, also of

@@ -13,19 +13,18 @@
         .import GophSearch, GophWords
         .import PicClick, PicTick, PicStop, PicSwitch, picsOn, picLink, picNext
         .import PageNew, PageFlush, LinkGet, LineGet, LineOf, inLine, docAt, lines, cut, textBuf, ReuDo
-        .import HttpCan, HttpStart, HttpStep, HttpStop, location, total
+        .import HttpCan, HttpStart, HttpStep, HttpStop, location, total, httpCode
         .import UrlJoin, UrlGate, UrlBase, url, base, gate, scheme, held
         .import RdStart, RdByte, RdEnd, RdLetter
-        .export Icons, HtmlOn, StartTop, StartPage, StartEnd, HelpPage, ListPage, PlacesHead, ByFrog, ByCompanion, ByOwn
+        .export Icons, HtmlOn, StartTop, StartPage, StartEnd, HelpPage, ListPage, PlacesHead, Through, ByGate, ByFrog, ByCompanion, ByOwn
         .export Logo40, Logo80, IconData
         .exportzp tx
         .import __BSS_RUN__, __BSS_SIZE__, __TEXTS_RUN__, __ONCE_SIZE__
         .import __DOCX_LOAD__, __DOCX_SIZE__, CopyIt, CopyDo
         .import SelStart, SelUp, SelDrag, SelAll, selPic
         .import MarksInit, MarkAdd, MarkDrop, OwnPage, SearchUrl, SearchOf, GateFor, GateSave, GateAgain, gateHost, gateKind, Send
-        .export FileEngine, typed, note, Status, ByGate, Up, Down
+        .export FileEngine, typed, note, Status, Up, Down
 
-READ_PART       = 8             ; "/read?a=" (marks.s: ReadPart)
 DoMenu          = $C151         ; GEOS jump table
 GotoFirstMenu   = $C1BD
 InvertRectangle = $C12A
@@ -280,7 +279,17 @@ Fetch:  jsr HttpStep
         jmp Failed
 @done:  lda #0
         sta loading
-        jmp Status
+        jsr ByGate              ; (the Companion says itself what is wrong)
+        bcc @ok
+        lda httpCode            ; an error, "4.." or "5..", with next to nothing in it
+        cmp #'4'
+        bcc @ok
+        lda total + 1
+        ora total + 2
+        bne @ok
+        LoadW tx, Refused
+        jmp Offer
+@ok:    jmp Status
 @more:  lda seconds             ; (once a second: it takes as long as 1 KB)
         cmp said
         beq @r
@@ -510,29 +519,8 @@ Open:   jsr Stop
         inx
         bne @rest
 @gone:  pla
-        jsr PageNew
-        jsr Redraw
-        jsr RdStart
         LoadW tx, NoGate
-        jsr HtmlOn
-        jsr @same               ; the same page through FrogFind
-        inc tx
-        bne :+
-        inc tx + 1
-:       jsr HtmlOn
-        jsr @same               ; and BoingSearch
-        LoadW tx, NoGateEnd
-        jsr HtmlOn
-        jmp RdEnd
-@same:  jsr ByGate              ; (it is: Y; C clear)
-        tya
-        adc #<(base + READ_PART)
-        pha
-        lda #>(base + READ_PART)
-        adc #0
-        tay
-        pla
-        jmp Send
+        jmp Offer
 @new:   pla
         jmp @http
 @plain: pla
@@ -543,6 +531,14 @@ Open:   jsr Stop
 @other: jsr UrlBase
         LoadW tx, OtherPage
         jmp Html
+
+; Offer: a page with the headline tx, and the same address through other readers.
+Offer:  jsr PageNew
+        jsr Redraw
+        jsr RdStart
+        jsr HtmlOn
+        jsr OwnPage             ; (marks.s: Readers)
+        jmp RdEnd
 
 ; Failed: X = why (HE_*, the file engine's errors): a page that says so.
 Failed: txa
@@ -1295,10 +1291,13 @@ NotHttp:
 OtherPage:
         .byte "<h2>Not for GUlliver</h2><p>It opens web pages, http:// and, through a gateway, https://; and gopher://.", 0
 NoGate: .byte "<h2>The gateway does not answer</h2><p>Is the GeoUltra Companion on, with "
-        .byte "'Web pages for GUlliver' switched on? Does the PC's firewall let it answer? C= R tries again.<p>"
-        .byte "Without it: <a href=", '"', "http://frogfind.com/read?a=", 0
+        .byte "'Web pages for GUlliver' switched on? Does the PC's firewall let it answer? C= R tries again.", 0
+Refused:
+        .byte "<h2>The site gives no page</h2><p>It answers with an error. The address may be wrong, or the "
+        .byte "site turns away browsers it does not know. With the GeoUltra Companion on, more sites answer.", 0
+Through:
+        .byte "<p>The same page <a href=", '"', "http://frogfind.com/read?a=", 0
         .byte '"', ">through FrogFind</a> or <a href=", '"', "http://boingsearch.com/browse/?url=", 0
-NoGateEnd:
         .byte '"', ">through BoingSearch</a>", 0
 
         .segment "DATA"

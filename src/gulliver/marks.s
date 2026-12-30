@@ -14,7 +14,7 @@
 
         .import FileEngine, typed, url, base, gate, scheme, UrlGate, RdByte, title
         .import __COPY_LOAD__, __COPY_RUN__, __COPY_SIZE__
-        .import HtmlOn, StartTop, StartPage, StartEnd, HelpPage, ListPage, PlacesHead, ByFrog, ByCompanion, ByOwn
+        .import HtmlOn, StartTop, StartPage, StartEnd, HelpPage, ListPage, PlacesHead, Through, ByGate, ByFrog, ByCompanion, ByOwn
         .import Logo40, Logo80, picW, picR, picAtL, picAtH, picL, picH, picCount, wide
         .importzp tx
         .import textBuf, picsOn, ThemeRead, __MARKS_RUN__, __MARKS_LOAD__, __MARKS_SIZE__
@@ -52,6 +52,7 @@ iniFolder:      .res 2
         .segment "RODATA"
 
 ReadPart:       .byte "/read?a=", 0
+READ_PART       = SearchPart - ReadPart - 1
 SearchPart:     .byte "/?q=", 0
 PartAt:         .byte 0, SearchPart - ReadPart
 
@@ -584,6 +585,9 @@ Drop:   lda textBuf + 14
 ; OwnHtml (OwnPage): the page of GUlliver's own that base names, to RdByte: "gulliver:list",
 ; "gulliver:help", else the start page.
 OwnHtml:
+        lda base + 1            ; ("gulliver:"; another's: "http")
+        cmp #'u'
+        bne Readers
         lda #0
         sta withDrop
         lda base + 9
@@ -622,6 +626,30 @@ OwnHtml:
         jsr RdByte
         Text gateHost
         jmp Send
+; Readers: base through FrogFind and BoingSearch.
+Readers:
+        LoadW tx, Through
+        jsr @one
+        jsr @one
+        jmp HtmlOn
+@one:   jsr HtmlOn
+        inc tx                  ; (the next text)
+        bne :+
+        inc tx + 1
+:       jsr ByGate              ; the address itself, without the gateway's
+        lda #0
+        bcs :+
+        tya
+        adc #READ_PART
+:       clc
+        adc #<base
+        pha
+        lda #>base
+        adc #0
+        tay
+        pla
+        jmp Send
+
 ByL:    .byte <ByFrog, <ByCompanion, <ByOwn      ; (gateKind)
 ByH:    .byte >ByFrog, >ByCompanion, >ByOwn
 

@@ -12,7 +12,7 @@
         .import UrlSplit, url, scheme, host, port, pathAt
         .import BodyStart, BodyByte, BodyEnd, GophAsk, GophKind
         .export HttpCan, HttpStart, HttpStep, HttpStop
-        .export location, status, kind, total
+        .export location, httpCode = status, kind, total
 
 FE_UCI          = 30
 U_NET           = 3             ; the network target and its commands

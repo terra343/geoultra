@@ -49,7 +49,8 @@ WHEEL_UP, WHEEL_DOWN = 0xFE, 0xFF
 PAGE = "<title>T</title><h1>A long page</h1>" + "".join(
     "<p>Paragraph %d has <b>bold</b> and <i>italic</i> words and <a href=/two>link %d</a>, enough of them for "
     "more than one line in both widths.<ul><li>one<li>two</ul>" % (n, n) for n in range(40)) + "<pre>a  b\n  c</pre><hr>The end"
-PAGES = {"/long": PAGE, "/two": "<h2>Page two</h2><p>Here is <a href=long>the long one</a>."}
+PAGES = {"/edge": "".join("<h3><a href=/two>%s</a></h3>" % ("ab " * 3 + "i" * n + " " + "word " * 40) for n in range(8)),
+         "/long": PAGE, "/two": "<h2>Page two</h2><p>Here is <a href=long>the long one</a>."}
 # a text file: every letter as wide as the next, so its columns stand (LS_PRE)
 TABLE = "Name          Blocks  Kind\n" + "".join(
     "%-14s%6d  %s\n" % x for x in (("GEOWRITE", 141, "application"), ("GEOPAINT", 152, "application"),
@@ -348,6 +349,11 @@ def addresses(d, t, check, go, ready, text, word, shot, site, hole):
     ready()
     check("the Companion is away: straight to the site", (go(LAN[0] + "/two"), text("base"), d.byte("direct")),
           (True, "http://%s/two" % LAN[0], 0x81))
+    check("a site that gives an error alone: other readers offered", (go(LAN[0] + "/none"), text("base"), word("lines") > 3,
+          d.get(d.lbl["linkBuf"], d.lbl["linkBuf"] + 140).split(b"\0")[:2]),
+          (True, "http://%s/none" % LAN[0], True, [b"http://frogfind.com/read?a=http://%s/none" % LAN[0].encode(),
+                                                   b"http://boingsearch.com/browse/?url=http://%s/none" % LAN[0].encode()]))
+    shot("refused")
     d.press(SHORTCUT | ord("h"), s=2)
     ready()
     companion(site)
@@ -645,12 +651,14 @@ def saving(d, t, check, go, ready, word, shot, site):
     check("its text", plain(gf), (top + "Title\r\rSome bold and a link.\r\r- one\r- two\r- three\r- four\r\rThe end." + "\r\rMore of it." * 20, []))
     if t == "64":                               # (letters rubbed out, then a click, not RETURN)
         d.press(SHORTCUT | ord("w"), s=3)
-        was = d.get(d.lbl["typed"], d.lbl["typed"] + 16).split(b"\0")[0]
-        for _ in range(3):
+        for c in "opy":                         # (after the title's "C")
+            d.press(ord(c), s=0.3)
+        for _ in range(2):
             d.press(29, s=0.3)
+        shot("rubout")
         d.click(242, 100)                       # (Cancel; Disk and OK close the box the same way)
         d.on(2)
-        check("letters taken back stay away", (len(was) > 3, d.get(d.lbl["typed"], d.lbl["typed"] + 16).split(b"\0")[0]), (True, was[:-3]))
+        check("letters taken back stay away", d.get(d.lbl["typed"], d.lbl["typed"] + 16).split(b"\0")[0], b"Co")
     check("the same name again: it stays", save("opy", 0), "Not saved: there is a file of that name.")
     scale = 2 if t == "80" else 1
     d.press(SHORTCUT | ord("w"), s=3)
@@ -680,7 +688,7 @@ def saving(d, t, check, go, ready, word, shot, site):
     got, wrong = plain(gf) if gf else ("", ["none"])
     pic = gf.records[64]
     open(os.path.join(ROOT, "build", "uci", "gulliver-%s.d81" % t), "wb").write(open(disk, "rb").read())
-    check("the picture in its place", (wrong, re.search(r"\r\[\w+\]\r\{37 x %d: 64\}\r\w" % pic[1], got) is not None, pic[0], len(pic)), ([], True, 37, 5487))
+    check("the picture in its place", (wrong, re.search(r"\r\[" + list(PICTURES)[0] + r"\]\r\{37 x %d: 64\}\r\w" % pic[1], got) is not None, pic[0], len(pic)), ([], True, 37, 5487))
 
 
 def main():
@@ -791,6 +799,10 @@ def run(d, t):
             scrolled("the start page, line %d" % n, (DOWN,), 0.5)
         if said:
             check("the bottom line as it was", bottom() == said, True)
+        # (a full line of a link: its last space, underlined, reaches the page's last cell)
+        check("links as wide as the page", go(site + "/edge"), True)
+        for n in (1, 2, 3):
+            scrolled("wide links, line %d" % n, (DOWN,), 0.5)
         addresses(d, t, check, go, ready, text, word, shot, site, "gopher://127.0.0.1:%d/" % gopher.server_address[1])
         return
     if ONLY:                                    # (the gateway as the Companion writes it)

@@ -21,8 +21,9 @@ VDCR_COUNT      = 30            ; starts it
 VDCR_DATA       = 31            ; a byte there, and one on
 VDCR_FROM_HI    = 32            ; and 33: where from
 BITMAP          = $A000         ; 40 columns: 320 bytes a row of cells
-CELLS           = 38            ; the page's width in cells, without the bar
-CELLS80         = 76
+CELLS           = 39            ; the page's width in cells: a full line's last space, underlined,
+                                ; stands in the last one (with the bar's edge, the same on each line)
+CELLS80         = 78
 DOTS            = ROWS * 10     ; the rows alone: a picture's dots go to a row's edge
 
         .segment "ZEROPAGE" : zeropage

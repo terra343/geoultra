@@ -459,13 +459,9 @@ GwByte:
 :       cmp #DOC_LINKEND
         beq :+
         rts
-:       lda link                ; (counted from 1 here)
+:       lda link                ; (counted from 1, as PicFind has them)
         ldx link + 1
-        sec
-        sbc #1
-        bcs :+
-        dex
-:       jsr PicFind
+        jsr PicFind
         bcc :+
         jmp @not
 :
