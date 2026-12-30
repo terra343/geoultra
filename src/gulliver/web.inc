@@ -13,6 +13,7 @@
 
 URL_SIZE        = 255           ; an address with its 0
 HOST_SIZE       = 64
+GATE_SIZE       = 80            ; `gate`
 
 .enum                           ; the schemes (url.s Schemes)
         U_HTTP
@@ -38,6 +39,9 @@ COPY_IT         = $FF           ; `entry` for copy.s (marks.s Overlay); a docume
 DOC_PREP        = $FE
 DOC_NEXT        = $FD
 DOC_WRITE       = $FC
+PIC_BANK        = 7             ; the pictures' (pics.s)
+LOGO_W          = 21            ; GUlliver's logo (logo.inc): bytes a line, twice that in 80 columns
+LOGO_R          = 3             ; rows of text
 TEXT_BANK       = 6             ; the REU bank of GUlliver's own pages and of marks.s
 ROWS            = 15            ; lines of a page on the screen
 TOP_Y           = 33            ; its first dot

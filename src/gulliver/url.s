@@ -16,7 +16,7 @@ lp:     .res 2                  ; the link read
 
 url:    .res URL_SIZE
 base:   .res URL_SIZE
-gate:   .res 80                 ; "http://host:port/read?a=", from the settings
+gate:   .res GATE_SIZE                 ; "http://host:port/read?a=", from the settings
 host:   .res HOST_SIZE
 port:   .res 2
 pathAt: .res 1                  ; the path's place in url

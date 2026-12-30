@@ -10,7 +10,7 @@
         .include "doc.inc"
 
         .import LineGet, PageFlush, lines, inLine, textBuf
-        .import layWidth, layStep, url, base, ScrollDots, PicRow
+        .import layWidth, layStep, url, base, ScrollDots, PicRow, ReuDo, IconData
         .export ShowInit, ShowPage, ShowScroll, ShowMore, ShowAddress, ShowStatus, ShowBar
         .export CharWidth, LinkAt, Clear, Say
         .exportzp sp
@@ -36,6 +36,7 @@ BOX_X           = 67            ; the address's box
 TRACK_Y         = BAR_Y + ARROW_H + 1   ; between the arrows
 TRACK_H         = BAR_END - ARROW_H - TRACK_Y
 THUMB_MIN       = 10
+FetchRAM        = $C2CB         ; GEOS jump table
 SHOWN_MAX       = 110           ; an address's letters above the page
 SPOTS_MAX       = 40            ; links on the screen, a piece for each line
 
@@ -126,6 +127,14 @@ ShowInit:
         lda at
         cmp #$7F
         bne @ch
+        lda #24                 ; the start page's icons: letters from $80 on
+        bit wide
+        bpl :+
+        lda #44
+:       ldx #7
+@icon:  sta widths + $60,x
+        dex
+        bpl @icon
         rts
 
 ; CharWidth (for lay.s): A = a letter, X = its LS_*: A = its width in dots.
@@ -398,11 +407,13 @@ Row:    lda tmp
         jsr PicRow
         jmp @end
 :       and #LS_BLANK
-        bne @end
-        lda inLine + LN_STYLE
+        beq :+
+        jmp @end
+:       lda inLine + LN_STYLE
         and #LS_RULE
-        bne @rule
-        lda inLine + LN_STYLE
+        beq :+
+        jmp @rule
+:       lda inLine + LN_STYLE
         sta styleNow
         bpl :+
         jsr Bullet
@@ -434,12 +445,15 @@ Row:    lda tmp
         bcs @eol
         inc at
         lda textBuf,x
+        bmi @icon
         cmp #$20
         bcc @code
         jsr SmallPutChar
         jmp @byte
 @code:  jsr Code
         jsr Mode
+        jmp @byte
+@icon:  jsr Icon
         jmp @byte
 @eol:   lda styleNow
         and #LS_LINK
@@ -459,6 +473,43 @@ Row:    lda tmp
         lda #$FF
         jsr HorizontalLine
         jmp @end
+
+; Icon: icon A - $80 of the start page, at the line's start (gulliver.s has them in the REU).
+Icon:   and #$7F
+        sta r1L
+        asl
+        asl
+        adc r1L
+        asl
+        asl
+        adc r1L                 ; 21 bytes each
+        adc #<IconData
+        sta r1L
+        lda #>IconData
+        adc #0
+        sta r1H
+        LoadW r0, shownUrl      ; (free here)
+        lda #21
+        ldx #TEXT_BANK
+        jsr ReuDo
+        jsr FetchRAM
+        lda rowY                ; (its last dot line is empty: 2 lower, on the text's line)
+        clc
+        adc #2
+        sta r1H
+        lda wide                ; (bit 7: twice as wide)
+        ora #1
+        sta r1L
+        eor #3
+        sta r2L
+        lda #10
+        sta r2H
+        jsr BitmapUp
+        lda r11L
+        sec                     ; (a heading: bold)
+        adc widths + $60
+        sta r11L
+        rts
 
 ; Across: r3, r4 = the page's first and last dot.
 Across: lda left

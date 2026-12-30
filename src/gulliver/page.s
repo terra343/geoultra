@@ -8,8 +8,8 @@
 ;   5  the history's addresses (gulliver.s); from $8000 the part of the background
 ;      screen that marks.s borrows
 ;   7  the pictures (pics.s)
-;   6  GUlliver's own pages (gulliver.s, TEXTS) and marks.s, each at the address it was
-;      linked for
+;   6  GUlliver's own pages (gulliver.s, TEXTS), marks.s, copy.s and save.s, each at the
+;      address it was loaded at
 ; Own code.
 
         .include "geos.inc"

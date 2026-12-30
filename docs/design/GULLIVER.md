@@ -245,6 +245,23 @@ limit), black on white. geoWrite looks for text on the clipboard only when it st
 desk accessory. geoWrite 2.1 hangs on two styles in a row, so a style is written only with a
 letter after it (GEOS_REFERENCE.md, geoWrite documents).
 
+**The start page, 2026-12-30** (the user's choices): GUlliver's logo, the first four kept
+addresses ("Your places", with "All of them" for the list), then groups with an icon each: Search,
+Commodore, News, Gopher, The old web; all of plain HTTP or Gopher, so that they work without a PC.
+Below, one line on how https pages come; the keys and the rest are on `gulliver:help`. marks.s
+(OwnHtml) puts it together from the texts in gulliver.s, all in the REU.
+- The logo is the picture of the page's first link, put into the pictures' bank without a gateway
+  (marks.s Logo); 80 columns have their own, twice as wide.
+- The icons (16 x 10 dots) are letters from $80 on, which only GUlliver's own pages can have
+  (HtmlOn; from the web those bytes begin a letter of UTF-8); show.s draws them, copies leave them out.
+- Both are drawn by `tools/dev/mkgullogo.py` (own design; the name's letters from DejaVu Serif).
+- A link of these pages that ends in "q=" asks for the words first (gulliver.s Question): so
+  BoingSearch, Wiby and FrogFind can be searched without forms and without a gateway.
+  `gulliver:ask` is the search of C= S. Gopherpedia searches Wikipedia over Gopher.
+- marks.s, copy.s and save.s stand in the REU at the address they were loaded at: at the address
+  they run at they would lie over each other, now that the file is larger (it ends at $79ED; a
+  program must end below $7F40).
+
 **Saving for geoWrite, built 2026-12-30** (`save.s`; tests: `tests/uci/gulliver.py` "saving",
 `tests/apps/opengull.py`: geoWrite 2.1 opens them): page > save or C= W asks for a name (the title's
 start) and a drive (Disk: the next one); the file goes into the folder open there, and one of that

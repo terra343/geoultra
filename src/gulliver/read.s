@@ -11,6 +11,7 @@
 
         .import DocOut, LinkOut         ; (a byte in A; may destroy A, X, Y, not ptr)
         .export RdStart, RdByte, RdEnd, title
+        .export RdLetter = Char         ; (A = a letter as the page has it)
 
 NAME_MAX        = 10            ; of a tag's name, an attribute's, "&...;"
 

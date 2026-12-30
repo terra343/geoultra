@@ -14,9 +14,12 @@
 
         .import FileEngine, typed, url, base, gate, scheme, UrlGate, RdByte, title
         .import __COPY_LOAD__, __COPY_RUN__, __COPY_SIZE__
-        .import textBuf, picsOn, ThemeRead, __MARKS_RUN__, __MARKS_SIZE__
+        .import HtmlOn, StartTop, StartPage, StartEnd, HelpPage, ListPage, PlacesHead, ByFrog, ByCompanion, ByOwn
+        .import Logo40, Logo80, picW, picR, picAtL, picAtH, picL, picH, picCount, wide
+        .importzp tx
+        .import textBuf, picsOn, ThemeRead, __MARKS_RUN__, __MARKS_LOAD__, __MARKS_SIZE__
         .export IniRead, iniFolder
-        .export MarksInit, MarkAdd, MarkDrop, MarksHtml, SearchUrl, GateFor, GateSave, GateAgain, gateHost, gateKind, Send, PicSwitch, CopyIt, CopyDo, FromBank, entry, docDrive
+        .export MarksInit, MarkAdd, MarkDrop, OwnPage, SearchUrl, SearchOf, GateFor, GateSave, GateAgain, gateHost, gateKind, Send, PicSwitch, CopyIt, CopyDo, FromBank, entry, docDrive
 
 StashRAM        = $C2C8         ; GEOS jump table
 FetchRAM        = $C2CB
@@ -27,6 +30,7 @@ KEEP_AT         = $8000
 VALUE_MAX       = 200           ; IniSet's longest value
 ADDRESS_MAX     = 150           ; an address that is kept
 MESSAGE_MAX     = 64            ; a message's letters with its 0
+PLACES          = 4             ; addresses on the start page
 HOST_LEN        = 60            ; the gateway's: typed's
 
         .segment "ZEROPAGE" : zeropage
@@ -42,7 +46,7 @@ entry:          .res 1          ; (Overlay)
 docDrive:      .res 1          ; 8-11; 0: none chosen yet
 message:        .res MESSAGE_MAX
 kind:           .res 1          ; (Init)
-withDrop:       .res 1          ; $80: MarksHtml: "remove" after each
+withDrop:       .res 1          ; $80: List: "remove" after each
 iniFolder:      .res 2
 
         .segment "RODATA"
@@ -58,7 +62,7 @@ Jumps:  jmp ThemeRead           ; (entry n at 3 * n: Overlay)
         jmp GateNew
         jmp Add
         jmp Drop
-        jmp List
+        jmp OwnHtml
         jmp Switch
 
 value:          .res VALUE_MAX + 1, 0   ; (here it is memory only while this code is there)
@@ -79,13 +83,13 @@ Always:         .byte "always", 0
 Format1:        .byte "1", 0
 HttpText:       .byte "http://", 0
 Frog:           .byte "http://frogfind.com", 0
-HeadHtml:       .byte "<h2>Addresses</h2>", 0
 ItemHtml:       .byte "<li><a href=", '"', 0
 MidHtml:        .byte '"', ">", 0
 EndHtml:        .byte "</a>", 0
 DropHtml:       .byte " - <a href=gulliver:drop/", 0
 DropEnd:        .byte ">remove</a>", 0
 NoneHtml:       .byte "<p>None yet.", 0
+MoreHtml:       .byte "<li><a href=gulliver:list>All of them</a>", 0
 TKept:          .byte "The address is kept.", 0
 TGone:          .byte "The address is removed.", 0
 TThere:         .byte "This address is there already.", 0
@@ -125,8 +129,7 @@ CopyDo: jmp Overlay
 PicSwitch:
         ldx #18
         bne Overlay
-MarksHtml:
-        ror withDrop
+OwnPage:
         ldx #15
 ; Overlay: the routine at Jumps + X, or copy.s for COPY_IT. The background screen
 ; is borrowed for it and given back. A/Y = its message, copied: its own goes with it.
@@ -138,7 +141,7 @@ Overlay:
         cmp #DOC_WRITE
         bcs @copyIt
         LoadW r0, __MARKS_RUN__
-        LoadW r1, __MARKS_RUN__
+        LoadW r1, __MARKS_LOAD__
         LoadW r2, __MARKS_SIZE__
         jsr FromBank
         lda #<Jumps
@@ -206,13 +209,15 @@ GateFor:
 
 ; SearchUrl: url = the search for what is in `typed`. C set: too long.
 SearchUrl:
+        ldx #1
+        jsr GateFor
+; SearchOf: the same with `gate` as it is ("...?q=").
+SearchOf:
         ldx #$FF
 @copy:  inx
         lda typed,x
         sta url,x
         bne @copy
-        ldx #1
-        jsr GateFor
         jmp UrlGate
 
 ; Send: the text at A/Y to RdByte.
@@ -576,8 +581,80 @@ Drop:   lda textBuf + 14
         rts
 @no:    jmp NoFile
 
-; List (MarksHtml): the addresses as a part of a page, to RdByte; C set: with
-; "remove".
+; OwnHtml (OwnPage): the page of GUlliver's own that base names, to RdByte: "gulliver:list",
+; "gulliver:help", else the start page.
+OwnHtml:
+        lda #0
+        sta withDrop
+        lda base + 9
+        cmp #'l'
+        bne :+
+        LoadW tx, ListPage
+        jsr HtmlOn
+        lda #$80
+        sta withDrop
+        jmp List
+:       pha
+        cmp #'h'
+        bne @start
+        LoadW tx, HelpPage
+        jsr HtmlOn
+        jmp @gate
+@start: jsr Logo
+        LoadW tx, StartTop
+        jsr HtmlOn
+        jsr List
+        LoadW tx, StartPage
+        jsr HtmlOn
+@gate:  jsr Init                ; which gateway, as it is now
+        ldx gateKind
+        lda ByL,x
+        sta tx
+        lda ByH,x
+        sta tx + 1
+        jsr HtmlOn
+        pla
+        cmp #'h'
+        beq @host
+        LoadW tx, StartEnd
+        jmp HtmlOn
+@host:  lda #' '
+        jsr RdByte
+        Text gateHost
+        jmp Send
+ByL:    .byte <ByFrog, <ByCompanion, <ByOwn      ; (gateKind)
+ByH:    .byte >ByFrog, >ByCompanion, >ByOwn
+
+; Logo: GUlliver's, the picture of the page's first link, without a gateway (pics.s).
+Logo:   LoadW r0, text
+        LoadW r1, Logo40
+        LoadW r2, LOGO_W * LOGO_R * 10
+        ldx #LOGO_W
+        bit wide
+        bpl :+
+        LoadW r1, Logo80
+        LoadW r2, 2 * LOGO_W * LOGO_R * 10
+        ldx #2 * LOGO_W
+:       stx picW
+        jsr FromBank
+        lda #0
+        sta r1L
+        sta r1H
+        sta picAtL
+        sta picAtH
+        sta picH
+        lda #PIC_BANK
+        sta r3L
+        jsr StashRAM
+        lda #LOGO_R
+        sta picR
+        lda #1
+        sta picL
+        sta picCount
+        rts
+
+; List: the addresses as a part of a page, to RdByte: with withDrop all of them, each with
+; "remove"; else the first PLACES.
 List:   jsr LoadList
         lda #0
         sta n
@@ -585,7 +662,14 @@ List:   jsr LoadList
         bcs @end
         tay
         beq @next
-        cpy #VALUE_MAX + 1
+        lda n
+        cmp #PLACES
+        bcc :+
+        bit withDrop
+        bmi :+
+        Text MoreHtml
+        jmp Send
+:       cpy #VALUE_MAX + 1
         bcc :+
         ldy #VALUE_MAX
 :       lda #0                  ; (RdByte uses r2)
@@ -613,8 +697,8 @@ Item:   lda n
         bne @on
         bit withDrop
         bmi @on
-        Text HeadHtml
-        jsr Send
+        LoadW tx, PlacesHead
+        jsr HtmlOn
 @on:    Text ItemHtml
         jsr Send
         ldx #0                  ; the address ends at the space

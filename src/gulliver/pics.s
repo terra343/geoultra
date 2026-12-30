@@ -13,12 +13,11 @@
         .import LinkGet, LineGet, PageFlush, PageAgain, ReuDo, UrlJoin, HttpStart, HttpStep, HttpStop
         .import ByGate, Status, ShowPage, PutDots, layLink
         .export PicsNew, PicClick, PicTick, PicStop, PicByte, PicRows, PicRow, picking, picsOn, picLink, picNext
-        .export PicFind, picCount, picAtL, picAtH, picW, picR
+        .export PicFind, picCount, picL, picH, picAtL, picAtH, picW, picR
 PicFind         = Find
 
 StashRAM        = $C2C8         ; GEOS jump table
 FetchRAM        = $C2CB
-PIC_BANK        = 7             ; (page.s has the banks)
 PIC_MAX         = 24
 WIDE_MAX        = 75            ; bytes a line; 37 in 40 columns
 ROWS_MAX        = 15

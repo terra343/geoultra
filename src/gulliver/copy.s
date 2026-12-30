@@ -26,7 +26,6 @@ WriteRecord     = $C28F
 UpdateRecordFile = $C295
 CloseRecordFile = $C277
 DOC_BANK        = 1             ; (page.s has the banks)
-PIC_BANK        = 7
 BUF             = $6000         ; the scrap
 BUF_END         = $75F0         ; (save.s ends a page before its own code, DOCX)
 PIC_REC         = 64            ; a document's first picture
@@ -331,7 +330,10 @@ Para:   lda bullet              ; (<li><p>: beside its bullet)
 Bits:   .byte LS_BOLD, LS_ITALIC
 
 ; Letter: A = a letter. Those before the selection only count for the style.
-Letter: lda selFrom
+Letter: lda char
+        bpl :+
+        rts                     ; (an icon of the start page)
+:       lda selFrom
         cmp at
         lda selFrom + 1
         sbc at + 1

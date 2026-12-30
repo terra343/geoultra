@@ -15,12 +15,14 @@
         .import PageNew, PageFlush, LinkGet, LineGet, LineOf, inLine, docAt, lines, cut, textBuf, ReuDo
         .import HttpCan, HttpStart, HttpStep, HttpStop, location, total
         .import UrlJoin, UrlGate, UrlBase, url, base, gate, scheme
-        .import RdStart, RdByte, RdEnd
-        .import __BSS_RUN__, __BSS_SIZE__, __TEXTS_RUN__, __TEXTS_SIZE__, __ONCE_SIZE__
-        .import __COPY_LOAD__, __DOCX_LOAD__, __DOCX_SIZE__, CopyIt, CopyDo
+        .import RdStart, RdByte, RdEnd, RdLetter
+        .export HtmlOn, StartTop, StartPage, StartEnd, HelpPage, ListPage, PlacesHead, ByFrog, ByCompanion, ByOwn
+        .export Logo40, Logo80, IconData
+        .exportzp tx
+        .import __BSS_RUN__, __BSS_SIZE__, __TEXTS_RUN__, __ONCE_SIZE__
+        .import __DOCX_LOAD__, __DOCX_SIZE__, CopyIt, CopyDo
         .import SelStart, SelUp, SelDrag, SelAll, selPic
-        .import __MARKS_LOAD__, __MARKS_RUN__, __MARKS_SIZE__
-        .import MarksInit, MarkAdd, MarkDrop, MarksHtml, SearchUrl, GateFor, GateSave, GateAgain, gateHost, gateKind, Send
+        .import MarksInit, MarkAdd, MarkDrop, OwnPage, SearchUrl, SearchOf, GateFor, GateSave, GateAgain, gateHost, gateKind, Send
         .export FileEngine, typed, note, Status, ByGate, Up, Down
 
 DoMenu          = $C151         ; GEOS jump table
@@ -78,19 +80,11 @@ Start:  jmp Begin
 
         .segment "CODE"
 
-Begin:  LoadW r0, __TEXTS_RUN__ ; our own pages to the REU: BSS lies over them
-        LoadW r1, __TEXTS_RUN__
-        LoadW r2, __TEXTS_SIZE__
+Begin:  LoadW r0, __TEXTS_RUN__ ; our own pages, marks.s, copy.s and save.s to the REU,
+        LoadW r1, __TEXTS_RUN__ ; each at the address it was loaded at: BSS lies over them
+        LoadW r2, __DOCX_LOAD__ + __DOCX_SIZE__ - __TEXTS_RUN__
         lda #TEXT_BANK
         sta r3L
-        jsr StashRAM
-        LoadW r0, __MARKS_LOAD__ ; (marks.s: where it runs)
-        LoadW r1, __MARKS_RUN__
-        LoadW r2, __MARKS_SIZE__
-        jsr StashRAM
-        LoadW r0, __COPY_LOAD__
-        LoadW r1, __COPY_LOAD__
-        LoadW r2, __DOCX_LOAD__ + __DOCX_SIZE__ - __COPY_LOAD__
         jsr StashRAM
         lda #<__BSS_RUN__       ; (GEOS clears no memory)
         sta r0L
@@ -379,11 +373,7 @@ Decimal:
 GoNot:  rts
 Go:     jsr GophSearch          ; a search of Gopher's: what for?
         bcc @go
-        lda #0
-        sta typed
-        lda #<TSearch
-        ldy #>TSearch
-        jsr Typed
+        jsr Words
         bcs GoNot
         lda #<typed
         ldy #>typed
@@ -427,33 +417,9 @@ Open:   jsr Stop
         bne @web
         inx
         bne @own
-@start: lda url,x
-        pha
-        jsr UrlBase
+@start: jsr UrlBase
         jsr RdStart
-        pla
-        cmp #'l'                ; gulliver:list, the addresses with "remove"
-        beq @list
-        LoadW tx, StartPage
-        jsr HtmlOn
-        jsr GateAgain           ; which gateway, as it is now
-        ldx gateKind
-        lda ByL,x
-        sta tx
-        lda ByH,x
-        sta tx + 1
-        jsr HtmlOn
-        lda #<gateHost
-        ldy #>gateHost
-        jsr Send
-        LoadW tx, StartKeys
-        jsr HtmlOn
-        clc
-        bcc @marks
-@list:  LoadW tx, ListPage
-        jsr HtmlOn
-        sec
-@marks: jsr MarksHtml
+        jsr OwnPage             ; (marks.s)
         jmp RdEnd
 @web:   jsr HttpCan             ; this Ultimate itself, else the gateway
         bcc @http
@@ -564,9 +530,12 @@ HtmlOn: LoadW r0, char          ; (more of it to come; a byte at a time from the
         jsr FetchRAM
         lda char
         beq @end
+        bmi @icon               ; (an icon of the start page: show.s)
         jsr RdByte
-        IncW tx
+@next:  IncW tx
         jmp HtmlOn
+@icon:  jsr RdLetter
+        jmp @next
 @end:   rts
 
 ; ByGate: C clear when base is asked from the gateway; Y = where its address ends.
@@ -690,6 +659,34 @@ Reload: jsr KeepTop
         ldx histAt
         jmp Again
 
+; Question: a link of our own pages that ends in "q=" (textBuf) asks for the words; url =
+; the search for them. A = 0: it is none; C set: no words.
+Question:
+        lda base + 1            ; ("gulliver:", not "gopher:")
+        cmp #'u'
+        bne @no
+        ldx #$FF
+@c:     inx
+        cpx #GATE_SIZE
+        beq @no
+        lda textBuf,x
+        sta gate,x
+        bne @c
+        lda gate - 1,x
+        cmp #'='
+        bne @no
+        lda gate - 2,x
+        cmp #'q'
+        bne @no
+        jsr Words
+        bcs @r
+        jsr SearchOf
+        lda #1                  ; (C as SearchOf's)
+        rts
+@no:    lda #0
+        clc
+@r:     rts
+
 ; Noted: A/Y = a message for the status line (Open clears it).
 Noted:  sta note
         sty note + 1
@@ -725,19 +722,32 @@ Press:  lda mouseData
         ldy #>textBuf
         jsr UrlJoin
         bcs @none
+        jsr Question            ; (a search of the start page)
+        bcc :+
+@out:   rts
+:       bne @go
         ldx #OWN_LEN            ; "gulliver:drop/12" (UrlJoin leaves url for a scheme
                                 ; not its own: textBuf) on a page of ours (no page
 @own:   lda StartUrl - 1,x      ; of the web may take an address out)
         cmp textBuf - 1,x
         bne @go
         cmp base - 1,x
-        bne @r
+        bne @out
         dex
         bne @own
         lda textBuf + OWN_LEN
-        cmp #'d'
-        bne @go
-        jsr MarkDrop
+        cmp #'a'                ; "gulliver:ask"
+        bne :+
+        jmp Search
+:       cmp #'d'
+        beq @drop
+        ldx #$FF                ; "gulliver:help", "gulliver:list"
+@own2:  inx
+        lda textBuf,x
+        sta url,x
+        bne @own2
+        beq @go
+@drop:  jsr MarkDrop
         pha                     ; (its message)
         tya
         pha
@@ -963,11 +973,7 @@ List:   ldx #ListUrl - StartUrl
         jmp Go
 MSearch:
         jsr GotoFirstMenu
-Search: lda #0
-        sta typed
-        lda #<TSearch
-        ldy #>TSearch
-        jsr Typed
+Search: jsr Words
         bcs @r
         jsr Stop
         jsr SearchUrl
@@ -993,6 +999,12 @@ MGate:  jsr GotoFirstMenu
         jsr GateSave
         jmp Noted
 @r:     rts
+
+; Words: the box for a search's words. C as Typed's.
+Words:  lda #0
+        sta typed
+        lda #<TSearch
+        ldy #>TSearch           ; (Typed follows)
 
 ; Typed: the box with the question A/Y, `typed` what stands in it and then the
 ; answer. C set: nothing (A = 0), or Cancel (A = CANCEL).
@@ -1174,30 +1186,52 @@ TPicSel:        .byte "This picture is selected: C= C copies it.", 0
 TCut:           .byte "Too long, the rest is left out. ", 0
 TBytes:         .byte " bytes", 0
 
-ByL:            .byte <ByFrog, <ByCompanion, <ByOwn      ; (gateKind)
-ByH:            .byte >ByFrog, >ByCompanion, >ByOwn
 
         .segment "TEXTS"                ; (in the REU: HtmlOn)
 
+StartTop:                               ; (bytes from $80 on: HtmlOn; the icons of starticons.inc)
+        .byte "<title>GUlliver</title><a href=gulliver:logo></a>"
+        .byte "<p>Choose a place, or type an address: C= O.", 0
+PlacesHead:
+        .byte "<h2>", $80, "Your places</h2>", 0
 StartPage:
-        .byte "<title>GUlliver</title><h1>GUlliver</h1>"
-        .byte "<p>Web pages on GeoUltra. Choose a place, or type an address with C= O."
-        .byte "<ul><li><a href=http://bbs.idreamtin8bits.com/u64-feed.json>IDreamtIn8Bits.com: the latest posts</a>"
-        .byte "<li><a href=http://frogfind.com/>FrogFind</a>: pages made simple"
-        .byte "<li><a href=http://info.cern.ch/>info.cern.ch</a>: where the web began"
-        .byte "<li><a href=gopher://gopher.floodgap.com/>Floodgap</a>: Gopher, menus and texts from before the web</ul>"
-        .byte 0
-ByFrog: .byte "<p>Pages over https and the search (C= S) go through FrogFind, which often finds nothing. Better: "
-        .byte "the GeoUltra Companion on your PC, with 'Web pages for GUlliver' switched on. GUlliver "
-        .byte "then finds it by itself.<p>Now: ", 0
+        .byte "<h2>", $81, "Search</h2><ul>"
+        .byte "<li><a href=gulliver:ask>Search</a>: with the Companion, your choice of services (C= S)"
+        .byte "<li><a href=http://boingsearch.com/?q=>BoingSearch</a>: the whole web"
+        .byte "<li><a href=http://wiby.me/?q=>Wiby</a>: small sites in the old style"
+        .byte "<li><a href=http://frogfind.com/?q=>FrogFind</a>: the whole web, often away</ul>"
+        .byte "<h2>", $82, "Commodore</h2><ul>"
+        .byte "<li><a href=http://bbs.idreamtin8bits.com/u64-feed.json>IDreamtIn8Bits.com</a>: the latest posts"
+        .byte "<li><a href=http://www.zimmers.net/>Zimmers.net</a>: the large archive</ul>"
+        .byte "<h2>", $83, "News</h2><ul>"
+        .byte "<li><a href=http://68k.news/>68k.news</a>: headlines for old computers</ul>"
+        .byte "<h2>", $84, "Gopher</h2><ul>"
+        .byte "<li><a href=gopher://gopher.floodgap.com/>Floodgap</a>: menus and texts from before the web"
+        .byte "<li><a href=gopher://gopherpedia.com/7/lookup>Gopherpedia</a>: search in Wikipedia</ul>"
+        .byte "<h2>", $85, "The old web</h2><ul>"
+        .byte "<li><a href=http://theoldnet.com/>The Old Net</a>: sites as they were (a long page)"
+        .byte "<li><a href=http://info.cern.ch/>info.cern.ch</a>: where the web began</ul>"
+        .byte "<hr><p>Pages over https come through ", 0
+ByFrog: .byte "FrogFind, which is often away: better is the GeoUltra Companion on your PC.", 0
 ByCompanion:
-        .byte "<p>Pages over https and the search (C= S) go through the GeoUltra Companion: ", 0
-ByOwn:  .byte "<p>Pages over https and the search (C= S) go through the gateway you set: ", 0
-StartKeys:
-        .byte "<p><b>Keys:</b> cursor up and down a line, SPACE and cursor right a page down, cursor left "
-        .byte "a page up, HOME the top, the left arrow back, RUN/STOP stops a page that comes.</p>", 0
+        .byte "the GeoUltra Companion.", 0
+ByOwn:  .byte "the gateway you set.", 0
+StartEnd:
+        .byte " <a href=gulliver:help>Help</a>", 0
+HelpPage:
+        .byte "<title>GUlliver: help</title><h1>Help</h1><h2>Keys</h2>"
+        .byte "<ul><li>cursor up and down: a line<li>SPACE, cursor right: a page down<li>cursor left: a page up"
+        .byte "<li>HOME: the top<li>left arrow: back<li>RUN/STOP: stops a page that comes"
+        .byte "<li>C= O: an address<li>C= S: a search<li>C= D: keeps this page's address<li>C= L: your places"
+        .byte "<li>C= H: the start page<li>C= C: copies<li>C= W: saves the page for geoWrite</ul>"
+        .byte "<h2>Pages over https</h2><p>The Ultimate cannot read them itself. The GeoUltra Companion on your PC "
+        .byte "does it for GUlliver, and the search: switch on 'Web pages for GUlliver' there. GUlliver finds it "
+        .byte "by itself. Without it they go through FrogFind, a free service that is often away."
+        .byte "<p>Now they go through ", 0
 ListPage:
         .byte "<title>GUlliver</title><h1>Addresses</h1><p>C= D on a page keeps its address here.", 0
+        .include "logo.inc"
+        .include "starticons.inc"
 NoPage: .byte "<h2>This page did not come</h2><p>The address was not found, the server does not answer, or "
         .byte "the Ultimate has no network connection.<p>C= R tries again, the left arrow goes back.", 0
 NotHttp:

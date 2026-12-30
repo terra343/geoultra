@@ -4,7 +4,7 @@ an emulated Ultimate, its web server a small one here (no page from the Internet
 address typed; a page that is sent on to another; its lines as weblay.py makes them
 with the program's own letter widths; the end of it; a link clicked; back, where it
 was; pictures in a page; a page that does not come. Screens: build/uci/gulliver-*.png.
-Usage: tests/uci/gulliver.py 64|40|80 [THEME|pictures|copy|save]
+Usage: tests/uci/gulliver.py 64|40|80 [THEME|pictures|copy|save|start]
 With the name of a theme: only the start page, in its colours; "pictures",
 "copy": only those.
 """
@@ -41,7 +41,7 @@ h1 = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(h1)
 
 THEME = sys.argv[2] if len(sys.argv) > 2 else ""
-ONLY = THEME if THEME in ("pictures", "copy", "save") else ""
+ONLY = THEME if THEME in ("pictures", "copy", "save", "start") else ""
 THEME = "" if ONLY else THEME
 DEBUG = os.environ.get("GULLIVER_DEBUG")
 ROWS, SHORTCUT, BACK, SPACE, DOWN, UP, LEFT = 15, 0x80, 20, 32, 17, 16, 8     # web.inc, geos.inc
@@ -208,6 +208,9 @@ def c128(columns):
         yield d
 
 
+START = 13                              # the start page's links without addresses
+
+
 def addresses(d, t, check, go, ready, text, word, shot, site, hole):
     """Addresses kept and removed, the gateway, a search (marks.s)."""
     home = os.path.join(vicestick.ROOT, "build", "uci", "gulliver-" + t, "Usb0", "GEOULTRA" + "128" * (t != "64"))
@@ -264,18 +267,48 @@ def addresses(d, t, check, go, ready, text, word, shot, site, hole):
     want = ["[addresses]", "link=http://%s/two" % site, "format=1", "link=http://%s/long T" % site, ""]
     check("both, once", read(kept), want)
     d.press(SHORTCUT | ord("h"), s=2)
-    check("on the start page", (ready(), word("links")), (True, 6))
-    for _ in range(3):
-        d.press(SPACE, s=0.5)
-    ready()
+    check("on the start page", (ready(), word("links"), d.byte("picCount")), (True, START + 2, 1))
     shot("addresses")
-    check("clicked there", (find(lambda i, n: i == n - 1), text("base")), (True, "http://%s/long" % site))
+    check("clicked there", (find(lambda i, n: i == 2), text("base")), (True, "http://%s/long" % site))
+    two = open(kept).read()
+    with open(kept, "a") as f:
+        f.write("".join("link=http://%s/%d Site %d\n" % (site, n, n) for n in range(3)))
+    d.press(SHORTCUT | ord("h"), s=2)
+    check("five: four and a link to all", (ready(), word("links")), (True, START + 5))
+    shot("places")
+    check("all of them", (find(lambda i, n: i == 5), text("base"), word("links")), (True, "gulliver:list", 10))
+    open(kept, "w").write(two)
     d.press(SHORTCUT | ord("l"), s=2)
     check("the list", (ready(), text("base"), word("links")), (True, "gulliver:list", 4))
     shot("list")
     check("the first removed", (find(lambda i, n: i == 1), read(kept), word("links")), (True, want[:1] + want[2:], 2))
     shot("removed")
     check("said so too", said(), "The address is removed.")
+    d.press(SHORTCUT | ord("h"), s=2)
+    check("one left on the start page", (ready(), word("links")), (True, START + 1))
+    d.press(SHORTCUT | ord("a"), s=2)
+    d.press(SHORTCUT | ord("c"), s=2)
+    ready()
+    got = scrap(d, "Text  Scrap") or b""
+    check("the start page copied: no icons in it", ([c for c in got[2:] if c > 128], b"Search\r\r" in got, b"BoingSearch" in got), ([], True, True))
+    d.press(HOME, s=1)
+    ready()
+    for title, link, words, want in (("BoingSearch", 3, "two words", "http://boingsearch.com/?q=two%20words"),
+                                     ("the search", 2, "geos", "http://frogfind.com/?q=geos")):
+        find(lambda i, n: i == link)
+        shot("question")
+        for c in words:
+            d.press(ord(c), s=0.1)
+        d.press(RETURN, s=2)
+        check("a link that asks: " + title, (ready(), text("base")), (True, want))
+        d.press(SHORTCUT | ord("h"), s=2)
+        ready()
+    for _ in range(4):
+        d.press(SPACE, s=0.5)
+    ready()
+    shot("startend")
+    check("help", (find(lambda i, n: i == n - 1), text("base"), text("title")), (True, "gulliver:help", "GUlliver: help"))
+    shot("help")
     d.press(SHORTCUT | ord("h"), s=2)
     ready()
     comp = os.path.join(os.path.dirname(own), "COMPANION.INI")
@@ -726,6 +759,9 @@ def run(d, t):
 
     def picture(name):
         return os.path.join(ROOT, "build", "uci", "gulliver-%s-%s.png" % (t, name))
+    if ONLY == "start":
+        addresses(d, t, check, go, ready, text, word, shot, site, "gopher://127.0.0.1:%d/" % gopher.server_address[1])
+        return
     if ONLY:                                    # (the gateway as the Companion writes it)
         comp = os.path.join(ROOT, "build", "uci", "gulliver-" + t, "Usb0", "GEOULTRA" + "128" * (t != "64"),
                             "data", "gulliver", "COMPANION.INI")
