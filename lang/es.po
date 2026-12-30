@@ -1,0 +1,4743 @@
+# GeoUltra in Spanish. Drafted by AI (Claude, 2026-12-30); not yet reviewed by a
+# native speaker: corrections are welcome.
+msgid ""
+msgstr ""
+"Project-Id-Version: GeoUltra\n"
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. error box, line 2; at most 170 pixels
+msgctxt "ERR_NO_ROOM"
+msgid "Not enough room on the drive."
+msgstr "No hay sitio en la unidad."
+
+#. error box, line 2; at most 170 pixels
+msgctxt "ERR_DIR_FULL"
+msgid "The directory is full."
+msgstr "El directorio está lleno."
+
+#. error box, line 2; at most 170 pixels
+msgctxt "ERR_LOCKED"
+msgid "The drive cannot be written to."
+msgstr "No se puede escribir en la unidad."
+
+#. error box, line 2; at most 170 pixels
+msgctxt "ERR_EXISTS"
+msgid "A file of that name is there."
+msgstr "Ya hay un archivo con ese nombre."
+
+#. error box, line 2; at most 170 pixels
+msgctxt "ERR_NOT_EMPTY"
+msgid "The folder is not empty."
+msgstr "La carpeta no está vacía."
+
+#. error box, line 2; at most 170 pixels
+msgctxt "ERR_NOT_FOUND"
+msgid "Not found."
+msgstr "No encontrado."
+
+#. error box, line 2: a copy onto a GEOS drive; at most 170 pixels
+msgctxt "ERR_IMAGE"
+msgid "Disk images stay on the Ultimate"
+msgstr "Las imágenes quedan en el Ultimate"
+
+#. error box, line 2: a disk image; at most 170 pixels
+msgctxt "ERR_MOUNTED"
+msgid "It is mounted: open its drive."
+msgstr "Está montada: abrir su unidad."
+
+#. error box, line 2: a disk image; at most 170 pixels
+msgctxt "ERR_NO_SLOT"
+msgid "It needs an empty drive A-D."
+msgstr "Necesita una unidad A-D libre."
+
+#. error box, line 2: a disk image; at most 170 pixels
+msgctxt "ERR_NO_REU"
+msgid "Not enough free REU for it."
+msgstr "No hay bastante REU libre."
+
+#. error box, line 2; at most 170 pixels
+msgctxt "ERR_IN_IMAGE"
+msgid "Mount the disk image to open it."
+msgstr "Montar la imagen para abrirlo."
+
+#. error box, line 2: a file; at most 170 pixels
+msgctxt "ERR_IN_TASK"
+msgid "It is open in another task."
+msgstr "Está abierto en otra tarea."
+
+#. error box, line 2; at most 170 pixels
+msgctxt "ERR_NO_TASK"
+msgid "No room for another task."
+msgstr "No hay sitio para otra tarea."
+
+#. no error: after the printer driver's name on line 1; at most 170 pixels
+msgctxt "ERR_PRINTER"
+msgid "is the printer now."
+msgstr "es ahora la impresora."
+
+#. error box, line 2; at most 170 pixels
+msgctxt "ERR_LONG"
+msgid "Name or path too long for that."
+msgstr "Nombre o ruta demasiado largos."
+
+#. error box, line 2, after the file's name; %1 two hex digits; at most 170 pixels
+msgctxt "ERR_NUMBER"
+msgid "failed: error $%1"
+msgstr "falló: error $%1"
+
+#. menu bar
+msgctxt "MENU_FILE"
+msgid "file"
+msgstr "archivo"
+
+#. menu bar
+msgctxt "MENU_VIEW"
+msgid "view"
+msgstr "ver"
+
+#. menu bar
+msgctxt "MENU_GO"
+msgid "go"
+msgstr "ir"
+
+#. menu bar
+msgctxt "MENU_CLIP"
+msgid "clipboard"
+msgstr "recortes"
+
+#. geos > GeoUltra
+msgctxt "SYS_INFO"
+msgid "GeoUltra info"
+msgstr "sobre GeoUltra"
+
+#. geos > GeoUltra
+msgctxt "SYS_SETTINGS"
+msgid "settings"
+msgstr "ajustes"
+
+#. geos > GeoUltra: the shell's name
+msgctxt "SYS_GUSH"
+msgid "gush{right}{cbm}{bold}G{plain}"
+msgstr "gush{right}{cbm}{bold}G{plain}"
+
+#. geos > GeoUltra
+msgctxt "SYS_VALID"
+msgid "validate disk"
+msgstr "validar disco"
+
+#. geos > GeoUltra
+msgctxt "SYS_QUEUE"
+msgid "print queue"
+msgstr "cola de impresión"
+
+#. geos > GeoUltra
+msgctxt "SYS_HIB"
+msgid "hibernate now"
+msgstr "hibernar ahora"
+
+#. geos > GeoUltra: a USB stick
+msgctxt "SYS_REMOVE"
+msgid "remove stick"
+msgstr "retirar memoria USB"
+
+#. geos > GeoUltra
+msgctxt "SYS_REBOOT"
+msgid "reboot"
+msgstr "reiniciar"
+
+#. geos > GeoUltra: without the saved session
+msgctxt "SYS_FRESH"
+msgid "reboot fresh"
+msgstr "reinicio limpio"
+
+#. geos > GeoUltra
+msgctxt "SYS_BASIC"
+msgid "BASIC"
+msgstr "BASIC"
+
+#. file menu
+msgctxt "FILE_OPEN"
+msgid "open{right}{cbm}{bold}O{plain}"
+msgstr "abrir{right}{cbm}{bold}O{plain}"
+
+#. file menu
+msgctxt "FILE_TASK"
+msgid "open in new task{right}{cbm}{bold}W{plain}"
+msgstr "abrir en otra tarea{right}{cbm}{bold}W{plain}"
+
+#. file menu
+msgctxt "FILE_INFO"
+msgid "info{right}{cbm}{bold}I{plain}"
+msgstr "info{right}{cbm}{bold}I{plain}"
+
+#. file menu
+msgctxt "FILE_COPY"
+msgid "copy{right}{cbm}{bold}C{plain}"
+msgstr "copiar{right}{cbm}{bold}C{plain}"
+
+#. file menu
+msgctxt "FILE_CUT"
+msgid "cut{right}{cbm}{bold}X{plain}"
+msgstr "cortar{right}{cbm}{bold}X{plain}"
+
+#. file menu
+msgctxt "FILE_PASTE"
+msgid "paste{right}{cbm}{bold}V{plain}"
+msgstr "pegar{right}{cbm}{bold}V{plain}"
+
+#. file menu: to the other pane
+msgctxt "FILE_COPYOTHER"
+msgid "copy to other{right}{cbm}{bold}T{plain}"
+msgstr "copiar al otro{right}{cbm}{bold}T{plain}"
+
+#. file menu: to the other pane
+msgctxt "FILE_MOVEOTHER"
+msgid "move to other{right}{cbm}{bold}M{plain}"
+msgstr "mover al otro{right}{cbm}{bold}M{plain}"
+
+#. file menu; DEL: the key
+msgctxt "FILE_DELETE"
+msgid "delete{right}DEL"
+msgstr "borrar{right}DEL"
+
+#. file menu
+msgctxt "FILE_RENAME"
+msgid "rename{right}{cbm}{bold}R{plain}"
+msgstr "renombrar{right}{cbm}{bold}R{plain}"
+
+#. file menu
+msgctxt "FILE_NEW"
+msgid "new folder{right}{cbm}{bold}N{plain}"
+msgstr "carpeta nueva{right}{cbm}{bold}N{plain}"
+
+#. file menu
+msgctxt "FILE_ALL"
+msgid "select all{right}{cbm}{bold}A{plain}"
+msgstr "seleccionar todo{right}{cbm}{bold}A{plain}"
+
+#. file menu: added to the sidebar
+msgctxt "FILE_FAV"
+msgid "favourite{right}{cbm}{bold}F{plain}"
+msgstr "favorito{right}{cbm}{bold}F{plain}"
+
+#. view menu
+msgctxt "VIEW_THEME"
+msgid "theme"
+msgstr "tema"
+
+#. view menu
+msgctxt "VIEW_VIEW"
+msgid "view"
+msgstr "vista"
+
+#. view menu
+msgctxt "VIEW_CLOCK"
+msgid "clock"
+msgstr "reloj"
+
+#. view menu
+msgctxt "VIEW_TOOLBAR"
+msgid "toolbar"
+msgstr "barra de botones"
+
+#. view menu
+msgctxt "VIEW_PANES"
+msgid "two panes{right}{cbm}{bold}P{plain}"
+msgstr "dos paneles{right}{cbm}{bold}P{plain}"
+
+#. view menu
+msgctxt "VIEW_REFRESH"
+msgid "refresh"
+msgstr "actualizar"
+
+#. view > view
+msgctxt "VIEWS_LIST"
+msgid "list"
+msgstr "lista"
+
+#. view > view
+msgctxt "VIEWS_ICONS"
+msgid "icons"
+msgstr "iconos"
+
+#. view > view
+msgctxt "VIEWS_DETAILED"
+msgid "detailed"
+msgstr "detallada"
+
+#. view > toolbar
+msgctxt "TOOLBAR_TWO"
+msgid "two lines"
+msgstr "dos líneas"
+
+#. view > toolbar
+msgctxt "TOOLBAR_ONE"
+msgid "one line"
+msgstr "una línea"
+
+#. view > toolbar
+msgctxt "TOOLBAR_OFF"
+msgid "off"
+msgstr "no"
+
+#. view > clock
+msgctxt "CLOCK_ON"
+msgid "on"
+msgstr "sí"
+
+#. view > clock
+msgctxt "CLOCK_OFF"
+msgid "off"
+msgstr "no"
+
+#. go menu
+msgctxt "GO_BACK"
+msgid "back"
+msgstr "atrás"
+
+#. go menu
+msgctxt "GO_FORWARD"
+msgid "forward"
+msgstr "adelante"
+
+#. go menu: the folder above
+msgctxt "GO_UP"
+msgid "up"
+msgstr "subir"
+
+#. go menu
+msgctxt "GO_ROOT"
+msgid "root /"
+msgstr "raíz /"
+
+#. go menu: GeoUltra's own folder
+msgctxt "GO_HOME"
+msgid "home"
+msgstr "inicio"
+
+#. go menu
+msgctxt "GO_FONTS"
+msgid "system fonts"
+msgstr "fuentes del sistema"
+
+#. go menu: of the list
+msgctxt "GO_TOP"
+msgid "top"
+msgstr "principio"
+
+#. go menu: of the list
+msgctxt "GO_END"
+msgid "end"
+msgstr "final"
+
+#. clipboard menu
+msgctxt "CLIP_SHOW"
+msgid "show"
+msgstr "mostrar"
+
+#. clipboard menu
+msgctxt "CLIP_SAVE"
+msgid "save as file"
+msgstr "guardar como archivo"
+
+#. clipboard menu
+msgctxt "CLIP_CLEAR"
+msgid "clear"
+msgstr "vaciar"
+
+#. side panel: heading; at most 52 pixels
+msgctxt "SIDE_DRIVES"
+msgid "Drives"
+msgstr "Unidades"
+
+#. side panel: heading; the product's name; at most 52 pixels
+msgctxt "SIDE_ULTIMATE"
+msgid "Ultimate"
+msgstr "Ultimate"
+
+#. side panel: heading; with SIDE_RECENT in a row (side.s); at most 52 pixels
+msgctxt "SIDE_FAV"
+msgid "Favourites"
+msgstr "Favoritos"
+
+#. side panel: heading; the last documents opened; at most 52 pixels
+msgctxt "SIDE_RECENT"
+msgid "Recent"
+msgstr "Recientes"
+
+#. status line; %1 is 1; at most 75 pixels
+msgctxt "STAT_ENTRY"
+msgid "%1 entry"
+msgstr "%1 entrada"
+
+#. status line; %1 is not 1; at most 75 pixels
+msgctxt "STAT_ENTRIES"
+msgid "%1 entries"
+msgstr "%1 entradas"
+
+#. status line; %1 is 1; at most 145 pixels
+msgctxt "STAT_ENTRY_SEL"
+msgid "%1 entry, %2 selected"
+msgstr "%1 entrada, %2 seleccionada"
+
+#. status line; at most 145 pixels
+msgctxt "STAT_ENTRIES_SEL"
+msgid "%1 entries, %2 selected"
+msgstr "%1 entradas, %2 seleccionadas"
+
+#. status line with two panes; at most 75 pixels
+msgctxt "STAT_SEL"
+msgid "%1 selected"
+msgstr "%1 selecc."
+
+#. status line; %1 is 1; a task: a program open beside others; at most 40 pixels
+msgctxt "STAT_TASK"
+msgid "%1 task"
+msgstr "%1 tarea"
+
+#. status line; %1 is not 1; at most 40 pixels
+msgctxt "STAT_TASKS"
+msgid "%1 tasks"
+msgstr "%1 tareas"
+
+#. status line; %3 a drive: "B:"; at most 80 pixels
+msgctxt "STAT_KB"
+msgid "%3 %1 KB free"
+msgstr "%3 %1 KB libres"
+
+#. status line; %3 a drive: "USB0:"; at most 80 pixels
+msgctxt "STAT_MB"
+msgid "%3 %1 MB free"
+msgstr "%3 %1 MB libres"
+
+#. status line with two panes; at most 58 pixels
+msgctxt "STAT_KB_PANE"
+msgid "%3 %1 KB"
+msgstr "%3 %1 KB"
+
+#. status line with two panes; at most 58 pixels
+msgctxt "STAT_MB_PANE"
+msgid "%3 %1 MB"
+msgstr "%3 %1 MB"
+
+#. status line: a long folder; %1 the entries so far; at most 120 pixels
+msgctxt "STAT_READING"
+msgid "reading... %1"
+msgstr "leyendo... %1"
+
+#. status line: a long folder; at most 120 pixels
+msgctxt "STAT_SORTING"
+msgid "sorting..."
+msgstr "ordenando..."
+
+#. detailed list: the column's heading; at most 40 pixels
+msgctxt "COL_SIZE"
+msgid "Size"
+msgstr "Tamaño"
+
+#. detailed list: the column's heading; at most 50 pixels
+msgctxt "COL_DATE"
+msgid "Date"
+msgstr "Fecha"
+
+#. status line; how many there are is not known; at most 120 pixels
+msgctxt "PROG_COPY"
+msgid "Copying %1: %3"
+msgstr "Copiando %1: %3"
+
+#. status line; at most 120 pixels
+msgctxt "PROG_MOVE"
+msgid "Moving %1: %3"
+msgstr "Moviendo %1: %3"
+
+#. status line; at most 120 pixels
+msgctxt "PROG_DELETE"
+msgid "Deleting %1: %3"
+msgstr "Borrando %1: %3"
+
+#. status line; at most 120 pixels
+msgctxt "PROG_COPY_OF"
+msgid "Copying %1 of %2: %3"
+msgstr "Copiando %1 de %2: %3"
+
+#. status line; at most 120 pixels
+msgctxt "PROG_MOVE_OF"
+msgid "Moving %1 of %2: %3"
+msgstr "Moviendo %1 de %2: %3"
+
+#. status line; at most 120 pixels
+msgctxt "PROG_DELETE_OF"
+msgid "Deleting %1 of %2: %3"
+msgstr "Borrando %1 de %2: %3"
+
+#. status line, after one of the six above: the blocks of the file done so far; at most 60 pixels
+msgctxt "PROG_BLOCKS"
+msgid ", %1 blocks"
+msgstr ", %1 bloques"
+
+#. Settings: the side list, a group of pages; at most 72 pixels
+msgctxt "SET_G_LOOK"
+msgid "Look"
+msgstr "Aspecto"
+
+#. Settings: the side list, a group of pages; at most 72 pixels
+msgctxt "SET_G_SYSTEM"
+msgid "System"
+msgstr "Sistema"
+
+#. Settings: the side list, a group of pages; at most 72 pixels
+msgctxt "SET_G_STORAGE"
+msgid "Storage"
+msgstr "Memoria"
+
+#. Settings: the side list, a group of pages; at most 72 pixels
+msgctxt "SET_G_PRINTING"
+msgid "Printing"
+msgstr "Impresión"
+
+#. Settings: the side list, a group of pages; at most 72 pixels
+msgctxt "SET_G_PROGRAMS"
+msgid "Programs"
+msgstr "Programas"
+
+#. Settings: a page's tab, group Look
+msgctxt "TAB_LOOK_THEME"
+msgid "Theme"
+msgstr "Tema"
+
+#. Settings: a page's tab, group Look
+msgctxt "TAB_LOOK_DESKTOP"
+msgid "Desktop"
+msgstr "Escritorio"
+
+#. Settings: a page's tab, group Look: the mouse pointer
+msgctxt "TAB_LOOK_POINTER"
+msgid "Pointer"
+msgstr "Puntero"
+
+#. Settings: a page's tab, group System
+msgctxt "TAB_SYS_SYSTEM"
+msgid "System"
+msgstr "Sistema"
+
+#. Settings: a page's tab, group System
+msgctxt "TAB_SYS_START"
+msgid "Start"
+msgstr "Inicio"
+
+#. Settings: a page's tab, group System
+msgctxt "TAB_SYS_TIME"
+msgid "Time"
+msgstr "Hora"
+
+#. Settings: a page's tab, group System
+msgctxt "TAB_SYS_LANGUAGE"
+msgid "Language"
+msgstr "Idioma"
+
+#. Settings: a page's tab, group Storage
+msgctxt "TAB_STOR_DRIVES"
+msgid "Drives"
+msgstr "Unidades"
+
+#. Settings: a page's tab, group Storage
+msgctxt "TAB_STOR_REU"
+msgid "REU"
+msgstr "REU"
+
+#. Settings: a page's tab, group Storage
+msgctxt "TAB_STOR_TASKS"
+msgid "Tasks"
+msgstr "Tareas"
+
+#. Settings: a page's tab, group Printing
+msgctxt "TAB_PRINT"
+msgid "Printing"
+msgstr "Impresión"
+
+#. Settings: a page's tab, group Programs
+msgctxt "TAB_PROG_COMPAT"
+msgid "Compatibility"
+msgstr "Compatibilidad"
+
+#. Settings: a page's tab, group Programs
+msgctxt "TAB_PROG_SERIALS"
+msgid "Serials"
+msgstr "Series"
+
+#. Settings: a page's tab, group Programs
+msgctxt "TAB_PROG_BOXES"
+msgid "File boxes"
+msgstr "Diálogos"
+
+#. Settings: the title bar; at most 70 pixels
+msgctxt "SET_TITLE"
+msgid "{bold}Settings{plain}"
+msgstr "{bold}Ajustes{plain}"
+
+#. Settings: a button at the bottom, bold; at most 52 pixels
+msgctxt "SET_OK"
+msgid "{bold}OK{plain}"
+msgstr "{bold}OK{plain}"
+
+#. Settings: a button at the bottom, bold; at most 52 pixels
+msgctxt "SET_CANCEL"
+msgid "{bold}Cancel{plain}"
+msgstr "{bold}Cancelar{plain}"
+
+#. Settings: a button at the bottom, bold; at most 52 pixels
+msgctxt "SET_SAVE"
+msgid "{bold}Save{plain}"
+msgstr "{bold}Guardar{plain}"
+
+#. Settings: dialogue box; at most 170 pixels
+msgctxt "SET_LEAVE"
+msgid "{bold}Leave without saving?{plain}"
+msgstr "{bold}¿Salir sin guardar?{plain}"
+
+#. Settings: dialogue box; %1 two hex digits; at most 170 pixels
+msgctxt "SET_NOT_SAVED"
+msgid "{bold}Not saved: error $%1{plain}"
+msgstr "{bold}No guardado: error $%1{plain}"
+
+#. Settings: dialogue box: no room for the change; at most 170 pixels
+msgctxt "SET_INI_FULL"
+msgid "{bold}SETTINGS.INI is full.{plain}"
+msgstr "{bold}SETTINGS.INI está lleno.{plain}"
+
+#. Settings: dialogue box, line 1; at most 170 pixels
+msgctxt "SET_THEMES_MAX"
+msgid "{bold}Room for %1 themes.{plain}"
+msgstr "{bold}Hay sitio para %1 temas.{plain}"
+
+#. Settings: dialogue box, line 2; at most 170 pixels
+msgctxt "SET_THEMES_DEL"
+msgid "Delete one first."
+msgstr "Borrar uno primero."
+
+#. Desktop page, label; at most 52 pixels
+msgctxt "DSK_VIEW"
+msgid "View"
+msgstr "Vista"
+
+#. Desktop page, option of View; at most 51 pixels
+msgctxt "DSK_LIST"
+msgid "list"
+msgstr "lista"
+
+#. Desktop page, option of View; at most 51 pixels
+msgctxt "DSK_ICONS"
+msgid "icons"
+msgstr "iconos"
+
+#. Desktop page, option of View; at most 51 pixels
+msgctxt "DSK_DETAILED"
+msgid "detailed"
+msgstr "detallada"
+
+#. Desktop page, label; at most 52 pixels
+msgctxt "DSK_TOOLBAR"
+msgid "Toolbar"
+msgstr "Botones"
+
+#. Desktop page, option of Toolbar; at most 51 pixels
+msgctxt "DSK_TWO_LINES"
+msgid "two lines"
+msgstr "dos líneas"
+
+#. Desktop page, option of Toolbar; at most 51 pixels
+msgctxt "DSK_ONE_LINE"
+msgid "one line"
+msgstr "una línea"
+
+#. Desktop page, option of Toolbar, Clock, Colours; at most 30 pixels
+msgctxt "DSK_OFF"
+msgid "off"
+msgstr "no"
+
+#. Desktop page, label; at most 52 pixels
+msgctxt "DSK_CLOCK"
+msgid "Clock"
+msgstr "Reloj"
+
+#. Desktop page, option of Clock; at most 30 pixels
+msgctxt "DSK_ON"
+msgid "on"
+msgstr "sí"
+
+#. Desktop page, label: one list or two side by side; at most 52 pixels
+msgctxt "DSK_PANES"
+msgid "Panes"
+msgstr "Paneles"
+
+#. Desktop page, option of Panes; at most 51 pixels
+msgctxt "DSK_ONE_LIST"
+msgid "one list"
+msgstr "una lista"
+
+#. Desktop page, option of Panes; at most 60 pixels
+msgctxt "DSK_TWO_PANES"
+msgid "two panes"
+msgstr "dos paneles"
+
+#. Desktop page, label; at most 52 pixels
+msgctxt "DSK_SORT"
+msgid "Sort by"
+msgstr "Orden"
+
+#. Desktop page, option of Sort by; at most 30 pixels
+msgctxt "DSK_NAME"
+msgid "name"
+msgstr "nom."
+
+#. Desktop page, option of Sort by; at most 30 pixels
+msgctxt "DSK_DATE"
+msgid "date"
+msgstr "fecha"
+
+#. Desktop page, option of Sort by; at most 30 pixels
+msgctxt "DSK_SIZE"
+msgid "size"
+msgstr "tam."
+
+#. Desktop page, option of Sort by; at most 30 pixels
+msgctxt "DSK_TYPE"
+msgid "type"
+msgstr "tipo"
+
+#. Desktop page, option of Sort by: as they are on the disk; at most 30 pixels
+msgctxt "DSK_DISK"
+msgid "disk"
+msgstr "disco"
+
+#. Desktop page, label: a file of that name is there when copying; at most 34 pixels
+msgctxt "DSK_EXISTING"
+msgid "Existing"
+msgstr "Si hay"
+
+#. Desktop page, option of Existing; at most 52 pixels
+msgctxt "DSK_ASK"
+msgid "ask"
+msgstr "preguntar"
+
+#. Desktop page, option of Existing; at most 52 pixels
+msgctxt "DSK_REPLACE"
+msgid "replace"
+msgstr "sustituir"
+
+#. Desktop page, option of Existing; at most 52 pixels
+msgctxt "DSK_SKIP"
+msgid "skip"
+msgstr "saltar"
+
+#. Desktop page, option of Existing: only an older one is replaced; at most 52 pixels
+msgctxt "DSK_NEWER"
+msgid "newer"
+msgstr "más nuevo"
+
+#. Desktop page, label; at most 52 pixels
+msgctxt "DSK_DELETE"
+msgid "Delete"
+msgstr "Borrar"
+
+#. Desktop page, option of Delete; at most 51 pixels
+msgctxt "DSK_ASK_FIRST"
+msgid "ask first"
+msgstr "preguntar"
+
+#. Desktop page, option of Delete; at most 51 pixels
+msgctxt "DSK_AT_ONCE"
+msgid "at once"
+msgstr "enseguida"
+
+#. Desktop page, label: the icons'; at most 52 pixels
+msgctxt "DSK_COLOURS"
+msgid "Colours"
+msgstr "Colores"
+
+#. Desktop page, option of Colours; at most 51 pixels
+msgctxt "DSK_BY_TYPE"
+msgid "by type"
+msgstr "por tipo"
+
+#. File boxes page, label; at most 52 pixels
+msgctxt "BOX_SIZE"
+msgid "Size"
+msgstr "Tamaño"
+
+#. File boxes page, option of Size; at most 55 pixels
+msgctxt "BOX_8"
+msgid "8 names"
+msgstr "8 nombres"
+
+#. File boxes page, option of Size; at most 70 pixels
+msgctxt "BOX_5"
+msgid "5 names"
+msgstr "5 nombres"
+
+#. File boxes page, label; at most 52 pixels
+msgctxt "BOX_ORDER"
+msgid "Order"
+msgstr "Orden"
+
+#. File boxes page, option of Order; at most 55 pixels
+msgctxt "BOX_BY_NAME"
+msgid "by name"
+msgstr "por nombre"
+
+#. File boxes page, option of Order; at most 80 pixels
+msgctxt "BOX_AS_DISK"
+msgid "as on disk"
+msgstr "como el disco"
+
+#. File boxes page, note of up to 3 lines, part 1 of 2
+msgctxt "BOX_NOTE_SIZE"
+msgid "8 names: with the selected file's size and date;"
+msgstr "8 nombres: con tamaño y fecha del archivo elegido;"
+
+#. File boxes page, note, part 2
+msgctxt "BOX_NOTE_SIZE2"
+msgid "5 when the box has no room."
+msgstr "5 si el diálogo no tiene sitio."
+
+#. File boxes page, note of up to 2 lines (broken at its words)
+msgctxt "BOX_NOTE_ORDER"
+msgid "Folders always come first. From the next fresh start."
+msgstr "Las carpetas van primero. Desde el próximo inicio limpio."
+
+#. Pointer page: an arrow; at most 50 pixels
+msgctxt "PTR_CLASSIC"
+msgid "classic"
+msgstr "clásico"
+
+#. Pointer page: a large arrow; at most 50 pixels
+msgctxt "PTR_LARGE"
+msgid "large"
+msgstr "grande"
+
+#. Pointer page; at most 50 pixels
+msgctxt "PTR_HAND"
+msgid "hand"
+msgstr "mano"
+
+#. Pointer page; at most 50 pixels
+msgctxt "PTR_CROSS"
+msgid "cross"
+msgstr "cruz"
+
+#. Pointer page, label; at most 46 pixels
+msgctxt "PTR_COLOUR"
+msgid "Colour"
+msgstr "Color"
+
+#. Pointer page, note; at most 218 pixels
+msgctxt "PTR_NOTE"
+msgid "In use at once, and at every start."
+msgstr "Vale enseguida, y en cada inicio."
+
+#. Pointer page, label: a pointer of the user's own, from a file; at most 46 pixels
+msgctxt "PTR_OWN"
+msgid "Own"
+msgstr "Propio"
+
+#. Pointer page, after "Own": no pointer of the user's own in use; at most 70 pixels
+msgctxt "PTR_NO_OWN"
+msgid "none"
+msgstr "ninguno"
+
+#. Pointer page, note, second line; POINTERS is a folder's name; at most 218 pixels
+msgctxt "PTR_NOTE2"
+msgid "Own: the files in the folder POINTERS."
+msgstr "Propio: los archivos de la carpeta POINTERS."
+
+#. Pointer page, label: the mouse's wheel scrolls lists, on or off; at most 46 pixels
+msgctxt "PTR_WHEEL"
+msgid "Wheel"
+msgstr "Rueda"
+
+#. Pointer page, a colour of the C64; at most 70 pixels
+msgctxt "COLOUR_BLACK"
+msgid "black"
+msgstr "negro"
+
+#. Pointer page, a colour of the C64; at most 70 pixels
+msgctxt "COLOUR_WHITE"
+msgid "white"
+msgstr "blanco"
+
+#. Pointer page, a colour of the C64; at most 70 pixels
+msgctxt "COLOUR_RED"
+msgid "red"
+msgstr "rojo"
+
+#. Pointer page, a colour of the C64; at most 70 pixels
+msgctxt "COLOUR_CYAN"
+msgid "cyan"
+msgstr "cian"
+
+#. Pointer page, a colour of the C64; at most 70 pixels
+msgctxt "COLOUR_PURPLE"
+msgid "purple"
+msgstr "púrpura"
+
+#. Pointer page, a colour of the C64; at most 70 pixels
+msgctxt "COLOUR_GREEN"
+msgid "green"
+msgstr "verde"
+
+#. Pointer page, a colour of the C64; at most 70 pixels
+msgctxt "COLOUR_BLUE"
+msgid "blue"
+msgstr "azul"
+
+#. Pointer page, a colour of the C64; at most 70 pixels
+msgctxt "COLOUR_YELLOW"
+msgid "yellow"
+msgstr "amarillo"
+
+#. Pointer page, a colour of the C64; at most 70 pixels
+msgctxt "COLOUR_ORANGE"
+msgid "orange"
+msgstr "naranja"
+
+#. Pointer page, a colour of the C64; at most 70 pixels
+msgctxt "COLOUR_BROWN"
+msgid "brown"
+msgstr "marrón"
+
+#. Pointer page, a colour of the C64; at most 70 pixels
+msgctxt "COLOUR_LIGHT_RED"
+msgid "light red"
+msgstr "rojo claro"
+
+#. Pointer page, a colour of the C64; at most 70 pixels
+msgctxt "COLOUR_DARK_GREY"
+msgid "dark grey"
+msgstr "gris oscuro"
+
+#. Pointer page, a colour of the C64; at most 70 pixels
+msgctxt "COLOUR_GREY"
+msgid "grey"
+msgstr "gris"
+
+#. Pointer page, a colour of the C64; at most 70 pixels
+msgctxt "COLOUR_LIGHT_GREEN"
+msgid "light green"
+msgstr "verde claro"
+
+#. Pointer page, a colour of the C64; at most 70 pixels
+msgctxt "COLOUR_LIGHT_BLUE"
+msgid "light blue"
+msgstr "azul claro"
+
+#. Pointer page, a colour of the C64; at most 70 pixels
+msgctxt "COLOUR_LIGHT_GREY"
+msgid "light grey"
+msgstr "gris claro"
+
+#. Theme page, label; at most 54 pixels
+msgctxt "THM_THEME"
+msgid "Theme"
+msgstr "Tema"
+
+#. Theme page, label; at most 54 pixels
+msgctxt "THM_PART_L"
+msgid "Part"
+msgstr "Parte"
+
+#. Theme page, label; at most 24 pixels
+msgctxt "THM_STYLE"
+msgid "Style"
+msgstr "Estilo"
+
+#. Theme page, label: the text's colour; at most 56 pixels
+msgctxt "THM_INK"
+msgid "Ink"
+msgstr "Tinta"
+
+#. Theme page, label: the background's colour; at most 56 pixels
+msgctxt "THM_PAPER"
+msgid "Paper"
+msgstr "Papel"
+
+#. Theme page, label (the palette); at most 24 pixels
+msgctxt "THM_RGB"
+msgid "RGB"
+msgstr "RGB"
+
+#. Theme page, label (the palette); at most 56 pixels
+msgctxt "THM_COLOUR"
+msgid "Colour"
+msgstr "Color"
+
+#. Theme page, label (icons by type); at most 24 pixels
+msgctxt "THM_TYPE"
+msgid "Type"
+msgstr "Tipo"
+
+#. Theme page, button: the desktop's theme from now on; at most 29 pixels
+msgctxt "THM_USE"
+msgid "use"
+msgstr "usar"
+
+#. Theme page, button: a new theme from this one; at most 28 pixels
+msgctxt "THM_COPY"
+msgid "copy"
+msgstr "copia"
+
+#. Theme page, button; at most 60 pixels
+msgctxt "THM_PALETTE"
+msgid "palette"
+msgstr "paleta"
+
+#. Theme page, button; at most 36 pixels
+msgctxt "THM_DELETE"
+msgid "delete"
+msgstr "borrar"
+
+#. Theme page, button: no palette, no colour of its own; at most 24 pixels
+msgctxt "THM_NONE"
+msgid "none"
+msgstr "nada"
+
+#. Theme page, a part of the screen; at most 66 pixels
+msgctxt "THM_PART"
+msgid "border"
+msgstr "borde"
+
+#. Theme page, a part of the screen; at most 66 pixels
+msgctxt "THM_P_DESK"
+msgid "desk"
+msgstr "mesa"
+
+#. Theme page, a part of the screen; at most 66 pixels
+msgctxt "THM_P_MENUBAR"
+msgid "menubar"
+msgstr "barra de menú"
+
+#. Theme page, a part of the screen; at most 66 pixels
+msgctxt "THM_P_SIDEBAR"
+msgid "sidebar"
+msgstr "barra lateral"
+
+#. Theme page, a part of the screen; at most 66 pixels
+msgctxt "THM_P_HEADINGS"
+msgid "headings"
+msgstr "encabezados"
+
+#. Theme page, a part of the screen; at most 66 pixels
+msgctxt "THM_P_TITLEBAR"
+msgid "titlebar"
+msgstr "título"
+
+#. Theme page, a part of the screen; at most 66 pixels
+msgctxt "THM_P_ROWS"
+msgid "rows"
+msgstr "filas"
+
+#. Theme page, a part of the screen; at most 66 pixels
+msgctxt "THM_P_COLUMNS"
+msgid "columns"
+msgstr "columnas"
+
+#. Theme page, a part of the screen; at most 66 pixels
+msgctxt "THM_P_ICONS"
+msgid "icons"
+msgstr "iconos"
+
+#. Theme page, a part of the screen; at most 66 pixels
+msgctxt "THM_P_SELECTION"
+msgid "selection"
+msgstr "selección"
+
+#. Theme page, a part of the screen; at most 66 pixels
+msgctxt "THM_P_CURSOR"
+msgid "cursor"
+msgstr "cursor"
+
+#. Theme page, a part of the screen; at most 66 pixels
+msgctxt "THM_P_SCROLLBAR"
+msgid "scrollbar"
+msgstr "desplazador"
+
+#. Theme page, a part of the screen; at most 66 pixels
+msgctxt "THM_P_STATUS"
+msgid "status"
+msgstr "estado"
+
+#. Theme page, a part of the screen; at most 66 pixels
+msgctxt "THM_P_TOOLBAR"
+msgid "toolbar"
+msgstr "botones"
+
+#. Theme page, a part of the screen; at most 66 pixels
+msgctxt "THM_P_PROGRAMS"
+msgid "programs"
+msgstr "programas"
+
+#. Theme page, a part of the screen; at most 66 pixels
+msgctxt "THM_P_BYTYPE"
+msgid "icons by type"
+msgstr "icono por tipo"
+
+#. Theme page, a part of the screen; at most 66 pixels
+msgctxt "THM_P_PALETTE"
+msgid "palette"
+msgstr "paleta"
+
+#. Theme page, a style of the menubar; at most 60 pixels
+msgctxt "THM_STYLES"
+msgid "plain"
+msgstr "simple"
+
+#. Theme page, a style of the menubar; at most 60 pixels
+msgctxt "THM_S_CLOCK"
+msgid "clock"
+msgstr "reloj"
+
+#. Theme page, a style of the sidebar; at most 60 pixels
+msgctxt "THM_S_WIDE"
+msgid "wide"
+msgstr "ancho"
+
+#. Theme page, a style of the sidebar; at most 60 pixels
+msgctxt "THM_S_NARROW"
+msgid "narrow"
+msgstr "estrecho"
+
+#. Theme page, a style of the headings; at most 60 pixels
+msgctxt "THM_S_INVERTED"
+msgid "inverted"
+msgstr "invertido"
+
+#. Theme page, a style of the headings; at most 60 pixels
+msgctxt "THM_S_BAND"
+msgid "band"
+msgstr "banda"
+
+#. Theme page, a style of the headings; at most 60 pixels
+msgctxt "THM_S_UNDERLINED"
+msgid "underlined"
+msgstr "línea"
+
+#. Theme page, a style of the headings; at most 60 pixels
+msgctxt "THM_S_PLAIN"
+msgid "plain"
+msgstr "simple"
+
+#. Theme page, a style of the titlebar; at most 60 pixels
+msgctxt "THM_S_STRIPES"
+msgid "stripes"
+msgstr "rayas"
+
+#. Theme page, a style of the titlebar; at most 60 pixels
+msgctxt "THM_S_SOLID"
+msgid "solid"
+msgstr "liso"
+
+#. Theme page, a style of the titlebar; at most 60 pixels
+msgctxt "THM_S_LINE"
+msgid "line"
+msgstr "línea"
+
+#. Theme page, a style of the titlebar; at most 60 pixels
+msgctxt "THM_S_NONE"
+msgid "none"
+msgstr "nada"
+
+#. Theme page, a style of the rows: their height; at most 60 pixels
+msgctxt "THM_S_9"
+msgid "9"
+msgstr "9"
+
+#. Theme page, a style of the rows: their height; at most 60 pixels
+msgctxt "THM_S_8"
+msgid "8"
+msgstr "8"
+
+#. Theme page, a style of the columns; at most 60 pixels
+msgctxt "THM_S_NAME"
+msgid "name"
+msgstr "nombre"
+
+#. Theme page, a style of the columns; at most 60 pixels
+msgctxt "THM_S_DETAILED"
+msgid "detailed"
+msgstr "detallado"
+
+#. Theme page, a style of the icons, status line, icons by type; at most 60 pixels
+msgctxt "THM_S_ON"
+msgid "on"
+msgstr "sí"
+
+#. Theme page, a style of the icons, status line, icons by type; at most 60 pixels
+msgctxt "THM_S_OFF"
+msgid "off"
+msgstr "no"
+
+#. Theme page, a style of the selection; at most 60 pixels
+msgctxt "THM_S_INVERT"
+msgid "invert"
+msgstr "invertir"
+
+#. Theme page, a style of the selection; at most 60 pixels
+msgctxt "THM_S_BAR"
+msgid "bar"
+msgstr "barra"
+
+#. Theme page, a style of the selection; at most 60 pixels
+msgctxt "THM_S_FRAME"
+msgid "frame"
+msgstr "marco"
+
+#. Theme page, a style of the cursor; at most 60 pixels
+msgctxt "THM_S_DOTTED"
+msgid "dotted"
+msgstr "punteado"
+
+#. Theme page, a style of the cursor; at most 60 pixels
+msgctxt "THM_S_MARK"
+msgid "mark"
+msgstr "marca"
+
+#. Theme page, a style of the cursor; at most 60 pixels
+msgctxt "THM_S_UNDERLINE"
+msgid "underline"
+msgstr "subrayar"
+
+#. Theme page, a style of the scrollbar; at most 60 pixels
+msgctxt "THM_S_ARROWS"
+msgid "arrows"
+msgstr "flechas"
+
+#. Theme page, a style of the scrollbar; at most 60 pixels
+msgctxt "THM_S_THIN"
+msgid "thin"
+msgstr "fino"
+
+#. Theme page, a type of icon; at most 98 pixels
+msgctxt "THM_TYPES"
+msgid "applications"
+msgstr "aplicaciones"
+
+#. Theme page, a type of icon; at most 98 pixels
+msgctxt "THM_T_DOCS"
+msgid "documents"
+msgstr "documentos"
+
+#. Theme page, a type of icon; at most 98 pixels
+msgctxt "THM_T_DAS"
+msgid "desk accessories"
+msgstr "accesorios"
+
+#. Theme page, a type of icon; at most 98 pixels
+msgctxt "THM_T_SYSTEM"
+msgid "system files"
+msgstr "archivos del sistema"
+
+#. Theme page, a type of icon; at most 98 pixels
+msgctxt "THM_T_FOLDERS"
+msgid "folders, drives"
+msgstr "carpetas, unidades"
+
+#. Theme page, a type of icon; at most 98 pixels
+msgctxt "THM_T_ULTIMATE"
+msgid "Ultimate files"
+msgstr "archivos del Ultimate"
+
+#. Theme page, dialogue box, line 1; %1 the theme's name
+msgctxt "THM_USE_ASK"
+msgid "{bold}Use the theme %1{plain}"
+msgstr "{bold}¿Usar el tema %1{plain}"
+
+#. Theme page, dialogue box, line 2; at most 170 pixels
+msgctxt "THM_USE_ASK2"
+msgid "for the desktop?"
+msgstr "para el escritorio?"
+
+#. Theme page, dialogue box, line 1; %1 the theme's name
+msgctxt "THM_DEL_ASK"
+msgid "{bold}Delete the theme %1?{plain}"
+msgstr "{bold}¿Borrar el tema %1?{plain}"
+
+#. Theme page, dialogue box, line 2; at most 170 pixels
+msgctxt "THM_DEL_ASK2"
+msgid "Its file goes at once."
+msgstr "Su archivo se borra enseguida."
+
+#. Theme page, dialogue box, line 1; at most 170 pixels
+msgctxt "THM_IN_USE"
+msgid "{bold}This theme is in use.{plain}"
+msgstr "{bold}Este tema está en uso.{plain}"
+
+#. Theme page, dialogue box, line 2; at most 170 pixels
+msgctxt "THM_IN_USE2"
+msgid "Use another one first."
+msgstr "Usar otro primero."
+
+#. Theme page, dialogue box: before another one is shown; at most 170 pixels
+msgctxt "THM_SAVE_ASK"
+msgid "{bold}Save this theme first?{plain}"
+msgstr "{bold}¿Guardar antes este tema?{plain}"
+
+#. Theme page, dialogue box; at most 170 pixels
+msgctxt "THM_NEW_NAME"
+msgid "{bold}The new theme's name:{plain}"
+msgstr "{bold}Nombre del tema nuevo:{plain}"
+
+#. Theme page, the small picture of a desktop: the menu bar; at most 80 pixels
+msgctxt "THM_PREV_MENU"
+msgid "geos  file  view"
+msgstr "geos  archivo"
+
+#. Theme page, the small picture of a desktop: the side bar; at most 38 pixels
+msgctxt "THM_PREV_DRIVES"
+msgid "Drives"
+msgstr "Unidad"
+
+#. Theme page, the small picture of a desktop: a file; at most 60 pixels
+msgctxt "THM_PREV_LETTER"
+msgid "letter"
+msgstr "carta"
+
+#. Theme page, the small picture of a desktop: a file; at most 60 pixels
+msgctxt "THM_PREV_PICTURE"
+msgid "picture"
+msgstr "dibujo"
+
+#. Theme page, the small picture of a desktop: a file; at most 60 pixels
+msgctxt "THM_PREV_NOTES"
+msgid "notes"
+msgstr "apuntes"
+
+#. Theme page, the small picture of a desktop: the status line; at most 100 pixels
+msgctxt "THM_PREV_STATUS"
+msgid "3 entries"
+msgstr "3 entradas"
+
+#. System page, label; at most 56 pixels
+msgctxt "SPG_TURBO"
+msgid "Turbo"
+msgstr "Turbo"
+
+#. System page, label: the programs that run at 1 MHz; also the title of the list to pick one; at most 56 pixels
+msgctxt "SPG_SLOW"
+msgid "At 1 MHz"
+msgstr "A 1 MHz"
+
+#. System page, label: after so much time without input; at most 56 pixels
+msgctxt "SPG_HIBERNATE"
+msgid "Hibernate"
+msgstr "Hibernar"
+
+#. System page, option of Turbo; at most 100 pixels
+msgctxt "SPG_FULL"
+msgid "full speed"
+msgstr "velocidad máxima"
+
+#. System page, option of Turbo, Hibernate; at most 30 pixels
+msgctxt "SPG_OFF"
+msgid "off"
+msgstr "no"
+
+#. System page, option of Turbo; at most 30 pixels
+msgctxt "SPG_STEP"
+msgid "step"
+msgstr "paso"
+
+#. System page; %2 the C64's, %3 the Ultimate 64-II's speed at that step; at most 92 pixels
+msgctxt "SPG_STEP_IS"
+msgid "step %1: %2/%3 MHz"
+msgstr "p. %1: %2/%3 MHz"
+
+#. System page, option of Hibernate; at most 28 pixels
+msgctxt "SPG_15S"
+msgid "15 s"
+msgstr "15 s"
+
+#. System page, option of Hibernate; at most 28 pixels
+msgctxt "SPG_30S"
+msgid "30 s"
+msgstr "30 s"
+
+#. System page, option of Hibernate; at most 28 pixels
+msgctxt "SPG_1MIN"
+msgid "1 min"
+msgstr "1 min"
+
+#. System page, option of Hibernate; at most 28 pixels
+msgctxt "SPG_5MIN"
+msgid "5 min"
+msgstr "5 min"
+
+#. System page, button: a program to the list; at most 56 pixels
+msgctxt "SPG_ADD"
+msgid "add..."
+msgstr "añadir..."
+
+#. System page, button; at most 56 pixels
+msgctxt "SPG_REMOVE"
+msgid "remove"
+msgstr "quitar"
+
+#. System page, button: every setting back to its default; at most 56 pixels
+msgctxt "SPG_DEFAULTS"
+msgid "defaults"
+msgstr "restablecer"
+
+#. System page, the list to pick a program: its drive; at most 55 pixels
+msgctxt "SPG_PICK_DRIVE"
+msgid "Drive %1"
+msgstr "Unidad %1"
+
+#. System page, dialogue box, line 1; at most 170 pixels
+msgctxt "SPG_DEF_ASK"
+msgid "{bold}Back to the defaults?{plain}"
+msgstr "{bold}¿Restablecer los ajustes?{plain}"
+
+#. System page, dialogue box, line 2; at most 170 pixels
+msgctxt "SPG_DEF_KEPT"
+msgid "Serials and favourites stay;"
+msgstr "Quedan series y favoritos;"
+
+#. System page, dialogue box, line 3; at most 170 pixels
+msgctxt "SPG_DEF_OLD"
+msgid "the old file: SETTINGS.OLD."
+msgstr "archivo anterior: SETTINGS.OLD."
+
+#. System page, dialogue box, up to 3 lines (broken at its words)
+msgctxt "SPG_DEF_DONE"
+msgid "Back to the defaults: start GeoUltra again to use all."
+msgstr "Ajustes restablecidos: reiniciar GeoUltra para usarlos todos."
+
+#. System page, dialogue box: the old file could not be kept; at most 170 pixels
+msgctxt "SPG_DEF_NO_OLD"
+msgid "Not done: no SETTINGS.OLD."
+msgstr "No hecho: falta SETTINGS.OLD."
+
+#. Time page, label; at most 56 pixels
+msgctxt "TIM_SERVER"
+msgid "Server"
+msgstr "Servidor"
+
+#. Time page, label; at most 56 pixels
+msgctxt "TIM_CLOCK"
+msgid "Clock"
+msgstr "Reloj"
+
+#. Time page, label; at most 56 pixels
+msgctxt "TIM_ZONE"
+msgid "Zone"
+msgstr "Zona"
+
+#. Time page, label: summer time; at most 56 pixels
+msgctxt "TIM_SUMMER"
+msgid "Summer"
+msgstr "Verano"
+
+#. Time page, label; at most 56 pixels
+msgctxt "TIM_DATE"
+msgid "Date"
+msgstr "Fecha"
+
+#. Time page, option of Summer; at most 60 pixels
+msgctxt "TIM_EU"
+msgid "EU rule"
+msgstr "regla UE"
+
+#. Time page, option of Summer; at most 30 pixels
+msgctxt "TIM_OFF"
+msgid "off"
+msgstr "no"
+
+#. Time page, button: the clock set by the server; at most 30 pixels
+msgctxt "TIM_NOW"
+msgid "now"
+msgstr "ya"
+
+#. Time page, button: date and time by hand; at most 40 pixels
+msgctxt "TIM_SET"
+msgid "set..."
+msgstr "poner..."
+
+#. Time page, the servers' list: no server, the Ultimate's own clock; at most 140 pixels
+msgctxt "TIM_NONE"
+msgid "from the Ultimate"
+msgstr "del Ultimate"
+
+#. Time page, the servers' list: one to type in; at most 140 pixels
+msgctxt "TIM_CUSTOM"
+msgid "custom..."
+msgstr "otro..."
+
+#. Time page, beside the button now; at most 100 pixels
+msgctxt "TIM_FROM_SERVER"
+msgid "from the server"
+msgstr "desde el servidor"
+
+#. Time page, dialogue box; at most 170 pixels
+msgctxt "TIM_SERVER_ASK"
+msgid "{bold}Time server:{plain}"
+msgstr "{bold}Servidor de hora:{plain}"
+
+#. Time page, dialogue box; at most 170 pixels
+msgctxt "TIM_SERVER_HINT"
+msgid "for example pool.ntp.org"
+msgstr "por ejemplo pool.ntp.org"
+
+#. Time page, dialogue box; at most 170 pixels
+msgctxt "TIM_DATE_ASK"
+msgid "{bold}Date and time:{plain}"
+msgstr "{bold}Fecha y hora:{plain}"
+
+#. Time page, dialogue box; at most 170 pixels
+msgctxt "TIM_DATE_HINT"
+msgid "as YYYY-MM-DD HH:MM"
+msgstr "como AAAA-MM-DD HH:MM"
+
+#. Time page, dialogue box; at most 170 pixels
+msgctxt "TIM_NO_TIME"
+msgid "{bold}No time from the server.{plain}"
+msgstr "{bold}El servidor no da la hora.{plain}"
+
+#. Time page, dialogue box, line 1; at most 170 pixels
+msgctxt "TIM_OFF_ASK"
+msgid "{bold}Use this time?{plain}"
+msgstr "{bold}¿Usar esta hora?{plain}"
+
+#. Time page, dialogue box, line 2; at most 170 pixels
+msgctxt "TIM_OFF_NOTE"
+msgid "The time server is switched off."
+msgstr "El servidor de hora se desactiva."
+
+#. Time page, dialogue box; at most 170 pixels
+msgctxt "TIM_BAD_DATE"
+msgid "{bold}Not a date.{plain}"
+msgstr "{bold}No es una fecha.{plain}"
+
+#. Start page, title; at most 220 pixels
+msgctxt "STA_TITLE"
+msgid "{bold}Run at the start{plain}"
+msgstr "{bold}Ejecutar al inicio{plain}"
+
+#. Start page, note: SHIFT held at the start runs none; at most 220 pixels
+msgctxt "STA_NOTE"
+msgid "Auto-exec files, in order; SHIFT skips"
+msgstr "Archivos auto-exec, en orden; SHIFT los salta"
+
+#. Start page, label: the device whose folder GEOULTRA is used; at most 66 pixels
+msgctxt "STA_HOME"
+msgid "Home"
+msgstr "Base"
+
+#. Start page, option of Home: the first device that has one; the others are usb0 to sd; at most 33 pixels
+msgctxt "STA_FIRST"
+msgid "first"
+msgstr "prim."
+
+#. Start page of GeoUltra128, label: the screen it starts on, 40 or 80 columns; at most 60 pixels
+msgctxt "STA_SCREEN"
+msgid "Columns"
+msgstr "Columnas"
+
+#. Start page, option of Columns: as the C128's 40/80 DISPLAY key says; at most 58 pixels
+msgctxt "STA_KEY"
+msgid "40/80 key"
+msgstr "tecla 40/80"
+
+#. Start page, option of Columns; at most 30 pixels
+msgctxt "STA_40"
+msgid "40"
+msgstr "40"
+
+#. Start page, option of Columns; at most 30 pixels
+msgctxt "STA_80"
+msgid "80"
+msgstr "80"
+
+#. Start page, title of the list to pick one; at most 220 pixels
+msgctxt "STA_CHOOSE"
+msgid "{bold}An auto-exec file{plain}"
+msgstr "{bold}Un archivo auto-exec{plain}"
+
+#. Start page, button; at most 48 pixels
+msgctxt "STA_ADD"
+msgid "add"
+msgstr "añadir"
+
+#. Start page, button; at most 44 pixels
+msgctxt "STA_REMOVE"
+msgid "remove"
+msgstr "quitar"
+
+#. Start page, button: the line one up; at most 24 pixels
+msgctxt "STA_UP"
+msgid "up"
+msgstr "sube"
+
+#. Start page, button: the line one down; at most 36 pixels
+msgctxt "STA_DOWN"
+msgid "down"
+msgstr "baja"
+
+#. Start page, button; at most 42 pixels
+msgctxt "STA_OPEN"
+msgid "open"
+msgstr "abrir"
+
+#. Start page, button; at most 42 pixels
+msgctxt "STA_CANCEL"
+msgid "cancel"
+msgstr "cancelar"
+
+#. Language page, label: the character set of programs; at most 60 pixels
+msgctxt "LANG_PROGRAMS"
+msgid "Programs"
+msgstr "Programas"
+
+#. Language page, label; at most 60 pixels
+msgctxt "LANG_DATES"
+msgid "Dates"
+msgstr "Fechas"
+
+#. Language page, label; at most 60 pixels
+msgctxt "LANG_NUMBERS"
+msgid "Numbers"
+msgstr "Números"
+
+#. dialog after saving another language, line 1; at most 176 pixels
+msgctxt "LANG_FRESH_1"
+msgid "{bold}Reboot fresh now?{plain}"
+msgstr "{bold}¿Reinicio limpio ahora?{plain}"
+
+#. dialog, line 2; line 3 is FRESH_2; at most 176 pixels
+msgctxt "LANG_FRESH_2"
+msgid "Then it is in the new language."
+msgstr "Así sale en el idioma nuevo."
+
+#. Language page, option of Dates: an example; at most 80 pixels
+msgctxt "LANG_DATE_NAME"
+msgid "12 Nov 1986"
+msgstr "12 nov 1986"
+
+#. Language page, note of up to 4 lines, part 1 of 2; the menu's own words (GEOS, SYS_FRESH)
+msgctxt "LANG_NOTE"
+msgid "Language, programs: after geos > GeoUltra > reboot fresh."
+msgstr "Idioma, programas: geos > sobre GeoUltra > reinicio limpio."
+
+#. Language page, note, part 2
+msgctxt "LANG_NOTE2"
+msgid "Programs in German: German GEOS's keyboard and umlauts."
+msgstr "Programas en alemán: teclado y diéresis del GEOS alemán."
+
+#. dialog: reboot fresh stopped, a drive could not be written back to its image; at most 176 pixels
+msgctxt "LANG_FRESH_BAD"
+msgid "Not started: a drive is not saved."
+msgstr "No: una unidad no está guardada."
+
+#. Language page, label: the time of day with 24 or 12 hours; at most 60 pixels
+msgctxt "LANG_TIME"
+msgid "Time"
+msgstr "Hora"
+
+#. Compatibility page, label; at most 70 pixels
+msgctxt "CMP_Y2K"
+msgid "Year 2000"
+msgstr "Año 2000"
+
+#. Compatibility page, label; at most 70 pixels
+msgctxt "CMP_BACKUP"
+msgid "Backup copy"
+msgstr "Copia"
+
+#. Compatibility page, label; at most 70 pixels
+msgctxt "CMP_BYPASS"
+msgid "Bypass"
+msgstr "Bypass"
+
+#. Compatibility page, label: install mode; at most 70 pixels
+msgctxt "CMP_INSTALL"
+msgid "Install"
+msgstr "Instalar"
+
+#. Compatibility page, option of Year 2000, Bypass, Install; at most 30 pixels
+msgctxt "CMP_ON"
+msgid "on"
+msgstr "sí"
+
+#. Compatibility page, option of Year 2000, Bypass, Install; at most 30 pixels
+msgctxt "CMP_OFF"
+msgid "off"
+msgstr "no"
+
+#. Compatibility page, option of Backup copy; at most 30 pixels
+msgctxt "CMP_NONE"
+msgid "none"
+msgstr "nada"
+
+#. Compatibility page, option of Backup copy; at most 60 pixels
+msgctxt "CMP_SMALL"
+msgid "small images"
+msgstr "pequeñas"
+
+#. Compatibility page, option of Backup copy; at most 30 pixels
+msgctxt "CMP_ALL"
+msgid "all"
+msgstr "todas"
+
+#. Compatibility page, note of 2 lines
+msgctxt "CMP_NOTE_START"
+msgid "The first three: from the next fresh start."
+msgstr "Los primeros tres: tras inicio limpio."
+
+#. Compatibility page, note of 2 lines, part 1 of 2
+msgctxt "CMP_NOTE_BYPASS"
+msgid "Bypass: for applications you own a licensed copy of;"
+msgstr "Bypass: con copia licenciada propia;"
+
+#. Compatibility page, note, part 2
+msgctxt "CMP_NOTE_BYPASS2"
+msgid "your responsibility."
+msgstr "bajo responsabilidad propia."
+
+#. Compatibility page, note of 1 line; at most 225 pixels
+msgctxt "CMP_NOTE_INSTALL"
+msgid "Install: now, until the next start."
+msgstr "Instalar: ya, hasta el próximo inicio."
+
+#. Compatibility page, dialogue box: Bypass; up to 5 lines, part 1 of 3
+msgctxt "CMP_DISCLAIMER"
+msgid "For applications you own a licensed copy of."
+msgstr "Para aplicaciones con copia licenciada propia."
+
+#. Compatibility page, dialogue box, part 2
+msgctxt "CMP_DISCLAIMER2"
+msgid "GEOS software is still under copyright;"
+msgstr "GEOS sigue bajo derechos de autor;"
+
+#. Compatibility page, dialogue box, part 3
+msgctxt "CMP_DISCLAIMER3"
+msgid "use is your own responsibility."
+msgstr "el uso es responsabilidad propia."
+
+#. Compatibility page, dialogue box: Install; up to 5 lines in all, part 1 of 2
+msgctxt "CMP_INST_FOR"
+msgid "Only for installing programs"
+msgstr "Solo para instalar programas"
+
+#. Compatibility page, dialogue box, part 2
+msgctxt "CMP_INST_FOR2"
+msgid "from their original disk images (D64)."
+msgstr "desde sus discos originales (D64)."
+
+#. Compatibility page, dialogue box, next line
+msgctxt "CMP_INST_AFTER"
+msgid "Start GeoUltra afresh afterwards;"
+msgstr "Después, reinicio limpio de GeoUltra;"
+
+#. Compatibility page, dialogue box, next line
+msgctxt "CMP_INST_MANUAL"
+msgid "see the manual before normal work."
+msgstr "ver el manual antes de seguir."
+
+#. Language page, option of Time: an example; at most 60 pixels
+msgctxt "LANG_24"
+msgid "21:42"
+msgstr "21:42"
+
+#. Language page, option of Time: an example, with CLOCK_PM's word; at most 60 pixels
+msgctxt "LANG_12"
+msgid "9:42 pm"
+msgstr "9:42 pm"
+
+#. Serials page, label; at most 60 pixels
+msgctxt "SER_LABEL"
+msgid "Serial"
+msgstr "Serie"
+
+#. Serials page, option of Serial; at most 60 pixels
+msgctxt "SER_BOOT"
+msgid "boot disk"
+msgstr "disco inicio"
+
+#. Serials page, option of Serial: a number typed in; the third one is GeoUltra; at most 40 pixels
+msgctxt "SER_FIXED"
+msgid "fixed"
+msgstr "fija"
+
+#. Serials page; %1 four hex digits; at most 226 pixels
+msgctxt "SER_IN_USE"
+msgid "In use: %1 (changes: at the next start)"
+msgstr "En uso: %1 (cambios: en el próximo inicio)"
+
+#. Serials page, title of the list; at most 150 pixels
+msgctxt "SER_LIST"
+msgid "{bold}Per application{plain}"
+msgstr "{bold}Por aplicación{plain}"
+
+#. Serials page, button; at most 56 pixels
+msgctxt "SER_ADD"
+msgid "add"
+msgstr "añadir"
+
+#. Serials page, button; at most 56 pixels
+msgctxt "SER_REMOVE"
+msgid "remove"
+msgstr "quitar"
+
+#. Serials page, button: the serial number of a GEOS boot disk; at most 56 pixels
+msgctxt "SER_DISK"
+msgid "from disk"
+msgstr "del disco"
+
+#. Serials page, below the list, line 1; at most 228 pixels
+msgctxt "SER_DISC1"
+msgid "For applications you own a licensed copy of."
+msgstr "Para aplicaciones con copia licenciada propia."
+
+#. Serials page, below the list, line 2; at most 228 pixels
+msgctxt "SER_DISC2"
+msgid "GEOS is under copyright: your responsibility."
+msgstr "GEOS tiene derechos: responsabilidad propia."
+
+#. Serials page, dialogue box; at most 170 pixels
+msgctxt "SER_ASK_OWN"
+msgid "{bold}Serial number (4 hex digits):{plain}"
+msgstr "{bold}Serie propia (4 cifras hex.):{plain}"
+
+#. Serials page, dialogue box; at most 170 pixels
+msgctxt "SER_ASK_CLASS"
+msgid "{bold}The application's class:{plain}"
+msgstr "{bold}Clase de la aplicación:{plain}"
+
+#. Serials page, dialogue box; at most 170 pixels
+msgctxt "SER_ASK_ITS"
+msgid "{bold}Its serial (4 hex digits):{plain}"
+msgstr "{bold}Su serie (4 cifras hex.):{plain}"
+
+#. Serials page, dialogue box; %1 four hex digits, %2 A to D; at most 164 pixels
+msgctxt "SER_ASK_DISK"
+msgid "{bold}Serial %1 from drive %2; class:{plain}"
+msgstr "{bold}Serie %1, unidad %2; clase:{plain}"
+
+#. Serials page, dialogue box, line 1; at most 170 pixels
+msgctxt "SER_NO_BOOT"
+msgid "{bold}No GEOS boot disk{plain}"
+msgstr "{bold}Ningún disco de inicio GEOS{plain}"
+
+#. Serials page, dialogue box, line 2; at most 170 pixels
+msgctxt "SER_NO_BOOT2"
+msgid "(GEOBOOT) on drives A-D."
+msgstr "(GEOBOOT) en las unidades A-D."
+
+#. Drives page: a drive without an image; at most 100 pixels
+msgctxt "DRV_EMPTY"
+msgid "(none)"
+msgstr "(nada)"
+
+#. Drives page, button: an image for the drive; at most 36 pixels
+msgctxt "DRV_CHOOSE"
+msgid "choose"
+msgstr "elegir"
+
+#. Drives page, button: the drive's image taken out; at most 26 pixels
+msgctxt "DRV_NONE"
+msgid "none"
+msgstr "nada"
+
+#. Drives page, button: it says how it is; at most 75 pixels
+msgctxt "DRV_LONG_ON"
+msgid "long names on"
+msgstr "nombres largos"
+
+#. Drives page, button: it says how it is; at most 75 pixels
+msgctxt "DRV_LONG_OFF"
+msgid "long names off"
+msgstr "nombres cortos"
+
+#. Drives page: a DNP's tracks; at most 34 pixels
+msgctxt "DRV_TRACKS"
+msgid "tracks"
+msgstr "pistas"
+
+#. Drives page, button: a DNP to that many tracks; at most 32 pixels
+msgctxt "DRV_RESIZE"
+msgid "resize"
+msgstr "ajustar"
+
+#. Drives page, button; at most 70 pixels
+msgctxt "DRV_NEW"
+msgid "new image"
+msgstr "imagen nueva"
+
+#. Drives page, button; at most 42 pixels
+msgctxt "DRV_OPEN"
+msgid "open"
+msgstr "abrir"
+
+#. Drives page, button; at most 42 pixels
+msgctxt "DRV_CANCEL"
+msgid "cancel"
+msgstr "cancelar"
+
+#. Drives page, button: the new image; at most 42 pixels
+msgctxt "DRV_MAKE"
+msgid "make"
+msgstr "crear"
+
+#. Drives page, button; at most 80 pixels
+msgctxt "DRV_FOLDER"
+msgid "choose folder"
+msgstr "elegir carpeta"
+
+#. Drives page, button; at most 80 pixels
+msgctxt "DRV_HERE"
+msgid "use this folder"
+msgstr "esta carpeta"
+
+#. Drives page, title of the list; %1 A to D; at most 220 pixels
+msgctxt "DRV_CHOOSE_FOR"
+msgid "{bold}Drive %1: an image{plain}"
+msgstr "{bold}Unidad %1: una imagen{plain}"
+
+#. Drives page, title of the form; at most 220 pixels
+msgctxt "DRV_NEW_TITLE"
+msgid "{bold}A new disk image{plain}"
+msgstr "{bold}Imagen de disco nueva{plain}"
+
+#. Drives page, title of the list; at most 220 pixels
+msgctxt "DRV_PICK"
+msgid "{bold}The new image's folder{plain}"
+msgstr "{bold}Carpeta de la imagen nueva{plain}"
+
+#. Drives page, last line of a list that is not complete; at most 150 pixels
+msgctxt "DRV_MORE"
+msgid "(more here, not shown)"
+msgstr "(hay más, sin mostrar)"
+
+#. Drives page, the form's label; at most 36 pixels
+msgctxt "DRV_TYPE"
+msgid "Type"
+msgstr "Tipo"
+
+#. Drives page, the form's label; at most 36 pixels
+msgctxt "DRV_NAME"
+msgid "Name"
+msgstr "Nombre"
+
+#. Drives page, the form's label: the folder; at most 36 pixels
+msgctxt "DRV_IN"
+msgid "In"
+msgstr "En"
+
+#. Drives page, the form: a type of image; the others are D64 (1541) ...; at most 70 pixels
+msgctxt "DRV_DNP"
+msgid "DNP (native)"
+msgstr "DNP (nativo)"
+
+#. Drives page, dialogue box of up to 3 lines, part 1 of 2; %1 A to D
+msgctxt "DRV_UNMOUNT"
+msgid "Unmount drive %1?"
+msgstr "¿Desmontar la unidad %1?"
+
+#. Drives page, dialogue box, part 2
+msgctxt "DRV_UNMOUNT2"
+msgid "Its changes are written back first."
+msgstr "Antes se guardan sus cambios."
+
+#. Drives page, dialogue box; %1 A to D; at most 170 pixels
+msgctxt "DRV_MOUNT"
+msgid "Mount it on drive %1?"
+msgstr "¿Montarla en la unidad %1?"
+
+#. Drives page, dialogue box; at most 170 pixels
+msgctxt "DRV_NAME_ASK"
+msgid "The new image's name:"
+msgstr "Nombre de la imagen nueva:"
+
+#. Drives page, dialogue box; at most 170 pixels
+msgctxt "DRV_E_ROOM"
+msgid "Not enough free REU for it."
+msgstr "No hay bastante REU libre."
+
+#. Drives page, dialogue box: a DNP made smaller; at most 170 pixels
+msgctxt "DRV_E_SIZE"
+msgid "Files lie beyond that size."
+msgstr "Hay archivos más allá de ahí."
+
+#. Drives page, dialogue box; at most 170 pixels
+msgctxt "DRV_E_EXISTS"
+msgid "A file of that name is there."
+msgstr "Ya hay un archivo con ese nombre."
+
+#. Drives page, dialogue box; at most 170 pixels
+msgctxt "DRV_E_ULTIMATE"
+msgid "The Ultimate refused it."
+msgstr "El Ultimate lo ha rechazado."
+
+#. Drives page, dialogue box: that image is mounted already; at most 170 pixels
+msgctxt "DRV_E_MOUNTED"
+msgid "Another drive has that image."
+msgstr "Otra unidad tiene esa imagen."
+
+#. Drives page, dialogue box; %1 two hex digits; at most 170 pixels
+msgctxt "DRV_E_NUMBER"
+msgid "It did not work: error $%1"
+msgstr "No ha funcionado: error $%1"
+
+#. REU page, label
+msgctxt "REU_AREA"
+msgid "Area"
+msgstr "Área"
+
+#. REU page, label: the print queue
+msgctxt "REU_QUEUE"
+msgid "Queue"
+msgstr "Cola"
+
+#. REU page, beside Queue; at most 64 pixels
+msgctxt "REU_NEVER_LENT"
+msgid "never lent"
+msgstr "sin prestar"
+
+#. REU page, beside Area; %1 as 7.3; at most 80 pixels
+msgctxt "REU_DRIVES"
+msgid "drives %1 MB"
+msgstr "unidades %1 MB"
+
+#. REU, Tasks page: 128, 256, 512; at most 44 pixels
+msgctxt "REU_KB"
+msgid "%1 KB"
+msgstr "%1 KB"
+
+#. REU, Tasks page: 1 to 8; at most 44 pixels
+msgctxt "REU_MB"
+msgid "%1 MB"
+msgstr "%1 MB"
+
+#. REU page, what a cell's colour is; at most 72 pixels
+msgctxt "REU_L_SYSTEM"
+msgid "system"
+msgstr "sistema"
+
+#. REU page, what a cell's colour is; %1 A to D; at most 72 pixels
+msgctxt "REU_DRIVE"
+msgid "drive %1"
+msgstr "unidad %1"
+
+#. REU page, what a cell's colour is; at most 72 pixels
+msgctxt "REU_L_TASKS"
+msgid "tasks"
+msgstr "tareas"
+
+#. REU page, what a cell's colour is: the print queue; at most 72 pixels
+msgctxt "REU_L_QUEUE"
+msgid "queue"
+msgstr "cola"
+
+#. REU page, what a cell's colour is; at most 72 pixels
+msgctxt "REU_L_FREE"
+msgid "free"
+msgstr "libre"
+
+#. Tasks page, label: how many; at most 58 pixels
+msgctxt "TSK_TASKS"
+msgid "Tasks"
+msgstr "Tareas"
+
+#. Tasks page, label: each task's own REU; at most 58 pixels
+msgctxt "TSK_OWN"
+msgid "Own REU"
+msgstr "REU propia"
+
+#. Tasks page, label: a program's REU in all; at most 58 pixels
+msgctxt "TSK_MOST"
+msgid "At most"
+msgstr "Máximo"
+
+#. Tasks page, note of 3 lines, part 1 of 3
+msgctxt "TSK_NOTE_OWN"
+msgid "Each task has its own REU;"
+msgstr "Cada tarea tiene su propia REU;"
+
+#. Tasks page, note, part 2
+msgctxt "TSK_NOTE_OWN2"
+msgid "a program may borrow free REU while it runs,"
+msgstr "un programa puede tomar REU libre mientras funciona,"
+
+#. Tasks page, note, part 3
+msgctxt "TSK_NOTE_OWN3"
+msgid "up to 'at most' in all (REU page: Area)."
+msgstr "hasta el 'Máximo' en total (página REU: Área)."
+
+#. Tasks page, note of 1 line
+msgctxt "TSK_NOTE_START"
+msgid "From the next fresh start."
+msgstr "Desde el próximo inicio limpio."
+
+#. Printing page, label; at most 60 pixels
+msgctxt "PRN_PRINTER"
+msgid "Printer"
+msgstr "Impresora"
+
+#. Printing page, label: the serial bus; at most 60 pixels
+msgctxt "PRN_TIMING"
+msgid "Timing"
+msgstr "Ritmo"
+
+#. Printing page, label: in the programs' lists; at most 60 pixels
+msgctxt "PRN_FONTS"
+msgid "Fonts"
+msgstr "Fuentes"
+
+#. Printing page, label; at most 60 pixels
+msgctxt "PRN_PAPER"
+msgid "Paper"
+msgstr "Papel"
+
+#. Printing page, label: of GU PostScript; at most 60 pixels
+msgctxt "PRN_LOOK"
+msgid "PS look"
+msgstr "Aspecto PS"
+
+#. Printing page, option of Timing; at most 60 pixels
+msgctxt "PRN_STANDARD"
+msgid "standard"
+msgstr "estándar"
+
+#. Printing page, option of Timing; at most 60 pixels
+msgctxt "PRN_FAST"
+msgid "fast"
+msgstr "rápido"
+
+#. Printing page, option of Fonts; at most 60 pixels
+msgctxt "PRN_ALL"
+msgid "all"
+msgstr "todas"
+
+#. Printing page, option of Fonts; at most 60 pixels
+msgctxt "PRN_SYSTEM_ONLY"
+msgid "system only"
+msgstr "del sistema"
+
+#. Printing page, option of PS look; at most 60 pixels
+msgctxt "PRN_REAL_TEXT"
+msgid "real text"
+msgstr "texto real"
+
+#. Printing page, option of PS look; at most 60 pixels
+msgctxt "PRN_C64"
+msgid "C64 look"
+msgstr "como el C64"
+
+#. Printing page, note of 3 lines, part 1 of 2
+msgctxt "PRN_NOTE_IEC"
+msgid "Epson, MPS: GeoUltra switches on the Ultimate's SoftIEC"
+msgstr "Epson, MPS: GeoUltra activa la unidad SoftIEC y la impresora"
+
+#. Printing page, note, part 2
+msgctxt "PRN_NOTE_IEC2"
+msgid "drive and printer and sets its emulation (not saved there)."
+msgstr "del Ultimate y ajusta su emulación (sin guardarla allí)."
+
+#. Printing page, note of 1 line
+msgctxt "PRN_NOTE_FILES"
+msgid "PDF, PostScript: files in GEOULTRA/print."
+msgstr "PDF, PostScript: en GEOULTRA/print."
+
+#. Printing page, note of 1 line
+msgctxt "PRN_NOTE_START"
+msgid "Timing and fonts: from the next start."
+msgstr "Ritmo y fuentes: desde el próximo inicio."
+
+#. Printing page; %1 the printer driver's name; at most 220 pixels
+msgctxt "PRN_IN_USE"
+msgid "In use: %1"
+msgstr "En uso: %1"
+
+#. System page, in the place of the turbo's speed step; Theme page, above the palette's colours; at most 126 pixels
+msgctxt "SET_NOT_HERE"
+msgid "not available here"
+msgstr "no disponible aquí"
+
+#. info box; at most 176 pixels
+msgctxt "KIND_ROOT"
+msgid "Kind: all drives"
+msgstr "Tipo: todas las unidades"
+
+#. info box; at most 176 pixels
+msgctxt "KIND_DRIVE"
+msgid "Kind: drive"
+msgstr "Tipo: unidad"
+
+#. info box; at most 176 pixels
+msgctxt "KIND_FOLDER"
+msgid "Kind: folder"
+msgstr "Tipo: carpeta"
+
+#. info box; at most 176 pixels
+msgctxt "KIND_GEOS"
+msgid "Kind: GEOS file"
+msgstr "Tipo: archivo GEOS"
+
+#. info box; at most 176 pixels
+msgctxt "KIND_CBM"
+msgid "Kind: CBM file"
+msgstr "Tipo: archivo CBM"
+
+#. info box; at most 176 pixels
+msgctxt "KIND_UFILE"
+msgid "Kind: file on the Ultimate"
+msgstr "Tipo: archivo en el Ultimate"
+
+#. info box; at most 176 pixels
+msgctxt "KIND_UFOLDER"
+msgid "Kind: folder on the Ultimate"
+msgstr "Tipo: carpeta en el Ultimate"
+
+#. info box; at most 176 pixels
+msgctxt "KIND_BASIC"
+msgid "Kind: BASIC program"
+msgstr "Tipo: programa BASIC"
+
+#. info box; at most 176 pixels
+msgctxt "KIND_MACHINE"
+msgid "Kind: machine code program"
+msgstr "Tipo: programa en código máquina"
+
+#. info box; at most 176 pixels
+msgctxt "KIND_DATA"
+msgid "Kind: data file"
+msgstr "Tipo: archivo de datos"
+
+#. info box; at most 176 pixels
+msgctxt "KIND_SYSTEM"
+msgid "Kind: system file"
+msgstr "Tipo: archivo del sistema"
+
+#. info box; at most 176 pixels
+msgctxt "KIND_ACCESSORY"
+msgid "Kind: desk accessory"
+msgstr "Tipo: accesorio de escritorio"
+
+#. info box; at most 176 pixels
+msgctxt "KIND_APPL"
+msgid "Kind: GEOS application"
+msgstr "Tipo: aplicación GEOS"
+
+#. info box; at most 176 pixels
+msgctxt "KIND_DOCUMENT"
+msgid "Kind: GEOS document"
+msgstr "Tipo: documento GEOS"
+
+#. info box; at most 176 pixels
+msgctxt "KIND_FONT"
+msgid "Kind: font"
+msgstr "Tipo: fuente"
+
+#. info box; at most 176 pixels
+msgctxt "KIND_PRINTER"
+msgid "Kind: printer driver"
+msgstr "Tipo: controlador de impresora"
+
+#. info box; at most 176 pixels
+msgctxt "KIND_INPUT"
+msgid "Kind: input driver"
+msgstr "Tipo: controlador de entrada"
+
+#. info box; at most 176 pixels
+msgctxt "KIND_DISK"
+msgid "Kind: disk driver"
+msgstr "Tipo: controlador de disco"
+
+#. info box; at most 176 pixels
+msgctxt "KIND_BOOT"
+msgid "Kind: boot file"
+msgstr "Tipo: archivo de arranque"
+
+#. info box; at most 176 pixels
+msgctxt "KIND_TEMP"
+msgid "Kind: temporary file"
+msgstr "Tipo: archivo temporal"
+
+#. info box; at most 176 pixels
+msgctxt "KIND_AUTO"
+msgid "Kind: auto-exec program"
+msgstr "Tipo: programa auto-exec"
+
+#. info box; at most 176 pixels
+msgctxt "KIND_INPUT128"
+msgid "Kind: input driver (128)"
+msgstr "Tipo: control de entrada (128)"
+
+#. info box; %1 is 1; at most 160 pixels
+msgctxt "SIZE_BLOCK"
+msgid "Size: %1 block"
+msgstr "Tamaño: %1 bloque"
+
+#. info box; %1 is not 1; at most 160 pixels
+msgctxt "SIZE_BLOCKS"
+msgid "Size: %1 blocks"
+msgstr "Tamaño: %1 bloques"
+
+#. info box; %1 is 1; at most 160 pixels
+msgctxt "SIZE_BYTE"
+msgid "Size: %1 byte"
+msgstr "Tamaño: %1 byte"
+
+#. info box; %1 is not 1; at most 160 pixels
+msgctxt "SIZE_BYTES"
+msgid "Size: %1 bytes"
+msgstr "Tamaño: %1 bytes"
+
+#. info box; at most 160 pixels
+msgctxt "SIZE_KB"
+msgid "Size: %1 KB"
+msgstr "Tamaño: %1 KB"
+
+#. info box; %3 the date and time: "12 Nov 1986  21:42"; at most 80 pixels
+msgctxt "INFO_DATE"
+msgid "Date: %3"
+msgstr "Fecha: %3"
+
+#. info box; %3 a GEOS file's class: "geoWrite    V2.1"; at most 80 pixels
+msgctxt "INFO_CLASS"
+msgid "Class: %3"
+msgstr "Clase: %3"
+
+#. info box; an application's; at most 100 pixels
+msgctxt "INFO_AUTHOR"
+msgid "Author: %3"
+msgstr "Autor: %3"
+
+#. info box; %3 the program that made the document; at most 100 pixels
+msgctxt "INFO_PROGRAM"
+msgid "Program: %3"
+msgstr "Programa: %3"
+
+#. the month, short, in a date; at most 20 pixels
+msgctxt "MON_JAN"
+msgid "Jan"
+msgstr "ene"
+
+#. the month, short, in a date; at most 20 pixels
+msgctxt "MON_FEB"
+msgid "Feb"
+msgstr "feb"
+
+#. the month, short, in a date; at most 20 pixels
+msgctxt "MON_MAR"
+msgid "Mar"
+msgstr "mar"
+
+#. the month, short, in a date; at most 20 pixels
+msgctxt "MON_APR"
+msgid "Apr"
+msgstr "abr"
+
+#. the month, short, in a date; at most 20 pixels
+msgctxt "MON_MAY"
+msgid "May"
+msgstr "may"
+
+#. the month, short, in a date; at most 20 pixels
+msgctxt "MON_JUN"
+msgid "Jun"
+msgstr "jun"
+
+#. the month, short, in a date; at most 20 pixels
+msgctxt "MON_JUL"
+msgid "Jul"
+msgstr "jul"
+
+#. the month, short, in a date; at most 20 pixels
+msgctxt "MON_AUG"
+msgid "Aug"
+msgstr "ago"
+
+#. the month, short, in a date; at most 20 pixels
+msgctxt "MON_SEP"
+msgid "Sep"
+msgstr "sep"
+
+#. the month, short, in a date; at most 20 pixels
+msgctxt "MON_OCT"
+msgid "Oct"
+msgstr "oct"
+
+#. the month, short, in a date; at most 20 pixels
+msgctxt "MON_NOV"
+msgid "Nov"
+msgstr "nov"
+
+#. the month, short, in a date; at most 20 pixels
+msgctxt "MON_DEC"
+msgid "Dec"
+msgstr "dic"
+
+#. the day of the week, short; the clock; at most 20 pixels
+msgctxt "DAY_SUN"
+msgid "Sun"
+msgstr "do"
+
+#. the day of the week, short; the clock; at most 20 pixels
+msgctxt "DAY_MON"
+msgid "Mon"
+msgstr "lu"
+
+#. the day of the week, short; the clock; at most 20 pixels
+msgctxt "DAY_TUE"
+msgid "Tue"
+msgstr "ma"
+
+#. the day of the week, short; the clock; at most 20 pixels
+msgctxt "DAY_WED"
+msgid "Wed"
+msgstr "mi"
+
+#. the day of the week, short; the clock; at most 20 pixels
+msgctxt "DAY_THU"
+msgid "Thu"
+msgstr "ju"
+
+#. the day of the week, short; the clock; at most 20 pixels
+msgctxt "DAY_FRI"
+msgid "Fri"
+msgstr "vi"
+
+#. the day of the week, short; the clock; at most 20 pixels
+msgctxt "DAY_SAT"
+msgid "Sat"
+msgstr "sá"
+
+#. the clock, 12-hour: before noon; at most 16 pixels
+msgctxt "CLOCK_AM"
+msgid "am"
+msgstr "am"
+
+#. the clock, 12-hour: after noon; at most 16 pixels
+msgctxt "CLOCK_PM"
+msgid "pm"
+msgstr "pm"
+
+#. validate report: its title; at most 150 pixels
+msgctxt "VAL_TITLE"
+msgid "{bold}validate disk"
+msgstr "{bold}validar disco"
+
+#. validate report; both are 1; at most 150 pixels
+msgctxt "VAL_1F_1B"
+msgid "%1 file, %2 block in use"
+msgstr "%1 archivo, %2 bloque en uso"
+
+#. validate report; %2 is 1; at most 150 pixels
+msgctxt "VAL_NF_1B"
+msgid "%1 files, %2 block in use"
+msgstr "%1 archivos, %2 bloque en uso"
+
+#. validate report; %1 is 1; at most 150 pixels
+msgctxt "VAL_1F_NB"
+msgid "%1 file, %2 blocks in use"
+msgstr "%1 archivo, %2 bloques en uso"
+
+#. validate report; at most 150 pixels
+msgctxt "VAL_NF_NB"
+msgid "%1 files, %2 blocks in use"
+msgstr "%1 archivos, %2 bloques en uso"
+
+#. validate report; the next line says what changed; BAM: the disk's list of free blocks; at most 176 pixels
+msgctxt "VAL_ANEW"
+msgid "the BAM written anew:"
+msgstr "BAM escrita de nuevo:"
+
+#. validate report; %1 is 1; at most 150 pixels
+msgctxt "VAL_FREED_1"
+msgid "%1 block freed, %2 taken"
+msgstr "%1 bloque liberado, %2 ocupados"
+
+#. validate report; %1 is not 1; at most 150 pixels
+msgctxt "VAL_FREED"
+msgid "%1 blocks freed, %2 taken"
+msgstr "%1 bloques libres, %2 ocupados"
+
+#. validate report; at most 170 pixels
+msgctxt "VAL_BORDER"
+msgid "the border block is bad"
+msgstr "el bloque de borde está dañado"
+
+#. validate report; at most 170 pixels
+msgctxt "VAL_DIRPAGE"
+msgid "directory page %1 is bad"
+msgstr "página %1 del directorio dañada"
+
+#. validate report; the file's, named in the line above; at most 170 pixels
+msgctxt "VAL_HEADER"
+msgid "its header block is bad"
+msgstr "su cabecera está dañada"
+
+#. validate report; the file's, named in the line above; at most 170 pixels
+msgctxt "VAL_INDEX"
+msgid "its VLIR index is bad"
+msgstr "su índice VLIR está dañado"
+
+#. validate report; at most 170 pixels
+msgctxt "VAL_RECORD"
+msgid "VLIR record %1 is bad"
+msgstr "el registro VLIR %1 está dañado"
+
+#. validate report; at most 170 pixels
+msgctxt "VAL_FILE"
+msgid "the file is bad"
+msgstr "el archivo está dañado"
+
+#. validate report; at most 170 pixels
+msgctxt "VAL_FOLDER"
+msgid "the folder's header is bad"
+msgstr "cabecera de la carpeta dañada"
+
+#. validate report; at most 176 pixels
+msgctxt "VAL_OPEN"
+msgid "the disk cannot be opened"
+msgstr "no se puede abrir el disco"
+
+#. validate report; at most 166 pixels
+msgctxt "VAL_LINK"
+msgid "a link to %1/%2, off the disk"
+msgstr "enlace a %1/%2, fuera del disco"
+
+#. validate report; at most 166 pixels
+msgctxt "VAL_UNREAD"
+msgid "block %1/%2 cannot be read"
+msgstr "el bloque %1/%2 no se puede leer"
+
+#. validate report; at most 166 pixels
+msgctxt "VAL_TWICE"
+msgid "block %1/%2 is used twice"
+msgstr "el bloque %1/%2 se usa dos veces"
+
+#. validate report; at most 166 pixels
+msgctxt "VAL_DEEP"
+msgid "folders too deep at %1/%2"
+msgstr "demasiados niveles en %1/%2"
+
+#. validate report; at most 166 pixels
+msgctxt "VAL_BEFORE"
+msgid "the block before it: %1/%2"
+msgstr "el bloque anterior: %1/%2"
+
+#. validate report; at most 176 pixels
+msgctxt "VAL_NONE"
+msgid "no block before it"
+msgstr "ningún bloque anterior"
+
+#. validate report; at most 176 pixels
+msgctxt "VAL_LEFT"
+msgid "the disk is left as it was"
+msgstr "el disco queda como estaba"
+
+#. validate report; at most 176 pixels
+msgctxt "VAL_EDISK"
+msgid "a disk error"
+msgstr "un error de disco"
+
+#. validate report; at most 176 pixels
+msgctxt "VAL_ENOTGEOS"
+msgid "only drives A-D can be checked"
+msgstr "solo se comprueban unidades A-D"
+
+#. validate report; at most 176 pixels
+msgctxt "VAL_ELOCK"
+msgid "drive E cannot be changed"
+msgstr "la unidad E no se puede cambiar"
+
+#. validate report; at most 176 pixels
+msgctxt "VAL_ENOREU"
+msgid "no REU bank free for the check"
+msgstr "sin banco de REU para comprobar"
+
+#. clipboard box: the text scrap's size; at most 170 pixels
+msgctxt "CLIP_TEXT"
+msgid "Text: %1 bytes"
+msgstr "Texto: %1 bytes"
+
+#. clipboard box: the picture's width and height; at most 170 pixels
+msgctxt "CLIP_PICTURE"
+msgid "Picture: %1 x %2"
+msgstr "Imagen: %1 x %2"
+
+#. clipboard box: how many; at most 170 pixels
+msgctxt "CLIP_OTHERS"
+msgid "Other scraps: %1"
+msgstr "Otros recortes: %1"
+
+#. dialog; %3 a letter; the next line names the image; at most 166 pixels
+msgctxt "EJECT_ASK"
+msgid "{bold}Unmount drive %3?{plain}"
+msgstr "{bold}¿Desmontar la unidad %3?{plain}"
+
+#. dialog, line 1; %3 a letter; at most 166 pixels
+msgctxt "GROW_FULL"
+msgid "{bold}Drive %3 is full.{plain}"
+msgstr "{bold}La unidad %3 está llena.{plain}"
+
+#. dialog of a drive's size, line 1; %3 a letter; at most 160 pixels
+msgctxt "RESIZE_NOW"
+msgid "Drive %3: %1 tracks now"
+msgstr "Unidad %3: ahora %1 pistas"
+
+#. dialog of a drive's size, line 2; at most 140 pixels
+msgctxt "RESIZE_NEW"
+msgid "New size: %1 tracks (%2 KB)"
+msgstr "Nuevo: %1 pistas (%2 KB)"
+
+#. note after an update, line 2: the versions; line 1 is NOTE_UPDATED; at most 130 pixels
+msgctxt "NOTE_FROM_TO"
+msgid "from %3 to %4."
+msgstr "de %3 a %4."
+
+#. dialog, line 1; %3 a program (up to 12 letters); line 2 is PICK_SERIAL; at most 100 pixels
+msgctxt "PICK_REFUSED"
+msgid "{bold}%3 refused to run{plain}"
+msgstr "{bold}%3 no arranca{plain}"
+
+#. status line; %3 a letter; at most 290 pixels
+msgctxt "STAT_WRITEBACK"
+msgid "Drive %3 not written back: stick missing?"
+msgstr "Unidad %3 sin guardar: ¿falta la memoria USB?"
+
+#. menu bar: job %1 of %2, %3 percent of it; at most 90 pixels
+msgctxt "Q_PRINTING_PCT"
+msgid "printing %1/%2, %3%%"
+msgstr "imprime %1/%2, %3%%"
+
+#. menu bar: job %1 of %2; at most 80 pixels
+msgctxt "Q_PRINTING"
+msgid "printing %1/%2"
+msgstr "imprime %1/%2"
+
+#. menu bar, when the longer text does not fit: %3 percent; at most 55 pixels
+msgctxt "Q_SHORT_PCT"
+msgid "print %3%%"
+msgstr "impr. %3%%"
+
+#. menu bar, when the longer text does not fit: job %1 of %2; at most 55 pixels
+msgctxt "Q_SHORT"
+msgid "print %1/%2"
+msgstr "impr. %1/%2"
+
+#. menu bar: the printing; at most 80 pixels
+msgctxt "Q_PAUSED"
+msgid "print paused"
+msgstr "impresión parada"
+
+#. menu bar, when the longer text does not fit; the print queue's window: the job's state (43 pixels); at most 55 pixels
+msgctxt "Q_SHORT_PAUSED"
+msgid "paused"
+msgstr "en pausa"
+
+#. print queue: a job's pages; %1 is 1; at most 42 pixels
+msgctxt "Q_PAGE"
+msgid "%1 page"
+msgstr "%1 pág."
+
+#. print queue: a job's pages; %1 is not 1; at most 42 pixels
+msgctxt "Q_PAGES"
+msgid "%1 pages"
+msgstr "%1 pág."
+
+#. print queue: a job's state; at most 44 pixels
+msgctxt "Q_PRINTS"
+msgid "printing"
+msgstr "imprime"
+
+#. print queue: a job's state; at most 44 pixels
+msgctxt "Q_WAITING"
+msgid "waiting"
+msgstr "en espera"
+
+#. print queue: a job's state; at most 44 pixels
+msgctxt "Q_CANCELLED"
+msgid "cancelled"
+msgstr "anulado"
+
+#. print queue: the job came from the desktop itself; at most 68 pixels
+msgctxt "Q_DESKTOP"
+msgid "desktop"
+msgstr "escritorio"
+
+#. print queue, its title line: why it stands still; at most 80 pixels
+msgctxt "Q_ERROR"
+msgid "printer error"
+msgstr "fallo impresora"
+
+#. print queue: its title; at most 100 pixels
+msgctxt "Q_TITLE"
+msgid "{bold}Print queue{plain}"
+msgstr "{bold}Cola de impresión{plain}"
+
+#. dialog Mount on drive: a drive without an image; at most 100 pixels
+msgctxt "FREE_DRIVE"
+msgid "free"
+msgstr "libre"
+
+#. list of places; %3 a letter; at most 70 pixels
+msgctxt "DRIVE_LETTER"
+msgid "drive %3"
+msgstr "unidad %3"
+
+#. file list of all drives: the folder of the fonts installed; at most 100 pixels
+msgctxt "INSTALLED_FONTS"
+msgid "installed fonts"
+msgstr "fuentes instaladas"
+
+#. print queue; at most 200 pixels
+msgctxt "Q_NO_JOBS"
+msgid "No print jobs."
+msgstr "No hay trabajos de impresión."
+
+#. dialog; at most 176 pixels
+msgctxt "DEL_ASK"
+msgid "{bold}Delete the selection?{plain}"
+msgstr "{bold}¿Borrar la selección?{plain}"
+
+#. dialog; a name is typed below; at most 176 pixels
+msgctxt "RENAME_TO"
+msgid "{bold}Rename to:{plain}"
+msgstr "{bold}Nombre nuevo:{plain}"
+
+#. dialog; a name is typed below; at most 176 pixels
+msgctxt "NEW_FOLDER"
+msgid "{bold}New folder:{plain}"
+msgstr "{bold}Carpeta nueva:{plain}"
+
+#. clipboard box: its title; at most 176 pixels
+msgctxt "CLIP_TITLE"
+msgid "{bold}Clipboard{plain}"
+msgstr "{bold}Portapapeles{plain}"
+
+#. clipboard box; at most 170 pixels
+msgctxt "CLIP_NOTEXT"
+msgid "Text: none"
+msgstr "Texto: ninguno"
+
+#. clipboard box; at most 170 pixels
+msgctxt "CLIP_NOPICTURE"
+msgid "Picture: none"
+msgstr "Imagen: ninguna"
+
+#. dialog; at most 176 pixels
+msgctxt "CLIP_ASK"
+msgid "{bold}Clear the clipboard?{plain}"
+msgstr "{bold}¿Vaciar el portapapeles?{plain}"
+
+#. dialog; at most 176 pixels
+msgctxt "CLIP_EMPTY"
+msgid "{bold}The clipboard is empty.{plain}"
+msgstr "{bold}El portapapeles está vacío.{plain}"
+
+#. dialog: saving the clipboard as a file needs one; at most 176 pixels
+msgctxt "CLIP_FOLDER"
+msgid "{bold}Open a folder on drive A-D.{plain}"
+msgstr "{bold}Abrir una carpeta en A-D.{plain}"
+
+#. dialog; at most 176 pixels
+msgctxt "CLIP_EXISTS"
+msgid "{bold}A file of that name is there.{plain}"
+msgstr "{bold}Ya existe ese nombre.{plain}"
+
+#. dialog; at most 176 pixels
+msgctxt "CLIP_LARGE"
+msgid "{bold}Too large to save here.{plain}"
+msgstr "{bold}Demasiado grande para guardar.{plain}"
+
+#. dialog; at most 176 pixels
+msgctxt "CLIP_FAILED"
+msgid "{bold}It could not be saved.{plain}"
+msgstr "{bold}No se ha podido guardar.{plain}"
+
+#. dialog; a name is typed below; at most 176 pixels
+msgctxt "CLIP_SAVE_AS"
+msgid "{bold}Save the scrap as:{plain}"
+msgstr "{bold}Guardar el recorte como:{plain}"
+
+#. hibernate, line 1; at most 176 pixels
+msgctxt "SAVED_1"
+msgid "{bold}GeoUltra is saved.{plain}"
+msgstr "{bold}GeoUltra está guardado.{plain}"
+
+#. hibernate, line 2; at most 176 pixels
+msgctxt "SAVED_2"
+msgid "You can switch off now."
+msgstr "Ya se puede apagar."
+
+#. dialog, line 1; at most 176 pixels
+msgctxt "NOT_SAVED_1"
+msgid "{bold}Not saved:{plain}"
+msgstr "{bold}No guardado:{plain}"
+
+#. dialog, line 2; at most 176 pixels
+msgctxt "NOT_SAVED_2"
+msgid "a drive could not be written."
+msgstr "no se pudo escribir una unidad."
+
+#. dialog, line 1; at most 176 pixels
+msgctxt "FRESH_1"
+msgid "{bold}Reboot fresh?{plain}"
+msgstr "{bold}¿Reinicio limpio?{plain}"
+
+#. dialog, line 2: what is lost; at most 176 pixels
+msgctxt "FRESH_2"
+msgid "Other tasks and the session go."
+msgstr "Se pierden otras tareas y la sesión."
+
+#. dialog, line 1; at most 176 pixels
+msgctxt "BASIC_1"
+msgid "{bold}Leave GeoUltra for BASIC?{plain}"
+msgstr "{bold}¿Salir de GeoUltra al BASIC?{plain}"
+
+#. dialog, line 2; at most 176 pixels
+msgctxt "BASIC_2"
+msgid "A reset brings it back."
+msgstr "Un reset lo trae de vuelta."
+
+#. dialog, line 1: a program for BASIC; at most 176 pixels
+msgctxt "PRG_1"
+msgid "{bold}Run it in BASIC?{plain}"
+msgstr "{bold}¿Ejecutarlo en BASIC?{plain}"
+
+#. dialog, line 2; at most 176 pixels
+msgctxt "PRG_2"
+msgid "A reset brings GeoUltra back."
+msgstr "Un reset vuelve a GeoUltra."
+
+#. dialog, line 1; drives are the letters A-D; at most 176 pixels
+msgctxt "FONT_NOLETTER_1"
+msgid "{bold}No drive letter free.{plain}"
+msgstr "{bold}Ninguna letra de unidad libre.{plain}"
+
+#. dialog, line 2; at most 176 pixels
+msgctxt "FONT_NOLETTER_2"
+msgid "Free one to install fonts."
+msgstr "Liberar una para instalar fuentes."
+
+#. dialog: fonts installed; at most 176 pixels
+msgctxt "FONT_RESTART"
+msgid "{bold}Done. Restart now?{plain}"
+msgstr "{bold}Hecho. ¿Reiniciar ahora?{plain}"
+
+#. dialog, line 2 below FONT_RESTART; at most 176 pixels
+msgctxt "FONT_FROMDIR"
+msgid "Fonts from GEOULTRA/fonts"
+msgstr "Fuentes de GEOULTRA/fonts"
+
+#. dialog, line 1; at most 176 pixels
+msgctxt "HOME_1"
+msgid "{bold}No GEOULTRA folder found.{plain}"
+msgstr "{bold}Falta la carpeta GEOULTRA.{plain}"
+
+#. dialog, line 2; at most 176 pixels
+msgctxt "HOME_2"
+msgid "Make a new one?"
+msgstr "¿Crear una nueva?"
+
+#. dialog, line 3: what to do instead; at most 176 pixels
+msgctxt "HOME_3"
+msgid "No: put the stick in, reboot."
+msgstr "No: poner la memoria y reiniciar."
+
+#. dialog; four buttons A-D below; at most 176 pixels
+msgctxt "MOUNT_ON"
+msgid "{bold}Mount on drive:{plain}"
+msgstr "{bold}Montar en la unidad:{plain}"
+
+#. dialog, line 1; at most 176 pixels
+msgctxt "NOTHERE_1"
+msgid "{bold}Not opened here{plain}"
+msgstr "{bold}Aquí no se abre{plain}"
+
+#. dialog, line 2; at most 176 pixels
+msgctxt "NOTHERE_2"
+msgid "GEOS files open from drives A-E:"
+msgstr "GEOS abre archivos en unidades A-E:"
+
+#. dialog, line 3; at most 176 pixels
+msgctxt "NOTHERE_3"
+msgid "copy it to one of them first."
+msgstr "copiarlo antes a una de ellas."
+
+#. note, line 1; at most 176 pixels
+msgctxt "SAFE_1"
+msgid "Safe start (CTRL held):"
+msgstr "Inicio seguro (CTRL pulsada):"
+
+#. note, line 2 (one sentence over the lines 2-4); at most 176 pixels
+msgctxt "SAFE_2"
+msgid "this session uses the"
+msgstr "esta sesión usa los valores"
+
+#. note, line 3; at most 176 pixels
+msgctxt "SAFE_3"
+msgid "defaults. Fix the settings"
+msgstr "iniciales. Corregir los ajustes"
+
+#. note, line 4; at most 176 pixels
+msgctxt "SAFE_4"
+msgid "in Settings, then restart."
+msgstr "en Ajustes y reiniciar."
+
+#. note after an update, line 1; line 2 is NOTE_FROM_TO; at most 176 pixels
+msgctxt "NOTE_UPDATED"
+msgid "GeoUltra was updated"
+msgstr "GeoUltra se ha actualizado"
+
+#. note, line 3 (one sentence over two lines); at most 176 pixels
+msgctxt "NOTE_KEPT_1"
+msgid "A session of another build"
+msgstr "Una sesión de otra versión"
+
+#. note, line 4; at most 176 pixels
+msgctxt "NOTE_KEPT_2"
+msgid "is kept as HIBERNAT.OLD."
+msgstr "queda como HIBERNAT.OLD."
+
+#. dialog, line 2 below PICK_REFUSED; at most 176 pixels
+msgctxt "PICK_SERIAL"
+msgid "(its serial). Set it in Settings?"
+msgstr "(su serie). ¿Ponerla en Ajustes?"
+
+#. note, line 1; at most 176 pixels
+msgctxt "PICK_NOTE_1"
+msgid "{bold}PostScript printed{plain}"
+msgstr "{bold}PostScript impreso{plain}"
+
+#. note, line 2; at most 176 pixels
+msgctxt "PICK_NOTE_2"
+msgid "moved to GEOULTRA/print."
+msgstr "movido a GEOULTRA/print."
+
+#. dialog, line 1; at most 176 pixels
+msgctxt "STICK_1"
+msgid "{bold}You can remove the stick.{plain}"
+msgstr "{bold}Ya se puede retirar.{plain}"
+
+#. dialog, line 2; at most 176 pixels
+msgctxt "STICK_2"
+msgid "Put it back in the same port,"
+msgstr "Ponerla luego en el mismo puerto"
+
+#. dialog, line 3; at most 176 pixels
+msgctxt "STICK_3"
+msgid "then click OK."
+msgstr "y pulsar OK."
+
+#. dialog, line 1; at most 176 pixels
+msgctxt "STICK_BACK_1"
+msgid "{bold}The stick is not back yet.{plain}"
+msgstr "{bold}La memoria aún no ha vuelto.{plain}"
+
+#. dialog, line 2; line 3 is STICK_3; at most 176 pixels
+msgctxt "STICK_BACK_2"
+msgid "Put it in the port it came from,"
+msgstr "Ponerla en el puerto de antes"
+
+#. dialog, line 1; at most 176 pixels
+msgctxt "RESIZE_REU_1"
+msgid "No room left in the REU"
+msgstr "No queda sitio en la REU"
+
+#. dialog, line 2; at most 176 pixels
+msgctxt "RESIZE_REU_2"
+msgid "for a larger drive."
+msgstr "para una unidad mayor."
+
+#. dialog; the next line names the image; at most 176 pixels
+msgctxt "SIDE_MOUNT"
+msgid "{bold}Not mounted. Mount it?{plain}"
+msgstr "{bold}No está montada. ¿Montarla?{plain}"
+
+#. dialog; the next line names it; at most 176 pixels
+msgctxt "SIDE_REMOVE"
+msgid "{bold}Remove from favourites?{plain}"
+msgstr "{bold}¿Quitar de los favoritos?{plain}"
+
+#. dialog, line 2 below GROW_FULL; at most 176 pixels
+msgctxt "GROW_MORE"
+msgid "Make it 16 tracks larger?"
+msgstr "¿Ampliarla en 16 pistas?"
+
+#. dialog; the next line names the file; at most 176 pixels
+msgctxt "REPLACE_ASK"
+msgid "{bold}Replace it?{plain}"
+msgstr "{bold}¿Sustituirlo?{plain}"
+
+#. dialog; the next line names the folder; at most 176 pixels
+msgctxt "DEL_FOLDER"
+msgid "{bold}Delete everything in it?{plain}"
+msgstr "{bold}¿Borrar todo su contenido?{plain}"
+
+#. dialog while deleting; the next line names the folder; at most 176 pixels
+msgctxt "DEL_HIDDEN"
+msgid "{bold}Delete hidden files too?{plain}"
+msgstr "{bold}¿Borrar también los ocultos?{plain}"
+
+#. context menu; at most 102 pixels
+msgctxt "CTX_OPEN"
+msgid "open"
+msgstr "abrir"
+
+#. context menu: a printer driver, in place of open; at most 102 pixels
+msgctxt "CTX_PRINTER"
+msgid "use as printer"
+msgstr "usar como impresora"
+
+#. context menu; at most 102 pixels
+msgctxt "CTX_TASK"
+msgid "open in new task"
+msgstr "abrir en otra tarea"
+
+#. context menu: a disk image; at most 102 pixels
+msgctxt "CTX_MOUNT"
+msgid "mount"
+msgstr "montar"
+
+#. context menu: a geoWrite document; at most 102 pixels
+msgctxt "CTX_PS"
+msgid "make PostScript"
+msgstr "crear PostScript"
+
+#. context menu: a font; at most 102 pixels
+msgctxt "CTX_INSTALL"
+msgid "install as system font"
+msgstr "fuente del sistema"
+
+#. context menu: a font; at most 102 pixels
+msgctxt "CTX_UNINSTALL"
+msgid "uninstall"
+msgstr "desinstalar"
+
+#. context menu; at most 102 pixels
+msgctxt "CTX_COPY"
+msgid "copy"
+msgstr "copiar"
+
+#. context menu; at most 102 pixels
+msgctxt "CTX_CUT"
+msgid "cut"
+msgstr "cortar"
+
+#. context menu; at most 102 pixels
+msgctxt "CTX_PASTE"
+msgid "paste"
+msgstr "pegar"
+
+#. context menu; at most 102 pixels
+msgctxt "CTX_RENAME"
+msgid "rename"
+msgstr "renombrar"
+
+#. context menu; at most 102 pixels
+msgctxt "CTX_DELETE"
+msgid "delete"
+msgstr "borrar"
+
+#. context menu; at most 102 pixels
+msgctxt "CTX_INFO"
+msgid "info"
+msgstr "info"
+
+#. context menu: add to them; at most 102 pixels
+msgctxt "CTX_FAV"
+msgid "favourite"
+msgstr "favorito"
+
+#. context menu; at most 102 pixels
+msgctxt "CTX_NEW"
+msgid "new folder"
+msgstr "carpeta nueva"
+
+#. context menu; opens a submenu; with two panes; at most 102 pixels
+msgctxt "CTX_PANE"
+msgid "other pane  >"
+msgstr "otro panel  >"
+
+#. context menu; opens a submenu; at most 102 pixels
+msgctxt "CTX_DISK"
+msgid "disk  >"
+msgstr "disco  >"
+
+#. context menu, submenu of other pane; at most 102 pixels
+msgctxt "CTX_COPY_OTHER"
+msgid "copy to other"
+msgstr "copiar al otro"
+
+#. context menu, submenu of other pane; at most 102 pixels
+msgctxt "CTX_MOVE_OTHER"
+msgid "move to other"
+msgstr "mover al otro"
+
+#. context menu, submenu of disk; at most 102 pixels
+msgctxt "CTX_VALIDATE"
+msgid "validate disk"
+msgstr "validar disco"
+
+#. context menu, submenu of disk: a DNP image made as small as its files allow; at most 102 pixels
+msgctxt "CTX_FIT"
+msgid "fit to files"
+msgstr "ajustar a archivos"
+
+#. context menu, submenu of disk; at most 102 pixels
+msgctxt "CTX_SIZE"
+msgid "size..."
+msgstr "tamaño..."
+
+#. dialogue button (a picture made from it by mktexts.py, for every program's dialogues); at most 40 pixels
+msgctxt "BTN_OK"
+msgid "OK"
+msgstr "OK"
+
+#. dialogue button, as BTN_OK; at most 40 pixels
+msgctxt "BTN_CANCEL"
+msgid "Cancel"
+msgstr "Cancel."
+
+#. dialogue button, as BTN_OK; at most 40 pixels
+msgctxt "BTN_YES"
+msgid "Yes"
+msgstr "Sí"
+
+#. dialogue button, as BTN_OK; at most 40 pixels
+msgctxt "BTN_NO"
+msgid "No"
+msgstr "No"
+
+#. dialogue button, as BTN_OK; at most 40 pixels
+msgctxt "BTN_OPEN"
+msgid "Open"
+msgstr "Abrir"
+
+#. dialogue button, as BTN_OK: another disk; at most 40 pixels
+msgctxt "BTN_DISK"
+msgid "Disk"
+msgstr "Disco"
+
+#. file box of a program: a long folder; %1 the entries so far; at most 120 pixels
+msgctxt "BOX_READING"
+msgid "reading... %1"
+msgstr "leyendo... %1"
+
+#. file box of a program: the line below the names, for a folder; at most 50 pixels
+msgctxt "BOX_FOLDER"
+msgid "folder"
+msgstr "carpeta"
+
+#. file box of a program: a file's size; %1 is 1; at most 64 pixels
+msgctxt "BOX_BLOCK"
+msgid "%1 block"
+msgstr "%1 bloque"
+
+#. file box of a program: a file's size; %1 is not 1; at most 64 pixels
+msgctxt "BOX_BLOCKS"
+msgid "%1 blocks"
+msgstr "%1 bloques"
+
+#. the kernal's dialogue when no desktop is found; goes on in DESK_2; at most 176 pixels
+msgctxt "DESK_1"
+msgid "{bold}Please mount a disk"
+msgstr "{bold}Por favor, montar un disco"
+
+#. the kernal's dialogue, line 2 (bold too); at most 176 pixels
+msgctxt "DESK_2"
+msgid "with a desktop"
+msgstr "con un escritorio"
+
+#. the kernal's dialogue when a program crashed; %1 four hex digits, an address; at most 176 pixels
+msgctxt "PANIC"
+msgid "{bold}System error near $%1"
+msgstr "{bold}Error del sistema cerca de $%1"
+
+#. the kernal's dialogue when GEOS's Configure is started; goes on in REFUSED_2; at most 176 pixels
+msgctxt "REFUSED_1"
+msgid "{bold}Configure is not"
+msgstr "{bold}Configure no es"
+
+#. the kernal's dialogue, line 2 (bold too); at most 176 pixels
+msgctxt "REFUSED_2"
+msgid "for GeoUltra"
+msgstr "para GeoUltra"
+
+#. the task list (C= TAB): its title; at most 84 pixels
+msgctxt "TASK_TITLE"
+msgid "{bold}Tasks{plain}"
+msgstr "{bold}Tareas{plain}"
+
+#. the task list: a task that shows the desktop; at most 84 pixels
+msgctxt "TASK_DESKTOP"
+msgid "Desktop"
+msgstr "Escritorio"
+
+#. the task list: its item; at most 84 pixels
+msgctxt "TASK_NEW"
+msgid "new task"
+msgstr "tarea nueva"
+
+#. the task list: its item; at most 84 pixels
+msgctxt "TASK_CLOSE"
+msgid "close task"
+msgstr "cerrar tarea"
+
+#. dialogue; the next line names its program, or TASK_ASK_DESK; at most 176 pixels
+msgctxt "TASK_ASK_1"
+msgid "{bold}Close this task?{plain}"
+msgstr "{bold}¿Cerrar esta tarea?{plain}"
+
+#. dialogue, below TASK_ASK_1: the task shows the desktop; at most 176 pixels
+msgctxt "TASK_ASK_DESK"
+msgid "the desktop"
+msgstr "el escritorio"
+
+#. dialogue, line 3; at most 176 pixels
+msgctxt "TASK_ASK_2"
+msgid "Changes not saved are lost."
+msgstr "Lo no guardado se pierde."
+
+#. dialogue when another GEOS's boot program is started; goes on in OTHER_GEOS_2; at most 176 pixels
+msgctxt "OTHER_GEOS_1"
+msgid "This starts another GEOS system,"
+msgstr "Esto inicia otro sistema GEOS;"
+
+#. dialogue, line 2; at most 176 pixels
+msgctxt "OTHER_GEOS_2"
+msgid "so GeoUltra does not run it."
+msgstr "GeoUltra no lo ejecuta."
+
+#. at the start, in the start picture's status line (240 pixels wide; plain ASCII letters only, this and the next three), when the USB stick with GeoUltra's folder is not ready yet (up to 10 seconds); at most 196 pixels
+msgctxt "WAIT_DRIVES"
+msgid "Waiting for the Ultimate's drives..."
+msgstr "Esperando las unidades del Ultimate..."
+
+#. at the start, the same place; at most 196 pixels
+msgctxt "START_MOUNT"
+msgid "Mounting the disk images..."
+msgstr "Montando las imágenes de disco..."
+
+#. at the start, the same place; at most 196 pixels
+msgctxt "START_SESSION"
+msgid "Loading the hibernated session..."
+msgstr "Cargando la sesión hibernada..."
+
+#. at the start, the same place; at most 196 pixels
+msgctxt "START_CLOCK"
+msgid "Setting the clock..."
+msgstr "Poniendo el reloj en hora..."
+
+#. the options' box: its title; %1 the document's name (at most 16 letters); at most 31 letters without it; at most 170 pixels
+msgctxt "PSW_TITLE"
+msgid "PostScript of %1"
+msgstr "PostScript de %1"
+
+#. the choices now: paper, text as the printer's own fonts; at most 168 pixels
+msgctxt "PSW_A4_REAL"
+msgid "Paper A4, real text"
+msgstr "Papel A4, texto real"
+
+#. the same: text drawn as on the C64's screen; at most 168 pixels
+msgctxt "PSW_A4_C64"
+msgid "Paper A4, C64 look"
+msgstr "Papel A4, como el C64"
+
+#. Letter is the American paper size: stays; at most 168 pixels
+msgctxt "PSW_LETTER_REAL"
+msgid "Paper Letter, real text"
+msgstr "Papel Letter, texto real"
+
+#. as above; at most 168 pixels
+msgctxt "PSW_LETTER_C64"
+msgid "Paper Letter, C64 look"
+msgstr "Papel Letter, como el C64"
+
+#. the progress box; the document's name below; at most 166 pixels
+msgctxt "PSW_WRITING"
+msgid "Writing PostScript:"
+msgstr "Escribiendo PostScript:"
+
+#. the progress box, last line: the document is being read; at most 166 pixels
+msgctxt "PSW_READING"
+msgid "reading"
+msgstr "leyendo"
+
+#. the progress box, last line: the page being written; at most 166 pixels
+msgctxt "PSW_PAGE"
+msgid "page %1"
+msgstr "página %1"
+
+#. the report; the document's name below; GEOULTRA/print is a folder's name; at most 170 pixels
+msgctxt "PSW_DONE"
+msgid "Written to GEOULTRA/print:"
+msgstr "Escrito en GEOULTRA/print:"
+
+#. as above; at most 170 pixels
+msgctxt "PSW_READ"
+msgid "This document cannot be read:"
+msgstr "Este documento no se puede leer:"
+
+#. as above: the file could not be written; at most 170 pixels
+msgctxt "PSW_OUT"
+msgid "No file in GEOULTRA/print for:"
+msgstr "Sin archivo en GEOULTRA/print:"
+
+#. as above: the program's own file is damaged; at most 170 pixels
+msgctxt "PSW_SELF"
+msgid "GU PostScript is damaged, for:"
+msgstr "GU PostScript está dañado, para:"
+
+#. %1 the drive's letter; at most 23 letters; at most 52 pixels
+msgctxt "GUF_DRIVE"
+msgid "Drive %1"
+msgstr "Unidad %1"
+
+#. the drive has none; at most 52 pixels
+msgctxt "GUF_NONE"
+msgid "No folders"
+msgstr "Ninguna"
+
+#. sidebar menu: the folder in the other pane (two panes switched on); at most 102 pixels
+msgctxt "SM_OTHER"
+msgid "open in other pane"
+msgstr "en el otro panel"
+
+#. sidebar menu: a favourite or recent document out of its list; the file stays; at most 102 pixels
+msgctxt "SM_DROP"
+msgid "remove from list"
+msgstr "quitar de la lista"
+
+#. sidebar menu: a favourite one place up; at most 102 pixels
+msgctxt "SM_UP"
+msgid "move up"
+msgstr "más arriba"
+
+#. sidebar menu: a favourite one place down; at most 102 pixels
+msgctxt "SM_DOWN"
+msgid "move down"
+msgstr "más abajo"
+
+#. sidebar menu: a recent document's folder; at most 102 pixels
+msgctxt "SM_GOTO"
+msgid "go to its folder"
+msgstr "ir a su carpeta"
+
+#. sidebar menu: the recent documents, all; asks first; at most 102 pixels
+msgctxt "SM_CLEAR"
+msgid "clear list..."
+msgstr "vaciar lista..."
+
+#. sidebar menu: a drive; asks first; at most 102 pixels
+msgctxt "SM_UNMOUNT"
+msgid "unmount..."
+msgstr "desmontar..."
+
+#. sidebar menu: the disk image selected in the list, on this drive; at most 102 pixels
+msgctxt "SM_MOUNT"
+msgid "mount selected"
+msgstr "montar la elegida"
+
+#. sidebar menu: a USB stick or SD card, as geos > GeoUltra > remove stick; at most 102 pixels
+msgctxt "SM_STICK"
+msgid "remove stick..."
+msgstr "retirar memoria..."
+
+#. dialogue: Yes, No; at most 176 pixels
+msgctxt "SM_CLEAR_ASK"
+msgid "{bold}Clear the recent list?{plain}"
+msgstr "{bold}¿Vaciar la lista de recientes?{plain}"
+
+#. gush: the start; at most 53 pixels
+msgctxt "SH_HELLO"
+msgid "gush, the GeoUltra shell"
+msgstr "gush, el intérprete de GeoUltra"
+
+#. gush: the start; at most 53 pixels
+msgctxt "SH_NOOVL1"
+msgid "gush: its overlays could not be read: file"
+msgstr "gush: no se pudieron leer sus partes: las órdenes"
+
+#. gush: the start; at most 53 pixels
+msgctxt "SH_NOOVL2"
+msgid "and system commands, test and read fail."
+msgstr "de archivos y del sistema, test y read fallan."
+
+#. gush: help; command names stay; at most 52 pixels
+msgctxt "SH_HELP1"
+msgid "commands: [ alias cat cd clear cp date df echo exit"
+msgstr "órdenes: [ alias cat cd clear cp date df echo exit"
+
+#. gush: help; command names stay; at most 52 pixels
+msgctxt "SH_HELP2"
+msgid "false free help history ifconfig ls mkdir mkimg more"
+msgstr "false free help history ifconfig ls mkdir mkimg more"
+
+#. gush: help; command names stay; at most 52 pixels
+msgctxt "SH_HELP3"
+msgid "mount mv ntp pwd read reboot resize rm rmdir set"
+msgstr "mount mv ntp pwd read reboot resize rm rmdir set"
+
+#. gush: help; command names stay; at most 52 pixels
+msgctxt "SH_HELP4"
+msgid "source test true turbo umount unalias unset validate"
+msgstr "source test true turbo umount unalias unset validate"
+
+#. gush: help; command names stay; at most 52 pixels
+msgctxt "SH_HELP5"
+msgid "wget; in /e/bin: gufetch info lp wc;"
+msgstr "wget; in /e/bin: gufetch info lp wc;"
+
+#. gush: help; command names stay; at most 52 pixels
+msgctxt "SH_HELP6"
+msgid "if/while/for; NAME=value, $NAME; help NAME: its use."
+msgstr "if/while/for; NOMBRE=valor, $NOMBRE; help NOMBRE"
+
+#. gush: help; command names stay; at most 52 pixels
+msgctxt "SH_HELP7"
+msgid "a program's, document's or script's name starts it."
+msgstr "el nombre de un programa, documento o guion lo abre."
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_CAT"
+msgid "cat [path...]"
+msgstr "cat [ruta...]"
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_CD"
+msgid "cd [path | -]"
+msgstr "cd [ruta | -]"
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_DATE"
+msgid "date [YYYY-MM-DD HH:MM[:SS]]"
+msgstr "date [AAAA-MM-DD HH:MM[:SS]]"
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_CLEAR"
+msgid "clear"
+msgstr "clear"
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_CP"
+msgid "cp [-frRu] source... target"
+msgstr "cp [-frRu] origen... destino"
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_DF"
+msgid "df [path]"
+msgstr "df [ruta]"
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_ECHO"
+msgid "echo [-n] words..."
+msgstr "echo [-n] palabras..."
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_EXIT"
+msgid "exit [N]"
+msgstr "exit [N]"
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_FALSE"
+msgid "false"
+msgstr "false"
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_FREE"
+msgid "free"
+msgstr "free"
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_HELP"
+msgid "help [command]"
+msgstr "help [orden]"
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_HISTORY"
+msgid "history"
+msgstr "history"
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_IFCONFIG"
+msgid "ifconfig"
+msgstr "ifconfig"
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_LS"
+msgid "ls [-l] [-t type] [-n date] [-o date] [path...]"
+msgstr "ls [-l] [-t tipo] [-n fecha] [-o fecha] [ruta...]"
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_MKDIR"
+msgid "mkdir [-p] [-t tracks] path..."
+msgstr "mkdir [-p] [-t pistas] ruta..."
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_MKIMG"
+msgid "mkimg [-t tracks] type path [name]"
+msgstr "mkimg [-t pistas] tipo ruta [nombre]"
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_MORE"
+msgid "more path..."
+msgstr "more ruta..."
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_MOUNT"
+msgid "mount [image /drive]"
+msgstr "mount [imagen /unidad]"
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_MV"
+msgid "mv [-fRu] source... target"
+msgstr "mv [-fRu] origen... destino"
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_NTP"
+msgid "ntp [server]"
+msgstr "ntp [servidor]"
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_PWD"
+msgid "pwd"
+msgstr "pwd"
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_READ"
+msgid "read [-n count] name..."
+msgstr "read [-n número] nombre..."
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_REBOOT"
+msgid "reboot"
+msgstr "reboot"
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_RESIZE"
+msgid "resize [-t tracks] /drive"
+msgstr "resize [-t pistas] /unidad"
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_RM"
+msgid "rm [-fr] path..."
+msgstr "rm [-fr] ruta..."
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_RMDIR"
+msgid "rmdir [-f] path..."
+msgstr "rmdir [-f] ruta..."
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_SET"
+msgid "set"
+msgstr "set"
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_SOURCE"
+msgid "source file [words]"
+msgstr "source archivo [palabras]"
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_TEST"
+msgid "test expr (also [ expr ]: -e -f -d -z -n = != -eq...)"
+msgstr "test expr (también [ expr ]: -e -f -d -z -n = !=...)"
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_TRUE"
+msgid "true"
+msgstr "true"
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_TURBO"
+msgid "turbo [-s] [step]"
+msgstr "turbo [-s] [paso]"
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_UNSET"
+msgid "unset name..."
+msgstr "unset nombre..."
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_UMOUNT"
+msgid "umount /drive"
+msgstr "umount /unidad"
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_VALIDATE"
+msgid "validate [path]"
+msgstr "validate [ruta]"
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_WGET"
+msgid "wget [-O name] http://host[:port]/path"
+msgstr "wget [-O nombre] http://host[:puerto]/ruta"
+
+#. gush: about the command line; %1 a word of it; at most 53 pixels
+msgctxt "SH_NOHELP"
+msgid "no help for %1"
+msgstr "no hay ayuda para %1"
+
+#. gush: about the command line; %1 a word of it; at most 53 pixels
+msgctxt "SH_NOTFOUND"
+msgid "%1: not found"
+msgstr "%1: no encontrado"
+
+#. gush: about the command line; %1 a word of it; at most 53 pixels
+msgctxt "SH_NOPROG"
+msgid "%1: no program"
+msgstr "%1: no es un programa"
+
+#. gush: about the command line; %1 a word of it; at most 53 pixels
+msgctxt "SH_TOOMANY"
+msgid "gush: too many words (32 at most)"
+msgstr "gush: demasiadas palabras (32 como máximo)"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row); at most 53 pixels
+msgctxt "SH_E_SPACE"
+msgid "disk full"
+msgstr "disco lleno"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row); at most 53 pixels
+msgctxt "SH_E_NOTFOUND"
+msgid "no such file or folder"
+msgstr "no existe ese archivo o carpeta"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row); at most 53 pixels
+msgctxt "SH_E_DRIVE"
+msgid "no such drive"
+msgstr "no existe esa unidad"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row); at most 53 pixels
+msgctxt "SH_E_PROTECT"
+msgid "write protected"
+msgstr "protegido contra escritura"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row); at most 53 pixels
+msgctxt "SH_E_EXISTS"
+msgid "exists already"
+msgstr "ya existe"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row); at most 53 pixels
+msgctxt "SH_E_NOTEMPTY"
+msgid "folder not empty"
+msgstr "la carpeta no está vacía"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row); at most 53 pixels
+msgctxt "SH_E_CANCELLED"
+msgid "cancelled"
+msgstr "cancelado"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row); at most 53 pixels
+msgctxt "SH_E_BADPATH"
+msgid "bad path"
+msgstr "ruta no válida"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row); at most 53 pixels
+msgctxt "SH_E_NOTFOLDER"
+msgid "not a folder"
+msgstr "no es una carpeta"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row); at most 53 pixels
+msgctxt "SH_E_ISFOLDER"
+msgid "is a folder"
+msgstr "es una carpeta"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row); at most 53 pixels
+msgctxt "SH_E_NOTSUPP"
+msgid "not supported"
+msgstr "no admitido"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row); at most 53 pixels
+msgctxt "SH_E_ULTIMATE"
+msgid "the Ultimate refused"
+msgstr "el Ultimate lo ha rechazado"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row); at most 53 pixels
+msgctxt "SH_E_NOSLOT"
+msgid "no free drive letter for E"
+msgstr "ninguna letra de unidad libre para E"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row); at most 53 pixels
+msgctxt "SH_E_HIDDEN"
+msgid "folder holds hidden files"
+msgstr "la carpeta tiene archivos ocultos"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row); at most 53 pixels
+msgctxt "SH_E_DEEP"
+msgid "scripts nested too deep (4 at most)"
+msgstr "demasiados guiones anidados (4 como máximo)"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row); at most 53 pixels
+msgctxt "SH_E_ONEREDIR"
+msgid "one output redirection at a time"
+msgstr "solo una redirección de salida a la vez"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row); at most 53 pixels
+msgctxt "SH_E_LONG"
+msgid "script too long (16 KB at most)"
+msgstr "guion demasiado largo (16 KB como máximo)"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row); at most 53 pixels
+msgctxt "SH_E_NOSERVER"
+msgid "no server (SETTINGS.INI [time] ntp=)"
+msgstr "sin servidor (SETTINGS.INI [time] ntp=)"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row); at most 53 pixels
+msgctxt "SH_E_CLOCK"
+msgid "clock setting off (Ultimate menu, Allow SetDate)"
+msgstr "ajuste del reloj no permitido (Allow SetDate)"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row); at most 53 pixels
+msgctxt "SH_E_NOTURBO"
+msgid "no turbo (an Ultimate 64 has it)"
+msgstr "sin turbo (lo tiene un Ultimate 64)"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row); at most 53 pixels
+msgctxt "SH_E_WORDS"
+msgid "wrong words (see help)"
+msgstr "palabras incorrectas (ver help)"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row); at most 53 pixels
+msgctxt "SH_E_OWNDRIVE"
+msgid "gush runs from there"
+msgstr "gush funciona desde ahí"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row); at most 53 pixels
+msgctxt "SH_E_NOROOM"
+msgid "no room in the REU"
+msgstr "no hay sitio en la REU"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row); at most 53 pixels
+msgctxt "SH_E_NODOC"
+msgid "a desk accessory takes no document"
+msgstr "un accesorio no abre documentos"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row); at most 53 pixels
+msgctxt "SH_E_ONEDOC"
+msgid "one document at a time"
+msgstr "un documento cada vez"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row); at most 53 pixels
+msgctxt "SH_E_OTHERFOLDER"
+msgid "not in the program's folder"
+msgstr "no está en la carpeta del programa"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row); at most 53 pixels
+msgctxt "SH_E_TOOMANY"
+msgid "too many entries"
+msgstr "demasiadas entradas"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row); at most 53 pixels
+msgctxt "SH_E_MODULE"
+msgid "not a gush command, or for a newer gush"
+msgstr "no es una orden de gush, o es de uno más nuevo"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row); at most 53 pixels
+msgctxt "SH_E_URL"
+msgid "bad URL (http:// only)"
+msgstr "URL no válida (solo http://)"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row); at most 53 pixels
+msgctxt "SH_E_HTTP"
+msgid "the answer ended early"
+msgstr "la respuesta acabó antes de tiempo"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row); at most 53 pixels
+msgctxt "SH_E_TIMEOUT"
+msgid "no answer in time"
+msgstr "sin respuesta a tiempo"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row); at most 53 pixels
+msgctxt "SH_E_TRACKS"
+msgid "a DNP: 2-255, its files must fit"
+msgstr "un DNP: 2-255, sus archivos deben caber"
+
+#. gush: an error without a text of its own; %1 its number; at most 53 pixels
+msgctxt "SH_ERROR"
+msgid "error %1"
+msgstr "error %1"
+
+#. gush: scripts and control flow; keywords stay; at most 53 pixels
+msgctxt "SH_OPEN"
+msgid "gush: a block left open (if/while/for)"
+msgstr "gush: un bloque sin cerrar (if/while/for)"
+
+#. gush: scripts and control flow; keywords stay; at most 53 pixels
+msgctxt "SH_NOIF"
+msgid "gush: elif, else or fi without if"
+msgstr "gush: elif, else o fi sin if"
+
+#. gush: scripts and control flow; keywords stay; at most 53 pixels
+msgctxt "SH_NOLOOP"
+msgid "gush: done without while or for"
+msgstr "gush: done sin while ni for"
+
+#. gush: scripts and control flow; keywords stay; at most 53 pixels
+msgctxt "SH_BADFOR"
+msgid "gush: for NAME in words"
+msgstr "gush: for NOMBRE in palabras"
+
+#. gush: scripts and control flow; keywords stay; at most 53 pixels
+msgctxt "SH_BLOCKDEEP"
+msgid "gush: blocks nested too deep"
+msgstr "gush: demasiados bloques anidados"
+
+#. gush: scripts and control flow; keywords stay; at most 53 pixels
+msgctxt "SH_STOPPED"
+msgid "^C (stopped)"
+msgstr "^C (parado)"
+
+#. gush: scripts and control flow; keywords stay; at most 53 pixels
+msgctxt "SH_VARSFULL"
+msgid "gush: no room for more variables"
+msgstr "gush: no hay sitio para más variables"
+
+#. gush: scripts and control flow; keywords stay; at most 53 pixels
+msgctxt "SH_PIPEFULL"
+msgid "gush: pipe full (32 KB): the rest left out"
+msgstr "gush: tubería llena (32 KB): falta el resto"
+
+#. gush: a name typed or "source": the file is a program or other data; at most 53 pixels
+msgctxt "SH_NOTTEXT"
+msgid "%1: no text file, not run as a script"
+msgstr "%1: no es texto, no se ejecuta como guion"
+
+#. gush: the line after SH_NOTTEXT, for a file named .prg; at most 53 pixels
+msgctxt "SH_PRGWHERE"
+msgid "a PRG runs from a GEOS drive: cp it there"
+msgstr "un PRG va en una unidad GEOS: copiarlo allí con cp"
+
+#. gush: cp, mv, rm: too many files match a * or ?; at most 53 pixels
+msgctxt "SH_MANYNAMES"
+msgid "gush: more than 1024 names for one pattern"
+msgstr "gush: más de 1024 nombres para un patrón"
+
+#. gush: scripts and control flow; keywords stay; at most 53 pixels
+msgctxt "SH_NOTREAD"
+msgid "%1: the script could not be read and was not run"
+msgstr "%1: el guion no se pudo leer ni ejecutar"
+
+#. gush: a question; %1 a name or path. The keys: SH_YNA; at most 53 pixels
+msgctxt "SH_Q_OVERWRITE"
+msgid "overwrite %1? (y/n/a) "
+msgstr "¿sustituir %1? (s/n/t) "
+
+#. gush: a question; %1 a name or path. The keys: SH_YNA; at most 53 pixels
+msgctxt "SH_Q_REMOVE"
+msgid "remove %1? (y/n/a) "
+msgstr "¿borrar %1? (s/n/t) "
+
+#. gush: a question; %1 a name or path. The keys: SH_YNA; at most 53 pixels
+msgctxt "SH_Q_HIDDEN"
+msgid "delete the hidden files in %1? (y/n/a) "
+msgstr "¿borrar los archivos ocultos de %1? (s/n/t) "
+
+#. gush: a question; %1 a name or path. The keys: SH_YNA; at most 53 pixels
+msgctxt "SH_Q_GROW"
+msgid "add 16 tracks to the full drive %1? (y/n/a) "
+msgstr "¿16 pistas más a la unidad llena %1? (s/n/t) "
+
+#. gush: a question; %1 a name or path. The keys: SH_YNA; at most 53 pixels
+msgctxt "SH_Q_RUN"
+msgid "leave GeoUltra and run %1? (y/n/a) "
+msgstr "¿salir de GeoUltra y ejecutar %1? (s/n/t) "
+
+#. gush: the letters for yes, no, all in a question (y, n and a always work too); at most 3 pixels
+msgctxt "SH_YNA"
+msgid "yna"
+msgstr "snt"
+
+#. gush: cp, mv, more, df, free, resize; at most 53 pixels
+msgctxt "SH_CP_ARGS"
+msgid "gush: a source and a target, please"
+msgstr "gush: hacen falta un origen y un destino"
+
+#. gush: cp, mv, more, df, free, resize; at most 53 pixels
+msgctxt "SH_CP_BLOCKS"
+msgid "%1 blocks"
+msgstr "%1 bloques"
+
+#. gush: cp, mv, more, df, free, resize; at most 52 pixels
+msgctxt "SH_MORE"
+msgid "-- more (space, return, q) --"
+msgstr "-- más (espacio, return, q) --"
+
+#. gush: cp, mv, more, df, free, resize; at most 53 pixels
+msgctxt "SH_DF"
+msgid "%1 blocks free of %2 blocks"
+msgstr "%1 bloques libres de %2 bloques"
+
+#. gush: cp, mv, more, df, free, resize; at most 53 pixels
+msgctxt "SH_FREE_BANKS"
+msgid "%1 banks (64 KB each)"
+msgstr "%1 bancos (64 KB cada uno)"
+
+#. gush: cp, mv, more, df, free, resize; at most 53 pixels
+msgctxt "SH_FREE_TOTAL"
+msgid "drives: %1 of %2 banks used, %3 free"
+msgstr "unidades: %1 de %2 bancos en uso, %3 libres"
+
+#. gush: cp, mv, more, df, free, resize; at most 53 pixels
+msgctxt "SH_TRACKS"
+msgid "%1 tracks (64 KB each)"
+msgstr "%1 pistas (64 KB cada una)"
+
+#. gush: turbo; at most 53 pixels
+msgctxt "SH_TURBO_STEP"
+msgid "turbo: step %1 of 15"
+msgstr "turbo: paso %1 de 15"
+
+#. gush: turbo; at most 53 pixels
+msgctxt "SH_TURBO_MHZ"
+msgid "%1 MHz (U64, Elite I), %2 MHz (Elite II, C64U)"
+msgstr "%1 MHz (U64, Elite I), %2 MHz (Elite II, C64U)"
+
+#. gush: ifconfig; the four labels padded to one width with their spaces; at most 53 pixels
+msgctxt "SH_IF_OFF"
+msgid "  disabled"
+msgstr "  desactivada"
+
+#. gush: ifconfig; the four labels padded to one width with their spaces; at most 53 pixels
+msgctxt "SH_IF_DOWN"
+msgid "  link down"
+msgstr "  sin conexión"
+
+#. gush: ifconfig; the four labels padded to one width with their spaces; at most 53 pixels
+msgctxt "SH_IF_NONE"
+msgid "no network interface"
+msgstr "ninguna interfaz de red"
+
+#. gush: ifconfig; the four labels padded to one width with their spaces; at most 53 pixels
+msgctxt "SH_IF_ADDR"
+msgid "  address  "
+msgstr "  dirección "
+
+#. gush: ifconfig; the four labels padded to one width with their spaces; at most 53 pixels
+msgctxt "SH_IF_MASK"
+msgid "  netmask  "
+msgstr "  máscara   "
+
+#. gush: ifconfig; the four labels padded to one width with their spaces; at most 53 pixels
+msgctxt "SH_IF_GW"
+msgid "  gateway  "
+msgstr "  pasarela  "
+
+#. gush: ifconfig; the four labels padded to one width with their spaces; at most 53 pixels
+msgctxt "SH_IF_MAC"
+msgid "  mac      "
+msgstr "  mac       "
+
+#. gush: wget; %1 the file, %2 its bytes; at most 53 pixels
+msgctxt "SH_WGET"
+msgid "%1: %2 bytes"
+msgstr "%1: %2 bytes"
+
+#. gush: validate's report; at most 53 pixels
+msgctxt "SH_V_1F1B"
+msgid "%1 file, %2 block in use"
+msgstr "%1 archivo, %2 bloque en uso"
+
+#. gush: validate's report; at most 53 pixels
+msgctxt "SH_V_NF1B"
+msgid "%1 files, %2 block in use"
+msgstr "%1 archivos, %2 bloque en uso"
+
+#. gush: validate's report; at most 53 pixels
+msgctxt "SH_V_1FNB"
+msgid "%1 file, %2 blocks in use"
+msgstr "%1 archivo, %2 bloques en uso"
+
+#. gush: validate's report; at most 53 pixels
+msgctxt "SH_V_NFNB"
+msgid "%1 files, %2 blocks in use"
+msgstr "%1 archivos, %2 bloques en uso"
+
+#. gush: validate's report; at most 53 pixels
+msgctxt "SH_V_BAM1"
+msgid "the BAM written anew: %1 block freed, %2 taken"
+msgstr "BAM escrita de nuevo: %1 bloque libre, %2 ocupados"
+
+#. gush: validate's report; at most 53 pixels
+msgctxt "SH_V_BAM"
+msgid "the BAM written anew: %1 blocks freed, %2 taken"
+msgstr "BAM escrita de nuevo: %1 libres, %2 ocupados"
+
+#. gush: validate, the bad part (valid.s: VE_ order, numbers in a row); at most 53 pixels
+msgctxt "SH_V_OPEN"
+msgid "the disk cannot be opened"
+msgstr "no se puede abrir el disco"
+
+#. gush: validate, the bad part (valid.s: VE_ order, numbers in a row); at most 53 pixels
+msgctxt "SH_V_BORDER"
+msgid "the border block is bad"
+msgstr "el bloque de borde está dañado"
+
+#. gush: validate, the bad part (valid.s: VE_ order, numbers in a row); at most 53 pixels
+msgctxt "SH_V_DIRPAGE"
+msgid "directory page %1 is bad"
+msgstr "página %1 del directorio dañada"
+
+#. gush: validate, the bad part (valid.s: VE_ order, numbers in a row); at most 53 pixels
+msgctxt "SH_V_HEADER"
+msgid "its header block is bad"
+msgstr "su cabecera está dañada"
+
+#. gush: validate, the bad part (valid.s: VE_ order, numbers in a row); at most 53 pixels
+msgctxt "SH_V_INDEX"
+msgid "its VLIR index is bad"
+msgstr "su índice VLIR está dañado"
+
+#. gush: validate, the bad part (valid.s: VE_ order, numbers in a row); at most 53 pixels
+msgctxt "SH_V_RECORD"
+msgid "VLIR record %1 is bad"
+msgstr "el registro VLIR %1 está dañado"
+
+#. gush: validate, the bad part (valid.s: VE_ order, numbers in a row); at most 53 pixels
+msgctxt "SH_V_FILE"
+msgid "the file is bad"
+msgstr "el archivo está dañado"
+
+#. gush: validate, the bad part (valid.s: VE_ order, numbers in a row); at most 53 pixels
+msgctxt "SH_V_FOLDER"
+msgid "the folder's header is bad"
+msgstr "cabecera de la carpeta dañada"
+
+#. gush: validate, what is wrong at track %1, sector %2 (numbers in a row); at most 53 pixels
+msgctxt "SH_V_LINK"
+msgid "a link to %1/%2, outside the disk"
+msgstr "un enlace a %1/%2, fuera del disco"
+
+#. gush: validate, what is wrong at track %1, sector %2 (numbers in a row); at most 53 pixels
+msgctxt "SH_V_UNREAD"
+msgid "block %1/%2 cannot be read"
+msgstr "el bloque %1/%2 no se puede leer"
+
+#. gush: validate, what is wrong at track %1, sector %2 (numbers in a row); at most 53 pixels
+msgctxt "SH_V_TWICE"
+msgid "block %1/%2 is used twice"
+msgstr "el bloque %1/%2 se usa dos veces"
+
+#. gush: validate, what is wrong at track %1, sector %2 (numbers in a row); at most 53 pixels
+msgctxt "SH_V_DEEP"
+msgid "folders too deep at %1/%2"
+msgstr "demasiados niveles en %1/%2"
+
+#. gush: validate, what is wrong at track %1, sector %2 (numbers in a row); at most 53 pixels
+msgctxt "SH_V_BEFORE"
+msgid "the block before it: %1/%2"
+msgstr "el bloque anterior: %1/%2"
+
+#. gush: validate, what is wrong at track %1, sector %2 (numbers in a row); at most 53 pixels
+msgctxt "SH_V_NOBEFORE"
+msgid "no block before it"
+msgstr "ningún bloque anterior"
+
+#. gush: wc without files or input; at most 53 pixels
+msgctxt "SH_WC_NOINPUT"
+msgid "gush: wc: files, or an input (| or <)"
+msgstr "gush: wc: archivos, o una entrada (| o <)"
+
+#. gufetch: a label, padded to one width (9) with its spaces; at most 10 pixels
+msgctxt "SH_F_BUILD"
+msgid "build    "
+msgstr "versión "
+
+#. gufetch: a label, padded to one width (9) with its spaces; at most 10 pixels
+msgctxt "SH_F_MACHINE"
+msgid "machine  "
+msgstr "máquina "
+
+#. gufetch: a label, padded to one width (9) with its spaces; at most 10 pixels
+msgctxt "SH_F_SPEED"
+msgid "speed    "
+msgstr "velocidad "
+
+#. gufetch: a label, padded to one width (9) with its spaces; at most 10 pixels
+msgctxt "SH_F_MEMORY"
+msgid "memory   "
+msgstr "memoria "
+
+#. gufetch: a label, padded to one width (9) with its spaces; at most 10 pixels
+msgctxt "SH_F_DRIVE"
+msgid "drive %1  "
+msgstr "unidad %1 "
+
+#. gufetch: a label, padded to one width (9) with its spaces; at most 10 pixels
+msgctxt "SH_F_TASKS"
+msgid "tasks    "
+msgstr "tareas "
+
+#. gufetch: a label, padded to one width (9) with its spaces; at most 10 pixels
+msgctxt "SH_F_PRINTING"
+msgid "printing "
+msgstr "impresión "
+
+#. gufetch: a label, padded to one width (9) with its spaces; at most 10 pixels
+msgctxt "SH_F_THEME"
+msgid "theme    "
+msgstr "tema "
+
+#. gufetch: a label, padded to one width (9) with its spaces; at most 10 pixels
+msgctxt "SH_F_ADDRESS"
+msgid "address  "
+msgstr "dirección "
+
+#. gufetch: a label, padded to one width (9) with its spaces; at most 10 pixels
+msgctxt "SH_F_DATE"
+msgid "date     "
+msgstr "fecha "
+
+#. gufetch: a label, padded to one width (9) with its spaces; at most 10 pixels
+msgctxt "SH_F_NTP"
+msgid "ntp      "
+msgstr "ntp "
+
+#. gufetch: a line's value, beside the logo and a label (38 columns less the label's 9); at most 29 pixels
+msgctxt "SH_F_NOULT"
+msgid "no Ultimate"
+msgstr "sin Ultimate"
+
+#. gufetch: a line's value, beside the logo and a label (38 columns less the label's 9); at most 29 pixels
+msgctxt "SH_F_REU"
+msgid "REU 16 MB; programs %1 KB"
+msgstr "REU 16 MB; programas %1 KB"
+
+#. gufetch: a line's value, beside the logo and a label (38 columns less the label's 9); at most 29 pixels
+msgctxt "SH_F_SYSTEM"
+msgid "system "
+msgstr "sistema "
+
+#. gufetch: a line's value, beside the logo and a label (38 columns less the label's 9); at most 29 pixels
+msgctxt "SH_F_EMPTY"
+msgid "empty"
+msgstr "vacía"
+
+#. gufetch: a line's value, beside the logo and a label (38 columns less the label's 9); at most 29 pixels
+msgctxt "SH_F_FREE"
+msgid "%1 free"
+msgstr "%1 libres"
+
+#. gufetch: a line's value, beside the logo and a label (38 columns less the label's 9); at most 29 pixels
+msgctxt "SH_F_NOTHING"
+msgid "nothing waiting"
+msgstr "nada en espera"
+
+#. gufetch: a line's value, beside the logo and a label (38 columns less the label's 9); at most 29 pixels
+msgctxt "SH_F_JOB"
+msgid "%1 job waiting"
+msgstr "%1 trabajo en espera"
+
+#. gufetch: a line's value, beside the logo and a label (38 columns less the label's 9); at most 29 pixels
+msgctxt "SH_F_JOBS"
+msgid "%1 jobs waiting"
+msgstr "%1 trabajos en espera"
+
+#. gufetch: a line's value, beside the logo and a label (38 columns less the label's 9); at most 29 pixels
+msgctxt "SH_F_DOWN"
+msgid "no address (link down)"
+msgstr "sin dirección ni conexión"
+
+#. gufetch: a line's value, beside the logo and a label (38 columns less the label's 9); at most 29 pixels
+msgctxt "SH_F_NONET"
+msgid "no network"
+msgstr "sin red"
+
+#. gufetch: a line's value, beside the logo and a label (38 columns less the label's 9); at most 29 pixels
+msgctxt "SH_F_OTHER"
+msgid "drive"
+msgstr "unidad"
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_ALIAS"
+msgid "alias [name[=text]...]"
+msgstr "alias [nombre[=texto]...]"
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_UNALIAS"
+msgid "unalias -a | name..."
+msgstr "unalias -a | nombre..."
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_GUFETCH"
+msgid "gufetch [-s]"
+msgstr "gufetch [-s]"
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_INFO"
+msgid "info path..."
+msgstr "info ruta..."
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_WC"
+msgid "wc [path...]"
+msgstr "wc [ruta...]"
+
+#. gush: about the command line; %1 a word of it; at most 53 pixels
+msgctxt "SH_ALIAS_NAME"
+msgid "%1: no name for an alias"
+msgstr "%1: no vale como nombre de un alias"
+
+#. gush: about the command line; at most 53 pixels
+msgctxt "SH_ALIAS_LONG"
+msgid "line too long with its aliases"
+msgstr "línea demasiado larga con sus alias"
+
+#. gush: a document's name typed; %2 its program's class (geoWrite); at most 53 pixels
+msgctxt "SH_NOAPP"
+msgid "%1: its program %2 was not found"
+msgstr "%1: no se encontró su programa %2"
+
+#. gush: the start, SHIFT held; gushrc is the start script's name; at most 53 pixels
+msgctxt "SH_RCSKIP"
+msgid "gushrc skipped (SHIFT held)"
+msgstr "gushrc omitido (SHIFT pulsada)"
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_LP"
+msgid "lp [path...]"
+msgstr "lp [ruta...]"
+
+#. gush: lp (prints text) without files or input; at most 53 pixels
+msgctxt "SH_LP_NOINPUT"
+msgid "gush: lp: files, or an input (| or <)"
+msgstr "gush: lp: archivos, o una entrada (| o <)"
+
+#. gush: lp, the printer driver chosen is on no drive; the names of Settings' pages; at most 53 pixels
+msgctxt "SH_LP_DRIVER"
+msgid "gush: lp: no printer driver (Settings > Printing)"
+msgstr "gush: lp: falta la impresora (Ajustes > Impresión)"
+
+#. gush: lp, when it is done; %1 = 1; at most 53 pixels
+msgctxt "SH_LP_PAGE"
+msgid "%1 page"
+msgstr "%1 página"
+
+#. gush: lp, when it is done; %1 how many; at most 53 pixels
+msgctxt "SH_LP_PAGES"
+msgid "%1 pages"
+msgstr "%1 páginas"
+
+#. gush: lp, the printer is off or not there; at most 53 pixels
+msgctxt "SH_LP_ANSWER"
+msgid "gush: lp: the printer does not answer"
+msgstr "gush: lp: la impresora no responde"
+
+#. gush: lp, counting up while it prints; %1 how many (8 or more); at most 53 pixels
+msgctxt "SH_LP_LINES"
+msgid "%1 lines"
+msgstr "%1 líneas"
+
+#. gush: the status line while the console is scrolled back; %1 how many lines; at most 37 pixels
+msgctxt "SH_BACK"
+msgid "Lines back: %1 (a key ends it)"
+msgstr "Líneas atrás: %1 (tecla: fin)"
+
+#. gush: lp given a geoWrite document, whose text cat can print through a pipe; %1 its name; "cat %1 | lp" is what to type; at most 53 pixels
+msgctxt "SH_LP_DOC"
+msgid "gush: lp: a document: cat %1 | lp"
+msgstr "gush: lp: un documento: cat %1 | lp"
+
+#. gush: the start script names a program, and gush is back after a program; %1 its name; at most 53 pixels
+msgctxt "SH_RCHELD"
+msgid "gushrc: %1 starts the first time only"
+msgstr "gushrc: %1 solo se inicia la primera vez"
+
+#. sidebar menu, info on a drive, line 1; %3 its letter; at most 150 pixels
+msgctxt "DRV_INFO"
+msgid "{bold}Drive %3{plain}"
+msgstr "{bold}Unidad %3{plain}"
+
+#. the same, last line; at most 170 pixels
+msgctxt "DRV_FREE"
+msgid "%1 KB free of %2 KB"
+msgstr "%1 KB libres de %2 KB"
+
+#. button: the question before a file is replaced or a folder deleted, between Yes and No; at most 64 pixels
+msgctxt "PIC_YESALL"
+msgid "Yes to all"
+msgstr "Sí a todo"
+
+#. button: GeoUltra info, shows the start picture; at most 48 pixels
+msgctxt "PIC_SPLASH"
+msgid "splash"
+msgstr "inicio"
+
+#. button: the print queue's window, takes one job out of the queue; at most 64 pixels
+msgctxt "PIC_CANCEL"
+msgid "cancel"
+msgstr "anular"
+
+#. button: the print queue's window, printing waits; at most 48 pixels
+msgctxt "PIC_PAUSE"
+msgid "pause"
+msgstr "pausa"
+
+#. button: the print queue's window, printing goes on; at most 48 pixels
+msgctxt "PIC_RESUME"
+msgid "resume"
+msgstr "seguir"
+
+#. button: the print queue's window; at most 56 pixels
+msgctxt "PIC_CLOSE"
+msgid "close"
+msgstr "cerrar"
+
+#. button: GeoUltra info, shows the system at a glance (GU System); at most 48 pixels
+msgctxt "PIC_SYSTEM"
+msgid "system"
+msgstr "sist."
+
+#. GU System: the first line, at the right: how to go back; at most 160 pixels
+msgctxt "SYS_BACK"
+msgid "a key or a click: the desktop"
+msgstr "tecla o clic: el escritorio"
+
+#. view > view, in 80 columns in the place of "list": the list with a panel beside it that shows what is known of the entry
+msgctxt "VIEWS_PANEL"
+msgid "information panel"
+msgstr "panel de información"
+
+#. geos menu of GeoUltra128, on the 80-column screen
+msgctxt "GEOS_TO40"
+msgid "switch to 40 columns"
+msgstr "pasar a 40 columnas"
+
+#. geos menu of GeoUltra128, on the 40-column screen
+msgctxt "GEOS_TO80"
+msgid "switch to 80 columns"
+msgstr "pasar a 80 columnas"
+
+#. gush: cp, mv: how many files are done, counting up; at most 53 pixels
+msgctxt "SH_CP_FILES"
+msgid "%1 files"
+msgstr "%1 archivos"
+
+#. dialog, GeoUltra128: a program that does not run on the 80-column screen; the next line is its name; YES, NO; at most 176 pixels
+msgctxt "OTHER_40"
+msgid "{bold}Switch to 40 columns for{plain}"
+msgstr "{bold}¿Pasar a 40 columnas para{plain}"
+
+#. dialog, GeoUltra128: a program that does not run on the 40-column screen; the next line is its name; YES, NO; at most 176 pixels
+msgctxt "OTHER_80"
+msgid "{bold}Switch to 80 columns for{plain}"
+msgstr "{bold}¿Pasar a 80 columnas para{plain}"
+
+#. help panel, 80 columns: Desktop page, part 1 of 2
+msgctxt "HLP_P_DESKTOP"
+msgid "How GeoUltra's desktop looks and works. Most changes"
+msgstr "El aspecto y el manejo del escritorio de GeoUltra. Casi todo"
+
+#. help panel, 80 columns: Desktop page, part 2 of 2
+msgctxt "HLP_P_DESKTOP2"
+msgid "show when the desktop starts again: after OK."
+msgstr "se ve cuando el escritorio vuelve a empezar: tras OK."
+
+#. help panel, 80 columns: System page, part 1 of 3
+msgctxt "HLP_P_SYSTEM"
+msgid "The turbo, programs that need 1 MHz, and"
+msgstr "El turbo, los programas que necesitan 1 MHz y la"
+
+#. help panel, 80 columns: System page, part 2 of 3
+msgctxt "HLP_P_SYSTEM2"
+msgid "hibernation. \"defaults\" sets everything"
+msgstr "hibernación. \"restablecer\" devuelve todos los valores"
+
+#. help panel, 80 columns: System page, part 3 of 3
+msgctxt "HLP_P_SYSTEM3"
+msgid "back, but keeps the serial numbers."
+msgstr "iniciales, pero deja los números de serie."
+
+#. help panel, 80 columns: Time page, part 1 of 3
+msgctxt "HLP_P_TIME"
+msgid "Where date and time come from:"
+msgstr "De dónde vienen la fecha y la hora:"
+
+#. help panel, 80 columns: Time page, part 2 of 3
+msgctxt "HLP_P_TIME2"
+msgid "the Ultimate's own clock, a time server, or"
+msgstr "del reloj del Ultimate, de un servidor de hora, o"
+
+#. help panel, 80 columns: Time page, part 3 of 3
+msgctxt "HLP_P_TIME3"
+msgid "set by hand. A server needs your time zone."
+msgstr "puestas a mano. Un servidor necesita la zona horaria."
+
+#. help panel, 80 columns: Drives page, part 1 of 2
+msgctxt "HLP_P_DRIVES"
+msgid "The disk images on drives A to D: choose"
+msgstr "Las imágenes de disco en las unidades A a D: elegir"
+
+#. help panel, 80 columns: Drives page, part 2 of 2
+msgctxt "HLP_P_DRIVES2"
+msgid "one, take it out, or make a new, empty one."
+msgstr "una, sacarla, o crear una nueva y vacía."
+
+#. help panel, 80 columns: Pointer page, part 1 of 2
+msgctxt "HLP_P_POINTER"
+msgid "The mouse pointer's shape and colour. A program"
+msgstr "La forma y el color del puntero del ratón. Un programa"
+
+#. help panel, 80 columns: Pointer page, part 2 of 2
+msgctxt "HLP_P_POINTER2"
+msgid "can show a pointer of its own while it runs."
+msgstr "puede mostrar uno propio mientras funciona."
+
+#. help panel, 80 columns: Start page, part 1 of 2
+msgctxt "HLP_P_START"
+msgid "Programs that run before the desktop at a cold start,"
+msgstr "Programas que se ejecutan antes del escritorio en frío,"
+
+#. help panel, 80 columns: Start page, part 2 of 2
+msgctxt "HLP_P_START2"
+msgid "from top to bottom. Hold SHIFT at power-on to skip them."
+msgstr "de arriba abajo. Con SHIFT pulsada al encender se saltan."
+
+#. help panel, 80 columns: Printing page, part 1 of 2
+msgctxt "HLP_P_PRINT"
+msgid "The printer and what programs print with. PDF"
+msgstr "La impresora y con qué imprimen los programas. PDF"
+
+#. help panel, 80 columns: Printing page, part 2 of 2
+msgctxt "HLP_P_PRINT2"
+msgid "and PostScript become files in GEOULTRA128/print."
+msgstr "y PostScript son archivos en GEOULTRA128/print."
+
+#. help panel, 80 columns: Serials page, part 1 of 2
+msgctxt "HLP_P_SERIALS"
+msgid "GEOS programs tie themselves to a serial number. Give"
+msgstr "Los programas GEOS se atan a un número de serie. Cada"
+
+#. help panel, 80 columns: Serials page, part 2 of 2
+msgctxt "HLP_P_SERIALS2"
+msgid "each licensed copy the number it was installed with."
+msgstr "copia licenciada necesita el número con que se instaló."
+
+#. help panel, 80 columns: Compatibility page, part 1 of 2
+msgctxt "HLP_P_COMPAT"
+msgid "Help for old programs. These settings count from the"
+msgstr "Ayuda para programas antiguos. Vale desde el próximo"
+
+#. help panel, 80 columns: Compatibility page, part 2 of 2
+msgctxt "HLP_P_COMPAT2"
+msgid "next start; install mode counts at once, until then."
+msgstr "inicio; el modo de instalación vale ya, hasta entonces."
+
+#. help panel, 80 columns: Language page, part 1 of 2
+msgctxt "HLP_P_LANG"
+msgid "GeoUltra's language and how it"
+msgstr "El idioma de GeoUltra y cómo"
+
+#. help panel, 80 columns: Language page, part 2 of 2
+msgctxt "HLP_P_LANG2"
+msgid "writes dates, numbers and the time."
+msgstr "escribe fechas, números y la hora."
+
+#. help panel, 80 columns: Tasks page, part 1 of 2
+msgctxt "HLP_P_TASKS"
+msgid "How many programs can be open at once, and how"
+msgstr "Cuántos programas pueden estar abiertos a la vez y"
+
+#. help panel, 80 columns: Tasks page, part 2 of 2
+msgctxt "HLP_P_TASKS2"
+msgid "much REU each may use. Taken at the next start."
+msgstr "cuánta REU puede usar cada uno. Desde el próximo inicio."
+
+#. help panel, 80 columns: File boxes page, part 1 of 2
+msgctxt "HLP_P_BOXES"
+msgid "The boxes in which programs let you"
+msgstr "Los diálogos con que los programas"
+
+#. help panel, 80 columns: File boxes page, part 2 of 2
+msgctxt "HLP_P_BOXES2"
+msgid "open a file. Taken at the next start."
+msgstr "abren un archivo. Vale desde el próximo inicio."
+
+#. help panel, 80 columns: Desktop page, part 1 of 2
+msgctxt "HLP_VIEW"
+msgid "A list with one line per file, large"
+msgstr "Una lista con una línea por archivo, iconos"
+
+#. help panel, 80 columns: Desktop page, part 2 of 2
+msgctxt "HLP_VIEW2"
+msgid "icons, or a list with size, type and date."
+msgstr "grandes, o una lista con tamaño, tipo y fecha."
+
+#. help panel, 80 columns: Desktop page, part 1 of 2
+msgctxt "HLP_TOOLBAR"
+msgid "The buttons under the menu bar: in two lines, in"
+msgstr "Los botones bajo la barra de menú: en dos líneas, en"
+
+#. help panel, 80 columns: Desktop page, part 2 of 2
+msgctxt "HLP_TOOLBAR2"
+msgid "one, or none, which leaves more room for files."
+msgstr "una, o ninguno, y queda más sitio para archivos."
+
+#. help panel, 80 columns: Desktop page, part 1 of 2
+msgctxt "HLP_CLOCK"
+msgid "Date and time in the menu bar. 12"
+msgstr "Fecha y hora en la barra de menú. 12"
+
+#. help panel, 80 columns: Desktop page, part 2 of 2
+msgctxt "HLP_CLOCK2"
+msgid "or 24 hours: on the Language page."
+msgstr "o 24 horas: en la página Idioma."
+
+#. help panel, 80 columns: Desktop page, part 1 of 2
+msgctxt "HLP_PANES"
+msgid "One list of files, or two side by side,"
+msgstr "Una lista de archivos, o dos una junto a otra"
+
+#. help panel, 80 columns: Desktop page, part 2 of 2
+msgctxt "HLP_PANES2"
+msgid "to copy and move from one to the other."
+msgstr "para copiar y mover de una a otra."
+
+#. help panel, 80 columns: Desktop page, part 1 of 2
+msgctxt "HLP_SORT"
+msgid "The order of the files. \"disk\""
+msgstr "El orden de los archivos. \"disco\""
+
+#. help panel, 80 columns: Desktop page, part 2 of 2
+msgctxt "HLP_SORT2"
+msgid "leaves them in the disk's own order."
+msgstr "los deja en el orden del propio disco."
+
+#. help panel, 80 columns: Desktop page, part 1 of 2
+msgctxt "HLP_EXISTING"
+msgid "A file of that name is already there when copying: ask each"
+msgstr "Al copiar ya hay un archivo con ese nombre: preguntar cada"
+
+#. help panel, 80 columns: Desktop page, part 2 of 2
+msgctxt "HLP_EXISTING2"
+msgid "time, replace it, skip it, or replace only an older one."
+msgstr "vez, sustituirlo, saltarlo, o sustituir solo uno más viejo."
+
+#. help panel, 80 columns: Desktop page, part 1 of 1
+msgctxt "HLP_DELETE"
+msgid "Ask before files are deleted, or delete them at once."
+msgstr "Preguntar antes de borrar archivos, o borrarlos enseguida."
+
+#. help panel, 80 columns: Desktop page, part 1 of 2
+msgctxt "HLP_COLOURS"
+msgid "Each type of icon in a colour of its own, as the"
+msgstr "Cada tipo de icono con su propio color, según"
+
+#. help panel, 80 columns: Desktop page, part 2 of 2
+msgctxt "HLP_COLOURS2"
+msgid "theme gives them, or all in the desk's colour."
+msgstr "el tema, o todos con el color de la mesa."
+
+#. help panel, 80 columns: System page, part 1 of 2
+msgctxt "HLP_TURBO"
+msgid "The speed of an Ultimate 64: as fast as it goes,"
+msgstr "La velocidad de un Ultimate 64: la máxima posible,"
+
+#. help panel, 80 columns: System page, part 2 of 2
+msgctxt "HLP_TURBO2"
+msgid "1 MHz, or a step you choose. It changes at once."
+msgstr "1 MHz, o un paso a elegir. Cambia enseguida."
+
+#. help panel, 80 columns: System page, part 1 of 2
+msgctxt "HLP_HIBERNATE"
+msgid "After this long without input GeoUltra saves"
+msgstr "Tras este tiempo sin actividad GeoUltra guarda"
+
+#. help panel, 80 columns: System page, part 2 of 2
+msgctxt "HLP_HIBERNATE2"
+msgid "the session. The next start goes on from there."
+msgstr "la sesión. El próximo inicio sigue desde ahí."
+
+#. help panel, 80 columns: Time page, part 1 of 2
+msgctxt "HLP_SUMMER"
+msgid "An hour ahead in summer, by the EU's rule. It counts for the"
+msgstr "Una hora más en verano, según la regla de la UE. Vale para"
+
+#. help panel, 80 columns: Time page, part 2 of 2
+msgctxt "HLP_SUMMER2"
+msgid "time from a server; the Ultimate's own clock is left alone."
+msgstr "la hora de un servidor; el reloj del Ultimate no se toca."
+
+#. help panel, 80 columns: Start page, part 1 of 2
+msgctxt "HLP_HOME"
+msgid "The device whose GEOULTRA128 folder GeoUltra"
+msgstr "El dispositivo cuya carpeta GEOULTRA128 usa"
+
+#. help panel, 80 columns: Start page, part 2 of 2
+msgctxt "HLP_HOME2"
+msgid "uses. \"first\" takes the first one found."
+msgstr "GeoUltra. \"prim.\" toma la primera que se encuentra."
+
+#. help panel, 80 columns: Start page, part 1 of 2
+msgctxt "HLP_SCREEN"
+msgid "The screen after a start. A session that comes"
+msgstr "La pantalla después de un inicio. Una sesión que"
+
+#. help panel, 80 columns: Start page, part 2 of 2
+msgctxt "HLP_SCREEN2"
+msgid "back shows the screen it was left on."
+msgstr "vuelve muestra la pantalla en que quedó."
+
+#. help panel, 80 columns: Printing page, part 1 of 2
+msgctxt "HLP_PRINTER"
+msgid "A printer on the serial bus, Epson or MPS,"
+msgstr "Una impresora en el bus serie, Epson o MPS,"
+
+#. help panel, 80 columns: Printing page, part 2 of 2
+msgctxt "HLP_PRINTER2"
+msgid "or a PDF file on A4 or US Letter paper."
+msgstr "o un archivo PDF en papel A4 o US Letter."
+
+#. help panel, 80 columns: Printing page, part 1 of 3
+msgctxt "HLP_TIMING"
+msgid "How fast GeoUltra sends to a printer"
+msgstr "La rapidez con que GeoUltra envía a una impresora"
+
+#. help panel, 80 columns: Printing page, part 2 of 3
+msgctxt "HLP_TIMING2"
+msgid "on the serial bus. If a page comes"
+msgstr "del bus serie. Si una página sale"
+
+#. help panel, 80 columns: Printing page, part 3 of 3
+msgctxt "HLP_TIMING3"
+msgid "out wrong, take the standard one."
+msgstr "mal, tomar el ritmo estándar."
+
+#. help panel, 80 columns: Printing page, part 1 of 2
+msgctxt "HLP_FONTS"
+msgid "The fonts in the programs' font menus: the"
+msgstr "Las fuentes en los menús de los programas: las del"
+
+#. help panel, 80 columns: Printing page, part 2 of 2
+msgctxt "HLP_FONTS2"
+msgid "disk's own and GeoUltra's, or GeoUltra's only."
+msgstr "disco y las de GeoUltra, o solo las de GeoUltra."
+
+#. help panel, 80 columns: Printing page, part 1 of 2
+msgctxt "HLP_PAPER"
+msgid "The paper size GU PostScript starts with."
+msgstr "El tamaño de papel inicial de GU PostScript."
+
+#. help panel, 80 columns: Printing page, part 2 of 2
+msgctxt "HLP_PAPER2"
+msgid "Its box lets you change it for a print."
+msgstr "En su diálogo se puede cambiar para una impresión."
+
+#. help panel, 80 columns: Printing page, part 1 of 2
+msgctxt "HLP_LOOK"
+msgid "GU PostScript prints known fonts as real, sharp text,"
+msgstr "GU PostScript imprime las fuentes conocidas como texto"
+
+#. help panel, 80 columns: Printing page, part 2 of 2
+msgctxt "HLP_LOOK2"
+msgid "or every letter with its dots, as on the screen."
+msgstr "nítido, o cada letra con sus puntos, como en pantalla."
+
+#. help panel, 80 columns: Serials page, part 1 of 2
+msgctxt "HLP_SERIAL"
+msgid "The number GeoUltra gives to programs: that"
+msgstr "El número que GeoUltra da a los programas: el del"
+
+#. help panel, 80 columns: Serials page, part 2 of 2
+msgctxt "HLP_SERIAL2"
+msgid "of your boot disk, a fixed one, or your own."
+msgstr "disco de inicio, uno fijo, o uno propio."
+
+#. help panel, 80 columns: Compatibility page, part 1 of 2
+msgctxt "HLP_Y2K"
+msgid "Old programs often take the year 00 to be"
+msgstr "Los programas antiguos suelen tomar el año 00 por"
+
+#. help panel, 80 columns: Compatibility page, part 2 of 2
+msgctxt "HLP_Y2K2"
+msgid "1900. This corrects the dates they write."
+msgstr "1900. Esto corrige las fechas que escriben."
+
+#. help panel, 80 columns: Compatibility page, part 1 of 2
+msgctxt "HLP_BACKUP"
+msgid "A copy of a disk image, made before GeoUltra first"
+msgstr "Una copia de la imagen de disco antes de que GeoUltra escriba"
+
+#. help panel, 80 columns: Compatibility page, part 2 of 2
+msgctxt "HLP_BACKUP2"
+msgid "writes to it: never, for images up to 2 MB, or for all."
+msgstr "en ella: nunca, en imágenes de hasta 2 MB, o en todas."
+
+#. help panel, 80 columns: Compatibility page, part 1 of 2
+msgctxt "HLP_BYPASS"
+msgid "For licensed copies whose disk protection cannot"
+msgstr "Para copias licenciadas cuya protección de disco no"
+
+#. help panel, 80 columns: Compatibility page, part 2 of 2
+msgctxt "HLP_BYPASS2"
+msgid "work from an image. Off unless a program needs it."
+msgstr "funciona desde una imagen. Solo si un programa lo necesita."
+
+#. help panel, 80 columns: Language page, part 1 of 2
+msgctxt "HLP_LANGUAGE"
+msgid "The language of GeoUltra's own programs and messages. It"
+msgstr "El idioma de los programas y mensajes de GeoUltra. Cambia"
+
+#. help panel, 80 columns: Language page, part 2 of 2
+msgctxt "HLP_LANGUAGE2"
+msgid "also sets the four rows below; change those afterwards."
+msgstr "también las cuatro filas de abajo; ajustarlas después."
+
+#. help panel, 80 columns: Language page, part 1 of 2
+msgctxt "HLP_PROGRAMS"
+msgid "The characters of GEOS programs. Deutsch: umlauts"
+msgstr "Los caracteres de los programas GEOS. Deutsch: diéresis"
+
+#. help panel, 80 columns: Language page, part 2 of 2
+msgctxt "HLP_PROGRAMS2"
+msgid "and the German keyboard, for German programs."
+msgstr "y teclado alemán, para programas alemanes."
+
+#. help panel, 80 columns: Language page, part 1 of 1
+msgctxt "HLP_DATES"
+msgid "How GeoUltra writes a date."
+msgstr "Cómo escribe GeoUltra una fecha."
+
+#. help panel, 80 columns: Language page, part 1 of 1
+msgctxt "HLP_NUMBERS"
+msgid "A point or a comma in numbers such as 1.5."
+msgstr "Punto o coma en números como 1.5."
+
+#. help panel, 80 columns: Language page, part 1 of 1
+msgctxt "HLP_TIME"
+msgid "The time with 24 hours (21:42) or with 12 (9:42 pm)."
+msgstr "La hora con 24 horas (21:42) o con 12 (9:42 pm)."
+
+#. help panel, 80 columns: File boxes page, part 1 of 2
+msgctxt "HLP_SIZE"
+msgid "Eight names at once with a line about"
+msgstr "Ocho nombres a la vez con una línea sobre"
+
+#. help panel, 80 columns: File boxes page, part 2 of 2
+msgctxt "HLP_SIZE2"
+msgid "the file, or five, as on GEOS 2.0."
+msgstr "el archivo, o cinco, como en GEOS 2.0."
+
+#. help panel, 80 columns: File boxes page, part 1 of 1
+msgctxt "HLP_ORDER"
+msgid "The names sorted, or in the disk's own order."
+msgstr "Los nombres ordenados, o en el orden del propio disco."
+
+#. on the 80-column screen while the 40-column one is in use, line 1 of 3
+msgctxt "SIDE_1"
+msgid "GeoUltra128 is running in 40 columns."
+msgstr "GeoUltra128 funciona en 40 columnas."
+
+#. line 2 of 3
+msgctxt "SIDE_2"
+msgid "Switch your monitor to the 40-column picture to go on."
+msgstr "Pasar el monitor a la imagen de 40 columnas para seguir."
+
+#. line 3 of 3: the desktop's geos menu
+msgctxt "SIDE_3"
+msgid "To come back here: geos > switch to 80 columns."
+msgstr "Para volver aquí: geos > pasar a 80 columnas."
