@@ -2145,7 +2145,7 @@ msgstr "Ultimate ein und wählt die Emulation (dort nicht gespeichert)."
 #. Printing page, note of 1 line
 msgctxt "PRN_NOTE_FILES"
 msgid "PDF, PostScript: files in GEOULTRA/print."
-msgstr "PDF, PostScript: Dateien in GEOULTRA/print."
+msgstr "PDF, PostScript: in GEOULTRA/print."
 
 #. Printing page, note of 1 line
 msgctxt "PRN_NOTE_START"

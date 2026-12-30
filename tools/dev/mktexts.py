@@ -58,6 +58,11 @@ TOGETHER = {"MENU_": 97,         # texts side by side, by their names' start: th
                                 # tab's edges, settings.s DrawTabs)
             "TAB_LOOK_": 198, "TAB_SYS_": 186, "TAB_STOR_": 198, "TAB_PRINT": 222, "TAB_PROG_": 198}
 
+# Settings' rows that can grow into their label or past the edge: the pixels of their
+# texts together (the first: the most seen to fit on the screen, tests/lang/settings.py)
+ROWS = [(168, "DSK_EXISTING DSK_ASK DSK_REPLACE DSK_SKIP DSK_NEWER"),
+        (128, "THM_S_INVERTED THM_S_BAND THM_S_UNDERLINED THM_S_PLAIN")]
+
 
 CONSOLE = "SH_"                  # gush's texts, by their names' start: their width
                                 # is in the console's columns (one width a letter),
@@ -177,9 +182,35 @@ def translated(texts, path):
             continue
         if sorted(re.findall(r"%\d|\{\w+\}", got)) != sorted(re.findall(r"%\d|\{\w+\}", text)):
             fail("%s %s: its %%1 or {codes} differ from the English text's" % (path, name))
+        if name.startswith("SH_U_") and got.split()[:1] != text.split()[:1]:
+            fail("%s %s: the command itself is not translated: %s" % (path, name, text.split()[0]))
         out.append((num, name, room, got))
     bad += ["%s: %r is no text any more" % key for key in table]
     return out, bad
+
+
+# Settings' notes, broken into lines at their words (widgets.s Notes): a
+# page's notes as (width, their parts), and the lines there is room for in all.
+NOTES = [
+    (5, [(150, "CMP_NOTE_START"), (190, "CMP_NOTE_BYPASS CMP_NOTE_BYPASS2"), (227, "CMP_NOTE_INSTALL")]),
+    (5, [(189, "PRN_NOTE_IEC PRN_NOTE_IEC2"), (189, "PRN_NOTE_FILES"), (189, "PRN_NOTE_START")]),
+    (5, [(178, "TSK_NOTE_OWN TSK_NOTE_OWN2 TSK_NOTE_OWN3"), (178, "TSK_NOTE_START")]),
+    (4, [(190, "LANG_NOTE LANG_NOTE2")]),
+    (5, [(183, "BOX_NOTE_SIZE BOX_NOTE_SIZE2"), (170, "BOX_NOTE_ORDER")]),
+    (2, [(227, "SER_DISC1"), (227, "SER_DISC2")]),
+    (5, [(150, "CMP_DISCLAIMER CMP_DISCLAIMER2 CMP_DISCLAIMER3")]),
+    (5, [(166, "CMP_INST_FOR CMP_INST_FOR2"), (170, "CMP_INST_AFTER"), (170, "CMP_INST_MANUAL")]),
+]
+
+
+def lines(text, room):
+    """TEXT broken at its words into lines of ROOM pixels."""
+    out = [""]
+    for word in text.split():
+        if out[-1] and width(out[-1] + " " + word) > room:
+            out.append("")
+        out[-1] = (out[-1] + " " + word).strip()
+    return out
 
 
 def fits(texts, path):
@@ -195,6 +226,17 @@ def fits(texts, path):
         got = [text for _, name, _, text in texts if name.startswith(start)]
         if sum(map(width, got)) > room:
             wide.append("%s*: %d pixels, room for %d: %s" % (start, sum(map(width, got)), room, " ".join(got)))
+    words = {name: text for _, name, _, text in texts}
+    for room, names in ROWS:
+        got = [words[n] for n in names.split() if n in words]
+        if sum(map(width, got)) > room:
+            wide.append("%s ...: %d pixels, room for %d: %s" % (names.split()[0], sum(map(width, got)), room, " ".join(got)))
+    for room, notes in NOTES:
+        if any(n not in words for _, names in notes for n in names.split()):
+            continue                                    # (a test's few texts)
+        got = [line for w, names in notes for line in lines(" ".join(words[n] for n in names.split()), w)]
+        if len(got) > room:
+            wide.append("%s ...: %d lines, room for %d: %s" % (notes[0][1].split()[0], len(got), room, " / ".join(got)))
     if wide:
         fail("%s, too wide:\n  " % path + "\n  ".join(wide))
 
@@ -212,14 +254,19 @@ def fonts(language):
 
 def buttons(texts, language):
     """The kernal's system icons with this language's words, each in the
-    English one's place (SysIconOK on)."""
+    place (SysIconOK on)."""
     words = {name[4:]: text for _, name, _, text in texts if name.startswith("BTN_")}
     if language == "en" or not words:
         return b""
     slots, mkicons.font = mkicons.slots(), letters.WithLetters(letters.EN, language)
     out = b""
     for (name, english), room in zip(mkicons.LABELS, slots):
-        data = bytes(mkicons.compact(mkicons.icon(encode(words.get(name, english), "BTN_" + name).decode("latin-1"))))
+        word = encode(words.get(name, english), "BTN_" + name).decode("latin-1")
+        data = bytes(mkicons.compact(mkicons.icon(word)))
+        if len(data) > room:                            # packed tighter, or a pixel beside the middle
+            data = bytes(min((mkicons.tight(mkicons.icon(word, dx=dx, dy=dy))
+                              for dx, dy in ((0, 0), (1, 0), (-1, 0), (0, -1))),
+                             key=lambda d: len(d) > room))
         if len(data) > room:
             fail("%s BTN_%s: its picture takes %d bytes, room for %d" % (language, name, len(data), room))
         out += data.ljust(room, b"\0")
@@ -326,7 +373,7 @@ def main(argv):
             f.write('msgid ""\nmsgstr ""\n"Content-Type: text/plain; charset=UTF-8\\n"\n')
             for _, name, room, text, where in texts:
                 f.write('\n#. %s%s\nmsgctxt "%s"\nmsgid "%s"\nmsgstr ""\n'
-                        % (where, "; at most %d pixels" % room if room else "", name, text))
+                        % (where, "; at most %d pixels" % room if room else "", name, text.replace("\\", "\\\\").replace('"', '\\"')))
     elif what == "check":
         got, bad = translated(texts, argv[3])
         fits(got, argv[3])

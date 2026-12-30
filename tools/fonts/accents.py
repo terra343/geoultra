@@ -13,6 +13,7 @@ MARKS = {
     "dots": (["#.#", "..."], "#.#"),
     "ring": ([".##.", "#..#"], ".#."),
     "tilde": (["####", "...."], "####"),
+    "dot": (["#", "."], "#"),
 }
 WIDE = {
     "acute": (["...##", ".##.."], "...##"),
@@ -21,6 +22,7 @@ WIDE = {
     "dots": (["##..##", "......"], "##..##"),
     "ring": ([".####.", "##..##"], ".##."),
     "tilde": (["######", "......"], ".#####"),
+    "dot": (["##", ".."], "##"),
 }
 # letter: (its base, mark)
 LETTERS = {
@@ -32,6 +34,33 @@ LETTERS = {
     "\u00c1": ("A", "acute"), "\u00c9": ("E", "acute"), "\u00cd": ("I", "acute"), "\u00d3": ("O", "acute"),
     "\u00da": ("U", "acute"), "\u00c0": ("A", "grave"), "\u00c5": ("A", "ring"), "\u00d1": ("N", "tilde"),
     "\u00bf": ("?", "turned"), "\u00a1": ("!", "turned"),
+    "\u00ec": ("i", "grave"), "\u00f2": ("o", "grave"), "\u00c8": ("E", "grave"),
+    "\u00e6": ("ae", "drawn"), "\u00f8": ("o", "drawn"), "\u00c6": ("AE", "drawn"), "\u00d8": ("O", "drawn"),
+    "\u0105": ("a", "ogonek"), "\u0119": ("e", "ogonek"), "\u0107": ("c", "acute"), "\u0144": ("n", "acute"),
+    "\u015b": ("s", "acute"), "\u017a": ("z", "acute"), "\u017c": ("z", "dot"), "\u0142": ("l", "drawn"),
+    "\u015a": ("S", "acute"), "\u017b": ("Z", "dot"), "\u0141": ("L", "drawn"),
+}
+# Letters not made of another one and a mark: their first row, and the rows
+# for system9.py, system9w.py and gush6.py (5 columns).
+DRAWN = {
+    "\u00e6": (2, [".##.##.", "...#..#", ".######", "#..#...", ".###.##"],
+               [".####.###.", "....##..##", ".#########", "##..##....", ".####.####"],
+               ["####.", "..#.#", ".####", "#.#..", ".####"]),
+    "\u00f8": (2, [".####", "#..##", "#.#.#", "##..#", "####."],
+               [".######", "##..###", "##.#.##", "###..##", "######."],
+               [".####", "#..##", "#.#.#", "##..#", "####."]),
+    "\u00c6": (0, ["..#####", ".#.#...", "#..#...", "######.", "#..#...", "#..#...", "#..####"],
+               ["..########", ".##.##....", "##..##....", "#########.", "##..##....", "##..##....", "##..######"],
+               [".####", "#.#..", "#.#..", "####.", "#.#..", "#.#..", "#.###"]),
+    "\u00d8": (0, [".####", "#..##", "#.#.#", "#.#.#", "#.#.#", "##..#", "####."],
+               [".######", "##..###", "##.#.##", "##.#.##", "##.#.##", "###..##", "######."],
+               [".####", "#..##", "#.#.#", "#.#.#", "#.#.#", "##..#", "####."]),
+    "\u0142": (0, [".#.", ".#.", ".##", "##.", ".#.", ".#.", ".#."],
+               [".##.", ".##.", ".###", "###.", ".##.", ".##.", ".##."],
+               [".##..", "..#..", "..##.", ".##..", "..#..", "..#..", ".###."]),
+    "\u0141": (0, [".#..", ".#..", ".##.", "##..", ".#..", ".#..", ".###"],
+               [".##..", ".##..", ".###.", "###..", ".##..", ".##..", ".####"],
+               [".#...", ".#...", ".##..", "##...", ".#...", ".#...", ".####"]),
 }
 
 
@@ -48,6 +77,10 @@ def _trim(rows):
 def build(char, glyph, wide=False, height=9):
     """CHAR from GLYPH(base letter) = {row: ink}: (ink's columns, {row: ink})."""
     base, mark = LETTERS[char]
+    if mark == "drawn":
+        top, *sizes = DRAWN[char]
+        lines = sizes[1 if wide else 2 if height == 8 else 0]
+        return len(lines[0]), {top + y: r for y, r in enumerate(lines)}
     rows, size = _trim(glyph(base))
     if mark == "turned":                                # upside down, from row 2 to 8
         last = min(8, height - 1)
@@ -58,6 +91,11 @@ def build(char, glyph, wide=False, height=9):
         for y, r in zip(range(7, height), hook):
             rows[y] = (" " * ((size - len(r) + 1) // 2) + r).replace(" ", ".").ljust(size, ".")
         return size, rows
+    if mark == "ogonek":                                # under its last stroke
+        hook = ["##.", ".##"] if wide else ["#.", ".#"]
+        for y, r in zip(range(7, height), hook):
+            rows[y] = r.rjust(size, ".")
+        return size, rows
     small, capital = (WIDE if wide else MARKS)[mark]
     if base.isupper():
         top = [capital]
@@ -67,6 +105,8 @@ def build(char, glyph, wide=False, height=9):
         if base == "i":
             rows = {y: r for y, r in rows.items() if y > 1}
         top = small
+        if base == "i" and mark == "grave":             # (so too)
+            top = ["####.."] if wide else ["##."]
         if base == "i" and mark == "acute":             # (off the stem, or it is a long s)
             top = ["..####"] if wide else [".##"]
     new = max(size, len(top[0]))
