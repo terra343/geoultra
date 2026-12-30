@@ -15,6 +15,25 @@ The user's hand-test lists per release (moved out of DESIGN.md on 2026-12-09).
 
 ## For the user, at the computer
 
+**After Beta 7: Dutch, the system overview, printing, the C128's start** (the user,
+2026-12-30, Ultimate 64-II and the C128 with an Ultimate II+; list
+`GeoUltra-handtests-2026-12-30.txt`, kept in `private/handtests-archive`). Good on
+both: the Dutch texts everywhere (menus, right button, Settings, gush, questions),
+the system overview in 40 and 80 columns, `frame` and the other examples; on the C128
+the start picture on both screens, 4 held, the 40/80 key, Settings' Columns in all
+three positions, a hibernated session, no "REU copies skip bytes"; in the Companion
+the Epson pages as PNG: fetched, opened, deleted (#169). A long line with `lp` is
+complete (#166). Found:
+- geoWrite's draft and NLQ came as the Ultimate's own Epson pages, not as PDF: our
+  drivers said version 1.0, and geoWrite 2.x uses a driver's text entries only from 2.0
+  on. Fixed the same night; NLQ's missing spaces are geoWrite's own (GEOS 2.0 prints
+  the same). To be tried again on the U64.
+- The example `columns` in 80 columns: the pointer stood still, and no click came (a
+  program's start runs with interrupts off). Fixed, tried again: works.
+- A picture with GU Epson FX-80 in black and white: the Ultimate's "Output type" was
+  "PNG B&W"; the manuals say so now.
+Skipped, hard to try by hand: a waiting job keeps its printer (#164; tested in VICE).
+
 **Towards Beta 6: power-on, many files, the clock** (the user, 2026-12-24,
 Ultimate 64-II, GeoUltra as the start cartridge; list
 `GeoUltra-handtests-2026-12-24-poweron.txt`, kept in the user's Downloads).
