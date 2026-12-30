@@ -28,8 +28,8 @@ from vicemon import RESP_CHECKPOINT  # noqa: E402
 PAGE_THEME, PAGE_DRIVES, PAGE_REU, PAGE_START = 0, 4, 5, 7
 NEW_XY = (110 + 20, 157 + 5)                      # Drives: "new image" (s5u64.py)
 NAME_XY = (148 + 20, 30 + 8 + 2 * 18 - 5)         # the form's name box (FORM_BTN_X)
-LIST_TOP, ROW_H, BTN_Y = 42, 11, 157
-HOME_Y = LIST_TOP + 8 * ROW_H + 15                # (pstart.s: below the 8 rows)
+LIST_TOP, ROW_H, BTN_Y = 42, 10, 157
+HOME_Y = LIST_TOP + 8 * ROW_H + 13                # (pstart.s: below the 8 rows)
 HOME_SD, HOME_FIRST = (90 + 192 + 3, HOME_Y - 3), (90 + 48 + 3, HOME_Y - 3)
 ADD_XY, REMOVE_XY, UP_XY = (106, BTN_Y + 5), (142, BTN_Y + 5), (192, BTN_Y + 5)
 GRID_ROW, GRID_CARD = 3, 12
