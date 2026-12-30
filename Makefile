@@ -57,7 +57,7 @@ DEPLOYDIR ?= /SD/geoultra/
 # kernal64.bin that make took as up to date; 2026-12-02).
 .DELETE_ON_ERROR:
 
-.PHONY: gulliver test-gulliver-vice test-gulliver test-uci test-desktop80 test-images pot doctoc all docs samples release test-lang test-samples test-keys regression xref checkcfg vice vice-shot deploy conformance conformance81 conformance128 test-settings test-bypass test-c128 test-vdc vice128 port128 test-native test-tobasic test-d71 test-folders test-filedialog test-sysfont test-fonts test-print fonts test-desktop81 test-desktop test-desktop-u64 test-upgrade-u64 test-part81 test-companion companion-pictures test-engine test-engine-u64 test-gush test-gush-u64 smoke smoke-vice smoke-u64 smoke-u64-d64 smoke-u64-restore \
+.PHONY: test-guru gulliver test-gulliver-vice test-gulliver test-uci test-desktop80 test-images pot doctoc all docs samples release test-lang test-samples test-keys regression xref checkcfg vice vice-shot deploy conformance conformance81 conformance128 test-settings test-bypass test-c128 test-vdc vice128 port128 test-native test-tobasic test-d71 test-folders test-filedialog test-sysfont test-fonts test-print fonts test-desktop81 test-desktop test-desktop-u64 test-upgrade-u64 test-part81 test-companion companion-pictures test-engine test-engine-u64 test-gush test-gush-u64 smoke smoke-vice smoke-u64 smoke-u64-d64 smoke-u64-restore \
         check-deploy clean
 GEOS_ORACLE ?= $(GEOS_DEV)/GEOS64-v2.0-unkeyed.d64
 
@@ -1190,6 +1190,10 @@ test-gulliver-vice: gulliver
 	$(PYTHON) tests/uci/gulliver.py 64
 	$(PYTHON) tests/uci/gulliver.py 40
 	$(PYTHON) tests/uci/gulliver.py 80
+
+# GUru's PETSCII screen and telnet, on an emulator (docs/design/GURU.md)
+test-guru:
+	$(PYTHON) tests/guru/pet.py
 
 # GUlliver's parts on a 6502 emulator, without VICE (docs/design/GULLIVER.md).
 test-gulliver:

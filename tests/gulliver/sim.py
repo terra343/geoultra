@@ -14,10 +14,10 @@ SEGMENTS { ZEROPAGE: load = ZP, type = zp; CODE: load = M, type = ro; RODATA: lo
 
 
 class Sim:
-    """MODULES: names in src/gulliver. HOOKS: names imported by them -> a function
+    """MODULES: names in src/gulliver (or SRC). HOOKS: names imported by them -> a function
     of the processor. USED: what the test calls or reads (so that it is linked)."""
 
-    def __init__(self, name, modules, hooks, used):
+    def __init__(self, name, modules, hooks, used, src=SRC):
         out = os.path.join(ROOT, "build", "gulliver", name)
         os.makedirs(out, exist_ok=True)
 
@@ -32,8 +32,8 @@ class Sim:
         with open(at("t.cfg"), "w") as f:
             f.write(CFG)
         objects = []
-        for source, to in [(os.path.join(SRC, m + ".s"), at(m + ".o")) for m in modules] + [(at("stub.s"), at("stub.o"))]:
-            subprocess.run(["ca65", "-g", "-I", SRC, "-I", os.path.join(ROOT, "src", "inc"), "-o", to, source], check=True)
+        for source, to in [(os.path.join(src, m + ".s"), at(m + ".o")) for m in modules] + [(at("stub.s"), at("stub.o"))]:
+            subprocess.run(["ca65", "-g", "-I", src, "-I", os.path.join(ROOT, "src", "inc"), "-o", to, source], check=True)
             objects.append(to)
         subprocess.run(["ld65", "-C", at("t.cfg"), "-Ln", at("t.lbl"), "-o", at("t.bin"), *objects], check=True)
         labels = {p[2].lstrip("."): int(p[1], 16) for p in (line.split() for line in open(at("t.lbl")))}

@@ -1,0 +1,88 @@
+; GUru: telnet's own commands taken out of what a board sends (RFC 854, 855): 255 and
+; a command. Everything a server offers or asks is refused, so that both sides stay
+; plain. Many PETSCII boards know no telnet and send 255 as the letter pi: it is taken
+; for one unless a command follows. Own code; the same in tests/guru/pet.py.
+
+        .export TelInit, TelByte
+        .import TelOut                  ; a character of the board's: A. May destroy A, X, Y
+        .import TelReply                ; to send: 255, A, X. The same
+
+IAC             = 255
+DONT            = 254
+DO              = 253
+WONT            = 252
+WILL            = 251
+SB              = 250                   ; a longer one, up to 255, SE
+SE              = 240
+
+        .segment "BSS"
+
+state:          .res 1                  ; 0, or what came before: IAC, WILL-DONT, SB,
+                                        ; SE: a 255 within SB
+
+        .segment "CODE"
+
+TelInit:
+        lda #0
+        sta state
+        rts
+
+; TelByte: A = the next byte from the board. Destroys A, X, Y.
+TelByte:
+        ldx state
+        bne @in
+        cmp #IAC
+        bne @out
+        sta state
+        rts
+@out:   jmp TelOut
+@in:    cpx #IAC
+        beq @command
+        cpx #SB
+        beq @long
+        cpx #SE
+        beq @longEnd
+        ldy #0                          ; an option: X = WILL-DONT, A = which
+        sty state
+        cpx #WILL
+        beq @dont
+        cpx #DO
+        beq @wont
+        rts                             ; (WONT, DONT: nothing to say)
+@dont:  tax
+        lda #DONT
+        jmp TelReply
+@wont:  tax
+        lda #WONT
+        jmp TelReply
+@command:
+        cmp #SB
+        bcc @short
+        cmp #IAC
+        beq @pi                         ; 255 twice: the letter once
+        sta state
+        rts
+@short: ldx #0
+        stx state
+        cmp #SE + 1                     ; (NOP, "go ahead" and the like: nothing)
+        bcs @r
+        pha                             ; no command: it was the letter, and this
+        lda #IAC                        ; the next
+        jsr TelOut
+        pla
+        jmp TelOut
+@pi:    ldx #0
+        stx state
+        jmp TelOut
+@long:  cmp #IAC
+        bne @r
+        lda #SE
+        sta state
+@r:     rts
+@longEnd:
+        ldx #SB
+        cmp #SE
+        bne :+
+        ldx #0
+:       stx state
+        rts
