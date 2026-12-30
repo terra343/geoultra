@@ -1,0 +1,532 @@
+; GUlliver: what is kept on the stick (docs/design/GULLIVER.md "Addresses and
+; settings"): the addresses, in data/shared/ADDRESS.INI, which GUru reads too, and
+; the gateway in data/gulliver/SETTINGS.INI; and the search, which goes through the
+; gateway. Both files with GeoUltra's own INI code. A file is read each time it is
+; needed: another task may have changed it. Its text is in the background screen
+; meanwhile, which only the kernal's boxes use: what was there waits in the REU.
+; Own code.
+
+        .include "geos.inc"
+        .include "web.inc"
+        .include "engine.inc"
+
+        .import FileEngine, typed, url, base, gate, scheme, UrlGate, RdByte, title
+        .import textBuf
+        .export MarksInit, MarkAdd, MarkDrop, MarksHtml, SearchUrl, GateFor, GateSave, gateHost
+
+StashRAM        = $C2C8         ; GEOS jump table
+FetchRAM        = $C2CB
+text            = $6000         ; an INI file's text, in the background screen
+TEXT_MAX        = 4095
+KEEP_BANK       = 5             ; what was there (page.s has the banks)
+KEEP_AT         = $8000
+VALUE_MAX       = 200           ; IniSet's longest value
+ADDRESS_MAX     = 150           ; an address that is kept
+HOST_LEN        = 60            ; the gateway's: typed's
+
+        .segment "ZEROPAGE" : zeropage
+
+mp:     .res 2                  ; Send's text
+
+        .segment "BSS"
+
+gateHost:       .res HOST_LEN + 8
+value:          .res VALUE_MAX + 1
+n:              .res 1          ; the address's number
+withDrop:       .res 1          ; $80: MarksHtml: "remove" after each
+iniFolder:      .res 2
+
+        .segment "RODATA"
+
+Shared:         .byte "shared", 0
+Own:            .byte "gulliver", 0
+AddressIni:     .byte "ADDRESS.INI", 0
+AddressTmp:     .byte "ADDRESS.TMP", 0
+SetIni:         .byte "SETTINGS.INI", 0
+SetTmp:         .byte "SETTINGS.TMP", 0
+SecAddresses:   .byte "addresses", 0
+KeyLink:        .byte "link", 0
+KeyGateway:     .byte "gateway", 0
+KeyFormat:      .byte "format", 0
+Format1:        .byte "1", 0
+HttpText:       .byte "http://", 0
+Frog:           .byte "http://frogfind.com", 0
+ReadPart:       .byte "/read?a=", 0
+SearchPart:     .byte "/?q=", 0
+PartAt:         .byte 0, SearchPart - ReadPart
+HeadHtml:       .byte "<h2>Addresses</h2>", 0
+ItemHtml:       .byte "<li><a href=", '"', 0
+MidHtml:        .byte '"', ">", 0
+EndHtml:        .byte "</a>", 0
+DropHtml:       .byte " - <a href=gulliver:drop/", 0
+DropEnd:        .byte ">remove</a>", 0
+NoneHtml:       .byte "<p>None yet.", 0
+TKept:          .byte "The address is kept.", 0
+TGone:          .byte "The address is removed.", 0
+TThere:         .byte "This address is there already.", 0
+TNot:           .byte "Nothing was kept: this is a page of GUlliver itself.", 0
+TLong:          .byte "Not kept: the address is too long.", 0
+TFull:          .byte "Not kept: the list is full.", 0
+TNoFile:        .byte "Not saved: GeoUltra's folder could not be used.", 0
+TSet:           .byte "The gateway is set.", 0
+
+        .segment "CODE"
+
+.macro Text at                  ; A/Y = a text
+        lda #<(at)
+        ldy #>(at)
+.endmacro
+
+; The background screen's part borrowed (Borrow) and given back (Return, which
+; keeps A and Y: a message) around each of the five.
+MarksInit:
+        jsr Borrow
+        jsr Init
+        jmp Return
+MarkAdd:
+        jsr Borrow
+        jsr Add
+        jmp Return
+MarkDrop:
+        jsr Borrow
+        jsr Drop
+        jmp Return
+MarksHtml:
+        ror withDrop
+        jsr Borrow
+        jsr List
+        jmp Return
+GateSave:
+        jsr Borrow
+        jsr GateNew
+Return: pha
+        tya
+        pha
+        jsr Keep
+        jsr FetchRAM
+        pla
+        tay
+        pla
+        rts
+Borrow: jsr Keep
+        jmp StashRAM
+Keep:   LoadW r0, text
+        LoadW r1, KEEP_AT
+        LoadW r2, TEXT_MAX + 1
+        lda #KEEP_BANK
+        sta r3L
+        rts
+
+; Init: gateHost from the settings, else FrogFind.
+Init:
+        ldx #$FF
+@frog:  inx
+        lda Frog,x
+        sta gateHost,x
+        bne @frog
+        jsr LoadSet
+        bcs @r
+        LoadW r0, Own
+        LoadW r1, KeyGateway
+        jsr IniFind
+        bcs @r
+        cmp #0
+        beq @r
+        cmp #HOST_LEN + 1
+        bcs @r
+        tay
+        lda #0
+        sta gateHost,y
+@copy:  dey
+        lda (r2),y
+        sta gateHost,y
+        tya
+        bne @copy
+@r:     rts
+
+; LoadSet, LoadList: the settings, the addresses in `text`. C set: they cannot be
+; used (no home folder, a safe start, an error): then nothing is saved either.
+LoadSet:
+        LoadW iniFolder, Own
+        LoadW r0, SetIni
+        LoadW r1, SetTmp
+        jmp Load
+LoadList:
+        LoadW iniFolder, Shared
+        LoadW r0, AddressIni
+        LoadW r1, AddressTmp
+Load:   LoadW iniBase, text
+        LoadW iniMax, TEXT_MAX
+        lda #0
+        sta iniSkip
+        jsr IniPaths
+        bcs @r
+        jsr IniLoad
+        cpx #1                  ; (C set: an error)
+@r:     rts
+
+; Save: `text` written, its section A/Y with "format=1". A/Y, C as LoadSet.
+Save:   sta r0L
+        sty r0H
+        LoadW r1, KeyFormat
+        LoadW r2, Format1
+        jsr IniSet
+        bcs @r
+        jsr IniSave
+        cpx #1
+@r:     rts
+
+; GateFor: `gate` = the gateway's address for a page (X = 0) or a search (1).
+GateFor:
+        lda PartAt,x
+        pha
+        ldx #$FF
+@host:  inx
+        lda gateHost,x
+        sta gate,x
+        bne @host
+        pla
+        tay
+@part:  lda ReadPart,y
+        sta gate,x
+        beq @r
+        inx
+        iny
+        bne @part
+@r:     rts
+
+; GateNew (GateSave): `typed` as the gateway from now on. A/Y = a message.
+GateNew:
+        ldx #0                  ; "http://" when it is not there
+        ldy #0
+@http:  lda HttpText,x
+        beq @have
+        cmp typed,x
+        bne @add
+        inx
+        bne @http
+@add:   lda HttpText,y
+        beq @have0
+        sta gateHost,y
+        iny
+        bne @add
+@have0: ldx #0
+        beq @copy
+@have:  ldx #0
+        ldy #0
+@copy:  lda typed,x
+        sta gateHost,y
+        beq @end
+        inx
+        iny
+        cpy #HOST_LEN
+        bcc @copy
+        lda #0
+        sta gateHost,y
+@end:   dey                     ; no "/" at the end
+        lda gateHost,y
+        cmp #'/'
+        bne :+
+        lda #0
+        sta gateHost,y
+:       jsr LoadSet
+        bcs NoFile
+        LoadW r0, Own
+        LoadW r1, KeyGateway
+        LoadW r2, gateHost
+        jsr IniSet
+        bcs NoFile
+        Text Own
+        jsr Save
+        bcs NoFile
+        Text TSet
+        rts
+NoFile: Text TNoFile
+        rts
+
+; SearchUrl: url = the search for what is in `typed`. C set: too long.
+SearchUrl:
+        ldx #$FF
+@copy:  inx
+        lda typed,x
+        sta url,x
+        bne @copy
+        ldx #1
+        jsr GateFor
+        jmp UrlGate
+
+; Add (MarkAdd): the page's address and title (when it has one) into the
+; list. A/Y = a message.
+Add:
+        ldx #0
+@own:   lda OwnUrl,x
+        beq @not
+        cmp base,x
+        bne @web
+        inx
+        bne @own
+@not:   Text TNot
+        rts
+@long:  Text TLong
+        rts
+@web:   ldx #0                  ; a page through the gateway: its own address (the
+        jsr GateFor             ; gateway may be another one day)
+        ldx #$FF
+@gated: inx
+        lda gate,x
+        beq @from
+        cmp base,x
+        beq @gated
+        ldx #0
+@from:  ldy #0
+@addr:  lda base,x
+        beq @last0
+        inx
+        cmp #'%'
+        bne @put
+        lda base,x              ; ("%3A": UrlGate's own; a "%20" of the page is
+        cmp #'2'                ; "%2520" there: once back)
+        bcc @pct
+        jsr Hex
+        bcs @pct
+        asl
+        asl
+        asl
+        asl
+        sta n
+        lda base + 1,x
+        jsr Hex
+        bcs @pct
+        ora n
+        cmp #' ' + 1            ; (a space ends an address)
+        bcc @pct
+        inx
+        inx
+        bne @put
+@pct:   lda #'%'
+@put:   sta value,y
+        iny
+        cpy #ADDRESS_MAX + 1
+        bcc @addr
+        bcs @long
+@last0: tya
+        tax
+@title: lda title
+        beq @end                ; (none: the address alone)
+        lda #' '
+        sta value,x
+        inx
+        ldy #0
+@t:     lda title,y
+        beq @end
+        cmp #'<'                ; (it goes into a page again)
+        beq @blank
+        cmp #'&'
+        bne :+
+@blank: lda #' '
+:       sta value,x
+        inx
+        iny
+        cpx #VALUE_MAX
+        bcc @t
+@end:   lda #0
+        sta value,x
+        jsr LoadList
+        bcc :+
+        jmp NoFile
+:       lda #0                  ; there already?
+        sta n
+@one:   jsr Find
+        bcs @new
+        ldy #$FF
+@same:  iny
+        lda value,y             ; (the address's end: a space, a 0, the line's)
+        cmp #' ' + 1
+        bcc @last
+        cmp (r2),y
+        beq @same
+        bne @next
+@last:  lda (r2),y
+        cmp #' ' + 1
+        bcs @next
+        Text TThere
+        rts
+@next:  inc n
+        bne @one
+@new:   lda #$FF                ; one line more
+        sta iniSkip
+        jsr Names
+        LoadW r2, value
+        jsr IniSet
+        lda #0
+        sta iniSkip
+        bcs @full
+        Text SecAddresses
+        jsr Save
+        bcs @no
+        Text TKept
+        rts
+@full:  Text TFull
+        rts
+@no:    jmp NoFile
+
+OwnUrl: .byte "gulliver:", 0
+
+; Hex: A = a hex digit: its value; C set: none.
+Hex:    cmp #'0'
+        bcc @no
+        cmp #'9' + 1
+        bcc @digit
+        and #$DF
+        cmp #'A'
+        bcc @no
+        cmp #'F' + 1
+        bcs @no
+        sbc #'A' - 10 - 1       ; (C is clear: one more)
+        clc
+        rts
+@digit: and #$0F
+        clc
+        rts
+@no:    sec
+        rts
+
+; Find: address n: r2 = "ADDRESS TITLE", A its length; C set: none.
+Find:   lda n
+        sta iniSkip
+        jsr Names
+        jmp IniFind
+Names:  LoadW r0, SecAddresses
+        LoadW r1, KeyLink
+        rts
+
+; Drop (MarkDrop): the address that textBuf ("gulliver:drop/12") names out of the list.
+; A/Y = a message.
+Drop:   lda textBuf + 14
+        and #$0F
+        sta n
+        asl
+        asl
+        adc n
+        asl
+        sta n
+        lda textBuf + 15
+        and #$0F
+        clc
+        adc n
+        sta n
+        jsr LoadList
+        bcs @no
+        jsr Find                ; (is it still there?)
+        bcs @no
+        lda n
+        sta iniSkip
+        jsr Names
+        jsr IniDel
+        Text SecAddresses
+        jsr Save
+        bcs @no
+        Text TGone
+        rts
+@no:    jmp NoFile
+
+; List (MarksHtml): the addresses as a part of a page, to RdByte; C set: with
+; "remove".
+List:   jsr LoadList
+        lda #0
+        sta n
+@one:   jsr Find
+        bcs @end
+        tay
+        beq @next
+        cpy #VALUE_MAX + 1
+        bcc :+
+        ldy #VALUE_MAX
+:       lda #0                  ; (RdByte uses r2)
+        sta value,y
+@copy:  dey
+        lda (r2),y
+        sta value,y
+        tya
+        bne @copy
+        jsr Item
+@next:  inc n
+        lda n
+        cmp #100
+        bcc @one
+@end:   lda n
+        bne @r
+        bit withDrop
+        bpl @r
+        Text NoneHtml
+        jmp Send
+@r:     rts
+
+; Item: address n, `value`.
+Item:   lda n
+        bne @on
+        bit withDrop
+        bmi @on
+        Text HeadHtml
+        jsr Send
+@on:    Text ItemHtml
+        jsr Send
+        ldx #0                  ; the address ends at the space
+@find:  lda value,x
+        beq @alone
+        cmp #' '
+        beq @two
+        inx
+        bne @find
+@two:   lda #0
+        sta value,x
+        inx
+        lda value,x
+        bne @named
+@alone: ldx #0                  ; no title: the address stands for it
+@named: txa
+        pha
+        Text value
+        jsr Send
+        Text MidHtml
+        jsr Send
+        pla
+        clc
+        adc #<value
+        ldy #>value
+        bcc :+
+        iny
+:       jsr Send
+        Text EndHtml
+        jsr Send
+        bit withDrop
+        bpl Sent
+        Text DropHtml
+        jsr Send
+        lda n                   ; two digits
+        ldx #'0' - 1
+        sec
+@ten:   inx
+        sbc #10
+        bcs @ten
+        adc #10 + '0'
+        pha
+        txa
+        jsr RdByte
+        pla
+        jsr RdByte
+        Text DropEnd
+Send:   sta mp                  ; the text at A/Y to RdByte
+        sty mp + 1
+@ch:    ldy #0
+        lda (mp),y
+        beq @r
+        jsr RdByte
+        IncW mp
+        jmp @ch
+@r:
+Sent:   rts
+
+INI_FOLDER      = 1             ; (inifile.inc: a program's own folder)
+        .include "ini.inc"
+        .include "inifile.inc"

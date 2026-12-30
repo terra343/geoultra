@@ -15,7 +15,8 @@
         .import UrlJoin, UrlGate, UrlBase, url, base, gate, scheme
         .import RdStart, RdByte, RdEnd
         .import __BSS_RUN__, __BSS_SIZE__
-        .export FileEngine
+        .import MarksInit, MarkAdd, MarkDrop, MarksHtml, SearchUrl, GateFor, GateSave, gateHost
+        .export FileEngine, typed
 
 DoMenu          = $C151         ; GEOS jump table
 GotoFirstMenu   = $C1BD
@@ -31,6 +32,7 @@ guExtTable      = $C0E4         ; GeoUltra's extension jump table is at this add
 FE_ENTRY        = 30
 HIST_BANK       = 5             ; the history: 256 bytes an address
 HIST_MAX        = 64
+OWN_LEN         = 9             ; "gulliver:", the pages of our own
 TYPED_MAX       = 60
 seconds         = $851B         ; GEOS variable
 
@@ -53,6 +55,7 @@ histTopH:       .res HIST_MAX
 wantTop:        .res 2          ; go there when the lines are there
 typed:          .res TYPED_MAX + 1
 status:         .res 48
+note:           .res 2          ; a message in the status line until the next page (0: none)
 num:            .res 3
 at:             .res 1
 lastLines:      .res 2
@@ -91,13 +94,8 @@ Begin:  lda #<__BSS_RUN__       ; (GEOS clears no memory)
         jsr Clear
         lda #ST_WR_FORE         ; (the page only on the screen: drawn anew after a
         sta dispBufferOn        ; menu or a box)
-        ldx #0
-@gate:  lda GateText,x
-        sta gate,x
-        beq :+
-        inx
-        bne @gate
-:       bit wide                ; menu and box twice as wide
+        jsr MarksInit           ; (the gateway's address)
+        bit wide                ; menu and box twice as wide
         bpl :+
         jsr Double
 :       LoadW keyVector, Key
@@ -229,7 +227,12 @@ Fetch:  jsr HttpStep
 @r:     rts
 
 ; Status: the status line: what goes on, the bytes that came.
-Status: LoadW tx, TLoading
+Status: lda note + 1
+        beq :+
+        lda note
+        ldy note + 1
+        jmp ShowStatus
+:       LoadW tx, TLoading
         lda loading
         bne @say
         LoadW tx, TReady
@@ -324,24 +327,41 @@ Open:   jsr Stop
         sta total
         sta total + 1
         sta total + 2
+        sta note + 1
         lda #1
         sta redraw
         ldx #0                  ; a page of our own?
-@own:   lda StartUrl,x
+@own:   cpx #OWN_LEN
         beq @start
+        lda StartUrl,x
         cmp url,x
         bne @web
         inx
         bne @own
-@start: jsr UrlBase
+@start: lda url,x
+        pha
+        jsr UrlBase
+        jsr RdStart
+        pla
+        cmp #'l'                ; gulliver:list, the addresses with "remove"
+        beq @list
         LoadW tx, StartPage
-        jmp Html
+        jsr HtmlOn
+        clc
+        bcc @marks
+@list:  LoadW tx, ListPage
+        jsr HtmlOn
+        sec
+@marks: jsr MarksHtml
+        jmp RdEnd
 @web:   lda scheme
         cmp #U_HTTP
         beq @http
         cmp #U_HTTPS
         bne @other
         jsr UrlBase             ; (what is shown when it fails)
+        ldx #0
+        jsr GateFor
         jsr UrlGate
         bcs @long
 @http:  jsr UrlBase
@@ -374,13 +394,15 @@ Failed: lda #1
 
 ; Html: the page at tx, our own, zero-ended.
 Html:   jsr RdStart
-@ch:    ldy #0
+        jsr HtmlOn
+        jmp RdEnd
+HtmlOn: ldy #0                  ; (more of it to come)
         lda (tx),y
         beq @end
         jsr RdByte
         IncW tx
-        jmp @ch
-@end:   jmp RdEnd
+        jmp HtmlOn
+@end:   rts
 
 ; Stop: no more of the page that comes.
 Stop:   lda loading
@@ -392,10 +414,13 @@ Stop:   lda loading
 
 CopyStart:
         ldx #0
+CopyOwn:                        ; (X: from there in StartUrl)
+        ldy #0
 @c:     lda StartUrl,x
-        sta url,x
+        sta url,y
         beq @r
         inx
+        iny
         bne @c
 @r:     lda #U_OTHER
         sta scheme
@@ -471,6 +496,11 @@ Reload: jsr KeepTop
         ldx histAt
         jmp Again
 
+; Noted: A/Y = a message for the status line (Open clears it).
+Noted:  sta note
+        sty note + 1
+        jmp Recover
+
 ; --- what the user does
 
 ; Press (otherPressVec): a link, or the scroll bar.
@@ -485,7 +515,28 @@ Press:  lda mouseData
         ldy #>textBuf
         jsr UrlJoin
         bcs @r
-        jmp Go
+        ldx #OWN_LEN            ; "gulliver:drop/12" (UrlJoin leaves url for a scheme
+                                ; not its own: textBuf) on a page of ours (no page
+@own:   lda StartUrl - 1,x      ; of the web may take an address out)
+        cmp textBuf - 1,x
+        bne @go
+        cmp base - 1,x
+        bne @r
+        dex
+        bne @own
+        lda textBuf + OWN_LEN
+        cmp #'d'
+        bne @go
+        jsr MarkDrop
+        pha                     ; (its message)
+        tya
+        pha
+        jsr Reload
+        pla
+        tay
+        pla
+        jmp Noted
+@go:    jmp Go
 @bar:   lda mouseXPos + 1       ; the bar: its upper half a page up
         ldx mouseXPos
         bit wide
@@ -631,18 +682,65 @@ MAbout: jsr GotoFirstMenu
 MQuit:  jsr GotoFirstMenu
 Quit:   jsr Stop
         jmp EnterDeskTop
-MOpen:  jsr GotoFirstMenu
-Ask:    lda #0
+MKeep:  jsr GotoFirstMenu
+Keep:   jsr MarkAdd
+        jmp Noted
+MList:  jsr GotoFirstMenu
+List:   ldx #ListUrl - StartUrl
+        jsr CopyOwn
+        jmp Go
+MSearch:
+        jsr GotoFirstMenu
+Search: lda #0
         sta typed
+        lda #<TSearch
+        ldy #>TSearch
+        jsr Typed
+        bcs @r
+        jsr Stop
+        jsr SearchUrl
+        bcs @r
+        jmp Go
+@r:     rts
+MGate:  jsr GotoFirstMenu
+        ldx #$FF                ; (the one in use, to change)
+@copy:  inx
+        lda gateHost,x
+        sta typed,x
+        bne @copy
+        lda #<TGate
+        ldy #>TGate
+        jsr Typed
+        bcs @r
+        jsr GateSave
+        jmp Noted
+@r:     rts
+
+; Typed: the box with the question A/Y, `typed` what stands in it and then the
+; answer. C set: nothing, or Cancel.
+Typed:  sta BoxText
+        sty BoxText + 1
         LoadW r5, typed
         LoadW r0, OpenBox
         jsr DoDlgBox
         jsr Recover
         lda r0L
         cmp #CANCEL
-        beq @r
+        beq @no
         lda typed
-        beq @r
+        beq @no
+        clc
+        rts
+@no:    sec
+        rts
+
+MOpen:  jsr GotoFirstMenu
+Ask:    lda #0
+        sta typed
+        lda #<TAddress
+        ldy #>TAddress
+        jsr Typed
+        bcs @r
         ldx #0                  ; no "name:" before a "/": http://
 @look:  lda typed,x
         beq @http
@@ -729,13 +827,19 @@ Keys:   .byte KEY_DOWN
         .word Reload
         .byte SHORTCUT | 'h'
         .word GoStart
+        .byte SHORTCUT | 'd'
+        .word Keep
+        .byte SHORTCUT | 'l'
+        .word List
+        .byte SHORTCUT | 's'
+        .word Search
         .byte SHORTCUT | 'q'
         .word Quit
 KeysEnd:
 
 HttpText:       .byte "http://", 0
-GateText:       .byte "http://frogfind.com/read?a=", 0
 StartUrl:       .byte "gulliver:start", 0
+ListUrl:        .byte "gulliver:list", 0
 TConnect:       .byte "Connecting ...", 0
 TLoading:       .byte "Loading ... ", 0
 TReady:         .byte "Ready. ", 0
@@ -750,6 +854,8 @@ StartPage:
         .byte "<li><a href=http://info.cern.ch/>info.cern.ch</a>: where the web began</ul>"
         .byte "<p><b>Keys:</b> cursor up and down a line, SPACE and cursor right a page down, cursor left "
         .byte "a page up, HOME the top, the left arrow back, RUN/STOP stops a page that comes.</p>", 0
+ListPage:
+        .byte "<title>GUlliver</title><h1>Addresses</h1><p>C= D on a page keeps its address here.", 0
 NoPage: .byte "<h2>This page did not come</h2><p>The address was not found, the server does not answer, or "
         .byte "the Ultimate has no network connection.<p>C= R tries again, the left arrow goes back.", 0
 NotHttp:
@@ -759,9 +865,9 @@ OtherPage:
 
         .segment "DATA"
 
-Menu:   .byte 0, 14
+Menu:   .byte 0, MENU_Y
 MX0:    .word 0
-MX1:    .word 84
+MX1:    .word MENU_X
         .byte 3 | HORIZONTAL
         .word TGeos
         .byte SUB_MENU
@@ -773,21 +879,24 @@ MX1:    .word 84
         .byte SUB_MENU
         .word GoMenu
 GeosMenu:
-        .byte 14, 14 + 14 * 2 + 1
+        .byte 14, 14 + 14 * 3 + 1
 GX0:    .word 0
 GX1:    .word 90
-        .byte 2 | VERTICAL
+        .byte 3 | VERTICAL
         .word TAbout
         .byte MENU_ACTION
         .word MAbout
+        .word TGateM
+        .byte MENU_ACTION
+        .word MGate
         .word TQuit
         .byte MENU_ACTION
         .word MQuit
 PageMenu:
-        .byte 14, 14 + 14 * 3 + 1
+        .byte 14, 14 + 14 * 4 + 1
 PX0:    .word 29
-PX1:    .word 130
-        .byte 3 | VERTICAL
+PX1:    .word 146
+        .byte 4 | VERTICAL
         .word TOpen
         .byte MENU_ACTION
         .word MOpen
@@ -797,10 +906,13 @@ PX1:    .word 130
         .word TStop
         .byte MENU_ACTION
         .word MStop
-GoMenu: .byte 14, 14 + 14 * 3 + 1
+        .word TKeep
+        .byte MENU_ACTION
+        .word MKeep
+GoMenu: .byte 14, 14 + 14 * 5 + 1
 OX0:    .word 57
-OX1:    .word 140
-        .byte 3 | VERTICAL
+OX1:    .word 146
+        .byte 5 | VERTICAL
         .word TBack
         .byte MENU_ACTION
         .word MBack
@@ -810,10 +922,20 @@ OX1:    .word 140
         .word TStart
         .byte MENU_ACTION
         .word MStart
+        .word TList
+        .byte MENU_ACTION
+        .word MList
+        .word TFind
+        .byte MENU_ACTION
+        .word MSearch
 TGeos:  .byte "geos", 0
 TPage:  .byte "page", 0
 TGo:    .byte "go", 0
 TAbout: .byte "about GUlliver", 0
+TGateM: .byte "gateway", 0
+TKeep:  .byte "keep the address  ", CBM_LOGO, " D", 0
+TList:  .byte "addresses  ", CBM_LOGO, " L", 0
+TFind:  .byte "search  ", CBM_LOGO, " S", 0
 TQuit:  .byte "quit  ", CBM_LOGO, " Q", 0
 TOpen:  .byte "open address  ", CBM_LOGO, " O", 0
 TReload:
@@ -828,6 +950,7 @@ OpenBox:
 BX0:    .word 24
 BX1:    .word 295
         .byte DBTXTSTR, 12, 18
+BoxText:
         .word TAddress
         .byte DBGETSTRING, 12, 28, r5, TYPED_MAX
         .byte OK, 1, 44
@@ -835,6 +958,9 @@ BX1:    .word 295
         .byte 0
 TAddress:
         .byte BOLDON, "Address of the page:", PLAINTEXT, 0
+TSearch:
+        .byte BOLDON, "Search for:", PLAINTEXT, 0
+TGate:  .byte BOLDON, "The gateway's address:", PLAINTEXT, 0
 AboutBox:
         .byte DEF_DB_POS | 1
         .byte DBTXTSTR, 16, 22

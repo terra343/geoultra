@@ -5,7 +5,8 @@
 ;   2  the links' addresses, each with its 0
 ;   3  the lines, LINE_LEN bytes each, 8191 at most
 ;   4  where each link's address begins in bank 2, 2 bytes each
-;   5  the history's addresses (gulliver.s)
+;   5  the history's addresses (gulliver.s); from $8000 the part of the background
+;      screen that marks.s borrows
 ; Own code.
 
         .include "geos.inc"

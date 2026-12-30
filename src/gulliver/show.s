@@ -690,6 +690,17 @@ ShowAddress:
         lda #ADDR_Y - 1
         ldx #TOP_Y - 1
         jsr Clear
+        lda #MENU_Y             ; an open menu's lower edge, right of the menu bar
+        sta r2L
+        sta r2H
+        lda #0                  ; (still the pattern 0, r4 the last dot)
+        sta r3H
+        lda #MENU_X + 1
+        bit wide
+        bpl :+
+        lda #2 * MENU_X + 1
+:       sta r3L
+        jsr Rectangle
         lda #TOP_Y - 2
         jsr Line
         lda #ADDR_Y + BASE

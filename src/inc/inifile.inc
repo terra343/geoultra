@@ -12,8 +12,12 @@
 
         .export IniPaths, IniLoad, IniSave, IniEmpty
 
-INI_PATH_MAX    = 48            ; the home folder (FE_HOME: up to 32) and
-                                ; a name
+.ifdef INI_FOLDER               ; a program's own folder instead (FE_FOLDER; the
+INI_HOME_MAX    = 52            ; includer sets iniFolder, a pointer to its name)
+.else
+INI_HOME_MAX    = 32
+.endif
+INI_PATH_MAX    = INI_HOME_MAX + 16     ; the home folder (FE_HOME) and a name
 
 ; IniPaths: r0 = the file's name ("SETTINGS.INI"), r1 = its temporary
 ; name ("SETTINGS.TMP"): iniPath and iniTmp in the home folder. C set
@@ -33,7 +37,16 @@ IniPaths:
         sta r1H
         lda #0
         sta iniPath
+.ifdef INI_FOLDER
+        lda iniFolder
+        sta r0L
+        lda iniFolder+1
+        sta r0H
+        ldy #0
+        lda #FE_FOLDER
+.else
         lda #FE_HOME
+.endif
         jsr FileEngine
         txa
         bne @none
@@ -47,7 +60,7 @@ IniPaths:
         sta iniTmp,x
         beq @names
         inx
-        cpx #32
+        cpx #INI_HOME_MAX
         bne @home
 @names: lda iniName
         sta r0L

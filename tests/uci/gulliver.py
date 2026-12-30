@@ -48,12 +48,17 @@ PAGES["/table.txt"] = TABLE
 SAVED = os.path.join(ROOT, "tests", "gulliver", "pages")
 FEED = open(os.path.join(SAVED, "u64-feed.json")).read()        # (idreamtin8bits.com's, saved)
 PAGES["/u64-feed.json"] = FEED
+PAGES["/read?a=https://example.com/a"] = "<title>T</title><p>Through the gateway."
 for _p in json.loads(FEED)["blogs"]:                    # (one post is saved: it stands for all)
     PAGES["/u64-feed/%s.txt" % _p["slug"]] = open(os.path.join(SAVED, "u64-bbcbasic-release.txt")).read()
 
 
+ASKED = []                      # the server's requests
+
+
 class Web(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
+        ASKED.append(self.path)
         body = PAGES.get(self.path)
         self.send_response(302 if self.path == "/moved" else 200 if body else 404)
         if self.path == "/moved":
@@ -145,6 +150,84 @@ def c128(columns):
         for key, s in ((HOME, 0.5), (RETURN, 4), (HOME, 0.5), (DOWN, 0.5), (RETURN, 5)):
             d.key(key, s)
         yield d
+
+
+def addresses(d, t, check, go, ready, text, word, shot, site):
+    """Addresses kept and removed, the gateway, a search (marks.s)."""
+    home = os.path.join(vicestick.ROOT, "build", "uci", "gulliver-" + t, "Usb0", "GEOULTRA" + "128" * (t != "64"))
+    kept, own = (os.path.join(home, "data", *n) for n in (("shared", "ADDRESS.INI"), ("gulliver", "SETTINGS.INI")))
+
+    def read(name):
+        return open(name).read().split("\n") if os.path.exists(name) else None
+
+    def answer(key, words, s=1):
+        """A box's question answered."""
+        d.press(SHORTCUT | ord(key), s=2)
+        for c in words:
+            d.press(ord(c), s=0.1)
+        d.press(RETURN, s=s)
+
+    def find(words):
+        """A link of the page with these words in its address clicked."""
+        n = word("links")
+        rows = d.byte("spots")
+        for i in range(rows):
+            at = [d.get(d.lbl[k] + i, d.lbl[k] + i)[0] for k in ("spotL", "spotLH", "spotRow", "spotN")]
+            if words(at[3], n):
+                d.click(at[0] + 256 * at[1] + 2, 28 + 10 * at[2] + 5)
+                d.on(2)
+                return ready()
+        return False
+    check("a page to keep", go(site + "/two"), True)
+    d.press(SHORTCUT | ord("d"), s=3)
+    ready()
+    shot("kept")
+    check("its address kept, with its title", read(kept), ["[addresses]", "link=http://%s/two" % site, "format=1", ""])
+    check("another", (go(site + "/long"), d.press(SHORTCUT | ord("d"), s=3), ready())[::2], (True, True))
+    check("the same once more", (d.press(SHORTCUT | ord("d"), s=3), ready())[1], True)
+    want = ["[addresses]", "link=http://%s/two" % site, "format=1", "link=http://%s/long T" % site, ""]
+    check("both, once", read(kept), want)
+    d.press(SHORTCUT | ord("h"), s=2)
+    check("on the start page", (ready(), word("links")), (True, 5))
+    for _ in range(3):
+        d.press(SPACE, s=0.5)
+    ready()
+    shot("addresses")
+    check("clicked there", (find(lambda i, n: i == n - 1), text("base")), (True, "http://%s/long" % site))
+    d.press(SHORTCUT | ord("l"), s=2)
+    check("the list", (ready(), text("base"), word("links")), (True, "gulliver:list", 4))
+    shot("list")
+    check("the first removed", (find(lambda i, n: i == 1), read(kept), word("links")), (True, want[:1] + want[2:], 2))
+    shot("removed")
+    d.press(SHORTCUT | ord("h"), s=2)
+    ready()
+    d.v.mem_set(d.lbl["gateHost"], b"\0", *([APP] if t != "64" else []))        # (an empty box to type in)
+    if t == "64":
+        d.click(20, 7)
+        d.on(1)
+        d.click(20, 37)
+    else:                                   # (GEOS 128 puts the pointer into the menu: the button let go there)
+        x = 2 if t == "80" else 1
+        d.mouse(10 * x, 7)
+        d.v.mem_set(0x8505, b"\x80", APP)
+        d.v.mem_set(0x39, bytes([d.v.mem_get(0x39, 0x39, t1.VAR)[0] | 0x20]), t1.VAR)
+        d.on(0.5)
+        d.mouse(20 * x, 36)
+    d.on(2)
+    shot("gateway")
+    for c in site + "/":
+        d.press(ord(c), s=0.1)
+    d.press(RETURN, s=3)
+    ready()
+    check("the gateway set", read(own), ["[gulliver]", "gateway=http://" + site, "format=1", ""])
+    answer("s", "two words & more", 0.2)
+    check("a search through it", (ready(), ASKED[-1]), (True, "/?q=two%20words%20%26%20more"))
+    check("a page over https through it", (go("https://example.com/a"), text("base"), ASKED[-1]),
+          (True, "http://%s/read?a=https://example.com/a" % site, "/read?a=https://example.com/a"))
+    d.press(SHORTCUT | ord("d"), s=3)
+    ready()
+    check("kept as its own address, not the gateway's", read(kept)[-2], "link=https://example.com/a T")
+    shot("gated")
 
 
 def main():
@@ -268,6 +351,7 @@ def run(d, t):
     shot("post")
     check("a text file in the fixed font", (go(site + "/table.txt"), word("lines")), (True, len(TABLE.splitlines())))
     shot("table")
+    addresses(d, t, check, go, ready, text, word, shot, site)
     check("no server there", (go("127.0.0.1:1/x"), word("lines") > 2, d.byte("loading")), (True, True, 0))
     shot("none")
 

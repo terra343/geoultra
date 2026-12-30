@@ -36,6 +36,8 @@ HE_NOT_HTTP     = 2             ; the answer is none
 
 ROWS            = 16            ; lines of a page on the screen
 TOP_Y           = 28            ; its first dot
+MENU_X          = 84            ; the menu bar's right and lower edge (Menu)
+MENU_Y          = 14
 STATUS_Y        = 190           ; the status line's
 
 .enum                           ; what the page is (http.s, from its type)
