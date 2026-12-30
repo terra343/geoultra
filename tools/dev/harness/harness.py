@@ -58,6 +58,8 @@ Case files define CASES, a list of dicts:
            difference of the C128)
   mask     optional: pixel rectangles (x0, y0, x1, y1) left out of "fore"
            (GeoUltra's deliberate additions, e.g. the file box's letters)
+  own      optional: {an item of compare: bytes}: what GeoUltra gives there on
+           purpose, whatever the oracle gives
   compare  list of: "fore", "back" (screen buffers), "A", "X", "Y",
            r-register names (r0..r15, r0L..r15H), "mem:$ADDR-$ADDR",
            "io:$ADDR-$ADDR" (I/O, e.g. VIC-II registers)
@@ -674,6 +676,7 @@ def main():
         if case.get("mask") and "fore" in ref:
             ref["fore"] = masked(ref["fore"], case["mask"])
             ours["fore"] = masked(ours["fore"], case["mask"])
+        ref.update(case.get("own", {}))
         bad = [k for k in case["compare"] if ref[k] != ours[k]]
         if bad:
             failed += 1

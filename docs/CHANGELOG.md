@@ -22,6 +22,8 @@ detail, the upgrade steps and the known problems. What is planned is in
   InitForIO, as on GEOS 128, find it at its usual addresses (`$FF90`-`$FFE9`).
   GeoDOS 64 V2.991 stopped at its start for want of it
   ([#160](https://github.com/xahmol/geoultra/issues/160)).
+- A name typed in a box and ended with a click on OK, not with RETURN: letters taken
+  back at its end came back.
 - A program that cannot be loaded: the desktop shows the error with the
   program's name. Until now it was only drawn again
   ([#160](https://github.com/xahmol/geoultra/issues/160)).
