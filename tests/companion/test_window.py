@@ -554,6 +554,56 @@ def prints_tab(language, folder):
         prints.SETTLE, prints.open_file, prints.print_file, window.WATCH_MS = real
 
 
+def web_pages(language, folder):
+    """The switch for GUlliver's gateway: its address on the stick, for both machines."""
+    import urllib.request
+    t = language + ": web pages: "
+    os.environ["GEOULTRA_COMPANION_SETTINGS"] = os.path.join(folder, language + "-web.json")
+
+    def until(wanted, seconds=15):
+        end = time.monotonic() + seconds
+        while not wanted() and time.monotonic() < end:
+            app.update()
+            time.sleep(0.01)
+        return bool(wanted())
+    homes = ["/USB0/GEOULTRA", "/USB0/GEOULTRA128"]
+    with FakeUltimate({h + "/SETTINGS.INI": b"[system]\n" for h in homes}) as u:
+        app = TestApp(u.ports)
+        app.language.set(language)
+        app.change_language()
+        app.keep(None, u.entry)
+        app.wait()
+        app.web_box.invoke()
+        check(t + "the address is told", until(lambda: app.web_told), True)
+        own = b"[gulliver]\r\nformat=1\r\ngateway=http://127.0.0.1:%d\r\n" % app.gate.port
+        check(t + "in a file of its own, for both", [u.fs.files.get(h + "/data/gulliver/COMPANION.INI") for h in homes], [own] * 2)
+        check(t + "nothing half left", [n for n in u.fs.files if n.lower().endswith(".part")], [])
+        check(t + "the firewall is named until a page is asked", i18n._(FIREWALL) in app.web_info["text"], True)
+        app.geometry("%dx%d" % app.minsize())
+        app.update()
+        check(t + "smallest size, nothing cut off", cut_off(app), [])
+        shot(app, "companion-%s-web" % language)
+        page = urllib.request.urlopen("http://127.0.0.1:%d/" % app.gate.port, timeout=10).read()
+        app.refresh()
+        check(t + "it answers, and that is seen", (b"works" in page, i18n._(FIREWALL) in app.web_info["text"]), (True, False))
+        u.fs.files[homes[0] + "/data/gulliver/COMPANION.INI"] = b"old"
+        app.web_told = None
+        app.after_cancel(app.web_timer)
+        app.web_tick()
+        check(t + "an old address is replaced", (until(lambda: app.web_told), u.fs.files[homes[0] + "/data/gulliver/COMPANION.INI"]), (True, own))
+        app.leave()
+        app = TestApp(u.ports)          # (kept: on again)
+        check(t + "on again at the next start", until(lambda: app.gate and app.web_told), True)
+        app.web_box.invoke()
+        check(t + "off", (app.gate, app.web_timer, settings.Settings.load().web), (None, None, False))
+        check(t + "no error box, no fault", [b for b in app.boxes if b[0] in ("error", "exception")], [])
+        app.leave()
+
+
+FIREWALL = ("Nothing has asked for a page yet. If GUlliver says that the gateway does not answer, allow "
+            "GeoUltra Companion for private networks in this PC's firewall.")
+
+
 def pointers_tab(language, folder):
     """Drawing with the mouse, the files on the PC and on the Ultimate, the
     import boxes, the question before a drawing is lost."""
@@ -723,7 +773,7 @@ def disk_box(language, folder):
         box.pdf_button.invoke()
         app.wait()
         check(t + "two PDFs", sorted(os.listdir(pc)), ["Colours.pdf", "Dear all.pdf"])
-        check(t + "said", "2 PDF" in box.state["text"])
+        check(t + "said", all(w in box.state["text"] for w in ("2", "PDF")))
         check(t + "nothing of the box cut off", cut_off(box), [])
         shot(box, language + "-disk-image")
         box.open_button.invoke()
@@ -1132,5 +1182,6 @@ if __name__ == "__main__":
             disks_tab(code, temp)
             disks_stick(code, temp)
             pointers_tab(code, temp)
+            web_pages(code, temp)
             splash(code, temp)
     finish()

@@ -7,6 +7,7 @@
 ;   4  where each link's address begins in bank 2, 2 bytes each
 ;   5  the history's addresses (gulliver.s); from $8000 the part of the background
 ;      screen that marks.s borrows
+;   6  GUlliver's own pages (gulliver.s, TEXTS), each at the address it was linked for
 ; Own code.
 
         .include "geos.inc"

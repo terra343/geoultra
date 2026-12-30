@@ -1872,3 +1872,27 @@ msgstr "Kaikki tyypin mukaan"
 #: tools/companion/diskimage.py
 msgid "{name} lies on the border of GEOS's desktop; put it on the disk there first."
 msgstr "{name} on GEOSin deskTopin reunalla; aseta se siellä ensin levylle."
+
+#: tools/companion/window.py
+msgid "Web pages for GUlliver"
+msgstr "Verkkosivut GUlliverille"
+
+#: tools/companion/window.py
+msgid "While this is on, GUlliver, GeoUltra's web browser, gets its https pages and searches through this PC. It finds the address by itself."
+msgstr "Kun tämä on käytössä, GUlliver, GeoUltran verkkoselain, hakee https-sivut ja hakutulokset tämän tietokoneen kautta. Se löytää osoitteen itse."
+
+#: tools/companion/window.py
+msgid "On: {name} has this PC's address, {address}."
+msgstr "Käytössä: {name} tietää tämän tietokoneen osoitteen, {address}."
+
+#: tools/companion/window.py
+msgid "On, but {name} does not have this PC's address yet."
+msgstr "Käytössä, mutta {name} ei vielä tiedä tämän tietokoneen osoitetta."
+
+#: tools/companion/window.py
+msgid "The gateway for web pages could not be started: {reason}"
+msgstr "Verkkosivujen yhdyskäytävää ei voitu käynnistää: {reason}"
+
+#: tools/companion/window.py
+msgid "Nothing has asked for a page yet. If GUlliver says that the gateway does not answer, allow GeoUltra Companion for private networks in this PC's firewall."
+msgstr "Yhtään sivua ei ole vielä pyydetty. Jos GUlliver ilmoittaa, ettei yhdyskäytävä vastaa, salli GeoUltra Companion yksityisissä verkoissa tämän tietokoneen palomuurissa."

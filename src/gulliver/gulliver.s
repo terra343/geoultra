@@ -14,8 +14,8 @@
         .import HttpStart, HttpStep, HttpStop, location, total
         .import UrlJoin, UrlGate, UrlBase, url, base, gate, scheme
         .import RdStart, RdByte, RdEnd
-        .import __BSS_RUN__, __BSS_SIZE__
-        .import MarksInit, MarkAdd, MarkDrop, MarksHtml, SearchUrl, GateFor, GateSave, gateHost
+        .import __BSS_RUN__, __BSS_SIZE__, __TEXTS_RUN__, __TEXTS_SIZE__, __ONCE_SIZE__
+        .import MarksInit, MarkAdd, MarkDrop, MarksHtml, SearchUrl, GateFor, GateSave, GateAgain, gateHost, gateKind, Send
         .export FileEngine, typed
 
 DoMenu          = $C151         ; GEOS jump table
@@ -24,6 +24,7 @@ DoDlgBox        = $C256
 EnterDeskTop    = $C22C
 StartMouseMode  = $C14E
 StashRAM        = $C2C8
+TEXT_BANK       = 6             ; GUlliver's own pages (page.s has the banks)
 FetchRAM        = $C2CB
 i_Rectangle     = $C19F
 SetPattern      = $C139
@@ -59,6 +60,9 @@ note:           .res 2          ; a message in the status line until the next pa
 num:            .res 3
 at:             .res 1
 lastLines:      .res 2
+char:           .res 1          ; (HtmlOn)
+
+        .assert __ONCE_SIZE__ <= $300, lderror, "ONCE is longer than PAGES: BSS lies over it"
 
         .segment "START"
 
@@ -66,7 +70,13 @@ Start:  jmp Begin
 
         .segment "CODE"
 
-Begin:  lda #<__BSS_RUN__       ; (GEOS clears no memory)
+Begin:  LoadW r0, __TEXTS_RUN__ ; our own pages to the REU: BSS lies over them
+        LoadW r1, __TEXTS_RUN__
+        LoadW r2, __TEXTS_SIZE__
+        lda #TEXT_BANK
+        sta r3L
+        jsr StashRAM
+        lda #<__BSS_RUN__       ; (GEOS clears no memory)
         sta r0L
         lda #>__BSS_RUN__
         sta r0H
@@ -89,7 +99,7 @@ Begin:  lda #<__BSS_RUN__       ; (GEOS clears no memory)
         lda #ST_WR_FORE | ST_WR_BACK
         sta dispBufferOn
         jsr ShowInit
-        jsr MarksInit           ; (the gateway's address, the theme)
+        jsr MarksInit           ; (the theme)
         lda #0
         ldx #200
         jsr Clear
@@ -368,6 +378,18 @@ Open:   jsr Stop
         beq @list
         LoadW tx, StartPage
         jsr HtmlOn
+        jsr GateAgain           ; which gateway, as it is now
+        ldx gateKind
+        lda ByL,x
+        sta tx
+        lda ByH,x
+        sta tx + 1
+        jsr HtmlOn
+        lda #<gateHost
+        ldy #>gateHost
+        jsr Send
+        LoadW tx, StartKeys
+        jsr HtmlOn
         clc
         bcc @marks
 @list:  LoadW tx, ListPage
@@ -379,12 +401,14 @@ Open:   jsr Stop
         cmp #U_HTTP
         beq @http
         cmp #U_HTTPS
-        bne @other
-        jsr UrlBase             ; (what is shown when it fails)
+        beq :+
+        jmp @other
+:       jsr UrlBase             ; (what is shown when it fails)
         ldx #0
         jsr GateFor
         jsr UrlGate
-        bcs @long
+        bcc @http
+        jmp @long
 @http:  jsr UrlBase
         jsr ShowAddress
         lda #<TConnect
@@ -392,9 +416,63 @@ Open:   jsr Stop
         jsr ShowStatus
         jsr HttpStart
         txa
-        bne Failed
+        bne @failed
         inc loading
         rts
+@failed:
+        pha
+        jsr ByGate              ; the gateway itself?
+        bcs @plain
+        lda gateKind
+        cmp #GATE_OWN
+        beq @gone
+        sty at                  ; the Companion's address may be a new one: the
+        jsr GateAgain           ; same from there
+        ldy at
+        jsr ByGate
+        bcc @gone               ; (it is the same one)
+        ldy at
+        ldx #$FF
+@host:  inx
+        lda gateHost,x
+        sta url,x
+        bne @host
+@rest:  lda base,y
+        sta url,x
+        beq @new
+        iny
+        inx
+        bne @rest
+@gone:  lda gateKind            ; (FrogFind: nothing better to offer)
+        beq @plain
+        pla
+        jsr PageNew
+        lda #1
+        sta redraw
+        jsr RdStart
+        LoadW tx, NoGate
+        jsr HtmlOn
+        ldy #$FF                ; the same page through FrogFind
+@skip:  iny
+        lda gateHost,y
+        bne @skip
+        tya
+        clc
+        adc #<base
+        pha
+        lda #>base
+        adc #0
+        tay
+        pla
+        jsr Send
+        LoadW tx, NoGateEnd
+        jsr HtmlOn
+        jmp RdEnd
+@new:   pla
+        jmp @http
+@plain: pla
+        tax
+        jmp Failed
 @long:  ldx #HE_ADDRESS
         bne Failed
 @other: jsr UrlBase
@@ -417,13 +495,36 @@ Failed: lda #1
 Html:   jsr RdStart
         jsr HtmlOn
         jmp RdEnd
-HtmlOn: ldy #0                  ; (more of it to come)
-        lda (tx),y
+HtmlOn: LoadW r0, char          ; (more of it to come; a byte at a time from the REU)
+        lda tx
+        sta r1L
+        lda tx + 1
+        sta r1H
+        lda #1
+        ldx #TEXT_BANK
+        jsr ReuDo
+        jsr FetchRAM
+        lda char
         beq @end
         jsr RdByte
         IncW tx
         jmp HtmlOn
 @end:   rts
+
+; ByGate: C clear when base is asked from the gateway; Y = where its address ends.
+ByGate: ldy #$FF
+@c:     iny
+        lda gateHost,y
+        beq @end
+        cmp base,y
+        beq @c
+@no:    sec
+        rts
+@end:   lda base,y
+        cmp #'/'
+        bne @no
+        clc
+        rts
 
 ; Stop: no more of the page that comes.
 Stop:   lda loading
@@ -782,31 +883,40 @@ Search: lda #0
         jmp Go
 @r:     rts
 MGate:  jsr GotoFirstMenu
-        ldx #$FF                ; (the one in use, to change)
+        ldx #0                  ; (the user's own, to change; empty: automatic)
+        stx typed
+        lda gateKind
+        cmp #GATE_OWN
+        bne @ask
+        dex
 @copy:  inx
         lda gateHost,x
         sta typed,x
         bne @copy
-        lda #<TGate
+@ask:   lda #<TGate
         ldy #>TGate
         jsr Typed
-        bcs @r
+        cmp #CANCEL
+        beq @r
         jsr GateSave
         jmp Noted
 @r:     rts
 
 ; Typed: the box with the question A/Y, `typed` what stands in it and then the
-; answer. C set: nothing, or Cancel.
+; answer. C set: nothing (A = 0), or Cancel (A = CANCEL).
 Typed:  sta BoxText
         sty BoxText + 1
         LoadW r0, OpenBox
         jsr Box
-        jsr Recover
         lda r0L
+        pha
+        jsr Recover
+        pla
         cmp #CANCEL
         beq @no
         lda typed
         beq @no
+        lda #OK
         clc
         rts
 @no:    sec
@@ -926,14 +1036,25 @@ TReady:         .byte "Ready. ", 0
 TCut:           .byte "Too long, the rest is left out. ", 0
 TBytes:         .byte " bytes", 0
 
+ByL:            .byte <ByFrog, <ByCompanion, <ByOwn      ; (gateKind)
+ByH:            .byte >ByFrog, >ByCompanion, >ByOwn
+
+        .segment "TEXTS"                ; (in the REU: HtmlOn)
+
 StartPage:
         .byte "<title>GUlliver</title><h1>GUlliver</h1>"
         .byte "<p>Web pages on GeoUltra. Choose a place, or type an address with C= O."
         .byte "<ul><li><a href=http://bbs.idreamtin8bits.com/u64-feed.json>IDreamtIn8Bits.com: the latest posts</a>"
         .byte "<li><a href=http://frogfind.com/>FrogFind</a>: pages made simple"
         .byte "<li><a href=http://info.cern.ch/>info.cern.ch</a>: where the web began</ul>"
-        .byte "<p>To search with C= S, let the GeoUltra Companion on your PC be the gateway: choose geos, gateway "
-        .byte "and type the PC's address with :8064. FrogFind, the gateway without a PC, often finds nothing.</p>"
+        .byte 0
+ByFrog: .byte "<p>Pages over https and the search (C= S) go through FrogFind, which often finds nothing. Better: "
+        .byte "the GeoUltra Companion on your PC, with 'Web pages for GUlliver' switched on. GUlliver "
+        .byte "then finds it by itself.<p>Now: ", 0
+ByCompanion:
+        .byte "<p>Pages over https and the search (C= S) go through the GeoUltra Companion: ", 0
+ByOwn:  .byte "<p>Pages over https and the search (C= S) go through the gateway you set: ", 0
+StartKeys:
         .byte "<p><b>Keys:</b> cursor up and down a line, SPACE and cursor right a page down, cursor left "
         .byte "a page up, HOME the top, the left arrow back, RUN/STOP stops a page that comes.</p>", 0
 ListPage:
@@ -943,7 +1064,11 @@ NoPage: .byte "<h2>This page did not come</h2><p>The address was not found, the 
 NotHttp:
         .byte "<h2>This page did not come</h2><p>The answer is not that of a web server.", 0
 OtherPage:
-        .byte "<h2>Not for GUlliver</h2><p>It opens web pages, http:// and, through FrogFind, https://.", 0
+        .byte "<h2>Not for GUlliver</h2><p>It opens web pages, http:// and, through a gateway, https://.", 0
+NoGate: .byte "<h2>The gateway does not answer</h2><p>Is the GeoUltra Companion on, with "
+        .byte "'Web pages for GUlliver' switched on? Does the PC's firewall let it answer? C= R tries again.<p><a href=", '"', "http://frogfind.com", 0
+NoGateEnd:
+        .byte '"', ">Try it through FrogFind</a>", 0
 
         .segment "DATA"
 
@@ -1042,7 +1167,7 @@ TAddress:
         .byte BOLDON, "Address of the page:", PLAINTEXT, 0
 TSearch:
         .byte BOLDON, "Search for:", PLAINTEXT, 0
-TGate:  .byte BOLDON, "The gateway's address:", PLAINTEXT, 0
+TGate:  .byte BOLDON, "The gateway (empty: automatic):", PLAINTEXT, 0
 AboutBox:
         .byte DEF_DB_POS | 1
         .byte DBTXTSTR, 16, 22

@@ -50,3 +50,8 @@ STATUS_Y        = 186           ; the status line's
         K_JSON
         K_OTHER                 ; a file: to download
 .endenum
+
+; whose gateway is in use (marks.s gateKind)
+GATE_FROG       = 0
+GATE_COMPANION  = 1             ; written by the Companion on the PC
+GATE_OWN        = 2             ; typed

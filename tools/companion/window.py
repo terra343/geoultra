@@ -25,14 +25,15 @@ import webbrowser
 from tkinter import filedialog, messagebox, simpledialog, ttk
 
 from . import (VERSION, archive, documents, github, i18n, info, pointers, prints, psread, settings, ultimate,
-               upgrade)
-from .errors import Cancelled, CompanionError, DownloadError, NeedPassword
+               upgrade, webgate)
+from .errors import Cancelled, CompanionError, DownloadError, NeedPassword, NotReachable
 from .i18n import _, ngettext
 
 PAD = 8
 ISSUES = "https://github.com/xahmol/geoultra/issues"
 PAPER, INK, BAND = "#b2b2b2", "#4a4a4a", "#000000"      # as GeoUltra's start screen
 SPLASH_MS = 1500                        # the splash screen's shortest time
+WEB_MS = 30000                          # between two looks at this PC's own address
 WATCH_MS = 5000                         # between two looks for new prints
 TABS = settings.TABS                    # ("ultimates", "upgrade", ...)
 SHOWN_NAMES = 10                        # of the files a question names
@@ -181,6 +182,9 @@ class App(tk.Tk):
         self.watch = tk.BooleanVar(self, False)
         self.open_new = tk.BooleanVar(self, self.settings.open_new)
         self.print_new = tk.BooleanVar(self, self.settings.print_new)
+        self.web = tk.BooleanVar(self, self.settings.web)
+        self.gate = self.teller = self.web_timer = None     # the gateway, the Job that tells its address
+        self.web_told, self.web_error = None, ""            # ((Ultimate, address), why not)
         self.watcher, self.watch_timer = None, None     # the look's Job, the next one
         self.watch_start = {}           # address: what was there when watching began
         self.watch_said = ""
@@ -240,6 +244,8 @@ class App(tk.Tk):
         except tk.TclError:
             pass
         self.deiconify()
+        if self.web.get():              # (it was on)
+            self.after_idle(self.change_web)
         if self.settings.damaged:
             self.after_idle(lambda: self.show_error(
                 _("The settings file could not be read. It was renamed to {file}; the Companion "
@@ -411,6 +417,11 @@ class App(tk.Tk):
                 ("check", _("Check"), self.check))):
             self.list_buttons[key] = ttk.Button(buttons, text=text, command=command)
             self.list_buttons[key].grid(row=0, column=i, padx=(0, PAD))
+        self.web_box = ttk.Checkbutton(box, text=_("Web pages for GUlliver"), variable=self.web,
+                                       command=self.change_web)
+        self.web_box.grid(row=2, column=0, columnspan=2, sticky="w", pady=(PAD, 0))
+        self.web_info = wrapping(box)
+        self.web_info.grid(row=3, column=0, columnspan=2, sticky="ew", padx=(3 * PAD, 0))
         return box
 
     def build_upgrade(self, parent):
@@ -568,6 +579,91 @@ class App(tk.Tk):
 
     # --- what is shown -----------------------------------------------------
 
+    # --- the gateway for GUlliver (webgate.py) -------------------------------
+
+    def change_web(self):
+        """The switch: the gateway on, and its address told to the chosen Ultimate; or off."""
+        if self.web.get() and not self.gate:
+            try:
+                self.gate = webgate.Gate(self.ports["web"] if self.ports else webgate.PORT,
+                                         language=self.settings.language or i18n.system_language())
+            except OSError as e:
+                self.web.set(False)
+                self.show_error(_("The gateway for web pages could not be started: {reason}")
+                                .format(reason=e.strerror or e))
+        elif not self.web.get():
+            self.stop_web()
+        self.web_told, self.web_error = None, ""
+        self.settings.web = self.web.get()
+        self.save()
+        if self.gate and not self.web_timer:
+            self.web_tick()
+        self.refresh()
+
+    def stop_web(self):
+        if self.web_timer:
+            self.after_cancel(self.web_timer)
+            self.web_timer = None
+        gate, self.gate = self.gate, None
+        if gate:
+            gate.stop()
+
+    def web_tick(self):
+        """Is the address on the chosen Ultimate this PC's own of now? In the background;
+        it does not make the window busy."""
+        self.web_timer = None
+        if not self.gate:
+            return
+        u = self.chosen()
+        if not u or self.job or self.watcher or self.teller:
+            self.web_timer = self.after(1000, self.web_tick)
+            return
+        address, told, port = u["address"], self.web_told, self.gate.port
+
+        def work(_job):
+            try:
+                own = "%s:%d" % (webgate.own_address(address), port)
+            except OSError as e:
+                raise NotReachable(_("The connection to the Ultimate at {address} broke or could "
+                                     "not be made.").format(address=address)) from e
+            if told != (address, own):
+                with self.stick(address) as stick:
+                    webgate.tell(stick, own)
+            return address, own
+        self.teller = Job(work)
+        self.teller.start()
+        self.after(50, self.web_poll)
+
+    def web_poll(self):
+        try:
+            what, value = self.teller.events.get_nowait()
+        except queue.Empty:
+            self.after(50, self.web_poll)
+            return
+        self.teller = None
+        if not self.gate:
+            return
+        if what == "done":
+            self.web_told, self.web_error = value, ""
+        else:                           # (an Ultimate that is off: tried again)
+            self.web_told, self.web_error = None, str(value)
+        self.web_timer = self.after(WEB_MS, self.web_tick)
+        self.refresh()
+
+    def web_text(self, u):
+        if not self.gate:
+            return _("While this is on, GUlliver, GeoUltra's web browser, gets its https pages and "
+                     "searches through this PC. It finds the address by itself.")
+        if not u:
+            return _("Add an Ultimate first: by its address, or with Search.")
+        if self.web_told and self.web_told[0] == u["address"]:
+            return _("On: {name} has this PC's address, {address}.").format(name=u["name"], address=self.web_told[1]) + (
+                "" if self.gate.asked else " " + _(
+                    "Nothing has asked for a page yet. If GUlliver says that the gateway does not answer, allow "
+                    "GeoUltra Companion for private networks in this PC's firewall."))
+        return _("On, but {name} does not have this PC's address yet.").format(name=u["name"]) + (
+            " " + self.web_error if self.web_error else "")
+
     def fill_list(self, select=None):
         chosen = select if select is not None else self.chosen_index()
         if chosen is None:              # (at the start: the one of last time)
@@ -609,6 +705,11 @@ class App(tk.Tk):
         def enable(widget, on):
             widget.state(["!disabled" if on and not busy else "disabled"])
         self.chosen_line["text"] = self.chosen_text(u)
+        self.web_info["text"] = self.web_text(u)
+        if self.gate and self.web_timer and u and self.web_told and self.web_told[0] != u["address"]:
+            self.web_told = None        # (another one was chosen: told soon)
+            self.after_cancel(self.web_timer)
+            self.web_timer = self.after(1000, self.web_tick)
         if busy:
             self.progress_box.grid()
         else:
@@ -1139,6 +1240,7 @@ class App(tk.Tk):
             self.after_cancel(self.watch_timer)
         if self.watcher:
             self.watcher.stop.set()
+        self.stop_web()
         self.destroy()
 
     def save(self):

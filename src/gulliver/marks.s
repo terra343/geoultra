@@ -13,7 +13,7 @@
         .import FileEngine, typed, url, base, gate, scheme, UrlGate, RdByte, title
         .import textBuf, ThemeRead
         .export IniRead, iniFolder
-        .export MarksInit, MarkAdd, MarkDrop, MarksHtml, SearchUrl, GateFor, GateSave, gateHost
+        .export MarksInit, MarkAdd, MarkDrop, MarksHtml, SearchUrl, GateFor, GateSave, GateAgain, gateHost, gateKind, Send
 
 StashRAM        = $C2C8         ; GEOS jump table
 FetchRAM        = $C2CB
@@ -32,8 +32,10 @@ mp:     .res 2                  ; Send's text
         .segment "BSS"
 
 gateHost:       .res HOST_LEN + 8
+gateKind:       .res 1          ; whose it is: GATE_*
 value:          .res VALUE_MAX + 1
 n:              .res 1          ; the address's number
+kind:           .res 1          ; (Init)
 withDrop:       .res 1          ; $80: MarksHtml: "remove" after each
 iniFolder:      .res 2
 
@@ -45,6 +47,7 @@ AddressIni:     .byte "ADDRESS.INI", 0
 AddressTmp:     .byte "ADDRESS.TMP", 0
 SetIni:         .byte "SETTINGS.INI", 0
 SetTmp:         .byte "SETTINGS.TMP", 0
+CompIni:        .byte "COMPANION.INI", 0        ; (the Companion writes it)
 SecAddresses:   .byte "addresses", 0
 KeyLink:        .byte "link", 0
 KeyGateway:     .byte "gateway", 0
@@ -70,6 +73,7 @@ TLong:          .byte "Not kept: the address is too long.", 0
 TFull:          .byte "Not kept: the list is full.", 0
 TNoFile:        .byte "Not saved: GeoUltra's folder could not be used.", 0
 TSet:           .byte "The gateway is set.", 0
+TAuto:          .byte "The gateway: automatic.", 0
 
         .segment "CODE"
 
@@ -80,9 +84,8 @@ TSet:           .byte "The gateway is set.", 0
 
 ; The background screen's part borrowed (Borrow) and given back (Return, which
 ; keeps A and Y: a message) around each of the five.
-MarksInit:                      ; (and the theme)
+MarksInit:                      ; (the theme)
         jsr Borrow
-        jsr Init
         jsr ThemeRead
         jmp Return
 MarkAdd:
@@ -97,6 +100,10 @@ MarksHtml:
         ror withDrop
         jsr Borrow
         jsr List
+        jmp Return
+GateAgain:
+        jsr Borrow
+        jsr Init
         jmp Return
 GateSave:
         jsr Borrow
@@ -119,24 +126,39 @@ Keep:   LoadW r0, text
         sta r3L
         rts
 
-; Init: gateHost from the settings, else FrogFind.
+; Init (GateAgain): gateHost, gateKind: the user's own from the settings; else the one
+; the Companion on the PC wrote into its own file, so that the two never write the
+; same; else FrogFind.
 Init:
-        ldx #$FF
+        ldx #GATE_FROG
+        stx gateKind
+        dex
 @frog:  inx
         lda Frog,x
         sta gateHost,x
         bne @frog
         jsr LoadSet
         bcs @r
+        lda #GATE_OWN
+        jsr @look
+        bcc @r
+        LoadW r0, CompIni
+        LoadW r1, SetTmp        ; (never written)
+        jsr Load
+        bcs @r
+        lda #GATE_COMPANION
+@look:  sta kind                ; the one in `text`. C set: none
         LoadW r0, Own
         LoadW r1, KeyGateway
         jsr IniFind
         bcs @r
-        cmp #0
+        tay
+        sec
         beq @r
         cmp #HOST_LEN + 1
         bcs @r
-        tay
+        lda kind
+        sta gateKind
         lda #0
         sta gateHost,y
 @copy:  dey
@@ -144,6 +166,7 @@ Init:
         sta gateHost,y
         tya
         bne @copy
+        clc
 @r:     rts
 
 ; LoadSet, LoadList: the settings, the addresses in `text`. C set: they cannot be
@@ -202,6 +225,9 @@ GateFor:
 GateNew:
         ldx #0                  ; "http://" when it is not there
         ldy #0
+        lda typed               ; (nothing: automatic again)
+        sta gateHost
+        beq @save
 @http:  lda HttpText,x
         beq @have
         cmp typed,x
@@ -232,7 +258,8 @@ GateNew:
         bne :+
         lda #0
         sta gateHost,y
-:       jsr LoadSet
+:
+@save:  jsr LoadSet
         bcs NoFile
         LoadW r0, Own
         LoadW r1, KeyGateway
@@ -242,7 +269,13 @@ GateNew:
         Text Own
         jsr Save
         bcs NoFile
-        Text TSet
+        jsr Init
+        lda gateKind
+        cmp #GATE_OWN
+        beq :+
+        Text TAuto
+        rts
+:       Text TSet
         rts
 NoFile: Text TNoFile
         rts

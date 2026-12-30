@@ -352,7 +352,7 @@ class FakeUltimate:
         self.repair()
         self.web = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _Web)
         self.web.ultimate = self
-        self.ports = {"http": self.web.server_address[1], "ftp": self.ftp.server_address[1]}
+        self.ports = {"http": self.web.server_address[1], "ftp": self.ftp.server_address[1], "web": 0}
         self.entry = {"name": "Test U64", "address": "127.0.0.1", "folder": START,
                       "machine": "C64", "installed": None}
 

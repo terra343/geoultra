@@ -1,7 +1,7 @@
 """The Companion's settings: a small JSON file in the user's home folder.
 
     {"format": 1, "language": "", "betas": true, "pc_folder": "...",
-     "print_folder": "...", "open_new": false, "print_new": false,
+     "print_folder": "...", "open_new": false, "print_new": false, "web": false,
      "tab": "upgrade", "disk_folders": ["...", "..."], "chosen": ["<address>", "<folder>"],
      "ultimates": [{"name": "...", "address": "...", "folder": "/USB0/...",
                     "machine": "C64", "installed": {"version", "sha256"}}]}
@@ -48,6 +48,7 @@ class Settings:
         self.pc_folder = ""
         self.print_folder = ""          # "": prints.default_folder()
         self.open_new = self.print_new = False  # what a new print gets
+        self.web = False                # the gateway for GUlliver is switched on
         self.tab = "ultimates"          # the window's last one
         self.disk_folders = ["", ""]    # the PC folders of the file browser's panes
         self.disk_icons = False         # ... with large icons
@@ -78,6 +79,7 @@ class Settings:
         self.print_folder = _text(raw.get("print_folder"))
         self.open_new = raw.get("open_new") is True
         self.print_new = raw.get("print_new") is True
+        self.web = raw.get("web") is True
         if raw.get("tab") in TABS:
             self.tab = raw["tab"]
         folders = raw.get("disk_folders")
@@ -101,7 +103,7 @@ class Settings:
         new = file.with_name(file.name + ".new")
         data = {"format": FORMAT, "language": self.language, "betas": self.betas,
                 "pc_folder": self.pc_folder, "print_folder": self.print_folder,
-                "open_new": self.open_new, "print_new": self.print_new,
+                "open_new": self.open_new, "print_new": self.print_new, "web": self.web,
                 "tab": self.tab, "disk_folders": self.disk_folders,
                 "disk_icons": self.disk_icons, "chosen": self.chosen,
                 "ultimates": self.ultimates}

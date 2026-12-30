@@ -1873,3 +1873,27 @@ msgstr "Alle nach Art"
 #: tools/companion/diskimage.py
 msgid "{name} lies on the border of GEOS's desktop; put it on the disk there first."
 msgstr "{name} liegt auf dem Rand des GEOS-DeskTops; dort zuerst auf die Diskette legen."
+
+#: tools/companion/window.py
+msgid "Web pages for GUlliver"
+msgstr "Webseiten für GUlliver"
+
+#: tools/companion/window.py
+msgid "While this is on, GUlliver, GeoUltra's web browser, gets its https pages and searches through this PC. It finds the address by itself."
+msgstr "Solange dies eingeschaltet ist, holt GUlliver, der Webbrowser von GeoUltra, https-Seiten und Suchergebnisse über diesen PC. Die Adresse findet er selbst."
+
+#: tools/companion/window.py
+msgid "On: {name} has this PC's address, {address}."
+msgstr "Eingeschaltet: {name} hat die Adresse dieses PCs, {address}."
+
+#: tools/companion/window.py
+msgid "On, but {name} does not have this PC's address yet."
+msgstr "Eingeschaltet, aber {name} hat die Adresse dieses PCs noch nicht."
+
+#: tools/companion/window.py
+msgid "The gateway for web pages could not be started: {reason}"
+msgstr "Das Gateway für Webseiten konnte nicht gestartet werden: {reason}"
+
+#: tools/companion/window.py
+msgid "Nothing has asked for a page yet. If GUlliver says that the gateway does not answer, allow GeoUltra Companion for private networks in this PC's firewall."
+msgstr "Bisher wurde keine Seite angefordert. Wenn GUlliver meldet, dass das Gateway nicht antwortet, GeoUltra Companion in der Firewall dieses PCs für private Netzwerke zulassen."

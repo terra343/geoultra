@@ -111,7 +111,58 @@ Marginalia Search (small sites with much text; a key of one's own, free for
 private use by e-mail; the shared key "public" is mostly used up), and gives a
 link to FrogFind's search. A key is sent to its own service only.
 
-Which one is asked first when both are set: open.
+**The address finds itself** (the user, 2026-12-30). The Companion's switch "Web pages for
+GUlliver" (on the tab Ultimates, kept for the next start) starts the gateway on port 8064 and
+writes its address, `http://ADDRESS:8064`, to `data/gulliver/COMPANION.INI` in GeoUltra's
+folder on the chosen Ultimate, for the C64 and the C128; again when this PC's address or the
+chosen Ultimate changes (looked at every 30 seconds). The file is the Companion's own: it
+never writes GUlliver's settings, and GUlliver never writes this file. GUlliver takes, in this
+order: the address the user typed (`SETTINGS.INI`; an empty box takes it away), the
+Companion's, FrogFind. It looks each time the start page opens and when the gateway does not
+answer; with a new address it asks once more. When there is no answer it says so and offers
+the same page through FrogFind.
+
+**GUlliver looking for the Companion** with a call to the whole network: not now. An answer from an address
+not known before needs commands of firmware 3.16 (`SEND_TO`, `RECV_FROM`), and whether the
+Ultimate lets such a call out is not tried.
+
+**Security software** (assessed 2026-12-30, not tried on Windows or a Mac yet). The connection comes
+from the Ultimate to the PC, and that direction is what a firewall blocks:
+- Windows asks once, when the gateway is first switched on; it has to be allowed for private
+  networks. If that was refused, or the network is marked as public, nothing comes through
+  and Windows does not ask again. Other firewalls and a Mac's may ask or block by themselves.
+- A router's guest network, or one that keeps its devices apart, blocks it as well; so may
+  a VPN, which can also give the PC another address.
+- Virus scanners: the Companion is not signed, so a warning is possible, as with its other
+  functions. One that reads along with https puts a certificate of its own on the PC; the
+  Companion uses the PC's list, so this should work.
+- What the Companion does: the switch is off at first; only addresses of the home network
+  are answered; nothing inside the network is fetched. It cannot see a firewall that blocks,
+  but it says so as long as nothing has asked for a page, and names the firewall.
+
+**Which sites work** (38 public addresses through the Companion's gateway, 2026-12-30):
+
+| | Examples |
+|---|---|
+| Well: sites that send their text as a page | Wikipedia, C64-Wiki, CSDb, GitHub (projects, releases), blogs, NOS, tagesschau, BBC News, NPR and CNN as text, Hacker News, Project Gutenberg, weather.gov, zimmers.net |
+| Partly | shops and firms' own sites: text, but no order, basket or choice |
+| Not: a check for robots | Lemon64, Forum64, Stack Overflow, The Guardian ("Just a moment ..."); this is not gone around |
+| Not: made by a program in the browser (JavaScript) | Reddit, YouTube, Google Maps and Search, X, Facebook, archive.org's item pages, Buienradar's front page |
+| Not: a login or consent first | nu.nl, Amazon; web mail, banks, forums' members' pages |
+
+A page gives text, headings, lists and links; a table becomes a line for each row; a picture its
+description. Forms, cookies and logins are not passed on. At most 4 MB of a page and
+8 MB of another file are taken.
+
+**Pictures** (asked by the user, 2026-12-30; feasible, not begun). The gateway makes them: scaled to the
+page's width, black and white with dithering, as a small file in a format of our own that
+GUlliver only copies. 304 dots wide and 150 high is 5.7 KB, before compression; the page's
+place in the REU has room for more than ten of them. Needed: the size of each picture in
+the page (so that the text can be laid out before the picture is there), a picture as a
+run of lines in the lay-out, copying from the REU while scrolling, and Pillow in the Companion (it is
+packed in already). Proposed: a line with the picture's description that loads it when
+clicked, and a setting to load them with the page. Colour: 8 by 8 cells do not fit lines of 10
+dots; perhaps later for a picture on a screen of its own. FrogFind's own pictures would not work.
 
 ## How it works (proposal)
 
@@ -269,7 +320,10 @@ a page of GUlliver's own may use). The gateway is `[gulliver] gateway=` in
 While a file is in memory it lies in the background screen, whose contents wait in the
 REU.
 
-Still to come: more room (some 500 bytes are left); the side panel in 80 columns; a switch of screens while a page is open;
+GUlliver's own pages (start, list, messages) are in the REU since 2026-12-30 (segment TEXTS),
+which leaves about 1000 bytes.
+
+Still to come: the side panel in 80 columns; a switch of screens while a page is open;
 forms; German; saying so on a GEOS that is not GeoUltra. Not tried on real hardware.
 
 `tests/uci/gulliver.py 64|40|80`: in x64sc and x128 with the emulated Ultimate and a web server of its

@@ -22,6 +22,10 @@ import threading
 import urllib.parse
 from html.parser import HTMLParser
 
+from .errors import Refused
+from .i18n import _
+from .ultimate import home_and_version
+
 PORT = 8064
 AGENT = "GeoUltra-Companion/1.0 (gateway for GUlliver)"
 FROGFIND = "http://frogfind.com/?q="
@@ -353,6 +357,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if (getattr(ip, "ipv4_mapped", None) or ip).is_global:
             self.close_connection = True
             return                              # (not from the home network: no word)
+        self.server.asked = True
         url = urllib.parse.urlsplit(self.path)
         asked = urllib.parse.parse_qs(url.query)
         if url.path == "/" and asked.get("q"):
@@ -377,6 +382,25 @@ class Handler(http.server.BaseHTTPRequestHandler):
         pass                                    # (what is read is nobody's business)
 
 
+def own_address(ultimate):
+    """This PC's address as the Ultimate at ULTIMATE (a name or an address) can
+    reach it: the one the way there starts from. Nothing is sent."""
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+        s.connect((ultimate, 80))
+        return s.getsockname()[0]
+
+
+def tell(stick, address):
+    """The gateway's ADDRESS (host:port) for GUlliver, on GeoUltra's stick, for the C64 and
+    the C128. A file of the Companion's own: GUlliver never writes it, and the
+    Companion never writes GUlliver's settings."""
+    homes = [home_and_version(stick, name)[0] for name in ("GEOULTRA", "GEOULTRA128")]
+    if not any(homes):
+        raise Refused(_("There is no GEOULTRA folder on this Ultimate yet."))
+    for home in filter(None, homes):
+        stick.write_gateway(home, ("[gulliver]\r\nformat=1\r\ngateway=http://%s\r\n" % address).encode())
+
+
 class Gate:
     """The gateway, switched on until stop()."""
 
@@ -384,8 +408,14 @@ class Gate:
         self.server = http.server.ThreadingHTTPServer((host, port), Handler)
         self.server.resolve, self.server.daemon_threads = resolve, True
         self.server.language, self.server.key = language, key
+        self.server.asked = False
         self.port = self.server.server_address[1]
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
+
+    @property
+    def asked(self):
+        """Has anything come through yet? (No: a firewall may keep it out.)"""
+        return self.server.asked
 
     def stop(self):
         self.server.shutdown()

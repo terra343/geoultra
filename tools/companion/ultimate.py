@@ -308,6 +308,34 @@ class Stick:
             self.ftp.cwd(folder)
             self.ftp.delete(name)
 
+    # writing: the gateway's address for GUlliver (webgate.py), in its folder
+
+    def write_gateway(self, home, data):
+        """DATA as COMPANION.INI in GUlliver's folder below GeoUltra's HOME, as
+        write_pointer does; nothing is written when it says the same already."""
+        if not re.fullmatch(r"(/[^/]+)*/GEOULTRA(128)?", home, re.IGNORECASE):
+            raise AssertionError("not GeoUltra's folder: %r" % home)
+        folder, name = home, "COMPANION.INI"
+        for part in ("data", "gulliver"):
+            if not self.is_folder(folder + "/" + part):
+                with self._errors(part):
+                    self.ftp.cwd(folder)
+                    self.ftp.mkd(part)
+            folder += "/" + part
+        there = self.listing(folder)
+        if name.lower() in there and self.read(folder, name, BLOCK) == data:
+            return
+        with self._errors(name):
+            self.ftp.cwd(folder)
+            self.ftp.storbinary("STOR " + name + PART, io.BytesIO(data), BLOCK)
+        if self.read(folder, name + PART, len(data) + BLOCK) != data:
+            raise Refused(_("{name} did not arrive whole on the stick. Is there enough room on it?")
+                          .format(name=name))
+        with self._errors(name):
+            if name.lower() in there:
+                self.ftp.delete(name)
+            self.ftp.rename(name + PART, name)
+
     # writing: the user's pointers (pointers.py), only in GeoUltra's POINTERS
 
     @staticmethod
