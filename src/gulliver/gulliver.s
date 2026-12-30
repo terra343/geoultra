@@ -8,7 +8,7 @@
         .include "web.inc"
         .include "doc.inc"
 
-        .import ShowInit, ShowPage, ShowMore, ShowAddress, ShowStatus, ShowBar, LinkAt, Clear
+        .import ShowInit, ShowPage, ShowScroll, ShowMore, ShowAddress, ShowStatus, ShowBar, LinkAt, Clear
         .import top, drawn, wide
         .import PageNew, LinkGet, lines, cut, textBuf, ReuDo
         .import HttpStart, HttpStep, HttpStop, location, total
@@ -587,11 +587,34 @@ SetTop: sta r0L
         lda r0H
         cmp top + 1
         beq @r
-@new:   lda r0L
+@new:   lda r0L                 ; r1 = how far on
+        sec
+        sbc top
+        sta r1L
+        lda r0H
+        sbc top + 1
+        sta r1H
+        lda r0L
         sta top
         lda r0H
         sta top + 1
-        jmp ShowPage
+        lda r1H
+        beq @on
+        cmp #$FF
+        bne @page
+        lda #0
+        sec
+        sbc r1L
+        beq @page               ; (256)
+        cmp #ROWS
+        bcs @page
+        sec
+        jmp ShowScroll
+@on:    lda r1L
+        cmp #ROWS
+        bcs @page
+        jmp ShowScroll          ; (C is clear)
+@page:  jmp ShowPage
 @r:     rts
 
 Recover:                        ; (a menu closed, a box gone)

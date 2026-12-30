@@ -31,7 +31,8 @@ h1 = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(h1)
 
 DEBUG = os.environ.get("GULLIVER_DEBUG")
-ROWS, SHORTCUT, BACK, SPACE, DOWN = 16, 0x80, 20, 32, 17        # web.inc, geos.inc
+ROWS, SHORTCUT, BACK, SPACE, DOWN, UP, LEFT = 16, 0x80, 20, 32, 17, 16, 8     # web.inc, geos.inc
+WHEEL_UP, WHEEL_DOWN = 0xFE, 0xFF
 PAGE = "<title>T</title><h1>A long page</h1>" + "".join(
     "<p>Paragraph %d has <b>bold</b> and <i>italic</i> words and <a href=/two>link %d</a>, enough of them for "
     "more than one line in both widths.<ul><li>one<li>two</ul>" % (n, n) for n in range(40)) + "<pre>a  b\n  c</pre><hr>The end"
@@ -201,6 +202,46 @@ def run(d, t):
     model = weblay.layout(doc, word("layWidth"), d.byte("layStep"),
                           lambda c, s: d.byte("fixW") if s & weblay.S_PRE else widths[c - 32] + bool(s & (weblay.S_BOLD | weblay.S_HEAD)))
     check("its lines", word("lines"), len(model))
+
+    def scrolled(name, keys, pause=1.5):
+        """The picture moved by the keys is the one drawn anew there."""
+        for k in keys:
+            d.press(k, s=pause)
+        ready()
+        at, links = word("top"), sorted(spots())
+        d.on(1)
+        shot("moved")
+        poke(d.lbl["redraw"], b"\1")
+        ready()
+        for _ in range(4):                  # (80 columns: the pointer, drawn too, is off for a moment
+            d.on(1)                         # when the kernal draws)
+            shot("anew")
+            same = open(picture("moved"), "rb").read() == open(picture("anew"), "rb").read()
+            if same:
+                break
+        check("scrolled %s: as drawn anew" % name, (same, links == sorted(spots()), word("top") == at, at > 0), (True,) * 4)
+
+    def poke(address, data):
+        d.v.mem_set(address, data, *([APP] if t != "64" else []))
+
+    def spots():
+        n = d.byte("spots")
+        return list(zip(*(d.get(d.lbl[k], d.lbl[k] + n - 1) for k in (
+            "spotRow", "spotL", "spotLH", "spotR", "spotRH", "spotN", "spotNH")))) if n else []
+
+    def picture(name):
+        return os.path.join(ROOT, "build", "uci", "gulliver-%s-%s.png" % (t, name))
+    keep = d.v.mem_get(0x3A, 0x3C)
+    d.v.mem_set(0x3A, bytes([120, 0, 100]))         # the pointer over the page
+    d.on(1)
+    scrolled("a line", (DOWN,))
+    scrolled("by the wheel", (WHEEL_DOWN,) * 3)
+    scrolled("back", (UP, WHEEL_UP))
+    scrolled("many keys at once", (DOWN,) * 7 + (WHEEL_UP, DOWN, WHEEL_DOWN, UP, UP, DOWN), 0.05)
+    scrolled("a page and back", (SPACE, SPACE, LEFT))
+    d.press(HOME, s=1)
+    d.v.mem_set(0x3A, keep)
+    check("at the top again", (ready(), word("top")), (True, 0))
     for _ in range(2):
         d.press(SPACE, s=2)
     check("two pages down", (word("top"), ready()), (2 * (ROWS - 1), True))

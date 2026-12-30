@@ -241,7 +241,12 @@ letters fit in a line beside the scroll bar; longer lines go on in the next. Ope
 80 letters decided above (the scroll bar away for such a page?), and the menu item
 that switches to the normal font.
 
-Still to come: scrolling by moving the picture instead of drawing it again;
+Scrolling (2026-12-30) moves the picture and draws only the rows that come in
+(`scroll.s`, show.s `ShowScroll`): in 40 columns the processor copies the bitmap, no
+REU needed; in 80 the VDC copies in its own memory. A move of a screen or more, one
+before the last is complete, or with more links than the table holds: all anew.
+
+Still to come:
 the side panel in 80 columns; a switch of screens while a page
 is open; bookmarks, search and settings (the gateway is FrogFind's address, fixed);
 forms; German; saying so on a GEOS that is not GeoUltra. Not tried on real hardware.

@@ -10,8 +10,8 @@
         .include "doc.inc"
 
         .import LineGet, PageFlush, lines, inLine, textBuf
-        .import layWidth, layStep, url, base
-        .export ShowInit, ShowPage, ShowMore, ShowAddress, ShowStatus, ShowBar
+        .import layWidth, layStep, url, base, ScrollDots
+        .export ShowInit, ShowPage, ShowScroll, ShowMore, ShowAddress, ShowStatus, ShowBar
         .export CharWidth, LinkAt, Clear, Say
         .export top, drawn, wide
 
@@ -46,6 +46,8 @@ edgeX:          .res 2          ; the screen's last dot
 widths:         .res 128        ; the letters', from $20
 top:            .res 2          ; the first line shown
 drawn:          .res 1          ; rows done
+after:          .res 1          ; rows done once the first `gap` are (ShowScroll)
+gap:            .res 1          ; (0: none missing at the top)
 row:            .res 1
 rowY:           .res 1
 at:             .res 1
@@ -196,8 +198,118 @@ ShowPage:
         jsr Clear
         lda #0
         sta drawn
+        sta gap
         sta spots
         jmp ShowBar
+
+; ShowScroll: from `top`, which went A rows on (1 to ROWS - 1), or with C set back:
+; the picture moves, ShowMore draws the rows that came in.
+ShowScroll:
+        sta row
+        ror tmp                 ; bit 7: back
+        lda gap                 ; (the last one not finished; links left out:
+        bne ShowPage            ; all anew)
+        lda spots
+        cmp #SPOTS_MAX
+        bcs ShowPage
+        bit tmp
+        bmi @back
+        lda row
+        cmp drawn
+        bcs ShowPage
+        lda drawn
+        sec
+        sbc row
+        sta drawn
+        lda #0
+        sec
+        sbc row
+        jsr MoveSpots
+        jsr Dots
+        clc
+        jsr ScrollDots
+        jsr Dots
+        sta tmp
+        lda #STATUS_Y - 2
+        sec
+        sbc tmp
+        ldx #STATUS_Y - 3
+        bne @clear
+@back:  lda drawn
+        clc
+        adc row
+        cmp #ROWS
+        bcc :+
+        lda #ROWS
+:       sta after
+        lda row
+        sta gap
+        jsr MoveSpots
+        jsr Dots
+        sec
+        jsr ScrollDots
+        lda #0
+        sta drawn
+        jsr Dots
+        clc
+        adc #TOP_Y - 1
+        tax
+        lda #TOP_Y - 1
+@clear: sta r2L                 ; dots A to X, without the bar
+        stx r2H
+        jsr BarX
+        lda r3L
+        sec
+        sbc #1
+        sta r4L
+        lda r3H
+        sbc #0
+        sta r4H
+        lda #0
+        sta r3L
+        sta r3H
+        jsr SetPattern
+        jsr Rectangle
+        jmp ShowBar
+Dots:   lda row                 ; A = the rows' dots
+        asl
+        asl
+        adc row
+        asl
+        .assert ROW_H = 10, error, "show.s: Dots"
+        rts
+
+; MoveSpots: A = the rows the links move by (a byte with a sign); those gone from
+; the screen are left out.
+MoveSpots:
+        sta at
+        ldx #0                  ; from x to y
+        ldy #0
+@one:   cpx spots
+        bcs @end
+        lda spotRow,x
+        clc
+        adc at
+        cmp #ROWS               ; (below 0 is above it, too)
+        bcs @next
+        sta spotRow,y
+        lda spotL,x
+        sta spotL,y
+        lda spotLH,x
+        sta spotLH,y
+        lda spotR,x
+        sta spotR,y
+        lda spotRH,x
+        sta spotRH,y
+        lda spotN,x
+        sta spotN,y
+        lda spotNH,x
+        sta spotNH,y
+        iny
+@next:  inx
+        bne @one
+@end:   sty spots
+        rts
 
 ; ShowMore: up to A rows more, as far as there are lines. C set: something drawn.
 ShowMore:
@@ -214,7 +326,15 @@ ShowMore:
         sta tmp
 @row:   jsr Row
         inc drawn
-        dec tmp
+        lda gap                 ; the gap at the top closed: on below
+        beq :+
+        cmp drawn
+        bne :+
+        lda after
+        sta drawn
+        lda #0
+        sta gap
+:        dec tmp
         beq @some
         lda drawn
         cmp #ROWS
