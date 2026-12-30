@@ -1,0 +1,1874 @@
+# GeoUltra Companion in Swedish. Drafted by AI (Claude, 2026-12-30); not yet reviewed by a
+# native speaker: corrections are welcome.
+msgid ""
+msgstr ""
+"Project-Id-Version: GeoUltra\n"
+"Language: sv\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+
+#: tools/companion/archive.py
+msgid "The cartridge file in the archive is damaged or not GeoUltra's."
+msgstr "Kassettfilen är skadad eller kommer inte från GeoUltra."
+
+#: tools/companion/archive.py
+msgid "This is not a release archive of GeoUltra. The right file is named geoultra-<version>-crt.zip."
+msgstr "Detta är inte ett utgåvearkiv för GeoUltra. Det rätta heter geoultra-<version>-crt.zip."
+
+#: tools/companion/archive.py
+msgid "The archive is damaged or no zip file."
+msgstr "Arkivet är skadat eller är ingen zip-fil."
+
+#: tools/companion/archive.py
+msgid "The archive has file names that lead out of its folder; it is not used."
+msgstr "Arkivet innehåller namn som leder ut ur dess mapp; det används inte."
+
+#: tools/companion/archive.py
+msgid "This archive only has GeoUltra for the C128, which the Companion cannot install yet."
+msgstr "Detta arkiv har bara GeoUltra för C128, som Companion inte kan installera än."
+
+#: tools/companion/archive.py
+#, python-brace-format
+msgid "The archive cannot be read: {reason}"
+msgstr "Arkivet går inte att läsa: {reason}"
+
+#: tools/companion/archive.py
+#, python-brace-format
+msgid "{name} in the archive is larger than it can be."
+msgstr "{name} i arkivet är större än den kan vara."
+
+#: tools/companion/archive.py
+#, python-brace-format
+msgid "{name} in the archive is damaged."
+msgstr "{name} i arkivet är skadad."
+
+#: tools/companion/backup.py
+msgid "The folder has too many files or levels for a copy to the PC."
+msgstr "Mappen har för många filer eller nivåer för att kopieras till datorn."
+
+#: tools/companion/backup.py
+#, python-brace-format
+msgid "Not enough room on the PC: the folder needs {size} MB."
+msgstr "Det finns inte tillräckligt med plats på datorn: mappen behöver {size} MB."
+
+#: tools/companion/backup.py
+#, python-brace-format
+msgid "The copy to the PC failed: {reason}"
+msgstr "Kopian till datorn misslyckades: {reason}"
+
+#: tools/companion/backup.py
+msgid "Stopped. Nothing was changed on the stick."
+msgstr "Stoppat. Inget ändrades på USB-minnet."
+
+#: tools/companion/backup.py
+#, python-brace-format
+msgid "{name} could not be copied whole to the PC."
+msgstr "{name} kunde inte kopieras helt till datorn."
+
+#: tools/companion/github.py
+msgid "Only addresses with HTTPS are used."
+msgstr "Bara HTTPS-adresser används."
+
+#: tools/companion/github.py
+msgid "The download is not complete or was changed on the way. Nothing was installed."
+msgstr "Hämtningen är ofullständig eller ändrades på vägen. Inget installerades."
+
+#: tools/companion/github.py
+msgid "GitHub's list of releases is not as expected."
+msgstr "Listan över utgåvor från GitHub ser inte ut som väntat."
+
+#: tools/companion/github.py
+#, python-brace-format
+msgid "The archive holds version {inside}, not {expected}. Nothing was installed."
+msgstr "Arkivet innehåller version {inside}, inte {expected}. Inget installerades."
+
+#: tools/companion/github.py
+msgid "GitHub's answer is larger than expected."
+msgstr "Svaret från GitHub är större än väntat."
+
+#: tools/companion/github.py
+#, python-brace-format
+msgid "GitHub answered with error {code}. Try again later, or download the release in a browser: {page}"
+msgstr "GitHub svarade med fel {code}. Försök igen senare, eller hämta utgåvan i en webbläsare: {page}"
+
+#: tools/companion/github.py
+#, python-brace-format
+msgid "GitHub cannot be reached ({reason})."
+msgstr "GitHub går inte att nå ({reason})."
+
+#: tools/companion/ultimate.py
+msgid "This is not a network address. Example: 192.168.1.64"
+msgstr "Detta är ingen nätverksadress. Exempel: 192.168.1.64"
+
+#: tools/companion/ultimate.py
+msgid "This is not a folder on the Ultimate. Example: /USB0/GEOULTRA"
+msgstr "Detta är ingen mapp på Ultimate. Exempel: /USB0/GEOULTRA"
+
+#: tools/companion/ultimate.py
+#, python-brace-format
+msgid "The Ultimate refused an action on {name} ({answer})."
+msgstr "Ultimate vägrade en åtgärd på {name} ({answer})."
+
+#: tools/companion/ultimate.py
+msgid "Stopped."
+msgstr "Stoppat."
+
+#: tools/companion/ultimate.py
+#, python-brace-format
+msgid "The Ultimate at {address} asks for its network password."
+msgstr "Ultimate på {address} frågar efter sitt nätverkslösenord."
+
+#: tools/companion/ultimate.py
+#, python-brace-format
+msgid "The Ultimate at {address} gave an unexpected answer ({status})."
+msgstr "Ultimate på {address} gav ett oväntat svar ({status})."
+
+#: tools/companion/ultimate.py
+#, python-brace-format
+msgid "The device at {address} is not an Ultimate."
+msgstr "Enheten på {address} är ingen Ultimate."
+
+#: tools/companion/ultimate.py
+#, python-brace-format
+msgid "{name} did not arrive whole on the stick. Is there enough room on it?"
+msgstr "{name} kom inte fram helt till USB-minnet. Finns det tillräckligt med plats?"
+
+#: tools/companion/ultimate.py
+#, python-brace-format
+msgid "The Ultimate at {address} does not answer."
+msgstr "Ultimate på {address} svarar inte."
+
+#: tools/companion/ultimate.py
+#, python-brace-format
+msgid "The connection to the Ultimate at {address} broke or could not be made."
+msgstr "Förbindelsen med Ultimate på {address} bröts eller gick inte att skapa."
+
+#: tools/companion/ultimate.py
+#, python-brace-format
+msgid "The file {name} is larger than expected."
+msgstr "Filen {name} är större än väntat."
+
+#: tools/companion/upgrade.py
+#, python-brace-format
+msgid "GeoUltra is still in the memory of {name}, but its screen is not shown. Perhaps it was left, or the Ultimate's menu is open over it."
+msgstr "GeoUltra finns kvar i minnet på {name}, men dess skärm syns inte. Kanske har det lämnats, eller så är Ultimates meny öppen över det."
+
+#: tools/companion/upgrade.py
+#, python-brace-format
+msgid "It could not be checked whether GeoUltra is running on {name}: the Ultimate did not answer the question."
+msgstr "Det gick inte att kontrollera om GeoUltra körs på {name}: Ultimate svarade inte på frågan."
+
+#: tools/companion/upgrade.py
+msgid "If GeoUltra is running, an upgrade can damage mounted disk images. Go on only when it is certain that GeoUltra is not running."
+msgstr "Om GeoUltra körs kan en uppdatering skada de monterade diskavbilderna. Fortsätt bara om det är säkert att GeoUltra inte körs."
+
+#: tools/companion/upgrade.py
+msgid "Putting the new files in place of the old ones"
+msgstr "Sätter de nya filerna på de gamlas plats"
+
+#: tools/companion/upgrade.py
+msgid "The Companion cannot upgrade GeoUltra on a C128 yet."
+msgstr "Companion kan inte uppdatera GeoUltra på en C128 än."
+
+#: tools/companion/upgrade.py
+msgid "Reading what is on the stick"
+msgstr "Läser vad som finns på USB-minnet"
+
+#: tools/companion/upgrade.py
+#, python-brace-format
+msgid "The last step, renaming the files in {folder}, did not finish. Both versions are whole on the stick: start the upgrade again when the Ultimate answers, it then finishes the work. Or rename the files in the Ultimate's file browser: the new version ends in .part."
+msgstr "Det sista steget, att byta namn på filerna i {folder}, blev inte klart. Båda versionerna är hela på USB-minnet: starta uppdateringen igen när Ultimate svarar, så gör den arbetet klart. Eller byt namn på filerna i Ultimates filbläddrare: den nya versionen slutar på .part."
+
+#: tools/companion/upgrade.py
+#, python-brace-format
+msgid "There are too many backups named {name} in {folder}. Delete some first."
+msgstr "Det finns för många säkerhetskopior med namnet {name} i {folder}. Radera några först."
+
+#: tools/companion/upgrade.py
+#, python-brace-format
+msgid "Copying {folder} to the PC"
+msgstr "Kopierar {folder} till datorn"
+
+#: tools/companion/upgrade.py
+msgid "That did not work; trying again"
+msgstr "Det gick inte, försöker igen"
+
+#: tools/companion/upgrade.py
+#, python-brace-format
+msgid "GeoUltra (or GEOS) is running on {name}. A disk image it has mounted could be damaged by files that change underneath it, so nothing was changed. Save the documents, leave GeoUltra, switch the computer off and on without starting GeoUltra, then start the upgrade again."
+msgstr "GeoUltra (eller GEOS) körs på {name}. En monterad diskavbild kan skadas när filer ändras under den, så inget har ändrats. Spara dokumenten, lämna GeoUltra, stäng av och slå på datorn utan att starta GeoUltra, och starta sedan uppdateringen igen."
+
+#: tools/companion/upgrade.py
+#, python-brace-format
+msgid "There is no geoultra64.crt in {folder} on {name}. The Companion upgrades an installed GeoUltra; the user manual describes the first installation."
+msgstr "Det finns ingen geoultra64.crt i {folder} på {name}. Companion uppdaterar ett GeoUltra som redan är installerat; handboken beskriver den första installationen."
+
+#: tools/companion/upgrade.py
+#, python-brace-format
+msgid "There is no GEOULTRA folder on {name}, so it cannot be copied to the PC."
+msgstr "Det finns ingen mapp GEOULTRA på {name}, så den kan inte kopieras till datorn."
+
+#: tools/companion/upgrade.py
+#, python-brace-format
+msgid "The old version is geoultra64.crt or {kept}."
+msgstr "Den gamla versionen är geoultra64.crt eller {kept}."
+
+#: tools/companion/upgrade.py
+#, python-brace-format
+msgid "{name} is missing on the stick."
+msgstr "{name} saknas på USB-minnet."
+
+#: tools/companion/upgrade.py
+#, python-brace-format
+msgid "There is no folder {folder} on {name}. Is the stick in the Ultimate?"
+msgstr "Det finns ingen mapp {folder} på {name}. Sitter USB-minnet i Ultimate?"
+
+#: tools/companion/upgrade.py
+#, python-brace-format
+msgid "Copying {name} to the stick and reading it back"
+msgstr "Kopierar {name} till USB-minnet och läser tillbaka den"
+
+#: tools/companion/window.py
+msgid "not checked"
+msgstr "inte kontrollerad"
+
+#: tools/companion/window.py
+msgid "none chosen"
+msgstr "inget valt"
+
+#: tools/companion/window.py
+msgid "Add an Ultimate first: by its address, or with Search."
+msgstr "Lägg till en Ultimate först: med dess adress, eller med Sök."
+
+#: tools/companion/window.py
+msgid "Network password"
+msgstr "Nätverkslösenord"
+
+#: tools/companion/window.py
+msgid "Ultimate"
+msgstr "Ultimate"
+
+#: tools/companion/window.py
+msgid "Looking for GeoUltra..."
+msgstr "Letar efter GeoUltra..."
+
+#: tools/companion/window.py
+msgid "Search for Ultimates"
+msgstr "Sök Ultimates"
+
+#: tools/companion/window.py
+msgid "Releases on GitHub"
+msgstr "Utgåvor på GitHub"
+
+#: tools/companion/window.py
+msgid "Info about GeoUltra Companion"
+msgstr "Om GeoUltra Companion"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "Version {version}"
+msgstr "Version {version}"
+
+#: tools/companion/window.py
+msgid "Copy"
+msgstr "Kopiera"
+
+#: tools/companion/window.py
+msgid "Copied"
+msgstr "Kopierat"
+
+#: tools/companion/info.py
+#, python-brace-format
+msgid "{date}, commit {commit}"
+msgstr "{date}, commit {commit}"
+
+#: tools/companion/info.py
+#, python-brace-format
+msgid "from source, commit {commit} of {date}"
+msgstr "från källkoden, commit {commit} den {date}"
+
+#: tools/companion/info.py
+msgid "from source"
+msgstr "från källkoden"
+
+#: tools/companion/info.py tools/companion/window.py
+msgid "Version"
+msgstr "Version"
+
+#: tools/companion/info.py
+msgid "Build"
+msgstr "Bygge"
+
+#: tools/companion/info.py
+msgid "Operating system"
+msgstr "Operativsystem"
+
+#: tools/companion/info.py
+msgid "Copyright"
+msgstr "Upphovsrätt"
+
+#: tools/companion/info.py
+msgid "Licence"
+msgstr "Licens"
+
+#: tools/companion/info.py
+msgid "GNU General Public License, version 3"
+msgstr "GNU General Public License, version 3"
+
+#: tools/companion/info.py
+msgid "Written with"
+msgstr "Skrivet med"
+
+#: tools/companion/info.py
+msgid "AI (Claude by Anthropic)"
+msgstr "AI (Claude från Anthropic)"
+
+#: tools/companion/info.py
+msgid "Project"
+msgstr "Projekt"
+
+#: tools/companion/window.py
+msgid "Language"
+msgstr "Språk"
+
+#: tools/companion/window.py
+msgid "Help"
+msgstr "Hjälp"
+
+#: tools/companion/window.py
+msgid "Ultimates"
+msgstr "Ultimates"
+
+#: tools/companion/window.py
+msgid "Name"
+msgstr "Namn"
+
+#: tools/companion/window.py
+msgid "Address"
+msgstr "Adress"
+
+#: tools/companion/window.py
+msgid "Start folder"
+msgstr "Hemmapp"
+
+#: tools/companion/window.py
+msgid "Computer"
+msgstr "Dator"
+
+#: tools/companion/window.py
+msgid "Model"
+msgstr "Modell"
+
+#: tools/companion/window.py
+msgid "Check for a release"
+msgstr "Leta efter en utgåva"
+
+#: tools/companion/window.py
+msgid "Betas too"
+msgstr "Även betaversioner"
+
+#: tools/companion/window.py
+msgid "Choose..."
+msgstr "Välj..."
+
+#: tools/companion/window.py
+msgid "Upgrade..."
+msgstr "Uppdatera..."
+
+#: tools/companion/window.py
+msgid "Stop"
+msgstr "Stoppa"
+
+#: tools/companion/window.py
+msgid "no folder chosen"
+msgstr "ingen mapp vald"
+
+#: tools/companion/window.py
+msgid "Choose the new version above."
+msgstr "Välj den nya versionen ovan."
+
+#: tools/companion/window.py
+msgid "The Companion is still working. Use Stop first; the last step of an upgrade is always finished."
+msgstr "Companion arbetar fortfarande. Använd Stoppa först; det sista steget i en uppdatering görs alltid klart."
+
+#: tools/companion/window.py
+msgid "Release archive (geoultra-<version>-crt.zip)"
+msgstr "Utgåvearkiv (geoultra-<version>-crt.zip)"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "Install GeoUltra {version} on {name} ({address}) in {folder}?\n\nThe old geoultra64.crt and geoultra64.cfg stay there under the old version's name. The files in GEOULTRA (settings, disk images, fonts, prints) stay as they are."
+msgstr "Installera GeoUltra {version} på {name} ({address}), i {folder}?\n\nDe gamla geoultra64.crt och geoultra64.cfg blir kvar där under den gamla versionens namn. Filerna i GEOULTRA (inställningar, diskavbilder, typsnitt, utskrifter) lämnas som de är."
+
+#: tools/companion/window.py
+msgid "Start geoultra64.crt in the Ultimate's file browser. The first start after an upgrade says once that GeoUltra was updated. A session hibernated by the old version cannot be resumed; it is kept as HIBERNAT.OLD. If GeoUltra does not start normally, hold CTRL while it starts: a safe start with the defaults."
+msgstr "Starta geoultra64.crt i Ultimates filbläddrare. Den första starten efter en uppdatering säger en gång att GeoUltra är uppdaterat. En session som den gamla versionen lade i vila kan inte återupptas; den finns kvar som HIBERNAT.OLD. Om GeoUltra inte startar normalt, håll CTRL nedtryckt medan det startar: en säker start med grundvärden."
+
+#: tools/companion/window.py
+msgid "Find"
+msgstr "Hitta"
+
+#: tools/companion/window.py
+msgid "The start folder is the one with geoultra64.crt or geoultra128.crt, for example /USB0/GEOULTRA. Find looks for it on the Ultimate's sticks and SD card."
+msgstr "Hemmappen är den mapp där geoultra64.crt eller geoultra128.crt ligger, till exempel /USB0/GEOULTRA. Hitta letar efter den på Ultimates USB-minnen och SD-kort."
+
+#: tools/companion/window.py
+msgid "OK"
+msgstr "OK"
+
+#: tools/companion/window.py
+msgid "Search"
+msgstr "Sök"
+
+#: tools/companion/window.py
+msgid "Add..."
+msgstr "Lägg till..."
+
+#: tools/companion/window.py
+msgid "Close"
+msgstr "Stäng"
+
+#: tools/companion/window.py
+msgid "No Ultimate found. Is it switched on and connected to the same network? Its web service must be on; otherwise add it by its address."
+msgstr "Ingen Ultimate hittades. Är den på och i samma nätverk? Dess webbtjänst måste vara på; annars kan den läggas till med sin adress."
+
+#: tools/companion/window.py
+msgid "As the PC"
+msgstr "Som datorn"
+
+#: tools/companion/window.py
+msgid "Search..."
+msgstr "Sök..."
+
+#: tools/companion/window.py
+msgid "Edit..."
+msgstr "Ändra..."
+
+#: tools/companion/window.py
+msgid "Remove"
+msgstr "Ta bort"
+
+#: tools/companion/window.py
+msgid "Check"
+msgstr "Kontrollera"
+
+#: tools/companion/window.py
+msgid "Copy the manuals (PDF) to the start folder"
+msgstr "Kopiera handböckerna (PDF) till hemmappen"
+
+#: tools/companion/window.py
+msgid "Copy the sample documents to the start folder"
+msgstr "Kopiera exempeldokumenten till hemmappen"
+
+#: tools/companion/window.py
+msgid "First copy the GEOULTRA folder to this PC, into:"
+msgstr "Kopiera först mappen GEOULTRA till denna dator, i:"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "version {version}"
+msgstr "version {version}"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "The Ultimate at {address} has a network password. It is kept until the Companion ends and never saved. The Ultimate's connections are not encrypted: the password goes over the local network as plain text."
+msgstr "Ultimate på {address} har ett nätverkslösenord. Det behålls tills Companion avslutas och sparas aldrig. Ultimates förbindelser är inte krypterade: lösenordet går genom det lokala nätverket som läsbar text."
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "Remove {name} from the list? Nothing changes on the Ultimate."
+msgstr "Ta bort {name} från listan? Inget ändras på Ultimate."
+
+#: tools/companion/window.py
+msgid "unknown"
+msgstr "okänd"
+
+#: tools/companion/window.py
+msgid "There is no release for the Companion on GitHub yet."
+msgstr "Det finns ingen utgåva för Companion på GitHub än."
+
+#: tools/companion/window.py
+msgid "There is no finished release on GitHub yet, only betas. Tick \"Betas too\" to use the newest beta."
+msgstr "Det finns ingen färdig utgåva på GitHub än, bara betaversioner. Kryssa i \"Även betaversioner\" för att använda den senaste betan."
+
+#: tools/companion/window.py
+msgid "The archive also has GeoUltra for the C128; the Companion cannot install that yet."
+msgstr "Arkivet har även GeoUltra för C128; Companion kan inte installera det än."
+
+#: tools/companion/window.py
+msgid "Choose the folder on this PC for the copy of GEOULTRA first."
+msgstr "Välj först mappen på denna dator för kopian av GEOULTRA."
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "Upgrade of {name} to {version}"
+msgstr "Uppdatering av {name} till {version}"
+
+#: tools/companion/window.py
+msgid "No geoultra64.crt or geoultra128.crt found on this Ultimate."
+msgstr "Varken geoultra64.crt eller geoultra128.crt hittades på denna Ultimate."
+
+#: tools/companion/window.py
+msgid "This PC has no address in a local network. Add the Ultimate by its address instead."
+msgstr "Datorn har ingen adress i ett lokalt nätverk. Lägg till Ultimate med dess adress."
+
+#: tools/companion/window.py
+msgid "Newest release on GitHub"
+msgstr "Senaste utgåvan på GitHub"
+
+#: tools/companion/window.py
+msgid "Release archive on this PC"
+msgstr "Utgåvearkiv på denna dator"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "version {version} (beta) of {date}"
+msgstr "version {version} (beta) från {date}"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "version {version} of {date}"
+msgstr "version {version} från {date}"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "{name} ({address}), {folder}: version {version}"
+msgstr "{name} ({address}), {folder}: version {version}"
+
+#: tools/companion/window.py
+msgid "no answer"
+msgstr "inget svar"
+
+#: tools/companion/window.py
+msgid "Zip archives"
+msgstr "Zip-arkiv"
+
+#: tools/companion/window.py
+msgid "All files"
+msgstr "Alla filer"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "{file}: GeoUltra {version}, {count}"
+msgstr "{file}: GeoUltra {version}, {count}"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "Note: {version} is older than the version there ({old})."
+msgstr "Obs: {version} är äldre än versionen som finns där ({old})."
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "The GEOULTRA folder is copied to {folder}."
+msgstr "Mappen GEOULTRA kopierades till {folder}."
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "GeoUltra {version} was already on {name}; nothing was changed on the stick."
+msgstr "GeoUltra {version} fanns redan på {name}; inget ändrades på USB-minnet."
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "GeoUltra {version} is on {name}, in {folder}."
+msgstr "GeoUltra {version} finns på {name}, i {folder}."
+
+#: tools/companion/window.py
+msgid "Cancel"
+msgstr "Avbryt"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "{n} Ultimate found."
+msgid_plural "{n} Ultimates found."
+msgstr[0] "{n} Ultimate hittades."
+msgstr[1] "{n} Ultimates hittades."
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "The settings could not be saved: {reason}"
+msgstr "Inställningarna kunde inte sparas: {reason}"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "{name}: {model}, GeoUltra in {folder}, installed version: {version}"
+msgstr "{name}: {model}, GeoUltra i {folder}, installerad version: {version}"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "{name}: {model}, but no geoultra64.crt or geoultra128.crt in {folder}. Edit the entry to choose the start folder."
+msgstr "{name}: {model}, men varken geoultra64.crt eller geoultra128.crt i {folder}. Ändra posten för att välja hemmappen."
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "Downloading GeoUltra {version} from GitHub"
+msgstr "Hämtar GeoUltra {version} från GitHub"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "Kept from before: {files}"
+msgstr "Kvar från förut: {files}"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "{n} folder with GeoUltra found."
+msgid_plural "{n} folders with GeoUltra found; choose one in the list."
+msgstr[0] "{n} mapp med GeoUltra hittades."
+msgstr[1] "{n} mappar med GeoUltra hittades; välj en i listan."
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "This folder on this Ultimate is in the list already ({name})."
+msgstr "Denna mapp på denna Ultimate finns redan i listan ({name})."
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "Asks every address of this PC's local network ({networks}) whether it is an Ultimate. The search sends nothing outside this network."
+msgstr "Frågar varje adress i datorns lokala nätverk ({networks}) om den är en Ultimate. Sökningen skickar inget utanför detta nätverk."
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "The settings file could not be read. It was renamed to {file}; the Companion starts with empty settings."
+msgstr "Inställningsfilen gick inte att läsa. Den har fått namnet {file}; Companion startar med tomma inställningar."
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "{n} file to use"
+msgid_plural "{n} files to use"
+msgstr[0] "{n} fil att använda"
+msgstr[1] "{n} filer att använda"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "Unexpected error in the Companion: {error}. Please report it: {page}"
+msgstr "Oväntat fel i Companion: {error}. En rapport är välkommen: {page}"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "Looking in {folder}... Found so far: {n}"
+msgstr "Letar i {folder}... Hittade hittills: {n}"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "Stopped. Folders with GeoUltra found: {n}"
+msgstr "Stoppat. Hittade mappar med GeoUltra: {n}"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "Last started version: {version}, as noted in {folder}."
+msgstr "Senast startade version: {version}, enligt anteckningen i {folder}."
+
+#: tools/companion/prints.py
+msgid "There is no GEOULTRA folder on this Ultimate yet."
+msgstr "Det finns ingen mapp GEOULTRA på denna Ultimate än."
+
+#: tools/companion/prints.py
+#, python-brace-format
+msgid "There are too many files named {name} in {folder}."
+msgstr "Det finns för många filer med namnet {name} i {folder}."
+
+#: tools/companion/prints.py
+#, python-brace-format
+msgid "{name} is not a print."
+msgstr "{name} är ingen utskrift."
+
+#: tools/companion/prints.py
+msgid "This file is not in the print folder of this Ultimate."
+msgstr "Filen ligger inte i utskriftsmappen på denna Ultimate."
+
+#: tools/companion/prints.py
+#, python-brace-format
+msgid "The copy of {name} is no longer on this PC. Fetch brings it again, as long as it is on the Ultimate."
+msgstr "Kopian av {name} finns inte längre på denna dator. Hämta hämtar den igen, så länge den finns på Ultimate."
+
+#: tools/companion/prints.py
+#, python-brace-format
+msgid "{name} is not what its name says; the Companion does not open it."
+msgstr "{name} är inte det som namnet säger; Companion öppnar den inte."
+
+#: tools/companion/prints.py
+#, python-brace-format
+msgid "{program} could not be run: {reason}"
+msgstr "{program} kunde inte köras: {reason}"
+
+#: tools/companion/prints.py
+#, python-brace-format
+msgid "{name}: the end of the file was not recognised; it may not be whole."
+msgstr "{name}: filens slut kändes inte igen; den är kanske inte hel."
+
+#: tools/companion/prints.py
+#, python-brace-format
+msgid "{name}: the PDF has {used} in place of {asked}; lines and words are where they were, the letters look different."
+msgstr "{name}: PDF-filen har {used} i stället för {asked}; rader och ord står där de stod, bokstäverna ser annorlunda ut."
+
+#: tools/companion/prints.py
+#, python-brace-format
+msgid "Windows could not do that with {name}: {reason}"
+msgstr "Windows kunde inte göra det med {name}: {reason}"
+
+#: tools/companion/prints.py
+#, python-brace-format
+msgid "The list of prints could not be saved: {reason}"
+msgstr "Listan över utskrifter kunde inte sparas: {reason}"
+
+#: tools/companion/prints.py
+#, python-brace-format
+msgid "{name}: the PDF could not be made ({error})."
+msgstr "{name}: PDF-filen misslyckades ({error})."
+
+#: tools/companion/prints.py
+#, python-brace-format
+msgid "{name} has changed on the Ultimate since it was fetched. Fetch it first."
+msgstr "{name} har ändrats på Ultimate sedan den hämtades. Hämta den först."
+
+#: tools/companion/prints.py
+#, python-brace-format
+msgid "There is no copy of {name} on this PC any more. Fetch it first."
+msgstr "Det finns ingen kopia av {name} på denna dator längre. Hämta den först."
+
+#: tools/companion/prints.py
+#, python-brace-format
+msgid "{name} is too large to fetch."
+msgstr "{name} är för stor att hämta."
+
+#: tools/companion/prints.py
+#, python-brace-format
+msgid "{name} could not be saved on this PC: {reason}"
+msgstr "{name} kunde inte sparas på denna dator: {reason}"
+
+#: tools/companion/psread.py
+msgid "This is not GeoUltra's own PostScript (another program wrote it). No PDF was made."
+msgstr "Detta är inte GeoUltras PostScript (ett annat program har skrivit det). Ingen PDF skapades."
+
+#: tools/companion/psread.py
+msgid "This PostScript was written by another version of GeoUltra than the Companion knows. No PDF was made."
+msgstr "Denna PostScript kommer från en version av GeoUltra som Companion inte känner till. Ingen PDF skapades."
+
+#: tools/companion/psread.py
+#, python-brace-format
+msgid "This is not GeoUltra's own PostScript, or the file is damaged ({detail}). No PDF was made."
+msgstr "Detta är inte GeoUltras PostScript, eller så är filen skadad ({detail}). Ingen PDF skapades."
+
+#: tools/companion/window.py
+msgid "no longer on this PC"
+msgstr "inte längre på denna dator"
+
+#: tools/companion/window.py
+msgid "Prints"
+msgstr "Utskrifter"
+
+#: tools/companion/window.py
+msgid "Date on the Ultimate"
+msgstr "Datum på Ultimate"
+
+#: tools/companion/window.py
+msgid "Size"
+msgstr "Storlek"
+
+#: tools/companion/window.py
+msgid "State"
+msgstr "Tillstånd"
+
+#: tools/companion/window.py
+msgid "Watch for new prints"
+msgstr "Bevaka nya utskrifter"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "Saved on this PC in: {folder}"
+msgstr "Sparas på denna dator i: {folder}"
+
+#: tools/companion/window.py
+msgid "fetched as PostScript, no PDF"
+msgstr "hämtad som PostScript, ingen PDF"
+
+#: tools/companion/window.py
+msgid "being written"
+msgstr "skrivs just nu"
+
+#: tools/companion/window.py
+msgid "colours still being added"
+msgstr "färger läggs fortfarande till"
+
+#: tools/companion/window.py
+msgid "not finished"
+msgstr "inte färdig"
+
+#: tools/companion/window.py
+msgid "Fetch"
+msgstr "Hämta"
+
+#: tools/companion/window.py
+msgid "Open"
+msgstr "Öppna"
+
+#: tools/companion/window.py
+msgid "Print..."
+msgstr "Skriv ut..."
+
+#: tools/companion/window.py
+msgid "While watching, open a new print at once"
+msgstr "Öppna en ny utskrift genast vid bevakning"
+
+#: tools/companion/window.py
+msgid "While watching, print a new print at once"
+msgstr "Skriv ut en ny utskrift genast vid bevakning"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "The files in the print folder on {name} ({address}). They stay there until you delete them."
+msgstr "Filerna i utskriftsmappen på {name} ({address}). De ligger kvar där tills de raderas."
+
+#: tools/companion/window.py
+msgid "fetched, perhaps not whole"
+msgstr "hämtad, kanske inte hel"
+
+#: tools/companion/window.py
+msgid "fetched"
+msgstr "hämtad"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "{state}; no longer on the Ultimate"
+msgstr "{state}; inte längre på Ultimate"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "New print: {name}, saved as {file}"
+msgstr "Ny utskrift: {name}, sparad som {file}"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "Print {name} on this PC's default printer?"
+msgstr "Skriva ut {name} på datorns standardskrivare?"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "{name}: no new prints."
+msgstr "{name}: ingen ny utskrift."
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "{n} KB"
+msgstr "{n} KB"
+
+#: tools/companion/window.py
+msgid "Upgrade"
+msgstr "Uppdatera"
+
+#: tools/companion/window.py
+msgid "All messages"
+msgstr "Alla meddelanden"
+
+#: tools/companion/window.py
+msgid "Hide messages"
+msgstr "Dölj meddelanden"
+
+#: tools/companion/window.py
+msgid "Delete..."
+msgstr "Radera..."
+
+#: tools/companion/window.py
+msgid "Delete all..."
+msgstr "Radera alla..."
+
+#: tools/companion/window.py
+msgid "Select all"
+msgstr "Markera allt"
+
+#: tools/companion/window.py
+msgid "Make PDF"
+msgstr "Skapa PDF"
+
+#: tools/companion/window.py
+msgid "Files that are not fetched yet are not deleted."
+msgstr "Filer som inte har hämtats än raderas inte."
+
+#: tools/companion/window.py
+msgid "No Ultimate chosen. Add one on the Ultimates tab."
+msgstr "Ingen Ultimate vald. Lägg till en på fliken Ultimates."
+
+#: tools/companion/window.py
+msgid "Not deleted:"
+msgstr "Inte raderade:"
+
+#: tools/companion/window.py
+msgid "Not tried:"
+msgstr "Inte försökta:"
+
+#: tools/companion/window.py
+msgid "{name} ({address}): GeoUltra {version}"
+msgstr "{name} ({address}): GeoUltra {version}"
+
+#: tools/companion/window.py
+msgid "{name} ({address}): GeoUltra {version}, installed by the Companion"
+msgstr "{name} ({address}): GeoUltra {version}, installerat av Companion"
+
+#: tools/companion/window.py
+msgid "{name} ({address}): GeoUltra version unknown"
+msgstr "{name} ({address}): okänd GeoUltra-version"
+
+#: tools/companion/window.py
+msgid "{name} ({address}): GeoUltra version not checked"
+msgstr "{name} ({address}): GeoUltra-versionen inte kontrollerad"
+
+#: tools/companion/window.py
+msgid "{name} ({address}): no answer"
+msgstr "{name} ({address}): inget svar"
+
+#: tools/companion/prints.py
+msgid "{name}: the copy on this PC cannot be read."
+msgstr "{name}: kopian på denna dator går inte att läsa."
+
+#: tools/companion/window.py
+msgid "Delete {n} file from the print folder on {ultimate}? The copy on this PC stays."
+msgid_plural "Delete {n} files from the print folder on {ultimate}? The copies on this PC stay."
+msgstr[0] "Radera {n} fil från utskriftsmappen på {ultimate}? Kopian på denna dator blir kvar."
+msgstr[1] "Radera {n} filer från utskriftsmappen på {ultimate}? Kopiorna på denna dator blir kvar."
+
+#: tools/companion/window.py
+msgid "and {n} more"
+msgid_plural "and {n} more"
+msgstr[0] "och {n} till"
+msgstr[1] "och {n} till"
+
+#: tools/companion/window.py
+msgid "{n} PDF made."
+msgid_plural "{n} PDFs made."
+msgstr[0] "{n} PDF skapad."
+msgstr[1] "{n} PDF-filer skapade."
+
+#: tools/companion/window.py
+msgid "{n} file deleted from the Ultimate."
+msgid_plural "{n} files deleted from the Ultimate."
+msgstr[0] "{n} fil raderad från Ultimate."
+msgstr[1] "{n} filer raderade från Ultimate."
+
+#: tools/companion/window.py
+msgid "Pointers"
+msgstr "Pekare"
+
+#: tools/companion/pointertab.py
+msgid "There is no sprite in this file: its length does not fit sprites of 63 or 64 bytes."
+msgstr "Det finns ingen sprite i filen: dess längd passar inte sprites på 63 eller 64 byte."
+
+#: tools/companion/pointers.py
+msgid "The pointer has no picture for 40 columns yet."
+msgstr "Pekaren har ingen bild för 40 kolumner än."
+
+#: tools/companion/pointers.py
+msgid "This is not a pointer file GeoUltra can use."
+msgstr "Detta är ingen pekarfil som GeoUltra kan använda."
+
+#: tools/companion/pointertab.py
+msgid "There is no sprite in this file."
+msgstr "Det finns ingen sprite i filen."
+
+#: tools/companion/pointers.py
+msgid "This SpritePad file has a format the Companion does not know."
+msgstr "Denna SpritePad-fil har ett format som Companion inte känner till."
+
+#: tools/companion/pointers.py
+msgid "The pointer {name} is no longer on the Ultimate."
+msgstr "Pekaren {name} finns inte längre på Ultimate."
+
+#: tools/companion/pointertab.py
+msgid "There is a pointer {name} already."
+msgstr "Det finns redan en pekare {name}."
+
+#: tools/companion/pointertab.py
+msgid "black"
+msgstr "svart"
+
+#: tools/companion/pointertab.py
+msgid "white"
+msgstr "vit"
+
+#: tools/companion/pointertab.py
+msgid "red"
+msgstr "röd"
+
+#: tools/companion/pointertab.py
+msgid "cyan"
+msgstr "cyan"
+
+#: tools/companion/pointertab.py
+msgid "purple"
+msgstr "lila"
+
+#: tools/companion/pointertab.py
+msgid "green"
+msgstr "grön"
+
+#: tools/companion/pointertab.py
+msgid "blue"
+msgstr "blå"
+
+#: tools/companion/pointertab.py
+msgid "yellow"
+msgstr "gul"
+
+#: tools/companion/pointertab.py
+msgid "orange"
+msgstr "orange"
+
+#: tools/companion/pointertab.py
+msgid "brown"
+msgstr "brun"
+
+#: tools/companion/pointertab.py
+msgid "light red"
+msgstr "ljusröd"
+
+#: tools/companion/pointertab.py
+msgid "dark grey"
+msgstr "mörkgrå"
+
+#: tools/companion/pointertab.py
+msgid "grey"
+msgstr "grå"
+
+#: tools/companion/pointertab.py
+msgid "light green"
+msgstr "ljusgrön"
+
+#: tools/companion/pointertab.py
+msgid "light blue"
+msgstr "ljusblå"
+
+#: tools/companion/pointertab.py
+msgid "light grey"
+msgstr "ljusgrå"
+
+#: tools/companion/pointertab.py
+msgid "Draw with the left mouse button, erase with the right one. The red frame is the hot spot: the dot that points."
+msgstr "Rita med vänster musknapp, sudda med höger. Den röda ramen är den aktiva punkten: punkten som pekar."
+
+#: tools/companion/pointertab.py
+msgid "Give the pointer a name first: at most 15 letters, digits, spaces, - or _, starting with a letter."
+msgstr "Ge pekaren ett namn först: högst 15 bokstäver, siffror, mellanslag, - eller _, med en bokstav först."
+
+#: tools/companion/pointertab.py
+msgid "Rename..."
+msgstr "Byt namn..."
+
+#: tools/companion/pointertab.py
+msgid "Import a picture"
+msgstr "Importera en bild"
+
+#: tools/companion/pointertab.py
+msgid "This becomes the picture for 80 columns."
+msgstr "Detta blir bilden för 80 kolumner."
+
+#: tools/companion/pointertab.py
+msgid "This becomes the picture for 40 columns."
+msgstr "Detta blir bilden för 40 kolumner."
+
+#: tools/companion/pointertab.py
+msgid "Import a sprite"
+msgstr "Importera en sprite"
+
+#: tools/companion/pointertab.py
+msgid "This is a multicolour sprite. A pointer has one colour, so it cannot be used."
+msgstr "Detta är en flerfärgad sprite. En pekare har bara en färg, så den går inte att använda."
+
+#: tools/companion/pointertab.py
+msgid "The Companion cannot read this picture."
+msgstr "Companion kan inte läsa denna bild."
+
+#: tools/companion/pointertab.py
+msgid "Show the list"
+msgstr "Visa lista"
+
+#: tools/companion/pointertab.py
+msgid "Save on the Ultimate"
+msgstr "Spara på Ultimate"
+
+#: tools/companion/pointertab.py
+msgid "Open file..."
+msgstr "Öppna fil..."
+
+#: tools/companion/pointertab.py
+msgid "Save file..."
+msgstr "Spara fil..."
+
+#: tools/companion/pointertab.py
+msgid "Undo"
+msgstr "Ångra"
+
+#: tools/companion/pointertab.py
+msgid "Redo"
+msgstr "Gör om"
+
+#: tools/companion/pointertab.py
+msgid "Mirror"
+msgstr "Spegla"
+
+#: tools/companion/pointertab.py
+msgid "Turn over"
+msgstr "Vänd"
+
+#: tools/companion/pointertab.py
+msgid "Invert"
+msgstr "Invertera"
+
+#: tools/companion/pointertab.py
+msgid "Clear"
+msgstr "Töm"
+
+#: tools/companion/pointertab.py
+msgid "White edge"
+msgstr "Vit kant"
+
+#: tools/companion/pointertab.py
+msgid "From 40 columns"
+msgstr "Från 40 kolumner"
+
+#: tools/companion/pointertab.py
+msgid "Import..."
+msgstr "Importera..."
+
+#: tools/companion/pointertab.py
+msgid "New"
+msgstr "Ny"
+
+#: tools/companion/pointertab.py
+msgid "Empty"
+msgstr "Tom"
+
+#: tools/companion/pointertab.py
+msgid "Classic arrow"
+msgstr "Klassisk pil"
+
+#: tools/companion/pointertab.py
+msgid "Large arrow"
+msgstr "Stor pil"
+
+#: tools/companion/pointertab.py
+msgid "Hand"
+msgstr "Hand"
+
+#: tools/companion/pointertab.py
+msgid "Crosshair"
+msgstr "Kors"
+
+#: tools/companion/pointertab.py
+msgid "GeoUltra128's 80 columns show 16 x 8 dots, half as wide. Without a picture here they show the classic arrow."
+msgstr "De 80 kolumnerna i GeoUltra128 visar 16 x 8 punkter, hälften så breda. Utan en bild här visar de den klassiska pilen."
+
+#: tools/companion/pointertab.py
+msgid "GeoUltra128's 80 columns show 16 x 8 dots, half as wide: black, white, or what is behind. A white edge keeps the pointer visible on black."
+msgstr "De 80 kolumnerna i GeoUltra128 visar 16 x 8 punkter, hälften så breda: svart, vitt, eller det som är bakom. En vit kant gör att pekaren syns på svart."
+
+#: tools/companion/pointertab.py
+msgid "The pointer you are drawing is not saved. Go on without it?"
+msgstr "Pekaren som ritas är inte sparad. Fortsätta utan den?"
+
+#: tools/companion/pointertab.py
+msgid "A pointer's name has at most 15 letters, digits, spaces, - or _, and starts with a letter."
+msgstr "En pekares namn har högst 15 bokstäver, siffror, mellanslag, - eller _, och börjar med en bokstav."
+
+#: tools/companion/pointertab.py
+msgid "Import"
+msgstr "Importera"
+
+#: tools/companion/pointertab.py
+msgid "This sprite is empty."
+msgstr "Denna sprite är tom."
+
+#: tools/companion/pointertab.py
+msgid "40 columns"
+msgstr "40 kolumner"
+
+#: tools/companion/pointertab.py
+msgid "80 columns"
+msgstr "80 kolumner"
+
+#: tools/companion/pointertab.py
+msgid "Draw"
+msgstr "Rita"
+
+#: tools/companion/pointertab.py
+msgid "Erase"
+msgstr "Sudda"
+
+#: tools/companion/pointertab.py
+msgid "White"
+msgstr "Vit"
+
+#: tools/companion/pointertab.py
+msgid "Hot spot"
+msgstr "Aktiv punkt"
+
+#: tools/companion/pointertab.py
+msgid "as in Settings"
+msgstr "som i Inställningar"
+
+#: tools/companion/pointertab.py
+msgid "Pointer saved: {file}"
+msgstr "Pekare sparad: {file}"
+
+#: tools/companion/pointertab.py
+msgid "There are no pointers of your own on this Ultimate yet."
+msgstr "Det finns inga egna pekare på denna Ultimate än."
+
+#: tools/companion/pointertab.py
+msgid "New name for {name}:"
+msgstr "Nytt namn för {name}:"
+
+#: tools/companion/pointertab.py
+msgid "Delete the pointer {name} from {ultimate}?"
+msgstr "Radera pekaren {name} från {ultimate}?"
+
+#: tools/companion/pointertab.py
+msgid "The whole picture, made smaller"
+msgstr "Hela bilden, förminskad"
+
+#: tools/companion/pointertab.py
+msgid "A part of it, from this pixel:"
+msgstr "En del, från denna pixel:"
+
+#: tools/companion/pointertab.py
+msgid "The picture is too large."
+msgstr "Bilden är för stor."
+
+#: tools/companion/pointertab.py
+msgid "Without Pillow (pip install pillow) a picture can have at most {n} x {n} pixels."
+msgstr "Utan Pillow (pip install pillow) kan en bild vara högst {n} x {n} pixlar."
+
+#: tools/companion/pointertab.py
+msgid "On the Ultimate:"
+msgstr "På Ultimate:"
+
+#: tools/companion/pointertab.py
+msgid "Name:"
+msgstr "Namn:"
+
+#: tools/companion/pointertab.py
+msgid "As large as on the screen:"
+msgstr "I skärmstorlek:"
+
+#: tools/companion/pointertab.py
+msgid "Move:"
+msgstr "Flytta:"
+
+#: tools/companion/pointertab.py
+msgid "Colour in 40 columns:"
+msgstr "Färg i 40 kolumner:"
+
+#: tools/companion/pointertab.py
+msgid "Pointer files"
+msgstr "Pekarfiler"
+
+#: tools/companion/pointertab.py
+msgid "Pictures and sprites"
+msgstr "Bilder och sprites"
+
+#: tools/companion/pointertab.py
+msgid "Dark from:"
+msgstr "Mörkt från:"
+
+#: tools/companion/pointertab.py
+msgid "Sprite:"
+msgstr "Sprite:"
+
+#: tools/companion/pointertab.py
+msgid "Pointer {name} saved on {ultimate}. Choose it in GeoUltra in Settings > Look > Pointer, with - and + after \"Own\"."
+msgstr "Pekaren {name} sparades på {ultimate}. Välj den i GeoUltra under Inställningar > Utseende > Pekare, med - och + efter \"Egen\"."
+
+#: tools/companion/pointertab.py
+msgid "There is a pointer {name} on the Ultimate already. Replace it?"
+msgstr "Det finns redan en pekare {name} på Ultimate. Ersätta den?"
+
+#: tools/companion/pointertab.py
+msgid "{name} is now called {new}."
+msgstr "{name} heter nu {new}."
+
+#: tools/companion/pointertab.py
+msgid "Pointer {name} deleted."
+msgstr "Pekaren {name} raderad."
+
+#: tools/companion/pointertab.py
+msgid "of {n}"
+msgstr "av {n}"
+
+#: tools/companion/documents.py
+#, python-brace-format
+msgid "{file} is no disk image the Companion can read (D64, D71, D81 or DNP), or it is damaged."
+msgstr "{file} är ingen diskavbild som Companion kan läsa (D64, D71, D81 eller DNP), eller så är den skadad."
+
+#: tools/companion/documents.py
+#, python-brace-format
+msgid "{name} cannot be read: the document is damaged."
+msgstr "{name} går inte att läsa: dokumentet är skadat."
+
+#: tools/companion/documents.py
+#, python-brace-format
+msgid "{name}: a font is not on the disk; its text has the system font."
+msgstr "{name}: ett typsnitt saknas på disken; dess text har systemtypsnittet."
+
+#: tools/companion/window.py
+msgid "From a disk image..."
+msgstr "Från en diskavbild..."
+
+#: tools/companion/window.py
+msgid "A disk image with geoWrite documents or geoPaint pictures"
+msgstr "En diskavbild med geoWrite-dokument eller geoPaint-bilder"
+
+#: tools/companion/window.py
+msgid "Disk images"
+msgstr "Diskavbilder"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "{file}: no geoWrite documents and no geoPaint pictures."
+msgstr "{file}: inget geoWrite-dokument och ingen geoPaint-bild."
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "The PDFs are saved in: {folder}. The disk image is only read."
+msgstr "PDF-filerna sparas i: {folder}. Diskavbilden läses bara."
+
+#: tools/companion/window.py
+msgid "Kind"
+msgstr "Typ"
+
+#: tools/companion/window.py
+msgid "Pages"
+msgstr "Sidor"
+
+#: tools/companion/window.py
+msgid "Paper:"
+msgstr "Papper:"
+
+#: tools/companion/window.py
+msgid "Letters of geoWrite documents:"
+msgstr "Bokstäver i geoWrite-dokument:"
+
+#: tools/companion/window.py
+msgid "in dots, as in GEOS"
+msgstr "i punkter, som i GEOS"
+
+#: tools/companion/window.py
+msgid "smooth"
+msgstr "jämna"
+
+#: tools/companion/window.py
+msgid "{n} file on it cannot be read."
+msgid_plural "{n} files on it cannot be read."
+msgstr[0] "{n} fil på den går inte att läsa."
+msgstr[1] "{n} filer på den går inte att läsa."
+
+#: tools/companion/disktab.py
+msgid "BASIC program"
+msgstr "BASIC-program"
+
+#: tools/companion/disktab.py
+msgid "assembly program"
+msgstr "assemblerprogram"
+
+#: tools/companion/disktab.py
+msgid "data file"
+msgstr "datafil"
+
+#: tools/companion/disktab.py
+msgid "system file"
+msgstr "systemfil"
+
+#: tools/companion/disktab.py
+msgid "desk accessory"
+msgstr "skrivbordstillbehör"
+
+#: tools/companion/disktab.py
+msgid "application"
+msgstr "program"
+
+#: tools/companion/disktab.py
+msgid "document"
+msgstr "dokument"
+
+#: tools/companion/disktab.py
+msgid "font"
+msgstr "typsnitt"
+
+#: tools/companion/disktab.py
+msgid "printer driver"
+msgstr "skrivardrivrutin"
+
+#: tools/companion/disktab.py
+msgid "input driver"
+msgstr "indatadrivrutin"
+
+#: tools/companion/disktab.py
+msgid "disk driver"
+msgstr "diskdrivrutin"
+
+#: tools/companion/disktab.py
+msgid "temporary file"
+msgstr "temporär fil"
+
+#: tools/companion/disktab.py
+msgid "auto-exec program"
+msgstr "auto-exec-program"
+
+#: tools/companion/disktab.py
+msgid "input driver (C128)"
+msgstr "indatadrivrutin (C128)"
+
+#: tools/companion/disktab.py
+msgid "Rename"
+msgstr "Byt namn"
+
+#: tools/companion/disktab.py
+msgid "New name (1 to 16 characters):"
+msgstr "Nytt namn (1 till 16 tecken):"
+
+#: tools/companion/disktab.py
+msgid "New folder"
+msgstr "Ny mapp"
+
+#: tools/companion/disktab.py
+msgid "Name of the folder (1 to 16 characters):"
+msgstr "Mappens namn (1 till 16 tecken):"
+
+#: tools/companion/disktab.py
+msgid "New disk image"
+msgstr "Ny diskavbild"
+
+#: tools/companion/disktab.py
+msgid "Kind:"
+msgstr "Typ:"
+
+#: tools/companion/disktab.py
+msgid "Size:"
+msgstr "Storlek:"
+
+#: tools/companion/disktab.py
+msgid "PDF"
+msgstr "PDF"
+
+#: tools/companion/disktab.py
+msgid "Word document"
+msgstr "Word-dokument"
+
+#: tools/companion/disktab.py
+msgid "Markdown text"
+msgstr "Markdown-text"
+
+#: tools/companion/disktab.py
+msgid "Text"
+msgstr "Text"
+
+#: tools/companion/disktab.py
+msgid "Picture (PNG)"
+msgstr "Bild (PNG)"
+
+#: tools/companion/disktab.py
+msgid "Up"
+msgstr "Upp"
+
+#: tools/companion/disktab.py
+msgid "PC folder..."
+msgstr "Mapp på datorn..."
+
+#: tools/companion/disktab.py
+msgid "Open image..."
+msgstr "Öppna avbild..."
+
+#: tools/companion/disktab.py
+msgid "Date"
+msgstr "Datum"
+
+#: tools/companion/disktab.py
+msgid "Open a disk image"
+msgstr "Öppna en diskavbild"
+
+#: tools/companion/disktab.py
+msgid "Only when GeoUltra is not running there: it could damage them."
+msgstr "Bara om GeoUltra inte körs där: det kan skada dem."
+
+#: tools/companion/disktab.py
+msgid "A folder is deleted with everything in it."
+msgstr "En mapp raderas med allt som finns i den."
+
+#: tools/companion/disktab.py
+msgid "My disk"
+msgstr "Min disk"
+
+#: tools/companion/disktab.py
+msgid "Will be saved as: {file}"
+msgstr "Den sparas som: {file}"
+
+#: tools/companion/disktab.py
+msgid "Class:"
+msgstr "Klass:"
+
+#: tools/companion/disktab.py
+msgid "Date:"
+msgstr "Datum:"
+
+#: tools/companion/disktab.py
+msgid "Records:"
+msgstr "Poster:"
+
+#: tools/companion/disktab.py
+msgid "Description:"
+msgstr "Beskrivning:"
+
+#: tools/companion/disktab.py
+msgid "Previous file"
+msgstr "Föregående fil"
+
+#: tools/companion/disktab.py
+msgid "Next file"
+msgstr "Nästa fil"
+
+#: tools/companion/disktab.py
+msgid "Save as..."
+msgstr "Spara som..."
+
+#: tools/companion/disktab.py
+msgid "folder"
+msgstr "mapp"
+
+#: tools/companion/disktab.py
+msgid "Copy to the other side"
+msgstr "Kopiera till den andra sidan"
+
+#: tools/companion/disktab.py
+msgid "Show the file..."
+msgstr "Visa filen..."
+
+#: tools/companion/diskimage.py
+msgid "The folder is not there any more."
+msgstr "Mappen finns inte längre."
+
+#: tools/companion/disktab.py
+msgid "{n} file"
+msgid_plural "{n} files"
+msgstr[0] "{n} fil"
+msgstr[1] "{n} filer"
+
+#: tools/companion/disktab.py
+msgid "New folder..."
+msgstr "Ny mapp..."
+
+#: tools/companion/disktab.py
+msgid "New disk image..."
+msgstr "Ny diskavbild..."
+
+#: tools/companion/disktab.py
+msgid "Both sides show the same folder."
+msgstr "Båda sidorna visar samma mapp."
+
+#: tools/companion/disktab.py
+msgid "The last change was undone."
+msgstr "Den senaste ändringen är ångrad."
+
+#: tools/companion/disktab.py
+msgid "D64: 165 KB, one side of a 1541 disk"
+msgstr "D64: 165 KB, en sida av en 1541-disk"
+
+#: tools/companion/disktab.py
+msgid "D71: 330 KB, a 1571 disk"
+msgstr "D71: 330 KB, en 1571-disk"
+
+#: tools/companion/disktab.py
+msgid "D81: 790 KB, a 1581 disk"
+msgstr "D81: 790 KB, en 1581-disk"
+
+#: tools/companion/disktab.py
+msgid "DNP: up to 16 MB, with folders"
+msgstr "DNP: upp till 16 MB, med mappar"
+
+#: tools/companion/disktab.py
+msgid "{file} was made."
+msgstr "{file} har skapats."
+
+#: tools/companion/disktab.py
+msgid "{bytes} bytes, {blocks} blocks"
+msgstr "{bytes} byte, {blocks} block"
+
+#: tools/companion/disktab.py
+msgid "Author:"
+msgstr "Författare:"
+
+#: tools/companion/disktab.py
+msgid "{n} of {all}"
+msgstr "{n} av {all}"
+
+#: tools/companion/disktab.py
+msgid "Saved: {file}"
+msgstr "Sparat: {file}"
+
+#: tools/companion/disktab.py
+msgid "disk image"
+msgstr "diskavbild"
+
+#: tools/companion/disktab.py
+msgid "file"
+msgstr "fil"
+
+#: tools/companion/disktab.py
+msgid "{title}: {n} blocks free"
+msgstr "{title}: {n} block lediga"
+
+#: tools/companion/disktab.py
+msgid "Copy the disk image to the PC first, change it there, and copy it back."
+msgstr "Kopiera diskavbilden till datorn först, ändra den där och kopiera tillbaka den."
+
+#: tools/companion/disktab.py
+msgid "Large icons"
+msgstr "Stora ikoner"
+
+#: tools/companion/disktab.py
+msgid "Stopped. Nothing on the disk image was changed."
+msgstr "Stoppat. Inget ändrades i diskavbilden."
+
+#: tools/companion/disktab.py
+msgid "Nothing was copied."
+msgstr "Inget kopierades."
+
+#: tools/companion/disktab.py
+msgid "GeoUltra (or GEOS) is running on {name} and may have the disk image open. Nothing was copied. Leave GeoUltra and switch the computer off and on first, or copy it under another name."
+msgstr "GeoUltra (eller GEOS) körs på {name} och kan ha diskavbilden öppen. Inget kopierades. Lämna GeoUltra och stäng av och slå på datorn först, eller kopiera den under ett annat namn."
+
+#: tools/companion/disktab.py
+msgid "Replace these disk images on {name}?"
+msgstr "Ersätta dessa diskavbilder på {name}?"
+
+#: tools/companion/disktab.py
+msgid "{name} is a {kind} file; the Companion cannot read those."
+msgstr "{name} är en {kind}-fil; sådana kan Companion inte läsa."
+
+#: tools/companion/disktab.py
+msgid "Name (1 to 16 characters):"
+msgstr "Namn (1 till 16 tecken):"
+
+#: tools/companion/disktab.py
+msgid "Size of the DNP in units of 64 KB (2 to 255):"
+msgstr "Storlek på DNP:n i enheter om 64 KB (2 till 255):"
+
+#: tools/companion/disktab.py
+msgid "Make it"
+msgstr "Skapa"
+
+#: tools/companion/disktab.py
+msgid "The size of a DNP is 2 to 255 units."
+msgstr "Storleken på en DNP är 2 till 255 enheter."
+
+#: tools/companion/disktab.py
+msgid "Previous picture"
+msgstr "Föregående bild"
+
+#: tools/companion/disktab.py
+msgid "Next picture"
+msgstr "Nästa bild"
+
+#: tools/companion/disktab.py
+msgid "Replace these files on the PC?"
+msgstr "Ersätta dessa filer på datorn?"
+
+#: tools/companion/disktab.py
+msgid "Can only be read: {why}"
+msgstr "Går bara att läsa: {why}"
+
+#: tools/companion/disktab.py
+msgid "{name} did not arrive whole."
+msgstr "{name} kom inte fram hel."
+
+#: tools/companion/disktab.py
+msgid "The Companion cannot show what is in this kind of file."
+msgstr "Companion kan inte visa vad som finns i en sådan fil."
+
+#: tools/companion/disktab.py
+msgid "{name} is there already. Replace it, and all others that are there already? No keeps those that are there."
+msgstr "{name} finns redan. Ersätta den, och även alla andra som redan finns? Nej behåller dem som finns."
+
+#: tools/companion/diskimage.py
+msgid "A name on a disk image has 1 to 16 letters, digits and signs, without accents or umlauts."
+msgstr "Ett namn på en diskavbild har 1 till 16 bokstäver, siffror och tecken, utan accenter och omljud."
+
+#: tools/companion/diskimage.py
+msgid "Give the disk image a name that ends in .d64, .d71, .d81 or .dnp."
+msgstr "Ge diskavbilden ett namn som slutar på .d64, .d71, .d81 eller .dnp."
+
+#: tools/companion/diskimage.py
+msgid "The disk image is damaged: a file goes on outside of it."
+msgstr "Diskavbilden är skadad: en fil fortsätter utanför den."
+
+#: tools/companion/diskimage.py
+msgid "Only a DNP has folders."
+msgstr "Bara en DNP har mappar."
+
+#: tools/companion/diskimage.py
+msgid "The disk image is damaged: a file runs in a circle."
+msgstr "Diskavbilden är skadad: en fil går i cirkel."
+
+#: tools/companion/diskimage.py
+msgid "{file} is no disk image (D64, D71, D81 or DNP)."
+msgstr "{file} är ingen diskavbild (D64, D71, D81 eller DNP)."
+
+#: tools/companion/diskimage.py
+msgid "There is not enough room on the disk image. Nothing was changed."
+msgstr "Det finns inte tillräckligt med plats på diskavbilden. Inget ändrades."
+
+#: tools/companion/diskimage.py
+msgid "{name} is a partition; the Companion does not delete those."
+msgstr "{name} är en partition; Companion raderar inga sådana."
+
+#: tools/companion/disktab.py
+msgid "{name} is there already."
+msgstr "{name} finns redan."
+
+#: tools/companion/diskimage.py
+msgid "This is no disk image the Companion knows."
+msgstr "Detta är ingen diskavbild som Companion känner till."
+
+#: tools/companion/diskimage.py
+msgid "{name} is a {kind} file; the Companion cannot copy those."
+msgstr "{name} är en {kind}-fil; sådana kan Companion inte kopiera."
+
+#: tools/companion/diskimage.py
+msgid "{name} is not there any more."
+msgstr "{name} finns inte längre."
+
+#: tools/companion/diskimage.py
+msgid "The change was not made: {why}"
+msgstr "Ändringen gjordes inte: {why}"
+
+#: tools/companion/diskimage.py
+msgid "{file} was changed by another program. Open it again."
+msgstr "Ett annat program ändrade {file}. Öppna den igen."
+
+#: tools/companion/diskimage.py
+msgid "The disk image is damaged: a folder where none can be."
+msgstr "Diskavbilden är skadad: det finns en mapp där ingen kan vara."
+
+#: tools/companion/disktab.py
+msgid "{file} is too large for a disk image."
+msgstr "{file} är för stor för en diskavbild."
+
+#: tools/companion/diskimage.py
+msgid "{file} is damaged and cannot be added."
+msgstr "{file} är skadad och går inte att lägga till."
+
+#: tools/companion/diskimage.py
+msgid "The disk image is damaged: {one} and {other} share blocks."
+msgstr "Diskavbilden är skadad: {one} och {other} delar block."
+
+#: tools/companion/diskimage.py
+msgid "{name} lies in blocks that the disk image has marked as free. Validate it in GEOS first."
+msgstr "{name} ligger på block som diskavbilden anger som lediga. Kontrollera den först i GEOS."
+
+#: tools/companion/diskimage.py
+msgid "{name} was never closed. Validate the disk image in GEOS first."
+msgstr "{name} stängdes aldrig. Kontrollera diskavbilden i GEOS först."
+
+#: tools/companion/diskimage.py
+msgid "the directory"
+msgstr "katalogen"
+
+#: tools/companion/diskimage.py
+msgid "{name} is there already, and is no folder."
+msgstr "{name} finns redan, och är ingen mapp."
+
+#: tools/companion/diskimage.py
+msgid "{name} has no GEOS header block; it cannot be copied."
+msgstr "{name} har inget GEOS-huvudblock; den går inte att kopiera."
+
+#: tools/companion/diskimage.py
+msgid "{name} is there already, and is a folder."
+msgstr "{name} finns redan, och är en mapp."
+
+#: tools/companion/viewer.py
+msgid "{name} cannot be shown: the file is damaged."
+msgstr "{name} går inte att visa: filen är skadad."
+
+#: tools/companion/viewer.py
+msgid "{n} points"
+msgstr "{n} punkter"
+
+#: tools/companion/viewer.py
+msgid "{name} cannot be converted: the document is damaged."
+msgstr "{name} går inte att omvandla: dokumentet är skadat."
+
+#: tools/companion/disktab.py
+msgid "picture"
+msgstr "bild"
+
+#: tools/companion/geosdoc.py
+msgid "Pictures need Pillow, a part of Python that is not installed here (pip install pillow)."
+msgstr "Bilder kräver Pillow, en del av Python som inte är installerad här (pip install pillow)."
+
+#: tools/companion/geosdoc.py
+msgid "{file} cannot be converted. Copy it as it is, or leave it out."
+msgstr "{file} går inte att omvandla. Kopiera den som den är, eller lämna den utanför."
+
+#: tools/companion/geosdoc.py
+msgid "{file}: the picture is too large."
+msgstr "{file}: bilden är för stor."
+
+#: tools/companion/geosdoc.py
+msgid "Made from {file} by GeoUltra Companion."
+msgstr "Skapat från {file} av GeoUltra Companion."
+
+#: tools/companion/disktab.py
+msgid "{n} file copied."
+msgid_plural "{n} files copied."
+msgstr[0] "{n} fil kopierad."
+msgstr[1] "{n} filer kopierade."
+
+#: tools/companion/disktab.py
+msgid "{n} block"
+msgid_plural "{n} blocks"
+msgstr[0] "{n} block"
+msgstr[1] "{n} block"
+
+#: tools/companion/disktab.py
+msgid "Delete {n} entry from the disk image?"
+msgid_plural "Delete {n} entries from the disk image?"
+msgstr[0] "Radera {n} post från diskavbilden?"
+msgstr[1] "Radera {n} poster från diskavbilden?"
+
+#: tools/companion/disktab.py
+msgid "{n} file can become a GEOS document (Word and Markdown for geoWrite, pictures for geoPaint). Convert it? No copies it as it is."
+msgid_plural "{n} files can become GEOS documents (Word and Markdown for geoWrite, pictures for geoPaint). Convert them? No copies them as they are."
+msgstr[0] "{n} fil kan bli ett GEOS-dokument (Word och Markdown för geoWrite, bilder för geoPaint). Omvandla den? Nej kopierar den som den är."
+msgstr[1] "{n} filer kan bli GEOS-dokument (Word och Markdown för geoWrite, bilder för geoPaint). Omvandla dem? Nej kopierar dem som de är."
+
+#: tools/companion/disktab.py
+msgid "Only disk images can be copied to the Ultimate, into a folder of it."
+msgstr "Bara diskavbilder kan kopieras till Ultimate, till en av dess mappar."
+
+#: tools/companion/disktab.py
+msgid "Order"
+msgstr "Ordning"
+
+#: tools/companion/disktab.py
+msgid "One place up"
+msgstr "En plats upp"
+
+#: tools/companion/disktab.py
+msgid "One place down"
+msgstr "En plats ned"
+
+#: tools/companion/disktab.py
+msgid "To the top"
+msgstr "Till början"
+
+#: tools/companion/disktab.py
+msgid "To the end"
+msgstr "Till slutet"
+
+#: tools/companion/disktab.py
+msgid "All by name"
+msgstr "Alla efter namn"
+
+#: tools/companion/disktab.py
+msgid "All by kind"
+msgstr "Alla efter typ"
+
+#: tools/companion/diskimage.py
+msgid "{name} lies on the border of GEOS's desktop; put it on the disk there first."
+msgstr "{name} ligger på kanten i GEOS deskTop; lägg den först på disken där."
