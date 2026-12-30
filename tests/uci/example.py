@@ -126,6 +126,13 @@ def main():
             run("columns")
             if columns == 80:
                 d.check("80: columns: its colour mode", v.mem_get(COLOUR_MODE, COLOUR_MODE, APP)[0], 1)
+                # its own loop: the driver (mouse1351.s, oldX after four jmps) sees a mouse that
+                # moves, only when interrupts run (found on a real C128, 2026-12-30)
+                at = bytes(v.mem_get(0x3A, 0x3C, VAR))
+                old = v.mem_get(0xFD0C, 0xFD0C, APP)[0]
+                v.mem_set(0xFD0C, bytes([(old - 20) & 0xFF]), APP)
+                d.on(0.3)
+                d.check("80: columns: the mouse moves the pointer", bytes(v.mem_get(0x3A, 0x3C, VAR)) != at, True)
             back("columns")
             run("guinfo")
             back("guinfo")

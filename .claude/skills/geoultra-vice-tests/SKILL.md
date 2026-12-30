@@ -271,3 +271,9 @@ description: GeoUltra's known test-harness pitfalls - VICE and U64 tests in test
   monitor had it. Rule: a stub run in a stopped program ends in a `jmp` to
   itself, with interrupts off. Check: PC and `$01` after wait_event.
   Source: tests/lang/packs.py, 2026-12-29.
+- **A mouse set in memory is not a mouse.** Symptom: a test clicks and moves by
+  writing `mouseData` and `mouseXPos`, and passes; on the real machine the mouse is
+  dead. Cause: such writes work with interrupts off too, the driver's reading does not
+  (a program's start runs with interrupts off). Rule: for a program with a loop of
+  its own, change the driver's old pot value (C128 `$FD0C` in block 1) and look
+  whether `mouseXPos` follows. Source: tests/uci/example.py, `columns`, 2026-12-30.

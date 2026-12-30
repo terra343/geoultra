@@ -22,7 +22,10 @@ Start:  jsr Clear
         jsr Print
         jsr Colours
 ; A loop of its own, as games have. It does not return to MainLoop, which draws
-; the pointer in 80 columns: so the loop asks GeoUltra to draw it.
+; the pointer in 80 columns: so the loop asks GeoUltra to draw it. And cli: GEOS
+; calls a program's start with interrupts off, and only MainLoop switches them
+; on; without them neither the mouse nor its button is read.
+        cli
 @loop:  jsr Pointer
         bit mouseData           ; bit 7 clear: the button is down
         bmi @loop

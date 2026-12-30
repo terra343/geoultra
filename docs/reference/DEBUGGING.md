@@ -115,6 +115,7 @@ It prints whether `GetFile` returned (with `X`), the trap word and the PC. The p
 | Timing differs between machines | Counted cycles; turbo | Count frames or use processes <!-- src: .claude/skills/geoultra-rom-and-hardware/SKILL.md:111; docs/reference/DIFFERENCES.md:105-112 --> |
 | Works on GEOS 2.0, "System error" here or on the C128 | Code computes with, or jumps into, a jump table entry's target | Call only the jump table; do not read behind it <!-- src: .claude/skills/geoultra-rom-and-hardware/SKILL.md:219; docs/reference/DEVELOPER_GUIDE.md:45 --> |
 | 80 columns: clicks right of x 511 fail | The pointer's x divided with one high bit only | Shift both high bits <!-- src: .claude/skills/geoultra-rom-and-hardware/SKILL.md:271 --> |
+| Mouse and keys dead in a loop of the program's own | Interrupts are off: GEOS calls a program's start that way, MainLoop switches them on | `cli` before the loop <!-- src: src/kernal/irq.s MainLoop; docs/examples/columns.s --> |
 | 80 columns: pointer stands still | A loop that never returns to `MainLoop` | Extension table +35 <!-- src: docs/reference/DEVELOPER_GUIDE.md:199 --> |
 | Hangs on NTSC only | Waiting for raster bit 8 with interrupts on | `sei` round the wait <!-- src: .claude/skills/geoultra-rom-and-hardware/SKILL.md:276 --> |
 | `GetFile` returns `X` = 14 on a C128 | The header's mode byte excludes this screen | Set `mode` <!-- src: docs/reference/DIFFERENCES.md:226 --> |

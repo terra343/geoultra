@@ -199,6 +199,9 @@ as well:
 ```
 
 - **In a loop of its own** (one that does not return to MainLoop) a program
+  does `cli` first, on every GEOS: its start is called with interrupts off, and
+  only MainLoop switches them on. Without it the mouse and the keyboard are dead.
+- In such a loop a program
   in 80 columns calls +35 of the extension table, or the pointer stands
   still (`Pointer` in columns; on GEOS 128 2.0 there is no such call).
 - **Do not write to the VDC or start a DMA yourself.** The kernal's interrupt

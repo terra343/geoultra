@@ -227,6 +227,11 @@ must return with `rts` quickly. Long work must be split up (processes,
 within one callback: at every callback entry the C runtime can start from
 the same stack top.
 
+The program's start is called with **interrupts off** (`StartAppl` does
+`sei`; the `cli` comes after `CallRoutine` in `_MNLP`). A program that stays
+in a loop of its own must do `cli` itself, or mouse and keyboard are dead
+(GeoUltra's `columns` example, on a real C128, 2026-12-30).
+
 Interrupt level (`IRQHandler`, every raster frame at line ~$FA): saves
 r0-r15, scans keyboard and input driver (`ProcessMouse`), decrements
 process timers and `Sleep` delays, double-click counter, alarm, random
