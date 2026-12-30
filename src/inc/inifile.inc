@@ -40,14 +40,16 @@ IniPaths:
 .ifdef INI_FOLDER
         lda iniFolder
         sta r0L
-        lda iniFolder+1
+        lda iniFolder+1         ; (0: the home folder all the same)
         sta r0H
+        beq @home0
         ldy #0
         lda #FE_FOLDER
-.else
-        lda #FE_HOME
+        bne @call               ; (always)
+@home0:
 .endif
-        jsr FileEngine
+        lda #FE_HOME
+@call:  jsr FileEngine
         txa
         bne @none
         lda iniPath

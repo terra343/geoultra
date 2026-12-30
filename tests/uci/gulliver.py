@@ -4,7 +4,8 @@ an emulated Ultimate, its web server a small one here (no page from the Internet
 address typed; a page that is sent on to another; its lines as weblay.py makes them
 with the program's own letter widths; the end of it; a link clicked; back, where it
 was; a page that does not come. Pictures: build/uci/gulliver-*.png.
-Usage: tests/uci/gulliver.py 64|40|80
+Usage: tests/uci/gulliver.py 64|40|80 [THEME]
+With the name of a theme: only the start page, in its colours.
 """
 import contextlib
 import http.server
@@ -30,8 +31,9 @@ spec = importlib.util.spec_from_file_location("uci_h1", os.path.join(ROOT, "test
 h1 = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(h1)
 
+THEME = sys.argv[2] if len(sys.argv) > 2 else ""
 DEBUG = os.environ.get("GULLIVER_DEBUG")
-ROWS, SHORTCUT, BACK, SPACE, DOWN, UP, LEFT = 16, 0x80, 20, 32, 17, 16, 8     # web.inc, geos.inc
+ROWS, SHORTCUT, BACK, SPACE, DOWN, UP, LEFT = 15, 0x80, 20, 32, 17, 16, 8     # web.inc, geos.inc
 WHEEL_UP, WHEEL_DOWN = 0xFE, 0xFF
 PAGE = "<title>T</title><h1>A long page</h1>" + "".join(
     "<p>Paragraph %d has <b>bold</b> and <i>italic</i> words and <a href=/two>link %d</a>, enough of them for "
@@ -85,7 +87,8 @@ def stick(name, folder, letter):
     open(os.path.join(home, "MOUNTS.INI"), "w", newline="").write(
         "[geoultra]\r\nformat=1\r\n[drives]\r\n%s=/usb0/%s/x.d81\r\n" % (letter, folder))
     open(os.path.join(home, "SETTINGS.INI"), "w", newline="").write(
-        "[geoultra]\r\nformat=1\r\n[system]\r\nversion=" + vicestick.version() + "\r\n[desktop]\r\n")
+        "[geoultra]\r\nformat=1\r\n[system]\r\nversion=" + vicestick.version() + "\r\n[desktop]\r\n" +
+        ("theme=%s\r\n" % THEME if THEME else ""))
     return root
 
 
@@ -96,8 +99,8 @@ class C64:
         sys.path.insert(0, os.path.join(ROOT, "tests", "gush"))
         import gushvice
         gushvice.harness.VICE = os.path.join(vicestick.BIN, "x64sc")
-        self.g = gushvice.Gush("gulliver", int(os.environ.get("C128_PORT", "6893")), [],
-                               vicestick.options(stick("gulliver-64", "GEOULTRA", "B")))
+        self.g = gushvice.Gush("gulliver" + THEME, int(os.environ.get("C128_PORT", "6893")), [],
+                               vicestick.options(stick("gulliver-64" + THEME, "GEOULTRA", "B")))
         self.v, self.ok = self.g.v, True
         self.g.start(8, "GUlliver")
 
@@ -135,7 +138,7 @@ def c64():
 
 @contextlib.contextmanager
 def c128(columns):
-    root = stick("gulliver-%d" % columns, "GEOULTRA128", "A")
+    root = stick("gulliver-%d" % columns + THEME, "GEOULTRA128", "A")
     vicestick.use128()
     with h1.start(root, columns) as v:
         d = t1.Tasks(v, columns)
@@ -174,7 +177,7 @@ def addresses(d, t, check, go, ready, text, word, shot, site):
         for i in range(rows):
             at = [d.get(d.lbl[k] + i, d.lbl[k] + i)[0] for k in ("spotL", "spotLH", "spotRow", "spotN")]
             if words(at[3], n):
-                d.click(at[0] + 256 * at[1] + 2, 28 + 10 * at[2] + 5)
+                d.click(at[0] + 256 * at[1] + 2, 33 + 10 * at[2] + 5)
                 d.on(2)
                 return ready()
         return False
@@ -274,7 +277,18 @@ def run(d, t):
         d.press(RETURN, s=0.2)
         return ready()
     check("the start page", (ready(), text("base")), (True, "gulliver:start"))
-    shot("start")
+    shot("start" + THEME)
+    # the menu bar, the title bar, the buttons, the address, the page, the scroll bar, the status line
+    colours = {"": "BF BF BF 01 01 BF 1C", "Night": "10 3B 10 FB FB FB 30", "Wheels": "61 B3 61 01 01 61 B3"}
+    if t != "80":
+        got = [d.get(0x8C00 + 40 * y + x, 0x8C00 + 40 * y + x)[0]
+               for x, y in ((3, 0), (20, 1), (2, 2), (30, 3), (5, 10), (39, 10), (9, 24))]
+        want = list(bytes.fromhex(colours[THEME]))
+        if THEME == "Wheels":                               # (a solid title bar: ink and paper changed places)
+            want[1] = 0x3B
+        check("the theme's colours", got, want)
+    if THEME:
+        return
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Web)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     site = "127.0.0.1:%d" % server.server_port
@@ -330,7 +344,7 @@ def run(d, t):
     check("two pages down", (word("top"), ready()), (2 * (ROWS - 1), True))
     shot("down")
     spot = [d.byte(k) for k in ("spotL", "spotLH", "spotRow")]
-    d.click(spot[0] + 256 * spot[1] + 4, 28 + 10 * spot[2] + 5)
+    d.click(spot[0] + 256 * spot[1] + 4, 33 + 10 * spot[2] + 5)
     d.on(2)
     check("a link clicked", (ready(), text("base")), (True, "http://%s/two" % site))
     shot("two")
@@ -340,11 +354,30 @@ def run(d, t):
         d.press(SPACE, s=0.3)
     check("the page's end", (ready(), word("top")), (True, len(model) - ROWS))
     shot("end")
+    wide = 1 + (t == "80")
+    top = word("top")
+    for title, x, y, want in (("the arrow up", 315, 35, top - 1), ("and down", 315, 180, top),
+                              ("above the thumb", 315, 60, top - (ROWS - 1)), ("below it", 315, 172, top)):
+        d.click(x * wide, y)
+        d.on(1)
+        check("the scroll bar: " + title, (ready(), word("top")), (True, want))
+    for title, x, want in (("home", 56, "gulliver:start"), ("back", 8, "http://%s/long" % site),
+                           ("forward", 24, "gulliver:start"), ("load again", 40, "gulliver:start")):
+        d.click(x * wide, 23)
+        d.on(2)
+        check("the button: " + title, (ready(), text("base")), (True, want))
+    d.click(200 * wide, 23)                                 # (the address: asked for)
+    d.on(2)
+    shot("ask")
+    for c in site + "/two":
+        d.press(ord(c), s=0.1)
+    d.press(RETURN, s=0.2)
+    check("a click on the address", (ready(), text("base")), (True, "http://%s/two" % site))
     feed = webread.read(webread.feed_html(FEED.encode()))
     check("idreamtin8bits.com's posts", (go(site + "/u64-feed.json"), word("links")), (True, len(feed[1])))
     shot("feed")
     spot = [d.byte(k) for k in ("spotL", "spotLH", "spotRow")]
-    d.click(spot[0] + 256 * spot[1] + 4, 28 + 10 * spot[2] + 5)
+    d.click(spot[0] + 256 * spot[1] + 4, 33 + 10 * spot[2] + 5)
     d.on(2)
     check("a post", (ready(), text("base"), word("lines") > 100),
           (True, "http://%s%s" % (site, urllib.parse.urlsplit(feed[1][0].decode()).path), True))

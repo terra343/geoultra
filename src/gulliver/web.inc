@@ -34,11 +34,15 @@ HE_ADDRESS      = 1             ; no address that can be fetched
 HE_NOT_HTTP     = 2             ; the answer is none
 ; (other errors: the file engine's, FE_ULTIMATE with r4)
 
-ROWS            = 16            ; lines of a page on the screen
-TOP_Y           = 28            ; its first dot
+ROWS            = 15            ; lines of a page on the screen
+TOP_Y           = 33            ; its first dot
+TOOL_Y          = 16            ; the buttons and the address
+BAR_Y           = 31            ; the scroll bar: its first and last dot, an arrow's box
+BAR_END         = 184
+ARROW_H         = 9
 MENU_X          = 84            ; the menu bar's right and lower edge (Menu)
 MENU_Y          = 14
-STATUS_Y        = 190           ; the status line's
+STATUS_Y        = 186           ; the status line's
 
 .enum                           ; what the page is (http.s, from its type)
         K_HTML

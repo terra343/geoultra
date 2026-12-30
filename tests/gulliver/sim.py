@@ -9,7 +9,7 @@ from py65.devices.mpu6502 import MPU
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SRC = os.path.join(ROOT, "src", "gulliver")
 CFG = """MEMORY { ZP: start = $80, size = $60; M: start = $0400, size = $4000, file = %O; B: start = $5000, size = $1000; }
-SEGMENTS { ZEROPAGE: load = ZP, type = zp; CODE: load = M, type = ro; RODATA: load = M, type = ro; BSS: load = B, type = bss; }
+SEGMENTS { ZEROPAGE: load = ZP, type = zp; CODE: load = M, type = ro; RODATA: load = M, type = ro; LOW: load = B, type = bss, optional = yes; PAGES: load = B, type = bss, optional = yes; BSS: load = B, type = bss; }
 """
 
 

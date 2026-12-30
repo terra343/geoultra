@@ -26,12 +26,18 @@ LINE_BANK       = 3
 INDEX_BANK      = 4
 LINES_MAX       = $1FFF
 
-        .segment "BSS"
+        .segment "LOW"                  ; (as PAGES)
 
-        .align 256
+again:          .res 2          ; PageAgain's place
+
+        .segment "PAGES"                ; (on a page; not cleared at the start)
+
 docBuf:         .res 256        ; the text's last, unfinished 256 bytes
 linkBuf:        .res 256        ; the addresses'
 textBuf:        .res 256        ; a line's bytes (LineGet), an address (LinkGet)
+
+        .segment "BSS"
+
 docAt:          .res 2          ; where the next byte goes
 linkAt:         .res 2
 links:          .res 2          ; begun
@@ -39,7 +45,6 @@ lines:          .res 2
 cut:            .res 1          ; the page was too long
 newLink:        .res 1          ; the next byte of LinkOut begins an address
 inLine:         .res LINE_LEN   ; the line LineGet got
-again:          .res 2          ; PageAgain's place
 
         .segment "CODE"
 

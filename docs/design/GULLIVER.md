@@ -246,6 +246,19 @@ Scrolling (2026-12-30) moves the picture and draws only the rows that come in
 REU needed; in 80 the VDC copies in its own memory. A move of a screen or more, one
 before the last is complete, or with more links than the table holds: all anew.
 
+The look (the user, 2026-12-30: "more chrome and theme colour"; `theme.s`, `show.s`,
+`icons.inc`): a title bar with the page's title beside the menu, buttons (back, forward,
+load again, start page) and the address in a box (a click asks for another), the desktop's
+scroll bar (an arrow a line, beside the thumb a page, the thumb as large as what is
+shown), a status line; 15 lines of text (16 before). The colours are those of the theme
+in use, read at the start from `SETTINGS.INI` and `THEMES/<name>.ini`: border, menubar,
+titlebar with its style (stripes; solid; else plain), toolbar, desk (the scroll bar),
+status. The page is black on white (the user); in a theme whose desk has light ink on dark
+paper it takes the desk's colours. A theme's own palette is not used: the kernal gives
+programs the Ultimate's. In 80 columns colour needs 64 KB of VDC RAM.
+Links are underlined and not coloured: a line has 10 dots, a colour cell 8, so a colour
+would run into the lines beside it.
+
 Addresses and settings (2026-12-30, `marks.s`): C= D keeps a page's address and title
 in `data/shared/ADDRESS.INI` (`[addresses]`, a line `link=ADDRESS TITLE` each; GUru
 reads the same file), a page that came through the gateway under its own address. They
@@ -256,7 +269,8 @@ a page of GUlliver's own may use). The gateway is `[gulliver] gateway=` in
 While a file is in memory it lies in the background screen, whose contents wait in the
 REU.
 
-Still to come: the side panel in 80 columns; a switch of screens while a page is open;
+Still to come: an open menu in the menu bar's colours all over (it takes those of what is
+under it); more room (some 500 bytes are left); the side panel in 80 columns; a switch of screens while a page is open;
 forms; German; saying so on a GEOS that is not GeoUltra. Not tried on real hardware.
 
 `tests/uci/gulliver.py 64|40|80`: in x64sc and x128 with the emulated Ultimate and a web server of its

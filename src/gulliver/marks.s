@@ -11,7 +11,8 @@
         .include "engine.inc"
 
         .import FileEngine, typed, url, base, gate, scheme, UrlGate, RdByte, title
-        .import textBuf
+        .import textBuf, ThemeRead
+        .export IniRead, iniFolder
         .export MarksInit, MarkAdd, MarkDrop, MarksHtml, SearchUrl, GateFor, GateSave, gateHost
 
 StashRAM        = $C2C8         ; GEOS jump table
@@ -79,9 +80,10 @@ TSet:           .byte "The gateway is set.", 0
 
 ; The background screen's part borrowed (Borrow) and given back (Return, which
 ; keeps A and Y: a message) around each of the five.
-MarksInit:
+MarksInit:                      ; (and the theme)
         jsr Borrow
         jsr Init
+        jsr ThemeRead
         jmp Return
 MarkAdd:
         jsr Borrow
@@ -155,6 +157,7 @@ LoadList:
         LoadW iniFolder, Shared
         LoadW r0, AddressIni
         LoadW r1, AddressTmp
+IniRead:                        ; (ThemeRead's too: r0, r1 the names, iniFolder)
 Load:   LoadW iniBase, text
         LoadW iniMax, TEXT_MAX
         lda #0

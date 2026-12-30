@@ -2,7 +2,7 @@
 ; GEOS's own drawing routines, so that one program does for the C64 and the C128 in
 ; 40 and 80 columns; only the widths differ (ShowInit). The page is ROWS lines of
 ; ROW_H from TOP_Y down, a scroll bar at its right, the address above it and the
-; status line below. Lines are drawn as they come: ShowMore draws what is still
+; status line below, all in the desktop's look (theme.s). Lines are drawn as they come: ShowMore draws what is still
 ; missing, a few at a time, so the mouse stays quick. Own code.
 
         .include "geos.inc"
@@ -13,13 +13,15 @@
         .import layWidth, layStep, url, base, ScrollDots
         .export ShowInit, ShowPage, ShowScroll, ShowMore, ShowAddress, ShowStatus, ShowBar
         .export CharWidth, LinkAt, Clear, Say
-        .export top, drawn, wide
+        .import title, titleStyle
+        .export top, drawn, wide, ShowTitle, thumbAt, thumbH
 
 SmallPutChar    = $C202         ; GEOS jump table
 Rectangle       = $C124
 SetPattern      = $C139
 HorizontalLine  = $C118
 FrameRectangle  = $C127
+BitmapUp        = $C142
 GetRealSize     = $C1B1
 UseSystemFont   = $C14B
 LoadCharSet     = $C1CC
@@ -28,7 +30,11 @@ GMODE           = $3F           ; GEOS 128: bit 7: 80 columns
 
 ROW_H           = 10
 BASE            = 7             ; the letters' baseline in a row
-ADDR_Y          = 16            ; the address
+TITLE_X         = 88            ; the title bar's first dot (40 columns)
+BOX_X           = 67            ; the address's box
+TRACK_Y         = BAR_Y + ARROW_H + 1   ; between the arrows
+TRACK_H         = BAR_END - ARROW_H - TRACK_Y
+THUMB_MIN       = 10
 SPOTS_MAX       = 40            ; links on the screen, a piece for each line
 
         .segment "ZEROPAGE" : zeropage
@@ -63,13 +69,18 @@ spotRH:         .res SPOTS_MAX
 spotN:          .res SPOTS_MAX
 spotNH:         .res SPOTS_MAX
 lineAt:         .res 2
-thumbAt:        .res 1
+thumbAt:        .res 1          ; the thumb's first dot and its height; 255: none
+thumbH:         .res 1
+shown:          .res 1          ; the title's letters that fit
+titleW:         .res 2
 
         .segment "CODE"
 
         .segment "RODATA"
 
         .include "gulfixed.inc"         ; Fixed40, Fixed80 (tools/fonts/narrow4.py)
+        .include "icons.inc"            ; Icons
+NoTitle:        .byte "GUlliver", 0
 
         .segment "CODE"
 
@@ -81,14 +92,14 @@ ShowInit:
         sta wide
         beq @40
         LoadW layWidth, 600
-        LoadW barX, 620
+        LoadW barX, 624
         LoadW edgeX, 639
         lda #24
         ldx #8
         ldy #8
         bne @set
 @40:    LoadW layWidth, 297    ; (a space may stand past it)
-        LoadW barX, 308
+        LoadW barX, 311
         LoadW edgeX, 319
         lda #14
         ldx #4
@@ -580,12 +591,13 @@ LinkAt: lda mouseYPos
 @none:  sec
         rts
 
-; ShowBar: the scroll bar: a frame, and in it where the page is.
+; ShowBar: the scroll bar, as the desktop's: a frame, an arrow in a box at each end,
+; and grey where the page is and how much of it is on the screen.
 ShowBar:
         jsr BarX
-        lda #TOP_Y
+        lda #BAR_Y
         sta r2L
-        lda #STATUS_Y - 4
+        lda #BAR_END
         sta r2H
         lda #0
         jsr SetPattern
@@ -593,38 +605,77 @@ ShowBar:
         jsr BarX
         lda #$FF
         jsr FrameRectangle
+        lda #BAR_Y + ARROW_H
+        jsr @box
+        lda #BAR_END - ARROW_H
+        jsr @box
+        lda #2                  ; the arrows, three lines each
+        sta row
+@arrow: lda barX                ; 4 dots in, less one a line; twice that in 80
+        clc
+        adc #4
+        sec
+        sbc row
+        bit wide
+        bpl :+
+        adc #3                  ; (C is set: 4)
+        sec
+        sbc row
+:       sta r3L
+        lda barX + 1
+        sta r3H
+        sta r4H
+        lda edgeX
+        sec
+        sbc #4
+        clc
+        adc row
+        bit wide
+        bpl :+
+        sec
+        sbc #3
+        clc
+        adc row
+:       sta r4L
+        lda row
+        clc
+        adc #BAR_Y + 3
+        jsr @line
+        lda #BAR_END - 3
+        sec
+        sbc row
+        jsr @line
+        dec row
+        bpl @arrow
+        lda #$FF
+        sta thumbAt
+        sta thumbH
         lda lines + 1           ; all of it on the screen?
         bne @long
         lda lines
         cmp #ROWS + 1
         bcc @r
 @long:  jsr Thumb
-        lda #1
+        lda #2
         jsr SetPattern
         jsr BarX
-        lda r3L
-        clc
-        adc #2
-        sta r3L
-        bcc :+
-        inc r3H
-:       lda r4L
-        sec
-        sbc #2
-        sta r4L
-        bcs :+
-        dec r4H
-:       lda thumbAt
-        clc
-        adc #TOP_Y + 2
+        lda thumbAt
         sta r2L
-        adc #THUMB_H - 1
+        clc
+        adc thumbH
+        sbc #0                  ; (C is clear: one less)
         sta r2H
-        jmp Rectangle
+        jsr Rectangle
+        jsr BarX
+        lda #$FF
+        jmp FrameRectangle
 @r:     rts
-
-THUMB_H         = 12
-THUMB_WAY       = STATUS_Y - 4 - TOP_Y - 3 - THUMB_H + 1
+@box:   pha
+        jsr BarX
+        pla
+@line:  sta r11L
+        lda #$FF
+        jmp HorizontalLine
 
 BarX:   lda barX
         sta r3L
@@ -636,21 +687,51 @@ BarX:   lda barX
         sta r4H
         rts
 
-; Thumb: thumbAt = THUMB_WAY * top / (lines - ROWS), by halves of the way.
-Thumb:  lda lines               ; r0 = the last `top`
+; Thumb: thumbH = TRACK_H * ROWS / lines, but THUMB_MIN at least; thumbAt = TRACK_Y +
+; what is left of the way * top / (lines - ROWS).
+Thumb:  lda lines
+        sta r0L
+        lda lines + 1
+        sta r0H
+        lda #ROWS
+        sta r3L
+        lda #0
+        sta r3H
+        lda #TRACK_H
+        jsr MulDiv
+        cpx #THUMB_MIN
+        bcs :+
+        ldx #THUMB_MIN
+:       stx thumbH
+        lda lines
         sec
         sbc #ROWS
         sta r0L
         lda lines + 1
         sbc #0
         sta r0H
+        lda top
+        sta r3L
+        lda top + 1
+        sta r3H
+        lda #TRACK_H
+        sec
+        sbc thumbH
+        jsr MulDiv
+        txa
+        clc
+        adc #TRACK_Y
+        sta thumbAt
+        rts
+
+; MulDiv: X = A * r3 / r0, at most A. Destroys r1, r2.
+MulDiv: sta r2H
+        sta at
         lda #0
         sta r1L                 ; r1/r2L: the product, 24 bits
         sta r1H
         sta r2L
         ldy #8
-        lda #THUMB_WAY
-        sta r2H
 @mul:   asl r1L
         rol r1H
         rol r2L
@@ -658,16 +739,16 @@ Thumb:  lda lines               ; r0 = the last `top`
         bcc @m
         lda r1L
         clc
-        adc top
+        adc r3L
         sta r1L
         lda r1H
-        adc top + 1
+        adc r3H
         sta r1H
         bcc @m
         inc r2L
 @m:     dey
         bne @mul
-        ldx #0                  ; how often r0 goes into it (THUMB_WAY at most)
+        ldx #0                  ; how often r0 goes into it
 @div:   lda r1L
         sec
         sbc r0L
@@ -680,34 +761,205 @@ Thumb:  lda lines               ; r0 = the last `top`
         sta r2L
         bcc @done
         inx
-        cpx #THUMB_WAY
+        cpx at
         bcc @div
-@done:  stx thumbAt
-        rts
+@done:  rts
 
-; ShowAddress: the page's address in the line above it.
-ShowAddress:
-        lda #ADDR_Y - 1
-        ldx #TOP_Y - 1
-        jsr Clear
-        lda #MENU_Y             ; an open menu's lower edge, right of the menu bar
+; ShowTitle: the title bar beside the menu: the page's title, in the theme's stripes.
+ShowTitle:
+        lda #0
         sta r2L
+        jsr SetPattern
+        lda #TOOL_Y - 1
         sta r2H
-        lda #0                  ; (still the pattern 0, r4 the last dot)
+        lda #MENU_X + 1         ; (an open menu's lower edge goes too)
+        jsr FromX
+        jsr Rectangle
+        lda #MENU_Y
+        jsr Across1
+        lda titleStyle
+        cmp #'t'
+        bne @text
+        lda #TITLE_X
+        jsr FromX
+        lda #3
+@stripe:
+        sta row
+        jsr Across1
+        lda row
+        clc
+        adc #2
+        cmp #MENU_Y - 1
+        bcc @stripe
+@text:  LoadW sp, title
+        lda title
+        bne :+
+        LoadW sp, NoTitle
+:       lda #0                  ; how much of it fits, and its width
+        sta shown
+        sta titleW
+        sta titleW + 1
+@measure:
+        ldy shown
+        lda (sp),y
+        beq @have
+        tax
+        lda widths - $20,x
+        sec                     ; (bold: a dot wider)
+        adc titleW
+        tay
+        lda titleW + 1
+        adc #0
+        bit wide
+        bpl @40
+        cmp #>(2 * TITLE_W)
+        bcc @fits
+        cpy #<(2 * TITLE_W)
+        bcc @fits
+        bcs @have
+@40:    cpy #TITLE_W
+        bcs @have
+@fits:  sta titleW + 1
+        sty titleW
+        inc shown
+        bne @measure
+@have:  lda #TITLE_X            ; in the middle of the bar: r3 = its first dot
+        jsr FromX
+        lda edgeX
+        sec
+        sbc r3L
+        tax
+        lda edgeX + 1
+        sbc r3H
+        tay
+        txa
+        sec
+        sbc titleW
+        tax
+        tya
+        sbc titleW + 1
+        lsr
+        tay
+        txa
+        ror
+        clc
+        adc r3L
+        sta r11L
+        sta r3L
+        tya
+        adc r3H
+        sta r11H
         sta r3H
-        lda #MENU_X + 1
+        lda r3L                 ; clear around it
+        clc
+        adc titleW
+        tax
+        lda r3H
+        adc titleW + 1
+        tay
+        txa
+        clc
+        adc #4
+        sta r4L
+        tya
+        adc #0
+        sta r4H
+        lda r3L
+        sec
+        sbc #5
+        sta r3L
+        bcs :+
+        dec r3H
+:       lda #1
+        sta r2L
+        lda #MENU_Y - 1
+        sta r2H
+        lda r11L
+        pha
+        lda r11H
+        pha
+        jsr Rectangle
+        pla
+        sta r11H
+        pla
+        sta r11L
+        lda #BASE + 3
+        sta r1H
+        lda #SET_BOLD
+        sta currentMode
+        lda #0
+        sta at
+@ch:    ldy at
+        cpy shown
+        bcs @r
+        lda (sp),y
+        jsr SmallPutChar
+        inc at
+        bne @ch
+@r:     lda #0
+        sta currentMode
+        rts
+TITLE_W         = 210           ; the widest title, in 40 columns
+
+; FromX: r3 = A, twice that in 80 columns, r4 = the screen's last dot.
+FromX:  ldx #0
         bit wide
         bpl :+
-        lda #2 * MENU_X + 1
+        asl
+        bcc :+
+        inx
 :       sta r3L
-        jsr Rectangle
-        lda #TOP_Y - 2
+        stx r3H
+        lda edgeX
+        sta r4L
+        lda edgeX + 1
+        sta r4H
+        rts
+; Across1: a line at A from r3 to r4.
+Across1:
+        sta r11L
+        lda #$FF
+        jmp HorizontalLine
+
+; ShowAddress: what is above the page: the title, the buttons, the page's address.
+ShowAddress:
+        jsr ShowTitle
+        lda #TOOL_Y
+        ldx #BAR_Y
+        jsr Clear
+        lda #BAR_Y
         jsr Line
-        lda #ADDR_Y + BASE
+        LoadW r0, Icons
+        lda #TOOL_Y + 1
         sta r1H
-        lda #<base
-        ldy #>base
-        jmp Say
+        lda #ICONS_H
+        sta r2H
+        lda wide                ; (bit 7: twice as wide)
+        sta r1L
+        ora #ICONS_W
+        sta r2L
+        jsr BitmapUp
+        lda #TOOL_Y + 1
+        sta r2L
+        lda #TOOL_Y + ICONS_H
+        sta r2H
+        lda #BOX_X
+        jsr FromX
+        lda r4L
+        sec
+        sbc #2
+        sta r4L
+        lda #$FF
+        jsr FrameRectangle
+        lda #TOOL_Y + 3 + BASE
+        sta r1H
+        LoadW sp, base
+        lda #BOX_X + 4
+        jsr FromX
+        lda r3L
+        sta r11L
+        lda r3H
+        jmp SayAt
 
 ; ShowStatus: the text at A/Y in the status line.
 ShowStatus:
@@ -740,15 +992,16 @@ Say:    sta sp
 SayOn:  lda left
         sta r11L
         lda #0
-        sta r11H
+SayAt:  sta r11H
+        lda #0
         sta currentMode
         sta at
 @ch:    ldy at
         lda (sp),y
         beq @r
-        lda edgeX               ; (12: the widest letter)
+        lda edgeX               ; (the widest letter, and the address's box)
         sec
-        sbc #12
+        sbc #14
         tax
         lda edgeX + 1
         sbc #0

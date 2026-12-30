@@ -9,7 +9,7 @@
         .include "doc.inc"
 
         .import ShowInit, ShowPage, ShowScroll, ShowMore, ShowAddress, ShowStatus, ShowBar, LinkAt, Clear
-        .import top, drawn, wide
+        .import top, drawn, wide, ShowTitle, Paint, thumbAt, thumbH
         .import PageNew, LinkGet, lines, cut, textBuf, ReuDo
         .import HttpStart, HttpStep, HttpStop, location, total
         .import UrlJoin, UrlGate, UrlBase, url, base, gate, scheme
@@ -89,12 +89,13 @@ Begin:  lda #<__BSS_RUN__       ; (GEOS clears no memory)
         lda #ST_WR_FORE | ST_WR_BACK
         sta dispBufferOn
         jsr ShowInit
+        jsr MarksInit           ; (the gateway's address, the theme)
         lda #0
         ldx #200
         jsr Clear
+        jsr Paint
         lda #ST_WR_FORE         ; (the page only on the screen: drawn anew after a
         sta dispBufferOn        ; menu or a box)
-        jsr MarksInit           ; (the gateway's address)
         bit wide                ; menu and box twice as wide
         bpl :+
         jsr Double
@@ -160,6 +161,7 @@ Tick:   lda menuNumber          ; (nothing over an open menu)
         sta lastLines
         lda lines + 1
         sta lastLines + 1
+        jsr ShowTitle
         jsr ShowBar
         jsr Status
 @r:     rts
@@ -505,16 +507,16 @@ Noted:  sta note
 
 ; Press (otherPressVec): a link, or the scroll bar.
 Press:  lda mouseData
-        bmi @r
+        bmi @none
         jsr LinkAt
         bcs @bar
         jsr LinkGet
-        bcs @r
+        bcs @none
         jsr Stop
         lda #<textBuf
         ldy #>textBuf
         jsr UrlJoin
-        bcs @r
+        bcs @none
         ldx #OWN_LEN            ; "gulliver:drop/12" (UrlJoin leaves url for a scheme
                                 ; not its own: textBuf) on a page of ours (no page
 @own:   lda StartUrl - 1,x      ; of the web may take an address out)
@@ -537,7 +539,8 @@ Press:  lda mouseData
         pla
         jmp Noted
 @go:    jmp Go
-@bar:   lda mouseXPos + 1       ; the bar: its upper half a page up
+@none:  rts
+@bar:   lda mouseXPos + 1       ; r0: x as in 40 columns
         ldx mouseXPos
         bit wide
         bpl :+
@@ -547,19 +550,52 @@ Press:  lda mouseData
         ror
         tax
         tya
-:       cmp #>308
+:       sta r0H
+        stx r0L
+        ldy mouseYPos
+        cpy #BAR_Y
+        bcs @scroll
+        cpy #TOOL_Y             ; the buttons, 16 dots each, and the address
         bcc @r
-        cpx #<308
+        cmp #0
+        bne @ask
+        txa
+        lsr
+        lsr
+        lsr
+        lsr
+        cmp #BUTTONS
+        bcs @ask
+        asl
+        tax
+        lda Buttons,x
+        sta tx
+        lda Buttons + 1,x
+        sta tx + 1
+        jmp (tx)
+@ask:   jmp Ask
+@scroll:
+        cmp #>311               ; the scroll bar: an arrow a line, beside the
+        bcc @r                  ; thumb a page
+        cpx #<311
         bcc @r
-        lda mouseYPos
-        cmp #TOP_Y
-        bcc @r
-        cmp #STATUS_Y - 3
+        cpy #BAR_END + 1
         bcs @r
-        cmp #(TOP_Y + STATUS_Y - 3) / 2
-        bcs PageDown
-        bcc PageUp
+        cpy #BAR_Y + ARROW_H + 1
+        bcc @line
+        cpy #BAR_END - ARROW_H
+        bcs @down
+        cpy thumbAt
+        bcc @up
+        tya
+        sbc thumbH              ; (C is set)
+        cmp thumbAt
+        bcs @next
 @r:     rts
+@line:  jmp Up
+@down:  jmp Down
+@next:  jmp PageDown
+@up:    jmp PageUp
 
 ; Key (keyVector).
 Key:    lda keyData
@@ -797,6 +833,8 @@ GoStart:
 
         .segment "RODATA"
 
+Buttons:        .word Back, Forward, Reload, GoStart     ; (icons.inc)
+BUTTONS         = (* - Buttons) / 2
 Keys:   .byte KEY_DOWN
         .word Down
         .byte KEY_UP
@@ -850,8 +888,10 @@ StartPage:
         .byte "<title>GUlliver</title><h1>GUlliver</h1>"
         .byte "<p>Web pages on GeoUltra. Choose a place, or type an address with C= O."
         .byte "<ul><li><a href=http://bbs.idreamtin8bits.com/u64-feed.json>IDreamtIn8Bits.com: the latest posts</a>"
-        .byte "<li><a href=http://frogfind.com/>FrogFind</a>: search, and pages made simple"
+        .byte "<li><a href=http://frogfind.com/>FrogFind</a>: pages made simple"
         .byte "<li><a href=http://info.cern.ch/>info.cern.ch</a>: where the web began</ul>"
+        .byte "<p>To search with C= S, let the GeoUltra Companion on your PC be the gateway: choose geos, gateway "
+        .byte "and type the PC's address with :8064. FrogFind, the gateway without a PC, often finds nothing.</p>"
         .byte "<p><b>Keys:</b> cursor up and down a line, SPACE and cursor right a page down, cursor left "
         .byte "a page up, HOME the top, the left arrow back, RUN/STOP stops a page that comes.</p>", 0
 ListPage:
