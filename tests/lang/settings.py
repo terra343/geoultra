@@ -405,7 +405,7 @@ class Screens:
         tap("CMP_ALL", area=(280, 40, 320, 66))        # (not the "all" of "small images")
         for row, screen, text in ((0, None, None), (2, "bypass", [("CMP_DISCLAIMER", "CMP_DISCLAIMER2", "CMP_DISCLAIMER3")]),
                                   (3, "install", [("CMP_INST_FOR", "CMP_INST_FOR2"), ("CMP_INST_AFTER",), ("CMP_INST_MANUAL",)])):
-            tap("CMP_ON" if row else "CMP_OFF", area=(83, 24 + 20 * row, 320, 42 + 20 * row), t=3)
+            tap("CMP_ON" if row else "CMP_OFF", area=(126, 24 + 20 * row, 320, 42 + 20 * row), t=3)  # (not in the label: "Anno")
             if screen:
                 view("compat-" + screen, [], text)
                 press(*RIGHT)
