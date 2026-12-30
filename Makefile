@@ -1179,7 +1179,7 @@ build/gulliver/%.o: src/gulliver/%.s $(wildcard src/gulliver/*.inc) src/inc/geos
 	@mkdir -p build/gulliver
 	$(CA65) -g -I src/inc -I src/gulliver -I build/gen -o $@ $<
 
-build/gulliver/gulliver.cvt: $(GULLIVEROBJS) src/gulliver/gulliver.cfg src/gulliver/gulliver.toml
+build/gulliver/gulliver.cvt: $(GULLIVEROBJS) src/gulliver/gulliver.cfg src/gulliver/gulliver.toml build/icons/gulliver.icon
 	$(LD65) -C src/gulliver/gulliver.cfg -m build/gulliver/gulliver.map -Ln build/gulliver/gulliver.lbl -o build/gulliver/gulliver.bin $(GULLIVEROBJS)
 	$(PYTHON) $(GEOSAPP) src/gulliver/gulliver.toml build/gulliver/gulliver.bin $@
 

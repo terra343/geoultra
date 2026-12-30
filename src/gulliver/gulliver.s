@@ -9,14 +9,14 @@
         .include "doc.inc"
 
         .import ShowInit, ShowPage, ShowScroll, ShowMore, ShowAddress, ShowStatus, ShowBar, LinkAt, Clear
-        .import top, drawn, wide, ShowTitle, Paint, PaintMenu, MenuGone, thumbAt, thumbH
+        .import top, drawn, wide, ShowTitle, FromX, FromTexts, Paint, PaintMenu, MenuGone, thumbAt, thumbH
         .import GophSearch, GophWords
         .import PicClick, PicTick, PicStop, PicSwitch, picsOn, picLink, picNext
         .import PageNew, PageFlush, LinkGet, LineGet, LineOf, inLine, docAt, lines, cut, textBuf, ReuDo
         .import HttpCan, HttpStart, HttpStep, HttpStop, location, total
-        .import UrlJoin, UrlGate, UrlBase, url, base, gate, scheme
+        .import UrlJoin, UrlGate, UrlBase, url, base, gate, scheme, held
         .import RdStart, RdByte, RdEnd, RdLetter
-        .export HtmlOn, StartTop, StartPage, StartEnd, HelpPage, ListPage, PlacesHead, ByFrog, ByCompanion, ByOwn
+        .export Icons, HtmlOn, StartTop, StartPage, StartEnd, HelpPage, ListPage, PlacesHead, ByFrog, ByCompanion, ByOwn
         .export Logo40, Logo80, IconData
         .exportzp tx
         .import __BSS_RUN__, __BSS_SIZE__, __TEXTS_RUN__, __ONCE_SIZE__
@@ -25,8 +25,10 @@
         .import MarksInit, MarkAdd, MarkDrop, OwnPage, SearchUrl, SearchOf, GateFor, GateSave, GateAgain, gateHost, gateKind, Send
         .export FileEngine, typed, note, Status, ByGate, Up, Down
 
+READ_PART       = 8             ; "/read?a=" (marks.s: ReadPart)
 DoMenu          = $C151         ; GEOS jump table
 GotoFirstMenu   = $C1BD
+InvertRectangle = $C12A
 DoDlgBox        = $C256
 EnterDeskTop    = $C22C
 StartMouseMode  = $C14E
@@ -55,6 +57,9 @@ loading:        .res 1          ; a page is coming
 redraw:         .res 1          ; all to be drawn anew
 said:           .res 1          ; the second when the status line was drawn
 jumps:          .res 1          ; redirects still allowed
+direct:         .res 1          ; pages over http not through the Companion: bit 0 this one, bit 7
+                                ; none, for it did not answer (until the start page is opened)
+wrapped:        .res 1          ; this one goes through it, url.s `held` is its own address
 histAt:         .res 1          ; the page shown (a ring of HIST_MAX)
 histBack:       .res 1          ; pages before it
 histFor:        .res 1          ; pages after it (gone back from)
@@ -285,7 +290,12 @@ Fetch:  jsr HttpStep
         sta loading
         dec jumps
         beq @many
-        jsr UrlBase             ; (it may be a part of an address)
+        jsr ByGate              ; the Companion: this one is not for it (at home, or no page)
+        bcs :+
+        lda #1
+        ora direct
+        sta direct
+:       jsr UrlBase             ; (it may be a part of an address)
         LoadW r0, location
         lda r0L
         ldy r0H
@@ -396,6 +406,9 @@ Go:     jsr GophSearch          ; a search of Gopher's: what for?
         jsr StashRAM
 Visit:  lda #6
         sta jumps
+        lda direct
+        and #$80
+        sta direct
 
 ; Open: the page at url fetched and shown (a redirect's too).
 Open:   jsr Stop
@@ -417,22 +430,47 @@ Open:   jsr Stop
         bne @web
         inx
         bne @own
-@start: jsr UrlBase
+@start: lda #0                  ; (the Companion may be there again)
+        sta direct
+        jsr UrlBase
         jsr RdStart
         jsr OwnPage             ; (marks.s)
         jmp RdEnd
-@web:   jsr HttpCan             ; this Ultimate itself, else the gateway
+@web:   lda #0
+        sta wrapped
+        jsr UrlBase             ; (what is shown when it fails)
+        jsr HttpCan             ; this Ultimate itself, else the gateway
+        bcs @gate
+        lda scheme              ; the web: through the Companion too, for its pictures
+        ora direct
+        bne @http
+        lda gateKind
+        cmp #GATE_COMPANION
+        bne @http
+        jsr ByGate              ; (its own pages, as they are)
         bcc @http
-        lda scheme
+        inc wrapped
+        bne @wrap
+@gate:  lda scheme
         cmp #U_HTTPS
-        beq :+
+        beq @wrap
         jmp @other
-:       jsr UrlBase             ; (what is shown when it fails)
-        ldx #0
+@wrap:  ldx #0
         jsr GateFor
         jsr UrlGate
         bcc @http
+        lda wrapped
+        bne @alone
         jmp @long
+@alone: lda #1                  ; its address too long, or the Companion does not answer ($81)
+@past:  sta direct
+        ldx #$FF
+@held:  inx
+        lda held,x
+        sta url,x
+        bne @held
+        sta scheme              ; (U_HTTP)
+        jmp Open
 @http:  jsr UrlBase
         jsr ShowAddress
         lda #<TConnect
@@ -444,7 +482,11 @@ Open:   jsr Stop
         inc loading
         rts
 @failed:
-        pha
+        ldy wrapped
+        beq :+
+        lda #$81
+        bne @past
+:       pha
         jsr ByGate              ; the gateway itself?
         bcs @plain
         lda gateKind
@@ -467,31 +509,30 @@ Open:   jsr Stop
         iny
         inx
         bne @rest
-@gone:  lda gateKind            ; (FrogFind: nothing better to offer)
-        beq @plain
-        pla
+@gone:  pla
         jsr PageNew
-        lda #1
-        sta redraw
+        jsr Redraw
         jsr RdStart
         LoadW tx, NoGate
         jsr HtmlOn
-        ldy #$FF                ; the same page through FrogFind
-@skip:  iny
-        lda gateHost,y
-        bne @skip
-        tya
-        clc
-        adc #<base
-        pha
-        lda #>base
-        adc #0
-        tay
-        pla
-        jsr Send
+        jsr @same               ; the same page through FrogFind
+        inc tx
+        bne :+
+        inc tx + 1
+:       jsr HtmlOn
+        jsr @same               ; and BoingSearch
         LoadW tx, NoGateEnd
         jsr HtmlOn
         jmp RdEnd
+@same:  jsr ByGate              ; (it is: Y; C clear)
+        tya
+        adc #<(base + READ_PART)
+        pha
+        lda #>(base + READ_PART)
+        adc #0
+        tay
+        pla
+        jmp Send
 @new:   pla
         jmp @http
 @plain: pla
@@ -504,10 +545,9 @@ Open:   jsr Stop
         jmp Html
 
 ; Failed: X = why (HE_*, the file engine's errors): a page that says so.
-Failed: lda #1
-        sta redraw
-        txa
+Failed: txa
         pha
+        jsr Redraw
         jsr PageNew
         pla
         LoadW tx, NoPage
@@ -525,9 +565,7 @@ HtmlOn: LoadW r0, char          ; (more of it to come; a byte at a time from the
         lda tx + 1
         sta r1H
         lda #1
-        ldx #TEXT_BANK
-        jsr ReuDo
-        jsr FetchRAM
+        jsr FromTexts
         lda char
         beq @end
         bmi @icon               ; (an icon of the start page: show.s)
@@ -690,7 +728,23 @@ Question:
 ; Noted: A/Y = a message for the status line (Open clears it).
 Noted:  sta note
         sty note + 1
-        jmp Recover
+        jsr Recover
+        lda #STATUS_Y - 1       ; it blinks twice
+        sta r2L
+        lda #199
+        sta r2H
+        lda #0
+        jsr FromX
+        lda #4
+        sta at
+@blink: jsr InvertRectangle     ; (keeps r2-r4)
+        lda #8                  ; frames, which the interrupt counts
+        sta dblClickCount
+@wait:  lda dblClickCount
+        bne @wait
+        dec at
+        bne @blink
+        rts
 
 ; --- what the user does
 
@@ -925,7 +979,7 @@ SetTop: sta r0L
 
 Recover:                        ; (a menu closed, a box gone)
         jsr MenuGone
-        lda #1
+Redraw: lda #1
         sta redraw
         rts
 
@@ -1233,6 +1287,7 @@ ListPage:
         .byte "<title>GUlliver</title><h1>Addresses</h1><p>C= D on a page keeps its address here.", 0
         .include "logo.inc"
         .include "starticons.inc"
+        .include "icons.inc"            ; Icons
 NoPage: .byte "<h2>This page did not come</h2><p>The address was not found, the server does not answer, or "
         .byte "the Ultimate has no network connection.<p>C= R tries again, the left arrow goes back.", 0
 NotHttp:
@@ -1240,9 +1295,11 @@ NotHttp:
 OtherPage:
         .byte "<h2>Not for GUlliver</h2><p>It opens web pages, http:// and, through a gateway, https://; and gopher://.", 0
 NoGate: .byte "<h2>The gateway does not answer</h2><p>Is the GeoUltra Companion on, with "
-        .byte "'Web pages for GUlliver' switched on? Does the PC's firewall let it answer? C= R tries again.<p><a href=", '"', "http://frogfind.com", 0
+        .byte "'Web pages for GUlliver' switched on? Does the PC's firewall let it answer? C= R tries again.<p>"
+        .byte "Without it: <a href=", '"', "http://frogfind.com/read?a=", 0
+        .byte '"', ">through FrogFind</a> or <a href=", '"', "http://boingsearch.com/browse/?url=", 0
 NoGateEnd:
-        .byte '"', ">Try it through FrogFind</a>", 0
+        .byte '"', ">through BoingSearch</a>", 0
 
         .segment "DATA"
 

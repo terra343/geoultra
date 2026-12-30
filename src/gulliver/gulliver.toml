@@ -6,3 +6,4 @@ version = "V0.1"
 author  = "GeoUltra"
 info    = "Web pages for GeoUltra 64 and 128, 40 and 80 columns; needs a network cable on the Ultimate"
 mode    = "40_80"
+icon    = "../../build/icons/gulliver.icon"      # tools/dev/mkappicon.py

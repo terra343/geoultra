@@ -368,7 +368,7 @@ def string(data, i, room):
 
 
 def gopher_html(data, host):
-    """A Gopher menu as the HTML gopher.s makes of it."""
+    """A Gopher menu as the HTML gopher.s makes of it; its icons as "@@n@@" (gopher_doc)."""
     def text(b):
         return b.replace(b"&", b"&amp;").replace(b"<", b"&lt;")
 
@@ -384,16 +384,22 @@ def gopher_html(data, host):
         if kind in (b"", b"\t"):
             pass
         elif kind in b"i3" or len(part) < 4:
-            out.append(text(part[0]))
+            out += [b"   ", text(part[0])]
         elif kind not in b"017h":
-            out += [text(part[0]), b" [file]"]
+            out += [b"@@6@@", text(part[0])]
         elif kind == b"h" and part[1].startswith(b"URL:"):
-            out += [b'<a href="', text(part[1][4:]).replace(b'"', b"%22"), b'">', text(part[0]), b"</a>"]
+            out += [b"@@:@@", b'<a href="', text(part[1][4:]).replace(b'"', b"%22"), b'">', text(part[0]), b"</a>"]
         else:
-            out += [b'<a href="gopher://', code(part[2]), b":", code(part[3]), b"/", kind, code(part[1]), b'">',
-                    text(part[0]), b"</a>", {b"1": b"/", b"7": b" ?"}.get(kind, b"")]
+            out += [b"@@%c@@" % b"78:9"[b"10h7".index(kind)], b'<a href="gopher://', code(part[2]), b":", code(part[3]), b"/", kind, code(part[1]), b'">',
+                    text(part[0]), b"</a>"]
         out.append(b"\n")
     return b"".join(out)
+
+
+def gopher_doc(data, host):
+    """read() of it, with the icons as the letters they are in the page ($86 on)."""
+    doc, *more = read(gopher_html(data, host))
+    return (re.sub(b"@@(.)@@", lambda m: bytes([0x80 + m[1][0] - 0x30]), doc), *more)
 
 
 def post_html(data):

@@ -78,6 +78,14 @@ class GateError(Exception):
 
 # --- fetching ------------------------------------------------------------------
 
+class Inside(GateError):
+    """HOST is in the network at home."""
+
+    def __init__(self, host):
+        super().__init__("%s is not on the Internet." % host)
+        self.host = host
+
+
 def outside(host, port):
     """An address of HOST on the Internet; one inside the network is refused.
     The connection goes to this very address: a second look-up could differ."""
@@ -89,7 +97,7 @@ def outside(host, port):
         ip = ipaddress.ip_address(address[0].split("%")[0])
         ip = getattr(ip, "ipv4_mapped", None) or ip
         if not ip.is_global or ip.is_multicast:
-            raise GateError("%s is not on the Internet." % host)
+            raise Inside(host)
     return found[0][4][0]
 
 
@@ -173,6 +181,8 @@ class Reader(HTMLParser):
             url = urllib.parse.urlsplit(to)
         except ValueError:
             return ""
+        if url.scheme == "gopher" and url.hostname:
+            return to
         if url.scheme not in ("http", "https") or not url.hostname:
             return ""
         here = urllib.parse.urlsplit(self.address)
@@ -561,6 +571,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
+    def send_on(self, address):
+        """To the page itself: GUlliver then asks for it without the gateway."""
+        self.send_response(302)
+        self.send_header("Location", urllib.parse.quote(address, safe="/%:@!$&'()*+,;=~-._?[]"))
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
     def do_GET(self):
         ip = ipaddress.ip_address(self.client_address[0].split("%")[0])
         if (getattr(ip, "ipv4_mapped", None) or ip).is_global:
@@ -577,10 +594,16 @@ class Handler(http.server.BaseHTTPRequestHandler):
             to = asked["a"][0].strip()
             try:
                 address, kind, charset, data = fetch(to if "://" in to else "http://" + to, self.server.resolve)
+                if address.startswith("http://") and kind in ("text/plain", "application/json"):
+                    self.send_on(address)       # (GUlliver reads these itself)
+                    return
                 if kind.startswith("text/") or kind == "application/xhtml+xml":
                     kind, data = "text/html; charset=utf-8", simple(address, charset, data, kind)
                 self.answer(200, kind, data)
             except GateError as e:
+                if isinstance(e, Inside) and to.startswith("http://") and urllib.parse.urlsplit(to).hostname == e.host:
+                    self.send_on(to)            # (the Ultimate can go there without us)
+                    return
                 self.answer(502, "text/html; charset=utf-8", page("No page", "<h1>No page</h1>\n<p>%s</p>" % html.escape(str(e))))
         elif url.path == "/pic" and (asked.get("a") or asked.get("n")):
             address = asked["a"][0].strip() if asked.get("a") else LONG.get(asked["n"][0], "")

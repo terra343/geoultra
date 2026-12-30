@@ -171,9 +171,10 @@ your local network as plain text.
 # Web pages for GUlliver
 
 GUlliver is GeoUltra's web browser (in development). With **Web pages for
-GUlliver** on the tab **Ultimates** switched on, it gets its https pages,
+GUlliver** on the tab **Ultimates** switched on, it gets its web pages,
 their pictures and its searches through this PC, as long as the Companion
-runs. It finds the PC by itself. When it says that the gateway does not
+runs. It finds the PC by itself. Without the PC, pages that need no https
+still come, without pictures. When GUlliver says that the gateway does not
 answer, allow GeoUltra Companion for private networks in the PC's firewall.
 Only computers of your own network are answered.
 

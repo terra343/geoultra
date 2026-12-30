@@ -167,6 +167,15 @@ Companion's, FrogFind. It looks each time the start page opens and when the gate
 answer; with a new address it asks once more. When there is no answer it says so and offers
 the same page through FrogFind.
 
+**Pages over plain http go through the Companion too** when it is there (the user, 2026-12-30,
+after BoingSearch's logo could not be opened on a U64): only the gateway makes pictures, also of
+those that are links, and it knows every character set. The Companion's own pages are fetched as
+they are. It sends GUlliver on to the site itself (302) for an address in the network at home,
+which it never fetches, and for texts and JSON over http, which GUlliver reads itself. When the
+Companion does not answer, pages over http come straight from their site until the start page is
+opened again (`direct`); an address too long for the gateway does so by itself. Not through
+FrogFind: http pages stay direct there. Links to Gopher stay links.
+
 **GUlliver looking for the Companion** with a call to the whole network: not now. An answer from an address
 not known before needs commands of firmware 3.16 (`SEND_TO`, `RECV_FROM`), and whether the
 Ultimate lets such a call out is not tried.
@@ -442,14 +451,16 @@ connection without the two length bytes the firmware sends (0): `http.s` takes b
 
 `src/gulliver/gopher.s`; it goes through the same connection as web pages (`http.s`) and needs no
 gateway. `gopher://HOST:PORT/TYPE SELECTOR`, port 70 when none is given. A menu becomes a page in
-the fixed font, whose 76 letters a line in 40 columns hold the usual 70. Links: texts (type 0),
-menus (1, marked "/"), searches (7, marked "?": a click asks for the words, which stay in the
-address) and web addresses (h). Other types are shown with "[file]" and cannot be opened yet.
+the fixed font, whose 76 letters a line in 40 columns hold the usual 70 after an icon of three
+letters' width (the start page's technique, `starticons.inc`; lines without one begin as far in).
+Links: texts (type 0, a page), menus (1, a folder), searches (7, a magnifier: a click asks for the
+words, which stay in the address) and web addresses (h, a globe). Other types have a disk and
+cannot be opened yet.
 Addresses are kept and gone back to like those of web pages.
 
 Checked: against a model in Python, menus cut off at any place, two real servers through the
 6510 code on the PC (gopher.floodgap.com, sdf.org), and in the emulator with a server of
-the test's own. Not on real hardware.
+the test's own. On a U64 by the user, before it had icons (2026-12-30).
 
 ## Order of work
 

@@ -7,7 +7,7 @@
 
         .include "web.inc"
 
-        .import RdStart, RdByte, RdEnd, PlainByte, Out, IsAlnum
+        .import RdStart, RdByte, RdLetter, RdEnd, HexDigits, PlainByte, Out, IsAlnum
         .import url, host, pathAt, scheme, location, FindPath
         .export GophAsk, GophKind, GophStart, GophByte, GophEnd, GophSearch, GophWords
 
@@ -41,10 +41,7 @@ Link:           .byte "<a href=", '"', "gopher://", 0
 LinkUrl:        .byte "<a href=", '"', 0
 LinkMid:        .byte '"', ">", 0
 LinkEnd:        .byte "</a>", 0
-IsMenu:         .byte "/", 0
-IsSearch:       .byte " ?", 0
-IsFile:         .byte " [file]", 0
-Digits:         .byte "0123456789ABCDEF"
+Types:          .byte "107h"            ; (their icons, after the file's)
 
         .segment "CODE"
 
@@ -168,7 +165,7 @@ GophEnd:
         jsr Line
 :       jmp RdEnd
 
-; Line: the line in row as HTML: its text, a link when GUlliver can go there.
+; Line: the line in row as HTML: an icon, its text, a link when GUlliver can go there.
 Line:   ldx rowLen
         lda #0
         sta row,x
@@ -200,26 +197,33 @@ Line:   ldx rowLen
         lda row
         beq @lf
         cmp #'i'
-        beq @text
+        beq @info
         cmp #'3'
-        beq @text
+        beq @info
         cpy #3
-        bcc @text
-        cmp #'0'
-        beq @link
-        cmp #'1'
-        beq @link
-        cmp #'7'
-        beq @link
-        cmp #'h'
+        bcc @info
+        ldx #3
+@type:  cmp Types,x
+        beq @icon
+        dex
+        bpl @type
+@icon:  txa                     ; ($FF: a file, which is no link)
+        pha
+        clc
+        adc #$80 + ICON_MENUS + 1
+        jsr RdLetter
+        pla
+        bmi @text
+        cmp #3
         beq @web
-        jsr Text
-        lda #<IsFile
-        ldy #>IsFile
-        jsr Out
-        jmp @lf
+        bne @link
+@info:  jsr @space              ; (as wide as an icon)
+        jsr @space
+        jsr @space
 @text:  jsr Text
 @lf:    lda #LF
+        .byte $2C               ; (BIT: over the next)
+@space: lda #' '
         jmp RdByte
 @r:     rts
 @web:   ldy begins + 1          ; "URL:http://...": any address
@@ -260,17 +264,6 @@ Line:   ldx rowLen
         jsr Text
         lda #<LinkEnd
         ldy #>LinkEnd
-        jsr Out
-        lda row
-        ldx #<IsMenu
-        ldy #>IsMenu
-        cmp #'1'
-        beq @mark
-        ldx #<IsSearch
-        ldy #>IsSearch
-        cmp #'7'
-        bne @lf
-@mark:  txa
         jsr Out
         jmp @lf
 
@@ -331,12 +324,12 @@ Code:   cmp #'-'
         lsr
         lsr
         tax
-        lda Digits,x
+        lda HexDigits,x
         jsr @plain
         pla
         and #$0F
         tax
-        lda Digits,x
+        lda HexDigits,x
 @plain: jmp (to)
 
 ; GophSearch: C set when url is a search without its words ("%09" and them).

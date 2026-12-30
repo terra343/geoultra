@@ -63,6 +63,7 @@ PAGES["/copy"] = ("<title>C</title><h1>Title</h1><p>Some <b>bold</b> and <a href
 SAVED = os.path.join(ROOT, "tests", "gulliver", "pages")
 FEED = open(os.path.join(SAVED, "u64-feed.json")).read()        # (idreamtin8bits.com's, saved)
 PAGES["/u64-feed.json"] = FEED
+PAGES["/read?a=http://example.com/b"] = "<title>B</title><p>Plain, through the Companion."
 PAGES["/read?a=https://example.com/a"] = "<title>T</title><p>Through the gateway."
 for _p in json.loads(FEED)["blogs"]:                    # (one post is saved: it stands for all)
     PAGES["/u64-feed/%s.txt" % _p["slug"]] = open(os.path.join(SAVED, "u64-bbcbasic-release.txt")).read()
@@ -86,7 +87,7 @@ PAGES["/read?a=https://example.com/p"] = "<title>Pictures</title><p>Before it." 
     '<p><a href="/pic?a=%s">[%s]</a> and after it.' % (n, n) for n in PICTURES) + "<p>Text below them." * 20
 
 
-ASKED = []                      # the server's requests
+ASKED, LAN = [], ["?"]                      # the server's requests
 
 
 class Gopher(socketserver.StreamRequestHandler):
@@ -115,7 +116,10 @@ class Web(http.server.BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(body)
             return
-        self.send_response(302 if self.path == "/moved" else 200 if body else 404)
+        home = "/read?a=http://%s" % LAN[0]        # (at home: the gateway sends on)
+        self.send_response(302 if self.path == "/moved" or self.path.startswith(home) else 200 if body else 404)
+        if self.path.startswith(home):
+            self.send_header("Location", self.path[8:])
         if self.path == "/moved":
             self.send_header("Location", "/long")
         self.send_header("Content-Type", "application/json" if self.path.endswith("json") else
@@ -328,13 +332,22 @@ def addresses(d, t, check, go, ready, text, word, shot, site, hole):
     links = word("links")
     check("it does not answer: said so, with a link", (go("https://example.com/a"), word("links") - links < 0, word("lines") > 3), (True, True, True))
     shot("nogate")
-    check("the link leads through FrogFind", text("linkBuf"), "http://frogfind.com/read?a=https://example.com/a")
+    check("the links lead through FrogFind and BoingSearch", d.get(d.lbl["linkBuf"], d.lbl["linkBuf"] + 120).split(b"\0")[:2],
+          [b"http://frogfind.com/read?a=https://example.com/a", b"http://boingsearch.com/browse/?url=https://example.com/a"])
     companion(site)
     d.press(SHORTCUT | ord("r"), s=2)
     check("its new address is found by itself", (ready(), text("base"), ASKED[-1]),
           (True, "http://%s/read?a=https://example.com/a" % site, "/read?a=https://example.com/a"))
     shot("newgate")
+    check("a page over http through the Companion too", (go("http://example.com/b"), text("base"), text("title")),
+          (True, "http://%s/read?a=http://example.com/b" % site, "B"))
+    LAN[0] = site.replace("127.0.0.1", "127.0.0.2")
+    check("one at home: sent on, without it", (go(LAN[0] + "/two"), text("base"), d.byte("direct")), (True, "http://%s/two" % LAN[0], 1))
     companion("127.0.0.1:1")
+    d.press(SHORTCUT | ord("h"), s=2)
+    ready()
+    check("the Companion is away: straight to the site", (go(LAN[0] + "/two"), text("base"), d.byte("direct")),
+          (True, "http://%s/two" % LAN[0], 0x81))
     d.press(SHORTCUT | ord("h"), s=2)
     ready()
     companion(site)
@@ -630,6 +643,14 @@ def saving(d, t, check, go, ready, word, shot, site):
     check("the document is there", gf is not None and gwtool.version(gf), "2.0")
     top = "C\rhttp://%s/copy\rSaved %s\r\r" % (site, today)
     check("its text", plain(gf), (top + "Title\r\rSome bold and a link.\r\r- one\r- two\r- three\r- four\r\rThe end." + "\r\rMore of it." * 20, []))
+    if t == "64":                               # (letters rubbed out, then a click, not RETURN)
+        d.press(SHORTCUT | ord("w"), s=3)
+        was = d.get(d.lbl["typed"], d.lbl["typed"] + 16).split(b"\0")[0]
+        for _ in range(3):
+            d.press(29, s=0.3)
+        d.click(242, 100)                       # (Cancel; Disk and OK close the box the same way)
+        d.on(2)
+        check("letters taken back stay away", (len(was) > 3, d.get(d.lbl["typed"], d.lbl["typed"] + 16).split(b"\0")[0]), (True, was[:-3]))
     check("the same name again: it stays", save("opy", 0), "Not saved: there is a file of that name.")
     scale = 2 if t == "80" else 1
     d.press(SHORTCUT | ord("w"), s=3)
@@ -718,7 +739,7 @@ def run(d, t):
         check("the theme's colours", got, want)
     if THEME:
         return
-    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Web)
+    server = http.server.ThreadingHTTPServer(("", 0), Web)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     site = "127.0.0.1:%d" % server.server_port
     gopher = socketserver.ThreadingTCPServer(("127.0.0.1", 0), Gopher)
@@ -759,7 +780,17 @@ def run(d, t):
 
     def picture(name):
         return os.path.join(ROOT, "build", "uci", "gulliver-%s-%s.png" % (t, name))
-    if ONLY == "start":
+    if ONLY == "start":                         # (icons and headings on the last line, half of them left behind)
+        d.press(SHORTCUT | ord("h"), s=2)
+        ready()
+
+        def bottom():
+            return bytes(d.v.mem_get(0xA000 + 23 * 320, 0xA000 + 25 * 320 - 1, *([APP] if t != "64" else [])))
+        said = bottom() if t != "80" else b""
+        for n in range(1, 13):
+            scrolled("the start page, line %d" % n, (DOWN,), 0.5)
+        if said:
+            check("the bottom line as it was", bottom() == said, True)
         addresses(d, t, check, go, ready, text, word, shot, site, "gopher://127.0.0.1:%d/" % gopher.server_address[1])
         return
     if ONLY:                                    # (the gateway as the Companion writes it)

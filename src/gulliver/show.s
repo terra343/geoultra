@@ -10,9 +10,9 @@
         .include "doc.inc"
 
         .import LineGet, PageFlush, lines, inLine, textBuf
-        .import layWidth, layStep, url, base, ScrollDots, PicRow, ReuDo, IconData
+        .import layWidth, layStep, url, base, ScrollDots, PicRow, ReuDo, IconData, Icons
         .export ShowInit, ShowPage, ShowScroll, ShowMore, ShowAddress, ShowStatus, ShowBar
-        .export CharWidth, LinkAt, Clear, Say
+        .export CharWidth, LinkAt, Clear, Say, FromX, FromTexts
         .exportzp sp
         .import SelRow, title, titleStyle, ByGate
         .export OwnUrl, gap, left, rowY, top, drawn, wide, ShowTitle, thumbAt, thumbH
@@ -77,13 +77,13 @@ thumbH:         .res 1
 shown:          .res 1          ; the title's letters that fit
 titleW:         .res 2
 shownUrl:       .res SHOWN_MAX + 1
+iconNow:        .res 1          ; (Icon)
 
         .segment "CODE"
 
         .segment "RODATA"
 
         .include "gulfixed.inc"         ; Fixed40, Fixed80 (tools/fonts/narrow4.py)
-        .include "icons.inc"            ; Icons
 NoTitle:        .byte "GUlliver", 0
 ReadText:       .byte "/read?a=", 0
 
@@ -127,12 +127,17 @@ ShowInit:
         lda at
         cmp #$7F
         bne @ch
-        lda #24                 ; the start page's icons: letters from $80 on
-        bit wide
+        ldx #ICON_COUNT - 1     ; the icons: letters from $80 on
+@icon:  lda #24
+        ldy #44
+        cpx #ICON_MENUS         ; (Gopher's: three letters of the fixed font)
+        bcc :+
+        lda #12
+        ldy #24
+:       bit wide
         bpl :+
-        lda #44
-:       ldx #7
-@icon:  sta widths + $60,x
+        tya
+:       sta widths + $60,x
         dex
         bpl @icon
         rts
@@ -142,7 +147,12 @@ CharWidth:
         tay
         txa
         and #LS_PRE
-        bne @fix
+        beq @prop
+        cpy #$80
+        bcc @fix
+        lda widths - $20,y      ; (a Gopher menu's icon)
+        rts
+@prop:
         txa
         and #LS_BOLD | LS_HEAD
         cmp #1                  ; (bold: a dot wider)
@@ -474,8 +484,13 @@ Row:    lda tmp
         jsr HorizontalLine
         jmp @end
 
-; Icon: icon A - $80 of the start page, at the line's start (gulliver.s has them in the REU).
+; Icon: icon A - $80 of the start page or a Gopher menu, at the line's start (gulliver.s has them in the REU).
 Icon:   and #$7F
+        sta iconNow
+        tay
+        lda r1H                 ; (the letters' baseline: kept)
+        pha
+        tya
         sta r1L
         asl
         asl
@@ -490,26 +505,37 @@ Icon:   and #$7F
         sta r1H
         LoadW r0, shownUrl      ; (free here)
         lda #21
-        ldx #TEXT_BANK
-        jsr ReuDo
-        jsr FetchRAM
-        lda rowY                ; (its last dot line is empty: 2 lower, on the text's line)
-        clc
-        adc #2
-        sta r1H
+        jsr FromTexts
         lda wide                ; (bit 7: twice as wide)
         ora #1
         sta r1L
-        eor #3
         sta r2L
-        lda #10
-        sta r2H
+        ldy #8                  ; Gopher's: a card wide, 8 lines from 1 on; the others 2, 9
+        lda iconNow             ; from 0 on: within the row, which is what scrolls
+        cmp #ICON_MENUS
+        bcs :+
+        iny
+        inc r2L
+:       sty r2H
+        lda #0
+        adc rowY                ; (C: 1)
+        sta r1H
         jsr BitmapUp
+        pla
+        sta r1H
+        ldy iconNow
+        lda #ICON_MENUS - 1
+        cmp iconNow             ; (C set: a heading's, bold)
         lda r11L
-        sec                     ; (a heading: bold)
-        adc widths + $60
+        adc widths + $60,y
         sta r11L
         rts
+
+; FromTexts: A bytes of the texts' bank from r1 to r0.
+FromTexts:
+        ldx #TEXT_BANK
+        jsr ReuDo
+        jmp FetchRAM
 
 ; Across: r3, r4 = the page's first and last dot.
 Across: lda left
@@ -990,7 +1016,11 @@ ShowAddress:
         jsr Clear
         lda #BAR_Y
         jsr Line
-        LoadW r0, Icons
+        LoadW r0, textBuf       ; (the buttons, from the REU)
+        LoadW r1, Icons
+        lda #ICONS_SIZE
+        jsr FromTexts
+        LoadW r0, textBuf
         lda #TOOL_Y + 1
         sta r1H
         lda #ICONS_H

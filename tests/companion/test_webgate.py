@@ -117,12 +117,21 @@ def main():
         check("moved", b"<h1>Heading</h1>" in read(there + "/moved")[1])
         check("moved in a circle", (read(there + "/round")[0], len([s for s in seen if s[0] == "/round"])), (502, 6))
         check("another file as it is", read(there + "/file")[1] == FILE)
-        check("a text file", b"<pre>a &lt; b\n  c</pre>" in read(there + "/text")[1])
+        status, data, answer = read(there + "/text")
+        check("a text over http: left to GUlliver", (status, answer.getheader("Location")), (302, there + "/text"))
+        check("a text file", b"<pre>a &lt; b\n  c</pre>" in webgate.simple("https://a.b/t", None, b"a < b\n  c", "text/plain"))
+        gopher = webgate.simple("http://a.b/", None, b'<a href="gopher://c.d/1/x y">Hole</a>')
+        check("a link to Gopher stays one", b'<a href="gopher://c.d/1/x y">Hole</a>' in gopher)
         check("a page that is gone is shown", b"<h1>Gone</h1>" in read(there + "/none")[1])
         for bad in ("http://127.0.0.1/", "http://192.168.1.1/", "http://[::1]/", "http://[::ffff:10.0.0.1]/",
                     "http://169.254.1.1/", "http://localhost/", "http://0.0.0.0/", "http://2130706433/", there + "/inside"):
-            status, data, _a = read(bad)
-            check("not fetched: " + bad.replace(there, ""), (status, b"not on the Internet" in data), (502, True))
+            status, data, answer = read(bad)
+            if bad.startswith(there):
+                check("not fetched: sent on inside the network", (status, b"not on the Internet" in data), (502, True))
+            else:
+                check("not fetched, left to the Ultimate: " + bad, (status, answer.getheader("Location"), data), (302, bad, b""))
+        status, data, _a = read("https://192.168.1.1/")
+        check("not fetched: https inside", (status, b"not on the Internet" in data), (502, True))
         for bad in ("file:///etc/passwd", "ftp://site.test/", "http://", "http://site.test:99999/"):
             check("refused: " + bad, read(bad)[0], 502)
         webgate.WIKIPEDIA, webgate.MARGINALIA = there + "/wiki-%s", there + "/small?count=%d&query="

@@ -6,7 +6,7 @@
         .include "web.inc"
 
         .export UrlJoin, UrlGate, UrlSplit, UrlBase, IsAlnum, FindPath
-        .export url, base, gate, scheme, host, port, pathAt
+        .export url, base, gate, scheme, held, HexDigits, host, port, pathAt
 
         .segment "ZEROPAGE" : zeropage
 

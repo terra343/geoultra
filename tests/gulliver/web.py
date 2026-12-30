@@ -12,7 +12,7 @@ from urllib.parse import quote, urldefrag, urljoin, urlsplit
 
 from read import shown
 from sim import Sim
-from webread import feed_html, post_html, gopher_html, read
+from webread import feed_html, post_html, gopher_doc, read
 
 WAIT, MORE, DONE, REDIRECT, ERROR = range(5)
 SCHEMES = ["http", "https", "gopher", "telnet"]
@@ -208,9 +208,9 @@ def main():
             b"7Find\t/v2/vs\tg.org\t70\r\nhWeb\tURL:http://a.org/?x=1&y=2\ta\t70\r\nhPage\t/p.html\ta\t70\r\n9Zip\t/z\ta\t70\r\n"
             b"1Broken\t/x\r\n3Gone\t\ta\t1\r\niLong " + b"x" * 300 + b"\r\n.\r\n")
     for n in range(6):
-        fetched("a menu %d" % n, "gopher://g.org/", menu, DONE, read(gopher_html(menu, "g.org")))
+        fetched("a menu %d" % n, "gopher://g.org/", menu, DONE, gopher_doc(menu, "g.org"))
     for cut in range(0, len(menu), 7):
-        fetched("a menu cut off at %d" % cut, "gopher://g.org/1/x", menu[:cut], DONE, read(gopher_html(menu[:cut], "g.org")))
+        fetched("a menu cut off at %d" % cut, "gopher://g.org/1/x", menu[:cut], DONE, gopher_doc(menu[:cut], "g.org"))
     links = web.fetch("gopher://g.org/", Net(menu, rnd))[3]
     check("where its links lead", links == [b"gopher://g.org:70/1/a%20b", b"gopher://g.org:7070/0/t%22x", b"gopher://g.org:70/7/v2/vs",
                                             b"http://a.org/?x=1&y=2", b"gopher://a:70/h/p.html"], links)

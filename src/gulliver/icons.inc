@@ -1,7 +1,5 @@
 ; GUlliver: the buttons above the page: back, forward, load again, the start page:
 ; 16 dots each, ICONS_W cards by ICONS_H dots in all, in BitmapUp's format. Own design.
-ICONS_W         = 8
-ICONS_H         = 13
 Icons:  .byte $80 + 7 * ICONS_W
         .byte %01111111, %11111111, %01111111, %11111111, %01111111, %11111111, %01111111, %11111111
         .byte %01000000, %00000001, %01000000, %00000001, %01000000, %00000001, %01000000, %00000001
@@ -17,3 +15,4 @@ Icons:  .byte $80 + 7 * ICONS_W
         .byte %01000000, %01000001, %01000001, %00000001, %01000011, %11100001, %01000111, %11110001
         .byte %01000000, %00000001, %01000000, %00000001, %01000000, %00000001, %01000000, %00000001
         .byte %01111111, %11111111, %01111111, %11111111, %01111111, %11111111, %01111111, %11111111
+        .assert * - Icons = ICONS_SIZE, error, "icons.inc: ICONS_SIZE"
