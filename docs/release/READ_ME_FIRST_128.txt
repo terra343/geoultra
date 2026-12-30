@@ -31,13 +31,15 @@ GEOULTRA128_MANUAL.pdf
     What is different on the C128, what is missing, what was tested.
     Read "Getting started" and "What was tested" first.
 
-GEOULTRA_MANUAL.pdf, lang
-    Language packs (nl.gul: Dutch; made with AI, checked by a native
-    speaker; corrections welcome).
+lang
+    Language packs, made with AI: nl.gul (Dutch) is checked by a native
+    speaker; da (Danish), es (Spanish), fi (Finnish), fr (French),
+    it (Italian), no (Norwegian), pl (Polish) and sv (Swedish) are
+    unreviewed drafts. Corrections are welcome.
     Copy the one you want into a folder "lang" in your GEOULTRA128
     folder, then choose the language in Settings > System > Language.
 
-GEOULTRA_REFERENCE.pdf
+GEOULTRA_MANUAL.pdf, GEOULTRA_REFERENCE.pdf
     The C64 version's manuals: files, disk images, Settings, printing,
     serial numbers; gush (the shell), the files on the stick and error
     numbers. All this works the same way on the C128.

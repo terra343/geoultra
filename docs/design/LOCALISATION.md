@@ -311,7 +311,7 @@ moving the texts frees less room than hoped. Before a text moves:
 - **Tight places:** the menu bar (150 pixels for five titles), System's
   tabs, the options on the Desktop page (22-28 pixels), button images.
 
-## Language packs: Dutch, French, Swedish, Spanish (started 2026-12-29)
+## Language packs (started 2026-12-29; nine languages since 2026-12-30)
 
 The user (2026-12-29): a first pack, Dutch; French, Spanish and Swedish in
 the same go; each with its own letters in the system font and the smallest
@@ -339,8 +339,8 @@ these languages for now; the fonts' layouts as below.
 - A plain reboot brings a session back in the language it had; as for German, a
   change needs "reboot fresh" (Settings asks).
 - **Settings > System > Language** lists English, Deutsch and the packs in lang/
-  (pcompat.s `Scan`): known ones by name, others by their file's name; eight at
-  most. The choice sets dates, numbers and time too; programs' characters
+  (pcompat.s `Scan`): known ones by name, others by their file's name; eleven in
+  all, with English and German (LANGS_MAX). The choice sets dates, numbers and time too; programs' characters
   become English.
 - gush and `lp` take their letters from the pack through text number 0
   (`src/inc/gushletters.inc`); there is room for the most letters a
@@ -355,6 +355,20 @@ these languages for now; the fonts' layouts as below.
 941; every width checked by mktexts.py) and `lang/companion-nl.po` (the Companion shows
 Dutch now). Letters: `tools/fonts/accents.py` puts them together from the base
 letters of the three screen fonts. Tested in VICE: `tests/lang/*.py nl`.
+
+**The other eight (drafted 2026-12-30 by AI, nobody has reviewed them):** `lang/da.po`, `es`,
+`fi`, `fr`, `it`, `no` (bokmål), `pl`, `sv` and the Companion's `lang/companion-*.po`. All
+947 texts each; commands, their options and most names in gush stay English.
+- Finnish and Polish count without plural forms ("Tiedostoja: 5", "Pliki: 5"); names stand
+  where they need no ending. The Companion uses Polish's three forms.
+- Letters: only those the texts use (letters.py); a text with another letter does not build.
+- What the build checks since then (mktexts.py): the lines Settings' notes take together
+  (`NOTES`), two rows whose options can push into their label (`ROWS`), and that the
+  command in a usage line is not translated. `buttons()` packs a button's picture tighter
+  (mkicons.py `tight`), or draws the word a pixel aside or higher, when it is over its place.
+- Two texts on one page of which one begins with the other ("no", "notas") confuse
+  tests/lang/settings.py: choose another word.
+
 The menu bar has "beeld": "weergave" is 15 pixels too wide on the C64.
 
 **GU fonts for documents (built):** GU Serif, GU Sans and GU Mono with each
@@ -387,8 +401,8 @@ measured 2026-12-29):
 | Polish, all | 18 | 879 | 1104 |
 | Czech, all | 30 | 975 | 1218 |
 
-So Dutch and Swedish fitted at once. French and Spanish keep to the letters their
-texts use (12 each in letters.py): at most 840 bytes on the C64 and 1,056 on the
+So Dutch and Swedish fitted at once. French, Spanish and Polish keep to the letters their
+texts use: at most 840 bytes on the C64 and 1,056 on the
 C128, whose room grew to that (the file box's arrows moved out to module 182;
 nothing is free there otherwise: `$D8C0` up belongs to the printer driver).
 
@@ -443,8 +457,8 @@ work: Spanish, Italian, Swedish, French, Danish, Norwegian, Finnish, Polish.
 - Fonts for documents: Finnish takes GU's SE ones. Danish, Norwegian and Italian: the
   places of Berkeley's FontPack where it has them (to be looked up), else the national
   ISO 646 ones, as an own proposal to the user first.
-- Settings' list has room for ten languages, English and German among them
-  (pcompat.s LANGS_MAX, the open list's height): eleven are needed.
+- Settings' list has room for eleven languages, English and German among them
+  (pcompat.s LANGS_MAX, the open list's height): full now; another pack needs a list that scrolls.
 
 Advice before that: first the four, then Polish (only the plurals and a few bytes stand
 in the way), then Czech, each when a native speaker offers to review.

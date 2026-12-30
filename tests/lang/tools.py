@@ -22,7 +22,7 @@ sys.path.insert(0, os.path.join(ROOT, "tests", "print"))
 import localcfg  # noqa: E402
 from psent import answer  # noqa: E402
 
-PORT = {"en": 6756, "de": 6757, "nl": 6757}
+PORT = {"en": 6756, "de": 6757}
 DOC = localcfg.get("GEOUTOOLS_MANUAL", os.path.join(localcfg.GEOUTOOLS, "docs", "geowrite-manual-en.cvt"))
 NAME = "GeoUTools UK"
 BOX = (64, 256, 32, 128)
@@ -44,7 +44,7 @@ def language(g, lang):
 
 
 def test(lang):
-    g = Gush("tools-" + lang, PORT[lang], [os.path.join(ROOT, "build", "tools", "gufolder.cvt"), DOC])
+    g = Gush("tools-" + lang, PORT.get(lang, PORT["de"]), [os.path.join(ROOT, "build", "tools", "gufolder.cvt"), DOC])
     check, u = g.check, Lang.on(g, lang)
 
     def shown(title, name, *parts, area=BOX):

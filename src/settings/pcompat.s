@@ -438,7 +438,7 @@ Pack:   ldy #0
 @done:  inc langCount
         rts
 
-LANGS_MAX       = 10            ; the list's languages, the first two GeoUltra's own
+LANGS_MAX       = 11            ; the list's languages, the first two GeoUltra's own
 CODE_LEN        = 8
 ; code, name, its option of the dates (LangRows). (Francais, Espanol: the
 ; system font has the letters only while that language is in use.)
@@ -455,11 +455,31 @@ PackNames:
         .byte "es"
         .addr TSpanish
         .byte 1
+        .byte "it"
+        .addr TItalian
+        .byte 1
+        .byte "da"
+        .addr TDanish
+        .byte 1
+        .byte "no"
+        .addr TNorwegian
+        .byte 1
+        .byte "fi"
+        .addr TFinnish
+        .byte 1
+        .byte "pl"
+        .addr TPolish
+        .byte 1
         .byte 0
 TDutch:         .byte "Nederlands", 0
 TFrench:        .byte "Francais", 0
 TSwedish:       .byte "Svenska", 0
 TSpanish:       .byte "Espanol", 0
+TItalian:       .byte "Italiano", 0
+TDanish:        .byte "Dansk", 0
+TNorwegian:     .byte "Norsk", 0
+TFinnish:       .byte "Suomi", 0
+TPolish:        .byte "Polski", 0
 SFolder:        .byte "lang", 0
 SExt:           .byte ".gul", $20
 EXT_LEN         = * - SExt
@@ -573,7 +593,7 @@ LangOpts:
         .repeat LANGS_MAX - 2
         .word COL1, 0, 0
         .endrepeat
-        .assert LANGS_MAX <= 10, error, "pcompat.s: the open list below the page"
+        .assert ROW0 + 4 + 12 * LANGS_MAX < PAGE_CLEAR, error, "pcompat.s: the open list below what DrawPage clears"
 LNOTE           = ROW0 + 5 * DY + 4
         .assert LNOTE + 22 <= PAGE_BOTTOM, error, "pcompat.s: the Language page's notes below the page"
 LangNotes:

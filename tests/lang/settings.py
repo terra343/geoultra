@@ -33,7 +33,7 @@ import pages  # noqa: E402
 
 ENTER_DESKTOP = 0xC22C
 DATA_FILE_NAME = 0x8442
-PORT = {"en": 6745, "de": 6746, "nl": 6746}
+PORT = {"en": 6745, "de": 6746}
 BLOCKS = (range(300, 500), range(1000, 1200))
 # Texts VICE cannot show: no Ultimate (its errors, a mounted image), no
 # second theme file, no empty drive to mount on.
@@ -105,7 +105,7 @@ class Screens:
         self.k = labels(os.path.join(ROOT, "build", "desktop", "desktop.lbl"))
         self.s = labels(os.path.join(ROOT, "build", "settings", "settings.lbl"))
         self.kern = labels(os.path.join(ROOT, "build", os.environ.get("GEOULTRA_KERNAL", "kernal64") + ".lbl"))
-        self.g = Gush("set-" + lang, PORT[lang], [])
+        self.g = Gush("set-" + lang, PORT.get(lang, PORT["de"]), [])
         self.v, self.check, self.seen, self.rows = self.g.v, self.g.check, set(), None
 
     # --- texts on the screen

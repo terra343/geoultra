@@ -280,7 +280,10 @@ texts (`lang/de.po`) and the German manuals (`docs/manuals/de`) are the
 AI's translation as well, checked for length and place on the screen by
 tests; corrections by native speakers are welcome. The Dutch texts
 (`lang/nl.po`, `lang/companion-nl.po`) are the AI's translation too, read
-and corrected by Xander, a native speaker.
+and corrected by Xander, a native speaker. The Danish, Finnish, French,
+Italian, Norwegian, Polish, Spanish and Swedish texts (`lang/`) are
+unreviewed drafts by the AI: only their length and place on the screen are
+tested; corrections by native speakers are very welcome.
 Tests reduce the risk of mistakes; they do not exclude them.
 
 Clean-room: the AI reads GEOS reference sources (the reassembled GEOS 2.0

@@ -1104,8 +1104,22 @@ keys).
 ## Language packs
 
 GeoUltra has English and German in the cartridge. More languages are files on the
-stick, one a language (`nl.gul` for Dutch). They come in the download's folder `lang`.
-The Dutch texts were made with AI and checked by a native speaker.
+stick, one a language. They come in the download's folder `lang`:
+
+| File | Language | In Settings | Texts |
+|---|---|---|---|
+| `da.gul` | Danish | Dansk | unreviewed draft |
+| `es.gul` | Spanish | Español | unreviewed draft |
+| `fi.gul` | Finnish | Suomi | unreviewed draft |
+| `fr.gul` | French | Français | unreviewed draft |
+| `it.gul` | Italian | Italiano | unreviewed draft |
+| `nl.gul` | Dutch | Nederlands | checked by a native speaker |
+| `no.gul` | Norwegian (bokmål) | Norsk | unreviewed draft |
+| `pl.gul` | Polish | Polski | unreviewed draft |
+| `sv.gul` | Swedish | Svenska | unreviewed draft |
+
+All of them were made with AI. An unreviewed draft has not been read by a native speaker, so
+expect mistakes. A language only changes GeoUltra's own texts: the keyboard stays as it is.
 
 1. Make a folder `lang` in your GEOULTRA folder (GeoUltra128: GEOULTRA128) and copy the
    language's file into it. Take the files of your own version and machine: those of
@@ -1115,8 +1129,7 @@ The Dutch texts were made with AI and checked by a native speaker.
 
 After an upgrade, also one with the Companion, copy the new version's file as well: a text that an older file
 lacks is shown in English. When the file is missing or damaged, GeoUltra starts in
-English. The texts of the packs were made with AI; corrections are welcome as an issue on
-GitHub. Manuals are in English and German only.
+English. Corrections are very welcome as an issue on GitHub. Manuals are in English and German only.
 
 ## Themes
 

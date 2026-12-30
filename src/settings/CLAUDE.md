@@ -54,7 +54,7 @@ Module context. The project's conventions are in the root CLAUDE.md. Load the sk
 - `textBuf` is scratch: `Text`, `TextWidth` of a number, `Phrase` and `Notes` overwrite it. `phraseBuf` holds only the last `Phrase`: draw it before the next one.
 - choice.s `Layout` moves the options right where a longer language needs it, and back from the page's edge. Its tables are in `fileTrScTab` and live only inside one call.
 - OK, Cancel and Save share one empty frame 7 cards wide (from x 128, a card between them; the Makefile's `ButtonIcon`), their words drawn at run time.
-- Language page: the first row's options are made at the page's start (pcompat.s `Scan`: English, Deutsch, each `lang/*.gul` of the home folder); this row is the last one of `LangRows`, drawn at the top, because its number of options changes.
+- Language page: the first row's options are made at the page's start (pcompat.s `Scan`: English, Deutsch, each `lang/*.gul` of the home folder, LANGS_MAX in all); this row is the last one of `LangRows`, drawn at the top, because its number of options changes.
 - A note or a row of options that grows in another language must end above the button line and before x 318: `tests/lang/settings.py` finds each text dot for dot, but look at the German screens too.
 
 ## INI text

@@ -13,12 +13,12 @@ import sys
 
 from langvice import Lang, mktexts
 
-BASE, PORT = 0xD800, {"en": 6742, "de": 6743, "nl": 6743}
+BASE, PORT = 0xD800, {"en": 6742, "de": 6743}
 MENUS = ("geosMenu", "fileMenu", "viewMenu", "goMenu", "clipMenu")
 
 
 def test(lang):
-    u = Lang(lang, "menu-" + lang, PORT[lang])
+    u = Lang(lang, "menu-" + lang, PORT.get(lang, PORT["de"]))
     k, texts, words, g, v = u.k, u.texts, u.words, u.g, u.v
     check, screen, drawn, says, shown = g.check, u.screen, u.drawn, u.says, u.shown
 

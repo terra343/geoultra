@@ -25,8 +25,10 @@ GEOULTRA_MANUAL.pdf
     Start with "Getting started".
 
 lang
-    Language packs (nl.gul: Dutch; made with AI, checked by a native
-    speaker; corrections welcome).
+    Language packs, made with AI: nl.gul (Dutch) is checked by a native
+    speaker; da (Danish), es (Spanish), fi (Finnish), fr (French),
+    it (Italian), no (Norwegian), pl (Polish) and sv (Swedish) are
+    unreviewed drafts. Corrections are welcome.
     Copy the one you want into a folder "lang" in your GEOULTRA
     folder, then choose the language in Settings > System > Language.
 

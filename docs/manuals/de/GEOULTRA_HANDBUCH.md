@@ -1196,8 +1196,23 @@ Referenzhandbuch listet die Schlüssel auf).
 ## Sprachpakete
 
 Englisch und Deutsch sind im Modul. Weitere Sprachen sind Dateien auf dem Stick, je
-Sprache eine (`nl.gul` für Niederländisch). Sie liegen im Ordner `lang` des Downloads.
-Die niederländischen Texte sind mit KI erstellt und muttersprachlich geprüft.
+Sprache eine. Sie liegen im Ordner `lang` des Downloads:
+
+| Datei | Sprache | In den Einstellungen | Texte |
+|---|---|---|---|
+| `da.gul` | Dänisch | Dansk | ungeprüfter Entwurf |
+| `es.gul` | Spanisch | Español | ungeprüfter Entwurf |
+| `fi.gul` | Finnisch | Suomi | ungeprüfter Entwurf |
+| `fr.gul` | Französisch | Français | ungeprüfter Entwurf |
+| `it.gul` | Italienisch | Italiano | ungeprüfter Entwurf |
+| `nl.gul` | Niederländisch | Nederlands | muttersprachlich geprüft |
+| `no.gul` | Norwegisch (Bokmål) | Norsk | ungeprüfter Entwurf |
+| `pl.gul` | Polnisch | Polski | ungeprüfter Entwurf |
+| `sv.gul` | Schwedisch | Svenska | ungeprüfter Entwurf |
+
+Alle sind mit KI entstanden. Einen ungeprüften Entwurf hat noch niemand gelesen, der die Sprache
+als Muttersprache spricht; er enthält also wahrscheinlich Fehler. Eine Sprache ändert nur die
+Texte von GeoUltra selbst: die Tastatur bleibt, wie sie ist.
 
 1. Lege im GEOULTRA-Ordner (GeoUltra128: GEOULTRA128) einen Ordner `lang` an und kopiere
    die Datei der Sprache hinein. Nimm die Dateien deiner Version und deines Rechners: die
@@ -1207,8 +1222,8 @@ Die niederländischen Texte sind mit KI erstellt und muttersprachlich geprüft.
 
 Kopiere nach einem Upgrade, auch einem mit dem Companion, die Datei der neuen Version: Texte, die einer älteren
 Datei fehlen, erscheinen auf Englisch. Fehlt die Datei oder ist sie beschädigt, startet
-GeoUltra auf Englisch. Die Texte der Pakete sind mit KI entstanden; Korrekturen sind als
-Issue auf GitHub willkommen. Handbücher gibt es nur auf Englisch und Deutsch.
+GeoUltra auf Englisch. Korrekturen sind als Issue auf GitHub
+sehr willkommen. Handbücher gibt es nur auf Englisch und Deutsch.
 
 ## Designs
 

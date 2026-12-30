@@ -101,9 +101,12 @@ or a key closes it at once. To start without it:
 
     python3 tools/companion.py --no-splash
 
-The language is that of your PC, English or German; **Language** in the
-menu changes it. Corrections of the German texts are welcome as an issue
-on GitHub.
+The language is that of your PC when the Companion has it, else English;
+**Language** in the menu changes it. There are English, German, Danish, Dutch,
+Finnish, French, Italian, Norwegian, Polish, Spanish and Swedish. The texts
+were translated with AI. The Dutch ones were checked by a native speaker; the
+others, except English and German, are unreviewed drafts. Corrections are
+welcome as an issue on GitHub.
 
 # The window
 

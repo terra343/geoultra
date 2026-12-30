@@ -107,9 +107,12 @@ Taste schließt es sofort. Start ohne dieses Bild:
 
     python3 tools/companion.py --no-splash
 
-Die Sprache ist die des PCs, Englisch oder Deutsch; **Sprache** im Menü
-ändert sie. Korrekturen der deutschen Texte sind als Issue auf GitHub
-willkommen.
+Die Sprache ist die des PCs, wenn der Companion sie kennt, sonst Englisch;
+**Sprache** im Menü ändert sie. Es gibt Englisch, Deutsch, Dänisch, Finnisch,
+Französisch, Italienisch, Niederländisch, Norwegisch, Polnisch, Schwedisch und
+Spanisch. Die Übersetzungen sind mit KI entstanden. Die niederländische ist
+muttersprachlich geprüft; die anderen, außer der deutschen, sind ungeprüfte
+Entwürfe. Korrekturen sind als Issue auf GitHub willkommen.
 
 # Das Fenster
 

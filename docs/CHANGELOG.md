@@ -29,14 +29,17 @@ detail, the upgrade steps and the known problems. What is planned is in
   pauses the queue with the error and no longer disappears ([#165](https://github.com/xahmol/geoultra/issues/165)); text lines
   of 255 characters and more are printed whole ([#166](https://github.com/xahmol/geoultra/issues/166)).
 - Language packs: GeoUltra in more languages from a file on the stick (folder `lang` in
-  the GEOULTRA folder), chosen in Settings > System > Language. The first one is Dutch
-  (made with AI, checked by a native speaker); the Companion shows Dutch too. GU Serif, GU Sans and GU Mono with the letters of Dutch,
+  the GEOULTRA folder), chosen in Settings > System > Language: Danish, Dutch, Finnish,
+  French, Italian, Norwegian (bokmål), Polish, Spanish and Swedish. The Companion has the same
+  languages. The texts were made with AI; a native speaker checked the Dutch ones, the others are
+  unreviewed drafts, and corrections are welcome. GU Serif, GU Sans and GU Mono with the letters of Dutch,
   French, Swedish and Spanish ([#33](https://github.com/xahmol/geoultra/issues/33)).
 - GU PDF prints text pages (geoWrite's draft and near letter quality) as real text that a
   PDF reader can search and copy, 80 letters by 66 lines ([#165](https://github.com/xahmol/geoultra/issues/165)).
 - geoWrite's draft and near letter quality now go through the chosen GU printer driver. Before,
   geoWrite 2.x sent them past it to the Ultimate's own printer, with upper and lower case swapped,
   because our drivers called themselves version 1.0.
+- Validate disk: only the first line of its report is bold; in German some of the bold lines were cut off.
 - Settings > Programs > Serials: the line with the number in use says plainly that changes count from the next start (reported by Werner on forum64.de).
 - GeoUltra128: Settings > System > Start > Columns, the screen the desktop comes up on after a
   start: as the C128's 40/80 key says (as before), always 40 or always 80 columns. The start picture is always on the 80-column screen; until the
