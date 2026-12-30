@@ -22,6 +22,7 @@ HorizontalLine  = $C118
 FrameRectangle  = $C127
 GetRealSize     = $C1B1
 UseSystemFont   = $C14B
+LoadCharSet     = $C1CC
 C128_KIND       = $C013         ; bit 7: a C128
 GMODE           = $3F           ; GEOS 128: bit 7: 80 columns
 
@@ -38,6 +39,8 @@ sp:     .res 2                  ; Say's text
 
 wide:           .res 1          ; $80: 80 columns
 left:           .res 1          ; the page's first dot
+fixW:           .res 1          ; a letter's width in <pre> and text files
+fixed:          .res 1          ; $80: their font is in use now
 barX:           .res 2          ; the scroll bar's
 edgeX:          .res 2          ; the screen's last dot
 widths:         .res 128        ; the letters', from $20
@@ -62,6 +65,12 @@ thumbAt:        .res 1
 
         .segment "CODE"
 
+        .segment "RODATA"
+
+        .include "gulfixed.inc"         ; Fixed40, Fixed80 (tools/fonts/narrow4.py)
+
+        .segment "CODE"
+
 ; ShowInit: the screen's kind, the letters' widths, layWidth and layStep.
 ShowInit:
         lda C128_KIND
@@ -74,13 +83,18 @@ ShowInit:
         LoadW edgeX, 639
         lda #24
         ldx #8
+        ldy #8
         bne @set
 @40:    LoadW layWidth, 297    ; (a space may stand past it)
         LoadW barX, 308
         LoadW edgeX, 319
         lda #14
         ldx #4
+        ldy #4
 @set:   sta layStep
+        sty fixW
+        lda #0
+        sta fixed
         stx left
         jsr UseSystemFont
         lda #$20
@@ -101,14 +115,44 @@ ShowInit:
 CharWidth:
         tay
         txa
+        and #LS_PRE
+        bne @fix
+        txa
         and #LS_BOLD | LS_HEAD
         cmp #1                  ; (bold: a dot wider)
         lda widths - $20,y
         adc #0
         rts
+@fix:   lda fixW
+        rts
+
+; Font: the font of styleNow (LS_PRE is the same for a whole line). SysFont: GEOS's
+; again. Destroy A, Y, r0.
+Font:   lda styleNow
+        and #LS_PRE
+        beq SysFont
+        lda fixed
+        bne :++
+        LoadW r0, Fixed40
+        bit wide
+        bpl :+
+        LoadW r0, Fixed80
+:       lda #$80
+        sta fixed
+        jmp LoadCharSet
+SysFont:
+        lda fixed
+        beq :+
+        lda #0
+        sta fixed
+        jmp UseSystemFont
+:       rts
 
 ; Mode: currentMode of styleNow.
 Mode:   ldx #0
+        lda styleNow
+        and #LS_PRE             ; (bold is a dot wider: not in the fixed font)
+        bne :+
         lda styleNow
         and #LS_BOLD | LS_HEAD
         beq :+
@@ -177,7 +221,8 @@ ShowMore:
         bcs @some
         jsr IsLine
         bcc @row
-@some:  sec
+@some:  jsr SysFont             ; (the address, the status line, menus)
+        sec
         rts
 @none:  clc
         rts
@@ -240,7 +285,8 @@ Row:    lda tmp
         and #LS_LINK
         beq :+
         jsr SpotOn
-:       jsr Mode
+:       jsr Font
+        jsr Mode
         lda #0
         sta at
 @byte:  ldx at

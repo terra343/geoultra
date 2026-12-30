@@ -36,6 +36,14 @@ PAGE = "<title>T</title><h1>A long page</h1>" + "".join(
     "<p>Paragraph %d has <b>bold</b> and <i>italic</i> words and <a href=/two>link %d</a>, enough of them for "
     "more than one line in both widths.<ul><li>one<li>two</ul>" % (n, n) for n in range(40)) + "<pre>a  b\n  c</pre><hr>The end"
 PAGES = {"/long": PAGE, "/two": "<h2>Page two</h2><p>Here is <a href=long>the long one</a>."}
+# a text file: every letter as wide as the next, so its columns stand (LS_PRE)
+TABLE = "Name          Blocks  Kind\n" + "".join(
+    "%-14s%6d  %s\n" % x for x in (("GEOWRITE", 141, "application"), ("GEOPAINT", 152, "application"),
+                                   ("illi WWW", 7, "document"), ("mmm...|||", 1234, "font"))) + (
+    "\n10 FOR I=1 TO 10: PRINT I, I*I: NEXT\n20 IF A$<>\"\" THEN GOTO 10\n\n"
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZ 0123456789\nabcdefghijklmnopqrstuvwxyz\n!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~\n"
+    + "1234567890" * 7 + "\n")
+PAGES["/table.txt"] = TABLE
 SAVED = os.path.join(ROOT, "tests", "gulliver", "pages")
 FEED = open(os.path.join(SAVED, "u64-feed.json")).read()        # (idreamtin8bits.com's, saved)
 PAGES["/u64-feed.json"] = FEED
@@ -71,7 +79,7 @@ def stick(name, folder, letter):
     open(os.path.join(home, "MOUNTS.INI"), "w", newline="").write(
         "[geoultra]\r\nformat=1\r\n[drives]\r\n%s=/usb0/%s/x.d81\r\n" % (letter, folder))
     open(os.path.join(home, "SETTINGS.INI"), "w", newline="").write(
-        "[geoultra]\r\nformat=1\r\n[system]\r\nversion=0.9.5\r\n[desktop]\r\n")
+        "[geoultra]\r\nformat=1\r\n[system]\r\nversion=" + vicestick.version() + "\r\n[desktop]\r\n")
     return root
 
 
@@ -191,7 +199,7 @@ def run(d, t):
     widths = d.get(d.lbl["widths"], d.lbl["widths"] + 95)
     doc = webread.read(PAGE.encode())[0]
     model = weblay.layout(doc, word("layWidth"), d.byte("layStep"),
-                          lambda c, s: widths[c - 32] + bool(s & (weblay.S_BOLD | weblay.S_HEAD)))
+                          lambda c, s: d.byte("fixW") if s & weblay.S_PRE else widths[c - 32] + bool(s & (weblay.S_BOLD | weblay.S_HEAD)))
     check("its lines", word("lines"), len(model))
     for _ in range(2):
         d.press(SPACE, s=2)
@@ -217,6 +225,8 @@ def run(d, t):
     check("a post", (ready(), text("base"), word("lines") > 100),
           (True, "http://%s%s" % (site, urllib.parse.urlsplit(feed[1][0].decode()).path), True))
     shot("post")
+    check("a text file in the fixed font", (go(site + "/table.txt"), word("lines")), (True, len(TABLE.splitlines())))
+    shot("table")
     check("no server there", (go("127.0.0.1:1/x"), word("lines") > 2, d.byte("loading")), (True, True, 0))
     shot("none")
 

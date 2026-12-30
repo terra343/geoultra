@@ -1171,9 +1171,13 @@ pot:
 # PROGRAMS.md).
 GULLIVEROBJS = $(patsubst src/gulliver/%.s,build/gulliver/%.o,src/gulliver/gulliver.s $(filter-out src/gulliver/gulliver.s,$(wildcard src/gulliver/*.s)))
 
-build/gulliver/%.o: src/gulliver/%.s $(wildcard src/gulliver/*.inc) src/inc/geos.inc
+build/gen/gulfixed.inc: tools/fonts/narrow4.py tools/fonts/gush6.py
+	@mkdir -p build/gen
+	$(PYTHON) $< $@
+
+build/gulliver/%.o: src/gulliver/%.s $(wildcard src/gulliver/*.inc) src/inc/geos.inc build/gen/gulfixed.inc
 	@mkdir -p build/gulliver
-	$(CA65) -g -I src/inc -I src/gulliver -o $@ $<
+	$(CA65) -g -I src/inc -I src/gulliver -I build/gen -o $@ $<
 
 build/gulliver/gulliver.cvt: $(GULLIVEROBJS) src/gulliver/gulliver.cfg src/gulliver/gulliver.toml
 	$(LD65) -C src/gulliver/gulliver.cfg -m build/gulliver/gulliver.map -Ln build/gulliver/gulliver.lbl -o build/gulliver/gulliver.bin $(GULLIVEROBJS)
