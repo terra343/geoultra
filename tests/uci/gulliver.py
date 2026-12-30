@@ -42,7 +42,7 @@ h1 = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(h1)
 
 THEME = sys.argv[2] if len(sys.argv) > 2 else ""
-ONLY = THEME if THEME in ("pictures", "copy", "save", "start", "down", "drive") else ""
+ONLY = THEME if THEME in ("pictures", "copy", "save", "start", "down", "drive", "favs", "right") else ""
 THEME = "" if ONLY else THEME
 DEBUG = os.environ.get("GULLIVER_DEBUG")
 ROWS, SHORTCUT, BACK, SPACE, DOWN, UP, LEFT = 15, 0x80, 20, 32, 17, 16, 8     # web.inc, geos.inc
@@ -109,6 +109,8 @@ FILES = {"/files/program.prg": (b"\x01\x08" + noise(9998), True, ""), "/files/no
          "/files/short.bin": (noise(3000), 5000, ""), "/files/huge.bin": (noise(2000), 900000, "wait"),
          "/files/slow.bin": (noise(2000), 5000, "wait"), "/files/one.bin": (b"1", True, ""),
          "/files/more-than-thirty-two-letters-long.txt": (noise(513), True, "")}
+FILES["/get?a=one"] = PICTURES["one"], True, None
+HALF = 0                                    # (80 columns: the first of each two dots goes into a document)
 ASKED, LAN = [], ["?"]                      # the server's requests
 
 
@@ -270,7 +272,7 @@ def addresses(d, t, check, go, ready, text, word, shot, site, hole):
     def said():
         """The message in the status line."""
         at = word("note")
-        return d.get(at, at + 63).split(b"\0")[0].decode("latin1") if at else ""
+        return d.get(at, at + 63).split(b"\0")[0].decode("latin1") if at > 255 else ""
 
     def find(words):
         """A link of the page with these words in its address clicked."""
@@ -301,32 +303,94 @@ def addresses(d, t, check, go, ready, text, word, shot, site, hole):
     d.press(SHORTCUT | ord("d"), s=3)
     ready()
     shot("kept")
-    check("said so", said(), "The address is kept.")
-    check("its address kept, with its title", read(kept), ["[addresses]", "link=http://%s/two" % site, "format=1", ""])
+    check("said so", said(), "It is a favourite now.")
+    check("its address kept, with its title", read(kept), ["[addresses]", "link=http://%s/two |  | *" % site, "format=1", ""])
     check("another", (go(site + "/long"), d.press(SHORTCUT | ord("d"), s=3), ready())[::2], (True, True))
-    check("the same once more", (d.press(SHORTCUT | ord("d"), s=3), ready())[1], True)
-    want = ["[addresses]", "link=http://%s/two" % site, "format=1", "link=http://%s/long T" % site, ""]
+    check("the same once more", (d.press(SHORTCUT | ord("d"), s=3), ready(), said())[1:], (True, "It is a favourite already."))
+    two, long = "link=http://%s/two" % site, "link=http://%s/long T" % site
+    want = ["[addresses]", two + " |  | *", "format=1", long + " |  | *", ""]
     check("both, once", read(kept), want)
     d.press(SHORTCUT | ord("h"), s=2)
-    check("on the start page", (ready(), word("links"), d.byte("picCount")), (True, START + 2, 1))
+    check("on the start page, and a link to all", (ready(), word("links"), d.byte("picCount")), (True, START + 3, 1))
     shot("addresses")
     check("clicked there", (find(lambda i, n: i == 2), text("base")), (True, "http://%s/long" % site))
-    two = open(kept).read()
-    with open(kept, "a") as f:
-        f.write("".join("link=http://%s/%d Site %d\n" % (site, n, n) for n in range(3)))
+    with open(kept, "a") as f:                  # (as someone may write them)
+        f.write("link=http://%s/0 Zero|games\nlink=http://%s/1 One | Archives |*\nlink=http://%s/2 Two | Games\n" % ((site,) * 3))
     d.press(SHORTCUT | ord("h"), s=2)
-    check("five: four and a link to all", (ready(), word("links")), (True, START + 5))
+    check("five: the three with a star, all", (ready(), word("links"), d.byte("favStars")), (True, START + 4, 3))
     shot("places")
-    check("all of them", (find(lambda i, n: i == 5), text("base"), word("links")), (True, "gulliver:list", 10))
-    open(kept, "w").write(two)
-    d.press(SHORTCUT | ord("l"), s=2)
-    check("the list", (ready(), text("base"), word("links")), (True, "gulliver:list", 4))
+    names = d.lbl["favNames"]
+    check("the menu's names", [d.get(names + 20 * i, names + 20 * i + 19).split(b"\0")[0] for i in range(3)],
+          [("http://%s/two" % site)[:19].encode(), b"T", b"One"])
+    check("all of them", (find(lambda i, n: i == 4), text("base"), word("links")), (True, "gulliver:list", 10))
     shot("list")
-    check("the first removed", (find(lambda i, n: i == 1), read(kept), word("links")), (True, want[:1] + want[2:], 2))
+    d.press(SHORTCUT | ord("a"), s=2)
+    d.press(SHORTCUT | ord("c"), s=2)
+    ready()
+    got = (scrap(d, "Text  Scrap") or b"").decode("latin1")
+    order = [got.find(x) for x in ("/two", "Archives", "One", "ames", "Zero", "Two")]
+    check("under their groups, by name", (order == sorted(order) and order[0] > 0, got.lower().count("games")), (True, 1))
+    d.press(HOME, s=1)
+
+    def edit(n, first=""):
+        """The edit page of favourite n, by way of the address box."""
+        d.press(SHORTCUT | ord("o"), s=2)
+        for c in "gulliver:edit/%02d" % n:
+            d.press(ord(c), s=0.1)
+        d.press(RETURN, s=2)
+        ready()
+
+    def typed(words, clear):
+        for _ in range(clear):
+            d.press(29, s=0.1)            # (DEL)
+        for c in words:
+            d.press(ord(c), s=0.1)
+        d.press(RETURN, s=3)
+        ready()
+    check("one to change", (find(lambda i, n: i == 1), text("base"), word("links")), (True, "gulliver:edit/00", 8))
+    shot("edit")
+    find(lambda i, n: i == 0)
+    shot("editname")
+    typed("Page two", 0)
+    check("its name", (read(kept)[1], said()), (two + " Page two |  | *", "Changed."))
+    find(lambda i, n: i == 2)                   # (the first group: Archives)
+    check("into a group that is there", read(kept)[1], two + " Page two | Archives | *")
+    shot("editgroup")
+    check("the others to choose from, and none", word("links"), 8)
+    find(lambda i, n: i == 4)
+    typed("My own <one>", 8)
+    check("into a new one", read(kept)[1], two + " Page two | My own  one> | *")
+    find(lambda i, n: i == 4)
+    check("into none", read(kept)[1], two + " Page two |  | *")
+    find(lambda i, n: i == 5)
+    check("not on the start page", (read(kept)[1], d.byte("favStars")), (two + " Page two", 2))
+    find(lambda i, n: i == 1)
+    typed("two", 3)
+    check("its address the same", read(kept)[1], two + " Page two")
+    find(lambda i, n: i == 1)
+    typed("example.com/x", 50)
+    check("another address", read(kept)[1], "link=http://example.com/x Page two")
+    find(lambda i, n: i == 7)
+    shot("remove")
+    d.click((64 + 17 * 8 + 10) * (1 + (t == "80")), 32 + 72 + 8)
+    check("removed? no", (ready(), text("base"), len(read(kept))), (True, "gulliver:edit/00", 8))
+    check("no message left", said(), "")
+    find(lambda i, n: i == 7)
+    d.click((64 + 8 + 20) * (1 + (t == "80")), 32 + 72 + 8)
+    d.on(3)
+    check("removed", (ready(), text("base"), read(kept)[1], said()), (True, "gulliver:list", "format=1", "The favourite is removed."))
     shot("removed")
-    check("said so too", said(), "The address is removed.")
+    if t == "64":                               # the menu "favourites", its second name
+        d.click(100, 7)
+        d.on(1)
+        shot("favmenu")
+        d.click(100, 14 + 14 * 3 + 7)
+        d.on(2)
+        check("one from the menu", (ready(), text("base")), (True, "http://%s/1" % site))
+    with open(kept, "w") as f:
+        f.write("\n".join(want[:1] + want[2:]))
     d.press(SHORTCUT | ord("h"), s=2)
-    check("one left on the start page", (ready(), word("links")), (True, START + 1))
+    check("one left on the start page", (ready(), word("links")), (True, START + 2))
     d.press(SHORTCUT | ord("a"), s=2)
     d.press(SHORTCUT | ord("c"), s=2)
     ready()
@@ -334,8 +398,8 @@ def addresses(d, t, check, go, ready, text, word, shot, site, hole):
     check("the start page copied: no icons in it", ([c for c in got[2:] if c > 128], b"Search\r\r" in got, b"BoingSearch" in got), ([], True, True))
     d.press(HOME, s=1)
     ready()
-    for title, link, words, want in (("BoingSearch", 3, "two words", "http://boingsearch.com/?q=two%20words"),
-                                     ("the search", 2, "geos", "http://frogfind.com/?q=geos")):
+    for title, link, words, want in (("BoingSearch", 4, "two words", "http://boingsearch.com/?q=two%20words"),
+                                     ("the search", 3, "geos", "http://frogfind.com/?q=geos")):
         find(lambda i, n: i == link)
         shot("question")
         for c in words:
@@ -429,7 +493,7 @@ def addresses(d, t, check, go, ready, text, word, shot, site, hole):
     check("above it its own address", text("shownUrl"), "https://example.com/a")
     d.press(SHORTCUT | ord("d"), s=3)
     ready()
-    check("kept as its own address, not the gateway's", read(kept)[-2], "link=https://example.com/a T")
+    check("kept as its own address, not the gateway's", read(kept)[-2], "link=https://example.com/a T |  | *")
     shot("gated")
 
 
@@ -496,11 +560,16 @@ def pictures(d, t, check, go, ready, text, word, shot, scrolled):
         d.on(1)
         shot("picmenu")
         check("the whole menu in its colours", {d.get(0x8C00 + 40 * y + x, 0x8C00 + 40 * y + x)[0]
-              for y in range(2, 11) for x in range(4, 18)}, {0xBF})
-        d.click(60, 14 + 14 * 6 + 7)
+              for y in range(2, 12) for x in range(4, 18)}, {0xBF})
+        check("and nothing below it", d.get(0x8C00 + 40 * 13 + 5, 0x8C00 + 40 * 13 + 5), b"\x01")
+        d.click(60, 14 + 14 * 5 + 7)
         d.on(3)
         ready()
         own = os.path.join(vicestick.ROOT, "build", "uci", "gulliver-64", "Usb0", "GEOULTRA", "data", "gulliver", "SETTINGS.INI")
+        for _ in range(20):                     # (on a busy PC the file comes a little later)
+            if os.path.exists(own):
+                break
+            d.on(1)
         check("always: in the settings", (byte("picsOn"), "pictures=always" in open(own).read()), (0x80, True))
         shot("always")
     else:
@@ -537,6 +606,164 @@ def scrap(d, name):
                 out += block[2:] if t else block[2:s + 1]
             return out
     return None
+
+
+def right(d, t, check, go, ready, word, text, shot, site):
+    """The right button's menus (ctx.s) and what they do."""
+    scale, bank = 2 if t == "80" else 1, [t1.VAR] if t != "64" else []
+    home = os.path.join(vicestick.ROOT, "build", "uci", "gulliver-" + t, "Usb0", "GEOULTRA" + "128" * (t != "64"))
+    kept = os.path.join(home, "data", "shared", "ADDRESS.INI")
+    said = said_by(d, word)
+
+    def bits(at, on, bank=bank):
+        d.v.mem_set(at, bytes([d.v.mem_get(at, at, *bank)[0] | on]), *bank)
+
+    def button(x, y, up):
+        d.v.mem_set(0x3A, bytes((x & 255, x >> 8, y)), *bank)
+        d.v.mem_set(0x8505, bytes([0x80 * up]), *([APP] if t != "64" else []))
+        bits(0x39, 0x20)
+        d.on(0.7)
+
+    def menu(x, y, count, item, name=""):
+        """The menu at a dot of the screen: its ITEM of COUNT clicked (None: beside it)."""
+        d.v.mem_set(0x3A, bytes((x & 255, x >> 8, y)), *bank)
+        bits(0xC0E6, 0x40, [APP] if t != "64" else [])
+        d.on(1.5)
+        left, high = min(x, (311 if scale == 1 else 624) - 154), min(y, 199 - (14 * count + 2))
+        if name:
+            d.v.mem_set(0x3A, bytes(((left + 20) & 255, (left + 20) >> 8, high + 1 + 14 * (item or 0) + 7)), *bank)
+            d.on(1)
+            shot(name)
+        if item is None:
+            button(left - 10, high + 20, 0)
+        else:
+            button(left + 20, high + 1 + 14 * item + 7, 0)
+        d.on(2)
+        return ready()
+
+    def letters():
+        data = scrap(d, "Text  Scrap")
+        return data and re.sub(rb"\x17...", b"", data[2:], flags=re.S).decode("latin1")
+
+    def link(n):
+        i = next(i for i in range(d.byte("spots")) if d.get(d.lbl["spotN"] + i, d.lbl["spotN"] + i)[0] == n)
+        at = [d.get(d.lbl[k] + i, d.lbl[k] + i)[0] for k in ("spotL", "spotLH", "spotRow")]
+        return at[0] + 256 * at[1] + 2, 33 + 10 * at[2] + 5
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    import gptool
+    import gwtool
+    import mkappsdnp
+    disk = glob.glob(os.path.join(ROOT, "build", "uci", "gulliver-" + t, "Usb0", "*", "x.d81"))[0]
+
+    def document(name, find=gptool.pictures):
+        for _ in range(60):                     # (the drive's image is written back by and by)
+            try:
+                found = dict(find(mkappsdnp.Image(disk)))
+                if name in found:
+                    return found[name]
+            except Exception as e:              # (half written)
+                print("  ", repr(e))
+            d.on(2)
+        return None
+    page = "http://%s/copy" % site
+    check("a page", (go(site + "/long"), go(site + "/copy")), (True, True))
+    empty = (200 * scale, 33 + 5)
+    menu(*empty, 7, None, "ctxpage")
+    check("closed beside it: nothing", (text("base"), said()), (page, ""))
+    menu(*empty, 7, 4)
+    check("the page's address copied", (said(), letters()), ("The page's address is on the clipboard.", page))
+    menu(*empty, 7, 5)
+    check("all copied", (said(), letters()[:12]), ("The text is on the clipboard.", "Title\r\rSome "))
+    menu(*empty, 3, 1, "ctxselected")
+    check("what is selected searched for", ASKED[-1][:30], "/?q=Title%20%20Some%20bold%20a")
+    d.press(SHORTCUT | ord("b"), s=2)
+    ready()
+    menu(*empty, 7, 0)
+    check("back", text("base"), "http://%s/long" % site)
+    menu(*empty, 7, 1)
+    check("forward", text("base"), page)
+    button(5 * scale, 33 + 25, 0)                # a line dragged over
+    for x in (60, 250):
+        d.v.mem_set(0x3A, bytes((x * scale & 255, x * scale >> 8, 33 + 26)), *bank)
+        d.on(0.7)
+    button(250 * scale, 33 + 27, 1)
+    check("a line selected", d.byte("selOn"), 1)
+    box = PlaceBox(d, t)
+    menu(*empty, 3, 2)
+    box.wait()
+    d.press(*b"art", s=0.3)
+    d.press(RETURN, s=6)
+    ready()
+    gf = document("Cart", gwtool.documents)
+    words = re.sub(rb"\x17...|\x11.{26}", b"", gwtool.pages(gf)[0], flags=re.S) if gf else b""
+    check("only what was selected saved for geoWrite", words[words.index(b"\r\r") + 2:] if words else said(), b"Some bold and a link.\0")
+    check("its page's address goes on", (go(page[7:]), text("base")), (True, page))
+    menu(*link(0), 4, 3, "ctxlink")
+    check("a link's address copied", (said(), letters(), text("base")), ("The page's address is on the clipboard.", "http://%s/two" % site, page))
+    menu(*link(0), 4, 2)
+    check("a link kept, its words the name", (said(), open(kept).read().split("\n")[1]),
+          ("It is a favourite now.", "link=http://%s/two a link |  | *" % site))
+    menu(*link(1), 4, 2)
+    check("another one", open(kept).read().split("\n")[3], "link=http://%s/x three |  | *" % site)
+    menu(120 * scale, 22, 3, 1, "ctxaddress")
+    check("the copied address opened", (text("base"), text("title")), ("http://%s/two" % site, ""))
+    menu(*link(0), 4, 0)
+    check("a link opened", text("base"), "http://%s/long" % site)
+    d.press(SHORTCUT | ord("b"), s=2)
+    ready()
+    box = PlaceBox(d, t)
+    menu(*link(0), 4, 1)
+    box.wait()
+    check("what a link leads to: where to", box.asked()[2], "long")
+    shot("ctxget")
+    d.press(RETURN, s=3)
+    for _ in range(20):
+        d.on(1)
+        if said().startswith("The file"):
+            break
+    ready()
+    stick_ = os.path.join(vicestick.ROOT, "build", "uci", "gulliver-" + t, "Usb0", "Downloads", "long")
+    check("saved as it is", (said(), open(stick_).read() == PAGE, text("base")), ("The file is saved.", True, "http://%s/two" % site))
+    check("a page with pictures", go("https://example.com/p"), True)
+    menu(*link(0), 2, 0, "ctxunloaded")
+    d.on(4)
+    ready()
+    check("a picture shown", d.byte("picCount"), 1)
+    menu(100 * scale, 33 + 60, 3, 0, "ctxpicture")
+    check("the picture copied", said(), "The picture is on the clipboard.")
+    menu(100 * scale, 33 + 60, 3, 1)
+    box.wait()
+    shot("ctxpaint")
+    check("for geoPaint: its name", box.asked()[::2], ("Save for geoPaint as", "one"))
+    d.press(RETURN, s=8)
+    ready()
+    drive = chr(65 + d.get(0x8489, 0x8489)[0] - 8)
+    check("saved", said(), "Saved on drive %s." % drive)
+    gf = document("one")
+    kept_, wide = webgate.picture(PICTURES["one"], 75 if t == "80" else 37)[2:], 75 if t == "80" else 37
+    wide, rows, dots = kept_[0], kept_[1], kept_[2:]
+    lines = [dots[wide * n:wide * (n + 1)] for n in range(10 * rows)]
+    if t == "80":                               # (every second dot)
+        lines = [bytes(int("".join("%08d" % int(bin(b)[2:]) for b in n[c:c + 2])[HALF::2], 2) for c in range(0, wide - 1, 2)) for n in lines]
+    cards, cols = gptool.cards_of(gf) if gf else ([], [])
+    got = [b"".join(card[n % 8:n % 8 + 1] for card in cards[n // 8]) for n in range(8 * len(cards))]
+    check("its dots in geoPaint", ([n for n, line in enumerate(lines) if got[n:n + 1] != [line + bytes(80 - len(line))]][:5],
+                                   any(b"".join(got[len(lines):])), {c for r in cols[:(len(lines) + 15) // 16 * 2] for c in r}), ([], False, {0xBF}))
+    if gf:
+        open(os.path.join(ROOT, "build", "uci", "gulliver-%s-one.txt" % t), "w").write(repr([len(r) if r else r for r in gf.records]))
+    menu(100 * scale, 33 + 60, 3, 2)
+    box.wait()
+    check("the original picture asked for", (ASKED[-1], box.asked()[2]), ("/get?a=one", "one"))
+    box.cancel()
+    ready()
+
+
+def said_by(d, word):
+    def said():
+        """The message in the status line."""
+        at = word("note")
+        return d.get(at, at + 63).split(b"\0")[0].decode("latin1") if at > 255 else ""
+    return said
 
 
 def copying(d, t, check, go, ready, word, shot, scrolled, site):
@@ -833,11 +1060,9 @@ def down(d, t, check, go, ready, word, shot, site, hole):
 def saving(d, t, check, go, ready, word, shot, site):
     """Pages as geoWrite documents on the stick's disk (save.s), read back with tools/gwtool.py."""
     sys.path.insert(0, os.path.join(ROOT, "tools"))
-    import datetime
     import gwtool
     import mkappsdnp
     disk = glob.glob(os.path.join(ROOT, "build", "uci", "gulliver-" + t, "Usb0", "*", "x.d81"))[0]
-    today = datetime.date.today().isoformat()
 
     def save(name, back):
         """C= W, `back` letters of the name rubbed out, `name` typed; the status line."""
@@ -892,9 +1117,10 @@ def saving(d, t, check, go, ready, word, shot, site):
         return out, wrong
     check("a page to save", go(site + "/copy"), True)
     drive = "%s" % chr(65 + d.get(0x8489, 0x8489)[0] - 8)
-    check("saved, by its title and a name", save("opy", 0), "Saved for geoWrite on drive %s." % drive)
+    check("saved, by its title and a name", save("opy", 0), "Saved on drive %s." % drive)
     gf = document("Copy")
     check("the document is there", gf is not None and gwtool.version(gf), "2.0")
+    today = "20%02d-%02d-%02d" % tuple(d.get(0x8516, 0x8518))       # (GEOS's: in the fast emulation it may be tomorrow)
     top = "C\rhttp://%s/copy\rSaved %s\r\r" % (site, today)
     check("its text", plain(gf), (top + "Title\r\rSome bold and a link.\r\r- one\r- two\r- three\r- four\r\rThe end." + "\r\rMore of it." * 20, []))
     box = PlaceBox(d, t)
@@ -913,12 +1139,19 @@ def saving(d, t, check, go, ready, word, shot, site):
     d.press(RETURN, s=3)
     d.press(RETURN, s=6)
     ready()
-    check("replaced", box.text(word("note"), 60), "Saved for geoWrite on drive %s." % drive)
+    check("replaced", box.text(word("note"), 60), "Saved on drive %s." % drive)
     again = document("Copy")
     check("its text again", plain(again) if again else None, (top + "Title\r\rSome bold and a link.\r\r- one\r- two\r- three\r- four\r\rThe end." + "\r\rMore of it." * 20, []))
+    PAGES["/slash"] = "<title>/pub/cbm/geos/deskacc/</title><p>Files"
+    check("a title with slashes", go(site + "/slash"), True)
+    d.press(SHORTCUT | ord("w"), s=3)
+    box.wait()
+    check("its name", box.asked()[1:], ("/" + drive.lower(), "pub-cbm-geos-des"))
+    box.cancel()
+    ready()
     check("a long page", go(site + "/long"), True)
     said = save("", 0)
-    check("saved", said, "Saved for geoWrite on drive %s." % drive)
+    check("saved", said, "Saved on drive %s." % drive)
     name = next(iter(re.findall("<title>(.*?)</title>", PAGE)), "")[:16].rstrip()
     gf = document(name)
     got, wrong = plain(gf) if gf else ("", ["none"])
@@ -931,7 +1164,7 @@ def saving(d, t, check, go, ready, word, shot, site):
     d.click(d.byte("spotL") + 4, 33 + 10 * d.byte("spotRow") + 5)
     d.on(4)
     ready()
-    check("saved with a picture", save(" too", 0), "Saved for geoWrite on drive %s." % drive)
+    check("saved with a picture", save(" too", 0), "Saved on drive %s." % drive)
     gf = document("Pictures too")
     got, wrong = plain(gf) if gf else ("", ["none"])
     pic = gf.records[64]
@@ -1051,6 +1284,8 @@ def run(d, t):
         check("links as wide as the page", go(site + "/edge"), True)
         for n in (1, 2, 3):
             scrolled("wide links, line %d" % n, (DOWN,), 0.5)
+        return
+    if ONLY == "favs":
         addresses(d, t, check, go, ready, text, word, shot, site, "gopher://127.0.0.1:%d/" % gopher.server_address[1])
         return
     if ONLY:                                    # (the gateway as the Companion writes it)
@@ -1064,6 +1299,8 @@ def run(d, t):
             copying(d, t, check, go, ready, word, shot, scrolled, site)
         elif ONLY in ("down", "drive"):
             down(d, t, check, go, ready, word, shot, site, "gopher://127.0.0.1:%d/" % gopher.server_address[1])
+        elif ONLY == "right":
+            right(d, t, check, go, ready, word, text, shot, site)
         elif ONLY == "save":
             saving(d, t, check, go, ready, word, shot, site)
         else:

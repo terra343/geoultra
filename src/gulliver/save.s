@@ -10,20 +10,17 @@
         .include "doc.inc"
         .include "engine.inc"
 
+        .import FromSel, SelOrder
+        .export docSel
         .import FileEngine, place, typed, title, docDrive, entry, OwnUrl, PageFlush, docAt, PicFind, selFrom, selUntil
         .import at, style, shown, inList, some, breaks, full, docMode, docOpen, oldDrive, picCells, picHigh
         .import Put, Style, TextRun, PicSize, IconRow
         .importzp cp, sp
         .export GwByte, GwOut
 
-SaveFile        = $C1ED         ; GEOS jump table
-OpenDisk        = $C2A1
-OpenRecordFile  = $C274
-AppendRecord    = $C289
 WriteRecord     = $C28F
 PointRecord     = $C280
 GetCharWidth    = $C1C9
-BUF             = $6000
 NAME_MAX        = 16
 RECORDS         = 127           ; geoWrite keeps them all
 PAGES_MAX       = 61
@@ -32,17 +29,12 @@ PAGE_WIDTH      = 472           ; of 480 dots
 LINES_MAX       = 64            ; of 11 dots, of the page's 752
 LINE_HIGH       = 11
 PAGE_BYTES      = 3600          ; a page ends at the next word or line then
-O_ICON          = $05           ; a header block's places
-O_TYPE          = $44
-O_CLASS         = $4D
-O_AUTHOR        = $61
-O_PARENT        = $75
-O_FIRST         = $89
-O_HEIGHT        = $90
-O_INFO          = $A0
-INFO_MAX        = 95
 month           = year + 1
 day             = year + 2
+
+        .segment "BSS"
+
+docSel:         .res 1          ; not 0: only what is selected (gulliver.s)
 
         .segment "DOCX"
 
@@ -86,58 +78,8 @@ day             = year + 2
         sec
         rts
 
-Write:  lda curDrive
-        sta oldDrive
-        lda docDrive
-        jsr SetDevice
-        jsr OpenDisk
-        txa
-        bne @not
-        LoadW r0, place         ; an empty file of that name (one that was there goes): its
-        lda #FO_WRITE           ; folder is made the open one by it
-        sta r2L
-        lda #FE_OPEN
-        jsr FileEngine
-        cpx #0
-        bne @not
-        tay
-        lda #FE_CLOSE
-        jsr FileEngine
-        txa
-        bne @not
-        LoadW r0, place
-        LoadW r1, typed         ; (its name as GEOS has it)
-        lda #FE_SELECT
-        jsr FileEngine
-        txa
-        bne @not
-        LoadW r0, typed
-        jsr DeleteFile
-        txa
-        bne @not
-        jsr Header
-        LoadW r9, BUF
-        lda #0
-        sta r10L
-        jsr SaveFile
-        inc docOpen
-        txa
-        bne @not
-        LoadW r0, typed
-        jsr OpenRecordFile
-        txa
-        bne @not
-        lda #RECORDS
-        sta lines
-@rec:   jsr AppendRecord
-        txa
-        bne @not
-        dec lines
-        bne @rec
-        jmp Pages
-@not:   lda #0                  ; (the message for all of these: copy.s)
-        tay
-        sec
+Write:  jsr DocFile
+        bcc Pages
         rts
 
 ; Pages: the title, the address and the date, then the text, a record a page. C clear, or
@@ -182,6 +124,11 @@ Pages:  ldx #STATE_N - 1
         sta selUntil
         lda docAt + 1
         sta selUntil + 1
+        lda docSel              ; or what is selected
+        beq :+
+        jsr SelOrder
+        jsr FromSel
+:
         lda full
         bne @end
         jsr TextRun
@@ -513,68 +460,7 @@ GwByte:
 @not:   lda #DOC_LINKEND
 @r:     rts
 
-; Header: the file's header block in BUF.
-Header: ldx #0
-        txa
-@clear: sta BUF,x
-        inx
-        bne @clear
-        ldx #HEAD_N - 1
-@head:  lda Head,x
-        sta BUF,x
-        dex
-        bpl @head
-        ldx #62                 ; the icon: a sheet with lines
-@icon:  lda IconRow,x
-        cpx #3
-        bcc @edge
-        cpx #60
-        bcc :+
-@edge:  lda #$FF
-:       sta BUF + O_ICON,x
-        dex
-        bpl @icon
-        ldx #ICON_LINES - 1
-@line:  ldy IconLines,x
-        lda #$9F
-        sta BUF + O_ICON,y
-        lda #$FF
-        sta BUF + O_ICON + 1,y
-        lda #$F9
-        sta BUF + O_ICON + 2,y
-        dex
-        bpl @line
-        ldx #TYPE_N - 1
-@type:  lda Type,x
-        sta BUF + O_TYPE,x
-        dex
-        bpl @type
-        ldx #PARENT_N - 1
-@parent:
-        lda Parent,x
-        sta BUF + O_PARENT,x
-        dex
-        bpl @parent
-        ldx #AUTHOR_N - 1
-@author:
-        lda Author,x
-        sta BUF + O_AUTHOR,x
-        dex
-        bpl @author
-        inc BUF + O_FIRST       ; (the first page is 1)
-        lda #<752
-        sta BUF + O_HEIGHT
-        lda #>752
-        sta BUF + O_HEIGHT + 1
-        jsr OwnUrl              ; its info: where it is from
-        ldy #0
-@info:  lda (sp),y
-        beq @r
-        sta BUF + O_INFO,y
-        iny
-        cpy #INFO_MAX
-        bcc @info
-@r:     rts
+        .include "docfile.inc"
 
 Head:           .word typed
                 .byte 3, 21, $BF

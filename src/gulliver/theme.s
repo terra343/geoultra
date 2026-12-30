@@ -7,8 +7,8 @@
         .include "geos.inc"
         .include "web.inc"
 
-        .import IniRead, IniFind, iniFolder, wide
-        .export ThemeRead, Paint, PaintMenu, MenuGone, titleStyle
+        .import base, IniRead, IniFind, iniFolder, wide
+        .export FavRow, ThemeRead, Paint, PaintMenu, MenuGone, titleStyle
 
 ColorRectangle  = $C2FB         ; GEOS 128's jump table
 SetColorMode    = $C2F5
@@ -28,8 +28,8 @@ np:     .res 2
 
         .segment "BSS"
 
-path:           .res 7 + NAME_MAX + 5   ; "THEMES/" name ".ini"
-words:          .res WORDS_MAX + 1
+path            = base          ; "THEMES/" name ".ini" (only at the start, when there is no page yet)
+words           = path + 7 + NAME_MAX + 5
 titleStyle:     .res 1          ; the title bar's: its second letter (sTripes, sOlid)
 colours:                        ; ink << 4 | paper, in the order of Keys
 cBorder:        .res 1
@@ -260,8 +260,8 @@ Colour: LoadW np, Names
 VdcInk:         .byte 0, 15, 8, 7, 10, 4, 2, 13, 12, 12, 9, 0, 1, 5, 3, 14
 VdcPaper:       .byte 0, 15, 8, 7, 10, 4, 2, 13, 12, 12, 9, 1, 14, 5, 3, 14
 ; The areas: first and last column and row of cells (40 a row), which colour.
-Areas:          .byte 0, 10, 0, 1, cMenu - colours
-                .byte 11, 39, 0, 1, cTitle - colours
+Areas:          .byte 0, 17, 0, 1, cMenu - colours
+                .byte 18, 39, 0, 1, cTitle - colours
                 .byte 0, 7, 2, 3, cTool - colours
                 .byte 8, 39, 2, 3, cPage - colours
                 .byte 0, 38, 4, 22, cPage - colours
@@ -269,10 +269,13 @@ Areas:          .byte 0, 10, 0, 1, cMenu - colours
                 .byte 0, 39, 23, 24, cStatus - colours
 AREA_LEN        = 5
 AREAS_END       = * - Areas
-; The open menus: geos, page, go (gulliver.s GeosMenu, PageMenu, GoMenu).
+; The open menus: geos, page, go, favourites (gulliver.s GeosMenu, PageMenu, GoMenu, FavMenu;
+; the last one's height changes).
                 .byte 0, 11, 2, 7, cMenu - colours
-                .byte 3, 18, 2, 14, cMenu - colours
-                .byte 7, 18, 2, 10, cMenu - colours
+                .byte 3, 18, 2, 12, cMenu - colours
+                .byte 7, 18, 2, 8, cMenu - colours
+                .byte 9, 25, 2
+FavRow:         .byte 16, cMenu - colours
         .assert TOP_Y - 1 = 4 * 8 && STATUS_Y - 2 = 23 * 8, error, "theme.s: Areas"
 
         .segment "CODE"
@@ -317,7 +320,7 @@ AreasOn:
         bne @next
         rts
 
-; PaintMenu: menu A (0-2) opens: its place in the menu bar's colours. MenuGone: what is
+; PaintMenu: menu A (0-3) opens: its place in the menu bar's colours. MenuGone: what is
 ; under it again.
 PaintMenu:
         inc menuOpen

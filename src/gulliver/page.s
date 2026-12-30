@@ -6,10 +6,10 @@
 ;   3  the lines, LINE_LEN bytes each, 8191 at most
 ;   4  where each link's address begins in bank 2, 2 bytes each
 ;   5  the history's addresses (gulliver.s); from $8000 the part of the background
-;      screen that marks.s borrows
+;      screen that marks.s borrows, from $A000 the last places saved at (down.s Last)
+;   6  GUlliver's own pages (gulliver.s, TEXTS) and the parts that marks.s Overlay fetches,
+;      each at the address it was loaded at
 ;   7  the pictures (pics.s)
-;   6  GUlliver's own pages (gulliver.s, TEXTS), marks.s, copy.s and save.s, each at the
-;      address it was loaded at
 ; Own code.
 
         .include "geos.inc"

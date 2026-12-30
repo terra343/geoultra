@@ -12,7 +12,7 @@
         .import LineGet, PageFlush, lines, inLine, textBuf
         .import layWidth, layStep, url, base, ScrollDots, PicRow, ReuDo, IconData, Icons
         .export ShowInit, ShowPage, ShowScroll, ShowMore, ShowAddress, ShowStatus, ShowBar
-        .export CharWidth, LinkAt, Clear, Say, FromX, FromTexts
+        .export barX, SysFont, CharWidth, LinkAt, Clear, Say, FromX, FromTexts
         .exportzp sp
         .import SelRow, title, titleStyle, ByGate
         .export OwnUrl, gap, left, rowY, top, drawn, wide, ShowTitle, thumbAt, thumbH
@@ -31,7 +31,7 @@ GMODE           = $3F           ; GEOS 128: bit 7: 80 columns
 
 ROW_H           = 10
 BASE            = 7             ; the letters' baseline in a row
-TITLE_X         = 88            ; the title bar's first dot (40 columns)
+TITLE_X         = 144           ; the title bar's first dot (40 columns)
 BOX_X           = 67            ; the address's box
 TRACK_Y         = BAR_Y + ARROW_H + 1   ; between the arrows
 TRACK_H         = BAR_END - ARROW_H - TRACK_Y
@@ -97,7 +97,6 @@ FONT_MAX        = Fixed80End - Fixed80
         .segment "RODATA"
 
 NoTitle:        .byte "GUlliver", 0
-ReadText:       .byte "/read?a=", 0
 
         .segment "CODE"
 
@@ -1004,7 +1003,7 @@ ShowTitle:
 @r:     lda #0
         sta currentMode
         rts
-TITLE_W         = 210           ; the widest title, in 40 columns
+TITLE_W         = 156           ; the widest title, in 40 columns
 
 ; FromX: r3 = A, twice that in 80 columns, r4 = the screen's last dot.
 FromX:  ldx #0
@@ -1074,14 +1073,17 @@ ShowAddress:
 OwnUrl: LoadW sp, base
         jsr ByGate              ; Y = where the gateway's ends
         bcs @r
-        ldx #0
-@read:  lda ReadText,x
-        beq @its
-        cmp base,y
+@ask:   iny                     ; ("/read?a=", "/get?a=")
+        lda base,y
+        beq @r
+        cmp #'?'
+        bne @ask
+        iny
+        lda base,y
+        cmp #'a'
         bne @r
         iny
-        inx
-        bne @read
+        iny
 @its:   ldx #0
 @ch:    lda base,y
         beq @end

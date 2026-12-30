@@ -8,7 +8,7 @@
 
         .import RdStart, RdByte, RdEnd, FeedStart, FeedByte, FeedEnd, PostStart, PostByte, PlainByte
         .import GophStart, GophByte, GophEnd
-        .import kind, httpCode, filing, looking, url, pathAt, picking, PicByte
+        .import wantFile, kind, httpCode, filing, looking, url, pathAt, picking, PicByte
         .export BodyStart, BodyByte, BodyEnd
 
         .segment "BSS"
@@ -27,8 +27,15 @@ PostPath:       .byte "/u64-feed/", 0
 
 BodyStart:
         lda picking
-        bne @picture
-        lda httpCode            ; ("200": a page that may be a file: http.s Look)
+        beq :+
+        jmp @picture
+:       ldx httpCode            ; to be saved whatever it is? (not what sends it on; Gopher's: 0)
+        cpx #'3'
+        bcs :+
+        lsr wantFile
+        bcc :+
+        jmp @file
+:       lda httpCode            ; ("200": a page that may be a file: http.s Look)
         lsr
         eor #'2' >> 1
         bne :+

@@ -14,12 +14,14 @@
 
         .import FileEngine, typed, url, base, gate, scheme, UrlGate, RdByte, title
         .import __COPY_LOAD__, __COPY_RUN__, __COPY_SIZE__, __DOWN_LOAD__, __DOWN_RUN__, __DOWN_SIZE__
-        .import HtmlOn, StartTop, StartPage, StartEnd, HelpPage, ListPage, PlacesHead, Through, ByGate, ByFrog, ByCompanion, ByOwn
+        .import __INI_LOAD__, __INI_RUN__, __INI_SIZE__, __FAVS_LOAD__, __FAVS_RUN__, __FAVS_SIZE__, __FAVP_LOAD__, __FAVP_RUN__, __FAVP_SIZE__, __CTX_LOAD__, __CTX_RUN__, __CTX_SIZE__
+        .import HtmlOn, StartTop, StartPage, StartEnd, HelpPage, Through, ByGate, ByFrog, ByCompanion, ByOwn
         .import Logo40, Logo80, picW, picR, picAtL, picAtH, picL, picH, picCount, wide
         .importzp tx
         .import textBuf, picsOn, ThemeRead, __MARKS_RUN__, __MARKS_LOAD__, __MARKS_SIZE__
-        .export IniRead, iniFolder
-        .export MarksInit, MarkAdd, MarkDrop, OwnPage, SearchUrl, SearchOf, GateFor, GateSave, GateAgain, gateHost, gateKind, Send, PicSwitch, CopyIt, CopyDo, FromBank, entry, docDrive, message
+        .export IniRead, iniFolder, text, value, LoadList, Save, Index, Names, NoFile, Lower, IniSet, IniDel, SecAddresses, HttpText, favEnd
+        .exportzp mp
+        .export MarksInit, OwnPage, Overlay, SearchUrl, SearchOf, GateFor, GateSave, GateAgain, gateHost, gateKind, Send, PicSwitch, CopyIt, CopyDo, FromBank, entry, docDrive, message
 
 StashRAM        = $C2C8         ; GEOS jump table
 FetchRAM        = $C2CB
@@ -27,10 +29,9 @@ text            = $6000         ; an INI file's text, in the background screen
 TEXT_MAX        = 4095
 KEEP_BANK       = 5             ; what was there (page.s has the banks)
 KEEP_AT         = $8000
-VALUE_MAX       = 200           ; IniSet's longest value
-ADDRESS_MAX     = 150           ; an address that is kept
+value           = dlgBoxRamBuf  ; a line's parts, VALUE_MAX + 20 bytes (favs.s Get: a 0 behind a
+                                ; group's 16th letter): free, for no box is open meanwhile
 MESSAGE_MAX     = 64            ; a message's letters with its 0
-PLACES          = 4             ; addresses on the start page
 HOST_LEN        = 60            ; the gateway's: typed's
 
         .segment "ZEROPAGE" : zeropage
@@ -41,67 +42,52 @@ mp:     .res 2                  ; Send's text, Overlay's routine
 
 gateHost:       .res HOST_LEN + 8
 gateKind:       .res 1          ; whose it is: GATE_*
-n:              .res 1          ; the address's number
+favEnd:         .res 1          ; favourites in `text` (Index)
 entry:          .res 1          ; (Overlay)
 docDrive:      .res 1          ; 8-11; 0: none chosen yet
 message:        .res MESSAGE_MAX
 kind:           .res 1          ; (Init)
-withDrop:       .res 1          ; $80: List: "remove" after each
 iniFolder:      .res 2
 
         .segment "RODATA"
 
+HttpText:       .byte "http://", 0
 ReadPart:       .byte "/read?a=", 0
 READ_PART       = SearchPart - ReadPart - 1
 SearchPart:     .byte "/?q=", 0
 PartAt:         .byte 0, SearchPart - ReadPart
 Parts:          .word __MARKS_RUN__, __MARKS_LOAD__, __MARKS_SIZE__     ; (Overlay)
-MarksEnd:       .word __DOWN_RUN__, __DOWN_LOAD__, __DOWN_SIZE__
-DownEnd:        .word __COPY_RUN__, __COPY_LOAD__, __COPY_SIZE__
-PartsEnd:
+                .word __FAVS_RUN__, __FAVS_LOAD__, __FAVS_SIZE__
+                .word __FAVP_RUN__, __FAVP_LOAD__, __FAVP_SIZE__
+TABLED          = (* - Parts) / 6       ; these begin with a table of jumps and need the INI code
+                .word __CTX_RUN__, __CTX_LOAD__, __CTX_SIZE__
+                .word __DOWN_RUN__, __DOWN_LOAD__, __DOWN_SIZE__
+                .word __COPY_RUN__, __COPY_LOAD__, __COPY_SIZE__
+PARTS           = (* - Parts) / 6
+IniPart:        .word __INI_RUN__, __INI_LOAD__, __INI_SIZE__
+PartFrom:       .byte 0, FAV_ADD, FAV_PAGE, CTX_MENU, DL_PREP, COPY_FIRST       ; the first `entry` of each
+        .assert * - PartFrom = PARTS, error, "marks.s: PartFrom"
+None:           .byte 0, 3, OWN_TOP, OWN_END, FAV_PAGE
+NONE_COUNT      = * - None
 
         .segment "MARKS"
 
 Jumps:  jmp ThemeRead           ; (entry n at 3 * n: Overlay)
         jmp Init
         jmp GateNew
-        jmp Add
-        jmp Drop
-        jmp OwnHtml
         jmp Switch
+        jmp Top
+        jmp Bottom
 
-value:          .res VALUE_MAX + 1, 0   ; (here it is memory only while this code is there)
-Shared:         .byte "shared", 0
 Own:            .byte "gulliver", 0
-AddressIni:     .byte "ADDRESS.INI", 0
-AddressTmp:     .byte "ADDRESS.TMP", 0
 SetIni:         .byte "SETTINGS.INI", 0
 SetTmp:         .byte "SETTINGS.TMP", 0
 CompIni:        .byte "COMPANION.INI", 0        ; (the Companion writes it)
-SecAddresses:   .byte "addresses", 0
-KeyLink:        .byte "link", 0
 KeyGateway:     .byte "gateway", 0
-KeyFormat:      .byte "format", 0
 KeyPictures:    .byte "pictures", 0
 Click:          .byte "click", 0
 Always:         .byte "always", 0
-Format1:        .byte "1", 0
-HttpText:       .byte "http://", 0
 Frog:           .byte "http://frogfind.com", 0
-ItemHtml:       .byte "<li><a href=", '"', 0
-MidHtml:        .byte '"', ">", 0
-EndHtml:        .byte "</a>", 0
-DropHtml:       .byte " - <a href=gulliver:drop/", 0
-DropEnd:        .byte ">remove</a>", 0
-NoneHtml:       .byte "<p>None yet.", 0
-MoreHtml:       .byte "<li><a href=gulliver:list>All of them</a>", 0
-TKept:          .byte "The address is kept.", 0
-TGone:          .byte "The address is removed.", 0
-TThere:         .byte "This address is there already.", 0
-TNot:           .byte "Nothing was kept: this is a page of GUlliver itself.", 0
-TLong:          .byte "Not kept: the address is too long.", 0
-TFull:          .byte "Not kept: the list is full.", 0
-TNoFile:        .byte "Not saved: GeoUltra's folder could not be used.", 0
 TSet:           .byte "The gateway is set.", 0
 TAuto:          .byte "The gateway: automatic.", 0
 TAll:           .byte "All pictures are loaded from now on.", 0
@@ -123,61 +109,69 @@ GateAgain:
 GateSave:
         ldx #6
         bne Overlay
-MarkAdd:
-        ldx #9
-        bne Overlay
-MarkDrop:
-        ldx #12
-        bne Overlay
 CopyIt: ldx #COPY_IT            ; (CopyDo: X = COPY_IT, DOC_*)
 CopyDo: jmp Overlay
 PicSwitch:
-        ldx #18
+        ldx #9
         bne Overlay
 OwnPage:
-        ldx #15
-; Overlay: the routine at Jumps + X, copy.s for COPY_IT and DOC_*, down.s for DL_*. The background screen
-; is borrowed for it and given back. A/Y = its message, copied: its own goes with it.
+        ldx #OWN_TOP
+        jsr Overlay
+        ldx #FAV_PAGE
+        jsr Overlay
+        ldx #OWN_END
+; Overlay: the routine at Jumps + X, copy.s for COPY_IT and DOC_*, down.s for DL_*, favs.s for
+; FAV_*. The background screen is borrowed for it and given back. A/Y = its message, copied:
+; its own goes with it.
 Overlay:
         stx entry
         jsr Keep
         jsr StashRAM
-        ldx #PartsEnd - Parts - 1
+        ldy #PARTS
+@find:  dey
         lda entry
-        cmp #DOC_WRITE
-        bcs @part               ; (copy.s)
-        ldx #DownEnd - Parts - 1
-        cmp #DL_PREP
-        bcs @part
-        ldx #MarksEnd - Parts - 1
-@part:  ldy #5                  ; r0-r2: where it runs, where it waits, its size
-@p:     lda Parts,x
-        sta r0L,y
-        dex
-        dey
-        bpl @p
-        jsr FromBank
-        lda entry
-        cmp #DOC_WRITE
-        bcs @copyIt
-        cmp #DL_PREP
-        bcs @down
-        lda #<Jumps
+        cmp PartFrom,y
+        bcc @find
+        ldx #0
+        cpy #TABLED
+        bcs @alone
+        and #$1F
+        pha
+        tya
+        pha
+        ldx #IniPart - Parts
+        jsr @load
+        pla
+        tay
+        pla
+        tax
+@alone: txa                     ; where to begin: 0, or the table's jump
+        pha
+        lda #0
         clc
-        adc entry
+@six:   dey
+        bmi @part
+        adc #6
+        bne @six
+@part:  tax
+        lda Parts,x
         sta mp
-        lda #>Jumps
-        adc #0
+        lda Parts + 1,x
         sta mp + 1
+        jsr @load
+        pla
+        clc
+        adc mp                  ; (it begins at a page or not far behind one)
+        sta mp
         jsr @run
 @done:  sta mp
         sty mp + 1
-        lda entry               ; (these three have none: the last one stays)
+        ldx #NONE_COUNT - 1     ; (these have none: the last one stays)
+@none:  lda entry
+        cmp None,x
         beq @back
-        cmp #3
-        beq @back
-        cmp #15
-        beq @back
+        dex
+        bpl @none
         ldy #MESSAGE_MAX - 1
 @copy:  lda (mp),y
         sta message,y
@@ -188,11 +182,13 @@ Overlay:
         Text message
         rts
 @run:   jmp (mp)
-@copyIt:
-        jsr __COPY_RUN__
-        jmp @done
-@down:  jsr __DOWN_RUN__
-        jmp @done
+@load:  ldy #0                  ; r0-r2: where it runs, where it waits, its size
+@p:     lda Parts,x
+        sta r0L,y
+        inx
+        iny
+        cpy #6
+        bcc @p
 FromBank:
         lda #TEXT_BANK
         sta r3L
@@ -306,39 +302,12 @@ Init:
         clc
 @r:     rts
 
-; LoadSet, LoadList: the settings, the addresses in `text`. C set: they cannot be
-; used (no home folder, a safe start, an error): then nothing is saved either.
+; LoadSet: the settings in `text`. C as LoadList's.
 LoadSet:
         LoadW iniFolder, Own
         LoadW r0, SetIni
         LoadW r1, SetTmp
         jmp Load
-LoadList:
-        LoadW iniFolder, Shared
-        LoadW r0, AddressIni
-        LoadW r1, AddressTmp
-IniRead:                        ; (ThemeRead's too: r0, r1 the names, iniFolder)
-Load:   LoadW iniBase, text
-        LoadW iniMax, TEXT_MAX
-        lda #0
-        sta iniSkip
-        jsr IniPaths
-        bcs @r
-        jsr IniLoad
-        cpx #1                  ; (C set: an error)
-@r:     rts
-
-; Save: `text` written, its section A/Y with "format=1". A/Y, C as LoadSet.
-Save:   sta r0L
-        sty r0H
-        LoadW r1, KeyFormat
-        LoadW r2, Format1
-        jsr IniSet
-        bcs @r
-        jsr IniSave
-        cpx #1
-@r:     rts
-
 ; GateNew (GateSave): `typed` as the gateway from now on. A/Y = a message.
 GateNew:
         ldx #0                  ; "http://" when it is not there
@@ -378,15 +347,15 @@ GateNew:
         sta gateHost,y
 :
 @save:  jsr LoadSet
-        bcs NoFile
+        bcs NoSet
         LoadW r0, Own
         LoadW r1, KeyGateway
         LoadW r2, gateHost
         jsr IniSet
-        bcs NoFile
+        bcs NoSet
         Text Own
         jsr Save
-        bcs NoFile
+        bcs NoSet
         jsr Init
         lda gateKind
         cmp #GATE_OWN
@@ -395,15 +364,15 @@ GateNew:
         rts
 :       Text TSet
         rts
-NoFile: Text TNoFile
-        rts
+
+NoSet:  jmp NoFile
 
 ; Switch (PicSwitch): all pictures loaded, or no longer. A/Y = a message.
 Switch: lda picsOn
         eor #$80
         sta picsOn
         jsr LoadSet
-        bcs NoFile
+        bcs NoSet
         LoadW r0, Own
         LoadW r1, KeyPictures
         LoadW r2, Always
@@ -411,10 +380,10 @@ Switch: lda picsOn
         bmi :+
         LoadW r2, Click
 :       jsr IniSet
-        bcs NoFile
+        bcs NoSet
         Text Own
         jsr Save
-        bcs NoFile
+        bcs NoSet
         bit picsOn
         bmi :+
         Text TClick
@@ -422,217 +391,41 @@ Switch: lda picsOn
 :       Text TAll
         rts
 
-; Add (MarkAdd): the page's address and title (when it has one) into the
-; list. A/Y = a message.
-Add:
-        ldx #0
-@own:   lda OwnUrl,x
-        beq @not
-        cmp base,x
-        bne @web
-        inx
-        bne @own
-@not:   Text TNot
-        rts
-@long:  Text TLong
-        rts
-@web:   ldx #0                  ; a page through the gateway: its own address (the
-        jsr GateFor             ; gateway may be another one day)
-        ldx #$FF
-@gated: inx
-        lda gate,x
-        beq @from
-        cmp base,x
-        beq @gated
-        ldx #0
-@from:  ldy #0
-@addr:  lda base,x
-        beq @last0
-        inx
-        cmp #'%'
-        bne @put
-        lda base,x              ; ("%3A": UrlGate's own; a "%20" of the page is
-        cmp #'2'                ; "%2520" there: once back)
-        bcc @pct
-        jsr Hex
-        bcs @pct
-        asl
-        asl
-        asl
-        asl
-        sta n
-        lda base + 1,x
-        jsr Hex
-        bcs @pct
-        ora n
-        cmp #' ' + 1            ; (a space ends an address)
-        bcc @pct
-        inx
-        inx
-        bne @put
-@pct:   lda #'%'
-@put:   sta value,y
-        iny
-        cpy #ADDRESS_MAX + 1
-        bcc @addr
-        bcs @long
-@last0: tya
-        tax
-@title: lda title
-        beq @end                ; (none: the address alone)
-        lda #' '
-        sta value,x
-        inx
-        ldy #0
-@t:     lda title,y
-        beq @end
-        cmp #'<'                ; (it goes into a page again)
-        beq @blank
-        cmp #'&'
-        bne :+
-@blank: lda #' '
-:       sta value,x
-        inx
-        iny
-        cpx #VALUE_MAX
-        bcc @t
-@end:   lda #0
-        sta value,x
-        jsr LoadList
-        bcc :+
-        jmp NoFile
-:       lda #0                  ; there already?
-        sta n
-@one:   jsr Find
-        bcs @new
-        ldy #$FF
-@same:  iny
-        lda value,y             ; (the address's end: a space, a 0, the line's)
-        cmp #' ' + 1
-        bcc @last
-        cmp (r2),y
-        beq @same
-        bne @next
-@last:  lda (r2),y
-        cmp #' ' + 1
-        bcs @next
-        Text TThere
-        rts
-@next:  inc n
-        bne @one
-@new:   lda #$FF                ; one line more
-        sta iniSkip
-        jsr Names
-        LoadW r2, value
-        jsr IniSet
-        lda #0
-        sta iniSkip
-        bcs @full
-        Text SecAddresses
-        jsr Save
-        bcs @no
-        Text TKept
-        rts
-@full:  Text TFull
-        rts
-@no:    jmp NoFile
 
-OwnUrl: .byte "gulliver:", 0
-
-; Hex: A = a hex digit: its value; C set: none.
-Hex:    cmp #'0'
-        bcc @no
-        cmp #'9' + 1
-        bcc @digit
-        and #$DF
-        cmp #'A'
-        bcc @no
-        cmp #'F' + 1
-        bcs @no
-        sbc #'A' - 10 - 1       ; (C is clear: one more)
-        clc
-        rts
-@digit: and #$0F
-        clc
-        rts
-@no:    sec
-        rts
-
-; Find: address n: r2 = "ADDRESS TITLE", A its length; C set: none.
-Find:   lda n
-        sta iniSkip
-        jsr Names
-        jmp IniFind
-Names:  LoadW r0, SecAddresses
-        LoadW r1, KeyLink
-        rts
-
-; Drop (MarkDrop): the address that textBuf ("gulliver:drop/12") names out of the list.
-; A/Y = a message.
-Drop:   lda textBuf + 14
-        and #$0F
-        sta n
-        asl
-        asl
-        adc n
-        asl
-        sta n
-        lda textBuf + 15
-        and #$0F
-        clc
-        adc n
-        sta n
-        jsr LoadList
-        bcs @no
-        jsr Find                ; (is it still there?)
-        bcs @no
-        lda n
-        sta iniSkip
-        jsr Names
-        jsr IniDel
-        Text SecAddresses
-        jsr Save
-        bcs @no
-        Text TGone
-        rts
-@no:    jmp NoFile
-
-; OwnHtml (OwnPage): the page of GUlliver's own that base names, to RdByte: "gulliver:list",
-; "gulliver:help", else the start page.
-OwnHtml:
+; Top (OwnPage): the page of GUlliver's own that base names, to RdByte: what is above the favourites
+; (favpage.s). Bottom: what is under them.
+Top:    jsr Init                ; (which gateway, as it is now)
         lda base + 1            ; ("gulliver:"; another's: "http")
         cmp #'u'
         bne Readers
-        lda #0
-        sta withDrop
         lda base + 9
-        cmp #'l'
-        bne :+
-        LoadW tx, ListPage
-        jsr HtmlOn
-        lda #$80
-        sta withDrop
-        jmp List
-:       pha
         cmp #'h'
-        bne @start
+        bne :+
         LoadW tx, HelpPage
-        jsr HtmlOn
-        jmp @gate
-@start: jsr Logo
+        jmp HtmlOn
+:       cmp #'s'
+        bne @r
+        jsr Logo
         LoadW tx, StartTop
-        jsr HtmlOn
-        jsr List
+        jmp HtmlOn
+@r:     rts
+Bottom: lda base + 1
+        cmp #'u'
+        bne @r
+        lda base + 9
+        cmp #'h'
+        beq @gate
+        cmp #'s'
+        bne @r
         LoadW tx, StartPage
         jsr HtmlOn
-@gate:  jsr Init                ; which gateway, as it is now
-        ldx gateKind
+@gate:  ldx gateKind
         lda ByL,x
         sta tx
         lda ByH,x
         sta tx + 1
         jsr HtmlOn
-        pla
+        lda base + 9
         cmp #'h'
         beq @host
         LoadW tx, StartEnd
@@ -641,6 +434,7 @@ OwnHtml:
         jsr RdByte
         Text gateHost
         jmp Send
+@r:     rts
 ; Readers: base through FrogFind and BoingSearch.
 Readers:
         LoadW tx, Through
@@ -696,102 +490,91 @@ Logo:   LoadW r0, text
         sta picCount
         rts
 
-; List: the addresses as a part of a page, to RdByte: with withDrop all of them, each with
-; "remove"; else the first PLACES.
-List:   jsr LoadList
-        lda #0
-        sta n
-@one:   jsr Find
-        bcs @end
-        tay
-        beq @next
-        lda n
-        cmp #PLACES
-        bcc :+
-        bit withDrop
-        bmi :+
-        Text MoreHtml
-        jmp Send
-:       cpy #VALUE_MAX + 1
-        bcc :+
-        ldy #VALUE_MAX
-:       lda #0                  ; (RdByte uses r2)
-        sta value,y
-@copy:  dey
-        lda (r2),y
-        sta value,y
-        tya
-        bne @copy
-        jsr Item
-@next:  inc n
-        lda n
-        cmp #100
-        bcc @one
-@end:   lda n
-        bne @r
-        bit withDrop
-        bpl @r
-        Text NoneHtml
-        jmp Send
-@r:     rts
 
-; Item: address n, `value`.
-Item:   lda n
-        bne @on
-        bit withDrop
-        bmi @on
-        LoadW tx, PlacesHead
-        jsr HtmlOn
-@on:    Text ItemHtml
-        jsr Send
-        ldx #0                  ; the address ends at the space
-@find:  lda value,x
-        beq @alone
-        cmp #' '
-        beq @two
-        inx
-        bne @find
-@two:   lda #0
-        sta value,x
-        inx
-        lda value,x
-        bne @named
-@alone: ldx #0                  ; no title: the address stands for it
-@named: txa
-        pha
-        Text value
-        jsr Send
-        Text MidHtml
-        jsr Send
-        pla
-        clc
-        adc #<value
-        ldy #>value
-        bcc :+
-        iny
-:       jsr Send
-        Text EndHtml
-        jsr Send
-        bit withDrop
-        bpl Sent
-        Text DropHtml
-        jsr Send
-        lda n                   ; two digits
-        ldx #'0' - 1
-        sec
-@ten:   inx
-        sbc #10
-        bcs @ten
-        adc #10 + '0'
-        pha
-        txa
-        jsr RdByte
-        pla
-        jsr RdByte
-        Text DropEnd
-        jmp Send
-Sent:   rts
+; What this code and favs.s's both need, above them: a file's text and the lines in it.
+        .segment "INI"
+
+SecAddresses:   .byte "addresses", 0
+KeyLink:        .byte "link", 0
+KeyFormat:      .byte "format", 0
+Format1:        .byte "1", 0
+Shared:         .byte "shared", 0
+AddressIni:     .byte "ADDRESS.INI", 0
+AddressTmp:     .byte "ADDRESS.TMP", 0
+TNoFile:        .byte "Not saved: GeoUltra's folder could not be used.", 0
 
 INI_FOLDER      = 1             ; (inifile.inc: a program's own folder)
         .include "ini.inc"
         .include "inifile.inc"
+Lower           = IniImpl::Lower
+
+; LoadList: the favourites in `text`, their places (Index). C set: they cannot be used (no
+; home folder, a safe start, an error): then nothing is saved either, and there are none.
+LoadList:
+        lda #0
+        sta favEnd
+        LoadW iniFolder, Shared
+        LoadW r0, AddressIni
+        LoadW r1, AddressTmp
+        jsr Load
+        bcs IniR
+; Index: favEnd, favL, favH: the favourites' values in the text.
+Index:  jsr Names
+        jsr IniImpl::Params
+        LoadW r5, text
+        lda #0
+        sta favEnd
+        sta IniImpl::inSect
+@line:  jsr IniImpl::AtEnd
+        bcs @end
+        ldy #0
+        lda (r5),y
+        cmp #'['
+        bne @key
+        jsr IniImpl::IsSection
+        jmp @next
+@key:   lda IniImpl::inSect
+        beq @next
+        jsr IniImpl::IsKey
+        bcs @next
+        ldx favEnd
+        cpx #FAVS_MAX
+        bcs @end
+        lda r2L
+        sta favL,x
+        lda r2H
+        sta favH,x
+        inc favEnd
+@next:  jsr IniImpl::NextLine
+        jmp @line
+@end:   clc
+IniR:   rts
+
+Names:  LoadW r0, SecAddresses
+        LoadW r1, KeyLink
+        rts
+
+NoFile: Text TNoFile
+        rts
+
+IniRead:                        ; (ThemeRead's too: r0, r1 the names, iniFolder)
+Load:   LoadW iniBase, text
+        LoadW iniMax, TEXT_MAX
+        lda #0
+        sta iniSkip
+        jsr IniPaths
+        bcs @r
+        jsr IniLoad
+        cpx #1                  ; (C set: an error)
+@r:     rts
+
+; Save: `text` written, its section A/Y with "format=1". A/Y, C as LoadSet.
+Save:   sta r0L
+        sty r0H
+        LoadW r1, KeyFormat
+        LoadW r2, Format1
+        jsr IniSet
+        bcs @r
+        jsr IniSave
+        cpx #1
+@r:     rts

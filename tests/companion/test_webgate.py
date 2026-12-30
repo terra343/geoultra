@@ -140,6 +140,16 @@ def main():
             whole = e.partial == FILE
         check("one that is cut off is not whole", (whole, a.headers["Content-Length"]), (True, "5000"))
         check("no such file: said so", b"404" in read(there + "/nofile")[1])
+
+        def get(address):
+            return ask("/get?a=" + urllib.parse.quote(address, safe=""))
+        for name in ("/file", "/text", "/old"):
+            status, data, a = get(there + name)
+            check("a file as the site has it: " + name, (status, data, a.headers["Content-Type"]),
+                  (200, webgate.fetch(there + name, resolve)[-1], "application/octet-stream"))
+        check("a large one too", get(there + "/large")[1] == FILE * 3000)
+        check("none there, or inside the network: said so", [(get(a)[0], b"<h1>No file</h1>" in get(a)[1]) for a in (there + "/nofile", "http://192.168.1.1/")],
+              [(502, True)] * 2)
         status, data, answer = read(there + "/text")
         check("a text over http: left to GUlliver", (status, answer.getheader("Location")), (302, there + "/text"))
         check("a text file", b"<pre>a &lt; b\n  c</pre>" in webgate.simple("https://a.b/t", None, b"a < b\n  c", "text/plain"))

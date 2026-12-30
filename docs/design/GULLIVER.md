@@ -327,22 +327,32 @@ file (`K_OTHER` in http.s, in Gopher the file types) is saved instead of dropped
   $7000, the INI code and what they share (INI) stays above them. The fixed fonts went to the REU
   (970 bytes free in the resident part; ShowPage fetches the one of the screen).
 
-## The right mouse button (the user's wish, 2026-12-30; the rest proposed)
+## The right mouse button (the user's wish, 2026-12-30; built the same day, `ctx.s`)
 
-A small menu for what is under the pointer, as the desktop's (ctxmenu.s; `guMouse2`); C= and a click
-do the same without a second button. After the place box and the favourites, which it uses.
-- **A link:** open, save what it leads to, add to favourites, copy the address.
-- **A picture:** to the photo scrap, save as geoPaint, save the original file, open its link.
-- **Selected text:** copy, search for it, save as geoWrite.
-- **The page:** back, forward, reload, add to favourites, save as geoWrite, copy all, its address in full.
-- **The address box:** copy, paste and go.
+A small menu for what is under the pointer, as the desktop's: its own loop, the item under the
+pointer turned, closed with a click beside it, the right button again or RUN/STOP.
+- **The page:** back, forward, load again, add to the favourites, copy the address, copy the
+  whole page, save for geoWrite.
+- **A link:** open, save what it leads to, add to the favourites (its words are the name), copy
+  the address. A link of GUlliver's own pages: open.
+- **A picture:** copy, save for geoPaint, save the original picture; one that is not loaded yet:
+  show it, save the original.
+- **What is selected:** copy, search for it, save for geoWrite (only that).
+- **The address box:** copy the address, open the copied address, add to the favourites.
+
+"Save what it leads to" goes past the Companion for pages over http, so the file is the site's
+own; over https it is the Companion's simple page. The original picture comes through the
+Companion's `/get?a=` (`webgate.py`): the file as it is. geoPaint (`paint.s`): the picture's dots at the
+left top of the page, 37 cells wide at most, in packets of cells as they are; of 80 columns' dots, half as
+wide, every second one, as for the clipboard. Documents and files each have their own last place.
+- To come: C= and a click for a mouse without a second button.
 - Not: print (geoWrite does), the page's source, a second window.
 
 ## Its file
 
 GUlliver is a VLIR file of three records since 2026-12-30: as one piece it reached $7F40, the end of
 what GEOS may load. Record 0 is the program, 1 its own pages, 2 the parts that run in the background
-screen (MARKS, FAVS, FAVP, INI, COPY, DOCX, DOWN). `Parts` reads 1 and 2 to the REU before all else; what only the
+screen (MARKS, FAVS, FAVP, INI, COPY, DOCX, PAINT, DOWN, CTX). `Parts` reads 1 and 2 to the REU before all else; what only the
 start needs (segments ONCE and FIRST) lies where the buffers and variables come to be.
 
 ## How it works (proposal)

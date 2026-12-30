@@ -10,20 +10,22 @@
         .include "doc.inc"
 
         .import ShowInit, ShowPage, ShowScroll, ShowMore, ShowAddress, ShowStatus, ShowBar, LinkAt, Clear
-        .import top, drawn, wide, ShowTitle, FromX, FromTexts, Paint, PaintMenu, MenuGone, thumbAt, thumbH
+        .import top, drawn, wide, ShowTitle, FromX, FromTexts, Paint, PaintMenu, FavRow, MenuGone, thumbAt, thumbH
         .import GophSearch, GophWords
         .import PicClick, PicTick, PicStop, PicSwitch, picsOn, picLink, picNext
         .import PageNew, PageFlush, LinkGet, LineGet, LineOf, inLine, docAt, lines, cut, textBuf, ReuDo
         .import HttpCan, HttpStart, HttpStep, HttpStop, location, total, httpCode
         .import UrlJoin, UrlGate, UrlBase, url, base, gate, scheme, held
         .import RdStart, RdByte, RdEnd, RdLetter
-        .export Icons, HtmlOn, StartTop, StartPage, StartEnd, HelpPage, ListPage, PlacesHead, Through, ByGate, ByFrog, ByCompanion, ByOwn
+        .export Icons, HtmlOn, StartTop, StartPage, StartEnd, HelpPage, ListPage, EditPage, EditAddress, EditGroup, EditStart, EditEnd, PlacesHead, Through, ByGate, ByFrog, ByCompanion, ByOwn
         .export Logo40, Logo80, IconData
         .exportzp tx
         .import __BSS_RUN__, __BSS_SIZE__, __ONCE_RUN__, __ONCE_SIZE__
         .import __TEXTS_LOAD__, __MARKS_LOAD__, CopyIt, CopyDo
         .import SelStart, SelUp, SelDrag, SelAll, selPic
-        .import MarksInit, MarkAdd, MarkDrop, OwnPage, SearchUrl, SearchOf, GateFor, GateSave, GateAgain, gateHost, gateKind, Send, message
+        .import ctxDo, SelOff, docSel
+        .export feVec, wantFile
+        .import MarksInit, OwnPage, Overlay, favAsk, favPick, favStars, favNames, HttpText, SearchUrl, SearchOf, GateFor, GateSave, GateAgain, gateHost, gateKind, Send, message
         .import more, placeBlock
         .export FileEngine, typed, note, Status, Up, Down, loading, said
 
@@ -45,7 +47,6 @@ FE_ENTRY        = 30
 HIST_BANK       = 5             ; the history: 256 bytes an address
 HIST_MAX        = 64
 OWN_LEN         = 9             ; "gulliver:", the pages of our own
-TYPED_MAX       = 60
 PART_AT         = $5000
 PART_MAX        = $2F00         ; (gulliver.cfg R1, R2)
 NAME_MAX        = 16
@@ -62,6 +63,8 @@ loading:        .res 1          ; a page is coming
 redraw:         .res 1          ; all to be drawn anew
 said:           .res 1          ; the second when the status line was drawn
 jumps:          .res 1          ; redirects still allowed
+getIt:          .res 1          ; 1: what comes next is to be saved (Visit), what comes is (body.s)
+wantFile:       .res 1
 direct:         .res 1          ; pages over http not through the Companion: bit 0 this one, bit 7
                                 ; none, for it did not answer (until the start page is opened)
 wrapped:        .res 1          ; this one goes through it, url.s `held` is its own address
@@ -85,6 +88,11 @@ char:           .res 1          ; (HtmlOn)
         .assert __ONCE_RUN__ + __ONCE_SIZE__ <= __BSS_RUN__, lderror, "ONCE is longer than PAGES and FONT: BSS lies over it"
 
         .segment "START"
+
+.macro Text2 at                 ; A/Y = a text
+        lda #<(at)
+        ldy #>(at)
+.endmacro
 
 Start:  jmp Begin
 
@@ -111,6 +119,9 @@ Begin:  jsr Parts               ; our own pages and marks.s, copy.s, save.s to t
         lda guExtTable + 1
         adc #0
         sta feVec + 1
+        lda guMouse2            ; (a right press from before)
+        and #$FF - $40
+        sta guMouse2
         lda #ST_WR_FORE | ST_WR_BACK
         sta dispBufferOn
         jsr ShowInit
@@ -155,7 +166,7 @@ Double: ldx #DoublesEnd - Doubles - 2
         rts
 
 Doubles:                        ; (Double)
-        .word MX1, GX1, PX0, PX1, OX0, OX1, BX0, BX1
+        .word MX1, GX1, PX0, PX1, OX0, OX1, BX0, BX1, FX0, FX1
 DoublesEnd:
 
         .segment "FIRST"
@@ -216,6 +227,9 @@ FileEngine:
 ; Tick (appMain): what there is to do, a little at a time.
 Tick:   lda menuNumber          ; (nothing over an open menu)
         bne @r
+        lda guMouse2            ; the right button
+        and #$40
+        bne Right
         jsr Anew
         jsr SelDrag
         lda loading
@@ -240,6 +254,19 @@ Tick:   lda menuNumber          ; (nothing over an open menu)
         jsr ShowTitle
         jsr ShowBar
         jsr Status
+@r:     rts
+
+; Right: its menu (ctx.s), and what was chosen there.
+Right:  ldx #CTX_MENU
+        jsr Overlay
+        jsr Redraw
+        ldx ctxDo
+        beq @r
+        lda CtxDoesL - 1,x
+        sta tx
+        lda CtxDoesH - 1,x
+        sta tx + 1
+        jmp (tx)
 @r:     rts
 
 ; Anew: all drawn again, when something was over it (the page's lines by ShowMore).
@@ -478,7 +505,12 @@ Visit:  lda #6
         sta jumps
         lda direct
         and #$80
+        ora getIt               ; (a file: not the Companion's page of it)
         sta direct
+        lda getIt
+        sta wantFile
+        lda #0
+        sta getIt
 
 ; Open: the page at url fetched and shown (a redirect's too).
 Open:   jsr Stop
@@ -783,6 +815,32 @@ Question:
         clc
 @r:     rts
 
+; FavLink: the link "gulliver:do/12x" (textBuf): a favourite changed (favs.s).
+FavLink:
+        lda #0                  ; (no message that the question would take the place of)
+        sta note + 1
+        ldx #FAV_ASK
+        jsr Overlay
+        ldx favAsk
+        beq @now
+        bmi @sure
+        jsr Typed
+        bcc @now
+        cmp #CANCEL             ; (nothing typed is an answer too)
+        bne @now
+@no:    rts
+@sure:  jsr YesNo
+        bne @no
+@now:   ldx #FAV_DO
+        jsr Overlay
+        bit favAsk
+        bpl :+
+        jsr List                ; (it is gone)
+        jmp @said
+:       jsr Reload
+@said:  Text2 message
+        jmp Noted
+
 ; Noted: A/Y = a message for the status line (Open clears it).
 Noted:  sta note
         sty note + 1
@@ -810,11 +868,11 @@ Noted:  sta note
 Press:  lda mouseData
         bmi @release
         jsr SelStart            ; (on the page: what it is shows when it comes up)
-        bcs @bar
+        bcs PressBar
         rts
 @release:
         jsr SelUp
-        bcs @none
+        bcs PressR
         lda selPic
         ora selPic + 1
         beq :+
@@ -822,9 +880,11 @@ Press:  lda mouseData
         ldy #>TPicSel
         jmp Noted
 :       jsr LinkAt
-        bcs @none
+        bcs PressR
         sta picLink
         stx picLink + 1
+Follow: lda picLink
+        ldx picLink + 1
         jsr LinkGet
         bcs @none
         jsr PicClick            ; (a picture is loaded into the page)
@@ -838,7 +898,7 @@ Press:  lda mouseData
         bcc :+
 @out:   rts
 :       bne @go
-        ldx #OWN_LEN            ; "gulliver:drop/12" (UrlJoin leaves url for a scheme
+        ldx #OWN_LEN            ; "gulliver:do/12x" (UrlJoin leaves url for a scheme
                                 ; not its own: textBuf) on a page of ours (no page
 @own:   lda StartUrl - 1,x      ; of the web may take an address out)
         cmp textBuf - 1,x
@@ -851,26 +911,20 @@ Press:  lda mouseData
         cmp #'a'                ; "gulliver:ask"
         bne :+
         jmp Search
-:       cmp #'d'
-        beq @drop
+:       cmp #'d'                ; "gulliver:do/12x"
+        beq @do
         ldx #$FF                ; "gulliver:help", "gulliver:list"
 @own2:  inx
         lda textBuf,x
         sta url,x
         bne @own2
         beq @go
-@drop:  jsr MarkDrop
-        pha                     ; (its message)
-        tya
-        pha
-        jsr Reload
-        pla
-        tay
-        pla
-        jmp Noted
+@do:    jmp FavLink
 @go:    jmp Go
-@none:  rts
-@bar:   lda mouseXPos + 1       ; r0: x as in 40 columns
+@none:
+PressR: rts
+PressBar:
+        lda mouseXPos + 1       ; r0: x as in 40 columns
         ldx mouseXPos
         bit wide
         bpl :+
@@ -1056,6 +1110,31 @@ OPage:  LoadW PicItem, TPics
         ldx #<PageMenu
         ldy #>PageMenu
         bne Opens
+OFavs:  ldx favStars            ; as many as there are
+        ldy #1
+        lda #14 + 1
+@more:  clc
+        adc #14
+        dey
+        bpl @more
+        dex
+        bmi :+
+        ldy #0
+        beq @more
+:       sta FavMenu + 1
+        lsr                     ; (the last row of cells that its colours take)
+        lsr
+        lsr
+        sta FavRow
+        clc
+        lda favStars
+        ora #VERTICAL
+        adc #2                  ; (C is clear)
+        sta FavItems
+        lda #3
+        ldx #<FavMenu
+        ldy #>FavMenu
+        bne Opens
 OGo:    lda #2
         ldx #<GoMenu
         ldy #>GoMenu
@@ -1078,8 +1157,16 @@ MQuit:  jsr GotoFirstMenu
 Quit:   jsr Stop
         jmp EnterDeskTop
 MKeep:  jsr GotoFirstMenu
-Keep:   jsr MarkAdd
+Keep:   ldx #FAV_ADD
+        jsr Overlay
         jmp Noted
+MFav:   sec                     ; A = the item: a favourite
+        sbc #2
+        sta favPick
+        jsr GotoFirstMenu
+        ldx #FAV_OPEN
+        jsr Overlay
+        jmp Join
 MList:  jsr GotoFirstMenu
 List:   ldx #ListUrl - StartUrl
         jsr CopyOwn
@@ -1087,12 +1174,14 @@ List:   ldx #ListUrl - StartUrl
 MSearch:
         jsr GotoFirstMenu
 Search: jsr Words
-        bcs @r
+        bcs SearchR
+SearchIt:
         jsr Stop
         jsr SearchUrl
-        bcs @r
+        bcs SearchR
         jmp Go
-@r:     rts
+SearchR:
+        rts
 MGate:  jsr GotoFirstMenu
         ldx #0                  ; (the user's own, to change; empty: automatic)
         stx typed
@@ -1145,7 +1234,7 @@ Ask:    lda #0
         lda #<TAddress
         ldy #>TAddress
         jsr Typed
-        bcs @r
+        bcs JoinR
         ldx #0                  ; no "name:" before a "/": http://
 @look:  lda typed,x
         beq @http
@@ -1170,17 +1259,17 @@ Ask:    lda #0
 @rest:  ldy #0
 @copy:  lda typed,y
         sta textBuf,x
-        beq @join
+        beq Join
         inx
         iny
         bne @copy
-@join:  jsr Stop
+Join:   jsr Stop
         lda #<textBuf
         ldy #>textBuf
         jsr UrlJoin
-        bcs @r
+        bcs JoinR
         jmp Go
-@r:     rts
+JoinR:  rts
 MReload:
         jsr GotoFirstMenu
         jmp Reload
@@ -1200,12 +1289,25 @@ Copy:   jsr CopyIt
 All:    jsr SelAll
         jmp Recover
 MSave:  jsr GotoFirstMenu
-SaveAs: ldx #DOC_PREP           ; the page as a geoWrite document: its name, where to, the file
+SaveAs: lda #0                  ; (the page, not what is selected)
+        sta docSel
+SaveIt: ldx #DOC_PREP           ; the page as a geoWrite document: its name, where to, the file
+        bne SaveAt
+PaintIt:
+        ldx #COPY_NAME          ; a picture for geoPaint
+        jsr CopyDo
+        ldx #PAINT_PREP
+SaveAt: txa
+        pha
         jsr CopyDo
         ldx #DL_PLACEDOC
         jsr Place
+        tay
+        pla
+        tax
+        tya
         beq @r
-        ldx #DOC_WRITE
+        dex                     ; (DOC_WRITE, PAINT_WRITE)
         jsr CopyDo
         jmp Noted
 @r:     rts
@@ -1219,6 +1321,76 @@ Place:  jsr CopyDo
         jsr ShowMore
         lda placeBlock + PB_RESULT
         rts
+
+; YesNo: the box with `message`. A = 0, Z set: yes.
+YesNo:  LoadW r0, MountBox
+        jsr Box
+        lda r0L
+        pha
+        jsr Recover
+        pla
+        sec
+        sbc #YES
+        rts
+
+; What the right button's menus have beside that (CtxDoes).
+PageAddress:
+        jsr SelOff
+        jmp Copy
+CopyAll:
+        jsr SelAll
+        jmp Copy
+; LinkUrl: url = the link picLink's. C set: it is no address. What still comes is let go.
+LinkUrl:
+        lda loading
+        beq :+
+        jsr Stop
+        jsr RdEnd
+:       lda picLink
+        ldx picLink + 1
+        jsr LinkGet
+JoinIt: lda #<textBuf
+        ldy #>textBuf
+        jmp UrlJoin
+LinkFile:
+        jsr LinkUrl
+        jmp GetIt
+Original:                       ; (textBuf: ctx.s)
+        jsr Stop
+        jsr JoinIt
+GetIt:  bcs LinkR
+        inc getIt
+        jmp Go
+LinkKeep:
+        jsr LinkUrl
+        bcs LinkR
+        ldx #COPY_NAME
+        jsr CopyDo
+        ldx #FAV_LINK
+        bne CopyNoted
+LinkCopy:
+        jsr LinkUrl
+        bcs LinkR
+        ldx #COPY_LINK
+CopyNoted:
+        jsr CopyDo
+        jmp Noted
+FindIt: ldx #COPY_WORDS
+        jsr CopyDo
+        lda typed
+        beq :+
+        jmp SearchIt
+:
+LinkR:  rts
+PasteGo:
+        ldx #COPY_PASTE
+        jsr CopyDo
+        lda textBuf
+        beq LinkR
+        jmp Join
+SaveSel:
+        inc docSel
+        jmp SaveIt
 
 ; File: a file comes: where to and under which name (down.s), then the page it was on again.
 File:   jsr RdEnd
@@ -1234,14 +1406,9 @@ File:   jsr RdEnd
         bne @ask
 @drop:  ldx #DL_DROP
         bne @ask
-@mount: LoadW r0, MountBox
-        jsr Box
-        lda r0L
-        pha
-        jsr Recover
-        pla
+@mount: jsr YesNo
         ldx #DL_KEPT
-        cmp #YES
+        tay
         bne @ask
         ldx #DL_MOUNT
         bne @ask
@@ -1271,6 +1438,10 @@ GoStart:
 
         .segment "RODATA"
 
+.define CTXDOES Back, Forward, Reload, Keep, PageAddress, CopyAll, SaveAs, Follow, Follow, LinkFile, LinkKeep, LinkCopy, Copy, Original, FindIt, PasteGo, SaveSel, PaintIt
+CtxDoesL:       .lobytes CTXDOES        ; (CD_*)
+CtxDoesH:       .hibytes CTXDOES
+        .assert CtxDoesH - CtxDoesL = CD_COUNT, error, "gulliver.s: CtxDoes"
 Buttons:        .word Back, Forward, Reload, GoStart     ; (icons.inc)
 BUTTONS         = (* - Buttons) / 2
 Keys:   .byte KEY_DOWN
@@ -1319,7 +1490,6 @@ Keys:   .byte KEY_DOWN
         .word Quit
 KeysEnd:
 
-HttpText:       .byte "http://", 0
 StartUrl:       .byte "gulliver:start", 0
 ListUrl:        .byte "gulliver:list", 0
 TConnect:       .byte "Connecting ...", 0
@@ -1336,7 +1506,7 @@ StartTop:                               ; (bytes from $80 on: HtmlOn; the icons 
         .byte "<title>GUlliver</title><a href=gulliver:logo></a>"
         .byte "<p>Choose a place, or type an address: C= O.", 0
 PlacesHead:
-        .byte "<h2>", $80, "Your places</h2>", 0
+        .byte "<h2>", $80, "Favourites</h2><ul>", 0
 StartPage:
         .byte "<h2>", $81, "Search</h2><ul>"
         .byte "<li><a href=gulliver:ask>Search</a>: with the Companion, your choice of services (C= S)"
@@ -1365,14 +1535,24 @@ HelpPage:
         .byte "<title>GUlliver: help</title><h1>Help</h1><h2>Keys</h2>"
         .byte "<ul><li>cursor up and down: a line<li>SPACE, cursor right: a page down<li>cursor left: a page up"
         .byte "<li>HOME: the top<li>left arrow: back<li>RUN/STOP: stops a page that comes"
-        .byte "<li>C= O: an address<li>C= S: a search<li>C= D: keeps this page's address<li>C= L: your places"
+        .byte "<li>C= O: an address<li>C= S: a search<li>C= D: this page a favourite<li>C= L: the favourites"
         .byte "<li>C= H: the start page<li>C= C: copies<li>C= W: saves the page for geoWrite</ul>"
         .byte "<h2>Pages over https</h2><p>The Ultimate cannot read them itself. The GeoUltra Companion on your PC "
         .byte "does it for GUlliver, and the search: switch on 'Web pages for GUlliver' there. GUlliver finds it "
         .byte "by itself. Without it they go through FrogFind, a free service that is often away."
         .byte "<p>Now they go through ", 0
 ListPage:
-        .byte "<title>GUlliver</title><h1>Addresses</h1><p>C= D on a page keeps its address here.", 0
+        .byte "<title>Favourites</title><h1>Favourites</h1><p>C= D on a page puts it here.<ul>", 0
+EditPage:
+        .byte "<title>Favourites</title><h1>A favourite</h1><p><b>Name:</b> ", 0
+EditAddress:
+        .byte "<p><b>Address:</b> ", 0
+EditGroup:
+        .byte "<p><b>Group:</b> ", 0
+EditStart:
+        .byte "<p><b>On the start page:</b> ", 0
+EditEnd:
+        .byte "<p><a href=gulliver:list>All favourites</a>", 0
         .include "logo.inc"
         .include "starticons.inc"
         .include "icons.inc"            ; Icons
@@ -1397,7 +1577,7 @@ Through:
 Menu:   .byte 0, MENU_Y
 MX0:    .word 0
 MX1:    .word MENU_X
-        .byte 3 | HORIZONTAL
+        .byte 4 | HORIZONTAL
         .word TGeos
         .byte DYN_SUB_MENU
         .word OGeos
@@ -1407,6 +1587,9 @@ MX1:    .word MENU_X
         .word TGo
         .byte DYN_SUB_MENU
         .word OGo
+        .word TFavs
+        .byte DYN_SUB_MENU
+        .word OFavs
 GeosMenu:
         .byte 14, 14 + 14 * 3 + 1
 GX0:    .word 0
@@ -1422,10 +1605,10 @@ GX1:    .word 90
         .byte MENU_ACTION
         .word MQuit
 PageMenu:
-        .byte 14, 14 + 14 * 7 + 1
+        .byte 14, 14 + 14 * 6 + 1
 PX0:    .word 29
 PX1:    .word 146
-        .byte 7 | VERTICAL
+        .byte 6 | VERTICAL
         .word TOpen
         .byte MENU_ACTION
         .word MOpen
@@ -1435,9 +1618,6 @@ PX1:    .word 146
         .word TStop
         .byte MENU_ACTION
         .word MStop
-        .word TKeep
-        .byte MENU_ACTION
-        .word MKeep
         .word TCopy
         .byte MENU_ACTION
         .word MCopy
@@ -1448,10 +1628,10 @@ PicItem:
         .word TPics
         .byte MENU_ACTION
         .word MPics
-GoMenu: .byte 14, 14 + 14 * 5 + 1
+GoMenu: .byte 14, 14 + 14 * 4 + 1
 OX0:    .word 57
 OX1:    .word 146
-        .byte 5 | VERTICAL
+        .byte 4 | VERTICAL
         .word TBack
         .byte MENU_ACTION
         .word MBack
@@ -1461,24 +1641,39 @@ OX1:    .word 146
         .word TStart
         .byte MENU_ACTION
         .word MStart
-        .word TList
-        .byte MENU_ACTION
-        .word MList
         .word TFind
         .byte MENU_ACTION
         .word MSearch
+FavMenu:                        ; (OFavs: its height and its items' number)
+        .byte 14, 14 + 14 * 2 + 1
+FX0:    .word 78
+FX1:    .word 200
+FavItems:
+        .byte 2 | VERTICAL
+        .word TKeep
+        .byte MENU_ACTION
+        .word MKeep
+        .word TList
+        .byte MENU_ACTION
+        .word MList
+        .repeat FAV_PICKS, i
+        .word favNames + i * FAV_NAME
+        .byte MENU_ACTION
+        .word MFav
+        .endrepeat
 TGeos:  .byte "geos", 0
+TFavs:  .byte "favourites", 0
 TPage:  .byte "page", 0
 TGo:    .byte "go", 0
 TAbout: .byte "about GUlliver", 0
 TGateM: .byte "gateway", 0
-TKeep:  .byte "keep the address  ", CBM_LOGO, " D", 0
+TKeep:  .byte "add this page  ", CBM_LOGO, " D", 0
 TCopy:  .byte "copy  ", CBM_LOGO, " C", 0
 TSave:  .byte "save  ", CBM_LOGO, " W", 0
 TPics:  .byte "  always show pictures", 0
 TPicsOn:
         .byte "* always show pictures", 0
-TList:  .byte "addresses  ", CBM_LOGO, " L", 0
+TList:  .byte "show all  ", CBM_LOGO, " L", 0
 TFind:  .byte "search  ", CBM_LOGO, " S", 0
 TQuit:  .byte "quit  ", CBM_LOGO, " Q", 0
 TOpen:  .byte "open address  ", CBM_LOGO, " O", 0

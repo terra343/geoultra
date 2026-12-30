@@ -9,7 +9,7 @@
 
         .import LineGet, lines, inLine, textBuf, top, drawn, gap, left, rowY, wide, docAt
         .import CharWidth, Up, Down
-        .export SelNone, SelStart, SelUp, SelDrag, SelRow, SelOff, SelAll, SelOrder, selOn, selPic, selFrom, selUntil
+        .export PlaceAt, SelNone, SelStart, SelUp, SelDrag, SelRow, SelOff, SelAll, SelOrder, selOn, selPic, selFrom, selUntil
 
 InvertRectangle = $C12A         ; GEOS jump table
 NEAR            = 4             ; dots the pointer may move in a click

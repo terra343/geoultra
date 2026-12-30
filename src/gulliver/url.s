@@ -5,7 +5,7 @@
 
         .include "web.inc"
 
-        .export UrlJoin, UrlGate, UrlSplit, UrlBase, IsAlnum, FindPath
+        .export SwapUrl, UrlJoin, UrlGate, UrlSplit, UrlBase, IsAlnum, FindPath
         .export url, base, gate, scheme, held, HexDigits, host, port, pathAt
 
         .segment "ZEROPAGE" : zeropage
@@ -33,6 +33,19 @@ Schemes:        .byte "http", 0, "https", 0, "gopher", 0, "telnet", 0, 0
 HexDigits:      .byte "0123456789ABCDEF"
 
         .segment "CODE"
+
+; SwapUrl: base and url change places, for what works with the page's address. Destroys A, X, Y.
+SwapUrl:
+        ldx #URL_SIZE - 1
+@b:     ldy url,x
+        lda base,x
+        sta url,x
+        tya
+        sta base,x
+        dex
+        cpx #$FF
+        bne @b
+        rts
 
 ; UrlJoin: A/Y = a link's text, zero-ended. A = scheme = U_*; url = the whole
 ; address, without a "#..." part. C set when it is too long or no address.

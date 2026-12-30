@@ -31,14 +31,18 @@ PIECE           = 512           ; the most one HttpRead gives
 path            = $7E00         ; the file as it comes (PB_SIZE and 2)
 info            = $7E90
 home            = $7EC0
+FetchRAM        = $C2CB
+StashRAM        = $C2C8
+LAST_BANK       = 5             ; (page.s has the banks; behind marks.s KEEP_AT's 8 KB)
+LAST_AT         = $A000         ; 256 bytes for each
 NAME_MAX        = 32            ; of the name proposed
 
         .segment "BSS"
 
 more:           .res 1
+placed:         .res 1          ; bit 0: a file was saved, bit 1: a document (Last)
 placeBlock:     .res PB_LEN
-place:          .res PB_SIZE    ; where the last one went, and this one goes: the folder and the
-                                ; name (0: nowhere yet)
+place:          .res PB_SIZE    ; where this one goes: the folder and the name (0: nowhere yet)
 
         .segment "DOWN"
 
@@ -157,7 +161,13 @@ Where:  lda #0
         bne :+
         lda #PB_DRIVES
 :       sta placeBlock + PB_FLAGS
-        tay
+        jsr Last                ; where the last one of its kind went
+        and placed
+        bne :+
+        sta place
+        beq :++
+:       jsr FetchRAM
+:       lda placeBlock + PB_FLAGS
         beq @file
         lda place               ; a document: a drive's folder
         beq @drive
@@ -206,6 +216,12 @@ Where:  lda #0
         beq :+
         lda #PB_CHOSEN
         sta placeBlock + PB_RESULT
+:       lda placeBlock + PB_RESULT
+        beq :+
+        jsr Last
+        ora placed
+        sta placed
+        jsr StashRAM
 :       lda place + 1
         and #$0F
         clc
@@ -223,6 +239,23 @@ Where:  lda #0
         rts
 
         PlaceBoxCode
+
+; Last: r0-r3 for `place` and its copy in the REU: files and documents each have their own. A = its bit in `placed`.
+Last:   LoadW r0, place
+        LoadW r2, PB_SIZE
+        lda #0
+        sta r1L
+        lda #LAST_BANK
+        sta r3L
+        ldx #>LAST_AT
+        ldy #1
+        lda placeBlock + PB_FLAGS
+        beq :+
+        inx
+        iny
+:       stx r1H
+        tya
+        rts
 
 ; OnDrive: Z set: `place` is on a drive ("/a/...").
 OnDrive:

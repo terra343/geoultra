@@ -12,7 +12,7 @@
         .import textBuf, inLine, lines, links, total, note, url, top, drawn, wide, rowY
         .import LinkGet, LineGet, PageFlush, PageAgain, ReuDo, UrlJoin, HttpStart, HttpStep, HttpStop
         .import ByGate, Status, ShowPage, PutDots, layLink
-        .export PicsNew, PicClick, PicTick, PicStop, PicByte, PicRows, PicRow, picking, picsOn, picLink, picNext
+        .export PicIs, PicsNew, PicClick, PicTick, PicStop, PicByte, PicRows, PicRow, picking, picsOn, picLink, picNext
         .export PicFind, picCount, picL, picH, picAtL, picAtH, picW, picR
 PicFind         = Find
 

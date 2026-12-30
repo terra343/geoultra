@@ -3,6 +3,7 @@ plain HTTP to it, it fetches the page, over HTTPS where needed, and answers with
 simple HTML. The two addresses are FrogFind's, so that either can be used:
 
     /read?a=ADDRESS   the readable part of a page; other files as they are
+    /get?a=ADDRESS    whatever it is, as it is ("save the original picture")
     /pic?a=ADDRESS    a picture in a page, black and white and small (picture()); &w=BYTES a line
     /?q=WORDS         a search: the service chosen in the Companion or BoingSearch, Wikipedia, Wiby
 
@@ -635,8 +636,16 @@ class Handler(http.server.BaseHTTPRequestHandler):
                     self.send_on(to)            # (the Ultimate can go there without us)
                     return
                 self.answer(502, "text/html; charset=utf-8", page("No page", "<h1>No page</h1>\n<p>%s</p>" % html.escape(str(e))))
-        elif url.path == "/pic" and (asked.get("a") or asked.get("n")):
+        elif url.path in ("/pic", "/get") and (asked.get("a") or asked.get("n")):
             address = asked["a"][0].strip() if asked.get("a") else LONG.get(asked["n"][0], "")
+            if url.path == "/get":
+                try:
+                    *_rest, data = fetch(address, self.server.resolve, give=self.pass_on, strict=True)
+                    if data is not None:        # (a page, or a text)
+                        self.answer(200, "application/octet-stream", data)
+                except GateError as e:
+                    self.answer(502, "text/html; charset=utf-8", page("No file", "<h1>No file</h1>\n<p>%s</p>" % html.escape(str(e))))
+                return
             wide = (asked.get("w") or [""])[0]
             try:
                 *_rest, data = fetch(address, self.server.resolve)

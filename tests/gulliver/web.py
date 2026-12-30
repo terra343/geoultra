@@ -94,7 +94,7 @@ class Web:
     def __init__(self):
         self.sim = Sim("web", ["read", "feed", "url", "http", "body", "gopher"], {"DocOut": None, "FileEngine": None, "LinkOut": None}, [
             "title", "url", "base", "gate", "scheme", "location", "httpCode", "kind", "UrlJoin", "UrlGate", "UrlBase", "HttpStart", "GophSearch", "GophWords",
-            "HttpStep", "HttpRead", "HttpStop", "httpLeft", "hp"], zero=("picking", "PicByte"))
+            "HttpStep", "HttpRead", "HttpStop", "httpLeft", "hp"], zero=("picking", "PicByte", "wantFile"))
         self.order = sorted(self.sim.hooks)
 
     def join(self, base, link):
