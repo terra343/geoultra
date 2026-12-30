@@ -352,7 +352,7 @@ these languages for now; the fonts' layouts as below.
   does not copy packs to the stick yet.
 
 **Dutch texts (drafted 2026-12-29 by AI; read and corrected by the user, a native speaker, 2026-12-30):** `lang/nl.po` (all
-941; every width checked by mktexts.py) and `lang/companion-nl.po` (the Companion shows
+947; every width checked by mktexts.py) and `lang/companion-nl.po` (the Companion shows
 Dutch now). Letters: `tools/fonts/accents.py` puts them together from the base
 letters of the three screen fonts. Tested in VICE: `tests/lang/*.py nl`.
 
@@ -376,7 +376,7 @@ language's letters, in the places its GEOS fonts have them
 (tools/mkgeosfont.py `CHARSETS`, tools/dev/mkgufonts.py, tools/gwps.py `NATIONAL`:
 the PostScript writers print them as real fonts):
 
-| Name | ID | `@` | `[` | `\` | `]` | `{` | `|` | `}` | `~` |
+| Name | ID | `@` | `[` | `\` | `]` | `{` | <code>&#124;</code> | `}` | `~` |
 |------|----|---|---|---|---|---|---|---|---|
 | GE | + 400 | § | Ä | Ö | Ü | ä | ö | ü | ß |
 | NL | + 420 | @ | é | è | ó | ë | ö | ü | ï |

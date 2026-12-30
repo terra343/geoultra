@@ -157,6 +157,8 @@ not the system) holds:
 - `samples/de/`: the same in German, for German GEOS programs (Settings
   > System > Language > Programs: German), with the GE fonts they use on the disk
   (see "GeoUltra's fonts");
+- `lang/`: the language packs (see "Language packs") and `geoultra-fonts.d81`, the
+  fonts with other languages' letters;
 - `README.pdf`, `LICENSE` and `READ_ME_FIRST.txt`.
 
 To install:
@@ -783,7 +785,7 @@ elsewhere too: `BACKUP/` holds only the state at the start of the last
 session, and it is on the same stick as the images themselves.
 
 Drive E is GeoUltra's system drive inside the cartridge: the desktop,
-Settings, gush, GU PostScript, GU Folder, the GU fonts and printer
+Settings, gush, GU PostScript, GU Folder, GU System, the GU fonts and printer
 drivers. It cannot be written to.
 
 ## Mounting and unmounting
@@ -1401,7 +1403,7 @@ The same three fonts exist for other languages, with the letters in the places
 that Berkeley's International FontPack uses (Dutch had none there: those places are
 GeoUltra's own):
 
-| Ending | For | `@` | `[` | `\` | `]` | `{` | `|` | `}` | `~` |
+| Ending | For | `@` | `[` | `\` | `]` | `{` | <code>&#124;</code> | `}` | `~` |
 |---|---|---|---|---|---|---|---|---|---|
 | GE | German | § | Ä | Ö | Ü | ä | ö | ü | ß |
 | NL | Dutch | @ | é | è | ó | ë | ö | ü | ï |

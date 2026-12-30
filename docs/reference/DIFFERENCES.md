@@ -214,7 +214,7 @@ handler, set `r3H` = `r3L` for `DoBOp` mode 1, and do not use `X` after
 | Item | GeoUltra128 | What to do | Basis |
 |---|---|---|---|
 | Desk accessory over 24 KB | allowed (GEOS 128: `X` = 11) | keep to 24 KB if it must run on GEOS 128 | known.py <!-- src: tests/conformance128/known.py:60 --> |
-| KERNAL entries after `InitForIO` | I/O visible, but no `$FF81`-`$FFF0` entries for a program in block 1 | GEOS serial printer drivers do not work; GeoUltra's own do | C (document) <!-- src: docs/design/C128.md:799-813 --> |
+| KERNAL entries after `InitForIO` | `$FF90`-`$FFE9` as on GEOS 128; `$FF81`-`$FF8D` and `$FFEA`-`$FFF3` are not there | do not call those; GEOS's own serial printer drivers have not been tried | T, x128 only <!-- src: src/kernal/kcall128.s; tests/kernal/kcall128.py --> |
 | Speed | 2 MHz in 80 columns; REU DMA is not safe at 2 MHz | use the kernal's RAM calls | C <!-- src: docs/reference/TECHNICAL_REFERENCE.md:316-340 --> |
 | Soft pointer and sprites in a loop of your own | drawn at MainLoop only | call extension table +35; +40 for the hourglass | C <!-- src: src/kernal/folders.s:110-118 --> |
 | `$D8C0`-`$DFFF`, block 1 | left free for the printer driver, where GEOS 128's deskTop puts it | do not use it | C <!-- src: docs/design/C128.md:905-915 --> |

@@ -85,7 +85,7 @@ The queue is on by default. Its variable `spOn` exists for the tests; a program 
 ## GeoUltra128
 
 - The driver is the same file as on the C64. It lies in RAM block 1; a played call is made with I/O visible. <!-- src: Makefile:1289-1293; src/kernal/spool.s:883; src/inc/machine.inc:71-80 -->
-- After `InitForIO` there are no KERNAL entries at `$FF81`-`$FFF0`. A driver that calls `LISTEN`, `CIOUT` and so on does not work; it needs serial routines of its own. <!-- src: docs/design/C128.md:799-816 -->
+- After `InitForIO` the KERNAL's entries `$FF90`-`$FFE9` can be called, as on GEOS 128. No printer driver has been tried through them yet; GeoUltra's own have serial routines of their own. <!-- src: src/kernal/kcall128.s -->
 - `$D8C0`-`$DFFF` of block 1 is kept free for a printer driver, as GEOS 128's deskTop uses it. Open: whether anything on GeoUltra128 puts a driver there, or what a program that loads it from there gets (it would not pass the queue's hook). <!-- src: docs/design/C128.md:905-915; src/kernal/load.s:135 -->
 
 ## Sending to the printer

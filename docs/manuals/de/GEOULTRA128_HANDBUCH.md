@@ -365,7 +365,7 @@ Testseiten richtige Dateien gemacht, für A4- und Letter-Papier. Auf
 einem echten C128 hat der PDF-Treiber eine Broschüre von vier Seiten aus
 geoWrite 128 richtig, aber langsam gedruckt (etwa 5 Minuten je Seite); seitdem
 öffnet er weniger Dateien, dort noch nicht gemessen. GU PostScript läuft mit
-80 und mit 40 Zeichen, in VICE ausprobiert. Der virtuelle Drucker des Ultimate
+80 und mit 40 Zeichen, in VICE und auf einem echten C128 ausprobiert. Der virtuelle Drucker des Ultimate
 ist auf einem C128 noch nicht ausprobiert.
 
 Mit Firmware 3.14d stellt die Wahl eines Treibers den virtuellen Drucker
@@ -374,7 +374,7 @@ einstellen.
 
 # Was noch fehlt
 
-- **Die Druckertreiber von GEOS selbst** für einen Drucker am seriellen Bus:
+- **Die Druckertreiber von GEOS selbst** für einen Drucker am seriellen Bus: nicht ausprobiert,
   stattdessen die von GeoUltra128 benutzen („Drucken“).
 - **Echte Diskettenlaufwerke** am seriellen Bus, wie auf dem C64.
 - **CP/M und der C64-Modus** gehören nicht zu GeoUltra128.

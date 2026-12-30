@@ -38,8 +38,9 @@ lists what was tested.
 - its own **fonts** (ten GU families), system fonts for every disk;
 - **GeoUltra Settings**, **gush** (a shell with scripts and network
   commands), serial numbers per application;
-- **in English or German** (Settings > System > Language), prepared for
-  more languages;
+- **in English or German** (Settings > System > Language), and nine more
+  languages as packs on the stick (made with AI; only the Dutch one is
+  checked by a native speaker);
 - **German GEOS programs** with their keyboard and umlauts, and an
   install mode for programs that install from their original disk;
 - **Validate**, which checks a disk and writes its BAM anew (after

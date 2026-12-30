@@ -227,7 +227,9 @@ their menus showed `{|}` and the umlaut keys gave `:;@`.
   (`GEOULTRA/lang/<language>`, checked against the version, loaded at the
   start instead of the English images). README and manual in German
   perhaps in 1.1; the other documents stay English. French and Swedish
-  only with their GEOS disks to test against.
+  only with their GEOS disks to test against. Since 2026-12-29: nine packs
+  in 1.0, `lang/<language>.gul`, AI drafts (Dutch checked by a native
+  speaker); a text an older pack lacks is English (LOCALISATION.md).
 - **gush** always uses the English character set (GUSH.md, "Keys and the
   line editor").
 - **GE fonts (user, 2026-12-09):** GU Serif GE, GU Sans GE and GU Mono

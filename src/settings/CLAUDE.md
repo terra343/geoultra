@@ -70,7 +70,7 @@ Module context. The project's conventions are in the root CLAUDE.md. Load the sk
 - DBGETSTRING edits its buffer in place, so for a Cancel that must keep the old text, copy the buffer first and put it back (pdrives.s AskName, #76).
 
 ## Tests
-- `tests/lang/settings.py` (in `make test-lang`): every page and dialogue VICE reaches, English and German, clicking the words themselves; the INI and theme bytes written must be the same as before the texts moved. About 9 minutes a language. Screens: `build/harness/gush/set-<language>-<screen>.png`. The language list with packs on the stick: `tests/uci/langlist.py`.
+- `tests/lang/settings.py` (in `make test-lang`): every page and dialogue VICE reaches, English, German and Dutch (another pack by its code), clicking the words themselves; the INI and theme bytes written must be the same as before the texts moved. About 9 minutes a language. Screens: `build/harness/gush/set-<language>-<screen>.png`. The language list with packs on the stick: `tests/uci/langlist.py`.
 - `tests/settings/s*.py` run in VICE (headless build). `s*u64.py` run on the U64 (ask the user first). `ini.py` with `initest.s` tests ini.inc.
 - Tests read labels from `build/settings/settings.lbl` and the desktop's `desktop.lbl`. Overlay labels all lie in $5000-$5FFF and clash between overlays, so read them with `out.setdefault(...)` (first one wins). Core labels (`tabX`, `tabXH`) are safe.
 - `pages.py` `goto()` opens a page as a user does: a click on its group, then on its tab, with the tab's x read from `tabX`/`tabXH`. Update its TABS table when pages or groups change.

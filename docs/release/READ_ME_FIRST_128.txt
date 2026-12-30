@@ -22,7 +22,8 @@ geoultra128.crt, geoultra128.cfg
     Settings" on geoultra128.cfg (once a session: it switches on the REU
     of 16 MB, the Command Interface and "PHI2 edge recovery"), then run
     geoultra128.crt.
-    The 40/80 DISPLAY key chooses the screen.
+    The 40/80 DISPLAY key chooses the screen, or Settings > System >
+    Start, Columns; the start picture is on the 80-column screen.
 
     It makes a folder of its own on the stick, GEOULTRA128, and does not
     touch the C64 version's GEOULTRA folder.

@@ -146,7 +146,8 @@ change touches the C64's cartridge at all.
    without this loader) a box in the middle of the empty screen says them.
 2. The loader checks the REU (later also the UCI, 16 MB and the `.cfg`
    start-up check, DESIGN.md), then stashes ROM banks 1..n into the REU
-   at `$020000` (bank 2 of the REU map) by DMA from `$8000`.
+   at `$020000` (bank 2 of the REU map) by DMA from `$8000`; a bank that is empty
+   is not in the file and is filled with `$FF` ("Cartridges").
 3. It switches the cartridge off (`$DE02 = $02`) and fetches each image
    from the REU to its C64 address. Images that cover `$D000-$DFFF` need
    all RAM visible during the DMA, but the REU registers are I/O: the

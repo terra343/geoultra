@@ -343,7 +343,7 @@ set its emulation (Epson FX-80 or MPS) in the Ultimate's menu.
 
 # Not there yet
 
-- **GEOS's own printer drivers** for a printer on the serial bus: use
+- **GEOS's own printer drivers** for a printer on the serial bus: not tried; use
   GeoUltra128's ("Printing").
 - **Real disk drives** on the serial bus, as on the C64.
 - **CP/M and C64 mode** are not part of GeoUltra128.

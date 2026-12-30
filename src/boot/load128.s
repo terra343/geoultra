@@ -2,8 +2,9 @@
 ; gates"): the program of the cartridge's start-up (boot128.s), run from RAM
 ; block 0. The system image goes to the REU from $020000 (mkimage.py), from
 ; the cartridge's ROM banks (mkcrt.py --image); from there each part is
-; fetched to its address in RAM block 1, the last two (the kernal's parts for
-; block 0) to block 0, then the kernal starts.
+; fetched to its address in RAM block 1, the kernal's parts for block 0 (from
+; B0_ROW on) to block 0, the 40-column picture last; then the kernal starts.
+; Empty stretches are not in the cartridge: NextPart fills them with $FF.
 ;
 ; Two versions (Makefile): build/geoultra128.crt's, with LOAD_ROM = 1; and
 ; build/load128.bin, a function ROM of 32 KB for x128, which has not the

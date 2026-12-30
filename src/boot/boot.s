@@ -2,7 +2,8 @@
 ;
 ; Shows the boot splash (copied by the CPU from the cartridge ROM, so it
 ; also works without an REU), checks the REU, copies the system image
-; (ROM banks 1..IMG_BANKS) into the REU at $020000, switches the
+; (ROM banks 1..IMG_BANKS; the empty ones, not in the file, as $FF) into
+; the REU at $020000, switches the
 ; cartridge off and fetches every remaining image to its C64 address
 ; (docs/reference/ARCHITECTURE.md, "Boot"), then starts the kernal. Status
 ; messages are pre-drawn strips of the splash's status line

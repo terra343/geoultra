@@ -238,7 +238,8 @@ einer neueren benutzen kann, sagen die Versionshinweise.
 
 Die PDF-Treiber von GeoUltra und GU PostScript schreiben in den Ordner
 `print` in `GEOULTRA` auf dem Stick, die von GeoUltra128 in `GEOULTRA128`;
-der Companion sucht in beiden. Der Reiter **Ausdrucke** zeigt, was der
+der Companion sucht in beiden. Die eigene Druckeremulation des Ultimate, die
+GU Epson FX-80 und GU Commodore MPS benutzen, speichert ihre Seiten auch dort. Der Reiter **Ausdrucke** zeigt, was der
 Companion vom gewählten Ultimate geholt hat.
 
 - **Holen** kopiert die neuen Dateien auf den PC: in „GeoUltra prints“ im
@@ -251,6 +252,8 @@ Companion vom gewählten Ultimate geholt hat.
   PostScript anderer Programme (geoLaser) wird ohne PDF geholt, ebenso
   Dateien von GeoUltra 0.9.3 Beta 4a und älter: diese in GeoUltra neu
   erzeugen.
+- Die Seiten von GU Epson FX-80 und GU Commodore MPS sind Bilder, je Seite eine
+  PNG-Datei; sie werden so geholt, wie sie sind.
 - **Öffnen** (oder ein Doppelklick) zeigt die Datei im Programm des PCs,
   **Drucken...** schickt sie nach einer Frage an den Standarddrucker des PCs.
   Beides gilt für eine Datei auf einmal.

@@ -611,7 +611,9 @@ der Weitergabe des Ergebnisses die Lizenz der Schrift prüfen.
   nehmen (`%d` die Größe), die Breiten aus der Outline-Schrift.
 - `--charset de`: ein deutscher Zeichensatz: ä ö ü ß Ä Ö Ü § an den Stellen
   von `{ | } ~ [ \ ] @`, wie die Zeichensätze des deutschen GEOS (die
-  GE-Zeichensätze sind so gemacht).
+  GE-Zeichensätze sind so gemacht). Auch `nl`, `fr`, `sv`, `es`, `da` und `it`:
+  die Buchstaben der Zeichensätze NL, FR, SE, SP, DA und IT (die Tabelle im
+  Benutzerhandbuch, „Die Zeichensätze von GeoUltra“).
 
 Beispiel:
 
