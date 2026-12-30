@@ -13,7 +13,7 @@
         .import LinkGet, LineGet, PageFlush, PageAgain, ReuDo, UrlJoin, HttpStart, HttpStep, HttpStop
         .import ByGate, Status, ShowPage, PutDots, layLink
         .export PicsNew, PicClick, PicTick, PicStop, PicByte, PicRows, PicRow, picking, picsOn, picLink, picNext
-        .export PicFind, picAtL, picAtH, picW, picR
+        .export PicFind, picCount, picAtL, picAtH, picW, picR
 PicFind         = Find
 
 StashRAM        = $C2C8         ; GEOS jump table

@@ -17,7 +17,7 @@
         .import UrlJoin, UrlGate, UrlBase, url, base, gate, scheme
         .import RdStart, RdByte, RdEnd
         .import __BSS_RUN__, __BSS_SIZE__, __TEXTS_RUN__, __TEXTS_SIZE__, __ONCE_SIZE__
-        .import __COPY_LOAD__, __COPY_SIZE__, CopyIt
+        .import __COPY_LOAD__, __DOCX_LOAD__, __DOCX_SIZE__, CopyIt, CopyDo
         .import SelStart, SelUp, SelDrag, SelAll, selPic
         .import __MARKS_LOAD__, __MARKS_RUN__, __MARKS_SIZE__
         .import MarksInit, MarkAdd, MarkDrop, MarksHtml, SearchUrl, GateFor, GateSave, GateAgain, gateHost, gateKind, Send
@@ -39,6 +39,7 @@ HIST_BANK       = 5             ; the history: 256 bytes an address
 HIST_MAX        = 64
 OWN_LEN         = 9             ; "gulliver:", the pages of our own
 TYPED_MAX       = 60
+NAME_MAX        = 16
 seconds         = $851B         ; GEOS variable
 
         .segment "ZEROPAGE" : zeropage
@@ -89,7 +90,7 @@ Begin:  LoadW r0, __TEXTS_RUN__ ; our own pages to the REU: BSS lies over them
         jsr StashRAM
         LoadW r0, __COPY_LOAD__
         LoadW r1, __COPY_LOAD__
-        LoadW r2, __COPY_SIZE__
+        LoadW r2, __DOCX_LOAD__ + __DOCX_SIZE__ - __COPY_LOAD__
         jsr StashRAM
         lda #<__BSS_RUN__       ; (GEOS clears no memory)
         sta r0L
@@ -1003,13 +1004,15 @@ Typed:  sta BoxText
         pha
         jsr Recover
         pla
+        cmp #DISK               ; (SaveAs)
+        beq @r
         cmp #CANCEL
         beq @no
         lda typed
         beq @no
         lda #OK
         clc
-        rts
+@r:     rts
 @no:    sec
         rts
 
@@ -1073,6 +1076,27 @@ Copy:   jsr CopyIt
         jmp Noted
 All:    jsr SelAll
         jmp Recover
+MSave:  jsr GotoFirstMenu
+SaveAs: ldx #DOC_PREP           ; the page as a geoWrite document: its name, and the drive
+@ask:   jsr CopyDo
+        ldx #DISK
+        stx DriveIcon
+        ldx #NAME_MAX
+        stx TypedLen
+        jsr Typed
+        ldx #0
+        stx DriveIcon
+        ldx #TYPED_MAX
+        stx TypedLen
+        ldx #DOC_NEXT
+        cmp #DISK
+        beq @ask
+        cmp #OK
+        bne @r
+        ldx #DOC_WRITE
+        jsr CopyDo
+        jmp Noted
+@r:     rts
 MPics:  jsr GotoFirstMenu
         jsr PicSwitch
         pha
@@ -1120,6 +1144,8 @@ Keys:   .byte KEY_DOWN
         .word Forward
         .byte SHORTCUT | 'c'
         .word Copy
+        .byte SHORTCUT | 'w'
+        .word SaveAs
         .byte SHORTCUT | 'a'
         .word All
         .byte SHORTCUT | 'o'
@@ -1213,10 +1239,10 @@ GX1:    .word 90
         .byte MENU_ACTION
         .word MQuit
 PageMenu:
-        .byte 14, 14 + 14 * 6 + 1
+        .byte 14, 14 + 14 * 7 + 1
 PX0:    .word 29
 PX1:    .word 146
-        .byte 6 | VERTICAL
+        .byte 7 | VERTICAL
         .word TOpen
         .byte MENU_ACTION
         .word MOpen
@@ -1232,6 +1258,9 @@ PX1:    .word 146
         .word TCopy
         .byte MENU_ACTION
         .word MCopy
+        .word TSave
+        .byte MENU_ACTION
+        .word MSave
 PicItem:
         .word TPics
         .byte MENU_ACTION
@@ -1262,6 +1291,7 @@ TAbout: .byte "about GUlliver", 0
 TGateM: .byte "gateway", 0
 TKeep:  .byte "keep the address  ", CBM_LOGO, " D", 0
 TCopy:  .byte "copy  ", CBM_LOGO, " C", 0
+TSave:  .byte "save  ", CBM_LOGO, " W", 0
 TPics:  .byte "  always show pictures", 0
 TPicsOn:
         .byte "* always show pictures", 0
@@ -1283,9 +1313,13 @@ BX1:    .word 295
         .byte DBTXTSTR, 12, 18
 BoxText:
         .word TAddress
-        .byte DBGETSTRING, 12, 28, r5, TYPED_MAX
+        .byte DBGETSTRING, 12, 28, r5
+TypedLen:
+        .byte TYPED_MAX
         .byte OK, 1, 44
         .byte CANCEL, 26, 44
+DriveIcon:
+        .byte 0, 13, 44
         .byte 0
 TAddress:
         .byte BOLDON, "Address of the page:", PLAINTEXT, 0

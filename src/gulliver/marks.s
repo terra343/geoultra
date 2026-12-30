@@ -16,7 +16,7 @@
         .import __COPY_LOAD__, __COPY_RUN__, __COPY_SIZE__
         .import textBuf, picsOn, ThemeRead, __MARKS_RUN__, __MARKS_SIZE__
         .export IniRead, iniFolder
-        .export MarksInit, MarkAdd, MarkDrop, MarksHtml, SearchUrl, GateFor, GateSave, GateAgain, gateHost, gateKind, Send, PicSwitch, CopyIt
+        .export MarksInit, MarkAdd, MarkDrop, MarksHtml, SearchUrl, GateFor, GateSave, GateAgain, gateHost, gateKind, Send, PicSwitch, CopyIt, CopyDo, FromBank, entry, docDrive
 
 StashRAM        = $C2C8         ; GEOS jump table
 FetchRAM        = $C2CB
@@ -24,7 +24,6 @@ text            = $6000         ; an INI file's text, in the background screen
 TEXT_MAX        = 4095
 KEEP_BANK       = 5             ; what was there (page.s has the banks)
 KEEP_AT         = $8000
-COPY_IT         = $FF
 VALUE_MAX       = 200           ; IniSet's longest value
 ADDRESS_MAX     = 150           ; an address that is kept
 MESSAGE_MAX     = 64            ; a message's letters with its 0
@@ -40,6 +39,7 @@ gateHost:       .res HOST_LEN + 8
 gateKind:       .res 1          ; whose it is: GATE_*
 n:              .res 1          ; the address's number
 entry:          .res 1          ; (Overlay)
+docDrive:      .res 1          ; 8-11; 0: none chosen yet
 message:        .res MESSAGE_MAX
 kind:           .res 1          ; (Init)
 withDrop:       .res 1          ; $80: MarksHtml: "remove" after each
@@ -120,8 +120,8 @@ MarkAdd:
 MarkDrop:
         ldx #12
         bne Overlay
-CopyIt: ldx #COPY_IT
-        bne Overlay
+CopyIt: ldx #COPY_IT            ; (CopyDo: X = COPY_IT, DOC_*)
+CopyDo: jmp Overlay
 PicSwitch:
         ldx #18
         bne Overlay
@@ -135,8 +135,8 @@ Overlay:
         jsr Keep
         jsr StashRAM
         lda entry
-        cmp #COPY_IT
-        beq @copyIt
+        cmp #DOC_WRITE
+        bcs @copyIt
         LoadW r0, __MARKS_RUN__
         LoadW r1, __MARKS_RUN__
         LoadW r2, __MARKS_SIZE__
@@ -180,7 +180,7 @@ FromBank:
         jmp FetchRAM
 Keep:   LoadW r0, text
         LoadW r1, KEEP_AT
-        LoadW r2, 8000
+        LoadW r2, 8192
         lda #KEEP_BANK
         sta r3L
         rts

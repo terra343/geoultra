@@ -9,19 +9,31 @@
 
         .import selOn, selPic, SelOrder, selFrom, selUntil, PageFlush, LineOf, ReuDo, inLine, textBuf, wide
         .import PicFind, picAtL, picAtH, picW, picR, OwnUrl
+        .import entry, docDrive, typed, picCount, FromBank, GwByte, GwOut
+        .import __DOCX_RUN__, __DOCX_LOAD__, __DOCX_SIZE__
         .importzp sp
+        .exportzp cp
+        .export at, style, shown, inList, some, breaks, full, docMode, docOpen, oldDrive, picCells, picHigh
+        .export Put, Style, TextRun, PicSize, IconRow
 
 FetchRAM        = $C2CB         ; GEOS jump table
 SaveFile        = $C1ED
 DeleteFile      = $C238
+SetDevice       = $C2B0
+OpenDisk        = $C2A1
+PointRecord     = $C280
+WriteRecord     = $C28F
+UpdateRecordFile = $C295
+CloseRecordFile = $C277
 DOC_BANK        = 1             ; (page.s has the banks)
 PIC_BANK        = 7
 BUF             = $6000         ; the scrap
-BUF_END         = $77F0
+BUF_END         = $75F0         ; (save.s ends a page before its own code, DOCX)
+PIC_REC         = 64            ; a document's first picture
 FONT            = 9             ; BSW, 9 points
 PIC_HIGH        = 144           ; geoWrite takes no more
 COLOUR          = $BF
-header          = $7E00         ; (not fileHeader: the scrap store wants the name after it changed that)
+header          = $7F00         ; (not fileHeader: the scrap store wants the name after it changed that)
 O_TYPE          = $44           ; a header block's places
 O_LOAD          = $47
 O_END           = $49
@@ -39,13 +51,23 @@ cp:     .res 2                  ; where the scrap's next byte goes
         ldy #>(at)
 .endmacro
 
-; (Overlay's entry.) A/Y = a message.
+; (Overlay's entry.) A/Y = a message. `entry`: COPY_IT, or a document's (save.s).
+        lda #0
+        sta docMode
+        sta docOpen
+        sta full
+        ldx entry
+        inx
+        beq :+
+        jmp Doc
+:
 Copy:   LoadW cp, BUF
         lda #0
         sta full
         lda selOn
-        bne CopyText
-        lda selPic
+        beq :+
+        jmp CopyText
+:       lda selPic
         ora selPic + 1
         beq :+
         jmp CopyPic
@@ -68,6 +90,80 @@ Copy:   LoadW cp, BUF
 Failed: Text TNo
         rts
 
+; Doc: the page as a document: save.s is fetched for it, below this code; then the pictures,
+; for which the buffer is needed whole, a record each.
+Doc:    LoadW r0, __DOCX_RUN__
+        LoadW r1, __DOCX_LOAD__
+        LoadW r2, __DOCX_SIZE__
+        jsr FromBank
+        lda #$80
+        sta docMode
+        jsr __DOCX_RUN__
+        bcs @said
+        lda #0
+        sta picN
+@pic:   ldx picN
+        cpx picCount
+        bcs @made
+        LoadW cp, BUF
+        jsr PicMake
+        lda picN
+        clc
+        adc #PIC_REC
+        jsr PointRecord
+        lda cp
+        sta r2L
+        lda cp + 1
+        sec
+        sbc #>BUF
+        sta r2H
+        LoadW r7, BUF
+        jsr WriteRecord
+        txa
+        bne DocNo
+        inc picN
+        bne @pic
+@made:  jsr UpdateRecordFile
+        txa
+        bne DocNo
+        jsr CloseRecordFile
+        jsr OldDrive
+        lda docDrive
+        clc
+        adc #'A' - 8
+        sta DocDrive
+        lda full
+        bne @cut
+        Text TDoc
+        rts
+@cut:   Text TDocCut
+        rts
+@said:  ldx entry               ; a question, or why not
+        cpx #DOC_WRITE
+        bne @r
+        cpy #0
+        beq DocNo
+        pha
+        tya
+        pha
+        jsr OldDrive
+        pla
+        tay
+        pla
+@r:     rts
+DocNo:  lda docOpen             ; what is there of it goes
+        beq :+
+        jsr CloseRecordFile
+        LoadW r0, typed
+        jsr DeleteFile
+:       jsr OldDrive
+        Text TDocNo
+        rts
+OldDrive:
+        lda oldDrive
+        jsr SetDevice
+        jmp OpenDisk
+
 CopyText:
         jsr PageFlush
         jsr Start
@@ -86,8 +182,32 @@ CopyText:
         sta style
         and #LS_PICTURE
         beq :+
+        ldx #0
         stx style               ; (a picture's row, a rule, an empty line: not known)
-:       stx breaks
+:       jsr TextRun
+        lda cp                  ; (anything?)
+        cmp #<(BUF + 2)
+        bne :+
+        lda cp + 1
+        cmp #>(BUF + 2)
+        beq @none
+:       jsr SaveText
+        beq :+
+        jmp Failed
+:       lda full
+        bne @cut
+        Text TText
+        rts
+@cut:   Text TCut
+        rts
+@none:  Text TNone
+        rts
+
+; TextRun: the page's text from `at` to selUntil into the scrap or the document, until `full`;
+; `style`, inList: what is so there.
+TextRun:
+        ldx #0
+        stx breaks
         stx bullet
         stx leave
         stx skip
@@ -121,26 +241,13 @@ CopyText:
         lda full
         bne @end
         jmp @byte
-@end:   lda cp                  ; (anything?)
-        cmp #<(BUF + 2)
-        bne :+
-        lda cp + 1
-        cmp #>(BUF + 2)
-        beq @none
-:       jsr SaveText
-        beq :+
-        jmp Failed
-:       lda full
-        bne @cut
-        Text TText
-        rts
-@cut:   Text TCut
-        rts
-@none:  Text TNone
-        rts
+@end:   rts
 
 ; One: A = the page's byte before `at`.
-One:    cmp #' '
+One:    bit docMode
+        bpl :+
+        jsr GwByte
+:       cmp #' '
         bcc :+
         jmp Letter
 :       cmp #DOC_BOLD
@@ -244,7 +351,7 @@ Letter: lda selFrom
         beq @done
         dec breaks
         lda #CR
-        jsr Put
+        jsr Out
         lda #0                  ; (a space at a line's start: none)
         sta some
         beq @cr
@@ -263,15 +370,15 @@ Letter: lda selFrom
         lda bullet
         beq @style
         dec bullet
-        bit shown               ; (a scrap begins with a style)
-        bpl :+
+        lda shown               ; ("- " is plain; and a scrap begins with a style: $FF, none yet)
+        beq :+
         lda #0
         sta shown
         jsr Style
 :       lda #'-'
-        jsr Put
+        jsr Out
         lda #' '
-        jsr Put
+        jsr Out
 @style: inc some
         lda some
         bne :+
@@ -303,6 +410,10 @@ Letter: lda selFrom
         lda full
         bne StyleR
 :       lda char
+; Out: a letter or CR; a document counts its lines (save.s).
+Out:    bit docMode
+        bpl Put
+        jmp GwOut
 
 ; Put: A into the scrap; when there is no room, `full`.
 Put:    ldy cp + 1
@@ -436,31 +547,48 @@ CopyPic:
         jsr PicFind
         bcc :+
         jmp Failed
-:       lda picAtL,x
-        sta at
-        lda picAtH,x
-        sta at + 1
-        lda picW,x
-        sta bytes
-        lda picR,x              ; its height
+:       jsr PicMake
+        jsr SavePic
+        beq :+
+        jmp Failed
+:       Text TPicture
+        rts
+
+; PicSize: picture X's width in cells and height as geoWrite gets them. Keeps X.
+PicSize:
+        lda picR,x
         asl
-        sta high
+        sta picHigh
         asl
         asl
-        adc high
+        adc picHigh
         cmp #PIC_HIGH + 1
         bcc :+
         lda #PIC_HIGH
-:       sta high
-        lda bytes
+:       sta picHigh
+        lda picW,x
         bit wide
         bpl :+
         lsr
         bne :+
         lda #1
-:       sta some                ; (the cells)
+:       sta picCells
+        rts
+
+; PicMake: picture X from cp on.
+PicMake:
+        lda picAtL,x
+        sta at
+        lda picAtH,x
+        sta at + 1
+        lda picW,x
+        sta bytes
+        jsr PicSize
+        lda picCells
+        sta some                ; (the cells)
         jsr Put
-        lda high
+        lda picHigh
+        sta high
         jsr Put
         lda #0
         jsr Put
@@ -528,7 +656,7 @@ CopyPic:
         lda many + 1
         bne :+
         lda many
-        beq @save
+        beq @made
         cmp #127
         bcs :+
         tax
@@ -544,11 +672,7 @@ CopyPic:
         bcs @run
         dec many + 1
         jmp @run
-@save:  jsr SavePic
-        beq :+
-        jmp Failed
-:       Text TPicture
-        rts
+@made:  rts
 
 ; Half: every second dot of A into `char` from the right. Keeps X.
 Half:   ldy #4
@@ -576,6 +700,10 @@ TAddress:       .byte "The page's address is on the clipboard.", 0
 TPicture:       .byte "The picture is on the clipboard.", 0
 TCut:           .byte "On the clipboard: only the first 6 KB, the rest did not fit.", 0
 TNone:          .byte "No text is selected.", 0
+TDoc:           .byte "Saved for geoWrite on drive "
+DocDrive:       .byte "A.", 0
+TDocCut:        .byte "Saved for geoWrite, but only the first 61 pages.", 0
+TDocNo:         .byte "Not saved: is the drive full, or is it read only?", 0
 TNo:            .byte "The clipboard could not take it.", 0
 
 ; Its variables, in memory only while it runs.
@@ -591,5 +719,11 @@ some:           .res 1, 0          ; letters are there
 full:           .res 1, 0
 char:           .res 1, 0
 high:           .res 1, 0
+picHigh:        .res 1, 0
+picCells:       .res 1, 0
+docMode:        .res 1, 0          ; $80: a document (save.s), not a scrap
+oldDrive:       .res 1, 0
+docOpen:        .res 1, 0          ; the file is there
+picN:           .res 1, 0
 bytes:          .res 1, 0
 many:           .res 2, 0

@@ -4,12 +4,14 @@ an emulated Ultimate, its web server a small one here (no page from the Internet
 address typed; a page that is sent on to another; its lines as weblay.py makes them
 with the program's own letter widths; the end of it; a link clicked; back, where it
 was; pictures in a page; a page that does not come. Screens: build/uci/gulliver-*.png.
-Usage: tests/uci/gulliver.py 64|40|80 [THEME|pictures|copy]
+Usage: tests/uci/gulliver.py 64|40|80 [THEME|pictures|copy|save]
 With the name of a theme: only the start page, in its colours; "pictures",
 "copy": only those.
 """
 import contextlib
+import glob
 import http.server
+import re
 import io
 import socketserver
 import importlib.util
@@ -39,7 +41,7 @@ h1 = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(h1)
 
 THEME = sys.argv[2] if len(sys.argv) > 2 else ""
-ONLY = THEME if THEME in ("pictures", "copy") else ""
+ONLY = THEME if THEME in ("pictures", "copy", "save") else ""
 THEME = "" if ONLY else THEME
 DEBUG = os.environ.get("GULLIVER_DEBUG")
 ROWS, SHORTCUT, BACK, SPACE, DOWN, UP, LEFT = 15, 0x80, 20, 32, 17, 16, 8     # web.inc, geos.inc
@@ -56,7 +58,7 @@ TABLE = "Name          Blocks  Kind\n" + "".join(
     "ABCDEFGHIJKLMNOPQRSTUVWXYZ 0123456789\nabcdefghijklmnopqrstuvwxyz\n!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~\n"
     + "1234567890" * 7 + "\n")
 PAGES["/table.txt"] = TABLE
-PAGES["/copy"] = ("<title>C</title><h1>Title</h1><p>Some <b>bold</b> and <a href=/two>a link</a>.<ul><li>one<li><i>two</i></ul>"
+PAGES["/copy"] = ("<title>C</title><h1>Title</h1><p>Some <b>bold</b> and <a href=/two>a link</a>.<ul><li>one<li><i>two</i><li><a href=/x>three</a><li>four</ul>"
                   "<p>The end." + "<p>More of it." * 20)
 SAVED = os.path.join(ROOT, "tests", "gulliver", "pages")
 FEED = open(os.path.join(SAVED, "u64-feed.json")).read()        # (idreamtin8bits.com's, saved)
@@ -407,7 +409,7 @@ def pictures(d, t, check, go, ready, text, word, shot, scrolled):
         shot("picmenu")
         check("the whole menu in its colours", {d.get(0x8C00 + 40 * y + x, 0x8C00 + 40 * y + x)[0]
               for y in range(2, 11) for x in range(4, 18)}, {0xBF})
-        d.click(60, 14 + 14 * 5 + 7)
+        d.click(60, 14 + 14 * 6 + 7)
         d.on(3)
         ready()
         own = os.path.join(vicestick.ROOT, "build", "uci", "gulliver-64", "Usb0", "GEOULTRA", "data", "gulliver", "SETTINGS.INI")
@@ -486,7 +488,7 @@ def copying(d, t, check, go, ready, word, shot, scrolled, site):
     ready()
     shot("all")
     whole = (font(64) + b"Title\r\r" + font(0) + b"Some " + font(64) + b"bold" + font(0) + b" and " + font(128) +
-             b"a link" + font(0) + b".\r\r- one\r- " + font(16) + b"two\r\r" + font(0) + b"The end." + b"\r\rMore of it." * 20)
+             b"a link" + font(0) + b".\r\r- one\r- " + font(16) + b"two\r" + font(0) + b"- " + font(128) + b"three\r" + font(0) + b"- four\r\rThe end." + b"\r\rMore of it." * 20)
     check("all of it", (copy(), letters()), ("The text is on the clipboard.", whole))
     drag((5 * scale, 33 + 25), (60 * scale, 33 + 26), (250 * scale, 33 + 27))
     shot("selected")
@@ -527,6 +529,104 @@ def copying(d, t, check, go, ready, word, shot, scrolled, site):
     colours = b"\x7f\xbf" * (many // 127) + (bytes((many % 127, 0xBF)) if many % 127 else b"")
     check("a picture clicked and copied", (said, data[:3], data[3:] == want + colours, len(data)),
           ("The picture is on the clipboard.", bytes((37, high, 0)), True, 3 + len(want) + len(colours)))
+
+
+def saving(d, t, check, go, ready, word, shot, site):
+    """Pages as geoWrite documents on the stick's disk (save.s), read back with tools/gwtool.py."""
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    import datetime
+    import gwtool
+    import mkappsdnp
+    disk = glob.glob(os.path.join(ROOT, "build", "uci", "gulliver-" + t, "Usb0", "*", "x.d81"))[0]
+    today = datetime.date.today().isoformat()
+
+    def save(name, back):
+        """C= W, `back` letters of the name rubbed out, `name` typed; the status line."""
+        d.press(SHORTCUT | ord("w"), s=3)
+        shot("saveas")
+        for _ in range(back):
+            d.press(29 if t == "64" else 29, s=0.2)
+        for c in name:
+            d.press(ord(c), s=0.2)
+        d.press(RETURN, s=6)
+        ready()
+        at = word("note")
+        shot("saved")
+        return d.get(at, at + 63).split(b"\0")[0].decode("latin1") if at else ""
+
+    def document(name):
+        for _ in range(60):                     # (the drive's image is written back by and by)
+            try:
+                found = dict(gwtool.documents(mkappsdnp.Image(disk)))
+                if name in found:
+                    return found[name]
+            except Exception as e:              # (half written)
+                print("  ", repr(e))
+            d.on(2)
+        return None
+
+    def plain(gf):
+        """Its text without styles and rulers, a picture as {width x height}; what is wrong with its pages."""
+        out, wrong, records = "", [], gwtool.pages(gf)
+        for n, r in enumerate(records):
+            if r[0] != 17 or r[27] != 23:
+                wrong.append((n, "start"))
+            i, last = 27, 0
+            while i < len(r):
+                if r[i] == 23:
+                    if last == 23:
+                        wrong.append((n, "two styles"))
+                    last, i = 23, i + 4
+                    continue
+                last = r[i]
+                if r[i] == 16:
+                    out += "{%d x %d: %d}" % (r[i + 1], r[i + 2] + 256 * r[i + 3], r[i + 4])
+                    i += 5
+                    continue
+                if r[i] == 0 and (n < len(records) - 1 or i < len(r) - 1):
+                    wrong.append((n, "zero"))
+                out += chr(r[i]) if r[i] else ""
+                i += 1
+            if (r[-1] == 0) != (n == len(records) - 1):
+                wrong.append((n, "end"))
+        return out, wrong
+    check("a page to save", go(site + "/copy"), True)
+    drive = "%s" % chr(65 + d.get(0x8489, 0x8489)[0] - 8)
+    check("saved, by its title and a name", save("opy", 0), "Saved for geoWrite on drive %s." % drive)
+    gf = document("Copy")
+    check("the document is there", gf is not None and gwtool.version(gf), "2.0")
+    top = "C\rhttp://%s/copy\rSaved %s\r\r" % (site, today)
+    check("its text", plain(gf), (top + "Title\r\rSome bold and a link.\r\r- one\r- two\r- three\r- four\r\rThe end." + "\r\rMore of it." * 20, []))
+    check("the same name again: it stays", save("opy", 0), "Not saved: there is a file of that name.")
+    scale = 2 if t == "80" else 1
+    d.press(SHORTCUT | ord("w"), s=3)
+    d.click(150 * scale, 48 + 52)               # Disk: the next drive (there is one here: the same again)
+    d.on(3)
+    shot("disk")
+    d.click(255 * scale, 48 + 52)               # Cancel
+    ready()
+    check("Disk, Cancel: nothing saved", sorted(n for n, _gf in gwtool.documents(mkappsdnp.Image(disk))), ["Copy"])
+    check("a long page", go(site + "/long"), True)
+    said = save("", 0)
+    check("saved", said, "Saved for geoWrite on drive %s." % drive)
+    name = next(iter(re.findall("<title>(.*?)</title>", PAGE)), "")[:16].rstrip()
+    gf = document(name)
+    got, wrong = plain(gf) if gf else ("", ["none"])
+    words = lambda s: "".join(re.sub(r"<[^>]*>", "", s).split())
+    copied = d.press(SHORTCUT | ord("a"), s=3) or d.press(SHORTCUT | ord("c"), s=3)
+    clip = re.sub(rb"\x17...", b"", scrap(d, "Text  Scrap")[2:], flags=re.S).decode("latin1")
+    # (without line ends: none are left at a page's top)
+    check("all of its text, in pages", (len(gwtool.pages(gf)) > 1, wrong, got.split("\r\r", 1)[1].replace("\r", "").startswith(clip.replace("\r", ""))), (True, [], True))
+    check("the page with pictures", go("https://example.com/p"), True)
+    d.click(d.byte("spotL") + 4, 33 + 10 * d.byte("spotRow") + 5)
+    d.on(4)
+    ready()
+    check("saved with a picture", save(" too", 0), "Saved for geoWrite on drive %s." % drive)
+    gf = document("Pictures too")
+    got, wrong = plain(gf) if gf else ("", ["none"])
+    pic = gf.records[64]
+    open(os.path.join(ROOT, "build", "uci", "gulliver-%s.d81" % t), "wb").write(open(disk, "rb").read())
+    check("the picture in its place", (wrong, re.search(r"\r\[\w+\]\r\{37 x %d: 64\}\r\w" % pic[1], got) is not None, pic[0], len(pic)), ([], True, 37, 5487))
 
 
 def main():
@@ -635,6 +735,8 @@ def run(d, t):
         ready()
         if ONLY == "copy":
             copying(d, t, check, go, ready, word, shot, scrolled, site)
+        elif ONLY == "save":
+            saving(d, t, check, go, ready, word, shot, site)
         else:
             pictures(d, t, check, go, ready, text, word, shot, scrolled)
         return
@@ -697,6 +799,7 @@ def run(d, t):
     addresses(d, t, check, go, ready, text, word, shot, site, "gopher://127.0.0.1:%d/" % gopher.server_address[1])
     pictures(d, t, check, go, ready, text, word, shot, scrolled)
     copying(d, t, check, go, ready, word, shot, scrolled, site)
+    saving(d, t, check, go, ready, word, shot, site)
     check("no server there", (go("127.0.0.1:1/x"), word("lines") > 2, d.byte("loading")), (True, True, 0))
     shot("none")
 

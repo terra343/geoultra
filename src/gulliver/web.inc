@@ -34,6 +34,10 @@ HE_ADDRESS      = 1             ; no address that can be fetched
 HE_NOT_HTTP     = 2             ; the answer is none
 ; (other errors: the file engine's, FE_ULTIMATE with r4)
 
+COPY_IT         = $FF           ; `entry` for copy.s (marks.s Overlay); a document's (save.s):
+DOC_PREP        = $FE
+DOC_NEXT        = $FD
+DOC_WRITE       = $FC
 TEXT_BANK       = 6             ; the REU bank of GUlliver's own pages and of marks.s
 ROWS            = 15            ; lines of a page on the screen
 TOP_Y           = 33            ; its first dot

@@ -232,6 +232,15 @@ limit), black on white. geoWrite looks for text on the clipboard only when it st
 desk accessory. geoWrite 2.1 hangs on two styles in a row, so a style is written only with a
 letter after it (GEOS_REFERENCE.md, geoWrite documents).
 
+**Saving for geoWrite, built 2026-12-30** (`save.s`; tests: `tests/uci/gulliver.py` "saving",
+`tests/apps/opengull.py`: geoWrite 2.1 opens them): page > save or C= W asks for a name (the title's
+start) and a drive (Disk: the next one); the file goes into the folder open there, and one of that
+name stays as it is. Title, address and date, then the page's text as when it is copied, the
+pictures that are loaded as records 64 on; at most 61 pages, and it says when there is more. A page
+ends after 64 lines of 11 dots, counted with the letters' widths at 480 dots, or 3,600 bytes, always
+between two words. The code runs in the end of its own buffer in the background screen; the
+pictures, which need all of it, are written when the text is done.
+
 ## How it works (proposal)
 
 1. **Fetch:** HTTP/1.0 over TCP (`FE_UCI`); up to 5 redirects; the body goes
