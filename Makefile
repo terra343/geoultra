@@ -648,7 +648,7 @@ $(K128)/hibernate.o $(K128)/hibresume.o $(K128)/info.o: $(PORT128SRCS) $(wildcar
 $(K128)/kernal128.cfg: src/kernal/kernal64.cfg src/kernal/kernal128.cfg tools/dev/mkcfg128.py
 	@mkdir -p $(K128)
 	$(PYTHON) tools/dev/mkcfg128.py src/kernal/kernal64.cfg src/kernal/kernal128.cfg $@
-K128BINS = $(patsubst %,build/%128.bin,reudrv init kbf overlays) $(patsubst %,build/kernal128%.bin,lo hi ff b0 b0l)
+K128BINS = $(patsubst %,build/%128.bin,reudrv init kbf overlays) $(patsubst %,build/kernal128%.bin,lo hi ff b0 b0l low)
 $(K128BINS) &: $(K128OBJS) $(K128)/kernal128.cfg tools/dev/chkblock0.py
 	$(PYTHON) tools/dev/chkblock0.py $(PORT128SRCS)
 	$(LD65) -C $(K128)/kernal128.cfg -m build/kernal128.map -Ln build/kernal128.lbl $(K128OBJS)
@@ -659,7 +659,7 @@ $(K128)/image128.bin $(K128)/image128.inc &: $(K128BINS) build/overlays128s.bin 
 		build/kernal128lo.bin@C000 build/kernal128hi.bin@E000 \
 		build/reudrv128.bin@9000 build/kbf128.bin@BF80 build/init128.bin@4E80 build/kernal128ff.bin@FF05 build/kernal128b0l.bin@C100 build/kernal128b0.bin@E000 \
 		build/sysdrive128.dnp@BANK4 $(GEN)/texts128_en.bin@BANKC $(GEN)/texts128_de.bin@BANKD $(K128)/fonts128.bin@BANKE \
-		$(K128)/splash40.bin@A000 $(K128)/splash40_col.bin@8C00
+		$(K128)/splash40.bin@A000 $(K128)/splash40_col.bin@8C00 build/kernal128low.bin@0200
 # The start picture for the C128's 40 columns: the C64's (load128.s loads it).
 $(K128)/splash40.bin $(K128)/splash40_col.bin &: tools/dev/splash/mksplash.py tools/dev/splash/idi8b-logo.png \
 		tools/fonts/system9.py build/kernal128lo.bin build/gen/years.inc
@@ -832,6 +832,8 @@ test-desktop80: system128
 	$(PYTHON) tests/kernal/keys128.py
 	$(PYTHON) tests/kernal/inline128.py 80
 	$(PYTHON) tests/kernal/inline128.py 40
+	$(PYTHON) tests/kernal/kcall128.py 40
+	$(PYTHON) tests/kernal/kcall128.py 80
 	$(PYTHON) tests/desktop80/w1.py
 	$(PYTHON) tests/desktop80/n1.py
 	$(PYTHON) tests/desktop80/c1.py

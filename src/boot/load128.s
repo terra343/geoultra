@@ -27,10 +27,11 @@ RAM_B0          = %00000000     ; common RAM; in block 0
 IMG_ROW         = 7             ; a row of the table: REU, address, length
 COLD_START      = $4E80         ; init.s
 TRAMPOLINE      = $0100         ; (the stack page: the same in both blocks)
-FF_ROW          = (IMG_COUNT - 5) * IMG_ROW     ; the page of the interrupt
+FF_ROW          = (IMG_COUNT - 6) * IMG_ROW     ; the page of the interrupt
                                 ; entry: for block 1 and for block 0
-B0_ROW          = (IMG_COUNT - 4) * IMG_ROW     ; block 0's own two
-PIC_ROW         = (IMG_COUNT - 2) * IMG_ROW     ; the 40 columns' picture, in block 1
+B0_ROW          = (IMG_COUNT - 5) * IMG_ROW     ; block 0's own two
+PIC_ROW         = (IMG_COUNT - 3) * IMG_ROW     ; the 40 columns' picture, in block 1
+LOW_ROW         = (IMG_COUNT - 1) * IMG_ROW     ; block 0's pages 2 and 3 (kcall128.s)
 
         .segment "PROGRAM"
 
@@ -530,6 +531,8 @@ Program:
         ldx #B0_ROW + IMG_ROW
         jsr Fetch
         ldx #FF_ROW
+        jsr Fetch
+        ldx #LOW_ROW
         jsr Fetch
         lda #RAM_B1
         sta mmuRam

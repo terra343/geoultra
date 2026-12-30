@@ -21,12 +21,13 @@ Module context; the project rules are in the root CLAUDE.md. Before touching ove
 | engine.s, engine*.s | file engine `FileEngine` (ext table +30, `FE_*`); functions by path over GEOS drives and the Ultimate; module list in engine.s's header |
 | writeback.s, busy.s, hibernate.s, hibresume.s, hibmoved.s, speed.s | write-back to images, hourglass, hibernation (modules 8-10, 115), turbo per application |
 | gate128.s, screen80.s, draw80.s, font128.s, kernal128.cfg, ../vdc/ | the C128: gates between programs and the kernal's two RAM blocks, 80 columns (docs/design/C128.md); a new REU DMA uses `REU_RUN` (hw.inc: 1 MHz) |
+| kcall128.s | the C128: the KERNAL's jump table for programs, `$FF90-$FFE9` (#160); its work in block 0's page 2, set up at the cold start |
 | bypass.s, serials.s | serial number per application (optional, `BYPASS=0` leaves module 4 out), `[serials]`, licensed copies only |
 
 ## Memory (`kernal64.cfg`, `build/kernal64.map` on 2026-12-25; recheck after every build)
 - Free bytes per memory area (area size minus the segment end): `$C000` KLO (RODATA, DATA, KSTATE, KCODE) 4; `$D000` KIO (IODATA, IOCODE, runs with `$01` = `$30`) 73; `$E000` KHI (CODE, to `$FE7F`) 10; `FE80` input driver 18; `$BF40` BFCODE 1; INIT (`$4E80-$5FFF`) 50; `$9000-$9C7F` driver area 1 (KEXT `$9A90-$9C7E`; DRVEXT full up to it).
 - The resident segments are nearly full. A new routine usually goes into an overlay module, or another resident one moves out; say so in the commit.
-- The C128 (2026-12-27): BFCODE is at `$BF80` there, not `$BF40` (jump table gates, `JtRamOp`; the 80-column background screen is `$A040-$BF7F`), 43 free; block 0 `$CF2C-$CFFF` free, but its `$E000-$FEFF` (B0CODE to VDCDATA) is full to the byte since 2026-12-29: work that need not be there goes to block 1 (filewrite.s FindFree); the information page 102 before `guSignature` ($C0E0), the C64 118.
+- The C128 (2026-12-27): BFCODE is at `$BF80` there, not `$BF40` (jump table gates, `JtRamOp`; the 80-column background screen is `$A040-$BF7F`); block 0 `$CF2C-$CFFF` free, but its `$E000-$FEFF` (B0CODE to VDCDATA) is full to the byte since 2026-12-29: work that need not be there goes to block 1 (filewrite.s FindFree); the information page 0 before `guSignature` ($C0E0; since 2026-12-30 INFOCODE: y2k.s, keyboard.s `Rows`), the C64 118; `$FF05-$FFF9` 2 (SEG_FF, before the KERNAL's table at `$FF90`, kcall128.s); BFCODE 1 since then; block 0's page 2: 21 (KCLOW, to `$02A1`).
 - KCODE and CODE hold what interrupts, ToBASIC and the NMI may reach; the I/O area's code must not be called from the IRQ.
 - INIT is cold-start code run once from `$4E80`; applications overwrite it later. `$4000-$4E7F` holds mount.s buffers.
 - Zero page and `$8000-$88FF` follow the contract in the root CLAUDE.md.

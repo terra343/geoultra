@@ -280,7 +280,7 @@ KeyReset:
         .segment "DRVEXT"               ; resident (the kernal has no room)
 
 .if MACHINE = 128
-        .segment "CODEFF"               ; (no room elsewhere)
+        .segment SEG_INFO                ; (no room elsewhere)
 ; Rows (KeyScan): A = the rows of column X (0-7 the CIA's, 8-10 the lines
 ; K0-K2 of the extra keys). Keeps X. Destroys Y.
 Rows:   cpx #K_EXTRA / 8

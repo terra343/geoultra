@@ -12,6 +12,10 @@ detail, the upgrade steps and the known problems. What is planned is in
   time server), what `gufetch` and `ifconfig` show in gush; in English and
   German, on GeoUltra and GeoUltra128
   ([#162](https://github.com/xahmol/geoultra/issues/162)).
+- GeoUltra128: programs that call the C128's KERNAL themselves after
+  InitForIO, as on GEOS 128, find it at its usual addresses (`$FF90`-`$FFE9`).
+  GeoDOS 64 V2.991 stopped at its start for want of it
+  ([#160](https://github.com/xahmol/geoultra/issues/160)).
 - The sidebar has room for all devices: with three sticks, four devices
   behind a hub and an SD card, the last one was missing.
 - `gufetch` on a C128: 2 MHz in 80 columns (it always said 1 MHz).

@@ -105,9 +105,13 @@ FileEngine:     EXTCALL         ; +30 the file engine: A = function
         jmp Pointer80           ;     hourglass, $FF: its own picture again
 .endif
 
+.if MACHINE = 128
+        .segment "BFCODE"       ; (SEG_FF is full to the KERNAL's table,
+.endif                          ; kcall128.s)
 SetGEOSDiskOvl:                 ; the driver's SetGEOSDisk (module 13)
         jsr OvlCall
         .byte 13, 0
+        .segment SEG_FF
 
 ; The folder modules' variables: resident, as a module's own bytes are
 ; fetched anew after every nested overlay call (SetNextFree, the BAM).
