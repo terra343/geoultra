@@ -282,6 +282,27 @@ ends after 64 lines of 11 dots, counted with the letters' widths at 480 dots, or
 between two words. The code runs in the end of its own buffer in the background screen; the
 pictures, which need all of it, are written when the text is done.
 
+**Downloads, decided 2026-12-30** (the user; not built yet; in the preview beside 1.0). A link to a
+file (`K_OTHER` in http.s, in Gopher the file types) is saved instead of dropped:
+- A box asks the name (the address's last part) and the place, as when saving a page: first the stick
+  (a folder Downloads on the Ultimate's USB or SD, where GeoUltra's home folder is), Disk goes through
+  the mounted drives. A name that is there already stays as it is: another is asked.
+- On a drive the room is compared with the size the server gives (Content-Length) before anything is
+  written; too large: it says so and offers the stick. Size unknown and the disk full: what was
+  written is removed. A .cvt becomes its GEOS file on a drive; on the stick it stays a .cvt.
+- The status line counts the bytes; a key stops it, and the part that came is removed.
+- A disk image (D64, D71, D81, DNP) on the stick: a button mounts it on the first free drive letter
+  (`FE_MOUNT`), with none free it says where the file is.
+- HTTPS goes through the Companion, which takes a file whole first and at most 8 MB (webgate.py
+  FILE_MAX): larger ones have to be handed on as they come. HTTP and Gopher come directly.
+- Memory: hardly any is left in the program (5 bytes below $6000), so the code is one more part in the
+  REU that runs in the background screen (as save.s) and stays there until the file is in: it calls
+  HttpStep itself and writes with `FE_OPEN`, `FE_WRITE`, `FE_CLOSE`, as gush's wget. The connection
+  waits while the box is open; a server that gives up meanwhile is asked again.
+- GUru uses the same part for its downloads.
+- Tests: `tests/uci/gulliver.py`, a part of its own (stick, drive, CVT, full disk, size unknown,
+  stopped, name there already, mounted), files compared byte for byte; then on the U64.
+
 ## How it works (proposal)
 
 1. **Fetch:** HTTP/1.0 over TCP (`FE_UCI`); up to 5 redirects; the body goes
