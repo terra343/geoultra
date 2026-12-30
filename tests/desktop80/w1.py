@@ -19,7 +19,8 @@ import start128  # noqa: E402
 LEFT, TOP = 112, 39                     # the picture's corner in VICE's 856 x 288
 CLOCK = (470, 13)                       # the clock: right of x, above y
 REST = (620, 185)                       # the pointer's place for a picture
-STUB = 0xC0A0
+STUB = 0x02D0                           # block 1's pages 2 and 3 are free (as gushvice.py;
+                                        # the information page has code: INFOCODE)
 VAR, APP = "ram00", "ram01"             # GEOS's zero page; its variables, the program
 RETURN, DOWN, HOME, INFO, PANES = 13, 17, 18, 0x80 + ord("i"), 0x80 + ord("p")
 

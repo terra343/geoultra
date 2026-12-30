@@ -39,7 +39,8 @@ def main():
     os.makedirs(os.path.dirname(REU), exist_ok=True)
     with open(REU, "wb") as f:
         f.write(bytes([OLD]) * (1 << 24))
-    proc = launch([harness.VICE, "-default", "+sound", "-sounddev", "dummy", "-warp", "-binarymonitor",
+    # (no -warp: the start was then over before the test was connected)
+    proc = launch([harness.VICE, "-default", "+sound", "-sounddev", "dummy", "-binarymonitor",
                    "-binarymonitoraddress", "127.0.0.1:%d" % PORT, "-cartcrt", CRT, "-reu", "-reusize", "16384",
                    "-reuimage", REU, "-reuimagerw"], PORT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:

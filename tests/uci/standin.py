@@ -10,7 +10,8 @@ no real machine can be reached.
 
 --40, --80: x128 with GeoUltra128 (build/system128.reu) in 40 or 80 columns in
 place of the U64. The test is the same one, read with its paths and labels
-changed to the C128's (Translate): the home folder GEOULTRA128, kernal128.
+changed to the C128's (Translate): the home folder GEOULTRA128, kernal128, a
+place of the information page that has code there.
 Only for tests that go by the file engine, not by the 40-column screen.
 
 What the tests use is there: machine:readmem, writemem, reboot, reset;
@@ -163,6 +164,7 @@ class Translate(importlib.machinery.SourceFileLoader):
         if not path.endswith(".py"):
             raise OSError                           # (no .pyc of either kind)
         data = re.sub(rb"(?i)(/(?:usb0|sd)/geoultra)(?!128)", rb"\g<1>128", data)
+        data = data.replace(b"0xC0A0", b"0x02D0")       # (free on the C64; gushvice.py KEY_STUB)
         return data.replace(b'"kernal64"', b'"kernal128"')
 
     def set_data(self, path, data, **kwargs):

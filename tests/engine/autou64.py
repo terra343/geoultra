@@ -33,15 +33,18 @@ GEOSAPP = localcfg.GEOSAPP
 HOME = "/USB0/GEOULTRA"
 CVTS = HOME + "/test/guauto"
 FE_COPY, FE_DELETE = 5, 7
-MARK = 0xC0A0                   # count, the numbers (4), firstBoot (4)
+MARK = 0xC0A0                   # count, the numbers (4), firstBoot (4), a sign that they count
 FIRST_BOOT = 0x88C5
 
 
 def program(n):
-    """LDX $C0A0; LDA #n; STA $C0A1,X; LDA firstBoot; STA $C0A5,X;
-    INC $C0A0; JMP EnterDeskTop."""
-    return bytes([0xAE, 0xA0, 0xC0, 0xA9, n, 0x9D, 0xA1, 0xC0, 0xAD, FIRST_BOOT & 0xFF, FIRST_BOOT >> 8,
-                  0x9D, 0xA5, 0xC0, 0xEE, 0xA0, 0xC0, 0x4C, 0x2C, 0xC2])
+    """The first to run (no sign yet) sets the count to 0. LDX count; LDA #n;
+    STA numbers,X; LDA firstBoot; STA firstBoots,X; INC count; JMP EnterDeskTop."""
+    def at(offset):
+        return [MARK + offset & 0xFF, MARK + offset >> 8]
+    return bytes([0xA9, 0x5A, 0xCD, *at(9), 0xF0, 8, 0x8D, *at(9), 0xA9, 0, 0x8D, *at(0),
+                  0xAE, *at(0), 0xA9, n, 0x9D, *at(1), 0xAD, FIRST_BOOT & 0xFF, FIRST_BOOT >> 8,
+                  0x9D, *at(5), 0xEE, *at(0), 0x4C, 0x2C, 0xC2])
 
 
 def make_cvt(n):
@@ -121,6 +124,7 @@ def main():
                            b"autoexec=/a/NOT THERE\r\nautoexec=/a/GUAUTO1\r\n")
         put(HOME + "/SETTINGS.INI", text)
         delete(HOME + "/HIBERNAT.BIN")
+        u.write(MARK, bytes(10))
         u.boot(crt)
         time.sleep(25)
         m = u.read(MARK, 9)

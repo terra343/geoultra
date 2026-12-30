@@ -287,3 +287,12 @@ description: GeoUltra's known test-harness pitfalls - VICE and U64 tests in test
   80 columns, a fault looked for that is not there. Cause: `mem_get(..., APP)` reads block 1;
   the zero page and the stack are block 0's. Rule: those with the default bank ("ram" of
   Vice128). Source: #160, 2026-12-30.
+- **A test's scratch bytes are not free on the C128.** Symptom: a test fails on x128 only,
+  after a change to something else; it reads back odd values (159). Cause: `$C0A0` in the
+  information page, free on the C64, has kernal code there (INFOCODE, since #160). Rule: on
+  x128 use `$02D0` of block 1 (gushvice.py `KEY_STUB`, w1.py `STUB`; standin.py changes the
+  address by itself). Source: tests/engine/autou64.py, 2026-12-30.
+- **With `-warp` the moment is over before the test is connected.** Symptom: "timed out" at
+  `wait_event`, by the computer's load; the program itself runs. Rule: no `-warp` when the
+  checkpoint is in the start (3.10 cannot switch it on later). Source: tests/smoke/load64.py.
+- **A crashed test has no FAIL line.** Look for `Traceback` and `make: ***` in the logs too.
