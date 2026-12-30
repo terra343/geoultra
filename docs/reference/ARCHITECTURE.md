@@ -604,7 +604,7 @@ extension table; overlay modules 12-14 with the shared helpers in
   first directory block); `RemoveDir` frees them through the BAM's
   working copy, so a refused one changes nothing. +30 `FileEngine` (A =
   function: files by path, [FILE_ENGINE.md](../design/FILE_ENGINE.md)).
-  On the C128 only, +40 makes the pointer an hourglass (A = 1) or the
+  On the C128 (on the C64 both do nothing), +40 makes the pointer an hourglass (A = 1) or the
   program's own again (A = $FF), and +35 draws the soft pointer and sprites, for a loop of a
   program's own.
 - `SetGEOSDisk` moved to module 13 (driver room), now also on native

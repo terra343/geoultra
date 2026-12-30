@@ -1,0 +1,143 @@
+# Extra drivers (design)
+
+How GeoUltra will load drivers for input devices and for real disk drives. The design is
+part of 1.0, so that it is clear what is coming and that nothing fixed in 1.0 stands in its
+way; the drivers come later. **Nothing here is built yet.** "Proposed" is open to change until
+the interface is fixed (below).
+
+## Decided (the user, 2026-12-30)
+
+- **Old drivers: printer drivers only.** GEOS 2.0's printer drivers keep working at `$7900`,
+  behind the print queue ([PRINTER_DRIVERS.md](../reference/PRINTER_DRIVERS.md)). GEOS 2.0's
+  input and disk drivers are not supported, nor those of Wheels and MegaPatch.
+- **Input and drive drivers are written for GeoUltra**, by us or by others.
+- Two promises, apart from each other: the calls for programs are fixed at 1.0
+  ([SDK.md](SDK.md), "What is fixed at 1.0"), the drivers' interfaces when they have proved
+  themselves: input when our own NEOS mouse and joystick drivers work with it (1.1), drives
+  when two different drivers do (1.2 or later). Until then they may change with each version.
+
+| | 1.0 | 1.1 | 1.2 or later |
+|---|---|---|---|
+| Printer | as GEOS 2.0's | | |
+| Input | the 1351's in the kernal; this design | drivers as files; NEOS, joystick; a choice in Settings; fixed after that | |
+| Real drives | this design | | copying whole disks to an image and back; a general driver; fixed with the second one; faster ones for a type of drive |
+
+## A driver's file (proposed)
+
+A VLIR file, one for the C64 and the C128:
+
+| Record | Holds |
+|---|---|
+| 0 | the descriptor, 32 bytes |
+| 1 | the code for the C64 (empty: not for it) |
+| 2 | the code for the C128 (empty: not for it) |
+
+GEOS file type 10 (`INPUT_DEVICE`) or 11 (`DISK_DEVICE`), with the class `GU Input` or `GU Drive`
+and a version: an old driver has the type but another class, and is refused with a message. The
+file may be on drive E (ours), in `GEOULTRA/drivers` (the user's, as the fonts have `fonts`), or
+on any drive: opening it in the desktop makes it the driver in use, as with a printer driver.
+
+The descriptor:
+
+| Offset | Bytes | Meaning |
+|---|---|---|
+| 0 | 4 | `GUDR` |
+| 4 | 1 | kind: 1 input, 2 drive |
+| 5 | 2 | the interface it was written for: major, minor |
+| 7 | 1 | what it needs: bit 0: 1 MHz while it runs; bit 1: the C64 KERNAL's ROM (drives) |
+| 8 | 1 | what it has. Input: bit 0 a right button, bit 1 a wheel, bit 2 port 2. Drives: bit 0 writes, bit 1 formats, bit 2 tells when the disk was changed |
+| 9 | 7 | 0, for later |
+| 16 | 16 | its name for Settings, with a 0 at the end |
+
+GeoUltra loads a driver only when the major number is its own and the minor one not higher
+than its own; bits it does not know under "needs" make it refuse as well. A new minor number
+adds, a new major one changes.
+
+## Input drivers (proposed)
+
+**Place:** where GEOS has it, `$FE80`-`$FFF9` on the C64 (378 bytes) and `$FD00`-`$FE7F` on the
+C128 (384), code and variables. The 1351's driver of today takes 375. The entries stay GEOS's,
+so a program that calls them finds them:
+
+| Entry | When | What |
+|---|---|---|
+| +0 `InitMouse` | at the start, and when it is chosen | the driver's own state, the pointer at the top left. X = 0, or `DEV_NOT_FOUND`: the device is not there (an old caller ignores it) |
+| +3 `SlowMouse` | a menu opens | for a joystick: its speed back to the slowest |
+| +6 `UpdateMouse` | each interrupt with the pointer on | the device read (below) |
+| +9 `SetMouse` | C128, after the keyboard | the ports set for the next reading |
+
+**`UpdateMouse`** changes `mouseXPos` and `mouseYPos` (the kernal keeps them within the limits
+and draws the pointer), puts the direction into `inputData` and the left button into
+`mouseData`, with their bits in `pressFlag`, as HG2G has it; and the right button and the wheel
+into `guMouse2`, as programs read them (TECHNICAL_REFERENCE.md, "Input").
+
+**Rules:**
+- It is called with interrupts off and I/O in, 50 or 60 times a second. It must be short: at
+  1 MHz it takes time from everything else. How long at most is measured with the NEOS driver.
+- It counts in calls, never in loops for a delay, unless it asks for 1 MHz: the kernal then
+  slows an Ultimate 64 or the C128 down around `UpdateMouse`.
+- It leaves the CIA's port A as it found it: the keyboard is read after it.
+- No zero page but `r0`-`r2`, no kernal calls, no memory outside its place.
+- Its variables start with what is in the file, each time it is loaded: a task switch and
+  hibernation keep them, as they are part of the kernal's memory.
+
+**Chosen** in Settings > Look > Pointer and kept as `input=NAME` in `[system]` of `SETTINGS.INI`.
+The start loads it after the home folder is found. **Never without a pointer:** when the file is
+not there, does not fit or its device does not answer, and after a safe start, the 1351's driver
+of the kernal stays, and the desktop says so.
+
+## Drive drivers (proposed)
+
+A driver only finds a drive and carries blocks. The directory, folders, free blocks and files
+stay in GeoUltra's own disk driver, the same for every kind of drive.
+
+**Why it fits:** all of `ReadBlock`, `WriteBlock` and `VerWriteBlock` goes through one routine
+(`reudrv.s` `Locate`) to a block of an image in the REU. So a real drive takes the place of A,
+B, C or D, with an image in the REU that is filled as blocks are asked for:
+
+- **Read:** a map tells which blocks are there. One that is not is fetched by the driver first;
+  after that it comes from the REU, as fast as today.
+- **Write:** into the REU, with the dirty map of today; the write-back that runs for an
+  image on the Ultimate writes the blocks to the drive through the driver.
+- **Programs** see a drive like the others; `FE_MOUNTINFO` tells which kind it is (r2H).
+
+The entries, called by GeoUltra only, not by programs:
+
+| Entry | In | Out |
+|---|---|---|
+| +0 find | A = device number (8-30) | X = 0 and A = GEOS's drive type (1541, 1571, 1581, native), Y = its tracks; or `DEV_NOT_FOUND` |
+| +3 open | A = device number | X = 0, or the drive's error: what the next calls need (a channel, fast code sent) |
+| +6 read | r1 = track and sector, r4 = 256 bytes | X = 0, or GEOS's disk error |
+| +9 write | the same | the same |
+| +12 close | | X = 0: nothing of it left in the drive |
+| +15 changed | | C set: another disk may be in it |
+| +18 format | r0 = the disk's name | X, `FE_NOT_SUPPORTED` when it cannot |
+
+**To be shown before this is fixed** (none of it is certain):
+1. **Room.** The code must lie in RAM while the KERNAL's ROM is in at `$E000`: an overlay's
+   place holds 496 bytes. Enough for the standard protocol, probably not for a fast one.
+2. **A read from a program with the KERNAL's ROM in** (between `InitForIO` and `DoneWithIO`):
+   a block that is not there yet has to be fetched there too.
+3. **Another disk put in** while blocks wait to be written: they must never reach the wrong
+   disk. A 1541 cannot be asked; its disk's ID has to be read before each write-back.
+4. **Speed.** The standard protocol is slow: a whole 1541 disk takes minutes.
+5. **SD2IEC** answers blocks only inside a mounted image; its own FAT folders are no disk.
+
+So the first step is the one decided earlier: **copying a whole disk** to an image and back. It
+needs find, open, read, write and close, and shows 1 and 4 without 2 and 3.
+
+## What 1.0 leaves room for
+
+- `FE_VERSION` tells what is there: bits for input drivers and real drives are set aside
+  (engine.inc `FV_INPUT`, `FV_REALDRV`), 0 until they come.
+- `FE_MOUNTINFO` gives a drive's kind, 0 for an image; 1 is set aside for a real drive. A
+  program must not take a drive for an image without asking.
+- `guMouse2` is what programs read, whatever driver fills it.
+- The keys `input=` and the folder `GEOULTRA/drivers` are not used for anything else.
+
+## Tests (planned)
+
+Input: the driver called on the 6502 emulator with made-up port readings, then in VICE, which
+has a NEOS mouse and joysticks. Drives: VICE's true drive emulation for 1541, 1571 and 1581;
+real drives and an SD2IEC by hand. Both: a file with a wrong version, for the other machine, or
+too long must be refused.

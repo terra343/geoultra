@@ -236,6 +236,8 @@ handler, set `r3H` = `r3L` for `DoBOp` mode 1, and do not use `X` after
 - **GEOS 2.0's internal addresses.** Only the documented jump table, variables
   and driver areas are meant to match. Code that jumps into the kernal
   elsewhere will find other code.
+- **GEOS 2.0's input drivers.** They are not loaded; the 1351's driver is built in.
+  Drivers written for GeoUltra are planned ([DRIVERS.md](../design/DRIVERS.md)).
 - **Other disk drivers over `$9000`.** One driver serves all drive types; a
   program that loads its own will break the system.
 

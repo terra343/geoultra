@@ -154,7 +154,7 @@ C callers (geos-oscar64) get a thin wrapper per function later.
 
 | No. | Name | In | Out |
 | --- | --- | --- | --- |
-| 0 | `FE_VERSION` | | r0 = version |
+| 0 | `FE_VERSION` | | r0 = version; r1 = what is there (`FV_*`), r2 = the number of functions (since version 4) |
 | 1 | `FE_STAT` | r0 = path, r1 = 16-byte info block, r2 = 0 or a 61-byte buffer | info (below); its long name (else its name) in r2's buffer; a GEOS file's header in `fileHeader` |
 | 2 | `FE_OPENDIR` | r0 = a folder, a pattern in a folder, one name, or `/` (the drives) | A = handle |
 | 3 | `FE_READDIR` | Y = handle, r1 = info block, r2 = name buffer (61 bytes), r3 = 0 or a 17-byte buffer | info, the long name (else the short one) zero-ended, the short name in r3's buffer; X = `FE_END_OF_DIR` at the end |
@@ -296,7 +296,7 @@ enginefile.s, enginecopy.s, enginestream.s):
 
 | Module | Holds |
 | --- | --- |
-| 22 | dispatcher, the caller's state, REU setup, `FE_VERSION`, `FE_PWD`, `FE_CLOSE` |
+| 22 | dispatcher, the caller's state, REU setup, `FE_PWD`, `FE_CLOSE` |
 | 23 | path made absolute (`.`, `..`, the current directory) |
 | 24 | path walked: the top part, the folders, the last part |
 | 25 | `FE_STAT`, `FE_DF` |

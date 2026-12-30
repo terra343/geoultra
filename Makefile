@@ -1198,6 +1198,7 @@ test-engine: all
 	$(PYTHON) tests/engine/taskbam.py
 	$(PYTHON) tests/engine/romfiles.py
 	$(PYTHON) tests/tools/resize.py
+	$(PYTHON) tests/tools/calls.py
 
 # gush, the GeoUltra shell (tests/gush/g*.py, docs/design/GUSH.md): started from a
 # test D81 in VICE, keys through keyVector and GEOS's key queue, its screen

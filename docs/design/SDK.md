@@ -33,10 +33,8 @@ Done that day: the GEOS file structures (`docs/reference/FILE_FORMATS.md`), the 
 GEOS 2.0 and GEOS 128 with the file box (`docs/reference/DIFFERENCES.md`), printer drivers and debugging
 (`PRINTER_DRIVERS.md`, `DEBUGGING.md` there), and five more examples. Still missing, the most useful first:
 
-1. Which of GeoUltra's calls stay as they are and which are internal (extension
-   table, information block, `FE_*` numbers), and how a program asks. No promise is
-   made yet (the user, 2026-12-29); decided again when the SDK starts.
-2. An input driver with the wheel (WHEEL.md); the printer driver example run
+1. (Done 2026-12-30: which calls stay as they are, and how a program asks; below.)
+2. How to write an input driver (in 1.1 with the drivers, [DRIVERS.md](DRIVERS.md)); the printer driver example run
    (`PRINTER_DRIVERS.md`: assembled only).
 3. apprun.py and the tools outside this repository.
 4. The records of geoFile, geoCalc and geoDex, and the rest of geoPublish's.
@@ -71,7 +69,13 @@ GEOS 2.0 and GEOS 128 with the file box (`docs/reference/DIFFERENCES.md`), print
 
 ## Proposed place on the roadmap
 
-- 1.0: nothing extra, but no call documented as stable that is not.
+- Last beta before 1.0: the list of calls that will be fixed, as a proposal
+  (TECHNICAL_REFERENCE.md, "What will be fixed at 1.0").
+- **What is fixed at 1.0** (the user, 2026-12-30, in place of "no promise yet" of
+  2026-12-29): that list, for all 1.x versions; new calls may be added, everything else is
+  internal. GUlliver and GUru are the check: when one of them needs an internal call, the
+  list is not right. The drivers' interfaces are not part of it and are fixed later, each
+  by itself ([DRIVERS.md](DRIVERS.md)).
 - 1.1: part 1 (the technical documentation).
 - 1.2: parts 2 and 3 for assembler (the MCP server after the Companion's of 1.1).
 - 1.3: part 4.

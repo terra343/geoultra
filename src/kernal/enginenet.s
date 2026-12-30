@@ -9,14 +9,34 @@
         .include "kcalls.inc"
         .include "engine.inc"
 
-        .import OvlCall
+        .import OvlCall, uciPresent
 
         .segment "OVL80"
         .scope Mod80
 
         jmp OvUci               ; entry 0
+        jmp OvVersion           ; entry 3
 
         .include "feult.inc"
+
+; FE_VERSION: r0 = FE_VER; r1 = what is there (FV_*), r2 = how many functions the
+; engine has (since version 4). X = 0.
+OvVersion:
+        ldx #0
+        stx argR0+1
+        stx argR1
+        stx argR1+1
+        stx argR2+1
+        lda #FE_VER
+        sta argR0
+        lda #FE_COUNT
+        sta argR2
+        lda uciPresent
+        beq :+
+        lda #FV_ULTIMATE
+        sta argR1
+:       rts
+        .assert >FE_VER = 0, error, "OvVersion: FE_VER is a byte"
 
 ; FE_UCI: r0 = a command (its target, command and bytes), r1L = its
 ; length (2 to U_CMD_MAX), r2 = a buffer for the reply's data, r3 = its

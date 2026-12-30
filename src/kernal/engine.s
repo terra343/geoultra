@@ -98,14 +98,14 @@
         .scope Mod22
 
         jmp OvFileEngine        ; entry 0
-        jmp OvVersion           ; entry 3
+        .res 3                  ; entry 3: free (FE_VERSION is in module 80)
         jmp OvPwd               ; entry 6
         jmp OvClose             ; entry 9
 
         .include "fereu.inc"
 
 ; (module, entry) per function number
-Funcs:  .byte 22, 3             ; FE_VERSION
+Funcs:  .byte 80, 3             ; FE_VERSION (enginenet.s: room)
         .byte 25, 0             ; FE_STAT
         .byte 26, 0             ; FE_OPENDIR
         .byte 28, 0             ; FE_READDIR
@@ -296,15 +296,6 @@ SetupEnd:
         rts
         .assert <diskBlkBuf = 0 && <FE_MAGIC = 0, error, "Magic: the low bytes 0"
         .assert <FE_CWD = 0, error, "Setup: r1L from Magic is FE_CWD's low byte"
-
-; FE_VERSION: r0 = FE_VER.
-OvVersion:
-        lda #<FE_VER
-        sta argR0
-        ldx #>FE_VER            ; (its high byte 0: X, no error, too)
-        stx argR0+1
-        rts
-        .assert >FE_VER = 0, error, "OvVersion: X = FE_VER's high byte"
 
 ; FE_PWD: r0 = a buffer of 256 bytes: the current directory, zero-ended.
 OvPwd:  lda argR0

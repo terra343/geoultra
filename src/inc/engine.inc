@@ -63,7 +63,14 @@ FE_DOCFOLD      = 42            ; the document's folder for the next start (docf
 FE_RMHIDDEN     = 43            ; FE_RMDIR, the Ultimate's hidden files in it too (#53)
 FE_RESIZE       = 44            ; a native drive at another size (0: to fit)
 FE_COUNT        = 45
-FE_VER          = $0003         ; FE_VERSION's answer (the engine's version)
+FE_VER          = $0004         ; FE_VERSION's answer (the engine's version)
+; FE_VERSION: what is there (r1; bits not named are 0)
+FV_ULTIMATE     = $0001         ; the Ultimate's Command Interface answers
+FV_INPUT        = $0002         ; reserved: GeoUltra input drivers can be loaded
+FV_REALDRV      = $0004         ; reserved: drives on the serial bus
+; FE_MOUNTINFO: the kind of drive (r2H)
+DK_IMAGE        = 0             ; a disk image in the REU
+DK_REAL         = 1             ; reserved: a drive on the serial bus
 
 ; FE_COPY, FE_MOVE: flags (r2L)
 FC_OVERWRITE    = $01           ; an existing target file is replaced

@@ -12,6 +12,12 @@ detail, the upgrade steps and the known problems. What is planned is in
   time server), what `gufetch` and `ifconfig` show in gush; in English and
   German, on GeoUltra and GeoUltra128
   ([#162](https://github.com/xahmol/geoultra/issues/162)).
+- For developers: the list of GeoUltra's own calls that will stay as they are from 1.0
+  on, as a proposal to comment on
+  ([technical reference](reference/TECHNICAL_REFERENCE.md#what-will-be-fixed-at-10-proposal));
+  `FE_VERSION` also tells what is there; the two C128 calls of the extension table can
+  be called on the C64 too, where they do nothing. And the design for extra drivers
+  ([DRIVERS.md](design/DRIVERS.md)).
 - GeoUltra128: programs that call the C128's KERNAL themselves after
   InitForIO, as on GEOS 128, find it at its usual addresses (`$FF90`-`$FFE9`).
   GeoDOS 64 V2.991 stopped at its start for want of it

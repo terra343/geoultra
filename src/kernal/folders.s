@@ -80,8 +80,8 @@ Patch81:
 .endif
 
 ; Extension jump table (guExtTable): one entry of 5 bytes per call, in
-; this order; each returns X = 0 or an error (+35 and +40, only on the C128,
-; are a plain jmp and return nothing).
+; this order; each returns X = 0 or an error (+35 and +40
+; return nothing; on the C64 they do nothing).
 ExtTable:
 GetCurDir:      EXTCALL         ; +0  r1 = the current folder (0/0: no
         .byte 12, 0             ;     folders on this drive)
@@ -97,7 +97,11 @@ RemoveDir:      EXTCALL         ; +25 r0 = name of an empty folder: removed
         .byte 13, 3
 FileEngine:     EXTCALL         ; +30 the file engine: A = function
         .byte 22, 0             ;     (engine.s, docs/design/FILE_ENGINE.md)
-.if MACHINE = 128
+.if MACHINE = 64
+        rts                     ; +35, +40: the C128's; nothing to do here, so
+        .res 4                  ;     that a program may call them on both
+        rts
+.else
         .import Sprites80       ; +35 the soft pointer and sprites drawn, for
         jmp Sprites80           ;     a loop of a program's own (irq.s)
         .res 2

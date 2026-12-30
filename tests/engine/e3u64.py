@@ -113,7 +113,7 @@ class Test:
 
     def run(self):
         fe, check, stat, listing = self.fe, self.check, self.stat, self.listing
-        check("FE_VERSION", fe(FE_VERSION)[2][0], 3)
+        check("FE_VERSION", fe(FE_VERSION)[2][0], 4)
         root = listing("/")
         check("/ lists the drives and /usb0", "a" in root and "usb0" in root, True)
         check("FE_STAT /usb0", stat("/usb0"), (0, K_UDIR, 0))

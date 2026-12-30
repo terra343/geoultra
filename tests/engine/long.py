@@ -82,7 +82,7 @@ def main():
 
     try:
         e.start()
-        check("FE_VERSION", fe(FE_VERSION)[2][0], 3)
+        check("FE_VERSION", fe(FE_VERSION)[2][0], 4)
         check("a file with a long name", (write("/b/" + LONG1, DATA), stat("/b/" + LONG1)), (0, (0, K_CBM, 2)))
         check("a second one", write("/b/" + LONG2, DATA[:10]), 0)
         root = names("/b")

@@ -92,7 +92,7 @@ history moved to its own files on 2026-12-09:
 | Boot mounts | Restore the last session from the mount list (with its write-back state), plus the read-only system drive |
 | System font | New 9-point design with the BSW metrics (height, baseline, similar widths), so old applications' dialogs and menus lay out correctly |
 | System font folder | Fonts installed once for every disk (install / uninstall in the context menu); the system copy wins per font ID; Settings switch "disk fonts: show / hide" (user, 2026-11-18). [Details](DECISIONS_DETAIL.md#system-font-folder). |
-| Input driver | 1351 mouse in port 1 in the ROM (also what the U64's USB mouse emulation presents); other drivers load as files |
+| Input driver | 1351 mouse in port 1 in the ROM (also what the U64's USB mouse emulation presents); others, written for GeoUltra, load as files from 1.1 on (planned; GEOS 2.0's are not supported: [DRIVERS.md](DRIVERS.md)) |
 | Task switcher | Hot key in the IRQ or a desktop menu entry; a switch saves the task's whole 64 KB and its VIC, SID and CIA registers to its REU bank at the top of MainLoop; a changed open file is committed and stays locked for other tasks. [Details](DECISIONS_DETAIL.md#task-switcher). |
 | Clipboard | One shared clipboard: every scrap file kept in one store in REU banks 29-30, across drives and tasks, saved with hibernation; the desktop shows and clears it (user, 2026-11-15). [Details](DECISIONS_DETAIL.md#clipboard). |
 | PC tools GUI | After Beta 1: one Tkinter window over gwtool, gptool and geosdisk, built per system with PyInstaller (user, 2026-11-19). [Details](DECISIONS_DETAIL.md#pc-tools-gui). |
@@ -122,7 +122,8 @@ history moved to its own files on 2026-12-09:
 
 System font (own 9-point font with BSW metrics: height and baseline, so
 dialog layouts stay right), standard icons (OK, Cancel, ...), deskTop.
-User-owned input and printer drivers keep loading as files.
+User-owned printer drivers keep loading as files; input and disk drivers of GEOS 2.0
+are not supported (the user, 2026-12-30: [DRIVERS.md](DRIVERS.md)).
 
 ## Resident ROM
 
