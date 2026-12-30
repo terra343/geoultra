@@ -1185,6 +1185,17 @@ automatically when the cartridge is newer; `CONF_REBUILD=1` rebuilds both.
 
 ## Cartridges
 
+**Empty banks (2026-12-30).** The system image has stretches with nothing in
+them, up to a drive's or a text table's bank in the REU. `mkcrt.py` leaves
+their 8 KB banks out of the cartridge file: with `--leave-empty` their CHIP
+packets (C64: the other banks keep their numbers), with `--image` they are
+taken out before the image is cut into 32 KB banks (C128). The Ultimate's
+firmware does not clear the memory of a bank that is not in the file, so nothing
+may read one: the loaders (boot.s, load128.s) fill those places in the REU with
+`$FF` themselves (a DMA with the C64's address fixed), by `IMG_GAPS` and
+`IMG_PARTS` from `mkimage.py`. Tests: `tests/smoke/load64.py`, `load128.py`,
+with an REU full of an earlier program's bytes.
+
 **C64, Megabyter (type 86).** `$DE00` selects one of 128 8 KB banks at
 `$8000-$9FFF` (VICE: 1 MiB, 7 bits; the Ultimate allows 256 banks, but we
 stay at or under 1 MiB). `$DE02` bit 1 = EXROM, bit 0 = GAME (set = active);

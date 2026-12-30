@@ -540,8 +540,8 @@ build/boot.o: src/boot/boot.s $(GEN)/image.inc $(SPLASH) $(INCS)
 build/boot.bin: build/boot.o src/boot/boot.cfg
 	$(LD65) -C src/boot/boot.cfg -o $@ $<
 
-build/geoultra64.crt: build/boot.bin $(GEN)/image.bin tools/dev/mkcrt.py
-	$(PYTHON) tools/dev/mkcrt.py $@ "GEOULTRA" build/boot.bin $(GEN)/image.bin
+build/geoultra64.crt: build/boot.bin $(GEN)/image.bin tools/dev/mkcrt.py tools/dev/mkimage.py
+	$(PYTHON) tools/dev/mkcrt.py --leave-empty $@ "GEOULTRA" build/boot.bin $(GEN)/image.bin
 
 # --- C128 (docs/design/C128.md) ----------------------------------------
 # The groundwork: the Ultimate's C128 cartridge with a test screen (what
@@ -679,7 +679,7 @@ $(K128)/loadrom128.o: src/boot/load128.s src/boot/screens128.inc $(K128)/image12
 	$(CA65) -g -I src/inc -I $(K128) $(FOR128) --bin-include-dir $(K128) -D LOAD_ROM=1 -o $@ $<
 build/loadrom128.bin: build/boot128.o $(K128)/loadrom128.o src/boot/boot128.cfg
 	$(LD65) -C src/boot/boot128.cfg -m build/loadrom128.map -Ln build/loadrom128.lbl -o $@ build/boot128.o $(K128)/loadrom128.o
-build/geoultra128.crt: build/loadrom128.bin $(K128)/image128.bin tools/dev/mkcrt.py
+build/geoultra128.crt: build/loadrom128.bin $(K128)/image128.bin tools/dev/mkcrt.py tools/dev/mkimage.py
 	$(PYTHON) tools/dev/mkcrt.py --c128 $@ "GEOULTRA128" $< --image $(K128)/image128.bin
 build/system128.reu: $(K128)/image128.bin
 	$(PYTHON) -c "import sys; d=open(sys.argv[1],'rb').read(); f=open(sys.argv[2],'wb'); f.truncate(1<<24); f.seek(0x20000); f.write(d)" $< $@
@@ -895,9 +895,10 @@ test-desktop80: system128
 	GEOULTRA_KERNAL=kernal128 $(PYTHON) tests/settings/s6.py
 	GEOULTRA_KERNAL=kernal128 $(PYTHON) tests/gush/g34.py direct
 
-test-c128: build/test128.crt build/geoultra128.crt build/switch128.bin port128
+test-c128: build/test128.crt build/geoultra64.crt build/geoultra128.crt build/switch128.bin port128
 	$(PYTHON) tests/smoke/c128.py
 	$(PYTHON) tests/smoke/load128.py
+	$(PYTHON) tests/smoke/load64.py
 
 vice: build/geoultra64.crt
 	$(VICE) $(VICEOPTS) -moncommands build/kernal64.lbl

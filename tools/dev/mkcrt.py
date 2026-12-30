@@ -3,6 +3,7 @@
 
 Usage: mkcrt.py [--c128] OUT.crt NAME BANK0.bin [FILE.bin ...]
                 [--pattern N] [--pattern-at BANK,BANK...] [--image FILE]
+                [--leave-empty]
 
 Without --c128: a Megabyter (CRT type 86) with 8 KB banks for the C64.
 With --c128: the Ultimate's C128 cartridge (C128 type 1, subtype 2), an
@@ -21,6 +22,12 @@ header and the way back to bank 0 (src/boot/boot128.s).
 in each bank's IMAGE_PARTS, clear of those common bytes, of the I/O area
 ($D000-$DFFF) and of the MMU's registers at $FF00 (src/boot/load128.s).
 
+Its 8 KB banks with nothing in them are left out (mkimage.py, IMG_PARTS).
+
+--leave-empty: banks with nothing in them ($FF) are not in the file; the
+Ultimate leaves there what its memory held, so nothing may read them (the
+boot ROM does not: mkimage.py, IMG_GAPS).
+
 CRT layout from the VICE manual (crt format) and the Ultimate firmware's
 c64_crt.cc: 64-byte header, then one CHIP packet per bank. That source
 also gives the C128's: its own signature, type 1, the subtype at offset
@@ -28,6 +35,8 @@ $1A, and 32 KB banks when a CHIP packet is $8000 bytes long.
 """
 import struct
 import sys
+
+from mkimage import BANK, empty_banks
 
 LOAD_ADDRESS = 0x8000
 BANK_COMMON = 0x20          # boot128.s, BANK_COMMON
@@ -100,6 +109,9 @@ def take_option(args, name):
 
 def main(argv):
     args = argv[1:]
+    leave = "--leave-empty" in args
+    if leave:
+        args.remove("--leave-empty")
     kind = MEGABYTER
     if "--c128" in args:
         args.remove("--c128")
@@ -122,6 +134,8 @@ def main(argv):
                         + banks[0][-VECTORS:])
     if image:
         data = open(image, "rb").read()
+        empty = empty_banks(data)
+        data = b"".join(data[n:n + BANK] for n in range(0, len(data), BANK) if n // BANK not in empty)
         while data:
             bank = bytearray(b"\xff" * kind.bank_size)
             bank[:BANK_COMMON], bank[-VECTORS:] = banks[0][:BANK_COMMON], banks[0][-VECTORS:]
@@ -132,6 +146,8 @@ def main(argv):
         if kind is C128_ULTIMATE and max(banks) >= BANKS_C128:
             sys.exit("%s: %d banks, the cartridge has %d" % (image, max(banks) + 1, BANKS_C128))
         print("%s: %d of %d banks" % (out, max(banks) + 1, BANKS_C128))
+    if leave:
+        banks = {n: d for n, d in banks.items() if n == 0 or d.strip(b"\xff")}
     with open(out, "wb") as f:
         f.write(header(kind, name))
         for n in sorted(banks):

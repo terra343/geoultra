@@ -110,11 +110,26 @@ Loader: ldx #0                  ; the splash: CPU copies from the ROM
         sta reuAddr+2
         lda #0
         sta reuAddr
-        sta reuC64
         sta reuLen
-        sta reuCtrl
-        lda #$80
-        sta reuC64+1
+        ldy #$80                ; from $8000, the ROM bank ...
+        ldx #IMG_GAP_COUNT * 2 - 2
+@gap:   lda bank
+        cmp gaps,x
+        bcc @next
+        cmp gaps+1,x
+        bcs @next
+        lda #REU_FIX_C64        ; ... or, for one that is not in the
+        ldx #<gapFill           ; cartridge (mkcrt.py), $FF all over
+        ldy #>gapFill
+        bne @from               ; (always)
+@next:  dex
+        dex
+        bpl @gap
+        lda #0
+        tax
+@from:  sta reuCtrl
+        stx reuC64
+        sty reuC64+1
         lda #$20
         sta reuLen+1
         lda #REU_STASH
@@ -356,6 +371,9 @@ msgHi:
         .byte >(Messages + i * STATUS_SIZE)
         .endrepeat
 
+gaps:   IMG_GAPS
+        .assert IMG_GAP_COUNT > 0, error, "boot.s: no gaps in the image: leave the loop out"
+gapFill:.byte $FF
 bank:   .byte 0
 tmp:    .byte 0
 row:    .byte 0

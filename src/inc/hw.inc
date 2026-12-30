@@ -80,6 +80,7 @@ reuC64          = $DF02
 reuAddr         = $DF04   ; 3 bytes
 reuLen          = $DF07
 reuCtrl         = $DF0A
+REU_FIX_C64     = %10000000 ; reuCtrl: the C64's address stays (a fill)
 REU_STASH       = $90     ; execute now, C64 -> REU
 REU_FETCH       = $91     ; execute now, REU -> C64
 REU_VERIFY      = $93     ; execute now, compare (writes nothing)

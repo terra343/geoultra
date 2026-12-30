@@ -4,7 +4,8 @@
 function ROM of 32 KB. Modelled after the firmware's source and the results on
 the user's C128 (docs/design/C128.md): the ROM banks ($DF7F), the MMU's
 configuration ($FF00) and RAM blocks, the REU's DMA from what the CPU sees,
-into the VIC-II's RAM block. Checked: the image is in the REU whole, each part
+into the VIC-II's RAM block. Checked: the image is in the REU whole (the
+empty stretches the cartridge file leaves out are filled), each part
 at its address in its RAM block, and nowhere more than there; a start with any
 ROM bank selected; a DMA that damages a byte is done again; no REU, and an
 REU that keeps nothing or is smaller than 16 MB: a message, no start; the start
@@ -55,7 +56,7 @@ class Machine:
         self.vdc, self.vreg, self.vat, self.vlast = bytearray(vdc), bytearray(64), 0, 0
         self.rom, self.bank, self.spoil, self.keeps = rom, bank, set(spoil), keeps
         self.ram = [bytearray(0x10000), bytearray(0x10000)]
-        self.reu = bytearray(reu)
+        self.reu = bytearray(b"\x5A" * reu)                 # (what an earlier program left)
         self.io = bytearray(0x1000)
         self.config, self.mmuram = 0x2A, 0x04
         self.reg = bytearray(16)
@@ -120,9 +121,9 @@ class Machine:
     def dma(self, command, inside):
         c64, addr = self.reg[2] | self.reg[3] << 8, self.reg[4] | self.reg[5] << 8 | self.reg[6] << 16
         n = self.reg[7] | self.reg[8] << 8 or 0x10000
-        kind = command & 3
+        kind, step = command & 3, 0 if self.reg[10] & 0x80 else 1     # (the C64's address fixed)
         if kind == 0:
-            data = bytearray(self.visible(c64 + i) for i in range(n))
+            data = bytearray(self.visible(c64 + i * step) for i in range(n))
             self.stashes += 1
             if self.stashes in self.spoil or not self.keeps:
                 data[0] ^= 1
@@ -140,7 +141,7 @@ class Machine:
             ram[c64:c64 + n] = data
         else:
             self.verifies += 1
-            same = all(self.visible(c64 + i) == self.reu[(addr + i) % len(self.reu)] for i in range(n))
+            same = all(self.visible(c64 + i * step) == self.reu[(addr + i) % len(self.reu)] for i in range(n))
             self.reg[0] |= 0x40 if same else 0x20
 
     def __getitem__(self, a):
@@ -201,6 +202,8 @@ def table():
             reu = int(m[1], 16)
         elif m := re.match(r"\s+\.word \$(\w+), \$(\w+)", line):
             rows.append((reu, int(m[1], 16), int(m[2], 16)))
+        elif ".endmacro" in line:                           # (IMG_TABLE's; other tables follow)
+            break
     return rows
 
 
@@ -214,13 +217,16 @@ def main():
     check("the kernal is started", m.run())
     check("the image is in the REU whole", m.reu[IMG_REU:IMG_REU + len(image)] == image)
     check("nothing after it, before it only ReuSize's mark",
-          any(m.reu[1:IMG_REU]) or any(m.reu[IMG_REU + len(image):]), False)
+          (set(m.reu[1:IMG_REU]), set(m.reu[IMG_REU + len(image):])), ({0x5A}, {0x5A}))
+    empty = sum(1 for n in range(0, len(image), 0x2000) if not image[n:n + 0x2000].strip(b"\xff"))
+    check("the image's %d empty banks of 8 KB are not in the cartridge" % empty,
+          len(rom) - 1 == -(-(len(image) - 0x2000 * empty) // 0x6E00))
     for i, (reu, at, n) in enumerate(rows):
-        block = 0 if len(rows) - 4 <= i < len(rows) - 2 else 1
+        block = 0 if i in (len(rows) - 5, len(rows) - 4, len(rows) - 1) else 1
         check("part %d at $%04X in RAM block %d" % (i, at, block),
               m.ram[block][at:at + n] == image[reu - IMG_REU:reu - IMG_REU + n])
     check("the interrupts' page in block 0 too",
-          m.ram[0][rows[-5][1]:rows[-5][1] + rows[-5][2]] == m.ram[1][rows[-5][1]:rows[-5][1] + rows[-5][2]])
+          m.ram[0][rows[-6][1]:rows[-6][1] + rows[-6][2]] == m.ram[1][rows[-6][1]:rows[-6][1] + rows[-6][2]])
     check("ROM bank 0 is selected again", m.bank, 0)
     clean = m.stashes
     for bank in (5, len(rom) - 1):

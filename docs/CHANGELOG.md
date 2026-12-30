@@ -16,6 +16,9 @@ detail, the upgrade steps and the known problems. What is planned is in
   InitForIO, as on GEOS 128, find it at its usual addresses (`$FF90`-`$FFE9`).
   GeoDOS 64 V2.991 stopped at its start for want of it
   ([#160](https://github.com/xahmol/geoultra/issues/160)).
+- The cartridge files are smaller, so they load sooner: 521 KB instead of 786 KB
+  for the C64, 800 KB instead of 961 KB for the C128. Empty stretches of the
+  system are not in the file any more; the start fills them in.
 - The sidebar has room for all devices: with three sticks, four devices
   behind a hub and an SD card, the last one was missing.
 - `gufetch` on a C128: 2 MHz in 80 columns (it always said 1 MHz).
