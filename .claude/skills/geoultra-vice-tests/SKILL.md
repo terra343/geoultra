@@ -292,6 +292,11 @@ description: GeoUltra's known test-harness pitfalls - VICE and U64 tests in test
   information page, free on the C64, has kernal code there (INFOCODE, since #160). Rule: on
   x128 use `$02D0` of block 1 (gushvice.py `KEY_STUB`, w1.py `STUB`; standin.py changes the
   address by itself). Source: tests/engine/autou64.py, 2026-12-30.
+- **A vector written from outside can be read half old, half new (C128).** Symptom: "System
+  error near $0309" now and then, `appMain` 0. Cause: gate128.s `CallOut` reads the vector's
+  bytes one after the other, interrupts off; only a monitor or REST write gets between.
+  Rule: no write while the PC is in `CallOut` (standin.py `Machine128.write` steps past it).
+  Source: hibmoveu64.py, 1 run in 15, 2026-12-30.
 - **With `-warp` the moment is over before the test is connected.** Symptom: "timed out" at
   `wait_event`, by the computer's load; the program itself runs. Rule: no `-warp` when the
   checkpoint is in the start (3.10 cannot switch it on later). Source: tests/smoke/load64.py.
