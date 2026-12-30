@@ -23,6 +23,11 @@ samples/c128, 8 inches wide for the 80-column screen), in both languages:
     build/samples/geoultra128-samples.d81, geoultra128-samples-de.d81
     build/samples/brochure128.pdf, quickstart128.pdf (and -de)
 
+The national GU fonts (tools/dev/mkgufonts.py NATIONAL), all on one disk,
+for the release's lang folder:
+
+    build/samples/geoultra-fonts.d81
+
 The screenshots the documents show are in samples/shots (made by
 samples/shots.py and shots128.py in VICE, committed). Needs c1541 (VICE) and ps2pdf
 (ghostscript).
@@ -38,6 +43,8 @@ BUILD = os.path.join(ROOT, "build", "samples")
 CVT = os.path.join(BUILD, "cvt")
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import localcfg  # noqa: E402
+sys.path.insert(0, os.path.join(ROOT, "tools", "dev"))
+import mkgufonts  # noqa: E402
 C1541 = localcfg.C1541
 FONTS = os.path.join(ROOT, "build", "fonts")
 DOCS = (("letter", "Letter"), ("brochure", "Brochure"), ("quickstart", "Quick start"))
@@ -45,6 +52,7 @@ DOCS_DE = (("letter", "Brief"), ("brochure", "Brosch}re"), ("quickstart", "Schne
 DOCS128 = {"": (("brochure", "Brochure 128"), ("quickstart", "Quick start 128")),
            "de": (("brochure", "Brosch}re 128"), ("quickstart", "Schnellstart 128"))}
 FONTS_DE = ("guserifge", "gusansge", "gumonoge")
+FONTS_NATIONAL = [(f + " " + n[0]).lower().replace(" ", "") for n in mkgufonts.NATIONAL for f in mkgufonts.GE]
 
 
 def splash():
@@ -102,6 +110,7 @@ def main():
     print(disk(os.path.join(BUILD, "geoultra-samples.d81"), [n for _, n in DOCS] + ["GeoUltra logo"]))
     print(disk(os.path.join(BUILD, "geoultra-samples-de.d81"), [n for _, n in DOCS_DE] + ["GeoUltra logo"],
                "GU Beispiele", FONTS_DE))
+    print(disk(os.path.join(BUILD, "geoultra-fonts.d81"), [], "GeoUltra fonts", FONTS_NATIONAL))
     for lang, docs in DOCS128.items():
         tag = "-" + lang if lang else ""
         for stem, _ in docs:

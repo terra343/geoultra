@@ -124,9 +124,11 @@ partitions on 1581 drives. The current folder is kept per drive.
   are written back to the image on the Ultimate automatically.
   `driveType` holds GEOS's drive type with the RAM flag.
 - **E** (device 12) is the system drive: read-only, with GeoUltra's own
-  applications, desk accessories, fonts and printer drivers. `FindFile`,
-  `GetFile` and `FindFTypes` look on E after the current drive, so
-  programs find GeoUltra's tools and fonts from every disk.
+  applications, desk accessories, fonts and printer drivers. `FindFile` and
+  `GetFile` look on E after the current drive, for desk accessories, fonts and
+  printer drivers, and `FindFTypes` adds E's desk accessories and fonts, so
+  programs find GeoUltra's tools and fonts from every disk. Call by call, with
+  the folders above the current one: [DIFFERENCES.md](DIFFERENCES.md).
 - System fonts: fonts installed in `GEOULTRA/fonts` are found from every
   drive, as drive E's are.
 - A native folder without a name in its header (as some PC tools make
@@ -187,7 +189,7 @@ image on the Ultimate can be entered like a folder
 | 34 | `FE_DRVSWAP` | r0L = 10 or 11: that drive and B swapped; 0: back | (for starting programs that only look on A and B) |
 | 35 | `FE_RUNDOC` | r0 = application on drive E, r1 = document name, r2 = its disk name | started with the document; back only with an error |
 | 36 | `FE_SERIALS` | r0 = an INI text, r1 = its length | its `[serials]` section in use at once |
-| 37 | `FE_PDFCOL` | r2H = 0: r0 = a band's colour bytes, r1 = the PDF's path, r4 = the rows before it; 1 or 2: r1 = the path, r0/r2L its length; 3: r0 = a strip's 80 cards (0: blank), r1 = the path, r4 = the rows before it, r3/r2L = the length without it | GU PDF's image and colour images |
+| 37 | `FE_PDFCOL` | r2H = 0: r0 = a band's colour bytes, r1 = the PDF's path, r4 = the rows before it; 1 or 2: r1 = the path, r0/r2L its length; 3: r0 = a strip's 80 cards (0: blank), r1 = the path, r4 = the rows before it, r3/r2L = the length without it; 4-7: a text page (engine.inc `PDF_START`, `PDF_TEXT`, `PDF_LEN`, `PDF_LINE`) | GU PDF's image, colour images and text pages |
 | 38 | `FE_KEYS` | r2L = 0: English, else the setting's; $80 (C128): the system font of `graphMode`'s screen instead | the keyboard in use |
 | 39 | `FE_VALIDATE` | r0 = a path on the drive, r1 = a 33-byte report | the disk checked, its BAM written anew when all is well; the report says what (engine.inc `VR_*`) |
 | 40 | `FE_PALETTE` | r0 = 48 bytes (16 colours of red, green and blue), or 0 | this task's palette, kept per task across task switches; 0: the Ultimate's own (U64 palette control) |
@@ -300,6 +302,9 @@ GeoUltra.
 
 ## File formats
 
+GEOS's own (file header, VLIR, fonts, geoWrite, geoPaint, disk images, CVT):
+[`FILE_FORMATS.md`](FILE_FORMATS.md). GeoUltra's:
+
 - **CVT** (GEOS files on PC file systems): the usual Convert format;
   GeoUltra writes it when GEOS files are copied to the Ultimate's file
   system and reads it back.
@@ -328,6 +333,7 @@ jump table entries (HG2G; [`GEOS_API_REFERENCE.md`](GEOS_API_REFERENCE.md)).
 | Colour in 80 columns | `SetColorMode`, `ColorCard`, `ColorRectangle`; attributes from `$4000` in the VDC's RAM. A program starts in monochrome. With 16 KB of VDC RAM GeoUltra's own programs are monochrome |
 | Other VDC RAM | nothing is promised; a task switch keeps `$0000`-`$3E7F` and the attributes, not `$8000` and up, nor VDC registers a program changed itself |
 | Pointer and sprites in 80 columns | drawn by the kernal at MainLoop. A program with a loop of its own calls +35 of the extension table; +40 shows the hourglass |
+| KERNAL after `InitForIO` | `$FF90`-`$FFE9`, as on GEOS 128 |
 | Speed | 1 MHz in 40 columns, 2 MHz in 80. `FE_TURBO` gives an error, unless the machine has an Ultimate 64's turbo registers |
 | REU | let the kernal's routines do the DMA: at 2 MHz it is not safe, and they change the speed for it |
 | Tasks | at most four, each with both RAM blocks and its screen |

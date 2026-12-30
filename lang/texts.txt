@@ -359,6 +359,10 @@
 1049 STA_NOTE           220 "Auto-exec files, in order; SHIFT skips" ; Start page, note: SHIFT held at the start runs none
 1050 STA_HOME           66  "Home" ; Start page, label: the device whose folder GEOULTRA is used
 1051 STA_FIRST          33  "first" ; Start page, option of Home: the first device that has one; the others are usb0 to sd
+1489 STA_SCREEN         60  "Columns" ; Start page of GeoUltra128, label: the screen it starts on, 40 or 80 columns
+1490 STA_KEY            58  "40/80 key" ; Start page, option of Columns: as the C128's 40/80 DISPLAY key says
+1491 STA_40             30  "40" ; Start page, option of Columns
+1492 STA_80             30  "80" ; Start page, option of Columns
 1052 STA_CHOOSE         220 "{bold}An auto-exec file{plain}" ; Start page, title of the list to pick one
 1053 STA_ADD            48  "add" ; Start page, button
 1054 STA_REMOVE         44  "remove" ; Start page, button
@@ -407,7 +411,7 @@
 1096 SER_LABEL          60  "Serial" ; Serials page, label
 1097 SER_BOOT           60  "boot disk" ; Serials page, option of Serial
 1098 SER_FIXED          40  "fixed" ; Serials page, option of Serial: a number typed in; the third one is GeoUltra
-1099 SER_IN_USE         226 "In use: %1 (the rows: at the next start)" ; Serials page; %1 four hex digits
+1099 SER_IN_USE         226 "In use: %1 (changes: at the next start)" ; Serials page; %1 four hex digits
 1100 SER_LIST           150 "{bold}Per application{plain}" ; Serials page, title of the list
 1101 SER_ADD            56  "add" ; Serials page, button
 1102 SER_REMOVE         56  "remove" ; Serials page, button
@@ -962,6 +966,11 @@
 1363 PIC_PAUSE         48 "pause" ; button: the print queue's window, printing waits
 1364 PIC_RESUME        48 "resume" ; button: the print queue's window, printing goes on
 1365 PIC_CLOSE         56 "close" ; button: the print queue's window
+1487 PIC_SYSTEM        48 "system" ; button: GeoUltra info, shows the system at a glance (GU System)
+
+# GU System (src/tools/gusystem.s): its lines are gufetch's and ifconfig's
+# (SH_F_, SH_IF_), the labels in a column of 64 pixels, the second pair 56.
+1488 SYS_BACK         160 "a key or a click: the desktop" ; GU System: the first line, at the right: how to go back
 
 # The desktop in 80 columns (GeoUltra128; wide.s).
 1366 VIEWS_PANEL    -   "information panel" ; view > view, in 80 columns in the place of "list": the list with a panel beside it that shows what is known of the entry
@@ -1024,6 +1033,8 @@
 1446 HLP_SUMMER2        -   "time from a server; the Ultimate's own clock is left alone." ; help panel, 80 columns: Time page, part 2 of 2
 1447 HLP_HOME           -   "The device whose GEOULTRA128 folder GeoUltra" ; help panel, 80 columns: Start page, part 1 of 2
 1448 HLP_HOME2          -   "uses. "first" takes the first one found." ; help panel, 80 columns: Start page, part 2 of 2
+1493 HLP_SCREEN         -   "The screen after a start. A session that comes" ; help panel, 80 columns: Start page, part 1 of 2
+1494 HLP_SCREEN2        -   "back shows the screen it was left on." ; help panel, 80 columns: Start page, part 2 of 2
 1449 HLP_PRINTER        -   "A printer on the serial bus, Epson or MPS," ; help panel, 80 columns: Printing page, part 1 of 2
 1450 HLP_PRINTER2       -   "or a PDF file on A4 or US Letter paper." ; help panel, 80 columns: Printing page, part 2 of 2
 1451 HLP_TIMING         -   "How fast GeoUltra sends to a printer" ; help panel, 80 columns: Printing page, part 1 of 3

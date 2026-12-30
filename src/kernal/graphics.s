@@ -135,10 +135,6 @@ RecoverLine:
         lda #OP_RECOVER
         jmp LineOp
 
-; ImprintLine (no jump table entry): foreground to background.
-ImprintLine:
-        lda #OP_IMPRINT
-
 ; One screen line from r3 to r4 at r11L, card by card, with operation A.
 LineOp:
         sta kOp

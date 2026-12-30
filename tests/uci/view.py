@@ -35,7 +35,7 @@ def main():
         home = os.path.join(root, "Usb0", "GEOULTRA128")
         ini = os.path.join(home, "SETTINGS.INI")
         os.makedirs(home)
-        open(ini, "w", newline="").write("[geoultra]\r\nformat=1\r\n[system]\r\nversion=0.9.5\r\n[desktop]\r\nview=%s\r\n" % word)
+        open(ini, "w", newline="").write("[geoultra]\r\nformat=1\r\n[system]\r\nversion=" + vicestick.version() + "\r\n[desktop]\r\nview=%s\r\n" % word)
 
         def saved(d, want):
             for _ in range(20):

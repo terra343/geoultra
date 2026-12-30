@@ -5,7 +5,7 @@ Module context; the project rules are in the root CLAUDE.md. Design: `docs/desig
 ## What it is
 - GeoUltra's own desktop: a GEOS application as a VLIR file (`desktop.cfg`): record 0 the core at $0400-$4FFF, records 1-10 overlays at $5000, $1000 bytes each. $6000-$7F3F, GEOS's background screen, is used by the desktop. ZEROPAGE is $80-$DF.
 - `Start` (desktop.s) builds the screen; `Boot` (OV5, start-up only) sets the vectors: Press (otherPressVec), Key (keyVector) and `ClockTick` (appMain). MainLoop runs ClockTick: clock, deferred work such as `sortPending` (list read, not yet sorted: `SortNow`), `lettersDue`, `sortDue`, `fontDue`, `taskRedraw`, `RightPress`, `SpoolTick`.
-- A program or desk accessory is started through `Leave` (core only: saves the other pane's folder, `PalAway`, `Neutral`) and then GetFile/FE_RUNSYS (open.s). When it ends, `Back` (open.s) restores palette and border (`PalBack`, `ThemeBorder`), calls `Redraw` and `ReDoMenu`. Back is also the path after a failed start.
+- A program or desk accessory is started through `Leave` (core only: saves the other pane's folder, `PalAway`, `Neutral`) and then GetFile/FE_RUNSYS (open.s). When it ends, `Back` (open.s) restores palette and border (`PalBack`, `ThemeBorder`), calls `Redraw` and `ReDoMenu`. A failed start comes back to `ErrBack`: the error in a box, then `Back` (tests/desktop/starterr.py).
 - Overlay stubs are in `ovl.s` (`Stub Name, n`); the overlay source exports `Ov_Name`.
 
 ## Segments
@@ -23,7 +23,7 @@ Module context; the project rules are in the root CLAUDE.md. Design: `docs/desig
 | OV9 | fontact.s, home.s, pickup.s, prnult.s, desktop.s geos-menu parts; in 80 columns also the view, toolbar and clock menus |
 | OV10 | infobox.s (Info, Validate; `Panel` in 80 columns), listshow.s (ListShow, PaneFlip: only the list's changes drawn) |
 
-Free bytes (build/desktop/desktop.map, 2026-12-25; recheck after every build before adding code): core 2 (BSS ends $4FFD); OV1 19, OV2 404, OV3 904, OV4 5, OV5 299, OV6 146, OV7 1464, OV8 281, OV9 514, OV10 1028. build/desktop80: core 12 (BSS ends $4FF3); OV1 14, OV2 404, OV3 1171, OV4 5, OV5 68, OV6 144, OV7 1454, OV8 220, OV9 358, OV10 505. A new routine usually means moving another one out; say so in the commit.
+Free bytes (build/desktop/desktop.map, 2026-12-30; recheck after every build before adding code): core 1; OV1 28, OV2 404, OV3 752, OV4 7, OV5 316, OV6 144, OV7 1468, OV8 134, OV9 377, OV10 789. build/desktop80: core 11; OV1 23, OV2 404, OV3 513, OV4 0, OV5 85, OV6 142, OV7 1458, OV8 73, OV9 224, OV10 261. A new routine usually means moving another one out; say so in the commit.
 
 ## Texts by number (docs/design/LOCALISATION.md)
 - The menus' texts are numbers in the tables (`TX_BASE + T_NAME`, lang/texts.txt), not strings; `Text` (errors.s) fetches one into `textBuf`, `TextR0` into a buffer at r0 (never one in $D000-$DFFF).

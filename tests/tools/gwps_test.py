@@ -117,6 +117,14 @@ def main():
                            capture_output=True, text=True)
         check("Times-Roman-DE again after Times-Bold-DE (made once, then found)",
               r.stdout.strip(), "\u00c4 \u00fc \u00e4")
+        # the other countries' (GU Serif DA 527, IT 547 ...)
+        for fam, typed, want in ((527, b"[\\] {|}", "\u00c6\u00d8\u00c5 \u00e6\u00f8\u00e5"),
+                                (547, b"@[\\] {|}~", "\u00a3\u00e8\u00e9\u00e0 \u00b0\u00ec\u00f2\u00f9"),
+                                (487, b"[\\] {|}", "\u00c4\u00d6\u00c5 \u00e4\u00f6\u00e5")):
+            gwps.write(ps, [ruler(80, 560) + card(fam << 6 | 12) + typed + b"\r"], None, None, {}, gwps.Fonts([]))
+            r = subprocess.run(["gs", "-q", "-dNOPAUSE", "-dBATCH", "-sDEVICE=txtwrite", "-sOutputFile=-", ps],
+                               capture_output=True, text=True)
+            check("ID %d: ghostscript's text of the national letters" % fam, r.stdout.strip(), want)
     # header and footer keywords (#39), as geoWrite 2.1 fills them
     check("keywords: US date and time", gwps.keyword_strings((2026, 12, 10, 15, 7), "en"),
           (b"December 10, 2026", b"3:07 PM"))

@@ -188,7 +188,9 @@ all of `src/` and `tools/`. Checklist for this code:
 - **Contract:** registers, zero page and "Destroys" as HG2G; overlay
   rules (overlay.s); segment budgets (`build/*.map`) and how close each
   is to full.
-- **Clarity:** dead code, comments that no longer match the code,
+- **Dead code (user, 2026-12-28):** `make deadcode`, its candidates judged
+  by the skill geoultra-dead-code.
+- **Clarity:** comments that no longer match the code,
   duplicated logic that drifted.
 - **Maintainability (user, 2026-11-04):** can someone new change this
   safely? Routines short and with one job, each with a header comment
@@ -200,7 +202,7 @@ all of `src/` and `tools/`. Checklist for this code:
   the routine so a change can be checked.
 Findings are fixed in their own commits; the sweep is logged in
 docs/design/SWEEPS.md (date, scope, findings, what was fixed,
-what stays open). Last sweep: 2026-12-26 (thirty-fourth, first pass only: what joined Beta 6); next at the end of the
+what stays open). Last sweep: 2026-12-30 (thirty-sixth, first pass: since Beta 7); next at the end of the
 current phase step, or after about ten feature commits.
 
 ## Agents, skills and models (user, 2026-12-18)
@@ -248,7 +250,7 @@ Working rules (adapted from "Getting the most out of Opus 5.6", 2026-12-21):
 Gotcha skills (`.claude/skills/geoultra-*`): this project's recurring
 bug patterns, each with symptom, cause, rule, how to check, source. A
 fix whose cause fits a skill gets a line there in the same commit.
-Skills so far: geoultra-memory-reuse, geoultra-overlays,
+Skills so far: geoultra-dead-code (2026-12-28), geoultra-memory-reuse, geoultra-overlays,
 geoultra-vice-tests, geoultra-rom-and-hardware (2026-12-18).
 Also planned (the user, 2026-12-18, after Bart van Leeuwen's
 suggestions): a `doc-sync` agent (middle tier; written 2026-12-18): for a commit range, every

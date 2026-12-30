@@ -17,8 +17,9 @@ C128_FLAG       = $C013         ; (info.s c128Flag; GEOS's own)
 ; Ov_HomeNote (Start, before StartNote: the kernal found a stick or the SD card, but no
 ; GEOULTRA folder on it; mount.s FindHome, the user's decision of
 ; 2026-12-17): "Make a new one?" Yes: made on the first device that
-; takes it (/usb0, /usb1, /usb2, /sd: FindHome's order; one there by
-; now, the stick put in meanwhile, counts too), then a fresh start,
+; takes it (the Ultimate's as the engine lists them, the SD card last, as
+; FindHome looks; one there by now, the stick put in meanwhile, counts
+; too), then a fresh start,
 ; which finds it. No: GeoUltra carries on without one (no settings,
 ; no mounted images); put the stick in and reboot.
 Ov_HomeNote:
@@ -35,40 +36,71 @@ Ov_HomeNote:
         jsr Dialog
         lda r0L
         cmp #YES
-        bne @end
+        beq :+
+        rts
+:
         bit C128_FLAG           ; (bit 7: a C128)
         bmi :+
         lda #0
-        sta UsbHome128
-        sta SdHome128
-:       ldx #0
-@dev:   stx homeDev
-        cpx #3
-        beq @sd
+        sta Home128
+:       lda #<Root
+        sta r0L
+        lda #>Root
+        sta r0H
+        lda #FE_OPENDIR
+        jsr FileEngine
+        sta handle
         txa
-        ora #'0'                ; "/usb0" to "/usb2"
-        sta UsbHome + 4
-        lda #<UsbHome
-        ldx #>UsbHome
-        bne @make
-@sd:    lda #<SdHome
-        ldx #>SdHome
-@make:  sta r0L
-        stx r0H
+        bne @end
+@dev:   lda #<info              ; the next device: "/usb0", "/usb12", "/sd"
+        sta r1L
+        lda #>info
+        sta r1H
+        lda #<(path + 1)
+        sta r2L
+        lda #>(path + 1)
+        sta r2H
+        lda #0
+        sta r3L
+        sta r3H
+        ldy handle
+        lda #FE_READDIR
+        jsr FileEngine
+        txa
+        bne @none
+        lda info                ; (FI_KIND)
+        cmp #K_UDIR
+        bne @dev
+        lda #'/'
+        sta path
+        ldy #$FF                ; and the folder's name
+@name:  iny
+        lda path,y
+        bne @name
+        tax
+@add:   lda Folder,x
+        sta path,y
+        beq @make
+        iny
+        inx
+        bne @add
+@make:  lda #<path
+        sta r0L
+        lda #>path
+        sta r0H
         lda #FE_MKDIR
         jsr FileEngine
         txa
         beq @made
         cpx #FILE_EXISTS
-        beq @made
-        ldx homeDev
-        inx
-        cpx #4
         bne @dev
-@end:   rts                     ; (no device took it: as with No)
 @made:  ldy #0                  ; a fresh start (FE_REBOOT Y = 0)
         lda #FE_REBOOT
         jmp FileEngine
+@none:  ldy handle              ; (no device took it: as with No)
+        lda #FE_CLOSE
+        jmp FileEngine
+@end:   rts
 
 homeDlg:
         .byte DEF_DB_POS | 1
@@ -83,10 +115,10 @@ homeDlg:
         .byte 0
 ; The C128's folder: this program runs on both (the C64's desktop is the
 ; C128's in 40 columns), so its own MACHINE does not say which; on the C64
-; the names end before the "128" (Ov_HomeNote).
-UsbHome:        .byte "/usb0/GEOULTRA"
-UsbHome128:     .byte "128", 0
-SdHome:         .byte "/sd/GEOULTRA"
-SdHome128:      .byte "128", 0
-homeDev:        .byte 0
-
+; the name ends before the "128" (Ov_HomeNote).
+Folder:         .byte "/GEOULTRA"
+Home128:        .byte "128", 0
+Root:           .byte "/", 0
+handle:         .byte 0
+info:           .res 16
+path:           .res 1 + 64 + 13        ; (FE_READDIR's name, the folder's)

@@ -138,7 +138,7 @@ from a GEOS drive), or the GEOS file on a GEOS drive.
 
 - `lp` (`src/cmds/lp.s`, 2026-12-25, issue #84): files or the input as
   printed text, 80 columns by 70 lines in gush's letters, drawn by itself
-  and printed with PrintBuffer: GU PDF has no StartASCII, and the
+  and printed with PrintBuffer: text pages (StartASCII) have 66 lines, and the
   printers' own letters differ. A driver runs at `$7900-$7F3F` with a
   work buffer of 1920 bytes, where gush keeps its screen's text and its
   paths, so `Flip` swaps `$7180-$7F3F` with gush's REU bank 3 around each

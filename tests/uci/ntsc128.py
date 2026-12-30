@@ -26,7 +26,7 @@ def main():
     home = os.path.join(root, "Usb0", "GEOULTRA128")
     os.makedirs(home)
     open(os.path.join(home, "SETTINGS.INI"), "w", newline="").write(
-        "[geoultra]\r\nformat=1\r\n[system]\r\nversion=0.9.5\r\n[desktop]\r\n")
+        "[geoultra]\r\nformat=1\r\n[system]\r\nversion=" + vicestick.version() + "\r\n[desktop]\r\n")
     vicestick.use128()
     options = ["-ntsc", "-VDC%dKB" % ram, "-VDCRevision", str(rev[0] if rev else 1), *vicestick.options(root)]
     with start128.system128(options=options, port=h1.PORT, columns=columns, rom=True) as v:

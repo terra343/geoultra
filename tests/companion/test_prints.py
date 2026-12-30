@@ -18,6 +18,7 @@ from companion import errors, info, prints, psread, settings, ultimate
 HOME = "/USB0/GEOULTRA"
 PRINT = HOME + "/print"
 ADDRESS = "127.0.0.1"
+PNG = b"\x89PNG\r\n\x1a\n" + b"x" * 40 + b"IEND\xaeB`\x82"
 PDF = b"%PDF-1.4\none page\n%%EOF\n"
 MORE = PDF + b"a second page\n%%EOF\n"
 OURS = psread.sample()
@@ -54,7 +55,7 @@ def names():
     check("name: another type", error(prints.local_name, "x.exe"), "Refused")
     check("is a print", [prints.is_print(n) for n in (
         "a.pdf", "a.PS", "gupdf.tmp", "epson-001.png", "a/b.pdf", "a\r.pdf", "a.pdf.exe")],
-          [True, True, False, False, False, False, False])
+          [True, True, False, True, False, False, False])
 
 
 def saving(folder):
@@ -118,7 +119,6 @@ def sessions(temp):
         s.put("letter.pdf", PDF[:12])
         s.put("doc.ps", OURS[:200])
         s.put("own.tmp", b"x")
-        s.put("epson-001.png", b"x")
         check("first look: nothing is taken at once", s.look().waiting,
               {"letter.pdf": prints.WRITING, "doc.ps": prints.WRITING})
         s.put("letter.pdf", PDF)
@@ -184,6 +184,23 @@ def sessions(temp):
         look = s.look()
         check("damaged: kept as .ps, no PDF", (look.new[0]["pdf"], "bad.pdf" in s.saved()),
               ("", False))
+
+        # a page of the Ultimate's printer emulation, a PNG (issue #169)
+        s.put("epson-001.png", PNG[:-6])
+        s.look()
+        check("a PNG without its end: waits", s.look(prints.LONG_QUIET).waiting,
+              {"epson-001.png": prints.UNFINISHED})
+        s.put("epson-001.png", PNG)
+        s.look()
+        look = s.look()
+        check("whole: fetched as it is, no PDF, no message",
+              (fetched(look), look.new[0]["pdf"], look.new[0]["note"], look.messages,
+               Path(look.new[0]["local"]).read_bytes()), (["epson-001.png"], "", "", [], PNG))
+        check("Open and Print take the PNG", prints.shown_file(look.new[0]),
+              os.path.abspath(look.new[0]["local"]))
+        check("no Make PDF for it", prints.can_convert(look.new[0]), False)
+        s.delete("epson-001.png")
+        check("delete: the PNG too", PRINT + "/epson-001.png" in u.fs.files, False)
 
         # a hostile name stays inside the folder
         s.put("..\\..\\up.pdf", PDF)

@@ -5,10 +5,10 @@ GeoUltra128 is GeoUltra for the Commodore 128, a GEOS-compatible system,
 with an Ultimate II+ or II+L cartridge. It runs in the C128's own mode,
 in 40 and in 80 columns.
 
-This is a BETA, as GeoUltra for the C64. It was tested in VICE and on one
-real C128 (a flat one, with an Ultimate II+). Leave "PHI2 edge recovery"
-in the Ultimate's menu on (geoultra128.cfg does it): without it that C128
-hung now and then. Use it with copies of your disk
+This is a BETA, as GeoUltra for the C64. It was tested in VICE, on a flat
+PAL C128 with an Ultimate II+, and by two users on NTSC C128DCRs with an
+Ultimate II+L. Leave "PHI2 edge recovery" in the Ultimate's menu on
+(geoultra128.cfg does it): without it the PAL C128 hung now and then. Use it with copies of your disk
 images, not for work you cannot lose. For a Commodore 64 or an Ultimate
 64 there is a download of its own: GeoUltra.
 
@@ -22,7 +22,8 @@ geoultra128.crt, geoultra128.cfg
     Settings" on geoultra128.cfg (once a session: it switches on the REU
     of 16 MB, the Command Interface and "PHI2 edge recovery"), then run
     geoultra128.crt.
-    The 40/80 DISPLAY key chooses the screen.
+    The 40/80 DISPLAY key chooses the screen, or Settings > System >
+    Start, Columns; the start picture is on the 80-column screen.
 
     It makes a folder of its own on the stick, GEOULTRA128, and does not
     touch the C64 version's GEOULTRA folder.
@@ -30,6 +31,17 @@ geoultra128.crt, geoultra128.cfg
 GEOULTRA128_MANUAL.pdf
     What is different on the C128, what is missing, what was tested.
     Read "Getting started" and "What was tested" first.
+
+lang
+    Language packs, made with AI: nl.gul (Dutch) is checked by a native
+    speaker; da (Danish), es (Spanish), fi (Finnish), fr (French),
+    it (Italian), no (Norwegian), pl (Polish) and sv (Swedish) are
+    unreviewed drafts. Corrections are welcome.
+    Copy the one you want into a folder "lang" in your GEOULTRA128
+    folder, then choose the language in Settings > System > Language.
+    geoultra-fonts.d81: GU Serif, Sans and Mono with the letters of
+    German, Dutch, French, Swedish, Spanish, Danish and Italian, for
+    documents (the manual, "GeoUltra's fonts").
 
 GEOULTRA_MANUAL.pdf, GEOULTRA_REFERENCE.pdf
     The C64 version's manuals: files, disk images, Settings, printing,

@@ -590,7 +590,7 @@ msgstr "{bold}Abbruch{plain}"
 #. Settings: a button at the bottom, bold; at most 42 pixels
 msgctxt "SET_SAVE"
 msgid "{bold}Save{plain}"
-msgstr "{bold}speichern{plain}"
+msgstr "{bold}Speichern{plain}"
 
 #. Settings: dialogue box; at most 170 pixels
 msgctxt "SET_LEAVE"
@@ -1415,7 +1415,7 @@ msgstr "Alles auf Standard: GeoUltra neu starten, damit es gilt."
 #. System page, dialogue box: the old file could not be kept; at most 170 pixels
 msgctxt "SPG_DEF_NO_OLD"
 msgid "Not done: no SETTINGS.OLD."
-msgstr "Nicht getan: kein SETTINGS.OLD."
+msgstr "Nicht ausgeführt: kein SETTINGS.OLD."
 
 #. Time page, label; at most 56 pixels
 msgctxt "TIM_SERVER"
@@ -1530,12 +1530,32 @@ msgstr "Startprogramme, der Reihe nach; SHIFT: keine"
 #. Start page, label: the device whose folder GEOULTRA is used; at most 66 pixels
 msgctxt "STA_HOME"
 msgid "Home"
-msgstr "GeoUltra-Ordner"
+msgstr "Ordner"
 
 #. Start page, option of Home: the first device that has one; the others are usb0 to sd; at most 33 pixels
 msgctxt "STA_FIRST"
 msgid "first"
 msgstr "erstes"
+
+#. Start page of GeoUltra128, label: the screen it starts on, 40 or 80 columns; at most 60 pixels
+msgctxt "STA_SCREEN"
+msgid "Columns"
+msgstr "Zeichen"
+
+#. Start page, option of Columns: as the C128's 40/80 DISPLAY key says; at most 58 pixels
+msgctxt "STA_KEY"
+msgid "40/80 key"
+msgstr "40/80-Taste"
+
+#. Start page, option of Columns; at most 30 pixels
+msgctxt "STA_40"
+msgid "40"
+msgstr "40"
+
+#. Start page, option of Columns; at most 30 pixels
+msgctxt "STA_80"
+msgid "80"
+msgstr "80"
 
 #. Start page, title of the list to pick one; at most 220 pixels
 msgctxt "STA_CHOOSE"
@@ -1630,7 +1650,7 @@ msgstr "Sprache, Programme: nach geos > GeoUltra > kompletter Neustart."
 #. Language page, note, part 2
 msgctxt "LANG_NOTE2"
 msgid "Programs in German: German GEOS's keyboard and umlauts."
-msgstr "Programme in Deutsch: Tastatur und Umlaute des deutschen GEOS."
+msgstr "Programme auf Deutsch: Tastatur und Umlaute des deutschen GEOS."
 
 #. Compatibility page, label; at most 70 pixels
 msgctxt "CMP_Y2K"
@@ -1749,8 +1769,8 @@ msgstr "fest"
 
 #. Serials page; %1 four hex digits; at most 226 pixels
 msgctxt "SER_IN_USE"
-msgid "In use: %1 (the rows: at the next start)"
-msgstr "Verwendet: %1 (Zeilen: ab dem nächsten Start)"
+msgid "In use: %1 (changes: at the next start)"
+msgstr "Verwendet: %1 (Änderung: ab nächstem Start)"
 
 #. Serials page, title of the list; at most 150 pixels
 msgctxt "SER_LIST"
@@ -1780,7 +1800,7 @@ msgstr "Für Anwendungen mit eigener lizenzierter Kopie."
 #. Serials page, below the list, line 2; at most 228 pixels
 msgctxt "SER_DISC2"
 msgid "GEOS is under copyright: your responsibility."
-msgstr "Copyright an GEOS: auf eigene Verantwortung."
+msgstr "GEOS ist geschützt: auf eigene Verantwortung."
 
 #. Serials page, dialogue box; at most 170 pixels
 msgctxt "SER_ASK_OWN"
@@ -2050,7 +2070,7 @@ msgstr "ein Programm darf freie REU leihen,"
 #. Tasks page, note, part 3
 msgctxt "TSK_NOTE_OWN3"
 msgid "up to 'at most' in all (REU page: Area)."
-msgstr "bis 'Höchstens' in allem (REU: Bereich)."
+msgstr "insgesamt bis 'Höchstens' (REU: Bereich)."
 
 #. Tasks page, note of 1 line
 msgctxt "TSK_NOTE_START"
@@ -2125,7 +2145,7 @@ msgstr "Ultimate ein und wählt die Emulation (dort nicht gespeichert)."
 #. Printing page, note of 1 line
 msgctxt "PRN_NOTE_FILES"
 msgid "PDF, PostScript: files in GEOULTRA/print."
-msgstr "PDF, PostScript: Dateien in GEOULTRA/print."
+msgstr "PDF, PostScript: in GEOULTRA/print."
 
 #. Printing page, note of 1 line
 msgctxt "PRN_NOTE_START"
@@ -3646,7 +3666,7 @@ msgstr "kein Server (SETTINGS.INI [time] ntp=)"
 #. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
 msgctxt "SH_E_CLOCK"
 msgid "clock setting off (Ultimate menu, Allow SetDate)"
-msgstr "Uhr stellen aus (Ultimate-Menü, Allow SetDate)"
+msgstr "Uhr stellen ist aus (Ultimate-Menü: Allow SetDate)"
 
 #. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row)
 msgctxt "SH_E_NOTURBO"
@@ -3891,7 +3911,7 @@ msgstr "  MAC       "
 #. gush: wget; %1 the file, %2 its bytes
 msgctxt "SH_WGET"
 msgid "%1: %2 bytes"
-msgstr "%1: %2 Bytes"
+msgstr "%1: %2 Byte"
 
 #. gush: validate's report
 msgctxt "SH_V_1F1B"
@@ -4081,7 +4101,7 @@ msgstr "%1 frei"
 #. gufetch: a line's value, beside the logo and a label (38 columns less the label's 9)
 msgctxt "SH_F_NOTHING"
 msgid "nothing waiting"
-msgstr "nichts wartet"
+msgstr "kein Auftrag wartet"
 
 #. gufetch: a line's value, beside the logo and a label (38 columns less the label's 9)
 msgctxt "SH_F_JOB"
@@ -4218,6 +4238,14 @@ msgstr "Ja für alle"
 msgctxt "PIC_SPLASH"
 msgid "splash"
 msgstr "Startbild"
+
+msgctxt "PIC_SYSTEM"
+msgid "system"
+msgstr "System"
+
+msgctxt "SYS_BACK"
+msgid "a key or a click: the desktop"
+msgstr "Taste oder Klick: Desktop"
 
 msgctxt "PIC_CANCEL"
 msgid "cancel"
@@ -4472,12 +4500,12 @@ msgstr "sie angibt, oder alle in der Farbe des Desktops."
 #. help panel, 80 columns: System page, part 1 of 2
 msgctxt "HLP_TURBO"
 msgid "The speed of an Ultimate 64: as fast as it goes,"
-msgstr "Das Tempo eines Ultimate 64: so schnell es geht, 1"
+msgstr "Das Tempo eines Ultimate 64: so schnell es geht,"
 
 #. help panel, 80 columns: System page, part 2 of 2
 msgctxt "HLP_TURBO2"
 msgid "1 MHz, or a step you choose. It changes at once."
-msgstr "MHz oder eine gewählte Stufe. Es ändert sich sofort."
+msgstr "1 MHz oder eine gewählte Stufe. Es ändert sich sofort."
 
 #. help panel, 80 columns: System page, part 1 of 2
 msgctxt "HLP_HIBERNATE"
@@ -4508,6 +4536,16 @@ msgstr "Das Gerät, dessen Ordner GEOULTRA128 GeoUltra"
 msgctxt "HLP_HOME2"
 msgid "uses. \"first\" takes the first one found."
 msgstr "benutzt. \"erstes\" nimmt das erste gefundene."
+
+#. help panel, 80 columns: Start page, part 1 of 2
+msgctxt "HLP_SCREEN"
+msgid "The screen after a start. A session that comes"
+msgstr "Der Bildschirm nach einem Start. Eine Sitzung,"
+
+#. help panel, 80 columns: Start page, part 2 of 2
+msgctxt "HLP_SCREEN2"
+msgid "back shows the screen it was left on."
+msgstr "die zurückkommt, zeigt den, auf dem sie war."
 
 #. help panel, 80 columns: Printing page, part 1 of 2
 msgctxt "HLP_PRINTER"

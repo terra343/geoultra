@@ -7,8 +7,8 @@ task 0, its desktop still in /b (its own RAM); to task 1 again: /a;
 "close task" in task 1: "Close this task?", Yes: back in task 0, the
 popup's list one shorter (no "close task" with the desktop alone);
 with tasks=1 "new task" is refused. Each task's legacy REU area checked;
-a VLIR file open in task 0 cannot be deleted, renamed or opened in task 1
-until task 0 closes it.
+a VLIR file open in task 0 cannot be deleted, renamed (the file engine's
+calls and GEOS's own) or opened in task 1 until task 0 closes it.
 Keys go straight into the kernal's key queue (the popup has its own
 loop). Screens: build/harness/gush/desktop-d23*.png.
 Usage: tests/desktop/d23.py
@@ -172,6 +172,10 @@ def main():
         delete_v = r0(VPATH) + [0xA9, 7, 0x20, FE & 0xFF, FE >> 8] + STX
         rename_v = r0(VPATH) + r1(NEWN) + [0xA9, 10, 0x20, FE & 0xFF, FE >> 8] + STX
 
+        # The same through GEOS's own calls, as a program makes them.
+        gdel = cd_b + r0(VNAME) + [0x20, 0x38, 0xC2] + STX
+        gren = cd_b + r0(NEWN) + [0xA9, VNAME & 0xFF, 0x85, 0x0E, 0xA9, VNAME >> 8, 0x85, 0x0F, 0x20, 0x59, 0xC2] + STX
+
         check("task 0, the desktop in /b", (kbyte("taskCur"), here()), (0, "/b"))
         check("task 0 opens the VLIR file", run(open_v), 0)
         popup()
@@ -186,6 +190,9 @@ def main():
         check("task 1: the file open in task 0: delete refused", run(delete_v), 0x52)
         check("rename refused", run(rename_v), 0x52)
         check("OpenRecordFile refused", run(open_v), 0x52)
+        check("GEOS's RenameFile refused", run(gren), 0x52)
+        check("GEOS's DeleteFile refused", run(gdel), 0x52)
+        check("the file still there under its name", run(open_v), 0x52)
         v.mem_set(0x4F00, b"/a\0")
         tick, routine = k["ClockTick"], k["Into"]
         v.mem_set(KEY_STUB, bytes([0xA9, tick & 0xFF, 0x8D, 0x9B, 0x84, 0xA9, tick >> 8, 0x8D, 0x9C, 0x84,

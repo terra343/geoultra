@@ -15,6 +15,25 @@ The user's hand-test lists per release (moved out of DESIGN.md on 2026-12-09).
 
 ## For the user, at the computer
 
+**After Beta 7: Dutch, the system overview, printing, the C128's start** (the user,
+2026-12-30, Ultimate 64-II and the C128 with an Ultimate II+; list
+`GeoUltra-handtests-2026-12-30.txt`, kept in `private/handtests-archive`). Good on
+both: the Dutch texts everywhere (menus, right button, Settings, gush, questions),
+the system overview in 40 and 80 columns, `frame` and the other examples; on the C128
+the start picture on both screens, 4 held, the 40/80 key, Settings' Columns in all
+three positions, a hibernated session, no "REU copies skip bytes"; in the Companion
+the Epson pages as PNG: fetched, opened, deleted (#169). A long line with `lp` is
+complete (#166). Found:
+- geoWrite's draft and NLQ came as the Ultimate's own Epson pages, not as PDF: our
+  drivers said version 1.0, and geoWrite 2.x uses a driver's text entries only from 2.0
+  on. Fixed the same night; NLQ's missing spaces are geoWrite's own (GEOS 2.0 prints
+  the same). To be tried again on the U64.
+- The example `columns` in 80 columns: the pointer stood still, and no click came (a
+  program's start runs with interrupts off). Fixed, tried again: works.
+- A picture with GU Epson FX-80 in black and white: the Ultimate's "Output type" was
+  "PNG B&W"; the manuals say so now.
+Skipped, hard to try by hand: a waiting job keeps its printer (#164; tested in VICE).
+
 **Towards Beta 6: power-on, many files, the clock** (the user, 2026-12-24,
 Ultimate 64-II, GeoUltra as the start cartridge; list
 `GeoUltra-handtests-2026-12-24-poweron.txt`, kept in the user's Downloads).
@@ -771,3 +790,28 @@ key timing in warp (a key repeat). To look into before the next release.
   80 columns (#158), Photo Manager and Text Manager.
 - Not in this round: the same on firmware 3.14d, the recommended one for the C128;
   a short round with it before the release of Beta 7.
+
+**Beta 7, 2026-12-29 (the user, main bc0f915; U64-II with firmware 3.16, C128 with Ultimate II+ and firmware 3.14d, the recommended one; the Companion on Windows, main 420c625; A1-A8, B1-B10, C0-C12):**
+
+- All good on the U64: the stick and the SD card in the sidebar and in gush, a file
+  copied between them (#14). No USB hub or card reader to test with (A6-A8).
+- All good on the C128, C1-C12: the start picture in colour, the sidebar, the desktop
+  after VDC Solitaire, VDC Tet (#161) and MahJong VDC (#157), geoChopsticks (#158),
+  geoWrite, 40 and 80 columns, hibernation, four starts after power-off. The
+  80-column picture is at the height of BASIC's (#159).
+- The Companion's tab "Disk images": opening, large icons, dragging, a Word document
+  into an image, rename, delete, undo and the order are good. A double click did
+  nothing: the first click chose the file, and the press on a chosen file (kept for
+  a drag) ended before the list's own double click. The test had called the command
+  itself; it now clicks twice. With it "Save as..." could not be reached (B3, B4).
+- Asked for and added the same day: a menu for the right mouse button, sorting by a
+  click on the column titles, a picture beside the pointer while dragging, "Save
+  as..." in the tab itself.
+- Second round, the same night, with the Companion of 4781ae1: B3, B4 and B9 good (the
+  double click, a PDF, a changed image copied to the Ultimate). B10: mounted in
+  GeoUltra the move was there, but the other files stood in another order than in the
+  Companion. Checked in the images the user kept: one file moved, the others in their
+  old order, no faults, no file changed. The desktop sorts its list (by name, unless
+  chosen otherwise), which explains the difference; with the "=" order it should show
+  the disk's own. The Word document from B6 opened in geoWrite.
+- The sheet's `dir` in gush does not exist; it is `ls`.

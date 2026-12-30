@@ -334,3 +334,36 @@ PDF's name; "only on an Ultimate 64" in Settings was wrong on one with its turbo
 registers off (now "not available here"). Left as they are: `OvOldWheel` puts the
 pointer's bit back even if a process of geoWrite had cleared it (none does). The
 second look, at high effort, is still to come before the release.
+
+Thirty-fifth, first pass (2026-12-29, v0.9.5-beta6..4781ae1, for Beta 7). In the
+kernal, desktop, gush and Settings nothing that harms files or crashes. In the
+Companion's tab Disk images two ways to lose a file, both fixed: added files were
+renamed to their shown name, in which other bytes are "?", so "replace" could
+delete another file; and a folder deleted or undone from one side stayed open on
+the other, where a file copied into it was lost. Fixed too: two files with one name
+on the PC, and "Save as..." with an ending added after the question to replace. Not
+a fault: the drive picked in Photo Manager's box stays after Cancel, but the box
+comes only after file > close, with no album open. Open, not serious: `ROOT_POOL`
+(desktop.s, 48 bytes) is two bytes short with four hub devices beside usb0-usb2, and
+the SD card's line in the sidebar is then missing; `daDrive` (drvlist.s) is not
+cleared when an accessory ends through EnterDeskTop; ctxmenu.s:127 is dead code
+(all three fixed 2026-12-29, fd2ba88).
+
+Thirty-sixth, first pass (2026-12-30, v0.9.6-beta7..237503b). Nothing that crashes
+or harms files. Fixed: the built Companion carried the texts of German and Dutch
+only (`.github/workflows/companion.yml`; a test now compares the list with the languages
+offered); a pack of a later version with more letters than this one has room for would
+have run over the code behind gush's 80-column font; on the C128 the KERNAL's `$C6` and
+`$C7` (the RAM blocks of LOAD and of a file's name) held leftovers at a program's
+start, now 1 and 0 as GEOS 128 2.0 leaves them; `columns=80` and `columns=40` both in SETTINGS.INI: the
+last counts; mktexts.py and mkimage.py refuse a text PutString would cut and an image
+that ends in an empty bank. Also fixed, the same day: a line `columns=` without a
+value took the next line with it in a file with Linux line ends; a string of 256 characters
+or more to GU PDF outside the queue was cut (no program known). No room is left in KB0, KDRV, modules
+22, 102, 113, 141, 157, 171, the desktop's OVL4 in 80 columns and Settings' SPARE.
+
+Dead code (2026-12-29, `make deadcode`): of 43 candidates nine were unused and are
+out (about.s PutStr, graphics.s ImprintLine, text.s EraseLast, out.s PutNL, five
+variables or names). Of the 33 left most are places in the code with a name,
+published addresses or programs' starts. `gStamp` in filebox80.s only seems dead: its place in a
+block that Block copies counts.

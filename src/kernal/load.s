@@ -47,7 +47,7 @@ JT_COPY         = $1000         ; its copy in REU bank 1
         .export OvInitMachine, OvInitEnv
         .import taskName
         .import DaBack
-        .import ScrapFind, SpoolLd, Y2kApp, Y2kDa, y2kOn, drvAnswer, drvKeep
+        .import daDrive, ScrapFind, SpoolLd, Y2kApp, Y2kDa, y2kOn, drvAnswer, drvKeep
         .import WriteBackNow, AppGate, RefusedMsg, ownDesk, FileEngine
 
 DA_BANK         = 18
@@ -355,6 +355,7 @@ LdDeskAcc:
         sta drvKeep             ; accessory's file boxes (issue #62;
         lda #0                  ; back in RstrAppl)
         sta drvAnswer
+        sta daDrive             ; (left by one that ended in EnterDeskTop)
         jsr Y2kDa               ; a known version's century (issue #10), and
                                 ; letters of its own (docfold.s DaDrives)
         jsr UseSystemFont
@@ -897,9 +898,24 @@ OvInitMachine:
         jsr TodMode
         lda #RAM_ALL
         sta CPU_PORT
+.if MACHINE = 128
+        .import FarToB0, B0_Restore
+        jsr @show               ; (the VDC's registers: VDC Solitaire, VDC Tet
+.endif                          ; and MahJong VDC leave some changed)
         jsr KeyReset
+.if MACHINE = 128
+        lda #1                  ; as GEOS 128 leaves them after its start: the
+        sta ROM_BA              ; KERNAL's LOAD and SAVE in the program's block,
+        lda #0                  ; a file's name in block 0 (a program with its
+        sta ROM_FNBANK          ; name in block 1 sets that one itself)
+.endif
         lda #0
         sta numSleep
+.if MACHINE = 128
+        beq OvInitEnv           ; (always)
+@show:  jsr FarToB0
+        .addr B0_Restore - 1
+.endif
 OvInitEnv:
         jsr OvInitGEOEnv        ; (in this module: dialog.s)
         lda #0                  ; as GEOS 2.0: the application turns the

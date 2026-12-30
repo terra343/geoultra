@@ -37,6 +37,15 @@ env:
   OPTIONS: >-
     --noconfirm --clean --windowed --paths tools --paths tools/fonts
     --add-data lang/companion-de.po:lang
+    --add-data lang/companion-nl.po:lang
+    --add-data lang/companion-es.po:lang
+    --add-data lang/companion-it.po:lang
+    --add-data lang/companion-sv.po:lang
+    --add-data lang/companion-fr.po:lang
+    --add-data lang/companion-da.po:lang
+    --add-data lang/companion-no.po:lang
+    --add-data lang/companion-fi.po:lang
+    --add-data lang/companion-pl.po:lang
     --add-data tools/companion/pictures:tools/companion/pictures
     --add-data tools/companion/buildinfo.json:tools/companion
     --hidden-import certifi --collect-data certifi --collect-all tkinterdnd2

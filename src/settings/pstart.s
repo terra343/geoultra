@@ -7,8 +7,12 @@
 ; AUTO_EXEC files), a file chosen added at the list's end. Below the
 ; list: the device whose GEOULTRA folder is the home folder ([system]
 ; home=usb0 ... sd, or first: the first that has one, as without the
-; key; the kernal's mount.s HomeDev, module 166; the user's decision of 2026-12-17). Written with
-; OK or Save, as the other pages. Own design and code.
+; key; the kernal's mount.s HomeDev, module 166; the user's decision of
+; 2026-12-17; a device behind a hub or in a card reader in the place of a
+; usb0-usb2 that is not there, HomeFill). Written with
+; OK or Save, as the other pages. GeoUltra128 has a row more: the screen a
+; start ends on ([system] columns=40 or 80; without it the 40/80 key's; the
+; kernal's startpic.s, issue #167). Own design and code.
 
         .include "geos.inc"
         .include "engine.inc"
@@ -32,7 +36,8 @@ Ov_StartDraw:
         lda mode
         beq :+
         jmp BrowseDraw
-:       lda #<HomeRows          ; (the list's view: the home row below it)
+:       jsr HomeFill
+        lda #<HomeRows          ; (the list's view: the home row below it)
         ldx #>HomeRows
         jsr ChoiceDraw
         jmp ListDraw
@@ -42,7 +47,8 @@ Ov_StartPress:
         lda mode
         beq :+
         jmp BrowsePress
-:       lda #<HomeRows          ; (its band, HOME_Y - 9 to + 2, is clear
+:       jsr HomeFill            ; (this overlay may have been read again)
+        lda #<HomeRows          ; (its band, HOME_Y - 9 to + 2, is clear
         ldx #>HomeRows          ; of the list's box and the buttons)
         jsr ChoicePress
         jmp ListPress
@@ -811,10 +817,12 @@ NOTE_Y          = 37
 LIST_X          = PAGE_LEFT + 6
 LIST_R          = 300
 LIST_TOP        = 42
-ROW_H           = 11
+ROW_H           = 10
+c128Flag        = $C013         ; the info block: $80 on a C128
 LIST_ROWS       = 8             ; (AUTO_MAX; the home row below the box)
-HOME_Y          = LIST_TOP + LIST_ROWS * ROW_H + 15
-        .assert HOME_Y - 9 > LIST_TOP + LIST_ROWS * ROW_H + 2 && HOME_Y + 2 < BTN_Y, error, "pstart.s: the home row between the list and the buttons"
+HOME_Y          = LIST_TOP + LIST_ROWS * ROW_H + 13
+SCREEN_Y        = HOME_Y + 13   ; GeoUltra128: the screen it starts on (#167)
+        .assert HOME_Y - 9 > LIST_TOP + LIST_ROWS * ROW_H + 2 && SCREEN_Y + 2 < BTN_Y, error, "pstart.s: the two rows between the list and the buttons"
 LIST_CHARS      = 30
 TEXT_X          = LIST_X + 4
 AUTO_MAX        = 8             ; (the kernal's autoexec.s)
@@ -856,7 +864,146 @@ BtnDefs:
         .byte LIST_TOP + LIST_ROWS * ROW_H - 11, 14
         .word PlusB
 
-HomeRows:       .byte 1
+; HomeFill: on a C128 the row of its screen; the home row's devices, once each time this overlay is read:
+; usb0-usb2 and sd, but a USB device that is there under another name
+; ("usb12") takes the place of one that is not, from usb2 down; the one in
+; the INI text too, there or not. Destroys A, X, Y, r0-r4.
+HomeFill:
+        lda filled
+        beq :+
+        rts
+:       inc filled
+        bit c128Flag
+        bpl :+
+        inc HomeRows
+:
+        lda #0                  ; first which of them are there, then the
+        sta placing             ; others' places
+        jsr HomeList
+        inc placing
+        jsr HomeList
+        lda #<SSystem
+        sta r0L
+        lda #>SSystem
+        sta r0H
+        lda #<KHome
+        sta r1L
+        lda #>KHome
+        sta r1H
+        jsr IniFind
+        bcs @end
+        tax
+        cpx #HOME_NAME_MAX + 1
+        bcs @end
+        ldy #0
+@ch:    dex
+        bmi @in
+        lda (r2),y
+        cmp #'A'                ; (as the Ultimate's names are shown)
+        bcc :+
+        ora #$20
+:       sta ename,y
+        iny
+        bne @ch
+@in:    lda #0
+        sta ename,y
+        jmp HomePlace
+@end:   rts
+
+; HomeList: HomePlace for each of the Ultimate's devices (the root
+; listing's Ultimate folders; none without an Ultimate).
+HomeList:
+        lda #<RootName
+        sta r0L
+        lda #>RootName
+        sta r0H
+        lda #FE_OPENDIR
+        jsr FileEngine
+        sta handle
+        txa
+        bne @end
+@read:  lda #<info
+        sta r1L
+        lda #>info
+        sta r1H
+        lda #<ename
+        sta r2L
+        lda #>ename
+        sta r2H
+        lda #0
+        sta r3L
+        sta r3H
+        ldy handle
+        lda #FE_READDIR
+        jsr FileEngine
+        txa
+        bne @close
+        lda info + FI_KIND
+        cmp #FE_K_UDIR
+        bne @read
+        jsr HomePlace
+        jmp @read
+@close: lda #FE_CLOSE
+        ldy handle
+        jmp FileEngine
+@end:   rts
+
+; HomePlace: ename one of the row's devices: there. Else, when placing, in
+; the place of the last USB one that is not there (none: not offered).
+HomePlace:
+        ldx #0
+@dev:   stx at
+        ldy #0
+@ch:    lda UsbTs,x
+        cmp ename,y
+        bne @not
+        inx
+        iny
+        cmp #0
+        bne @ch
+        ldx at
+        inc UsbTs + HOME_NAME_MAX + 1,x
+@end:   rts
+@not:   lda at
+        clc
+        adc #HOME_LEN
+        tax
+        cpx #4 * HOME_LEN
+        bcc @dev
+        lda placing
+        beq @end
+        lda ename               ; (USB devices only; "first" is no device)
+        cmp #'u'
+        bne @end
+        ldx #2 * HOME_LEN
+@place: lda UsbTs + HOME_NAME_MAX + 1,x
+        beq @free
+        txa
+        sec
+        sbc #HOME_LEN
+        tax
+        bcs @place
+        rts
+@free:  inc UsbTs + HOME_NAME_MAX + 1,x
+        ldy #0
+@copy:  lda ename,y
+        sta UsbTs,x
+        beq @end
+        inx
+        iny
+        cpy #HOME_NAME_MAX
+        bcc @copy
+        lda #0
+        sta UsbTs,x
+        rts
+
+RootName:       .byte "/", 0
+filled:         .byte 0
+placing:        .byte 0
+HOME_NAME_MAX   = 8             ; ("usb123l1"; mount.s DEV_NAME)
+HOME_LEN        = HOME_NAME_MAX + 2 ; a name, its zero, and whether it is there
+
+HomeRows:       .byte 1         ; (2 on a C128: HomeFill)
         .byte HOME_Y
         .word TX_BASE + T_STA_HOME, SSystem, KHome
         .byte 5, 0
@@ -867,11 +1014,22 @@ HomeRows:       .byte 1
         .word PAGE_LEFT + 120, Usb1T, Usb1T
         .word PAGE_LEFT + 156, Usb2T, Usb2T
         .word PAGE_LEFT + 192, SdT, SdT
+        .byte SCREEN_Y
+        .word TX_BASE + T_STA_SCREEN, SSystem, KColumns
+        .byte 3, 0
+        .word PAGE_LEFT + 48, TX_BASE + T_STA_KEY, 0
+        .word PAGE_LEFT + 120, TX_BASE + T_STA_40, V40 ; (its boxes
+        .word PAGE_LEFT + 156, TX_BASE + T_STA_80, V80 ; under Home's)
+KColumns:       .byte "columns", 0
+V40:            .byte "40", 0
+V80:            .byte "80", 0
 VFirst:         .byte "first", 0        ; (the value; the devices' names are
-Usb0T:          .byte "usb0", 0         ; shown as they are written)
-Usb1T:          .byte "usb1", 0
-Usb2T:          .byte "usb2", 0
-SdT:            .byte "sd", 0
+UsbTs:                                  ; shown as they are written)
+Usb0T:          .byte "usb0", 0, 0, 0, 0, 0, 0
+Usb1T:          .byte "usb1", 0, 0, 0, 0, 0, 0
+Usb2T:          .byte "usb2", 0, 0, 0, 0, 0, 0
+SdT:            .byte "sd", 0, 0, 0, 0, 0, 0, 0, 0
+        .assert * - UsbTs = 4 * HOME_LEN, error, "pstart.s: the devices' names"
 KHome:          .byte "home", 0
 MinusB:         .byte "-", 0
 PlusB:          .byte "+", 0

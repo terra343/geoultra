@@ -19,9 +19,10 @@ def main():
     out, name, version, tagline, cols = sys.argv[1:6]
     cols, rest = int(cols), sys.argv[6:]
     shots = [(Image.open(f).convert("RGB"), c) for f, c in zip(rest[::2], rest[1::2])]
-    th = 400 if all(im.size[0] / im.size[1] > 1.4 for im, _c in shots) else 540
-    rows = -(-len(shots) // cols)
-    img = Image.new("RGB", (M * 2 + cols * TW + (cols - 1) * GAP, HEAD + rows * (th + CAP + GAP) + 40), BG)
+    rows = [shots[n:n + cols] for n in range(0, len(shots), cols)]
+    heights = [400 if all(im.width / im.height > 1.4 for im, _c in row) else 540 for row in rows]
+    tops = [HEAD + sum(h + CAP + GAP for h in heights[:n]) for n in range(len(rows) + 1)]
+    img = Image.new("RGB", (M * 2 + cols * TW + (cols - 1) * GAP, tops[-1] + 40), BG)
     d = ImageDraw.Draw(img)
     logo = Image.open(ROOT + "/tools/dev/splash/idi8b-logo.png").convert("RGBA")
     img.paste(logo, (M, (HEAD - logo.height) // 2), logo)
@@ -31,7 +32,7 @@ def main():
     d.text((x + d.textlength(name + " ", font=big), 40), version, font=mid, fill=YELLOW)
     d.text((x, 98), tagline, font=small, fill=WHITE)
     for n, (im, caption) in enumerate(shots):
-        x, y = M + n % cols * (TW + GAP), HEAD + n // cols * (th + CAP + GAP)
+        x, y, th = M + n % cols * (TW + GAP), tops[n // cols], heights[n // cols]
         if im.size != (TW, 400):
             f = min(TW / im.width, th / im.height)
             im = im.resize((round(im.width * f), round(im.height * f)), Image.LANCZOS)

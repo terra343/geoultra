@@ -11,7 +11,7 @@
 
         .import sinkOn, sinkPause, SinkPut, BackKeep
 .if SCREENS                             ; a screen part (gush.inc, screen.s)
-        .import conCol, conRow, shadow
+        .import conCol, conRow, shadow, lettersEnd
         .importzp glyph, cell, shPtr
   .if COLS80
         .define PART "SCR80"
@@ -24,7 +24,7 @@
         .export ConInit, ConPut, ConPuts, ConNewLine, ConClear, ConCell, ConSet
         .export ConRedraw, ConMove, ConRow, ConRowOf
         .exportzp shPtr
-        .export ConCursor, ConStatus, conCol, conRow, shadow
+        .export ConCursor, ConStatus, conCol, conRow, shadow, lettersEnd
         .define PART "CODE"
         .define PART_DATA "DATA"
 .endif
@@ -74,6 +74,7 @@ Part:   jmp ConInit             ; the order of screen.s
 ; ConInit: colours (screencolors), the screen cleared, the cursor home.
 ; Destroys A, X, Y, r0-r2.
 ConInit:
+        jsr Letters             ; (over the shadow in 80 columns: cleared below)
 .if COLS80
         lda #0                  ; (the keys' line to be drawn)
         sta keysShown
@@ -641,14 +642,19 @@ shRowHi:
 Font:
 .if COLS80
         .include "gushfont80.inc"
-        .include "console80.inc"
 .else
         .include "gushfont.inc"
+.endif
+LETTERS_BUF     = shadow
+        .include "gushletters.inc"
+.if COLS80
+        .include "console80.inc"
 .endif
 
         .segment PART_DATA
 
 .if .not SCREENS
+lettersEnd:     .byte 129       ; the code after the language's last letter
 conCol:         .byte 0
 conRow:         .byte 0
 .endif

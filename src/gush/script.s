@@ -454,7 +454,6 @@ count:          .word 0
 src:            .byte 0
 dst:            .byte 0
 handle:         .byte 0
-ender:          .byte 0
 digit:          .byte 0, 0
 path:           .word 0
 len:            .word 0

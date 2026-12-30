@@ -1,0 +1,9 @@
+[file]
+icon = "../../build/icons/gush.icon"       # tools/dev/mkappicon.py
+name    = "GU System"
+type    = "APPLICATION"
+class   = "GU System"
+version = "V0.1"
+author  = "Xander Mol"
+info    = "The system at a glance: machine, network, drives, printing, time."
+mode    = "40_80"

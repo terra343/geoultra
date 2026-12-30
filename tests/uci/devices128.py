@@ -3,7 +3,9 @@
 and in a card reader (GeoUltra128, x128 with an emulated Ultimate): a line for
 each in the sidebar, a click opens the right one, the arrow is at it, and
 the way back with a drive's line.
-Usage: tests/uci/devices128.py 40|80 [folder for pictures]
+"many": the most the sidebar takes, three sticks, four behind a hub and the SD
+card, whose line was missing in Beta 7.
+Usage: tests/uci/devices128.py 40|80 [many] [folder for pictures]
 """
 import importlib.util
 import os
@@ -19,14 +21,20 @@ _spec = importlib.util.spec_from_file_location("uci_h1", os.path.join(ROOT, "tes
 _h1 = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_h1)
 TOPS = ("Usb0", "Usb12", "Usb2L1", "SD")
+MANY = ("Usb0", "Usb1", "Usb11", "Usb12", "Usb13", "Usb14", "Usb2", "SD")   # (in the order they are listed)
 
 
 def main():
     columns = int(sys.argv.pop(1))
-    root = vicestick.stick("devices128-%d" % columns, TOPS)
+    many = sys.argv[1:2] == ["many"]
+    if many:
+        sys.argv.pop(1)
+    devices = MANY if many else TOPS
+    name = "devices128-%d%s" % (columns, "-many" if many else "")
+    root = vicestick.stick(name, devices)
     home = os.path.join(root, "Usb0", "GEOULTRA128")
     os.makedirs(home)
-    for top in TOPS:
+    for top in devices:
         os.makedirs(os.path.join(root, top, "On " + top))
     shutil.copy(os.path.join(ROOT, "build", "samples", "geoultra-samples.d81"), os.path.join(home, "a.d81"))
     open(os.path.join(home, "MOUNTS.INI"), "w", newline="").write(
@@ -51,16 +59,16 @@ def main():
         d.on(3)
         n = mem("sideCount")[0]
         codes, tops = mem("sideLetters", n), mem("sideTops", n)
-        d.check(t + "the lines: A, E and four devices", (codes[:2], len([c for c in codes if c < 0x61])), (b"ae", 4))
-        d.save("devices128-%d" % columns)
-        for row, want in enumerate(["/a", "/e"] + ["/" + top.lower() for top in TOPS]):
+        d.check(t + "the lines: A, E and the devices", (codes[:2], len([c for c in codes if c < 0x61])), (b"ae", len(devices)))
+        d.save(name)
+        for row, want in enumerate(["/a", "/e"] + ["/" + top.lower() for top in devices]):
             d.click(30, tops[row] + 4)
             d.on(3)
             d.check(t + "a click on line %d" % (row + 1), (path(), mem("openCode")[0]), (want, codes[row]))
-        d.save("devices128-%d-sd" % columns)
+        d.save(name + "-sd")
         d.click(30, tops[3] + 4)
         d.on(3)
-        d.save("devices128-%d-hub" % columns)
+        d.save(name + "-hub")
         sys.exit(0 if d.ok else 1)
 
 

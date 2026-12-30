@@ -18,7 +18,8 @@ Checklist: the "Code-quality sweeps" section of CLAUDE.md (overflows,
 leaks, errors, contract, memory reused, clarity, maintainability), and
 every skill in `.claude/skills/` whose name starts with `geoultra-`
 (read their SKILL.md files first: known patterns of this project's
-bugs). Segment budgets: `build/*.map` and `build/*/*.map`.
+bugs). Dead code: run `make deadcode` and judge its candidates by the skill
+geoultra-dead-code (needs a build; if there is none, say so). Segment budgets: `build/*.map` and `build/*/*.map`.
 
 Report: write `build/sweep/<YYYY-MM-DD>.md` with
 - the scope (range, files);
@@ -26,6 +27,8 @@ Report: write `build/sweep/<YYYY-MM-DD>.md` with
   concrete scenario (input or state -> wrong result), a proposed fix,
   and "known pattern: <skill>" where one applies;
 - budgets close to full (under 16 bytes free);
+- dead code: each real one with file:line, bytes and why it is safe to
+  remove; new since the last sweep first;
 - what you did not check and why.
 Return only a summary of at most 15 lines and the report's path.
 

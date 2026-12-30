@@ -624,7 +624,7 @@ KindIcon:
 
 ; Generic: icon = the entry's 24 x 21 generic icon (tooldraw.s put them
 ; into the REU at the start), C clear; C set when it has none (or they
-; are not there): ".." the parent folder; usb0, usb1 and sd their own;
+; are not there): ".." the parent folder; each USB device and sd their own;
 ; else by its 8 x 8 icon's kind (BigFor).
 Generic:
         lda bigOk

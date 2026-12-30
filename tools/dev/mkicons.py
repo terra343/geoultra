@@ -38,7 +38,7 @@ def load(path, name):
 font = load(os.path.join(ROOT, "tools", "fonts", "system9.py"), "system9")
 
 
-def icon(label, W=W):
+def icon(label, W=W, dx=0, dy=0):
     pix = [[0] * W for _ in range(H)]
 
     def put(x, y, v=1):
@@ -64,9 +64,9 @@ def icon(label, W=W):
     if width + 2 > fw - 2:
         sys.exit("mkicons.py: \"%s\" (%d pixels) does not fit a %d-pixel button"
                  % (label, width, W))
-    x = (fw - width) // 2
+    x = (fw - width) // 2 + dx                  # (DX: beside the middle, mktexts.py)
     cap = font.BASELINE + 1                     # rows 0..baseline: cap height
-    top = 1 + (fh - 2 - cap) // 2               # caps centred inside the frame
+    top = 1 + (fh - 2 - cap) // 2 + dy          # caps centred inside the frame (DY: as DX)
     for c in label:
         for row, ink in font.GLYPHS[c].items():
             for col, ch in enumerate(ink):
@@ -107,6 +107,26 @@ def compact(data):
             i += 1
     flush()
     return out
+
+
+def tight(data):
+    """The shortest form of DATA: as compact(), with a pattern used several
+    times as one group (220 + the bytes of its packets, its count)."""
+    best = {len(data): []}
+    for i in range(len(data) - 1, -1, -1):
+        ways = [[128 + n] + data[i:i + n] + best[i + n] for n in range(1, min(91, len(data) - i) + 1)]
+        run = 1
+        while i + run < len(data) and data[i + run] == data[i] and run < 127:
+            run += 1
+        ways.append([run, data[i]] + best[i + run])
+        for size in range(2, (len(data) - i) // 2 + 1):
+            part, times = data[i:i + size], 1
+            while data[i + times * size:i + (times + 1) * size] == part:
+                times += 1
+            if times > 1 and len(compact(part)) <= 35:
+                ways.append([220 + len(compact(part)), times] + compact(part) + best[i + times * size])
+        best[i] = min(ways, key=len)
+    return best[0]
 
 
 def slots():

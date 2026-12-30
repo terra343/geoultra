@@ -192,11 +192,23 @@ InstPress:
 ; fourth tab; docs/design/LOCALISATION.md, the user's decisions of
 ; 2026-12-23): GeoUltra's own language, the programs' character set
 ; (charset=de, #32), how dates and numbers are shown.
-; LangRows: option n of the first four rows belongs to language n
-; (Ov_LangPress sets the others with the language).
-; Its own list has each language in that language ("English", "Deutsch":
-; not translated), found by who reads no other.
+; The languages: English, German and each pack in the home folder's lang
+; (Scan, once for each time this overlay is fetched: its places in LangRows
+; are empty then). The list has each language in that language ("English",
+; "Deutsch": not translated), found by who reads no other; a pack that is not
+; in PackNames by its file's name. Another language sets the other rows as
+; well (Ov_LangPress, Follow).
+R_PROG          = 0             ; LangRows' rows (the language the last one:
+R_DATES         = 1             ; its options vary)
+R_NUMBERS       = 2
+R_TIME          = 3
+R_LANG          = 4
 Ov_LangDraw:
+        lda scanned
+        bne :+
+        inc scanned
+        jsr Scan
+:
         lda #<LangRows
         ldx #>LangRows
         jsr ChoiceDraw
@@ -208,46 +220,57 @@ Ov_LangPress:
         pha                     ; once it is saved, Ov_FreshAsk)
         lda #0
         sta dirty
-        lda sel
+        lda sel + R_LANG
         sta langOpt
-        lda sel + 1
+        lda sel + R_PROG
         sta progOpt
         lda #<LangRows
         ldx #>LangRows
         jsr ChoicePress
         lda dirty
         beq @same
-        lda sel + 1
+        lda sel + R_PROG
         cmp progOpt
         beq :+
         jsr Fresh
-:       lda sel                 ; another language: programs, dates and
+:       lda sel + R_LANG        ; another language: programs, dates and
         cmp langOpt             ; numbers as it has them (the user,
         beq @formats            ; 2026-12-24); each can be changed after it.
         sta langOpt             ; (Not by `row`: the page drawn after a
         jsr Fresh               ; list's choice has changed it.)
+        ldx langOpt
+        lda dateOf,x
+        sta langDate
+        cpx #1                  ; numbers: a comma, but for English
         lda #0
-        sta choiceRow
-@follow:
-        inc choiceRow           ; (LangRows: the same option in each)
-        lda langOpt
-        jsr Choose
-        lda choiceRow
-        cmp #3
-        bcc @follow
-        inc choiceRow           ; (24 hours: every language so far)
-        lda #0
-        jsr Choose
+        rol a
+        sta langNumber
+        ldy #0                  ; programs: German's characters with German
+        cpx #1
+        bne :+
+        iny
+:       tya
+        ldx #R_PROG
+        jsr Follow
+        lda langDate
+        ldx #R_DATES
+        jsr Follow
+        lda langNumber
+        ldx #R_NUMBERS
+        jsr Follow
+        lda #0                  ; (24 hours: every language so far)
+        ldx #R_TIME
+        jsr Follow
         jsr DrawPage
 @formats:                       ; dates, numbers and time as chosen, for
-        lda sel + 2             ; Ov_FreshAsk (the options in the order of
+        lda sel + R_DATES       ; Ov_FreshAsk (the options in the order of
         sta newFormats          ; guDates' values)
         ldx #'.'
-        lda sel + 3
+        lda sel + R_NUMBERS
         beq :+
         ldx #','
 :       stx newFormats + 1
-        lda sel + 4
+        lda sel + R_TIME
         lsr a
         lda #0
         ror a
@@ -258,6 +281,219 @@ Ov_LangPress:
         ora dirty
         sta dirty
         rts
+; Follow: option A of row X in force.
+Follow: stx choiceRow
+        jmp Choose
+
+; Scan: the packs of the folder lang into LangRows (langCount, their option's
+; text and value) and dateOf. Without one, or a home folder: none. Destroys
+; A, X, Y, r0-r3.
+Scan:   lda #<entry
+        sta r1L
+        lda #>entry
+        sta r1H
+        lda #FE_HOME
+        jsr FileEngine
+        cpx #1
+        bcs @end
+        lda #<entry
+        sta r0L
+        lda #>entry
+        sta r0H
+        ldy #$FF
+@e:     iny
+        lda entry,y
+        bne @e
+        ldx #$FF
+@add:   inx
+        lda SFolder,x
+        sta entry,y
+        iny
+        cmp #0
+        bne @add
+        lda #FE_OPENDIR
+        jsr FileEngine
+        sta handle
+        txa
+        bne @end
+@read:  lda langCount
+        cmp #LANGS_MAX
+        bcs @close
+        lda #<info
+        sta r1L
+        lda #>info
+        sta r1H
+        lda #<entry
+        sta r2L
+        lda #>entry
+        sta r2H
+        lda #0
+        sta r3L
+        sta r3H
+        lda #FE_READDIR
+        ldy handle
+        jsr FileEngine
+        txa
+        bne @close
+        jsr Pack
+        jmp @read
+@close: lda #FE_CLOSE
+        ldy handle
+        jsr FileEngine
+@end:   rts
+
+; Pack: `entry`, when it is "name.gul" with letters only (2 to CODE_LEN - 1),
+; as the next option. Destroys A, X, Y, r0, r1.
+Pack:   ldy #0
+@name:  lda entry,y
+        ora #$20
+        cmp #'a'
+        bcc @ext
+        cmp #'z' + 1
+        bcs @end
+        sta entry,y
+        iny
+        cpy #CODE_LEN
+        bcc @name
+@end:   rts
+@ext:   cpy #2
+        bcc @end
+        sty nameLen
+        ldx #0
+@x:     lda entry,y
+        ora #$20                ; (the "." has the bit; its zero: $20)
+        cmp SExt,x
+        bne @end
+        iny
+        inx
+        cpx #EXT_LEN
+        bne @x
+        ldy nameLen
+        lda #0
+        sta entry,y
+        ldx langCount           ; r1 = its value's place: codes + 8 * count
+        txa
+        asl a
+        asl a
+        asl a
+        .assert CODE_LEN = 8 && LANGS_MAX <= 32, error, "pcompat.s: Pack"
+        clc
+        adc #<codes
+        sta r1L
+        lda #>codes
+        adc #0
+        sta r1H
+        ldy #CODE_LEN - 1
+@c:     lda entry,y
+        sta (r1),y
+        dey
+        bpl @c
+        txa                     ; r0 = its option: 6 bytes each
+        asl a
+        sta r0L
+        asl a
+        adc r0L
+        adc #<LangOpts
+        sta r0L
+        lda #>LangOpts
+        adc #0
+        sta r0H
+        lda #1                  ; (dates: 12.11.1986)
+        sta dateOf,x
+        ldy #2                  ; the text: its code, the value too
+        lda r1L
+        sta (r0),y
+        ldy #4
+        sta (r0),y
+        lda r1H
+        iny
+        sta (r0),y
+        ldy #3
+        sta (r0),y
+        ldx #0                  ; or its name, when it is known here
+@known: lda PackNames,x
+        beq @done
+        cmp entry
+        bne @no
+        lda PackNames + 1,x
+        cmp entry + 1
+        bne @no
+        lda entry + 2
+        bne @no
+        ldy #2
+        lda PackNames + 2,x
+        sta (r0),y
+        iny
+        lda PackNames + 3,x
+        sta (r0),y
+        lda PackNames + 4,x
+        ldx langCount
+        sta dateOf,x
+        bpl @done               ; (always)
+@no:    txa
+        clc
+        adc #5
+        tax
+        bne @known              ; (always)
+@done:  inc langCount
+        rts
+
+LANGS_MAX       = 11            ; the list's languages, the first two GeoUltra's own
+CODE_LEN        = 8
+; code, name, its option of the dates (LangRows). (Francais, Espanol: the
+; system font has the letters only while that language is in use.)
+PackNames:
+        .byte "nl"
+        .addr TDutch
+        .byte 1
+        .byte "fr"
+        .addr TFrench
+        .byte 1
+        .byte "sv"
+        .addr TSwedish
+        .byte 2
+        .byte "es"
+        .addr TSpanish
+        .byte 1
+        .byte "it"
+        .addr TItalian
+        .byte 1
+        .byte "da"
+        .addr TDanish
+        .byte 1
+        .byte "no"
+        .addr TNorwegian
+        .byte 1
+        .byte "fi"
+        .addr TFinnish
+        .byte 1
+        .byte "pl"
+        .addr TPolish
+        .byte 1
+        .byte 0
+TDutch:         .byte "Nederlands", 0
+TFrench:        .byte "Francais", 0
+TSwedish:       .byte "Svenska", 0
+TSpanish:       .byte "Espanol", 0
+TItalian:       .byte "Italiano", 0
+TDanish:        .byte "Dansk", 0
+TNorwegian:     .byte "Norsk", 0
+TFinnish:       .byte "Suomi", 0
+TPolish:        .byte "Polski", 0
+SFolder:        .byte "lang", 0
+SExt:           .byte ".gul", $20
+EXT_LEN         = * - SExt
+dateOf:         .byte 0, 1
+                .res LANGS_MAX - 2
+codes:          .res LANGS_MAX * CODE_LEN
+scanned:        .byte 0         ; (0 again whenever the overlay is fetched)
+nameLen:        .byte 0
+handle:         .byte 0
+langDate:       .byte 0
+langNumber:     .byte 0
+entry:          .res FE_LONG_MAX + 8 ; a path, a folder entry's name
+info:           .res FE_INFO_LEN
+
 ; Fresh, Mark: langNew gets NEW_LANG, or A.
 Fresh:  lda #NEW_LANG
 Mark:   ora langNew
@@ -325,11 +561,6 @@ LCOL2           = 248
 LIST            = $80           ; (choice.s ROW_LIST)
 LangRows:
         .byte 5
-        .byte ROW0                      ; GeoUltra's own texts (#33; the packs
-        .word LLang, SSystem, KLang     ; of 1.1 come into this list)
-        .byte 2, LIST
-        .word COL1, TEnglish, 0
-        .word COL1, TDeutsch, VGerman
         .byte ROW0 + DY                 ; programs' characters (#32)
         .word TX_BASE + T_LANG_PROGRAMS, SSystem, KChar
         .byte 2, LIST
@@ -352,6 +583,17 @@ LangRows:
         .byte 2, 0
         .word COL1, TX_BASE + T_LANG_24, 0
         .word LCOL2, TX_BASE + T_LANG_12, V12
+        .byte ROW0                      ; GeoUltra's own texts (#33; the last
+        .word LLang, SSystem, KLang     ; one: Scan adds the packs)
+langCount:
+        .byte 2, LIST
+LangOpts:
+        .word COL1, TEnglish, 0
+        .word COL1, TDeutsch, VGerman
+        .repeat LANGS_MAX - 2
+        .word COL1, 0, 0
+        .endrepeat
+        .assert ROW0 + 4 + 12 * LANGS_MAX < PAGE_CLEAR, error, "pcompat.s: the open list below what DrawPage clears"
 LNOTE           = ROW0 + 5 * DY + 4
         .assert LNOTE + 22 <= PAGE_BOTTOM, error, "pcompat.s: the Language page's notes below the page"
 LangNotes:

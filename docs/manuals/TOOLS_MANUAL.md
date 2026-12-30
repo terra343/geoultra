@@ -1,6 +1,6 @@
 ---
 title: GeoUltra PC tools
-subtitle: "Version 0.9.5 (Beta 6): geosdisk, gwtool, gwgen, gptool, mkappsdnp, mkgeosfont"
+subtitle: "Version 0.9.6 (Beta 7): geosdisk, gwtool, gwgen, gptool, mkappsdnp, mkgeosfont"
 ---
 
 <!-- toc -->
@@ -575,7 +575,9 @@ share the result.
 - `--pcf PATTERN`: take the shapes from a bitmap font (PCF) per size
   (`%d` the size), the widths from the outline font.
 - `--charset de`: a German font: ä ö ü ß Ä Ö Ü § in the places of
-  `{ | } ~ [ \ ] @`, as German GEOS's fonts (the GE fonts are made so).
+  `{ | } ~ [ \ ] @`, as German GEOS's fonts (the GE fonts are made so). Also `nl`, `fr`, `sv`,
+  `es`, `da` and `it`: the letters of the NL, FR, SE, SP, DA and IT fonts (the
+  table in the user manual, "GeoUltra's fonts").
 
 Example:
 

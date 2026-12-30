@@ -24,6 +24,17 @@ GEOULTRA_MANUAL.pdf
     the REU, printing, fonts, serial numbers, limits, what was tested.
     Start with "Getting started".
 
+lang
+    Language packs, made with AI: nl.gul (Dutch) is checked by a native
+    speaker; da (Danish), es (Spanish), fi (Finnish), fr (French),
+    it (Italian), no (Norwegian), pl (Polish) and sv (Swedish) are
+    unreviewed drafts. Corrections are welcome.
+    Copy the one you want into a folder "lang" in your GEOULTRA
+    folder, then choose the language in Settings > System > Language.
+    geoultra-fonts.d81: GU Serif, Sans and Mono with the letters of
+    German, Dutch, French, Swedish, Spanish, Danish and Italian, for
+    documents (the manual, "GeoUltra's fonts").
+
 GEOULTRA_REFERENCE.pdf
     gush (the shell) and its commands, the files on the stick and
     SETTINGS.INI's keys, what error numbers mean.
@@ -33,10 +44,11 @@ TOOLS_MANUAL.pdf
     pictures (in the source repository's tools folder).
 
 COMPANION_MANUAL.pdf
-    GeoUltra Companion, a program for the PC (first version, run from
-    the source with Python): upgrades GeoUltra over the network,
-    fetches your prints, makes PDFs of documents in a disk image, and
-    mouse pointers of your own.
+    GeoUltra Companion, a program for the PC (Windows, macOS, Linux; a
+    download of its own on the release page): upgrades GeoUltra over the
+    network, fetches your prints, shows and changes what is in disk
+    images on the PC, makes PDFs of documents in them, and mouse
+    pointers of your own.
 
 de/
     The four manuals in German. GeoUltra itself in German: Settings >

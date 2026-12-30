@@ -1,10 +1,10 @@
 ---
 title: GeoUltra-PC-Werkzeuge
-subtitle: "Version 0.9.5 (Beta 6): geosdisk, gwtool, gwgen, gptool, mkappsdnp, mkgeosfont"
+subtitle: "Version 0.9.6 (Beta 7): geosdisk, gwtool, gwgen, gptool, mkappsdnp, mkgeosfont"
 lang: de
 ---
 
-*Diese Übersetzung des englischen Handbuchs (TOOLS_MANUAL) wurde mit KI (Claude) erstellt; maßgeblich ist das englische Original. Sie gehört zu Version 0.9.5 (Beta 6).*
+*Diese Übersetzung des englischen Handbuchs (TOOLS_MANUAL) wurde mit KI (Claude) erstellt; maßgeblich ist das englische Original. Sie gehört zu Version 0.9.6 (Beta 7).*
 
 <!-- toc -->
 <ul>
@@ -611,7 +611,9 @@ der Weitergabe des Ergebnisses die Lizenz der Schrift prüfen.
   nehmen (`%d` die Größe), die Breiten aus der Outline-Schrift.
 - `--charset de`: ein deutscher Zeichensatz: ä ö ü ß Ä Ö Ü § an den Stellen
   von `{ | } ~ [ \ ] @`, wie die Zeichensätze des deutschen GEOS (die
-  GE-Zeichensätze sind so gemacht).
+  GE-Zeichensätze sind so gemacht). Auch `nl`, `fr`, `sv`, `es`, `da` und `it`:
+  die Buchstaben der Zeichensätze NL, FR, SE, SP, DA und IT (die Tabelle im
+  Benutzerhandbuch, „Die Zeichensätze von GeoUltra“).
 
 Beispiel:
 

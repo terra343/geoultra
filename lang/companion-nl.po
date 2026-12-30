@@ -1,0 +1,1875 @@
+# GeoUltra Companion in Dutch. Drafted by AI (Claude), checked by a native speaker
+# (Xander Mol, 2026-12-30); corrections welcome.
+msgid ""
+msgstr ""
+"Project-Id-Version: GeoUltra Companion\n"
+"Language: nl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: tools/companion/archive.py
+msgid "The cartridge file in the archive is damaged or not GeoUltra's."
+msgstr "Het cartridgebestand in het archief is beschadigd of niet van GeoUltra."
+
+#: tools/companion/archive.py
+msgid "This is not a release archive of GeoUltra. The right file is named geoultra-<version>-crt.zip."
+msgstr "Dit is geen release-archief van GeoUltra. Het juiste bestand heet geoultra-<versie>-crt.zip."
+
+#: tools/companion/archive.py
+msgid "The archive is damaged or no zip file."
+msgstr "Het archief is beschadigd of geen zipbestand."
+
+#: tools/companion/archive.py
+msgid "The archive has file names that lead out of its folder; it is not used."
+msgstr "Het archief bevat bestandsnamen die buiten de eigen map wijzen; het wordt niet gebruikt."
+
+#: tools/companion/archive.py
+msgid "This archive only has GeoUltra for the C128, which the Companion cannot install yet."
+msgstr "Dit archief bevat alleen GeoUltra voor de C128; die kan de Companion nog niet installeren."
+
+#: tools/companion/archive.py
+#, python-brace-format
+msgid "The archive cannot be read: {reason}"
+msgstr "Het archief is niet te lezen: {reason}"
+
+#: tools/companion/archive.py
+#, python-brace-format
+msgid "{name} in the archive is larger than it can be."
+msgstr "{name} in het archief is groter dan mogelijk is."
+
+#: tools/companion/archive.py
+#, python-brace-format
+msgid "{name} in the archive is damaged."
+msgstr "{name} in het archief is beschadigd."
+
+#: tools/companion/backup.py
+msgid "The folder has too many files or levels for a copy to the PC."
+msgstr "De map heeft te veel bestanden of niveaus voor een kopie naar de pc."
+
+#: tools/companion/backup.py
+#, python-brace-format
+msgid "Not enough room on the PC: the folder needs {size} MB."
+msgstr "Te weinig ruimte op de pc: de map heeft {size} MB nodig."
+
+#: tools/companion/backup.py
+#, python-brace-format
+msgid "The copy to the PC failed: {reason}"
+msgstr "Het kopiëren naar de pc is mislukt: {reason}"
+
+#: tools/companion/backup.py
+msgid "Stopped. Nothing was changed on the stick."
+msgstr "Gestopt. Er is niets veranderd op de stick."
+
+#: tools/companion/backup.py
+#, python-brace-format
+msgid "{name} could not be copied whole to the PC."
+msgstr "{name} kon niet volledig naar de pc worden gekopieerd."
+
+#: tools/companion/github.py
+msgid "Only addresses with HTTPS are used."
+msgstr "Alleen adressen met HTTPS worden gebruikt."
+
+#: tools/companion/github.py
+msgid "The download is not complete or was changed on the way. Nothing was installed."
+msgstr "De download is niet volledig of onderweg veranderd. Er is niets geïnstalleerd."
+
+#: tools/companion/github.py
+msgid "GitHub's list of releases is not as expected."
+msgstr "De lijst met releases van GitHub ziet er anders uit dan verwacht."
+
+#: tools/companion/github.py
+#, python-brace-format
+msgid "The archive holds version {inside}, not {expected}. Nothing was installed."
+msgstr "Het archief bevat versie {inside}, niet {expected}. Er is niets geïnstalleerd."
+
+#: tools/companion/github.py
+msgid "GitHub's answer is larger than expected."
+msgstr "Het antwoord van GitHub is groter dan verwacht."
+
+#: tools/companion/github.py
+#, python-brace-format
+msgid "GitHub answered with error {code}. Try again later, or download the release in a browser: {page}"
+msgstr "GitHub antwoordde met fout {code}. Probeer het later opnieuw, of download de release in een browser: {page}"
+
+#: tools/companion/github.py
+#, python-brace-format
+msgid "GitHub cannot be reached ({reason})."
+msgstr "GitHub is niet bereikbaar ({reason})."
+
+#: tools/companion/ultimate.py
+msgid "This is not a network address. Example: 192.168.1.64"
+msgstr "Dit is geen netwerkadres. Voorbeeld: 192.168.1.64"
+
+#: tools/companion/ultimate.py
+msgid "This is not a folder on the Ultimate. Example: /USB0/GEOULTRA"
+msgstr "Dit is geen map op de Ultimate. Voorbeeld: /USB0/GEOULTRA"
+
+#: tools/companion/ultimate.py
+#, python-brace-format
+msgid "The Ultimate refused an action on {name} ({answer})."
+msgstr "De Ultimate weigerde een actie op {name} ({answer})."
+
+#: tools/companion/ultimate.py
+msgid "Stopped."
+msgstr "Gestopt."
+
+#: tools/companion/ultimate.py
+#, python-brace-format
+msgid "The Ultimate at {address} asks for its network password."
+msgstr "De Ultimate op {address} vraagt om het netwerkwachtwoord."
+
+#: tools/companion/ultimate.py
+#, python-brace-format
+msgid "The Ultimate at {address} gave an unexpected answer ({status})."
+msgstr "De Ultimate op {address} gaf een onverwacht antwoord ({status})."
+
+#: tools/companion/ultimate.py
+#, python-brace-format
+msgid "The device at {address} is not an Ultimate."
+msgstr "Het apparaat op {address} is geen Ultimate."
+
+#: tools/companion/ultimate.py
+#, python-brace-format
+msgid "{name} did not arrive whole on the stick. Is there enough room on it?"
+msgstr "{name} is niet volledig op de stick aangekomen. Is er genoeg ruimte?"
+
+#: tools/companion/ultimate.py
+#, python-brace-format
+msgid "The Ultimate at {address} does not answer."
+msgstr "De Ultimate op {address} antwoordt niet."
+
+#: tools/companion/ultimate.py
+#, python-brace-format
+msgid "The connection to the Ultimate at {address} broke or could not be made."
+msgstr "De verbinding met de Ultimate op {address} is verbroken of kwam niet tot stand."
+
+#: tools/companion/ultimate.py
+#, python-brace-format
+msgid "The file {name} is larger than expected."
+msgstr "Het bestand {name} is groter dan verwacht."
+
+#: tools/companion/upgrade.py
+#, python-brace-format
+msgid "GeoUltra is still in the memory of {name}, but its screen is not shown. Perhaps it was left, or the Ultimate's menu is open over it."
+msgstr "GeoUltra staat nog in het geheugen van {name}, maar het scherm ervan is niet te zien. Misschien is het verlaten, of staat het menu van de Ultimate eroverheen."
+
+#: tools/companion/upgrade.py
+#, python-brace-format
+msgid "It could not be checked whether GeoUltra is running on {name}: the Ultimate did not answer the question."
+msgstr "Of GeoUltra draait op {name} was niet te controleren: de Ultimate beantwoordde de vraag niet."
+
+#: tools/companion/upgrade.py
+msgid "If GeoUltra is running, an upgrade can damage mounted disk images. Go on only when it is certain that GeoUltra is not running."
+msgstr "Als GeoUltra draait, kan een upgrade gekoppelde schijfimages beschadigen. Ga alleen door als zeker is dat GeoUltra niet draait."
+
+#: tools/companion/upgrade.py
+msgid "Putting the new files in place of the old ones"
+msgstr "De nieuwe bestanden op de plaats van de oude zetten"
+
+#: tools/companion/upgrade.py
+msgid "The Companion cannot upgrade GeoUltra on a C128 yet."
+msgstr "De Companion kan GeoUltra op een C128 nog niet bijwerken."
+
+#: tools/companion/upgrade.py
+msgid "Reading what is on the stick"
+msgstr "Lezen wat er op de stick staat"
+
+#: tools/companion/upgrade.py
+#, python-brace-format
+msgid "The last step, renaming the files in {folder}, did not finish. Both versions are whole on the stick: start the upgrade again when the Ultimate answers, it then finishes the work. Or rename the files in the Ultimate's file browser: the new version ends in .part."
+msgstr "De laatste stap, het hernoemen van de bestanden in {folder}, is niet afgemaakt. Beide versies staan volledig op de stick: start de upgrade opnieuw als de Ultimate weer antwoordt, dan wordt het werk afgemaakt. Of hernoem de bestanden in de bestandsbrowser van de Ultimate: de nieuwe versie eindigt op .part."
+
+#: tools/companion/upgrade.py
+#, python-brace-format
+msgid "There are too many backups named {name} in {folder}. Delete some first."
+msgstr "Er zijn te veel reservekopieën met de naam {name} in {folder}. Wis er eerst een paar."
+
+#: tools/companion/upgrade.py
+#, python-brace-format
+msgid "Copying {folder} to the PC"
+msgstr "{folder} naar de pc kopiëren"
+
+#: tools/companion/upgrade.py
+msgid "That did not work; trying again"
+msgstr "Dat lukte niet; nog een poging"
+
+#: tools/companion/upgrade.py
+#, python-brace-format
+msgid "GeoUltra (or GEOS) is running on {name}. A disk image it has mounted could be damaged by files that change underneath it, so nothing was changed. Save the documents, leave GeoUltra, switch the computer off and on without starting GeoUltra, then start the upgrade again."
+msgstr "GeoUltra (of GEOS) draait op {name}. Een gekoppeld schijfimage kan beschadigd raken als bestanden ondertussen veranderen; daarom is er niets veranderd. Bewaar de documenten, verlaat GeoUltra, zet de computer uit en weer aan zonder GeoUltra te starten, en start de upgrade dan opnieuw."
+
+#: tools/companion/upgrade.py
+#, python-brace-format
+msgid "There is no geoultra64.crt in {folder} on {name}. The Companion upgrades an installed GeoUltra; the user manual describes the first installation."
+msgstr "Er staat geen geoultra64.crt in {folder} op {name}. De Companion werkt een geïnstalleerde GeoUltra bij; de gebruikershandleiding beschrijft de eerste installatie."
+
+#: tools/companion/upgrade.py
+#, python-brace-format
+msgid "There is no GEOULTRA folder on {name}, so it cannot be copied to the PC."
+msgstr "Er is geen map GEOULTRA op {name}; die kan dus niet naar de pc worden gekopieerd."
+
+#: tools/companion/upgrade.py
+#, python-brace-format
+msgid "The old version is geoultra64.crt or {kept}."
+msgstr "De oude versie is geoultra64.crt of {kept}."
+
+#: tools/companion/upgrade.py
+#, python-brace-format
+msgid "{name} is missing on the stick."
+msgstr "{name} ontbreekt op de stick."
+
+#: tools/companion/upgrade.py
+#, python-brace-format
+msgid "There is no folder {folder} on {name}. Is the stick in the Ultimate?"
+msgstr "Er is geen map {folder} op {name}. Zit de stick in de Ultimate?"
+
+#: tools/companion/upgrade.py
+#, python-brace-format
+msgid "Copying {name} to the stick and reading it back"
+msgstr "{name} naar de stick kopiëren en teruglezen"
+
+#: tools/companion/window.py
+msgid "not checked"
+msgstr "niet gecontroleerd"
+
+#: tools/companion/window.py
+msgid "none chosen"
+msgstr "geen gekozen"
+
+#: tools/companion/window.py
+msgid "Add an Ultimate first: by its address, or with Search."
+msgstr "Voeg eerst een Ultimate toe: met het adres, of met Zoeken."
+
+#: tools/companion/window.py
+msgid "Network password"
+msgstr "Netwerkwachtwoord"
+
+#: tools/companion/window.py
+msgid "Ultimate"
+msgstr "Ultimate"
+
+#: tools/companion/window.py
+msgid "Looking for GeoUltra..."
+msgstr "GeoUltra zoeken..."
+
+#: tools/companion/window.py
+msgid "Search for Ultimates"
+msgstr "Ultimates zoeken"
+
+#: tools/companion/window.py
+msgid "Releases on GitHub"
+msgstr "Releases op GitHub"
+
+#: tools/companion/window.py
+msgid "Info about GeoUltra Companion"
+msgstr "Info over GeoUltra Companion"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "Version {version}"
+msgstr "Versie {version}"
+
+#: tools/companion/window.py
+msgid "Copy"
+msgstr "Kopiëren"
+
+#: tools/companion/window.py
+msgid "Copied"
+msgstr "Gekopieerd"
+
+#: tools/companion/info.py
+#, python-brace-format
+msgid "{date}, commit {commit}"
+msgstr "{date}, commit {commit}"
+
+#: tools/companion/info.py
+#, python-brace-format
+msgid "from source, commit {commit} of {date}"
+msgstr "uit de broncode, commit {commit} van {date}"
+
+#: tools/companion/info.py
+msgid "from source"
+msgstr "uit de broncode"
+
+#: tools/companion/info.py tools/companion/window.py
+msgid "Version"
+msgstr "Versie"
+
+#: tools/companion/info.py
+msgid "Build"
+msgstr "Build"
+
+#: tools/companion/info.py
+msgid "Operating system"
+msgstr "Besturingssysteem"
+
+#: tools/companion/info.py
+msgid "Copyright"
+msgstr "Copyright"
+
+#: tools/companion/info.py
+msgid "Licence"
+msgstr "Licentie"
+
+#: tools/companion/info.py
+msgid "GNU General Public License, version 3"
+msgstr "GNU General Public License, versie 3"
+
+#: tools/companion/info.py
+msgid "Written with"
+msgstr "Geschreven met"
+
+#: tools/companion/info.py
+msgid "AI (Claude by Anthropic)"
+msgstr "AI (Claude van Anthropic)"
+
+#: tools/companion/info.py
+msgid "Project"
+msgstr "Project"
+
+#: tools/companion/window.py
+msgid "Language"
+msgstr "Taal"
+
+#: tools/companion/window.py
+msgid "Help"
+msgstr "Help"
+
+#: tools/companion/window.py
+msgid "Ultimates"
+msgstr "Ultimates"
+
+#: tools/companion/window.py
+msgid "Name"
+msgstr "Naam"
+
+#: tools/companion/window.py
+msgid "Address"
+msgstr "Adres"
+
+#: tools/companion/window.py
+msgid "Start folder"
+msgstr "Startmap"
+
+#: tools/companion/window.py
+msgid "Computer"
+msgstr "Computer"
+
+#: tools/companion/window.py
+msgid "Model"
+msgstr "Model"
+
+#: tools/companion/window.py
+msgid "Check for a release"
+msgstr "Op een release controleren"
+
+#: tools/companion/window.py
+msgid "Betas too"
+msgstr "Ook bèta's"
+
+#: tools/companion/window.py
+msgid "Choose..."
+msgstr "Kiezen..."
+
+#: tools/companion/window.py
+msgid "Upgrade..."
+msgstr "Bijwerken..."
+
+#: tools/companion/window.py
+msgid "Stop"
+msgstr "Stop"
+
+#: tools/companion/window.py
+msgid "no folder chosen"
+msgstr "geen map gekozen"
+
+#: tools/companion/window.py
+msgid "Choose the new version above."
+msgstr "Kies hierboven de nieuwe versie."
+
+#: tools/companion/window.py
+msgid "The Companion is still working. Use Stop first; the last step of an upgrade is always finished."
+msgstr "De Companion is nog bezig. Gebruik eerst Stop; de laatste stap van een upgrade wordt altijd afgemaakt."
+
+#: tools/companion/window.py
+msgid "Release archive (geoultra-<version>-crt.zip)"
+msgstr "Release-archief (geoultra-<versie>-crt.zip)"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "Install GeoUltra {version} on {name} ({address}) in {folder}?\n\nThe old geoultra64.crt and geoultra64.cfg stay there under the old version's name. The files in GEOULTRA (settings, disk images, fonts, prints) stay as they are."
+msgstr "GeoUltra {version} installeren op {name} ({address}) in {folder}?\n\nDe oude geoultra64.crt en geoultra64.cfg blijven daar staan onder de naam van de oude versie. De bestanden in GEOULTRA (instellingen, schijfimages, lettertypen, afdrukken) blijven zoals ze zijn."
+
+#: tools/companion/window.py
+msgid "Start geoultra64.crt in the Ultimate's file browser. The first start after an upgrade says once that GeoUltra was updated. A session hibernated by the old version cannot be resumed; it is kept as HIBERNAT.OLD. If GeoUltra does not start normally, hold CTRL while it starts: a safe start with the defaults."
+msgstr "Start geoultra64.crt in de bestandsbrowser van de Ultimate. De eerste start na een upgrade meldt één keer dat GeoUltra is bijgewerkt. Een sessie die de oude versie heeft bewaard, kan niet worden hervat; ze blijft staan als HIBERNAT.OLD. Als GeoUltra niet normaal start, houd dan CTRL ingedrukt tijdens de start: een veilige start met de standaardinstellingen."
+
+#: tools/companion/window.py
+msgid "Find"
+msgstr "Zoek"
+
+#: tools/companion/window.py
+msgid "The start folder is the one with geoultra64.crt or geoultra128.crt, for example /USB0/GEOULTRA. Find looks for it on the Ultimate's sticks and SD card."
+msgstr "De startmap is de map met geoultra64.crt of geoultra128.crt, bijvoorbeeld /USB0/GEOULTRA. Zoek zoekt die op de sticks en de SD-kaart van de Ultimate."
+
+#: tools/companion/window.py
+msgid "OK"
+msgstr "OK"
+
+#: tools/companion/window.py
+msgid "Search"
+msgstr "Zoeken"
+
+#: tools/companion/window.py
+msgid "Add..."
+msgstr "Toevoegen..."
+
+#: tools/companion/window.py
+msgid "Close"
+msgstr "Sluiten"
+
+#: tools/companion/window.py
+msgid "No Ultimate found. Is it switched on and connected to the same network? Its web service must be on; otherwise add it by its address."
+msgstr "Geen Ultimate gevonden. Staat die aan en zit die in hetzelfde netwerk? De webdienst moet aan staan; voeg de Ultimate anders toe met het adres."
+
+#: tools/companion/window.py
+msgid "As the PC"
+msgstr "Zoals de pc"
+
+#: tools/companion/window.py
+msgid "Search..."
+msgstr "Zoeken..."
+
+#: tools/companion/window.py
+msgid "Edit..."
+msgstr "Bewerken..."
+
+#: tools/companion/window.py
+msgid "Remove"
+msgstr "Verwijderen"
+
+#: tools/companion/window.py
+msgid "Check"
+msgstr "Controleren"
+
+#: tools/companion/window.py
+msgid "Copy the manuals (PDF) to the start folder"
+msgstr "De handleidingen (PDF) naar de startmap kopiëren"
+
+#: tools/companion/window.py
+msgid "Copy the sample documents to the start folder"
+msgstr "De voorbeelddocumenten naar de startmap kopiëren"
+
+#: tools/companion/window.py
+msgid "First copy the GEOULTRA folder to this PC, into:"
+msgstr "Eerst de map GEOULTRA naar deze pc kopiëren, naar:"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "version {version}"
+msgstr "versie {version}"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "The Ultimate at {address} has a network password. It is kept until the Companion ends and never saved. The Ultimate's connections are not encrypted: the password goes over the local network as plain text."
+msgstr "De Ultimate op {address} heeft een netwerkwachtwoord. Het blijft bekend tot de Companion stopt en wordt nooit bewaard. De verbindingen van de Ultimate zijn niet versleuteld: het wachtwoord gaat als gewone tekst over het lokale netwerk."
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "Remove {name} from the list? Nothing changes on the Ultimate."
+msgstr "{name} uit de lijst halen? Op de Ultimate verandert er niets."
+
+#: tools/companion/window.py
+msgid "unknown"
+msgstr "onbekend"
+
+#: tools/companion/window.py
+msgid "There is no release for the Companion on GitHub yet."
+msgstr "Er is nog geen release van de Companion op GitHub."
+
+#: tools/companion/window.py
+msgid "There is no finished release on GitHub yet, only betas. Tick \"Betas too\" to use the newest beta."
+msgstr "Er is nog geen definitieve release op GitHub, alleen bèta's. Vink \"Ook bèta's\" aan om de nieuwste bèta te gebruiken."
+
+#: tools/companion/window.py
+msgid "The archive also has GeoUltra for the C128; the Companion cannot install that yet."
+msgstr "Het archief bevat ook GeoUltra voor de C128; die kan de Companion nog niet installeren."
+
+#: tools/companion/window.py
+msgid "Choose the folder on this PC for the copy of GEOULTRA first."
+msgstr "Kies eerst de map op deze pc voor de kopie van GEOULTRA."
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "Upgrade of {name} to {version}"
+msgstr "Upgrade van {name} naar {version}"
+
+#: tools/companion/window.py
+msgid "No geoultra64.crt or geoultra128.crt found on this Ultimate."
+msgstr "Geen geoultra64.crt of geoultra128.crt gevonden op deze Ultimate."
+
+#: tools/companion/window.py
+msgid "This PC has no address in a local network. Add the Ultimate by its address instead."
+msgstr "Deze pc heeft geen adres in een lokaal netwerk. Voeg de Ultimate toe met het adres."
+
+#: tools/companion/window.py
+msgid "Newest release on GitHub"
+msgstr "Nieuwste release op GitHub"
+
+#: tools/companion/window.py
+msgid "Release archive on this PC"
+msgstr "Release-archief op deze pc"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "version {version} (beta) of {date}"
+msgstr "versie {version} (bèta) van {date}"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "version {version} of {date}"
+msgstr "versie {version} van {date}"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "{name} ({address}), {folder}: version {version}"
+msgstr "{name} ({address}), {folder}: versie {version}"
+
+#: tools/companion/window.py
+msgid "no answer"
+msgstr "geen antwoord"
+
+#: tools/companion/window.py
+msgid "Zip archives"
+msgstr "Ziparchieven"
+
+#: tools/companion/window.py
+msgid "All files"
+msgstr "Alle bestanden"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "{file}: GeoUltra {version}, {count}"
+msgstr "{file}: GeoUltra {version}, {count}"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "Note: {version} is older than the version there ({old})."
+msgstr "Let op: {version} is ouder dan de versie die er staat ({old})."
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "The GEOULTRA folder is copied to {folder}."
+msgstr "De map GEOULTRA is gekopieerd naar {folder}."
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "GeoUltra {version} was already on {name}; nothing was changed on the stick."
+msgstr "GeoUltra {version} stond al op {name}; er is niets veranderd op de stick."
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "GeoUltra {version} is on {name}, in {folder}."
+msgstr "GeoUltra {version} staat op {name}, in {folder}."
+
+#: tools/companion/window.py
+msgid "Cancel"
+msgstr "Annuleren"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "{n} Ultimate found."
+msgid_plural "{n} Ultimates found."
+msgstr[0] "{n} Ultimate gevonden."
+msgstr[1] "{n} Ultimates gevonden."
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "The settings could not be saved: {reason}"
+msgstr "De instellingen konden niet worden bewaard: {reason}"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "{name}: {model}, GeoUltra in {folder}, installed version: {version}"
+msgstr "{name}: {model}, GeoUltra in {folder}, geïnstalleerde versie: {version}"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "{name}: {model}, but no geoultra64.crt or geoultra128.crt in {folder}. Edit the entry to choose the start folder."
+msgstr "{name}: {model}, maar geen geoultra64.crt of geoultra128.crt in {folder}. Bewerk het item om de startmap te kiezen."
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "Downloading GeoUltra {version} from GitHub"
+msgstr "GeoUltra {version} downloaden van GitHub"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "Kept from before: {files}"
+msgstr "Bewaard van eerder: {files}"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "{n} folder with GeoUltra found."
+msgid_plural "{n} folders with GeoUltra found; choose one in the list."
+msgstr[0] "{n} map met GeoUltra gevonden."
+msgstr[1] "{n} mappen met GeoUltra gevonden; kies er een in de lijst."
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "This folder on this Ultimate is in the list already ({name})."
+msgstr "Deze map op deze Ultimate staat al in de lijst ({name})."
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "Asks every address of this PC's local network ({networks}) whether it is an Ultimate. The search sends nothing outside this network."
+msgstr "Vraagt elk adres van het lokale netwerk van deze pc ({networks}) of het een Ultimate is. Het zoeken stuurt niets naar buiten dit netwerk."
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "The settings file could not be read. It was renamed to {file}; the Companion starts with empty settings."
+msgstr "Het bestand met de instellingen was niet te lezen. Het heet nu {file}; de Companion begint met lege instellingen."
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "{n} file to use"
+msgid_plural "{n} files to use"
+msgstr[0] "{n} bestand te gebruiken"
+msgstr[1] "{n} bestanden te gebruiken"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "Unexpected error in the Companion: {error}. Please report it: {page}"
+msgstr "Onverwachte fout in de Companion: {error}. Meld die hier: {page}"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "Looking in {folder}... Found so far: {n}"
+msgstr "Zoekt in {folder}... Tot nu toe gevonden: {n}"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "Stopped. Folders with GeoUltra found: {n}"
+msgstr "Gestopt. Mappen met GeoUltra gevonden: {n}"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "Last started version: {version}, as noted in {folder}."
+msgstr "Laatst gestarte versie: {version}, zoals genoteerd in {folder}."
+
+#: tools/companion/prints.py
+msgid "There is no GEOULTRA folder on this Ultimate yet."
+msgstr "Er is nog geen map GEOULTRA op deze Ultimate."
+
+#: tools/companion/prints.py
+#, python-brace-format
+msgid "There are too many files named {name} in {folder}."
+msgstr "Er zijn te veel bestanden met de naam {name} in {folder}."
+
+#: tools/companion/prints.py
+#, python-brace-format
+msgid "{name} is not a print."
+msgstr "{name} is geen afdruk."
+
+#: tools/companion/prints.py
+msgid "This file is not in the print folder of this Ultimate."
+msgstr "Dit bestand staat niet in de afdrukmap van deze Ultimate."
+
+#: tools/companion/prints.py
+#, python-brace-format
+msgid "The copy of {name} is no longer on this PC. Fetch brings it again, as long as it is on the Ultimate."
+msgstr "De kopie van {name} staat niet meer op deze pc. Ophalen brengt die terug, zolang het bestand op de Ultimate staat."
+
+#: tools/companion/prints.py
+#, python-brace-format
+msgid "{name} is not what its name says; the Companion does not open it."
+msgstr "{name} is niet wat de naam zegt; de Companion opent het niet."
+
+#: tools/companion/prints.py
+#, python-brace-format
+msgid "{program} could not be run: {reason}"
+msgstr "{program} kon niet worden gestart: {reason}"
+
+#: tools/companion/prints.py
+#, python-brace-format
+msgid "{name}: the end of the file was not recognised; it may not be whole."
+msgstr "{name}: het einde van het bestand is niet herkend; het is misschien niet volledig."
+
+#: tools/companion/prints.py
+#, python-brace-format
+msgid "{name}: the PDF has {used} in place of {asked}; lines and words are where they were, the letters look different."
+msgstr "{name}: de PDF heeft {used} in plaats van {asked}; regels en woorden staan waar ze stonden, de letters zien er anders uit."
+
+#: tools/companion/prints.py
+#, python-brace-format
+msgid "Windows could not do that with {name}: {reason}"
+msgstr "Windows kon dat niet doen met {name}: {reason}"
+
+#: tools/companion/prints.py
+#, python-brace-format
+msgid "The list of prints could not be saved: {reason}"
+msgstr "De lijst met afdrukken kon niet worden bewaard: {reason}"
+
+#: tools/companion/prints.py
+#, python-brace-format
+msgid "{name}: the PDF could not be made ({error})."
+msgstr "{name}: de PDF kon niet worden gemaakt ({error})."
+
+#: tools/companion/prints.py
+#, python-brace-format
+msgid "{name} has changed on the Ultimate since it was fetched. Fetch it first."
+msgstr "{name} is op de Ultimate veranderd sinds het ophalen. Haal het eerst op."
+
+#: tools/companion/prints.py
+#, python-brace-format
+msgid "There is no copy of {name} on this PC any more. Fetch it first."
+msgstr "Er is geen kopie van {name} meer op deze pc. Haal het eerst op."
+
+#: tools/companion/prints.py
+#, python-brace-format
+msgid "{name} is too large to fetch."
+msgstr "{name} is te groot om op te halen."
+
+#: tools/companion/prints.py
+#, python-brace-format
+msgid "{name} could not be saved on this PC: {reason}"
+msgstr "{name} kon niet op deze pc worden bewaard: {reason}"
+
+#: tools/companion/psread.py
+msgid "This is not GeoUltra's own PostScript (another program wrote it). No PDF was made."
+msgstr "Dit is geen PostScript van GeoUltra zelf (een ander programma schreef het). Er is geen PDF gemaakt."
+
+#: tools/companion/psread.py
+msgid "This PostScript was written by another version of GeoUltra than the Companion knows. No PDF was made."
+msgstr "Dit PostScript is geschreven door een andere versie van GeoUltra dan de Companion kent. Er is geen PDF gemaakt."
+
+#: tools/companion/psread.py
+#, python-brace-format
+msgid "This is not GeoUltra's own PostScript, or the file is damaged ({detail}). No PDF was made."
+msgstr "Dit is geen PostScript van GeoUltra zelf, of het bestand is beschadigd ({detail}). Er is geen PDF gemaakt."
+
+#: tools/companion/window.py
+msgid "no longer on this PC"
+msgstr "niet meer op deze pc"
+
+#: tools/companion/window.py
+msgid "Prints"
+msgstr "Afdrukken"
+
+#: tools/companion/window.py
+msgid "Date on the Ultimate"
+msgstr "Datum op de Ultimate"
+
+#: tools/companion/window.py
+msgid "Size"
+msgstr "Grootte"
+
+#: tools/companion/window.py
+msgid "State"
+msgstr "Status"
+
+#: tools/companion/window.py
+msgid "Watch for new prints"
+msgstr "Letten op nieuwe afdrukken"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "Saved on this PC in: {folder}"
+msgstr "Bewaard op deze pc in: {folder}"
+
+#: tools/companion/window.py
+msgid "fetched as PostScript, no PDF"
+msgstr "opgehaald als PostScript, geen PDF"
+
+#: tools/companion/window.py
+msgid "being written"
+msgstr "wordt geschreven"
+
+#: tools/companion/window.py
+msgid "colours still being added"
+msgstr "kleuren worden nog toegevoegd"
+
+#: tools/companion/window.py
+msgid "not finished"
+msgstr "niet klaar"
+
+#: tools/companion/window.py
+msgid "Fetch"
+msgstr "Ophalen"
+
+#: tools/companion/window.py
+msgid "Open"
+msgstr "Openen"
+
+#: tools/companion/window.py
+msgid "Print..."
+msgstr "Afdrukken..."
+
+#: tools/companion/window.py
+msgid "While watching, open a new print at once"
+msgstr "Een nieuwe afdruk dan meteen openen"
+
+#: tools/companion/window.py
+msgid "While watching, print a new print at once"
+msgstr "Een nieuwe afdruk dan meteen afdrukken"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "The files in the print folder on {name} ({address}). They stay there until you delete them."
+msgstr "De bestanden in de afdrukmap op {name} ({address}). Ze blijven daar tot ze worden gewist."
+
+#: tools/companion/window.py
+msgid "fetched, perhaps not whole"
+msgstr "opgehaald, misschien niet volledig"
+
+#: tools/companion/window.py
+msgid "fetched"
+msgstr "opgehaald"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "{state}; no longer on the Ultimate"
+msgstr "{state}; niet meer op de Ultimate"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "New print: {name}, saved as {file}"
+msgstr "Nieuwe afdruk: {name}, bewaard als {file}"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "Print {name} on this PC's default printer?"
+msgstr "{name} afdrukken op de standaardprinter van deze pc?"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "{name}: no new prints."
+msgstr "{name}: geen nieuwe afdrukken."
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "{n} KB"
+msgstr "{n} KB"
+
+#: tools/companion/window.py
+msgid "Upgrade"
+msgstr "Bijwerken"
+
+#: tools/companion/window.py
+msgid "All messages"
+msgstr "Alle meldingen"
+
+#: tools/companion/window.py
+msgid "Hide messages"
+msgstr "Meldingen verbergen"
+
+#: tools/companion/window.py
+msgid "Delete..."
+msgstr "Wissen..."
+
+#: tools/companion/window.py
+msgid "Delete all..."
+msgstr "Alles wissen..."
+
+#: tools/companion/window.py
+msgid "Select all"
+msgstr "Alles selecteren"
+
+#: tools/companion/window.py
+msgid "Make PDF"
+msgstr "PDF maken"
+
+#: tools/companion/window.py
+msgid "Files that are not fetched yet are not deleted."
+msgstr "Bestanden die nog niet zijn opgehaald, worden niet gewist."
+
+#: tools/companion/window.py
+msgid "No Ultimate chosen. Add one on the Ultimates tab."
+msgstr "Geen Ultimate gekozen. Voeg er een toe op het tabblad Ultimates."
+
+#: tools/companion/window.py
+msgid "Not deleted:"
+msgstr "Niet gewist:"
+
+#: tools/companion/window.py
+msgid "Not tried:"
+msgstr "Niet geprobeerd:"
+
+#: tools/companion/window.py
+msgid "{name} ({address}): GeoUltra {version}"
+msgstr "{name} ({address}): GeoUltra {version}"
+
+#: tools/companion/window.py
+msgid "{name} ({address}): GeoUltra {version}, installed by the Companion"
+msgstr "{name} ({address}): GeoUltra {version}, geïnstalleerd door de Companion"
+
+#: tools/companion/window.py
+msgid "{name} ({address}): GeoUltra version unknown"
+msgstr "{name} ({address}): versie van GeoUltra onbekend"
+
+#: tools/companion/window.py
+msgid "{name} ({address}): GeoUltra version not checked"
+msgstr "{name} ({address}): versie van GeoUltra niet gecontroleerd"
+
+#: tools/companion/window.py
+msgid "{name} ({address}): no answer"
+msgstr "{name} ({address}): geen antwoord"
+
+#: tools/companion/prints.py
+msgid "{name}: the copy on this PC cannot be read."
+msgstr "{name}: de kopie op deze pc is niet te lezen."
+
+#: tools/companion/window.py
+msgid "Delete {n} file from the print folder on {ultimate}? The copy on this PC stays."
+msgid_plural "Delete {n} files from the print folder on {ultimate}? The copies on this PC stay."
+msgstr[0] "{n} bestand uit de afdrukmap op {ultimate} wissen? De kopie op deze pc blijft."
+msgstr[1] "{n} bestanden uit de afdrukmap op {ultimate} wissen? De kopieën op deze pc blijven."
+
+#: tools/companion/window.py
+msgid "and {n} more"
+msgid_plural "and {n} more"
+msgstr[0] "en nog {n}"
+msgstr[1] "en nog {n}"
+
+#: tools/companion/window.py
+msgid "{n} PDF made."
+msgid_plural "{n} PDFs made."
+msgstr[0] "{n} PDF gemaakt."
+msgstr[1] "{n} PDF's gemaakt."
+
+#: tools/companion/window.py
+msgid "{n} file deleted from the Ultimate."
+msgid_plural "{n} files deleted from the Ultimate."
+msgstr[0] "{n} bestand van de Ultimate gewist."
+msgstr[1] "{n} bestanden van de Ultimate gewist."
+
+#: tools/companion/window.py
+msgid "Pointers"
+msgstr "Aanwijzers"
+
+#: tools/companion/pointertab.py
+msgid "There is no sprite in this file: its length does not fit sprites of 63 or 64 bytes."
+msgstr "Er zit geen sprite in dit bestand: de lengte past niet bij sprites van 63 of 64 bytes."
+
+#: tools/companion/pointers.py
+msgid "The pointer has no picture for 40 columns yet."
+msgstr "De aanwijzer heeft nog geen beeld voor 40 kolommen."
+
+#: tools/companion/pointers.py
+msgid "This is not a pointer file GeoUltra can use."
+msgstr "Dit is geen aanwijzerbestand dat GeoUltra kan gebruiken."
+
+#: tools/companion/pointertab.py
+msgid "There is no sprite in this file."
+msgstr "Er zit geen sprite in dit bestand."
+
+#: tools/companion/pointers.py
+msgid "This SpritePad file has a format the Companion does not know."
+msgstr "Dit SpritePad-bestand heeft een indeling die de Companion niet kent."
+
+#: tools/companion/pointers.py
+msgid "The pointer {name} is no longer on the Ultimate."
+msgstr "De aanwijzer {name} staat niet meer op de Ultimate."
+
+#: tools/companion/pointertab.py
+msgid "There is a pointer {name} already."
+msgstr "Er is al een aanwijzer {name}."
+
+#: tools/companion/pointertab.py
+msgid "black"
+msgstr "zwart"
+
+#: tools/companion/pointertab.py
+msgid "white"
+msgstr "wit"
+
+#: tools/companion/pointertab.py
+msgid "red"
+msgstr "rood"
+
+#: tools/companion/pointertab.py
+msgid "cyan"
+msgstr "cyaan"
+
+#: tools/companion/pointertab.py
+msgid "purple"
+msgstr "paars"
+
+#: tools/companion/pointertab.py
+msgid "green"
+msgstr "groen"
+
+#: tools/companion/pointertab.py
+msgid "blue"
+msgstr "blauw"
+
+#: tools/companion/pointertab.py
+msgid "yellow"
+msgstr "geel"
+
+#: tools/companion/pointertab.py
+msgid "orange"
+msgstr "oranje"
+
+#: tools/companion/pointertab.py
+msgid "brown"
+msgstr "bruin"
+
+#: tools/companion/pointertab.py
+msgid "light red"
+msgstr "lichtrood"
+
+#: tools/companion/pointertab.py
+msgid "dark grey"
+msgstr "donkergrijs"
+
+#: tools/companion/pointertab.py
+msgid "grey"
+msgstr "grijs"
+
+#: tools/companion/pointertab.py
+msgid "light green"
+msgstr "lichtgroen"
+
+#: tools/companion/pointertab.py
+msgid "light blue"
+msgstr "lichtblauw"
+
+#: tools/companion/pointertab.py
+msgid "light grey"
+msgstr "lichtgrijs"
+
+#: tools/companion/pointertab.py
+msgid "Draw with the left mouse button, erase with the right one. The red frame is the hot spot: the dot that points."
+msgstr "Teken met de linkermuisknop, gum met de rechter. Het rode kader is de hotspot: de punt die aanwijst."
+
+#: tools/companion/pointertab.py
+msgid "Give the pointer a name first: at most 15 letters, digits, spaces, - or _, starting with a letter."
+msgstr "Geef de aanwijzer eerst een naam: hooguit 15 letters, cijfers, spaties, - of _, met een letter als begin."
+
+#: tools/companion/pointertab.py
+msgid "Rename..."
+msgstr "Hernoemen..."
+
+#: tools/companion/pointertab.py
+msgid "Import a picture"
+msgstr "Een plaatje importeren"
+
+#: tools/companion/pointertab.py
+msgid "This becomes the picture for 80 columns."
+msgstr "Dit wordt het beeld voor 80 kolommen."
+
+#: tools/companion/pointertab.py
+msgid "This becomes the picture for 40 columns."
+msgstr "Dit wordt het beeld voor 40 kolommen."
+
+#: tools/companion/pointertab.py
+msgid "Import a sprite"
+msgstr "Een sprite importeren"
+
+#: tools/companion/pointertab.py
+msgid "This is a multicolour sprite. A pointer has one colour, so it cannot be used."
+msgstr "Dit is een multicolour-sprite. Een aanwijzer heeft één kleur; deze is dus niet te gebruiken."
+
+#: tools/companion/pointertab.py
+msgid "The Companion cannot read this picture."
+msgstr "De Companion kan dit plaatje niet lezen."
+
+#: tools/companion/pointertab.py
+msgid "Show the list"
+msgstr "De lijst tonen"
+
+#: tools/companion/pointertab.py
+msgid "Save on the Ultimate"
+msgstr "Op de Ultimate bewaren"
+
+#: tools/companion/pointertab.py
+msgid "Open file..."
+msgstr "Bestand openen..."
+
+#: tools/companion/pointertab.py
+msgid "Save file..."
+msgstr "Bestand bewaren..."
+
+#: tools/companion/pointertab.py
+msgid "Undo"
+msgstr "Ongedaan maken"
+
+#: tools/companion/pointertab.py
+msgid "Redo"
+msgstr "Opnieuw"
+
+#: tools/companion/pointertab.py
+msgid "Mirror"
+msgstr "Spiegelen"
+
+#: tools/companion/pointertab.py
+msgid "Turn over"
+msgstr "Omkeren"
+
+#: tools/companion/pointertab.py
+msgid "Invert"
+msgstr "Inverteren"
+
+#: tools/companion/pointertab.py
+msgid "Clear"
+msgstr "Leegmaken"
+
+#: tools/companion/pointertab.py
+msgid "White edge"
+msgstr "Witte rand"
+
+#: tools/companion/pointertab.py
+msgid "From 40 columns"
+msgstr "Van 40 kolommen"
+
+#: tools/companion/pointertab.py
+msgid "Import..."
+msgstr "Importeren..."
+
+#: tools/companion/pointertab.py
+msgid "New"
+msgstr "Nieuw"
+
+#: tools/companion/pointertab.py
+msgid "Empty"
+msgstr "Leeg"
+
+#: tools/companion/pointertab.py
+msgid "Classic arrow"
+msgstr "Klassieke pijl"
+
+#: tools/companion/pointertab.py
+msgid "Large arrow"
+msgstr "Grote pijl"
+
+#: tools/companion/pointertab.py
+msgid "Hand"
+msgstr "Hand"
+
+#: tools/companion/pointertab.py
+msgid "Crosshair"
+msgstr "Kruisdraad"
+
+#: tools/companion/pointertab.py
+msgid "GeoUltra128's 80 columns show 16 x 8 dots, half as wide. Without a picture here they show the classic arrow."
+msgstr "De 80 kolommen van GeoUltra128 tonen 16 x 8 punten, half zo breed. Zonder beeld hier tonen ze de klassieke pijl."
+
+#: tools/companion/pointertab.py
+msgid "GeoUltra128's 80 columns show 16 x 8 dots, half as wide: black, white, or what is behind. A white edge keeps the pointer visible on black."
+msgstr "De 80 kolommen van GeoUltra128 tonen 16 x 8 punten, half zo breed: zwart, wit, of wat erachter zit. Een witte rand houdt de aanwijzer zichtbaar op zwart."
+
+#: tools/companion/pointertab.py
+msgid "The pointer you are drawing is not saved. Go on without it?"
+msgstr "De aanwijzer op de tekentafel is niet bewaard. Toch verdergaan?"
+
+#: tools/companion/pointertab.py
+msgid "A pointer's name has at most 15 letters, digits, spaces, - or _, and starts with a letter."
+msgstr "De naam van een aanwijzer heeft hooguit 15 letters, cijfers, spaties, - of _, en begint met een letter."
+
+#: tools/companion/pointertab.py
+msgid "Import"
+msgstr "Importeren"
+
+#: tools/companion/pointertab.py
+msgid "This sprite is empty."
+msgstr "Deze sprite is leeg."
+
+#: tools/companion/pointertab.py
+msgid "40 columns"
+msgstr "40 kolommen"
+
+#: tools/companion/pointertab.py
+msgid "80 columns"
+msgstr "80 kolommen"
+
+#: tools/companion/pointertab.py
+msgid "Draw"
+msgstr "Tekenen"
+
+#: tools/companion/pointertab.py
+msgid "Erase"
+msgstr "Gummen"
+
+#: tools/companion/pointertab.py
+msgid "White"
+msgstr "Wit"
+
+#: tools/companion/pointertab.py
+msgid "Hot spot"
+msgstr "Hotspot"
+
+#: tools/companion/pointertab.py
+msgid "as in Settings"
+msgstr "zoals in Instellingen"
+
+#: tools/companion/pointertab.py
+msgid "Pointer saved: {file}"
+msgstr "Aanwijzer bewaard: {file}"
+
+#: tools/companion/pointertab.py
+msgid "There are no pointers of your own on this Ultimate yet."
+msgstr "Er zijn nog geen eigen aanwijzers op deze Ultimate."
+
+#: tools/companion/pointertab.py
+msgid "New name for {name}:"
+msgstr "Nieuwe naam voor {name}:"
+
+#: tools/companion/pointertab.py
+msgid "Delete the pointer {name} from {ultimate}?"
+msgstr "Aanwijzer {name} van {ultimate} wissen?"
+
+#: tools/companion/pointertab.py
+msgid "The whole picture, made smaller"
+msgstr "Het hele plaatje, verkleind"
+
+#: tools/companion/pointertab.py
+msgid "A part of it, from this pixel:"
+msgstr "Een deel ervan, vanaf dit punt:"
+
+#: tools/companion/pointertab.py
+msgid "The picture is too large."
+msgstr "Het plaatje is te groot."
+
+#: tools/companion/pointertab.py
+msgid "Without Pillow (pip install pillow) a picture can have at most {n} x {n} pixels."
+msgstr "Zonder Pillow (pip install pillow) kan een plaatje hooguit {n} x {n} punten hebben."
+
+#: tools/companion/pointertab.py
+msgid "On the Ultimate:"
+msgstr "Op de Ultimate:"
+
+#: tools/companion/pointertab.py
+msgid "Name:"
+msgstr "Naam:"
+
+#: tools/companion/pointertab.py
+msgid "As large as on the screen:"
+msgstr "Zo groot als op het scherm:"
+
+#: tools/companion/pointertab.py
+msgid "Move:"
+msgstr "Verplaatsen:"
+
+#: tools/companion/pointertab.py
+msgid "Colour in 40 columns:"
+msgstr "Kleur in 40 kolommen:"
+
+#: tools/companion/pointertab.py
+msgid "Pointer files"
+msgstr "Aanwijzerbestanden"
+
+#: tools/companion/pointertab.py
+msgid "Pictures and sprites"
+msgstr "Plaatjes en sprites"
+
+#: tools/companion/pointertab.py
+msgid "Dark from:"
+msgstr "Donker vanaf:"
+
+#: tools/companion/pointertab.py
+msgid "Sprite:"
+msgstr "Sprite:"
+
+#: tools/companion/pointertab.py
+msgid "Pointer {name} saved on {ultimate}. Choose it in GeoUltra in Settings > Look > Pointer, with - and + after \"Own\"."
+msgstr "Aanwijzer {name} is bewaard op {ultimate}. Kies hem in GeoUltra bij Instellingen > Uiterlijk > Aanwijzer, met - en + achter \"Eigen\"."
+
+#: tools/companion/pointertab.py
+msgid "There is a pointer {name} on the Ultimate already. Replace it?"
+msgstr "Er staat al een aanwijzer {name} op de Ultimate. Vervangen?"
+
+#: tools/companion/pointertab.py
+msgid "{name} is now called {new}."
+msgstr "{name} heet nu {new}."
+
+#: tools/companion/pointertab.py
+msgid "Pointer {name} deleted."
+msgstr "Aanwijzer {name} gewist."
+
+#: tools/companion/pointertab.py
+msgid "of {n}"
+msgstr "van {n}"
+
+#: tools/companion/documents.py
+#, python-brace-format
+msgid "{file} is no disk image the Companion can read (D64, D71, D81 or DNP), or it is damaged."
+msgstr "{file} is geen schijfimage dat de Companion kan lezen (D64, D71, D81 of DNP), of het is beschadigd."
+
+#: tools/companion/documents.py
+#, python-brace-format
+msgid "{name} cannot be read: the document is damaged."
+msgstr "{name} is niet te lezen: het document is beschadigd."
+
+#: tools/companion/documents.py
+#, python-brace-format
+msgid "{name}: a font is not on the disk; its text has the system font."
+msgstr "{name}: een lettertype staat niet op de schijf; die tekst krijgt het systeemlettertype."
+
+#: tools/companion/window.py
+msgid "From a disk image..."
+msgstr "Van een schijfimage..."
+
+#: tools/companion/window.py
+msgid "A disk image with geoWrite documents or geoPaint pictures"
+msgstr "Een schijfimage met geoWrite-documenten of geoPaint-tekeningen"
+
+#: tools/companion/window.py
+msgid "Disk images"
+msgstr "Schijfimages"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "{file}: no geoWrite documents and no geoPaint pictures."
+msgstr "{file}: geen geoWrite-documenten en geen geoPaint-tekeningen."
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "The PDFs are saved in: {folder}. The disk image is only read."
+msgstr "De PDF's zijn bewaard in: {folder}. Het schijfimage wordt alleen gelezen."
+
+#: tools/companion/window.py
+msgid "Kind"
+msgstr "Soort"
+
+#: tools/companion/window.py
+msgid "Pages"
+msgstr "Pagina's"
+
+#: tools/companion/window.py
+msgid "Paper:"
+msgstr "Papier:"
+
+#: tools/companion/window.py
+msgid "Letters of geoWrite documents:"
+msgstr "Letters van geoWrite-documenten:"
+
+#: tools/companion/window.py
+msgid "in dots, as in GEOS"
+msgstr "in punten, zoals in GEOS"
+
+#: tools/companion/window.py
+msgid "smooth"
+msgstr "glad"
+
+#: tools/companion/window.py
+msgid "{n} file on it cannot be read."
+msgid_plural "{n} files on it cannot be read."
+msgstr[0] "{n} bestand erop is niet te lezen."
+msgstr[1] "{n} bestanden erop zijn niet te lezen."
+
+#: tools/companion/disktab.py
+msgid "BASIC program"
+msgstr "BASIC-programma"
+
+#: tools/companion/disktab.py
+msgid "assembly program"
+msgstr "machinetaalprogramma"
+
+#: tools/companion/disktab.py
+msgid "data file"
+msgstr "gegevensbestand"
+
+#: tools/companion/disktab.py
+msgid "system file"
+msgstr "systeembestand"
+
+#: tools/companion/disktab.py
+msgid "desk accessory"
+msgstr "bureau-accessoire"
+
+#: tools/companion/disktab.py
+msgid "application"
+msgstr "toepassing"
+
+#: tools/companion/disktab.py
+msgid "document"
+msgstr "document"
+
+#: tools/companion/disktab.py
+msgid "font"
+msgstr "lettertype"
+
+#: tools/companion/disktab.py
+msgid "printer driver"
+msgstr "printerdriver"
+
+#: tools/companion/disktab.py
+msgid "input driver"
+msgstr "invoerdriver"
+
+#: tools/companion/disktab.py
+msgid "disk driver"
+msgstr "schijfdriver"
+
+#: tools/companion/disktab.py
+msgid "temporary file"
+msgstr "tijdelijk bestand"
+
+#: tools/companion/disktab.py
+msgid "auto-exec program"
+msgstr "auto-exec-programma"
+
+#: tools/companion/disktab.py
+msgid "input driver (C128)"
+msgstr "invoerdriver (C128)"
+
+#: tools/companion/disktab.py
+msgid "Rename"
+msgstr "Hernoemen"
+
+#: tools/companion/disktab.py
+msgid "New name (1 to 16 characters):"
+msgstr "Nieuwe naam (1 tot 16 tekens):"
+
+#: tools/companion/disktab.py
+msgid "New folder"
+msgstr "Nieuwe map"
+
+#: tools/companion/disktab.py
+msgid "Name of the folder (1 to 16 characters):"
+msgstr "Naam van de map (1 tot 16 tekens):"
+
+#: tools/companion/disktab.py
+msgid "New disk image"
+msgstr "Nieuw schijfimage"
+
+#: tools/companion/disktab.py
+msgid "Kind:"
+msgstr "Soort:"
+
+#: tools/companion/disktab.py
+msgid "Size:"
+msgstr "Grootte:"
+
+#: tools/companion/disktab.py
+msgid "PDF"
+msgstr "PDF"
+
+#: tools/companion/disktab.py
+msgid "Word document"
+msgstr "Word-document"
+
+#: tools/companion/disktab.py
+msgid "Markdown text"
+msgstr "Markdown-tekst"
+
+#: tools/companion/disktab.py
+msgid "Text"
+msgstr "Tekst"
+
+#: tools/companion/disktab.py
+msgid "Picture (PNG)"
+msgstr "Plaatje (PNG)"
+
+#: tools/companion/disktab.py
+msgid "Up"
+msgstr "Omhoog"
+
+#: tools/companion/disktab.py
+msgid "PC folder..."
+msgstr "Map op de pc..."
+
+#: tools/companion/disktab.py
+msgid "Open image..."
+msgstr "Image openen..."
+
+#: tools/companion/disktab.py
+msgid "Date"
+msgstr "Datum"
+
+#: tools/companion/disktab.py
+msgid "Open a disk image"
+msgstr "Een schijfimage openen"
+
+#: tools/companion/disktab.py
+msgid "Only when GeoUltra is not running there: it could damage them."
+msgstr "Alleen als GeoUltra daar niet draait: het zou ze kunnen beschadigen."
+
+#: tools/companion/disktab.py
+msgid "A folder is deleted with everything in it."
+msgstr "Een map wordt gewist met alles erin."
+
+#: tools/companion/disktab.py
+msgid "My disk"
+msgstr "Mijn schijf"
+
+#: tools/companion/disktab.py
+msgid "Will be saved as: {file}"
+msgstr "Wordt bewaard als: {file}"
+
+#: tools/companion/disktab.py
+msgid "Class:"
+msgstr "Klasse:"
+
+#: tools/companion/disktab.py
+msgid "Date:"
+msgstr "Datum:"
+
+#: tools/companion/disktab.py
+msgid "Records:"
+msgstr "Records:"
+
+#: tools/companion/disktab.py
+msgid "Description:"
+msgstr "Beschrijving:"
+
+#: tools/companion/disktab.py
+msgid "Previous file"
+msgstr "Vorig bestand"
+
+#: tools/companion/disktab.py
+msgid "Next file"
+msgstr "Volgend bestand"
+
+#: tools/companion/disktab.py
+msgid "Save as..."
+msgstr "Bewaren als..."
+
+#: tools/companion/disktab.py
+msgid "folder"
+msgstr "map"
+
+#: tools/companion/disktab.py
+msgid "Copy to the other side"
+msgstr "Naar de andere kant kopiëren"
+
+#: tools/companion/disktab.py
+msgid "Show the file..."
+msgstr "Het bestand tonen..."
+
+#: tools/companion/diskimage.py
+msgid "The folder is not there any more."
+msgstr "De map is er niet meer."
+
+#: tools/companion/disktab.py
+msgid "{n} file"
+msgid_plural "{n} files"
+msgstr[0] "{n} bestand"
+msgstr[1] "{n} bestanden"
+
+#: tools/companion/disktab.py
+msgid "New folder..."
+msgstr "Nieuwe map..."
+
+#: tools/companion/disktab.py
+msgid "New disk image..."
+msgstr "Nieuw schijfimage..."
+
+#: tools/companion/disktab.py
+msgid "Both sides show the same folder."
+msgstr "Beide kanten tonen dezelfde map."
+
+#: tools/companion/disktab.py
+msgid "The last change was undone."
+msgstr "De laatste wijziging is ongedaan gemaakt."
+
+#: tools/companion/disktab.py
+msgid "D64: 165 KB, one side of a 1541 disk"
+msgstr "D64: 165 KB, één kant van een 1541-schijf"
+
+#: tools/companion/disktab.py
+msgid "D71: 330 KB, a 1571 disk"
+msgstr "D71: 330 KB, een 1571-schijf"
+
+#: tools/companion/disktab.py
+msgid "D81: 790 KB, a 1581 disk"
+msgstr "D81: 790 KB, een 1581-schijf"
+
+#: tools/companion/disktab.py
+msgid "DNP: up to 16 MB, with folders"
+msgstr "DNP: tot 16 MB, met mappen"
+
+#: tools/companion/disktab.py
+msgid "{file} was made."
+msgstr "{file} is gemaakt."
+
+#: tools/companion/disktab.py
+msgid "{bytes} bytes, {blocks} blocks"
+msgstr "{bytes} bytes, {blocks} blokken"
+
+#: tools/companion/disktab.py
+msgid "Author:"
+msgstr "Auteur:"
+
+#: tools/companion/disktab.py
+msgid "{n} of {all}"
+msgstr "{n} van {all}"
+
+#: tools/companion/disktab.py
+msgid "Saved: {file}"
+msgstr "Bewaard: {file}"
+
+#: tools/companion/disktab.py
+msgid "disk image"
+msgstr "schijfimage"
+
+#: tools/companion/disktab.py
+msgid "file"
+msgstr "bestand"
+
+#: tools/companion/disktab.py
+msgid "{title}: {n} blocks free"
+msgstr "{title}: {n} blokken vrij"
+
+#: tools/companion/disktab.py
+msgid "Copy the disk image to the PC first, change it there, and copy it back."
+msgstr "Kopieer het schijfimage eerst naar de pc, wijzig het daar, en kopieer het terug."
+
+#: tools/companion/disktab.py
+msgid "Large icons"
+msgstr "Grote iconen"
+
+#: tools/companion/disktab.py
+msgid "Stopped. Nothing on the disk image was changed."
+msgstr "Gestopt. Er is niets veranderd op het schijfimage."
+
+#: tools/companion/disktab.py
+msgid "Nothing was copied."
+msgstr "Er is niets gekopieerd."
+
+#: tools/companion/disktab.py
+msgid "GeoUltra (or GEOS) is running on {name} and may have the disk image open. Nothing was copied. Leave GeoUltra and switch the computer off and on first, or copy it under another name."
+msgstr "GeoUltra (of GEOS) draait op {name} en heeft het schijfimage misschien open. Er is niets gekopieerd. Verlaat GeoUltra eerst en zet de computer uit en weer aan, of kopieer het onder een andere naam."
+
+#: tools/companion/disktab.py
+msgid "Replace these disk images on {name}?"
+msgstr "Deze schijfimages op {name} vervangen?"
+
+#: tools/companion/disktab.py
+msgid "{name} is a {kind} file; the Companion cannot read those."
+msgstr "{name} is een {kind}-bestand; dat kan de Companion niet lezen."
+
+#: tools/companion/disktab.py
+msgid "Name (1 to 16 characters):"
+msgstr "Naam (1 tot 16 tekens):"
+
+#: tools/companion/disktab.py
+msgid "Size of the DNP in units of 64 KB (2 to 255):"
+msgstr "Grootte van het DNP in eenheden van 64 KB (2 tot 255):"
+
+#: tools/companion/disktab.py
+msgid "Make it"
+msgstr "Maken"
+
+#: tools/companion/disktab.py
+msgid "The size of a DNP is 2 to 255 units."
+msgstr "De grootte van een DNP is 2 tot 255 eenheden."
+
+#: tools/companion/disktab.py
+msgid "Previous picture"
+msgstr "Vorig plaatje"
+
+#: tools/companion/disktab.py
+msgid "Next picture"
+msgstr "Volgend plaatje"
+
+#: tools/companion/disktab.py
+msgid "Replace these files on the PC?"
+msgstr "Deze bestanden op de pc vervangen?"
+
+#: tools/companion/disktab.py
+msgid "Can only be read: {why}"
+msgstr "Alleen te lezen: {why}"
+
+#: tools/companion/disktab.py
+msgid "{name} did not arrive whole."
+msgstr "{name} is niet volledig aangekomen."
+
+#: tools/companion/disktab.py
+msgid "The Companion cannot show what is in this kind of file."
+msgstr "De Companion kan de inhoud van dit soort bestand niet tonen."
+
+#: tools/companion/disktab.py
+msgid "{name} is there already. Replace it, and all others that are there already? No keeps those that are there."
+msgstr "{name} is er al. Vervangen, en alle andere die er al zijn ook? Bij Nee blijven die staan."
+
+#: tools/companion/diskimage.py
+msgid "A name on a disk image has 1 to 16 letters, digits and signs, without accents or umlauts."
+msgstr "Een naam op een schijfimage heeft 1 tot 16 letters, cijfers en tekens, zonder accenten of umlauten."
+
+#: tools/companion/diskimage.py
+msgid "Give the disk image a name that ends in .d64, .d71, .d81 or .dnp."
+msgstr "Geef het schijfimage een naam die eindigt op .d64, .d71, .d81 of .dnp."
+
+#: tools/companion/diskimage.py
+msgid "The disk image is damaged: a file goes on outside of it."
+msgstr "Het schijfimage is beschadigd: een bestand loopt erbuiten door."
+
+#: tools/companion/diskimage.py
+msgid "Only a DNP has folders."
+msgstr "Alleen een DNP heeft mappen."
+
+#: tools/companion/diskimage.py
+msgid "The disk image is damaged: a file runs in a circle."
+msgstr "Het schijfimage is beschadigd: een bestand loopt in een kring."
+
+#: tools/companion/diskimage.py
+msgid "{file} is no disk image (D64, D71, D81 or DNP)."
+msgstr "{file} is geen schijfimage (D64, D71, D81 of DNP)."
+
+#: tools/companion/diskimage.py
+msgid "There is not enough room on the disk image. Nothing was changed."
+msgstr "Er is niet genoeg ruimte op het schijfimage. Er is niets veranderd."
+
+#: tools/companion/diskimage.py
+msgid "{name} is a partition; the Companion does not delete those."
+msgstr "{name} is een partitie; die wist de Companion niet."
+
+#: tools/companion/disktab.py
+msgid "{name} is there already."
+msgstr "{name} is er al."
+
+#: tools/companion/diskimage.py
+msgid "This is no disk image the Companion knows."
+msgstr "Dit is geen schijfimage dat de Companion kent."
+
+#: tools/companion/diskimage.py
+msgid "{name} is a {kind} file; the Companion cannot copy those."
+msgstr "{name} is een {kind}-bestand; dat kan de Companion niet kopiëren."
+
+#: tools/companion/diskimage.py
+msgid "{name} is not there any more."
+msgstr "{name} is er niet meer."
+
+#: tools/companion/diskimage.py
+msgid "The change was not made: {why}"
+msgstr "De wijziging is niet gemaakt: {why}"
+
+#: tools/companion/diskimage.py
+msgid "{file} was changed by another program. Open it again."
+msgstr "{file} is door een ander programma gewijzigd. Open het opnieuw."
+
+#: tools/companion/diskimage.py
+msgid "The disk image is damaged: a folder where none can be."
+msgstr "Het schijfimage is beschadigd: een map waar er geen kan zijn."
+
+#: tools/companion/disktab.py
+msgid "{file} is too large for a disk image."
+msgstr "{file} is te groot voor een schijfimage."
+
+#: tools/companion/diskimage.py
+msgid "{file} is damaged and cannot be added."
+msgstr "{file} is beschadigd en kan niet worden toegevoegd."
+
+#: tools/companion/diskimage.py
+msgid "The disk image is damaged: {one} and {other} share blocks."
+msgstr "Het schijfimage is beschadigd: {one} en {other} delen blokken."
+
+#: tools/companion/diskimage.py
+msgid "{name} lies in blocks that the disk image has marked as free. Validate it in GEOS first."
+msgstr "{name} staat in blokken die volgens het schijfimage vrij zijn. Controleer het eerst in GEOS (validate)."
+
+#: tools/companion/diskimage.py
+msgid "{name} was never closed. Validate the disk image in GEOS first."
+msgstr "{name} is nooit afgesloten. Controleer het schijfimage eerst in GEOS (validate)."
+
+#: tools/companion/diskimage.py
+msgid "the directory"
+msgstr "de inhoudsopgave"
+
+#: tools/companion/diskimage.py
+msgid "{name} is there already, and is no folder."
+msgstr "{name} is er al, en is geen map."
+
+#: tools/companion/diskimage.py
+msgid "{name} has no GEOS header block; it cannot be copied."
+msgstr "{name} heeft geen GEOS-kopblok; het kan niet worden gekopieerd."
+
+#: tools/companion/diskimage.py
+msgid "{name} is there already, and is a folder."
+msgstr "{name} is er al, en is een map."
+
+#: tools/companion/viewer.py
+msgid "{name} cannot be shown: the file is damaged."
+msgstr "{name} kan niet worden getoond: het bestand is beschadigd."
+
+#: tools/companion/viewer.py
+msgid "{n} points"
+msgstr "{n} punten"
+
+#: tools/companion/viewer.py
+msgid "{name} cannot be converted: the document is damaged."
+msgstr "{name} kan niet worden omgezet: het document is beschadigd."
+
+#: tools/companion/disktab.py
+msgid "picture"
+msgstr "plaatje"
+
+#: tools/companion/geosdoc.py
+msgid "Pictures need Pillow, a part of Python that is not installed here (pip install pillow)."
+msgstr "Voor plaatjes is Pillow nodig, een deel van Python dat hier niet is geïnstalleerd (pip install pillow)."
+
+#: tools/companion/geosdoc.py
+msgid "{file} cannot be converted. Copy it as it is, or leave it out."
+msgstr "{file} kan niet worden omgezet. Kopieer het zoals het is, of laat het weg."
+
+#: tools/companion/geosdoc.py
+msgid "{file}: the picture is too large."
+msgstr "{file}: het plaatje is te groot."
+
+#: tools/companion/geosdoc.py
+msgid "Made from {file} by GeoUltra Companion."
+msgstr "Gemaakt van {file} door GeoUltra Companion."
+
+#: tools/companion/disktab.py
+msgid "{n} file copied."
+msgid_plural "{n} files copied."
+msgstr[0] "{n} bestand gekopieerd."
+msgstr[1] "{n} bestanden gekopieerd."
+
+#: tools/companion/disktab.py
+msgid "{n} block"
+msgid_plural "{n} blocks"
+msgstr[0] "{n} blok"
+msgstr[1] "{n} blokken"
+
+#: tools/companion/disktab.py
+msgid "Delete {n} entry from the disk image?"
+msgid_plural "Delete {n} entries from the disk image?"
+msgstr[0] "{n} item van het schijfimage wissen?"
+msgstr[1] "{n} items van het schijfimage wissen?"
+
+#: tools/companion/disktab.py
+msgid "{n} file can become a GEOS document (Word and Markdown for geoWrite, pictures for geoPaint). Convert it? No copies it as it is."
+msgid_plural "{n} files can become GEOS documents (Word and Markdown for geoWrite, pictures for geoPaint). Convert them? No copies them as they are."
+msgstr[0] "{n} bestand kan een GEOS-document worden (Word en Markdown voor geoWrite, plaatjes voor geoPaint). Omzetten? Bij Nee wordt het gekopieerd zoals het is."
+msgstr[1] "{n} bestanden kunnen GEOS-documenten worden (Word en Markdown voor geoWrite, plaatjes voor geoPaint). Omzetten? Bij Nee worden ze gekopieerd zoals ze zijn."
+
+#: tools/companion/disktab.py
+msgid "Only disk images can be copied to the Ultimate, into a folder of it."
+msgstr "Alleen schijfimages kunnen naar de Ultimate worden gekopieerd, in een map ervan."
+
+#: tools/companion/disktab.py
+msgid "Order"
+msgstr "Volgorde"
+
+#: tools/companion/disktab.py
+msgid "One place up"
+msgstr "Een plaats omhoog"
+
+#: tools/companion/disktab.py
+msgid "One place down"
+msgstr "Een plaats omlaag"
+
+#: tools/companion/disktab.py
+msgid "To the top"
+msgstr "Naar het begin"
+
+#: tools/companion/disktab.py
+msgid "To the end"
+msgstr "Naar het einde"
+
+#: tools/companion/disktab.py
+msgid "All by name"
+msgstr "Alles op naam"
+
+#: tools/companion/disktab.py
+msgid "All by kind"
+msgstr "Alles op soort"
+
+#: tools/companion/diskimage.py
+msgid "{name} lies on the border of GEOS's desktop; put it on the disk there first."
+msgstr "{name} ligt op de rand van het bureaublad van GEOS; leg het daar eerst op de schijf."

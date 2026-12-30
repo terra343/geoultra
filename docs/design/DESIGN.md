@@ -70,7 +70,7 @@ history moved to its own files on 2026-12-09:
 | Turbo | Maximum speed, with a per-application list (by permanent name string) of programs that need 1 MHz, and 1 MHz automatically around IEC transfers |
 | Image protection | Before the first write-back after a mount, the image is copied once into `GEOULTRA/BACKUP/` under its own name (the firmware's copy command takes a destination folder and keeps the name, so `<name>.bak` beside the image is not possible with it; an older copy of that name is replaced); after that changed runs are written in place. Central folder confirmed by the user (2026-10-29). SETTINGS.INI `backup=off` switches the copy off (#17, the user's decision of 2026-12-06: on by default; a Settings switch with the Compatibility page); since 2026-12-11 (the user) by default only for images up to 2 MB (BACKUP_TRACKS, drvflags.inc: a larger DNP is marked backed up when mounted), `backup=all` for every image; the Compatibility row: none, small images, all; the pointer is an hourglass while an image is written back or the session saved (busy.s) |
 | Write-back | Automatic: changed runs a few seconds after the last write (from MainLoop, never inside a disk call), and on unmount, `EnterDeskTop`, `ToBasic` and reset recovery |
-| Home folder | `GEOULTRA` folder for settings, mount list, backups and task state, searched on `/Usb0`, `/Usb1`, `/SD` in that order (first found wins; created on the first device present) |
+| Home folder | `GEOULTRA` folder for settings, mount list, backups and task state, searched on `/Usb0`, `/Usb1`, `/Usb2`, the other USB devices the Ultimate lists (behind a hub, in a card reader), `/SD` in that order (first found wins; without one the desktop asks before it makes one) |
 | Mount dialogue | A file browser on the Ultimate's file system mounts, unmounts (with write-back) and creates images in drives A-D; from the desktop, as the geoMount desk accessory and by hot key; a mount acts as a disk change. [Details](DECISIONS_DETAIL.md#mount-dialogue). |
 | System drive | Read-only drive E (device 12) with GeoUltra's own GEOS files (desk accessories, fonts, drivers, gush's commands in `/e/bin`), built into the cartridge and copied to REU banks 2-17 at boot; outside A-D, so applications never get it as their drive. [Details](DECISIONS_DETAIL.md#system-drive). |
 | Directories | CMD native subdirectories on DNP drives, CBM DOS partitions as folders on 1581 images: created, entered, renamed, moved and deleted (user, 2026-10-29). [Details](DECISIONS_DETAIL.md#directories). |
@@ -83,7 +83,7 @@ history moved to its own files on 2026-12-09:
 | Languages | Kernal, drivers and the core OS applications in assembler (ca65/ld65); the shared file engine a kernal extension in REU overlay modules; C (Oscar64) only for other tools and tests (user, 2026-11-04). [Details](DECISIONS_DETAIL.md#languages). |
 | Printing | An own driver for the Ultimate's virtual printer (Epson FX-80 mode), the spooler in the REU for every driver, print to PDF in GEOULTRA; PostScript the GEOS way (geoLaser, and GeoUltra's own writer below). [Details](DECISIONS_DETAIL.md#printing). |
 | System patterns | Own pixel designs, but at each of the 32 numbers the same kind of pattern as GEOS 2.0 (lines, dots, bricks, ...), so application screens (title bars, scroll areas) look as intended |
-| Mount list | `MOUNTS.INI` in the GEOULTRA folder (searched on `/USB0`, `/USB1`, `/SD`), section `[drives]` with `A=/USB0/Geos/GEOS64.D81` and so on; GeoUltra creates the folder with an empty list on the first device present when none exists |
+| Mount list | `MOUNTS.INI` in the GEOULTRA folder (see Home folder), section `[drives]` with `A=/USB0/Geos/GEOS64.D81` and so on; without a home folder the desktop asks before it makes one |
 | Hibernation | The running state (system bank, tasks, spooler, clipboard) written with `SAVE_REU` to a file in GEOULTRA by Suspend or at quiet moments; drives are saved by write-back first. [Details](DECISIONS_DETAIL.md#hibernation). |
 | Themes | A theme sets the 16 palette colours (U64 firmware 3.15a), GEOS's colour defaults, the desktop pattern and optionally the system font style; built-in presets. [Details](DECISIONS_DETAIL.md#themes). |
 | Hardware wording | Peripherals (drives, interfaces, mice and other input devices, printers, expansions) are supported on a best-effort basis: the documentation lists what was tested on which hardware and never promises that all devices work |
@@ -227,7 +227,9 @@ their menus showed `{|}` and the umlaut keys gave `:;@`.
   (`GEOULTRA/lang/<language>`, checked against the version, loaded at the
   start instead of the English images). README and manual in German
   perhaps in 1.1; the other documents stay English. French and Swedish
-  only with their GEOS disks to test against.
+  only with their GEOS disks to test against. Since 2026-12-29: nine packs
+  in 1.0, `lang/<language>.gul`, AI drafts (Dutch checked by a native
+  speaker); a text an older pack lacks is English (LOCALISATION.md).
 - **gush** always uses the English character set (GUSH.md, "Keys and the
   line editor").
 - **GE fonts (user, 2026-12-09):** GU Serif GE, GU Sans GE and GU Mono

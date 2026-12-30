@@ -36,6 +36,7 @@ MACHINE         = 64
 .define SEG_B0_POINTS   "KCODE"
 .define SEG_FE          "CODE"
 .define SEG_FF          "CODE"
+.define SEG_INFO        "CODE"
 .define SEG_SMALL       "IOCODE"
 .define SEG_DLG         "IOCODE"
 .define SEG_DA          "IOCODE"        ; (drvlist.s DaBack)
@@ -49,6 +50,7 @@ MACHINE         = 64
 .define SEG_B0_POINTS   "B0CODE"
 .define SEG_FE          "CODEFE"
 .define SEG_FF          "CODEFF"
+.define SEG_INFO        "INFOCODE"      ; (the information page's free part)
 .define SEG_SMALL       "KCODE"
 .define SEG_DLG         "CODE"
 .define SEG_DA          "BFCODE"

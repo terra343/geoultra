@@ -19,7 +19,7 @@ STUB, SYS_DB_DATA, ANS_ALL = 0x033C, 0x851D, 20     # (STUB: the cassette buffer
 
 
 def test(lang):
-    u = Lang(lang, "btn-" + lang, PORT[lang])
+    u = Lang(lang, "btn-" + lang, PORT.get(lang, PORT["de"]))
     k, g, v = u.k, u.g, u.v
     size = {name: room for _, name, room, _, _ in u.texts}
 

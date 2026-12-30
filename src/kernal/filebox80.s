@@ -205,7 +205,7 @@ gRow0:  .byte 0                 ; (tallblk.inc's order)
 gRows:  .byte 0
 gCard0: .byte 0
 gCards: .byte 0
-gStamp: .byte 0
+gStamp: .byte 0                 ; (not used here: its place in the block, Block)
 kept:   .res ROW_MAX, 0
         .endscope
 .endif

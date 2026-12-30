@@ -135,6 +135,18 @@ class Machine:
             self.log.append("strip %d" % (self.word(10) // 8) if at == len(self.files[path])
                             else "strip at %d, the file %d" % (at, len(self.files[path])))
             self.files[path] += bytes(m[r0 + i * 8 + y] if r0 else 0 for y in range(8) for i in range(80))
+        elif f == 37 and m[7] == 4:                # FE_PDFCOL: a text page begun, a
+            self.text = b"("                       # string of it (pdftext.inc)
+        elif f == 37 and m[7] == 7:
+            for b in self.string(r0).encode("latin1"):
+                self.text += b") Tj T*\n(" if b == 13 else b"" if b < 32 else (b"\\" if b in b"()\\" else b"") + bytes([b])
+        elif f == 37 and m[7] in (5, 6):           # its text, that one's length
+            path, at = self.string(r1), r0 | m[6] << 16
+            text = self.text + b") Tj ET"
+            self.log.append("pdftext %d" % m[7] if at == len(self.files[path]) else "pdftext at %d" % at)
+            self.files[path] = self.files[path][:at] + (text if m[7] == 5 else b"%05d" % len(text))
+            n = len(self.files[path])
+            keep = {2: n & 0xFF, 3: (n >> 8) & 0xFF, 6: n >> 16}
         elif f == 37:                              # FE_PDFCOL: the page's end, pass
             path, p = self.string(r1), m[7]        # 1 the paper (low nibbles), 2
             at = r0 | m[6] << 16                   # the ink (high); at the length
@@ -181,6 +193,8 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     ok = run("a4", pages, bands, "0 0 595 842")
     ok = run("letter", pages, bands, "0 0 612 792") and ok
+    ok = text("a4", 842) and ok
+    ok = text("letter", 792) and ok
     print("pdfsim: %s" % ("all passed" if ok else "FAILED"))
     sys.exit(0 if ok else 1)
 
@@ -259,6 +273,59 @@ def run(paper, pages, bands, media):
     page = subprocess.run(["mutool", "show", pdf, "7"], capture_output=True).stdout.decode("latin1")
     check("the paper: /MediaBox %s" % media, media in page, page[:120])
     print("  %s: %d bytes" % (pdf, os.path.getsize(pdf)))
+    return ok
+
+
+def text(paper, height):
+    """Text pages (StartASCII, PrintASCII): two, then one of dots in the same
+    document; read back with mutool."""
+    print("GU PDF %s, text pages:" % paper)
+    labels(paper)
+    m = Machine(paper)
+    ok = True
+
+    def check(title, good, detail=""):
+        nonlocal ok
+        ok = ok and good
+        print("%s %s%s" % ("pass" if good else "FAIL", title, "" if good else ": " + str(detail)))
+
+    lines = [["%02d %s" % (n, "x" * 77) if n in (0, 65) else "line %d (page %d) \\ end" % (n, k) if n % 7 else ""
+              for n in range(66)] for k in range(2)]
+    m.call(0x7900)
+    xs = []
+    for page in lines:
+        xs.append(m.call(0x7912, {4: WORK}))
+        m.call(0x7915, {4: WORK})
+        for n, line in enumerate(page):
+            for part in ([line + "\r"] if n % 3 else [line[:9], line[9:], "\r"]):
+                m.mem[DATA:DATA + len(part) + 1] = part.encode() + b"\0"
+                m.call(0x790F, {2: DATA, 4: WORK})
+        xs.append(m.call(0x7909, {2: DATA, 4: WORK}))
+    m.mem[DATA:DATA + 640] = bytes([0xFF]) * 640
+    xs.append(m.call(0x7903, {4: WORK}))
+    m.call(0x7906, {2: DATA, 4: WORK, 6: 0})
+    xs.append(m.call(0x7909, {2: DATA, 4: WORK}))
+    check("StartASCII, StartPrint and StopPrint X = 0", xs == [0] * 6, xs)
+    path = next((p for p in m.files if p.startswith("/USB0")), "")
+    pdf = os.path.join(OUT, "pdfsim-%s-text.pdf" % paper)
+    open(pdf, "wb").write(m.files.get(path, b""))
+    r = subprocess.run(["mutool", "info", pdf], capture_output=True)
+    err = r.stderr.decode("latin1")
+    check("mutool reads it without repairing", r.returncode == 0 and "repair" not in err and "error" not in err, err[:300])
+    check("three pages", b"Pages: 3" in r.stdout, r.stdout[:200])
+    for k, page in enumerate(lines):
+        r = subprocess.run(["mutool", "draw", "-q", "-F", "stext", pdf, str(k + 1)], capture_output=True)
+        check("page %d drawn without an error" % (k + 1), r.returncode == 0 and b"error" not in r.stderr, r.stderr[:300])
+        got = subprocess.run(["mutool", "draw", "-q", "-F", "txt", pdf, str(k + 1)], capture_output=True).stdout.decode()
+        got = [l.strip() for l in got.splitlines() if l.strip()]
+        check("page %d: its text comes back" % (k + 1), got == [l for l in page if l], got[:4])
+        box = [[float(x) for x in b.split()] for b in re.findall(r'<line bbox="([^"]*)"', r.stdout.decode())]
+        check("page %d: all 66 lines of 80 on the paper" % (k + 1), box and min(b[1] for b in box) > 0
+              and max(b[3] for b in box) < height and min(b[0] for b in box) > 0
+              and max(b[2] for b in box) < (595 if paper == "a4" else 612), box[:1] + box[-1:])
+    got = subprocess.run(["mutool", "show", "-b", pdf, "13"], capture_output=True).stdout
+    check("the page of dots after them", got == bytes([0xFF]) * 640 + bytes(751 * 80 - 560), len(got))
+    subprocess.run(["mutool", "draw", "-q", "-r", "80", "-o", pdf[:-4] + ".png", pdf, "1"])
     return ok
 
 

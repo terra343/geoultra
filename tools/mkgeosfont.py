@@ -150,9 +150,25 @@ def load_pcf(pattern, size):
 PLACE = "centre"                                # (or "left": tests)
 # --charset de: the German letters in the DIN 66003 places, as German
 # GEOS's fonts have them (Berkeley's Roma_GE ...; #32): the glyph of
-# the Unicode character drawn in the slot of the code.
+# the Unicode character drawn in the slot of the code. fr, es, sv: the
+# places of Berkeley's International FontPack (Roma_FR, Roma_SP, Roma_SE;
+# looked up 2026-12-29, Roma_DA and Roma_IT 2026-12-30; no glyph data taken). nl: no GEOS font has Dutch
+# places (Dutch GEOS came with the US fonts), so GeoUltra's own, with the
+# o and u diaeresis where German has them.
 CHARSETS = {"de": {0x40: "\u00a7", 0x5B: "\u00c4", 0x5C: "\u00d6", 0x5D: "\u00dc",
-                   0x7B: "\u00e4", 0x7C: "\u00f6", 0x7D: "\u00fc", 0x7E: "\u00df"}}
+                   0x7B: "\u00e4", 0x7C: "\u00f6", 0x7D: "\u00fc", 0x7E: "\u00df"},
+            "fr": {0x40: "\u00e0", 0x5B: "\u00b0", 0x5C: "\u00e7", 0x5D: "\u00a7",
+                   0x7B: "\u00e9", 0x7C: "\u00f9", 0x7D: "\u00e8", 0x7E: "\u00a8"},
+            "es": {0x5B: "\u00d1", 0x5C: "\u00e7", 0x5D: "\u00bf",
+                   0x7B: "\u00f1", 0x7C: "\u00a3", 0x7D: "\u00a1", 0x7E: "\u00a8"},
+            "sv": {0x5B: "\u00c4", 0x5C: "\u00d6", 0x5D: "\u00c5",
+                   0x7B: "\u00e4", 0x7C: "\u00f6", 0x7D: "\u00e5"},
+            "da": {0x5B: "\u00c6", 0x5C: "\u00d8", 0x5D: "\u00c5",
+                   0x7B: "\u00e6", 0x7C: "\u00f8", 0x7D: "\u00e5"},
+            "it": {0x40: "\u00a3", 0x5B: "\u00e8", 0x5C: "\u00e9", 0x5D: "\u00e0",
+                   0x7B: "\u00b0", 0x7C: "\u00ec", 0x7D: "\u00f2", 0x7E: "\u00f9"},
+            "nl": {0x5B: "\u00e9", 0x5C: "\u00e8", 0x5D: "\u00f3",
+                   0x7B: "\u00eb", 0x7C: "\u00f6", 0x7D: "\u00fc", 0x7E: "\u00ef"}}
 SOURCE = {}                                     # (code: the character drawn there)
 
 
@@ -279,23 +295,31 @@ def render_glyphs(path, size, fixes, pcf):
     if pcf:                                         # the bitmaps' shapes
         glyphs, baseline, clipped = render_pcf(pcf, size, widths)
     if SOURCE and size <= 14:                       # (drawn anew: umlaut_caps)
-        clipped = [c for c in clipped if ord(c) not in CAPITALS]
+        clipped = [c for c in clipped if SOURCE.get(ord(c)) not in CAPITALS]
     return finish(size, widths, umlaut_caps(glyphs, widths, size), baseline, fixes) + (clipped,)
 
 
-CAPITALS = {0x5B: "A", 0x5C: "O", 0x5D: "U"}  # (--charset de: the capitals with dots)
+CAPITALS = {"\u00c4": ("A", "dots"), "\u00d6": ("O", "dots"), "\u00dc": ("U", "dots"),   # (the
+            "\u00c5": ("A", "ring"), "\u00d1": ("N", "tilde"),     # national capitals, and the
+            "\u00e9": ("e", "acute"), "\u00f3": ("o", "acute"), "\u00e8": ("e", "grave"), # small letters whose
+            "\u00e0": ("a", "grave"), "\u00f9": ("u", "grave"), "\u00e5": ("a", "ring"),  # mark must be told from
+            "\u00f2": ("o", "grave"), "\u00f1": ("n", "tilde")}                               # another: letter, mark)
 
 
 def umlaut_caps(glyphs, widths, size):
-    """--charset de at small sizes (the dots above a capital do not fit the
-    font's rows): the capital's own glyph with two one-pixel dots above
-    it, a row of paper between where there is room. Own code."""
+    """--charset at small sizes (the mark above a capital does not fit the
+    font's rows): the capital's own glyph with its mark above it, two
+    one-pixel dots, a ring or a tilde, a row of paper between where there
+    is room. Own code."""
     if not SOURCE or size > 14:
         return glyphs
     glyphs = list(glyphs)
-    for code, base in CAPITALS.items():
+    for code, char in SOURCE.items():
+        if char not in CAPITALS:
+            continue
+        base, mark = CAPITALS[char]
         i, b = code - FIRST, ord(base) - FIRST
-        if code not in SOURCE or widths[i] != widths[b]:
+        if widths[i] != widths[b]:
             continue
         g = glyphs[b].copy()
         box = g.getbbox()
@@ -303,9 +327,21 @@ def umlaut_caps(glyphs, widths, size):
             continue
         left, top, right = box[0], box[1], box[2] - 1
         row = max(0, top - 2)
-        span = right - left
-        for x in (left + (span * 3 + 5) // 10, right - (span * 3 + 5) // 10):
-            g.putpixel((x, row), 1)
+        span, mid = right - left, (left + right) // 2
+        if mark == "dots":
+            dots = [(left + (span * 3 + 5) // 10, row), (right - (span * 3 + 5) // 10, row)]
+        elif mark == "ring":                    # a closed one from three rows on
+            dots = ([(mid, top - 3), (mid - 1, top - 2), (mid + 1, top - 2), (mid, top - 1)] if top >= 3
+                    else [(x, row) for x in range(mid - 1, mid + 2)])
+        elif mark in ("acute", "grave"):
+            way = 1 if mark == "acute" else -1
+            dots = [(mid + way, max(0, top - 3)), (mid, max(0, top - 3) + 1)]
+        else:
+            dots = ([(mid - 1, top - 3), (mid + 2, top - 3), (mid - 2, top - 2), (mid, top - 2), (mid + 1, top - 2)]
+                    if top >= 3 and span > 4 else [(x, row) for x in range(mid - 1, mid + 2)])
+        for x, y in dots:
+            if 0 <= x < g.width:
+                g.putpixel((x, y), 1)
         glyphs[i] = g
     return glyphs
 

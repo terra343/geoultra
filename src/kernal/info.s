@@ -81,7 +81,13 @@ NextCharGate:
 .endif
                 jmp GetNextChar
                 .assert * - NextCharGate = 7, error, "NextCharGate: geoBASIC's jmp at + 4"
+.if MACHINE = 64
                 .res $C0E0 - *, 0
+.else                                   ; (between them INFOCODE: machine.inc
+                .reloc                  ; SEG_INFO; the linker keeps $C0E0)
+                .segment "INFOSIG"
+                .org $C0E0
+.endif
 guSignature:    .byte "GU"              ; $C0E0: GeoUltra present
 guVersion:      .byte VERSION_MAJOR, VERSION_MINOR
                                         ; $C0E2: major, minor (the Makefile)

@@ -462,7 +462,6 @@ nameDlg:
 ; WhatGoes's scratch (overlay data: set in each call)
 goes:           .word 0         ; the entries Delete takes
 first:          .word 0         ; the first of them
-tmpL:           .byte 0
 lead:           .byte 0
 digit:          .byte 0
 

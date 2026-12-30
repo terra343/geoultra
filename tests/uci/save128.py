@@ -30,7 +30,7 @@ def main():
     home = os.path.join(root, "Usb0", "GEOULTRA128")
     os.makedirs(home)
     ini = os.path.join(home, "SETTINGS.INI")
-    open(ini, "w", newline="").write("[geoultra]\r\nformat=1\r\n[system]\r\nversion=0.9.5\r\n[desktop]\r\n")
+    open(ini, "w", newline="").write("[geoultra]\r\nformat=1\r\n[system]\r\nversion=" + vicestick.version() + "\r\n[desktop]\r\n")
     vicestick.use128()
     with h1.start(root, 80) as v:
         d = t1.Tasks(v, 80)

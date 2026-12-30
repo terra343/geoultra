@@ -1,5 +1,7 @@
 ; A document in another folder than its program, on the same drive
-; (overlay module 150; issue #47, the user's decision 2026-12-11).
+; (overlay module 150; issue #47, the user's decision 2026-12-11). Also in
+; this module, for its room: BasicApp (geoBASIC on the C128) and DaDrives
+; (drive letters in Photo and Text Manager).
 ; GEOS keeps one current folder per drive. To start a program for a
 ; document, the desktop makes the program's folder current (appfind.s
 ; AppGo); when that folder is not above the document's, the document's

@@ -1,6 +1,6 @@
 ---
 title: GeoUltra Companion
-subtitle: "The PC program for GeoUltra: upgrading, prints and pointers. Version 0.1"
+subtitle: "The PC program for GeoUltra: upgrading, prints, disk images and pointers. Version 0.1"
 ---
 
 <!-- toc -->
@@ -49,7 +49,8 @@ Linux). It upgrades GeoUltra on your Ultimate over the network: the new
 version goes to the stick, is checked there, and the old one is kept. And
 it fetches your prints from the Ultimate and makes PDFs of those GU
 PostScript wrote, and of the geoWrite documents and geoPaint pictures in a
-disk image on the PC.
+disk image on the PC. It also shows and changes what is in GEOS disk images,
+without starting GEOS.
 
 This first version works with an installed GeoUltra on a C64 (Ultimate 64
 family), one Ultimate at a time. The PC tools in a window are planned. It
@@ -100,9 +101,12 @@ or a key closes it at once. To start without it:
 
     python3 tools/companion.py --no-splash
 
-The language is that of your PC, English or German; **Language** in the
-menu changes it. Corrections of the German texts are welcome as an issue
-on GitHub.
+The language is that of your PC when the Companion has it, else English;
+**Language** in the menu changes it. There are English, German, Danish, Dutch,
+Finnish, French, Italian, Norwegian, Polish, Spanish and Swedish. The texts
+were translated with AI. The Dutch ones were checked by a native speaker; the
+others, except English and German, are unreviewed drafts. Corrections are
+welcome as an issue on GitHub.
 
 # The window
 
@@ -223,9 +227,10 @@ can be used by an older one.
 # Prints
 
 GeoUltra's PDF drivers and GU PostScript write into the folder
-`print` in `GEOULTRA` on the stick, GeoUltra128's in `GEOULTRA128`; the
-Companion looks in both. The tab **Prints** shows what the Companion
-fetched from the chosen Ultimate.
+`print` in `GEOULTRA` on the stick, GeoUltra128's in `GEOULTRA128`. The
+Ultimate's own printer emulation, used by GU Epson FX-80 and GU Commodore
+MPS, saves its pages there too. The Companion looks in both folders. The tab
+**Prints** shows what it fetched from the chosen Ultimate.
 
 - **Fetch** copies the new files to the PC: into "GeoUltra prints" in your
   Documents folder, or the folder you choose under the list. The files stay
@@ -235,6 +240,8 @@ fetched from the chosen Ultimate.
   and words where they were; a message names them. PostScript of other
   programs (geoLaser) is fetched without a PDF, and so are files written
   by GeoUltra 0.9.3 Beta 4a and older: make those again in GeoUltra.
+- The pages of GU Epson FX-80 and GU Commodore MPS are pictures, one PNG file a page;
+  they are fetched as they are.
 - **Open** (or a double click) shows the file in your PC's own program,
   **Print...** sends it to the PC's default printer, after a question. Both
   work on one file at a time.
@@ -339,6 +346,11 @@ side in use is in bold.
   a double click goes into a folder or an image, **Up** goes back.
 - **Copy to the other side** copies the chosen files. Several are chosen with
   Shift and Ctrl. Dragging them to the other side does the same.
+- A click with the **right mouse button** on a file shows a menu with what can be
+  done with it.
+- A click on the title of a **column** sorts the list by it, a second click the
+  other way round, a third shows the order on the disk again. This changes the
+  view only, not the image.
 - **Rename...**, **Delete...**, **New folder...** (DNP only) and **Undo**
   change the image, not the PC's own files. **New disk image...** makes an
   empty one.
@@ -383,7 +395,8 @@ description and size, and for these kinds what is in it: geoWrite documents and
 text scraps as text, geoPaint pictures, photo scraps, photo albums and fonts.
 **Previous file** and **Next file** go through the folder.
 
-**Save as...** saves it for other programs: a geoWrite document as PDF, Word,
+**Save as...**, also in the tab itself and in the menu of the right mouse button,
+saves it for other programs: a geoWrite document as PDF, Word,
 Markdown or text, a geoPaint picture as PNG or PDF, other pictures as PNG.
 
 ## Images on the Ultimate
@@ -435,7 +448,8 @@ Please report problems as an issue on GitHub
 
 - Its settings are in `.geoultra-companion.json` in your home folder:
   the list of Ultimates, the language, the folders for copies and
-  prints. No passwords. Which prints were fetched is in
+  prints, and for the disk images the PC folder of each side and the choice of
+  large icons. No passwords. Which prints were fetched is in
   `.geoultra-companion-prints.json` beside it.
 - It contacts the Ultimates in your list, your local network when you
   click **Search**, and GitHub when you click **Check for a release** or

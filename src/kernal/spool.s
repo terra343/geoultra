@@ -29,8 +29,8 @@
 ; Playback: a record a pass at MainLoop's end (taskReq $20, TaskCheck;
 ; module 109, then 113 for a driver call): the driver from its slot and
 ; the record's data lent C64 memory (modules 110, 111), the program's
-; bytes given back after. A StartPrint or StopPrint error pauses the
-; queue.
+; bytes given back after. A StartPrint, StartASCII or StopPrint error
+; pauses the queue.
 ;
 ; Jobs (the desktop's indicator and queue window): each has an entry in
 ; a job table (JOBTAB: its number, $80 cancelled, its pages, the
@@ -53,6 +53,8 @@
 PRINTER         = 9             ; GEOS file type
 DRV_ADDR        = $7900
 DRV_LEN         = $0640         ; $7900-$7F3F
+SLOTKEYS        = $1F00         ; REU bank 27: which driver a slot has (4 bytes
+                                ; each: module 106)
 DRV_SAVE        = $2000         ; REU bank 27 (the spooler's bank 0):
 DRV_SLOTS       = 4             ; drivers as loaded, DRV_SLOTS of DRV_LEN
                                 ; ($2000-$38FF), taken in turn. Until
@@ -67,7 +69,7 @@ JOBTAB          = $FA00         ; REU bank 1: the job table (spooljob.inc)
 JOB_MAX         = 16
 J_LEN           = 16
 J_SEQ           = 0             ; the job's number (entry n: job n mod 16)
-J_FLAGS         = 1             ; $80: cancelled
+J_FLAGS         = 1             ; $80: cancelled; bits 0-1: its driver slot
 J_PAGES         = 2             ; its StartPrint calls recorded
 J_NAME          = 3             ; the program's name (taskName, task.s:
 NAME_LEN        = 13            ; 12 characters and a zero; empty: the
@@ -116,6 +118,8 @@ need            = $9F78         ; (word) module 112: the room waited for
                                 ; takes its place, and it comes back new)
 fits            = $9F7A         ; module 112's answer: 0 the call fits
 drvRec          = $9F7B         ; module 107: a T_DRIVER's slot and number
+cutCh           = $9F7D         ; module 112: a long string's character at
+PART            = 254           ; the end of a part (0: not cut)
 jbuf            = $9F80         ; a job's entry (J_LEN; spooljob.inc)
 ; The playback's state: the first RING0 pages of the queue's bank 0
 ; (spoolring.inc), REU bank 27
@@ -132,6 +136,7 @@ COLB            = ROWB + ROW_LEN
 STRB            = COLB + COL_LEN
 AREA_LEN        = STRB + 256 - AREA
         .assert ST_DRV + DRV_LEN <= ST_WORK && ST_WORK + WORK_LEN <= ST_SCR && ST_SCR + SCR_LEN <= ST_AREA, error, "spool.s: the playback's state overlaps"
+        .assert ST_AREA + AREA_LEN <= SLOTKEYS && SLOTKEYS + 4 * DRV_SLOTS <= DRV_SAVE, error, "spool.s: SLOTKEYS overlaps"
         .assert ST_AREA + AREA_LEN <= RING0 * 256, error, "spool.s: the playback's state runs into the ring"
 
 SPOOL_FIXED     = 2             ; banks 27-28
@@ -165,7 +170,8 @@ Q_ERR           = 16            ; the printer's error that paused it
 Q_BASE          = 17            ; the first job the desktop counts: after
                                 ; the last one played when the queue ran
                                 ; empty ("printing 2/5": job 2 of 5 since)
-Q_INPAGE        = 18            ; $80: a StartPrint played, no StopPrint yet
+Q_INPAGE        = 18            ; bit 7: a StartPrint or StartASCII played, no
+                                ; StopPrint yet
 Q_PAGE          = 19            ; the playing job's pages started (0: none)
 Q_BAND          = 20            ; the page's rows played (PrintBuffer)
 Q_PCT           = 21            ; the job's progress in % ($FF: unknown)
@@ -383,7 +389,15 @@ room:           .byte 0         ; (Init: the legacy area's banks)
         jmp Load                ; entry 0 (SpoolLd)
 
 ; Load: ReadFile as LdFile would (X its error); a printer driver at
-; $7900: kept in REU bank 1, its entries but GetDimensions caught.
+; $7900: kept in a slot in REU bank 27 (DRV_SAVE), its entries but
+; GetDimensions caught. The slot (spDrv): the one that has this driver (the
+; same end and sums, SLOTKEYS); in use by a job, it stays as it is (its
+; variables are the playing document's; a second document with the driver
+; still loaded finds the same), else the driver comes in fresh. A driver no
+; slot has takes the next one in turn that no job uses. (Until 2026-12-29
+; every load took the next slot: the fifth, only for the paper's size too,
+; replaced a waiting job's driver. More than four different drivers in
+; waiting jobs still do.)
 Load:   jsr ReadFile
         txa
         beq :+
@@ -400,33 +414,80 @@ Load:   jsr ReadFile
         cmp #>DRV_ADDR
         beq @drv
 @no:    jmp @ok
-@drv:
-        lda #<(QHEAD + Q_DNEXT) ; its slot: the next one in turn
-        sta r1L
-        lda #>(QHEAD + Q_DNEXT)
-        sta r1H
-        lda #<slot
-        sta r0L
-        lda #>slot
-        sta r0H
-        lda #1
-        sta r2L
-        lda #0
-        sta r2H
-        lda #SYS_BANK
-        sta r3L
+@drv:   jsr Key
+        lda #<qh                ; the queue's header
+        ldx #>qh
+        jsr Qhead
+        lda #Q_LEN
         ldy #REU_FETCH
-        jsr SysRAMOp
-        lda slot
-        and #DRV_SLOTS - 1
+        jsr Sys1
+        lda qh + Q_MAGIC
+        cmp #'G'
+        beq :+
+        lda qh + Q_PJOB         ; (no queue yet: no jobs; any slot)
+        sta qh + Q_JOBS
+:       ldy #REU_FETCH
+        jsr Keys
+        jsr InUse
+        ldy #15                 ; a slot with this driver?
+@slot:  ldx #3
+@cmp:   lda keys,y
+        cmp key,x
+        bne @other
+        dey
+        dex
+        bpl @cmp
+        iny
+        tya
+        lsr a
+        lsr a
         sta spDrv
-        clc
-        adc #1
+        tax
+        lda used,x
+        beq @stash
+        jmp @catch              ; (in use: left as it is)
+@other: tya
+        and #$FC
+        tay
+        dey
+        bpl @slot
+        lda qh + Q_DNEXT        ; none: the next one no job uses
         and #DRV_SLOTS - 1
-        sta slot
+        tax
+        ldy #DRV_SLOTS
+@turn:  lda used,x
+        beq @take
+        inx
+        txa
+        and #DRV_SLOTS - 1
+        tax
+        dey
+        bne @turn
+@take:  stx spDrv
+        txa
+        asl a
+        asl a
+        tay
+        inx
+        stx qh + Q_DNEXT        ; (and-ed when read)
+        ldx #0
+@k:     lda key,x
+        sta keys,y
+        iny
+        inx
+        cpx #4
+        bne @k
         ldy #REU_STASH
-        jsr SysRAMOp
-        lda #<DRV_ADDR          ; the driver as loaded into it
+        jsr Keys
+        lda #<(qh + Q_DNEXT)
+        ldx #>(qh + Q_DNEXT)
+        jsr Qhead
+        lda #<(QHEAD + Q_DNEXT)
+        sta r1L
+        lda #1
+        ldy #REU_STASH
+        jsr Sys1
+@stash: lda #<DRV_ADDR          ; the driver as loaded into it
         sta r0L
         lda #>DRV_ADDR
         sta r0H
@@ -453,6 +514,7 @@ Load:   jsr ReadFile
         sta r3L
         ldy #REU_STASH
         jsr SysRAMOp
+@catch:
         ldx #7                  ; the entries: jsr SpoolEnt (not 4,
 @e:     cpx #4                  ; GetDimensions)
         beq @next
@@ -472,8 +534,103 @@ Load:   jsr ReadFile
 @ok:    ldx #0
 @end:   rts
 
+; Key: key = the driver's end (r7) and two sums over it (the second of the
+; first: a byte's place counts too). Destroys A, Y, r0.
+Key:    lda r7L
+        sta key
+        lda r7H
+        sta key + 1
+        lda #<DRV_ADDR
+        sta r0L
+        lda #>DRV_ADDR
+        sta r0H
+        ldy #0
+        sty key + 2
+        sty key + 3
+@b:     lda (r0),y
+        clc
+        adc key + 2
+        sta key + 2
+        clc
+        adc key + 3
+        sta key + 3
+        inc r0L
+        bne :+
+        inc r0H
+:       lda r0L
+        cmp r7L
+        bne @b
+        lda r0H
+        cmp r7H
+        bne @b
+        rts
+
+; InUse: used,x not 0 for each slot x of a job from the one playing (or
+; played last: its program may go on with it) to the last (J_FLAGS).
+InUse:  lda #0
+        ldx #DRV_SLOTS - 1
+:       sta used,x
+        dex
+        bpl :-
+@job:   lda qh + Q_PJOB
+        cmp qh + Q_JOBS
+        beq @end
+        and #JOB_MAX - 1
+        asl a
+        asl a
+        asl a
+        asl a
+        ora #J_FLAGS
+        sta r1L
+        lda #>JOBTAB
+        sta r1H
+        lda #<tmp
+        sta r0L
+        lda #>tmp
+        sta r0H
+        lda #1
+        ldy #REU_FETCH
+        jsr Sys1
+        lda tmp
+        and #DRV_SLOTS - 1
+        tax
+        inc used,x
+        inc qh + Q_PJOB         ; (our copy)
+        jmp @job
+@end:   rts
+
+; Qhead: r0 = A/X, r1 = the header. Sys1: A bytes, bank 1, command Y.
+; Keys: the slots' keys <-> keys, command Y.
+Qhead:  sta r0L
+        stx r0H
+        lda #<QHEAD
+        sta r1L
+        lda #>QHEAD
+        sta r1H
+        rts
+Keys:   lda #<keys
+        sta r0L
+        lda #>keys
+        sta r0H
+        lda #<SLOTKEYS
+        sta r1L
+        lda #>SLOTKEYS
+        sta r1H
+        ldx #SPOOL_BANK
+        lda #4 * DRV_SLOTS
+        bne Sys                 ; (always)
+Sys1:   ldx #SYS_BANK
+Sys:    sta r2L
+        stx r3L
+        lda #0
+        sta r2H
+        jmp SysRAMOp
+
 tmp:            .byte 0
-slot:           .byte 0
+key:            .res 4
+keys:           .res 4 * ::DRV_SLOTS
+used:           .res ::DRV_SLOTS
+qh:             .res ::Q_LEN
 
         .endscope
 
@@ -492,6 +649,10 @@ RING_HEAD_ONLY  = 1
 
 Store:  jsr OvlCall             ; (module 108: the request written)
         .byte 108, 0
+Cut:    jsr OvlCall             ; (module 112: a string's next part)
+        .byte 112, 3
+Uncut:  jsr OvlCall             ; (module 112: on to the one after)
+        .byte 112, 6
 Wait:   jsr OvlCall             ; (module 112: the queue played until A/X
         .byte 112, 0            ; bytes fit)
 
@@ -564,8 +725,9 @@ Record: lda r0L                 ; the program's data and colour pointers
         sta jbuf + J_NAME,x
         dex
         bpl @nm
-        lda #0
+        lda spDrv               ; (its slot: not free for another driver)
         sta jbuf + J_FLAGS
+        lda #0
         sta jbuf + J_PAGES
         lda drvRec + 1
         jsr JobPut
@@ -617,19 +779,12 @@ Record: lda r0L                 ; the program's data and colour pointers
         bne @store
 @ascii: cmp #T_ASCII
         bne @store
-        lda dataP               ; the string and its zero
-        sta rqSrc1
-        sta r0L
-        lda dataP+1
-        sta rqSrc1+1
-        sta r0H
-        ldy #0
-@len:   lda (r0),y
-        beq @z
-        iny
-        bne @len
-@z:     iny
-        sty rqLen1
+        jsr Cut                 ; the string and its zero; a long one in
+        jsr Store               ; parts, a record each: the same as so many
+        jsr Uncut               ; calls to the driver (a string ends no line)
+        bcc :+
+        jmp Record              ; (r0: the next part; spEnt as before)
+:       rts
 @store: jmp Store
 
 ; Page: the open job's pages + 1 (its entry). Destroys A, X, Y, r0-r3L.
@@ -1010,6 +1165,8 @@ OpCmd:          .byte REU_STASH, REU_STASH, REU_FETCH, REU_STASH, REU_FETCH, REU
         .scope Mod112
 
         jmp Wait                ; entry 0 (module 107)
+        jmp Cut                 ; entry 3 (module 107: a string's next part)
+        jmp Uncut               ; entry 6 (module 107: on to the one after)
 
 RING_LOAD       = 1
 RING_INIT       = 1
@@ -1065,6 +1222,50 @@ Wait:   clc
 @play:  jsr Step
         jmp @loop
 
+; Cut: the string at dataP as a record of at most PART characters and a
+; zero (its length is a byte): a longer one gets a zero there, its
+; character kept in cutCh until Uncut. rqSrc1, rqLen1 set. Destroys A, Y, r0.
+Cut:    lda dataP
+        sta rqSrc1
+        sta r0L
+        lda dataP+1
+        sta rqSrc1+1
+        sta r0H
+        ldy #0
+        sty cutCh
+@c:     lda (r0),y
+        beq @z
+        iny
+        cpy #PART
+        bne @c
+        lda (r0),y
+        beq @z                  ; (just PART characters)
+        sta cutCh
+        lda #0
+        sta (r0),y
+@z:     iny
+        sty rqLen1
+        rts
+
+; Uncut: the character back; C set: r0 = the string's next part, else X = 0.
+Uncut:  lda dataP
+        sta r0L
+        lda dataP+1
+        sta r0H
+        ldx #0
+        clc
+        lda cutCh
+        beq @end
+        ldy #PART
+        sta (r0),y
+        tya
+        adc r0L                 ; (C clear)
+        sta r0L
+        bcc :+
+        inc r0H
+:       sec
+@end:   rts
+
         .endscope
 
 ; ======================================================================
@@ -1089,8 +1290,9 @@ Skip:   jsr OvlCall             ; (module 110: the record's data passed
 ; entry and lengths in runEntry, runLen1, runLen2): the driver called
 ; with the record's data. A cancelled job's record is
 ; skipped (its data passed over), and a page it had started ended
-; (StopPrint, its status ignored). A StartPrint or StopPrint error
-; pauses the queue (Q_PAUSED, Q_ERR) and keeps the record. Then the
+; (StopPrint, its status ignored). A StartPrint, StartASCII or StopPrint
+; error pauses the queue (Q_PAUSED, Q_ERR) and keeps the record (StartASCII
+; since 2026-12-29: a text job to GU PDF vanished). Then the
 ; next pass asked for (taskReq $20).
 Play:   lda hdr + Q_PJOB        ; a job played on after the queue ran empty
         sec                     ; (its pages came slower than the printer):
@@ -1113,13 +1315,15 @@ Play:   lda hdr + Q_PJOB        ; a job played on after the queue ran empty
         jsr Run
         jmp @done
 @run:   jsr Run
-        lda ptype               ; StartPrint, StopPrint: their status
+        lda ptype               ; the calls with a status
         ldy #$80
         cmp #T_START
         beq @st
-        ldy #0
+        cmp #T_SASCII
+        beq @st
         cmp #T_STOP
         bne @done
+        tay                     ; (Q_INPAGE's bit 7 clear)
 @st:    txa
         bne @err
         sty hdr + Q_INPAGE

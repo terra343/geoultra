@@ -259,6 +259,14 @@ exit with "Destroys" in GEOS_API_REFERENCE.md. Check: a conformance case with
   registers that every screen needs are in vdc.s timingRegs, set again by each
   SetColorMode, which the desktop calls at its start. **Check:** tests/vdc/vdc.py
   "SetColorMode after a program changed the timing".
+- **The same with registers 24 and 26** (the picture reversed, black behind
+  every theme: VDC Solitaire, VDC Tet, #161, 2026-12-28), and with 28 (the RAM's
+  type). GEOS 128 2.0 sets all of them again at every start of a program or the
+  deskTop, and monochrome; so InitMachine (load.s) does too: LoRestore
+  (screen80.s), not under the start picture (startPic). **Rule:** restore the
+  whole set, not the register the last game left changed. **Check:**
+  tests/uci/vdcregs128.py; a test program that writes the VDC must switch the
+  I/O area on ($FF00 bit 0 off) first.
 
 ## The pointer's x in 80 columns has ten bits
 - Symptom: a button that starts at pixel 512 or further right does nothing (#150: Save in Settings).
@@ -269,3 +277,12 @@ exit with "Destroys" in GEOS_API_REFERENCE.md. Check: a conformance case with
   256-262 with bit 8 of the raster set, and the frame's interrupt (line 250) lasts past them: the wait never ended,
   on PAL (56 lines) it always did. **Rule:** `sei` round every wait for vicCtrl1 bit 7. **Check:** `grep "bit vicCtrl1"`;
   tests with `-ntsc` (tests/uci/ntsc128.py, h1.py --ntsc). In x128 the NTSC 80-column picture starts at line 27, not 39.
+- **A version number that a program reads** (2026-12-30). Symptom: geoWrite's draft and NLQ came as the Ultimate's
+  own Epson page, letter case swapped, whatever driver was chosen. Cause: geoWrite 2.x uses a driver's text entries only
+  from "V2.0" in its header; ours said V1.0. Rule: a file that stands in for one of GEOS's (driver, accessory) gets a
+  version that fits what it offers. Check: `tests/print/gwcross.py draft`; test with the real program, not only the calls.
+- **A cartridge bank that is not in the file** (2026-12-30). The Ultimate's firmware does not clear it: it holds
+  what its memory held (VICE gives $FF, so VICE does not show it). Rule: nothing reads a bank that `mkcrt.py` leaves
+  out; the loaders fill its place in the REU (`IMG_GAPS`, `IMG_PARTS`). Check: `tests/smoke/load64.py`, `load128.py`.
+- **`$FF90-$FFF8` on the C128 is the KERNAL's table for programs** (#160, kcall128.s): no other code or data there,
+  and nothing after `$FF8F` in SEG_FF.

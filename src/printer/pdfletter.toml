@@ -2,7 +2,7 @@
 name    = "GU PDF Letter"
 type    = "PRINTER"
 class   = "GU PDF Let"
-version = "V1.0"
+version = "V2.0"        # geoWrite: below 2.0 its draft and NLQ go to device 4 themselves
 author  = "GeoUltra"
 info    = "PDF files on the Ultimate, in the home folder's print, a file per document (Letter)"
 load    = 0x7900

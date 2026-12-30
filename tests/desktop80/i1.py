@@ -17,21 +17,35 @@ from w1 import APP, ROOT, table
 sys.path.insert(0, os.path.join(ROOT, "samples"))
 import shots128  # noqa: E402
 
-# the header (its place on the disk) of the list's first four files, its new comment
+# new comments for the list's first four files
 COMMENTS = (
-    ("spaces", 0x5F000, b"A comment of short words that goes over a few lines of the panel"),
-    ("hyphens", 0x5F500, b"Programmierer-Handbuch-Beispieldokument-Sammlung-Probe mit Bindestrichen"),
-    ("one word", 0x66900, b"Donaudampfschifffahrtsgesellschaftskapitaensmuetzenabzeichenverleihung"),
-    ("95 letters", 0x57800, (b"abcdefghij klmnopqrstuvwxyz-" * 4)[:95]),
+    ("spaces", b"A comment of short words that goes over a few lines of the panel"),
+    ("hyphens", b"Programmierer-Handbuch-Beispieldokument-Sammlung-Probe mit Bindestrichen"),
+    ("one word", b"Donaudampfschifffahrtsgesellschaftskapitaensmuetzenabzeichenverleihung"),
+    ("95 letters", (b"abcdefghij klmnopqrstuvwxyz-" * 4)[:95]),
 )
 OVL_PANEL = 10
+
+
+def headers(img):
+    """The places of the GEOS files' header blocks on a 1581 image, in the list's
+    order (by name)."""
+    found, t, s = [], 40, 3
+    while t:
+        at = ((t - 1) * 40 + s) * 256
+        for e in range(at, at + 256, 32):
+            if img[e + 2] and img[e + 24]:                  # (a file, of a GEOS type)
+                name = bytes(img[e + 5:e + 21]).split(b"\xa0")[0]
+                found.append((name.lower(), ((img[e + 21] - 1) * 40 + img[e + 22]) * 256))
+        t, s = img[at], img[at + 1]
+    return [place for _, place in sorted(found)]
 
 
 def main():
     out = sys.argv[1] if len(sys.argv) > 1 else None
     img = bytearray(open(os.path.join(ROOT, "build", "samples", "geoultra-samples-de.d81"), "rb").read())
-    for name, header, comment in COMMENTS:
-        assert img[header + 2:header + 5] == b"\x03\x15\xbf", "the sample disk's files lie elsewhere now: " + name
+    for (name, comment), header in zip(COMMENTS, headers(img), strict=False):
+        assert img[header + 2:header + 5] == b"\x03\x15\xbf", "no file header: " + name
         img[header + 0xA0:header + 0x100] = comment.ljust(96, b"\0")
     path = os.path.join(ROOT, "build", "samples", "i1-%d.d81" % os.getpid())
     open(path, "wb").write(img)
@@ -50,7 +64,7 @@ def main():
             d.click(254, 22)                    # the toolbar's view: the panel
             d.picture()
             lbl = table("desktop80", "desktop.lbl")
-            for name, _, comment in COMMENTS:
+            for name, comment in COMMENTS:
                 # Read at the panel's end: later the clock's overlay may lie over comAt.
                 end = v.checkpoint(lbl["PanelLine"] - 3, temporary=False)       # (its jmp Frame)
                 d.key(DOWN, 0)

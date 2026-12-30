@@ -1,6 +1,6 @@
 ---
 title: GeoUltra reference manual
-subtitle: Version 0.9.5 (Beta 6), Ultimate 64 family
+subtitle: Version 0.9.6 (Beta 7), Ultimate 64 family
 ---
 
 <!-- toc -->
@@ -126,7 +126,8 @@ in its folder; a line's first word also from gush's commands. Pressing
 
 Relative paths, `.` and `..` work as usual. A drive's name and a colon
 switches drives as on DOS: `b:` goes back to the folder you were last in
-on drive B. On GEOS drives names are exact and case-sensitive; on the
+on drive B. The same with a device of the Ultimate: `usb0:`, `usb12:`,
+`sd:`. On GEOS drives names are exact and case-sensitive; on the
 Ultimate case-insensitive. GEOS allows "/" in a file's name (such as a
 photo album named `MONTH/YEAR`); in a path type it as `\/`:
 `cp /c/MONTH\/YEAR /b`. Completion with the <- key and patterns such as
@@ -320,8 +321,8 @@ see "Checking a disk" in the user manual.
 
 # Files on the stick
 
-GeoUltra's home folder `GEOULTRA` (on `/USB0`, `/USB1`, `/USB2` or `/SD`, the
-first found):
+GeoUltra's home folder `GEOULTRA` (on `/USB0`, `/USB1`, `/USB2`, another USB
+device such as `/USB12`, or `/SD`, the first found):
 
 | File or folder | |
 | ------- | ------------------------------- |
@@ -349,7 +350,8 @@ protection=bypass    (the bypass; leave out for off)
 y2k=off              (no year-2000 correction, see the user manual, "Limits and known problems"; on without it)
 backup=off           (no backup copy in BACKUP/ before an image's first write;
                       without the key: images up to 2 MB; backup=all: every image)
-language=de          (GeoUltra in German; English without it)
+language=de          (GeoUltra in German; English without it; nl, or another
+                     language: its pack lang/nl.gul in the GEOULTRA folder)
 charset=de           (programs' characters as in German GEOS; as in English GEOS without it)
 dates=dot            (12.11.1986; iso: 1986-11-12; us: 11/12/1986; without it 12 Nov 1986)
 decimal=comma        (1,5; a point without it)
@@ -359,9 +361,11 @@ boxsort=off          (programs' file boxes in the disk's order; sorted without i
 boxrows=5            (programs' file boxes with GEOS 2.0's 5 names; 8 and an info line without it)
 wheel=off            (the mouse wheel does nothing; without it: GeoUltra's lists, gush, geoWrite 2)
 autoexec=/a/CONFIGURE (one line per auto-exec program, in order)
-home=usb1            (the home folder on that device: usb0-usb2, sd; first or
+home=usb1            (the home folder on that device: usb0, usb12 ..., sd; first or
                       without the key: the first device that has one; that
                       device is waited for, up to 10 s)
+columns=80           (GeoUltra128: the desktop comes up in 80 columns, or 40, whatever the
+                      40/80 key says; without it, as the key says)
 reu=6                (the area for programs' REU and the print queue, MB: 4-8; default 6)
 legacy=1024          (each task's own REU, KB: 512-4096; default 512)
 reumax=2048          (a program's REU at most with what it borrows, KB: 512-4096; default 2048)

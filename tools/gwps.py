@@ -80,7 +80,19 @@ PS_FONTS = {
 # tools/dev/mkpswprolog.py) and has the offsets in realtext.s.
 NATIONAL = {"DE": (400, {0x40: "section", 0x5B: "Adieresis", 0x5C: "Odieresis",
                          0x5D: "Udieresis", 0x7B: "adieresis", 0x7C: "odieresis",
-                         0x7D: "udieresis", 0x7E: "germandbls"})}
+                         0x7D: "udieresis", 0x7E: "germandbls"}),
+            "NL": (420, {0x5B: "eacute", 0x5C: "egrave", 0x5D: "oacute", 0x7B: "edieresis",
+                         0x7C: "odieresis", 0x7D: "udieresis", 0x7E: "idieresis"}),
+            "FR": (440, {0x40: "agrave", 0x5B: "degree", 0x5C: "ccedilla", 0x5D: "section",
+                         0x7B: "eacute", 0x7C: "ugrave", 0x7D: "egrave", 0x7E: "dieresis"}),
+            "SE": (460, {0x5B: "Adieresis", 0x5C: "Odieresis", 0x5D: "Aring",
+                         0x7B: "adieresis", 0x7C: "odieresis", 0x7D: "aring"}),
+            "SP": (480, {0x5B: "Ntilde", 0x5C: "ccedilla", 0x5D: "questiondown", 0x7B: "ntilde",
+                         0x7C: "sterling", 0x7D: "exclamdown", 0x7E: "dieresis"}),
+            "DA": (500, {0x5B: "AE", 0x5C: "Oslash", 0x5D: "Aring",
+                         0x7B: "ae", 0x7C: "oslash", 0x7D: "aring"}),
+            "IT": (520, {0x40: "sterling", 0x5B: "egrave", 0x5C: "eacute", 0x5D: "agrave",
+                         0x7B: "degree", 0x7C: "igrave", 0x7D: "ograve", 0x7E: "ugrave"})}
 NATIONAL_FAM = {}                       # family ID -> (base family, suffix)
 for _suffix, (_off, _glyphs) in NATIONAL.items():
     for _base in range(27, 38):

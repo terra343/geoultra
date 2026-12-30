@@ -1540,6 +1540,16 @@ msgstr "Auf die andere Seite kopieren"
 msgid "Show the file..."
 msgstr "Datei zeigen..."
 
+#: tools/companion/diskimage.py
+msgid "The folder is not there any more."
+msgstr "Der Ordner ist nicht mehr da."
+
+#: tools/companion/disktab.py
+msgid "{n} file"
+msgid_plural "{n} files"
+msgstr[0] "{n} Datei"
+msgstr[1] "{n} Dateien"
+
 #: tools/companion/disktab.py
 msgid "New folder..."
 msgstr "Neuer Ordner..."

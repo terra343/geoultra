@@ -13,7 +13,7 @@ import screen128
 import start128
 
 X, Y = 400, 120                         # the pointer, in the list
-WAIT = 0xC0A0                           # (as Tasks.call's stub)
+WAIT = 0x02D0                           # (as Tasks.call's stub)
 GLASS = [0xFFFF, 0x300C, 0x0E70, 0x03C0, 0x0240, 0x0990, 0x37EC, 0xFFFF]   # sprites.s glass
 
 

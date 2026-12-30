@@ -13,6 +13,8 @@ are agreed with the user (2026-12-23): assembler first, C later.
   (0.1.2, 2026-12-23):** it needs a patched Oscar64 (its manual, section
   10) and lists 20 functions as tested. So the SDK starts with assembler;
   C joins when the library is ready.
+  Confirmed by the user on 2026-12-29: the examples and the SDK are in assembler
+  only for now; whether geos-oscar64 is good and stable enough is decided later.
 - **Assembler:** the GeoUltra tools and drivers are built with ca65/ld65
   and `tools/dev/geosapp.py`; the include files are `src/inc/`.
 - **Test bench:** `tools/dev/harness/` runs a program in VICE, clicks and
@@ -24,6 +26,20 @@ are agreed with the user (2026-12-23): assembler first, C later.
 What is missing: a stable, documented description of GeoUltra's own calls
 (FE_*, tasks, texts), a project to start from, a test bench that works
 outside this repository, and one command for all of it.
+
+## What the documentation still lacks (2026-12-29)
+
+Done that day: the GEOS file structures (`docs/reference/FILE_FORMATS.md`), the differences from
+GEOS 2.0 and GEOS 128 with the file box (`docs/reference/DIFFERENCES.md`), printer drivers and debugging
+(`PRINTER_DRIVERS.md`, `DEBUGGING.md` there), and five more examples. Still missing, the most useful first:
+
+1. Which of GeoUltra's calls stay as they are and which are internal (extension
+   table, information block, `FE_*` numbers), and how a program asks. No promise is
+   made yet (the user, 2026-12-29); decided again when the SDK starts.
+2. An input driver with the wheel (WHEEL.md); the printer driver example run
+   (`PRINTER_DRIVERS.md`: assembled only).
+3. apprun.py and the tools outside this repository.
+4. The records of geoFile, geoCalc and geoDex, and the rest of geoPublish's.
 
 ## Parts
 

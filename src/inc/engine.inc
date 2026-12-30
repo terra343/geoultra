@@ -103,7 +103,7 @@ FE_P_GEOS       = 1             ; a GEOS drive A-D (feName: the last
                                 ; part, empty for the drive itself)
                                 ; (2: was drive E; E is a GEOS drive now,
                                 ; shown in a free slot: sysenter.s)
-FE_P_ULTIMATE   = 3             ; /usb0, /usb1, /sd: the walk leaves fePos
+FE_P_ULTIMATE   = 3             ; /usb0, /usb12, /sd ...: the walk leaves fePos
                                 ; at the "/" before the last part (feName
                                 ; nonzero) or at the path's end (the top
                                 ; itself, feName 0); only when feUlt is set,
@@ -315,6 +315,10 @@ mFile           = feInfo + 8    ; a native image's own tracks
 mResz           = feInfo + 9    ; F_RESIZED | F_DIRTY when mounted at another size
 FE_FIRST_BANK   = REU_DRIVES_FIRST ; drives (reumap.inc; mount.s the same),
                                 ; to driveLimit - 2 (spool.s)
+PDF_START       = 4             ; FE_PDFCOL's r2H for a text page (enginepdf.s,
+PDF_TEXT        = 5             ; pdftext.inc): begun, its text, that one's length,
+PDF_LEN         = 6             ; a string of it (pdf.s: 4 + 0, 1, 2, 3)
+PDF_LINE        = 7
 PDFCOL_BANK     = 27            ; the print queue's bank: a PDF page's colour
 PDFCOL_AT       = $4000         ; bytes (enginepdf.s), before the queue's
 PDFCOL_LEN      = $2000         ; ring (spool.s RING0),

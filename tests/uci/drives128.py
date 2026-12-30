@@ -80,7 +80,7 @@ def main():
         print("skip: no GEOULTRA128_SERIAL in .env")
         return
     open(os.path.join(home, "SETTINGS.INI"), "w", newline="").write(
-        "[geoultra]\r\nformat=1\r\n[system]\r\nversion=0.9.5\r\n"
+        "[geoultra]\r\nformat=1\r\n[system]\r\nversion=" + vicestick.version() + "\r\n"
         + ("serial=%s\r\n" % serial if serial else "") + "[desktop]\r\n")
     image = mkappsdnp.Image(apps)
     top = listed(image.entries())

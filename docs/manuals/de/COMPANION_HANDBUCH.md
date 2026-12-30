@@ -1,6 +1,6 @@
 ---
 title: GeoUltra Companion
-subtitle: "Das PC-Programm zu GeoUltra: Aktualisieren, Ausdrucke und Zeiger. Version 0.1"
+subtitle: "Das PC-Programm zu GeoUltra: Aktualisieren, Ausdrucke, Disk-Images und Zeiger. Version 0.1"
 lang: de
 ---
 
@@ -52,7 +52,8 @@ macOS, Linux). Es aktualisiert GeoUltra auf dem Ultimate über das Netzwerk:
 Die neue Version kommt auf den Stick und wird dort geprüft, die alte wird
 aufbewahrt. Außerdem holt es die Ausdrucke vom Ultimate und macht aus denen
 von GU PostScript PDFs, ebenso aus den geoWrite-Dokumenten und geoPaint-Bildern
-in einem Image auf dem PC.
+in einem Image auf dem PC. Es zeigt und ändert auch, was in GEOS-Disk-Images
+ist, ohne GEOS zu starten.
 
 Diese erste Version arbeitet mit einem installierten GeoUltra auf einem
 C64 (Ultimate-64-Familie), und immer nur mit einem Ultimate auf einmal. Die
@@ -106,9 +107,12 @@ Taste schließt es sofort. Start ohne dieses Bild:
 
     python3 tools/companion.py --no-splash
 
-Die Sprache ist die des PCs, Englisch oder Deutsch; **Sprache** im Menü
-ändert sie. Korrekturen der deutschen Texte sind als Issue auf GitHub
-willkommen.
+Die Sprache ist die des PCs, wenn der Companion sie kennt, sonst Englisch;
+**Sprache** im Menü ändert sie. Es gibt Englisch, Deutsch, Dänisch, Finnisch,
+Französisch, Italienisch, Niederländisch, Norwegisch, Polnisch, Schwedisch und
+Spanisch. Die Übersetzungen sind mit KI entstanden. Die niederländische ist
+muttersprachlich geprüft; die anderen, außer der deutschen, sind ungeprüfte
+Entwürfe. Korrekturen sind als Issue auf GitHub willkommen.
 
 # Das Fenster
 
@@ -234,7 +238,8 @@ einer neueren benutzen kann, sagen die Versionshinweise.
 
 Die PDF-Treiber von GeoUltra und GU PostScript schreiben in den Ordner
 `print` in `GEOULTRA` auf dem Stick, die von GeoUltra128 in `GEOULTRA128`;
-der Companion sucht in beiden. Der Reiter **Ausdrucke** zeigt, was der
+der Companion sucht in beiden. Die eigene Druckeremulation des Ultimate, die
+GU Epson FX-80 und GU Commodore MPS benutzen, speichert ihre Seiten auch dort. Der Reiter **Ausdrucke** zeigt, was der
 Companion vom gewählten Ultimate geholt hat.
 
 - **Holen** kopiert die neuen Dateien auf den PC: in „GeoUltra prints“ im
@@ -247,6 +252,8 @@ Companion vom gewählten Ultimate geholt hat.
   PostScript anderer Programme (geoLaser) wird ohne PDF geholt, ebenso
   Dateien von GeoUltra 0.9.3 Beta 4a und älter: diese in GeoUltra neu
   erzeugen.
+- Die Seiten von GU Epson FX-80 und GU Commodore MPS sind Bilder, je Seite eine
+  PNG-Datei; sie werden so geholt, wie sie sind.
 - **Öffnen** (oder ein Doppelklick) zeigt die Datei im Programm des PCs,
   **Drucken...** schickt sie nach einer Frage an den Standarddrucker des PCs.
   Beides gilt für eine Datei auf einmal.
@@ -357,6 +364,11 @@ ist fett.
 - **Auf die andere Seite kopieren** kopiert die gewählten Dateien. Mehrere
   lassen sich mit Umschalt und Strg wählen. Auf die andere Seite ziehen geht
   auch.
+- Ein Klick mit der **rechten Maustaste** auf eine Datei zeigt ein Menü mit dem,
+  was mit ihr möglich ist.
+- Ein Klick auf den Titel einer **Spalte** sortiert die Liste danach, ein zweiter
+  Klick umgekehrt, ein dritter zeigt wieder die Reihenfolge auf der Diskette. Das
+  ändert nur die Ansicht, nicht das Image.
 - **Umbenennen...**, **Löschen...**, **Neuer Ordner...** (nur DNP) und
   **Rückgängig** ändern das Image, nicht die eigenen Dateien des PCs. **Neues
   Image...** erzeugt ein leeres.
@@ -402,7 +414,8 @@ Größe einer Datei und bei diesen Arten auch den Inhalt: geoWrite-Dokumente und
 Text-Scraps als Text, geoPaint-Bilder, Foto-Scraps, Fotoalben und Zeichensätze.
 **Vorige Datei** und **Nächste Datei** gehen durch den Ordner.
 
-**Speichern als...** speichert sie für andere Programme: ein geoWrite-Dokument als
+**Speichern als...**, auch direkt im Reiter und im Menü der rechten Maustaste,
+speichert sie für andere Programme: ein geoWrite-Dokument als
 PDF, Word, Markdown oder Text, ein geoPaint-Bild als PNG oder PDF, andere Bilder
 als PNG.
 
@@ -460,7 +473,8 @@ Probleme bitte als Issue auf GitHub melden
 
 - Seine Einstellungen stehen in `.geoultra-companion.json` im
   Benutzerordner des PCs: die Liste der Ultimates, die Sprache, die Ordner
-  für Kopien und Ausdrucke. Keine Passwörter. Welche Ausdrucke geholt sind,
+  für Kopien und Ausdrucke, und für die Disk-Images der PC-Ordner jeder Seite
+  und die Wahl der großen Icons. Keine Passwörter. Welche Ausdrucke geholt sind,
   steht daneben in `.geoultra-companion-prints.json`.
 - Er nimmt Verbindung auf mit den Ultimates in der Liste, mit dem lokalen
   Netzwerk bei einem Klick auf **Suchen** und mit GitHub bei einem Klick auf

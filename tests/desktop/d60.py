@@ -107,8 +107,9 @@ def main():
         # recorder in the file engine's vector refuses each)
         vec = k["feVec"]
         engine = bytes(v.mem_get(vec, vec + 1))
-        v.mem_set(RECORDER, recorder(int.from_bytes(engine, "little")))
         v.mem_set(LOG - 1, bytes(0x80))
+        for at, code in recorder(int.from_bytes(engine, "little")):
+            v.mem_set(at, code)
         v.mem_set(vec, bytes([RECORDER & 0xFF, RECORDER >> 8]))
         v.mem_set(GU_NO_HOME, b"\x01")
         call(k["HomeNote"])

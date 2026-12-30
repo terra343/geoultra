@@ -2,8 +2,9 @@
 ; gates"): the program of the cartridge's start-up (boot128.s), run from RAM
 ; block 0. The system image goes to the REU from $020000 (mkimage.py), from
 ; the cartridge's ROM banks (mkcrt.py --image); from there each part is
-; fetched to its address in RAM block 1, the last two (the kernal's parts for
-; block 0) to block 0, then the kernal starts.
+; fetched to its address in RAM block 1, the kernal's parts for block 0 (from
+; B0_ROW on) to block 0, the 40-column picture last; then the kernal starts.
+; Empty stretches are not in the cartridge: NextPart fills them with $FF.
 ;
 ; Two versions (Makefile): build/geoultra128.crt's, with LOAD_ROM = 1; and
 ; build/load128.bin, a function ROM of 32 KB for x128, which has not the
@@ -27,10 +28,11 @@ RAM_B0          = %00000000     ; common RAM; in block 0
 IMG_ROW         = 7             ; a row of the table: REU, address, length
 COLD_START      = $4E80         ; init.s
 TRAMPOLINE      = $0100         ; (the stack page: the same in both blocks)
-FF_ROW          = (IMG_COUNT - 5) * IMG_ROW     ; the page of the interrupt
+FF_ROW          = (IMG_COUNT - 6) * IMG_ROW     ; the page of the interrupt
                                 ; entry: for block 1 and for block 0
-B0_ROW          = (IMG_COUNT - 4) * IMG_ROW     ; block 0's own two
-PIC_ROW         = (IMG_COUNT - 2) * IMG_ROW     ; the 40 columns' picture, in block 1
+B0_ROW          = (IMG_COUNT - 5) * IMG_ROW     ; block 0's own two
+PIC_ROW         = (IMG_COUNT - 3) * IMG_ROW     ; the 40 columns' picture, in block 1
+LOW_ROW         = (IMG_COUNT - 1) * IMG_ROW     ; block 0's pages 2 and 3 (kcall128.s)
 
         .segment "PROGRAM"
 
@@ -48,7 +50,6 @@ ROM_PART        = $8100         ; a bank's two parts (mkcrt.py): clear of its
 ROM_PART_PAGES  = $4F           ; first bytes, the I/O area and the MMU's
 ROM_HIGH        = $E000         ; registers at $FF00
 ROM_HIGH_PAGES  = $1F
-IMG_PAGES       = IMG_BANKS * $20
 IMG_REU         = $020000
 TRIES           = 5
 REU_FAULT       = %00100000     ; reuStatus: a verify found a difference
@@ -63,6 +64,9 @@ reuTo           = $21           ; word: the REU address's upper two bytes
 left            = $23           ; word: pages still to copy
 pages           = $25
 tries           = $26
+room            = $2C           ; pages of the ROM's part still to copy
+part            = $2D           ; the next row of IMG_PARTS
+fixed           = $2E           ; REU_FIX_C64 while a gap is filled, else 0
 mark            = $27           ; ReuSize's byte
 picShown        = $28           ; $80: the 80 columns show the picture
 picColour       = $29           ; $80: the VDC has 64 KB, the picture its colours
@@ -360,10 +364,11 @@ CopyRom:
         sta reuTo
         lda #^IMG_REU
         sta reuTo+1
-        lda #<IMG_PAGES
+        lda #0
+        sta part
         sta left
-        lda #>IMG_PAGES
         sta left+1
+        jsr NextPart
         lda #1
         sta romBank
 @bank:  lda romBank
@@ -387,17 +392,50 @@ CopyRom:
         sta mmuConfig
         rts
 
-; CopyPart: X pages from page A, at most as many as are left. C clear when
-; they do not get across. Destroys A, X, Y.
+; CopyPart: X pages from page A of the ROM bank to the REU, over as many parts
+; of the image as they hold (NextPart). C clear when they do not get across.
+; Destroys A, X, Y.
 CopyPart:
         tay                     ; (Y: the ROM's page from here on)
-        lda left+1
+        stx room
+@more:  lda left+1              ; pages: the smaller of room and left
         bne @size
+        ldx room
         cpx left
-        bcc @size
+        bcc @size1
         ldx left
         beq @right              ; (nothing left)
-@size:  stx pages
+        bne @size1
+@size:  ldx room
+@size1: stx pages
+        jsr CopyPages
+        bcc @end
+        tya
+        clc
+        adc pages
+        tay
+        lda room                ; (before NextPart: it uses pages)
+        sec
+        sbc pages
+        sta room
+        lda left
+        sec
+        sbc pages
+        sta left
+        bcs :+
+        dec left+1
+:       ora left+1
+        bne :+
+        jsr NextPart
+        bcc @end
+:       lda room
+        bne @more
+@right: sec
+@end:   rts
+
+; CopyPages: `pages` pages to the REU and reuTo after them, compared, and
+; again when they differ. C clear when they do not get across. Keeps X, Y.
+CopyPages:
         lda #TRIES
         sta tries
 @again: lda #REU_STASH
@@ -418,23 +456,61 @@ CopyPart:
         sta reuTo
         bcc :+
         inc reuTo+1
-:       lda left
-        sec
-        sbc pages
-        sta left
-        bcs @right
-        dec left+1
-@right: sec
+:       sec
         rts
 
-; RunReu: command A for `pages` pages from page Y of the ROM. Keeps X, Y.
+; NextPart: the image's next part (IMG_PARTS) to reuTo and left; what lies
+; between, and is not in the cartridge, is filled with $FF in the REU. left =
+; 0 after the last one. C clear when that does not get across. Keeps Y.
+NextPart:
+        ldx part
+        cpx #IMG_PART_COUNT * 4
+        beq @done               ; (left is 0)
+        lda #REU_FIX_C64
+        sta fixed
+@fill:  lda reuTo               ; 32 pages at a time: parts are 8 KB banks
+        cmp parts,x
+        bne :+
+        lda reuTo+1
+        cmp parts+1,x
+        beq @there
+:       lda #$20
+        sta pages
+        jsr CopyPages
+        bcs @fill
+        rts
+@there: lda #0
+        sta fixed
+        lda parts+2,x
+        sta left
+        lda parts+3,x
+        sta left+1
+        inx
+        inx
+        inx
+        inx
+        stx part
+@done:  sec
+        rts
+parts:  IMG_PARTS
+gapFill:.byte $FF
+
+; RunReu: command A for `pages` pages from page Y of the ROM, or gapFill's
+; byte (fixed). Keeps X, Y.
 RunReu: pha
         lda #0
         sta reuC64
         sta reuAddr
         sta reuLen
+        lda fixed               ; 0, or $FF all over (NextPart)
         sta reuCtrl
-        sty reuC64+1
+        beq :+
+        lda #<gapFill
+        sta reuC64
+        lda #>gapFill
+        bne :++
+:       tya
+:       sta reuC64+1
         lda reuTo
         sta reuAddr+1
         lda reuTo+1
@@ -530,6 +606,8 @@ Program:
         ldx #B0_ROW + IMG_ROW
         jsr Fetch
         ldx #FF_ROW
+        jsr Fetch
+        ldx #LOW_ROW
         jsr Fetch
         lda #RAM_B1
         sta mmuRam

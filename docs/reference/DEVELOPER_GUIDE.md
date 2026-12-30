@@ -2,7 +2,10 @@
 
 How to write a GEOS program that uses GeoUltra's additions, and how to
 build and test it. What the additions are, address by address, is in
-the [technical reference](TECHNICAL_REFERENCE.md); the GEOS 2.0
+the [technical reference](TECHNICAL_REFERENCE.md); where calls differ
+from GEOS 2.0 in [`DIFFERENCES.md`](DIFFERENCES.md); printer drivers in
+[`PRINTER_DRIVERS.md`](PRINTER_DRIVERS.md); finding faults in
+[`DEBUGGING.md`](DEBUGGING.md); the GEOS 2.0
 interface itself in [`GEOS_REFERENCE.md`](GEOS_REFERENCE.md) and
 [`GEOS_API_REFERENCE.md`](GEOS_API_REFERENCE.md).
 
@@ -11,6 +14,8 @@ interface itself in [`GEOS_REFERENCE.md`](GEOS_REFERENCE.md) and
 <li><a href="#write-for-geos-20-first">Write for GEOS 2.0 first</a>
 </li>
 <li><a href="#an-example-guinfo">An example: guinfo</a>
+</li>
+<li><a href="#more-examples">More examples</a>
 </li>
 <li><a href="#programs-for-the-c128-too">Programs for the C128 too</a>
 </li>
@@ -35,6 +40,10 @@ and its successors:
 
 - **Detect** with the signature "GU" at `$C0E0`, then read the version
   at `$C0E2` (major, minor) if you need a newer function.
+- **GeoUltra's own calls may still change.** There is no promise yet that the
+  extension table, the file engine's numbers or their registers stay as they
+  are in the next version. Read the version (`$C0E2`), and test your program again
+  with each release.
 - **Do not** jump into the kernal outside the jump table, read its
   internal tables, program the REU's registers directly (use `DoRAMOp`
   and friends: your program gets banks of its own, `ramExpSize` says how many), or talk to
@@ -44,7 +53,7 @@ and its successors:
 ## An example: guinfo
 
 [`docs/examples/guinfo.s`](../examples/guinfo.s) is a complete GEOS
-application in ca65 assembler. It clears the screen, checks for
+application in ca65 assembler (the examples are in assembler only, for now). It clears the screen, checks for
 GeoUltra, and lists the files of drive E through the file engine;
 without GeoUltra it says so. A click returns to the desktop.
 
@@ -89,6 +98,60 @@ The folder functions (`GetCurDir`, `SetCurDir`, `DirUp`, `DirRoot`,
 `MakeDir`, `RemoveDir`) are reached the same way, at their offsets in
 the extension table (+0 to +25).
 
+## More examples
+
+Each is one complete program of 50 to 250 lines in [`docs/examples/`](../examples/),
+with the names of addresses in [`ex.inc`](../examples/ex.inc). All were run in VICE:
+on the C64 version (clock not) and on GeoUltra128 in 40 and 80 columns
+(`tests/uci/example64.py`, `example.py`); not yet on real hardware.
+
+| Program | What it shows | Needs GeoUltra |
+| --- | --- | --- |
+| [`frame.s`](../examples/frame.s) | the frame of every application: screen, icon table, menu with a submenu, a dialogue box, quitting | no |
+| [`counter.s`](../examples/counter.s) | a document of its own: a VLIR file made with `SaveFile`, a record written, read and changed, errors shown | no |
+| [`clock.s`](../examples/clock.s) | a desk accessory, with a process that runs twice a second | no |
+| [`columns.s`](../examples/columns.s) | 40 and 80 columns, colour in 80, a loop of its own with a moving pointer | for the pointer |
+| [`readtext.s`](../examples/readtext.s) | a text file read from the Ultimate through the file engine | yes |
+| [`guinfo.s`](../examples/guinfo.s) | detecting GeoUltra, listing a folder (above) | says so |
+
+![frame in 40 columns, columns in 80 columns and the clock over the desktop](../images/examples.png)
+
+**The frame.** GEOS calls a program's start once; it draws its screen, gives GEOS
+its tables and returns with `rts`. From then on GEOS's MainLoop calls the
+routines the tables name, and each of them returns with `rts` as well. A menu
+routine calls `GotoFirstMenu` first, or the menu stays open. `EnterDeskTop` ends
+the program.
+
+**The mouse.** `DoMenu` and `DoIcons` switch it on. A program with neither calls
+`StartMouseMode` itself, or no click ever reaches it. The routine in
+`otherPressVec` is called when the button goes down and again when it comes up:
+`mouseData` (`$8505`), bit 7, says which.
+
+```
+Click:  lda mouseData
+        bpl Quit                ; down
+        rts                     ; up: the double click that started us, perhaps
+```
+
+**A document.** `SaveFile` makes an empty VLIR file from a file header in the
+program; `AppendRecord` gives it a record, `WriteRecord` fills it, and
+`CloseRecordFile` writes the index and the block map: without it the changes are
+lost, so call it after an error too. Every one of these returns X = 0 or an
+error number. The header's fields and the file's blocks are in
+[`FILE_FORMATS.md`](FILE_FORMATS.md).
+
+**A desk accessory** is loaded over the program that is running. GEOS saves the
+memory between the load and the end address of its header first and puts it back
+when the accessory calls `RstrAppl`. So it uses only that memory, stays out of
+the top 16 lines (the program's menu) and does not end with `EnterDeskTop`.
+`geosapp.py` fills the file up to whole blocks and sets the end address.
+Start and size are in [`clock.cfg`](../examples/clock.cfg) and `load` in
+[`clock.toml`](../examples/clock.toml).
+
+**A process** is a routine that MainLoop calls every so many frames: a table of
+address and frames, `InitProcesses`, then `RestartProcess`. Frames are 50 a second
+on PAL and 60 on NTSC; for real time read the clock (`$8516`-`$851B`).
+
 ## Programs for the C128 too
 
 A C64 program can run on GeoUltra128 in 40 columns. To run in 80 columns
@@ -118,9 +181,29 @@ as well:
   after testing `c128Flag`. GeoUltra's desktop, Settings and gush do this:
   one VLIR file with the parts for both screens, and a small starter in
   record 0 that loads the right ones (`src/start128/start.s`).
+- **Coordinates in tables** (menus, icons, boxes) take `DOUBLE_W` and `DOUBLE_B`
+  too. frame sets them at its start, only on a C128, so that one file runs on
+  both machines. The usual box (`DEF_DB_POS`) is doubled by the kernal.
+- **Colour in 80 columns:** `SetColorMode` with mode 1 works on every C128, but
+  leaves 176 lines; modes 2 to 4 keep 200 lines and need 64 KB of VDC memory. Then
+  `ColorRectangle` for the whole screen, with ink * 16 + paper in the VDC's
+  colours. The x coordinates are real ones there, not doubled. Mode 0 before
+  leaving. From columns:
+
+```
+        lda #1
+        jsr SetColorMode
+        ...                     ; r2L, r2H = top, bottom; r3, r4 = left, right
+        lda #$F2                ; white on blue
+        jsr ColorRectangle
+```
+
 - **In a loop of its own** (one that does not return to MainLoop) a program
+  does `cli` first, on every GEOS: its start is called with interrupts off, and
+  only MainLoop switches them on. Without it the mouse and the keyboard are dead.
+- In such a loop a program
   in 80 columns calls +35 of the extension table, or the pointer stands
-  still.
+  still (`Pointer` in columns; on GEOS 128 2.0 there is no such call).
 - **Do not write to the VDC or start a DMA yourself.** The kernal's interrupt
   uses the VDC as well, and DMA needs 1 MHz.
 
@@ -143,7 +226,8 @@ where GEOS loads applications; [`guinfo.toml`](../examples/guinfo.toml)
 describes its header. `geosapp.py` documents all its keys at its top
 (desk accessories, icons, GEOS 128 modes, the start address).
 
-Put the CVT on a disk image with GeoUltra's `geosdisk` (see the tools
+The other examples are linked with [`app.cfg`](../examples/app.cfg), clock with
+`clock.cfg`. Put the CVT on a disk image with GeoUltra's `geosdisk` (see the tools
 manual), or copy it to the Ultimate's storage and copy it onto a GEOS
 drive from the desktop or with gush's `cp`, which converts CVT files:
 

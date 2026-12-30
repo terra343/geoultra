@@ -1103,13 +1103,10 @@ PutDecimal:
 ; measured width. Destroys A, X, Y.
         .segment "CODE"
 
-; DeleteChar (for GetString) and EraseLast (BACKSPACE): module 132.
+; DeleteChar (for GetString): module 132.
 DeleteChar:
         jsr OvlCall
         .byte 132, 6
-EraseLast:
-        jsr OvlCall
-        .byte 132, 9
 
 
 ; --- Overlay module 132: control codes and string widths ------------------
@@ -1120,7 +1117,6 @@ EraseLast:
         jmp EscapeOv            ; entry 0 (text.s Escape)
         jmp StringWidthOv       ; entry 3 (text.s StringWidth)
         jmp DeleteCharOv        ; entry 6 (text.s DeleteChar)
-        jmp EraseLastOv         ; entry 9 (text.s EraseLast)
 
 ; Escape codes below 32. Multi-byte codes read their parameters through
 ; r0 (PutString keeps r0 on the current byte).

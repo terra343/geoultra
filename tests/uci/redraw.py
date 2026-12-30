@@ -31,7 +31,7 @@ def main():
     for d in ("Alpha", "Beta gypq", "Gamma/Delta"):
         os.makedirs(os.path.join(home, d))
     open(os.path.join(home, "SETTINGS.INI"), "w", newline="").write(
-        "[geoultra]\r\nformat=1\r\n[system]\r\nversion=0.9.5\r\n[desktop]\r\n")
+        "[geoultra]\r\nformat=1\r\n[system]\r\nversion=" + vicestick.version() + "\r\n[desktop]\r\n")
     disks = os.path.join(root, "Usb0", "disks")     # drives C and D, for Start's browser
     os.makedirs(disks)
     for n in "cd":

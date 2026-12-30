@@ -150,7 +150,9 @@ def main():
     # (some steps last a tenth of a second: a busy PC sees only the long ones)
     check("with several status lines", len({seen[n][1][2] for n in at}) >= 2, True)
     if machine != "64":                                     # (the C64 has one font; German letters come late)
-        check("the status line has the desktop's font", len(fonts) == 2 and fonts[0] == fonts[1], True)
+        # (a start is on the 80-column screen, whatever the key says: #167)
+        check("the status line has the 80 columns' font, the desktop that of its screen",
+              len(fonts) == 2 and (fonts[0] == fonts[1]) == (machine == "80"), True)
     print("     %s: the picture %.1f s, then %.1f s until the last change" % (
         machine, sum(seen[n][0] for n in at), sum(s for s, _ in seen[at[-1] + 1:-1])))
     print("start.py: all passed" if ok else "start.py: FAILED")

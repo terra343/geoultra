@@ -18,7 +18,7 @@
         .import StringWidth, PutString, Numbered, ExtraColours
         .import StartState
 .if MACHINE = 128
-        .import StartScreen, ScreenFont
+        .import StartScreen, ScreenFont, OvlCall
 .endif
 
 BOX_X           = 56            ; the box without the picture
@@ -36,28 +36,101 @@ ModStart:
         jmp StartSay            ; entry 9
         jmp StartClear          ; entry 12
         jmp StartBegin          ; entry 15
+.if MACHINE = 128
+        jmp StartKey            ; entry 18
+.endif
         .assert ModStart = $9D80, lderror, "startpic.s: module 119's jump list must come first"
 
 ; StartBegin: the screen empty when the picture is not on it (C128: when the
 ; screen in use is the 80 columns' and only the other one has it).
 StartBegin:
         lda StartState
+.if MACHINE = 64
         beq StartClear
-.if MACHINE = 128
-        bit graphMode
-        bpl :+
-        and #PIC_VDC
-        beq StartClear
-:
-.endif
         rts
+.else
+        bit graphMode
+        bpl @narrow
+        ldx #ST_WR_FORE         ; (until StartEnd: in 80 columns the back buffer
+        stx dispBufferOn        ; lies where the 40-column picture is)
+        and #PIC_VDC
+        bne @note
+        jsr StartClear
+        jmp @note
+@narrow:
+        tax
+        bne :+
+        jmp StartClear
+:       rts
+@note:  jsr OvlCall             ; 80 columns: the other screen says so
+        .byte MOD_START128, START_NOTE
+        rts
+.endif
 
 ; StartEnd: the screen empty when the picture or a box is on it. Destroys
-; A, X, Y, r2-r12.
+; A, X, Y, r2-r12. C128: on the screen the desktop comes up on from here
+; (twoscreens.s StartMode).
 StartEnd:
+.if MACHINE = 64
         lda StartState
         bne StartClear
         rts
+.else
+        jsr GetMode             ; (a routine of its own: OvlCall returns to
+        lda #ST_WR_FORE | ST_WR_BACK    ; its caller's caller)
+        sta dispBufferOn
+        jsr StartClear          ; (StartScreen: the VDC, the clock, scrRight,
+        lda CPU_PORT            ; rightMargin)
+        pha
+        lda #RAM_ALL            ; (scrRight and the font lie under the I/O)
+        sta CPU_PORT
+        jsr ScreenFont
+        lda SCR_RIGHT
+        sta mouseRight
+        lda SCR_RIGHT_HI
+        sta mouseRight+1
+        pla
+        sta CPU_PORT
+        rts
+GetMode:                        ; graphMode for the desktop
+        jsr OvlCall
+        .byte MOD_START128, START_MODE
+.endif
+
+.if MACHINE = 128
+; StartKey (mount.s SysKeys): A = the first letter of a key in [system], r1 the
+; text after it. columns=40 or 80 into StartState; every other one to module 171.
+StartKey:
+        cmp #'C'
+        bne @other
+        ldy #0
+        lda (r1),y
+        and #$DF
+        cmp #'O'                ; (CHARSET= is the other one with a C)
+        bne @c
+        ldy #6                  ; "OLUMNS=": only looked at, r1 stays: the line
+        lda (r1),y              ; is passed over by the caller (SkipLine; until
+        cmp #'='                ; 2026-12-30 "columns=" alone took the next
+        bne @end                ; line with it)
+        iny
+        lda (r1),y
+        cmp #'8'
+        beq @80
+        cmp #'4'
+        bne @end
+        lda StartState          ; (the last line counts)
+        and #<~PIC_WISH80
+        bcs @set                ; (always)
+@80:    lda StartState
+        ora #PIC_WISH80
+@set:   ora #PIC_WISH
+        sta StartState
+@end:   rts
+@c:     lda #'C'
+@other: jsr OvlCall
+        .byte 171, 0
+        rts
+.endif
 
 ; StartClear: the screen empty: GEOS's colours and the background pattern
 ; (C128: the VDC set up anew). Destroys as StartEnd.
@@ -66,9 +139,13 @@ StartClear:
         pha
         lda #RAM_ALL            ; (the patterns are under I/O)
         sta CPU_PORT
+.if MACHINE = 64
         lda #0
         sta StartState
-.if MACHINE = 128
+.else
+        lda StartState          ; (what the start still needs)
+        and #PIC_KEEP | PIC_KEEP80 | PIC_WISH | PIC_WISH80
+        sta StartState
         lda graphMode           ; (no picture to keep, the same screen)
         and #$80
         lsr a
@@ -171,7 +248,14 @@ StartSay:
         lda #START_BASE
         bne @put                ; (always)
 
-@box:   lda #PIC_BOX
+@box:
+.if MACHINE = 128
+        lda StartState
+        and #PIC_KEEP | PIC_KEEP80 | PIC_WISH | PIC_WISH80
+        ora #PIC_BOX
+.else
+        lda #PIC_BOX
+.endif
         sta StartState
         lda #BOX_Y
         sta r2L

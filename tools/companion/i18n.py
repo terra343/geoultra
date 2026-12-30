@@ -13,7 +13,9 @@ import locale
 import os
 import sys
 
-LANGUAGES = {"en": "English", "de": "Deutsch"}      # (names as their speakers write them)
+# names as their speakers write them
+LANGUAGES = {"en": "English", "de": "Deutsch", "nl": "Nederlands", "es": "Espa\u00f1ol", "it": "Italiano", "sv": "Svenska",
+             "fr": "Fran\u00e7ais", "da": "Dansk", "no": "Norsk", "fi": "Suomi", "pl": "Polski"}
 
 _texts = {}                             # msgid -> [msgstr, plural forms ...]
 _plural = _gettext.c2py("n != 1")
@@ -75,8 +77,11 @@ def system_language():
         pass
     for name in names:
         name = name.lower()
-        if name.startswith("german"):
-            return "de"
+        for word, code in (("german", "de"), ("dutch", "nl"), ("spanish", "es"), ("italian", "it"), ("swedish", "sv"),
+                           ("french", "fr"), ("danish", "da"), ("norwegian", "no"), ("nb", "no"), ("nn", "no"),
+                           ("finnish", "fi"), ("polish", "pl")):
+            if name.startswith(word):
+                return code
         if name and name[:2] in LANGUAGES and not name[2:3].isalpha():
             return name[:2]
     return "en"

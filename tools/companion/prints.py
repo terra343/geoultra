@@ -1,14 +1,16 @@
 """The prints on an Ultimate, without a window (docs/design/COMPANION.md,
-"Step 2: prints"): what GeoUltra's PDF drivers, GU PostScript and the
-geoLaser pickup write into <home>/print is copied to a folder on the PC,
-and a PDF is made of GeoUltra's own PostScript (psread.py).
+"Step 2: prints"): what GeoUltra's PDF drivers, GU PostScript, the geoLaser
+pickup and the Ultimate's own printer emulation (GU Epson, GU MPS: a PNG
+picture a page) write into <home>/print is copied to a folder on the PC, and
+a PDF is made of GeoUltra's own PostScript (psread.py).
 
 When is a file whole? A PDF driver and GU PostScript write for a while, so
 a file is taken only when all of these hold:
 - its size and time on the Ultimate are the same as SETTLE seconds before;
 - it ends with "%%EOF", as every file GeoUltra writes does. A .ps of
   another program (geoLaser's pickup) may not: it is taken after it has
-  stayed the same for LONG_QUIET seconds, and marked;
+  stayed the same for LONG_QUIET seconds, and marked. A PNG ends with its
+  last part, IEND;
 - for a PDF, there is no gupdf.tmp beside it: that file holds the colours
   of a page still being added. One left over by a print that was broken
   off counts no more after STALE_TMP seconds without a change;
@@ -38,7 +40,8 @@ from .errors import Cancelled, CompanionError, NeedPassword, NotReachable, Refus
 from .i18n import _
 from .ultimate import home_and_version, printable
 
-TYPES = (".pdf", ".ps")
+TYPES = (".pdf", ".ps", ".png")
+PNG_HEAD, PNG_END = b"\x89PNG", b"IEND\xaeB`\x82"
 TEMP = "gupdf.tmp"                      # (src/kernal/enginepdf.s)
 SETTLE = 4.0
 LONG_QUIET = 120.0
@@ -160,6 +163,8 @@ def can_convert(record):
 
 
 def ends_whole(data):
+    if data.startswith(PNG_HEAD):
+        return data.endswith(PNG_END)
     return data[-64:].rstrip(b"\r\n \t\x00\x04").endswith(b"%%EOF")
 
 
@@ -349,7 +354,7 @@ class Prints:
             return False
         note = ""
         if not ends_whole(data):
-            if name.lower().endswith(".pdf") or quiet < LONG_QUIET:
+            if name.lower().endswith((".pdf", ".png")) or quiet < LONG_QUIET:
                 out.waiting[name] = UNFINISHED
                 return False
             note = "no_end"
@@ -364,7 +369,7 @@ class Prints:
                   "sha256": sha256(data), "local": local, "pdf": "", "note": note, "gone": False}
         if local_as.endswith(".pdf"):
             record["pdf"] = local
-        else:
+        elif local_as.endswith(".ps"):
             self._convert(out, record, data)
         records[key] = record
         out.new.append(dict(record, key=key))
@@ -506,7 +511,7 @@ def fetch(prints, stick, address, pc_folder, again=True, step=None, pause=time.s
 # --- opening and printing ---------------------------------------------------
 
 def shown_file(record):
-    """The file Open and Print use: the PDF, else the .ps; checked to be
+    """The file Open and Print use: the PDF, else the .ps or .png; checked to be
     what its name says."""
     path = next((p for p in (record["pdf"], record["local"]) if p and os.path.isfile(p)), "")
     if not path:
@@ -515,6 +520,7 @@ def shown_file(record):
     with open(path, "rb") as f:
         head = f.read(4)
     if not (path.lower().endswith(".pdf") and head == b"%PDF"
+            or path.lower().endswith(".png") and head == PNG_HEAD
             or path.lower().endswith(".ps") and head[:2] in (b"%!", b"\x04%")):
         raise Refused(_("{name} is not what its name says; the Companion does not open it.")
                       .format(name=os.path.basename(path)))

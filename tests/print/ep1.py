@@ -1,8 +1,6 @@
 #!/usr/bin/env python3
-"""GU Epson FX-80 (src/drivers/epson.s) in VICE, its bytes caught at the
-C64 ROM's serial routines it calls (LISTEN, SECOND, CIOUT, UNLSN: each
-stopped at and returned from as a printer would answer; VICE's own
-printer does not answer on GeoUltra's cartridge here) and read back
+"""GU Epson FX-80 (src/printer/epson.s) in VICE, its bytes from VICE's
+printer (device 4, raw output to a file) read back
 (epsonstream.py): a page
 of ten bands (two of the driver's five-band cycles) of pseudo-random
 dots printed directly (spooling off), in black (r2 = 0) and in colour (a

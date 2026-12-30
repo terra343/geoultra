@@ -1532,6 +1532,26 @@ msgctxt "STA_FIRST"
 msgid "first"
 msgstr ""
 
+#. Start page of GeoUltra128, label: the screen it starts on, 40 or 80 columns; at most 60 pixels
+msgctxt "STA_SCREEN"
+msgid "Columns"
+msgstr ""
+
+#. Start page, option of Columns: as the C128's 40/80 DISPLAY key says; at most 58 pixels
+msgctxt "STA_KEY"
+msgid "40/80 key"
+msgstr ""
+
+#. Start page, option of Columns; at most 30 pixels
+msgctxt "STA_40"
+msgid "40"
+msgstr ""
+
+#. Start page, option of Columns; at most 30 pixels
+msgctxt "STA_80"
+msgid "80"
+msgstr ""
+
 #. Start page, title of the list to pick one; at most 220 pixels
 msgctxt "STA_CHOOSE"
 msgid "{bold}An auto-exec file{plain}"
@@ -1744,7 +1764,7 @@ msgstr ""
 
 #. Serials page; %1 four hex digits; at most 226 pixels
 msgctxt "SER_IN_USE"
-msgid "In use: %1 (the rows: at the next start)"
+msgid "In use: %1 (changes: at the next start)"
 msgstr ""
 
 #. Serials page, title of the list; at most 150 pixels
@@ -4262,6 +4282,16 @@ msgctxt "PIC_CLOSE"
 msgid "close"
 msgstr ""
 
+#. button: GeoUltra info, shows the system at a glance (GU System); at most 48 pixels
+msgctxt "PIC_SYSTEM"
+msgid "system"
+msgstr ""
+
+#. GU System: the first line, at the right: how to go back; at most 160 pixels
+msgctxt "SYS_BACK"
+msgid "a key or a click: the desktop"
+msgstr ""
+
 #. view > view, in 80 columns in the place of "list": the list with a panel beside it that shows what is known of the entry
 msgctxt "VIEWS_PANEL"
 msgid "information panel"
@@ -4309,7 +4339,7 @@ msgstr ""
 
 #. help panel, 80 columns: System page, part 2 of 3
 msgctxt "HLP_P_SYSTEM2"
-msgid "hibernation. "defaults" sets everything"
+msgid "hibernation. \"defaults\" sets everything"
 msgstr ""
 
 #. help panel, 80 columns: System page, part 3 of 3
@@ -4464,7 +4494,7 @@ msgstr ""
 
 #. help panel, 80 columns: Desktop page, part 1 of 2
 msgctxt "HLP_SORT"
-msgid "The order of the files. "disk""
+msgid "The order of the files. \"disk\""
 msgstr ""
 
 #. help panel, 80 columns: Desktop page, part 2 of 2
@@ -4534,7 +4564,17 @@ msgstr ""
 
 #. help panel, 80 columns: Start page, part 2 of 2
 msgctxt "HLP_HOME2"
-msgid "uses. "first" takes the first one found."
+msgid "uses. \"first\" takes the first one found."
+msgstr ""
+
+#. help panel, 80 columns: Start page, part 1 of 2
+msgctxt "HLP_SCREEN"
+msgid "The screen after a start. A session that comes"
+msgstr ""
+
+#. help panel, 80 columns: Start page, part 2 of 2
+msgctxt "HLP_SCREEN2"
+msgid "back shows the screen it was left on."
 msgstr ""
 
 #. help panel, 80 columns: Printing page, part 1 of 2

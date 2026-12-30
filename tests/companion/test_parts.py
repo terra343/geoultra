@@ -403,8 +403,12 @@ def texts():
         check("%s: the same {fields}" % code,
               [k for k, forms in po.items() for f in forms
                if sorted(fields.findall(f)) != sorted(fields.findall(k))], [])
-        check("%s: plurals" % code, [k for k, v in here.items() if (len(po.get(k, [])) == 2)
+        check("%s: plurals" % code, [k for k, v in here.items() if (len(po.get(k, [])) > 1)
                                      != (v is not None)], [])
+    recipe = open(os.path.join(ROOT, ".github", "workflows", "companion.yml")).read()
+    check("the built Companion has every language's file",
+          sorted(re.findall(r"--add-data lang/companion-(\w+)\.po:lang\n", recipe)),
+          sorted(c for c in i18n.LANGUAGES if c != "en"))
     i18n.use("de")
     check("de: a text", i18n._("Start folder"), "Startordner")
     check("de: plural", [i18n.ngettext("{n} Ultimate found.", "{n} Ultimates found.", n)
@@ -416,7 +420,9 @@ def texts():
     i18n.use("en")
     check("en: plural", i18n.ngettext("{n} file", "{n} files", 1), "{n} file")
     old = {k: os.environ.pop(k, None) for k in ("LC_ALL", "LC_MESSAGES", "LANG")}
-    for value, want in (("de_AT.UTF-8", "de"), ("nl_NL.UTF-8", "en"), ("C", "en")):
+    for value, want in (("de_AT.UTF-8", "de"), ("nl_NL.UTF-8", "nl"), ("Dutch_Netherlands", "nl"),
+                        ("fr_FR.UTF-8", "fr"), ("nb_NO.UTF-8", "no"), ("no_NO", "no"), ("Polish_Poland", "pl"),
+                        ("fi_FI.UTF-8", "fi"), ("pt_PT.UTF-8", "en"), ("C", "en")):
         os.environ["LANG"] = value
         check("language of the PC: " + value, i18n.system_language(), want)
     del os.environ["LANG"]

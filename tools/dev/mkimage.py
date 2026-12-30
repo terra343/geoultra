@@ -18,6 +18,13 @@ address, C64 address and length. The first N images (--cpu N, IMG_CPU)
 are copied by the CPU straight from the cartridge ROM before the REU is
 used (the boot splash); their ROM bank and offset follow from the REU
 address ($020000 = bank 1, offset 0).
+
+Banks of 8 KB with nothing in them ($FF) are not in the cartridge file
+(mkcrt.py, the same rule: empty_banks); the loader fills their place in the
+REU itself. IMG_GAPS (IMG_GAP_COUNT times: the first empty bank and the one
+after the last, counted from ROM bank 1) and IMG_PARTS (IMG_PART_COUNT
+times: the page of the REU where a part with something in it begins, and
+its pages) say where they are.
 """
 import sys
 
@@ -28,6 +35,23 @@ BANK = 0x2000
 # file box lists from $0000, [serials] at $F000, the cold start's keys at
 # $FF00; src/inc/filebox.inc, src/inc/sysdrive.inc).
 MIRROR_END = 0x110000
+
+
+def empty_banks(blob):
+    """The numbers of the 8 KB banks of an image that hold only $FF."""
+    return [n for n in range((len(blob) + BANK - 1) // BANK)
+            if not blob[n * BANK:(n + 1) * BANK].strip(b"\xff")]
+
+
+def runs(numbers):
+    """[first, last + 1] of each run in ascending numbers."""
+    out = []
+    for n in numbers:
+        if out and out[-1][1] == n:
+            out[-1][1] = n + 1
+        else:
+            out.append([n, n + 1])
+    return out
 
 
 def main(argv):
@@ -72,6 +96,16 @@ def main(argv):
     for reu, c64, length in rows:
         inc.append("        .faraddr $%06X" % reu)
         inc.append("        .word $%04X, $%04X" % (c64, length & 0xFFFF))
+    inc.append(".endmacro")
+    empty = empty_banks(blob)
+    if banks - 1 in empty:                      # (load128.s fills the gaps before a part)
+        sys.exit("mkimage.py: the image's last bank is empty: neither in the file nor filled")
+    gaps = runs(empty)
+    parts = runs([n for n in range(banks) if n not in empty])
+    inc += ["IMG_GAP_COUNT = %d" % len(gaps), ".macro IMG_GAPS"]
+    inc += ["        .byte %d, %d" % (a + 1, b + 1) for a, b in gaps]
+    inc += [".endmacro", "IMG_PART_COUNT = %d" % len(parts), ".macro IMG_PARTS"]
+    inc += ["        .word $%04X, $%04X" % (REU_BASE + a * BANK >> 8, (b - a) * BANK >> 8) for a, b in parts]
     inc.append(".endmacro")
     open(argv[2], "w").write("\n".join(inc) + "\n")
 

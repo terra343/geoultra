@@ -5,7 +5,7 @@
         .include "psw.inc"
 
         .export OutOpen, OutClose, OutDelete, PutC, PutI, PutZ, PutDec, PutDecN, PutHund, PutHex
-        .export PutSp, PutNL, FileEngine, outErr, EngineInit
+        .export PutSp, FileEngine, outErr, EngineInit
         .import docName
 
         .segment "ZEROPAGE"
@@ -214,10 +214,8 @@ PutZ:   sta op
         tay
         rts
 
-; PutSp, PutNL: a space, a line end (LF, as gwps writes). Keep X, Y.
+; PutSp: a space. Keeps X, Y.
 PutSp:  lda #' '
-        jmp PutC
-PutNL:  lda #10
         jmp PutC
 
 ; PutDec: A/X (lo/hi) as a signed decimal number. PutDecN: n24 (three

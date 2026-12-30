@@ -26,7 +26,7 @@ from tkinter import filedialog, messagebox, simpledialog, ttk
 
 from . import (VERSION, archive, documents, github, i18n, info, pointers, prints, psread, settings, ultimate,
                upgrade)
-from .errors import Cancelled, CompanionError, NeedPassword
+from .errors import Cancelled, CompanionError, DownloadError, NeedPassword
 from .i18n import _, ngettext
 
 PAD = 8
@@ -1796,7 +1796,11 @@ def self_test():
     if psread.convert(psread.sample()).pages != 1:
         sys.exit("the PostScript converter does not work")
     documents.self_test()               # (raises when the system font is missing)
-    github.newest(True)                 # (raises when the certificates are missing)
+    try:
+        github.newest(True)             # (raises when the certificates are missing)
+    except DownloadError as e:          # (an answer, too many questions from GitHub's own build
+        if getattr(e.__cause__, "code", 0) not in (403, 429):       # machines: they were good)
+            raise
 
 
 def main(splash=True):

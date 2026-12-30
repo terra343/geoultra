@@ -13,6 +13,7 @@ import os
 import subprocess
 import sys
 import tempfile
+import unicodedata
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 TERMES = "/usr/share/texmf/fonts/opentype/public/tex-gyre/texgyretermes-regular.otf"
@@ -96,6 +97,23 @@ def main():
                     for i in range(95)]
             check("charset de, size %d: the widths of the German letters in their places" % s,
                   widths == want, True)
+    # each national set prints as the same letters (mkgeosfont.py, gwps.py)
+    sys.path[:0] = [os.path.join(ROOT, "tools"), os.path.join(ROOT, "tools", "dev")]
+    import gwps
+    import mkgeosfont
+    import mkgufonts
+    marks = {"acute": "\u0301", "grave": "\u0300", "dieresis": "\u0308", "ring": "\u030a", "tilde": "\u0303",
+             "cedilla": "\u0327"}
+    others = {"section": "\u00a7", "germandbls": "\u00df", "degree": "\u00b0", "sterling": "\u00a3",
+              "questiondown": "\u00bf", "exclamdown": "\u00a1", "dieresis": "\u00a8", "AE": "\u00c6",
+              "ae": "\u00e6", "Oslash": "\u00d8", "oslash": "\u00f8"}
+
+    def letter(name):                           # (PostScript's name of a letter)
+        return others.get(name) or unicodedata.normalize("NFC", name[0] + marks[name[1:]])
+    for end, offset, charset, _ in mkgufonts.NATIONAL:
+        ps_offset, glyphs = gwps.NATIONAL["DE" if end == "GE" else end]
+        check("GU ... %s: ID offset and letters as GU PostScript's" % end,
+              (ps_offset, {c: letter(g) for c, g in glyphs.items()}), (offset, mkgeosfont.CHARSETS[charset]))
     print("mkgeosfont: %s" % ("all passed" if ok else "FAILED"))
     sys.exit(0 if ok else 1)
 

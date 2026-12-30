@@ -28,11 +28,11 @@ import gwps  # noqa: E402
 import letters  # noqa: E402  (tools/fonts, by mktexts)
 import mkfont  # noqa: E402
 import mktexts  # noqa: E402
+import packs  # noqa: E402
 import pages  # noqa: E402
 
-GU_LANG, ENTER_DESKTOP = 0xC0ED, 0xC22C
+ENTER_DESKTOP = 0xC22C
 DATA_FILE_NAME = 0x8442
-BANK = {"en": 12, "de": 13}              # (reumap.inc REU_TEXTS, REU_TEXTS_DE)
 PORT = {"en": 6745, "de": 6746}
 BLOCKS = (range(300, 500), range(1000, 1200))
 # Texts VICE cannot show: no Ultimate (its errors, a mounted image), no
@@ -105,7 +105,7 @@ class Screens:
         self.k = labels(os.path.join(ROOT, "build", "desktop", "desktop.lbl"))
         self.s = labels(os.path.join(ROOT, "build", "settings", "settings.lbl"))
         self.kern = labels(os.path.join(ROOT, "build", os.environ.get("GEOULTRA_KERNAL", "kernal64") + ".lbl"))
-        self.g = Gush("set-" + lang, PORT[lang], [])
+        self.g = Gush("set-" + lang, PORT.get(lang, PORT["de"]), [])
         self.v, self.check, self.seen, self.rows = self.g.v, self.g.check, set(), None
 
     # --- texts on the screen
@@ -190,15 +190,16 @@ class Screens:
     def press(self, x, y, t=2):
         self.g.click(x, y, settle=t)
 
-    def tap(self, name, *parts, area=(83, 16, 320, 176), t=2):
+    def tap(self, name, *parts, area=(83, 16, 320, 176), t=2, lowest=False):
         """A click on the word NAME (an option's box is left of it, its row
-        takes the click on the word too)."""
+        takes the click on the word too). LOWEST: the last one down the page,
+        where another text has the word in it as well."""
         self.look()
         at = self.find(self.text(name, *parts), area)
         if not at:
             self.check("%s: the word to click, %s" % (self.lang, name), None, "on the screen")
             return
-        x, y, n = at[0]
+        x, y, n = max(at, key=lambda p: p[1]) if lowest else at[0]
         self.press(x + min(n // 2, 6), y + 5, t)
 
     def byte(self, name):
@@ -273,7 +274,7 @@ class Screens:
         v = self.v
         self.settle(14)
         if self.lang != "en":                           # the desktop started again in it
-            v.mem_set(GU_LANG, bytes([BANK[self.lang]]))    # (as menus.py)
+            packs.use(v, self.lang)    # (as menus.py)
             app = bytes(v.mem_get(0x849B, 0x849C))
             sub, ovl = KEY_STUB + 16, self.kern["OvlCall"]
             v.mem_set(KEY_STUB, bytes([0xA9, app[0], 0x8D, 0x9B, 0x84, 0xA9, app[1], 0x8D, 0x9C, 0x84,
@@ -345,7 +346,7 @@ class Screens:
         tap("English", area=(83, 16, 320, 44))          # GeoUltra's own: the others follow it
         tap("Deutsch", area=(83, 44, 320, 176))
         self.check("%s language: programs, dates and numbers follow, 24 hours" % self.lang,
-                   list(self.v.mem_get(self.s["sel"], self.s["sel"] + 4)), [1, 1, 1, 1, 0])
+                   list(self.v.mem_get(self.s["sel"], self.s["sel"] + 4)), [1, 1, 1, 0, 1])
         self.check("%s language: asked for a fresh start later" % self.lang, self.v.mem_get(self.s["langNew"], self.s["langNew"])[0], 0x81)
         self.look()
         tap("Deutsch", area=(83, 16, 320, 44))
@@ -405,7 +406,7 @@ class Screens:
         tap("CMP_ALL", area=(280, 40, 320, 66))        # (not the "all" of "small images")
         for row, screen, text in ((0, None, None), (2, "bypass", [("CMP_DISCLAIMER", "CMP_DISCLAIMER2", "CMP_DISCLAIMER3")]),
                                   (3, "install", [("CMP_INST_FOR", "CMP_INST_FOR2"), ("CMP_INST_AFTER",), ("CMP_INST_MANUAL",)])):
-            tap("CMP_ON" if row else "CMP_OFF", area=(83, 24 + 20 * row, 320, 42 + 20 * row), t=3)
+            tap("CMP_ON" if row else "CMP_OFF", area=(126, 24 + 20 * row, 320, 42 + 20 * row), t=3)  # (not in the label: "Anno")
             if screen:
                 view("compat-" + screen, [], text)
                 press(*RIGHT)
@@ -560,7 +561,7 @@ class Screens:
         self.g.queue("geoWrite\r", settle=3)
         view("serials-its", ["SER_ASK_ITS"])
         self.g.queue("4321\r", settle=3)
-        tap("SER_DISK", t=12)
+        tap("SER_DISK", t=12, lowest=True)      # (Polish: "z dysku" in "z dysku start." too)
         view("serials-disk", [("SER_ASK_DISK", "58B5", "A")])
         self.g.queue("geoCalc\r", settle=3)
         # as when the desktop starts Settings for a program that refused its

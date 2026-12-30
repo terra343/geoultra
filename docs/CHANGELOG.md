@@ -5,19 +5,81 @@ The changes in each release, newest first. Each release's notes on
 detail, the upgrade steps and the known problems. What is planned is in
 [ROADMAP.md](ROADMAP.md).
 
-## 0.9.6 Beta 7 (in development)
+## Next beta (not yet released)
+
+- GeoUltra info has a button "system": the system at a glance on one screen
+  (machine, speed, memory, network interfaces, drives, tasks, printing, theme,
+  time server), what `gufetch` and `ifconfig` show in gush; in English and
+  German, on GeoUltra and GeoUltra128
+  ([#162](https://github.com/xahmol/geoultra/issues/162)).
+- GeoUltra128: programs that call the C128's KERNAL themselves after
+  InitForIO, as on GEOS 128, find it at its usual addresses (`$FF90`-`$FFE9`).
+  GeoDOS 64 V2.991 stopped at its start for want of it
+  ([#160](https://github.com/xahmol/geoultra/issues/160)).
+- A program that cannot be loaded: the desktop shows the error with the
+  program's name. Until now it was only drawn again
+  ([#160](https://github.com/xahmol/geoultra/issues/160)).
+- GeoUltra128: a line `columns=` without a value in `SETTINGS.INI` no longer takes
+  the next line with it (files with Linux line ends only).
+- GU PDF: a text of 256 characters and more at once is printed whole outside the
+  print queue too.
+- GeoUltra128: a start whose desktop comes up in 40 columns left out its last
+  step (the empty screen, that screen's font, the pointer's right edge); the
+  desktop made up for most of it.
+- The cartridge files are smaller, so they load sooner: 521 KB instead of 786 KB
+  for the C64, 800 KB instead of 961 KB for the C128. Empty stretches of the
+  system are not in the file any more; the start fills them in.
+- The sidebar has room for all devices: with three sticks, four devices
+  behind a hub and an SD card, the last one was missing.
+- `gufetch` on a C128: 2 MHz in 80 columns (it always said 1 MHz).
+- GeoUltra Companion: a disk's name with shifted capitals is shown as it is,
+  not with question marks.
+- GeoUltra Companion: Fetch also brings the pages printed with GU Epson FX-80 and
+  GU MPS, which the Ultimate saves as PNG pictures
+  ([#169](https://github.com/xahmol/geoultra/issues/169)).
+- The sample brochure no longer names an old version.
+- With several tasks: a program can no longer delete or rename, with GEOS's own
+  calls, a VLIR file that another task has open. GeoUltra's desktop, gush and
+  file engine already refused this ([#163](https://github.com/xahmol/geoultra/issues/163)).
+- Print queue: a waiting job keeps its own printer driver, however often other
+  programs load one ([#164](https://github.com/xahmol/geoultra/issues/164)); a text page that the driver refuses
+  pauses the queue with the error and no longer disappears ([#165](https://github.com/xahmol/geoultra/issues/165)); text lines
+  of 255 characters and more are printed whole ([#166](https://github.com/xahmol/geoultra/issues/166)).
+- Language packs: GeoUltra in more languages from a file on the stick (folder `lang` in
+  the GEOULTRA folder), chosen in Settings > System > Language: Danish, Dutch, Finnish,
+  French, Italian, Norwegian (bokmål), Polish, Spanish and Swedish. The Companion has the same
+  languages. The texts were made with AI; a native speaker checked the Dutch ones, the others are
+  unreviewed drafts, and corrections are welcome. GU Serif, GU Sans and GU Mono with the letters of Dutch,
+  French, Swedish (also for Finnish), Spanish, Danish (also for Norwegian) and Italian, on a disk of their own,
+  `geoultra-fonts.d81` in the download's folder `lang` ([#33](https://github.com/xahmol/geoultra/issues/33)).
+- GU PDF prints text pages (geoWrite's draft and near letter quality) as real text that a
+  PDF reader can search and copy, 80 letters by 66 lines ([#165](https://github.com/xahmol/geoultra/issues/165)).
+- geoWrite's draft and near letter quality now go through the chosen GU printer driver. Before,
+  geoWrite 2.x sent them past it to the Ultimate's own printer, with upper and lower case swapped,
+  because our drivers called themselves version 1.0.
+- Validate disk: only the first line of its report is bold; in German some of the bold lines were cut off.
+- Settings > Programs > Serials: the line with the number in use says plainly that changes count from the next start (reported by Werner on forum64.de).
+- GeoUltra128: Settings > System > Start > Columns, the screen the desktop comes up on after a
+  start: as the C128's 40/80 key says (as before), always 40 or always 80 columns. The start picture is always on the 80-column screen; until the
+  desktop comes the 40-column screen shows it too, with a line that says so, and 4 held gives 40 columns
+  ([#167](https://github.com/xahmol/geoultra/issues/167), suggested by Werner on forum64.de).
+- German texts: ten corrections, and the Start page's "GeoUltra-Ordner" is now "Ordner".
+- CVT files made by other programs are recognised in more cases: when " V1.0" is missing in their signature, and, when a file is read (gush's `cat`), sequential ones marked "PRG".
+- For developers: a description of the GEOS file structures (`docs/reference/FILE_FORMATS.md`), the calls that differ from GEOS 2.0 and the file box as programs see it (`docs/reference/DIFFERENCES.md`), writing a printer driver (`docs/reference/PRINTER_DRIVERS.md`), finding faults in a program of your own (`docs/reference/DEBUGGING.md`), five more complete example programs in assembler (`docs/examples/`), and the developer guide explains them. The first example, guinfo, did not return to the desktop with a click: repaired.
+
+## 0.9.6 Beta 7 (2026-12-29)
 
 - Every USB stick, card reader and SD card the Ultimate lists can be used,
   also behind a USB hub (`usb12`) or in a card reader (`usb0l1`), in paths,
-  the desktop's sidebar and gush (`usb12:`). GeoUltra's own folder is still
-  looked for on `usb0`, `usb1`, `usb2` and `sd`
+  the desktop's sidebar and gush (`usb12:`). GeoUltra's own folder is
+  looked for on up to seven USB devices and, last, the SD card, and can be chosen with `home=`
   ([#14](https://github.com/xahmol/geoultra/issues/14)).
 - GeoUltra Companion: the tab Disk images shows and changes what is in GEOS
   disk images (D64, D71, D81 and DNP) without starting GEOS. Two sides, each
   a folder of the PC, an image or a folder of the Ultimate; copying,
   renaming, deleting, the order of the files, folders, new images and undo, with a backup of the
   image before the first change; a list or the files' GEOS icons; files
-  dragged in from the PC. It shows geoWrite and geoPaint documents, scraps,
+  dragged in from the PC; a menu on the right mouse button, sorting by column. It shows geoWrite and geoPaint documents, scraps,
   photo albums and fonts, and saves them as PDF, Word, Markdown, text or PNG;
   Word, Markdown and pictures can become GEOS documents.
 - Photo Manager and Text Manager (2.1): drive letters in their file box, on both
@@ -36,6 +98,11 @@ detail, the upgrade steps and the known problems. What is planned is in
 - GeoUltra128: the 80-column desktop is no longer shifted after quitting
   MahJong VDC, which leaves a timing register of the VDC changed (reported by
   Bruce Thomas; [#157](https://github.com/xahmol/geoultra/issues/157)).
+- GeoUltra128: the 80-column desktop no longer has a black background after
+  VDC Solitaire and VDC Tet, which leave the VDC's picture reversed (reported
+  by Bruce Thomas; [#161](https://github.com/xahmol/geoultra/issues/161)). All
+  the VDC's registers are now set again when a program or the desktop starts,
+  as GEOS 128 does.
 - Programs made with geoBASIC run on GeoUltra128; they stopped with a system
   error. On both machines such a program no longer changes two bytes of the
   kernal when it quits. Tried with ten programs, nine of them from a disk by

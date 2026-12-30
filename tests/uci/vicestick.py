@@ -9,6 +9,7 @@ VICE_UCI_BIN (.env): the folder with its x64sc and x128, default
 ~/.local/opt/vice-uci/bin; VICE_UCI_DIR its repository, for the daily look
 for a newer version."""
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -32,6 +33,15 @@ def stick(name, usb=("Usb0",)):
     for d in ("Flash", "Temp", *usb):
         os.makedirs(os.path.join(root, d), exist_ok=True)
     return root
+
+
+def version():
+    """The version being built, for a SETTINGS.INI's version= (an older one: the
+    desktop first shows its note on the new version)."""
+    with open(os.path.join(ROOT, "Makefile")) as f:
+        text = f.read()
+    return ".".join(re.search(r"^VERSION_%s\s*[?:]?=\s*(\d+)" % part, text, re.M).group(1)
+                    for part in ("MAJOR", "MINOR", "PATCH"))
 
 
 def options(root, log=2):

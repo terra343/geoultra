@@ -19,7 +19,7 @@
         .import SetDevice, DbGetFiles, GfBoxRect
         .import gfType, gfCls, gfName
         .import drvKeep
-        .export DaBack
+        .export DaBack, daDrive
 
         .segment SEG_DA
 daDrive:        .byte 0         ; the drive before a letter in a desk

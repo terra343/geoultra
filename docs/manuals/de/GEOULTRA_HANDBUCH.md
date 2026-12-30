@@ -1,10 +1,10 @@
 ---
 title: GeoUltra-Benutzerhandbuch
-subtitle: Version 0.9.5 (Beta 6), Ultimate-64-Familie
+subtitle: Version 0.9.6 (Beta 7), Ultimate-64-Familie
 lang: de
 ---
 
-*Diese Übersetzung des englischen Handbuchs (GEOULTRA_MANUAL) wurde mit KI (Claude) erstellt; maßgeblich ist das englische Original. Sie gehört zu Version 0.9.5 (Beta 6).*
+*Diese Übersetzung des englischen Handbuchs (GEOULTRA_MANUAL) wurde mit KI (Claude) erstellt; maßgeblich ist das englische Original. Sie gehört zu Version 0.9.6 (Beta 7).*
 
 <!-- toc -->
 <ul>
@@ -51,6 +51,7 @@ lang: de
 </ul></li>
 <li><a href="#einstellungen">Einstellungen</a>
 <ul>
+<li><a href="#sprachpakete">Sprachpakete</a></li>
 <li><a href="#designs">Designs</a></li>
 </ul></li>
 <li><a href="#die-reu-aufteilung-und-einstellungen">Die REU: Aufteilung und Einstellungen</a>
@@ -164,6 +165,8 @@ Quelltext, nicht das System) enthält:
   (Einstellungen > System > Sprache > Programme: Deutsch, Settings >
   System > Language > Programs: German), mit den GE-Zeichensätzen, die sie
   verwenden, auf der Diskette (siehe „Die Zeichensätze von GeoUltra“);
+- `lang/`: die Sprachpakete (siehe „Sprachpakete“) und `geoultra-fonts.d81`, die
+  Zeichensätze mit den Buchstaben anderer Sprachen;
 - `README.pdf`, `LICENSE` und `READ_ME_FIRST.txt`.
 
 Installieren:
@@ -181,7 +184,9 @@ Das ist alles. Beim ersten Start legt GeoUltra seinen Ordner `GEOULTRA` auf
 dem ersten Gerät an, das es von `/USB0`, `/USB1`, `/USB2` und `/SD` findet,
 mit einer leeren Liste einzulegender Disk-Images. Der Ultimate benennt einen
 USB-Stick nach dem Anschluss, in dem er steckt: Ein Stick im internen
-Anschluss des Ultimate 64 ist `/USB2`.
+Anschluss des Ultimate 64 ist `/USB2`, einer an einem USB-Hub zum Beispiel
+`/USB12`. Sticks an einem Hub oder in einem Kartenleser kommen nach `/USB2`
+und vor `/SD`.
 
 ## Aktualisieren einer früheren Version
 
@@ -226,6 +231,13 @@ Standardwerten, aus dem heraus sich die Einstellungen reparieren lassen.
 Hilft auch das nicht, das Problem bitte als Issue auf GitHub melden
 (github.com/xahmol/geoultra/issues) und den Ordner `GEOULTRA` aufbewahren,
 wie er ist, damit sich das Problem nachstellen lässt.
+
+**Von 0.9.5 Beta 6 auf 0.9.6 Beta 7:** außer dem Ersetzen der beiden Dateien
+ist nichts zu tun; eine von Beta 6 im Ruhezustand gespeicherte Sitzung wird
+als `HIBERNAT.OLD` aufbewahrt. GeoUltra findet seinen Ordner jetzt auf jedem
+USB-Gerät des Ultimate, auch an einem Hub. Gibt es auf so einem Gerät einen
+zweiten Ordner `GEOULTRA`, in den Einstellungen (oder mit `home=`) den
+richtigen wählen.
 
 **Von 0.9.4 Beta 5 auf 0.9.5 Beta 6:** außer dem Ersetzen der beiden Dateien
 ist nichts zu tun; eine von Beta 5 im Ruhezustand gespeicherte Sitzung wird
@@ -297,7 +309,9 @@ warten, die Images einlegen, den Ruhezustand laden, die Uhr stellen). Tasten, di
 *Ein Ordner auf dem Ultimate: Disk-Images mit dem Einlegen-Symbol am rechten Ende ihrer Zeilen.*
 
 Die Seitenleiste des Desktops zeigt die Laufwerke A-E und die eigenen
-Hauptverzeichnisse des Ultimate (usb0, usb1, usb2, sd). So kommt ein
+Hauptverzeichnisse des Ultimate: jeden USB-Stick, jeden Kartenleser und jede
+SD-Karte, die er auflistet (usb0, sd; ein Stick an einem USB-Hub heißt zum
+Beispiel usb12). So kommt ein
 Disk-Image in ein Laufwerk:
 
 1. In der Seitenleiste auf **usb0** klicken (oder dorthin, wo die Images
@@ -371,7 +385,12 @@ Von oben nach unten:
   steht auch in den Menüs. GeoUltra-Info (GeoUltra info) zeigt die Version
   mit dem Zeitstempel des Builds (v0.9.0-20261120-1310: Version 0.9.0,
   erstellt am 20. November 2026 um 13:10); der Knopf „Startbild“ (splash)
-  zeigt das Startbild noch einmal. Die Hilfsmittel auf Laufwerk E (GU
+  zeigt das Startbild noch einmal, und „System“ (system) zeigt das System auf
+  einen Blick: Rechner, Takt und Speicher, jeden Netzwerkanschluss mit
+  Adresse, Netzmaske, Gateway und MAC-Adresse, die Laufwerke mit ihren
+  freien Blöcken, Tasks, Druckaufträge, Design, Datum und Zeitserver (wie
+  `gufetch` und `ifconfig` in gush). Eine Taste oder ein Klick führt zurück
+  zum Desktop. Die Hilfsmittel auf Laufwerk E (GU
   Folder) stehen im Menü geos direkt nach GeoUltra, auch in dem jeder
   Anwendung.
 - **Die Symbolleiste**: Knöpfe für die häufigsten Aufgaben (siehe „Die
@@ -672,7 +691,7 @@ der Laufwerke A-D).
 
 | geos > GeoUltra | |
 | --- | --- |
-| GeoUltra-Info (GeoUltra info) | die Version und ihr Erstellungsdatum; „Startbild“ (splash) zeigt das Startbild |
+| GeoUltra-Info (GeoUltra info) | die Version und ihr Erstellungsdatum; „System“ (system) zeigt das System auf einen Blick (Rechner, Netzwerk, Laufwerke), „Startbild“ (splash) zeigt das Startbild |
 | Einstellungen (settings) | die Einstellungen von GeoUltra (siehe „Einstellungen“) |
 | gush (C=G) | die Shell (das Referenzhandbuch, „gush, die Shell“) |
 | Diskette überprüfen (validate disk) | überprüft die Diskette des gezeigten Ordners und schreibt ihre BAM neu (siehe „Eine Diskette überprüfen“) |
@@ -829,7 +848,7 @@ Bei jeder Wahl gilt: Von wichtigen Images auch anderswo Kopien aufbewahren.
 demselben Stick wie die Images selbst.
 
 Laufwerk E ist das Systemlaufwerk von GeoUltra im Modul: der Desktop, die
-Einstellungen, gush, GU PostScript, GU Folder, die GU-Zeichensätze und
+Einstellungen, gush, GU PostScript, GU Folder, GU System, die GU-Zeichensätze und
 Druckertreiber. Darauf kann nicht geschrieben werden.
 
 ## Einlegen und Auswerfen
@@ -860,9 +879,10 @@ Druckertreiber. Darauf kann nicht geschrieben werden.
 (Einstellungen, die Liste der eingelegten Images, die gespeicherte Sitzung,
 die Sicherungskopien der Images, die PDF- und PostScript-Ausdrucke in
 `GEOULTRA/print`; siehe das Referenzhandbuch, „Dateien auf dem Stick“) liegt
-auf dem ersten von `/USB0`, `/USB1`, `/USB2` und `/SD` (die SD-Karte:
-Ultimate 64 und C64 Ultimate), auf dem es **schon einen gibt**. Gibt es auf
-keinem einen, fragt der Desktop „Kein Ordner GEOULTRA da.
+auf dem ersten von `/USB0`, `/USB1`, `/USB2`, Sticks an einem USB-Hub oder in
+einem Kartenleser (etwa `/USB12`) und `/SD` (die SD-Karte: Ultimate 64 und
+C64 Ultimate), auf dem es **schon einen gibt**. Gibt es auf keinem einen,
+fragt der Desktop „Kein Ordner GEOULTRA da.
 Einen neuen anlegen?“ (No GEOULTRA folder found. Make a new one?): **Ja** (Yes) legt ihn
 auf dem ersten vorhandenen Gerät an und startet GeoUltra neu; **Nein** (No)
 macht ohne weiter (keine Einstellungen, keine eingelegten Images), sodass
@@ -876,8 +896,9 @@ ersten Start beide Sticks, liegt er auf `/USB0`. Soll er auf dem Stick
 liegen, der eingesteckt bleibt, entweder den ganzen Ordner `GEOULTRA` am PC
 dorthin verschieben und auf keinem früher durchsuchten Gerät einen Ordner
 `GEOULTRA` zurücklassen (`/USB0` wird zuerst durchsucht), oder, wenn beide
-einen haben, dieses Gerät unter **GeoUltra-Ordner** (Home) auf der Seite
-Start der Einstellungen (Gruppe System) wählen. Ab dem nächsten Start ohne
+einen haben, dieses Gerät in der Zeile **Ordner** (Home) auf der Seite
+Start der Einstellungen (Gruppe System) wählen; ein Gerät an einem Hub steht
+dort an der Stelle eines `usb`-Geräts, das nicht da ist. Ab dem nächsten Start ohne
 Sitzung nimmt GeoUltra dann den Ordner auf diesem Gerät, mit seinen eigenen
 Einstellungen, seiner Liste der Images und seiner Sitzung. Die Wahl steht in
 der `SETTINGS.INI` des ersten Geräts, sie ist also dort zu treffen; später
@@ -1164,15 +1185,48 @@ auf ihrer Seite.
 | **REU** (Speicher) | wie die 16 MB benutzt werden (eine Zelle pro 64 KB: das System, jedes Laufwerk, die eigene REU der Tasks, die Druckwarteschlange, frei); **Bereich** (Area): der Teil der REU für die eigene REU der Programme und die Druckwarteschlange, 4 bis 8 MB (Standard 6; die Laufwerke bekommen den Rest, daneben gezeigt); **Warteschlange** (Queue): der Teil der Druckwarteschlange, den Programme nie leihen, 128 KB bis 2 MB (Standard 1 MB). Gilt ab dem nächsten Start (siehe „Die REU: Aufteilung und Einstellungen“) |
 | **Tasks** (Speicher) | **Tasks**: wie viele Programme gleichzeitig laufen können, 1 bis 8 (4); **Eigene REU** (Own REU): die REU, die die Programme jedes Tasks als ihre eigene sehen, 512 KB bis 4 MB (512 KB); **Höchstens** (At most): die REU, die ein Programm insgesamt benutzen darf, indem es beim Laufen freie REU leiht, 512 KB bis 4 MB (2 MB). Die eigene REU der Tasks und der Teil der Warteschlange müssen in den Bereich passen. Gilt ab dem nächsten Start |
 | **Zeiger** (Pointer; Aussehen) | der Mauszeiger: ein klassischer Pfeil, ein großer Pfeil, eine Hand oder ein Fadenkreuz, und seine Farbe. **Eigener**: - und + gehen durch eigene Zeiger, kleine Textdateien im Ordner `POINTERS` in GeoUltras Ordner (höchstens 16, der Name höchstens 15 Zeichen lang und mit einem Buchstaben am Anfang), mit `mkpointer` aus einem Bild gemacht ([Werkzeuge-Handbuch](WERKZEUGE_HANDBUCH.md#mkpointer-ein-eigener-mauszeiger)) oder von Hand geschrieben. Die Farbe einer Datei wird bei der Wahl übernommen; eine Datei ohne Zeiger wird übergangen. Ein mit dem Preference Manager von GEOS 2.0 gezeichneter Zeiger oder der eigene eines Programms erscheint stattdessen, solange er gesetzt ist (bis zum nächsten Start oder zur nächsten Wahl hier). **Mausrad**: das Rad der Maus, an oder aus (GeoUltras Listen, gush, geoWrite 2) |
-| **Start** (System) | die Startprogramme (auto-exec), die der Kaltstart vor dem Desktop ausführt, der Reihe nach (von den Laufwerken hinzufügen, entfernen, auf, ab). SHIFT beim Einschalten gedrückt überspringt sie. Unter der Liste **GeoUltra-Ordner** (Home): das Gerät, dessen Ordner `GEOULTRA` benutzt wird (siehe „Sticks, die SD-Karte und das Entfernen eines Sticks“) |
+| **Start** (System) | die Startprogramme (auto-exec), die der Kaltstart vor dem Desktop ausführt, der Reihe nach (von den Laufwerken hinzufügen, entfernen, auf, ab). SHIFT beim Einschalten gedrückt überspringt sie. Unter der Liste **Ordner** (Home): das Gerät, dessen Ordner `GEOULTRA` benutzt wird (siehe „Sticks, die SD-Karte und das Entfernen eines Sticks“) |
 | **Drucken** (Printing; Drucken) | der Drucker (siehe „Drucken“); das Timing des seriellen Busses (Standard, schnell); die Zeichensätze in den Listen der Programme (alle oder nur die des Systems); Papier und Darstellung von GU PostScript |
-| **Sprache** (Language; System) | **GeoUltra**: die Sprache von GeoUltra selbst, **English** (Englisch) oder **Deutsch**: Desktop, Einstellungen, gush, GU PostScript, GU Folder und die Meldungen (diese Zeile ist in jeder Sprache gleich, damit man sie wiederfindet). Mit ihr werden auch die anderen vier Zeilen so eingestellt, wie es zu der Sprache gehört; danach lässt sich jede einzeln ändern. **Programme** (Programs): der Zeichencode der Programme, **English** oder **Deutsch** (deutsche GEOS-Programme: die deutsche Tastatur und der Systemzeichensatz mit ä ö ü ß Ä Ö Ü § dort, wo das deutsche GEOS sie hat); **Datum** (Dates): wie GeoUltra ein Datum schreibt (12 Nov 1986, 12.11.1986, 1986-11-12, 11/12/1986); **Zahlen** (Numbers): Punkt oder Komma in 1.5; **Zeit** (Time): 24 Stunden (21:42) oder 12 (9:42 pm) in der Uhr des Desktops, in der Info und in der Statuszeile von gush (24, wenn eine Sprache gewählt wird; eine früher eingestellte 12-Stunden-Uhr wird beim ersten Start des Desktops übernommen). Datum, Zahlen und Uhrzeit gelten sofort nach **OK** oder **speichern**. Eine andere Sprache, für GeoUltra oder für Programme, gilt nach **geos > GeoUltra > kompletter Neustart** (reboot fresh), nicht nach einem einfachen Neustart, der die Sitzung so zurückbringt, wie sie war; dann fragt Einstellungen: „Jetzt komplett neu starten?“ |
+| **Sprache** (Language; System) | **GeoUltra**: die Sprache von GeoUltra selbst, **English** (Englisch) oder **Deutsch**: Desktop, Einstellungen, gush, GU PostScript, GU Folder und die Meldungen; dazu die Sprachen, deren Paket im Ordner `lang` deines GEOULTRA-Ordners liegt (siehe „Sprachpakete") (diese Zeile ist in jeder Sprache gleich, damit man sie wiederfindet). Mit ihr werden auch die anderen vier Zeilen so eingestellt, wie es zu der Sprache gehört; danach lässt sich jede einzeln ändern. **Programme** (Programs): der Zeichencode der Programme, **English** oder **Deutsch** (deutsche GEOS-Programme: die deutsche Tastatur und der Systemzeichensatz mit ä ö ü ß Ä Ö Ü § dort, wo das deutsche GEOS sie hat); **Datum** (Dates): wie GeoUltra ein Datum schreibt (12 Nov 1986, 12.11.1986, 1986-11-12, 11/12/1986); **Zahlen** (Numbers): Punkt oder Komma in 1.5; **Zeit** (Time): 24 Stunden (21:42) oder 12 (9:42 pm) in der Uhr des Desktops, in der Info und in der Statuszeile von gush (24, wenn eine Sprache gewählt wird; eine früher eingestellte 12-Stunden-Uhr wird beim ersten Start des Desktops übernommen). Datum, Zahlen und Uhrzeit gelten sofort nach **OK** oder **speichern**. Eine andere Sprache, für GeoUltra oder für Programme, gilt nach **geos > GeoUltra > kompletter Neustart** (reboot fresh), nicht nach einem einfachen Neustart, der die Sitzung so zurückbringt, wie sie war; dann fragt Einstellungen: „Jetzt komplett neu starten?“ |
 | **Kompatibilität** (Compatibility; Programme) | was alten Programmen beim Laufen hilft, ab dem nächsten kompletten Neustart: die Korrektur für das Jahr 2000 (ein, aus); die Sicherungskopie eines Images beim ersten Zurückschreiben (keine, kleine Images bis 2 MB: der Standard, alle); die Umgehung des Kopierschutzes für lizenzierte Kopien (aus, ein: siehe „Seriennummern“); der Installationsmodus, sofort und bis zum nächsten Start, um Programme von ihren Originaldisketten zu installieren (aus, ein: siehe „Programme von ihren Originaldisketten installieren“) |
 | **Seriennummern** (Serials; Programme) | die Seriennummer, die GeoUltra angibt, und die Seriennummern pro Anwendung (siehe „Seriennummern“) |
 
 Alles steht in `GEOULTRA/SETTINGS.INI` auf dem Stick, einer einfachen
 Textdatei, die sich auch am PC bearbeiten lässt („Dateien auf dem Stick“ im
 Referenzhandbuch listet die Schlüssel auf).
+
+## Sprachpakete
+
+Englisch und Deutsch sind im Modul. Weitere Sprachen sind Dateien auf dem Stick, je
+Sprache eine. Sie liegen im Ordner `lang` des Downloads:
+
+| Datei | Sprache | In den Einstellungen | Texte |
+|---|---|---|---|
+| `da.gul` | Dänisch | Dansk | ungeprüfter Entwurf |
+| `es.gul` | Spanisch | Español | ungeprüfter Entwurf |
+| `fi.gul` | Finnisch | Suomi | ungeprüfter Entwurf |
+| `fr.gul` | Französisch | Français | ungeprüfter Entwurf |
+| `it.gul` | Italienisch | Italiano | ungeprüfter Entwurf |
+| `nl.gul` | Niederländisch | Nederlands | muttersprachlich geprüft |
+| `no.gul` | Norwegisch (Bokmål) | Norsk | ungeprüfter Entwurf |
+| `pl.gul` | Polnisch | Polski | ungeprüfter Entwurf |
+| `sv.gul` | Schwedisch | Svenska | ungeprüfter Entwurf |
+
+Alle sind mit KI entstanden. Einen ungeprüften Entwurf hat noch niemand gelesen, der die Sprache
+als Muttersprache spricht; er enthält also wahrscheinlich Fehler. Eine Sprache ändert nur die
+Texte von GeoUltra selbst: die Tastatur bleibt, wie sie ist.
+
+1. Lege im GEOULTRA-Ordner (GeoUltra128: GEOULTRA128) einen Ordner `lang` an und kopiere
+   die Datei der Sprache hinein. Nimm die Dateien deiner Version und deines Rechners: die
+   für GeoUltra128 sind in dessen eigenem Download.
+2. Wähle die Sprache unter **Einstellungen > System > Sprache**, dann **Speichern**, und
+   beantworte „Jetzt komplett neu starten?" mit **Ja**.
+
+Kopiere nach einem Upgrade, auch einem mit dem Companion, die Datei der neuen Version: Texte, die einer älteren
+Datei fehlen, erscheinen auf Englisch. Fehlt die Datei oder ist sie beschädigt, startet
+GeoUltra auf Englisch. Eine Sitzung, die in dieser Sprache in den Ruhezustand ging, kann dann
+mit deutschen Texten zurückkommen: wähle **geos > GeoUltra > kompletter Neustart**. Korrekturen sind als Issue auf GitHub
+sehr willkommen. Handbücher gibt es nur auf Englisch und Deutsch.
 
 ## Designs
 
@@ -1349,12 +1403,23 @@ Emulation des Ultimate nimmt das an (eine ganz schwarze Seite in 210 s statt
 261 s); ein echter Drucker vielleicht nicht, also für einen solchen auf
 Standard lassen.
 
+**Textseiten:** In den Qualitäten **draft** (Entwurf) und **NLQ** sendet geoWrite
+reinen Text ohne Schriften und Bilder. GU PDF macht daraus Textseiten: Courier, 80
+Zeichen mal 66 Zeilen, als Text, den man im PDF-Programm suchen und kopieren kann.
+Dafür **draft** wählen: NLQ von geoWrite 2.1 lässt die Leerzeichen weg, auch unter
+GEOS 2.0. Für das Dokument, wie es auf dem Bildschirm
+steht, die Qualität **Hoch** (high) wählen.
+
+**Farbe mit GU Epson FX-80:** Der Treiber sendet die Farben; ob die Bilder des
+Ultimate sie zeigen, ist eine Einstellung des Ultimate selbst, die GeoUltra
+nicht ändert: Printer Settings, **Output type**, ein farbiges PNG.
+
 **Programme, die selbst drucken:** Das deutsche geoWrite 2.2 mit den Patches
 von Werner Weicht druckt seine Qualität **NLQ** ohne den
 GEOS-Druckertreiber: Es sendet den Text selbst an Gerät 4, im Zeichencode
 der Commodore-Drucker. Auf dem Ultimate geht dieser Text direkt an die
 eigene Druckeremulation des Ultimate, welcher GU-Treiber auch gewählt ist
-(mit GU PDF entsteht deren PNG, kein PDF), und Groß- und Kleinbuchstaben
+(beobachtet mit den Treibern von GeoUltra 0.9.1; mit GU PDF entsteht deren PNG, kein PDF), und Groß- und Kleinbuchstaben
 können vertauscht herauskommen. In der Druck-Dialogbox des Programms die
 Qualität **Hoch** wählen, um über den gewählten GU-Treiber zu drucken.
 
@@ -1450,6 +1515,24 @@ sondern auf der deutschen Beispieldiskette
 Dokumente kopieren oder als Systemzeichensätze installieren (siehe unten).
 GU PostScript druckt sie als die echten PostScript-Schriften mit den
 deutschen Buchstaben.
+
+Dieselben drei Zeichensätze gibt es für weitere Sprachen, mit den Buchstaben an den
+Stellen, die das International FontPack von Berkeley verwendet (Niederländisch fehlt
+dort: diese Stellen sind GeoUltras eigene):
+
+| Endung | Für | `@` | `[` | `\` | `]` | `{` | <code>&#124;</code> | `}` | `~` |
+|---|---|---|---|---|---|---|---|---|---|
+| GE | Deutsch | § | Ä | Ö | Ü | ä | ö | ü | ß |
+| NL | Niederländisch | @ | é | è | ó | ë | ö | ü | ï |
+| FR | Französisch | à | ° | ç | § | é | ù | è | ¨ |
+| SE | Schwedisch, Finnisch | @ | Ä | Ö | Å | ä | ö | å | ~ |
+| SP | Spanisch | @ | Ñ | ç | ¿ | ñ | £ | ¡ | ¨ |
+| DA | Dänisch, Norwegisch | @ | Æ | Ø | Å | æ | ø | å | ~ |
+| IT | Italienisch | £ | è | é | à | ° | ì | ò | ù |
+
+Für æ in GU Serif DA wird zum Beispiel `{` getippt. Alle, auch die deutschen, sind auf
+der Diskette `geoultra-fonts.d81` im Ordner `lang` des Downloads: die gewünschten auf die
+Diskette der eigenen Dokumente kopieren. Für Polnisch gibt es keine.
 
 ## Systemzeichensätze
 

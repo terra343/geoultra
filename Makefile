@@ -79,7 +79,7 @@ checkcfg: check-deploy
 # GeoUltra's own GEOS files, assembled at $0400 and packed as CVT by
 # tools/dev/geosapp.py (a copy of geos-oscar64 0.1.2's: it pads desk
 # accessories to whole blocks), written to a D64 with VICE's c1541.
-SYSFILES = build/tools/gufolder.cvt build/gush/gush.cvt build/cmds/wc.cvt build/cmds/gufetch.cvt build/cmds/info.cvt build/cmds/lp.cvt build/desktop/desktop.cvt \
+SYSFILES = build/tools/gufolder.cvt build/tools/gusystem.cvt build/gush/gush.cvt build/cmds/wc.cvt build/cmds/gufetch.cvt build/cmds/info.cvt build/cmds/lp.cvt build/desktop/desktop.cvt \
            build/settings/settings.cvt build/tools/splash.cvt build/fonts/.done \
            build/printer/epson.cvt build/printer/mps.cvt \
            build/printer/pdfa4.cvt build/printer/pdfa4data.cvt \
@@ -87,8 +87,8 @@ SYSFILES = build/tools/gufolder.cvt build/gush/gush.cvt build/cmds/wc.cvt build/
 
 build/tools/%.bin: src/tools/%.s src/tools/%.cfg
 	@mkdir -p build/tools
-	$(CA65) -I build/gen -o build/tools/$*.o $<
-	$(LD65) -C src/tools/$*.cfg -o $@ build/tools/$*.o
+	$(CA65) -g -I src/inc -I src/cmds -I build/gen -o build/tools/$*.o $<
+	$(LD65) -C src/tools/$*.cfg -m build/tools/$*.map -Ln build/tools/$*.lbl -o $@ build/tools/$*.o
 
 # GU Folder's gush button, drawn like the system icons (tools/dev/mkicons.py).
 build/gen/gushicon.inc: tools/dev/mkicons.py tools/fonts/system9.py
@@ -96,6 +96,7 @@ build/gen/gushicon.inc: tools/dev/mkicons.py tools/fonts/system9.py
 	$(PYTHON) tools/dev/mkicons.py --icon $@ GushIcon gush
 
 build/tools/gufolder.bin: build/gen/gushicon.inc build/gen/texts.inc
+build/tools/gusystem.bin: src/cmds/gufetch.s src/cmds/gushtext.inc build/gen/texts.inc $(wildcard src/inc/*.inc)
 
 # The file icons of GeoUltra's own programs (tools/dev/mkappicon.py: a
 # picture of what each does with the logo's U as a badge; splash the U).
@@ -174,7 +175,7 @@ build/gen/gushfont.inc: tools/fonts/gush6.py tools/fonts/letters.py
 	@mkdir -p build/gen
 	$(PYTHON) $< $@
 
-build/gush/%.o: src/gush/%.s src/gush/gush.inc $(wildcard src/inc/*.inc) build/gen/gushfont.inc build/gen/texts.inc
+build/gush/%.o: src/gush/%.s src/gush/gush.inc $(wildcard src/inc/*.inc) build/gen/gushfont.inc build/gen/gushfont_max.inc build/gen/texts.inc
 	@mkdir -p build/gush
 	$(CA65) -g -I src/inc -I src/gush -I build/gen -o $@ $<
 
@@ -190,8 +191,11 @@ build/gush/gush.cvt: build/gush/gush.bin src/gush/gush.toml tools/dev/vlircvt.py
 GUSH128OBJS = $(patsubst src/gush/%.s,build/gush128/%.o,$(filter-out src/gush/console.s,$(GUSHSRCS))) \
               build/gush128/console40.o build/gush128/console80.o build/gush128/dates.o
 GUSH128DEPS = src/gush/gush.inc src/gush/console80.inc $(wildcard src/inc/*.inc) build/gen/gushfont.inc \
-              build/gen/gushfont80.inc build/gen/texts.inc
+              build/gen/gushfont80.inc build/gen/gushfont_max.inc build/gen/texts.inc
 
+build/gen/gushfont_max.inc: tools/fonts/gush6.py tools/fonts/letters.py
+	@mkdir -p build/gen
+	$(PYTHON) tools/fonts/gush6.py $@ max
 build/gen/gushfont80.inc: tools/fonts/gush6.py tools/fonts/letters.py
 	@mkdir -p build/gen
 	$(PYTHON) $< $@ 80
@@ -235,6 +239,20 @@ build/gen/texts128_en.bin: lang/texts.txt $(TEXTTOOLS)
 build/gen/texts128_%.bin: lang/%.po lang/texts.txt $(TEXTTOOLS)
 	@mkdir -p build/gen
 	$(PYTHON) tools/dev/mktexts.py table lang/texts.txt $< $(VERSION3) $@ 128
+
+# The language packs for the stick (lang/ in the home folder; docs/design/
+# LOCALISATION.md, "Language packs"): every translation the cartridge has not.
+PACK_LANGS = $(filter-out de companion-%,$(basename $(notdir $(wildcard lang/*.po))))
+PACKS64 = $(PACK_LANGS:%=build/packs/%.gul)
+PACKS128 = $(PACK_LANGS:%=build/packs128/%.gul)
+packs: $(PACKS64) $(PACKS128)
+.PHONY: packs
+build/packs/%.gul: lang/%.po lang/texts.txt $(TEXTTOOLS)
+	@mkdir -p $(@D)
+	$(PYTHON) tools/dev/mktexts.py pack lang/texts.txt $< $(VERSION3) $@
+build/packs128/%.gul: lang/%.po lang/texts.txt $(TEXTTOOLS)
+	@mkdir -p $(@D)
+	$(PYTHON) tools/dev/mktexts.py pack lang/texts.txt $< $(VERSION3) $@ 128
 
 # GeoUltra's desktop (docs/design/DESKTOP.md): src/desktop, on drive E.
 DESKSRCS = $(wildcard src/desktop/*.s)
@@ -302,7 +320,7 @@ build/settings80/settings.cvt: $(SETSRCS) $(wildcard src/settings/*.inc) build/g
 # External gush commands (docs/reference/GUSH_COMMANDS.md): src/cmds/NAME.s linked
 # at gush's transient area (src/cmds/cmd.cfg), a GEOS APPL_DATA file of
 # class "gush cmd" (src/cmds/NAME.toml).
-build/cmds/%.cvt: src/cmds/%.s src/cmds/%.toml src/cmds/cmd.cfg src/cmds/gushapi.inc src/cmds/gushtext.inc build/gen/texts.inc build/gen/gushfont.inc $(wildcard src/inc/*.inc)
+build/cmds/%.cvt: src/cmds/%.s src/cmds/%.toml src/cmds/cmd.cfg src/cmds/gushapi.inc src/cmds/gushtext.inc build/gen/texts.inc build/gen/gushfont.inc build/gen/gushfont_max.inc $(wildcard src/inc/*.inc)
 	@mkdir -p build/cmds
 	$(CA65) -I src/inc -I src/cmds -I build/gen -o build/cmds/$*.o $<
 	$(LD65) -C src/cmds/cmd.cfg -m build/cmds/$*.map -o build/cmds/$*.bin build/cmds/$*.o
@@ -383,7 +401,7 @@ KDEFS   += -D NMISTOP=1
 endif
 DRVSRCS  = $(wildcard src/drivers/*.s)
 INPSRCS  = src/input/mouse1351.s
-INCS     = $(wildcard src/inc/*.inc)
+INCS     = $(wildcard src/inc/*.inc src/kernal/*.inc)
 KOBJS    = $(patsubst src/kernal/%.s,$(KOBJ)/%.o,$(KSRCS)) \
            $(patsubst src/drivers/%.s,$(KOBJ)/%.o,$(DRVSRCS)) \
            $(KOBJ)/mouse1351.o $(KOBJ)/jumptab.o $(KOBJ)/sysfont.o $(KOBJ)/sysicons.o
@@ -401,7 +419,7 @@ $(GEN)/jumptab.s: src/kernal/jumptab.txt tools/dev/genjumptab.py $(KSRCS) $(INPS
 # start then reads its real-time clock).
 VERSION_MAJOR = 0
 VERSION_MINOR = 9
-VERSION_PATCH = 5
+VERSION_PATCH = 6
 VERDEFS = -D VERSION_MAJOR=$(VERSION_MAJOR) -D VERSION_MINOR=$(VERSION_MINOR) -D VERSION_PATCH=$(VERSION_PATCH)
 #
 # SOURCE_DATE_EPOCH=<seconds> fixes every date in the build (this stamp,
@@ -522,8 +540,8 @@ build/boot.o: src/boot/boot.s $(GEN)/image.inc $(SPLASH) $(INCS)
 build/boot.bin: build/boot.o src/boot/boot.cfg
 	$(LD65) -C src/boot/boot.cfg -o $@ $<
 
-build/geoultra64.crt: build/boot.bin $(GEN)/image.bin tools/dev/mkcrt.py
-	$(PYTHON) tools/dev/mkcrt.py $@ "GEOULTRA" build/boot.bin $(GEN)/image.bin
+build/geoultra64.crt: build/boot.bin $(GEN)/image.bin tools/dev/mkcrt.py tools/dev/mkimage.py
+	$(PYTHON) tools/dev/mkcrt.py --leave-empty $@ "GEOULTRA" build/boot.bin $(GEN)/image.bin
 
 # --- C128 (docs/design/C128.md) ----------------------------------------
 # The groundwork: the Ultimate's C128 cartridge with a test screen (what
@@ -630,7 +648,7 @@ $(K128)/hibernate.o $(K128)/hibresume.o $(K128)/info.o: $(PORT128SRCS) $(wildcar
 $(K128)/kernal128.cfg: src/kernal/kernal64.cfg src/kernal/kernal128.cfg tools/dev/mkcfg128.py
 	@mkdir -p $(K128)
 	$(PYTHON) tools/dev/mkcfg128.py src/kernal/kernal64.cfg src/kernal/kernal128.cfg $@
-K128BINS = $(patsubst %,build/%128.bin,reudrv init kbf overlays) $(patsubst %,build/kernal128%.bin,lo hi ff b0 b0l)
+K128BINS = $(patsubst %,build/%128.bin,reudrv init kbf overlays) $(patsubst %,build/kernal128%.bin,lo hi ff b0 b0l low)
 $(K128BINS) &: $(K128OBJS) $(K128)/kernal128.cfg tools/dev/chkblock0.py
 	$(PYTHON) tools/dev/chkblock0.py $(PORT128SRCS)
 	$(LD65) -C $(K128)/kernal128.cfg -m build/kernal128.map -Ln build/kernal128.lbl $(K128OBJS)
@@ -641,7 +659,7 @@ $(K128)/image128.bin $(K128)/image128.inc &: $(K128BINS) build/overlays128s.bin 
 		build/kernal128lo.bin@C000 build/kernal128hi.bin@E000 \
 		build/reudrv128.bin@9000 build/kbf128.bin@BF80 build/init128.bin@4E80 build/kernal128ff.bin@FF05 build/kernal128b0l.bin@C100 build/kernal128b0.bin@E000 \
 		build/sysdrive128.dnp@BANK4 $(GEN)/texts128_en.bin@BANKC $(GEN)/texts128_de.bin@BANKD $(K128)/fonts128.bin@BANKE \
-		$(K128)/splash40.bin@A000 $(K128)/splash40_col.bin@8C00
+		$(K128)/splash40.bin@A000 $(K128)/splash40_col.bin@8C00 build/kernal128low.bin@0200
 # The start picture for the C128's 40 columns: the C64's (load128.s loads it).
 $(K128)/splash40.bin $(K128)/splash40_col.bin &: tools/dev/splash/mksplash.py tools/dev/splash/idi8b-logo.png \
 		tools/fonts/system9.py build/kernal128lo.bin build/gen/years.inc
@@ -661,7 +679,7 @@ $(K128)/loadrom128.o: src/boot/load128.s src/boot/screens128.inc $(K128)/image12
 	$(CA65) -g -I src/inc -I $(K128) $(FOR128) --bin-include-dir $(K128) -D LOAD_ROM=1 -o $@ $<
 build/loadrom128.bin: build/boot128.o $(K128)/loadrom128.o src/boot/boot128.cfg
 	$(LD65) -C src/boot/boot128.cfg -m build/loadrom128.map -Ln build/loadrom128.lbl -o $@ build/boot128.o $(K128)/loadrom128.o
-build/geoultra128.crt: build/loadrom128.bin $(K128)/image128.bin tools/dev/mkcrt.py
+build/geoultra128.crt: build/loadrom128.bin $(K128)/image128.bin tools/dev/mkcrt.py tools/dev/mkimage.py
 	$(PYTHON) tools/dev/mkcrt.py --c128 $@ "GEOULTRA128" $< --image $(K128)/image128.bin
 build/system128.reu: $(K128)/image128.bin
 	$(PYTHON) -c "import sys; d=open(sys.argv[1],'rb').read(); f=open(sys.argv[2],'wb'); f.truncate(1<<24); f.seek(0x20000); f.write(d)" $< $@
@@ -680,11 +698,31 @@ vice128: build/boot128.bin
 # VICE with a UCI, VICE_UCI_BIN), for GeoUltra and for GeoUltra128 in 40 and
 # 80 columns; GeoUltra128's hibernation. Best with make regression
 # SUITES=test-uci: one after the other they take half an hour.
-test-uci: build/geoultra64.crt system128
+test-uci: build/geoultra64.crt system128 packs
 	$(PYTHON) tests/uci/devices.py
 	$(PYTHON) tests/uci/devices128.py 40
 	$(PYTHON) tests/uci/devices128.py 80
+	$(PYTHON) tests/uci/devices128.py 80 many
+	$(PYTHON) tests/uci/system128.py 40
+	$(PYTHON) tests/uci/system128.py 80
+	$(PYTHON) tests/uci/system128.py 40 de
+	$(PYTHON) tests/uci/homes.py 64
+	$(PYTHON) tests/uci/homes.py 128
+	$(PYTHON) tests/uci/homes.py ask
+	$(PYTHON) tests/uci/homes.py settings
+	$(PYTHON) tests/uci/startscreen.py 40 80
+	$(PYTHON) tests/uci/startscreen.py 80 40
+	$(PYTHON) tests/uci/startscreen.py 40 click
+	$(PYTHON) tests/uci/startscreen.py 40 safe
+	$(PYTHON) tests/uci/startscreen.py 80 hold
+	$(PYTHON) tests/uci/startscreen.py 80 bad
+	$(PYTHON) tests/uci/startscreen.py 80 both
+	$(PYTHON) tests/uci/startscreen.py 80 empty
 	$(PYTHON) tests/uci/gushdevices.py
+	$(PYTHON) tests/uci/pdftext.py
+	$(PYTHON) tests/uci/pdftext.py de
+	$(PYTHON) tests/uci/pdftext.py long
+	$(PYTHON) tests/uci/pdftext.py 128
 	$(PYTHON) tests/uci/basic128.py
 	$(PYTHON) tests/uci/basicapp128.py
 	$(PYTHON) tests/uci/photodrv128.py
@@ -733,8 +771,30 @@ test-uci: build/geoultra64.crt system128
 	$(PYTHON) tests/uci/save128.py save
 	$(PYTHON) tests/uci/save128.py up
 	$(PYTHON) tests/uci/save128.py down
-	$(PYTHON) tests/uci/example.py 40
-	$(PYTHON) tests/uci/example.py 80
+	$(PYTHON) tests/uci/example.py 40 A
+	$(PYTHON) tests/uci/example.py 40 B
+	$(PYTHON) tests/uci/example.py 80 A
+	$(PYTHON) tests/uci/example.py 80 B
+	$(PYTHON) tests/uci/openfile.py 40
+	$(PYTHON) tests/uci/openfile.py 80
+	$(PYTHON) tests/uci/langpack.py 64 nl
+	$(PYTHON) tests/uci/langpack.py 64 capitals
+	$(PYTHON) tests/uci/langpack.py 64 missing
+	$(PYTHON) tests/uci/langpack.py 64 damaged
+	$(PYTHON) tests/uci/langpack.py 64 cut
+	$(PYTHON) tests/uci/langpack.py 64 part
+	$(PYTHON) tests/uci/langpack.py 64 layout
+	$(PYTHON) tests/uci/langpack.py 64 de
+	$(PYTHON) tests/uci/langpack.py 64 folder
+	$(PYTHON) tests/uci/langpack.py 64 long
+	$(PYTHON) tests/uci/langpack.py 40 nl
+	$(PYTHON) tests/uci/langpack.py 80 nl
+	$(PYTHON) tests/uci/langpack.py 80 missing
+	$(PYTHON) tests/uci/langlist.py
+	$(PYTHON) tests/uci/example64.py A
+	$(PYTHON) tests/uci/example64.py B
+	$(PYTHON) tests/uci/cvtread.py
+	$(PYTHON) tests/uci/vdcregs128.py
 	$(PYTHON) tests/uci/redraw.py 80
 	$(PYTHON) tests/uci/redraw.py 40
 	$(PYTHON) tests/uci/start.py 64
@@ -775,6 +835,8 @@ test-desktop80: system128
 	$(PYTHON) tests/kernal/keys128.py
 	$(PYTHON) tests/kernal/inline128.py 80
 	$(PYTHON) tests/kernal/inline128.py 40
+	$(PYTHON) tests/kernal/kcall128.py 40
+	$(PYTHON) tests/kernal/kcall128.py 80
 	$(PYTHON) tests/desktop80/w1.py
 	$(PYTHON) tests/desktop80/n1.py
 	$(PYTHON) tests/desktop80/c1.py
@@ -836,9 +898,10 @@ test-desktop80: system128
 	GEOULTRA_KERNAL=kernal128 $(PYTHON) tests/settings/s6.py
 	GEOULTRA_KERNAL=kernal128 $(PYTHON) tests/gush/g34.py direct
 
-test-c128: build/test128.crt build/geoultra128.crt build/switch128.bin port128
+test-c128: build/test128.crt build/geoultra64.crt build/geoultra128.crt build/switch128.bin port128
 	$(PYTHON) tests/smoke/c128.py
 	$(PYTHON) tests/smoke/load128.py
+	$(PYTHON) tests/smoke/load64.py
 
 vice: build/geoultra64.crt
 	$(VICE) $(VICEOPTS) -moncommands build/kernal64.lbl
@@ -932,9 +995,9 @@ deploy: check-deploy release
 # "-crt": GitHub names its own source archive of every release
 # geoultra-<tag>.zip (and its folder geoultra-<tag>), so ours needs
 # another name or a browser saves one over the other (#31).
-RELEASE_TAG ?= beta6
+RELEASE_TAG ?= beta7
 RELEASE_NAME = geoultra-$(VERSION_MAJOR).$(VERSION_MINOR).$(VERSION_PATCH)$(if $(RELEASE_TAG),-$(RELEASE_TAG))-crt
-release: build/geoultra64.crt build/geoultra64.cfg docs samples
+release: build/geoultra64.crt build/geoultra64.cfg docs samples packs
 	rm -rf build/release && mkdir -p build/release/$(RELEASE_NAME)/samples
 	cp build/geoultra64.crt build/geoultra64.cfg LICENSE README.pdf \
 	   docs/manuals/GEOULTRA_MANUAL.pdf docs/manuals/GEOULTRA_REFERENCE.pdf docs/manuals/TOOLS_MANUAL.pdf \
@@ -946,6 +1009,7 @@ release: build/geoultra64.crt build/geoultra64.cfg docs samples
 	mkdir -p build/release/$(RELEASE_NAME)/samples/de
 	cp build/samples/geoultra-samples-de.d81 build/samples/brochure-de.pdf build/samples/quickstart-de.pdf \
 	   build/release/$(RELEASE_NAME)/samples/de/
+	mkdir -p build/release/$(RELEASE_NAME)/lang && cp $(PACKS64) build/samples/geoultra-fonts.d81 build/release/$(RELEASE_NAME)/lang/
 	cd build/release && zip -qr ../../$(RELEASE_NAME).zip $(RELEASE_NAME)
 	@echo "$(RELEASE_NAME).zip"; unzip -l $(RELEASE_NAME).zip
 
@@ -954,7 +1018,7 @@ release: build/geoultra64.crt build/geoultra64.cfg docs samples
 # make release128. The Companion refuses it: it upgrades the C64 version.
 RELEASE128_NAME = geoultra128-$(VERSION_MAJOR).$(VERSION_MINOR).$(VERSION_PATCH)$(if $(RELEASE_TAG),-$(RELEASE_TAG))
 RELEASE128 = build/release128/$(RELEASE128_NAME)
-release128: build/geoultra128.crt build/geoultra128.cfg docs samples
+release128: build/geoultra128.crt build/geoultra128.cfg docs samples packs
 	rm -rf build/release128 && mkdir -p $(RELEASE128)/samples/de $(RELEASE128)/de
 	cp build/geoultra128.crt build/geoultra128.cfg LICENSE README.pdf docs/manuals/GEOULTRA128_MANUAL.pdf \
 	   docs/manuals/GEOULTRA_MANUAL.pdf docs/manuals/GEOULTRA_REFERENCE.pdf $(RELEASE128)/
@@ -965,6 +1029,7 @@ release128: build/geoultra128.crt build/geoultra128.cfg docs samples
 	   $(RELEASE128)/samples/
 	cp build/samples/geoultra128-samples-de.d81 build/samples/brochure128-de.pdf build/samples/quickstart128-de.pdf \
 	   $(RELEASE128)/samples/de/
+	mkdir -p $(RELEASE128)/lang && cp $(PACKS128) build/samples/geoultra-fonts.d81 $(RELEASE128)/lang/
 	cd build/release128 && zip -qr ../../$(RELEASE128_NAME).zip $(RELEASE128_NAME)
 	@echo "$(RELEASE128_NAME).zip"; unzip -l $(RELEASE128_NAME).zip
 .PHONY: release128
@@ -987,7 +1052,8 @@ docs: doctoc $(DOCPDFS)
 # list and one section instead of the whole file.
 DOCTOC_MORE = $(addprefix docs/design/,DESIGN.md DECISIONS_DETAIL.md PHASES.md \
               VERIFIED.md SWEEPS.md HANDTESTS.md DESKTOP.md FILE_ENGINE.md \
-              GUSH.md SETTINGS.md) docs/reference/ARCHITECTURE.md
+              GUSH.md SETTINGS.md) docs/reference/ARCHITECTURE.md docs/reference/FILE_FORMATS.md docs/reference/DIFFERENCES.md docs/reference/PRINTER_DRIVERS.md docs/reference/DEBUGGING.md \
+              docs/reference/DEVELOPER_GUIDE.md docs/reference/TECHNICAL_REFERENCE.md
 doctoc:
 	$(PYTHON) tools/dev/mdtoc.py $(DOCPDFS:.pdf=.md) $(DOCTOC_MORE)
 
@@ -1251,6 +1317,10 @@ regression:
 # and callers (tools/dev/xref.py), for reading instead of searching src/.
 xref: all
 	$(PYTHON) tools/dev/xref.py
+# Code that nothing uses, for the code sweeps (the skill geoultra-dead-code).
+.PHONY: deadcode
+deadcode: all
+	$(PYTHON) tools/dev/deadcode.py
 
 # The keyboard against GEOS 2.0's (tests/kernal/keys.py) and the German one
 # against German GEOS 2.0's (keysde.py, #32): need the GEOS 2.0 snapshot of
@@ -1307,22 +1377,28 @@ build/fonts/.done: tools/dev/mkgufonts.py tools/mkgeosfont.py $(FONTSRCS)
 
 # Texts by number (docs/design/LOCALISATION.md) in VICE: GetText, the
 # desktop's menus in English and German.
-test-lang: all
+test-lang: all packs
 	$(PYTHON) tests/lang/texts.py
 	$(PYTHON) tests/lang/menus.py en
 	$(PYTHON) tests/lang/menus.py de
+	$(PYTHON) tests/lang/menus.py nl
 	$(PYTHON) tests/desktop/d64.py en
 	$(PYTHON) tests/desktop/d64.py de
 	$(PYTHON) tests/lang/boxes.py en
 	$(PYTHON) tests/lang/boxes.py de
+	$(PYTHON) tests/lang/boxes.py nl
 	$(PYTHON) tests/lang/buttons.py en
 	$(PYTHON) tests/lang/buttons.py de
+	$(PYTHON) tests/lang/buttons.py nl
 	$(PYTHON) tests/lang/tools.py en
 	$(PYTHON) tests/lang/tools.py de
+	$(PYTHON) tests/lang/tools.py nl
 	$(PYTHON) tests/lang/settings.py en
 	$(PYTHON) tests/lang/settings.py de
+	$(PYTHON) tests/lang/settings.py nl
 	$(PYTHON) tests/lang/gush.py en
 	$(PYTHON) tests/lang/gush.py de
+	$(PYTHON) tests/lang/gush.py nl
 
 test-fonts: all
 	$(PYTHON) tests/fonts/mkgeosfont_test.py
@@ -1336,6 +1412,8 @@ test-print: all
 	$(PYTHON) tests/print/pdfsim.py
 	$(PYTHON) tests/print/pdf1.py
 	$(PYTHON) tests/print/gwcross.py
+	$(PYTHON) tests/print/gwcross.py draft
+	$(PYTHON) tests/print/gwcross.py nlq
 	$(PYTHON) tests/print/gwbroch.py
 	$(PYTHON) tests/print/psref.py
 	$(PYTHON) tests/print/psc64.py
@@ -1388,6 +1466,7 @@ test-desktop: all
 	$(PYTHON) tests/desktop/d23.py
 	$(PYTHON) tests/desktop/d24.py
 	$(PYTHON) tests/desktop/d25.py
+	$(PYTHON) tests/desktop/starterr.py
 	$(PYTHON) tests/desktop/d26.py
 	$(PYTHON) tests/desktop/d27.py
 	$(PYTHON) tests/desktop/d28.py
@@ -1404,6 +1483,8 @@ test-desktop: all
 	$(PYTHON) tests/desktop/d65.py
 	$(PYTHON) tests/desktop/d68.py
 	$(PYTHON) tests/desktop/d69.py
+	$(PYTHON) tests/desktop/d70.py en
+	$(PYTHON) tests/desktop/d70.py de
 	$(PYTHON) tests/desktop/d66.py
 	$(PYTHON) tests/desktop/d67.py
 	$(PYTHON) tests/desktop/d31.py
@@ -1434,6 +1515,8 @@ test-desktop: all
 	$(PYTHON) tests/spool/sp3.py
 	$(PYTHON) tests/spool/sp4.py
 	$(PYTHON) tests/spool/sp5.py
+	$(PYTHON) tests/spool/sp7.py text
+	$(PYTHON) tests/spool/sp7.py slots
 	$(PYTHON) tests/apps/geoludo.py
 	$(PYTHON) tests/apps/geowrite.py
 	$(PYTHON) tests/apps/clipboard.py

@@ -146,7 +146,8 @@ change touches the C64's cartridge at all.
    without this loader) a box in the middle of the empty screen says them.
 2. The loader checks the REU (later also the UCI, 16 MB and the `.cfg`
    start-up check, DESIGN.md), then stashes ROM banks 1..n into the REU
-   at `$020000` (bank 2 of the REU map) by DMA from `$8000`.
+   at `$020000` (bank 2 of the REU map) by DMA from `$8000`; a bank that is empty
+   is not in the file and is filled with `$FF` ("Cartridges").
 3. It switches the cartridge off (`$DE02 = $02`) and fetches each image
    from the REU to its C64 address. Images that cover `$D000-$DFFF` need
    all RAM visible during the DMA, but the REU registers are I/O: the
@@ -318,16 +319,11 @@ another language the cold start copies that language's over them (module
 
 ## File list in dialogs (DBGETFILES)
 
-The box (124 x 88 pixels at the command's offset), five rows of 14 with
-the names in bold, up to 15 files from `FindFTypes` (names in
-`fileTrScTab`), the arrow icon from six files on, the name already in the
-caller's buffer selected and the selection kept in view when scrolling,
-as GEOS 2.0. The selected name is always copied to the buffer (r5). The
-arrow picture is GeoUltra's own; `AddIcon` is split so the arrow icon can
-be placed at a computed position (`IconAt`). The row click and arrow
-routines live in `KEXT`. Conformance cases compare the list with GEOS
-2.0 pixel for pixel (the oracle disk has at most three files of a type,
-so the arrows are checked with `apprun.py`-style runs only).
+`src/kernal/filebox.s` (80 columns: `filebox80.s`; the box's commands:
+`dialog.s`; drive letters: `drvlist.s`): the whole folder sorted in the REU, up
+to 1700 entries, folders first, eight rows with a line for the file's size and
+date, or GEOS 2.0's five. The design and why: [FILEBOX.md](../design/FILEBOX.md);
+what a program sees of it: [DIFFERENCES.md](DIFFERENCES.md), section 2.
 
 ## Text input
 
@@ -523,8 +519,9 @@ block count only.
 
 `src/kernal/mount.s` (cold start, `INIT`): with a UCI (unlocked on
 firmware 3.15 when not mapped), the home folder `GEOULTRA` is looked for
-on `/USB0`, `/USB1`, `/SD`, or created with an empty `MOUNTS.INI`
-(`[drives]`) on the first present. Every `A=` to `D=` line of `[drives]`
+on `/USB0`, `/USB1`, `/USB2`, the other USB devices the Ultimate's root lists
+(`/USB12`, `/USB0L1`; four at most, `DEVS`, module 171) and `/SD`; without one the
+desktop asks before it makes one (`home.s`). Every `A=` to `D=` line of `[drives]`
 is mounted: the image's folder, `OPEN_FILE $01`, the type from the
 extension (D64, D71, D81, DNP; a DNP's tracks from `FILE_INFO`), one
 `LOAD_REU` of the whole image into the next free banks from 31, then the
@@ -634,7 +631,7 @@ extension table; overlay modules 12-14 with the shared helpers in
   (tests/drives/filedialog.py): geoWrite 2.0's Open dialog on a copy of the
   user's DNP lists the new folder first, RETURN enters it, DEL goes up. The disk name in an application's dialog
   ("On disk:") is the application's own text and stays.
-- Not yet: 1581 partitions, renaming and moving folders, `MoveFile`, long
+- Not yet: renaming and moving folders, `MoveFile`, long
   names, GU Folder, the setting to switch the folders in file dialogs off.
 
 ## 1581 partitions as folders
@@ -753,6 +750,9 @@ DESIGN.md "System drive": drive E (device 12), read-only, outside A-D.
   dialog is built in the stack page above the stack pointer: neither the
   overlay slot (`DoDlgBox` calls overlays) nor EnterDeskTop's own dialog
   (it lives in overlay module 0) can hold it.
+- GU System (`src/tools/gusystem.s`, #162): the system at a glance, an
+  application (an accessory on drive E would take a place in every program's
+  geos menu). Its lines are gufetch's source, included with `GU_SYSTEM` defined.
 - GU Folder (`src/tools/gufolder.s`, 133 bytes): one `DBGETFILES` dialog
   for a file type no file has, so the kernal lists only `..` and the
   folders; OPEN/RETURN/DEL move through them, DISK goes to the next drive,
@@ -770,7 +770,9 @@ DESIGN.md "System drive": drive E (device 12), read-only, outside A-D.
   E (block by block: c1541 3.10's `-geosread` writes no record data of a
   VLIR file) and patches it into a copy of the cartridge: geoWrite lists
   it in its font menu with its point sizes and types with it.
-- No fonts of GeoUltra's own yet: the cartridge's E holds GU Folder only.
+- What the cartridge's E holds: `src/sysdrive.toml` (the desktop, Settings,
+  gush and its commands, GU Folder, GU System, GU PostScript, GeoUltra's fonts
+  and printer drivers).
 
 ## Hibernation
 
@@ -785,7 +787,7 @@ helpers both modules assemble in `src/inc/hibshared.inc`.
   the header (signature, now `GUHIB4`, and the build ID) to bank 1 at `$0400` and
   `GEOULTRA/HIBERNAT.BIN` (created or overwritten) with four parts, each
   one SEEK + `SAVE_REU`: bank 1, bank 19, bank 18 (desk accessory swap),
-  banks 192-199 (the applications' REU), 704 KB. Returns X = 0.
+  banks 192-199 (the applications' REU). Returns X = 0.
   Since 2026-11-15 the parts are module 115's (`hibernate.s`, for
   saving and loading alike): bank 1, the scrap store (29-30), the task
   banks, bank 18, the tasks' legacy REU, the print queue's banks 27-28
@@ -949,7 +951,7 @@ the stack resident, before the overlay call) and `CRC`.
 | 88-90 | disk images gone into like folders: recognised, shown, entered, dropped | engineimg.s |
 | 91 | a native image's size on mounting (`tracks=`) | enginesize.s |
 | 92, 93 | auto-exec files and SETTINGS.INI's `[system]` at the cold start; 93 also the user's own pointer file | autoexec.s |
-| 94 | the date's roll-over (NextDay) | time.s |
+| 94 | the date's roll-over (NextDay); entry 3: the text of GU PDF's text pages (`src/inc/pdftext.inc`, called by module 136) | time.s |
 | 95-99 | tasks: the popup, the switch and a new task, the table and closing, `FE_TASK` | task.s |
 | 100 | the file box's press; the text prompt's set-up (InitTextPrompt, from getstring.s, linked after dialog.s) | dialog.s, getstring.s |
 | 101-104 | the scrap store: find, delete, save (data, entry) | scrap.s |
@@ -959,16 +961,16 @@ the stack resident, before the overlay call) and `CRC`.
 | 116, 123, 124 | the system fonts: one entry per font ID, searched, their rules; 123 also the wheel in geoWrite | sysdrive.s |
 | 117 | a folder's (or 1581 partition's) first directory block | folders.s |
 | 118 | drive B swapped with a document's drive (`FE_DRVSWAP`) and back | drvswap.s |
-| 119 | drive E in an occupied slot; the start picture's status line and its end | startpic.s (jump list), sysenter.s |
+| 119 | drive E in an occupied slot; the start picture's status line and its end; C128: `[system]` `columns=` read (StartKey, before module 171) | startpic.s (jump list), sysenter.s |
 | 125 | a handle's drive, also `/f` | sysenter.s |
 | 121, 122 | FONTS.DNP loaded and relocated at the cold start | mount.s |
 | 126, 127 | serial numbers per application: SETTINGS.INI's `[serials]`, `FE_SERIALS`, the lookup | serials.s |
-| 128, 129, 130 | ToBASIC: `LOAD "name",dev[,1][:rest]` read (128), boot files of other GEOS systems refused (129), the program staged in REU bank 188 and fetched into place after the switch to BASIC (130) | tobasic.s |
+| 128, 129, 130 | ToBASIC: `LOAD "name",dev[,1][:rest]` read (128), boot files of other GEOS systems refused (129), the program staged in the REU (the file engine's first listing bank, reumap.inc) and fetched into place after the switch to BASIC (130) | tobasic.s |
 | 140 | the German character set: the keyboard tables (`FE_KEYS`, the cold start) and the German system font fetched over the resident one | locale.s |
 | 141, 142 | the German system font, data only (fetched by module 140) | localefont.s |
 | 143-148 | `FE_VALIDATE`: the start (the map's REU bank, the disk's own blocks), the directory (border block, pages, native folders), a file, the BAM compared and written, the report, the map (a block marked, a chain followed) | enginevalid.s |
 | 149 | `FE_PALETTE`: a task's palette sent and kept; before a task switch the Ultimate's own, after it the arriving task's (issue #19) | palette.s |
-| 150 | `FE_DOCFOLD`, and a program's start: a document's folder current again after the program was loaded from another folder of its drive, the program's folder kept for its own searches (issue #47) | docfold.s |
+| 150 | `FE_DOCFOLD`, and a program's start: a document's folder current again after the program was loaded from another folder of its drive, the program's folder kept for its own searches (issue #47); geoBASIC's start on the C128 (BasicApp); the drive letters of Photo and Text Manager (DaDrives) | docfold.s |
 | 151 | REU lent to programs from the pool: a program's REU beyond its own area while it runs, given back when its task ends (reumax=) | lend.s |
 | 152-162 | the file box (issue #62): set up, a folder entered, its keys; the list read into the REU; the rows, the selection, fileTrScTab; presses and arrows; the index kept sorted; the settings at the start (boxsort=, boxrows=); the taller box (how far it grows, the screen strip under it, the info line); the arrows' parts; typing to a name, cursor keys (157 also: a session's images that lie elsewhere in the REU loaded again, issue #127) | filebox.s, hibmoved.s |
 | 163 | a listed program's load: its century patch, its drive switch pointed at all drives (Berkeley's and Werner Weicht's programs) | y2k.s |
@@ -979,8 +981,8 @@ the stack resident, before the overlay call) and `CRC`.
 | 168 | `FE_RESIZE`: a DNP drive at another size | engineresize.s |
 | 169 | the drives' banks moved together; a task's drives and BAM after a switch (#91, #95) | enginecompact.s |
 | 170 | a text by its number for PutString: `$D800` + the number for an address; `LangFont` at the cold start: the language's font and dialogue buttons (docs/design/LOCALISATION.md) | gettext.s |
-| 171 | `[system]` `language=`, `dates=`, `decimal=`, `hours=` read into guLang, guDates, guDecimal, guHours (`$C0ED`-`$C0F0`) at the cold start; also `y2k=` and `charset=` | mount.s |
-| 172 | cold start: SETTINGS.INI or MOUNTS.INI missing, the .TMP of a save cut short read and renamed (#94) | mount.s |
+| 171 | `[system]` `language=`, `dates=`, `decimal=`, `hours=` read into guLang, guDates, guDecimal, guHours (`$C0ED`-`$C0F0`) at the cold start; also `y2k=` and `charset=`; the devices the home folder is looked for on (`DEVS`) | mount.s |
+| 172 | cold start: SETTINGS.INI or MOUNTS.INI missing, the .TMP of a save cut short read and renamed (#94); entry 3: a language pack, `lang/<language>.gul`, checked and put over the German texts (docs/design/LOCALISATION.md, "Language packs") | mount.s |
 | 173 | a task switch: each task's current folder kept and put back; on to modules 97 and 169 | taskcwd.s |
 | 174 | texts with a number in them, for the kernal's dialogues | textnum.s |
 | 175 | the file box's date in `dates=`'s form | textnum.s |
@@ -989,7 +991,7 @@ the stack resident, before the overlay call) and `CRC`.
 | 179 | C128: BASIC 7.0 started | tobasic128.s |
 | 180 | C128: the pointer for 80 columns, a design or a file's `[pointer80]` (from module 86) | pointer80.s |
 | 181 | C128: geoPaint 128's drive switch (one `eor`), changed before module 163 looks for the others | flip128.s |
-| 182 | C128: in 40 columns, the text on the 80-column screen (desktop start, a task or session coming back) | sidenote.s |
+| 182 | C128: in 40 columns, the text on the 80-column screen (desktop start, a task or session coming back); entry 3: the file box's arrows for module 152 | sidenote.s |
 | 183 | C128: the colours under the taller file box in 80 columns, kept and put back (called by module 155) | filebox80.s |
 
 The scratch `$9F70-$9FFF` after the slot is shared by write-back and
@@ -1058,8 +1060,8 @@ Programs on GeoUltra's drives (2026-11-26): with r5 = 0 and a command
 `LOAD "name",dev[,1][:rest]` for a drive 8-11 that holds the file,
 `ToBASIC` first calls module 128 (by the stub `BasicLoad`, before
 `HibSuspend`), which reads the command, finds the file and has module
-130 copy it block by block into REU bank 188 (the file engine's listing
-bank, free during the call). Within `$0801-$9FFF` (at `$0801` without
+130 copy it block by block into the REU (the file engine's first listing
+bank, `REU_LISTINGS` in reumap.inc, free during the call). Within `$0801-$9FFF` (at `$0801` without
 `,1`, at its own address with it) the command becomes what followed
 `:` or `RUN` (with `,1` too when it loads at `$0801`; the desktop and
 gush always give `,1`: src/inc/prgrun.inc), r7 the program's end; after the `sei` that ends GEOS one
@@ -1183,6 +1185,17 @@ automatically when the cartridge is newer; `CONF_REBUILD=1` rebuilds both.
 
 
 ## Cartridges
+
+**Empty banks (2026-12-30).** The system image has stretches with nothing in
+them, up to a drive's or a text table's bank in the REU. `mkcrt.py` leaves
+their 8 KB banks out of the cartridge file: with `--leave-empty` their CHIP
+packets (C64: the other banks keep their numbers), with `--image` they are
+taken out before the image is cut into 32 KB banks (C128). The Ultimate's
+firmware does not clear the memory of a bank that is not in the file, so nothing
+may read one: the loaders (boot.s, load128.s) fill those places in the REU with
+`$FF` themselves (a DMA with the C64's address fixed), by `IMG_GAPS` and
+`IMG_PARTS` from `mkimage.py`. Tests: `tests/smoke/load64.py`, `load128.py`,
+with an REU full of an earlier program's bytes.
 
 **C64, Megabyter (type 86).** `$DE00` selects one of 128 8 KB banks at
 `$8000-$9FFF` (VICE: 1 MiB, 7 bits; the Ultimate allows 256 banks, but we

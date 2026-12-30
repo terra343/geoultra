@@ -12,7 +12,7 @@
 
 .if SCREENS
 
-        .export ScreenInit, conCol, conRow, shadow
+        .export ScreenInit, conCol, conRow, shadow, lettersEnd
         .exportzp glyph, cell, shPtr
         ; the parts' jump table and measures: console.s, Part, in this order
         .export ConInit         := SCREEN
@@ -91,6 +91,7 @@ ScreenInit:
 @fail:  jmp EnterDeskTop
 
         .segment "DATA"
+lettersEnd:     .byte 129       ; the code after the language's last letter
 conCol:         .byte 0
 conRow:         .byte 0
 

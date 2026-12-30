@@ -55,6 +55,8 @@ DOS_READ        = $04
 DOS_WRITE       = $05
 DOS_INFO        = $07
 DOS_CD          = $11
+DOS_OPENDIR     = $13
+DOS_READDIR     = $14
 DOS_MKDIR       = $16
 DOS_LOAD_REU    = $21
 
@@ -63,7 +65,14 @@ TEXT_MAX        = $0C00
 SCRATCH         = $4C00         ; data replies we do not need
 TABLE           = $4D00         ; the mount table being built ($A0 bytes)
 LOG             = $4E00
+DEVS            = $4DA0         ; the devices looked at (Mod171), to $4DFF:
+DEV_LEN         = 12            ; "/USB0/" and a zero each
+DEV_N           = 8             ; usb0-usb2, four more, the SD card
+DEV_SD          = DEV_N - 1
+DEV_FREE        = '-'           ; at DEVS + 4: a place without a device yet
+        .assert TABLE + $A0 <= DEVS && DEVS + DEV_N * DEV_LEN <= LOG, error, "mount.s: DEVS"
         .include "reumap.inc"
+        .include "packs.inc"
 FIRST_BANK      = REU_DRIVES_FIRST ; drives (reumap.inc), to legacyFirst - 1
 SYS_BANK        = 1
 
@@ -135,6 +144,7 @@ MountAll:
         bcs @nohome
         jsr ReadSettings        ; (in the home folder)
         jsr HomeSwitch          ; (home= another device: its folder)
+        jsr LangPack            ; (language= one on the stick; TEXT still it)
         jsr LoadFonts           ; (there too; TEXT free until ReadList)
         jsr KeepDirty
         bcs @kept
@@ -195,6 +205,9 @@ HomeSwitch:
 Quarter:
         jsr OvlCall
         .byte 166, 6
+LangPack:                       ; (a language pack, below)
+        jsr OvlCall
+        .byte 172, 3
 NoHome: jsr OvlCall             ; (no home folder found; there too)
         .byte 166, 3
 NoUci:  jsr OvlCall             ; (no Ultimate interface; there too)
@@ -327,9 +340,10 @@ homeFirst:      .byte 0         ; (module 166's: the device found first)
 ; --- Home folder ------------------------------------------------------------
 
 ; FindHome: the current directory becomes the GEOULTRA folder on /USB0,
-; /USB1, /USB2 or /SD (the first found; the Ultimate names a USB drive
-; by its port, so a stick in the U64's third port is /USB2: a tester
-; on Discord, 2026-12-03). C set when there is none: GeoUltra starts
+; /USB1, /USB2, another USB device the Ultimate lists or /SD (the first
+; found; the Ultimate names a USB drive by its port, so a stick in the
+; U64's third port is /USB2: a tester on Discord, 2026-12-03; behind a
+; hub /USB12, in a card reader /USB0L1, #14). C set when there is none: GeoUltra starts
 ; without one, and when one of the devices is there guNoHome = 1, so
 ; the desktop asks before it makes one (note.s; until 2026-12-17 an
 ; empty one was made here at once, and with the stick not yet in, the
@@ -341,7 +355,9 @@ homeFirst:      .byte 0         ; (module 166's: the device found first)
 FindHome:
         lda #HOME_TRIES
         sta homeTries
-@round: ldx #0
+        jsr DevFirst
+@round: jsr DevList             ; (what is there by now)
+        ldx #0
 @try:   stx drive
         jsr HomePath            ; "/USB0/GEOULTRA" etc.
         jsr ChangeDir
@@ -376,35 +392,22 @@ FindHome:
         clc
         rts
 
-; HomeDev ([system] home=, r1 at its value): homeWant = 0-2 for
-; usb0-usb2, 3 for sd (the devices' order, DEV_N), HOME_FIRST for
-; "first"; anything else: as without the key. The user's decision of
-; 2026-12-17 (Bruce Thomas's two sticks; module 166 acts on it).
+; DevFirst, DevList: DEVS made; what the Ultimate lists added. HomeDev
+; ([system] home=, r1 at its value): homeWant. All in module 171.
+DevFirst:
+        jsr OvlCall
+        .byte 171, 3
+DevList:
+        jsr OvlCall
+        .byte 171, 6
 HomeDev:
-        ldy #0
-        lda (r1),y
-        and #$DF
-        cmp #'F'
-        bne :+
-        lda #HOME_FIRST
-        bne @set
-:       cmp #'S'
-        beq @sd
-        ldy #3                  ; "usb" and its digit
-        lda (r1),y
-        sec
-        sbc #'0'
-        cmp #3
-        bcs @end
-        .byte $2C               ; (bit abs: skips the lda)
-@sd:    lda #3
-@set:   sta homeWant
-@end:   rts
+        jsr OvlCall
+        .byte 171, 9
 HOME_FIRST      = $FE
 homeWant:       .byte $FF       ; HomeDev: [system] home=, $FF none
 
 ; HomePath / DevicePath: X = 0 to DEV_N - 1 -> path = "/USB0/GEOULTRA"
-; or "/USB0/".
+; or "/USB0/" (DEVS; a place without a device: "/USB-/", which is nowhere).
 HomePath:
         jsr DevicePath
         ldy #0
@@ -417,23 +420,24 @@ HomePath:
 @end:   stx pathLen
         rts
 DevicePath:
-        lda devOffset,x
+        txa
+        asl a
+        asl a
+        sta pathLen
+        asl a
+        adc pathLen             ; (DEV_LEN times; C clear)
+        .assert DEV_LEN = 12, error, "DevicePath: DEV_LEN"
         tay
         ldx #0
-@copy:  lda devices,y
-        beq @end
+@copy:  lda DEVS,y
         sta path,x
+        beq @end
         inx
         iny
         bne @copy
-@end:   lda #0
-        sta path,x
-        stx pathLen
+@end:   stx pathLen
         rts
 
-DEV_N           = 4             ; the devices searched, in this order
-devOffset:      .byte 0, 7, 14, 21
-devices:        .byte "/USB0/", 0, "/USB1/", 0, "/USB2/", 0, "/SD/", 0
 listName:       .byte "MOUNTS.INI", 0
 
 LogHome:
@@ -444,7 +448,6 @@ LogHome:
         rts
 
 ; ChangeDir: to path. Z set when it worked.
-ChangeDirName:
 ChangeDir:
         lda #DOS_CD
         jmp PathCmd
@@ -697,9 +700,13 @@ ReadSettings:
         jmp @line
 @end:   rts
 
-SysKeys:                        ; (below)
-        jsr OvlCall
+SysKeys:                        ; (below; the C128's by way of startpic.s,
+        jsr OvlCall             ; which has columns=)
+.if MACHINE = 128
+        .byte MOD_START, START_KEY
+.else
         .byte 171, 0
+.endif
 
 ; PointerInit (cold start, after MountAll: the modules are there):
 ; SETTINGS.INI's pointer design (pointer.s, module 86; 0, the classic
@@ -2228,17 +2235,18 @@ Switch: ldx homeWant
         bne @try
         beq @back
 @any:   lda drive                       ; the SD card's folder, and nothing
-        cmp #DEV_N - 1                  ; says that it is the one: a stick's
+        cmp #DEV_SD                     ; says that it is the one: a stick's
         bne @end                        ; goes before it, and may come later
         sta homeFirst                       ; (5 s; the user, 2026-12-24;
         lda #HOME_TRIES / 2             ; home=sd: no wait)
         sta homeTries
-@round: ldx #0
+@round: jsr DevList                     ; (behind a hub: listed by now?)
+        ldx #0
 @dev:   jsr Read
         beq @read
         ldx drive
         inx
-        cpx #DEV_N - 1
+        cpx #DEV_SD
         bne @dev
         jsr QuarterOv
         dec homeTries
@@ -2313,6 +2321,7 @@ WAIT_SAID       = 4                     ; quarter seconds before the step's text
         .scope Mod172
 
         jmp TmpText                     ; entry 0 (ReadText)
+        jmp Pack                        ; entry 3 (LangPack)
 
 DOS_RENAME      = $0A
 
@@ -2409,6 +2418,160 @@ TmpText:
 TmpExt:         .byte "TMP"
 IniExt:         .byte "INI"
 
+; Pack (MountAll, SETTINGS.INI in TEXT, the home folder current): with
+; language= another one than English and German (module 171), the file
+; lang/<language>.gul (mktexts.py "pack") into the REU over the German
+; texts, and guLang on them. English stays when the file is not there or
+; is not whole: the table's layout and sum are compared. Another GeoUltra version's is taken: a text it lacks comes in
+; English (GetText). A bad file has spoiled the German table until the next
+; cold start, which brings it back from the cartridge. The key's section
+; is not checked (no other has a "language"). Destroys A, X, Y, r0, r1.
+PACK_NAME_MAX   = 8
+
+Pack:   lda guLang
+        cmp #REU_TEXTS
+        bne @none
+        lda #<TEXT
+        sta r1L
+        lda #>TEXT
+        sta r1H
+@line:  ldx #0
+@char:  jsr AtEnd
+        bcs @none
+        jsr GetChar             ; (keeps X)
+        cmp #' '                ; (the line's end: the next one is next)
+        bcc @line
+        ora #$20
+        cmp LangKey,x
+        bne @skip
+        inx
+        cpx #LANG_KEY
+        bne @char
+        beq @name
+@skip:  jsr SkipLine
+        jmp @line
+@close: jmp CloseFile
+@none:  rts
+@name:  ldx #LANG_DIR - 1
+@dir:   lda LangDir,x
+        sta path,x
+        dex
+        bpl @dir
+        ldx #LANG_DIR
+@copy:  jsr GetChar             ; (0 at the text's end; letters only: no
+        ora #$20                ; other folder's file)
+        cmp #'a'
+        bcc @named
+        cmp #'z' + 1
+        bcs @named
+        sta path,x
+        inx
+        cpx #LANG_DIR + PACK_NAME_MAX
+        bne @copy
+@named: ldy #0
+@ext:   lda PackExt,y
+        sta path,x
+        inx
+        iny
+        cpy #PACK_EXT
+        bne @ext
+        lda #$01
+        jsr OpenFile
+        bne @none
+        lda #DRV_NATIVE         ; its size in SCRATCH (whole pages, below 64 KB)
+        sta type
+        jsr ImageSize
+        lda SCRATCH+1
+        sta pages
+        beq @close
+        lda SCRATCH
+        ora SCRATCH+2
+        ora SCRATCH+3
+        bne @close
+        ldx #9
+        sta cmdBuf+2            ; (0)
+@zero:  sta cmdBuf,x            ; LOAD_REU: to the bank's start, its size
+        dex
+        cpx #2
+        bne @zero
+        lda #REU_TEXTS_DE
+        sta cmdBuf+4
+        lda pages
+        sta cmdBuf+7            ; (cmdBuf: TARGET_DOS, as ImageSize left it)
+        lda #DOS_LOAD_REU
+        sta cmdBuf+1
+        lda #10
+        sta cmdLen
+        jsr Simple
+        php
+        jsr CloseFile
+        plp
+        bne @bad
+        lda #0                  ; the first page: the header
+        sta page
+        jsr Page
+        lda SCRATCH+4
+        cmp #PACK_LAYOUT
+        bne @bad
+        lda SCRATCH+$12         ; the sum of its bytes from the index on
+        sta r1L
+        lda SCRATCH+$13
+        sta r1H
+        ldy #PACK_INDEX
+        ldx #0
+        txa
+@sum:   clc                     ; X/A: the sum, high and low
+        adc SCRATCH,y
+        bcc :+
+        inx
+:       iny
+        bne @sum
+        inc page
+        ldy page
+        cpy pages
+        beq @compare
+        pha
+        jsr Page                ; (Y = 0; keeps X)
+        pla
+        jmp @sum
+@compare:
+        cmp r1L
+        bne @bad
+        cpx r1H
+        bne @bad
+        lda #REU_TEXTS_DE
+        sta guLang
+@bad:   rts
+
+; Page: SCRATCH = the bank's page `page`. Y = 0; destroys A.
+Page:   lda #<SCRATCH
+        sta reuC64
+        lda #>SCRATCH
+        sta reuC64+1
+        lda page
+        sta reuAddr+1
+        lda #REU_TEXTS_DE
+        sta reuAddr+2
+        ldy #0
+        sty reuAddr
+        sty reuLen
+        sty reuCtrl
+        lda #1
+        sta reuLen+1
+        lda #REU_FETCH
+        REU_RUN
+        ldy #0
+        rts
+
+LangKey:        .byte "language="
+LANG_KEY        = * - LangKey
+LangDir:        .byte "lang/"
+LANG_DIR        = * - LangDir
+PackExt:        .byte ".gul", 0
+PACK_EXT        = * - PackExt
+pages:          .res 1
+page:           .res 1
+
         .endscope
 
         .segment "INIT"
@@ -2424,6 +2587,9 @@ IniExt:         .byte "INI"
         .scope Mod171
 
         jmp Find                        ; entry 0
+        jmp First                       ; entry 3 (DevFirst)
+        jmp List                        ; entry 6 (DevList)
+        jmp Want                        ; entry 9 (HomeDev)
 
 Find:   sta letter
         ldx #0
@@ -2494,5 +2660,174 @@ Table:  .byte "LANGUAGE=DE", 0
         .byte 0
         .assert * - Table < 256, error, "SysKeys: the table"
 letter: .byte 0
+
+; The devices FindHome and HomeSwitch look at (DEVS): usb0 to usb2 always,
+; asked for by name as ever; then other USB devices, in the order they were
+; seen; the SD card last, for a stick goes before it. A device keeps its
+; place, so one that appears late moves no other.
+
+; First: DEVS with usb0 to usb2 and the SD card. Destroys A, X, Y.
+First:  ldy #'0'
+        ldx #0
+@slot:  lda #'/'
+        sta DEVS,x
+        sta DEVS+5,x
+        lda #'U'
+        sta DEVS+1,x
+        lda #'S'
+        sta DEVS+2,x
+        lda #'B'
+        sta DEVS+3,x
+        tya
+        cpx #3 * DEV_LEN
+        bcc :+
+        lda #DEV_FREE
+:       sta DEVS+4,x
+        lda #0
+        sta DEVS+6,x
+        iny
+        txa
+        clc
+        adc #DEV_LEN
+        tax
+        cpx #DEV_SD * DEV_LEN
+        bcc @slot
+        ldx #4
+@sd:    lda SdName,x
+        sta DEVS + DEV_SD * DEV_LEN,x
+        dex
+        bpl @sd
+        rts
+SdName: .byte "/SD/", 0
+
+; List: the USB devices the Ultimate's own root lists added to DEVS (as the
+; file engine lists them: engineult.s, OvRoot; one packet an entry, an
+; attribute byte and the name, as its OvList has it). Without an answer
+; nothing changes. Destroys A, X, Y, r0, r1, path, SCRATCH.
+List:   lda #'/'
+        sta path
+        lda #0
+        sta path+1
+        jsr ChangeDir
+        bne @end
+        lda #0                          ; (no path in the next two)
+        sta path
+        lda #DOS_OPENDIR
+        jsr PathCmd
+        bne @end
+        lda #DOS_READDIR                ; (the rest of the command, its length
+        sta cmdBuf+1                    ; and dataEnd as PathCmd left them)
+        jsr UciSend
+@packet:
+        lda #<SCRATCH
+        sta r0L
+        lda #>SCRATCH
+        sta r0H
+        sta r1H
+        jsr UciData
+        lda #0
+        tay
+        sta (r0),y
+        lda #<(SCRATCH + 1)
+        sta r1L
+        jsr Add
+        lda uciCtrl                     ; "data more": the next after an ack
+        and #$30
+        cmp #$30
+        bne @last
+        jsr UciAccept
+        jmp @packet
+@last:  jsr UciStatus
+        jmp UciAccept
+@end:   rts
+
+; Want (r1 at the value of home=): homeWant = a device's place in DEVS
+; ("usb0", "usb12", "sd"; one not seen yet gets a place, for its stick may
+; come late), HOME_FIRST for "first"; anything else: as without the key.
+; The user's decision of 2026-12-17 (Bruce Thomas's two sticks; module 166
+; acts on it).
+Want:   ldy #0
+        lda (r1),y
+        and #$DF
+        ldx #HOME_FIRST
+        cmp #'F'
+        beq @set
+        ldx #DEV_SD
+        cmp #'S'
+        beq @set
+        jsr Add
+        bcs @end
+@set:   stx homeWant
+@end:   rts
+
+; Add: a device's name at (r1), either case, ending at a character below
+; "0": X = its place in DEVS, a new one when it has none. C set: not "usb"
+; and a digit, or no place left. Destroys A, Y.
+Add:    ldy #0
+        jsr Char
+        cmp #'U'
+        bne @no
+        ldy #3
+        jsr Char
+        cmp #'0'
+        bcc @no
+        cmp #'9' + 1
+        bcs @no
+        ldx #0
+@slot:  stx at
+        ldy #0
+@same:  jsr Char
+        cmp DEVS+1,x
+        bne @other
+        inx
+        iny
+        cmp #'/'
+        bne @same
+@found: lda at                          ; its place: at / DEV_LEN
+        ldx #$FF
+        sec
+:       inx
+        sbc #DEV_LEN
+        bcs :-
+        clc
+        rts
+@other: ldx at
+        lda DEVS+4,x
+        cmp #DEV_FREE
+        beq @new
+        txa
+        clc
+        adc #DEV_LEN
+        tax
+        cpx #DEV_SD * DEV_LEN
+        bcc @slot
+@no:    sec
+        rts
+@new:   ldy #0
+@put:   jsr Char
+        sta DEVS+1,x
+        inx
+        iny
+        cmp #'/'
+        bne @put
+        lda #0
+        sta DEVS+1,x
+        beq @found
+DEV_NAME        = 8                     ; "USB123L1": the home folder's path is
+        .assert DEV_NAME + 4 <= DEV_LEN, error, "Add: DEV_LEN" ; built into short buffers
+
+; Char: A = the character at (r1) + Y, a letter in upper case; "/" for one
+; below "0", and past the longest name (cut off: a folder that is not there).
+Char:   lda (r1),y
+        cpy #DEV_NAME
+        bcs @cut
+        cmp #'0'
+        bcs :+
+@cut:   lda #'/'
+:       cmp #'a'
+        bcc :+
+        and #$DF
+:       rts
+at:     .byte 0
 
         .endscope

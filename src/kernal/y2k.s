@@ -44,7 +44,7 @@ y2kOn:          .byte 0         ; $80: the running program is listed (its
 y2kFrom:        .word 0         ; ReadFile's buffer at its start
 y2kOff:         .byte 0         ; $80: SETTINGS.INI [system] y2k=off (mount.s)
 
-        .segment SEG_FF
+        .segment SEG_INFO
 
 ; LoadScan (ReadFile while y2kOn, Y2kApp): what was just loaded
 ; (y2kFrom..r7) scanned for the century and the drive switch (module 163).
@@ -109,14 +109,15 @@ NameHi: .byte >DrACurDkNm, >DrBCurDkNm, >DrCCurDkNm, >DrDCurDkNm
 
 ; Y2kApp (LdApplic, after LdFile; fileHeader = the program's header):
 ; y2kOn when its class name is listed, and its first part (y2kFrom..r7,
-; just loaded) scanned. In module 134 (once per program start); then a
-; document's folder (AppLoaded).
+; just loaded) scanned. In module 134 (once per program start); then module
+; 150: geoBASIC, a document's folder (docfold.s OvAtStart).
 Y2kApp:
         jsr OvlCall
         .byte 134, 0
 
 ; Y2kDa (LdDeskAcc, after its ReadFile; fileHeader = its header): the
-; century of the known desk accessory versions (module 134).
+; century of the known desk accessory versions (module 134), and the drive
+; letters of Photo and Text Manager (module 150, docfold.s DaDrives).
 Y2kDa:
         jsr OvlCall
         .byte 134, 3

@@ -31,7 +31,7 @@ UpdateRecordFile = $C295        ; (jump table)
         .import GetNextChar, Rectangle, FrameRectangle, InvertRectangle
         .import PutString, SetPattern, UseSystemFont
         .import KeyReset, frameCount, pointerPic, PtrCopy, FileEngine
-        .export TaskTick, TaskCheck, TaskFind, taskName, taskCur, taskReq, taskPal
+        .export TaskTick, TaskCheck, TaskFind, TaskOpen, taskName, taskCur, taskReq, taskPal
 
 TASK_BANK       = 19            ; slot n's RAM: REU bank 19 + n (ARCHITECTURE.md "REU map")
 .if ::MACHINE = 64
@@ -141,11 +141,15 @@ TaskCheck:
 ; 6, the table anew; TaskMany, entry 9, C set with several tasks.)
 TaskFind:
         jsr SysFindFile
+; TaskOpen (DeleteFile, RenameFile: filewrite.s), after a search: X its
+; error, kept; X = 0: the file in dirEntryBuf refused when another task has
+; it open, as above. r0-r3, r5 kept.
+TaskOpen:
         txa
-        bne @r
+        bne TaskR
         jsr OvlCall
         .byte 98, 15
-@r:     rts
+TaskR:  rts
 
 taskReq:        .byte 0         ; $80: the popup asked for (TaskTick,
                                 ; FE_TASK), $C0: a new task (FE_TASK)

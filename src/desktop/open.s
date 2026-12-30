@@ -19,9 +19,9 @@
         .import EntryR0
         .import cur, count, path, Redraw, RecentAdd, Mount, Leave, SideArrows
         .importzp rootPool
-        .export Open, Up, Drive, RootOf, Into, Document, Back, StartR6
+        .export Open, SelShort, Up, Drive, RootOf, Into, Document, Back, StartR6
         .import HistAdd, IsImage, Error, UsePrinter, PrnUlt, AppFind, AppGo, OpenHere, Fonts
-        .export appName, appClass, docDrive, docShort, RunE, shortName, InImage
+        .export appName, appClass, docDrive, docShort, RunE, InImage
         .import RunPrg, OtherAsk, ModeGo
 
 DIR_ROOT        = 15            ; DirRoot: guExtTable + 15
@@ -142,7 +142,7 @@ Program:
         sta r0H
         lda #FE_RUNSYS
         jsr FileEngine
-        jmp Back
+        jmp ErrBack
 @byName:
         lda #<entryName         ; (E's names are short names)
         sta r6L
@@ -150,20 +150,13 @@ Program:
         sta r6H
         jmp StartR6
 @select:
-        jsr EntryR0             ; its drive and folder current, its
-                                ; short name to shortName (#26: a "/")
-        lda #<shortName
-        sta r1L
-        lda #>shortName
-        sta r1H
-        lda #FE_SELECT
-        jsr FileEngine
-        txa
+        jsr SelShort            ; its drive and folder current, its
+        txa                     ; short name to docShort
         beq :+
         jmp InImage             ; (not found: nothing)
-:       lda #<shortName
+:       lda #<docShort
         sta r6L
-        lda #>shortName
+        lda #>docShort
         sta r6H
 
 ; StartR6 (also desktop.s RunDA): the program or accessory r6 names. r10L
@@ -222,7 +215,7 @@ Document:
         lda appClass            ; (no parent named: nothing)
         beq @none
         jsr RecentAdd           ; (side.s: to the recent documents)
-        jsr Select              ; its drive and folder current
+        jsr SelShort            ; its drive and folder current
         txa
         beq :+
         jmp InImage
@@ -230,15 +223,16 @@ Document:
         sta docDrive
         jsr AppFind             ; (appfind.s, overlay 6: the newest
         bcs @none               ; version on any drive, folders too)
-        jsr Select              ; the document's drive and folder again
+        jsr SelShort            ; the document's drive and folder again
         jsr AppGo               ; (the search moved them), then the
         jmp Launch              ; winner's
-@none:  jsr Select              ; (none: as the document left them)
+@none:  jsr SelShort            ; (none: as the document left them)
         rts
 
-; Select: entryName's drive and folder current, its short name in
+; SelShort: entryName's drive and folder current, its short name in
 ; docShort (FE_SELECT). X = its error.
-Select: jsr EntryR0             ; (#26: a "/" in the name)
+SelShort:
+        jsr EntryR0             ; (#26: a "/" in the name)
         lda #<docShort
         sta r1L
         lda #>docShort
@@ -271,15 +265,21 @@ Launch: jsr Leave               ; (desktop.s: the panes kept, GEOS's colours;
 ; asked whether to switch, then opened there (actions.s OtherAsk).
 Get:    jsr GetFile
         cpx #INCOMPATIBLE
-        bne Back
-        jsr OtherAsk
-        bcs Back
-        jmp ModeGo              ; (desktop.s)
-; Back: the screen drawn again after GetFile came back (a desk accessory
-; ended, or the start failed): Redraw, the menu bar too.
+        beq Other
+; ErrBack: X = 0 (a desk accessory ended: RstrAppl) or the error of a start
+; that failed: shown with entryName, then Back. Until Beta 7 the desktop was
+; only drawn again, "just a flash" (issue #160).
+ErrBack:
+        txa
+        beq Back
+        jsr Error
+; Back: the screen drawn again: Redraw, the menu bar too.
 Back:   jsr PalBack             ; (desktop.s: the theme's palette again)
         jsr ThemeBorder         ; (theme.s: and its border)
         jmp Redraw              ; (the menu bar too)
+Other:  jsr OtherAsk
+        bcs Back
+        jmp ModeGo              ; (desktop.s)
 
 ; RunE (ctxmenu.s MakePS): appName on drive E started with docShort of
 ; docDrive (FE_RUNDOC), as Launch for an application on E; resident,
@@ -301,7 +301,7 @@ RunE:   jsr Leave
         sta r2H
         lda #FE_RUNDOC
         jsr FileEngine
-        jsr Back
+        jsr ErrBack
         clc
         rts
 
@@ -317,7 +317,6 @@ docDrive:       .byte 0
 
         .segment "BSS"
 
-shortName:      .res 17
 docShort:       .res 17
 appName:        .res 17
 appClass:       .res CLASS_LEN + 1

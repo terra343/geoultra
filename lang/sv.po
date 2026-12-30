@@ -1,0 +1,4743 @@
+# GeoUltra in Swedish. Drafted by AI (Claude, 2026-12-30); not yet reviewed by a
+# native speaker: corrections are welcome.
+msgid ""
+msgstr ""
+"Project-Id-Version: GeoUltra\n"
+"Language: sv\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. error box, line 2; at most 170 pixels
+msgctxt "ERR_NO_ROOM"
+msgid "Not enough room on the drive."
+msgstr "Det finns ingen plats på enheten."
+
+#. error box, line 2; at most 170 pixels
+msgctxt "ERR_DIR_FULL"
+msgid "The directory is full."
+msgstr "Katalogen är full."
+
+#. error box, line 2; at most 170 pixels
+msgctxt "ERR_LOCKED"
+msgid "The drive cannot be written to."
+msgstr "Det går inte att skriva till enheten."
+
+#. error box, line 2; at most 170 pixels
+msgctxt "ERR_EXISTS"
+msgid "A file of that name is there."
+msgstr "Det finns redan en fil med namnet."
+
+#. error box, line 2; at most 170 pixels
+msgctxt "ERR_NOT_EMPTY"
+msgid "The folder is not empty."
+msgstr "Mappen är inte tom."
+
+#. error box, line 2; at most 170 pixels
+msgctxt "ERR_NOT_FOUND"
+msgid "Not found."
+msgstr "Hittades inte."
+
+#. error box, line 2: a copy onto a GEOS drive; at most 170 pixels
+msgctxt "ERR_IMAGE"
+msgid "Disk images stay on the Ultimate"
+msgstr "Avbilder stannar på Ultimate"
+
+#. error box, line 2: a disk image; at most 170 pixels
+msgctxt "ERR_MOUNTED"
+msgid "It is mounted: open its drive."
+msgstr "Den är monterad: öppna dess enhet."
+
+#. error box, line 2: a disk image; at most 170 pixels
+msgctxt "ERR_NO_SLOT"
+msgid "It needs an empty drive A-D."
+msgstr "Det krävs en ledig enhet A-D."
+
+#. error box, line 2: a disk image; at most 170 pixels
+msgctxt "ERR_NO_REU"
+msgid "Not enough free REU for it."
+msgstr "Det finns för lite ledig REU."
+
+#. error box, line 2; at most 170 pixels
+msgctxt "ERR_IN_IMAGE"
+msgid "Mount the disk image to open it."
+msgstr "Montera avbilden för att öppna den."
+
+#. error box, line 2: a file; at most 170 pixels
+msgctxt "ERR_IN_TASK"
+msgid "It is open in another task."
+msgstr "Den är öppen i en annan uppgift."
+
+#. error box, line 2; at most 170 pixels
+msgctxt "ERR_NO_TASK"
+msgid "No room for another task."
+msgstr "Ingen plats för en uppgift till."
+
+#. no error: after the printer driver's name on line 1; at most 170 pixels
+msgctxt "ERR_PRINTER"
+msgid "is the printer now."
+msgstr "är nu skrivaren."
+
+#. error box, line 2; at most 170 pixels
+msgctxt "ERR_LONG"
+msgid "Name or path too long for that."
+msgstr "Namnet eller sökvägen är för lång."
+
+#. error box, line 2, after the file's name; %1 two hex digits; at most 170 pixels
+msgctxt "ERR_NUMBER"
+msgid "failed: error $%1"
+msgstr "misslyckades: fel $%1"
+
+#. menu bar
+msgctxt "MENU_FILE"
+msgid "file"
+msgstr "arkiv"
+
+#. menu bar
+msgctxt "MENU_VIEW"
+msgid "view"
+msgstr "visa"
+
+#. menu bar
+msgctxt "MENU_GO"
+msgid "go"
+msgstr "gå"
+
+#. menu bar
+msgctxt "MENU_CLIP"
+msgid "clipboard"
+msgstr "urklipp"
+
+#. geos > GeoUltra
+msgctxt "SYS_INFO"
+msgid "GeoUltra info"
+msgstr "om GeoUltra"
+
+#. geos > GeoUltra
+msgctxt "SYS_SETTINGS"
+msgid "settings"
+msgstr "inställningar"
+
+#. geos > GeoUltra: the shell's name
+msgctxt "SYS_GUSH"
+msgid "gush{right}{cbm}{bold}G{plain}"
+msgstr "gush{right}{cbm}{bold}G{plain}"
+
+#. geos > GeoUltra
+msgctxt "SYS_VALID"
+msgid "validate disk"
+msgstr "kontrollera disk"
+
+#. geos > GeoUltra
+msgctxt "SYS_QUEUE"
+msgid "print queue"
+msgstr "utskriftskö"
+
+#. geos > GeoUltra
+msgctxt "SYS_HIB"
+msgid "hibernate now"
+msgstr "vila nu"
+
+#. geos > GeoUltra: a USB stick
+msgctxt "SYS_REMOVE"
+msgid "remove stick"
+msgstr "ta ut USB-minnet"
+
+#. geos > GeoUltra
+msgctxt "SYS_REBOOT"
+msgid "reboot"
+msgstr "starta om"
+
+#. geos > GeoUltra: without the saved session
+msgctxt "SYS_FRESH"
+msgid "reboot fresh"
+msgstr "ren omstart"
+
+#. geos > GeoUltra
+msgctxt "SYS_BASIC"
+msgid "BASIC"
+msgstr "BASIC"
+
+#. file menu
+msgctxt "FILE_OPEN"
+msgid "open{right}{cbm}{bold}O{plain}"
+msgstr "öppna{right}{cbm}{bold}O{plain}"
+
+#. file menu
+msgctxt "FILE_TASK"
+msgid "open in new task{right}{cbm}{bold}W{plain}"
+msgstr "öppna i egen uppgift{right}{cbm}{bold}W{plain}"
+
+#. file menu
+msgctxt "FILE_INFO"
+msgid "info{right}{cbm}{bold}I{plain}"
+msgstr "info{right}{cbm}{bold}I{plain}"
+
+#. file menu
+msgctxt "FILE_COPY"
+msgid "copy{right}{cbm}{bold}C{plain}"
+msgstr "kopiera{right}{cbm}{bold}C{plain}"
+
+#. file menu
+msgctxt "FILE_CUT"
+msgid "cut{right}{cbm}{bold}X{plain}"
+msgstr "klipp ut{right}{cbm}{bold}X{plain}"
+
+#. file menu
+msgctxt "FILE_PASTE"
+msgid "paste{right}{cbm}{bold}V{plain}"
+msgstr "klistra in{right}{cbm}{bold}V{plain}"
+
+#. file menu: to the other pane
+msgctxt "FILE_COPYOTHER"
+msgid "copy to other{right}{cbm}{bold}T{plain}"
+msgstr "kopiera till den andra{right}{cbm}{bold}T{plain}"
+
+#. file menu: to the other pane
+msgctxt "FILE_MOVEOTHER"
+msgid "move to other{right}{cbm}{bold}M{plain}"
+msgstr "flytta till den andra{right}{cbm}{bold}M{plain}"
+
+#. file menu; DEL: the key
+msgctxt "FILE_DELETE"
+msgid "delete{right}DEL"
+msgstr "radera{right}DEL"
+
+#. file menu
+msgctxt "FILE_RENAME"
+msgid "rename{right}{cbm}{bold}R{plain}"
+msgstr "byt namn{right}{cbm}{bold}R{plain}"
+
+#. file menu
+msgctxt "FILE_NEW"
+msgid "new folder{right}{cbm}{bold}N{plain}"
+msgstr "ny mapp{right}{cbm}{bold}N{plain}"
+
+#. file menu
+msgctxt "FILE_ALL"
+msgid "select all{right}{cbm}{bold}A{plain}"
+msgstr "markera allt{right}{cbm}{bold}A{plain}"
+
+#. file menu: added to the sidebar
+msgctxt "FILE_FAV"
+msgid "favourite{right}{cbm}{bold}F{plain}"
+msgstr "favorit{right}{cbm}{bold}F{plain}"
+
+#. view menu
+msgctxt "VIEW_THEME"
+msgid "theme"
+msgstr "tema"
+
+#. view menu
+msgctxt "VIEW_VIEW"
+msgid "view"
+msgstr "vy"
+
+#. view menu
+msgctxt "VIEW_CLOCK"
+msgid "clock"
+msgstr "klocka"
+
+#. view menu
+msgctxt "VIEW_TOOLBAR"
+msgid "toolbar"
+msgstr "knapprad"
+
+#. view menu
+msgctxt "VIEW_PANES"
+msgid "two panes{right}{cbm}{bold}P{plain}"
+msgstr "två fält{right}{cbm}{bold}P{plain}"
+
+#. view menu
+msgctxt "VIEW_REFRESH"
+msgid "refresh"
+msgstr "uppdatera"
+
+#. view > view
+msgctxt "VIEWS_LIST"
+msgid "list"
+msgstr "lista"
+
+#. view > view
+msgctxt "VIEWS_ICONS"
+msgid "icons"
+msgstr "ikoner"
+
+#. view > view
+msgctxt "VIEWS_DETAILED"
+msgid "detailed"
+msgstr "detaljer"
+
+#. view > toolbar
+msgctxt "TOOLBAR_TWO"
+msgid "two lines"
+msgstr "två rader"
+
+#. view > toolbar
+msgctxt "TOOLBAR_ONE"
+msgid "one line"
+msgstr "en rad"
+
+#. view > toolbar
+msgctxt "TOOLBAR_OFF"
+msgid "off"
+msgstr "av"
+
+#. view > clock
+msgctxt "CLOCK_ON"
+msgid "on"
+msgstr "på"
+
+#. view > clock
+msgctxt "CLOCK_OFF"
+msgid "off"
+msgstr "av"
+
+#. go menu
+msgctxt "GO_BACK"
+msgid "back"
+msgstr "bakåt"
+
+#. go menu
+msgctxt "GO_FORWARD"
+msgid "forward"
+msgstr "framåt"
+
+#. go menu: the folder above
+msgctxt "GO_UP"
+msgid "up"
+msgstr "upp"
+
+#. go menu
+msgctxt "GO_ROOT"
+msgid "root /"
+msgstr "rot /"
+
+#. go menu: GeoUltra's own folder
+msgctxt "GO_HOME"
+msgid "home"
+msgstr "hem"
+
+#. go menu
+msgctxt "GO_FONTS"
+msgid "system fonts"
+msgstr "systemtypsnitt"
+
+#. go menu: of the list
+msgctxt "GO_TOP"
+msgid "top"
+msgstr "början"
+
+#. go menu: of the list
+msgctxt "GO_END"
+msgid "end"
+msgstr "slutet"
+
+#. clipboard menu
+msgctxt "CLIP_SHOW"
+msgid "show"
+msgstr "visa"
+
+#. clipboard menu
+msgctxt "CLIP_SAVE"
+msgid "save as file"
+msgstr "spara som fil"
+
+#. clipboard menu
+msgctxt "CLIP_CLEAR"
+msgid "clear"
+msgstr "töm"
+
+#. side panel: heading; at most 52 pixels
+msgctxt "SIDE_DRIVES"
+msgid "Drives"
+msgstr "Enheter"
+
+#. side panel: heading; the product's name; at most 52 pixels
+msgctxt "SIDE_ULTIMATE"
+msgid "Ultimate"
+msgstr "Ultimate"
+
+#. side panel: heading; with SIDE_RECENT in a row (side.s); at most 52 pixels
+msgctxt "SIDE_FAV"
+msgid "Favourites"
+msgstr "Favoriter"
+
+#. side panel: heading; the last documents opened; at most 52 pixels
+msgctxt "SIDE_RECENT"
+msgid "Recent"
+msgstr "Senaste"
+
+#. status line; %1 is 1; at most 75 pixels
+msgctxt "STAT_ENTRY"
+msgid "%1 entry"
+msgstr "%1 post"
+
+#. status line; %1 is not 1; at most 75 pixels
+msgctxt "STAT_ENTRIES"
+msgid "%1 entries"
+msgstr "%1 poster"
+
+#. status line; %1 is 1; at most 145 pixels
+msgctxt "STAT_ENTRY_SEL"
+msgid "%1 entry, %2 selected"
+msgstr "%1 post, %2 markerad"
+
+#. status line; at most 145 pixels
+msgctxt "STAT_ENTRIES_SEL"
+msgid "%1 entries, %2 selected"
+msgstr "%1 poster, %2 markerade"
+
+#. status line with two panes; at most 75 pixels
+msgctxt "STAT_SEL"
+msgid "%1 selected"
+msgstr "%1 markerade"
+
+#. status line; %1 is 1; a task: a program open beside others; at most 40 pixels
+msgctxt "STAT_TASK"
+msgid "%1 task"
+msgstr "%1 uppg."
+
+#. status line; %1 is not 1; at most 40 pixels
+msgctxt "STAT_TASKS"
+msgid "%1 tasks"
+msgstr "%1 uppg."
+
+#. status line; %3 a drive: "B:"; at most 80 pixels
+msgctxt "STAT_KB"
+msgid "%3 %1 KB free"
+msgstr "%3 %1 KB ledigt"
+
+#. status line; %3 a drive: "USB0:"; at most 80 pixels
+msgctxt "STAT_MB"
+msgid "%3 %1 MB free"
+msgstr "%3 %1 MB ledigt"
+
+#. status line with two panes; at most 58 pixels
+msgctxt "STAT_KB_PANE"
+msgid "%3 %1 KB"
+msgstr "%3 %1 KB"
+
+#. status line with two panes; at most 58 pixels
+msgctxt "STAT_MB_PANE"
+msgid "%3 %1 MB"
+msgstr "%3 %1 MB"
+
+#. status line: a long folder; %1 the entries so far; at most 120 pixels
+msgctxt "STAT_READING"
+msgid "reading... %1"
+msgstr "läser... %1"
+
+#. status line: a long folder; at most 120 pixels
+msgctxt "STAT_SORTING"
+msgid "sorting..."
+msgstr "sorterar..."
+
+#. detailed list: the column's heading; at most 40 pixels
+msgctxt "COL_SIZE"
+msgid "Size"
+msgstr "Storlek"
+
+#. detailed list: the column's heading; at most 50 pixels
+msgctxt "COL_DATE"
+msgid "Date"
+msgstr "Datum"
+
+#. status line; how many there are is not known; at most 120 pixels
+msgctxt "PROG_COPY"
+msgid "Copying %1: %3"
+msgstr "Kopierar %1: %3"
+
+#. status line; at most 120 pixels
+msgctxt "PROG_MOVE"
+msgid "Moving %1: %3"
+msgstr "Flyttar %1: %3"
+
+#. status line; at most 120 pixels
+msgctxt "PROG_DELETE"
+msgid "Deleting %1: %3"
+msgstr "Raderar %1: %3"
+
+#. status line; at most 120 pixels
+msgctxt "PROG_COPY_OF"
+msgid "Copying %1 of %2: %3"
+msgstr "Kopierar %1 av %2: %3"
+
+#. status line; at most 120 pixels
+msgctxt "PROG_MOVE_OF"
+msgid "Moving %1 of %2: %3"
+msgstr "Flyttar %1 av %2: %3"
+
+#. status line; at most 120 pixels
+msgctxt "PROG_DELETE_OF"
+msgid "Deleting %1 of %2: %3"
+msgstr "Raderar %1 av %2: %3"
+
+#. status line, after one of the six above: the blocks of the file done so far; at most 60 pixels
+msgctxt "PROG_BLOCKS"
+msgid ", %1 blocks"
+msgstr ", %1 block"
+
+#. Settings: the side list, a group of pages; at most 72 pixels
+msgctxt "SET_G_LOOK"
+msgid "Look"
+msgstr "Utseende"
+
+#. Settings: the side list, a group of pages; at most 72 pixels
+msgctxt "SET_G_SYSTEM"
+msgid "System"
+msgstr "System"
+
+#. Settings: the side list, a group of pages; at most 72 pixels
+msgctxt "SET_G_STORAGE"
+msgid "Storage"
+msgstr "Lagring"
+
+#. Settings: the side list, a group of pages; at most 72 pixels
+msgctxt "SET_G_PRINTING"
+msgid "Printing"
+msgstr "Utskrift"
+
+#. Settings: the side list, a group of pages; at most 72 pixels
+msgctxt "SET_G_PROGRAMS"
+msgid "Programs"
+msgstr "Program"
+
+#. Settings: a page's tab, group Look
+msgctxt "TAB_LOOK_THEME"
+msgid "Theme"
+msgstr "Tema"
+
+#. Settings: a page's tab, group Look
+msgctxt "TAB_LOOK_DESKTOP"
+msgid "Desktop"
+msgstr "Skrivbord"
+
+#. Settings: a page's tab, group Look: the mouse pointer
+msgctxt "TAB_LOOK_POINTER"
+msgid "Pointer"
+msgstr "Pekare"
+
+#. Settings: a page's tab, group System
+msgctxt "TAB_SYS_SYSTEM"
+msgid "System"
+msgstr "System"
+
+#. Settings: a page's tab, group System
+msgctxt "TAB_SYS_START"
+msgid "Start"
+msgstr "Start"
+
+#. Settings: a page's tab, group System
+msgctxt "TAB_SYS_TIME"
+msgid "Time"
+msgstr "Tid"
+
+#. Settings: a page's tab, group System
+msgctxt "TAB_SYS_LANGUAGE"
+msgid "Language"
+msgstr "Språk"
+
+#. Settings: a page's tab, group Storage
+msgctxt "TAB_STOR_DRIVES"
+msgid "Drives"
+msgstr "Enheter"
+
+#. Settings: a page's tab, group Storage
+msgctxt "TAB_STOR_REU"
+msgid "REU"
+msgstr "REU"
+
+#. Settings: a page's tab, group Storage
+msgctxt "TAB_STOR_TASKS"
+msgid "Tasks"
+msgstr "Uppgifter"
+
+#. Settings: a page's tab, group Printing
+msgctxt "TAB_PRINT"
+msgid "Printing"
+msgstr "Utskrift"
+
+#. Settings: a page's tab, group Programs
+msgctxt "TAB_PROG_COMPAT"
+msgid "Compatibility"
+msgstr "Kompatibilitet"
+
+#. Settings: a page's tab, group Programs
+msgctxt "TAB_PROG_SERIALS"
+msgid "Serials"
+msgstr "Serienr"
+
+#. Settings: a page's tab, group Programs
+msgctxt "TAB_PROG_BOXES"
+msgid "File boxes"
+msgstr "Dialoger"
+
+#. Settings: the title bar; at most 70 pixels
+msgctxt "SET_TITLE"
+msgid "{bold}Settings{plain}"
+msgstr "{bold}Inställningar{plain}"
+
+#. Settings: a button at the bottom, bold; at most 52 pixels
+msgctxt "SET_OK"
+msgid "{bold}OK{plain}"
+msgstr "{bold}OK{plain}"
+
+#. Settings: a button at the bottom, bold; at most 52 pixels
+msgctxt "SET_CANCEL"
+msgid "{bold}Cancel{plain}"
+msgstr "{bold}Avbryt{plain}"
+
+#. Settings: a button at the bottom, bold; at most 52 pixels
+msgctxt "SET_SAVE"
+msgid "{bold}Save{plain}"
+msgstr "{bold}Spara{plain}"
+
+#. Settings: dialogue box; at most 170 pixels
+msgctxt "SET_LEAVE"
+msgid "{bold}Leave without saving?{plain}"
+msgstr "{bold}Lämna utan att spara?{plain}"
+
+#. Settings: dialogue box; %1 two hex digits; at most 170 pixels
+msgctxt "SET_NOT_SAVED"
+msgid "{bold}Not saved: error $%1{plain}"
+msgstr "{bold}Inte sparat: fel $%1{plain}"
+
+#. Settings: dialogue box: no room for the change; at most 170 pixels
+msgctxt "SET_INI_FULL"
+msgid "{bold}SETTINGS.INI is full.{plain}"
+msgstr "{bold}SETTINGS.INI är full.{plain}"
+
+#. Settings: dialogue box, line 1; at most 170 pixels
+msgctxt "SET_THEMES_MAX"
+msgid "{bold}Room for %1 themes.{plain}"
+msgstr "{bold}Det finns plats för %1 teman.{plain}"
+
+#. Settings: dialogue box, line 2; at most 170 pixels
+msgctxt "SET_THEMES_DEL"
+msgid "Delete one first."
+msgstr "Radera ett först."
+
+#. Desktop page, label; at most 52 pixels
+msgctxt "DSK_VIEW"
+msgid "View"
+msgstr "Vy"
+
+#. Desktop page, option of View; at most 51 pixels
+msgctxt "DSK_LIST"
+msgid "list"
+msgstr "lista"
+
+#. Desktop page, option of View; at most 51 pixels
+msgctxt "DSK_ICONS"
+msgid "icons"
+msgstr "ikoner"
+
+#. Desktop page, option of View; at most 51 pixels
+msgctxt "DSK_DETAILED"
+msgid "detailed"
+msgstr "detaljer"
+
+#. Desktop page, label; at most 52 pixels
+msgctxt "DSK_TOOLBAR"
+msgid "Toolbar"
+msgstr "Knapprad"
+
+#. Desktop page, option of Toolbar; at most 51 pixels
+msgctxt "DSK_TWO_LINES"
+msgid "two lines"
+msgstr "två rader"
+
+#. Desktop page, option of Toolbar; at most 51 pixels
+msgctxt "DSK_ONE_LINE"
+msgid "one line"
+msgstr "en rad"
+
+#. Desktop page, option of Toolbar, Clock, Colours; at most 30 pixels
+msgctxt "DSK_OFF"
+msgid "off"
+msgstr "av"
+
+#. Desktop page, label; at most 52 pixels
+msgctxt "DSK_CLOCK"
+msgid "Clock"
+msgstr "Klocka"
+
+#. Desktop page, option of Clock; at most 30 pixels
+msgctxt "DSK_ON"
+msgid "on"
+msgstr "på"
+
+#. Desktop page, label: one list or two side by side; at most 52 pixels
+msgctxt "DSK_PANES"
+msgid "Panes"
+msgstr "Fält"
+
+#. Desktop page, option of Panes; at most 51 pixels
+msgctxt "DSK_ONE_LIST"
+msgid "one list"
+msgstr "en lista"
+
+#. Desktop page, option of Panes; at most 60 pixels
+msgctxt "DSK_TWO_PANES"
+msgid "two panes"
+msgstr "två fält"
+
+#. Desktop page, label; at most 52 pixels
+msgctxt "DSK_SORT"
+msgid "Sort by"
+msgstr "Ordning"
+
+#. Desktop page, option of Sort by; at most 30 pixels
+msgctxt "DSK_NAME"
+msgid "name"
+msgstr "namn"
+
+#. Desktop page, option of Sort by; at most 30 pixels
+msgctxt "DSK_DATE"
+msgid "date"
+msgstr "datum"
+
+#. Desktop page, option of Sort by; at most 30 pixels
+msgctxt "DSK_SIZE"
+msgid "size"
+msgstr "storl."
+
+#. Desktop page, option of Sort by; at most 30 pixels
+msgctxt "DSK_TYPE"
+msgid "type"
+msgstr "typ"
+
+#. Desktop page, option of Sort by: as they are on the disk; at most 30 pixels
+msgctxt "DSK_DISK"
+msgid "disk"
+msgstr "disk"
+
+#. Desktop page, label: a file of that name is there when copying; at most 34 pixels
+msgctxt "DSK_EXISTING"
+msgid "Existing"
+msgstr "Finns"
+
+#. Desktop page, option of Existing; at most 52 pixels
+msgctxt "DSK_ASK"
+msgid "ask"
+msgstr "fråga"
+
+#. Desktop page, option of Existing; at most 52 pixels
+msgctxt "DSK_REPLACE"
+msgid "replace"
+msgstr "ersätt"
+
+#. Desktop page, option of Existing; at most 52 pixels
+msgctxt "DSK_SKIP"
+msgid "skip"
+msgstr "hoppa över"
+
+#. Desktop page, option of Existing: only an older one is replaced; at most 52 pixels
+msgctxt "DSK_NEWER"
+msgid "newer"
+msgstr "nyare"
+
+#. Desktop page, label; at most 52 pixels
+msgctxt "DSK_DELETE"
+msgid "Delete"
+msgstr "Radera"
+
+#. Desktop page, option of Delete; at most 51 pixels
+msgctxt "DSK_ASK_FIRST"
+msgid "ask first"
+msgstr "fråga först"
+
+#. Desktop page, option of Delete; at most 51 pixels
+msgctxt "DSK_AT_ONCE"
+msgid "at once"
+msgstr "genast"
+
+#. Desktop page, label: the icons'; at most 52 pixels
+msgctxt "DSK_COLOURS"
+msgid "Colours"
+msgstr "Färger"
+
+#. Desktop page, option of Colours; at most 51 pixels
+msgctxt "DSK_BY_TYPE"
+msgid "by type"
+msgstr "efter typ"
+
+#. File boxes page, label; at most 52 pixels
+msgctxt "BOX_SIZE"
+msgid "Size"
+msgstr "Storlek"
+
+#. File boxes page, option of Size; at most 55 pixels
+msgctxt "BOX_8"
+msgid "8 names"
+msgstr "8 namn"
+
+#. File boxes page, option of Size; at most 70 pixels
+msgctxt "BOX_5"
+msgid "5 names"
+msgstr "5 namn"
+
+#. File boxes page, label; at most 52 pixels
+msgctxt "BOX_ORDER"
+msgid "Order"
+msgstr "Ordning"
+
+#. File boxes page, option of Order; at most 55 pixels
+msgctxt "BOX_BY_NAME"
+msgid "by name"
+msgstr "efter namn"
+
+#. File boxes page, option of Order; at most 80 pixels
+msgctxt "BOX_AS_DISK"
+msgid "as on disk"
+msgstr "som disken"
+
+#. File boxes page, note of up to 3 lines, part 1 of 2
+msgctxt "BOX_NOTE_SIZE"
+msgid "8 names: with the selected file's size and date;"
+msgstr "8 namn: med storlek och datum för den valda filen;"
+
+#. File boxes page, note, part 2
+msgctxt "BOX_NOTE_SIZE2"
+msgid "5 when the box has no room."
+msgstr "5 om dialogen inte har plats."
+
+#. File boxes page, note of up to 2 lines (broken at its words)
+msgctxt "BOX_NOTE_ORDER"
+msgid "Folders always come first. From the next fresh start."
+msgstr "Mappar kommer alltid först. Från nästa rena start."
+
+#. Pointer page: an arrow; at most 50 pixels
+msgctxt "PTR_CLASSIC"
+msgid "classic"
+msgstr "klassisk"
+
+#. Pointer page: a large arrow; at most 50 pixels
+msgctxt "PTR_LARGE"
+msgid "large"
+msgstr "stor"
+
+#. Pointer page; at most 50 pixels
+msgctxt "PTR_HAND"
+msgid "hand"
+msgstr "hand"
+
+#. Pointer page; at most 50 pixels
+msgctxt "PTR_CROSS"
+msgid "cross"
+msgstr "kors"
+
+#. Pointer page, label; at most 46 pixels
+msgctxt "PTR_COLOUR"
+msgid "Colour"
+msgstr "Färg"
+
+#. Pointer page, note; at most 218 pixels
+msgctxt "PTR_NOTE"
+msgid "In use at once, and at every start."
+msgstr "Gäller genast, och vid varje start."
+
+#. Pointer page, label: a pointer of the user's own, from a file; at most 46 pixels
+msgctxt "PTR_OWN"
+msgid "Own"
+msgstr "Egen"
+
+#. Pointer page, after "Own": no pointer of the user's own in use; at most 70 pixels
+msgctxt "PTR_NO_OWN"
+msgid "none"
+msgstr "ingen"
+
+#. Pointer page, note, second line; POINTERS is a folder's name; at most 218 pixels
+msgctxt "PTR_NOTE2"
+msgid "Own: the files in the folder POINTERS."
+msgstr "Egen: filerna i mappen POINTERS."
+
+#. Pointer page, label: the mouse's wheel scrolls lists, on or off; at most 46 pixels
+msgctxt "PTR_WHEEL"
+msgid "Wheel"
+msgstr "Hjul"
+
+#. Pointer page, a colour of the C64; at most 70 pixels
+msgctxt "COLOUR_BLACK"
+msgid "black"
+msgstr "svart"
+
+#. Pointer page, a colour of the C64; at most 70 pixels
+msgctxt "COLOUR_WHITE"
+msgid "white"
+msgstr "vit"
+
+#. Pointer page, a colour of the C64; at most 70 pixels
+msgctxt "COLOUR_RED"
+msgid "red"
+msgstr "röd"
+
+#. Pointer page, a colour of the C64; at most 70 pixels
+msgctxt "COLOUR_CYAN"
+msgid "cyan"
+msgstr "cyan"
+
+#. Pointer page, a colour of the C64; at most 70 pixels
+msgctxt "COLOUR_PURPLE"
+msgid "purple"
+msgstr "lila"
+
+#. Pointer page, a colour of the C64; at most 70 pixels
+msgctxt "COLOUR_GREEN"
+msgid "green"
+msgstr "grön"
+
+#. Pointer page, a colour of the C64; at most 70 pixels
+msgctxt "COLOUR_BLUE"
+msgid "blue"
+msgstr "blå"
+
+#. Pointer page, a colour of the C64; at most 70 pixels
+msgctxt "COLOUR_YELLOW"
+msgid "yellow"
+msgstr "gul"
+
+#. Pointer page, a colour of the C64; at most 70 pixels
+msgctxt "COLOUR_ORANGE"
+msgid "orange"
+msgstr "orange"
+
+#. Pointer page, a colour of the C64; at most 70 pixels
+msgctxt "COLOUR_BROWN"
+msgid "brown"
+msgstr "brun"
+
+#. Pointer page, a colour of the C64; at most 70 pixels
+msgctxt "COLOUR_LIGHT_RED"
+msgid "light red"
+msgstr "ljusröd"
+
+#. Pointer page, a colour of the C64; at most 70 pixels
+msgctxt "COLOUR_DARK_GREY"
+msgid "dark grey"
+msgstr "mörkgrå"
+
+#. Pointer page, a colour of the C64; at most 70 pixels
+msgctxt "COLOUR_GREY"
+msgid "grey"
+msgstr "grå"
+
+#. Pointer page, a colour of the C64; at most 70 pixels
+msgctxt "COLOUR_LIGHT_GREEN"
+msgid "light green"
+msgstr "ljusgrön"
+
+#. Pointer page, a colour of the C64; at most 70 pixels
+msgctxt "COLOUR_LIGHT_BLUE"
+msgid "light blue"
+msgstr "ljusblå"
+
+#. Pointer page, a colour of the C64; at most 70 pixels
+msgctxt "COLOUR_LIGHT_GREY"
+msgid "light grey"
+msgstr "ljusgrå"
+
+#. Theme page, label; at most 54 pixels
+msgctxt "THM_THEME"
+msgid "Theme"
+msgstr "Tema"
+
+#. Theme page, label; at most 54 pixels
+msgctxt "THM_PART_L"
+msgid "Part"
+msgstr "Del"
+
+#. Theme page, label; at most 24 pixels
+msgctxt "THM_STYLE"
+msgid "Style"
+msgstr "Stil"
+
+#. Theme page, label: the text's colour; at most 56 pixels
+msgctxt "THM_INK"
+msgid "Ink"
+msgstr "Bläck"
+
+#. Theme page, label: the background's colour; at most 56 pixels
+msgctxt "THM_PAPER"
+msgid "Paper"
+msgstr "Papper"
+
+#. Theme page, label (the palette); at most 24 pixels
+msgctxt "THM_RGB"
+msgid "RGB"
+msgstr "RGB"
+
+#. Theme page, label (the palette); at most 56 pixels
+msgctxt "THM_COLOUR"
+msgid "Colour"
+msgstr "Färg"
+
+#. Theme page, label (icons by type); at most 24 pixels
+msgctxt "THM_TYPE"
+msgid "Type"
+msgstr "Typ"
+
+#. Theme page, button: the desktop's theme from now on; at most 29 pixels
+msgctxt "THM_USE"
+msgid "use"
+msgstr "ta"
+
+#. Theme page, button: a new theme from this one; at most 28 pixels
+msgctxt "THM_COPY"
+msgid "copy"
+msgstr "kopia"
+
+#. Theme page, button; at most 60 pixels
+msgctxt "THM_PALETTE"
+msgid "palette"
+msgstr "palett"
+
+#. Theme page, button; at most 36 pixels
+msgctxt "THM_DELETE"
+msgid "delete"
+msgstr "radera"
+
+#. Theme page, button: no palette, no colour of its own; at most 24 pixels
+msgctxt "THM_NONE"
+msgid "none"
+msgstr "inget"
+
+#. Theme page, a part of the screen; at most 66 pixels
+msgctxt "THM_PART"
+msgid "border"
+msgstr "ram"
+
+#. Theme page, a part of the screen; at most 66 pixels
+msgctxt "THM_P_DESK"
+msgid "desk"
+msgstr "skrivbord"
+
+#. Theme page, a part of the screen; at most 66 pixels
+msgctxt "THM_P_MENUBAR"
+msgid "menubar"
+msgstr "menyrad"
+
+#. Theme page, a part of the screen; at most 66 pixels
+msgctxt "THM_P_SIDEBAR"
+msgid "sidebar"
+msgstr "sidofält"
+
+#. Theme page, a part of the screen; at most 66 pixels
+msgctxt "THM_P_HEADINGS"
+msgid "headings"
+msgstr "rubriker"
+
+#. Theme page, a part of the screen; at most 66 pixels
+msgctxt "THM_P_TITLEBAR"
+msgid "titlebar"
+msgstr "titelrad"
+
+#. Theme page, a part of the screen; at most 66 pixels
+msgctxt "THM_P_ROWS"
+msgid "rows"
+msgstr "rader"
+
+#. Theme page, a part of the screen; at most 66 pixels
+msgctxt "THM_P_COLUMNS"
+msgid "columns"
+msgstr "kolumner"
+
+#. Theme page, a part of the screen; at most 66 pixels
+msgctxt "THM_P_ICONS"
+msgid "icons"
+msgstr "ikoner"
+
+#. Theme page, a part of the screen; at most 66 pixels
+msgctxt "THM_P_SELECTION"
+msgid "selection"
+msgstr "markering"
+
+#. Theme page, a part of the screen; at most 66 pixels
+msgctxt "THM_P_CURSOR"
+msgid "cursor"
+msgstr "markör"
+
+#. Theme page, a part of the screen; at most 66 pixels
+msgctxt "THM_P_SCROLLBAR"
+msgid "scrollbar"
+msgstr "rullningslist"
+
+#. Theme page, a part of the screen; at most 66 pixels
+msgctxt "THM_P_STATUS"
+msgid "status"
+msgstr "status"
+
+#. Theme page, a part of the screen; at most 66 pixels
+msgctxt "THM_P_TOOLBAR"
+msgid "toolbar"
+msgstr "knapprad"
+
+#. Theme page, a part of the screen; at most 66 pixels
+msgctxt "THM_P_PROGRAMS"
+msgid "programs"
+msgstr "program"
+
+#. Theme page, a part of the screen; at most 66 pixels
+msgctxt "THM_P_BYTYPE"
+msgid "icons by type"
+msgstr "ikon efter typ"
+
+#. Theme page, a part of the screen; at most 66 pixels
+msgctxt "THM_P_PALETTE"
+msgid "palette"
+msgstr "palett"
+
+#. Theme page, a style of the menubar; at most 60 pixels
+msgctxt "THM_STYLES"
+msgid "plain"
+msgstr "enkel"
+
+#. Theme page, a style of the menubar; at most 60 pixels
+msgctxt "THM_S_CLOCK"
+msgid "clock"
+msgstr "klocka"
+
+#. Theme page, a style of the sidebar; at most 60 pixels
+msgctxt "THM_S_WIDE"
+msgid "wide"
+msgstr "bred"
+
+#. Theme page, a style of the sidebar; at most 60 pixels
+msgctxt "THM_S_NARROW"
+msgid "narrow"
+msgstr "smal"
+
+#. Theme page, a style of the headings; at most 60 pixels
+msgctxt "THM_S_INVERTED"
+msgid "inverted"
+msgstr "inverterad"
+
+#. Theme page, a style of the headings; at most 60 pixels
+msgctxt "THM_S_BAND"
+msgid "band"
+msgstr "band"
+
+#. Theme page, a style of the headings; at most 60 pixels
+msgctxt "THM_S_UNDERLINED"
+msgid "underlined"
+msgstr "linje"
+
+#. Theme page, a style of the headings; at most 60 pixels
+msgctxt "THM_S_PLAIN"
+msgid "plain"
+msgstr "enkel"
+
+#. Theme page, a style of the titlebar; at most 60 pixels
+msgctxt "THM_S_STRIPES"
+msgid "stripes"
+msgstr "ränder"
+
+#. Theme page, a style of the titlebar; at most 60 pixels
+msgctxt "THM_S_SOLID"
+msgid "solid"
+msgstr "fylld"
+
+#. Theme page, a style of the titlebar; at most 60 pixels
+msgctxt "THM_S_LINE"
+msgid "line"
+msgstr "linje"
+
+#. Theme page, a style of the titlebar; at most 60 pixels
+msgctxt "THM_S_NONE"
+msgid "none"
+msgstr "ingen"
+
+#. Theme page, a style of the rows: their height; at most 60 pixels
+msgctxt "THM_S_9"
+msgid "9"
+msgstr "9"
+
+#. Theme page, a style of the rows: their height; at most 60 pixels
+msgctxt "THM_S_8"
+msgid "8"
+msgstr "8"
+
+#. Theme page, a style of the columns; at most 60 pixels
+msgctxt "THM_S_NAME"
+msgid "name"
+msgstr "namn"
+
+#. Theme page, a style of the columns; at most 60 pixels
+msgctxt "THM_S_DETAILED"
+msgid "detailed"
+msgstr "detaljer"
+
+#. Theme page, a style of the icons, status line, icons by type; at most 60 pixels
+msgctxt "THM_S_ON"
+msgid "on"
+msgstr "på"
+
+#. Theme page, a style of the icons, status line, icons by type; at most 60 pixels
+msgctxt "THM_S_OFF"
+msgid "off"
+msgstr "av"
+
+#. Theme page, a style of the selection; at most 60 pixels
+msgctxt "THM_S_INVERT"
+msgid "invert"
+msgstr "invertera"
+
+#. Theme page, a style of the selection; at most 60 pixels
+msgctxt "THM_S_BAR"
+msgid "bar"
+msgstr "stapel"
+
+#. Theme page, a style of the selection; at most 60 pixels
+msgctxt "THM_S_FRAME"
+msgid "frame"
+msgstr "ram"
+
+#. Theme page, a style of the cursor; at most 60 pixels
+msgctxt "THM_S_DOTTED"
+msgid "dotted"
+msgstr "prickad"
+
+#. Theme page, a style of the cursor; at most 60 pixels
+msgctxt "THM_S_MARK"
+msgid "mark"
+msgstr "märke"
+
+#. Theme page, a style of the cursor; at most 60 pixels
+msgctxt "THM_S_UNDERLINE"
+msgid "underline"
+msgstr "stryk under"
+
+#. Theme page, a style of the scrollbar; at most 60 pixels
+msgctxt "THM_S_ARROWS"
+msgid "arrows"
+msgstr "pilar"
+
+#. Theme page, a style of the scrollbar; at most 60 pixels
+msgctxt "THM_S_THIN"
+msgid "thin"
+msgstr "tunn"
+
+#. Theme page, a type of icon; at most 98 pixels
+msgctxt "THM_TYPES"
+msgid "applications"
+msgstr "program"
+
+#. Theme page, a type of icon; at most 98 pixels
+msgctxt "THM_T_DOCS"
+msgid "documents"
+msgstr "dokument"
+
+#. Theme page, a type of icon; at most 98 pixels
+msgctxt "THM_T_DAS"
+msgid "desk accessories"
+msgstr "tillbehör"
+
+#. Theme page, a type of icon; at most 98 pixels
+msgctxt "THM_T_SYSTEM"
+msgid "system files"
+msgstr "systemfiler"
+
+#. Theme page, a type of icon; at most 98 pixels
+msgctxt "THM_T_FOLDERS"
+msgid "folders, drives"
+msgstr "mappar, enheter"
+
+#. Theme page, a type of icon; at most 98 pixels
+msgctxt "THM_T_ULTIMATE"
+msgid "Ultimate files"
+msgstr "filer på Ultimate"
+
+#. Theme page, dialogue box, line 1; %1 the theme's name
+msgctxt "THM_USE_ASK"
+msgid "{bold}Use the theme %1{plain}"
+msgstr "{bold}Ta temat %1{plain}"
+
+#. Theme page, dialogue box, line 2; at most 170 pixels
+msgctxt "THM_USE_ASK2"
+msgid "for the desktop?"
+msgstr "för skrivbordet?"
+
+#. Theme page, dialogue box, line 1; %1 the theme's name
+msgctxt "THM_DEL_ASK"
+msgid "{bold}Delete the theme %1?{plain}"
+msgstr "{bold}Radera temat %1?{plain}"
+
+#. Theme page, dialogue box, line 2; at most 170 pixels
+msgctxt "THM_DEL_ASK2"
+msgid "Its file goes at once."
+msgstr "Dess fil raderas genast."
+
+#. Theme page, dialogue box, line 1; at most 170 pixels
+msgctxt "THM_IN_USE"
+msgid "{bold}This theme is in use.{plain}"
+msgstr "{bold}Detta tema används.{plain}"
+
+#. Theme page, dialogue box, line 2; at most 170 pixels
+msgctxt "THM_IN_USE2"
+msgid "Use another one first."
+msgstr "Använd ett annat först."
+
+#. Theme page, dialogue box: before another one is shown; at most 170 pixels
+msgctxt "THM_SAVE_ASK"
+msgid "{bold}Save this theme first?{plain}"
+msgstr "{bold}Spara detta tema först?{plain}"
+
+#. Theme page, dialogue box; at most 170 pixels
+msgctxt "THM_NEW_NAME"
+msgid "{bold}The new theme's name:{plain}"
+msgstr "{bold}Namn på det nya temat:{plain}"
+
+#. Theme page, the small picture of a desktop: the menu bar; at most 80 pixels
+msgctxt "THM_PREV_MENU"
+msgid "geos  file  view"
+msgstr "geos  arkiv  visa"
+
+#. Theme page, the small picture of a desktop: the side bar; at most 38 pixels
+msgctxt "THM_PREV_DRIVES"
+msgid "Drives"
+msgstr "Enhet"
+
+#. Theme page, the small picture of a desktop: a file; at most 60 pixels
+msgctxt "THM_PREV_LETTER"
+msgid "letter"
+msgstr "brev"
+
+#. Theme page, the small picture of a desktop: a file; at most 60 pixels
+msgctxt "THM_PREV_PICTURE"
+msgid "picture"
+msgstr "bild"
+
+#. Theme page, the small picture of a desktop: a file; at most 60 pixels
+msgctxt "THM_PREV_NOTES"
+msgid "notes"
+msgstr "notiser"
+
+#. Theme page, the small picture of a desktop: the status line; at most 100 pixels
+msgctxt "THM_PREV_STATUS"
+msgid "3 entries"
+msgstr "3 poster"
+
+#. System page, label; at most 56 pixels
+msgctxt "SPG_TURBO"
+msgid "Turbo"
+msgstr "Turbo"
+
+#. System page, label: the programs that run at 1 MHz; also the title of the list to pick one; at most 56 pixels
+msgctxt "SPG_SLOW"
+msgid "At 1 MHz"
+msgstr "Vid 1 MHz"
+
+#. System page, label: after so much time without input; at most 56 pixels
+msgctxt "SPG_HIBERNATE"
+msgid "Hibernate"
+msgstr "Vila"
+
+#. System page, option of Turbo; at most 100 pixels
+msgctxt "SPG_FULL"
+msgid "full speed"
+msgstr "full fart"
+
+#. System page, option of Turbo, Hibernate; at most 30 pixels
+msgctxt "SPG_OFF"
+msgid "off"
+msgstr "av"
+
+#. System page, option of Turbo; at most 30 pixels
+msgctxt "SPG_STEP"
+msgid "step"
+msgstr "steg"
+
+#. System page; %2 the C64's, %3 the Ultimate 64-II's speed at that step; at most 92 pixels
+msgctxt "SPG_STEP_IS"
+msgid "step %1: %2/%3 MHz"
+msgstr "steg %1: %2/%3 MHz"
+
+#. System page, option of Hibernate; at most 28 pixels
+msgctxt "SPG_15S"
+msgid "15 s"
+msgstr "15 s"
+
+#. System page, option of Hibernate; at most 28 pixels
+msgctxt "SPG_30S"
+msgid "30 s"
+msgstr "30 s"
+
+#. System page, option of Hibernate; at most 28 pixels
+msgctxt "SPG_1MIN"
+msgid "1 min"
+msgstr "1 min"
+
+#. System page, option of Hibernate; at most 28 pixels
+msgctxt "SPG_5MIN"
+msgid "5 min"
+msgstr "5 min"
+
+#. System page, button: a program to the list; at most 56 pixels
+msgctxt "SPG_ADD"
+msgid "add..."
+msgstr "lägg till..."
+
+#. System page, button; at most 56 pixels
+msgctxt "SPG_REMOVE"
+msgid "remove"
+msgstr "ta bort"
+
+#. System page, button: every setting back to its default; at most 56 pixels
+msgctxt "SPG_DEFAULTS"
+msgid "defaults"
+msgstr "återställ"
+
+#. System page, the list to pick a program: its drive; at most 55 pixels
+msgctxt "SPG_PICK_DRIVE"
+msgid "Drive %1"
+msgstr "Enhet %1"
+
+#. System page, dialogue box, line 1; at most 170 pixels
+msgctxt "SPG_DEF_ASK"
+msgid "{bold}Back to the defaults?{plain}"
+msgstr "{bold}Återställa inställningarna?{plain}"
+
+#. System page, dialogue box, line 2; at most 170 pixels
+msgctxt "SPG_DEF_KEPT"
+msgid "Serials and favourites stay;"
+msgstr "Serienummer och favoriter blir kvar;"
+
+#. System page, dialogue box, line 3; at most 170 pixels
+msgctxt "SPG_DEF_OLD"
+msgid "the old file: SETTINGS.OLD."
+msgstr "den gamla filen: SETTINGS.OLD."
+
+#. System page, dialogue box, up to 3 lines (broken at its words)
+msgctxt "SPG_DEF_DONE"
+msgid "Back to the defaults: start GeoUltra again to use all."
+msgstr "Återställt: starta om GeoUltra för att använda allt."
+
+#. System page, dialogue box: the old file could not be kept; at most 170 pixels
+msgctxt "SPG_DEF_NO_OLD"
+msgid "Not done: no SETTINGS.OLD."
+msgstr "Inte gjort: SETTINGS.OLD saknas."
+
+#. Time page, label; at most 56 pixels
+msgctxt "TIM_SERVER"
+msgid "Server"
+msgstr "Server"
+
+#. Time page, label; at most 56 pixels
+msgctxt "TIM_CLOCK"
+msgid "Clock"
+msgstr "Klocka"
+
+#. Time page, label; at most 56 pixels
+msgctxt "TIM_ZONE"
+msgid "Zone"
+msgstr "Zon"
+
+#. Time page, label: summer time; at most 56 pixels
+msgctxt "TIM_SUMMER"
+msgid "Summer"
+msgstr "Sommar"
+
+#. Time page, label; at most 56 pixels
+msgctxt "TIM_DATE"
+msgid "Date"
+msgstr "Datum"
+
+#. Time page, option of Summer; at most 60 pixels
+msgctxt "TIM_EU"
+msgid "EU rule"
+msgstr "EU-regel"
+
+#. Time page, option of Summer; at most 30 pixels
+msgctxt "TIM_OFF"
+msgid "off"
+msgstr "av"
+
+#. Time page, button: the clock set by the server; at most 30 pixels
+msgctxt "TIM_NOW"
+msgid "now"
+msgstr "nu"
+
+#. Time page, button: date and time by hand; at most 40 pixels
+msgctxt "TIM_SET"
+msgid "set..."
+msgstr "ställ..."
+
+#. Time page, the servers' list: no server, the Ultimate's own clock; at most 140 pixels
+msgctxt "TIM_NONE"
+msgid "from the Ultimate"
+msgstr "Ultimates egen"
+
+#. Time page, the servers' list: one to type in; at most 140 pixels
+msgctxt "TIM_CUSTOM"
+msgid "custom..."
+msgstr "annan..."
+
+#. Time page, beside the button now; at most 100 pixels
+msgctxt "TIM_FROM_SERVER"
+msgid "from the server"
+msgstr "från servern"
+
+#. Time page, dialogue box; at most 170 pixels
+msgctxt "TIM_SERVER_ASK"
+msgid "{bold}Time server:{plain}"
+msgstr "{bold}Tidsserver:{plain}"
+
+#. Time page, dialogue box; at most 170 pixels
+msgctxt "TIM_SERVER_HINT"
+msgid "for example pool.ntp.org"
+msgstr "till exempel pool.ntp.org"
+
+#. Time page, dialogue box; at most 170 pixels
+msgctxt "TIM_DATE_ASK"
+msgid "{bold}Date and time:{plain}"
+msgstr "{bold}Datum och tid:{plain}"
+
+#. Time page, dialogue box; at most 170 pixels
+msgctxt "TIM_DATE_HINT"
+msgid "as YYYY-MM-DD HH:MM"
+msgstr "som ÅÅÅÅ-MM-DD TT:MM"
+
+#. Time page, dialogue box; at most 170 pixels
+msgctxt "TIM_NO_TIME"
+msgid "{bold}No time from the server.{plain}"
+msgstr "{bold}Servern gav ingen tid.{plain}"
+
+#. Time page, dialogue box, line 1; at most 170 pixels
+msgctxt "TIM_OFF_ASK"
+msgid "{bold}Use this time?{plain}"
+msgstr "{bold}Använda denna tid?{plain}"
+
+#. Time page, dialogue box, line 2; at most 170 pixels
+msgctxt "TIM_OFF_NOTE"
+msgid "The time server is switched off."
+msgstr "Tidsservern stängs då av."
+
+#. Time page, dialogue box; at most 170 pixels
+msgctxt "TIM_BAD_DATE"
+msgid "{bold}Not a date.{plain}"
+msgstr "{bold}Det är inget datum.{plain}"
+
+#. Start page, title; at most 220 pixels
+msgctxt "STA_TITLE"
+msgid "{bold}Run at the start{plain}"
+msgstr "{bold}Kör vid start{plain}"
+
+#. Start page, note: SHIFT held at the start runs none; at most 220 pixels
+msgctxt "STA_NOTE"
+msgid "Auto-exec files, in order; SHIFT skips"
+msgstr "Auto-exec-filer, i ordning; SHIFT hoppar över"
+
+#. Start page, label: the device whose folder GEOULTRA is used; at most 66 pixels
+msgctxt "STA_HOME"
+msgid "Home"
+msgstr "Hem"
+
+#. Start page, option of Home: the first device that has one; the others are usb0 to sd; at most 33 pixels
+msgctxt "STA_FIRST"
+msgid "first"
+msgstr "första"
+
+#. Start page of GeoUltra128, label: the screen it starts on, 40 or 80 columns; at most 60 pixels
+msgctxt "STA_SCREEN"
+msgid "Columns"
+msgstr "Kolumner"
+
+#. Start page, option of Columns: as the C128's 40/80 DISPLAY key says; at most 58 pixels
+msgctxt "STA_KEY"
+msgid "40/80 key"
+msgstr "40/80-knapp"
+
+#. Start page, option of Columns; at most 30 pixels
+msgctxt "STA_40"
+msgid "40"
+msgstr "40"
+
+#. Start page, option of Columns; at most 30 pixels
+msgctxt "STA_80"
+msgid "80"
+msgstr "80"
+
+#. Start page, title of the list to pick one; at most 220 pixels
+msgctxt "STA_CHOOSE"
+msgid "{bold}An auto-exec file{plain}"
+msgstr "{bold}En auto-exec-fil{plain}"
+
+#. Start page, button; at most 48 pixels
+msgctxt "STA_ADD"
+msgid "add"
+msgstr "lägg till"
+
+#. Start page, button; at most 44 pixels
+msgctxt "STA_REMOVE"
+msgid "remove"
+msgstr "ta bort"
+
+#. Start page, button: the line one up; at most 24 pixels
+msgctxt "STA_UP"
+msgid "up"
+msgstr "upp"
+
+#. Start page, button: the line one down; at most 36 pixels
+msgctxt "STA_DOWN"
+msgid "down"
+msgstr "ned"
+
+#. Start page, button; at most 42 pixels
+msgctxt "STA_OPEN"
+msgid "open"
+msgstr "öppna"
+
+#. Start page, button; at most 42 pixels
+msgctxt "STA_CANCEL"
+msgid "cancel"
+msgstr "avbryt"
+
+#. Language page, label: the character set of programs; at most 60 pixels
+msgctxt "LANG_PROGRAMS"
+msgid "Programs"
+msgstr "Program"
+
+#. Language page, label; at most 60 pixels
+msgctxt "LANG_DATES"
+msgid "Dates"
+msgstr "Datum"
+
+#. Language page, label; at most 60 pixels
+msgctxt "LANG_NUMBERS"
+msgid "Numbers"
+msgstr "Tal"
+
+#. dialog after saving another language, line 1; at most 176 pixels
+msgctxt "LANG_FRESH_1"
+msgid "{bold}Reboot fresh now?{plain}"
+msgstr "{bold}Ren omstart nu?{plain}"
+
+#. dialog, line 2; line 3 is FRESH_2; at most 176 pixels
+msgctxt "LANG_FRESH_2"
+msgid "Then it is in the new language."
+msgstr "Då visas det nya språket."
+
+#. Language page, option of Dates: an example; at most 80 pixels
+msgctxt "LANG_DATE_NAME"
+msgid "12 Nov 1986"
+msgstr "12 nov 1986"
+
+#. Language page, note of up to 4 lines, part 1 of 2; the menu's own words (GEOS, SYS_FRESH)
+msgctxt "LANG_NOTE"
+msgid "Language, programs: after geos > GeoUltra > reboot fresh."
+msgstr "Språk, program: efter geos > om GeoUltra > ren omstart."
+
+#. Language page, note, part 2
+msgctxt "LANG_NOTE2"
+msgid "Programs in German: German GEOS's keyboard and umlauts."
+msgstr "Program på tyska: tyska GEOS tangenter och omljud."
+
+#. dialog: reboot fresh stopped, a drive could not be written back to its image; at most 176 pixels
+msgctxt "LANG_FRESH_BAD"
+msgid "Not started: a drive is not saved."
+msgstr "Nej: en enhet är inte sparad."
+
+#. Language page, label: the time of day with 24 or 12 hours; at most 60 pixels
+msgctxt "LANG_TIME"
+msgid "Time"
+msgstr "Tid"
+
+#. Compatibility page, label; at most 70 pixels
+msgctxt "CMP_Y2K"
+msgid "Year 2000"
+msgstr "År 2000"
+
+#. Compatibility page, label; at most 70 pixels
+msgctxt "CMP_BACKUP"
+msgid "Backup copy"
+msgstr "Kopia"
+
+#. Compatibility page, label; at most 70 pixels
+msgctxt "CMP_BYPASS"
+msgid "Bypass"
+msgstr "Bypass"
+
+#. Compatibility page, label: install mode; at most 70 pixels
+msgctxt "CMP_INSTALL"
+msgid "Install"
+msgstr "Installera"
+
+#. Compatibility page, option of Year 2000, Bypass, Install; at most 30 pixels
+msgctxt "CMP_ON"
+msgid "on"
+msgstr "på"
+
+#. Compatibility page, option of Year 2000, Bypass, Install; at most 30 pixels
+msgctxt "CMP_OFF"
+msgid "off"
+msgstr "av"
+
+#. Compatibility page, option of Backup copy; at most 30 pixels
+msgctxt "CMP_NONE"
+msgid "none"
+msgstr "ingen"
+
+#. Compatibility page, option of Backup copy; at most 60 pixels
+msgctxt "CMP_SMALL"
+msgid "small images"
+msgstr "små"
+
+#. Compatibility page, option of Backup copy; at most 30 pixels
+msgctxt "CMP_ALL"
+msgid "all"
+msgstr "alla"
+
+#. Compatibility page, note of 2 lines
+msgctxt "CMP_NOTE_START"
+msgid "The first three: from the next fresh start."
+msgstr "De tre första: från nästa rena start."
+
+#. Compatibility page, note of 2 lines, part 1 of 2
+msgctxt "CMP_NOTE_BYPASS"
+msgid "Bypass: for applications you own a licensed copy of;"
+msgstr "Bypass: för program med egen licensierad kopia;"
+
+#. Compatibility page, note, part 2
+msgctxt "CMP_NOTE_BYPASS2"
+msgid "your responsibility."
+msgstr "på egen risk."
+
+#. Compatibility page, note of 1 line; at most 225 pixels
+msgctxt "CMP_NOTE_INSTALL"
+msgid "Install: now, until the next start."
+msgstr "Installera: nu, till nästa start."
+
+#. Compatibility page, dialogue box: Bypass; up to 5 lines, part 1 of 3
+msgctxt "CMP_DISCLAIMER"
+msgid "For applications you own a licensed copy of."
+msgstr "För program med egen licensierad kopia."
+
+#. Compatibility page, dialogue box, part 2
+msgctxt "CMP_DISCLAIMER2"
+msgid "GEOS software is still under copyright;"
+msgstr "GEOS är fortfarande upphovsrättsskyddat;"
+
+#. Compatibility page, dialogue box, part 3
+msgctxt "CMP_DISCLAIMER3"
+msgid "use is your own responsibility."
+msgstr "användning sker på egen risk."
+
+#. Compatibility page, dialogue box: Install; up to 5 lines in all, part 1 of 2
+msgctxt "CMP_INST_FOR"
+msgid "Only for installing programs"
+msgstr "Bara för att installera program"
+
+#. Compatibility page, dialogue box, part 2
+msgctxt "CMP_INST_FOR2"
+msgid "from their original disk images (D64)."
+msgstr "från deras originaldiskar (D64)."
+
+#. Compatibility page, dialogue box, next line
+msgctxt "CMP_INST_AFTER"
+msgid "Start GeoUltra afresh afterwards;"
+msgstr "Gör sedan en ren omstart av GeoUltra;"
+
+#. Compatibility page, dialogue box, next line
+msgctxt "CMP_INST_MANUAL"
+msgid "see the manual before normal work."
+msgstr "se handboken först."
+
+#. Language page, option of Time: an example; at most 60 pixels
+msgctxt "LANG_24"
+msgid "21:42"
+msgstr "21:42"
+
+#. Language page, option of Time: an example, with CLOCK_PM's word; at most 60 pixels
+msgctxt "LANG_12"
+msgid "9:42 pm"
+msgstr "9:42 pm"
+
+#. Serials page, label; at most 60 pixels
+msgctxt "SER_LABEL"
+msgid "Serial"
+msgstr "Serienr"
+
+#. Serials page, option of Serial; at most 60 pixels
+msgctxt "SER_BOOT"
+msgid "boot disk"
+msgstr "startdisk"
+
+#. Serials page, option of Serial: a number typed in; the third one is GeoUltra; at most 40 pixels
+msgctxt "SER_FIXED"
+msgid "fixed"
+msgstr "fast"
+
+#. Serials page; %1 four hex digits; at most 226 pixels
+msgctxt "SER_IN_USE"
+msgid "In use: %1 (changes: at the next start)"
+msgstr "Används: %1 (ändringar: från nästa start)"
+
+#. Serials page, title of the list; at most 150 pixels
+msgctxt "SER_LIST"
+msgid "{bold}Per application{plain}"
+msgstr "{bold}Per program{plain}"
+
+#. Serials page, button; at most 56 pixels
+msgctxt "SER_ADD"
+msgid "add"
+msgstr "lägg till"
+
+#. Serials page, button; at most 56 pixels
+msgctxt "SER_REMOVE"
+msgid "remove"
+msgstr "ta bort"
+
+#. Serials page, button: the serial number of a GEOS boot disk; at most 56 pixels
+msgctxt "SER_DISK"
+msgid "from disk"
+msgstr "från disk"
+
+#. Serials page, below the list, line 1; at most 228 pixels
+msgctxt "SER_DISC1"
+msgid "For applications you own a licensed copy of."
+msgstr "För program med egen licensierad kopia."
+
+#. Serials page, below the list, line 2; at most 228 pixels
+msgctxt "SER_DISC2"
+msgid "GEOS is under copyright: your responsibility."
+msgstr "GEOS är upphovsrättsskyddat: på egen risk."
+
+#. Serials page, dialogue box; at most 170 pixels
+msgctxt "SER_ASK_OWN"
+msgid "{bold}Serial number (4 hex digits):{plain}"
+msgstr "{bold}Eget serienr (4 hexsiffror):{plain}"
+
+#. Serials page, dialogue box; at most 170 pixels
+msgctxt "SER_ASK_CLASS"
+msgid "{bold}The application's class:{plain}"
+msgstr "{bold}Programmets klass:{plain}"
+
+#. Serials page, dialogue box; at most 170 pixels
+msgctxt "SER_ASK_ITS"
+msgid "{bold}Its serial (4 hex digits):{plain}"
+msgstr "{bold}Dess serienr (4 hexsiffror):{plain}"
+
+#. Serials page, dialogue box; %1 four hex digits, %2 A to D; at most 164 pixels
+msgctxt "SER_ASK_DISK"
+msgid "{bold}Serial %1 from drive %2; class:{plain}"
+msgstr "{bold}Serienr %1, enhet %2; klass:{plain}"
+
+#. Serials page, dialogue box, line 1; at most 170 pixels
+msgctxt "SER_NO_BOOT"
+msgid "{bold}No GEOS boot disk{plain}"
+msgstr "{bold}Ingen GEOS-startdisk{plain}"
+
+#. Serials page, dialogue box, line 2; at most 170 pixels
+msgctxt "SER_NO_BOOT2"
+msgid "(GEOBOOT) on drives A-D."
+msgstr "(GEOBOOT) i enhet A-D."
+
+#. Drives page: a drive without an image; at most 100 pixels
+msgctxt "DRV_EMPTY"
+msgid "(none)"
+msgstr "(inget)"
+
+#. Drives page, button: an image for the drive; at most 36 pixels
+msgctxt "DRV_CHOOSE"
+msgid "choose"
+msgstr "välj"
+
+#. Drives page, button: the drive's image taken out; at most 26 pixels
+msgctxt "DRV_NONE"
+msgid "none"
+msgstr "inget"
+
+#. Drives page, button: it says how it is; at most 75 pixels
+msgctxt "DRV_LONG_ON"
+msgid "long names on"
+msgstr "långa namn på"
+
+#. Drives page, button: it says how it is; at most 75 pixels
+msgctxt "DRV_LONG_OFF"
+msgid "long names off"
+msgstr "långa namn av"
+
+#. Drives page: a DNP's tracks; at most 34 pixels
+msgctxt "DRV_TRACKS"
+msgid "tracks"
+msgstr "spår"
+
+#. Drives page, button: a DNP to that many tracks; at most 32 pixels
+msgctxt "DRV_RESIZE"
+msgid "resize"
+msgstr "ändra"
+
+#. Drives page, button; at most 70 pixels
+msgctxt "DRV_NEW"
+msgid "new image"
+msgstr "ny avbild"
+
+#. Drives page, button; at most 42 pixels
+msgctxt "DRV_OPEN"
+msgid "open"
+msgstr "öppna"
+
+#. Drives page, button; at most 42 pixels
+msgctxt "DRV_CANCEL"
+msgid "cancel"
+msgstr "avbryt"
+
+#. Drives page, button: the new image; at most 42 pixels
+msgctxt "DRV_MAKE"
+msgid "make"
+msgstr "skapa"
+
+#. Drives page, button; at most 80 pixels
+msgctxt "DRV_FOLDER"
+msgid "choose folder"
+msgstr "välj mapp"
+
+#. Drives page, button; at most 80 pixels
+msgctxt "DRV_HERE"
+msgid "use this folder"
+msgstr "denna mapp"
+
+#. Drives page, title of the list; %1 A to D; at most 220 pixels
+msgctxt "DRV_CHOOSE_FOR"
+msgid "{bold}Drive %1: an image{plain}"
+msgstr "{bold}Enhet %1: en avbild{plain}"
+
+#. Drives page, title of the form; at most 220 pixels
+msgctxt "DRV_NEW_TITLE"
+msgid "{bold}A new disk image{plain}"
+msgstr "{bold}Ny diskavbild{plain}"
+
+#. Drives page, title of the list; at most 220 pixels
+msgctxt "DRV_PICK"
+msgid "{bold}The new image's folder{plain}"
+msgstr "{bold}Mapp för den nya avbilden{plain}"
+
+#. Drives page, last line of a list that is not complete; at most 150 pixels
+msgctxt "DRV_MORE"
+msgid "(more here, not shown)"
+msgstr "(fler, visas inte)"
+
+#. Drives page, the form's label; at most 36 pixels
+msgctxt "DRV_TYPE"
+msgid "Type"
+msgstr "Typ"
+
+#. Drives page, the form's label; at most 36 pixels
+msgctxt "DRV_NAME"
+msgid "Name"
+msgstr "Namn"
+
+#. Drives page, the form's label: the folder; at most 36 pixels
+msgctxt "DRV_IN"
+msgid "In"
+msgstr "I"
+
+#. Drives page, the form: a type of image; the others are D64 (1541) ...; at most 70 pixels
+msgctxt "DRV_DNP"
+msgid "DNP (native)"
+msgstr "DNP (native)"
+
+#. Drives page, dialogue box of up to 3 lines, part 1 of 2; %1 A to D
+msgctxt "DRV_UNMOUNT"
+msgid "Unmount drive %1?"
+msgstr "Avmontera enhet %1?"
+
+#. Drives page, dialogue box, part 2
+msgctxt "DRV_UNMOUNT2"
+msgid "Its changes are written back first."
+msgstr "Dess ändringar sparas först."
+
+#. Drives page, dialogue box; %1 A to D; at most 170 pixels
+msgctxt "DRV_MOUNT"
+msgid "Mount it on drive %1?"
+msgstr "Montera den på enhet %1?"
+
+#. Drives page, dialogue box; at most 170 pixels
+msgctxt "DRV_NAME_ASK"
+msgid "The new image's name:"
+msgstr "Namn på den nya avbilden:"
+
+#. Drives page, dialogue box; at most 170 pixels
+msgctxt "DRV_E_ROOM"
+msgid "Not enough free REU for it."
+msgstr "Det finns för lite ledig REU."
+
+#. Drives page, dialogue box: a DNP made smaller; at most 170 pixels
+msgctxt "DRV_E_SIZE"
+msgid "Files lie beyond that size."
+msgstr "Det finns filer efter den gränsen."
+
+#. Drives page, dialogue box; at most 170 pixels
+msgctxt "DRV_E_EXISTS"
+msgid "A file of that name is there."
+msgstr "Filnamnet finns redan."
+
+#. Drives page, dialogue box; at most 170 pixels
+msgctxt "DRV_E_ULTIMATE"
+msgid "The Ultimate refused it."
+msgstr "Ultimate vägrade."
+
+#. Drives page, dialogue box: that image is mounted already; at most 170 pixels
+msgctxt "DRV_E_MOUNTED"
+msgid "Another drive has that image."
+msgstr "Avbilden finns på en annan enhet."
+
+#. Drives page, dialogue box; %1 two hex digits; at most 170 pixels
+msgctxt "DRV_E_NUMBER"
+msgid "It did not work: error $%1"
+msgstr "Det gick inte: fel $%1"
+
+#. REU page, label
+msgctxt "REU_AREA"
+msgid "Area"
+msgstr "Område"
+
+#. REU page, label: the print queue
+msgctxt "REU_QUEUE"
+msgid "Queue"
+msgstr "Kö"
+
+#. REU page, beside Queue; at most 64 pixels
+msgctxt "REU_NEVER_LENT"
+msgid "never lent"
+msgstr "lånas aldrig ut"
+
+#. REU page, beside Area; %1 as 7.3; at most 80 pixels
+msgctxt "REU_DRIVES"
+msgid "drives %1 MB"
+msgstr "enheter %1 MB"
+
+#. REU, Tasks page: 128, 256, 512; at most 44 pixels
+msgctxt "REU_KB"
+msgid "%1 KB"
+msgstr "%1 KB"
+
+#. REU, Tasks page: 1 to 8; at most 44 pixels
+msgctxt "REU_MB"
+msgid "%1 MB"
+msgstr "%1 MB"
+
+#. REU page, what a cell's colour is; at most 72 pixels
+msgctxt "REU_L_SYSTEM"
+msgid "system"
+msgstr "system"
+
+#. REU page, what a cell's colour is; %1 A to D; at most 72 pixels
+msgctxt "REU_DRIVE"
+msgid "drive %1"
+msgstr "enhet %1"
+
+#. REU page, what a cell's colour is; at most 72 pixels
+msgctxt "REU_L_TASKS"
+msgid "tasks"
+msgstr "uppgifter"
+
+#. REU page, what a cell's colour is: the print queue; at most 72 pixels
+msgctxt "REU_L_QUEUE"
+msgid "queue"
+msgstr "kö"
+
+#. REU page, what a cell's colour is; at most 72 pixels
+msgctxt "REU_L_FREE"
+msgid "free"
+msgstr "ledigt"
+
+#. Tasks page, label: how many; at most 58 pixels
+msgctxt "TSK_TASKS"
+msgid "Tasks"
+msgstr "Uppgifter"
+
+#. Tasks page, label: each task's own REU; at most 58 pixels
+msgctxt "TSK_OWN"
+msgid "Own REU"
+msgstr "Egen REU"
+
+#. Tasks page, label: a program's REU in all; at most 58 pixels
+msgctxt "TSK_MOST"
+msgid "At most"
+msgstr "Mest"
+
+#. Tasks page, note of 3 lines, part 1 of 3
+msgctxt "TSK_NOTE_OWN"
+msgid "Each task has its own REU;"
+msgstr "Varje uppgift har sin egen REU; ett program kan"
+
+#. Tasks page, note, part 2
+msgctxt "TSK_NOTE_OWN2"
+msgid "a program may borrow free REU while it runs,"
+msgstr "ta ledig REU medan det körs,"
+
+#. Tasks page, note, part 3
+msgctxt "TSK_NOTE_OWN3"
+msgid "up to 'at most' in all (REU page: Area)."
+msgstr "högst 'Mest' sammanlagt (sidan REU: Område)."
+
+#. Tasks page, note of 1 line
+msgctxt "TSK_NOTE_START"
+msgid "From the next fresh start."
+msgstr "Från nästa rena start."
+
+#. Printing page, label; at most 60 pixels
+msgctxt "PRN_PRINTER"
+msgid "Printer"
+msgstr "Skrivare"
+
+#. Printing page, label: the serial bus; at most 60 pixels
+msgctxt "PRN_TIMING"
+msgid "Timing"
+msgstr "Takt"
+
+#. Printing page, label: in the programs' lists; at most 60 pixels
+msgctxt "PRN_FONTS"
+msgid "Fonts"
+msgstr "Typsnitt"
+
+#. Printing page, label; at most 60 pixels
+msgctxt "PRN_PAPER"
+msgid "Paper"
+msgstr "Papper"
+
+#. Printing page, label: of GU PostScript; at most 60 pixels
+msgctxt "PRN_LOOK"
+msgid "PS look"
+msgstr "PS-stil"
+
+#. Printing page, option of Timing; at most 60 pixels
+msgctxt "PRN_STANDARD"
+msgid "standard"
+msgstr "standard"
+
+#. Printing page, option of Timing; at most 60 pixels
+msgctxt "PRN_FAST"
+msgid "fast"
+msgstr "snabb"
+
+#. Printing page, option of Fonts; at most 60 pixels
+msgctxt "PRN_ALL"
+msgid "all"
+msgstr "alla"
+
+#. Printing page, option of Fonts; at most 60 pixels
+msgctxt "PRN_SYSTEM_ONLY"
+msgid "system only"
+msgstr "systemets"
+
+#. Printing page, option of PS look; at most 60 pixels
+msgctxt "PRN_REAL_TEXT"
+msgid "real text"
+msgstr "riktig text"
+
+#. Printing page, option of PS look; at most 60 pixels
+msgctxt "PRN_C64"
+msgid "C64 look"
+msgstr "som C64"
+
+#. Printing page, note of 3 lines, part 1 of 2
+msgctxt "PRN_NOTE_IEC"
+msgid "Epson, MPS: GeoUltra switches on the Ultimate's SoftIEC"
+msgstr "Epson, MPS: GeoUltra slår på Ultimates SoftIEC-enhet och"
+
+#. Printing page, note, part 2
+msgctxt "PRN_NOTE_IEC2"
+msgid "drive and printer and sets its emulation (not saved there)."
+msgstr "skrivare och ställer in emuleringen (sparas inte där)."
+
+#. Printing page, note of 1 line
+msgctxt "PRN_NOTE_FILES"
+msgid "PDF, PostScript: files in GEOULTRA/print."
+msgstr "PDF, PostScript: filer i GEOULTRA/print."
+
+#. Printing page, note of 1 line
+msgctxt "PRN_NOTE_START"
+msgid "Timing and fonts: from the next start."
+msgstr "Takt och typsnitt: från nästa start."
+
+#. Printing page; %1 the printer driver's name; at most 220 pixels
+msgctxt "PRN_IN_USE"
+msgid "In use: %1"
+msgstr "Används: %1"
+
+#. System page, in the place of the turbo's speed step; Theme page, above the palette's colours; at most 126 pixels
+msgctxt "SET_NOT_HERE"
+msgid "not available here"
+msgstr "finns inte här"
+
+#. info box; at most 176 pixels
+msgctxt "KIND_ROOT"
+msgid "Kind: all drives"
+msgstr "Typ: alla enheter"
+
+#. info box; at most 176 pixels
+msgctxt "KIND_DRIVE"
+msgid "Kind: drive"
+msgstr "Typ: enhet"
+
+#. info box; at most 176 pixels
+msgctxt "KIND_FOLDER"
+msgid "Kind: folder"
+msgstr "Typ: mapp"
+
+#. info box; at most 176 pixels
+msgctxt "KIND_GEOS"
+msgid "Kind: GEOS file"
+msgstr "Typ: GEOS-fil"
+
+#. info box; at most 176 pixels
+msgctxt "KIND_CBM"
+msgid "Kind: CBM file"
+msgstr "Typ: CBM-fil"
+
+#. info box; at most 176 pixels
+msgctxt "KIND_UFILE"
+msgid "Kind: file on the Ultimate"
+msgstr "Typ: fil på Ultimate"
+
+#. info box; at most 176 pixels
+msgctxt "KIND_UFOLDER"
+msgid "Kind: folder on the Ultimate"
+msgstr "Typ: mapp på Ultimate"
+
+#. info box; at most 176 pixels
+msgctxt "KIND_BASIC"
+msgid "Kind: BASIC program"
+msgstr "Typ: BASIC-program"
+
+#. info box; at most 176 pixels
+msgctxt "KIND_MACHINE"
+msgid "Kind: machine code program"
+msgstr "Typ: maskinspråksprogram"
+
+#. info box; at most 176 pixels
+msgctxt "KIND_DATA"
+msgid "Kind: data file"
+msgstr "Typ: datafil"
+
+#. info box; at most 176 pixels
+msgctxt "KIND_SYSTEM"
+msgid "Kind: system file"
+msgstr "Typ: systemfil"
+
+#. info box; at most 176 pixels
+msgctxt "KIND_ACCESSORY"
+msgid "Kind: desk accessory"
+msgstr "Typ: skrivbordstillbehör"
+
+#. info box; at most 176 pixels
+msgctxt "KIND_APPL"
+msgid "Kind: GEOS application"
+msgstr "Typ: GEOS-program"
+
+#. info box; at most 176 pixels
+msgctxt "KIND_DOCUMENT"
+msgid "Kind: GEOS document"
+msgstr "Typ: GEOS-dokument"
+
+#. info box; at most 176 pixels
+msgctxt "KIND_FONT"
+msgid "Kind: font"
+msgstr "Typ: typsnitt"
+
+#. info box; at most 176 pixels
+msgctxt "KIND_PRINTER"
+msgid "Kind: printer driver"
+msgstr "Typ: skrivardrivrutin"
+
+#. info box; at most 176 pixels
+msgctxt "KIND_INPUT"
+msgid "Kind: input driver"
+msgstr "Typ: indatadrivrutin"
+
+#. info box; at most 176 pixels
+msgctxt "KIND_DISK"
+msgid "Kind: disk driver"
+msgstr "Typ: diskdrivrutin"
+
+#. info box; at most 176 pixels
+msgctxt "KIND_BOOT"
+msgid "Kind: boot file"
+msgstr "Typ: startfil"
+
+#. info box; at most 176 pixels
+msgctxt "KIND_TEMP"
+msgid "Kind: temporary file"
+msgstr "Typ: temporär fil"
+
+#. info box; at most 176 pixels
+msgctxt "KIND_AUTO"
+msgid "Kind: auto-exec program"
+msgstr "Typ: auto-exec-program"
+
+#. info box; at most 176 pixels
+msgctxt "KIND_INPUT128"
+msgid "Kind: input driver (128)"
+msgstr "Typ: indatadrivrutin (128)"
+
+#. info box; %1 is 1; at most 160 pixels
+msgctxt "SIZE_BLOCK"
+msgid "Size: %1 block"
+msgstr "Storlek: %1 block"
+
+#. info box; %1 is not 1; at most 160 pixels
+msgctxt "SIZE_BLOCKS"
+msgid "Size: %1 blocks"
+msgstr "Storlek: %1 block"
+
+#. info box; %1 is 1; at most 160 pixels
+msgctxt "SIZE_BYTE"
+msgid "Size: %1 byte"
+msgstr "Storlek: %1 byte"
+
+#. info box; %1 is not 1; at most 160 pixels
+msgctxt "SIZE_BYTES"
+msgid "Size: %1 bytes"
+msgstr "Storlek: %1 byte"
+
+#. info box; at most 160 pixels
+msgctxt "SIZE_KB"
+msgid "Size: %1 KB"
+msgstr "Storlek: %1 KB"
+
+#. info box; %3 the date and time: "12 Nov 1986  21:42"; at most 80 pixels
+msgctxt "INFO_DATE"
+msgid "Date: %3"
+msgstr "Datum: %3"
+
+#. info box; %3 a GEOS file's class: "geoWrite    V2.1"; at most 80 pixels
+msgctxt "INFO_CLASS"
+msgid "Class: %3"
+msgstr "Klass: %3"
+
+#. info box; an application's; at most 100 pixels
+msgctxt "INFO_AUTHOR"
+msgid "Author: %3"
+msgstr "Författare: %3"
+
+#. info box; %3 the program that made the document; at most 100 pixels
+msgctxt "INFO_PROGRAM"
+msgid "Program: %3"
+msgstr "Program: %3"
+
+#. the month, short, in a date; at most 20 pixels
+msgctxt "MON_JAN"
+msgid "Jan"
+msgstr "jan"
+
+#. the month, short, in a date; at most 20 pixels
+msgctxt "MON_FEB"
+msgid "Feb"
+msgstr "feb"
+
+#. the month, short, in a date; at most 20 pixels
+msgctxt "MON_MAR"
+msgid "Mar"
+msgstr "mar"
+
+#. the month, short, in a date; at most 20 pixels
+msgctxt "MON_APR"
+msgid "Apr"
+msgstr "apr"
+
+#. the month, short, in a date; at most 20 pixels
+msgctxt "MON_MAY"
+msgid "May"
+msgstr "maj"
+
+#. the month, short, in a date; at most 20 pixels
+msgctxt "MON_JUN"
+msgid "Jun"
+msgstr "jun"
+
+#. the month, short, in a date; at most 20 pixels
+msgctxt "MON_JUL"
+msgid "Jul"
+msgstr "jul"
+
+#. the month, short, in a date; at most 20 pixels
+msgctxt "MON_AUG"
+msgid "Aug"
+msgstr "aug"
+
+#. the month, short, in a date; at most 20 pixels
+msgctxt "MON_SEP"
+msgid "Sep"
+msgstr "sep"
+
+#. the month, short, in a date; at most 20 pixels
+msgctxt "MON_OCT"
+msgid "Oct"
+msgstr "okt"
+
+#. the month, short, in a date; at most 20 pixels
+msgctxt "MON_NOV"
+msgid "Nov"
+msgstr "nov"
+
+#. the month, short, in a date; at most 20 pixels
+msgctxt "MON_DEC"
+msgid "Dec"
+msgstr "dec"
+
+#. the day of the week, short; the clock; at most 20 pixels
+msgctxt "DAY_SUN"
+msgid "Sun"
+msgstr "sö"
+
+#. the day of the week, short; the clock; at most 20 pixels
+msgctxt "DAY_MON"
+msgid "Mon"
+msgstr "må"
+
+#. the day of the week, short; the clock; at most 20 pixels
+msgctxt "DAY_TUE"
+msgid "Tue"
+msgstr "ti"
+
+#. the day of the week, short; the clock; at most 20 pixels
+msgctxt "DAY_WED"
+msgid "Wed"
+msgstr "on"
+
+#. the day of the week, short; the clock; at most 20 pixels
+msgctxt "DAY_THU"
+msgid "Thu"
+msgstr "to"
+
+#. the day of the week, short; the clock; at most 20 pixels
+msgctxt "DAY_FRI"
+msgid "Fri"
+msgstr "fr"
+
+#. the day of the week, short; the clock; at most 20 pixels
+msgctxt "DAY_SAT"
+msgid "Sat"
+msgstr "lö"
+
+#. the clock, 12-hour: before noon; at most 16 pixels
+msgctxt "CLOCK_AM"
+msgid "am"
+msgstr "am"
+
+#. the clock, 12-hour: after noon; at most 16 pixels
+msgctxt "CLOCK_PM"
+msgid "pm"
+msgstr "pm"
+
+#. validate report: its title; at most 150 pixels
+msgctxt "VAL_TITLE"
+msgid "{bold}validate disk"
+msgstr "{bold}kontrollera disk"
+
+#. validate report; both are 1; at most 150 pixels
+msgctxt "VAL_1F_1B"
+msgid "%1 file, %2 block in use"
+msgstr "%1 fil, %2 block används"
+
+#. validate report; %2 is 1; at most 150 pixels
+msgctxt "VAL_NF_1B"
+msgid "%1 files, %2 block in use"
+msgstr "%1 filer, %2 block används"
+
+#. validate report; %1 is 1; at most 150 pixels
+msgctxt "VAL_1F_NB"
+msgid "%1 file, %2 blocks in use"
+msgstr "%1 fil, %2 block används"
+
+#. validate report; at most 150 pixels
+msgctxt "VAL_NF_NB"
+msgid "%1 files, %2 blocks in use"
+msgstr "%1 filer, %2 block används"
+
+#. validate report; the next line says what changed; BAM: the disk's list of free blocks; at most 176 pixels
+msgctxt "VAL_ANEW"
+msgid "the BAM written anew:"
+msgstr "BAM skriven på nytt:"
+
+#. validate report; %1 is 1; at most 150 pixels
+msgctxt "VAL_FREED_1"
+msgid "%1 block freed, %2 taken"
+msgstr "%1 block frigjort, %2 upptagna"
+
+#. validate report; %1 is not 1; at most 150 pixels
+msgctxt "VAL_FREED"
+msgid "%1 blocks freed, %2 taken"
+msgstr "%1 block frigjorda, %2 upptagna"
+
+#. validate report; at most 170 pixels
+msgctxt "VAL_BORDER"
+msgid "the border block is bad"
+msgstr "kantblocket är skadat"
+
+#. validate report; at most 170 pixels
+msgctxt "VAL_DIRPAGE"
+msgid "directory page %1 is bad"
+msgstr "katalogsida %1 är skadad"
+
+#. validate report; the file's, named in the line above; at most 170 pixels
+msgctxt "VAL_HEADER"
+msgid "its header block is bad"
+msgstr "dess huvud är skadat"
+
+#. validate report; the file's, named in the line above; at most 170 pixels
+msgctxt "VAL_INDEX"
+msgid "its VLIR index is bad"
+msgstr "dess VLIR-index är skadat"
+
+#. validate report; at most 170 pixels
+msgctxt "VAL_RECORD"
+msgid "VLIR record %1 is bad"
+msgstr "VLIR-post %1 är skadad"
+
+#. validate report; at most 170 pixels
+msgctxt "VAL_FILE"
+msgid "the file is bad"
+msgstr "filen är skadad"
+
+#. validate report; at most 170 pixels
+msgctxt "VAL_FOLDER"
+msgid "the folder's header is bad"
+msgstr "mappens huvud är skadat"
+
+#. validate report; at most 176 pixels
+msgctxt "VAL_OPEN"
+msgid "the disk cannot be opened"
+msgstr "disken går inte att öppna"
+
+#. validate report; at most 166 pixels
+msgctxt "VAL_LINK"
+msgid "a link to %1/%2, off the disk"
+msgstr "en länk till %1/%2, utanför disken"
+
+#. validate report; at most 166 pixels
+msgctxt "VAL_UNREAD"
+msgid "block %1/%2 cannot be read"
+msgstr "block %1/%2 går inte att läsa"
+
+#. validate report; at most 166 pixels
+msgctxt "VAL_TWICE"
+msgid "block %1/%2 is used twice"
+msgstr "block %1/%2 används två gånger"
+
+#. validate report; at most 166 pixels
+msgctxt "VAL_DEEP"
+msgid "folders too deep at %1/%2"
+msgstr "för många nivåer vid %1/%2"
+
+#. validate report; at most 166 pixels
+msgctxt "VAL_BEFORE"
+msgid "the block before it: %1/%2"
+msgstr "blocket före det: %1/%2"
+
+#. validate report; at most 176 pixels
+msgctxt "VAL_NONE"
+msgid "no block before it"
+msgstr "inget block före det"
+
+#. validate report; at most 176 pixels
+msgctxt "VAL_LEFT"
+msgid "the disk is left as it was"
+msgstr "disken är kvar som den var"
+
+#. validate report; at most 176 pixels
+msgctxt "VAL_EDISK"
+msgid "a disk error"
+msgstr "ett diskfel"
+
+#. validate report; at most 176 pixels
+msgctxt "VAL_ENOTGEOS"
+msgid "only drives A-D can be checked"
+msgstr "bara enhet A-D kontrolleras"
+
+#. validate report; at most 176 pixels
+msgctxt "VAL_ELOCK"
+msgid "drive E cannot be changed"
+msgstr "enhet E går inte att ändra"
+
+#. validate report; at most 176 pixels
+msgctxt "VAL_ENOREU"
+msgid "no REU bank free for the check"
+msgstr "ingen REU-bank för kontrollen"
+
+#. clipboard box: the text scrap's size; at most 170 pixels
+msgctxt "CLIP_TEXT"
+msgid "Text: %1 bytes"
+msgstr "Text: %1 byte"
+
+#. clipboard box: the picture's width and height; at most 170 pixels
+msgctxt "CLIP_PICTURE"
+msgid "Picture: %1 x %2"
+msgstr "Bild: %1 x %2"
+
+#. clipboard box: how many; at most 170 pixels
+msgctxt "CLIP_OTHERS"
+msgid "Other scraps: %1"
+msgstr "Andra urklipp: %1"
+
+#. dialog; %3 a letter; the next line names the image; at most 166 pixels
+msgctxt "EJECT_ASK"
+msgid "{bold}Unmount drive %3?{plain}"
+msgstr "{bold}Avmontera enhet %3?{plain}"
+
+#. dialog, line 1; %3 a letter; at most 166 pixels
+msgctxt "GROW_FULL"
+msgid "{bold}Drive %3 is full.{plain}"
+msgstr "{bold}Enhet %3 är full.{plain}"
+
+#. dialog of a drive's size, line 1; %3 a letter; at most 160 pixels
+msgctxt "RESIZE_NOW"
+msgid "Drive %3: %1 tracks now"
+msgstr "Enhet %3: nu %1 spår"
+
+#. dialog of a drive's size, line 2; at most 140 pixels
+msgctxt "RESIZE_NEW"
+msgid "New size: %1 tracks (%2 KB)"
+msgstr "Ny: %1 spår (%2 KB)"
+
+#. note after an update, line 2: the versions; line 1 is NOTE_UPDATED; at most 130 pixels
+msgctxt "NOTE_FROM_TO"
+msgid "from %3 to %4."
+msgstr "från %3 till %4."
+
+#. dialog, line 1; %3 a program (up to 12 letters); line 2 is PICK_SERIAL; at most 100 pixels
+msgctxt "PICK_REFUSED"
+msgid "{bold}%3 refused to run{plain}"
+msgstr "{bold}%3 startar inte{plain}"
+
+#. status line; %3 a letter; at most 290 pixels
+msgctxt "STAT_WRITEBACK"
+msgid "Drive %3 not written back: stick missing?"
+msgstr "Enhet %3 är inte sparad: saknas USB-minnet?"
+
+#. menu bar: job %1 of %2, %3 percent of it; at most 90 pixels
+msgctxt "Q_PRINTING_PCT"
+msgid "printing %1/%2, %3%%"
+msgstr "skriver %1/%2, %3%%"
+
+#. menu bar: job %1 of %2; at most 80 pixels
+msgctxt "Q_PRINTING"
+msgid "printing %1/%2"
+msgstr "skriver %1/%2"
+
+#. menu bar, when the longer text does not fit: %3 percent; at most 55 pixels
+msgctxt "Q_SHORT_PCT"
+msgid "print %3%%"
+msgstr "utskr. %3%%"
+
+#. menu bar, when the longer text does not fit: job %1 of %2; at most 55 pixels
+msgctxt "Q_SHORT"
+msgid "print %1/%2"
+msgstr "utskr. %1/%2"
+
+#. menu bar: the printing; at most 80 pixels
+msgctxt "Q_PAUSED"
+msgid "print paused"
+msgstr "utskrift pausad"
+
+#. menu bar, when the longer text does not fit; the print queue's window: the job's state (43 pixels); at most 55 pixels
+msgctxt "Q_SHORT_PAUSED"
+msgid "paused"
+msgstr "pausad"
+
+#. print queue: a job's pages; %1 is 1; at most 42 pixels
+msgctxt "Q_PAGE"
+msgid "%1 page"
+msgstr "%1 sida"
+
+#. print queue: a job's pages; %1 is not 1; at most 42 pixels
+msgctxt "Q_PAGES"
+msgid "%1 pages"
+msgstr "%1 sidor"
+
+#. print queue: a job's state; at most 44 pixels
+msgctxt "Q_PRINTS"
+msgid "printing"
+msgstr "skrivs ut"
+
+#. print queue: a job's state; at most 44 pixels
+msgctxt "Q_WAITING"
+msgid "waiting"
+msgstr "väntar"
+
+#. print queue: a job's state; at most 44 pixels
+msgctxt "Q_CANCELLED"
+msgid "cancelled"
+msgstr "avbruten"
+
+#. print queue: the job came from the desktop itself; at most 68 pixels
+msgctxt "Q_DESKTOP"
+msgid "desktop"
+msgstr "skrivbord"
+
+#. print queue, its title line: why it stands still; at most 80 pixels
+msgctxt "Q_ERROR"
+msgid "printer error"
+msgstr "skrivarfel"
+
+#. print queue: its title; at most 100 pixels
+msgctxt "Q_TITLE"
+msgid "{bold}Print queue{plain}"
+msgstr "{bold}Utskriftskö{plain}"
+
+#. dialog Mount on drive: a drive without an image; at most 100 pixels
+msgctxt "FREE_DRIVE"
+msgid "free"
+msgstr "ledig"
+
+#. list of places; %3 a letter; at most 70 pixels
+msgctxt "DRIVE_LETTER"
+msgid "drive %3"
+msgstr "enhet %3"
+
+#. file list of all drives: the folder of the fonts installed; at most 100 pixels
+msgctxt "INSTALLED_FONTS"
+msgid "installed fonts"
+msgstr "installerade typsnitt"
+
+#. print queue; at most 200 pixels
+msgctxt "Q_NO_JOBS"
+msgid "No print jobs."
+msgstr "Inga utskrifter väntar."
+
+#. dialog; at most 176 pixels
+msgctxt "DEL_ASK"
+msgid "{bold}Delete the selection?{plain}"
+msgstr "{bold}Radera de markerade?{plain}"
+
+#. dialog; a name is typed below; at most 176 pixels
+msgctxt "RENAME_TO"
+msgid "{bold}Rename to:{plain}"
+msgstr "{bold}Nytt namn:{plain}"
+
+#. dialog; a name is typed below; at most 176 pixels
+msgctxt "NEW_FOLDER"
+msgid "{bold}New folder:{plain}"
+msgstr "{bold}Ny mapp:{plain}"
+
+#. clipboard box: its title; at most 176 pixels
+msgctxt "CLIP_TITLE"
+msgid "{bold}Clipboard{plain}"
+msgstr "{bold}Urklipp{plain}"
+
+#. clipboard box; at most 170 pixels
+msgctxt "CLIP_NOTEXT"
+msgid "Text: none"
+msgstr "Text: ingen"
+
+#. clipboard box; at most 170 pixels
+msgctxt "CLIP_NOPICTURE"
+msgid "Picture: none"
+msgstr "Bild: ingen"
+
+#. dialog; at most 176 pixels
+msgctxt "CLIP_ASK"
+msgid "{bold}Clear the clipboard?{plain}"
+msgstr "{bold}Tömma urklippet?{plain}"
+
+#. dialog; at most 176 pixels
+msgctxt "CLIP_EMPTY"
+msgid "{bold}The clipboard is empty.{plain}"
+msgstr "{bold}Urklippet är tomt.{plain}"
+
+#. dialog: saving the clipboard as a file needs one; at most 176 pixels
+msgctxt "CLIP_FOLDER"
+msgid "{bold}Open a folder on drive A-D.{plain}"
+msgstr "{bold}Öppna en mapp på A-D.{plain}"
+
+#. dialog; at most 176 pixels
+msgctxt "CLIP_EXISTS"
+msgid "{bold}A file of that name is there.{plain}"
+msgstr "{bold}Det namnet finns redan.{plain}"
+
+#. dialog; at most 176 pixels
+msgctxt "CLIP_LARGE"
+msgid "{bold}Too large to save here.{plain}"
+msgstr "{bold}För stort att spara.{plain}"
+
+#. dialog; at most 176 pixels
+msgctxt "CLIP_FAILED"
+msgid "{bold}It could not be saved.{plain}"
+msgstr "{bold}Det gick inte att spara.{plain}"
+
+#. dialog; a name is typed below; at most 176 pixels
+msgctxt "CLIP_SAVE_AS"
+msgid "{bold}Save the scrap as:{plain}"
+msgstr "{bold}Spara urklippet som:{plain}"
+
+#. hibernate, line 1; at most 176 pixels
+msgctxt "SAVED_1"
+msgid "{bold}GeoUltra is saved.{plain}"
+msgstr "{bold}GeoUltra är sparat.{plain}"
+
+#. hibernate, line 2; at most 176 pixels
+msgctxt "SAVED_2"
+msgid "You can switch off now."
+msgstr "Nu kan datorn stängas av."
+
+#. dialog, line 1; at most 176 pixels
+msgctxt "NOT_SAVED_1"
+msgid "{bold}Not saved:{plain}"
+msgstr "{bold}Inte sparat:{plain}"
+
+#. dialog, line 2; at most 176 pixels
+msgctxt "NOT_SAVED_2"
+msgid "a drive could not be written."
+msgstr "en enhet kunde inte skrivas."
+
+#. dialog, line 1; at most 176 pixels
+msgctxt "FRESH_1"
+msgid "{bold}Reboot fresh?{plain}"
+msgstr "{bold}Ren omstart?{plain}"
+
+#. dialog, line 2: what is lost; at most 176 pixels
+msgctxt "FRESH_2"
+msgid "Other tasks and the session go."
+msgstr "Uppgifter och session försvinner."
+
+#. dialog, line 1; at most 176 pixels
+msgctxt "BASIC_1"
+msgid "{bold}Leave GeoUltra for BASIC?{plain}"
+msgstr "{bold}Lämna GeoUltra för BASIC?{plain}"
+
+#. dialog, line 2; at most 176 pixels
+msgctxt "BASIC_2"
+msgid "A reset brings it back."
+msgstr "En reset tar det tillbaka."
+
+#. dialog, line 1: a program for BASIC; at most 176 pixels
+msgctxt "PRG_1"
+msgid "{bold}Run it in BASIC?{plain}"
+msgstr "{bold}Köra det i BASIC?{plain}"
+
+#. dialog, line 2; at most 176 pixels
+msgctxt "PRG_2"
+msgid "A reset brings GeoUltra back."
+msgstr "En reset startar GeoUltra igen."
+
+#. dialog, line 1; drives are the letters A-D; at most 176 pixels
+msgctxt "FONT_NOLETTER_1"
+msgid "{bold}No drive letter free.{plain}"
+msgstr "{bold}Ingen enhetsbokstav är ledig.{plain}"
+
+#. dialog, line 2; at most 176 pixels
+msgctxt "FONT_NOLETTER_2"
+msgid "Free one to install fonts."
+msgstr "Frigör en för att installera typsnitt."
+
+#. dialog: fonts installed; at most 176 pixels
+msgctxt "FONT_RESTART"
+msgid "{bold}Done. Restart now?{plain}"
+msgstr "{bold}Klart. Starta om nu?{plain}"
+
+#. dialog, line 2 below FONT_RESTART; at most 176 pixels
+msgctxt "FONT_FROMDIR"
+msgid "Fonts from GEOULTRA/fonts"
+msgstr "Typsnitt från GEOULTRA/fonts"
+
+#. dialog, line 1; at most 176 pixels
+msgctxt "HOME_1"
+msgid "{bold}No GEOULTRA folder found.{plain}"
+msgstr "{bold}Mappen GEOULTRA saknas.{plain}"
+
+#. dialog, line 2; at most 176 pixels
+msgctxt "HOME_2"
+msgid "Make a new one?"
+msgstr "Skapa en ny?"
+
+#. dialog, line 3: what to do instead; at most 176 pixels
+msgctxt "HOME_3"
+msgid "No: put the stick in, reboot."
+msgstr "Nej: sätt i minnet och starta om."
+
+#. dialog; four buttons A-D below; at most 176 pixels
+msgctxt "MOUNT_ON"
+msgid "{bold}Mount on drive:{plain}"
+msgstr "{bold}Montera på enhet:{plain}"
+
+#. dialog, line 1; at most 176 pixels
+msgctxt "NOTHERE_1"
+msgid "{bold}Not opened here{plain}"
+msgstr "{bold}Går inte att öppna här{plain}"
+
+#. dialog, line 2; at most 176 pixels
+msgctxt "NOTHERE_2"
+msgid "GEOS files open from drives A-E:"
+msgstr "GEOS öppnar filer på enhet A-E:"
+
+#. dialog, line 3; at most 176 pixels
+msgctxt "NOTHERE_3"
+msgid "copy it to one of them first."
+msgstr "kopiera den först till en av dem."
+
+#. note, line 1; at most 176 pixels
+msgctxt "SAFE_1"
+msgid "Safe start (CTRL held):"
+msgstr "Säker start (CTRL nedtryckt):"
+
+#. note, line 2 (one sentence over the lines 2-4); at most 176 pixels
+msgctxt "SAFE_2"
+msgid "this session uses the"
+msgstr "denna session kör med"
+
+#. note, line 3; at most 176 pixels
+msgctxt "SAFE_3"
+msgid "defaults. Fix the settings"
+msgstr "grundvärden. Rätta det under"
+
+#. note, line 4; at most 176 pixels
+msgctxt "SAFE_4"
+msgid "in Settings, then restart."
+msgstr "Inställningar och starta om."
+
+#. note after an update, line 1; line 2 is NOTE_FROM_TO; at most 176 pixels
+msgctxt "NOTE_UPDATED"
+msgid "GeoUltra was updated"
+msgstr "GeoUltra är uppdaterat"
+
+#. note, line 3 (one sentence over two lines); at most 176 pixels
+msgctxt "NOTE_KEPT_1"
+msgid "A session of another build"
+msgstr "En session från en annan version"
+
+#. note, line 4; at most 176 pixels
+msgctxt "NOTE_KEPT_2"
+msgid "is kept as HIBERNAT.OLD."
+msgstr "finns kvar som HIBERNAT.OLD."
+
+#. dialog, line 2 below PICK_REFUSED; at most 176 pixels
+msgctxt "PICK_SERIAL"
+msgid "(its serial). Set it in Settings?"
+msgstr "(dess serienr). Ange det nu?"
+
+#. note, line 1; at most 176 pixels
+msgctxt "PICK_NOTE_1"
+msgid "{bold}PostScript printed{plain}"
+msgstr "{bold}Utskriven PostScript{plain}"
+
+#. note, line 2; at most 176 pixels
+msgctxt "PICK_NOTE_2"
+msgid "moved to GEOULTRA/print."
+msgstr "flyttad till GEOULTRA/print."
+
+#. dialog, line 1; at most 176 pixels
+msgctxt "STICK_1"
+msgid "{bold}You can remove the stick.{plain}"
+msgstr "{bold}Nu kan det tas ut.{plain}"
+
+#. dialog, line 2; at most 176 pixels
+msgctxt "STICK_2"
+msgid "Put it back in the same port,"
+msgstr "Sätt sedan tillbaka det i samma"
+
+#. dialog, line 3; at most 176 pixels
+msgctxt "STICK_3"
+msgid "then click OK."
+msgstr "port och tryck på OK."
+
+#. dialog, line 1; at most 176 pixels
+msgctxt "STICK_BACK_1"
+msgid "{bold}The stick is not back yet.{plain}"
+msgstr "{bold}USB-minnet är inte tillbaka än.{plain}"
+
+#. dialog, line 2; line 3 is STICK_3; at most 176 pixels
+msgctxt "STICK_BACK_2"
+msgid "Put it in the port it came from,"
+msgstr "Sätt det i samma port som förut"
+
+#. dialog, line 1; at most 176 pixels
+msgctxt "RESIZE_REU_1"
+msgid "No room left in the REU"
+msgstr "REU har ingen plats kvar"
+
+#. dialog, line 2; at most 176 pixels
+msgctxt "RESIZE_REU_2"
+msgid "for a larger drive."
+msgstr "för en större enhet."
+
+#. dialog; the next line names the image; at most 176 pixels
+msgctxt "SIDE_MOUNT"
+msgid "{bold}Not mounted. Mount it?{plain}"
+msgstr "{bold}Inte monterad. Montera den?{plain}"
+
+#. dialog; the next line names it; at most 176 pixels
+msgctxt "SIDE_REMOVE"
+msgid "{bold}Remove from favourites?{plain}"
+msgstr "{bold}Ta bort från favoriterna?{plain}"
+
+#. dialog, line 2 below GROW_FULL; at most 176 pixels
+msgctxt "GROW_MORE"
+msgid "Make it 16 tracks larger?"
+msgstr "Utöka den med 16 spår?"
+
+#. dialog; the next line names the file; at most 176 pixels
+msgctxt "REPLACE_ASK"
+msgid "{bold}Replace it?{plain}"
+msgstr "{bold}Ersätta den?{plain}"
+
+#. dialog; the next line names the folder; at most 176 pixels
+msgctxt "DEL_FOLDER"
+msgid "{bold}Delete everything in it?{plain}"
+msgstr "{bold}Radera allt i den?{plain}"
+
+#. dialog while deleting; the next line names the folder; at most 176 pixels
+msgctxt "DEL_HIDDEN"
+msgid "{bold}Delete hidden files too?{plain}"
+msgstr "{bold}Radera även dolda filer?{plain}"
+
+#. context menu; at most 102 pixels
+msgctxt "CTX_OPEN"
+msgid "open"
+msgstr "öppna"
+
+#. context menu: a printer driver, in place of open; at most 102 pixels
+msgctxt "CTX_PRINTER"
+msgid "use as printer"
+msgstr "använd som skrivare"
+
+#. context menu; at most 102 pixels
+msgctxt "CTX_TASK"
+msgid "open in new task"
+msgstr "öppna i egen uppgift"
+
+#. context menu: a disk image; at most 102 pixels
+msgctxt "CTX_MOUNT"
+msgid "mount"
+msgstr "montera"
+
+#. context menu: a geoWrite document; at most 102 pixels
+msgctxt "CTX_PS"
+msgid "make PostScript"
+msgstr "skapa PostScript"
+
+#. context menu: a font; at most 102 pixels
+msgctxt "CTX_INSTALL"
+msgid "install as system font"
+msgstr "som systemtypsnitt"
+
+#. context menu: a font; at most 102 pixels
+msgctxt "CTX_UNINSTALL"
+msgid "uninstall"
+msgstr "avinstallera"
+
+#. context menu; at most 102 pixels
+msgctxt "CTX_COPY"
+msgid "copy"
+msgstr "kopiera"
+
+#. context menu; at most 102 pixels
+msgctxt "CTX_CUT"
+msgid "cut"
+msgstr "klipp ut"
+
+#. context menu; at most 102 pixels
+msgctxt "CTX_PASTE"
+msgid "paste"
+msgstr "klistra in"
+
+#. context menu; at most 102 pixels
+msgctxt "CTX_RENAME"
+msgid "rename"
+msgstr "byt namn"
+
+#. context menu; at most 102 pixels
+msgctxt "CTX_DELETE"
+msgid "delete"
+msgstr "radera"
+
+#. context menu; at most 102 pixels
+msgctxt "CTX_INFO"
+msgid "info"
+msgstr "info"
+
+#. context menu: add to them; at most 102 pixels
+msgctxt "CTX_FAV"
+msgid "favourite"
+msgstr "favorit"
+
+#. context menu; at most 102 pixels
+msgctxt "CTX_NEW"
+msgid "new folder"
+msgstr "ny mapp"
+
+#. context menu; opens a submenu; with two panes; at most 102 pixels
+msgctxt "CTX_PANE"
+msgid "other pane  >"
+msgstr "andra fältet  >"
+
+#. context menu; opens a submenu; at most 102 pixels
+msgctxt "CTX_DISK"
+msgid "disk  >"
+msgstr "disk  >"
+
+#. context menu, submenu of other pane; at most 102 pixels
+msgctxt "CTX_COPY_OTHER"
+msgid "copy to other"
+msgstr "kopiera till den andra"
+
+#. context menu, submenu of other pane; at most 102 pixels
+msgctxt "CTX_MOVE_OTHER"
+msgid "move to other"
+msgstr "flytta till den andra"
+
+#. context menu, submenu of disk; at most 102 pixels
+msgctxt "CTX_VALIDATE"
+msgid "validate disk"
+msgstr "kontrollera disk"
+
+#. context menu, submenu of disk: a DNP image made as small as its files allow; at most 102 pixels
+msgctxt "CTX_FIT"
+msgid "fit to files"
+msgstr "anpassa till filerna"
+
+#. context menu, submenu of disk; at most 102 pixels
+msgctxt "CTX_SIZE"
+msgid "size..."
+msgstr "storlek..."
+
+#. dialogue button (a picture made from it by mktexts.py, for every program's dialogues); at most 40 pixels
+msgctxt "BTN_OK"
+msgid "OK"
+msgstr "OK"
+
+#. dialogue button, as BTN_OK; at most 40 pixels
+msgctxt "BTN_CANCEL"
+msgid "Cancel"
+msgstr "Avbryt"
+
+#. dialogue button, as BTN_OK; at most 40 pixels
+msgctxt "BTN_YES"
+msgid "Yes"
+msgstr "Ja"
+
+#. dialogue button, as BTN_OK; at most 40 pixels
+msgctxt "BTN_NO"
+msgid "No"
+msgstr "Nej"
+
+#. dialogue button, as BTN_OK; at most 40 pixels
+msgctxt "BTN_OPEN"
+msgid "Open"
+msgstr "Öppna"
+
+#. dialogue button, as BTN_OK: another disk; at most 40 pixels
+msgctxt "BTN_DISK"
+msgid "Disk"
+msgstr "Disk"
+
+#. file box of a program: a long folder; %1 the entries so far; at most 120 pixels
+msgctxt "BOX_READING"
+msgid "reading... %1"
+msgstr "läser... %1"
+
+#. file box of a program: the line below the names, for a folder; at most 50 pixels
+msgctxt "BOX_FOLDER"
+msgid "folder"
+msgstr "mapp"
+
+#. file box of a program: a file's size; %1 is 1; at most 64 pixels
+msgctxt "BOX_BLOCK"
+msgid "%1 block"
+msgstr "%1 block"
+
+#. file box of a program: a file's size; %1 is not 1; at most 64 pixels
+msgctxt "BOX_BLOCKS"
+msgid "%1 blocks"
+msgstr "%1 block"
+
+#. the kernal's dialogue when no desktop is found; goes on in DESK_2; at most 176 pixels
+msgctxt "DESK_1"
+msgid "{bold}Please mount a disk"
+msgstr "{bold}Montera en disk"
+
+#. the kernal's dialogue, line 2 (bold too); at most 176 pixels
+msgctxt "DESK_2"
+msgid "with a desktop"
+msgstr "med ett skrivbord"
+
+#. the kernal's dialogue when a program crashed; %1 four hex digits, an address; at most 176 pixels
+msgctxt "PANIC"
+msgid "{bold}System error near $%1"
+msgstr "{bold}Systemfel nära $%1"
+
+#. the kernal's dialogue when GEOS's Configure is started; goes on in REFUSED_2; at most 176 pixels
+msgctxt "REFUSED_1"
+msgid "{bold}Configure is not"
+msgstr "{bold}Configure är inte"
+
+#. the kernal's dialogue, line 2 (bold too); at most 176 pixels
+msgctxt "REFUSED_2"
+msgid "for GeoUltra"
+msgstr "till för GeoUltra"
+
+#. the task list (C= TAB): its title; at most 84 pixels
+msgctxt "TASK_TITLE"
+msgid "{bold}Tasks{plain}"
+msgstr "{bold}Uppgifter{plain}"
+
+#. the task list: a task that shows the desktop; at most 84 pixels
+msgctxt "TASK_DESKTOP"
+msgid "Desktop"
+msgstr "Skrivbord"
+
+#. the task list: its item; at most 84 pixels
+msgctxt "TASK_NEW"
+msgid "new task"
+msgstr "ny uppgift"
+
+#. the task list: its item; at most 84 pixels
+msgctxt "TASK_CLOSE"
+msgid "close task"
+msgstr "stäng uppgift"
+
+#. dialogue; the next line names its program, or TASK_ASK_DESK; at most 176 pixels
+msgctxt "TASK_ASK_1"
+msgid "{bold}Close this task?{plain}"
+msgstr "{bold}Stänga denna uppgift?{plain}"
+
+#. dialogue, below TASK_ASK_1: the task shows the desktop; at most 176 pixels
+msgctxt "TASK_ASK_DESK"
+msgid "the desktop"
+msgstr "skrivbordet"
+
+#. dialogue, line 3; at most 176 pixels
+msgctxt "TASK_ASK_2"
+msgid "Changes not saved are lost."
+msgstr "Osparat arbete går förlorat."
+
+#. dialogue when another GEOS's boot program is started; goes on in OTHER_GEOS_2; at most 176 pixels
+msgctxt "OTHER_GEOS_1"
+msgid "This starts another GEOS system,"
+msgstr "Detta startar ett annat GEOS;"
+
+#. dialogue, line 2; at most 176 pixels
+msgctxt "OTHER_GEOS_2"
+msgid "so GeoUltra does not run it."
+msgstr "GeoUltra kan inte köra det."
+
+#. at the start, in the start picture's status line (240 pixels wide; plain ASCII letters only, this and the next three), when the USB stick with GeoUltra's folder is not ready yet (up to 10 seconds); at most 196 pixels
+msgctxt "WAIT_DRIVES"
+msgid "Waiting for the Ultimate's drives..."
+msgstr "Väntar på Ultimates enheter..."
+
+#. at the start, the same place; at most 196 pixels
+msgctxt "START_MOUNT"
+msgid "Mounting the disk images..."
+msgstr "Monterar diskavbilderna..."
+
+#. at the start, the same place; at most 196 pixels
+msgctxt "START_SESSION"
+msgid "Loading the hibernated session..."
+msgstr "Läser in den vilande sessionen..."
+
+#. at the start, the same place; at most 196 pixels
+msgctxt "START_CLOCK"
+msgid "Setting the clock..."
+msgstr "Ställer klockan..."
+
+#. the options' box: its title; %1 the document's name (at most 16 letters); at most 31 letters without it; at most 170 pixels
+msgctxt "PSW_TITLE"
+msgid "PostScript of %1"
+msgstr "PostScript av %1"
+
+#. the choices now: paper, text as the printer's own fonts; at most 168 pixels
+msgctxt "PSW_A4_REAL"
+msgid "Paper A4, real text"
+msgstr "A4-papper, riktig text"
+
+#. the same: text drawn as on the C64's screen; at most 168 pixels
+msgctxt "PSW_A4_C64"
+msgid "Paper A4, C64 look"
+msgstr "A4-papper, som på C64"
+
+#. Letter is the American paper size: stays; at most 168 pixels
+msgctxt "PSW_LETTER_REAL"
+msgid "Paper Letter, real text"
+msgstr "Letter-papper, riktig text"
+
+#. as above; at most 168 pixels
+msgctxt "PSW_LETTER_C64"
+msgid "Paper Letter, C64 look"
+msgstr "Letter-papper, som på C64"
+
+#. the progress box; the document's name below; at most 166 pixels
+msgctxt "PSW_WRITING"
+msgid "Writing PostScript:"
+msgstr "Skriver PostScript:"
+
+#. the progress box, last line: the document is being read; at most 166 pixels
+msgctxt "PSW_READING"
+msgid "reading"
+msgstr "läser"
+
+#. the progress box, last line: the page being written; at most 166 pixels
+msgctxt "PSW_PAGE"
+msgid "page %1"
+msgstr "sida %1"
+
+#. the report; the document's name below; GEOULTRA/print is a folder's name; at most 170 pixels
+msgctxt "PSW_DONE"
+msgid "Written to GEOULTRA/print:"
+msgstr "Skrivet till GEOULTRA/print:"
+
+#. as above; at most 170 pixels
+msgctxt "PSW_READ"
+msgid "This document cannot be read:"
+msgstr "Dokumentet går inte att läsa:"
+
+#. as above: the file could not be written; at most 170 pixels
+msgctxt "PSW_OUT"
+msgid "No file in GEOULTRA/print for:"
+msgstr "Ingen fil i GEOULTRA/print:"
+
+#. as above: the program's own file is damaged; at most 170 pixels
+msgctxt "PSW_SELF"
+msgid "GU PostScript is damaged, for:"
+msgstr "GU PostScript är skadat, för:"
+
+#. %1 the drive's letter; at most 23 letters; at most 52 pixels
+msgctxt "GUF_DRIVE"
+msgid "Drive %1"
+msgstr "Enhet %1"
+
+#. the drive has none; at most 52 pixels
+msgctxt "GUF_NONE"
+msgid "No folders"
+msgstr "Ingen"
+
+#. sidebar menu: the folder in the other pane (two panes switched on); at most 102 pixels
+msgctxt "SM_OTHER"
+msgid "open in other pane"
+msgstr "i det andra fältet"
+
+#. sidebar menu: a favourite or recent document out of its list; the file stays; at most 102 pixels
+msgctxt "SM_DROP"
+msgid "remove from list"
+msgstr "ta bort från listan"
+
+#. sidebar menu: a favourite one place up; at most 102 pixels
+msgctxt "SM_UP"
+msgid "move up"
+msgstr "högre upp"
+
+#. sidebar menu: a favourite one place down; at most 102 pixels
+msgctxt "SM_DOWN"
+msgid "move down"
+msgstr "längre ned"
+
+#. sidebar menu: a recent document's folder; at most 102 pixels
+msgctxt "SM_GOTO"
+msgid "go to its folder"
+msgstr "gå till dess mapp"
+
+#. sidebar menu: the recent documents, all; asks first; at most 102 pixels
+msgctxt "SM_CLEAR"
+msgid "clear list..."
+msgstr "töm listan..."
+
+#. sidebar menu: a drive; asks first; at most 102 pixels
+msgctxt "SM_UNMOUNT"
+msgid "unmount..."
+msgstr "avmontera..."
+
+#. sidebar menu: the disk image selected in the list, on this drive; at most 102 pixels
+msgctxt "SM_MOUNT"
+msgid "mount selected"
+msgstr "montera den valda"
+
+#. sidebar menu: a USB stick or SD card, as geos > GeoUltra > remove stick; at most 102 pixels
+msgctxt "SM_STICK"
+msgid "remove stick..."
+msgstr "ta ut minnet..."
+
+#. dialogue: Yes, No; at most 176 pixels
+msgctxt "SM_CLEAR_ASK"
+msgid "{bold}Clear the recent list?{plain}"
+msgstr "{bold}Tömma listan Senaste?{plain}"
+
+#. gush: the start; at most 53 pixels
+msgctxt "SH_HELLO"
+msgid "gush, the GeoUltra shell"
+msgstr "gush, GeoUltras skal"
+
+#. gush: the start; at most 53 pixels
+msgctxt "SH_NOOVL1"
+msgid "gush: its overlays could not be read: file"
+msgstr "gush: dess delar gick inte att läsa: fil- och"
+
+#. gush: the start; at most 53 pixels
+msgctxt "SH_NOOVL2"
+msgid "and system commands, test and read fail."
+msgstr "systemkommandona, test och read misslyckas."
+
+#. gush: help; command names stay; at most 52 pixels
+msgctxt "SH_HELP1"
+msgid "commands: [ alias cat cd clear cp date df echo exit"
+msgstr "kommandon: [ alias cat cd clear cp date df echo exit"
+
+#. gush: help; command names stay; at most 52 pixels
+msgctxt "SH_HELP2"
+msgid "false free help history ifconfig ls mkdir mkimg more"
+msgstr "false free help history ifconfig ls mkdir mkimg more"
+
+#. gush: help; command names stay; at most 52 pixels
+msgctxt "SH_HELP3"
+msgid "mount mv ntp pwd read reboot resize rm rmdir set"
+msgstr "mount mv ntp pwd read reboot resize rm rmdir set"
+
+#. gush: help; command names stay; at most 52 pixels
+msgctxt "SH_HELP4"
+msgid "source test true turbo umount unalias unset validate"
+msgstr "source test true turbo umount unalias unset validate"
+
+#. gush: help; command names stay; at most 52 pixels
+msgctxt "SH_HELP5"
+msgid "wget; in /e/bin: gufetch info lp wc;"
+msgstr "wget; in /e/bin: gufetch info lp wc;"
+
+#. gush: help; command names stay; at most 52 pixels
+msgctxt "SH_HELP6"
+msgid "if/while/for; NAME=value, $NAME; help NAME: its use."
+msgstr "if/while/for; NAMN=värde, $NAMN; help NAMN"
+
+#. gush: help; command names stay; at most 52 pixels
+msgctxt "SH_HELP7"
+msgid "a program's, document's or script's name starts it."
+msgstr "namnet på ett program, dokument eller skript öppnar"
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_CAT"
+msgid "cat [path...]"
+msgstr "cat [sökväg...]"
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_CD"
+msgid "cd [path | -]"
+msgstr "cd [sökväg | -]"
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_DATE"
+msgid "date [YYYY-MM-DD HH:MM[:SS]]"
+msgstr "date [ÅÅÅÅ-MM-DD TT:MM[:SS]]"
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_CLEAR"
+msgid "clear"
+msgstr "clear"
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_CP"
+msgid "cp [-frRu] source... target"
+msgstr "cp [-frRu] från... till"
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_DF"
+msgid "df [path]"
+msgstr "df [sökväg]"
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_ECHO"
+msgid "echo [-n] words..."
+msgstr "echo [-n] ord..."
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_EXIT"
+msgid "exit [N]"
+msgstr "exit [N]"
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_FALSE"
+msgid "false"
+msgstr "false"
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_FREE"
+msgid "free"
+msgstr "free"
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_HELP"
+msgid "help [command]"
+msgstr "help [kommando]"
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_HISTORY"
+msgid "history"
+msgstr "history"
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_IFCONFIG"
+msgid "ifconfig"
+msgstr "ifconfig"
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_LS"
+msgid "ls [-l] [-t type] [-n date] [-o date] [path...]"
+msgstr "ls [-l] [-t typ] [-n datum] [-o datum] [sökväg...]"
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_MKDIR"
+msgid "mkdir [-p] [-t tracks] path..."
+msgstr "mkdir [-p] [-t spår] sökväg..."
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_MKIMG"
+msgid "mkimg [-t tracks] type path [name]"
+msgstr "mkimg [-t spår] typ sökväg [namn]"
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_MORE"
+msgid "more path..."
+msgstr "more sökväg..."
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_MOUNT"
+msgid "mount [image /drive]"
+msgstr "mount [avbild /enhet]"
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_MV"
+msgid "mv [-fRu] source... target"
+msgstr "mv [-fRu] från... till"
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_NTP"
+msgid "ntp [server]"
+msgstr "ntp [server]"
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_PWD"
+msgid "pwd"
+msgstr "pwd"
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_READ"
+msgid "read [-n count] name..."
+msgstr "read [-n antal] namn..."
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_REBOOT"
+msgid "reboot"
+msgstr "reboot"
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_RESIZE"
+msgid "resize [-t tracks] /drive"
+msgstr "resize [-t spår] /enhet"
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_RM"
+msgid "rm [-fr] path..."
+msgstr "rm [-fr] sökväg..."
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_RMDIR"
+msgid "rmdir [-f] path..."
+msgstr "rmdir [-f] sökväg..."
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_SET"
+msgid "set"
+msgstr "set"
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_SOURCE"
+msgid "source file [words]"
+msgstr "source fil [ord]"
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_TEST"
+msgid "test expr (also [ expr ]: -e -f -d -z -n = != -eq...)"
+msgstr "test uttr (även [ uttr ]: -e -f -d -z -n = !=...)"
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_TRUE"
+msgid "true"
+msgstr "true"
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_TURBO"
+msgid "turbo [-s] [step]"
+msgstr "turbo [-s] [steg]"
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_UNSET"
+msgid "unset name..."
+msgstr "unset namn..."
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_UMOUNT"
+msgid "umount /drive"
+msgstr "umount /enhet"
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_VALIDATE"
+msgid "validate [path]"
+msgstr "validate [sökväg]"
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_WGET"
+msgid "wget [-O name] http://host[:port]/path"
+msgstr "wget [-O namn] http://host[:port]/sökväg"
+
+#. gush: about the command line; %1 a word of it; at most 53 pixels
+msgctxt "SH_NOHELP"
+msgid "no help for %1"
+msgstr "ingen hjälp om %1"
+
+#. gush: about the command line; %1 a word of it; at most 53 pixels
+msgctxt "SH_NOTFOUND"
+msgid "%1: not found"
+msgstr "%1: hittades inte"
+
+#. gush: about the command line; %1 a word of it; at most 53 pixels
+msgctxt "SH_NOPROG"
+msgid "%1: no program"
+msgstr "%1: inte ett program"
+
+#. gush: about the command line; %1 a word of it; at most 53 pixels
+msgctxt "SH_TOOMANY"
+msgid "gush: too many words (32 at most)"
+msgstr "gush: för många ord (högst 32)"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row); at most 53 pixels
+msgctxt "SH_E_SPACE"
+msgid "disk full"
+msgstr "disken är full"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row); at most 53 pixels
+msgctxt "SH_E_NOTFOUND"
+msgid "no such file or folder"
+msgstr "filen eller mappen finns inte"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row); at most 53 pixels
+msgctxt "SH_E_DRIVE"
+msgid "no such drive"
+msgstr "enheten finns inte"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row); at most 53 pixels
+msgctxt "SH_E_PROTECT"
+msgid "write protected"
+msgstr "skrivskyddad"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row); at most 53 pixels
+msgctxt "SH_E_EXISTS"
+msgid "exists already"
+msgstr "finns redan"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row); at most 53 pixels
+msgctxt "SH_E_NOTEMPTY"
+msgid "folder not empty"
+msgstr "mappen är inte tom"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row); at most 53 pixels
+msgctxt "SH_E_CANCELLED"
+msgid "cancelled"
+msgstr "avbrutet"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row); at most 53 pixels
+msgctxt "SH_E_BADPATH"
+msgid "bad path"
+msgstr "ogiltig sökväg"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row); at most 53 pixels
+msgctxt "SH_E_NOTFOLDER"
+msgid "not a folder"
+msgstr "inte en mapp"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row); at most 53 pixels
+msgctxt "SH_E_ISFOLDER"
+msgid "is a folder"
+msgstr "är en mapp"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row); at most 53 pixels
+msgctxt "SH_E_NOTSUPP"
+msgid "not supported"
+msgstr "stöds inte"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row); at most 53 pixels
+msgctxt "SH_E_ULTIMATE"
+msgid "the Ultimate refused"
+msgstr "Ultimate vägrade"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row); at most 53 pixels
+msgctxt "SH_E_NOSLOT"
+msgid "no free drive letter for E"
+msgstr "ingen ledig enhetsbokstav för E"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row); at most 53 pixels
+msgctxt "SH_E_HIDDEN"
+msgid "folder holds hidden files"
+msgstr "mappen innehåller dolda filer"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row); at most 53 pixels
+msgctxt "SH_E_DEEP"
+msgid "scripts nested too deep (4 at most)"
+msgstr "skript för djupt nästlade (högst 4)"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row); at most 53 pixels
+msgctxt "SH_E_ONEREDIR"
+msgid "one output redirection at a time"
+msgstr "bara en omdirigering av utdata åt gången"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row); at most 53 pixels
+msgctxt "SH_E_LONG"
+msgid "script too long (16 KB at most)"
+msgstr "skriptet är för långt (högst 16 KB)"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row); at most 53 pixels
+msgctxt "SH_E_NOSERVER"
+msgid "no server (SETTINGS.INI [time] ntp=)"
+msgstr "ingen server (SETTINGS.INI [time] ntp=)"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row); at most 53 pixels
+msgctxt "SH_E_CLOCK"
+msgid "clock setting off (Ultimate menu, Allow SetDate)"
+msgstr "klockan får inte ställas (Allow SetDate)"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row); at most 53 pixels
+msgctxt "SH_E_NOTURBO"
+msgid "no turbo (an Ultimate 64 has it)"
+msgstr "ingen turbo (finns på Ultimate 64)"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row); at most 53 pixels
+msgctxt "SH_E_WORDS"
+msgid "wrong words (see help)"
+msgstr "fel ord (se help)"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row); at most 53 pixels
+msgctxt "SH_E_OWNDRIVE"
+msgid "gush runs from there"
+msgstr "gush körs därifrån"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row); at most 53 pixels
+msgctxt "SH_E_NOROOM"
+msgid "no room in the REU"
+msgstr "ingen plats i REU"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row); at most 53 pixels
+msgctxt "SH_E_NODOC"
+msgid "a desk accessory takes no document"
+msgstr "ett tillbehör öppnar inga dokument"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row); at most 53 pixels
+msgctxt "SH_E_ONEDOC"
+msgid "one document at a time"
+msgstr "ett dokument åt gången"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row); at most 53 pixels
+msgctxt "SH_E_OTHERFOLDER"
+msgid "not in the program's folder"
+msgstr "inte i programmets mapp"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row); at most 53 pixels
+msgctxt "SH_E_TOOMANY"
+msgid "too many entries"
+msgstr "för många poster"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row); at most 53 pixels
+msgctxt "SH_E_MODULE"
+msgid "not a gush command, or for a newer gush"
+msgstr "inte ett gush-kommando, eller för en nyare gush"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row); at most 53 pixels
+msgctxt "SH_E_URL"
+msgid "bad URL (http:// only)"
+msgstr "ogiltig URL (bara http://)"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row); at most 53 pixels
+msgctxt "SH_E_HTTP"
+msgid "the answer ended early"
+msgstr "svaret tog slut för tidigt"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row); at most 53 pixels
+msgctxt "SH_E_TIMEOUT"
+msgid "no answer in time"
+msgstr "inget svar i tid"
+
+#. gush: an error, after "gush: command: word: " (cmds.s ErrCodes' order, numbers in a row); at most 53 pixels
+msgctxt "SH_E_TRACKS"
+msgid "a DNP: 2-255, its files must fit"
+msgstr "en DNP: 2-255, dess filer måste få plats"
+
+#. gush: an error without a text of its own; %1 its number; at most 53 pixels
+msgctxt "SH_ERROR"
+msgid "error %1"
+msgstr "fel %1"
+
+#. gush: scripts and control flow; keywords stay; at most 53 pixels
+msgctxt "SH_OPEN"
+msgid "gush: a block left open (if/while/for)"
+msgstr "gush: ett block är inte avslutat (if/while/for)"
+
+#. gush: scripts and control flow; keywords stay; at most 53 pixels
+msgctxt "SH_NOIF"
+msgid "gush: elif, else or fi without if"
+msgstr "gush: elif, else eller fi utan if"
+
+#. gush: scripts and control flow; keywords stay; at most 53 pixels
+msgctxt "SH_NOLOOP"
+msgid "gush: done without while or for"
+msgstr "gush: done utan while eller for"
+
+#. gush: scripts and control flow; keywords stay; at most 53 pixels
+msgctxt "SH_BADFOR"
+msgid "gush: for NAME in words"
+msgstr "gush: for NAMN in ord"
+
+#. gush: scripts and control flow; keywords stay; at most 53 pixels
+msgctxt "SH_BLOCKDEEP"
+msgid "gush: blocks nested too deep"
+msgstr "gush: blocken är för djupt nästlade"
+
+#. gush: scripts and control flow; keywords stay; at most 53 pixels
+msgctxt "SH_STOPPED"
+msgid "^C (stopped)"
+msgstr "^C (stoppat)"
+
+#. gush: scripts and control flow; keywords stay; at most 53 pixels
+msgctxt "SH_VARSFULL"
+msgid "gush: no room for more variables"
+msgstr "gush: ingen plats för fler variabler"
+
+#. gush: scripts and control flow; keywords stay; at most 53 pixels
+msgctxt "SH_PIPEFULL"
+msgid "gush: pipe full (32 KB): the rest left out"
+msgstr "gush: röret är fullt (32 KB): resten saknas"
+
+#. gush: a name typed or "source": the file is a program or other data; at most 53 pixels
+msgctxt "SH_NOTTEXT"
+msgid "%1: no text file, not run as a script"
+msgstr "%1: ingen text, körs inte som skript"
+
+#. gush: the line after SH_NOTTEXT, for a file named .prg; at most 53 pixels
+msgctxt "SH_PRGWHERE"
+msgid "a PRG runs from a GEOS drive: cp it there"
+msgstr "en PRG ska ligga på en GEOS-enhet: kopiera med cp"
+
+#. gush: cp, mv, rm: too many files match a * or ?; at most 53 pixels
+msgctxt "SH_MANYNAMES"
+msgid "gush: more than 1024 names for one pattern"
+msgstr "gush: fler än 1024 namn för ett mönster"
+
+#. gush: scripts and control flow; keywords stay; at most 53 pixels
+msgctxt "SH_NOTREAD"
+msgid "%1: the script could not be read and was not run"
+msgstr "%1: skriptet kunde inte läsas eller köras"
+
+#. gush: a question; %1 a name or path. The keys: SH_YNA; at most 53 pixels
+msgctxt "SH_Q_OVERWRITE"
+msgid "overwrite %1? (y/n/a) "
+msgstr "ersätta %1? (j/n/a) "
+
+#. gush: a question; %1 a name or path. The keys: SH_YNA; at most 53 pixels
+msgctxt "SH_Q_REMOVE"
+msgid "remove %1? (y/n/a) "
+msgstr "radera %1? (j/n/a) "
+
+#. gush: a question; %1 a name or path. The keys: SH_YNA; at most 53 pixels
+msgctxt "SH_Q_HIDDEN"
+msgid "delete the hidden files in %1? (y/n/a) "
+msgstr "radera de dolda filerna i %1? (j/n/a) "
+
+#. gush: a question; %1 a name or path. The keys: SH_YNA; at most 53 pixels
+msgctxt "SH_Q_GROW"
+msgid "add 16 tracks to the full drive %1? (y/n/a) "
+msgstr "16 spår till för den fulla enheten %1? (j/n/a) "
+
+#. gush: a question; %1 a name or path. The keys: SH_YNA; at most 53 pixels
+msgctxt "SH_Q_RUN"
+msgid "leave GeoUltra and run %1? (y/n/a) "
+msgstr "lämna GeoUltra och köra %1? (j/n/a) "
+
+#. gush: the letters for yes, no, all in a question (y, n and a always work too); at most 3 pixels
+msgctxt "SH_YNA"
+msgid "yna"
+msgstr "jna"
+
+#. gush: cp, mv, more, df, free, resize; at most 53 pixels
+msgctxt "SH_CP_ARGS"
+msgid "gush: a source and a target, please"
+msgstr "gush: en källa och ett mål krävs"
+
+#. gush: cp, mv, more, df, free, resize; at most 53 pixels
+msgctxt "SH_CP_BLOCKS"
+msgid "%1 blocks"
+msgstr "%1 block"
+
+#. gush: cp, mv, more, df, free, resize; at most 52 pixels
+msgctxt "SH_MORE"
+msgid "-- more (space, return, q) --"
+msgstr "-- mer (blanksteg, return, q) --"
+
+#. gush: cp, mv, more, df, free, resize; at most 53 pixels
+msgctxt "SH_DF"
+msgid "%1 blocks free of %2 blocks"
+msgstr "%1 av %2 block lediga"
+
+#. gush: cp, mv, more, df, free, resize; at most 53 pixels
+msgctxt "SH_FREE_BANKS"
+msgid "%1 banks (64 KB each)"
+msgstr "%1 bankar (64 KB vardera)"
+
+#. gush: cp, mv, more, df, free, resize; at most 53 pixels
+msgctxt "SH_FREE_TOTAL"
+msgid "drives: %1 of %2 banks used, %3 free"
+msgstr "enheter: %1 av %2 bankar används, %3 lediga"
+
+#. gush: cp, mv, more, df, free, resize; at most 53 pixels
+msgctxt "SH_TRACKS"
+msgid "%1 tracks (64 KB each)"
+msgstr "%1 spår (64 KB vardera)"
+
+#. gush: turbo; at most 53 pixels
+msgctxt "SH_TURBO_STEP"
+msgid "turbo: step %1 of 15"
+msgstr "turbo: steg %1 av 15"
+
+#. gush: turbo; at most 53 pixels
+msgctxt "SH_TURBO_MHZ"
+msgid "%1 MHz (U64, Elite I), %2 MHz (Elite II, C64U)"
+msgstr "%1 MHz (U64, Elite I), %2 MHz (Elite II, C64U)"
+
+#. gush: ifconfig; the four labels padded to one width with their spaces; at most 53 pixels
+msgctxt "SH_IF_OFF"
+msgid "  disabled"
+msgstr "  avstängd"
+
+#. gush: ifconfig; the four labels padded to one width with their spaces; at most 53 pixels
+msgctxt "SH_IF_DOWN"
+msgid "  link down"
+msgstr "  ingen förbindelse"
+
+#. gush: ifconfig; the four labels padded to one width with their spaces; at most 53 pixels
+msgctxt "SH_IF_NONE"
+msgid "no network interface"
+msgstr "inget nätverksgränssnitt"
+
+#. gush: ifconfig; the four labels padded to one width with their spaces; at most 53 pixels
+msgctxt "SH_IF_ADDR"
+msgid "  address  "
+msgstr "  adress    "
+
+#. gush: ifconfig; the four labels padded to one width with their spaces; at most 53 pixels
+msgctxt "SH_IF_MASK"
+msgid "  netmask  "
+msgstr "  nätmask   "
+
+#. gush: ifconfig; the four labels padded to one width with their spaces; at most 53 pixels
+msgctxt "SH_IF_GW"
+msgid "  gateway  "
+msgstr "  gateway   "
+
+#. gush: ifconfig; the four labels padded to one width with their spaces; at most 53 pixels
+msgctxt "SH_IF_MAC"
+msgid "  mac      "
+msgstr "  mac       "
+
+#. gush: wget; %1 the file, %2 its bytes; at most 53 pixels
+msgctxt "SH_WGET"
+msgid "%1: %2 bytes"
+msgstr "%1: %2 byte"
+
+#. gush: validate's report; at most 53 pixels
+msgctxt "SH_V_1F1B"
+msgid "%1 file, %2 block in use"
+msgstr "%1 fil, %2 block används"
+
+#. gush: validate's report; at most 53 pixels
+msgctxt "SH_V_NF1B"
+msgid "%1 files, %2 block in use"
+msgstr "%1 filer, %2 block används"
+
+#. gush: validate's report; at most 53 pixels
+msgctxt "SH_V_1FNB"
+msgid "%1 file, %2 blocks in use"
+msgstr "%1 fil, %2 block används"
+
+#. gush: validate's report; at most 53 pixels
+msgctxt "SH_V_NFNB"
+msgid "%1 files, %2 blocks in use"
+msgstr "%1 filer, %2 block används"
+
+#. gush: validate's report; at most 53 pixels
+msgctxt "SH_V_BAM1"
+msgid "the BAM written anew: %1 block freed, %2 taken"
+msgstr "BAM skriven på nytt: %1 block frigjort, %2 upptagna"
+
+#. gush: validate's report; at most 53 pixels
+msgctxt "SH_V_BAM"
+msgid "the BAM written anew: %1 blocks freed, %2 taken"
+msgstr "BAM skriven på nytt: %1 block fria, %2 upptagna"
+
+#. gush: validate, the bad part (valid.s: VE_ order, numbers in a row); at most 53 pixels
+msgctxt "SH_V_OPEN"
+msgid "the disk cannot be opened"
+msgstr "disken går inte att öppna"
+
+#. gush: validate, the bad part (valid.s: VE_ order, numbers in a row); at most 53 pixels
+msgctxt "SH_V_BORDER"
+msgid "the border block is bad"
+msgstr "kantblocket är skadat"
+
+#. gush: validate, the bad part (valid.s: VE_ order, numbers in a row); at most 53 pixels
+msgctxt "SH_V_DIRPAGE"
+msgid "directory page %1 is bad"
+msgstr "katalogsida %1 är skadad"
+
+#. gush: validate, the bad part (valid.s: VE_ order, numbers in a row); at most 53 pixels
+msgctxt "SH_V_HEADER"
+msgid "its header block is bad"
+msgstr "dess huvud är skadat"
+
+#. gush: validate, the bad part (valid.s: VE_ order, numbers in a row); at most 53 pixels
+msgctxt "SH_V_INDEX"
+msgid "its VLIR index is bad"
+msgstr "dess VLIR-index är skadat"
+
+#. gush: validate, the bad part (valid.s: VE_ order, numbers in a row); at most 53 pixels
+msgctxt "SH_V_RECORD"
+msgid "VLIR record %1 is bad"
+msgstr "VLIR-post %1 är skadad"
+
+#. gush: validate, the bad part (valid.s: VE_ order, numbers in a row); at most 53 pixels
+msgctxt "SH_V_FILE"
+msgid "the file is bad"
+msgstr "filen är skadad"
+
+#. gush: validate, the bad part (valid.s: VE_ order, numbers in a row); at most 53 pixels
+msgctxt "SH_V_FOLDER"
+msgid "the folder's header is bad"
+msgstr "mappens huvud är skadat"
+
+#. gush: validate, what is wrong at track %1, sector %2 (numbers in a row); at most 53 pixels
+msgctxt "SH_V_LINK"
+msgid "a link to %1/%2, outside the disk"
+msgstr "en länk till %1/%2, utanför disken"
+
+#. gush: validate, what is wrong at track %1, sector %2 (numbers in a row); at most 53 pixels
+msgctxt "SH_V_UNREAD"
+msgid "block %1/%2 cannot be read"
+msgstr "block %1/%2 går inte att läsa"
+
+#. gush: validate, what is wrong at track %1, sector %2 (numbers in a row); at most 53 pixels
+msgctxt "SH_V_TWICE"
+msgid "block %1/%2 is used twice"
+msgstr "block %1/%2 används två gånger"
+
+#. gush: validate, what is wrong at track %1, sector %2 (numbers in a row); at most 53 pixels
+msgctxt "SH_V_DEEP"
+msgid "folders too deep at %1/%2"
+msgstr "för många nivåer vid %1/%2"
+
+#. gush: validate, what is wrong at track %1, sector %2 (numbers in a row); at most 53 pixels
+msgctxt "SH_V_BEFORE"
+msgid "the block before it: %1/%2"
+msgstr "blocket före det: %1/%2"
+
+#. gush: validate, what is wrong at track %1, sector %2 (numbers in a row); at most 53 pixels
+msgctxt "SH_V_NOBEFORE"
+msgid "no block before it"
+msgstr "inget block före det"
+
+#. gush: wc without files or input; at most 53 pixels
+msgctxt "SH_WC_NOINPUT"
+msgid "gush: wc: files, or an input (| or <)"
+msgstr "gush: wc: filer, eller indata (| eller <)"
+
+#. gufetch: a label, padded to one width (9) with its spaces; at most 10 pixels
+msgctxt "SH_F_BUILD"
+msgid "build    "
+msgstr "version "
+
+#. gufetch: a label, padded to one width (9) with its spaces; at most 10 pixels
+msgctxt "SH_F_MACHINE"
+msgid "machine  "
+msgstr "dator "
+
+#. gufetch: a label, padded to one width (9) with its spaces; at most 10 pixels
+msgctxt "SH_F_SPEED"
+msgid "speed    "
+msgstr "hastighet "
+
+#. gufetch: a label, padded to one width (9) with its spaces; at most 10 pixels
+msgctxt "SH_F_MEMORY"
+msgid "memory   "
+msgstr "minne "
+
+#. gufetch: a label, padded to one width (9) with its spaces; at most 10 pixels
+msgctxt "SH_F_DRIVE"
+msgid "drive %1  "
+msgstr "enhet %1  "
+
+#. gufetch: a label, padded to one width (9) with its spaces; at most 10 pixels
+msgctxt "SH_F_TASKS"
+msgid "tasks    "
+msgstr "uppgifter "
+
+#. gufetch: a label, padded to one width (9) with its spaces; at most 10 pixels
+msgctxt "SH_F_PRINTING"
+msgid "printing "
+msgstr "utskrift "
+
+#. gufetch: a label, padded to one width (9) with its spaces; at most 10 pixels
+msgctxt "SH_F_THEME"
+msgid "theme    "
+msgstr "tema "
+
+#. gufetch: a label, padded to one width (9) with its spaces; at most 10 pixels
+msgctxt "SH_F_ADDRESS"
+msgid "address  "
+msgstr "adress "
+
+#. gufetch: a label, padded to one width (9) with its spaces; at most 10 pixels
+msgctxt "SH_F_DATE"
+msgid "date     "
+msgstr "datum "
+
+#. gufetch: a label, padded to one width (9) with its spaces; at most 10 pixels
+msgctxt "SH_F_NTP"
+msgid "ntp      "
+msgstr "ntp "
+
+#. gufetch: a line's value, beside the logo and a label (38 columns less the label's 9); at most 29 pixels
+msgctxt "SH_F_NOULT"
+msgid "no Ultimate"
+msgstr "ingen Ultimate"
+
+#. gufetch: a line's value, beside the logo and a label (38 columns less the label's 9); at most 29 pixels
+msgctxt "SH_F_REU"
+msgid "REU 16 MB; programs %1 KB"
+msgstr "REU 16 MB; program %1 KB"
+
+#. gufetch: a line's value, beside the logo and a label (38 columns less the label's 9); at most 29 pixels
+msgctxt "SH_F_SYSTEM"
+msgid "system "
+msgstr "system "
+
+#. gufetch: a line's value, beside the logo and a label (38 columns less the label's 9); at most 29 pixels
+msgctxt "SH_F_EMPTY"
+msgid "empty"
+msgstr "tom"
+
+#. gufetch: a line's value, beside the logo and a label (38 columns less the label's 9); at most 29 pixels
+msgctxt "SH_F_FREE"
+msgid "%1 free"
+msgstr "%1 lediga"
+
+#. gufetch: a line's value, beside the logo and a label (38 columns less the label's 9); at most 29 pixels
+msgctxt "SH_F_NOTHING"
+msgid "nothing waiting"
+msgstr "inget väntar"
+
+#. gufetch: a line's value, beside the logo and a label (38 columns less the label's 9); at most 29 pixels
+msgctxt "SH_F_JOB"
+msgid "%1 job waiting"
+msgstr "%1 jobb väntar"
+
+#. gufetch: a line's value, beside the logo and a label (38 columns less the label's 9); at most 29 pixels
+msgctxt "SH_F_JOBS"
+msgid "%1 jobs waiting"
+msgstr "%1 jobb väntar"
+
+#. gufetch: a line's value, beside the logo and a label (38 columns less the label's 9); at most 29 pixels
+msgctxt "SH_F_DOWN"
+msgid "no address (link down)"
+msgstr "ingen adress, ej ansluten"
+
+#. gufetch: a line's value, beside the logo and a label (38 columns less the label's 9); at most 29 pixels
+msgctxt "SH_F_NONET"
+msgid "no network"
+msgstr "inget nätverk"
+
+#. gufetch: a line's value, beside the logo and a label (38 columns less the label's 9); at most 29 pixels
+msgctxt "SH_F_OTHER"
+msgid "drive"
+msgstr "enhet"
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_ALIAS"
+msgid "alias [name[=text]...]"
+msgstr "alias [namn[=text]...]"
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_UNALIAS"
+msgid "unalias -a | name..."
+msgstr "unalias -a | namn..."
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_GUFETCH"
+msgid "gufetch [-s]"
+msgstr "gufetch [-s]"
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_INFO"
+msgid "info path..."
+msgstr "info sökväg..."
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_WC"
+msgid "wc [path...]"
+msgstr "wc [sökväg...]"
+
+#. gush: about the command line; %1 a word of it; at most 53 pixels
+msgctxt "SH_ALIAS_NAME"
+msgid "%1: no name for an alias"
+msgstr "%1: kan inte vara namn på ett alias"
+
+#. gush: about the command line; at most 53 pixels
+msgctxt "SH_ALIAS_LONG"
+msgid "line too long with its aliases"
+msgstr "raden är för lång med sina alias"
+
+#. gush: a document's name typed; %2 its program's class (geoWrite); at most 53 pixels
+msgctxt "SH_NOAPP"
+msgid "%1: its program %2 was not found"
+msgstr "%1: dess program %2 hittades inte"
+
+#. gush: the start, SHIFT held; gushrc is the start script's name; at most 53 pixels
+msgctxt "SH_RCSKIP"
+msgid "gushrc skipped (SHIFT held)"
+msgstr "gushrc hoppades över (SHIFT nedtryckt)"
+
+#. gush: help NAME; starts with the command's name, which stays; at most 53 pixels
+msgctxt "SH_U_LP"
+msgid "lp [path...]"
+msgstr "lp [sökväg...]"
+
+#. gush: lp (prints text) without files or input; at most 53 pixels
+msgctxt "SH_LP_NOINPUT"
+msgid "gush: lp: files, or an input (| or <)"
+msgstr "gush: lp: filer, eller indata (| eller <)"
+
+#. gush: lp, the printer driver chosen is on no drive; the names of Settings' pages; at most 53 pixels
+msgctxt "SH_LP_DRIVER"
+msgid "gush: lp: no printer driver (Settings > Printing)"
+msgstr "gush: lp: ingen skrivare (Inställningar > Utskrift)"
+
+#. gush: lp, when it is done; %1 = 1; at most 53 pixels
+msgctxt "SH_LP_PAGE"
+msgid "%1 page"
+msgstr "%1 sida"
+
+#. gush: lp, when it is done; %1 how many; at most 53 pixels
+msgctxt "SH_LP_PAGES"
+msgid "%1 pages"
+msgstr "%1 sidor"
+
+#. gush: lp, the printer is off or not there; at most 53 pixels
+msgctxt "SH_LP_ANSWER"
+msgid "gush: lp: the printer does not answer"
+msgstr "gush: lp: skrivaren svarar inte"
+
+#. gush: lp, counting up while it prints; %1 how many (8 or more); at most 53 pixels
+msgctxt "SH_LP_LINES"
+msgid "%1 lines"
+msgstr "%1 rader"
+
+#. gush: the status line while the console is scrolled back; %1 how many lines; at most 37 pixels
+msgctxt "SH_BACK"
+msgid "Lines back: %1 (a key ends it)"
+msgstr "Rader tillbaka: %1 (en tangent: slut)"
+
+#. gush: lp given a geoWrite document, whose text cat can print through a pipe; %1 its name; "cat %1 | lp" is what to type; at most 53 pixels
+msgctxt "SH_LP_DOC"
+msgid "gush: lp: a document: cat %1 | lp"
+msgstr "gush: lp: ett dokument: cat %1 | lp"
+
+#. gush: the start script names a program, and gush is back after a program; %1 its name; at most 53 pixels
+msgctxt "SH_RCHELD"
+msgid "gushrc: %1 starts the first time only"
+msgstr "gushrc: %1 startas bara första gången"
+
+#. sidebar menu, info on a drive, line 1; %3 its letter; at most 150 pixels
+msgctxt "DRV_INFO"
+msgid "{bold}Drive %3{plain}"
+msgstr "{bold}Enhet %3{plain}"
+
+#. the same, last line; at most 170 pixels
+msgctxt "DRV_FREE"
+msgid "%1 KB free of %2 KB"
+msgstr "%1 KB av %2 KB ledigt"
+
+#. button: the question before a file is replaced or a folder deleted, between Yes and No; at most 64 pixels
+msgctxt "PIC_YESALL"
+msgid "Yes to all"
+msgstr "Ja till alla"
+
+#. button: GeoUltra info, shows the start picture; at most 48 pixels
+msgctxt "PIC_SPLASH"
+msgid "splash"
+msgstr "startbild"
+
+#. button: the print queue's window, takes one job out of the queue; at most 64 pixels
+msgctxt "PIC_CANCEL"
+msgid "cancel"
+msgstr "avbryt"
+
+#. button: the print queue's window, printing waits; at most 48 pixels
+msgctxt "PIC_PAUSE"
+msgid "pause"
+msgstr "paus"
+
+#. button: the print queue's window, printing goes on; at most 48 pixels
+msgctxt "PIC_RESUME"
+msgid "resume"
+msgstr "fortsätt"
+
+#. button: the print queue's window; at most 56 pixels
+msgctxt "PIC_CLOSE"
+msgid "close"
+msgstr "stäng"
+
+#. button: GeoUltra info, shows the system at a glance (GU System); at most 48 pixels
+msgctxt "PIC_SYSTEM"
+msgid "system"
+msgstr "system"
+
+#. GU System: the first line, at the right: how to go back; at most 160 pixels
+msgctxt "SYS_BACK"
+msgid "a key or a click: the desktop"
+msgstr "tangent eller klick: skrivbordet"
+
+#. view > view, in 80 columns in the place of "list": the list with a panel beside it that shows what is known of the entry
+msgctxt "VIEWS_PANEL"
+msgid "information panel"
+msgstr "informationspanel"
+
+#. geos menu of GeoUltra128, on the 80-column screen
+msgctxt "GEOS_TO40"
+msgid "switch to 40 columns"
+msgstr "byt till 40 kolumner"
+
+#. geos menu of GeoUltra128, on the 40-column screen
+msgctxt "GEOS_TO80"
+msgid "switch to 80 columns"
+msgstr "byt till 80 kolumner"
+
+#. gush: cp, mv: how many files are done, counting up; at most 53 pixels
+msgctxt "SH_CP_FILES"
+msgid "%1 files"
+msgstr "%1 filer"
+
+#. dialog, GeoUltra128: a program that does not run on the 80-column screen; the next line is its name; YES, NO; at most 176 pixels
+msgctxt "OTHER_40"
+msgid "{bold}Switch to 40 columns for{plain}"
+msgstr "{bold}Byta till 40 kolumner för{plain}"
+
+#. dialog, GeoUltra128: a program that does not run on the 40-column screen; the next line is its name; YES, NO; at most 176 pixels
+msgctxt "OTHER_80"
+msgid "{bold}Switch to 80 columns for{plain}"
+msgstr "{bold}Byta till 80 kolumner för{plain}"
+
+#. help panel, 80 columns: Desktop page, part 1 of 2
+msgctxt "HLP_P_DESKTOP"
+msgid "How GeoUltra's desktop looks and works. Most changes"
+msgstr "Hur GeoUltras skrivbord ser ut och fungerar. Det mesta"
+
+#. help panel, 80 columns: Desktop page, part 2 of 2
+msgctxt "HLP_P_DESKTOP2"
+msgid "show when the desktop starts again: after OK."
+msgstr "syns när skrivbordet startar igen: efter OK."
+
+#. help panel, 80 columns: System page, part 1 of 3
+msgctxt "HLP_P_SYSTEM"
+msgid "The turbo, programs that need 1 MHz, and"
+msgstr "Turbon, program som behöver 1 MHz, och vila."
+
+#. help panel, 80 columns: System page, part 2 of 3
+msgctxt "HLP_P_SYSTEM2"
+msgid "hibernation. \"defaults\" sets everything"
+msgstr "\"återställ\" ger alla inställningar deras"
+
+#. help panel, 80 columns: System page, part 3 of 3
+msgctxt "HLP_P_SYSTEM3"
+msgid "back, but keeps the serial numbers."
+msgstr "grundvärden, men lämnar serienumren."
+
+#. help panel, 80 columns: Time page, part 1 of 3
+msgctxt "HLP_P_TIME"
+msgid "Where date and time come from:"
+msgstr "Varifrån datum och tid kommer:"
+
+#. help panel, 80 columns: Time page, part 2 of 3
+msgctxt "HLP_P_TIME2"
+msgid "the Ultimate's own clock, a time server, or"
+msgstr "från Ultimates klocka, från en tidsserver, eller"
+
+#. help panel, 80 columns: Time page, part 3 of 3
+msgctxt "HLP_P_TIME3"
+msgid "set by hand. A server needs your time zone."
+msgstr "inställda för hand. En server behöver tidszonen."
+
+#. help panel, 80 columns: Drives page, part 1 of 2
+msgctxt "HLP_P_DRIVES"
+msgid "The disk images on drives A to D: choose"
+msgstr "Diskavbilderna på enhet A till D: välj en,"
+
+#. help panel, 80 columns: Drives page, part 2 of 2
+msgctxt "HLP_P_DRIVES2"
+msgid "one, take it out, or make a new, empty one."
+msgstr "ta bort den, eller skapa en ny tom."
+
+#. help panel, 80 columns: Pointer page, part 1 of 2
+msgctxt "HLP_P_POINTER"
+msgid "The mouse pointer's shape and colour. A program"
+msgstr "Muspekarens form och färg. Ett program"
+
+#. help panel, 80 columns: Pointer page, part 2 of 2
+msgctxt "HLP_P_POINTER2"
+msgid "can show a pointer of its own while it runs."
+msgstr "kan visa en egen medan det körs."
+
+#. help panel, 80 columns: Start page, part 1 of 2
+msgctxt "HLP_P_START"
+msgid "Programs that run before the desktop at a cold start,"
+msgstr "Program som körs före skrivbordet vid kallstart,"
+
+#. help panel, 80 columns: Start page, part 2 of 2
+msgctxt "HLP_P_START2"
+msgid "from top to bottom. Hold SHIFT at power-on to skip them."
+msgstr "uppifrån och ned. SHIFT vid start hoppar över dem."
+
+#. help panel, 80 columns: Printing page, part 1 of 2
+msgctxt "HLP_P_PRINT"
+msgid "The printer and what programs print with. PDF"
+msgstr "Skrivaren och vad program skriver ut med. PDF"
+
+#. help panel, 80 columns: Printing page, part 2 of 2
+msgctxt "HLP_P_PRINT2"
+msgid "and PostScript become files in GEOULTRA128/print."
+msgstr "och PostScript blir filer i GEOULTRA128/print."
+
+#. help panel, 80 columns: Serials page, part 1 of 2
+msgctxt "HLP_P_SERIALS"
+msgid "GEOS programs tie themselves to a serial number. Give"
+msgstr "GEOS-program knyter sig till ett serienummer. Varje"
+
+#. help panel, 80 columns: Serials page, part 2 of 2
+msgctxt "HLP_P_SERIALS2"
+msgid "each licensed copy the number it was installed with."
+msgstr "licensierad kopia behöver det nummer den installerades med."
+
+#. help panel, 80 columns: Compatibility page, part 1 of 2
+msgctxt "HLP_P_COMPAT"
+msgid "Help for old programs. These settings count from the"
+msgstr "Hjälp för äldre program. Gäller från nästa start;"
+
+#. help panel, 80 columns: Compatibility page, part 2 of 2
+msgctxt "HLP_P_COMPAT2"
+msgid "next start; install mode counts at once, until then."
+msgstr "installationsläget gäller genast, fram till dess."
+
+#. help panel, 80 columns: Language page, part 1 of 2
+msgctxt "HLP_P_LANG"
+msgid "GeoUltra's language and how it"
+msgstr "GeoUltras språk, och hur det"
+
+#. help panel, 80 columns: Language page, part 2 of 2
+msgctxt "HLP_P_LANG2"
+msgid "writes dates, numbers and the time."
+msgstr "skriver datum, tal och tid."
+
+#. help panel, 80 columns: Tasks page, part 1 of 2
+msgctxt "HLP_P_TASKS"
+msgid "How many programs can be open at once, and how"
+msgstr "Hur många program som kan vara öppna samtidigt och"
+
+#. help panel, 80 columns: Tasks page, part 2 of 2
+msgctxt "HLP_P_TASKS2"
+msgid "much REU each may use. Taken at the next start."
+msgstr "hur mycket REU vart och ett får. Från nästa start."
+
+#. help panel, 80 columns: File boxes page, part 1 of 2
+msgctxt "HLP_P_BOXES"
+msgid "The boxes in which programs let you"
+msgstr "Dialogerna där program öppnar"
+
+#. help panel, 80 columns: File boxes page, part 2 of 2
+msgctxt "HLP_P_BOXES2"
+msgid "open a file. Taken at the next start."
+msgstr "en fil. Gäller från nästa start."
+
+#. help panel, 80 columns: Desktop page, part 1 of 2
+msgctxt "HLP_VIEW"
+msgid "A list with one line per file, large"
+msgstr "En lista med en rad per fil, stora"
+
+#. help panel, 80 columns: Desktop page, part 2 of 2
+msgctxt "HLP_VIEW2"
+msgid "icons, or a list with size, type and date."
+msgstr "ikoner, eller en lista med storlek, typ och datum."
+
+#. help panel, 80 columns: Desktop page, part 1 of 2
+msgctxt "HLP_TOOLBAR"
+msgid "The buttons under the menu bar: in two lines, in"
+msgstr "Knapparna under menyraden: på två rader, på"
+
+#. help panel, 80 columns: Desktop page, part 2 of 2
+msgctxt "HLP_TOOLBAR2"
+msgid "one, or none, which leaves more room for files."
+msgstr "en, eller inga, vilket ger mer plats för filer."
+
+#. help panel, 80 columns: Desktop page, part 1 of 2
+msgctxt "HLP_CLOCK"
+msgid "Date and time in the menu bar. 12"
+msgstr "Datum och tid i menyraden. 12"
+
+#. help panel, 80 columns: Desktop page, part 2 of 2
+msgctxt "HLP_CLOCK2"
+msgid "or 24 hours: on the Language page."
+msgstr "eller 24 timmar: på sidan Språk."
+
+#. help panel, 80 columns: Desktop page, part 1 of 2
+msgctxt "HLP_PANES"
+msgid "One list of files, or two side by side,"
+msgstr "En lista med filer, eller två bredvid varandra"
+
+#. help panel, 80 columns: Desktop page, part 2 of 2
+msgctxt "HLP_PANES2"
+msgid "to copy and move from one to the other."
+msgstr "för att kopiera och flytta mellan dem."
+
+#. help panel, 80 columns: Desktop page, part 1 of 2
+msgctxt "HLP_SORT"
+msgid "The order of the files. \"disk\""
+msgstr "Filernas ordning. \"disk\""
+
+#. help panel, 80 columns: Desktop page, part 2 of 2
+msgctxt "HLP_SORT2"
+msgid "leaves them in the disk's own order."
+msgstr "behåller diskens egen ordning."
+
+#. help panel, 80 columns: Desktop page, part 1 of 2
+msgctxt "HLP_EXISTING"
+msgid "A file of that name is already there when copying: ask each"
+msgstr "Vid kopiering finns redan en fil med det namnet: fråga"
+
+#. help panel, 80 columns: Desktop page, part 2 of 2
+msgctxt "HLP_EXISTING2"
+msgid "time, replace it, skip it, or replace only an older one."
+msgstr "varje gång, ersätt den, hoppa över, eller ersätt bara äldre."
+
+#. help panel, 80 columns: Desktop page, part 1 of 1
+msgctxt "HLP_DELETE"
+msgid "Ask before files are deleted, or delete them at once."
+msgstr "Fråga innan filer raderas, eller radera dem genast."
+
+#. help panel, 80 columns: Desktop page, part 1 of 2
+msgctxt "HLP_COLOURS"
+msgid "Each type of icon in a colour of its own, as the"
+msgstr "Varje sorts ikon i sin egen färg, enligt"
+
+#. help panel, 80 columns: Desktop page, part 2 of 2
+msgctxt "HLP_COLOURS2"
+msgid "theme gives them, or all in the desk's colour."
+msgstr "temat, eller alla i skrivbordets färg."
+
+#. help panel, 80 columns: System page, part 1 of 2
+msgctxt "HLP_TURBO"
+msgid "The speed of an Ultimate 64: as fast as it goes,"
+msgstr "Farten på en Ultimate 64: så snabbt det går,"
+
+#. help panel, 80 columns: System page, part 2 of 2
+msgctxt "HLP_TURBO2"
+msgid "1 MHz, or a step you choose. It changes at once."
+msgstr "1 MHz, eller ett valt steg. Ändras genast."
+
+#. help panel, 80 columns: System page, part 1 of 2
+msgctxt "HLP_HIBERNATE"
+msgid "After this long without input GeoUltra saves"
+msgstr "Efter så lång tid utan användning sparar GeoUltra"
+
+#. help panel, 80 columns: System page, part 2 of 2
+msgctxt "HLP_HIBERNATE2"
+msgid "the session. The next start goes on from there."
+msgstr "sessionen. Nästa start fortsätter där."
+
+#. help panel, 80 columns: Time page, part 1 of 2
+msgctxt "HLP_SUMMER"
+msgid "An hour ahead in summer, by the EU's rule. It counts for the"
+msgstr "En timme mer på sommaren, enligt EU:s regel. Gäller tiden"
+
+#. help panel, 80 columns: Time page, part 2 of 2
+msgctxt "HLP_SUMMER2"
+msgid "time from a server; the Ultimate's own clock is left alone."
+msgstr "från en server; Ultimates egen klocka lämnas som den är."
+
+#. help panel, 80 columns: Start page, part 1 of 2
+msgctxt "HLP_HOME"
+msgid "The device whose GEOULTRA128 folder GeoUltra"
+msgstr "Enheten vars mapp GEOULTRA128 används av"
+
+#. help panel, 80 columns: Start page, part 2 of 2
+msgctxt "HLP_HOME2"
+msgid "uses. \"first\" takes the first one found."
+msgstr "GeoUltra. \"första\" tar den första som hittas."
+
+#. help panel, 80 columns: Start page, part 1 of 2
+msgctxt "HLP_SCREEN"
+msgid "The screen after a start. A session that comes"
+msgstr "Skärmen efter en start. En session som"
+
+#. help panel, 80 columns: Start page, part 2 of 2
+msgctxt "HLP_SCREEN2"
+msgid "back shows the screen it was left on."
+msgstr "återkommer visar skärmen den lämnades på."
+
+#. help panel, 80 columns: Printing page, part 1 of 2
+msgctxt "HLP_PRINTER"
+msgid "A printer on the serial bus, Epson or MPS,"
+msgstr "En skrivare på seriebussen, Epson eller MPS,"
+
+#. help panel, 80 columns: Printing page, part 2 of 2
+msgctxt "HLP_PRINTER2"
+msgid "or a PDF file on A4 or US Letter paper."
+msgstr "eller en PDF-fil på A4- eller US Letter-papper."
+
+#. help panel, 80 columns: Printing page, part 1 of 3
+msgctxt "HLP_TIMING"
+msgid "How fast GeoUltra sends to a printer"
+msgstr "Hur snabbt GeoUltra sänder till en skrivare"
+
+#. help panel, 80 columns: Printing page, part 2 of 3
+msgctxt "HLP_TIMING2"
+msgid "on the serial bus. If a page comes"
+msgstr "på seriebussen. Om en sida blir"
+
+#. help panel, 80 columns: Printing page, part 3 of 3
+msgctxt "HLP_TIMING3"
+msgid "out wrong, take the standard one."
+msgstr "fel, välj standardtakten."
+
+#. help panel, 80 columns: Printing page, part 1 of 2
+msgctxt "HLP_FONTS"
+msgid "The fonts in the programs' font menus: the"
+msgstr "Typsnitten i programmens menyer: diskens och"
+
+#. help panel, 80 columns: Printing page, part 2 of 2
+msgctxt "HLP_FONTS2"
+msgid "disk's own and GeoUltra's, or GeoUltra's only."
+msgstr "GeoUltras egna, eller bara GeoUltras."
+
+#. help panel, 80 columns: Printing page, part 1 of 2
+msgctxt "HLP_PAPER"
+msgid "The paper size GU PostScript starts with."
+msgstr "Pappersstorleken GU PostScript börjar med."
+
+#. help panel, 80 columns: Printing page, part 2 of 2
+msgctxt "HLP_PAPER2"
+msgid "Its box lets you change it for a print."
+msgstr "Dess dialog kan ändra den för en utskrift."
+
+#. help panel, 80 columns: Printing page, part 1 of 2
+msgctxt "HLP_LOOK"
+msgid "GU PostScript prints known fonts as real, sharp text,"
+msgstr "GU PostScript skriver ut kända typsnitt som skarp"
+
+#. help panel, 80 columns: Printing page, part 2 of 2
+msgctxt "HLP_LOOK2"
+msgid "or every letter with its dots, as on the screen."
+msgstr "text, eller varje bokstav i punkter, som på skärmen."
+
+#. help panel, 80 columns: Serials page, part 1 of 2
+msgctxt "HLP_SERIAL"
+msgid "The number GeoUltra gives to programs: that"
+msgstr "Numret GeoUltra ger programmen: startdiskens,"
+
+#. help panel, 80 columns: Serials page, part 2 of 2
+msgctxt "HLP_SERIAL2"
+msgid "of your boot disk, a fixed one, or your own."
+msgstr "ett fast, eller ett eget."
+
+#. help panel, 80 columns: Compatibility page, part 1 of 2
+msgctxt "HLP_Y2K"
+msgid "Old programs often take the year 00 to be"
+msgstr "Äldre program tar ofta år 00 för 1900."
+
+#. help panel, 80 columns: Compatibility page, part 2 of 2
+msgctxt "HLP_Y2K2"
+msgid "1900. This corrects the dates they write."
+msgstr "Detta rättar datumen de skriver."
+
+#. help panel, 80 columns: Compatibility page, part 1 of 2
+msgctxt "HLP_BACKUP"
+msgid "A copy of a disk image, made before GeoUltra first"
+msgstr "En kopia av en diskavbild innan GeoUltra skriver till den:"
+
+#. help panel, 80 columns: Compatibility page, part 2 of 2
+msgctxt "HLP_BACKUP2"
+msgid "writes to it: never, for images up to 2 MB, or for all."
+msgstr "aldrig, för avbilder upp till 2 MB, eller för alla."
+
+#. help panel, 80 columns: Compatibility page, part 1 of 2
+msgctxt "HLP_BYPASS"
+msgid "For licensed copies whose disk protection cannot"
+msgstr "För licensierade kopior vars diskskydd inte"
+
+#. help panel, 80 columns: Compatibility page, part 2 of 2
+msgctxt "HLP_BYPASS2"
+msgid "work from an image. Off unless a program needs it."
+msgstr "fungerar från en avbild. Bara om ett program behöver det."
+
+#. help panel, 80 columns: Language page, part 1 of 2
+msgctxt "HLP_LANGUAGE"
+msgid "The language of GeoUltra's own programs and messages. It"
+msgstr "Språket i GeoUltras program och meddelanden. Ändrar även"
+
+#. help panel, 80 columns: Language page, part 2 of 2
+msgctxt "HLP_LANGUAGE2"
+msgid "also sets the four rows below; change those afterwards."
+msgstr "de fyra raderna nedanför; justera dem efteråt."
+
+#. help panel, 80 columns: Language page, part 1 of 2
+msgctxt "HLP_PROGRAMS"
+msgid "The characters of GEOS programs. Deutsch: umlauts"
+msgstr "Tecknen i GEOS-program. Deutsch: omljud och"
+
+#. help panel, 80 columns: Language page, part 2 of 2
+msgctxt "HLP_PROGRAMS2"
+msgid "and the German keyboard, for German programs."
+msgstr "tyskt tangentbord, för tyska program."
+
+#. help panel, 80 columns: Language page, part 1 of 1
+msgctxt "HLP_DATES"
+msgid "How GeoUltra writes a date."
+msgstr "Hur GeoUltra skriver ett datum."
+
+#. help panel, 80 columns: Language page, part 1 of 1
+msgctxt "HLP_NUMBERS"
+msgid "A point or a comma in numbers such as 1.5."
+msgstr "Punkt eller komma i tal som 1.5."
+
+#. help panel, 80 columns: Language page, part 1 of 1
+msgctxt "HLP_TIME"
+msgid "The time with 24 hours (21:42) or with 12 (9:42 pm)."
+msgstr "Tiden med 24 timmar (21:42) eller 12 (9:42 pm)."
+
+#. help panel, 80 columns: File boxes page, part 1 of 2
+msgctxt "HLP_SIZE"
+msgid "Eight names at once with a line about"
+msgstr "Åtta namn åt gången med en rad om"
+
+#. help panel, 80 columns: File boxes page, part 2 of 2
+msgctxt "HLP_SIZE2"
+msgid "the file, or five, as on GEOS 2.0."
+msgstr "filen, eller fem, som i GEOS 2.0."
+
+#. help panel, 80 columns: File boxes page, part 1 of 1
+msgctxt "HLP_ORDER"
+msgid "The names sorted, or in the disk's own order."
+msgstr "Namnen sorterade, eller i diskens egen ordning."
+
+#. on the 80-column screen while the 40-column one is in use, line 1 of 3
+msgctxt "SIDE_1"
+msgid "GeoUltra128 is running in 40 columns."
+msgstr "GeoUltra128 körs i 40 kolumner."
+
+#. line 2 of 3
+msgctxt "SIDE_2"
+msgid "Switch your monitor to the 40-column picture to go on."
+msgstr "Ställ skärmen på 40-kolumnsbilden för att fortsätta."
+
+#. line 3 of 3: the desktop's geos menu
+msgctxt "SIDE_3"
+msgid "To come back here: geos > switch to 80 columns."
+msgstr "För att komma tillbaka: geos > byt till 80 kolumner."

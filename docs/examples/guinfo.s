@@ -13,8 +13,10 @@ Rectangle       = $C124
 SetPattern      = $C139
 rightMargin     = $37
 PutString       = $C148
+StartMouseMode  = $C14E
 EnterDeskTop    = $C22C
 otherPressVec   = $84A9
+mouseData       = $8505         ; bit 7 clear: the button is down
 r0L             = $02
 r0H             = $03
 r1L             = $04
@@ -54,10 +56,12 @@ Start:  lda #0                  ; the screen cleared (pattern 0)
         lda rightMargin+1
         sta r4H
         jsr Rectangle
-        lda #<Quit              ; a click: back to the desktop
+        lda #<Click             ; a click: back to the desktop
         sta otherPressVec
-        lda #>Quit
+        lda #>Click
         sta otherPressVec+1
+        clc                     ; no menu, no icons: the mouse switched on here
+        jsr StartMouseMode      ; (clc: the pointer stays where it is)
         lda #20
         sta line
         jsr IsGeoUltra
@@ -152,6 +156,11 @@ Print:  sta r0L
         sta line
         jmp PutString
 
+; Click: GEOS calls it when the button goes down and when it comes up: only down
+; counts (the program may have been started by a double click).
+Click:  lda mouseData
+        bpl Quit
+        rts
 Quit:   jmp EnterDeskTop
 
 NoGU:   .byte "This is not GeoUltra.", 0

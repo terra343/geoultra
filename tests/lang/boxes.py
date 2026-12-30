@@ -42,7 +42,7 @@ def test(lang):
     disks = [os.path.join(d52.OUT, "box-%s-%s.d64" % (lang, c)) for c in "cd"]
     os.environ["APPRUN_DRIVE_C"], os.environ["APPRUN_DRIVE_D"] = disks
     y, m, d, h, mi = geos_date(disks[0])
-    u = Lang(lang, "box-" + lang, PORT[lang])
+    u = Lang(lang, "box-" + lang, PORT.get(lang, PORT["de"]))
     k, g, v, says = u.k, u.g, u.v, u.says
     month = says("MON_" + MONTHS[m - 1])
 
@@ -95,7 +95,7 @@ def test(lang):
         g.click(*FULL_OK)
 
         # 2. validate disk
-        title, anew = says("VAL_TITLE"), says("VAL_ANEW")
+        title, anew = says("VAL_TITLE") + b"\x1b", says("VAL_ANEW")
         files = says("VAL_NF_NB", 2, used)
         u.call(k["Validate"], settle=10)
         box("validate", [title, files, anew, says("VAL_FREED_1", 1, 0), b""], SMALL, SMALL_OK)
@@ -103,7 +103,7 @@ def test(lang):
         box("validate again", [title, files, anew, says("VAL_FREED", 0, 0), b""], SMALL, SMALL_OK)
         u.call(k["Drive"], ord("d"))
         u.call(k["Validate"], settle=10)
-        box("validate, an error", [b"\x18notes", says("VAL_FILE"), says("VAL_LINK", 99, 0), says("VAL_BEFORE", *notes),
+        box("validate, an error", [b"\x18notes\x1b", says("VAL_FILE"), says("VAL_LINK", 99, 0), says("VAL_BEFORE", *notes),
                                    says("VAL_LEFT")], SMALL, SMALL_OK)
 
         # 3. the dates

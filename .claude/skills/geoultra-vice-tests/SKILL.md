@@ -260,3 +260,39 @@ description: GeoUltra's known test-harness pitfalls - VICE and U64 tests in test
   yet; the next stub then saved that code's address as the desktop's. Rule:
   clear the result first, then wait until $849B holds the desktop's address
   again (hibmoveu64.py, turn()). Source: 2026-12-28, one regression of many.
+- **A C128 test on yesterday's kernal.** Symptom: a fix does nothing on
+  GeoUltra128, or an old fault "comes back". Cause: `make` builds the cartridge
+  but not `build/system128.reu` and `build/load128.bin`, which start128.py uses.
+  Rule: `make build/system128.reu build/load128.bin` before a single C128 test
+  (the suites do it). Source: openfile.py, 2026-12-29.
+- **VICE stops a little after a checkpoint's event.** Symptom: registers and
+  memory put back after a stub, yet the program crashes at once, or not every time. Cause:
+  the CPU ran on past the stub's end (or into a waiting interrupt) before the
+  monitor had it. Rule: a stub run in a stopped program ends in a `jmp` to
+  itself, with interrupts off. Check: PC and `$01` after wait_event.
+  Source: tests/lang/packs.py, 2026-12-29.
+- **A mouse set in memory is not a mouse.** Symptom: a test clicks and moves by
+  writing `mouseData` and `mouseXPos`, and passes; on the real machine the mouse is
+  dead. Cause: such writes work with interrupts off too, the driver's reading does not
+  (a program's start runs with interrupts off). Rule: for a program with a loop of
+  its own, change the driver's old pot value (C128 `$FD0C` in block 1) and look
+  whether `mouseXPos` follows. Source: tests/uci/example.py, `columns`, 2026-12-30.
+- **A word looked for on the screen is found inside another one.** Symptom: a language test
+  fails in one language only, far from the cause (Settings: `y2k=off` missing in Italian,
+  another serial number in Polish). Cause: "no" is in "Anno 2000", "z dysku" in
+  "z dysku start."; also a number is not the first word in every language. Rule: give the
+  click an area without the labels, or `lowest=True`; compare with the numbers as `#`.
+  Source: tests/lang/settings.py, gush.py, 2026-12-30.
+- **RAM block 1's page 0 is not the zero page (C128).** Symptom: `graphMode` read as 0 in
+  80 columns, a fault looked for that is not there. Cause: `mem_get(..., APP)` reads block 1;
+  the zero page and the stack are block 0's. Rule: those with the default bank ("ram" of
+  Vice128). Source: #160, 2026-12-30.
+- **A test's scratch bytes are not free on the C128.** Symptom: a test fails on x128 only,
+  after a change to something else; it reads back odd values (159). Cause: `$C0A0` in the
+  information page, free on the C64, has kernal code there (INFOCODE, since #160). Rule: on
+  x128 use `$02D0` of block 1 (gushvice.py `KEY_STUB`, w1.py `STUB`; standin.py changes the
+  address by itself). Source: tests/engine/autou64.py, 2026-12-30.
+- **With `-warp` the moment is over before the test is connected.** Symptom: "timed out" at
+  `wait_event`, by the computer's load; the program itself runs. Rule: no `-warp` when the
+  checkpoint is in the start (3.10 cannot switch it on later). Source: tests/smoke/load64.py.
+- **A crashed test has no FAIL line.** Look for `Traceback` and `make: ***` in the logs too.

@@ -1,0 +1,1874 @@
+# GeoUltra Companion in Finnish. Drafted by AI (Claude, 2026-12-30); not yet reviewed by a
+# native speaker: corrections are welcome.
+msgid ""
+msgstr ""
+"Project-Id-Version: GeoUltra\n"
+"Language: fi\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+
+#: tools/companion/archive.py
+msgid "The cartridge file in the archive is damaged or not GeoUltra's."
+msgstr "Moduulitiedosto on viallinen tai ei ole GeoUltrasta."
+
+#: tools/companion/archive.py
+msgid "This is not a release archive of GeoUltra. The right file is named geoultra-<version>-crt.zip."
+msgstr "Tämä ei ole GeoUltran julkaisuarkisto. Oikean nimi on geoultra-<versio>-crt.zip."
+
+#: tools/companion/archive.py
+msgid "The archive is damaged or no zip file."
+msgstr "Arkisto on viallinen tai ei ole zip-tiedosto."
+
+#: tools/companion/archive.py
+msgid "The archive has file names that lead out of its folder; it is not used."
+msgstr "Arkistossa on nimiä, jotka johtavat sen kansion ulkopuolelle; sitä ei käytetä."
+
+#: tools/companion/archive.py
+msgid "This archive only has GeoUltra for the C128, which the Companion cannot install yet."
+msgstr "Tässä arkistossa on vain GeoUltra C128:lle, jota Companion ei vielä osaa asentaa."
+
+#: tools/companion/archive.py
+#, python-brace-format
+msgid "The archive cannot be read: {reason}"
+msgstr "Arkistoa ei voi lukea: {reason}"
+
+#: tools/companion/archive.py
+#, python-brace-format
+msgid "{name} in the archive is larger than it can be."
+msgstr "{name} on arkistossa suurempi kuin se voi olla."
+
+#: tools/companion/archive.py
+#, python-brace-format
+msgid "{name} in the archive is damaged."
+msgstr "{name} on arkistossa viallinen."
+
+#: tools/companion/backup.py
+msgid "The folder has too many files or levels for a copy to the PC."
+msgstr "Kansiossa on liikaa tiedostoja tai tasoja PC:lle kopioitavaksi."
+
+#: tools/companion/backup.py
+#, python-brace-format
+msgid "Not enough room on the PC: the folder needs {size} MB."
+msgstr "PC:llä ei ole tarpeeksi tilaa: kansio vaatii {size} MB."
+
+#: tools/companion/backup.py
+#, python-brace-format
+msgid "The copy to the PC failed: {reason}"
+msgstr "Kopiointi PC:lle epäonnistui: {reason}"
+
+#: tools/companion/backup.py
+msgid "Stopped. Nothing was changed on the stick."
+msgstr "Pysäytetty. USB-muistilla ei muutettu mitään."
+
+#: tools/companion/backup.py
+#, python-brace-format
+msgid "{name} could not be copied whole to the PC."
+msgstr "Tiedostoa {name} ei voitu kopioida PC:lle kokonaan."
+
+#: tools/companion/github.py
+msgid "Only addresses with HTTPS are used."
+msgstr "Vain HTTPS-osoitteita käytetään."
+
+#: tools/companion/github.py
+msgid "The download is not complete or was changed on the way. Nothing was installed."
+msgstr "Lataus on vajaa tai muuttui matkalla. Mitään ei asennettu."
+
+#: tools/companion/github.py
+msgid "GitHub's list of releases is not as expected."
+msgstr "GitHubin julkaisuluettelo ei näytä siltä kuin pitäisi."
+
+#: tools/companion/github.py
+#, python-brace-format
+msgid "The archive holds version {inside}, not {expected}. Nothing was installed."
+msgstr "Arkistossa on versio {inside}, ei {expected}. Mitään ei asennettu."
+
+#: tools/companion/github.py
+msgid "GitHub's answer is larger than expected."
+msgstr "GitHubin vastaus on odotettua suurempi."
+
+#: tools/companion/github.py
+#, python-brace-format
+msgid "GitHub answered with error {code}. Try again later, or download the release in a browser: {page}"
+msgstr "GitHub vastasi virheellä {code}. Yritä myöhemmin uudelleen tai lataa julkaisu selaimella: {page}"
+
+#: tools/companion/github.py
+#, python-brace-format
+msgid "GitHub cannot be reached ({reason})."
+msgstr "GitHubiin ei saada yhteyttä ({reason})."
+
+#: tools/companion/ultimate.py
+msgid "This is not a network address. Example: 192.168.1.64"
+msgstr "Tämä ei ole verkko-osoite. Esimerkki: 192.168.1.64"
+
+#: tools/companion/ultimate.py
+msgid "This is not a folder on the Ultimate. Example: /USB0/GEOULTRA"
+msgstr "Tämä ei ole Ultimaten kansio. Esimerkki: /USB0/GEOULTRA"
+
+#: tools/companion/ultimate.py
+#, python-brace-format
+msgid "The Ultimate refused an action on {name} ({answer})."
+msgstr "Ultimate kieltäytyi käsittelemästä tiedostoa {name} ({answer})."
+
+#: tools/companion/ultimate.py
+msgid "Stopped."
+msgstr "Pysäytetty."
+
+#: tools/companion/ultimate.py
+#, python-brace-format
+msgid "The Ultimate at {address} asks for its network password."
+msgstr "Ultimate osoitteessa {address} pyytää verkkosalasanaansa."
+
+#: tools/companion/ultimate.py
+#, python-brace-format
+msgid "The Ultimate at {address} gave an unexpected answer ({status})."
+msgstr "Ultimate osoitteessa {address} antoi odottamattoman vastauksen ({status})."
+
+#: tools/companion/ultimate.py
+#, python-brace-format
+msgid "The device at {address} is not an Ultimate."
+msgstr "Laite osoitteessa {address} ei ole Ultimate."
+
+#: tools/companion/ultimate.py
+#, python-brace-format
+msgid "{name} did not arrive whole on the stick. Is there enough room on it?"
+msgstr "{name} ei päätynyt USB-muistille kokonaan. Onko tilaa tarpeeksi?"
+
+#: tools/companion/ultimate.py
+#, python-brace-format
+msgid "The Ultimate at {address} does not answer."
+msgstr "Ultimate osoitteessa {address} ei vastaa."
+
+#: tools/companion/ultimate.py
+#, python-brace-format
+msgid "The connection to the Ultimate at {address} broke or could not be made."
+msgstr "Yhteys Ultimateen osoitteessa {address} katkesi tai sitä ei saatu."
+
+#: tools/companion/ultimate.py
+#, python-brace-format
+msgid "The file {name} is larger than expected."
+msgstr "Tiedosto {name} on odotettua suurempi."
+
+#: tools/companion/upgrade.py
+#, python-brace-format
+msgid "GeoUltra is still in the memory of {name}, but its screen is not shown. Perhaps it was left, or the Ultimate's menu is open over it."
+msgstr "GeoUltra on vielä muistissa ({name}), mutta sen näyttö ei näy. Ehkä siitä on poistuttu, tai Ultimaten valikko on auki sen päällä."
+
+#: tools/companion/upgrade.py
+#, python-brace-format
+msgid "It could not be checked whether GeoUltra is running on {name}: the Ultimate did not answer the question."
+msgstr "Ei voitu tarkistaa, onko GeoUltra käynnissä ({name}): Ultimate ei vastannut kysymykseen."
+
+#: tools/companion/upgrade.py
+msgid "If GeoUltra is running, an upgrade can damage mounted disk images. Go on only when it is certain that GeoUltra is not running."
+msgstr "Jos GeoUltra on käynnissä, päivitys voi vahingoittaa liitettyjä levykuvia. Jatka vain, jos on varmaa, ettei se ole käynnissä."
+
+#: tools/companion/upgrade.py
+msgid "Putting the new files in place of the old ones"
+msgstr "Uudet tiedostot vaihdetaan vanhojen tilalle"
+
+#: tools/companion/upgrade.py
+msgid "The Companion cannot upgrade GeoUltra on a C128 yet."
+msgstr "Companion ei vielä osaa päivittää C128:n GeoUltraa."
+
+#: tools/companion/upgrade.py
+msgid "Reading what is on the stick"
+msgstr "Luetaan USB-muistin sisältö"
+
+#: tools/companion/upgrade.py
+#, python-brace-format
+msgid "The last step, renaming the files in {folder}, did not finish. Both versions are whole on the stick: start the upgrade again when the Ultimate answers, it then finishes the work. Or rename the files in the Ultimate's file browser: the new version ends in .part."
+msgstr "Viimeinen vaihe, tiedostojen nimeäminen kansiossa {folder}, jäi kesken. Molemmat versiot ovat kokonaisina USB-muistilla: käynnistä päivitys uudelleen, kun Ultimate vastaa, niin se tekee työn loppuun. Tai nimeä tiedostot uudelleen Ultimaten tiedostoselaimessa: uuden version nimen lopussa on .part."
+
+#: tools/companion/upgrade.py
+#, python-brace-format
+msgid "There are too many backups named {name} in {folder}. Delete some first."
+msgstr "Kansiossa {folder} on liikaa varmuuskopioita nimeltä {name}. Poista ensin joitakin."
+
+#: tools/companion/upgrade.py
+#, python-brace-format
+msgid "Copying {folder} to the PC"
+msgstr "Kopioidaan {folder} PC:lle"
+
+#: tools/companion/upgrade.py
+msgid "That did not work; trying again"
+msgstr "Se ei onnistunut, yritetään uudelleen"
+
+#: tools/companion/upgrade.py
+#, python-brace-format
+msgid "GeoUltra (or GEOS) is running on {name}. A disk image it has mounted could be damaged by files that change underneath it, so nothing was changed. Save the documents, leave GeoUltra, switch the computer off and on without starting GeoUltra, then start the upgrade again."
+msgstr "GeoUltra (tai GEOS) on käynnissä ({name}). Liitetty levykuva voi vahingoittua, kun tiedostot muuttuvat sen alla, joten mitään ei ole muutettu. Tallenna asiakirjat, poistu GeoUltrasta, katkaise koneen virta ja kytke se uudelleen käynnistämättä GeoUltraa, ja aloita sitten päivitys uudelleen."
+
+#: tools/companion/upgrade.py
+#, python-brace-format
+msgid "There is no geoultra64.crt in {folder} on {name}. The Companion upgrades an installed GeoUltra; the user manual describes the first installation."
+msgstr "Kansiossa {folder} ei ole tiedostoa geoultra64.crt ({name}). Companion päivittää jo asennetun GeoUltran; ensimmäinen asennus on kuvattu käyttöohjeessa."
+
+#: tools/companion/upgrade.py
+#, python-brace-format
+msgid "There is no GEOULTRA folder on {name}, so it cannot be copied to the PC."
+msgstr "Kansiota GEOULTRA ei ole ({name}), joten sitä ei voi kopioida PC:lle."
+
+#: tools/companion/upgrade.py
+#, python-brace-format
+msgid "The old version is geoultra64.crt or {kept}."
+msgstr "Vanha versio on geoultra64.crt tai {kept}."
+
+#: tools/companion/upgrade.py
+#, python-brace-format
+msgid "{name} is missing on the stick."
+msgstr "{name} puuttuu USB-muistilta."
+
+#: tools/companion/upgrade.py
+#, python-brace-format
+msgid "There is no folder {folder} on {name}. Is the stick in the Ultimate?"
+msgstr "Kansiota {folder} ei ole ({name}). Onko USB-muisti Ultimatessa?"
+
+#: tools/companion/upgrade.py
+#, python-brace-format
+msgid "Copying {name} to the stick and reading it back"
+msgstr "Kopioidaan {name} USB-muistille ja luetaan takaisin"
+
+#: tools/companion/window.py
+msgid "not checked"
+msgstr "ei tarkistettu"
+
+#: tools/companion/window.py
+msgid "none chosen"
+msgstr "mitään ei valittu"
+
+#: tools/companion/window.py
+msgid "Add an Ultimate first: by its address, or with Search."
+msgstr "Lisää ensin Ultimate: osoitteella tai Hae-painikkeella."
+
+#: tools/companion/window.py
+msgid "Network password"
+msgstr "Verkkosalasana"
+
+#: tools/companion/window.py
+msgid "Ultimate"
+msgstr "Ultimate"
+
+#: tools/companion/window.py
+msgid "Looking for GeoUltra..."
+msgstr "Etsitään GeoUltraa..."
+
+#: tools/companion/window.py
+msgid "Search for Ultimates"
+msgstr "Hae Ultimateja"
+
+#: tools/companion/window.py
+msgid "Releases on GitHub"
+msgstr "Julkaisut GitHubissa"
+
+#: tools/companion/window.py
+msgid "Info about GeoUltra Companion"
+msgstr "Tietoja: GeoUltra Companion"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "Version {version}"
+msgstr "Versio {version}"
+
+#: tools/companion/window.py
+msgid "Copy"
+msgstr "Kopioi"
+
+#: tools/companion/window.py
+msgid "Copied"
+msgstr "Kopioitu"
+
+#: tools/companion/info.py
+#, python-brace-format
+msgid "{date}, commit {commit}"
+msgstr "{date}, commit {commit}"
+
+#: tools/companion/info.py
+#, python-brace-format
+msgid "from source, commit {commit} of {date}"
+msgstr "lähdekoodista, commit {commit}, {date}"
+
+#: tools/companion/info.py
+msgid "from source"
+msgstr "lähdekoodista"
+
+#: tools/companion/info.py tools/companion/window.py
+msgid "Version"
+msgstr "Versio"
+
+#: tools/companion/info.py
+msgid "Build"
+msgstr "Koontiversio"
+
+#: tools/companion/info.py
+msgid "Operating system"
+msgstr "Käyttöjärjestelmä"
+
+#: tools/companion/info.py
+msgid "Copyright"
+msgstr "Tekijänoikeus"
+
+#: tools/companion/info.py
+msgid "Licence"
+msgstr "Lisenssi"
+
+#: tools/companion/info.py
+msgid "GNU General Public License, version 3"
+msgstr "GNU General Public License, versio 3"
+
+#: tools/companion/info.py
+msgid "Written with"
+msgstr "Tekemisessä käytetty"
+
+#: tools/companion/info.py
+msgid "AI (Claude by Anthropic)"
+msgstr "tekoälyä (Claude, Anthropic)"
+
+#: tools/companion/info.py
+msgid "Project"
+msgstr "Projekti"
+
+#: tools/companion/window.py
+msgid "Language"
+msgstr "Kieli"
+
+#: tools/companion/window.py
+msgid "Help"
+msgstr "Ohje"
+
+#: tools/companion/window.py
+msgid "Ultimates"
+msgstr "Ultimatet"
+
+#: tools/companion/window.py
+msgid "Name"
+msgstr "Nimi"
+
+#: tools/companion/window.py
+msgid "Address"
+msgstr "Osoite"
+
+#: tools/companion/window.py
+msgid "Start folder"
+msgstr "Kotikansio"
+
+#: tools/companion/window.py
+msgid "Computer"
+msgstr "Tietokone"
+
+#: tools/companion/window.py
+msgid "Model"
+msgstr "Malli"
+
+#: tools/companion/window.py
+msgid "Check for a release"
+msgstr "Tarkista julkaisut"
+
+#: tools/companion/window.py
+msgid "Betas too"
+msgstr "Myös beetaversiot"
+
+#: tools/companion/window.py
+msgid "Choose..."
+msgstr "Valitse..."
+
+#: tools/companion/window.py
+msgid "Upgrade..."
+msgstr "Päivitä..."
+
+#: tools/companion/window.py
+msgid "Stop"
+msgstr "Pysäytä"
+
+#: tools/companion/window.py
+msgid "no folder chosen"
+msgstr "kansiota ei valittu"
+
+#: tools/companion/window.py
+msgid "Choose the new version above."
+msgstr "Valitse uusi versio yltä."
+
+#: tools/companion/window.py
+msgid "The Companion is still working. Use Stop first; the last step of an upgrade is always finished."
+msgstr "Companion työskentelee vielä. Käytä ensin Pysäytä-painiketta; päivityksen viimeinen vaihe tehdään aina loppuun."
+
+#: tools/companion/window.py
+msgid "Release archive (geoultra-<version>-crt.zip)"
+msgstr "Julkaisuarkisto (geoultra-<versio>-crt.zip)"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "Install GeoUltra {version} on {name} ({address}) in {folder}?\n\nThe old geoultra64.crt and geoultra64.cfg stay there under the old version's name. The files in GEOULTRA (settings, disk images, fonts, prints) stay as they are."
+msgstr "Asennetaanko GeoUltra {version}: {name} ({address}), {folder}?\n\nVanhat geoultra64.crt ja geoultra64.cfg jäävät sinne vanhan version nimellä. Kansion GEOULTRA tiedostot (asetukset, levykuvat, fontit, tulosteet) jäävät ennalleen."
+
+#: tools/companion/window.py
+msgid "Start geoultra64.crt in the Ultimate's file browser. The first start after an upgrade says once that GeoUltra was updated. A session hibernated by the old version cannot be resumed; it is kept as HIBERNAT.OLD. If GeoUltra does not start normally, hold CTRL while it starts: a safe start with the defaults."
+msgstr "Käynnistä geoultra64.crt Ultimaten tiedostoselaimessa. Ensimmäinen käynnistys päivityksen jälkeen kertoo kerran, että GeoUltra on päivitetty. Vanhan version lepotilaan jättämää istuntoa ei voi jatkaa; se säilyy nimellä HIBERNAT.OLD. Jos GeoUltra ei käynnisty normaalisti, pidä CTRL painettuna käynnistyksen ajan: turvakäynnistys oletusasetuksilla."
+
+#: tools/companion/window.py
+msgid "Find"
+msgstr "Etsi"
+
+#: tools/companion/window.py
+msgid "The start folder is the one with geoultra64.crt or geoultra128.crt, for example /USB0/GEOULTRA. Find looks for it on the Ultimate's sticks and SD card."
+msgstr "Kotikansio on kansio, jossa geoultra64.crt tai geoultra128.crt on, esimerkiksi /USB0/GEOULTRA. Etsi hakee sitä Ultimaten USB-muisteilta ja SD-kortilta."
+
+#: tools/companion/window.py
+msgid "OK"
+msgstr "OK"
+
+#: tools/companion/window.py
+msgid "Search"
+msgstr "Hae"
+
+#: tools/companion/window.py
+msgid "Add..."
+msgstr "Lisää..."
+
+#: tools/companion/window.py
+msgid "Close"
+msgstr "Sulje"
+
+#: tools/companion/window.py
+msgid "No Ultimate found. Is it switched on and connected to the same network? Its web service must be on; otherwise add it by its address."
+msgstr "Ultimatea ei löytynyt. Onko sen virta päällä ja onko se samassa verkossa? Sen verkkopalvelun on oltava käytössä; muuten lisää se osoitteella."
+
+#: tools/companion/window.py
+msgid "As the PC"
+msgstr "Kuten PC:ssä"
+
+#: tools/companion/window.py
+msgid "Search..."
+msgstr "Hae..."
+
+#: tools/companion/window.py
+msgid "Edit..."
+msgstr "Muokkaa..."
+
+#: tools/companion/window.py
+msgid "Remove"
+msgstr "Poista"
+
+#: tools/companion/window.py
+msgid "Check"
+msgstr "Tarkista"
+
+#: tools/companion/window.py
+msgid "Copy the manuals (PDF) to the start folder"
+msgstr "Kopioi käyttöohjeet (PDF) kotikansioon"
+
+#: tools/companion/window.py
+msgid "Copy the sample documents to the start folder"
+msgstr "Kopioi esimerkkiasiakirjat kotikansioon"
+
+#: tools/companion/window.py
+msgid "First copy the GEOULTRA folder to this PC, into:"
+msgstr "Kopioi ensin kansio GEOULTRA tälle PC:lle, kansioon:"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "version {version}"
+msgstr "versio {version}"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "The Ultimate at {address} has a network password. It is kept until the Companion ends and never saved. The Ultimate's connections are not encrypted: the password goes over the local network as plain text."
+msgstr "Ultimatella osoitteessa {address} on verkkosalasana. Se muistetaan, kunnes Companion suljetaan, eikä sitä tallenneta koskaan. Yhteydet Ultimateen eivät ole salattuja: salasana kulkee paikallisverkossa luettavana tekstinä."
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "Remove {name} from the list? Nothing changes on the Ultimate."
+msgstr "Poistetaanko {name} luettelosta? Ultimatessa mikään ei muutu."
+
+#: tools/companion/window.py
+msgid "unknown"
+msgstr "tuntematon"
+
+#: tools/companion/window.py
+msgid "There is no release for the Companion on GitHub yet."
+msgstr "GitHubissa ei ole vielä Companionin julkaisua."
+
+#: tools/companion/window.py
+msgid "There is no finished release on GitHub yet, only betas. Tick \"Betas too\" to use the newest beta."
+msgstr "GitHubissa ei ole vielä valmista julkaisua, vain beetaversioita. Valitse \"Myös beetaversiot\", jos haluat käyttää uusinta beetaa."
+
+#: tools/companion/window.py
+msgid "The archive also has GeoUltra for the C128; the Companion cannot install that yet."
+msgstr "Arkistossa on myös GeoUltra C128:lle; Companion ei vielä osaa asentaa sitä."
+
+#: tools/companion/window.py
+msgid "Choose the folder on this PC for the copy of GEOULTRA first."
+msgstr "Valitse ensin tältä PC:ltä kansio GEOULTRAn kopiolle."
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "Upgrade of {name} to {version}"
+msgstr "Päivitys: {name}, versio {version}"
+
+#: tools/companion/window.py
+msgid "No geoultra64.crt or geoultra128.crt found on this Ultimate."
+msgstr "Tästä Ultimatesta ei löytynyt tiedostoa geoultra64.crt eikä geoultra128.crt."
+
+#: tools/companion/window.py
+msgid "This PC has no address in a local network. Add the Ultimate by its address instead."
+msgstr "Tällä PC:llä ei ole osoitetta paikallisverkossa. Lisää Ultimate sen osoitteella."
+
+#: tools/companion/window.py
+msgid "Newest release on GitHub"
+msgstr "Uusin julkaisu GitHubissa"
+
+#: tools/companion/window.py
+msgid "Release archive on this PC"
+msgstr "Julkaisuarkisto tällä PC:llä"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "version {version} (beta) of {date}"
+msgstr "versio {version} (beeta), {date}"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "version {version} of {date}"
+msgstr "versio {version}, {date}"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "{name} ({address}), {folder}: version {version}"
+msgstr "{name} ({address}), {folder}: versio {version}"
+
+#: tools/companion/window.py
+msgid "no answer"
+msgstr "ei vastausta"
+
+#: tools/companion/window.py
+msgid "Zip archives"
+msgstr "Zip-arkistot"
+
+#: tools/companion/window.py
+msgid "All files"
+msgstr "Kaikki tiedostot"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "{file}: GeoUltra {version}, {count}"
+msgstr "{file}: GeoUltra {version}, {count}"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "Note: {version} is older than the version there ({old})."
+msgstr "Huomaa: {version} on vanhempi kuin nykyinen versio ({old})."
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "The GEOULTRA folder is copied to {folder}."
+msgstr "Kansio GEOULTRA kopioitiin kansioon {folder}."
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "GeoUltra {version} was already on {name}; nothing was changed on the stick."
+msgstr "GeoUltra {version} oli jo asennettu ({name}); USB-muistilla ei muutettu mitään."
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "GeoUltra {version} is on {name}, in {folder}."
+msgstr "GeoUltra {version} on asennettu: {name}, {folder}."
+
+#: tools/companion/window.py
+msgid "Cancel"
+msgstr "Peruuta"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "{n} Ultimate found."
+msgid_plural "{n} Ultimates found."
+msgstr[0] "Löytyi {n} Ultimate."
+msgstr[1] "Löytyi {n} Ultimatea."
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "The settings could not be saved: {reason}"
+msgstr "Asetuksia ei voitu tallentaa: {reason}"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "{name}: {model}, GeoUltra in {folder}, installed version: {version}"
+msgstr "{name}: {model}, GeoUltra kansiossa {folder}, asennettu versio: {version}"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "{name}: {model}, but no geoultra64.crt or geoultra128.crt in {folder}. Edit the entry to choose the start folder."
+msgstr "{name}: {model}, mutta kansiossa {folder} ei ole tiedostoa geoultra64.crt eikä geoultra128.crt. Valitse kotikansio muokkaamalla kohtaa."
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "Downloading GeoUltra {version} from GitHub"
+msgstr "Ladataan GeoUltra {version} GitHubista"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "Kept from before: {files}"
+msgstr "Säilytetty edellisestä: {files}"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "{n} folder with GeoUltra found."
+msgid_plural "{n} folders with GeoUltra found; choose one in the list."
+msgstr[0] "Löytyi {n} GeoUltran kansio."
+msgstr[1] "Löytyi {n} GeoUltran kansiota; valitse yksi luettelosta."
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "This folder on this Ultimate is in the list already ({name})."
+msgstr "Tämä kansio tässä Ultimatessa on jo luettelossa ({name})."
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "Asks every address of this PC's local network ({networks}) whether it is an Ultimate. The search sends nothing outside this network."
+msgstr "Kysyy tämän PC:n paikallisverkon jokaisesta osoitteesta ({networks}), onko se Ultimate. Haku ei lähetä mitään tämän verkon ulkopuolelle."
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "The settings file could not be read. It was renamed to {file}; the Companion starts with empty settings."
+msgstr "Asetustiedostoa ei voitu lukea. Se on nimetty: {file}; Companion alkaa tyhjin asetuksin."
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "{n} file to use"
+msgid_plural "{n} files to use"
+msgstr[0] "{n} käytettävä tiedosto"
+msgstr[1] "{n} käytettävää tiedostoa"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "Unexpected error in the Companion: {error}. Please report it: {page}"
+msgstr "Odottamaton virhe Companionissa: {error}. Ilmoitus on tervetullut: {page}"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "Looking in {folder}... Found so far: {n}"
+msgstr "Haetaan kansiosta {folder}... Löytynyt tähän mennessä: {n}"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "Stopped. Folders with GeoUltra found: {n}"
+msgstr "Pysäytetty. Löytyneitä GeoUltran kansioita: {n}"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "Last started version: {version}, as noted in {folder}."
+msgstr "Viimeksi käynnistetty versio: {version}, kansion {folder} merkinnän mukaan."
+
+#: tools/companion/prints.py
+msgid "There is no GEOULTRA folder on this Ultimate yet."
+msgstr "Tässä Ultimatessa ei ole vielä kansiota GEOULTRA."
+
+#: tools/companion/prints.py
+#, python-brace-format
+msgid "There are too many files named {name} in {folder}."
+msgstr "Kansiossa {folder} on liikaa tiedostoja nimeltä {name}."
+
+#: tools/companion/prints.py
+#, python-brace-format
+msgid "{name} is not a print."
+msgstr "{name} ei ole tuloste."
+
+#: tools/companion/prints.py
+msgid "This file is not in the print folder of this Ultimate."
+msgstr "Tiedosto ei ole tämän Ultimaten tulostekansiossa."
+
+#: tools/companion/prints.py
+#, python-brace-format
+msgid "The copy of {name} is no longer on this PC. Fetch brings it again, as long as it is on the Ultimate."
+msgstr "Kopiota tiedostosta {name} ei ole enää tällä PC:llä. Nouda hakee sen uudelleen, niin kauan kuin se on Ultimatessa."
+
+#: tools/companion/prints.py
+#, python-brace-format
+msgid "{name} is not what its name says; the Companion does not open it."
+msgstr "{name} ei ole sitä, mitä sen nimi sanoo; Companion ei avaa sitä."
+
+#: tools/companion/prints.py
+#, python-brace-format
+msgid "{program} could not be run: {reason}"
+msgstr "Ohjelmaa {program} ei voitu ajaa: {reason}"
+
+#: tools/companion/prints.py
+#, python-brace-format
+msgid "{name}: the end of the file was not recognised; it may not be whole."
+msgstr "{name}: tiedoston loppua ei tunnistettu; se ei ehkä ole kokonainen."
+
+#: tools/companion/prints.py
+#, python-brace-format
+msgid "{name}: the PDF has {used} in place of {asked}; lines and words are where they were, the letters look different."
+msgstr "{name}: PDF:ssä on {used} eikä {asked}; rivit ja sanat ovat paikoillaan, kirjaimet näyttävät erilaisilta."
+
+#: tools/companion/prints.py
+#, python-brace-format
+msgid "Windows could not do that with {name}: {reason}"
+msgstr "Windows ei onnistunut siinä ({name}): {reason}"
+
+#: tools/companion/prints.py
+#, python-brace-format
+msgid "The list of prints could not be saved: {reason}"
+msgstr "Tulosteiden luetteloa ei voitu tallentaa: {reason}"
+
+#: tools/companion/prints.py
+#, python-brace-format
+msgid "{name}: the PDF could not be made ({error})."
+msgstr "{name}: PDF epäonnistui ({error})."
+
+#: tools/companion/prints.py
+#, python-brace-format
+msgid "{name} has changed on the Ultimate since it was fetched. Fetch it first."
+msgstr "{name} on muuttunut Ultimatessa noutamisen jälkeen. Nouda se ensin."
+
+#: tools/companion/prints.py
+#, python-brace-format
+msgid "There is no copy of {name} on this PC any more. Fetch it first."
+msgstr "Kopiota tiedostosta {name} ei ole enää tällä PC:llä. Nouda se ensin."
+
+#: tools/companion/prints.py
+#, python-brace-format
+msgid "{name} is too large to fetch."
+msgstr "{name} on liian suuri noudettavaksi."
+
+#: tools/companion/prints.py
+#, python-brace-format
+msgid "{name} could not be saved on this PC: {reason}"
+msgstr "Tiedostoa {name} ei voitu tallentaa tälle PC:lle: {reason}"
+
+#: tools/companion/psread.py
+msgid "This is not GeoUltra's own PostScript (another program wrote it). No PDF was made."
+msgstr "Tämä ei ole GeoUltran PostScriptiä (sen on kirjoittanut toinen ohjelma). PDF:ää ei tehty."
+
+#: tools/companion/psread.py
+msgid "This PostScript was written by another version of GeoUltra than the Companion knows. No PDF was made."
+msgstr "Tämä PostScript on GeoUltran versiosta, jota Companion ei tunne. PDF:ää ei tehty."
+
+#: tools/companion/psread.py
+#, python-brace-format
+msgid "This is not GeoUltra's own PostScript, or the file is damaged ({detail}). No PDF was made."
+msgstr "Tämä ei ole GeoUltran PostScriptiä, tai tiedosto on viallinen ({detail}). PDF:ää ei tehty."
+
+#: tools/companion/window.py
+msgid "no longer on this PC"
+msgstr "ei enää tällä PC:llä"
+
+#: tools/companion/window.py
+msgid "Prints"
+msgstr "Tulosteet"
+
+#: tools/companion/window.py
+msgid "Date on the Ultimate"
+msgstr "Päiväys Ultimatessa"
+
+#: tools/companion/window.py
+msgid "Size"
+msgstr "Koko"
+
+#: tools/companion/window.py
+msgid "State"
+msgstr "Tila"
+
+#: tools/companion/window.py
+msgid "Watch for new prints"
+msgstr "Seuraa uusia tulosteita"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "Saved on this PC in: {folder}"
+msgstr "Tallennetaan tälle PC:lle kansioon: {folder}"
+
+#: tools/companion/window.py
+msgid "fetched as PostScript, no PDF"
+msgstr "noudettu PostScriptinä, ei PDF:ää"
+
+#: tools/companion/window.py
+msgid "being written"
+msgstr "kirjoitetaan parhaillaan"
+
+#: tools/companion/window.py
+msgid "colours still being added"
+msgstr "värejä lisätään vielä"
+
+#: tools/companion/window.py
+msgid "not finished"
+msgstr "kesken"
+
+#: tools/companion/window.py
+msgid "Fetch"
+msgstr "Nouda"
+
+#: tools/companion/window.py
+msgid "Open"
+msgstr "Avaa"
+
+#: tools/companion/window.py
+msgid "Print..."
+msgstr "Tulosta..."
+
+#: tools/companion/window.py
+msgid "While watching, open a new print at once"
+msgstr "Avaa uusi tuloste heti, kun seuranta on päällä"
+
+#: tools/companion/window.py
+msgid "While watching, print a new print at once"
+msgstr "Tulosta uusi tuloste heti, kun seuranta on päällä"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "The files in the print folder on {name} ({address}). They stay there until you delete them."
+msgstr "Tulostekansion tiedostot: {name} ({address}). Ne jäävät sinne, kunnes ne poistetaan."
+
+#: tools/companion/window.py
+msgid "fetched, perhaps not whole"
+msgstr "noudettu, ei ehkä kokonainen"
+
+#: tools/companion/window.py
+msgid "fetched"
+msgstr "noudettu"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "{state}; no longer on the Ultimate"
+msgstr "{state}; ei enää Ultimatessa"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "New print: {name}, saved as {file}"
+msgstr "Uusi tuloste: {name}, tallennettu nimellä {file}"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "Print {name} on this PC's default printer?"
+msgstr "Tulostetaanko {name} tämän PC:n oletustulostimella?"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "{name}: no new prints."
+msgstr "{name}: ei uusia tulosteita."
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "{n} KB"
+msgstr "{n} KB"
+
+#: tools/companion/window.py
+msgid "Upgrade"
+msgstr "Päivitä"
+
+#: tools/companion/window.py
+msgid "All messages"
+msgstr "Kaikki viestit"
+
+#: tools/companion/window.py
+msgid "Hide messages"
+msgstr "Piilota viestit"
+
+#: tools/companion/window.py
+msgid "Delete..."
+msgstr "Poista..."
+
+#: tools/companion/window.py
+msgid "Delete all..."
+msgstr "Poista kaikki..."
+
+#: tools/companion/window.py
+msgid "Select all"
+msgstr "Valitse kaikki"
+
+#: tools/companion/window.py
+msgid "Make PDF"
+msgstr "Tee PDF"
+
+#: tools/companion/window.py
+msgid "Files that are not fetched yet are not deleted."
+msgstr "Tiedostoja, joita ei ole vielä noudettu, ei poisteta."
+
+#: tools/companion/window.py
+msgid "No Ultimate chosen. Add one on the Ultimates tab."
+msgstr "Ultimatea ei ole valittu. Lisää sellainen välilehdellä Ultimatet."
+
+#: tools/companion/window.py
+msgid "Not deleted:"
+msgstr "Ei poistettu:"
+
+#: tools/companion/window.py
+msgid "Not tried:"
+msgstr "Ei yritetty:"
+
+#: tools/companion/window.py
+msgid "{name} ({address}): GeoUltra {version}"
+msgstr "{name} ({address}): GeoUltra {version}"
+
+#: tools/companion/window.py
+msgid "{name} ({address}): GeoUltra {version}, installed by the Companion"
+msgstr "{name} ({address}): GeoUltra {version}, Companionin asentama"
+
+#: tools/companion/window.py
+msgid "{name} ({address}): GeoUltra version unknown"
+msgstr "{name} ({address}): tuntematon GeoUltran versio"
+
+#: tools/companion/window.py
+msgid "{name} ({address}): GeoUltra version not checked"
+msgstr "{name} ({address}): GeoUltran versiota ei tarkistettu"
+
+#: tools/companion/window.py
+msgid "{name} ({address}): no answer"
+msgstr "{name} ({address}): ei vastausta"
+
+#: tools/companion/prints.py
+msgid "{name}: the copy on this PC cannot be read."
+msgstr "{name}: tällä PC:llä olevaa kopiota ei voi lukea."
+
+#: tools/companion/window.py
+msgid "Delete {n} file from the print folder on {ultimate}? The copy on this PC stays."
+msgid_plural "Delete {n} files from the print folder on {ultimate}? The copies on this PC stay."
+msgstr[0] "Poistetaanko {n} tiedosto tulostekansiosta ({ultimate})? Tällä PC:llä oleva kopio säilyy."
+msgstr[1] "Poistetaanko {n} tiedostoa tulostekansiosta ({ultimate})? Tällä PC:llä olevat kopiot säilyvät."
+
+#: tools/companion/window.py
+msgid "and {n} more"
+msgid_plural "and {n} more"
+msgstr[0] "ja vielä {n}"
+msgstr[1] "ja vielä {n}"
+
+#: tools/companion/window.py
+msgid "{n} PDF made."
+msgid_plural "{n} PDFs made."
+msgstr[0] "{n} PDF tehty."
+msgstr[1] "{n} PDF:ää tehty."
+
+#: tools/companion/window.py
+msgid "{n} file deleted from the Ultimate."
+msgid_plural "{n} files deleted from the Ultimate."
+msgstr[0] "{n} tiedosto poistettu Ultimatesta."
+msgstr[1] "{n} tiedostoa poistettu Ultimatesta."
+
+#: tools/companion/window.py
+msgid "Pointers"
+msgstr "Osoittimet"
+
+#: tools/companion/pointertab.py
+msgid "There is no sprite in this file: its length does not fit sprites of 63 or 64 bytes."
+msgstr "Tiedostossa ei ole spriteä: sen pituus ei sovi 63 tai 64 tavun spriteihin."
+
+#: tools/companion/pointers.py
+msgid "The pointer has no picture for 40 columns yet."
+msgstr "Osoittimella ei ole vielä kuvaa 40 sarakkeelle."
+
+#: tools/companion/pointers.py
+msgid "This is not a pointer file GeoUltra can use."
+msgstr "Tämä ei ole osoitintiedosto, jota GeoUltra voi käyttää."
+
+#: tools/companion/pointertab.py
+msgid "There is no sprite in this file."
+msgstr "Tiedostossa ei ole spriteä."
+
+#: tools/companion/pointers.py
+msgid "This SpritePad file has a format the Companion does not know."
+msgstr "Tämän SpritePad-tiedoston muotoa Companion ei tunne."
+
+#: tools/companion/pointers.py
+msgid "The pointer {name} is no longer on the Ultimate."
+msgstr "Osoitinta {name} ei ole enää Ultimatessa."
+
+#: tools/companion/pointertab.py
+msgid "There is a pointer {name} already."
+msgstr "Osoitin {name} on jo olemassa."
+
+#: tools/companion/pointertab.py
+msgid "black"
+msgstr "musta"
+
+#: tools/companion/pointertab.py
+msgid "white"
+msgstr "valkoinen"
+
+#: tools/companion/pointertab.py
+msgid "red"
+msgstr "punainen"
+
+#: tools/companion/pointertab.py
+msgid "cyan"
+msgstr "syaani"
+
+#: tools/companion/pointertab.py
+msgid "purple"
+msgstr "purppura"
+
+#: tools/companion/pointertab.py
+msgid "green"
+msgstr "vihreä"
+
+#: tools/companion/pointertab.py
+msgid "blue"
+msgstr "sininen"
+
+#: tools/companion/pointertab.py
+msgid "yellow"
+msgstr "keltainen"
+
+#: tools/companion/pointertab.py
+msgid "orange"
+msgstr "oranssi"
+
+#: tools/companion/pointertab.py
+msgid "brown"
+msgstr "ruskea"
+
+#: tools/companion/pointertab.py
+msgid "light red"
+msgstr "vaaleanpunainen"
+
+#: tools/companion/pointertab.py
+msgid "dark grey"
+msgstr "tummanharmaa"
+
+#: tools/companion/pointertab.py
+msgid "grey"
+msgstr "harmaa"
+
+#: tools/companion/pointertab.py
+msgid "light green"
+msgstr "vaaleanvihreä"
+
+#: tools/companion/pointertab.py
+msgid "light blue"
+msgstr "vaaleansininen"
+
+#: tools/companion/pointertab.py
+msgid "light grey"
+msgstr "vaaleanharmaa"
+
+#: tools/companion/pointertab.py
+msgid "Draw with the left mouse button, erase with the right one. The red frame is the hot spot: the dot that points."
+msgstr "Piirrä hiiren vasemmalla painikkeella, pyyhi oikealla. Punainen kehys on aktiivinen piste: piste, joka osoittaa."
+
+#: tools/companion/pointertab.py
+msgid "Give the pointer a name first: at most 15 letters, digits, spaces, - or _, starting with a letter."
+msgstr "Anna osoittimelle ensin nimi: enintään 15 kirjainta, numeroa, välilyöntiä, - tai _, alussa kirjain."
+
+#: tools/companion/pointertab.py
+msgid "Rename..."
+msgstr "Nimeä uudelleen..."
+
+#: tools/companion/pointertab.py
+msgid "Import a picture"
+msgstr "Tuo kuva"
+
+#: tools/companion/pointertab.py
+msgid "This becomes the picture for 80 columns."
+msgstr "Tästä tulee 80 sarakkeen kuva."
+
+#: tools/companion/pointertab.py
+msgid "This becomes the picture for 40 columns."
+msgstr "Tästä tulee 40 sarakkeen kuva."
+
+#: tools/companion/pointertab.py
+msgid "Import a sprite"
+msgstr "Tuo sprite"
+
+#: tools/companion/pointertab.py
+msgid "This is a multicolour sprite. A pointer has one colour, so it cannot be used."
+msgstr "Tämä on monivärinen sprite. Osoittimella on vain yksi väri, joten sitä ei voi käyttää."
+
+#: tools/companion/pointertab.py
+msgid "The Companion cannot read this picture."
+msgstr "Companion ei osaa lukea tätä kuvaa."
+
+#: tools/companion/pointertab.py
+msgid "Show the list"
+msgstr "Näytä luettelo"
+
+#: tools/companion/pointertab.py
+msgid "Save on the Ultimate"
+msgstr "Tallenna Ultimateen"
+
+#: tools/companion/pointertab.py
+msgid "Open file..."
+msgstr "Avaa tiedosto..."
+
+#: tools/companion/pointertab.py
+msgid "Save file..."
+msgstr "Tallenna tiedosto..."
+
+#: tools/companion/pointertab.py
+msgid "Undo"
+msgstr "Kumoa"
+
+#: tools/companion/pointertab.py
+msgid "Redo"
+msgstr "Tee uudelleen"
+
+#: tools/companion/pointertab.py
+msgid "Mirror"
+msgstr "Peilaa"
+
+#: tools/companion/pointertab.py
+msgid "Turn over"
+msgstr "Käännä ylösalaisin"
+
+#: tools/companion/pointertab.py
+msgid "Invert"
+msgstr "Vaihda värit"
+
+#: tools/companion/pointertab.py
+msgid "Clear"
+msgstr "Tyhjennä"
+
+#: tools/companion/pointertab.py
+msgid "White edge"
+msgstr "Valkoinen reuna"
+
+#: tools/companion/pointertab.py
+msgid "From 40 columns"
+msgstr "40 sarakkeesta"
+
+#: tools/companion/pointertab.py
+msgid "Import..."
+msgstr "Tuo..."
+
+#: tools/companion/pointertab.py
+msgid "New"
+msgstr "Uusi"
+
+#: tools/companion/pointertab.py
+msgid "Empty"
+msgstr "Tyhjä"
+
+#: tools/companion/pointertab.py
+msgid "Classic arrow"
+msgstr "Perinteinen nuoli"
+
+#: tools/companion/pointertab.py
+msgid "Large arrow"
+msgstr "Suuri nuoli"
+
+#: tools/companion/pointertab.py
+msgid "Hand"
+msgstr "Käsi"
+
+#: tools/companion/pointertab.py
+msgid "Crosshair"
+msgstr "Risti"
+
+#: tools/companion/pointertab.py
+msgid "GeoUltra128's 80 columns show 16 x 8 dots, half as wide. Without a picture here they show the classic arrow."
+msgstr "GeoUltra128:n 80 saraketta näyttää 16 x 8 pistettä, puolet kapeampina. Ilman kuvaa tässä se näyttää perinteisen nuolen."
+
+#: tools/companion/pointertab.py
+msgid "GeoUltra128's 80 columns show 16 x 8 dots, half as wide: black, white, or what is behind. A white edge keeps the pointer visible on black."
+msgstr "GeoUltra128:n 80 saraketta näyttää 16 x 8 pistettä, puolet kapeampina: mustana, valkoisena tai sinä, mitä alla on. Valkoinen reuna tekee osoittimesta näkyvän mustalla."
+
+#: tools/companion/pointertab.py
+msgid "The pointer you are drawing is not saved. Go on without it?"
+msgstr "Piirrettävää osoitinta ei ole tallennettu. Jatketaanko ilman sitä?"
+
+#: tools/companion/pointertab.py
+msgid "A pointer's name has at most 15 letters, digits, spaces, - or _, and starts with a letter."
+msgstr "Osoittimen nimessä on enintään 15 kirjainta, numeroa, välilyöntiä, - tai _, ja se alkaa kirjaimella."
+
+#: tools/companion/pointertab.py
+msgid "Import"
+msgstr "Tuo"
+
+#: tools/companion/pointertab.py
+msgid "This sprite is empty."
+msgstr "Tämä sprite on tyhjä."
+
+#: tools/companion/pointertab.py
+msgid "40 columns"
+msgstr "40 saraketta"
+
+#: tools/companion/pointertab.py
+msgid "80 columns"
+msgstr "80 saraketta"
+
+#: tools/companion/pointertab.py
+msgid "Draw"
+msgstr "Piirrä"
+
+#: tools/companion/pointertab.py
+msgid "Erase"
+msgstr "Pyyhi"
+
+#: tools/companion/pointertab.py
+msgid "White"
+msgstr "Valkoinen"
+
+#: tools/companion/pointertab.py
+msgid "Hot spot"
+msgstr "Aktiivinen piste"
+
+#: tools/companion/pointertab.py
+msgid "as in Settings"
+msgstr "kuten Asetuksissa"
+
+#: tools/companion/pointertab.py
+msgid "Pointer saved: {file}"
+msgstr "Osoitin tallennettu: {file}"
+
+#: tools/companion/pointertab.py
+msgid "There are no pointers of your own on this Ultimate yet."
+msgstr "Tässä Ultimatessa ei ole vielä omia osoittimia."
+
+#: tools/companion/pointertab.py
+msgid "New name for {name}:"
+msgstr "Uusi nimi, nyt {name}:"
+
+#: tools/companion/pointertab.py
+msgid "Delete the pointer {name} from {ultimate}?"
+msgstr "Poistetaanko osoitin {name} ({ultimate})?"
+
+#: tools/companion/pointertab.py
+msgid "The whole picture, made smaller"
+msgstr "Koko kuva, pienennettynä"
+
+#: tools/companion/pointertab.py
+msgid "A part of it, from this pixel:"
+msgstr "Osa, tästä kuvapisteestä alkaen:"
+
+#: tools/companion/pointertab.py
+msgid "The picture is too large."
+msgstr "Kuva on liian suuri."
+
+#: tools/companion/pointertab.py
+msgid "Without Pillow (pip install pillow) a picture can have at most {n} x {n} pixels."
+msgstr "Ilman Pillow'ta (pip install pillow) kuva voi olla enintään {n} x {n} kuvapistettä."
+
+#: tools/companion/pointertab.py
+msgid "On the Ultimate:"
+msgstr "Ultimatessa:"
+
+#: tools/companion/pointertab.py
+msgid "Name:"
+msgstr "Nimi:"
+
+#: tools/companion/pointertab.py
+msgid "As large as on the screen:"
+msgstr "Näytön koossa:"
+
+#: tools/companion/pointertab.py
+msgid "Move:"
+msgstr "Siirrä:"
+
+#: tools/companion/pointertab.py
+msgid "Colour in 40 columns:"
+msgstr "Väri 40 sarakkeella:"
+
+#: tools/companion/pointertab.py
+msgid "Pointer files"
+msgstr "Osoitintiedostot"
+
+#: tools/companion/pointertab.py
+msgid "Pictures and sprites"
+msgstr "Kuvat ja spritet"
+
+#: tools/companion/pointertab.py
+msgid "Dark from:"
+msgstr "Tumma alkaen:"
+
+#: tools/companion/pointertab.py
+msgid "Sprite:"
+msgstr "Sprite:"
+
+#: tools/companion/pointertab.py
+msgid "Pointer {name} saved on {ultimate}. Choose it in GeoUltra in Settings > Look > Pointer, with - and + after \"Own\"."
+msgstr "Osoitin {name} on tallennettu ({ultimate}). Valitse se GeoUltrassa: Asetukset > Ulkoasu > Osoitin, - ja + kohdan \"Oma\" jäljessä."
+
+#: tools/companion/pointertab.py
+msgid "There is a pointer {name} on the Ultimate already. Replace it?"
+msgstr "Osoitin {name} on jo Ultimatessa. Korvataanko se?"
+
+#: tools/companion/pointertab.py
+msgid "{name} is now called {new}."
+msgstr "{name} on nyt {new}."
+
+#: tools/companion/pointertab.py
+msgid "Pointer {name} deleted."
+msgstr "Osoitin {name} on poistettu."
+
+#: tools/companion/pointertab.py
+msgid "of {n}"
+msgstr "/ {n}"
+
+#: tools/companion/documents.py
+#, python-brace-format
+msgid "{file} is no disk image the Companion can read (D64, D71, D81 or DNP), or it is damaged."
+msgstr "{file} ei ole levykuva, jonka Companion osaa lukea (D64, D71, D81 tai DNP), tai se on viallinen."
+
+#: tools/companion/documents.py
+#, python-brace-format
+msgid "{name} cannot be read: the document is damaged."
+msgstr "Tiedostoa {name} ei voi lukea: asiakirja on viallinen."
+
+#: tools/companion/documents.py
+#, python-brace-format
+msgid "{name}: a font is not on the disk; its text has the system font."
+msgstr "{name}: levyltä puuttuu fontti; sen teksti on järjestelmän fontilla."
+
+#: tools/companion/window.py
+msgid "From a disk image..."
+msgstr "Levykuvasta..."
+
+#: tools/companion/window.py
+msgid "A disk image with geoWrite documents or geoPaint pictures"
+msgstr "Levykuva, jossa on geoWrite-asiakirjoja tai geoPaint-piirroksia"
+
+#: tools/companion/window.py
+msgid "Disk images"
+msgstr "Levykuvat"
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "{file}: no geoWrite documents and no geoPaint pictures."
+msgstr "{file}: ei geoWrite-asiakirjoja eikä geoPaint-piirroksia."
+
+#: tools/companion/window.py
+#, python-brace-format
+msgid "The PDFs are saved in: {folder}. The disk image is only read."
+msgstr "PDF:t tallennetaan kansioon: {folder}. Levykuvaa vain luetaan."
+
+#: tools/companion/window.py
+msgid "Kind"
+msgstr "Tyyppi"
+
+#: tools/companion/window.py
+msgid "Pages"
+msgstr "Sivut"
+
+#: tools/companion/window.py
+msgid "Paper:"
+msgstr "Paperi:"
+
+#: tools/companion/window.py
+msgid "Letters of geoWrite documents:"
+msgstr "geoWrite-asiakirjojen kirjaimet:"
+
+#: tools/companion/window.py
+msgid "in dots, as in GEOS"
+msgstr "pisteinä, kuten GEOSissa"
+
+#: tools/companion/window.py
+msgid "smooth"
+msgstr "sileinä"
+
+#: tools/companion/window.py
+msgid "{n} file on it cannot be read."
+msgid_plural "{n} files on it cannot be read."
+msgstr[0] "{n} tiedostoa ei voi lukea siltä."
+msgstr[1] "{n} tiedostoa ei voi lukea siltä."
+
+#: tools/companion/disktab.py
+msgid "BASIC program"
+msgstr "BASIC-ohjelma"
+
+#: tools/companion/disktab.py
+msgid "assembly program"
+msgstr "konekieliohjelma"
+
+#: tools/companion/disktab.py
+msgid "data file"
+msgstr "datatiedosto"
+
+#: tools/companion/disktab.py
+msgid "system file"
+msgstr "järjestelmätiedosto"
+
+#: tools/companion/disktab.py
+msgid "desk accessory"
+msgstr "apuohjelma"
+
+#: tools/companion/disktab.py
+msgid "application"
+msgstr "sovellus"
+
+#: tools/companion/disktab.py
+msgid "document"
+msgstr "asiakirja"
+
+#: tools/companion/disktab.py
+msgid "font"
+msgstr "fontti"
+
+#: tools/companion/disktab.py
+msgid "printer driver"
+msgstr "tulostinajuri"
+
+#: tools/companion/disktab.py
+msgid "input driver"
+msgstr "syöttöajuri"
+
+#: tools/companion/disktab.py
+msgid "disk driver"
+msgstr "levyajuri"
+
+#: tools/companion/disktab.py
+msgid "temporary file"
+msgstr "tilapäinen tiedosto"
+
+#: tools/companion/disktab.py
+msgid "auto-exec program"
+msgstr "auto-exec-ohjelma"
+
+#: tools/companion/disktab.py
+msgid "input driver (C128)"
+msgstr "syöttöajuri (C128)"
+
+#: tools/companion/disktab.py
+msgid "Rename"
+msgstr "Nimeä uudelleen"
+
+#: tools/companion/disktab.py
+msgid "New name (1 to 16 characters):"
+msgstr "Uusi nimi (1-16 merkkiä):"
+
+#: tools/companion/disktab.py
+msgid "New folder"
+msgstr "Uusi kansio"
+
+#: tools/companion/disktab.py
+msgid "Name of the folder (1 to 16 characters):"
+msgstr "Kansion nimi (1-16 merkkiä):"
+
+#: tools/companion/disktab.py
+msgid "New disk image"
+msgstr "Uusi levykuva"
+
+#: tools/companion/disktab.py
+msgid "Kind:"
+msgstr "Tyyppi:"
+
+#: tools/companion/disktab.py
+msgid "Size:"
+msgstr "Koko:"
+
+#: tools/companion/disktab.py
+msgid "PDF"
+msgstr "PDF"
+
+#: tools/companion/disktab.py
+msgid "Word document"
+msgstr "Word-asiakirja"
+
+#: tools/companion/disktab.py
+msgid "Markdown text"
+msgstr "Markdown-teksti"
+
+#: tools/companion/disktab.py
+msgid "Text"
+msgstr "Teksti"
+
+#: tools/companion/disktab.py
+msgid "Picture (PNG)"
+msgstr "Kuva (PNG)"
+
+#: tools/companion/disktab.py
+msgid "Up"
+msgstr "Ylös"
+
+#: tools/companion/disktab.py
+msgid "PC folder..."
+msgstr "PC:n kansio..."
+
+#: tools/companion/disktab.py
+msgid "Open image..."
+msgstr "Avaa levykuva..."
+
+#: tools/companion/disktab.py
+msgid "Date"
+msgstr "Päiväys"
+
+#: tools/companion/disktab.py
+msgid "Open a disk image"
+msgstr "Avaa levykuva"
+
+#: tools/companion/disktab.py
+msgid "Only when GeoUltra is not running there: it could damage them."
+msgstr "Vain jos GeoUltra ei ole siellä käynnissä: se voi vahingoittaa niitä."
+
+#: tools/companion/disktab.py
+msgid "A folder is deleted with everything in it."
+msgstr "Kansio poistetaan kaikkine sisältöineen."
+
+#: tools/companion/disktab.py
+msgid "My disk"
+msgstr "Oma levy"
+
+#: tools/companion/disktab.py
+msgid "Will be saved as: {file}"
+msgstr "Se tallennetaan nimellä: {file}"
+
+#: tools/companion/disktab.py
+msgid "Class:"
+msgstr "Luokka:"
+
+#: tools/companion/disktab.py
+msgid "Date:"
+msgstr "Päiväys:"
+
+#: tools/companion/disktab.py
+msgid "Records:"
+msgstr "Tietueita:"
+
+#: tools/companion/disktab.py
+msgid "Description:"
+msgstr "Kuvaus:"
+
+#: tools/companion/disktab.py
+msgid "Previous file"
+msgstr "Edellinen tiedosto"
+
+#: tools/companion/disktab.py
+msgid "Next file"
+msgstr "Seuraava tiedosto"
+
+#: tools/companion/disktab.py
+msgid "Save as..."
+msgstr "Tallenna nimellä..."
+
+#: tools/companion/disktab.py
+msgid "folder"
+msgstr "kansio"
+
+#: tools/companion/disktab.py
+msgid "Copy to the other side"
+msgstr "Kopioi toiselle puolelle"
+
+#: tools/companion/disktab.py
+msgid "Show the file..."
+msgstr "Esikatsele tiedosto..."
+
+#: tools/companion/diskimage.py
+msgid "The folder is not there any more."
+msgstr "Kansiota ei ole enää."
+
+#: tools/companion/disktab.py
+msgid "{n} file"
+msgid_plural "{n} files"
+msgstr[0] "{n} tiedosto"
+msgstr[1] "{n} tiedostoa"
+
+#: tools/companion/disktab.py
+msgid "New folder..."
+msgstr "Uusi kansio..."
+
+#: tools/companion/disktab.py
+msgid "New disk image..."
+msgstr "Uusi levykuva..."
+
+#: tools/companion/disktab.py
+msgid "Both sides show the same folder."
+msgstr "Molemmat puolet näyttävät samaa kansiota."
+
+#: tools/companion/disktab.py
+msgid "The last change was undone."
+msgstr "Viimeinen muutos on kumottu."
+
+#: tools/companion/disktab.py
+msgid "D64: 165 KB, one side of a 1541 disk"
+msgstr "D64: 165 KB, 1541-levyn yksi puoli"
+
+#: tools/companion/disktab.py
+msgid "D71: 330 KB, a 1571 disk"
+msgstr "D71: 330 KB, 1571-levy"
+
+#: tools/companion/disktab.py
+msgid "D81: 790 KB, a 1581 disk"
+msgstr "D81: 790 KB, 1581-levy"
+
+#: tools/companion/disktab.py
+msgid "DNP: up to 16 MB, with folders"
+msgstr "DNP: enintään 16 MB, kansioita"
+
+#: tools/companion/disktab.py
+msgid "{file} was made."
+msgstr "{file} on luotu."
+
+#: tools/companion/disktab.py
+msgid "{bytes} bytes, {blocks} blocks"
+msgstr "tavuja {bytes}, lohkoja {blocks}"
+
+#: tools/companion/disktab.py
+msgid "Author:"
+msgstr "Tekijä:"
+
+#: tools/companion/disktab.py
+msgid "{n} of {all}"
+msgstr "{n}/{all}"
+
+#: tools/companion/disktab.py
+msgid "Saved: {file}"
+msgstr "Tallennettu: {file}"
+
+#: tools/companion/disktab.py
+msgid "disk image"
+msgstr "levykuva"
+
+#: tools/companion/disktab.py
+msgid "file"
+msgstr "tiedosto"
+
+#: tools/companion/disktab.py
+msgid "{title}: {n} blocks free"
+msgstr "{title}: lohkoja vapaana {n}"
+
+#: tools/companion/disktab.py
+msgid "Copy the disk image to the PC first, change it there, and copy it back."
+msgstr "Kopioi levykuva ensin PC:lle, muuta sitä siellä ja kopioi se takaisin."
+
+#: tools/companion/disktab.py
+msgid "Large icons"
+msgstr "Suuret kuvakkeet"
+
+#: tools/companion/disktab.py
+msgid "Stopped. Nothing on the disk image was changed."
+msgstr "Pysäytetty. Levykuvassa ei muutettu mitään."
+
+#: tools/companion/disktab.py
+msgid "Nothing was copied."
+msgstr "Mitään ei kopioitu."
+
+#: tools/companion/disktab.py
+msgid "GeoUltra (or GEOS) is running on {name} and may have the disk image open. Nothing was copied. Leave GeoUltra and switch the computer off and on first, or copy it under another name."
+msgstr "GeoUltra (tai GEOS) on käynnissä ({name}), ja sillä voi olla levykuva auki. Mitään ei kopioitu. Poistu ensin GeoUltrasta ja katkaise koneen virta ja kytke se uudelleen, tai kopioi levykuva toisella nimellä."
+
+#: tools/companion/disktab.py
+msgid "Replace these disk images on {name}?"
+msgstr "Korvataanko nämä levykuvat ({name})?"
+
+#: tools/companion/disktab.py
+msgid "{name} is a {kind} file; the Companion cannot read those."
+msgstr "{name} on {kind}-tiedosto; sellaisia Companion ei osaa lukea."
+
+#: tools/companion/disktab.py
+msgid "Name (1 to 16 characters):"
+msgstr "Nimi (1-16 merkkiä):"
+
+#: tools/companion/disktab.py
+msgid "Size of the DNP in units of 64 KB (2 to 255):"
+msgstr "DNP:n koko 64 KB:n yksikköinä (2-255):"
+
+#: tools/companion/disktab.py
+msgid "Make it"
+msgstr "Luo"
+
+#: tools/companion/disktab.py
+msgid "The size of a DNP is 2 to 255 units."
+msgstr "DNP:n koko on 2-255 yksikköä."
+
+#: tools/companion/disktab.py
+msgid "Previous picture"
+msgstr "Edellinen kuva"
+
+#: tools/companion/disktab.py
+msgid "Next picture"
+msgstr "Seuraava kuva"
+
+#: tools/companion/disktab.py
+msgid "Replace these files on the PC?"
+msgstr "Korvataanko nämä PC:n tiedostot?"
+
+#: tools/companion/disktab.py
+msgid "Can only be read: {why}"
+msgstr "Vain luettavissa: {why}"
+
+#: tools/companion/disktab.py
+msgid "{name} did not arrive whole."
+msgstr "{name} ei tullut perille kokonaan."
+
+#: tools/companion/disktab.py
+msgid "The Companion cannot show what is in this kind of file."
+msgstr "Companion ei osaa näyttää tällaisen tiedoston sisältöä."
+
+#: tools/companion/disktab.py
+msgid "{name} is there already. Replace it, and all others that are there already? No keeps those that are there."
+msgstr "{name} on jo olemassa. Korvataanko se ja kaikki muutkin, jotka ovat jo olemassa? Ei säilyttää olemassa olevat."
+
+#: tools/companion/diskimage.py
+msgid "A name on a disk image has 1 to 16 letters, digits and signs, without accents or umlauts."
+msgstr "Levykuvan nimessä on 1-16 kirjainta, numeroa ja merkkiä, ei ääkkösiä eikä aksentteja."
+
+#: tools/companion/diskimage.py
+msgid "Give the disk image a name that ends in .d64, .d71, .d81 or .dnp."
+msgstr "Anna levykuvalle nimi, jonka lopussa on .d64, .d71, .d81 tai .dnp."
+
+#: tools/companion/diskimage.py
+msgid "The disk image is damaged: a file goes on outside of it."
+msgstr "Levykuva on viallinen: tiedosto jatkuu sen ulkopuolelle."
+
+#: tools/companion/diskimage.py
+msgid "Only a DNP has folders."
+msgstr "Vain DNP:ssä on kansioita."
+
+#: tools/companion/diskimage.py
+msgid "The disk image is damaged: a file runs in a circle."
+msgstr "Levykuva on viallinen: tiedosto kiertää kehää."
+
+#: tools/companion/diskimage.py
+msgid "{file} is no disk image (D64, D71, D81 or DNP)."
+msgstr "{file} ei ole levykuva (D64, D71, D81 tai DNP)."
+
+#: tools/companion/diskimage.py
+msgid "There is not enough room on the disk image. Nothing was changed."
+msgstr "Levykuvalla ei ole tarpeeksi tilaa. Mitään ei muutettu."
+
+#: tools/companion/diskimage.py
+msgid "{name} is a partition; the Companion does not delete those."
+msgstr "{name} on osio; sellaisia Companion ei poista."
+
+#: tools/companion/disktab.py
+msgid "{name} is there already."
+msgstr "{name} on jo olemassa."
+
+#: tools/companion/diskimage.py
+msgid "This is no disk image the Companion knows."
+msgstr "Tämä ei ole levykuva, jonka Companion tuntee."
+
+#: tools/companion/diskimage.py
+msgid "{name} is a {kind} file; the Companion cannot copy those."
+msgstr "{name} on {kind}-tiedosto; sellaisia Companion ei osaa kopioida."
+
+#: tools/companion/diskimage.py
+msgid "{name} is not there any more."
+msgstr "Tiedostoa {name} ei ole enää."
+
+#: tools/companion/diskimage.py
+msgid "The change was not made: {why}"
+msgstr "Muutosta ei tehty: {why}"
+
+#: tools/companion/diskimage.py
+msgid "{file} was changed by another program. Open it again."
+msgstr "Toinen ohjelma muutti tiedostoa {file}. Avaa se uudelleen."
+
+#: tools/companion/diskimage.py
+msgid "The disk image is damaged: a folder where none can be."
+msgstr "Levykuva on viallinen: kansio on paikassa, jossa sitä ei voi olla."
+
+#: tools/companion/disktab.py
+msgid "{file} is too large for a disk image."
+msgstr "{file} on liian suuri levykuvalle."
+
+#: tools/companion/diskimage.py
+msgid "{file} is damaged and cannot be added."
+msgstr "{file} on viallinen, eikä sitä voi lisätä."
+
+#: tools/companion/diskimage.py
+msgid "The disk image is damaged: {one} and {other} share blocks."
+msgstr "Levykuva on viallinen: {one} ja {other} käyttävät samoja lohkoja."
+
+#: tools/companion/diskimage.py
+msgid "{name} lies in blocks that the disk image has marked as free. Validate it in GEOS first."
+msgstr "{name} on lohkoilla, jotka levykuva ilmoittaa vapaiksi. Tarkista se ensin GEOSissa."
+
+#: tools/companion/diskimage.py
+msgid "{name} was never closed. Validate the disk image in GEOS first."
+msgstr "Tiedostoa {name} ei ole suljettu. Tarkista levykuva ensin GEOSissa."
+
+#: tools/companion/diskimage.py
+msgid "the directory"
+msgstr "hakemisto"
+
+#: tools/companion/diskimage.py
+msgid "{name} is there already, and is no folder."
+msgstr "{name} on jo olemassa, eikä se ole kansio."
+
+#: tools/companion/diskimage.py
+msgid "{name} has no GEOS header block; it cannot be copied."
+msgstr "Tiedostolla {name} ei ole GEOS-otsakelohkoa; sitä ei voi kopioida."
+
+#: tools/companion/diskimage.py
+msgid "{name} is there already, and is a folder."
+msgstr "{name} on jo olemassa, ja se on kansio."
+
+#: tools/companion/viewer.py
+msgid "{name} cannot be shown: the file is damaged."
+msgstr "Tiedostoa {name} ei voi näyttää: se on viallinen."
+
+#: tools/companion/viewer.py
+msgid "{n} points"
+msgstr "{n} pistettä"
+
+#: tools/companion/viewer.py
+msgid "{name} cannot be converted: the document is damaged."
+msgstr "Tiedostoa {name} ei voi muuntaa: asiakirja on viallinen."
+
+#: tools/companion/disktab.py
+msgid "picture"
+msgstr "kuva"
+
+#: tools/companion/geosdoc.py
+msgid "Pictures need Pillow, a part of Python that is not installed here (pip install pillow)."
+msgstr "Kuvat vaativat Pillow'n, Pythonin osan, jota ei ole asennettu tähän (pip install pillow)."
+
+#: tools/companion/geosdoc.py
+msgid "{file} cannot be converted. Copy it as it is, or leave it out."
+msgstr "Tiedostoa {file} ei voi muuntaa. Kopioi se sellaisenaan, tai jätä se pois."
+
+#: tools/companion/geosdoc.py
+msgid "{file}: the picture is too large."
+msgstr "{file}: kuva on liian suuri."
+
+#: tools/companion/geosdoc.py
+msgid "Made from {file} by GeoUltra Companion."
+msgstr "Luotu tiedostosta {file} GeoUltra Companionilla."
+
+#: tools/companion/disktab.py
+msgid "{n} file copied."
+msgid_plural "{n} files copied."
+msgstr[0] "{n} tiedosto kopioitu."
+msgstr[1] "{n} tiedostoa kopioitu."
+
+#: tools/companion/disktab.py
+msgid "{n} block"
+msgid_plural "{n} blocks"
+msgstr[0] "{n} lohko"
+msgstr[1] "{n} lohkoa"
+
+#: tools/companion/disktab.py
+msgid "Delete {n} entry from the disk image?"
+msgid_plural "Delete {n} entries from the disk image?"
+msgstr[0] "Poistetaanko {n} kohde levykuvasta?"
+msgstr[1] "Poistetaanko {n} kohdetta levykuvasta?"
+
+#: tools/companion/disktab.py
+msgid "{n} file can become a GEOS document (Word and Markdown for geoWrite, pictures for geoPaint). Convert it? No copies it as it is."
+msgid_plural "{n} files can become GEOS documents (Word and Markdown for geoWrite, pictures for geoPaint). Convert them? No copies them as they are."
+msgstr[0] "{n} tiedostosta voi tulla GEOS-asiakirja (Word ja Markdown geoWriteen, kuvat geoPaintiin). Muunnetaanko se? Ei kopioi sen sellaisenaan."
+msgstr[1] "{n} tiedostosta voi tulla GEOS-asiakirjoja (Word ja Markdown geoWriteen, kuvat geoPaintiin). Muunnetaanko ne? Ei kopioi ne sellaisinaan."
+
+#: tools/companion/disktab.py
+msgid "Only disk images can be copied to the Ultimate, into a folder of it."
+msgstr "Ultimateen voi kopioida vain levykuvia, johonkin sen kansioista."
+
+#: tools/companion/disktab.py
+msgid "Order"
+msgstr "Järjestys"
+
+#: tools/companion/disktab.py
+msgid "One place up"
+msgstr "Yksi paikka ylös"
+
+#: tools/companion/disktab.py
+msgid "One place down"
+msgstr "Yksi paikka alas"
+
+#: tools/companion/disktab.py
+msgid "To the top"
+msgstr "Alkuun"
+
+#: tools/companion/disktab.py
+msgid "To the end"
+msgstr "Loppuun"
+
+#: tools/companion/disktab.py
+msgid "All by name"
+msgstr "Kaikki nimen mukaan"
+
+#: tools/companion/disktab.py
+msgid "All by kind"
+msgstr "Kaikki tyypin mukaan"
+
+#: tools/companion/diskimage.py
+msgid "{name} lies on the border of GEOS's desktop; put it on the disk there first."
+msgstr "{name} on GEOSin deskTopin reunalla; aseta se siellä ensin levylle."

@@ -1,0 +1,8 @@
+[file]
+name    = "frame"
+type    = "APPLICATION"
+class   = "frame"
+version = "V1.0"
+author  = "GeoUltra example"
+info    = "A menu, a dialogue box, 40 and 80 columns"
+mode    = "40_80"

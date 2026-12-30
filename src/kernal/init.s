@@ -26,6 +26,9 @@
         .importzp LEND_LEN
         .export ColdStart, StartState, StartSay, StartClear
         .import startGush, FileEngine, guSafe
+.if MACHINE = 128
+        .import KcSetup
+.endif
 
 DEFAULT_COLORS  = $BF             ; dark grey pixels on light grey
 DEFAULT_BORDER  = $0F             ; light grey
@@ -80,6 +83,12 @@ ColdStart:                      ; $4E80: the boot ROM jumps here
         bpl @vec
         lda #RAM_IO
         sta CPU_PORT
+.else                           ; the C128's: kcall128.s, in block 0's page 2
+        lda #%01000101          ; mmuRam: 4 KB common at the bottom
+        sta mmuRam
+        jsr KcSetup
+        lda #%01000000
+        sta mmuRam
 .endif
 
         lda #0                  ; clear r0-r15, kernal zero page, a2-a9

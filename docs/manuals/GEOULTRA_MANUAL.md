@@ -1,6 +1,6 @@
 ---
 title: GeoUltra user manual
-subtitle: Version 0.9.5 (Beta 6), Ultimate 64 family
+subtitle: Version 0.9.6 (Beta 7), Ultimate 64 family
 ---
 
 <!-- toc -->
@@ -48,6 +48,7 @@ subtitle: Version 0.9.5 (Beta 6), Ultimate 64 family
 </ul></li>
 <li><a href="#settings">Settings</a>
 <ul>
+<li><a href="#language-packs">Language packs</a></li>
 <li><a href="#themes">Themes</a></li>
 </ul></li>
 <li><a href="#the-reu-its-layout-and-settings">The REU: its layout and settings</a>
@@ -156,6 +157,8 @@ not the system) holds:
 - `samples/de/`: the same in German, for German GEOS programs (Settings
   > System > Language > Programs: German), with the GE fonts they use on the disk
   (see "GeoUltra's fonts");
+- `lang/`: the language packs (see "Language packs") and `geoultra-fonts.d81`, the
+  fonts with other languages' letters;
 - `README.pdf`, `LICENSE` and `READ_ME_FIRST.txt`.
 
 To install:
@@ -171,7 +174,8 @@ That is all. At the first start GeoUltra makes its home folder
 `GEOULTRA` on the first of `/USB0`, `/USB1`, `/USB2` and `/SD` it finds, with
 an empty list of disk images to mount. The Ultimate names a USB stick
 after the port it is in: a stick in the Ultimate 64's internal
-port is `/USB2`.
+port is `/USB2`, one behind a USB hub for example `/USB12`. Those behind a
+hub or in a card reader come after `/USB2` and before `/SD`.
 
 ## Upgrading from an earlier version
 
@@ -211,6 +215,12 @@ which you can repair the settings. If that does not help either, please
 report it as an issue on GitHub (github.com/xahmol/geoultra/issues)
 and keep the `GEOULTRA` folder as it is, so the problem can be
 replayed.
+
+**From 0.9.5 Beta 6 to 0.9.6 Beta 7:** nothing to do beyond replacing the
+two files; a session hibernated by Beta 6 is kept as `HIBERNAT.OLD`.
+GeoUltra now finds its folder on every USB device of the Ultimate, also
+behind a hub. If you have a second `GEOULTRA` folder on such a device,
+choose the right one in Settings (or with `home=`).
 
 **From 0.9.4 Beta 5 to 0.9.5 Beta 6:** nothing to do beyond replacing the
 two files; a session hibernated by Beta 5 is kept as `HIBERNAT.OLD`. If
@@ -283,7 +293,8 @@ disk images, loading a hibernated session, setting the clock). Keys held while i
 *A folder on the Ultimate: disk images with the mount icon at the right end of their lines.*
 
 The desktop's sidebar lists the drives A-E and the Ultimate's own
-roots (usb0, usb1, usb2, sd). To put a disk image on a drive:
+roots: every USB stick, card reader and SD card it lists (usb0, sd; a stick
+behind a USB hub is usb12, for example). To put a disk image on a drive:
 
 1. Click **usb0** (or wherever your images are) in the sidebar and
    find the image.
@@ -349,7 +360,12 @@ From top to bottom:
   clock setting leaves them out). Everything the toolbar does is in the
   menus too. GeoUltra info shows the version with the build's time
   stamp (v0.9.0-20261120-1310: version 0.9.0, built 20 November 2026
-  at 13:10); its "splash" button shows the start picture again. Drive
+  at 13:10); its "splash" button shows the start picture again, and
+  "system" the system at a glance on one screen: the machine, its speed
+  and memory, each network interface with its address, netmask, gateway
+  and MAC address, the drives with their free blocks, tasks, print queue, theme, date
+  and time server (as `gufetch` and `ifconfig` in gush). A key or a click
+  goes back to the desktop. Drive
   E's desk accessories (GU Folder) come first after GeoUltra in the geos menu, in
   every application's too.
 - **The toolbar**: buttons for the things done most (see "The
@@ -616,7 +632,7 @@ A-D).
 
 | geos > GeoUltra | |
 | --- | --- |
-| GeoUltra info | the version and its build date; "splash" shows the start picture |
+| GeoUltra info | the version and its build date; "system" the system at a glance (machine, network, drives), "splash" the start picture |
 | settings | GeoUltra Settings (see "Settings") |
 | gush (C=G) | the shell (the reference manual, "gush, the shell") |
 | validate disk | checks the disk of the folder shown and writes its BAM anew (see "Checking a disk") |
@@ -769,7 +785,7 @@ elsewhere too: `BACKUP/` holds only the state at the start of the last
 session, and it is on the same stick as the images themselves.
 
 Drive E is GeoUltra's system drive inside the cartridge: the desktop,
-Settings, gush, GU PostScript, GU Folder, the GU fonts and printer
+Settings, gush, GU PostScript, GU Folder, GU System, the GU fonts and printer
 drivers. It cannot be written to.
 
 ## Mounting and unmounting
@@ -798,7 +814,8 @@ drivers. It cannot be written to.
 **Where GeoUltra keeps what.** Its home folder `GEOULTRA` (settings,
 mount list, hibernated session, the backup copies of images, the PDF
 and PostScript prints in `GEOULTRA/print`; see the reference manual, "Files on the stick")
-is on the first of `/USB0`, `/USB1`, `/USB2` and `/SD` (the SD card: Ultimate 64
+is on the first of `/USB0`, `/USB1`, `/USB2`, sticks behind a USB hub or in a
+card reader (such as `/USB12`) and `/SD` (the SD card: Ultimate 64
 and C64 Ultimate) that **already has one**. When none has one, the
 desktop asks "No GEOULTRA folder found. Make a new one?": **Yes**
 makes it on the first of them that is present and starts GeoUltra
@@ -813,7 +830,8 @@ in at the first start it is on `/USB0`. To keep it on the stick that
 stays in, either move the whole `GEOULTRA` folder there on a PC and
 leave no `GEOULTRA` folder on a device searched earlier (`/USB0` is
 searched first), or, when both have one, choose that device under
-**Home** on Settings' Start page (System group). From the next fresh
+**Home** on Settings' Start page (System group; a device behind a hub stands
+there in the place of a `usb` one that is not there). From the next fresh
 start GeoUltra then takes the folder on that device, with its own
 settings, mount list and session. The choice is kept in the first
 device's `SETTINGS.INI`, so set it there; choosing **first** later,
@@ -1077,13 +1095,44 @@ so on their page.
 | **Pointer** (Look) | the mouse pointer: a classic arrow, a large arrow, a hand or a crosshair, and its colour. **Own**: - and + go through pointers of your own, small text files in the folder `POINTERS` of GeoUltra's folder (up to 16, a name of at most 15 characters that starts with a letter), made from a picture with `mkpointer` ([tools manual](TOOLS_MANUAL.md#mkpointer-a-mouse-pointer-of-your-own)) or by hand. A file's own colour is taken over when you choose it; a file that is no pointer is passed over. A pointer drawn in GEOS 2.0's Preference Manager, or a program's own pointer, shows instead while it is set (until the next start, or the next choice here). **Wheel**: the mouse wheel, on or off (GeoUltra's lists, gush, geoWrite 2) |
 | **Start** (System) | the auto-exec programs the cold start runs before the desktop, in order (add from the drives, remove, up, down). Holding SHIFT at power-on skips them. Below the list, **Home**: the device whose `GEOULTRA` folder is the home folder (see "Sticks, the SD card and removing a stick") |
 | **Printing** (Printing) | the printer (see "Printing"); the serial bus timing (standard, fast); the fonts in programs' lists (all, or system only); GU PostScript's paper and look |
-| **Language** (System) | **GeoUltra**: GeoUltra's own language, **English** or **Deutsch** (German): the desktop, Settings, gush, GU PostScript, GU Folder and the messages. Choosing it also sets the other four rows as that language has them; change any of them afterwards as you like. **Programs**: the character set of programs, **English** or **Deutsch** (German GEOS programs: the German keyboard, and the system font with ä ö ü ß Ä Ö Ü § where German GEOS has them); **Dates**: how GeoUltra writes a date (12 Nov 1986, 12.11.1986, 1986-11-12, 11/12/1986); **Numbers**: a point or a comma in 1.5; **Time**: 24 hours (21:42) or 12 (9:42 pm), in the desktop's clock, Info and gush's status line (24 when you choose a language; a 12-hour clock set in an earlier version is taken over at the desktop's first start). Dates, numbers and time are in use as soon as you choose **OK** or **Save**. Another language, for GeoUltra or for programs, works after **geos > GeoUltra > reboot fresh**, not after a plain reboot, which brings the session back as it was; Settings then asks "Reboot fresh now?" |
+| **Language** (System) | **GeoUltra**: GeoUltra's own language, **English** or **Deutsch** (German): the desktop, Settings, gush, GU PostScript, GU Folder and the messages; also the languages whose pack is in the folder `lang` of your GEOULTRA folder (see "Language packs"). Choosing it also sets the other four rows as that language has them; change any of them afterwards as you like. **Programs**: the character set of programs, **English** or **Deutsch** (German GEOS programs: the German keyboard, and the system font with ä ö ü ß Ä Ö Ü § where German GEOS has them); **Dates**: how GeoUltra writes a date (12 Nov 1986, 12.11.1986, 1986-11-12, 11/12/1986); **Numbers**: a point or a comma in 1.5; **Time**: 24 hours (21:42) or 12 (9:42 pm), in the desktop's clock, Info and gush's status line (24 when you choose a language; a 12-hour clock set in an earlier version is taken over at the desktop's first start). Dates, numbers and time are in use as soon as you choose **OK** or **Save**. Another language, for GeoUltra or for programs, works after **geos > GeoUltra > reboot fresh**, not after a plain reboot, which brings the session back as it was; Settings then asks "Reboot fresh now?" |
 | **Compatibility** (Programs) | what helps old programs run, from the next fresh start: the year-2000 correction (on, off); the backup copy of an image at its first write-back (none, small images up to 2 MB: the default, all); the protection bypass for licensed copies (off, on: see "Serial numbers"); install mode, at once and until the next start, for installing programs from their original disks (off, on: see "Installing programs from their original disks") |
 | **Serials** (Programs) | the serial number GeoUltra gives and the serials per application (see "Serial numbers") |
 
 Everything is kept in `GEOULTRA/SETTINGS.INI` on the stick, a plain
 text file you can also edit on a PC (the reference manual's "Files on the stick" lists the
 keys).
+
+## Language packs
+
+GeoUltra has English and German in the cartridge. More languages are files on the
+stick, one a language. They come in the download's folder `lang`:
+
+| File | Language | In Settings | Texts |
+|---|---|---|---|
+| `da.gul` | Danish | Dansk | unreviewed draft |
+| `es.gul` | Spanish | Español | unreviewed draft |
+| `fi.gul` | Finnish | Suomi | unreviewed draft |
+| `fr.gul` | French | Français | unreviewed draft |
+| `it.gul` | Italian | Italiano | unreviewed draft |
+| `nl.gul` | Dutch | Nederlands | checked by a native speaker |
+| `no.gul` | Norwegian (bokmål) | Norsk | unreviewed draft |
+| `pl.gul` | Polish | Polski | unreviewed draft |
+| `sv.gul` | Swedish | Svenska | unreviewed draft |
+
+All of them were made with AI. An unreviewed draft has not been read by a native speaker, so
+expect mistakes. A language only changes GeoUltra's own texts: the keyboard stays as it is.
+
+1. Make a folder `lang` in your GEOULTRA folder (GeoUltra128: GEOULTRA128) and copy the
+   language's file into it. Take the files of your own version and machine: those of
+   GeoUltra128 are in its own download.
+2. Choose the language in **Settings > System > Language**, then **Save**, and say
+   **Yes** to "Reboot fresh now?".
+
+After an upgrade, also one with the Companion, copy the new version's file as well: a text that an older file
+lacks is shown in English. When the file is missing or damaged, GeoUltra starts in
+English. A session that was put to sleep in such a language can then come back with German
+texts: choose **geos > GeoUltra > reboot fresh**. Corrections are very welcome as an issue on GitHub. Manuals are in English and German only.
 
 ## Themes
 
@@ -1250,11 +1299,22 @@ faster than the serial bus standard allows. The Ultimate's emulation
 takes it (a fully black page in 210 s instead of 261 s); a real printer
 may not, so leave it on standard for one.
 
+**Text pages:** in **draft** or **NLQ** (near letter quality) geoWrite sends
+plain text without fonts or pictures. GU PDF makes text pages of it: Courier, 80
+letters by 66 lines, text that you can search and copy in a PDF reader. Use
+**draft** for it: geoWrite 2.1's NLQ leaves out the spaces, on GEOS 2.0 too.
+Choose **high** for the document as you see it.
+
+**Colour with GU Epson FX-80:** the driver sends the colours; whether the
+Ultimate's pictures show them is a setting of the Ultimate's own, which
+GeoUltra leaves alone: Printer Settings, **Output type**, a colour PNG.
+
 **Programs that print by themselves:** the German geoWrite 2.2, with
 Werner Weicht's patches, prints its **NLQ** quality without the GEOS
 printer driver: it sends the text itself to device 4, in the character
 set of Commodore printers. On the Ultimate that text goes straight to the Ultimate's own
-printer emulation, whatever GU driver is chosen (with GU PDF you get
+printer emulation, whatever GU driver is chosen (seen with the drivers of
+GeoUltra 0.9.1; with GU PDF you get
 its PNG, not a PDF), and upper and lower case can come out swapped.
 Choose **Hoch** (high) quality in its print dialog to print through
 the chosen GU driver.
@@ -1338,6 +1398,24 @@ but on the German samples disk (`samples/de/geoultra-samples-de.d81`):
 copy them to your documents' disk, or install them as system fonts (see
 below). GU PostScript prints them as the real PostScript fonts with the
 German letters.
+
+The same three fonts exist for other languages, with the letters in the places
+that Berkeley's International FontPack uses (Dutch had none there: those places are
+GeoUltra's own):
+
+| Ending | For | `@` | `[` | `\` | `]` | `{` | <code>&#124;</code> | `}` | `~` |
+|---|---|---|---|---|---|---|---|---|---|
+| GE | German | § | Ä | Ö | Ü | ä | ö | ü | ß |
+| NL | Dutch | @ | é | è | ó | ë | ö | ü | ï |
+| FR | French | à | ° | ç | § | é | ù | è | ¨ |
+| SE | Swedish, Finnish | @ | Ä | Ö | Å | ä | ö | å | ~ |
+| SP | Spanish | @ | Ñ | ç | ¿ | ñ | £ | ¡ | ¨ |
+| DA | Danish, Norwegian | @ | Æ | Ø | Å | æ | ø | å | ~ |
+| IT | Italian | £ | è | é | à | ° | ì | ò | ù |
+
+To type æ in GU Serif DA, for example, type `{`. All of them, German too, are on the
+disk `geoultra-fonts.d81` in the download's folder `lang`: copy the ones you want to your
+documents' disk. There are none for Polish.
 
 ## System fonts
 

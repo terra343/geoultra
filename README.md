@@ -21,7 +21,7 @@ undocumented internals may not work. The same holds for hardware:
 peripherals are supported on a best-effort basis, and the documentation
 lists what was tested.
 
-**Status: Beta 6 (version 0.9.5-beta6)** (Ultimate 64 family). What is there:
+**Status: Beta 7 (version 0.9.6-beta7)** (Ultimate 64 family). What is there:
 
 - a clean-room kernal with all GEOS 2.0 jump table entries, booted from a
   cartridge file on the Ultimate; GEOS 2.0's deskTop, geoWrite 2.1 and
@@ -38,8 +38,9 @@ lists what was tested.
 - its own **fonts** (ten GU families), system fonts for every disk;
 - **GeoUltra Settings**, **gush** (a shell with scripts and network
   commands), serial numbers per application;
-- **in English or German** (Settings > System > Language), prepared for
-  more languages;
+- **in English or German** (Settings > System > Language), and nine more
+  languages as packs on the stick (made with AI; only the Dutch one is
+  checked by a native speaker);
 - **German GEOS programs** with their keyboard and umlauts, and an
   install mode for programs that install from their original disk;
 - **Validate**, which checks a disk and writes its BAM anew (after
@@ -90,7 +91,7 @@ The documents are in three groups: `docs/manuals/` for users,
 | [`GEOULTRA_MANUAL.md`](docs/manuals/GEOULTRA_MANUAL.md) ([PDF](docs/manuals/GEOULTRA_MANUAL.pdf)); in German: [`GEOULTRA_HANDBUCH.md`](docs/manuals/de/GEOULTRA_HANDBUCH.md) ([PDF](docs/manuals/de/GEOULTRA_HANDBUCH.pdf)) | **The user manual**: installing and starting, the desktop, drives and disk images, programs and tasks, Settings, themes, the REU's layout and settings, printing (with GU PostScript), fonts, serial numbers, limits, what was tested |
 | [`GEOULTRA_REFERENCE.md`](docs/manuals/GEOULTRA_REFERENCE.md) ([PDF](docs/manuals/GEOULTRA_REFERENCE.pdf)); in German: [`GEOULTRA_REFERENZ.md`](docs/manuals/de/GEOULTRA_REFERENZ.md) ([PDF](docs/manuals/de/GEOULTRA_REFERENZ.pdf)) | **The reference manual**: gush, the shell, with all its commands; the files on the stick and SETTINGS.INI's keys; error numbers |
 | [`GEOULTRA128_MANUAL.md`](docs/manuals/GEOULTRA128_MANUAL.md) ([PDF](docs/manuals/GEOULTRA128_MANUAL.pdf)); in German: [`GEOULTRA128_HANDBUCH.md`](docs/manuals/de/GEOULTRA128_HANDBUCH.md) ([PDF](docs/manuals/de/GEOULTRA128_HANDBUCH.pdf)) | **GeoUltra128**, the version for the C128 (in beta): what you need, installing, the 40- and 80-column screens, the keyboard, what is not there yet, what was tested |
-| [`COMPANION_MANUAL.md`](docs/manuals/COMPANION_MANUAL.md) ([PDF](docs/manuals/COMPANION_MANUAL.pdf)); in German: [`COMPANION_HANDBUCH.md`](docs/manuals/de/COMPANION_HANDBUCH.md) ([PDF](docs/manuals/de/COMPANION_HANDBUCH.pdf)) | **GeoUltra Companion**, the PC program with a window (first version; the upgrade not yet tested with a real Ultimate): upgrading GeoUltra over the network, the old version kept; prints fetched and turned into PDFs, also documents and pictures in a disk image |
+| [`COMPANION_MANUAL.md`](docs/manuals/COMPANION_MANUAL.md) ([PDF](docs/manuals/COMPANION_MANUAL.pdf)); in German: [`COMPANION_HANDBUCH.md`](docs/manuals/de/COMPANION_HANDBUCH.md) ([PDF](docs/manuals/de/COMPANION_HANDBUCH.pdf)) | **GeoUltra Companion**, the PC program with a window (first version; the upgrade not yet tested with a real Ultimate): upgrading GeoUltra over the network, the old version kept; prints fetched and turned into PDFs, also documents and pictures in a disk image; what is in GEOS disk images shown and changed on the PC |
 | [`ROADMAP.md`](docs/ROADMAP.md) | **What is fixed for the next release, planned, being looked into, and known limitations**: please check it before opening an issue |
 | [`CHANGELOG.md`](docs/CHANGELOG.md) | **What changed in each release**, newest first, with links to the issues |
 | [`TOOLS_MANUAL.md`](docs/manuals/TOOLS_MANUAL.md) ([PDF](docs/manuals/TOOLS_MANUAL.pdf)); in German: [`WERKZEUGE_HANDBUCH.md`](docs/manuals/de/WERKZEUGE_HANDBUCH.md) ([PDF](docs/manuals/de/WERKZEUGE_HANDBUCH.pdf)) | **The PC tools**: geosdisk (disk images), gwtool (geoWrite documents: convert, merge, Word, Markdown, PostScript), gwgen (geoWrite documents from a description), gptool (geoPaint pictures), mkappsdnp (an applications image), mkgeosfont (GEOS fonts) |
@@ -109,7 +110,11 @@ nearly full disk, a disk with lost blocks).
 | File | Contents |
 | --- | --- |
 | [`TECHNICAL_REFERENCE.md`](docs/reference/TECHNICAL_REFERENCE.md) | For programmers: what GeoUltra adds to and changes from GEOS 2.0 (detection, extension jump table, file engine, drives, REU, tasks, ToBASIC) |
-| [`DEVELOPER_GUIDE.md`](docs/reference/DEVELOPER_GUIDE.md) | Writing GEOS programs that use GeoUltra's additions: detection, the file engine, building and testing, with an example in `docs/examples/` |
+| [`DEVELOPER_GUIDE.md`](docs/reference/DEVELOPER_GUIDE.md) | Writing GEOS programs that use GeoUltra's additions: detection, the file engine, building and testing, 40 and 80 columns, with six complete programs in `docs/examples/` |
+| [`PRINTER_DRIVERS.md`](docs/reference/PRINTER_DRIVERS.md) | Writing a printer driver: the entries, the print queue, a small example |
+| [`DEBUGGING.md`](docs/reference/DEBUGGING.md) | Finding faults in a program of your own: labels, VICE, common mistakes |
+| [`DIFFERENCES.md`](docs/reference/DIFFERENCES.md) | What a program notices: calls that differ from GEOS 2.0 or do more, the file box as programs see it, GeoUltra128 and GEOS 128 |
+| [`FILE_FORMATS.md`](docs/reference/FILE_FORMATS.md) | GEOS file structures: directory, file header, VLIR, disk images, programs, fonts, geoWrite, geoPaint, scraps and albums, CVT; each compared with real files where possible |
 | [`ARCHITECTURE.md`](docs/reference/ARCHITECTURE.md) | How it is built: cartridge, boot, kernal, overlays, REU map, drivers, tests |
 | [`GUSH_COMMANDS.md`](docs/reference/GUSH_COMMANDS.md) | Writing external gush commands |
 | [`PSW.md`](docs/reference/PSW.md) | GU PostScript inside: how it works, its tests |
@@ -274,7 +279,12 @@ taken in VICE by a script. The German samples (`samples/de`) are the
 AI's translation, reviewed and corrected by Xander. GeoUltra's German
 texts (`lang/de.po`) and the German manuals (`docs/manuals/de`) are the
 AI's translation as well, checked for length and place on the screen by
-tests; corrections by native speakers are welcome.
+tests; corrections by native speakers are welcome. The Dutch texts
+(`lang/nl.po`, `lang/companion-nl.po`) are the AI's translation too, read
+and corrected by Xander, a native speaker. The Danish, Finnish, French,
+Italian, Norwegian, Polish, Spanish and Swedish texts (`lang/`) are
+unreviewed drafts by the AI: only their length and place on the screen are
+tested; corrections by native speakers are very welcome.
 Tests reduce the risk of mistakes; they do not exclude them.
 
 Clean-room: the AI reads GEOS reference sources (the reassembled GEOS 2.0

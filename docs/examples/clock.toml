@@ -1,0 +1,9 @@
+[file]
+name    = "clock"
+type    = "DESK_ACC"
+class   = "clock"
+version = "V1.0"
+author  = "GeoUltra example"
+info    = "The time, drawn by a process"
+load    = 0x1000
+mode    = "40_80"

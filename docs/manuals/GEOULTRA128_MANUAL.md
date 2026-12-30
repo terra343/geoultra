@@ -1,6 +1,6 @@
 ---
 title: GeoUltra128 user manual
-subtitle: "GeoUltra for the Commodore 128 with an Ultimate II+. Version 0.9.5, beta"
+subtitle: "GeoUltra for the Commodore 128 with an Ultimate II+. Version 0.9.6, beta"
 ---
 
 <!-- toc -->
@@ -56,8 +56,8 @@ files on the stick. Where they say `GEOULTRA`, read `GEOULTRA128`.
 
 Two warnings:
 
-- **GeoUltra128 is younger than the C64 version.** It has run on one real
-  C128 so far. "What was tested" lists what was tried and "Not there yet"
+- **GeoUltra128 is younger than the C64 version.** It has run on a few
+  real C128s so far. "What was tested" lists what was tried and "Not there yet"
   what is missing. Work with copies of your disk images.
 - It does **not** promise that every GEOS program runs, and neither does
   the C64 version: GEOS has many versions, add-ons and later developments,
@@ -76,7 +76,7 @@ GeoUltra.*
 ## What you need
 
 - A **Commodore 128**: made for the flat C128, the C128D and the C128DCR;
-  tried on a flat one.
+  tried on a flat one (PAL) and on two C128DCRs (NTSC).
 - An **Ultimate II+** or **II+L**. The firmware tried is **3.14d**. With
   firmware 3.15a many C128s show a garbled Ultimate menu and transfers
   between the REU and the C128's memory go wrong (firmware issue
@@ -130,8 +130,10 @@ Set the C128's **40/80 DISPLAY** key first: down for 80 columns, up for 40. Then
 select `geoultra128.crt` in the Ultimate's file browser and run it.
 
 The start picture stays until the desktop appears; its status line says what
-GeoUltra128 is doing. It is on the screen in use: on 80 columns in colour with
-64 KB of video memory and in black on grey with 16 KB. "No REU found" and "The REU is too small" mean that step 3 above was not done.
+GeoUltra128 is doing. It is on the 80-column screen, whatever the key says: in
+colour with 64 KB of video memory and in black on grey with 16 KB. The 40-column
+screen shows it too, with the line "Starting on 80 columns; hold 4 for 40": hold
+**4** until the desktop appears to get the desktop in 40 columns. "No REU found" and "The REU is too small" mean that step 3 above was not done.
 
 ![The start picture on the 80-column screen](../images/c128-start.png)
 
@@ -154,7 +156,11 @@ C= held at power-on or reset a C128 goes to its C64 mode.
 
 The 40/80 DISPLAY key chooses the screen when the C128 is switched on or
 reset. A restart from GeoUltra128 itself, also **reboot fresh**, stays on the
-screen in use. While GeoUltra128
+screen in use. If your key has to stay where it is, for example up for the
+Ultimate's own menu, choose the screen in **Settings > System > Start**, in
+the line **Columns**: **40/80 key** (as the key says), **40** or **80**. That is
+the screen the desktop comes up on; the start itself is always on the
+80-column screen. A safe start (CTRL) goes by the key again. While GeoUltra128
 runs, **geos > switch to 40 columns** (or **80 columns**), the geos menu's
 last item, changes it, and so does **C=8** on the desktop. The desktop comes up on the other screen with the
 folders you had open. Press the key too if your monitor follows it.
@@ -164,6 +170,11 @@ was left on, whatever the key says. While GeoUltra128 runs in 40 columns, the
 80-column screen says so. The other way round the 40-column screen stays
 empty: in 80 columns the C128 runs at 2 MHz, and the 40-column chip has no
 picture then. So if your monitor shows nothing, try its other input first.
+
+The Ultimate's own menu can only be shown on the 40-column screen. In 80
+columns its button opens the menu all the same, but you do not see it, and
+the C128 stands still as if it hung. Press the button again and everything
+goes on. So go to 40 columns first (**C=8** on the desktop), then open the menu.
 
 Programs say in their file which screen they are made for:
 
@@ -283,7 +294,7 @@ copy-protected boot disks have neither file: with those, type the number.
 **Four drives.** Berkeley's programs know drives A and B only. As on the
 C64, GeoUltra128 changes their drive switch in memory, so that the file box
 of geoWrite 128, geoSpell 128, geoCalc 128, geoFile 128, geoMerge and
-geoPublish shows the letters A to D. In 40 and 80 columns the box shows eight files, and the
+geoPublish shows the letters A to D, and that of Photo Manager and Text Manager (2.1) too. In 40 and 80 columns the box shows eight files, and the
 size and date of the chosen one. **The year** in geoWrite 128, geoMerge and geoLaser is
 2026, not 1926. The files on your disks are not changed.
 
@@ -332,7 +343,7 @@ set its emulation (Epson FX-80 or MPS) in the Ultimate's menu.
 
 # Not there yet
 
-- **GEOS's own printer drivers** for a printer on the serial bus: use
+- **GEOS's own printer drivers** for a printer on the serial bus: not tried; use
   GeoUltra128's ("Printing").
 - **Real disk drives** on the serial bus, as on the C64.
 - **CP/M and C64 mode** are not part of GeoUltra128.
@@ -354,7 +365,12 @@ geoSpell 128) were seen while "PHI2 edge recovery" was off; with it on the
 switch no longer hung, and the other two have not come back so far. The mouse wheel
 (a MouSTer), printing a document of four pages to PDF and to PostScript, program
 files started in BASIC 7.0 and hibernation over three power cycles were good
-there too. Other C128s and the II+L have not been tried.
+there too. For Beta 7 the start, the programs that leave the video chip changed, 40
+and 80 columns and hibernation were tried again there, with firmware 3.14d.
+
+**On two NTSC C128DCRs with an Ultimate II+L:** GeoUltra128 starts, confirmed by
+Bruce Thomas and CeeAytch; Bruce Thomas also tried games and programs made with
+geoBASIC.
 
 **In VICE 3.10** (x128, with an REU of 16 MB): the kernal's routines are
 compared with GEOS 128 2.0 in 1129 cases, in 40 and in 80 columns.
@@ -363,7 +379,7 @@ document, geoSpell 128 and geoPaint 128 change between four drives, and a game o
 GeoLudo starts in both screens. That is a check that they start, not that all of each program
 works.
 
-**Not tried:** the C128D and C128DCR, the Ultimate II+L, NTSC machines (only in the emulator),
+**Not tried:** the C128D with its plastic case, and
 firmware other than 3.14d for daily use.
 
 Reports of what works and what does not are welcome: see `CONTRIBUTING.md`

@@ -29,6 +29,8 @@ ROM_ALL         = $40
 ROM_ZP          = $90     ; status, serial bus, open files, input, messages
 ROM_ZP_SIZE     = $20
 ROM_DFLTO       = $9A     ; output device
+ROM_BA          = $C6     ; C128: the RAM block of LOAD, SAVE
+ROM_FNBANK      = $C7     ; and of a file's name (SETBNK)
 
 ; VIC-II
 vicSpr0X        = $D000
@@ -80,6 +82,7 @@ reuC64          = $DF02
 reuAddr         = $DF04   ; 3 bytes
 reuLen          = $DF07
 reuCtrl         = $DF0A
+REU_FIX_C64     = %10000000 ; reuCtrl: the C64's address stays (a fill)
 REU_STASH       = $90     ; execute now, C64 -> REU
 REU_FETCH       = $91     ; execute now, REU -> C64
 REU_VERIFY      = $93     ; execute now, compare (writes nothing)

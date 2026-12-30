@@ -227,6 +227,11 @@ must return with `rts` quickly. Long work must be split up (processes,
 within one callback: at every callback entry the C runtime can start from
 the same stack top.
 
+The program's start is called with **interrupts off** (`StartAppl` does
+`sei`; the `cli` comes after `CallRoutine` in `_MNLP`). A program that stays
+in a loop of its own must do `cli` itself, or mouse and keyboard are dead
+(GeoUltra's `columns` example, on a real C128, 2026-12-30).
+
 Interrupt level (`IRQHandler`, every raster frame at line ~$FA): saves
 r0-r15, scans keyboard and input driver (`ProcessMouse`), decrements
 process timers and `Sleep` delays, double-click counter, alarm, random
@@ -612,6 +617,9 @@ The interchange format for GEOS files on non-GEOS media (`c1541
    `"SEQ formatted GEOS file V1.0"` for sequential files and
    `"PRG formatted GEOS file V1.0"` for VLIR files (as VICE c1541
    `-geosread` writes them; verified 2026-10-24).
+   Reading: accept both before either structure, and without " V1.0". Of 88
+   real CVT files (2026-12-29) all 10 sequential ones say "PRG", and 18 VLIR ones
+   have zeros for " V1.0"; the entry's structure byte decides.
 2. **File header block**: 254 bytes (header from offset 2).
 3. Sequential file: the data, sector by sector.
    VLIR file: a 254-byte **record table** replacing the index block: per
@@ -730,6 +738,15 @@ plp
 (`$C25C`) / `DoneWithIO` (`$C25F`): bank in I/O and the Kernal, disable
 sprites/IRQs as for disk I/O, slower but driver-safe. Never call GEOS
 routines between the two: they expect their own memory configuration.
+
+**A printer driver's version** (permanent name, "Name        V2.0"):
+geoWrite 2.0 and 2.1 look at the digits at `$815A`/`$815C` after loading the
+driver's header. From 2.0 on, draft and NLQ go through `StartASCII`,
+`SetNLQ` and `PrintASCII`; below it geoWrite sends the text to device 4 itself
+with the ROM's `LISTEN`/`CIOUT` (secondary address 7, letter case swapped as
+for a Commodore printer). A new driver with these entries needs V2.0 or
+later. And geoWrite 2.1's NLQ leaves out the spaces, also on GEOS 2.0 with
+the "ASCII Only" driver (GeoUltra, 2026-12-30).
 
 **Printer drivers and the C64 ROM's serial routines** (found with
 GeoUltra's own Epson driver, 2026-11-16): a driver talks to device 4 with

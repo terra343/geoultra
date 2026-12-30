@@ -78,7 +78,8 @@ way GeoUltra's own texts are stored changes (below).
 
 - **German in 1.0, not 1.1:** all of the UI and gush's messages and help.
   Weblate and the German manual too (the user, later that day: corrections
-  must be possible as soon as people see the German). The packs stay in 1.1.
+  must be possible as soon as people see the German). The packs stay in 1.1
+  (since 2026-12-29: in 1.0).
 - **One kernal service** fetches a text by number, for all of GeoUltra's
   programs and the kernal's own dialogues (code in an overlay module; no
   copy per program).
@@ -310,6 +311,161 @@ moving the texts frees less room than hoped. Before a text moves:
 - **Tight places:** the menu bar (150 pixels for five titles), System's
   tabs, the options on the Desktop page (22-28 pixels), button images.
 
+## Language packs (started 2026-12-29; nine languages since 2026-12-30)
+
+The user (2026-12-29): a first pack, Dutch; French, Spanish and Swedish in
+the same go; each with its own letters in the system font and the smallest
+set of GU fonts, as decided for German. The machinery is built once for all
+of them; only the texts cost the same per language (941 for the C64 side,
+about 18,000 characters in English, and the Companion's). Dutch is the
+pilot: the user can review it.
+
+**Decided by the user, 2026-12-29:** all four in 1.0, as files on the stick;
+French, Spanish and Swedish come as drafts made by AI that nobody has reviewed,
+marked as such, corrections welcome (Dutch is reviewed by the user: done 2026-12-30); no manuals in
+these languages for now; the fonts' layouts as below.
+
+**The pack (built 2026-12-29, tested in VICE only):**
+- One file a language and machine, `lang/<language>.gul` in the home folder
+  (`make packs`; in the release archives' lang/; the C128's own, as its texts
+  name GEOULTRA128): the table of mktexts.py, 25 KB (C128: 30), with these parts
+  more, found through the index's word 0 (`src/inc/packs.inc`): the number of letters,
+  gush's letters in both widths, the C128's four system fonts.
+- `[system] language=nl`: at the cold start mount.s module 172 loads the file over
+  the German table (REU bank 13) and compares its layout number and sum.
+  English when it is missing or damaged. A pack of another GeoUltra version is
+  taken: a text it lacks comes in English. So **a text whose meaning or
+  %1 changes gets a new number**, or an old pack shows the wrong one.
+- A plain reboot brings a session back in the language it had; as for German, a
+  change needs "reboot fresh" (Settings asks).
+- **Settings > System > Language** lists English, Deutsch and the packs in lang/
+  (pcompat.s `Scan`): known ones by name, others by their file's name; eleven in
+  all, with English and German (LANGS_MAX). The choice sets dates, numbers and time too; programs' characters
+  become English.
+- gush and `lp` take their letters from the pack through text number 0
+  (`src/inc/gushletters.inc`); there is room for the most letters a
+  language in letters.py has.
+- Tests: tests/uci/langpack.py (good, missing, damaged, cut, wrong names; C64, C128 in
+  40 and 80 columns), tests/uci/langlist.py (chosen in Settings, fresh start in it),
+  `make test-lang` with nl (tests/lang/packs.py puts the file into VICE's REU).
+- The Companion has the same languages from `lang/companion-<language>.po`. It
+  does not copy packs to the stick yet.
+
+**Dutch texts (drafted 2026-12-29 by AI; read and corrected by the user, a native speaker, 2026-12-30):** `lang/nl.po` (all
+947; every width checked by mktexts.py) and `lang/companion-nl.po` (the Companion shows
+Dutch now). Letters: `tools/fonts/accents.py` puts them together from the base
+letters of the three screen fonts. Tested in VICE: `tests/lang/*.py nl`.
+
+**The other eight (drafted 2026-12-30 by AI, nobody has reviewed them):** `lang/da.po`, `es`,
+`fi`, `fr`, `it`, `no` (bokmål), `pl`, `sv` and the Companion's `lang/companion-*.po`. All
+947 texts each; commands, their options and most names in gush stay English.
+- Finnish and Polish count without plural forms ("Tiedostoja: 5", "Pliki: 5"); names stand
+  where they need no ending. The Companion uses Polish's three forms.
+- Letters: only those the texts use (letters.py); a text with another letter does not build.
+- What the build checks since then (mktexts.py): the lines Settings' notes take together
+  (`NOTES`), two rows whose options can push into their label (`ROWS`), and that the
+  command in a usage line is not translated. `buttons()` packs a button's picture tighter
+  (mkicons.py `tight`), or draws the word a pixel aside or higher, when it is over its place.
+- Two texts on one page of which one begins with the other ("no", "notas") confuse
+  tests/lang/settings.py: choose another word.
+
+The menu bar has "beeld": "weergave" is 15 pixels too wide on the C64.
+
+**GU fonts for documents (built):** GU Serif, GU Sans and GU Mono with each
+language's letters, in the places its GEOS fonts have them
+(tools/mkgeosfont.py `CHARSETS`, tools/dev/mkgufonts.py, tools/gwps.py `NATIONAL`:
+the PostScript writers print them as real fonts):
+
+| Name | ID | `@` | `[` | `\` | `]` | `{` | <code>&#124;</code> | `}` | `~` |
+|------|----|---|---|---|---|---|---|---|---|
+| GE | + 400 | § | Ä | Ö | Ü | ä | ö | ü | ß |
+| NL | + 420 | @ | é | è | ó | ë | ö | ü | ï |
+| FR | + 440 | à | ° | ç | § | é | ù | è | ¨ |
+| SE | + 460 | @ | Ä | Ö | Å | ä | ö | å | ~ |
+| SP | + 480 | @ | Ñ | ç | ¿ | ñ | £ | ¡ | ¨ |
+| DA | + 500 | @ | Æ | Ø | Å | æ | ø | å | ~ |
+| IT | + 520 | £ | è | é | à | ° | ì | ò | ù |
+
+FR, SE, SP, DA and IT are the places of Berkeley's International FontPack (Roma_FR,
+Roma_SE, Roma_SP, looked at 2026-12-29, Roma_DA and Roma_IT 2026-12-30; no glyph data taken). It has no á é í
+ó ú for Spanish and no ê for French. **NL is GeoUltra's own proposal:** the FontPack
+has no Dutch font and the one Dutch GEOS disk known here no national ones.
+At 9 and 10 points the ring of Å and å is a short bar.
+
+**Room for the letters** (the system font in bytes, at average widths;
+measured 2026-12-29):
+
+| | letters | C64 (room 872) | C128, 80 columns (room 1010) |
+|---|---|---|---|
+| Dutch, Swedish | 7 | 794 | 992 |
+| Spanish, all | 16 | 866 | 1082 |
+| French, all | 28 | 962 | 1205 |
+| Polish, all | 18 | 879 | 1104 |
+| Czech, all | 30 | 975 | 1218 |
+
+So Dutch and Swedish fitted at once. French, Spanish and Polish keep to the letters their
+texts use: at most 840 bytes on the C64 and 1,056 on the
+C128, whose room grew to that (the file box's arrows moved out to module 182;
+nothing is free there otherwise: `$D8C0` up belongs to the printer driver).
+
+## Polish and Czech: first impact assessment (2026-12-29, asked by the user)
+
+Possible, with the same packs, but each is more work than the four above. In
+order of weight:
+1. **Room for the letters on the C64.** All 18 Polish letters are about 7
+   bytes over the room; narrow letters or leaving out capitals no
+   text uses solves that. All 30 Czech ones are about 100 bytes over, so code or
+   data must first move out from under the I/O area. The number of codes is
+   enough (31, from 129 to 159). Capitals with accents are drawn 6 rows high,
+   as Ä Ö Ü are now.
+2. **Three plural forms** (1, 2-4, 5 and more; Polish goes by the last
+   digits). The C64 side has pairs, "%1 entry" and "%1 entries": about ten
+   groups in the desktop, the file box, gush and gufetch. Each needs a third
+   text and one shared routine that picks the form. The Companion reads the
+   rule from the PO file already.
+3. **Documents.** No Polish or Czech GEOS, keyboard or font layout was found
+   (a short search; the FontPack has none), so there is nothing to be
+   compatible with. The places in a GEOS font are ten at most: the nine small Polish
+   letters fit, without capitals; the fifteen small Czech ones do not. A
+   layout above 127 does not work in existing programs.
+   The fonts GU's are made from (TeX Gyre) have every letter of both. A
+   PostScript printer's own fonts mostly do not, so these pages
+   would need the letters sent along as dots; not checked further.
+4. **Texts:** about 15-25% longer than English is to be expected (German has the
+   same and fits); the fit check of the build decides. Word order and cases:
+   texts with a name in them (%3) must be worded so that the name needs no
+   ending.
+5. **Review:** the user reads neither language, so a native speaker is needed
+   before a release; without one it stays out.
+
+**Decided by the user, 2026-12-29:** Polish comes in 1.0 after all, after French,
+Spanish and Swedish, as an AI draft that nobody has reviewed, marked as such (this
+replaces point 5 for Polish; Czech still waits for a native speaker). Its limits:
+the nine small letters and only the capitals its texts use (room: 1); counts
+worded without a plural form ("Pliki: 5"), so no new code; no letters in
+documents, no keyboard; "Polski" as its name in Settings (pcompat.s PackNames).
+
+**Italian, Danish, Norwegian and Finnish too (the user, 2026-12-29):** also in 1.0, so nine
+packs; AI drafts that nobody has reviewed, marked as such. Why: where the C64 sold well
+(Italy and the Nordic countries; there are hardly any figures by country). Order of
+work: Spanish, Italian, Swedish, French, Danish, Norwegian, Finnish, Polish.
+- Letters: Danish and Norwegian æ ø å Æ Ø Å (æ and Æ are new drawings, wide ones), é
+  where a text needs it; Finnish ä ö and the capitals used, as Swedish; Italian à è é ì
+  ò ù and È. All within the room above by their number; to be measured.
+- Norwegian is bokmål, `no`.
+- Finnish: a noun takes another ending after a number and after most verbs, and its words
+  are long: counts worded as for Polish ("Tiedostoja: 5"), names (%1) placed so that they
+  need no ending.
+- Fonts for documents: Finnish takes GU's SE ones. Danish and Italian: Berkeley's
+  places; Norwegian takes the Danish ones (the user, 2026-12-30). All sets are on
+  `geoultra-fonts.d81` (samples/build.py), in the releases' `lang` folder.
+- Settings' list has room for eleven languages, English and German among them
+  (pcompat.s LANGS_MAX, the open list's height): full now; another pack needs a list that scrolls.
+
+Advice before that: first the four, then Polish (only the plurals and a few bytes stand
+in the way), then Czech, each when a native speaker offers to review.
+GeoUltra's own texts and the Companion first; fonts for documents only on request.
+
 ## Order
 
 - **Before 1.0 (groundwork):** the text mechanism (the table in the
@@ -319,7 +475,7 @@ moving the texts frees less room than hoped. Before a text moves:
   regression (the error texts first, for #75).
 - **1.0 too (since 2026-12-23):** the German translation of the UI and
   gush, in a beta before the release; the German manuals; Weblate linked.
-- **1.1:** the pack format; then the other languages as packs.
+- **1.0 (decided 2026-12-29):** the pack format; Dutch, French, Spanish, Swedish, Polish, Italian, Danish, Norwegian, Finnish. **Later:** other languages as packs.
 
 **Weblate, what it needs:** `lang/*.po` as they are (gettext PO, one file
 a language), `lang/geoultra.pot` and `lang/companion.pot` as the templates
