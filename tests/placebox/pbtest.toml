@@ -1,0 +1,5 @@
+[file]
+name = "AAA"
+type = "APPLICATION"
+class = "PBTest"
+mode = "40_80"

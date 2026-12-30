@@ -1167,6 +1167,23 @@ pot:
 	$(PYTHON) tools/dev/mktexts.py pot lang/texts.txt lang/geoultra.pot
 	$(PYTHON) tools/dev/mktexts.py strip lang/companion-de.po lang/companion.pot
 
+# The standard box for a place and a name (docs/design/PLACEBOX.md), and a program that asks
+# with it (tests/uci/placebox.py).
+build/placebox/placebox.cvt: src/placebox/placebox.s src/placebox/placebox.cfg src/placebox/placebox.toml src/inc/placebox.inc src/inc/geos.inc src/inc/engine.inc $(APPICONS)
+	@mkdir -p build/placebox
+	$(CA65) -g -I src/inc -o build/placebox/placebox.o $<
+	$(LD65) -C src/placebox/placebox.cfg -m build/placebox/placebox.map -Ln build/placebox/placebox.lbl -o build/placebox/placebox.bin build/placebox/placebox.o
+	$(PYTHON) $(GEOSAPP) src/placebox/placebox.toml build/placebox/placebox.bin $@
+
+build/placebox/pbtest.cvt: tests/placebox/pbtest.s tests/placebox/pbtest.cfg tests/placebox/pbtest.toml src/inc/placebox.inc src/inc/geos.inc
+	@mkdir -p build/placebox
+	$(CA65) -g -I src/inc -o build/placebox/pbtest.o $<
+	$(LD65) -C tests/placebox/pbtest.cfg -Ln build/placebox/pbtest.lbl -o build/placebox/pbtest.bin build/placebox/pbtest.o
+	$(PYTHON) $(GEOSAPP) tests/placebox/pbtest.toml build/placebox/pbtest.bin $@
+
+placebox: build/placebox/placebox.cvt build/placebox/pbtest.cvt
+.PHONY: placebox
+
 # GUlliver, one program for both machines; not in the cartridges (docs/design/
 # PROGRAMS.md).
 GULLIVEROBJS = $(patsubst src/gulliver/%.s,build/gulliver/%.o,src/gulliver/gulliver.s $(filter-out src/gulliver/gulliver.s,$(wildcard src/gulliver/*.s)))
@@ -1179,11 +1196,12 @@ build/gulliver/%.o: src/gulliver/%.s $(wildcard src/gulliver/*.inc) src/inc/geos
 	@mkdir -p build/gulliver
 	$(CA65) -g -I src/inc -I src/gulliver -I build/gen -o $@ $<
 
-build/gulliver/gulliver.cvt: $(GULLIVEROBJS) src/gulliver/gulliver.cfg src/gulliver/gulliver.toml build/icons/gulliver.icon
+build/gulliver/gulliver.cvt: $(GULLIVEROBJS) tools/dev/vlircvt.py src/gulliver/gulliver.cfg src/gulliver/gulliver.toml build/icons/gulliver.icon
 	$(LD65) -C src/gulliver/gulliver.cfg -m build/gulliver/gulliver.map -Ln build/gulliver/gulliver.lbl -o build/gulliver/gulliver.bin $(GULLIVEROBJS)
-	$(PYTHON) $(GEOSAPP) src/gulliver/gulliver.toml build/gulliver/gulliver.bin $@
+	$(PYTHON) $(GEOSAPP) src/gulliver/gulliver.toml build/gulliver/gulliver.bin build/gulliver/gulliver-seq.cvt
+	$(PYTHON) tools/dev/vlircvt.py build/gulliver/gulliver-seq.cvt $@ build/gulliver/gulliver.bin.1 build/gulliver/gulliver.bin.2
 
-gulliver: build/gulliver/gulliver.cvt
+gulliver: build/gulliver/gulliver.cvt build/placebox/placebox.cvt
 
 # GUlliver itself, in x128 with an emulated Ultimate (system128 and the cartridge first).
 test-gulliver-vice: gulliver

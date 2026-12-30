@@ -296,3 +296,8 @@ description: GeoUltra's known test-harness pitfalls - VICE and U64 tests in test
   `wait_event`, by the computer's load; the program itself runs. Rule: no `-warp` when the
   checkpoint is in the start (3.10 cannot switch it on later). Source: tests/smoke/load64.py.
 - **A crashed test has no FAIL line.** Look for `Traceback` and `make: ***` in the logs too.
+- **c1541 writes only the first block of a sequential CVT that follows a VLIR one.** Symptom: a program
+  or accessory crashes in what is all zeros behind its first 254 bytes. Rule: `-geoswrite` the
+  sequential files first. Source: tests/uci/gulliver.py, 2026-12-30.
+- **A key helper that calls the desktop's `Key` crashes in another program** (`w1.Tasks.key`). Rule: put
+  keys in the queue (`press`), or call what `keyVector` holds. Source: tests/uci/placebox.py.

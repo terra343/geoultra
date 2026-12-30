@@ -1,0 +1,10 @@
+[file]
+icon = "../../build/icons/folder.icon"     # tools/dev/mkappicon.py
+name    = "GU Place Box"
+type    = "DESK_ACC"
+class   = "GU PlaceBox"
+version = "V0.1"
+author  = "GeoUltra"
+load    = 0x6000
+info    = "Asks programs' questions for a drive, a folder and a name"
+mode    = "40_80"
