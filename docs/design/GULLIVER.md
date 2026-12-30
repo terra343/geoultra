@@ -246,9 +246,17 @@ Scrolling (2026-12-30) moves the picture and draws only the rows that come in
 REU needed; in 80 the VDC copies in its own memory. A move of a screen or more, one
 before the last is complete, or with more links than the table holds: all anew.
 
-Still to come:
-the side panel in 80 columns; a switch of screens while a page
-is open; bookmarks, search and settings (the gateway is FrogFind's address, fixed);
+Addresses and settings (2026-12-30, `marks.s`): C= D keeps a page's address and title
+in `data/shared/ADDRESS.INI` (`[addresses]`, a line `link=ADDRESS TITLE` each; GUru
+reads the same file), a page that came through the gateway under its own address. They
+stand on the start page; C= L lists them with "remove" (`gulliver:drop/NN`, which only
+a page of GUlliver's own may use). The gateway is `[gulliver] gateway=` in
+`data/gulliver/SETTINGS.INI`, FrogFind when there is none, and C= S searches through it
+(`/?q=`). Read and written with GeoUltra's INI code; the folders come from `FE_FOLDER`.
+While a file is in memory it lies in the background screen, whose contents wait in the
+REU.
+
+Still to come: the side panel in 80 columns; a switch of screens while a page is open;
 forms; German; saying so on a GEOS that is not GeoUltra. Not tried on real hardware.
 
 `tests/uci/gulliver.py 64|40|80`: in x64sc and x128 with the emulated Ultimate and a web server of its
