@@ -48,7 +48,7 @@ def main():
         time.sleep(t)
         v.ping()
 
-    def text(num, size=mktexts.DRAWN):               # (the longest a text may be)
+    def text(num, size=mktexts.NOTE):                # (the longest a text may be)
         """GetText: the text, and whether r0-r3L came back."""
         v.mem_set(BUF, b"\xEE" * 66)
         code = [0xA2, 6, 0xBD, REGS & 0xFF, REGS >> 8, 0x95, 2, 0xCA, 0x10, 0xF8,      # r0-r3L
