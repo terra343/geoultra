@@ -17,7 +17,7 @@ import sys
 import vicestick
 
 ROOT = vicestick.ROOT
-FE_HOME = 26
+FE_HOME, FE_FOLDER, FE_BAD_PATH = 26, 45, 0x49
 BUF = 0x6C00
 PAGE_START = 7                                  # settings.inc
 HOME_Y = 42 + 8 * 10 + 13                       # pstart.s
@@ -63,6 +63,17 @@ def case64(n):
         got = bytes(e.v.mem_get(BUF, BUF + 31)).split(b"\0")[0].decode("latin1")
         e.check(title, (x, got.upper()), (0, "/%s/GEOULTRA/" % want))
         e.check(title + ": a file there", e.stat("/%s/geoultra/mounts.ini" % want.lower())[:1], (0,))
+        for name, kind, folder in (("gulliver", 0, "data"), ("gulliver", 0, "data"), ("shared", 0, "data"), ("gulliver", 1, "temp")):
+            e.v.mem_set(BUF, bytes([0xEE] * 64))
+            x, _, _ = e.fe(FE_FOLDER, s0=name, r1=BUF, y=kind)
+            path = "/%s/GEOULTRA/%s/%s/" % (want, folder, name)
+            got = bytes(e.v.mem_get(BUF, BUF + 63)).split(b"\0")[0].decode("latin1")
+            made = [d for d in os.listdir(root) if d.upper() == want]
+            e.check(title + ": the folder %s/%s" % (folder, name), (x, got.upper(), os.path.isdir(os.path.join(
+                root, made[0], "GEOULTRA", folder, name))), (0, path.upper(), True))
+        x, _, _ = e.fe(FE_FOLDER, s0="thirteenchars", r1=BUF)
+        e.check(title + ": a name too long", (x, os.path.exists(os.path.join(root, made[0], "GEOULTRA", "data", "thirteenchars"))),
+                (FE_BAD_PATH, False))
     finally:
         e.stop()
     return e.ok

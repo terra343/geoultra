@@ -62,7 +62,8 @@ FE_INSTALL      = 41            ; install mode: on, off, asked (bypass.s)
 FE_DOCFOLD      = 42            ; the document's folder for the next start (docfold.s)
 FE_RMHIDDEN     = 43            ; FE_RMDIR, the Ultimate's hidden files in it too (#53)
 FE_RESIZE       = 44            ; a native drive at another size (0: to fit)
-FE_COUNT        = 45
+FE_FOLDER       = 45            ; a program's own folder in the home folder (enginenet.s)
+FE_COUNT        = 46
 FE_VER          = $0003         ; FE_VERSION's answer (the engine's version)
 
 ; FE_COPY, FE_MOVE: flags (r2L)

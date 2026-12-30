@@ -150,6 +150,7 @@ Funcs:  .byte 22, 3             ; FE_VERSION
         .byte 150, 0            ; FE_DOCFOLD (docfold.s)
         .byte 27, 9             ; FE_RMHIDDEN (as FE_RMDIR; module 41)
         .byte 168, 0            ; FE_RESIZE (engineresize.s)
+        .byte 80, 3             ; FE_FOLDER (enginenet.s)
         .assert * - Funcs = 2 * FE_COUNT, error, "engine.s: Funcs and FE_COUNT differ"
 
 ; OvFileEngine: save the caller's state, call the function (Call),
@@ -175,9 +176,10 @@ OvFileEngine:
         sta feTouched
         sta feUlt               ; (a function taking Ultimate paths sets it)
         jsr Setup
+        ldx #FE_NOT_SUPPORTED
         lda feFunc
         cmp #FE_COUNT
-        bcs @bad
+        bcs @done
         asl
         tay
         lda Funcs,y
@@ -210,8 +212,6 @@ OvFileEngine:
         lda feA
         ldx feErr
         rts
-@bad:   ldx #FE_NOT_SUPPORTED
-        bne @done
 
 ; Reopen (the way out, module 22 being full): OpenDisk for the caller's
 ; drive, unless the function changed only the drive and its folder, not

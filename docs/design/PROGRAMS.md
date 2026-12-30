@@ -47,7 +47,8 @@ applications are not affected.
 Rules:
 - **One engine call** gives a program the path of its folder (which kind,
   its name) and makes the folder when it is not there. No program builds
-  such a path, or looks for the home folder, itself.
+  such a path, or looks for the home folder, itself. Built 2026-12-30:
+  `FE_FOLDER` (FILE_ENGINE.md); after a safe start it answers "none".
 - **One shared INI module** for reading and writing settings, made from
   Settings' `inifile.inc`: a save goes to a .tmp file that takes the old
   one's place, a save cut short is finished at the next start (#94), a
