@@ -1129,7 +1129,8 @@ expect mistakes. A language only changes GeoUltra's own texts: the keyboard stay
 
 After an upgrade, also one with the Companion, copy the new version's file as well: a text that an older file
 lacks is shown in English. When the file is missing or damaged, GeoUltra starts in
-English. Corrections are very welcome as an issue on GitHub. Manuals are in English and German only.
+English. A session that was put to sleep in such a language can then come back with German
+texts: choose **geos > GeoUltra > reboot fresh**. Corrections are very welcome as an issue on GitHub. Manuals are in English and German only.
 
 ## Themes
 

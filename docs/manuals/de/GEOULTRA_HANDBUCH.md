@@ -1222,7 +1222,8 @@ Texte von GeoUltra selbst: die Tastatur bleibt, wie sie ist.
 
 Kopiere nach einem Upgrade, auch einem mit dem Companion, die Datei der neuen Version: Texte, die einer älteren
 Datei fehlen, erscheinen auf Englisch. Fehlt die Datei oder ist sie beschädigt, startet
-GeoUltra auf Englisch. Korrekturen sind als Issue auf GitHub
+GeoUltra auf Englisch. Eine Sitzung, die in dieser Sprache in den Ruhezustand ging, kann dann
+mit deutschen Texten zurückkommen: wähle **geos > GeoUltra > kompletter Neustart**. Korrekturen sind als Issue auf GitHub
 sehr willkommen. Handbücher gibt es nur auf Englisch und Deutsch.
 
 ## Designs
