@@ -4,13 +4,14 @@ simple HTML. The two addresses are FrogFind's, so that either can be used:
 
     /read?a=ADDRESS   the readable part of a page; other files as they are
     /pic?a=ADDRESS    a picture in a page, black and white and small (picture()); &w=BYTES a line
-    /?q=WORDS         a search: Wikipedia, Marginalia when there is a key, a link to FrogFind
+    /?q=WORDS         a search: the service chosen in the Companion or BoingSearch, Wikipedia, Wiby
 
 What FrogFind (Action Retro, https://github.com/ActionRetro/FrogFind) does was the
 example; the code is our own. Only computers of the home network are answered,
 and no address inside that network is ever fetched: a page could otherwise make
 this PC ask the router or a printer for something.
 """
+import concurrent.futures
 import hashlib
 import html
 import http.client
@@ -27,13 +28,21 @@ from html.parser import HTMLParser
 
 from .errors import Refused
 from .i18n import _
+from .settings import FREE, searches
 from .ultimate import home_and_version
 
 PORT = 8064
 AGENT = "GeoUltra-Companion/1.0 (gateway for GUlliver)"
 FROGFIND = "http://frogfind.com/?q="
+BOING = "http://boingsearch.com/?q="             # (the whole web, for old computers; by Nihirash, open source)
+WIBY = "https://wiby.me/json/?q="               # (made for programs to use: its "About")
 WIKIPEDIA = "https://%s.wikipedia.org"
 MARGINALIA = "https://api2.marginalia-search.com/search?count=%d&query="    # (a free key: its makers' e-mail)
+BRAVE = "https://api.search.brave.com/res/v1/web/search?text_decorations=false&count=%d&q="
+SERVICES = {"boing": "BoingSearch", "wikipedia": "Wikipedia", "wiby": "Wiby",
+            "brave": "Brave Search", "marginalia": "Marginalia", "searxng": "SearXNG"}  # their names
+ABOUT = {"brave": "https://brave.com/search/api/", "marginalia": "https://about.marginalia-search.com/article/api/",
+         "searxng": "https://docs.searxng.org/admin/installation-docker.html"}
 FOUND = 10                                      # results of each
 PAGE_MAX, FILE_MAX = 4 << 20, 8 << 20           # bytes read of a page, of another file
 REDIRECTS, WAIT = 5, 20                         # wait: seconds without an answer
@@ -64,7 +73,7 @@ PLAIN = str.maketrans({"\u2018": "'", "\u2019": "'", "\u201a": "'", "\u201c": '"
 
 
 class GateError(Exception):
-    pass
+    status = 0                                  # the site's own answer, when there was one
 
 
 # --- fetching ------------------------------------------------------------------
@@ -102,9 +111,10 @@ def connection(url, resolve):
     return made
 
 
-def fetch(address, resolve=outside, more=()):
+def fetch(address, resolve=outside, more=(), strict=False):
     """(the address it was found at, its type, its character set, the data).
-    MORE: headers of the first request alone (a key must not go anywhere else)."""
+    MORE: headers of the first request alone (a key must not go anywhere else).
+    STRICT: a page that says what went wrong is an error too."""
     more = dict(more)
     for _n in range(REDIRECTS + 1):
         url = urllib.parse.urlsplit(address)
@@ -127,8 +137,10 @@ def fetch(address, resolve=outside, more=()):
                 kind = answer.headers.get_content_type()
                 page = kind.startswith("text/") or kind in ("application/xhtml+xml", "application/json")
                 data = answer.read((PAGE_MAX if page else FILE_MAX) + 1)
-                if answer.status >= 400 and (not page or kind == "application/json"):
-                    raise GateError("The site answers: %d %s" % (answer.status, answer.reason))
+                if answer.status >= 400 and (strict or not page or kind == "application/json"):
+                    error = GateError("The site answers: %d %s" % (answer.status, answer.reason))
+                    error.status = answer.status
+                    raise error
             finally:
                 con.close()
         except (OSError, http.client.HTTPException) as e:
@@ -416,32 +428,124 @@ def wikipedia(words, language, resolve=outside):
              plain(hit["snippet"])) for hit in json.loads(data)["query"]["search"]]
 
 
+def wiby(words, resolve=outside):
+    """The same from Wiby: small sites as they were made in the web's first years."""
+    *_rest, data = fetch(WIBY + urllib.parse.quote(words), resolve, strict=True)
+    return [(plain(hit["Title"]) or hit["URL"], hit["URL"], plain(hit.get("Snippet")))
+            for hit in json.loads(data) if hit.get("URL")][:FOUND]
+
+
+def boing(words, resolve=outside):
+    """The same from BoingSearch (the whole web), read from its page of results: it has no other
+    form. Never its "premium" search: its maker pays for each of those."""
+    *_rest, data = fetch(BOING + urllib.parse.quote(words), resolve, strict=True)
+    found, text = [], data.decode("utf-8", "replace")
+    for title, address, more in re.findall(
+            r'<h3>(.*?)</h3>.*?<a href="(https?://[^"]+)">\[Full version\]</a>.*?<small>(.*?)</small>', text, re.DOTALL):
+        address = html.unescape(address)
+        if address not in [a for _t, a, _m in found]:
+            found.append((plain(title) or address, address, plain(more)))
+    if not found and "Search results for" not in text:
+        raise GateError("This is not its page of results.")
+    return found[:FOUND]
+
+
 def marginalia(words, key, resolve=outside):
     """The same from Marginalia Search (small sites with much text)."""
-    *_rest, data = fetch(MARGINALIA % FOUND + urllib.parse.quote(words), resolve, {"API-Key": key})
+    *_rest, data = fetch(MARGINALIA % FOUND + urllib.parse.quote(words), resolve, {"API-Key": key}, strict=True)
     return [(plain(hit["title"]) or hit["url"], hit["url"], plain(hit.get("description")))
             for hit in json.loads(data)["results"]]
 
 
-def search(words, language="en", key="", resolve=outside):
-    """The page with what was found; a service that does not answer is named."""
-    words = " ".join(words.split())[:200]
-    out = ["<h1>%s</h1>" % html.escape(words, quote=False)]
-    asked = [("Marginalia", lambda: marginalia(words, key, resolve))] if key else []
-    for name, ask in (*asked, ("Wikipedia", lambda: wikipedia(words, language, resolve))):
-        out.append("<h2>%s</h2>" % name)
+def brave(words, key, resolve=outside):
+    """The same from Brave Search (the whole web). Nothing of it is kept: its terms."""
+    *_rest, data = fetch(BRAVE % FOUND + urllib.parse.quote(words), resolve, {"X-Subscription-Token": key}, strict=True)
+    return [(plain(hit["title"]) or hit["url"], hit["url"], plain(hit.get("description")))
+            for hit in (json.loads(data).get("web") or {}).get("results", [])]
+
+
+def searxng(words, address, language, resolve=outside):
+    """The same from a SearXNG server of the user's own, which may be in the home network:
+    its address alone is let through, not where it might send on to."""
+    address = (address if "://" in address else "http://" + address).rstrip("/")
+    try:
+        own = urllib.parse.urlsplit(address)
+        own = own.hostname, own.port or (443 if own.scheme == "https" else 80)
+    except ValueError as e:
+        raise GateError("This is no web address.") from e
+
+    def there(host, port):
+        if (host, port) != own:
+            return resolve(host, port)
         try:
-            found = ask()
-        except (GateError, ValueError, KeyError, TypeError):
+            return socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)[0][4][0]
+        except (OSError, UnicodeError) as e:
+            raise GateError("There is no site %s." % host) from e
+    *_rest, data = fetch(address + "/search?format=json&language=%s&q=%s" % (
+        language if re.fullmatch("[a-z]{2,3}", language) else "auto", urllib.parse.quote(words)), there, strict=True)
+    return [(plain(hit["title"]) or hit["url"], hit["url"], plain(hit.get("content")))
+            for hit in json.loads(data)["results"][:FOUND]]
+
+
+def ask(service, words, language, web, resolve=outside):
+    """What a service finds; WEB is the settings' web_search."""
+    if service == "wikipedia":
+        return wikipedia(words, language, resolve)
+    if service == "searxng":
+        return searxng(words, web["searxng"], language, resolve)
+    if service in FREE:
+        return {"boing": boing, "wiby": wiby}[service](words, resolve)
+    return {"brave": brave, "marginalia": marginalia}[service](words, web[service], resolve)
+
+
+def try_out(service, web, language="en", resolve=outside):
+    """A search to see if the service works; Refused with the reason in the user's words."""
+    name = SERVICES[service]
+    try:
+        ask(service, "commodore", language, web, resolve)
+    except GateError as e:
+        if service == "searxng" and e.status == 403:
+            raise Refused(_("This SearXNG does not give its results to programs yet: add json to the formats under "
+                            "search: in its settings.yml, and start it again.")) from e
+        if e.status in (401, 403, 404, 422) and service != "searxng":
+            raise Refused(_("{service} does not accept this key.").format(service=name)) from e
+        if e.status in (429, 503):
+            raise Refused(_("{service} takes no more searches now: too many at once, or this key's are used up."
+                            ).format(service=name)) from e
+        raise Refused(_("{service} does not answer: {reason}").format(service=name, reason=e)) from e
+    except (ValueError, KeyError, TypeError, AttributeError) as e:
+        raise Refused(_("What answers there is not {service}.").format(service=name)) from e
+
+
+def search(words, language="en", web=None, resolve=outside, alone=""):
+    """The page with what the ticked services found, in the user's order, or ALONE did; the
+    others are a link each. One that does not answer is named."""
+    words, web = " ".join(words.split())[:200], web or searches()
+    asked = [alone] if alone in web["order"] and web.get(alone, "-") else web["on"]
+
+    def tried(service):
+        try:
+            return ask(service, words, language, web, resolve)
+        except (GateError, ValueError, KeyError, TypeError, AttributeError):
+            return None
+    with concurrent.futures.ThreadPoolExecutor(len(asked)) as together:
+        results = list(together.map(tried, asked))
+    out = ["<h1>%s</h1>" % html.escape(words, quote=False)]
+    for service, found in zip(asked, results):
+        name = SERVICES[service]
+        out.append("<h2>%s</h2>" % name)
+        if found is None:
             out.append("<p>%s does not answer now." % name)
-            continue
-        out += ['<p><a href="/read?a=%s">%s</a><br>%s' % (urllib.parse.quote(address, safe=""),
-                html.escape(title, quote=False), html.escape(text, quote=False)) for title, address, text in found]
-        if not found:
+        elif not found:
             out.append("<p>Nothing found.")
-    out.append('<h2>The whole web</h2>\n<p><a href="%s">Search with FrogFind</a>'
-               % html.escape(FROGFIND + urllib.parse.quote_plus(words)))
-    return page(words, "\n".join(out))
+        out += ['<p><a href="/read?a=%s">%s</a><br>%s' % (urllib.parse.quote(address, safe=""),
+                html.escape(title, quote=False), html.escape(text, quote=False)) for title, address, text in found or ()]
+    quoted = urllib.parse.quote_plus(words)
+    out.append("<h2>Search elsewhere</h2>\n<ul>")
+    out += ['<li><a href="%s">%s</a>' % (html.escape(address), name) for address, name in
+            [("/?with=%s&q=%s" % (k, quoted), SERVICES[k]) for k in web["order"] if k not in asked and web.get(k, "-")]
+            + [(FROGFIND + quoted, "FrogFind")]]
+    return page(words, "\n".join(out) + "</ul>")
 
 
 # --- the server --------------------------------------------------------------------
@@ -467,7 +571,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
         asked = urllib.parse.parse_qs(url.query)
         if url.path == "/" and asked.get("q"):
             self.answer(200, "text/html; charset=utf-8",
-                        search(asked["q"][0], self.server.language, self.server.key, self.server.resolve))
+                        search(asked["q"][0], self.server.language, self.server.web, self.server.resolve,
+                               asked.get("with", [""])[0]))
         elif url.path == "/read" and asked.get("a"):
             to = asked["a"][0].strip()
             try:
@@ -518,10 +623,10 @@ def tell(stick, address):
 class Gate:
     """The gateway, switched on until stop()."""
 
-    def __init__(self, port=PORT, host="", resolve=outside, language="en", key=""):
+    def __init__(self, port=PORT, host="", resolve=outside, language="en", web=None):
         self.server = http.server.ThreadingHTTPServer((host, port), Handler)
         self.server.resolve, self.server.daemon_threads = resolve, True
-        self.server.language, self.server.key = language, key
+        self.server.language, self.server.web = language, web
         self.server.asked = False
         self.port = self.server.server_address[1]
         threading.Thread(target=self.server.serve_forever, daemon=True).start()

@@ -1891,3 +1891,95 @@ msgstr ""
 #: tools/companion/window.py
 msgid "Nothing has asked for a page yet. If GUlliver says that the gateway does not answer, allow GeoUltra Companion for private networks in this PC's firewall."
 msgstr ""
+
+#: tools/companion/window.py
+msgid "Web search..."
+msgstr ""
+
+#: tools/companion/window.py
+msgid "Web search"
+msgstr ""
+
+#: tools/companion/window.py
+msgid "Key"
+msgstr ""
+
+#: tools/companion/window.py
+msgid "How to get it"
+msgstr ""
+
+#: tools/companion/window.py
+msgid "Test"
+msgstr ""
+
+#: tools/companion/window.py
+msgid "Enter the address first, for example 192.168.1.20:8080."
+msgstr ""
+
+#: tools/companion/window.py
+msgid "Enter the key first."
+msgstr ""
+
+#: tools/companion/window.py
+msgid "There is a letter in it that cannot be right."
+msgstr ""
+
+#: tools/companion/window.py
+msgid "One moment..."
+msgstr ""
+
+#: tools/companion/window.py
+msgid "It works."
+msgstr ""
+
+#: tools/companion/webgate.py
+msgid "This SearXNG does not give its results to programs yet: add json to the formats under search: in its settings.yml, and start it again."
+msgstr ""
+
+#: tools/companion/webgate.py
+msgid "{service} does not accept this key."
+msgstr ""
+
+#: tools/companion/webgate.py
+msgid "{service} takes no more searches now: too many at once, or this key's are used up."
+msgstr ""
+
+#: tools/companion/webgate.py
+msgid "{service} does not answer: {reason}"
+msgstr ""
+
+#: tools/companion/webgate.py
+msgid "What answers there is not {service}."
+msgstr ""
+
+#: tools/companion/window.py
+msgid "GUlliver's search asks the services with a tick, and shows what they find in this order. With one tick the page is short. A key stays on this PC and goes only to its own service."
+msgstr ""
+
+#: tools/companion/window.py
+msgid "BoingSearch: the whole web"
+msgstr ""
+
+#: tools/companion/window.py
+msgid "Wikipedia: the encyclopedia"
+msgstr ""
+
+#: tools/companion/window.py
+msgid "Wiby: small sites in the old style"
+msgstr ""
+
+#: tools/companion/window.py
+msgid "Brave Search: the whole web, with a key"
+msgstr ""
+
+#: tools/companion/window.py
+msgid "Marginalia: small sites with much text, with a key"
+msgstr ""
+
+#: tools/companion/window.py
+msgid "SearXNG: a search server of your own"
+msgstr ""
+
+#: tools/companion/window.py
+msgid "Tick one at least."
+msgstr ""

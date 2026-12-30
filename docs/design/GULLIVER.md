@@ -142,6 +142,19 @@ gone around. The Companion asks services meant for programs: Wikipedia (no key),
 Marginalia Search (small sites with much text; a key of one's own, free for
 private use by e-mail; the shared key "public" is mostly used up), and gives a
 link to FrogFind's search. A key is sent to its own service only.
+Since 2026-12-30 (the user) the Companion's "Web search..." has a list: one service or several with
+a tick, in the user's order; all are asked at the same time, and those without a tick are a link at
+the end of the page (`/?with=wiby&q=...`). They are:
+- BoingSearch (boingsearch.com, by Nihirash, open source, plain HTTP, made for the Amiga): it answered
+  a search for the whole web that day, when frogfind.com said "Internet connection error" and
+  frogfind.de wanted a token from its own page. It has no form for programs: its page of results is
+  read, so a change there can stop it, and then the page says so. Never its "premium" search, paid for
+  each time by its maker.
+- Wikipedia, and Wiby (https://wiby.me/about/ invites programs to its JSON search, without a key).
+- Brave Search and Marginalia with a key of one's own, or a SearXNG server by its address (the one
+  address inside the network that the gateway goes to; the user's own server, not part of the
+  Companion: made for Linux, and it needs updates all the time). Brave's terms forbid keeping its
+  results: the gateway keeps none. Not yet tried with real keys or a real SearXNG.
 
 **The address finds itself** (the user, 2026-12-30). The Companion's switch "Web pages for
 GUlliver" (on the tab Ultimates, kept for the next start) starts the gateway on port 8064 and

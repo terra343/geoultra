@@ -1896,3 +1896,95 @@ msgstr "Impossibile avviare il gateway per le pagine web: {reason}"
 #: tools/companion/window.py
 msgid "Nothing has asked for a page yet. If GUlliver says that the gateway does not answer, allow GeoUltra Companion for private networks in this PC's firewall."
 msgstr "Nessuna pagina è stata ancora richiesta. Se GUlliver dice che il gateway non risponde, consentire GeoUltra Companion per le reti private nel firewall di questo PC."
+
+#: tools/companion/window.py
+msgid "Web search..."
+msgstr "Ricerca web..."
+
+#: tools/companion/window.py
+msgid "Web search"
+msgstr "Ricerca web"
+
+#: tools/companion/window.py
+msgid "Key"
+msgstr "Chiave"
+
+#: tools/companion/window.py
+msgid "How to get it"
+msgstr "Come ottenerla"
+
+#: tools/companion/window.py
+msgid "Test"
+msgstr "Prova"
+
+#: tools/companion/window.py
+msgid "Enter the address first, for example 192.168.1.20:8080."
+msgstr "Inserire prima l'indirizzo, per esempio 192.168.1.20:8080."
+
+#: tools/companion/window.py
+msgid "Enter the key first."
+msgstr "Inserire prima la chiave."
+
+#: tools/companion/window.py
+msgid "There is a letter in it that cannot be right."
+msgstr "Contiene un carattere che non può essere corretto."
+
+#: tools/companion/window.py
+msgid "One moment..."
+msgstr "Un momento..."
+
+#: tools/companion/window.py
+msgid "It works."
+msgstr "Funziona."
+
+#: tools/companion/webgate.py
+msgid "This SearXNG does not give its results to programs yet: add json to the formats under search: in its settings.yml, and start it again."
+msgstr "Questo SearXNG non dà ancora i suoi risultati ai programmi: aggiungere json a formats, sotto search:, nel suo settings.yml e riavviarlo."
+
+#: tools/companion/webgate.py
+msgid "{service} does not accept this key."
+msgstr "{service} non accetta questa chiave."
+
+#: tools/companion/webgate.py
+msgid "{service} takes no more searches now: too many at once, or this key's are used up."
+msgstr "{service} non accetta altre ricerche ora: troppe insieme, o quelle di questa chiave sono esaurite."
+
+#: tools/companion/webgate.py
+msgid "{service} does not answer: {reason}"
+msgstr "{service} non risponde: {reason}"
+
+#: tools/companion/webgate.py
+msgid "What answers there is not {service}."
+msgstr "Ciò che risponde lì non è {service}."
+
+#: tools/companion/window.py
+msgid "GUlliver's search asks the services with a tick, and shows what they find in this order. With one tick the page is short. A key stays on this PC and goes only to its own service."
+msgstr "La ricerca di GUlliver interroga i servizi selezionati e mostra ciò che trovano in quest'ordine. Con uno solo la pagina è breve. Una chiave resta su questo PC e va solo al proprio servizio."
+
+#: tools/companion/window.py
+msgid "BoingSearch: the whole web"
+msgstr "BoingSearch: tutto il web"
+
+#: tools/companion/window.py
+msgid "Wikipedia: the encyclopedia"
+msgstr "Wikipedia: l'enciclopedia"
+
+#: tools/companion/window.py
+msgid "Wiby: small sites in the old style"
+msgstr "Wiby: piccoli siti vecchio stile"
+
+#: tools/companion/window.py
+msgid "Brave Search: the whole web, with a key"
+msgstr "Brave Search: tutto il web, con una chiave"
+
+#: tools/companion/window.py
+msgid "Marginalia: small sites with much text, with a key"
+msgstr "Marginalia: piccoli siti con molto testo, con una chiave"
+
+#: tools/companion/window.py
+msgid "SearXNG: a search server of your own"
+msgstr "SearXNG: un server di ricerca proprio"
+
+#: tools/companion/window.py
+msgid "Tick one at least."
+msgstr "Selezionarne almeno uno."

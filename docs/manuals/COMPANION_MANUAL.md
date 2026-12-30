@@ -168,6 +168,39 @@ keeps it until you close the program and never saves it. The Ultimate's
 own connections are not encrypted: the password and all files go over
 your local network as plain text.
 
+# Web pages for GUlliver
+
+GUlliver is GeoUltra's web browser (in development). With **Web pages for
+GUlliver** on the tab **Ultimates** switched on, it gets its https pages,
+their pictures and its searches through this PC, as long as the Companion
+runs. It finds the PC by itself. When it says that the gateway does not
+answer, allow GeoUltra Companion for private networks in the PC's firewall.
+Only computers of your own network are answered.
+
+**Web search...** chooses what a search in GUlliver (C= S) asks. Put a tick
+at one service, or at several, and set their order with the arrows: what they
+find comes on one page in that order. The others are a link each at its end.
+
+- **BoingSearch** finds the whole web. It was made for the Amiga. Your words
+  go to it without encryption.
+- **Wikipedia**, in the language of the Companion.
+- **Wiby** finds small sites made as in the web's first years.
+- **Brave Search** finds the whole web, with a key of your own. Brave wants a
+  credit card for it; look at its page for the price and what is free.
+- **Marginalia** finds small sites with much text, which suit GUlliver. The
+  key is free for non-commercial use; you ask its maker for it by e-mail.
+- **SearXNG** is a search server that you run yourself, on this PC or another
+  computer at home: enter its address, for example `192.168.1.20:8080`. It
+  must give its results as JSON: add `json` to `formats` under `search:` in
+  its `settings.yml` and start it again.
+
+At the start the first three have a tick. **How to get it** opens a service's
+own page, **Test** tries a search. A key is kept, readable, in the Companion's
+settings on this PC (`.geoultra-companion.json` in your home folder), and goes
+only to its service. Every service you tick sees the words you search for.
+BoingSearch, Wiby and FrogFind (the last link, which does not always answer)
+are free services that someone pays for: they take donations.
+
 # Upgrading GeoUltra
 
 1. **On the C64:** save your documents and leave GeoUltra. Best is to

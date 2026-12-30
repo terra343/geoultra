@@ -420,6 +420,8 @@ class App(tk.Tk):
         self.web_box = ttk.Checkbutton(box, text=_("Web pages for GUlliver"), variable=self.web,
                                        command=self.change_web)
         self.web_box.grid(row=2, column=0, columnspan=2, sticky="w", pady=(PAD, 0))
+        self.web_button = ttk.Button(box, text=_("Web search..."), command=lambda: WebSearchBox(self))
+        self.web_button.grid(row=2, column=0, columnspan=2, sticky="e", pady=(PAD, 0))
         self.web_info = wrapping(box)
         self.web_info.grid(row=3, column=0, columnspan=2, sticky="ew", padx=(3 * PAD, 0))
         return box
@@ -586,7 +588,8 @@ class App(tk.Tk):
         if self.web.get() and not self.gate:
             try:
                 self.gate = webgate.Gate(self.ports["web"] if self.ports else webgate.PORT,
-                                         language=self.settings.language or i18n.system_language())
+                                         language=self.settings.language or i18n.system_language(),
+                                         web=self.settings.web_search)
             except OSError as e:
                 self.web.set(False)
                 self.show_error(_("The gateway for web pages could not be started: {reason}")
@@ -1548,6 +1551,114 @@ class InfoBox(Box):
         self.clipboard_clear()
         self.clipboard_append(info.text(self.tk_version))
         self.copied["text"] = _("Copied")
+
+
+class WebSearchBox(Box):
+    """What GUlliver's search asks (webgate.py): one service or more, in the user's order."""
+
+    def __init__(self, app):
+        super().__init__(app, _("Web search"))
+        web, body = app.settings.web_search, self.body
+        body.columnconfigure(0, weight=1)
+        wrapping(body, text=_("GUlliver's search asks the services with a tick, and shows what they find in this order. "
+                              "With one tick the page is short. A key stays on this PC and goes only to its own service.")
+                 , wraplength=520).grid(row=0, sticky="ew", pady=(0, PAD))
+        texts = {"boing": _("BoingSearch: the whole web"), "wikipedia": _("Wikipedia: the encyclopedia"),
+                 "wiby": _("Wiby: small sites in the old style"), "brave": _("Brave Search: the whole web, with a key"),
+                 "marginalia": _("Marginalia: small sites with much text, with a key"),
+                 "searxng": _("SearXNG: a search server of your own")}
+        self.order = list(web["order"])
+        self.on = {k: tk.BooleanVar(self, k in web["on"]) for k in self.order}
+        self.values = {k: tk.StringVar(self, web[k]) for k in settings.OWN}
+        listed = ttk.Frame(body)
+        listed.grid(row=1, sticky="ew")
+        listed.columnconfigure(0, weight=1)
+        self.rows, self.tests, self.entries = {}, {}, {}
+        for service in self.order:
+            self.rows[service] = (
+                ttk.Checkbutton(listed, text=texts[service], variable=self.on[service]),
+                ttk.Button(listed, text="\u25b2", width=3, command=lambda s=service: self.move(s, -1)),
+                ttk.Button(listed, text="\u25bc", width=3, command=lambda s=service: self.move(s, 1)))
+        own = ttk.Frame(body)
+        own.grid(row=2, sticky="ew", pady=PAD)
+        own.columnconfigure(1, weight=1)
+        for row, service in enumerate(settings.OWN):
+            label = "{} ({})".format(webgate.SERVICES[service], _("Address") if service == "searxng" else _("Key"))
+            ttk.Label(own, text=label).grid(row=row, column=0, sticky="w", padx=(0, PAD))
+            self.entries[service] = ttk.Entry(own, width=30, textvariable=self.values[service])
+            self.entries[service].grid(row=row, column=1, sticky="ew", pady=2)
+            ttk.Button(own, text=_("How to get it"), command=lambda s=service: webbrowser.open(webgate.ABOUT[s])
+                       ).grid(row=row, column=2, padx=(PAD, 0))
+            self.tests[service] = ttk.Button(own, text=_("Test"), command=lambda s=service: self.test(s))
+            self.tests[service].grid(row=row, column=3, padx=(PAD, 0))
+        self.note = wrapping(body)
+        self.note.grid(row=3, sticky="ew", pady=(0, PAD))
+        buttons = ttk.Frame(body)
+        buttons.grid(row=4, sticky="e")
+        self.ok_button = ttk.Button(buttons, text=_("OK"), command=self.ok)
+        for button in (self.ok_button, ttk.Button(buttons, text=_("Cancel"), command=self.close)):
+            button.pack(side="left", padx=(PAD, 0))
+        self.bind("<Return>", lambda e: self.ok())
+        self.place_rows()
+        self.ready(self.ok_button)
+
+    def place_rows(self):
+        for row, service in enumerate(self.order):
+            tick, up, down = self.rows[service]
+            tick.grid(row=row, column=0, sticky="w")
+            up.grid(row=row, column=1, padx=(PAD, 0))
+            down.grid(row=row, column=2)
+            up.state(["!disabled" if row else "disabled"])
+            down.state(["!disabled" if row < len(self.order) - 1 else "disabled"])
+            for part in (tick, up, down):       # (Tab goes through them as they stand)
+                part.lift()
+
+    def move(self, service, by):
+        at = self.order.index(service)
+        self.order.insert(at + by, self.order.pop(at))
+        self.place_rows()
+
+    def web(self, service=None):
+        """What is entered, or None with the reason shown: for the ticked ones, or SERVICE to be tried."""
+        web = {k: "".join(v.get().split()) for k, v in self.values.items()}
+        web |= {"order": list(self.order), "on": [k for k in self.order if self.on[k].get()]}
+        for k in [service] if service else web["on"]:
+            if not web.get(k, "-"):
+                self.note["text"] = webgate.SERVICES[k] + ": " + (
+                    _("Enter the address first, for example 192.168.1.20:8080.") if k == "searxng" else _("Enter the key first."))
+                return None
+        if not all(c.isascii() and c.isprintable() for k in settings.OWN for c in web[k]):
+            self.note["text"] = _("There is a letter in it that cannot be right.")
+            return None
+        if not web["on"] and not service:
+            self.note["text"] = _("Tick one at least.")
+            return None
+        return web
+
+    def test(self, service):
+        web = self.web(service)
+        if not web or self.app.job:
+            return
+        language = self.app.settings.language or i18n.system_language()
+
+        def say(text):
+            if self.alive():
+                self.note["text"] = webgate.SERVICES[service] + ": " + text
+                self.tests[service].state(["!disabled"])
+        self.note["text"] = _("One moment...")
+        self.tests[service].state(["disabled"])
+        self.app.run_job(lambda job: webgate.try_out(service, web, language),
+                         lambda _none: say(_("It works.")), None, lambda e: say(str(e)))
+
+    def ok(self):
+        web = self.web()
+        if web is None:
+            return
+        self.app.settings.web_search = web
+        if self.app.gate:
+            self.app.gate.server.web = web
+        self.app.save()
+        self.destroy()
 
 
 class UltimateBox(Box):

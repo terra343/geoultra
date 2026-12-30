@@ -1896,3 +1896,95 @@ msgstr "Verkkosivujen yhdyskäytävää ei voitu käynnistää: {reason}"
 #: tools/companion/window.py
 msgid "Nothing has asked for a page yet. If GUlliver says that the gateway does not answer, allow GeoUltra Companion for private networks in this PC's firewall."
 msgstr "Yhtään sivua ei ole vielä pyydetty. Jos GUlliver ilmoittaa, ettei yhdyskäytävä vastaa, salli GeoUltra Companion yksityisissä verkoissa tämän tietokoneen palomuurissa."
+
+#: tools/companion/window.py
+msgid "Web search..."
+msgstr "Verkkohaku..."
+
+#: tools/companion/window.py
+msgid "Web search"
+msgstr "Verkkohaku"
+
+#: tools/companion/window.py
+msgid "Key"
+msgstr "Avain"
+
+#: tools/companion/window.py
+msgid "How to get it"
+msgstr "Näin sen saa"
+
+#: tools/companion/window.py
+msgid "Test"
+msgstr "Testaa"
+
+#: tools/companion/window.py
+msgid "Enter the address first, for example 192.168.1.20:8080."
+msgstr "Kirjoita ensin osoite, esimerkiksi 192.168.1.20:8080."
+
+#: tools/companion/window.py
+msgid "Enter the key first."
+msgstr "Kirjoita ensin avain."
+
+#: tools/companion/window.py
+msgid "There is a letter in it that cannot be right."
+msgstr "Siinä on merkki, joka ei voi olla oikein."
+
+#: tools/companion/window.py
+msgid "One moment..."
+msgstr "Hetki..."
+
+#: tools/companion/window.py
+msgid "It works."
+msgstr "Se toimii."
+
+#: tools/companion/webgate.py
+msgid "This SearXNG does not give its results to programs yet: add json to the formats under search: in its settings.yml, and start it again."
+msgstr "Tämä SearXNG ei vielä anna tuloksiaan ohjelmille: lisää json kohtaan formats sen settings.yml-tiedoston osassa search: ja käynnistä se uudelleen."
+
+#: tools/companion/webgate.py
+msgid "{service} does not accept this key."
+msgstr "{service} ei hyväksy tätä avainta."
+
+#: tools/companion/webgate.py
+msgid "{service} takes no more searches now: too many at once, or this key's are used up."
+msgstr "{service} ei ota nyt enempää hakuja: liian monta kerralla, tai avaimen haut on käytetty."
+
+#: tools/companion/webgate.py
+msgid "{service} does not answer: {reason}"
+msgstr "{service} ei vastaa: {reason}"
+
+#: tools/companion/webgate.py
+msgid "What answers there is not {service}."
+msgstr "Siellä vastaava ei ole {service}."
+
+#: tools/companion/window.py
+msgid "GUlliver's search asks the services with a tick, and shows what they find in this order. With one tick the page is short. A key stays on this PC and goes only to its own service."
+msgstr "GUlliverin haku kysyy merkityiltä palveluilta ja näyttää tulokset tässä järjestyksessä. Yhdellä palvelulla sivu on lyhyt. Avain pysyy tällä tietokoneella ja lähetetään vain omalle palvelulleen."
+
+#: tools/companion/window.py
+msgid "BoingSearch: the whole web"
+msgstr "BoingSearch: koko verkko"
+
+#: tools/companion/window.py
+msgid "Wikipedia: the encyclopedia"
+msgstr "Wikipedia: tietosanakirja"
+
+#: tools/companion/window.py
+msgid "Wiby: small sites in the old style"
+msgstr "Wiby: pieniä vanhan tyylisiä sivustoja"
+
+#: tools/companion/window.py
+msgid "Brave Search: the whole web, with a key"
+msgstr "Brave Search: koko verkko, avaimella"
+
+#: tools/companion/window.py
+msgid "Marginalia: small sites with much text, with a key"
+msgstr "Marginalia: pieniä tekstipainotteisia sivustoja, avaimella"
+
+#: tools/companion/window.py
+msgid "SearXNG: a search server of your own"
+msgstr "SearXNG: oma hakupalvelin"
+
+#: tools/companion/window.py
+msgid "Tick one at least."
+msgstr "Merkitse ainakin yksi."

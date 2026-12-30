@@ -2,12 +2,15 @@
 
     {"format": 1, "language": "", "betas": true, "pc_folder": "...",
      "print_folder": "...", "open_new": false, "print_new": false, "web": false,
+     "web_search": {"order": ["wikipedia", ...], "on": ["wikipedia", ...], "brave": "<key>", "marginalia": "<key>",
+                    "searxng": "<address>"},
      "tab": "upgrade", "disk_folders": ["...", "..."], "chosen": ["<address>", "<folder>"],
      "ultimates": [{"name": "...", "address": "...", "folder": "/USB0/...",
                     "machine": "C64", "installed": {"version", "sha256"}}]}
 
 Passwords are never written here: the window asks for one when the
-Ultimate wants it and keeps it until the program ends.
+Ultimate wants it and keeps it until the program ends. The keys for a web
+search are: the file is for this user alone where the system has that.
 """
 import json
 import os
@@ -15,6 +18,8 @@ import pathlib
 
 FORMAT = 1
 MACHINES = ("C64", "C128")
+FREE = ("boing", "wikipedia", "wiby")                               # searches (webgate.py) that need nothing
+OWN = ("brave", "marginalia", "searxng")                            # ... that want a key or an address
 TABS = ("ultimates", "upgrade", "prints", "pointers", "disks")      # of the window
 
 
@@ -41,6 +46,16 @@ def _ultimate(raw):
             "machine": machine if machine in MACHINES else "C64", "installed": installed}
 
 
+def searches(raw=None):
+    """web_search from what was read: every service once in its order, those asked, the keys."""
+    raw = raw if isinstance(raw, dict) else {}
+    lists = [[k for k in v if k in FREE + OWN] if isinstance(v, list) else [] for v in (raw.get("order"), raw.get("on"))]
+    order = list(dict.fromkeys(lists[0] + list(FREE + OWN)))
+    keys = {k: _text(raw.get(k)) for k in OWN}
+    on = [k for k in order if k in lists[1] and keys.get(k, "-")]
+    return {"order": order, "on": on or list(FREE), **keys}
+
+
 class Settings:
     def __init__(self):
         self.language = ""              # "": the PC's
@@ -49,6 +64,7 @@ class Settings:
         self.print_folder = ""          # "": prints.default_folder()
         self.open_new = self.print_new = False  # what a new print gets
         self.web = False                # the gateway for GUlliver is switched on
+        self.web_search = searches()    # what its search asks
         self.tab = "ultimates"          # the window's last one
         self.disk_folders = ["", ""]    # the PC folders of the file browser's panes
         self.disk_icons = False         # ... with large icons
@@ -80,6 +96,7 @@ class Settings:
         self.open_new = raw.get("open_new") is True
         self.print_new = raw.get("print_new") is True
         self.web = raw.get("web") is True
+        self.web_search = searches(raw.get("web_search"))
         if raw.get("tab") in TABS:
             self.tab = raw["tab"]
         folders = raw.get("disk_folders")
@@ -103,9 +120,11 @@ class Settings:
         new = file.with_name(file.name + ".new")
         data = {"format": FORMAT, "language": self.language, "betas": self.betas,
                 "pc_folder": self.pc_folder, "print_folder": self.print_folder,
-                "open_new": self.open_new, "print_new": self.print_new, "web": self.web,
+                "open_new": self.open_new, "print_new": self.print_new, "web": self.web, "web_search": self.web_search,
                 "tab": self.tab, "disk_folders": self.disk_folders,
                 "disk_icons": self.disk_icons, "chosen": self.chosen,
                 "ultimates": self.ultimates}
-        new.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        with open(new, "w", encoding="utf-8", opener=lambda name, flags: os.open(name, flags, 0o600)) as out:
+            out.write(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+        os.chmod(new, 0o600)            # (one left there before)
         os.replace(new, file)

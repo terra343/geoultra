@@ -18,7 +18,7 @@ import time
 
 from fakes import (NEW_CRT, OLD_CRT, RUNS, START, FakeUltimate, check, finish, members, versioned,
                    zipped)
-from companion import github, i18n, info, prints, psread, settings, ultimate
+from companion import github, i18n, info, prints, psread, settings, ultimate, webgate
 
 try:
     import tkinter as tk
@@ -594,6 +594,35 @@ def web_pages(language, folder):
         app.leave()
         app = TestApp(u.ports)          # (kept: on again)
         check(t + "on again at the next start", until(lambda: app.gate and app.web_told), True)
+        app.web_button.invoke()
+        box = next(w for w in app.winfo_children() if isinstance(w, window.WebSearchBox))
+        for service in settings.FREE:
+            box.on[service].set(False)
+        box.ok()
+        check(t + "search: one at least", (box.alive(), box.note["text"]), (True, i18n._("Tick one at least.")))
+        box.on["brave"].set(True)
+        box.on["wiby"].set(True)
+        box.ok()
+        check(t + "search: a key is wanted", (box.alive(), i18n._("Enter the key first.") in box.note["text"]), (True, True))
+        for _n in range(3):
+            box.rows["brave"][1].invoke()
+        check(t + "search: Brave the first, no higher", box.rows["brave"][1].instate(["disabled"]), True)
+        real, asked = webgate.ask, []
+        webgate.ask = lambda service, words, lang, web, resolve: asked.append((service, web["brave"])) or []
+        box.entries["brave"].insert(0, " my key ")
+        box.tests["brave"].invoke()
+        app.wait()
+        webgate.ask = real
+        check(t + "search: tried out", (asked, i18n._("It works.") in box.note["text"]), ([("brave", "mykey")], True))
+        app.update()
+        check(t + "search: nothing cut off", cut_off(box), [])
+        shot(box, "companion-%s-websearch" % language)
+        box.ok()
+        web = {"order": ["brave", "boing", "wikipedia", "wiby", "marginalia", "searxng"], "on": ["brave", "wiby"],
+               "brave": "mykey", "marginalia": "", "searxng": ""}
+        check(t + "search: kept, and used at once", (settings.Settings.load().web_search, app.gate.server.web), (web, web))
+        if os.name == "posix":
+            check(t + "search: the file is the user's alone", os.stat(settings.path()).st_mode & 0o777, 0o600)
         app.web_box.invoke()
         check(t + "off", (app.gate, app.web_timer, settings.Settings.load().web), (None, None, False))
         check(t + "no error box, no fault", [b for b in app.boxes if b[0] in ("error", "exception")], [])

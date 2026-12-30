@@ -14,7 +14,7 @@ import threading
 import urllib.parse
 
 from fakes import check, finish
-from companion import webgate
+from companion import errors, settings, webgate
 
 PAGE = """<!doctype html><html><head><title>A \u201cpage\u201d &amp; more</title>
 <style>p { color: red }</style><script>if (a < b) document.write("<p>no</p>")</script></head>
@@ -40,6 +40,18 @@ class Site(http.server.BaseHTTPRequestHandler):
             "/small": (200, "application/json", b'{"results": [{"title": "Small site", "url": "http://a.b/", '
                        b'"description": "Words"}]}', ()) if self.headers["API-Key"] == "my key"
             else (429, "application/json", b"{}", ()),
+            "/boing": (200, "text/html; charset=utf-8", b'<p>Search results for: <hr>' + 2 * (
+                b'<h3>Site &amp; more</h3> <h4>\n i.j </h4> <a href="/browse/?url=http://i.j/?a=1&amp;b=2">[Simplified page]</a> | '
+                b'<a href="http://i.j/?a=1&amp;b=2">[Full version]</a> <br> <small>\n All of it </small> <hr>'), ()),
+            "/wiby": (200, "application/json", b'[{"URL": "http://g.h/", "Title": "Old site", "Snippet": "C&#39;64"}, {"NextOffset": "12"}]', ()),
+            "/brave": (200, "application/json", b'{"web": {"results": [{"title": "Big <b>site</b>", "url": "http://c.d/", '
+                       b'"description": "All"}]}}', ()) if self.headers["X-Subscription-Token"] == "my key"
+            else (422, "application/json", b"{}", ()),
+            "/searx/search": (200, "application/json", b'{"results": [{"title": "Own", "url": "http://e.f/", "content": "Mine"}]}', ()),
+            "/closed/search": (403, "text/html", b"<h1>403</h1>", ()),
+            "/busy/search": (429, "text/html", b"<h1>429</h1>", ()),
+            "/router/search": (200, "text/html", b"<h1>Router</h1>", ()),
+            "/away/search": (302, "text/html", b"", (("Location", "http://192.168.1.1/"),)),
             "/page": (200, "text/html; charset=utf-8", PAGE.encode(), ()),
             "/old": (200, "text/html", "<title>Alt</title><p>Gr\u00f6\u00dfe".encode("latin1"), ()),
             "/moved": (301, "text/html", b"", (("Location", "/page"),)),
@@ -114,19 +126,57 @@ def main():
         for bad in ("file:///etc/passwd", "ftp://site.test/", "http://", "http://site.test:99999/"):
             check("refused: " + bad, read(bad)[0], 502)
         webgate.WIKIPEDIA, webgate.MARGINALIA = there + "/wiki-%s", there + "/small?count=%d&query="
+        webgate.WIBY, webgate.BOING = there + "/wiby?q=", there + "/boing?q="
         status, data, _a = ask("/?q=commodore+%3C64%3E")
         text = data.decode()
         check("a search: Wikipedia's results", status == 200 and '<p><a href="/read?a=%s">GEOS (8-bit)</a><br>An old system'
               % urllib.parse.quote(there + "/wiki-en/wiki/GEOS_%288-bit%29", safe="") in text)
         check("a search: the words as text", "<h1>commodore &lt;64&gt;</h1>" in text)
+        check("a search: Wiby's results", "<h2>Wiby</h2>" in text and ">Old site</a><br>C'64" in text)
+        check("a search: BoingSearch's results, each once", (text.count("<br>All of it"), ">Site &amp; more</a><br>All of it" in text), (1, True))
         check("a search: FrogFind offered", '<a href="http://frogfind.com/?q=commodore+%3C64%3E">' in text)
         check("a search: no key, no Marginalia", "Marginalia" in text, False)
-        gate.server.key = "my key"
+        gate.server.web = web = settings.searches({"on": ["marginalia", "wikipedia"], "marginalia": "my key"})
         text = ask("/?q=geos")[1].decode()
         check("a search: Marginalia with the key", "Small site</a><br>Words" in text and keys, ["my key"])
-        gate.server.key = "bad"
+        web["marginalia"] = "bad"
         check("a search: one does not answer, the other does",
               [w in ask("/?q=geos")[1].decode() for w in ("Marginalia does not answer", "GEOS (8-bit)")], [True, True])
+        webgate.BRAVE = there + "/brave?count=%d&q="
+        web.update(on=["brave"], brave="my key")
+        text = ask("/?q=geos")[1].decode()
+        check("a search: Brave with the key", ("<h2>Brave Search</h2>" in text, "Big site</a><br>All" in text, "<h2>Marginalia" in text), (True, True, False))
+        check("a search: one alone, the others a link", (text.count("<h2>"), '<a href="/?with=wiby&amp;q=geos">Wiby</a>' in text, "SearXNG" in text), (2, True, False))
+        text = ask("/?with=wiby&q=geos")[1].decode()
+        check("a search: from such a link", ("<h2>Wiby</h2>" in text, "<h2>Brave" in text, "with=brave" in text), (True, False, True))
+        web.update(on=["searxng", "boing", "brave"], searxng="127.0.0.1:%d/searx/" % site.server_port)
+        text = ask("/?q=geos")[1].decode()
+        check("a search: SearXNG in the home network", ("<h2>SearXNG</h2>" in text, "Own</a><br>Mine" in text), (True, True))
+        check("a search: in the user's order", [text.index("<h2>" + n) for n in ("SearXNG", "BoingSearch", "Brave", "Search else")],
+              sorted(text.index("<h2>" + n) for n in ("SearXNG", "BoingSearch", "Brave", "Search else")))
+        webgate.BOING = there + "/page?q="
+        web = gate.server.web = settings.searches({"on": ["searxng", "boing"], "order": ["wiby", 3, "wiby"]})
+        check("read from the settings: each once, none without its address",
+              (web["order"][:2], len(web["order"]), web["on"]), (["wiby", "boing"], 6, ["boing"]))
+        check("a search: BoingSearch with another page", "BoingSearch does not answer" in ask("/?q=geos")[1].decode(), True)
+        check("a search: nothing entered: not asked", "SearXNG" in ask("/?q=geos")[1].decode(), False)
+
+        def tried(service, value, how=resolve):
+            try:
+                webgate.try_out(service, settings.searches({service: value}), "en", how)
+            except errors.Refused as e:
+                return str(e)
+            return "works"
+        own = "http://127.0.0.1:%d" % site.server_port
+        for title, got, wanted in (
+                ("Brave", tried("brave", "my key"), "works"), ("a wrong key", tried("brave", "x"), "does not accept this key"),
+                ("used up", tried("marginalia", "x"), "no more searches now"), ("SearXNG", tried("searxng", own + "/searx"), "works"),
+                ("no JSON", tried("searxng", own + "/closed"), "add json"), ("too many", tried("searxng", own + "/busy"), "no more searches"),
+                ("another server", tried("searxng", own + "/router"), "is not SearXNG"),
+                ("sent on inside the network", tried("searxng", own + "/away", webgate.outside), "not on the Internet"),
+                ("nobody there", tried("searxng", "127.0.0.1:1"), "does not answer"), ("no address", tried("searxng", "http://a:b"), "no web address")):
+            check("tried out: " + title, wanted in got or got, True)
+        check("the names are the settings'", set(webgate.SERVICES), set(settings.FREE + settings.OWN))
         webgate.fetch(there + "/moved", resolve, {"API-Key": "secret"})
         check("a key goes to the first address only", others[-2:], ["secret", None])
         check("nothing else", ask("/etc/passwd")[0], 404)
