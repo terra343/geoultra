@@ -2,7 +2,7 @@
 name    = "GU Commodore MPS"
 type    = "PRINTER"
 class   = "GU MPS"
-version = "V1.0"
+version = "V2.0"        # geoWrite: below 2.0 its draft and NLQ go to device 4 themselves
 author  = "GeoUltra"
 info    = "Commodore MPS-801/803 and the Ultimate's printer (Commodore emulation): 60 dpi"
 load    = 0x7900

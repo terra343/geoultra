@@ -34,6 +34,9 @@ detail, the upgrade steps and the known problems. What is planned is in
   French, Swedish and Spanish ([#33](https://github.com/xahmol/geoultra/issues/33)).
 - GU PDF prints text pages (geoWrite's draft and near letter quality) as real text that a
   PDF reader can search and copy, 80 letters by 66 lines ([#165](https://github.com/xahmol/geoultra/issues/165)).
+- geoWrite's draft and near letter quality now go through the chosen GU printer driver. Before,
+  geoWrite 2.x sent them past it to the Ultimate's own printer, with upper and lower case swapped,
+  because our drivers called themselves version 1.0.
 - Settings > Programs > Serials: the line with the number in use says plainly that changes count from the next start (reported by Werner on forum64.de).
 - GeoUltra128: Settings > System > Start > Columns, the screen the desktop comes up on after a
   start: as the C128's 40/80 key says (as before), always 40 or always 80 columns. The start picture is always on the 80-column screen; until the

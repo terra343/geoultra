@@ -16,6 +16,7 @@ Four GEOS PRINTER files (type "PRINTER", `load = 0x7900`, built by the Makefile 
 - The Ultimate's printer is set up for the chosen driver by the desktop, not here: `src/desktop/prnult.s` (overlay 9).
 
 ## The GEOS interface (HG2G chapter 11, entries 20-176 to 20-183)
+- The drivers' version stays 2.0 or higher (`src/printer/*.toml`): below it geoWrite's draft and NLQ go to device 4 past the driver (2026-12-30; `tests/print/gwcross.py draft`, `nlq`).
 - Jump table at $7900, in this order: InitForPrint (+0), StartPrint (+3), PrintBuffer (+6), StopPrint (+9), GetDimensions (+12), PrintASCII (+15), StartASCII (+18), SetNLQ (+21). Every driver starts with these eight `jmp`s.
 - GetDimensions returns the cards across (X) and card rows (Y): Epson 80 x 94, MPS 60 x 88, PDF 80 x 94 (the rows count so that documents paginate as with GEOS's own drivers).
 - PrintBuffer: r0 the row's cards, r1 the work buffer, r2 colour bytes (80) or 0, as HG2G. The work buffer (r1, 1920 bytes at most; StopPrint's may be only 640 for ASCII) is kept by the application; state between calls lives in it (Epson W_PHASE, W_FEED; MPS W_COUNT, W_PEND rows waiting). MPS asserts `W_COLS + COLS <= 1920`.

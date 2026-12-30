@@ -1379,6 +1379,8 @@ test-print: all
 	$(PYTHON) tests/print/pdfsim.py
 	$(PYTHON) tests/print/pdf1.py
 	$(PYTHON) tests/print/gwcross.py
+	$(PYTHON) tests/print/gwcross.py draft
+	$(PYTHON) tests/print/gwcross.py nlq
 	$(PYTHON) tests/print/gwbroch.py
 	$(PYTHON) tests/print/psref.py
 	$(PYTHON) tests/print/psc64.py

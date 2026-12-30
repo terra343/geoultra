@@ -739,6 +739,15 @@ plp
 sprites/IRQs as for disk I/O, slower but driver-safe. Never call GEOS
 routines between the two: they expect their own memory configuration.
 
+**A printer driver's version** (permanent name, "Name        V2.0"):
+geoWrite 2.0 and 2.1 look at the digits at `$815A`/`$815C` after loading the
+driver's header. From 2.0 on, draft and NLQ go through `StartASCII`,
+`SetNLQ` and `PrintASCII`; below it geoWrite sends the text to device 4 itself
+with the ROM's `LISTEN`/`CIOUT` (secondary address 7, letter case swapped as
+for a Commodore printer). A new driver with these entries needs V2.0 or
+later. And geoWrite 2.1's NLQ leaves out the spaces, also on GEOS 2.0 with
+the "ASCII Only" driver (GeoUltra, 2026-12-30).
+
 **Printer drivers and the C64 ROM's serial routines** (found with
 GeoUltra's own Epson driver, 2026-11-16): a driver talks to device 4 with
 `LISTEN`/`SECOND`/`CIOUT`/`UNLSN` ($FFB1/$FF93/$FFA8/$FFAE) between

@@ -10,7 +10,11 @@ drive must find its directory from its own state (folders.s module 117):
 before that fix it failed "reading printer driver" here and "reading
 page" with a garbled printout on the U64. Checks: the printout is the
 document (VICE's printer got the page, its text rows), no error dialog.
-Usage: tests/print/gwcross.py
+With "draft" or "nlq" the same in that quality: geoWrite asks the driver for text pages
+(StartASCII, SetNLQ), but only one of version 2.0 or later (its file header); with less it
+sends the text to device 4 itself (the user's U64, 2026-12-30). geoWrite 2.1's NLQ
+drops the spaces, on GEOS 2.0 as well (compared 2026-12-30): not looked at here.
+Usage: tests/print/gwcross.py [draft|nlq]
 """
 import os
 import shutil
@@ -23,7 +27,8 @@ import epsonstream                               # noqa: E402
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "tools"))
 import localcfg  # noqa: E402
 
-OUT = os.path.join(ROOT, "build", "harness", "print")
+QUALITY = sys.argv[1] if len(sys.argv) > 1 else "high"
+OUT = os.path.join(ROOT, "build", "harness", "print") + ("" if QUALITY == "high" else "-" + QUALITY)
 D81 = localcfg.disk("GEOS_ORACLE81", "GEOS64.D81")
 
 
@@ -49,8 +54,12 @@ def main():
     clicks = ["103,86,p", "w:1", "103,86,r", "w:4",          # Open
               "223,98,p", "w:1", "223,98,r", "w:4",          # Drive: A
               "223,63,p", "w:1", "223,63,r", "w:15",         # Open "ReadMe 1581"
-              "35,6,p", "w:2", "45,92,p", "w:3",             # file > print
-              "111,120,p", "w:1", "111,120,r", "q:240:" + raw,      # OK
+              "35,6,p", "w:2", "45,92,p", "w:3"]             # file > print
+    if QUALITY != "high":
+        x = {"draft": 144, "nlq": 200}[QUALITY]
+        clicks += ["%d,68,p" % x, "w:1", "%d,68,r" % x, "w:1"]
+    clicks += [
+              "111,120,p", "w:1", "111,120,r", ("q:240:" + raw if QUALITY == "high" else "w:15"),      # OK
               "s:" + after]
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "dev", "harness", "apprun.py"), "--wait", "15",
                     "--select", "/b/Writing/GEOWRITE", "--out", os.path.join(OUT, "gwcross.png"), "GEOWRITE"]
@@ -62,6 +71,14 @@ def main():
         for s in p.values():
             dots |= s
     rows = len({y for x, y in dots})
+    if QUALITY != "high":
+        text = got["text"] if isinstance(got["text"], str) else bytes(got["text"]).decode("latin1")
+        said = ("This archive" in text and "Click Here Software Co." in text if QUALITY == "draft"
+                else "Thisarchive" in text.replace(" ", "") and "ClickHereSoftwareCo." in text.replace(" ", ""))
+        ok = (said and not got["unknown"] and not rows
+              and got["emphasised"] == (QUALITY == "nlq"))
+        print("%s geoWrite's %s through the driver, as text: %r" % ("pass" if ok else "FAIL", QUALITY, text[:60]))
+        sys.exit(0 if ok else 1)
     ok = len(got["pages"]) == 1 and not got["unknown"] and rows > 200 and len(data) > 20000
     print("%s the document printed from drive A, geoWrite in /b/Writing: %d bytes, %d dot rows"
           % ("pass" if ok else "FAIL", len(data), rows))

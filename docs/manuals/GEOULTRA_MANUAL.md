@@ -1285,14 +1285,20 @@ may not, so leave it on standard for one.
 
 **Text pages:** in **draft** or **NLQ** (near letter quality) geoWrite sends
 plain text without fonts or pictures. GU PDF makes text pages of it: Courier, 80
-letters by 66 lines, text that you can search and copy in a PDF reader; draft
-and NLQ look the same. Choose **high** for the document as you see it.
+letters by 66 lines, text that you can search and copy in a PDF reader. Use
+**draft** for it: geoWrite 2.1's NLQ leaves out the spaces, on GEOS 2.0 too.
+Choose **high** for the document as you see it.
+
+**Colour with GU Epson FX-80:** the driver sends the colours; whether the
+Ultimate's pictures show them is a setting of the Ultimate's own, which
+GeoUltra leaves alone: Printer Settings, **Output type**, a colour PNG.
 
 **Programs that print by themselves:** the German geoWrite 2.2, with
 Werner Weicht's patches, prints its **NLQ** quality without the GEOS
 printer driver: it sends the text itself to device 4, in the character
 set of Commodore printers. On the Ultimate that text goes straight to the Ultimate's own
-printer emulation, whatever GU driver is chosen (with GU PDF you get
+printer emulation, whatever GU driver is chosen (seen with the drivers of
+GeoUltra 0.9.1; with GU PDF you get
 its PNG, not a PDF), and upper and lower case can come out swapped.
 Choose **Hoch** (high) quality in its print dialog to print through
 the chosen GU driver.

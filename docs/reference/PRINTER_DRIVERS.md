@@ -42,6 +42,7 @@ A GEOS file of type PRINTER, loaded at `$7900`, up to `$7F3F` (`$640` bytes, var
 - **Band:** 8 printer lines of 80 cards, in card order (8 bytes a card, the top row first, bit 7 the leftmost dot). A colour byte holds the ink in the high nibble, the paper in the low one. <!-- src: docs/reference/GEOS_API_REFERENCE.md:2399-2410; src/printer/epson.s:19-23 -->
 - **Work buffer:** the application keeps it from the start of a page to its end. Keep state between calls in it, at its start: after ASCII printing it may be only 640 bytes. <!-- src: src/printer/epson.s:28-30 -->
 - **Dimensions:** usually 80 x 94. GeoUltra's Epson and PDF drivers answer 80 x 94, the MPS driver 60 x 88. <!-- src: src/printer/CLAUDE.md:22 -->
+- **The version in the file header must be 2.0 or later** (`version = "V2.0"` in the `.toml`; `$8159` "V", `$815A` the digit): geoWrite 2.x uses `StartASCII`, `PrintASCII` and `SetNLQ` only then. With a lower one it takes the driver for one of GEOS 1.x and sends draft and NLQ text to device 4 itself, past the driver and the print queue. <!-- src: geoWrite 2.1's print code, read 2026-12-30; tests/print/gwcross.py -->
 - **ASCII mode** takes 80 columns by 66 lines. CR ends a line. A driver without near letter quality may make `SetNLQ` do something close (GU Epson: emphasised) or nothing. <!-- src: docs/reference/GEOS_API_REFERENCE.md:2386-2423; src/printer/epson.s:24-25 -->
 - **File header:** type PRINTER (9), load address `$7900`, a sequential file. <!-- src: tools/dev/geosapp.py:53; src/printer/pdfa4.toml -->
 

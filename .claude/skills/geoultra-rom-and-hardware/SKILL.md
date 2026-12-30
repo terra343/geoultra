@@ -277,3 +277,7 @@ exit with "Destroys" in GEOS_API_REFERENCE.md. Check: a conformance case with
   256-262 with bit 8 of the raster set, and the frame's interrupt (line 250) lasts past them: the wait never ended,
   on PAL (56 lines) it always did. **Rule:** `sei` round every wait for vicCtrl1 bit 7. **Check:** `grep "bit vicCtrl1"`;
   tests with `-ntsc` (tests/uci/ntsc128.py, h1.py --ntsc). In x128 the NTSC 80-column picture starts at line 27, not 39.
+- **A version number that a program reads** (2026-12-30). Symptom: geoWrite's draft and NLQ came as the Ultimate's
+  own Epson page, letter case swapped, whatever driver was chosen. Cause: geoWrite 2.x uses a driver's text entries only
+  from "V2.0" in its header; ours said V1.0. Rule: a file that stands in for one of GEOS's (driver, accessory) gets a
+  version that fits what it offers. Check: `tests/print/gwcross.py draft`; test with the real program, not only the calls.

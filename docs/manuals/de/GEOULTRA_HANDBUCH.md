@@ -1387,16 +1387,21 @@ Standard lassen.
 
 **Textseiten:** In den Qualitäten **draft** (Entwurf) und **NLQ** sendet geoWrite
 reinen Text ohne Schriften und Bilder. GU PDF macht daraus Textseiten: Courier, 80
-Zeichen mal 66 Zeilen, als Text, den man im PDF-Programm suchen und kopieren kann;
-Entwurf und NLQ sehen gleich aus. Für das Dokument, wie es auf dem Bildschirm
+Zeichen mal 66 Zeilen, als Text, den man im PDF-Programm suchen und kopieren kann.
+Dafür **draft** wählen: NLQ von geoWrite 2.1 lässt die Leerzeichen weg, auch unter
+GEOS 2.0. Für das Dokument, wie es auf dem Bildschirm
 steht, die Qualität **Hoch** (high) wählen.
+
+**Farbe mit GU Epson FX-80:** Der Treiber sendet die Farben; ob die Bilder des
+Ultimate sie zeigen, ist eine Einstellung des Ultimate selbst, die GeoUltra
+nicht ändert: Printer Settings, **Output type**, ein farbiges PNG.
 
 **Programme, die selbst drucken:** Das deutsche geoWrite 2.2 mit den Patches
 von Werner Weicht druckt seine Qualität **NLQ** ohne den
 GEOS-Druckertreiber: Es sendet den Text selbst an Gerät 4, im Zeichencode
 der Commodore-Drucker. Auf dem Ultimate geht dieser Text direkt an die
 eigene Druckeremulation des Ultimate, welcher GU-Treiber auch gewählt ist
-(mit GU PDF entsteht deren PNG, kein PDF), und Groß- und Kleinbuchstaben
+(beobachtet mit den Treibern von GeoUltra 0.9.1; mit GU PDF entsteht deren PNG, kein PDF), und Groß- und Kleinbuchstaben
 können vertauscht herauskommen. In der Druck-Dialogbox des Programms die
 Qualität **Hoch** wählen, um über den gewählten GU-Treiber zu drucken.
 
