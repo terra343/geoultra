@@ -22,6 +22,7 @@ CMD_MEM_GET = 0x01
 CMD_MEM_SET = 0x02
 CMD_CHECKPOINT_SET = 0x12
 CMD_CHECKPOINT_DELETE = 0x13
+CMD_CONDITION_SET = 0x22
 CMD_REGS_GET = 0x31
 CMD_REGS_SET = 0x32
 CMD_DUMP = 0x41
@@ -210,6 +211,10 @@ class Vice:
         body = struct.pack("<HHBBBB", addr, addr, 1, 1, OP_EXEC, 1 if temporary else 0)
         _, data = self.request(CMD_CHECKPOINT_SET, body)
         return struct.unpack_from("<I", data)[0]
+
+    def condition(self, cid, text):
+        """The checkpoint stops only when TEXT is so, e.g. "@io:$d506 != $4a"."""
+        self.request(CMD_CONDITION_SET, struct.pack("<IB", cid, len(text)) + text.encode())
 
     def delete_checkpoint(self, cid):
         try:

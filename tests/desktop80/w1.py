@@ -79,10 +79,12 @@ class Desk:
         System error box came up (about 1 run of w2 in 6, 2026-12-24).
         MainLoop's address is also one of the drawing code in block 0
         (graphics.s), seen while the RAM at the top is common: such a stop
-        is not MainLoop."""
+        is not MainLoop: VICE leaves it out (2026-12-30: 100 of them, all
+        while the desktop was drawn, and the wait was over)."""
         main = self.kernal["MainLoop"]
         cid = self.v.checkpoint(main, temporary=False)
-        for _ in range(100):
+        self.v.condition(cid, "@io:$d506 != $4a")
+        for _ in range(300):
             self.v.resume()
             time.sleep(0.02)
             self.v.ping()
