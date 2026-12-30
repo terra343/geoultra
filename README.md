@@ -58,6 +58,11 @@ lists what was tested.
 The pictures are taken on an Ultimate 64 (its video stream,
 `tools/dev/docshots.py`).
 
+> **In development:** GUlliver, a browser for the web and Gopher. A preview
+> comes out beside GeoUltra 1.0; it is not in the current beta.
+> [Watch the sneak peek](https://youtu.be/IqLRPyCGJJE) (3 minutes, recorded
+> on an Ultimate 64 in real time).
+
 <!-- toc -->
 <ul>
 <li><a href="#documents">Documents</a>
