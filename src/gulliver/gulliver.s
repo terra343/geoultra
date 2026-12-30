@@ -816,6 +816,7 @@ Press:  lda mouseData
 @up:    jmp PageUp
 
 ; Key (keyVector).
+        .byte WHEEL_MARK        ; (the kernal's filebox.s OvWheel: without it no wheel)
 Key:    lda keyData
         ldx #KeysEnd - Keys - 3
 @one:   cmp Keys,x

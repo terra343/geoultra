@@ -782,6 +782,13 @@ def run(d, t):
     scrolled("a line", (DOWN,))
     scrolled("by the wheel", (WHEEL_DOWN,) * 3)
     scrolled("back", (UP, WHEEL_UP))
+    was, moved = word("top"), []
+    for bits in (0x88, 0x84):                       # (a click of the wheel as the mouse driver leaves it: guMouse2)
+        poke(0xC0E6, bytes([bits]))
+        d.on(1)
+        ready()
+        moved.append(word("top") - was)
+    check("the mouse's wheel, down and up", (moved[0] > 0, moved[1]), (True, 0))
     scrolled("many keys at once", (DOWN,) * 7 + (WHEEL_UP, DOWN, WHEEL_DOWN, UP, UP, DOWN), 0.05)
     scrolled("a page and back", (SPACE, SPACE, LEFT))
     d.press(HOME, s=1)
