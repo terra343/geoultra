@@ -5,7 +5,7 @@ Module context; the project rules are in the root CLAUDE.md. Design: `docs/desig
 ## What it is
 - GeoUltra's own desktop: a GEOS application as a VLIR file (`desktop.cfg`): record 0 the core at $0400-$4FFF, records 1-10 overlays at $5000, $1000 bytes each. $6000-$7F3F, GEOS's background screen, is used by the desktop. ZEROPAGE is $80-$DF.
 - `Start` (desktop.s) builds the screen; `Boot` (OV5, start-up only) sets the vectors: Press (otherPressVec), Key (keyVector) and `ClockTick` (appMain). MainLoop runs ClockTick: clock, deferred work such as `sortPending` (list read, not yet sorted: `SortNow`), `lettersDue`, `sortDue`, `fontDue`, `taskRedraw`, `RightPress`, `SpoolTick`.
-- A program or desk accessory is started through `Leave` (core only: saves the other pane's folder, `PalAway`, `Neutral`) and then GetFile/FE_RUNSYS (open.s). When it ends, `Back` (open.s) restores palette and border (`PalBack`, `ThemeBorder`), calls `Redraw` and `ReDoMenu`. Back is also the path after a failed start.
+- A program or desk accessory is started through `Leave` (core only: saves the other pane's folder, `PalAway`, `Neutral`) and then GetFile/FE_RUNSYS (open.s). When it ends, `Back` (open.s) restores palette and border (`PalBack`, `ThemeBorder`), calls `Redraw` and `ReDoMenu`. A failed start comes back to `ErrBack`: the error in a box, then `Back` (tests/desktop/starterr.py).
 - Overlay stubs are in `ovl.s` (`Stub Name, n`); the overlay source exports `Ov_Name`.
 
 ## Segments

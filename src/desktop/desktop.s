@@ -1765,7 +1765,7 @@ TitleHi: .byte >GeosText, >(TX_BASE + T_MENU_FILE), >(TX_BASE + T_MENU_VIEW), >(
         .segment "OV9"
         .export Ov_GeosMenu, Ov_ThemeMenu, Ov_MHibernate, Ov_MReboot, Ov_MFresh, Ov_MBasic
         .export Ov_RunPrg
-        .import shortName, InImage, entryInfo, entryName, EntryR0
+        .import SelShort, docShort, InImage, entryInfo, entryName, EntryR0
 
 ; (MenuBottom and IsCurrent: here since 2026-12-16, for room in the core
 ; for the folder count, list.s ReadList; overlay 9 is their only user.)
@@ -1991,7 +1991,7 @@ Ov_MBasic:
 
 ; Ov_RunPrg (Open on a plain file of a GEOS drive): a PRG is run in
 ; BASIC, asked first: its drive and folder made current (FE_SELECT, its
-; short name), then ToBASIC with LOAD "name",dev,1, which the kernal
+; short name in docShort), then ToBASIC with LOAD "name",dev,1, which the kernal
 ; loads from the drive and starts (RUN for a program at $0801;
 ; prgrun.inc). Other plain files: nothing, as before. Inside a disk
 ; image gone into: InImage's message (it must be mounted).
@@ -2004,19 +2004,13 @@ Ov_RunPrg:
         ldx #>PrgDlg
         jsr SysAsk
         bne @end
-        jsr EntryR0             ; (#26: a "/" in the name)
-        lda #<shortName
-        sta r1L
-        lda #>shortName
-        sta r1H
-        lda #FE_SELECT
-        jsr FileEngine
+        jsr SelShort            ; (open.s)
         txa
         beq :+
         jmp InImage
-:       lda #<shortName
+:       lda #<docShort
         sta r6L
-        lda #>shortName
+        lda #>docShort
         sta r6H
         jsr PrgCommand
         jmp ToBasic

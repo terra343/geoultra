@@ -1437,6 +1437,7 @@ test-desktop: all
 	$(PYTHON) tests/desktop/d23.py
 	$(PYTHON) tests/desktop/d24.py
 	$(PYTHON) tests/desktop/d25.py
+	$(PYTHON) tests/desktop/starterr.py
 	$(PYTHON) tests/desktop/d26.py
 	$(PYTHON) tests/desktop/d27.py
 	$(PYTHON) tests/desktop/d28.py
