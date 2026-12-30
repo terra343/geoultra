@@ -142,7 +142,10 @@ StringKey:
         jsr PutChar
         inc stringLen
         jsr SaveX
-@on:    jmp PromptOn
+@on:    ldy stringLen           ; the text ends here at any time: a click on an icon
+        lda #0                  ; closes a dialog without RETURN (GEOS 2.0 leaves
+        sta (string),y          ; the letters taken back in the buffer)
+        jmp PromptOn
 @delete:
         cpy #0
         beq @on
@@ -155,7 +158,7 @@ StringKey:
         lda (string),y
         jsr DeleteChar
         jsr SaveX
-        jmp PromptOn
+        jmp @on
 @end:   rts
 
 ; The keys that delete the last character (as GEOS 2.0's GetString).

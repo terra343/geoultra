@@ -489,7 +489,7 @@ Wheels, `ColorCard`, MP3 colour schemes).
   A replacement system font without character 128 loses the C= sign.
 - German fonts (ISO 646-DE / DIN 66003) put national characters in ASCII
   slots: `@`=§ `[`=Ä `\`=Ö `]`=Ü `{`=ä `|`=ö `}`=ü `~`=ß.
-- `GetString` (`$C1BA`): `r0` buffer, `r1L` flags, `r2L` max length,
+- `GetString` (`$C1BA`): (GEOS 2.0 ends the buffer with a 0 only at RETURN: after a click on an icon, letters taken back are still there; GeoUltra always ends it.) `r0` buffer, `r1L` flags, `r2L` max length,
   `r11`/`r1H` position, `keyVector` = completion routine; runs
   asynchronously from MainLoop.
 

@@ -16,7 +16,7 @@ AFTER = SCREENS + ["mem:$4000-$400F", "mem:$4380-$4381", "mem:$84A3-$84A4",
 
 
 def keys(text):
-    return [dict(key=c if isinstance(c, int) else ord(c)) for c in text]
+    return [c if isinstance(c, dict) else dict(key=c if isinstance(c, int) else ord(c)) for c in text]
 
 
 def gs(name, default, typed, maxlen=10, compare=AFTER, **kw):
@@ -33,6 +33,8 @@ CASES = [
     gs("GetString shows the default text", "abc", [], compare=SCREENS + ["mem:$4000-$400F"]),
     gs("GetString typing and RETURN", "ab", "cD1" + "\r"),
     gs("GetString backspace", "", ["x", "y", BACKSPACE, "z", CR]),
+    gs("GetString letters taken back, no RETURN yet", "abcd", [BACKSPACE, BACKSPACE, dict(x=200, y=150)], compare=["mem:$4000-$4004"],
+       own={"mem:$4000-$4004": b"ab\0\0\0"}),           # (GEOS 2.0 leaves "cd": a box closed by an icon has them)
     gs("GetString DEL at the start does nothing", "", [KEY_DELETE, "q", CR]),
     gs("GetString buffer full", "a", "wxyz" + "\r", maxlen=3),
     gs("GetString ignores control keys", "", [KEY_F1, "k", CR]),
