@@ -102,7 +102,7 @@ rights: .word 319, VDC_WIDTH - 1
 
         .segment "VDCLOCODE"
 
-; LoStart: the VDC set up for PAL or NTSC, the display key read. Interrupts
+; LoStart: the VDC set up for PAL or NTSC. Interrupts
 ; on or off. A = StartState. Destroys A, X, Y, r5.
 LoStart:
         sta r5L

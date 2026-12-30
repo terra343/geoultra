@@ -349,6 +349,19 @@ the SD card's line in the sidebar is then missing; `daDrive` (drvlist.s) is not
 cleared when an accessory ends through EnterDeskTop; ctxmenu.s:127 is dead code
 (all three fixed 2026-12-29, fd2ba88).
 
+Thirty-sixth, first pass (2026-12-30, v0.9.6-beta7..237503b). Nothing that crashes
+or harms files. Fixed: the built Companion carried the texts of German and Dutch
+only (`.github/workflows/companion.yml`; a test now compares the list with the languages
+offered); a pack of a later version with more letters than this one has room for would
+have run over the code behind gush's 80-column font; on the C128 the KERNAL's `$C6` and
+`$C7` (the RAM blocks of LOAD and of a file's name) held leftovers at a program's
+start, now 1 and 0 as GEOS 128 2.0 leaves them; `columns=80` and `columns=40` both in SETTINGS.INI: the
+last counts; mktexts.py and mkimage.py refuse a text PutString would cut and an image
+that ends in an empty bank. Left: a line `columns=` without a value takes the
+next line with it (hand-edited only; module 119 is full); a string of 256 characters
+or more to GU PDF outside the queue is cut (no program known). No room is left in KB0, KDRV, modules
+22, 102, 113, 141, 157, 171, the desktop's OVL4 in 80 columns and Settings' SPARE.
+
 Dead code (2026-12-29, `make deadcode`): of 43 candidates nine were unused and are
 out (about.s PutStr, graphics.s ImprintLine, text.s EraseLast, out.s PutNL, five
 variables or names). Of the 33 left most are places in the code with a name,

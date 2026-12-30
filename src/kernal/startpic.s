@@ -114,14 +114,16 @@ StartKey:
         cmp #'='
         bne @find
         jsr GetChar
-        ldx #PIC_WISH | PIC_WISH80
         cmp #'8'
-        beq @set
-        ldx #PIC_WISH
+        beq @80
         cmp #'4'
         bne @end
-@set:   txa
-        ora StartState
+        lda StartState          ; (the last line counts)
+        and #<~PIC_WISH80
+        bcs @set                ; (always)
+@80:    lda StartState
+        ora #PIC_WISH80
+@set:   ora #PIC_WISH
         sta StartState
 @end:   rts
 @c:     lda #'C'

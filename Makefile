@@ -716,6 +716,7 @@ test-uci: build/geoultra64.crt system128 packs
 	$(PYTHON) tests/uci/startscreen.py 40 safe
 	$(PYTHON) tests/uci/startscreen.py 80 hold
 	$(PYTHON) tests/uci/startscreen.py 80 bad
+	$(PYTHON) tests/uci/startscreen.py 80 both
 	$(PYTHON) tests/uci/gushdevices.py
 	$(PYTHON) tests/uci/pdftext.py
 	$(PYTHON) tests/uci/pdftext.py de

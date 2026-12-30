@@ -18,6 +18,7 @@ import harness128                               # noqa: E402
 STUB, OUT, NAME = 0x4200, 0x4180, 0x4100
 INIT_FOR_IO, DONE_WITH_IO = 0xC25C, 0xC25F
 SETLFS, SETNAM, READST, OPEN, CHKIN, CLRCHN, CLALL = 0xFFBA, 0xFFBD, 0xFFB7, 0xFFC0, 0xFFC6, 0xFFCC, 0xFFE7
+DATA_BANK, ENTER_DESKTOP = 0xC6, 0xC22C
 FNBANK = 0xC7                                   # the RAM block of a file's name
 # name, before (address: value), the calls (entry, A, X, Y), then what is
 # expected of the last one: A, X, Y, the carry (None: not looked at) and
@@ -58,6 +59,20 @@ def main():
         ok = [bytes(r) for r in rom] == [bytes(r) for r in ram]
         bad += not ok
         print("%s %s columns: the KERNAL's vectors and RAM routines in block 0" % ("pass" if ok else "FAIL", mode))
+        # EnterDeskTop starts a program anew: the KERNAL's blocks as GEOS 128 2.0
+        # leaves them after its start (seen in x128, 2026-12-30)
+        s.restore()
+        for at in (DATA_BANK, FNBANK):
+            s.write("back", at, [0x55])
+        s.write("front", OUT, bytes(9))
+        s.vice.regs_set({"PC": ENTER_DESKTOP, "FL": 0x20})
+        end = time.time() + 30
+        while (seen := bytes(s.read("back", DATA_BANK, FNBANK)))[0] == 0x55 and time.time() < end:
+            s.vice.resume()
+            time.sleep(0.02)
+        bad += seen != b"\1\0"
+        print("%s %s columns: LOAD's block 1, a name's block 0 at a program's start: %s"
+              % ("pass" if seen == b"\1\0" else "FAIL", mode, seen.hex()))
         for name, before, calls, want, zp in CASES:
             s.restore()
             for a, b in before.items():

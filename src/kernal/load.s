@@ -903,6 +903,12 @@ OvInitMachine:
         jsr @show               ; (the VDC's registers: VDC Solitaire, VDC Tet
 .endif                          ; and MahJong VDC leave some changed)
         jsr KeyReset
+.if MACHINE = 128
+        lda #1                  ; as GEOS 128 leaves them after its start: the
+        sta ROM_BA              ; KERNAL's LOAD and SAVE in the program's block,
+        lda #0                  ; a file's name in block 0 (a program with its
+        sta ROM_FNBANK          ; name in block 1 sets that one itself)
+.endif
         lda #0
         sta numSleep
 .if MACHINE = 128

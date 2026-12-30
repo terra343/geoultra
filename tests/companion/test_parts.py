@@ -405,6 +405,10 @@ def texts():
                if sorted(fields.findall(f)) != sorted(fields.findall(k))], [])
         check("%s: plurals" % code, [k for k, v in here.items() if (len(po.get(k, [])) > 1)
                                      != (v is not None)], [])
+    recipe = open(os.path.join(ROOT, ".github", "workflows", "companion.yml")).read()
+    check("the built Companion has every language's file",
+          sorted(re.findall(r"--add-data lang/companion-(\w+)\.po:lang\n", recipe)),
+          sorted(c for c in i18n.LANGUAGES if c != "en"))
     i18n.use("de")
     check("de: a text", i18n._("Start folder"), "Startordner")
     check("de: plural", [i18n.ngettext("{n} Ultimate found.", "{n} Ultimates found.", n)

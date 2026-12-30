@@ -40,7 +40,10 @@ Letters:
         lda LETTERS_AT - PACK_HEAD + PACK_LETTERS
 .endif
         beq @own
-        tay
+        cmp #LETTERS_MAX + 1            ; (a later version's pack may have more)
+        bcc :+
+        lda #LETTERS_MAX
+:       tay
         clc
         adc #129
         sta lettersEnd

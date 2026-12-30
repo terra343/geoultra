@@ -98,6 +98,8 @@ def main(argv):
         inc.append("        .word $%04X, $%04X" % (c64, length & 0xFFFF))
     inc.append(".endmacro")
     empty = empty_banks(blob)
+    if banks - 1 in empty:                      # (load128.s fills the gaps before a part)
+        sys.exit("mkimage.py: the image's last bank is empty: neither in the file nor filled")
     gaps = runs(empty)
     parts = runs([n for n in range(banks) if n not in empty])
     inc += ["IMG_GAP_COUNT = %d" % len(gaps), ".macro IMG_GAPS"]

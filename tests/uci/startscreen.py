@@ -3,10 +3,11 @@
 twoscreens.s StartMode), in x128 with an emulated Ultimate: the desktop comes up on the
 screen set, whatever the display key says; without the key, or with a value unknown, on
 the key's.
-Usage: tests/uci/startscreen.py KEY VALUE [LANGUAGE]     KEY 40|80, VALUE 40|80|none|bad|click|safe|hold
+Usage: tests/uci/startscreen.py KEY VALUE [LANGUAGE]     KEY 40|80, VALUE 40|80|none|bad|click|safe|hold|both
 click: chosen on the Settings page and saved, then a fresh restart, which stays on the
 screen in use; safe: columns=80 with CTRL held (safe.s: its test of the key made true);
-hold: columns=80 with 4 held (twoscreens.s StartMode, likewise): 40
+hold: columns=80 with 4 held (twoscreens.s StartMode, likewise): 40; both: a line with 80
+and one with 40 after it: the last counts
 """
 import os
 import shutil
@@ -33,13 +34,14 @@ def main():
     home = os.path.join(root, "Usb0", "GEOULTRA128")
     os.makedirs(home)
     ini = os.path.join(home, "SETTINGS.INI")
-    line = {"none": "", "bad": "columns=wide\r\ncharset=en\r\n", "click": "", "safe": "columns=80\r\n", "hold": "columns=80\r\n"}.get(value, "columns=%s\r\n" % value)
+    line = {"none": "", "bad": "columns=wide\r\ncharset=en\r\n", "click": "", "safe": "columns=80\r\n", "hold": "columns=80\r\n",
+            "both": "columns=80\r\ncolumns=40\r\n"}.get(value, "columns=%s\r\n" % value)
     open(ini, "w", newline="").write("[geoultra]\r\nformat=1\r\n[system]\r\nversion=" + vicestick.version() + "\r\n" + language + line)
     if "nl" in language:
         os.makedirs(os.path.join(home, "lang"))
         shutil.copy(PACK, os.path.join(home, "lang"))
     vicestick.use128()
-    at = {"40": 40, "80": 80, "hold": 40}.get(value, key)
+    at = {"40": 40, "80": 80, "hold": 40, "both": 40}.get(value, key)
     title = "key %d, columns %s: " % (key, value)
     if value in ("safe", "hold"):
         b = open(os.path.join(vicestick.ROOT, "build", "system128.reu"), "rb").read()

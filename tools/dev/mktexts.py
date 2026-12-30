@@ -67,8 +67,8 @@ ROWS = [(168, "DSK_EXISTING DSK_ASK DSK_REPLACE DSK_SKIP DSK_NEWER"),
 CONSOLE = "SH_"                  # gush's texts, by their names' start: their width
                                 # is in the console's columns (one width a letter),
                                 # and gush fetches each into DRAWN bytes
-DRAWN, FILLED = 64, 48          # a text's bytes with its zero: PutString's buffer
-                                # (gettext.s), the desktop's textBuf (errors.s)
+NOTE, DRAWN, FILLED = 64, 62, 48    # a text's bytes with its zero: Settings' notes, PutString's
+                                # fetch (gettext.s), the desktop's textBuf (errors.s)
 
 
 def fail(text):
@@ -224,8 +224,9 @@ def fits(texts, path):
             for _, name, room, text in texts if room and not name.startswith(CONSOLE) and width(text) > room]
     wide += ["%s: %d columns, room for %d: %s" % (name, columns(text), room, text)
              for _, name, room, text in texts if room and name.startswith(CONSOLE) and columns(text) > room]
+    noted = {n for _, notes in NOTES for _, names in notes for n in names.split()}
     for _, name, _, text in texts:                      # the buffers they are fetched into
-        room = FILLED if "%" in text and not name.startswith(CONSOLE) else DRAWN
+        room = NOTE if name in noted else FILLED if "%" in text and not name.startswith(CONSOLE) else DRAWN
         if len(encode(text, name)) >= room:
             wide.append("%s: %d bytes, room for %d: %s" % (name, len(encode(text, name)), room - 1, text))
     for start, room in TOGETHER.items():
