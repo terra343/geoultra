@@ -1,14 +1,14 @@
 ; GUlliver: a page's body to what reads it (docs/design/GULLIVER.md): HTML as it
 ; is, idreamtin8bits.com's feed and posts through feed.s, any other text as it
 ; stands in <pre>. BodyStart, BodyByte (A), BodyEnd, called by http.s. A file
-; (K_OTHER) is not shown: its bytes are left out until there are downloads.
+; (K_OTHER) is not shown: it is saved (`filing`: down.s), but for an error's.
 ; Own code.
 
         .include "web.inc"
 
         .import RdStart, RdByte, RdEnd, FeedStart, FeedByte, FeedEnd, PostStart, PostByte, PlainByte
         .import GophStart, GophByte, GophEnd
-        .import kind, url, pathAt, picking, PicByte
+        .import kind, httpCode, filing, looking, url, pathAt, picking, PicByte
         .export BodyStart, BodyByte, BodyEnd
 
         .segment "BSS"
@@ -28,7 +28,12 @@ PostPath:       .byte "/u64-feed/", 0
 BodyStart:
         lda picking
         bne @picture
-        lda kind
+        lda httpCode            ; ("200": a page that may be a file: http.s Look)
+        lsr
+        eor #'2' >> 1
+        bne :+
+        inc looking
+:       lda kind
         beq @html
         cmp #K_GOPHER
         beq @menu
@@ -76,7 +81,11 @@ BodyStart:
         lda #<PicByte           ; (which sees whether it is one)
         ldy #>PicByte
         jmp Set
-@file:  lda #<Drop
+@file:  lda httpCode            ; (0: Gopher's)
+        cmp #'3'
+        bcs :+
+        inc filing
+:       lda #<Drop
         ldy #>Drop
         jsr Set
         jmp RdStart

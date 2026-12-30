@@ -270,38 +270,80 @@ Below, one line on how https pages come; the keys and the rest are on `gulliver:
   BoingSearch, Wiby and FrogFind can be searched without forms and without a gateway.
   `gulliver:ask` is the search of C= S. Gopherpedia searches Wikipedia over Gopher.
 - marks.s, copy.s and save.s stand in the REU at the address they were loaded at: at the address
-  they run at they would lie over each other, now that the file is larger (it ends at $79ED; a
-  program must end below $7F40).
+  they run at they would lie over each other, now that
+  there are four of them ("Its file").
 
 **Saving for geoWrite, built 2026-12-30** (`save.s`; tests: `tests/uci/gulliver.py` "saving",
-`tests/apps/opengull.py`: geoWrite 2.1 opens them): page > save or C= W asks for a name (the title's
-start) and a drive (Disk: the next one); the file goes into the folder open there, and one of that
-name stays as it is. Title, address and date, then the page's text as when it is copied, the
+`tests/apps/opengull.py`: geoWrite 2.1 opens them): page > save or C= W asks for the place, on a
+drive, and the name (the title's start is proposed) with the place box (PLACEBOX.md); one of that
+name is replaced when the user says so. Title, address and date, then the page's text as when it is copied, the
 pictures that are loaded as records 64 on; at most 61 pages, and it says when there is more. A page
 ends after 64 lines of 11 dots, counted with the letters' widths at 480 dots, or 3,600 bytes, always
 between two words. The code runs in the end of its own buffer in the background screen; the
 pictures, which need all of it, are written when the text is done.
 
-**Downloads, decided 2026-12-30** (the user; not built yet; in the preview beside 1.0). A link to a
+**Downloads** (decided and built 2026-12-30; `down.s`; in the preview beside 1.0). A link to a
 file (`K_OTHER` in http.s, in Gopher the file types) is saved instead of dropped:
-- A box asks the name (the address's last part) and the place, as when saving a page: first the stick
-  (a folder Downloads on the Ultimate's USB or SD, where GeoUltra's home folder is), Disk goes through
-  the mounted drives. A name that is there already stays as it is: another is asked.
+- The place box (PLACEBOX.md, on GUlliver's own disk) asks where to: first the folder Downloads on the
+  Ultimate's USB or SD, where GeoUltra's home folder is, later the last place used; the address's last
+  part is the name proposed. A file to be replaced stays until the new one is whole (it comes as NAME~).
 - On a drive the room is compared with the size the server gives (Content-Length) before anything is
-  written; too large: it says so and offers the stick. Size unknown and the disk full: what was
-  written is removed. A .cvt becomes its GEOS file on a drive; on the stick it stays a .cvt.
-- The status line counts the bytes; a key stops it, and the part that came is removed.
-- A disk image (D64, D71, D81, DNP) on the stick: a button mounts it on the first free drive letter
-  (`FE_MOUNT`), with none free it says where the file is.
-- HTTPS goes through the Companion, which takes a file whole first and at most 8 MB (webgate.py
-  FILE_MAX): larger ones have to be handed on as they come. HTTP and Gopher come directly.
-- Memory: hardly any is left in the program (5 bytes below $6000), so the code is one more part in the
-  REU that runs in the background screen (as save.s) and stays there until the file is in: it calls
-  HttpStep itself and writes with `FE_OPEN`, `FE_WRITE`, `FE_CLOSE`, as gush's wget. The connection
-  waits while the box is open; a server that gives up meanwhile is asked again.
-- GUru uses the same part for its downloads.
-- Tests: `tests/uci/gulliver.py`, a part of its own (stick, drive, CVT, full disk, size unknown,
-  stopped, name there already, mounted), files compared byte for byte; then on the U64.
+  written; too large: it says so and the box comes again. The file goes to the folder "for a drive" in
+  Downloads first and the file engine copies it from there (`FE_COPY`: a .cvt becomes its GEOS file), then it is removed there;
+  when it does not go onto the drive, it stays there and the message says so.
+- The status line counts the bytes; RUN/STOP stops it. A file that is stopped or does not come whole
+  is removed.
+- A disk image (D64, D71, D81, DNP) on the stick: a box asks whether to mount it on the first free
+  drive letter (`FE_MOUNT`); with none free it says so.
+- Afterwards the page the link was on is shown again (it is asked for anew).
+- HTTPS goes through the Companion, which passes a file on as it comes, of any size (webgate.py
+  `pass_on`). HTTP and Gopher come directly.
+- How: body.s sets `filing`, HttpStep then answers HS_FILE with the file's first bytes at hp; File
+  (gulliver.s) asks with the questions down.s makes, and down.s, in the background screen, takes the
+  rest with HttpRead, 4 KB at a time to the stick.
+- The connection waits while the box is open. A server that gives up meanwhile: "did not come whole";
+  the link once more gets it (asking again by itself: not done).
+- An error's answer (404 and so on) of another type than text is not saved.
+- Tests: `tests/uci/gulliver.py` parts `down` and `drive`, `tests/gulliver/web.py`,
+  `tests/companion/test_webgate.py`.
+
+## Favourites (the user's wish, 2026-12-30; built the same day, `favs.s`, `favpage.s`)
+
+- **Menu** "favourites": add this page (C= D), show all (C= L), then those with a star, six at most.
+- **Start page:** those with a star, then "All favourites (n)" (the user's idea). A new one gets
+  the star as long as there is room.
+- **`gulliver:list`:** all of them, those without a group first, then the groups by name (capitals
+  and small letters are the same), each with "edit".
+- **`gulliver:edit/NN`:** name, address (when the one-line box takes it: 60 letters), group (one
+  that is there, none, another), on the start page or not, remove, which asks first. Made of
+  links (`gulliver:do/NNx`, x the action, which only GUlliver's own pages may have) and the boxes
+  that were there: no form of its own to draw, and it works the same in 40 and 80 columns.
+- **Groups:** one level, 16 letters; a group is there as long as something is in it.
+- **ADDRESS.INI** is the only place, a line each: `link=ADDRESS NAME | GROUP | *`; what is not there
+  from the end may be left out, and it can be written by hand (99 at most, 4 KB). GUru reads the
+  same file. Later: edited in the Companion.
+- Not now: groups in groups, a browser's bookmarks taken over, icons, dead links looked for.
+- In memory: the settings (MARKS), the favourites (FAVS) and their pages (FAVP) take turns at
+  $7000, the INI code and what they share (INI) stays above them. The fixed fonts went to the REU
+  (970 bytes free in the resident part; ShowPage fetches the one of the screen).
+
+## The right mouse button (the user's wish, 2026-12-30; the rest proposed)
+
+A small menu for what is under the pointer, as the desktop's (ctxmenu.s; `guMouse2`); C= and a click
+do the same without a second button. After the place box and the favourites, which it uses.
+- **A link:** open, save what it leads to, add to favourites, copy the address.
+- **A picture:** to the photo scrap, save as geoPaint, save the original file, open its link.
+- **Selected text:** copy, search for it, save as geoWrite.
+- **The page:** back, forward, reload, add to favourites, save as geoWrite, copy all, its address in full.
+- **The address box:** copy, paste and go.
+- Not: print (geoWrite does), the page's source, a second window.
+
+## Its file
+
+GUlliver is a VLIR file of three records since 2026-12-30: as one piece it reached $7F40, the end of
+what GEOS may load. Record 0 is the program, 1 its own pages, 2 the parts that run in the background
+screen (MARKS, FAVS, FAVP, INI, COPY, DOCX, DOWN). `Parts` reads 1 and 2 to the REU before all else; what only the
+start needs (segments ONCE and FIRST) lies where the buffers and variables come to be.
 
 ## How it works (proposal)
 
@@ -449,13 +491,10 @@ programs the Ultimate's. In 80 columns colour needs 64 KB of VDC RAM.
 Links are underlined and not coloured: a line has 10 dots, a colour cell 8, so a colour
 would run into the lines beside it.
 
-Addresses and settings (2026-12-30, `marks.s`): C= D keeps a page's address and title
-in `data/shared/ADDRESS.INI` (`[addresses]`, a line `link=ADDRESS TITLE` each; GUru
-reads the same file), a page that came through the gateway under its own address. They
-stand on the start page; C= L lists them with "remove" (`gulliver:drop/NN`, which only
-a page of GUlliver's own may use). The gateway is `[gulliver] gateway=` in
+Settings (2026-12-30, `marks.s`): the gateway is `[gulliver] gateway=` in
 `data/gulliver/SETTINGS.INI`, FrogFind when there is none, and C= S searches through it
-(`/?q=`). Read and written with GeoUltra's INI code; the folders come from `FE_FOLDER`.
+(`/?q=`). The favourites ("Favourites" above) are kept with a page's own address, also when it came
+through the gateway. Read and written with GeoUltra's INI code; the folders come from `FE_FOLDER`.
 While a file is in memory it lies in the background screen, whose contents wait in the
 REU.
 

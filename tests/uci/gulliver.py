@@ -4,12 +4,13 @@ an emulated Ultimate, its web server a small one here (no page from the Internet
 address typed; a page that is sent on to another; its lines as weblay.py makes them
 with the program's own letter widths; the end of it; a link clicked; back, where it
 was; pictures in a page; a page that does not come. Screens: build/uci/gulliver-*.png.
-Usage: tests/uci/gulliver.py 64|40|80 [THEME|pictures|copy|save|start]
+Usage: tests/uci/gulliver.py 64|40|80 [THEME|pictures|copy|save|start|down|drive]
 With the name of a theme: only the start page, in its colours; "pictures",
 "copy": only those.
 """
 import contextlib
 import glob
+import hashlib
 import http.server
 import re
 import io
@@ -41,11 +42,12 @@ h1 = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(h1)
 
 THEME = sys.argv[2] if len(sys.argv) > 2 else ""
-ONLY = THEME if THEME in ("pictures", "copy", "save", "start") else ""
+ONLY = THEME if THEME in ("pictures", "copy", "save", "start", "down", "drive") else ""
 THEME = "" if ONLY else THEME
 DEBUG = os.environ.get("GULLIVER_DEBUG")
 ROWS, SHORTCUT, BACK, SPACE, DOWN, UP, LEFT = 15, 0x80, 20, 32, 17, 16, 8     # web.inc, geos.inc
 WHEEL_UP, WHEEL_DOWN = 0xFE, 0xFF
+KEY_STOP = 22
 PAGE = "<title>T</title><h1>A long page</h1>" + "".join(
     "<p>Paragraph %d has <b>bold</b> and <i>italic</i> words and <a href=/two>link %d</a>, enough of them for "
     "more than one line in both widths.<ul><li>one<li>two</ul>" % (n, n) for n in range(40)) + "<pre>a  b\n  c</pre><hr>The end"
@@ -88,6 +90,25 @@ PAGES["/read?a=https://example.com/p"] = "<title>Pictures</title><p>Before it." 
     '<p><a href="/pic?a=%s">[%s]</a> and after it.' % (n, n) for n in PICTURES) + "<p>Text below them." * 20
 
 
+def noise(n):
+    """N bytes, every value and block different."""
+    return b"".join(hashlib.sha256(b"%d" % i).digest() for i in range(n // 32 + 1))[:n]
+
+
+def image():
+    """An empty 1541 disk image."""
+    name = os.path.join(ROOT, "build", "uci", "empty%d.d64" % os.getpid())
+    subprocess.run([vicestick.localcfg.C1541, "-format", "from the net,gu", "d64", name], check=True, capture_output=True)
+    data = open(name, "rb").read()
+    os.remove(name)
+    return data
+
+
+# files: the bytes, the length the server says (None: none), and what it does after them
+FILES = {"/files/program.prg": (b"\x01\x08" + noise(9998), True, ""), "/files/no%20length.bin?x=1": (noise(4096), False, ""),
+         "/files/short.bin": (noise(3000), 5000, ""), "/files/huge.bin": (noise(2000), 900000, "wait"),
+         "/files/slow.bin": (noise(2000), 5000, "wait"), "/files/one.bin": (b"1", True, ""),
+         "/files/more-than-thirty-two-letters-long.txt": (noise(513), True, "")}
 ASKED, LAN = [], ["?"]                      # the server's requests
 
 
@@ -105,6 +126,19 @@ class Web(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         ASKED.append(self.path)
         body = PAGES.get(self.path)
+        if self.path in FILES:
+            data, length, then = FILES[self.path]
+            self.send_response(200)
+            if not self.path.endswith(".cvt"):      # (many a site has no type for .cvt, or calls it text)
+                self.send_header("Content-Type", "text/plain" if self.path.endswith(".prg") else "application/octet-stream")
+            if length:
+                self.send_header("Content-Length", str(len(data) if length is True else length))
+            self.end_headers()
+            self.wfile.write(data)
+            self.wfile.flush()
+            if then:
+                time.sleep(60)
+            return
         if self.path.startswith("/pic?"):       # (as the Companion's gateway answers)
             asked = urllib.parse.parse_qs(self.path[5:])
             try:
@@ -141,7 +175,8 @@ def stick(name, folder, letter):
     home = os.path.join(root, "Usb0", folder)
     os.makedirs(home)
     subprocess.run([vicestick.localcfg.C1541, "-format", "gulliver,gu", "d81", os.path.join(home, "x.d81"),
-                    "-geoswrite", CVT], check=True, capture_output=True)
+                    "-geoswrite", BOX + ".cvt", "-geoswrite", CVT], check=True, capture_output=True)      # (the box first: after a
+    # VLIR file c1541 writes only a sequential one's first block)
     open(os.path.join(home, "MOUNTS.INI"), "w", newline="").write(
         "[geoultra]\r\nformat=1\r\n[drives]\r\n%s=/usb0/%s/x.d81\r\n" % (letter, folder))
     open(os.path.join(home, "SETTINGS.INI"), "w", newline="").write(
@@ -173,8 +208,9 @@ class C64:
         time.sleep(s)
         self.v.ping()
 
-    def press(self, code, s=1.0):
-        self.g.queue([code], s)
+    def press(self, *codes, s=1.0):
+        for c in codes:
+            self.g.queue([c], s)
 
     def click(self, x, y):
         self.g.click(x, y)
@@ -208,7 +244,7 @@ def c128(columns):
                                columns == 80)
         d.shot = shot
         d.check("%d: the desktop" % columns, h1.desktop(d), True)
-        for key, s in ((HOME, 0.5), (RETURN, 4), (HOME, 0.5), (DOWN, 0.5), (RETURN, 5)):
+        for key, s in ((HOME, 0.5), (RETURN, 4), (HOME, 0.5), (DOWN, 0.5), (DOWN, 0.5), (RETURN, 5)):
             d.key(key, s)
         yield d
 
@@ -583,6 +619,217 @@ def copying(d, t, check, go, ready, word, shot, scrolled, site):
           ("The picture is on the clipboard.", bytes((37, high, 0)), True, 3 + len(want) + len(colours)))
 
 
+BOX = os.path.join(ROOT, "build", "placebox", "placebox")
+CANCEL_AT, REPLACE = (137, 179), 2                      # (placebox.s: units of 2 dots, lines)
+
+
+class PlaceBox:
+    """The place box (src/placebox) over GUlliver."""
+    def __init__(self, d, t):
+        self.d, self.scale = d, 4 if t == "80" else 2
+        self.lbl = {p[2].lstrip("."): int(p[1], 16) for p in map(str.split, open(BOX + ".lbl"))}
+        self.code = open(BOX + ".bin", "rb").read(48)
+
+    def text(self, at, n=100):
+        return self.d.get(at, at + n).split(b"\0")[0].decode("latin1")
+
+    def up(self):
+        return self.d.get(0x6000, 0x602F) == self.code
+
+    def wait(self, up=True, n=40):
+        for _ in range(n):
+            if self.up() == up:
+                self.d.on(1.5)
+                return up
+            self.d.on(0.5)
+        return not up
+
+    def asked(self):
+        """The title, the folder and the name proposed."""
+        return self.text(self.d.lbl["message"], 63), self.text(self.lbl["path"]), self.text(self.lbl["name"], 40)
+
+    def at(self, u, y, s=2):
+        self.d.click(u * self.scale + 1, y)
+        self.d.on(s)
+
+    def cancel(self):
+        self.at(*CANCEL_AT)
+
+    def place(self, name):
+        names = [self.text(self.lbl["placeName"] + 9 * i, 8) for i in range(self.d.get(self.lbl["places"], self.lbl["places"])[0])]
+        self.at(self.d.get(self.lbl["placeL"] + names.index(name), self.lbl["placeL"] + names.index(name))[0] + 3, 48)
+
+    def enter(self, row):
+        """A double click in the list."""
+        self.at(22, 72 + 1 + 10 * row + 5, 0.2)
+        self.d.v.mem_set(0x8515, b"\x1e", *([APP] if hasattr(self.d, "kernal") else []))
+        self.at(22, 72 + 1 + 10 * row + 5)
+
+    def mode(self):
+        return self.d.get(self.lbl["mode"], self.lbl["mode"])[0]
+
+
+def down(d, t, check, go, ready, word, shot, site, hole):
+    """Files saved on the stick and on a drive (down.s), an image mounted."""
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    import gwtool
+    import mkappsdnp
+    root = os.path.join(ROOT, "build", "uci", "gulliver-" + t, "Usb0")
+    disk = glob.glob(os.path.join(root, "*", "x.d81"))[0]
+    scale = 2 if t == "80" else 1
+    box = PlaceBox(d, t)
+    drives = lambda: [i for i, v in enumerate(d.get(0x848E, 0x8491)) if v]
+    mine = drives()[0]
+    drive = "AB"[mine] if mine < 2 else "?"
+    FILES["/files/geos.cvt"] = (open(CVT, "rb").read(), True, "")
+    FILES["/files/disk.d64"] = FILES["/files/Two.D64"] = (image(), True, "")
+    FILES["/read?a=https://example.com/f/zip.zip"] = (noise(700), True, "")
+
+    def said():
+        at = word("note")
+        return d.get(at, at + 63).split(b"\0")[0].decode("latin1") if at else ""
+
+    def ask(address):
+        """The address typed; the place box: its title, the folder, the name."""
+        d.press(SHORTCUT | ord("o"), s=1)
+        for c in address:
+            d.press(ord(c), s=0.1)
+        d.press(RETURN, s=1)
+        box.wait()
+        shot("down")
+        return box.asked()
+
+    def ok(name="", seconds=60):
+        for c in name:
+            d.press(ord(c), s=0.2)
+        d.press(RETURN, s=1)
+        was = ""
+        for _ in range(seconds):
+            d.on(1)
+            was = said()
+            if was and not d.byte("loading"):
+                break
+        ready()
+        shot("downed")
+        return was
+
+    def cancel():
+        box.cancel()
+        for _ in range(15):
+            if said():
+                break
+            d.on(1)
+        return said()
+
+    def got(name):
+        p = os.path.join(root, "Downloads", name)
+        return open(p, "rb").read() if os.path.exists(p) else None
+    FOLDER = "Save the file as", "/USB0/Downloads"
+    SAVED = "The file is saved."
+    page = "http://%s/copy" % site
+    check("a page before", go(site + "/copy"), True)
+    f = site + "/files/"
+    if ONLY == "down":
+        check("a file: the box", ask(f + "program.prg"), (*FOLDER, "program.prg"))
+        check("saved", ok(), SAVED)
+        check("its bytes", got("program.prg") == FILES["/files/program.prg"][0], True)
+        base = d.get(d.lbl["base"], d.lbl["base"] + 254).split(b"\0")[0].decode("latin1")
+        check("the page before it again", (ready(), base, word("lines") > 5), (True, page, True))
+        d.on(2)
+        check("its title over it", word("titleW") < 20, True)       # ("C"; "GUlliver" is wider)
+        open(os.path.join(root, "Downloads", "program.prg"), "wb").write(b"old")
+        ask(f + "program.prg")
+        d.press(RETURN, s=3)
+        check("the name is there: replace it?", (box.up(), box.mode()), (True, REPLACE))
+        check("replaced", (ok(), got("program.prg") == FILES["/files/program.prg"][0], got("program.prg~")), (SAVED, True, None))
+        check("no length, a query, a space", ask(f + "no%20length.bin?x=1"), (*FOLDER, "no_length.bin"))
+        check("saved too", (ok(), got("no_length.bin") == noise(4096)), (SAVED, True))
+        check("one byte", (ask(f + "one.bin")[2], ok(), got("one.bin")), ("one.bin", SAVED, b"1"))
+        check("a long name", (ask(f + "more-than-thirty-two-letters-long.txt")[2], ok()), ("more-than-thirty-two-letters-long.txt"[-32:], SAVED))
+        check("cut off", (ask(f + "short.bin")[2], ok(), got("short.bin")), ("short.bin", "Not saved: the file did not come whole.", None))
+        ask(f + "slow.bin")
+        d.press(RETURN, s=4)
+        shot("slow")
+        d.press(KEY_STOP, s=3)
+        check("stopped", (said(), got("slow.bin")), ("Stopped: the file is not saved.", None))
+        ready()
+        ask(f + "one.bin")
+        check("Cancel", (cancel(), ready()), ("The file is not saved.", True))
+        check("through the Companion", (ask("https://example.com/f/zip.zip"), ok(), got("zip.zip") == noise(700)), ((*FOLDER, "zip.zip"), SAVED, True))
+        check("from Gopher", (ask(hole + "9a%20program"), ok(), (got("a_program") or b"")[:7]), ((*FOLDER, "a_program"), SAVED, b"1Found\t"))
+        os.makedirs(os.path.join(root, "Aaa"))          # (the first folder there)
+        ask(f + "one.bin")
+        box.place("USB0")
+        box.enter(1)
+        check("another folder", box.asked()[1:], ("/usb0/Aaa", "one.bin"))
+        check("saved there", (ok(), open(os.path.join(root, "Aaa", "one.bin"), "rb").read()), (SAVED, b"1"))
+        check("the next one is proposed there", ask(f + "one.bin")[1:], ("/usb0/Aaa", "one.bin"))
+        cancel()
+        return
+    # to a drive
+    ask(f + "huge.bin")
+    box.place(drive)
+    check("a drive", box.asked()[1:], ("/" + drive.lower(), "huge.bin"))
+    shot("drive")
+    d.press(RETURN, s=1)
+    box.wait(False)
+    box.wait()
+    check("no room there", box.asked(), ("No room there: save it as", "/" + drive.lower(), "huge.bin"))
+    cancel()
+    ready()
+    waiting = os.path.join(root, "Downloads", "for a drive")
+    check("a CVT to the drive", (ask(f + "geos.cvt")[1:], ok(), os.listdir(waiting)), (("/" + drive.lower(), "geos.cvt"), "Saved on drive %s." % drive, []))
+    FILES["/files/tool.prg"] = FILES["/files/program.prg"]
+    ask(f + "tool.prg")
+    check("a program to the drive", (ok(), os.listdir(waiting)), ("Saved on drive %s." % drive, []))
+    tool = b""
+    for _ in range(60):                         # (the image is written back by and by)
+        img = mkappsdnp.Image(disk)
+        found = [e for e in img.entries() if e[3:19].rstrip(b"\xa0") == b"tool"]
+        if found:
+            tool = b"".join(b[2:] if b[0] else b[2:b[1] + 1] for b in img.chain(found[0][1], found[0][2]))
+            break
+        d.on(2)
+    check("the program's bytes", tool == FILES["/files/tool.prg"][0], True)
+    files = dict(gwtool.files_of(mkappsdnp.Image(disk)))
+    check("the CVT is a GEOS file again", ("geos" in files, files["geos"].records == files["GUlliver"].records), (True, True))
+    # images
+    os.makedirs(os.path.join(root, "Downloads"), exist_ok=True)
+
+    def on_stick(name):
+        ask(f + name)
+        box.place("USB0")
+        box.enter(1)
+        folder = box.asked()[1]
+        d.press(RETURN, s=1)
+        for _ in range(90):
+            d.on(1)
+            if d.byte("more") == 1:
+                break
+        d.on(2)
+        return folder
+    check("on the stick", on_stick("disk.d64"), "/usb0/Downloads")
+    shot("mount")
+    free = next(i for i in range(4) if i not in drives())
+    at = d.lbl["message"]
+    check("an image: mount it?", d.get(at, at + 40).split(b"\0")[0].decode("latin1"), "Saved. Mount it on drive %s?" % "ABCD"[free])
+    d.click((64 + 8 + 20) * scale, 32 + 72 + 8)      # Yes
+    for _ in range(20):
+        d.on(1)
+        if said().startswith("Mounted"):
+            break
+    ready()
+    shot("mounted")
+    ini = open(os.path.join(os.path.dirname(disk), "MOUNTS.INI")).read().lower()
+    check("mounted", (said(), free in drives(), "/usb0/downloads/disk.d64" in ini, got("disk.d64") == FILES["/files/disk.d64"][0]),
+          ("Mounted on drive %s." % "ABCD"[free], True, True, True))
+    on_stick("Two.D64")
+    d.click((64 + 17 * 8 + 20) * scale, 32 + 72 + 8)                                    # No
+    d.on(3)
+    ready()
+    check("not mounted", (said(), len(drives())), (SAVED, 2))
+
+
 def saving(d, t, check, go, ready, word, shot, site):
     """Pages as geoWrite documents on the stick's disk (save.s), read back with tools/gwtool.py."""
     sys.path.insert(0, os.path.join(ROOT, "tools"))
@@ -595,6 +842,7 @@ def saving(d, t, check, go, ready, word, shot, site):
     def save(name, back):
         """C= W, `back` letters of the name rubbed out, `name` typed; the status line."""
         d.press(SHORTCUT | ord("w"), s=3)
+        PlaceBox(d, t).wait()
         shot("saveas")
         for _ in range(back):
             d.press(29 if t == "64" else 29, s=0.2)
@@ -649,25 +897,25 @@ def saving(d, t, check, go, ready, word, shot, site):
     check("the document is there", gf is not None and gwtool.version(gf), "2.0")
     top = "C\rhttp://%s/copy\rSaved %s\r\r" % (site, today)
     check("its text", plain(gf), (top + "Title\r\rSome bold and a link.\r\r- one\r- two\r- three\r- four\r\rThe end." + "\r\rMore of it." * 20, []))
-    if t == "64":                               # (letters rubbed out, then a click, not RETURN)
-        d.press(SHORTCUT | ord("w"), s=3)
-        for c in "opy":                         # (after the title's "C")
-            d.press(ord(c), s=0.3)
-        for _ in range(2):
-            d.press(29, s=0.3)
-        shot("rubout")
-        d.click(242, 100)                       # (Cancel; Disk and OK close the box the same way)
-        d.on(2)
-        check("letters taken back stay away", d.get(d.lbl["typed"], d.lbl["typed"] + 16).split(b"\0")[0], b"Co")
-    check("the same name again: it stays", save("opy", 0), "Not saved: there is a file of that name.")
-    scale = 2 if t == "80" else 1
+    box = PlaceBox(d, t)
     d.press(SHORTCUT | ord("w"), s=3)
-    d.click(150 * scale, 48 + 52)               # Disk: the next drive (there is one here: the same again)
-    d.on(3)
-    shot("disk")
-    d.click(255 * scale, 48 + 52)               # Cancel
+    box.wait()
+    check("the box, on a drive only", (box.asked(), box.text(box.lbl["placeName"], 8)), (("Save for geoWrite as", "/" + drive.lower(), "C"), drive))
+    d.press(*b"opy", s=0.3)
+    d.press(RETURN, s=3)
+    check("the same name again: replace it?", (box.up(), box.mode()), (True, REPLACE))
+    box.cancel()
     ready()
-    check("Disk, Cancel: nothing saved", sorted(n for n, _gf in gwtool.documents(mkappsdnp.Image(disk))), ["Copy"])
+    check("Cancel: nothing saved", sorted(n for n, _gf in gwtool.documents(mkappsdnp.Image(disk))), ["Copy"])
+    d.press(SHORTCUT | ord("w"), s=3)
+    box.wait()
+    d.press(*b"opy", s=0.3)
+    d.press(RETURN, s=3)
+    d.press(RETURN, s=6)
+    ready()
+    check("replaced", box.text(word("note"), 60), "Saved for geoWrite on drive %s." % drive)
+    again = document("Copy")
+    check("its text again", plain(again) if again else None, (top + "Title\r\rSome bold and a link.\r\r- one\r- two\r- three\r- four\r\rThe end." + "\r\rMore of it." * 20, []))
     check("a long page", go(site + "/long"), True)
     said = save("", 0)
     check("saved", said, "Saved for geoWrite on drive %s." % drive)
@@ -814,6 +1062,8 @@ def run(d, t):
         ready()
         if ONLY == "copy":
             copying(d, t, check, go, ready, word, shot, scrolled, site)
+        elif ONLY in ("down", "drive"):
+            down(d, t, check, go, ready, word, shot, site, "gopher://127.0.0.1:%d/" % gopher.server_address[1])
         elif ONLY == "save":
             saving(d, t, check, go, ready, word, shot, site)
         else:

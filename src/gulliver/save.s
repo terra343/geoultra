@@ -8,16 +8,15 @@
         .include "geos.inc"
         .include "web.inc"
         .include "doc.inc"
+        .include "engine.inc"
 
-        .import typed, title, docDrive, entry, OwnUrl, PageFlush, docAt, PicFind, selFrom, selUntil
+        .import FileEngine, place, typed, title, docDrive, entry, OwnUrl, PageFlush, docAt, PicFind, selFrom, selUntil
         .import at, style, shown, inList, some, breaks, full, docMode, docOpen, oldDrive, picCells, picHigh
         .import Put, Style, TextRun, PicSize, IconRow
         .importzp cp, sp
         .export GwByte, GwOut
 
-FindFile        = $C20B         ; GEOS jump table
-SaveFile        = $C1ED
-SetDevice       = $C2B0
+SaveFile        = $C1ED         ; GEOS jump table
 OpenDisk        = $C2A1
 OpenRecordFile  = $C274
 AppendRecord    = $C289
@@ -26,7 +25,6 @@ PointRecord     = $C280
 GetCharWidth    = $C1C9
 BUF             = $6000
 NAME_MAX        = 16
-NOT_FOUND       = 5             ; FindFile's error
 RECORDS         = 127           ; geoWrite keeps them all
 PAGES_MAX       = 61
 PIC_REC         = 64            ; the first picture's record
@@ -53,14 +51,12 @@ day             = year + 2
         ldy #>(at)
 .endmacro
 
-; (copy.s.) `entry`: DOC_PREP: a name and the question; DOC_NEXT: the next drive's;
-; DOC_WRITE: the file. A/Y = the question, or with C set what went wrong; C clear: the
-; text is written, the file open.
+; (copy.s.) `entry`: DOC_PREP: a name for it and, C set, A/Y = the place box's title (down.s
+; has the box: `place`); DOC_WRITE: the file. C clear: the text is written, the file open; C
+; set: what went wrong (A/Y).
         lda entry
         cmp #DOC_WRITE
         beq Write
-        cmp #DOC_NEXT
-        beq @next
         ldx #0                  ; the name: the title's start
         ldy #0
 @name:  lda title,y
@@ -70,7 +66,12 @@ day             = year + 2
         bcc @name
         cmp #127
         bcs @name
-        sta typed,x
+        cmp #'/'                ; (the place box would take it for a folder's end)
+        bne :+
+        txa
+        beq @name               ; (none at the start)
+        lda #'-'
+:       sta typed,x
         inx
         cpx #NAME_MAX
         bcc @name
@@ -81,23 +82,7 @@ day             = year + 2
         lda typed,x
         cmp #' '
         beq @pad
-@drive: ldx docDrive
-        bne @there
-        ldx curDrive
-        bne @there
-@next:  ldx docDrive
-@one:   inx
-        cpx #12
-        bcc @there
-        ldx #8
-@there: lda driveType - 8,x
-        beq @one
-        stx docDrive
-        txa
-        clc
-        adc #'A' - 8
-        sta AskDrive
-        Text TAsk
+@drive: Text TAsk
         sec
         rts
 
@@ -108,11 +93,27 @@ Write:  lda curDrive
         jsr OpenDisk
         txa
         bne @not
-        LoadW r6, typed
-        jsr FindFile
+        LoadW r0, place         ; an empty file of that name (one that was there goes): its
+        lda #FO_WRITE           ; folder is made the open one by it
+        sta r2L
+        lda #FE_OPEN
+        jsr FileEngine
+        cpx #0
+        bne @not
+        tay
+        lda #FE_CLOSE
+        jsr FileEngine
         txa
-        beq @is
-        cpx #NOT_FOUND
+        bne @not
+        LoadW r0, place
+        LoadW r1, typed         ; (its name as GEOS has it)
+        lda #FE_SELECT
+        jsr FileEngine
+        txa
+        bne @not
+        LoadW r0, typed
+        jsr DeleteFile
+        txa
         bne @not
         jsr Header
         LoadW r9, BUF
@@ -134,9 +135,6 @@ Write:  lda curDrive
         dec lines
         bne @rec
         jmp Pages
-@is:    Text TThere             ; (it stays)
-        sec
-        rts
 @not:   lda #0                  ; (the message for all of these: copy.s)
         tay
         sec
@@ -599,9 +597,7 @@ Ruler:          .byte ESC_RULER
                 .byte $10, 0, 0, 0
 RULER_LEN       = * - Ruler
                 .assert RULER_LEN = 27, error, "save.s: Ruler"
-TAsk:           .byte BOLDON, "Save for geoWrite on drive "
-AskDrive:       .byte "A as:", PLAINTEXT, 0
-TThere:         .byte "Not saved: there is a file of that name.", 0
+TAsk:           .byte "Save for geoWrite as", 0
 TDate:          .byte "Saved 20"
 DateY:          .byte "00-"
 DateM:          .byte "00-"

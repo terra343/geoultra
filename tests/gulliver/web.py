@@ -14,7 +14,7 @@ from read import shown
 from sim import Sim
 from webread import feed_html, post_html, gopher_doc, read
 
-WAIT, MORE, DONE, REDIRECT, ERROR = range(5)
+WAIT, MORE, DONE, REDIRECT, ERROR, FILE = range(6)
 SCHEMES = ["http", "https", "gopher", "telnet"]
 BASES = ["http://a.org/b/c/d.html", "http://a.org/b/c/", "http://a.org", "https://a.org:8080/x?y=/z/", "http://a.org/?q",
          "http://1.2.3.4:8064/read?a=https://b.org/c/d"]
@@ -93,8 +93,8 @@ class Net:
 class Web:
     def __init__(self):
         self.sim = Sim("web", ["read", "feed", "url", "http", "body", "gopher"], {"DocOut": None, "FileEngine": None, "LinkOut": None}, [
-            "title", "url", "base", "gate", "scheme", "location", "status", "kind", "UrlJoin", "UrlGate", "UrlBase", "HttpStart", "GophSearch", "GophWords",
-            "HttpStep", "HttpStop"], zero=("picking", "PicByte"))
+            "title", "url", "base", "gate", "scheme", "location", "httpCode", "kind", "UrlJoin", "UrlGate", "UrlBase", "HttpStart", "GophSearch", "GophWords",
+            "HttpStep", "HttpRead", "HttpStop", "httpLeft", "hp"], zero=("picking", "PicByte"))
         self.order = sorted(self.sim.hooks)
 
     def join(self, base, link):
@@ -123,6 +123,15 @@ class Web:
         a = ERROR if x else WAIT
         while a in (WAIT, MORE):
             a, x, _c = s.call("HttpStep")
+        self.file = b""
+        if a == FILE:                               # (as down.s: the rest as it comes)
+            left, hp, b = s.lbl["httpLeft"], s.lbl["hp"], MORE
+            while b in (WAIT, MORE):
+                if b == MORE:
+                    n, at = (s.m[k] + 256 * s.m[k + 1] for k in (left, hp))
+                    self.file += bytes(s.m[at:at + n])
+                b, x, _c = s.call("HttpRead")
+            s.call("HttpStop")
         return a, x, bytes(doc), bytes(links).split(b"\0")[:-1], s.text("title") if doc else ""
 
 
@@ -148,7 +157,7 @@ def main():
             for _n in range(5):
                 a, x, doc, links, title = web.fetch(url, Net(live=True))
                 print("%s: %s %d, status %s, %r, %d bytes, %d links" % (
-                    url, "WAIT MORE DONE REDIRECT ERROR".split()[a], x, bytes(web.sim.m[web.sim.lbl["status"]:][:3]), title, len(doc), len(links)))
+                    url, "WAIT MORE DONE REDIRECT ERROR FILE".split()[a], x, bytes(web.sim.m[web.sim.lbl["httpCode"]:][:3]), title, len(doc), len(links)))
                 if a != REDIRECT:
                     print(shown(doc)[:900], links[:4])
                     break
@@ -195,7 +204,11 @@ def main():
     fetched("plain text", "http://a.org/x.txt", ok + b"Content-Type: text/plain\r\n\r\n" + text, DONE, read(b"<pre>a &lt;b>\n  c &amp; d\n"))
     fetched("our feed", "http://b/u64-feed.json", ok + b"Content-type: application/json\r\n\r\n" + feed, DONE, read(feed_html(feed)))
     fetched("a post", "http://b/u64-feed/s.txt", ok + b"Content-type: text/plain\r\n\r\n" + text, DONE, read(post_html(text)))
-    fetched("a picture", "http://a.org/p", ok + b"Content-type: image/png\r\n\r\n\x89PNG<b>", DONE, read(b""))
+    for n in (1, 7, 600, 3000):
+        data = b"\x89PNG<b>\0" * (n // 8 + 1)
+        fetched("a file %d" % n, "http://a.org/p", ok + b"Content-type: image/png\r\n\r\n" + data[:n], FILE)
+        check("its bytes %d" % n, web.file == data[:n], len(web.file))
+    fetched("a file that is not there", "http://a.org/p", b"HTTP/1.0 404 No\r\nContent-type: image/png\r\n\r\n\x89PNG<b>", DONE, read(b""))
     fetched("nothing in it", "http://a.org/", ok + b"Content-Length: 0\r\n\r\n", DONE, read(b""))
     fetched("elsewhere", "http://a.org/", b"HTTP/1.1 301 Moved\r\nLocation: https://a.org/x\r\nContent-Length: 5\r\n\r\nhello", REDIRECT)
     check("elsewhere: where", web.sim.text("location") == "https://a.org/x", web.sim.text("location"))
@@ -221,7 +234,8 @@ def main():
         check("asked: " + url, (net.to, net.sent) == (("g.org", to), asked + b"\r\n"), net.to, net.sent)
     fetched("a text over Gopher", "gopher://g.org/0/t", b"a <b>\r\n  c\r\n", DONE, read(b"<pre>a &lt;b>\r\n  c\r\n"))
     fetched("a page over Gopher", "gopher://g.org/h/t", page, DONE, read(page))
-    fetched("a file over Gopher", "gopher://g.org/9/t", b"\1\2<b>", DONE, read(b""))
+    fetched("a file over Gopher", "gopher://g.org/9/t", b"\1\2<b>", FILE)
+    check("its bytes", web.file == b"\1\2<b>", web.file)
     s = web.sim
     for url, words, want in (("gopher://g.org/7/s", "two words & more", "gopher://g.org/7/s%09two%20words%20%26%20more"),
                              ("gopher://g.org/7/s%09x", None, ""), ("gopher://g.org/1/s", None, ""), ("gopher://g.org/", None, ""),

@@ -79,11 +79,23 @@ titleW:         .res 2
 shownUrl:       .res SHOWN_MAX + 1
 iconNow:        .res 1          ; (Icon)
 
+        .segment "FONT"                 ; (ONCE lies there at the start: ShowPage)
+
+font:           .res 970        ; the fixed font of this screen (FONT_MAX)
+
         .segment "CODE"
 
         .segment "RODATA"
 
+        .segment "TEXTS"                ; (in the REU: ShowPage fetches this screen's)
         .include "gulfixed.inc"         ; Fixed40, Fixed80 (tools/fonts/narrow4.py)
+Fixed80End:
+FONT_MAX        = Fixed80End - Fixed80
+        .assert FONT_MAX = 970, error, "show.s: font's size"
+        .assert Fixed80 - Fixed40 <= FONT_MAX, error, "show.s: font"
+
+        .segment "RODATA"
+
 NoTitle:        .byte "GUlliver", 0
 ReadText:       .byte "/read?a=", 0
 
@@ -168,12 +180,9 @@ Font:   lda styleNow
         and #LS_PRE
         beq SysFont
         lda fixed
-        bne :++
-        LoadW r0, Fixed40
-        bit wide
-        bpl :+
-        LoadW r0, Fixed80
-:       lda #$80
+        bne :+
+        LoadW r0, font
+        lda #$80
         sta fixed
         jmp LoadCharSet
 SysFont:
@@ -230,6 +239,15 @@ ShowPage:
         lda #TOP_Y - 1
         ldx #STATUS_Y - 2
         jsr Clear
+        LoadW r1, Fixed40       ; the fixed font
+        bit wide
+        bpl :+
+        LoadW r1, Fixed80
+:       LoadW r0, font
+        LoadW r2, FONT_MAX
+        lda #TEXT_BANK
+        sta r3L
+        jsr FetchRAM
         lda #0
         sta drawn
         sta gap

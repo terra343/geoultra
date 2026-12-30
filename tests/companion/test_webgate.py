@@ -58,10 +58,16 @@ class Site(http.server.BaseHTTPRequestHandler):
             "/round": (302, "text/html", b"", (("Location", "/round"),)),
             "/inside": (302, "text/html", b"", (("Location", "http://192.168.1.1/"),)),
             "/file": (200, "application/octet-stream", FILE, ()),
+            "/x.cvt": (200, "", b"\x83\0\0NAME" + FILE, ()),
+            "/x.prg": (200, "text/plain", b"\x01\x08" + FILE, ()),
+            "/utf16": (200, "text/html", "<p>Wide</p>".encode("utf-16"), ()),
+            "/large": (200, "application/zip", FILE * 3000, ()),
+            "/cut": (200, "application/zip", FILE, ()),
+            "/nofile": (404, "application/zip", b"x", ()),
             "/text": (200, "text/plain", b"a < b\n  c", ()),
         }.get(where, (404, "text/html", b"<h1>Gone</h1>", ()))
         self.send_response(status)
-        for key, value in (("Content-Type", kind), ("Content-Length", str(len(data))), *more):
+        for key, value in ((("Content-Type", kind),) if kind else ()) + (("Content-Length", "5000" if where == "/cut" else str(len(data))), *more):
             self.send_header(key, value)
         self.end_headers()
         self.wfile.write(data)
@@ -117,6 +123,23 @@ def main():
         check("moved", b"<h1>Heading</h1>" in read(there + "/moved")[1])
         check("moved in a circle", (read(there + "/round")[0], len([s for s in seen if s[0] == "/round"])), (502, 6))
         check("another file as it is", read(there + "/file")[1] == FILE)
+        for name, start in (("/x.cvt", b"\x83\0\0NAME"), ("/x.prg", b"\x01\x08")):
+            status, data, a = read(there + name)
+            check("a file sent without a type, or as text: " + name, (status, data == start + FILE, a.headers["Content-Type"]),
+                  (200, True, "application/octet-stream"))
+        check("a page in UTF-16 is not a file", read(there + "/utf16")[2].headers["Content-Type"], "text/html; charset=utf-8")
+        status, data, a = read(there + "/large")
+        check("a large one, passed on with its length", (status, data == FILE * 3000, a.headers["Content-Length"]), (200, True, "9000000"))
+        con = http.client.HTTPConnection("127.0.0.1", gate.port, timeout=30)
+        con.request("GET", "/read?a=" + urllib.parse.quote(there + "/cut", safe=""))
+        a = con.getresponse()
+        try:
+            a.read()
+            whole = True
+        except http.client.IncompleteRead as e:
+            whole = e.partial == FILE
+        check("one that is cut off is not whole", (whole, a.headers["Content-Length"]), (True, "5000"))
+        check("no such file: said so", b"404" in read(there + "/nofile")[1])
         status, data, answer = read(there + "/text")
         check("a text over http: left to GUlliver", (status, answer.getheader("Location")), (302, there + "/text"))
         check("a text file", b"<pre>a &lt; b\n  c</pre>" in webgate.simple("https://a.b/t", None, b"a < b\n  c", "text/plain"))

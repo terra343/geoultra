@@ -13,13 +13,13 @@
         .include "engine.inc"
 
         .import FileEngine, typed, url, base, gate, scheme, UrlGate, RdByte, title
-        .import __COPY_LOAD__, __COPY_RUN__, __COPY_SIZE__
+        .import __COPY_LOAD__, __COPY_RUN__, __COPY_SIZE__, __DOWN_LOAD__, __DOWN_RUN__, __DOWN_SIZE__
         .import HtmlOn, StartTop, StartPage, StartEnd, HelpPage, ListPage, PlacesHead, Through, ByGate, ByFrog, ByCompanion, ByOwn
         .import Logo40, Logo80, picW, picR, picAtL, picAtH, picL, picH, picCount, wide
         .importzp tx
         .import textBuf, picsOn, ThemeRead, __MARKS_RUN__, __MARKS_LOAD__, __MARKS_SIZE__
         .export IniRead, iniFolder
-        .export MarksInit, MarkAdd, MarkDrop, OwnPage, SearchUrl, SearchOf, GateFor, GateSave, GateAgain, gateHost, gateKind, Send, PicSwitch, CopyIt, CopyDo, FromBank, entry, docDrive
+        .export MarksInit, MarkAdd, MarkDrop, OwnPage, SearchUrl, SearchOf, GateFor, GateSave, GateAgain, gateHost, gateKind, Send, PicSwitch, CopyIt, CopyDo, FromBank, entry, docDrive, message
 
 StashRAM        = $C2C8         ; GEOS jump table
 FetchRAM        = $C2CB
@@ -55,6 +55,10 @@ ReadPart:       .byte "/read?a=", 0
 READ_PART       = SearchPart - ReadPart - 1
 SearchPart:     .byte "/?q=", 0
 PartAt:         .byte 0, SearchPart - ReadPart
+Parts:          .word __MARKS_RUN__, __MARKS_LOAD__, __MARKS_SIZE__     ; (Overlay)
+MarksEnd:       .word __DOWN_RUN__, __DOWN_LOAD__, __DOWN_SIZE__
+DownEnd:        .word __COPY_RUN__, __COPY_LOAD__, __COPY_SIZE__
+PartsEnd:
 
         .segment "MARKS"
 
@@ -132,19 +136,32 @@ PicSwitch:
         bne Overlay
 OwnPage:
         ldx #15
-; Overlay: the routine at Jumps + X, or copy.s for COPY_IT. The background screen
+; Overlay: the routine at Jumps + X, copy.s for COPY_IT and DOC_*, down.s for DL_*. The background screen
 ; is borrowed for it and given back. A/Y = its message, copied: its own goes with it.
 Overlay:
         stx entry
         jsr Keep
         jsr StashRAM
+        ldx #PartsEnd - Parts - 1
+        lda entry
+        cmp #DOC_WRITE
+        bcs @part               ; (copy.s)
+        ldx #DownEnd - Parts - 1
+        cmp #DL_PREP
+        bcs @part
+        ldx #MarksEnd - Parts - 1
+@part:  ldy #5                  ; r0-r2: where it runs, where it waits, its size
+@p:     lda Parts,x
+        sta r0L,y
+        dex
+        dey
+        bpl @p
+        jsr FromBank
         lda entry
         cmp #DOC_WRITE
         bcs @copyIt
-        LoadW r0, __MARKS_RUN__
-        LoadW r1, __MARKS_LOAD__
-        LoadW r2, __MARKS_SIZE__
-        jsr FromBank
+        cmp #DL_PREP
+        bcs @down
         lda #<Jumps
         clc
         adc entry
@@ -172,11 +189,9 @@ Overlay:
         rts
 @run:   jmp (mp)
 @copyIt:
-        LoadW r0, __COPY_RUN__
-        LoadW r1, __COPY_LOAD__
-        LoadW r2, __COPY_SIZE__
-        jsr FromBank
         jsr __COPY_RUN__
+        jmp @done
+@down:  jsr __DOWN_RUN__
         jmp @done
 FromBank:
         lda #TEXT_BANK

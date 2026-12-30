@@ -29,6 +29,7 @@ GATE_SIZE       = 80            ; `gate`
         HS_DONE
         HS_REDIRECT             ; `location` has where to
         HS_ERROR                ; X = why
+        HS_FILE                 ; a file begins (HttpRead gives the rest, down.s)
 .endenum
 
 HE_ADDRESS      = 1             ; no address that can be fetched
@@ -37,8 +38,14 @@ HE_NOT_HTTP     = 2             ; the answer is none
 
 COPY_IT         = $FF           ; `entry` for copy.s (marks.s Overlay); a document's (save.s):
 DOC_PREP        = $FE
-DOC_NEXT        = $FD
 DOC_WRITE       = $FC
+DL_PREP         = $F0           ; `entry` for down.s: the file's name, the place box (for a file, for a
+DL_PLACE        = $F1           ; document), the file fetched, the image mounted or not, nothing saved
+DL_PLACEDOC     = $F2
+DL_GET          = $F3
+DL_MOUNT        = $F4
+DL_KEPT         = $F5
+DL_DROP         = $F6
 ICON_COUNT      = 11            ; the start page's and the Gopher menus' icons (starticons.inc)
 ICON_MENUS      = 6             ; the first of these: file, menu, text, search, web
 ICONS_W         = 8             ; the buttons (icons.inc): cards, dot lines, bytes

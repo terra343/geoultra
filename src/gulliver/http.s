@@ -11,8 +11,9 @@
         .import FileEngine
         .import UrlSplit, url, scheme, host, port, pathAt
         .import BodyStart, BodyByte, BodyEnd, GophAsk, GophKind
-        .export HttpCan, HttpStart, HttpStep, HttpStop
-        .export location, httpCode = status, kind, total
+        .export HttpCan, HttpStart, HttpStep, HttpRead, HttpStop
+        .export location, httpCode = status, kind, total, filing, looking, length, hasLength, httpLeft = left
+        .exportzp hp
 
 FE_UCI          = 30
 U_NET           = 3             ; the network target and its commands
@@ -58,6 +59,8 @@ field:          .res 1
 name:           .res NAME_SIZE
 status:         .res 3          ; "200"
 kind:           .res 1          ; K_*
+filing:         .res 1          ; the body is a file to save (body.s)
+looking:        .res 1          ; the page's first bytes are still to be looked at (Look)
 type:           .res TYPE_SIZE
 length:         .res 3          ; the body's, when the server says it
 hasLength:      .res 1
@@ -246,9 +249,9 @@ HttpStop:
         jsr Send
 @r:     rts
 
-; HttpStep: what has come, up to READ_MAX bytes. A = HS_*; X = why, for
-; HS_ERROR. The socket is closed for all but HS_WAIT and HS_MORE.
-HttpStep:
+; HttpRead: what has come, `left` bytes (up to READ_MAX) at hp, as it is. A = HS_MORE;
+; HS_WAIT; HS_DONE (the server closed it); HS_ERROR (X = why), the socket closed.
+HttpRead:
         lda #N_READ
         jsr CmdSock
         lda #<READ_MAX
@@ -278,9 +281,49 @@ HttpStep:
         lda reply + 1
         sta left + 1
         ora left
-        beq @end                ; the server closed it: all is there
+        beq @end
         LoadW hp, reply + 2
-@byte:  ldy #0
+        lda #HS_MORE
+        rts
+@wait:  lda #HS_WAIT
+        rts
+@end:   lda #HS_DONE
+        rts
+@error: jmp HttpBad
+
+; Look: a page (body.s) whose first bytes no text has is a file: sites send .cvt and .prg
+; without a type, or as text.
+Look:   ldy #0
+        sty looking
+@ch:    lda (hp),y
+        cmp #' '
+        bcs @is
+        cmp #14                 ; (TAB to CR)
+        bcs @file
+        cmp #9
+        bcc @file
+@is:    iny
+        cpy left                ; (no more there)
+        beq @r
+        cpy #8
+        bcc @ch
+@r:     rts
+@file:  inc filing
+        rts
+
+; HttpStep: what has come, read as the page. A = HS_*; X = why, for HS_ERROR. The socket
+; is closed for all but HS_WAIT, HS_MORE and HS_FILE.
+HttpStep:
+        jsr HttpRead
+        cmp #HS_DONE
+        beq HttpEnd                ; the server closed it: all is there
+        cmp #HS_MORE
+        bne @r
+@byte:  lda looking
+        beq :+
+        jsr Look
+:       ldy filing
+        bne @file
         lda (hp),y
         jsr Byte
         bcs @not
@@ -289,9 +332,9 @@ HttpStep:
         cmp #H_BODY
         bne @next
         jsr Redirect            ; (its own few words are not shown)
-        bcs @end
+        bcs HttpEnd
         jsr Whole
-        bcs @end
+        bcs HttpEnd
 @next:  lda left
         bne :+
         dec left + 1
@@ -300,18 +343,20 @@ HttpStep:
         ora left + 1
         bne @byte
         lda #HS_MORE
-        rts
-@wait:  lda #HS_WAIT
+@r:     rts
+@file:  lda #HS_FILE
         rts
 @not:   ldx #HE_NOT_HTTP
-@error: txa
+HttpBad:
+        txa
         pha
         jsr HttpStop
         pla
         tax
         lda #HS_ERROR
         rts
-@end:   jsr HttpStop
+HttpEnd:
+        jsr HttpStop
         lda hState
         cmp #H_BODY
         beq :+

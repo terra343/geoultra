@@ -6,6 +6,7 @@
 
         .include "geos.inc"
         .include "web.inc"
+        .include "placebox.inc"
         .include "doc.inc"
 
         .import ShowInit, ShowPage, ShowScroll, ShowMore, ShowAddress, ShowStatus, ShowBar, LinkAt, Clear
@@ -19,11 +20,12 @@
         .export Icons, HtmlOn, StartTop, StartPage, StartEnd, HelpPage, ListPage, PlacesHead, Through, ByGate, ByFrog, ByCompanion, ByOwn
         .export Logo40, Logo80, IconData
         .exportzp tx
-        .import __BSS_RUN__, __BSS_SIZE__, __TEXTS_RUN__, __ONCE_SIZE__
-        .import __DOCX_LOAD__, __DOCX_SIZE__, CopyIt, CopyDo
+        .import __BSS_RUN__, __BSS_SIZE__, __ONCE_RUN__, __ONCE_SIZE__
+        .import __TEXTS_LOAD__, __MARKS_LOAD__, CopyIt, CopyDo
         .import SelStart, SelUp, SelDrag, SelAll, selPic
-        .import MarksInit, MarkAdd, MarkDrop, OwnPage, SearchUrl, SearchOf, GateFor, GateSave, GateAgain, gateHost, gateKind, Send
-        .export FileEngine, typed, note, Status, Up, Down
+        .import MarksInit, MarkAdd, MarkDrop, OwnPage, SearchUrl, SearchOf, GateFor, GateSave, GateAgain, gateHost, gateKind, Send, message
+        .import more, placeBlock
+        .export FileEngine, typed, note, Status, Up, Down, loading, said
 
 DoMenu          = $C151         ; GEOS jump table
 GotoFirstMenu   = $C1BD
@@ -32,6 +34,8 @@ DoDlgBox        = $C256
 EnterDeskTop    = $C22C
 StartMouseMode  = $C14E
 StashRAM        = $C2C8
+GetBlock        = $C1E4
+ReadFile        = $C1FF
 FetchRAM        = $C2CB
 i_Rectangle     = $C19F
 SetPattern      = $C139
@@ -42,6 +46,8 @@ HIST_BANK       = 5             ; the history: 256 bytes an address
 HIST_MAX        = 64
 OWN_LEN         = 9             ; "gulliver:", the pages of our own
 TYPED_MAX       = 60
+PART_AT         = $5000
+PART_MAX        = $2F00         ; (gulliver.cfg R1, R2)
 NAME_MAX        = 16
 seconds         = $851B         ; GEOS variable
 
@@ -76,20 +82,15 @@ at:             .res 1
 lastLines:      .res 2
 char:           .res 1          ; (HtmlOn)
 
-        .assert __ONCE_SIZE__ <= $300, lderror, "ONCE is longer than PAGES: BSS lies over it"
+        .assert __ONCE_RUN__ + __ONCE_SIZE__ <= __BSS_RUN__, lderror, "ONCE is longer than PAGES and FONT: BSS lies over it"
 
         .segment "START"
 
 Start:  jmp Begin
 
-        .segment "CODE"
+        .segment "ONCE"
 
-Begin:  LoadW r0, __TEXTS_RUN__ ; our own pages, marks.s, copy.s and save.s to the REU,
-        LoadW r1, __TEXTS_RUN__ ; each at the address it was loaded at: BSS lies over them
-        LoadW r2, __DOCX_LOAD__ + __DOCX_SIZE__ - __TEXTS_RUN__
-        lda #TEXT_BANK
-        sta r3L
-        jsr StashRAM
+Begin:  jsr Parts               ; our own pages and marks.s, copy.s, save.s to the REU
         lda #<__BSS_RUN__       ; (GEOS clears no memory)
         sta r0L
         lda #>__BSS_RUN__
@@ -134,10 +135,6 @@ Begin:  LoadW r0, __TEXTS_RUN__ ; our own pages, marks.s, copy.s and save.s to t
         jsr CopyStart
         jmp Go
 
-; FileEngine: the engine's entry (A = function, Y, r0-r4).
-FileEngine:
-        jmp (feVec)
-
 ; Double: the x of the menus and the box, given for 40 columns, for 80.
 Double: ldx #DoublesEnd - Doubles - 2
 @one:   lda Doubles,x
@@ -156,6 +153,65 @@ Double: ldx #DoublesEnd - Doubles - 2
         dex
         bpl @one
         rts
+
+Doubles:                        ; (Double)
+        .word MX1, GX1, PX0, PX1, OX0, OX1, BX0, BX1
+DoublesEnd:
+
+        .segment "FIRST"
+
+; Parts: records 1 and 2 of our file, by way of PART_AT, to the REU, each at
+; the address it is linked to (gulliver.cfg). The directory entry is still where the file
+; was found. One that cannot be read: back to the desktop.
+Parts:  lda dirEntryBuf + 1     ; the record table
+        sta r1L
+        lda dirEntryBuf + 2
+        sta r1H
+        LoadW r4, diskBlkBuf
+        jsr GetBlock
+        txa
+        bne @no
+        lda diskBlkBuf + 4      ; record 1, and 2 for later
+        sta r1L
+        lda diskBlkBuf + 5
+        sta r1H
+        lda diskBlkBuf + 6
+        pha
+        lda diskBlkBuf + 7
+        pha
+        lda #<__TEXTS_LOAD__
+        ldy #>__TEXTS_LOAD__
+        jsr @part
+        pla
+        sta r1H
+        pla
+        sta r1L
+        lda #<__MARKS_LOAD__
+        ldy #>__MARKS_LOAD__
+@part:  pha
+        tya
+        pha
+        LoadW r7, PART_AT
+        LoadW r2, PART_MAX
+        jsr ReadFile
+        pla
+        sta r1H
+        pla
+        sta r1L
+        txa
+        bne @no
+        LoadW r0, PART_AT
+        LoadW r2, PART_MAX      ; (all of it: what follows a part is not used)
+        lda #TEXT_BANK
+        sta r3L
+        jmp StashRAM
+@no:    jmp EnterDeskTop
+
+        .segment "CODE"
+
+; FileEngine: the engine's entry (A = function, Y, r0-r4).
+FileEngine:
+        jmp (feVec)
 
 ; Tick (appMain): what there is to do, a little at a time.
 Tick:   lda menuNumber          ; (nothing over an open menu)
@@ -262,21 +318,26 @@ PlaceOf:
         sbc #0                  ; (1 less)
         bcs :+
         dex
-:       rts
+:
+Fetched:
+        rts
 
 ; Fetch: what has come of the page.
 Fetch:  jsr HttpStep
         cmp #HS_WAIT
-        beq @r
+        beq Fetched
         cmp #HS_MORE
         beq @more
         cmp #HS_DONE
         beq @done
         cmp #HS_REDIRECT
         beq @there
-        lda #0
-        sta loading
-        jmp Failed
+        ldy #0
+        sty loading
+        cmp #HS_FILE
+        bne :+
+        jmp File
+:        jmp Failed
 @done:  lda #0
         sta loading
         jsr ByGate              ; (the Companion says itself what is wrong)
@@ -429,6 +490,7 @@ Open:   jsr Stop
         sta total + 1
         sta total + 2
         sta note + 1
+        sta lastLines           ; (the title once more, with as many lines as before too)
         lda #1
         sta redraw
         ldx #0                  ; a page of our own?
@@ -1067,15 +1129,13 @@ Typed:  sta BoxText
         pha
         jsr Recover
         pla
-        cmp #DISK               ; (SaveAs)
-        beq @r
         cmp #CANCEL
         beq @no
         lda typed
         beq @no
         lda #OK
         clc
-@r:     rts
+        rts
 @no:    sec
         rts
 
@@ -1140,26 +1200,58 @@ Copy:   jsr CopyIt
 All:    jsr SelAll
         jmp Recover
 MSave:  jsr GotoFirstMenu
-SaveAs: ldx #DOC_PREP           ; the page as a geoWrite document: its name, and the drive
-@ask:   jsr CopyDo
-        ldx #DISK
-        stx DriveIcon
-        ldx #NAME_MAX
-        stx TypedLen
-        jsr Typed
-        ldx #0
-        stx DriveIcon
-        ldx #TYPED_MAX
-        stx TypedLen
-        ldx #DOC_NEXT
-        cmp #DISK
-        beq @ask
-        cmp #OK
-        bne @r
+SaveAs: ldx #DOC_PREP           ; the page as a geoWrite document: its name, where to, the file
+        jsr CopyDo
+        ldx #DL_PLACEDOC
+        jsr Place
+        beq @r
         ldx #DOC_WRITE
         jsr CopyDo
         jmp Noted
 @r:     rts
+
+; Place: the place box (down.s: X = DL_PLACE, DL_PLACEDOC; its title is `message`), then all
+; is drawn again. A = its answer (Z set: none).
+Place:  jsr CopyDo
+        jsr Recover
+        jsr Anew
+        lda #ROWS
+        jsr ShowMore
+        lda placeBlock + PB_RESULT
+        rts
+
+; File: a file comes: where to and under which name (down.s), then the page it was on again.
+File:   jsr RdEnd
+        ldx #DL_PREP
+@ask:   jsr CopyDo
+        ldx more
+        beq @end
+        bpl @mount
+        ldx #DL_PLACE
+        jsr Place
+        beq @drop
+        ldx #DL_GET
+        bne @ask
+@drop:  ldx #DL_DROP
+        bne @ask
+@mount: LoadW r0, MountBox
+        jsr Box
+        lda r0L
+        pha
+        jsr Recover
+        pla
+        ldx #DL_KEPT
+        cmp #YES
+        bne @ask
+        ldx #DL_MOUNT
+        bne @ask
+@end:   jsr Back
+        lda #0                  ; (not forward to it)
+        sta histFor
+        lda #<message
+        ldy #>message
+        jmp Noted
+
 MPics:  jsr GotoFirstMenu
         jsr PicSwitch
         pha
@@ -1233,7 +1325,7 @@ ListUrl:        .byte "gulliver:list", 0
 TConnect:       .byte "Connecting ...", 0
 TLoading:       .byte "Loading ... ", 0
 TReady:         .byte "Ready. ", 0
-TPicSel:        .byte "This picture is selected: C= C copies it.", 0
+TPicSel:        .byte "Picture selected: C= C copies it.", 0
 TCut:           .byte "Too long, the rest is left out. ", 0
 TBytes:         .byte " bytes", 0
 
@@ -1405,12 +1497,16 @@ BX1:    .word 295
 BoxText:
         .word TAddress
         .byte DBGETSTRING, 12, 28, r5
-TypedLen:
         .byte TYPED_MAX
         .byte OK, 1, 44
         .byte CANCEL, 26, 44
-DriveIcon:
-        .byte 0, 13, 44
+        .byte 0
+MountBox:
+        .byte DEF_DB_POS | 1
+        .byte DBTXTSTR, 16, 30
+        .word message
+        .byte YES, 1, 72
+        .byte NO, 17, 72
         .byte 0
 TAddress:
         .byte BOLDON, "Address of the page:", PLAINTEXT, 0
@@ -1431,6 +1527,3 @@ TAb1:   .byte BOLDON, "GUlliver V0.1", PLAINTEXT, 0
 TAb2:   .byte "Web pages for GeoUltra.", 0
 TAb3:   .byte "idreamtin8bits.com", 0
 
-Doubles:                        ; (Double)
-        .word MX1, GX1, PX0, PX1, OX0, OX1, BX0, BX1
-DoublesEnd:

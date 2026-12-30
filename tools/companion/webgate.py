@@ -44,7 +44,10 @@ SERVICES = {"boing": "BoingSearch", "wikipedia": "Wikipedia", "wiby": "Wiby",
 ABOUT = {"brave": "https://brave.com/search/api/", "marginalia": "https://about.marginalia-search.com/article/api/",
          "searxng": "https://docs.searxng.org/admin/installation-docker.html"}
 FOUND = 10                                      # results of each
-PAGE_MAX, FILE_MAX = 4 << 20, 8 << 20           # bytes read of a page, of another file
+PAGE_MAX, FILE_MAX = 4 << 20, 8 << 20           # bytes read of a page, of a picture
+# no text begins with such a byte among its first eight, but in UTF-16 (http.s Look)
+FILE_BYTES = re.compile(rb"(?!\xff\xfe|\xfe\xff).{0,7}[\x00-\x08\x0e-\x1f]", re.S)
+PIECE = 16 << 10                                # a download is passed on in pieces of this
 REDIRECTS, WAIT = 5, 20                         # wait: seconds without an answer
 KEEP = {"h1", "h2", "h3", "h4", "h5", "h6", "p", "br", "hr", "ul", "ol", "li", "dl", "dt", "dd",
         "b", "i", "pre", "blockquote"}
@@ -119,10 +122,12 @@ def connection(url, resolve):
     return made
 
 
-def fetch(address, resolve=outside, more=(), strict=False):
+def fetch(address, resolve=outside, more=(), strict=False, give=None):
     """(the address it was found at, its type, its character set, the data).
     MORE: headers of the first request alone (a key must not go anywhere else).
-    STRICT: a page that says what went wrong is an error too."""
+    STRICT: a page that says what went wrong is an error too.
+    GIVE: called with a file's type and the answer to read it from, as large as it is;
+    the data is then None. Without it a file is at most FILE_MAX."""
     more = dict(more)
     for _n in range(REDIRECTS + 1):
         url = urllib.parse.urlsplit(address)
@@ -144,6 +149,12 @@ def fetch(address, resolve=outside, more=(), strict=False):
                     continue
                 kind = answer.headers.get_content_type()
                 page = kind.startswith("text/") or kind in ("application/xhtml+xml", "application/json")
+                if give and not page and answer.status < 400:
+                    give(kind, answer)
+                    return address, kind, None, None
+                if give and kind in ("text/html", "text/plain") and answer.status < 400 and FILE_BYTES.match(answer.peek(8)[:8]):
+                    give("application/octet-stream", answer)    # (sent without a type, or as text: .cvt, .prg)
+                    return address, "application/octet-stream", None, None
                 data = answer.read((PAGE_MAX if page else FILE_MAX) + 1)
                 if answer.status >= 400 and (strict or not page or kind == "application/json"):
                     error = GateError("The site answers: %d %s" % (answer.status, answer.reason))
@@ -571,6 +582,22 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
+    def pass_on(self, kind, source):
+        """A file as it comes. What goes wrong on the way ends the connection: GUlliver
+        sees from the length that the file is not whole."""
+        self.close_connection = True
+        self.send_response(200)
+        self.send_header("Content-Type", kind)
+        if source.length is not None:
+            self.send_header("Content-Length", str(source.length))
+        self.send_header("Connection", "close")
+        self.end_headers()
+        try:
+            while data := source.read1(PIECE):
+                self.wfile.write(data)
+        except (OSError, http.client.HTTPException):
+            pass
+
     def send_on(self, address):
         """To the page itself: GUlliver then asks for it without the gateway."""
         self.send_response(302)
@@ -593,7 +620,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
         elif url.path == "/read" and asked.get("a"):
             to = asked["a"][0].strip()
             try:
-                address, kind, charset, data = fetch(to if "://" in to else "http://" + to, self.server.resolve)
+                address, kind, charset, data = fetch(to if "://" in to else "http://" + to, self.server.resolve,
+                                                     give=self.pass_on)
+                if data is None:
+                    return
                 if address.startswith("http://") and kind in ("text/plain", "application/json"):
                     self.send_on(address)       # (GUlliver reads these itself)
                     return
