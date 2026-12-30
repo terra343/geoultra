@@ -190,15 +190,16 @@ class Screens:
     def press(self, x, y, t=2):
         self.g.click(x, y, settle=t)
 
-    def tap(self, name, *parts, area=(83, 16, 320, 176), t=2):
+    def tap(self, name, *parts, area=(83, 16, 320, 176), t=2, lowest=False):
         """A click on the word NAME (an option's box is left of it, its row
-        takes the click on the word too)."""
+        takes the click on the word too). LOWEST: the last one down the page,
+        where another text has the word in it as well."""
         self.look()
         at = self.find(self.text(name, *parts), area)
         if not at:
             self.check("%s: the word to click, %s" % (self.lang, name), None, "on the screen")
             return
-        x, y, n = at[0]
+        x, y, n = max(at, key=lambda p: p[1]) if lowest else at[0]
         self.press(x + min(n // 2, 6), y + 5, t)
 
     def byte(self, name):
@@ -560,7 +561,7 @@ class Screens:
         self.g.queue("geoWrite\r", settle=3)
         view("serials-its", ["SER_ASK_ITS"])
         self.g.queue("4321\r", settle=3)
-        tap("SER_DISK", t=12)
+        tap("SER_DISK", t=12, lowest=True)      # (Polish: "z dysku" in "z dysku start." too)
         view("serials-disk", [("SER_ASK_DISK", "58B5", "A")])
         self.g.queue("geoCalc\r", settle=3)
         # as when the desktop starts Settings for a program that refused its
