@@ -1203,6 +1203,19 @@ build/gulliver/gulliver.cvt: $(GULLIVEROBJS) tools/dev/vlircvt.py src/gulliver/g
 
 gulliver: build/gulliver/gulliver.cvt build/placebox/placebox.cvt
 
+# GUru, the terminal; not in the cartridges yet (docs/design/GURU.md).
+build/guru/%.o: src/guru/%.s src/guru/guru.inc src/inc/geos.inc src/inc/engine.inc src/inc/ini.inc src/inc/inifile.inc
+	@mkdir -p build/guru
+	$(CA65) -g -I src/inc -I src/guru -o $@ $<
+
+GURUOBJS = $(patsubst %,build/guru/%.o,guru pet telnet draw tcp boards)
+build/guru/guru.cvt: $(GURUOBJS) src/guru/guru.cfg src/guru/guru.toml build/icons/guru.icon
+	$(LD65) -C src/guru/guru.cfg -m build/guru/guru.map -Ln build/guru/guru.lbl -o build/guru/guru.bin $(GURUOBJS)
+	$(PYTHON) $(GEOSAPP) src/guru/guru.toml build/guru/guru.bin $@
+
+guru: build/guru/guru.cvt
+.PHONY: guru
+
 # GUlliver itself, in x128 with an emulated Ultimate (system128 and the cartridge first).
 test-gulliver-vice: gulliver
 	$(PYTHON) tests/uci/gulliver.py 64

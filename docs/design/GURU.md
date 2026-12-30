@@ -41,19 +41,35 @@ that letter.
 
 `make test-guru` runs both on a 6502 emulator against the same rules in Python: small
 cases, 300 streams of random bytes, 305 for telnet, and that drawing only what was
-reported gives the same picture. A scroll costs about 56,000 cycles in the tables: on a
-C128 at 1 MHz too slow for long texts; the REU can move them.
+reported gives the same picture. The rows are a list of
+which stored row is where, so a scroll turns 25 numbers and moves no characters.
+
+## The program (first version built 2026-12-30)
+
+`make guru` builds `build/guru/guru.cvt`, 24 blocks; `tests/uci/guru.py 64|40` calls a small
+board of its own in VICE and compares every dot. Not in the cartridges yet.
+
+- **Drawing** (`draw.s`): the machine's own characters, read from its ROM at the start, 8 x 8 dots,
+  a colour a cell, black paper and border. Bytes from the board change the tables only; which cells
+  changed is kept, and all of it comes on the screen at once, many rows up as one move (GEOS's
+  MoveData, by the REU). The cursor blinks; the bell lights the border.
+- **The connection** (`tcp.s`): the Ultimate's network target through FE_UCI, never waiting but
+  for the call itself. Written to serve GUlliver too; its `http.s` still has its own.
+- **The keyboard:** letters as on a C64 in small letters, C= and a letter the graphics on the left of
+  the keys, C= and 1 to 8 colours, F1 to F8, the cursor keys, HOME, CLR, INST, DEL.
+- **The boards** (`boards.s`): our own entry first, then the `telnet://` lines of the address book, nine
+  in all: a digit or a click calls. C: an address typed, `name:port`; without a port 23.
+- **The menu** comes with RUN/STOP, or with the pointer at the top edge, and lies over the board's
+  screen; the board waits meanwhile. RUN/STOP itself can be sent from it. (RUN/STOP was chosen
+  here, for boards hardly use it; the user has not said yes to it yet.)
 
 ## To build, in this order
 
-1. The connection, taken out of GUlliver's `http.s` into a part of both.
-2. Drawing in 40 columns: the machine's own characters, read from its ROM at the start,
-   in the bitmap with a colour a cell; scrolled by moving the bitmap (GUlliver's
-   `scroll.s`) and the colours.
-3. The keyboard: PETSCII from the keys, C= and SHIFT with a letter for the graphics;
-   GEOS's driver makes shortcuts of C= keys.
-4. The address book, the menu, one screen to choose a board.
+1. `tcp.s` in GUlliver as well.
+2. A telnet link in GUlliver starts GUru; a board kept in the address book from here.
+3. The desk accessories in the geos menu; what is received kept as text; copy to the clipboard.
+4. The C128's 80-column screen: it is a 40-column program now.
 5. ANSI. 6. Downloads (XMODEM, Punter).
 
-Open: the key that brings the menu back; the C128's 80-column screen for a PETSCII board
+Open: is RUN/STOP the right key for the menu; the C128's 80-column screen for a PETSCII board
 (40 columns in the middle, or letters twice as wide).

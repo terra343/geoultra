@@ -301,3 +301,9 @@ description: GeoUltra's known test-harness pitfalls - VICE and U64 tests in test
   sequential files first. Source: tests/uci/gulliver.py, 2026-12-30.
 - **A key helper that calls the desktop's `Key` crashes in another program** (`w1.Tasks.key`). Rule: put
   keys in the queue (`press`), or call what `keyVector` holds. Source: tests/uci/placebox.py.
+- **A submenu that closes at once in a C128 test.** Symptom: the menu bar is there, the
+  submenu is not. Cause: `click` presses and lets go at the same place; GEOS has put the
+  pointer into the submenu by then, letting go puts it back on the bar. Rule: in menus
+  `d.mouse(x, y)`, a press alone. Check: `menuNumber` ($84B7) is 1. (tests/uci/guru.py, 2026-12-30)
+- **A date that is tomorrow.** VICE runs fast, and GEOS's clock with it: a test of an hour can pass
+  midnight. Compare with GEOS's `year` ($8516), not with the PC's. (tests/uci/gulliver.py, 2026-12-30)

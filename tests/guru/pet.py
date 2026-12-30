@@ -129,7 +129,7 @@ def telnet(data):
 class Guru:
     def __init__(self):
         self.sim = Sim("pet", ["pet"], dict.fromkeys(("CellOut", "ScrollOut", "ClearOut", "CaseOut", "BellOut")), [
-            "PetInit", "PetByte", "chars", "colours", "curX", "curY", "colour", "reverse", "lower"],
+            "PetInit", "PetByte", "chars", "colours", "curX", "curY", "colour", "reverse", "lower", "rowAt"],
             os.path.join(ROOT, "src", "guru"))
 
     def run(self, data):
@@ -141,7 +141,7 @@ class Guru:
 
         def cell(c):
             y, x = m[lbl["curY"]], c.y
-            n = y * COLS + x
+            n = m[lbl["rowAt"] + y] * COLS + x
             shown[0][y][x] = (m[lbl["chars"] + n], m[lbl["colours"] + n])
             spoil(c)
 
@@ -166,7 +166,7 @@ class Guru:
             sim.call("PetByte", b)
             most = max(most, sim.c.processorCycles - at)
         n = [lbl["chars"], lbl["colours"]]
-        rows = [[(m[n[0] + y * COLS + x], m[n[1] + y * COLS + x]) for x in range(COLS)] for y in range(ROWS)]
+        rows = [[(m[n[0] + y * COLS + x], m[n[1] + y * COLS + x]) for x in range(COLS)] for y in m[lbl["rowAt"]:lbl["rowAt"] + ROWS]]
         return (rows, m[lbl["curX"]], m[lbl["curY"]], m[lbl["colour"]], m[lbl["reverse"]] == 0x80,
                 m[lbl["lower"]] == 0x80, bells[0]), [list(r) for r in shown[0]], most
 
@@ -230,7 +230,7 @@ def main():
         for b in data:
             tel.call("TelByte", b)
         check("telnet %r" % data[:20], (bytes(out), bytes(answers)), telnet(data))
-    print("%d passed, %d failed; the slowest byte (a scroll) %d cycles, without drawing" % (ok, bad, slowest))
+    print("%d passed, %d failed; the slowest byte %d cycles, without drawing" % (ok, bad, slowest))
     sys.exit(bad > 0)
 
 

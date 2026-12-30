@@ -4,7 +4,7 @@ GEOS file icon's 63 bytes): a picture of what the program does with a
 small U, the logo's, in the bottom right corner (the user's choice of
 2026-11-20, design B); splash, the start picture, is the logo's U itself.
 
-    mkappicon.py NAME OUT.icon       NAME: desktop, settings, gush, gulliver,
+    mkappicon.py NAME OUT.icon       NAME: desktop, settings, gush, gulliver, guru,
                                      postscript, folder, splash
     mkappicon.py --sheet OUT.png     all of them enlarged, to look at
 
@@ -72,6 +72,23 @@ ART = {
 ........................
 .##...##...##...........
 #..###..###..###........
+""",
+    "guru": """
+######################
+#....................#
+#.....#######........#
+#....#.......#.......#
+#...#..##.##..#......#
+#...#.........#..##..#
+#...#..#...#..#.#..#.#
+#...#...###...#.#..#.#
+#....#.......#...##..#
+#.....#######........#
+#..###########..####.#
+#....................#
+######################
+........######........
+....##############....
 """,
     "gush": """
 ######################
@@ -208,7 +225,7 @@ def to_bytes(g):
 
 def sheet(path, scale=8):
     from PIL import Image, ImageDraw
-    names = ["desktop", "settings", "gush", "gulliver", "postscript", "pdfdata", "folder", "splash"]
+    names = ["desktop", "settings", "gush", "gulliver", "guru", "postscript", "pdfdata", "folder", "splash"]
     im = Image.new("RGB", (len(names) * (W * scale + 16) + 16, H * scale + 32), (178, 178, 178))
     d = ImageDraw.Draw(im)
     for i, n in enumerate(names):

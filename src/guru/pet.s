@@ -5,7 +5,7 @@
 ; tests/guru/pet.py is the same in Python and compares the two. Own code, written from
 ; the documented control codes and the behaviour of the C64's screen.
 
-        .export PetInit, PetByte, chars, colours, curX, curY, colour, reverse, lower
+        .export PetInit, PetByte, PetRow, cp, kp, chars, colours, rowAt, curX, curY, colour, reverse, lower
 
         .import CellOut                 ; the cell at curY, column Y changed
         .import ScrollOut               ; all one row up, the last one empty
@@ -25,13 +25,14 @@ kp:     .res 2                          ; and in colours
         .segment "BSS"
 
 chars:          .res COLS * ROWS        ; screen codes, bit 7: reversed
-colours:        .res COLS * ROWS        ; 0-15
+colours:        .res COLS * ROWS        ; 0-15 (both by stored rows: rowAt)
 curX:           .res 1
 curY:           .res 1
 colour:         .res 1
 reverse:        .res 1                  ; $80: on
 lower:          .res 1                  ; $80: the character set with small letters
-keep:           .res 1
+rowAt:          .res ROWS               ; the screen's rows, which of the stored ones each is: a
+                                        ; scroll turns this list and moves no characters
 
         .segment "RODATA"
 
@@ -87,6 +88,11 @@ PetInit:
         lda #0
         sta reverse
         sta lower
+        ldx #ROWS - 1
+@at:    txa
+        sta rowAt,x
+        dex
+        bpl @at
 ; Clear: all empty, the cursor at the top left.
 Clear:  ldx #ROWS - 1
 @row:   stx curY
@@ -99,8 +105,10 @@ Clear:  ldx #ROWS - 1
 Home:   lda #0
         sta curX
         sta curY
-; Row: cp, kp = row curY. Destroys A, X.
+; Row: cp, kp = row curY; PetRow: row X. Destroys A, X.
 Row:    ldx curY
+PetRow: lda rowAt,x
+        tax
         lda RowLo,x
         clc
         adc #<chars
@@ -215,40 +223,19 @@ Case:   cmp lower
         jmp CaseOut
 
 ; Scroll: rows 1 to 24 one up, the last one empty; the cursor stays there.
-Scroll: lda #0
-        sta keep
-@row:   ldx keep                        ; to row keep ...
-        jsr @at
-        ldy #COLS - 1
-@cell:  tya                             ; ... from the one below it
+Scroll: lda rowAt                       ; (the first one is the new last)
         pha
-        clc
-        adc #COLS
-        tay
-        lda (cp),y
-        tax
-        lda (kp),y
-        sta @col + 1
+        ldx #0
+@row:   lda rowAt + 1,x
+        sta rowAt,x
+        inx
+        cpx #ROWS - 1
+        bne @row
         pla
-        tay
-        txa
-        sta (cp),y
-@col:   lda #0
-        sta (kp),y
-        dey
-        bpl @cell
-        inc keep
-        lda keep
-        cmp #ROWS - 1
-        bcc @row
+        sta rowAt + ROWS - 1
         jsr Row                         ; (curY is the last)
         jsr Blank
         jmp ScrollOut
-@at:    stx curY
-        jsr Row
-        lda #ROWS - 1
-        sta curY
-        rts
 
 ; Delete: the character before the cursor goes, the rest of the row moves up to it;
 ; at a row's start the last one of the row above is made empty.
