@@ -234,8 +234,15 @@ in 40 and 80 columns; it is in no cartridge or release yet.
 - `show.s`: 16 lines of 10 dots, the scroll bar, address and status line, with GEOS's
   own drawing routines; which links are where on the screen.
 
-Still to come: scrolling by moving the picture instead of drawing it again; the
-narrow font for `<pre>`; the side panel in 80 columns; a switch of screens while a page
+The fixed font (2026-12-30): text files and `<pre>` have letters of one width, in
+GEOS's own font format, drawn by the kernal like any font (`tools/fonts/narrow4.py`):
+4 dots in 40 columns, a design of its own, 8 dots in 80, gush's letters. So 74 and 75
+letters fit in a line beside the scroll bar; longer lines go on in the next. Open: the
+80 letters decided above (the scroll bar away for such a page?), and the menu item
+that switches to the normal font.
+
+Still to come: scrolling by moving the picture instead of drawing it again;
+the side panel in 80 columns; a switch of screens while a page
 is open; bookmarks, search and settings (the gateway is FrogFind's address, fixed);
 forms; German; saying so on a GEOS that is not GeoUltra. Not tried on real hardware.
 
