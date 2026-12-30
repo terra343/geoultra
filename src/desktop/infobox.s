@@ -1050,14 +1050,15 @@ VBad:   cmp #VE_OPEN
         jsr ToLine
         jmp @left
 :       jsr Title               ; line 1: the file's name in bold, else the title
+        ldy #0
         lda vRep + VR_NAME
         beq @what
-        ldx #0
-@name:  lda vRep + VR_NAME,x    ; (zero-ended, at most 16 characters)
-        sta line1 + 1,x         ; (after the title's BOLDON)
-        beq @what
-        inx
+@name:  sta line1 + 1,y         ; (after the title's BOLDON)
+        iny
+        lda vRep + VR_NAME,y    ; (zero-ended, at most 16 characters)
         bne @name
+        iny
+        jsr PlainEnd
 @what:  lda #0                  ; line 2: the part, with its page or record
         sta num1+1
         ldx vRep + VR_WHAT
@@ -1109,7 +1110,16 @@ Clear5: lda #0
 ; Title: line 1 = "validate disk" in bold.
 Title:  lda #T_VAL_TITLE
         ldx #0
-        jmp ToLine
+        jsr ToLine
+        ; fall through
+; PlainEnd: the rest of the box plain: PLAINTEXT and the end put at Y in line1
+; (the text's bold would go on into the next lines). Destroys A.
+PlainEnd:
+        lda #PLAINTEXT
+        sta line1,y
+        lda #0
+        sta line1 + 1,y
+        rts
 
 ; Num1, Num2: num1 or num2 = the report's word at X. BlockNums: num1 and
 ; num2 = the report's track and sector at X. Destroy A.
