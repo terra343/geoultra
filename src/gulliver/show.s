@@ -13,8 +13,9 @@
         .import layWidth, layStep, url, base, ScrollDots, PicRow
         .export ShowInit, ShowPage, ShowScroll, ShowMore, ShowAddress, ShowStatus, ShowBar
         .export CharWidth, LinkAt, Clear, Say
-        .import title, titleStyle, ByGate
-        .export rowY, top, drawn, wide, ShowTitle, thumbAt, thumbH
+        .exportzp sp
+        .import SelRow, title, titleStyle, ByGate
+        .export OwnUrl, gap, left, rowY, top, drawn, wide, ShowTitle, thumbAt, thumbH
 
 SmallPutChar    = $C202         ; GEOS jump table
 Rectangle       = $C124
@@ -446,6 +447,7 @@ Row:    lda tmp
         jsr SpotOff
 @end:   lda #0
         sta currentMode
+        jsr SelRow
         pla
         sta tmp
         rts

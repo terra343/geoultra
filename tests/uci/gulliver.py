@@ -4,8 +4,9 @@ an emulated Ultimate, its web server a small one here (no page from the Internet
 address typed; a page that is sent on to another; its lines as weblay.py makes them
 with the program's own letter widths; the end of it; a link clicked; back, where it
 was; pictures in a page; a page that does not come. Screens: build/uci/gulliver-*.png.
-Usage: tests/uci/gulliver.py 64|40|80 [THEME|pictures]
-With the name of a theme: only the start page, in its colours; "pictures": only those.
+Usage: tests/uci/gulliver.py 64|40|80 [THEME|pictures|copy]
+With the name of a theme: only the start page, in its colours; "pictures",
+"copy": only those.
 """
 import contextlib
 import http.server
@@ -38,7 +39,7 @@ h1 = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(h1)
 
 THEME = sys.argv[2] if len(sys.argv) > 2 else ""
-ONLY = THEME == "pictures"
+ONLY = THEME if THEME in ("pictures", "copy") else ""
 THEME = "" if ONLY else THEME
 DEBUG = os.environ.get("GULLIVER_DEBUG")
 ROWS, SHORTCUT, BACK, SPACE, DOWN, UP, LEFT = 15, 0x80, 20, 32, 17, 16, 8     # web.inc, geos.inc
@@ -55,6 +56,8 @@ TABLE = "Name          Blocks  Kind\n" + "".join(
     "ABCDEFGHIJKLMNOPQRSTUVWXYZ 0123456789\nabcdefghijklmnopqrstuvwxyz\n!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~\n"
     + "1234567890" * 7 + "\n")
 PAGES["/table.txt"] = TABLE
+PAGES["/copy"] = ("<title>C</title><h1>Title</h1><p>Some <b>bold</b> and <a href=/two>a link</a>.<ul><li>one<li><i>two</i></ul>"
+                  "<p>The end." + "<p>More of it." * 20)
 SAVED = os.path.join(ROOT, "tests", "gulliver", "pages")
 FEED = open(os.path.join(SAVED, "u64-feed.json")).read()        # (idreamtin8bits.com's, saved)
 PAGES["/u64-feed.json"] = FEED
@@ -218,6 +221,11 @@ def addresses(d, t, check, go, ready, text, word, shot, site, hole):
             d.press(ord(c), s=0.1)
         d.press(RETURN, s=s)
 
+    def said():
+        """The message in the status line."""
+        at = word("note")
+        return d.get(at, at + 63).split(b"\0")[0].decode("latin1") if at else ""
+
     def find(words):
         """A link of the page with these words in its address clicked."""
         n = word("links")
@@ -247,6 +255,7 @@ def addresses(d, t, check, go, ready, text, word, shot, site, hole):
     d.press(SHORTCUT | ord("d"), s=3)
     ready()
     shot("kept")
+    check("said so", said(), "The address is kept.")
     check("its address kept, with its title", read(kept), ["[addresses]", "link=http://%s/two" % site, "format=1", ""])
     check("another", (go(site + "/long"), d.press(SHORTCUT | ord("d"), s=3), ready())[::2], (True, True))
     check("the same once more", (d.press(SHORTCUT | ord("d"), s=3), ready())[1], True)
@@ -264,6 +273,7 @@ def addresses(d, t, check, go, ready, text, word, shot, site, hole):
     shot("list")
     check("the first removed", (find(lambda i, n: i == 1), read(kept), word("links")), (True, want[:1] + want[2:], 2))
     shot("removed")
+    check("said so too", said(), "The address is removed.")
     d.press(SHORTCUT | ord("h"), s=2)
     ready()
     comp = os.path.join(os.path.dirname(own), "COMPANION.INI")
@@ -397,7 +407,7 @@ def pictures(d, t, check, go, ready, text, word, shot, scrolled):
         shot("picmenu")
         check("the whole menu in its colours", {d.get(0x8C00 + 40 * y + x, 0x8C00 + 40 * y + x)[0]
               for y in range(2, 11) for x in range(4, 18)}, {0xBF})
-        d.click(60, 14 + 14 * 4 + 7)
+        d.click(60, 14 + 14 * 5 + 7)
         d.on(3)
         ready()
         own = os.path.join(vicestick.ROOT, "build", "uci", "gulliver-64", "Usb0", "GEOULTRA", "data", "gulliver", "SETTINGS.INI")
@@ -414,6 +424,109 @@ def pictures(d, t, check, go, ready, text, word, shot, scrolled):
     check("all of a page loaded by itself", (ready(), byte("picCount"), word("lines"), word("top")),
           (True, 2, lines + rows + small + 2, top - 1))         # (its first row was at the top: from its link on)
     check("another page: none", (go("https://example.com/a"), byte("picCount"), word("links")), (True, 0, 0))
+
+
+def scrap(d, name):
+    """A scrap's bytes from GeoUltra's store (src/kernal/scrap.s) in a snapshot's REU; None: not there."""
+    path = os.path.join(ROOT, "build", "uci", "gulliver-%d.vsf" % os.getpid())
+    d.v.dump(path)
+    data = open(path, "rb").read()
+    if DEBUG:
+        os.rename(path, "build/uci/debug.vsf")
+    else:
+        os.remove(path)
+    at = data.index(b"REU1764")
+    end = at + int.from_bytes(data[at + 18:at + 22], "little")
+    banks = data[end - (16 << 20):end][29 << 16:31 << 16]
+    for e in range(2, 256, 32):
+        if banks[e] and banks[e + 3:e + 19].rstrip(b"\xa0") == name.encode():
+            t, s, out = banks[e + 1], banks[e + 2], b""
+            while t:
+                block = banks[(t - 246 << 16) + (s << 8):][:256]
+                t, s = block[:2]
+                out += block[2:] if t else block[2:s + 1]
+            return out
+    return None
+
+
+def copying(d, t, check, go, ready, word, shot, scrolled, site):
+    """A selection, a picture, an address to the clipboard (select.s, copy.s)."""
+    scale = 2 if t == "80" else 1
+
+    def font(style):
+        return bytes((23, 9, 0, style))
+
+    def copy():
+        d.press(SHORTCUT | ord("c"), s=2)
+        ready()
+        at = word("note")
+        return d.get(at, at + 63).split(b"\0")[0].decode("latin1") if at else ""
+
+    def letters():
+        data = scrap(d, "Text  Scrap")
+        return data and (data[2:] if int.from_bytes(data[:2], "little") == len(data) - 2 else (len(data), data[:2]))
+
+    def button(x, y, up):
+        d.v.mem_set(0x3A, bytes((x & 255, x >> 8, y)), *([t1.VAR] if t != "64" else []))
+        if up is not None:
+            d.v.mem_set(0x8505, bytes([0x80 * up]), *([APP] if t != "64" else []))
+            where = [t1.VAR] if t != "64" else []
+            d.v.mem_set(0x39, bytes([d.v.mem_get(0x39, 0x39, *where)[0] | 0x20]), *where)
+        d.on(0.7)
+
+    def drag(*places):
+        button(*places[0], False)
+        for p in places[1:]:
+            button(*p, None)
+        button(*places[-1], True)
+    check("a page to copy", go(site + "/copy"), True)
+    check("nothing selected: its address", (copy(), letters()),
+          ("The page's address is on the clipboard.", font(0) + b"http://%s/copy" % site.encode()))
+    d.press(SHORTCUT | ord("a"), s=2)
+    ready()
+    shot("all")
+    whole = (font(64) + b"Title\r\r" + font(0) + b"Some " + font(64) + b"bold" + font(0) + b" and " + font(128) +
+             b"a link" + font(0) + b".\r\r- one\r- " + font(16) + b"two\r\r" + font(0) + b"The end." + b"\r\rMore of it." * 20)
+    check("all of it", (copy(), letters()), ("The text is on the clipboard.", whole))
+    drag((5 * scale, 33 + 25), (60 * scale, 33 + 26), (250 * scale, 33 + 27))
+    shot("selected")
+    line = whole[whole.index(b"Some") - 4:whole.index(b"\r\r- one")]
+    check("a line dragged over", (d.byte("selOn"), copy(), letters()), (1, "The text is on the clipboard.", line))
+    drag((250 * scale, 33 + 45), (60 * scale, 33 + 30), (4 * scale, 33 + 25))
+    check("upwards, two lines", letters() if copy() else "", line + b"\r\r- one")
+    keep = d.v.mem_get(0x3A, 0x3C, *([t1.VAR] if t != "64" else []))
+    d.v.mem_set(0x3A, bytes([120, 0, 100]), *([t1.VAR] if t != "64" else []))
+    scrolled("with a selection", (DOWN,))
+    drag((8 * scale, 33 + 105), (30 * scale, 190), (31 * scale, 190), (32 * scale, 120))
+    check("dragged below the page: it scrolls", (word("top") > 1, d.byte("selOn")), (True, 1))
+    d.v.mem_set(0x3A, keep, *([t1.VAR] if t != "64" else []))
+    d.press(HOME, s=1)
+    ready()
+    d.click(200 * scale, 33 + 5)
+    ready()
+    check("a click: no selection", d.byte("selOn"), 0)
+    check("the page with pictures", go("https://example.com/p"), True)
+    d.click(d.byte("spotL") + 4, 33 + 10 * d.byte("spotRow") + 5)
+    d.on(4)
+    ready()
+    d.click(100 * scale, 33 + 60)
+    d.on(1)
+    shot("picselected")
+    wide = 75 if t == "80" else 37
+    pic = webgate.picture(PICTURES["one"], wide)
+    dots, high = pic[4:], min(144, 10 * pic[3])
+    want = b""
+    for y in range(high):
+        row = dots[y * wide:(y + 1) * wide]
+        if wide == 75:                          # (every second dot)
+            bits = "".join("{:08b}".format(b) for b in row)[:37 * 16:2]
+            row = bytes(int(bits[n:n + 8], 2) for n in range(0, len(bits), 8))
+        want += bytes([0x80 + 37]) + row
+    said, data = copy(), scrap(d, "Photo Scrap")
+    many = 37 * ((high + 7) // 8)
+    colours = b"\x7f\xbf" * (many // 127) + (bytes((many % 127, 0xBF)) if many % 127 else b"")
+    check("a picture clicked and copied", (said, data[:3], data[3:] == want + colours, len(data)),
+          ("The picture is on the clipboard.", bytes((37, high, 0)), True, 3 + len(want) + len(colours)))
 
 
 def main():
@@ -520,7 +633,10 @@ def run(d, t):
         open(comp, "w").write("[gulliver]\ngateway=http://%s\n" % site)
         d.press(SHORTCUT | ord("h"), s=2)
         ready()
-        pictures(d, t, check, go, ready, text, word, shot, scrolled)
+        if ONLY == "copy":
+            copying(d, t, check, go, ready, word, shot, scrolled, site)
+        else:
+            pictures(d, t, check, go, ready, text, word, shot, scrolled)
         return
     keep = d.v.mem_get(0x3A, 0x3C)
     d.v.mem_set(0x3A, bytes([120, 0, 100]))         # the pointer over the page
@@ -580,6 +696,7 @@ def run(d, t):
     shot("table")
     addresses(d, t, check, go, ready, text, word, shot, site, "gopher://127.0.0.1:%d/" % gopher.server_address[1])
     pictures(d, t, check, go, ready, text, word, shot, scrolled)
+    copying(d, t, check, go, ready, word, shot, scrolled, site)
     check("no server there", (go("127.0.0.1:1/x"), word("lines") > 2, d.byte("loading")), (True, True, 0))
     shot("none")
 

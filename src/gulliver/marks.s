@@ -13,9 +13,10 @@
         .include "engine.inc"
 
         .import FileEngine, typed, url, base, gate, scheme, UrlGate, RdByte, title
+        .import __COPY_LOAD__, __COPY_RUN__, __COPY_SIZE__
         .import textBuf, picsOn, ThemeRead, __MARKS_RUN__, __MARKS_SIZE__
         .export IniRead, iniFolder
-        .export MarksInit, MarkAdd, MarkDrop, MarksHtml, SearchUrl, GateFor, GateSave, GateAgain, gateHost, gateKind, Send, PicSwitch
+        .export MarksInit, MarkAdd, MarkDrop, MarksHtml, SearchUrl, GateFor, GateSave, GateAgain, gateHost, gateKind, Send, PicSwitch, CopyIt
 
 StashRAM        = $C2C8         ; GEOS jump table
 FetchRAM        = $C2CB
@@ -23,8 +24,10 @@ text            = $6000         ; an INI file's text, in the background screen
 TEXT_MAX        = 4095
 KEEP_BANK       = 5             ; what was there (page.s has the banks)
 KEEP_AT         = $8000
+COPY_IT         = $FF
 VALUE_MAX       = 200           ; IniSet's longest value
 ADDRESS_MAX     = 150           ; an address that is kept
+MESSAGE_MAX     = 64            ; a message's letters with its 0
 HOST_LEN        = 60            ; the gateway's: typed's
 
         .segment "ZEROPAGE" : zeropage
@@ -35,9 +38,9 @@ mp:     .res 2                  ; Send's text, Overlay's routine
 
 gateHost:       .res HOST_LEN + 8
 gateKind:       .res 1          ; whose it is: GATE_*
-value:          .res VALUE_MAX + 1
 n:              .res 1          ; the address's number
 entry:          .res 1          ; (Overlay)
+message:        .res MESSAGE_MAX
 kind:           .res 1          ; (Init)
 withDrop:       .res 1          ; $80: MarksHtml: "remove" after each
 iniFolder:      .res 2
@@ -58,6 +61,7 @@ Jumps:  jmp ThemeRead           ; (entry n at 3 * n: Overlay)
         jmp List
         jmp Switch
 
+value:          .res VALUE_MAX + 1, 0   ; (here it is memory only while this code is there)
 Shared:         .byte "shared", 0
 Own:            .byte "gulliver", 0
 AddressIni:     .byte "ADDRESS.INI", 0
@@ -116,24 +120,27 @@ MarkAdd:
 MarkDrop:
         ldx #12
         bne Overlay
+CopyIt: ldx #COPY_IT
+        bne Overlay
 PicSwitch:
         ldx #18
         bne Overlay
 MarksHtml:
         ror withDrop
         ldx #15
-; Overlay: the routine at Jumps + X. The background screen's part from `text` to MARKS' end
-; is borrowed for it and given back, which keeps A and Y (a message).
+; Overlay: the routine at Jumps + X, or copy.s for COPY_IT. The background screen
+; is borrowed for it and given back. A/Y = its message, copied: its own goes with it.
 Overlay:
         stx entry
         jsr Keep
         jsr StashRAM
+        lda entry
+        cmp #COPY_IT
+        beq @copyIt
         LoadW r0, __MARKS_RUN__
         LoadW r1, __MARKS_RUN__
         LoadW r2, __MARKS_SIZE__
-        lda #TEXT_BANK
-        sta r3L
-        jsr FetchRAM
+        jsr FromBank
         lda #<Jumps
         clc
         adc entry
@@ -142,19 +149,38 @@ Overlay:
         adc #0
         sta mp + 1
         jsr @run
-        pha
-        tya
-        pha
-        jsr Keep
+@done:  sta mp
+        sty mp + 1
+        lda entry               ; (these three have none: the last one stays)
+        beq @back
+        cmp #3
+        beq @back
+        cmp #15
+        beq @back
+        ldy #MESSAGE_MAX - 1
+@copy:  lda (mp),y
+        sta message,y
+        dey
+        bpl @copy
+@back:  jsr Keep
         jsr FetchRAM
-        pla
-        tay
-        pla
+        Text message
         rts
 @run:   jmp (mp)
+@copyIt:
+        LoadW r0, __COPY_RUN__
+        LoadW r1, __COPY_LOAD__
+        LoadW r2, __COPY_SIZE__
+        jsr FromBank
+        jsr __COPY_RUN__
+        jmp @done
+FromBank:
+        lda #TEXT_BANK
+        sta r3L
+        jmp FetchRAM
 Keep:   LoadW r0, text
         LoadW r1, KEEP_AT
-        LoadW r2, __MARKS_RUN__ + __MARKS_SIZE__ - text
+        LoadW r2, 8000
         lda #KEEP_BANK
         sta r3L
         rts

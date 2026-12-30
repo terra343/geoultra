@@ -13,13 +13,15 @@
         .import GophSearch, GophWords
         .import PicClick, PicTick, PicStop, PicSwitch, picsOn, picLink, picNext
         .import PageNew, PageFlush, LinkGet, LineGet, LineOf, inLine, docAt, lines, cut, textBuf, ReuDo
-        .import HttpStart, HttpStep, HttpStop, location, total
+        .import HttpCan, HttpStart, HttpStep, HttpStop, location, total
         .import UrlJoin, UrlGate, UrlBase, url, base, gate, scheme
         .import RdStart, RdByte, RdEnd
         .import __BSS_RUN__, __BSS_SIZE__, __TEXTS_RUN__, __TEXTS_SIZE__, __ONCE_SIZE__
+        .import __COPY_LOAD__, __COPY_SIZE__, CopyIt
+        .import SelStart, SelUp, SelDrag, SelAll, selPic
         .import __MARKS_LOAD__, __MARKS_RUN__, __MARKS_SIZE__
         .import MarksInit, MarkAdd, MarkDrop, MarksHtml, SearchUrl, GateFor, GateSave, GateAgain, gateHost, gateKind, Send
-        .export FileEngine, typed, note, Status, ByGate
+        .export FileEngine, typed, note, Status, ByGate, Up, Down
 
 DoMenu          = $C151         ; GEOS jump table
 GotoFirstMenu   = $C1BD
@@ -84,6 +86,10 @@ Begin:  LoadW r0, __TEXTS_RUN__ ; our own pages to the REU: BSS lies over them
         LoadW r0, __MARKS_LOAD__ ; (marks.s: where it runs)
         LoadW r1, __MARKS_RUN__
         LoadW r2, __MARKS_SIZE__
+        jsr StashRAM
+        LoadW r0, __COPY_LOAD__
+        LoadW r1, __COPY_LOAD__
+        LoadW r2, __COPY_SIZE__
         jsr StashRAM
         lda #<__BSS_RUN__       ; (GEOS clears no memory)
         sta r0L
@@ -156,6 +162,7 @@ Double: ldx #DoublesEnd - Doubles - 2
 Tick:   lda menuNumber          ; (nothing over an open menu)
         bne @r
         jsr Anew
+        jsr SelDrag
         lda loading
         beq @draw
         jsr Fetch
@@ -447,11 +454,9 @@ Open:   jsr Stop
         sec
 @marks: jsr MarksHtml
         jmp RdEnd
-@web:   lda scheme
-        cmp #U_HTTP
-        beq @http
-        cmp #U_GOPHER
-        beq @http
+@web:   jsr HttpCan             ; this Ultimate itself, else the gateway
+        bcc @http
+        lda scheme
         cmp #U_HTTPS
         beq :+
         jmp @other
@@ -693,9 +698,21 @@ Noted:  sta note
 
 ; Press (otherPressVec): a link, or the scroll bar.
 Press:  lda mouseData
-        bmi @none
-        jsr LinkAt
+        bmi @release
+        jsr SelStart            ; (on the page: what it is shows when it comes up)
         bcs @bar
+        rts
+@release:
+        jsr SelUp
+        bcs @none
+        lda selPic
+        ora selPic + 1
+        beq :+
+        lda #<TPicSel
+        ldy #>TPicSel
+        jmp Noted
+:       jsr LinkAt
+        bcs @none
         sta picLink
         stx picLink + 1
         jsr LinkGet
@@ -1051,6 +1068,11 @@ Quiet:  jsr PicStop
         lda #0
         tay
         jmp Noted
+MCopy:  jsr GotoFirstMenu
+Copy:   jsr CopyIt
+        jmp Noted
+All:    jsr SelAll
+        jmp Recover
 MPics:  jsr GotoFirstMenu
         jsr PicSwitch
         pha
@@ -1096,6 +1118,10 @@ Keys:   .byte KEY_DOWN
         .word Back
         .byte SHORTCUT | 'f'
         .word Forward
+        .byte SHORTCUT | 'c'
+        .word Copy
+        .byte SHORTCUT | 'a'
+        .word All
         .byte SHORTCUT | 'o'
         .word Ask
         .byte SHORTCUT | 'r'
@@ -1118,6 +1144,7 @@ ListUrl:        .byte "gulliver:list", 0
 TConnect:       .byte "Connecting ...", 0
 TLoading:       .byte "Loading ... ", 0
 TReady:         .byte "Ready. ", 0
+TPicSel:        .byte "This picture is selected: C= C copies it.", 0
 TCut:           .byte "Too long, the rest is left out. ", 0
 TBytes:         .byte " bytes", 0
 
@@ -1186,10 +1213,10 @@ GX1:    .word 90
         .byte MENU_ACTION
         .word MQuit
 PageMenu:
-        .byte 14, 14 + 14 * 5 + 1
+        .byte 14, 14 + 14 * 6 + 1
 PX0:    .word 29
 PX1:    .word 146
-        .byte 5 | VERTICAL
+        .byte 6 | VERTICAL
         .word TOpen
         .byte MENU_ACTION
         .word MOpen
@@ -1202,6 +1229,9 @@ PX1:    .word 146
         .word TKeep
         .byte MENU_ACTION
         .word MKeep
+        .word TCopy
+        .byte MENU_ACTION
+        .word MCopy
 PicItem:
         .word TPics
         .byte MENU_ACTION
@@ -1231,6 +1261,7 @@ TGo:    .byte "go", 0
 TAbout: .byte "about GUlliver", 0
 TGateM: .byte "gateway", 0
 TKeep:  .byte "keep the address  ", CBM_LOGO, " D", 0
+TCopy:  .byte "copy  ", CBM_LOGO, " C", 0
 TPics:  .byte "  always show pictures", 0
 TPicsOn:
         .byte "* always show pictures", 0

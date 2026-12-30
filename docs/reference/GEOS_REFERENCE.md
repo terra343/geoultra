@@ -606,6 +606,12 @@ ESC_GRAPHICS); page text uses ESC_RULER (17 + 26 bytes), NEWCARDSET (23 + font
 id word + style byte), ESC_GRAPHICS (16 + 4 bytes: width, height, record),
 CR 13, PAGE_BREAK 12.
 
+A text scrap for geoWrite 2.1 (tried 2026-12-30): begin with one NEWCARDSET, and
+never put two of them in a row. When geoWrite pastes from the file it steps 5
+bytes over each (the 4 and the letter after it), lands on the second one's zero
+byte and hangs. geoWrite looks for a text scrap only at its start and after a
+desk accessory; one saved while it runs is not seen.
+
 ### CVT (Convert) file format
 
 The interchange format for GEOS files on non-GEOS media (`c1541

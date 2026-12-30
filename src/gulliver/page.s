@@ -16,7 +16,7 @@
         .include "web.inc"
         .include "doc.inc"
 
-        .import LayStart, LayByte, line, PicsNew
+        .import LayStart, LayByte, line, PicsNew, SelNone
         .export PageNew, PageAgain, DocOut, LinkOut, LineOut
         .export docAt, LineOf, PageFlush, LineGet, LinkGet, ReuDo
         .export lines, links, cut, textBuf, inLine
@@ -65,6 +65,7 @@ PageNew:
         lda #1
         sta newLink
         jsr PicsNew
+        jsr SelNone
 NoLines:
         lda #0
         sta lines

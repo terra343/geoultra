@@ -271,7 +271,7 @@ AREA_LEN        = 5
 AREAS_END       = * - Areas
 ; The open menus: geos, page, go (gulliver.s GeosMenu, PageMenu, GoMenu).
                 .byte 0, 11, 2, 7, cMenu - colours
-                .byte 3, 18, 2, 10, cMenu - colours
+                .byte 3, 18, 2, 12, cMenu - colours
                 .byte 7, 18, 2, 10, cMenu - colours
         .assert TOP_Y - 1 = 4 * 8 && STATUS_Y - 2 = 23 * 8, error, "theme.s: Areas"
 

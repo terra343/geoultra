@@ -40,6 +40,38 @@ Status: started 2026-12-27 on branch `gulliver`. The programs' places
   speaks HTTP itself over TCP, as gush's wget does (`src/gush/net.s`): status,
   type and where a page has moved to are needed.
 
+## Another way to the network: the Ultimate's HTTP target, HTTPS (the user, 2026-12-30)
+
+It must be possible to use the HTTP target, and HTTPS in a later firmware, without a new
+design. What GUlliver sees of the network is four routines of `http.s`, and nothing outside
+that file knows a socket or a UCI command:
+
+| Routine | What it promises |
+|---|---|
+| `HttpCan` | can this Ultimate fetch `scheme` itself? If not, `https://` goes through the gateway |
+| `HttpStart` | ask for `url`; X = 0 or an error |
+| `HttpStep` | what has come: wait, more, done, redirect (`location`), error; never waits itself. It fills `status`, `kind` and `total` and gives the body on a byte at a time (`BodyStart`, `BodyByte`, `BodyEnd`) |
+| `HttpStop` | give up |
+
+The page's reader, the layout, the history, the pictures and Gopher use only those. A second
+way is thus a second set of the last three behind the same names, chosen in `HttpStart`, and
+one more test in `HttpCan` (what the Ultimate says it can, never the version number alone).
+The way over TCP stays: firmware 3.14d and Gopher need it.
+
+What the HTTP target must give before it can take over (measured on 3.15a: it does not):
+- **the server's answer:** its code, the content type and `Location`. A raw exchange gives
+  only the body, a JSON exchange a code but only for JSON. Without them no redirect, no
+  difference between a page, a text and a file, and no "not found";
+- **no waiting:** an exchange ends when the server has answered, so the program would stand
+  still; a way to ask "is there anything yet" as the network target has;
+- **HTTPS:** not in 3.15a or 3.16. Worth asking of its makers with the two points above.
+
+What stays for the gateway then: making a large modern page readable (menus, scripts and
+advertisements left out), pictures (PNG and JPEG are too much for a 6510), sites that need a
+newer browser, and searches. So with HTTPS in the Ultimate GUlliver could open simple sites
+without a PC, and the gateway remains the better way for most others: then the choice "gateway
+for https: always / only when needed" becomes a setting.
+
 ## One file for the C64 and the C128, 40 and 80 columns (the user, 2026-12-27)
 
 Looked into 2026-12-27; holds for GUlliver and GUru.
@@ -189,6 +221,16 @@ clipboard: styles, lists, links underlined, loaded pictures (geoWrite allows 144
 are up to 150), title, address and date at the top, at most 61 pages, and it says when
 something is left out; made by GUlliver itself, so without the Companion too; (3) GUru: copy
 a part of the screen or all of it as text or as a picture, paste by typing the clipboard's text.
+
+**Copying, built 2026-12-30** (`select.s`, `copy.s`; tests: `tests/uci/gulliver.py` "copying",
+`tests/apps/pastegull.py`: geoWrite 2.1 pastes both). Drag over text (below or above the page: it
+scrolls), or C= A for the whole page; C= C or page > copy. A click on a loaded picture selects it.
+Nothing selected: the page's address. A press is a click only when released without having moved
+4 dots, so links open on release. Text: about 6 KB at most (it says when it is cut), headings and
+bold, italic, links underlined, list items with "- ". Pictures: at most 144 lines (geoWrite's
+limit), black on white. geoWrite looks for text on the clipboard only when it starts or after a
+desk accessory. geoWrite 2.1 hangs on two styles in a row, so a style is written only with a
+letter after it (GEOS_REFERENCE.md, geoWrite documents).
 
 ## How it works (proposal)
 

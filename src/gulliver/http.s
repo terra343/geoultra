@@ -11,7 +11,7 @@
         .import FileEngine
         .import UrlSplit, url, scheme, host, port, pathAt
         .import BodyStart, BodyByte, BodyEnd, GophAsk, GophKind
-        .export HttpStart, HttpStep, HttpStop
+        .export HttpCan, HttpStart, HttpStep, HttpStop
         .export location, status, kind, total
 
 FE_UCI          = 30
@@ -81,6 +81,19 @@ NameAt:         .byte 0, NLocation - Names, NLength - Names
 
         .segment "CODE"
 
+; HttpCan: can this Ultimate fetch an address of `scheme` itself? C clear: yes. The one
+; place that knows: a firmware with HTTPS is a test here and a second way in HttpStart
+; (docs/design/GULLIVER.md "Another way to the network"). Destroys A.
+HttpCan:
+        lda scheme              ; (U_HTTP is 0)
+        beq @yes
+        cmp #U_GOPHER
+        beq @yes
+        sec
+        rts
+@yes:   clc
+        rts
+
 ; HttpStart: url asked for. X = 0, or the error (HE_ADDRESS, the file engine's).
 HttpStart:
         lda #0
@@ -92,11 +105,9 @@ HttpStart:
         sta location
         lda #F_NONE
         sta field
-        lda scheme              ; (U_HTTP is 0)
-        beq :+
-        cmp #U_GOPHER
-        bne @no
-:       jsr UrlSplit
+        jsr HttpCan
+        bcs @no
+        jsr UrlSplit
         bcs @no
         lda #N_TCP              ; host and port: a socket
         jsr Cmd
