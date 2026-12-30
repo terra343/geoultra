@@ -48,6 +48,11 @@ def t(name, *parts):
     return re.sub(r"%([123])", lambda m: str(parts[int(m[1]) - 1]), WORDS[name])
 
 
+def number(row):
+    """ROW with each number as #: in some languages it is not the first word."""
+    return re.sub(r"\d+( KB)?", "#", row)
+
+
 def err(cmd, word, name):
     return "gush: %s: %s%s" % (cmd, word + ": " if word else "", t(name))
 
@@ -314,7 +319,7 @@ def main():
         total = re.sub(r"%\d", "#", WORDS["SH_FREE_TOTAL"])
         check("free: the last line", bool(got) and re.sub(r"\d+", "#", "".join(got[-2:] if len(total) > COLS
                                                           else got[-1:])).endswith(total[-20:]), True)
-        check("free: a drive's line", bool(got) and got[0].endswith(t("SH_FREE_BANKS", "")), True)
+        check("free: a drive's line", bool(got) and number(got[0]).endswith(t("SH_FREE_BANKS", "#")), True)
 
         # validate
         got = s.out("validate", 60)                     # (drive B: S4's chain is broken)
@@ -342,7 +347,7 @@ def main():
                             ("the system disk", "SH_F_SYSTEM")):
             check("gufetch: " + title, WORDS[want] in flat, True)
         check("gufetch: drive a", any(r.startswith(t("SH_F_DRIVE", "a")) and
-                                      r.endswith(t("SH_F_FREE", "")) for r in got), True)
+                                      number(r).endswith(t("SH_F_FREE", "#")) for r in got), True)
         check("gufetch: the REU line", any(re.sub(r"\d+ KB", "%1 KB", r).endswith(WORDS["SH_F_REU"])
                                            for r in got), True)
         g.png("lang-gush-%s-gufetch" % LANG)

@@ -3860,7 +3860,7 @@ msgstr "gush: potrzebne są źródło i cel"
 #. gush: cp, mv, more, df, free, resize; at most 53 pixels
 msgctxt "SH_CP_BLOCKS"
 msgid "%1 blocks"
-msgstr "bloki: %1"
+msgstr "%1 bloków"
 
 #. gush: cp, mv, more, df, free, resize; at most 52 pixels
 msgctxt "SH_MORE"
@@ -4315,7 +4315,7 @@ msgstr "przejdź na 80 kolumn"
 #. gush: cp, mv: how many files are done, counting up; at most 53 pixels
 msgctxt "SH_CP_FILES"
 msgid "%1 files"
-msgstr "pliki: %1"
+msgstr "%1 plików"
 
 #. dialog, GeoUltra128: a program that does not run on the 80-column screen; the next line is its name; YES, NO; at most 176 pixels
 msgctxt "OTHER_40"
