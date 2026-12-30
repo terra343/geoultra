@@ -277,3 +277,13 @@ description: GeoUltra's known test-harness pitfalls - VICE and U64 tests in test
   (a program's start runs with interrupts off). Rule: for a program with a loop of
   its own, change the driver's old pot value (C128 `$FD0C` in block 1) and look
   whether `mouseXPos` follows. Source: tests/uci/example.py, `columns`, 2026-12-30.
+- **A word looked for on the screen is found inside another one.** Symptom: a language test
+  fails in one language only, far from the cause (Settings: `y2k=off` missing in Italian,
+  another serial number in Polish). Cause: "no" is in "Anno 2000", "z dysku" in
+  "z dysku start."; also a number is not the first word in every language. Rule: give the
+  click an area without the labels, or `lowest=True`; compare with the numbers as `#`.
+  Source: tests/lang/settings.py, gush.py, 2026-12-30.
+- **RAM block 1's page 0 is not the zero page (C128).** Symptom: `graphMode` read as 0 in
+  80 columns, a fault looked for that is not there. Cause: `mem_get(..., APP)` reads block 1;
+  the zero page and the stack are block 0's. Rule: those with the default bank ("ram" of
+  Vice128). Source: #160, 2026-12-30.

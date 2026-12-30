@@ -281,3 +281,8 @@ exit with "Destroys" in GEOS_API_REFERENCE.md. Check: a conformance case with
   own Epson page, letter case swapped, whatever driver was chosen. Cause: geoWrite 2.x uses a driver's text entries only
   from "V2.0" in its header; ours said V1.0. Rule: a file that stands in for one of GEOS's (driver, accessory) gets a
   version that fits what it offers. Check: `tests/print/gwcross.py draft`; test with the real program, not only the calls.
+- **A cartridge bank that is not in the file** (2026-12-30). The Ultimate's firmware does not clear it: it holds
+  what its memory held (VICE gives $FF, so VICE does not show it). Rule: nothing reads a bank that `mkcrt.py` leaves
+  out; the loaders fill its place in the REU (`IMG_GAPS`, `IMG_PARTS`). Check: `tests/smoke/load64.py`, `load128.py`.
+- **`$FF90-$FFF8` on the C128 is the KERNAL's table for programs** (#160, kcall128.s): no other code or data there,
+  and nothing after `$FF8F` in SEG_FF.
