@@ -152,7 +152,7 @@ PLACE = "centre"                                # (or "left": tests)
 # GEOS's fonts have them (Berkeley's Roma_GE ...; #32): the glyph of
 # the Unicode character drawn in the slot of the code. fr, es, sv: the
 # places of Berkeley's International FontPack (Roma_FR, Roma_SP, Roma_SE;
-# looked up 2026-12-29, no glyph data taken). nl: no GEOS font has Dutch
+# looked up 2026-12-29, Roma_DA and Roma_IT 2026-12-30; no glyph data taken). nl: no GEOS font has Dutch
 # places (Dutch GEOS came with the US fonts), so GeoUltra's own, with the
 # o and u diaeresis where German has them.
 CHARSETS = {"de": {0x40: "\u00a7", 0x5B: "\u00c4", 0x5C: "\u00d6", 0x5D: "\u00dc",
@@ -163,6 +163,10 @@ CHARSETS = {"de": {0x40: "\u00a7", 0x5B: "\u00c4", 0x5C: "\u00d6", 0x5D: "\u00dc
                    0x7B: "\u00f1", 0x7C: "\u00a3", 0x7D: "\u00a1", 0x7E: "\u00a8"},
             "sv": {0x5B: "\u00c4", 0x5C: "\u00d6", 0x5D: "\u00c5",
                    0x7B: "\u00e4", 0x7C: "\u00f6", 0x7D: "\u00e5"},
+            "da": {0x5B: "\u00c6", 0x5C: "\u00d8", 0x5D: "\u00c5",
+                   0x7B: "\u00e6", 0x7C: "\u00f8", 0x7D: "\u00e5"},
+            "it": {0x40: "\u00a3", 0x5B: "\u00e8", 0x5C: "\u00e9", 0x5D: "\u00e0",
+                   0x7B: "\u00b0", 0x7C: "\u00ec", 0x7D: "\u00f2", 0x7E: "\u00f9"},
             "nl": {0x5B: "\u00e9", 0x5C: "\u00e8", 0x5D: "\u00f3",
                    0x7B: "\u00eb", 0x7C: "\u00f6", 0x7D: "\u00fc", 0x7E: "\u00ef"}}
 SOURCE = {}                                     # (code: the character drawn there)
@@ -299,7 +303,7 @@ CAPITALS = {"\u00c4": ("A", "dots"), "\u00d6": ("O", "dots"), "\u00dc": ("U", "d
             "\u00c5": ("A", "ring"), "\u00d1": ("N", "tilde"),     # national capitals, and the
             "\u00e9": ("e", "acute"), "\u00f3": ("o", "acute"), "\u00e8": ("e", "grave"), # small letters whose
             "\u00e0": ("a", "grave"), "\u00f9": ("u", "grave"), "\u00e5": ("a", "ring"),  # mark must be told from
-            "\u00f1": ("n", "tilde")}                               # another: letter, mark)
+            "\u00f2": ("o", "grave"), "\u00f1": ("n", "tilde")}                               # another: letter, mark)
 
 
 def umlaut_caps(glyphs, widths, size):

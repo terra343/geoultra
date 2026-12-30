@@ -1397,6 +1397,24 @@ copy them to your documents' disk, or install them as system fonts (see
 below). GU PostScript prints them as the real PostScript fonts with the
 German letters.
 
+The same three fonts exist for other languages, with the letters in the places
+that Berkeley's International FontPack uses (Dutch had none there: those places are
+GeoUltra's own):
+
+| Ending | For | `@` | `[` | `\` | `]` | `{` | `|` | `}` | `~` |
+|---|---|---|---|---|---|---|---|---|---|
+| GE | German | § | Ä | Ö | Ü | ä | ö | ü | ß |
+| NL | Dutch | @ | é | è | ó | ë | ö | ü | ï |
+| FR | French | à | ° | ç | § | é | ù | è | ¨ |
+| SE | Swedish, Finnish | @ | Ä | Ö | Å | ä | ö | å | ~ |
+| SP | Spanish | @ | Ñ | ç | ¿ | ñ | £ | ¡ | ¨ |
+| DA | Danish, Norwegian | @ | Æ | Ø | Å | æ | ø | å | ~ |
+| IT | Italian | £ | è | é | à | ° | ì | ò | ù |
+
+To type æ in GU Serif DA, for example, type `{`. All of them, German too, are on the
+disk `geoultra-fonts.d81` in the download's folder `lang`: copy the ones you want to your
+documents' disk. There are none for Polish.
+
 ## System fonts
 
 Fonts you want in every program, whatever the disk, go into

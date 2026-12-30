@@ -64,7 +64,9 @@ NATIONAL = [("GE", 400, "de", "German letters as German GEOS"),
             ("NL", 420, "nl", "with Dutch letters"),
             ("FR", 440, "fr", "French letters as Berkeley's"),
             ("SE", 460, "sv", "Swedish letters as Berkeley's"),
-            ("SP", 480, "es", "Spanish letters as Berkeley's")]
+            ("SP", 480, "es", "Spanish letters as Berkeley's"),
+            ("DA", 500, "da", "Danish, Norwegian letters as Berkeley's"),
+            ("IT", 520, "it", "Italian letters as Berkeley's")]
 
 PCF_MAP = {"GU Sans": "9=8", "GU School": "9=8", "GU Mono": "9=8"}
 

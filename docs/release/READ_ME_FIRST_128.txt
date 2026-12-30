@@ -38,6 +38,9 @@ lang
     unreviewed drafts. Corrections are welcome.
     Copy the one you want into a folder "lang" in your GEOULTRA128
     folder, then choose the language in Settings > System > Language.
+    geoultra-fonts.d81: GU Serif, Sans and Mono with the letters of
+    German, Dutch, French, Swedish, Spanish, Danish and Italian, for
+    documents (the manual, "GeoUltra's fonts").
 
 GEOULTRA_MANUAL.pdf, GEOULTRA_REFERENCE.pdf
     The C64 version's manuals: files, disk images, Settings, printing,

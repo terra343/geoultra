@@ -88,7 +88,11 @@ NATIONAL = {"DE": (400, {0x40: "section", 0x5B: "Adieresis", 0x5C: "Odieresis",
             "SE": (460, {0x5B: "Adieresis", 0x5C: "Odieresis", 0x5D: "Aring",
                          0x7B: "adieresis", 0x7C: "odieresis", 0x7D: "aring"}),
             "SP": (480, {0x5B: "Ntilde", 0x5C: "ccedilla", 0x5D: "questiondown", 0x7B: "ntilde",
-                         0x7C: "sterling", 0x7D: "exclamdown", 0x7E: "dieresis"})}
+                         0x7C: "sterling", 0x7D: "exclamdown", 0x7E: "dieresis"}),
+            "DA": (500, {0x5B: "AE", 0x5C: "Oslash", 0x5D: "Aring",
+                         0x7B: "ae", 0x7C: "oslash", 0x7D: "aring"}),
+            "IT": (520, {0x40: "sterling", 0x5B: "egrave", 0x5C: "eacute", 0x5D: "agrave",
+                         0x7B: "degree", 0x7C: "igrave", 0x7D: "ograve", 0x7E: "ugrave"})}
 NATIONAL_FAM = {}                       # family ID -> (base family, suffix)
 for _suffix, (_off, _glyphs) in NATIONAL.items():
     for _base in range(27, 38):

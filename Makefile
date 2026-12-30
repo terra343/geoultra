@@ -1006,7 +1006,7 @@ release: build/geoultra64.crt build/geoultra64.cfg docs samples packs
 	mkdir -p build/release/$(RELEASE_NAME)/samples/de
 	cp build/samples/geoultra-samples-de.d81 build/samples/brochure-de.pdf build/samples/quickstart-de.pdf \
 	   build/release/$(RELEASE_NAME)/samples/de/
-	mkdir -p build/release/$(RELEASE_NAME)/lang && cp $(PACKS64) build/release/$(RELEASE_NAME)/lang/
+	mkdir -p build/release/$(RELEASE_NAME)/lang && cp $(PACKS64) build/samples/geoultra-fonts.d81 build/release/$(RELEASE_NAME)/lang/
 	cd build/release && zip -qr ../../$(RELEASE_NAME).zip $(RELEASE_NAME)
 	@echo "$(RELEASE_NAME).zip"; unzip -l $(RELEASE_NAME).zip
 
@@ -1026,7 +1026,7 @@ release128: build/geoultra128.crt build/geoultra128.cfg docs samples packs
 	   $(RELEASE128)/samples/
 	cp build/samples/geoultra128-samples-de.d81 build/samples/brochure128-de.pdf build/samples/quickstart128-de.pdf \
 	   $(RELEASE128)/samples/de/
-	mkdir -p $(RELEASE128)/lang && cp $(PACKS128) $(RELEASE128)/lang/
+	mkdir -p $(RELEASE128)/lang && cp $(PACKS128) build/samples/geoultra-fonts.d81 $(RELEASE128)/lang/
 	cd build/release128 && zip -qr ../../$(RELEASE128_NAME).zip $(RELEASE128_NAME)
 	@echo "$(RELEASE128_NAME).zip"; unzip -l $(RELEASE128_NAME).zip
 .PHONY: release128

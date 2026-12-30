@@ -383,9 +383,11 @@ the PostScript writers print them as real fonts):
 | FR | + 440 | à | ° | ç | § | é | ù | è | ¨ |
 | SE | + 460 | @ | Ä | Ö | Å | ä | ö | å | ~ |
 | SP | + 480 | @ | Ñ | ç | ¿ | ñ | £ | ¡ | ¨ |
+| DA | + 500 | @ | Æ | Ø | Å | æ | ø | å | ~ |
+| IT | + 520 | £ | è | é | à | ° | ì | ò | ù |
 
-FR, SE and SP are the places of Berkeley's International FontPack (Roma_FR,
-Roma_SE, Roma_SP, looked at 2026-12-29; no glyph data taken). It has no á é í
+FR, SE, SP, DA and IT are the places of Berkeley's International FontPack (Roma_FR,
+Roma_SE, Roma_SP, looked at 2026-12-29, Roma_DA and Roma_IT 2026-12-30; no glyph data taken). It has no á é í
 ó ú for Spanish and no ê for French. **NL is GeoUltra's own proposal:** the FontPack
 has no Dutch font and the one Dutch GEOS disk known here no national ones.
 At 9 and 10 points the ring of Å and å is a short bar.
@@ -454,9 +456,9 @@ work: Spanish, Italian, Swedish, French, Danish, Norwegian, Finnish, Polish.
 - Finnish: a noun takes another ending after a number and after most verbs, and its words
   are long: counts worded as for Polish ("Tiedostoja: 5"), names (%1) placed so that they
   need no ending.
-- Fonts for documents: Finnish takes GU's SE ones. Danish, Norwegian and Italian: the
-  places of Berkeley's FontPack where it has them (to be looked up), else the national
-  ISO 646 ones, as an own proposal to the user first.
+- Fonts for documents: Finnish takes GU's SE ones. Danish and Italian: Berkeley's
+  places; Norwegian takes the Danish ones (the user, 2026-12-30). All sets are on
+  `geoultra-fonts.d81` (samples/build.py), in the releases' `lang` folder.
 - Settings' list has room for eleven languages, English and German among them
   (pcompat.s LANGS_MAX, the open list's height): full now; another pack needs a list that scrolls.
 

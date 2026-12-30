@@ -1514,6 +1514,24 @@ Dokumente kopieren oder als Systemzeichensätze installieren (siehe unten).
 GU PostScript druckt sie als die echten PostScript-Schriften mit den
 deutschen Buchstaben.
 
+Dieselben drei Zeichensätze gibt es für weitere Sprachen, mit den Buchstaben an den
+Stellen, die das International FontPack von Berkeley verwendet (Niederländisch fehlt
+dort: diese Stellen sind GeoUltras eigene):
+
+| Endung | Für | `@` | `[` | `\` | `]` | `{` | `|` | `}` | `~` |
+|---|---|---|---|---|---|---|---|---|---|
+| GE | Deutsch | § | Ä | Ö | Ü | ä | ö | ü | ß |
+| NL | Niederländisch | @ | é | è | ó | ë | ö | ü | ï |
+| FR | Französisch | à | ° | ç | § | é | ù | è | ¨ |
+| SE | Schwedisch, Finnisch | @ | Ä | Ö | Å | ä | ö | å | ~ |
+| SP | Spanisch | @ | Ñ | ç | ¿ | ñ | £ | ¡ | ¨ |
+| DA | Dänisch, Norwegisch | @ | Æ | Ø | Å | æ | ø | å | ~ |
+| IT | Italienisch | £ | è | é | à | ° | ì | ò | ù |
+
+Für æ in GU Serif DA wird zum Beispiel `{` getippt. Alle, auch die deutschen, sind auf
+der Diskette `geoultra-fonts.d81` im Ordner `lang` des Downloads: die gewünschten auf die
+Diskette der eigenen Dokumente kopieren. Für Polnisch gibt es keine.
+
 ## Systemzeichensätze
 
 Zeichensätze, die in jedem Programm gebraucht werden, unabhängig von der
