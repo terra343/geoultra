@@ -249,8 +249,20 @@ def run(d, t, board):
     d.press(STOP, s=2)
     menu(45, 7)
     d.on(1)
+    menu(60, 22)
+    d.on(2)
+    kept = os.path.join(ROOT, "build", "uci", "guru-" + t, "Usb0", "GEOULTRA" + "128" * (t != "64"), "data", "shared", "ADDRESS.INI")
+    line = "link=telnet://127.0.0.1:%d 127.0.0.1" % board.port
+    check("this board kept", (until(lambda: line in open(kept).read().splitlines()), byte("known"), byte("state")), (True, 1, 2))
+    check("the others stay", [x for x in open(kept).read().splitlines() if "link=" in x.lower()][:3],
+          ["link=http://example.com/ Not a board", "link=telnet://127.0.0.1:%d The Test Board | Mine | *" % board.port,
+           "LINK=telnet://localhost"])
+    if not byte("barOn"):
+        d.press(STOP, s=2)
+    menu(45, 7)
+    d.on(1)
     shot("hangup")
-    menu(60, 36)
+    menu(60, 50)
     d.on(2)
     check("hung up with the menu", (until(lambda: board.con is None), byte("state"), byte("barOn"), dots()), (True, 0, 0, []))
     d.press(ord("c"), s=1)

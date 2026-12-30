@@ -1186,13 +1186,18 @@ placebox: build/placebox/placebox.cvt build/placebox/pbtest.cvt
 
 # GUlliver, one program for both machines; not in the cartridges (docs/design/
 # PROGRAMS.md).
-GULLIVEROBJS = $(patsubst src/gulliver/%.s,build/gulliver/%.o,src/gulliver/gulliver.s $(filter-out src/gulliver/gulliver.s,$(wildcard src/gulliver/*.s)))
+GULLIVEROBJS = $(patsubst src/gulliver/%.s,build/gulliver/%.o,src/gulliver/gulliver.s $(filter-out src/gulliver/gulliver.s,$(wildcard src/gulliver/*.s))) build/net/tcp.o
+
+# The connection of GUlliver and GUru.
+build/net/tcp.o: src/net/tcp.s src/inc/net.inc src/inc/geos.inc
+	@mkdir -p build/net
+	$(CA65) -g -I src/inc -o $@ $<
 
 build/gen/gulfixed.inc: tools/fonts/narrow4.py tools/fonts/gush6.py
 	@mkdir -p build/gen
 	$(PYTHON) $< $@
 
-build/gulliver/%.o: src/gulliver/%.s $(wildcard src/gulliver/*.inc) src/inc/geos.inc build/gen/gulfixed.inc
+build/gulliver/%.o: src/gulliver/%.s src/inc/net.inc $(wildcard src/gulliver/*.inc) src/inc/geos.inc build/gen/gulfixed.inc
 	@mkdir -p build/gulliver
 	$(CA65) -g -I src/inc -I src/gulliver -I build/gen -o $@ $<
 
@@ -1204,11 +1209,11 @@ build/gulliver/gulliver.cvt: $(GULLIVEROBJS) tools/dev/vlircvt.py src/gulliver/g
 gulliver: build/gulliver/gulliver.cvt build/placebox/placebox.cvt
 
 # GUru, the terminal; not in the cartridges yet (docs/design/GURU.md).
-build/guru/%.o: src/guru/%.s src/guru/guru.inc src/inc/geos.inc src/inc/engine.inc src/inc/ini.inc src/inc/inifile.inc
+build/guru/%.o: src/guru/%.s src/guru/guru.inc src/inc/net.inc src/inc/geos.inc src/inc/engine.inc src/inc/ini.inc src/inc/inifile.inc
 	@mkdir -p build/guru
 	$(CA65) -g -I src/inc -I src/guru -o $@ $<
 
-GURUOBJS = $(patsubst %,build/guru/%.o,guru pet telnet draw tcp boards)
+GURUOBJS = $(patsubst %,build/guru/%.o,guru pet telnet draw boards) build/net/tcp.o
 build/guru/guru.cvt: $(GURUOBJS) src/guru/guru.cfg src/guru/guru.toml build/icons/guru.icon
 	$(LD65) -C src/guru/guru.cfg -m build/guru/guru.map -Ln build/guru/guru.lbl -o build/guru/guru.bin $(GURUOBJS)
 	$(PYTHON) $(GEOSAPP) src/guru/guru.toml build/guru/guru.bin $@

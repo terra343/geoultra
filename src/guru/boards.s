@@ -8,7 +8,7 @@
         .include "guru.inc"
 
         .import FileEngine
-        .export BoardsLoad, BoardRead, AddressRead, boardN, host, port, name
+        .export BoardsLoad, BoardKeep, Dialled, BoardRead, AddressRead, boardN, host, port, name
 
 BOARDS_MAX      = 9             ; (a digit each)
 text            = $6000         ; the file, in the background screen
@@ -28,6 +28,8 @@ iniFolder:      .res 2
 host:           .res HOST_MAX
 port:           .res 2
 name:           .res NAME_MAX   ; empty: none
+line:           .res 2 * HOST_MAX + 20
+led:            .res 1
 
         .segment "RODATA"
 
@@ -100,6 +102,113 @@ BoardsLoad:
         bne @skip
         beq @line
 @r:     rts
+
+; Dialled: GUlliver's address, when it started us: host, port, name. C set: none.
+Dialled:
+        ldx #3
+@is:    lda DIAL_AT,x
+        cmp Guru,x
+        bne @no
+        dex
+        bpl @is
+        inc DIAL_AT             ; (once)
+        lda #<(DIAL_AT + 4)
+        ldy #>(DIAL_AT + 4)
+        jmp AddressRead
+@no:    sec
+        rts
+Guru:   .byte "GUru"
+
+; BoardKeep: host and port into the address book, with the host as the name. C set: not
+; done (no home folder, no room, an error).
+BoardKeep:
+        jsr BoardsLoad          ; (the file's text once more)
+        lda iniPath
+        beq @no
+        ldx #0
+        ldy #0
+@scheme:
+        lda Scheme,x
+        sta line,x
+        inx
+        cpx #SCHEME_LEN
+        bcc @scheme
+        jsr @host
+        lda #':'
+        sta line,x
+        inx
+        jsr Decimal
+        lda #' '
+        sta line,x
+        inx
+        jsr @host
+        sta line,x
+        LoadW r0, Section
+        LoadW r1, KeyLink
+        LoadW r2, line
+        lda #$FF                ; (one more line)
+        sta iniSkip
+        jsr IniSet
+        bcs @no
+        lda #0
+        sta iniSkip
+        LoadW r0, Section
+        LoadW r1, KeyFormat
+        LoadW r2, One
+        jsr IniSet
+        bcs @no
+        jsr IniSave
+        cpx #1
+        rts
+@no:    sec
+        rts
+@host:  ldy #0
+@ch:    lda host,y
+        beq @end
+        sta line,x
+        inx
+        iny
+        bne @ch
+@end:   rts
+
+; Decimal: port at line + X, X behind it.
+Decimal:
+        lda port
+        sta ap
+        lda port + 1
+        sta ap + 1
+        lda #0
+        sta led
+        ldy #4
+@digit: lda #'0'
+        sta line,x
+@take:  lda ap
+        sec
+        sbc TenLo,y
+        pha
+        lda ap + 1
+        sbc TenHi,y
+        bcc @less
+        sta ap + 1
+        pla
+        sta ap
+        inc line,x
+        inc led
+        bne @take
+@less:  pla
+        lda led                 ; (no zeros before it)
+        beq :+
+        inx
+:       dey
+        bpl @digit
+        rts
+TenLo:  .byte <1, <10, <100, <1000, <10000
+TenHi:  .byte >1, >10, >100, >1000, >10000
+
+Section:        .byte "addresses", 0
+KeyLink:        .byte "link", 0
+KeyFormat:      .byte "format", 0
+One:            .byte "1", 0
 
 ; BoardRead: board X (from 0): host, port, name.
 BoardRead:

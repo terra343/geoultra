@@ -11,16 +11,19 @@
 
         .include "geos.inc"
         .include "web.inc"
+        .include "net.inc"
         .include "engine.inc"
         .include "placebox.inc"
 
         .import FileEngine, HttpRead, HttpStop, Status, OwnUrl, typed, entry, note, loading, said
-        .import scheme, pathAt, total, length, hasLength, httpLeft
+        .import url, scheme, pathAt, total, length, hasLength, httpLeft
         .import docDrive, message
         .import __DOWN_RUN__
         .importzp hp, sp
         .export more, place, placeBlock
 
+GetFile         = $C208
+INCOMPATIBLE    = 14            ; an error of GetFile's
 GetNextChar     = $C2A7         ; GEOS jump table
 MoveData        = $C17E
 seconds         = $851B
@@ -55,8 +58,12 @@ place:          .res PB_SIZE    ; where this one goes: the folder and the name (
         ldx #0
         stx more
         lda entry
+        cmp #DL_DIAL
+        beq Dial
         cmp #DL_PREP
-        beq Prep
+        bne :+
+        jmp Prep
+:
         cmp #DL_GET
         bcs :+
         jmp Where
@@ -72,6 +79,36 @@ place:          .res PB_SIZE    ; where this one goes: the folder and the name (
         rts
 @kept:  Text TSaved
         rts
+
+; Dial: GUru with url's address (net.inc); back only when it is not there.
+Dial:   ldx #3
+@magic: lda Guru,x
+        sta DIAL_AT,x
+        dex
+        bpl @magic
+@url:   inx
+        lda url,x
+        sta DIAL_AT + 4,x
+        beq @go
+        cpx #DIAL_MAX - 6
+        bcc @url
+        lda #0
+        sta DIAL_AT + 5,x
+@go:    LoadW r6, Guru
+        lda #0
+        sta r0L
+        sta r10L
+        jsr GetFile
+        cpx #INCOMPATIBLE       ; (its header: 40 columns)
+        beq :+
+        Text TNoGuru
+        rts
+:       Text TNot80
+        rts
+
+Guru:           .byte "GUru", 0
+TNoGuru:        .byte "This is a board: GUru could not be started.", 0
+TNot80:         .byte "This is a board: GUru needs 40 columns still.", 0
 
 ; Prep: the name: the address's last part, its last NAME_MAX letters (with the extension).
 Prep:   jsr OwnUrl

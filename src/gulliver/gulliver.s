@@ -42,6 +42,10 @@ FetchRAM        = $C2CB
 i_Rectangle     = $C19F
 SetPattern      = $C139
 
+CPU_PORT        = $01
+RAM_IO          = $35
+KEY_ROW         = $DC00         ; the CIA's keyboard lines
+KEY_COLUMN      = $DC01
 guExtTable      = $C0E4         ; GeoUltra's extension jump table is at this address
 FE_ENTRY        = 30
 HIST_BANK       = 5             ; the history: 256 bytes an address
@@ -223,6 +227,27 @@ Parts:  lda dirEntryBuf + 1     ; the record table
 ; FileEngine: the engine's entry (A = function, Y, r0-r4).
 FileEngine:
         jmp (feVec)
+
+; CbmHeld: Z set: the C= key is down. Destroys A, X, Y. (On the C128 the hardware is visible as
+; it is; there CPU_PORT only has the colour RAM's bank, for this moment.)
+CbmHeld:
+        php
+        sei
+        ldy CPU_PORT
+        lda #RAM_IO
+        sta CPU_PORT
+        lda KEY_ROW
+        pha
+        lda #$7F                ; the row of C=
+        sta KEY_ROW
+        ldx KEY_COLUMN
+        pla
+        sta KEY_ROW
+        sty CPU_PORT
+        plp
+        txa
+        and #$20
+        rts
 
 ; Tick (appMain): what there is to do, a little at a time.
 Tick:   lda menuNumber          ; (nothing over an open menu)
@@ -478,7 +503,15 @@ Decimal:
 
 ; Go: to the address in url (UrlJoin's scheme): a new entry in the history.
 GoNot:  rts
-Go:     jsr GophSearch          ; a search of Gopher's: what for?
+Board:  jsr KeepTop             ; telnet: GUru's
+        jsr Stop
+        ldx #DL_DIAL
+        jsr Overlay
+        jmp Noted
+Go:     lda scheme
+        cmp #U_TELNET
+        beq Board
+        jsr GophSearch          ; a search of Gopher's: what for?
         bcc @go
         jsr Words
         bcs GoNot
@@ -867,7 +900,13 @@ Noted:  sta note
 ; Press (otherPressVec): a link, or the scroll bar.
 Press:  lda mouseData
         bmi @release
-        jsr SelStart            ; (on the page: what it is shows when it comes up)
+        jsr CbmHeld             ; with C=: as the right button (Tick)
+        bne :+
+        lda guMouse2
+        ora #$40
+        sta guMouse2
+        rts
+:       jsr SelStart            ; (on the page: what it is shows when it comes up)
         bcs PressBar
         rts
 @release:
@@ -1102,11 +1141,12 @@ OGeos:  lda #0
         ldx #<GeosMenu
         ldy #>GeosMenu
         bne Opens
-OPage:  LoadW PicItem, TPics
+OPage:  ldx #' '                ; (a star: it is on)
         bit picsOn
         bpl :+
-        LoadW PicItem, TPicsOn
-:       lda #1
+        ldx #'*'
+:       stx TPics
+        lda #1
         ldx #<PageMenu
         ldy #>PageMenu
         bne Opens
@@ -1624,7 +1664,6 @@ PX1:    .word 146
         .word TSave
         .byte MENU_ACTION
         .word MSave
-PicItem:
         .word TPics
         .byte MENU_ACTION
         .word MPics
@@ -1671,8 +1710,6 @@ TKeep:  .byte "add this page  ", CBM_LOGO, " D", 0
 TCopy:  .byte "copy  ", CBM_LOGO, " C", 0
 TSave:  .byte "save  ", CBM_LOGO, " W", 0
 TPics:  .byte "  always show pictures", 0
-TPicsOn:
-        .byte "* always show pictures", 0
 TList:  .byte "show all  ", CBM_LOGO, " L", 0
 TFind:  .byte "search  ", CBM_LOGO, " S", 0
 TQuit:  .byte "quit  ", CBM_LOGO, " Q", 0

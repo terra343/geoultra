@@ -57,6 +57,8 @@ does not show the server's status code).
   rows as the normal view, plus a key for a full 40 x 25 screen (the
   menu back by key or the pointer at the top); to settle in the
   terminal's design round.
+- **Looked into again 2026-12-30** with welcome screens of real boards: GURU.md "ANSI: does the plan
+  hold?" (letters 4 x 8, the clash is small, the C128 without loss). It replaces what follows here.
 - **Decided (the user, 2026-11-13): ANSI with 80 columns in a 4 x 6
   font**, the 4x6 font of the u64-bbcbasic project (`src/fonts/4x6.bdf`:
   X11's misc-fixed 4x6 by Janne V. Kujala, public domain; credited in

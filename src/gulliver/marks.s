@@ -65,7 +65,7 @@ TABLED          = (* - Parts) / 6       ; these begin with a table of jumps and 
                 .word __COPY_RUN__, __COPY_LOAD__, __COPY_SIZE__
 PARTS           = (* - Parts) / 6
 IniPart:        .word __INI_RUN__, __INI_LOAD__, __INI_SIZE__
-PartFrom:       .byte 0, FAV_ADD, FAV_PAGE, CTX_MENU, DL_PREP, COPY_FIRST       ; the first `entry` of each
+PartFrom:       .byte 0, FAV_ADD, FAV_PAGE, CTX_MENU, DL_DIAL, COPY_FIRST       ; the first `entry` of each
         .assert * - PartFrom = PARTS, error, "marks.s: PartFrom"
 None:           .byte 0, 3, OWN_TOP, OWN_END, FAV_PAGE
 NONE_COUNT      = * - None

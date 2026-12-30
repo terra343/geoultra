@@ -76,6 +76,7 @@ DL_GET          = $F3
 DL_MOUNT        = $F4
 DL_KEPT         = $F5
 DL_DROP         = $F6
+DL_DIAL         = $EF           ; url is a board's: GUru started with it
 OWN_TOP         = 12            ; `entry` for marks.s: a page of our own, above and under the favourites
 OWN_END         = 15
 FAV_ADD         = $80           ; for favs.s: the page kept, what a link asks, what it does, the menu's

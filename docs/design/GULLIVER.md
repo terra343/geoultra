@@ -345,7 +345,11 @@ own; over https it is the Companion's simple page. The original picture comes th
 Companion's `/get?a=` (`webgate.py`): the file as it is. geoPaint (`paint.s`): the picture's dots at the
 left top of the page, 37 cells wide at most, in packets of cells as they are; of 80 columns' dots, half as
 wide, every second one, as for the clipboard. Documents and files each have their own last place.
-- To come: C= and a click for a mouse without a second button.
+- C= and a click: the same menu, for a mouse without a second button (the user, 2026-12-30). `CbmHeld`
+  looks at the key itself at the moment of the click.
+- **Boards:** a telnet link, a typed `telnet://` address or a favourite of that kind starts GUru with it
+  (down.s Dial, `src/inc/net.inc` DIAL_*). Without GUru on a drive, or in 80 columns as long as GUru has
+  none, the status line says so.
 - Not: print (geoWrite does), the page's source, a second window.
 
 ## Its file

@@ -1,12 +1,19 @@
-; GUru: a connection through the Ultimate's network target, with FE_UCI: the commands
-; that firmware 3.14d has (as GUlliver's http.s, which is to use this too:
-; docs/design/GURU.md). Nothing here waits but TcpOpen, for the other side. Own code.
+; A connection through the Ultimate's network target, with FE_UCI: the commands that firmware
+; 3.14d has. For GUlliver (http.s) and GUru; each gives FileEngine. Nothing here waits but
+; TcpOpen, for the other side. Own code.
 
         .include "geos.inc"
-        .include "guru.inc"
+        .include "net.inc"
+
+.macro LoadW to, value
+        lda #<(value)
+        sta to
+        lda #>(value)
+        sta to + 1
+.endmacro
 
         .import FileEngine
-        .export TcpOpen, TcpClose, TcpRead, TcpPut, TcpFlush, open, left
+        .export TcpOpen, TcpClose, TcpRead, TcpPut, TcpFlush, tcpLeft
         .exportzp hp
 
 FE_UCI          = 30
@@ -16,7 +23,6 @@ N_CLOSE         = $09
 N_READ          = $10
 N_WRITE         = $11
 WRITE_MAX       = 100           ; a write's data
-ACK_MAX         = 16
 READ_MAX        = 512           ; (3.14d gives 894 at most)
 
         .segment "ZEROPAGE" : zeropage
@@ -25,39 +31,33 @@ hp:     .res 2                  ; the bytes that came
 
         .segment "BSS"
 
-cmd:            .res 4 + HOST_MAX
-out:            .res 3 + WRITE_MAX
+cmd:            .res 5
+out:            .res 3 + WRITE_MAX      ; (TcpOpen's command too)
+        .assert WRITE_MAX > NET_HOST_MAX, error, "tcp.s: out"
 outLen:         .res 1          ; bytes in it, behind its first 3
 reply:          .res READ_MAX + 2
-ack:            .res ACK_MAX    ; a write's answer: TcpPut may come while `reply` is being read
 sock:           .res 1
 open:           .res 1          ; not 0: connected
-left:           .res 2
+tcpLeft:        .res 2
 
         .segment "CODE"
 
-; TcpOpen: to the name at r5, port A/X. X = 0 or the error.
+; TcpOpen: to the name at r5 (NET_HOST_MAX with its 0), port A/X. X = 0 or the error.
 TcpOpen:
-        sta cmd + 2
-        stx cmd + 3
-        lda #0
+        sta out + 2
+        stx out + 3
+        ldy #$FF
+@host:  iny
+        lda (r5),y
+        sta out + 4,y
+        bne @host
         sta open
         sta outLen
-        lda #N_TCP
-        sta cmd + 1
-        ldy #0
-@host:  lda (r5),y
-        sta cmd + 4,y
-        beq @go
-        iny
-        cpy #HOST_MAX - 1
-        bcc @host
-        lda #0
-        sta cmd + 4,y
-@go:    tya
+        tya
         clc
         adc #5
-        jsr Send
+        ldx #N_TCP
+        jsr SendOut
         txa
         bne @r
         lda reply
@@ -86,31 +86,27 @@ TcpPut: ldx outLen
         bcs TcpFlush
         rts
 
-; TcpFlush: what TcpPut kept. X = 0 or the error.
+; TcpFlush: what TcpPut kept. X = 0 or the error. (`reply` is written: what TcpRead gave must
+; be done with, or so little be put meanwhile that it fits.)
 TcpFlush:
-        ldx #0
-        lda outLen
-        beq @r
-        lda open
-        beq @none
-        lda #U_NET
-        sta out
-        lda #N_WRITE
-        sta out + 1
+        ldx outLen
+        beq TcpR
         lda sock
         sta out + 2
-        LoadW r0, out
-        lda outLen
+        lda #0
+        sta outLen
+        txa
         clc
         adc #3
-        sta r1L
-        LoadW r2, ack
-        LoadW r3, ACK_MAX
-        lda #FE_UCI
-        jsr FileEngine
-@none:  lda #0
-        sta outLen
-@r:     rts
+        ldx #N_WRITE
+SendOut:
+        stx out + 1             ; out, A bytes long, as command X
+        ldx #U_NET
+        stx out
+        ldx #<out
+        ldy #>out
+        bne Reply               ; (always)
+TcpR:   rts
 
 CmdSock:
         sta cmd + 1
@@ -121,9 +117,10 @@ CmdSock:
 ; Send: cmd, A bytes long. X = 0 or the error; r3 = the answer's length.
 Send:   ldx #U_NET
         stx cmd
-        pha
-        LoadW r0, cmd
-        pla
+        ldx #<cmd
+        ldy #>cmd
+Reply:  stx r0L
+        sty r0H
         sta r1L
         LoadW r2, reply
         LoadW r3, READ_MAX + 2
@@ -157,10 +154,10 @@ TcpRead:
         cmp #$FF
         beq @wait
         lda reply
-        sta left
+        sta tcpLeft
         lda reply + 1
-        sta left + 1
-        ora left
+        sta tcpLeft + 1
+        ora tcpLeft
         beq @end
         LoadW hp, reply + 2
         lda #TS_MORE

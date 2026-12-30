@@ -42,7 +42,8 @@ h1 = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(h1)
 
 THEME = sys.argv[2] if len(sys.argv) > 2 else ""
-ONLY = THEME if THEME in ("pictures", "copy", "save", "start", "down", "drive", "favs", "right") else ""
+GURU = os.path.join(vicestick.ROOT, "build", "guru", "guru.cvt")
+ONLY = THEME if THEME in ("pictures", "copy", "save", "start", "down", "drive", "favs", "right", "board", "noboard") else ""
 THEME = "" if ONLY else THEME
 DEBUG = os.environ.get("GULLIVER_DEBUG")
 ROWS, SHORTCUT, BACK, SPACE, DOWN, UP, LEFT = 15, 0x80, 20, 32, 17, 16, 8     # web.inc, geos.inc
@@ -153,6 +154,8 @@ class Web(http.server.BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(body)
             return
+        if self.path == "/board":
+            body = "<title>Boards</title><p><a href=telnet://127.0.0.1:%d>A board</a>, to call." % Web.board
         home = "/read?a=http://%s" % LAN[0]        # (at home: the gateway sends on)
         self.send_response(302 if self.path == "/moved" or self.path.startswith(home) else 200 if body else 404)
         if self.path.startswith(home):
@@ -177,7 +180,7 @@ def stick(name, folder, letter):
     home = os.path.join(root, "Usb0", folder)
     os.makedirs(home)
     subprocess.run([vicestick.localcfg.C1541, "-format", "gulliver,gu", "d81", os.path.join(home, "x.d81"),
-                    "-geoswrite", BOX + ".cvt", "-geoswrite", CVT], check=True, capture_output=True)      # (the box first: after a
+                    "-geoswrite", BOX + ".cvt"] + ["-geoswrite", GURU] * (ONLY != "noboard") + ["-geoswrite", CVT], check=True, capture_output=True)      # (the box first: after a
     # VLIR file c1541 writes only a sequential one's first block)
     open(os.path.join(home, "MOUNTS.INI"), "w", newline="").write(
         "[geoultra]\r\nformat=1\r\n[drives]\r\n%s=/usb0/%s/x.d81\r\n" % (letter, folder))
@@ -608,6 +611,46 @@ def scrap(d, name):
     return None
 
 
+def board(d, t, check, go, ready, text, shot, site, there):
+    """A telnet link and a telnet address: GUru's, started with it (net.inc DIAL_*)."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("uci_guru", os.path.join(ROOT, "tests", "uci", "guru.py"))
+    guru = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(guru)
+    other = guru.Board()
+    Web.board = other.port
+    if not there:
+        d.press(SHORTCUT | ord("o"), s=2)
+        for c in "telnet://127.0.0.1:%d" % other.port:
+            d.press(ord(c), s=0.1)
+        d.press(RETURN, s=6)
+        check("GUru is not there", (text("message"), other.con), ("This is a board: GUru could not be started.", None))
+        check("and GUlliver goes on", (go(site + "/board"), text("base")), (True, "http://%s/board" % site))
+        return
+    check("a page", (go(site + "/board"), text("base")), (True, "http://%s/board" % site))
+    scale, bank = 2 if t == "80" else 1, [t1.VAR] if t != "64" else []
+    at = [d.get(d.lbl[k], d.lbl[k])[0] for k in ("spotL", "spotLH", "spotRow")]
+    x, y = at[0] + 256 * at[1] + 2, 33 + 10 * at[2] + 5
+    for up in (0, 1):
+        d.v.mem_set(0x3A, bytes((x & 255, x >> 8, y)), *bank)
+        d.v.mem_set(0x8505, bytes([0x80 * up]), *([APP] if t != "64" else []))
+        d.v.mem_set(0x39, bytes([d.v.mem_get(0x39, 0x39, *bank)[0] | 0x20]), *bank)
+        d.on(0.7)
+    if t == "80":
+        d.on(4)
+        check("GUru is for 40 columns", (text("message"), other.con), ("This is a board: GUru needs 40 columns still.", None))
+        return
+    for _ in range(25):
+        d.on(1)
+        if other.con:
+            break
+    shot("board")
+    lbl = t1.table("guru", "guru.lbl")
+    got = lambda n, size: d.get(lbl[n], lbl[n] + size - 1)
+    check("GUru calls it", (other.con is not None, got("state", 1)[0], got("host", 10), got("name", 10).split(b"\0")[0]),
+          (True, 2, b"127.0.0.1\0", b""))
+
+
 def right(d, t, check, go, ready, word, text, shot, site):
     """The right button's menus (ctx.s) and what they do."""
     scale, bank = 2 if t == "80" else 1, [t1.VAR] if t != "64" else []
@@ -624,11 +667,27 @@ def right(d, t, check, go, ready, word, text, shot, site):
         bits(0x39, 0x20)
         d.on(0.7)
 
-    def menu(x, y, count, item, name=""):
-        """The menu at a dot of the screen: its ITEM of COUNT clicked (None: beside it)."""
+    def menu(x, y, count, item, name="", held=False):
+        """The menu at a dot of the screen: its ITEM of COUNT clicked (None: beside it).
+        HELD: with C= and a click. VICE holds no key down for us: a held fire button of port 1
+        pulls a line of the same register, which CbmHeld looks at here instead of C='s."""
+        if held:                            # (VICE's joystick by the monitor, not the mouse)
+            d.v.resource_set("JoyPort1Device", 37)
+            d.v.joyport_set(0, 0xFF)
+            d.on(1)
         d.v.mem_set(0x3A, bytes((x & 255, x >> 8, y)), *bank)
-        bits(0xC0E6, 0x40, [APP] if t != "64" else [])
-        d.on(1.5)
+        if held:
+            code, app = d.get(d.lbl["CbmHeld"], d.lbl["CbmHeld"] + 40), [APP] if t != "64" else []
+            at = d.lbl["CbmHeld"] + code.index(b"\x29\x20\x60") + 1
+            d.v.mem_set(at, b"\x10", *app)
+            d.v.joyport_set(0, 0xEF)
+            d.on(0.5)
+            d.v.joyport_set(0, 0xFF)
+            d.on(1)
+            d.v.mem_set(at, b"\x20", *app)
+        else:
+            bits(0xC0E6, 0x40, [APP] if t != "64" else [])
+            d.on(1.5)
         left, high = min(x, (311 if scale == 1 else 624) - 154), min(y, 199 - (14 * count + 2))
         if name:
             d.v.mem_set(0x3A, bytes(((left + 20) & 255, (left + 20) >> 8, high + 1 + 14 * (item or 0) + 7)), *bank)
@@ -672,7 +731,7 @@ def right(d, t, check, go, ready, word, text, shot, site):
     check("closed beside it: nothing", (text("base"), said()), (page, ""))
     menu(*empty, 7, 4)
     check("the page's address copied", (said(), letters()), ("The page's address is on the clipboard.", page))
-    menu(*empty, 7, 5)
+    menu(*empty, 7, 5, held=True)               # (with C= and a click)
     check("all copied", (said(), letters()[:12]), ("The text is on the clipboard.", "Title\r\rSome "))
     menu(*empty, 3, 1, "ctxselected")
     check("what is selected searched for", ASKED[-1][:30], "/?q=Title%20%20Some%20bold%20a")
@@ -1287,6 +1346,9 @@ def run(d, t):
         return
     if ONLY == "favs":
         addresses(d, t, check, go, ready, text, word, shot, site, "gopher://127.0.0.1:%d/" % gopher.server_address[1])
+        return
+    if ONLY in ("board", "noboard"):
+        board(d, t, check, go, ready, text, shot, site, ONLY == "board")
         return
     if ONLY:                                    # (the gateway as the Companion writes it)
         comp = os.path.join(ROOT, "build", "uci", "gulliver-" + t, "Usb0", "GEOULTRA" + "128" * (t != "64"),

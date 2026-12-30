@@ -34,7 +34,7 @@ class Sim:
         with open(at("t.cfg"), "w") as f:
             f.write(CFG)
         objects = []
-        for source, to in [(os.path.join(src, m + ".s"), at(m + ".o")) for m in modules] + [(at("stub.s"), at("stub.o"))]:
+        for source, to in [(os.path.join(src, m + ".s"), at(os.path.basename(m) + ".o")) for m in modules] + [(at("stub.s"), at("stub.o"))]:
             subprocess.run(["ca65", "-g", "-I", src, "-I", os.path.join(ROOT, "src", "inc"), "-o", to, source], check=True)
             objects.append(to)
         subprocess.run(["ld65", "-C", at("t.cfg"), "-Ln", at("t.lbl"), "-o", at("t.bin"), *objects], check=True)

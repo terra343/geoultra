@@ -8,8 +8,8 @@
 
         .import PetInit, PetByte, TelInit, TelByte
         .import DrawInit, DrawAll, DrawRows, KeepLeft, BarColours, Flush, CursorOff, Blink, Border
-        .import TcpOpen, TcpClose, TcpRead, TcpPut, TcpFlush, left
-        .import BoardsLoad, BoardRead, AddressRead, boardN, host, port, name
+        .import TcpOpen, TcpClose, TcpRead, TcpPut, TcpFlush, tcpLeft
+        .import BoardsLoad, BoardKeep, Dialled, BoardRead, AddressRead, boardN, host, port, name
         .import __BSS_RUN__, __BSS_SIZE__
         .importzp hp
         .export FileEngine, TelOut, TelReply, BellOut
@@ -35,7 +35,7 @@ CYAN            = $9F
 GREY            = $9B
 YELLOW          = $9E
 
-MENU_ROWS       = (14 + 14 * 3 + 1) / 8 ; the longest menu's last row
+MENU_ROWS       = (14 + 14 * 4 + 1) / 8 ; the longest menu's last row
 
 .enum                           ; state
         S_LIST                  ; our page with the boards
@@ -57,6 +57,7 @@ lastY:          .res 1          ; the pointer's, at the last Tick
 reads:          .res 1
 typedN:         .res 1
 typed:          .res HOST_MAX
+known:          .res 1          ; not 0: the board is in the address book
 bell:           .res 1          ; not 0: the border is still lit
 at:             .res 1
 
@@ -100,7 +101,12 @@ Start:  LoadW tp, __BSS_RUN__   ; (GEOS clears no memory)
         ldx #0
         jsr RestartProcess
         LoadW appMain, Tick
-        jmp List
+        lda #0
+        sta known
+        jsr Dialled
+        bcs :+
+        jmp Call
+:       jmp List
 
         .segment "CODE"
 
@@ -135,12 +141,12 @@ Tick:   ldx mouseYPos           ; the pointer reaches the top edge: the menu
         inc hp
         bne :+
         inc hp + 1
-:       lda left
+:       lda tcpLeft
         bne :+
-        dec left + 1
-:       dec left
-        lda left
-        ora left + 1
+        dec tcpLeft + 1
+:       dec tcpLeft
+        lda tcpLeft
+        ora tcpLeft + 1
         bne @byte
         dec reads
         bne @read
@@ -276,6 +282,8 @@ AskKey: ldx typedN
 :       lda #<typed
         ldy #>typed
         jsr AddressRead
+        lda #0
+        sta known
         bcc Call
         jmp Ask
 
@@ -284,6 +292,8 @@ Choose: cpx boardN
         bcs CallR
         jsr BoardRead
         bcs CallR
+        lda #1
+        sta known
 
 ; Call: host, port.
 Call:   jsr Page
@@ -487,7 +497,15 @@ OGeos:  lda #(14 + 14 * 2 + 1) / 8
         ldx #<GeosMenu
         ldy #>GeosMenu
         bne Opens
-OBoard: lda #MENU_ROWS
+OBoard: ldx #<TKeepM            ; (kept already: said so)
+        ldy #>TKeepM
+        lda known
+        beq :+
+        ldx #<TKeptM
+        ldy #>TKeptM
+:       stx KeepItem
+        sty KeepItem + 1
+        lda #MENU_ROWS
         sta r0L
         lda #BOARD_X / 8
         sta r0H
@@ -524,6 +542,19 @@ MCall:  jsr Chosen
 MList:  jsr Chosen
         jsr HangUp
         jmp List
+MKeep:  jsr Chosen
+        lda state               ; (a board only, and once)
+        cmp #S_LIVE
+        bne KeepR
+        lda known
+        bne KeepR
+        jsr BoardKeep
+        bcs BellOutJ            ; not done: the border lights
+        inc known
+        jmp BoardsLoad
+BellOutJ:
+        jmp BellOut
+KeepR:  rts
 MStop:  jsr Chosen
         lda state
         cmp #S_LIVE
@@ -595,9 +626,13 @@ GeosMenu:
         .byte MENU_ACTION
         .word MQuit
 BoardMenu:
-        .byte 14, 14 + 14 * 3 + 1
+        .byte 14, 14 + 14 * 4 + 1
         .word BOARD_X, 150
-        .byte 3 | VERTICAL
+        .byte 4 | VERTICAL
+KeepItem:
+        .word TKeepM
+        .byte MENU_ACTION
+        .word MKeep
         .word TCallM
         .byte MENU_ACTION
         .word MCall
@@ -611,6 +646,8 @@ TGeosM:         .byte "geos", 0
 TBoardM:        .byte "board", 0
 TAboutM:        .byte "about GUru", 0
 TQuitM:         .byte "quit", 0
+TKeepM:         .byte "keep this board", 0
+TKeptM:         .byte "kept in the favourites", 0
 TCallM:         .byte "call another address", 0
 TListM:         .byte "hang up, to the list", 0
 TStopM:         .byte "send RUN/STOP", 0

@@ -7,22 +7,16 @@
 
         .include "geos.inc"
         .include "web.inc"
+        .include "net.inc"
+        .assert HS_WAIT = TS_WAIT && HS_MORE = TS_MORE && HS_DONE = TS_DONE && HS_ERROR = TS_ERROR, error, "http.s: HS_*"
+        .assert HOST_SIZE = NET_HOST_MAX, error, "http.s: host"
 
-        .import FileEngine
+        .import TcpOpen, TcpClose, TcpRead, TcpPut, TcpFlush, tcpLeft
         .import UrlSplit, url, scheme, host, port, pathAt
         .import BodyStart, BodyByte, BodyEnd, GophAsk, GophKind
-        .export HttpCan, HttpStart, HttpStep, HttpRead, HttpStop
-        .export location, httpCode = status, kind, total, filing, looking, length, hasLength, httpLeft = left
-        .exportzp hp
-
-FE_UCI          = 30
-U_NET           = 3             ; the network target and its commands
-N_TCP           = $07
-N_CLOSE         = $09
-N_READ          = $10
-N_WRITE         = $11
-WRITE_MAX       = 125           ; a write's data (128 with its 3 bytes)
-READ_MAX        = 512           ; (3.14d gives 894 at most)
+        .export HttpCan, HttpStart, HttpStep, HttpRead, HttpStop = TcpClose
+        .export location, httpCode = status, kind, total, filing, looking, length, hasLength, httpLeft = tcpLeft
+        .importzp hp
 
 .enum                           ; hState: what the next byte belongs to
         H_STATUS
@@ -42,18 +36,12 @@ TYPE_SIZE       = 24
 
         .segment "ZEROPAGE" : zeropage
 
-hp:     .res 2                  ; the bytes that came
 tp:     .res 2                  ; a text of the request
 
         .segment "BSS"
 
-cmd:            .res 3 + WRITE_MAX
-cmdLen:         .res 1
-reply:          .res READ_MAX + 2
-sock:           .res 1
-open:           .res 1          ; the socket is
-left:           .res 2          ; bytes of the reply to do
 hState:         .res 1
+skip:           .res 1          ; (Text's place)
 lineLen:        .res 1
 field:          .res 1
 name:           .res NAME_SIZE
@@ -100,7 +88,6 @@ HttpCan:
 ; HttpStart: url asked for. X = 0, or the error (HE_ADDRESS, the file engine's).
 HttpStart:
         lda #0
-        sta open
         ldx #CLEARED
 @clear: sta hState - 1,x
         dex
@@ -112,29 +99,15 @@ HttpStart:
         bcs @no
         jsr UrlSplit
         bcs @no
-        lda #N_TCP              ; host and port: a socket
-        jsr Cmd
+        lda #<host              ; a connection
+        sta r5L
+        lda #>host
+        sta r5H
         lda port
-        sta cmd + 2
-        lda port + 1
-        sta cmd + 3
-        ldx #0
-@host:  lda host,x
-        sta cmd + 4,x
-        inx
-        cmp #0
-        bne @host
-        txa
-        clc
-        adc #4
-        jsr Send
+        ldx port + 1
+        jsr TcpOpen
         txa
         bne @r
-        lda reply
-        sta sock
-        inc open
-        lda #3                  ; the request, in pieces
-        sta cmdLen
         lda scheme
         cmp #U_GOPHER
         beq @gopher
@@ -159,7 +132,7 @@ HttpStart:
         lda #<Rest
         ldy #>Rest
 @last:  jsr Text
-        jsr Flush
+        jsr TcpFlush
         txa
         beq @r
         pha
@@ -187,109 +160,26 @@ HttpStart:
         ldy #>LineEnd
         jmp @last
 
-; Text: the zero-ended text at A/Y into the request; sent when a piece is full.
-; An error shows at the next Flush (a socket that is gone stays so).
+; Text: the zero-ended text at A/Y into the request. An error shows at the last TcpFlush.
 Text:   sta tp
         sty tp + 1
         ldy #0
 @ch:    lda (tp),y
         beq @r
-        ldx cmdLen
-        sta cmd,x
-        inc cmdLen
         iny
-        cpx #WRITE_MAX + 2
-        bcc @ch
-        tya
-        pha
-        jsr Flush
-        pla
-        tay
+        sty skip
+        jsr TcpPut
+        ldy skip
         bne @ch
 @r:     rts
 
-; Flush: the piece sent. X = 0 or the error.
-Flush:  lda cmdLen
-        cmp #4
-        ldx #0
-        bcc @r
-        lda #N_WRITE
-        jsr CmdSock
-        lda cmdLen
-        jsr Send
-        lda #3
-        sta cmdLen
-@r:     rts
-
-CmdSock:
-        ldx sock
-        stx cmd + 2
-Cmd:    sta cmd + 1
-        lda #U_NET
-        sta cmd
-        rts
-
-; Send: cmd, A bytes long. X = 0 or the error; r3 = the answer's length.
-Send:   sta r1L
-        LoadW r0, cmd
-        LoadW r2, reply
-        LoadW r3, READ_MAX + 2
-        lda #FE_UCI
-        jmp FileEngine
-
-; HttpStop: the socket closed, when open. (The answer does not matter: a server
-; that closed it first makes it an error.)
-HttpStop:
-        lda open
-        beq @r
-        dec open
-        lda #N_CLOSE
-        jsr CmdSock
-        lda #3
-        jsr Send
-@r:     rts
-
-; HttpRead: what has come, `left` bytes (up to READ_MAX) at hp, as it is. A = HS_MORE;
-; HS_WAIT; HS_DONE (the server closed it); HS_ERROR (X = why), the socket closed.
+; HttpRead: what has come, `tcpLeft` bytes at hp, as it is. A = HS_MORE; HS_WAIT; HS_DONE (the
+; server closed it); HS_ERROR (X = why), the socket closed.
 HttpRead:
-        lda #N_READ
-        jsr CmdSock
-        lda #<READ_MAX
-        sta cmd + 3
-        lda #>READ_MAX
-        sta cmd + 4
-        lda #5
-        jsr Send
-        txa
-        bne @error
-        lda r3H                 ; no length word: the emulated Ultimate's (VICE)
-        bne @length             ; "01,CONNECTION CLOSED" or "02,NO DATA"; the
-        lda r3L                 ; firmware sends 0 or $FFFF with them
-        cmp #2
-        bcs @length
-        lda r4H
-        cmp #'1'
-        bne @wait
-        beq @end
-@length:
-        lda reply
-        and reply + 1
-        cmp #$FF
-        beq @wait
-        lda reply
-        sta left
-        lda reply + 1
-        sta left + 1
-        ora left
-        beq @end
-        LoadW hp, reply + 2
-        lda #HS_MORE
+        jsr TcpRead
+        cmp #TS_ERROR
+        beq HttpBad
         rts
-@wait:  lda #HS_WAIT
-        rts
-@end:   lda #HS_DONE
-        rts
-@error: jmp HttpBad
 
 ; Look: a page (body.s) whose first bytes no text has is a file: sites send .cvt and .prg
 ; without a type, or as text.
@@ -303,7 +193,7 @@ Look:   ldy #0
         cmp #9
         bcc @file
 @is:    iny
-        cpy left                ; (no more there)
+        cpy tcpLeft                ; (no more there)
         beq @r
         cpy #8
         bcc @ch
@@ -335,12 +225,12 @@ HttpStep:
         bcs HttpEnd
         jsr Whole
         bcs HttpEnd
-@next:  lda left
+@next:  lda tcpLeft
         bne :+
-        dec left + 1
-:       dec left
-        lda left
-        ora left + 1
+        dec tcpLeft + 1
+:       dec tcpLeft
+        lda tcpLeft
+        ora tcpLeft + 1
         bne @byte
         lda #HS_MORE
 @r:     rts
