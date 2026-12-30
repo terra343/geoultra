@@ -3860,7 +3860,7 @@ msgstr "gush: tarvitaan lähde ja kohde"
 #. gush: cp, mv, more, df, free, resize; at most 53 pixels
 msgctxt "SH_CP_BLOCKS"
 msgid "%1 blocks"
-msgstr "lohkoja: %1"
+msgstr "%1 lohkoa"
 
 #. gush: cp, mv, more, df, free, resize; at most 52 pixels
 msgctxt "SH_MORE"
@@ -3875,7 +3875,7 @@ msgstr "lohkoja vapaana: %1/%2"
 #. gush: cp, mv, more, df, free, resize; at most 53 pixels
 msgctxt "SH_FREE_BANKS"
 msgid "%1 banks (64 KB each)"
-msgstr "pankkeja: %1 (64 KB kukin)"
+msgstr "%1 pankkia (64 KB kukin)"
 
 #. gush: cp, mv, more, df, free, resize; at most 53 pixels
 msgctxt "SH_FREE_TOTAL"
@@ -4315,7 +4315,7 @@ msgstr "vaihda 80 sarakkeeseen"
 #. gush: cp, mv: how many files are done, counting up; at most 53 pixels
 msgctxt "SH_CP_FILES"
 msgid "%1 files"
-msgstr "tiedostoja: %1"
+msgstr "%1 tiedostoa"
 
 #. dialog, GeoUltra128: a program that does not run on the 80-column screen; the next line is its name; YES, NO; at most 176 pixels
 msgctxt "OTHER_40"

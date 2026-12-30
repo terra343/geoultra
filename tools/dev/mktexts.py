@@ -184,10 +184,16 @@ def translated(texts, path):
             fail("%s %s: its %%1 or {codes} differ from the English text's" % (path, name))
         if name.startswith("SH_U_") and got.split()[:1] != text.split()[:1]:
             fail("%s %s: the command itself is not translated: %s" % (path, name, text.split()[0]))
+        if name in PADDED and not got.startswith("%1"):
+            fail("%s %s: the number comes first (gush draws it right-aligned)" % (path, name))
         out.append((num, name, room, got))
     bad += ["%s: %r is no text any more" % key for key in table]
     return out, bad
 
+
+# gush's texts with a number of a fixed width (phW, src/gush): a word before it
+# would leave a gap.
+PADDED = ("SH_CP_BLOCKS", "SH_CP_FILES", "SH_FREE_BANKS")
 
 # Settings' notes, broken into lines at their words (widgets.s Notes): a
 # page's notes as (width, their parts), and the lines there is room for in all.

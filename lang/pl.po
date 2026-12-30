@@ -3875,7 +3875,7 @@ msgstr "wolne bloki: %1 z %2"
 #. gush: cp, mv, more, df, free, resize; at most 53 pixels
 msgctxt "SH_FREE_BANKS"
 msgid "%1 banks (64 KB each)"
-msgstr "banki: %1 (po 64 KB)"
+msgstr "%1 banków (po 64 KB)"
 
 #. gush: cp, mv, more, df, free, resize; at most 53 pixels
 msgctxt "SH_FREE_TOTAL"
