@@ -8,8 +8,8 @@ GeoUltra's own files (src/sysdrive.toml, tools/mkappsdnp.py), is
 relocated (tools/dev/sysreloc.py) and patched into a copy of the cartridge. geoWrite runs from GEOS_APPS_DISK (default the
 user's neos-mouse-driver-for-geos.d64, five fonts, so the menu has room),
 the font menu is opened, and the font chosen and typed with. Screens in
-build/harness/sysfont-*.png; the font menu is checked for the font's
-name by comparing with a run of the plain cartridge.
+build/harness/sysfont-*.png; the font menu's places are checked, there and
+in a run of the plain cartridge.
 Usage: tests/drives/sysfont.py
 """
 import os
@@ -24,7 +24,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 OUT = os.path.join(ROOT, "build", "harness")
 # Drive E's files the test drive leaves out, so that the font fits in the
 # tracks the cartridge stores for E (E fills them since GU PostScript;
-# this test needs none of them)
+# this test needs none of them); GeoUltra's own fonts too: geoWrite's menu holds eight,
+# and two of them took the places the test's font needs
 ROOM_FOR_FONT = ("psw:psw.cvt", "printer:pdfa4data.cvt", "printer:pdfletterdata.cvt")
 FONT_DISK = localcfg.disk("SYSFONT_DISK", "GEOS64.D81")
 FONT_NAME = os.environ.get("SYSFONT_NAME", "LW_Cal")
@@ -44,7 +45,7 @@ def build():
         lines.append('%s = "%s"' % (key, os.path.normpath(os.path.join(ROOT, "src", path))))
     lines.append('font = "%s"' % FONT_DISK)
     for folder in sysdrive["folder"]:
-        files = [f for f in folder["files"] if f not in ROOM_FOR_FONT] \
+        files = [f for f in folder["files"] if f not in ROOM_FOR_FONT and not f.startswith("fonts:")] \
             + (["font:" + FONT_NAME] if not folder["path"] else [])
         lines += ["", "[[folder]]", 'path = "%s"' % folder["path"],
                   "files = [%s]" % ", ".join('"%s"' % f for f in files)]
@@ -98,6 +99,20 @@ def main():
     run(cartridge, menu, "122,6,p", "w:3")
     run(os.path.join(ROOT, "build", "geoultra64.crt"), plain, "122,6,p", "w:3")
     print("font menu with drive E's font: %s (without: %s)" % (menu, plain))
+    # The menu holds eight: BSW, the disk's five and two of drive E's, GU Serif and GU
+    # Sans; the test drive has the one font only, so its menu ends at the seventh.
+    from PIL import Image
+
+    def entry(path, n):
+        """Is there a text in the menu's place N (from 0)?"""
+        with Image.open(path) as picture:
+            box = picture.convert("L").crop((232, 34 + 28 * n, 362, 52 + 28 * n))
+        low, high = box.getextrema()
+        return high - low > 40
+    got = [[entry(path, n) for n in range(8)] for path in (menu, plain)]
+    ok = got == [[True] * 7 + [False], [True] * 8]
+    print("pass" if ok else "FAIL", "the font menu has the font of drive E, and only that one:", got)
+    sys.exit(0 if ok else 1)
 
 
 if __name__ == "__main__":
