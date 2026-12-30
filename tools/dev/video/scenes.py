@@ -7,8 +7,10 @@ geoWrite from a folder, gush and Settings).
   scenes.py dry OUTDIR      every step, a screenshot after each (a contact
                             sheet OUTDIR/sheet.png to check the places)
   scenes.py rec OUTDIR      the take: the VIC stream recorded to
-                            OUTDIR/take.pkts, the steps logged to
-                            OUTDIR/events.json (for the edit)
+                            OUTDIR/take.pkts, with the palette in use
+                            (palette=1, firmware 3.16 or later; frames.py),
+                            the steps logged to OUTDIR/events.json (for
+                            the edit)
 
 The user's SETTINGS.INI, RECENT.INI and HIBERNAT.BIN are kept first and
 put back byte for byte at the end. Own code.
@@ -27,19 +29,17 @@ ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import localcfg  # noqa: E402
+sys.path.insert(0, os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(localcfg.GEOUTOOLS, "tests", "e2e"))
 import pilot  # noqa: E402
 from ultimate import Ultimate  # noqa: E402
 import png  # noqa: E402
+from u64shot import PaletteStream  # noqa: E402
 
 IP = localcfg.get("ULTIP1", "")              # the Ultimate (.env)
 STREAM_PORT = 11002             # (11000 is OBS's on the Windows side: WSL shares
                                 # ports; the firewall rule allows 11000-11010)
 HOME = "/USB0/GEOULTRA/"
-PALETTE = [(0x00, 0x00, 0x00), (0xFF, 0xFF, 0xFF), (0x81, 0x33, 0x38), (0x75, 0xCE, 0xC8),
-           (0x8E, 0x3C, 0x97), (0x56, 0xAC, 0x4D), (0x2E, 0x2C, 0x9B), (0xED, 0xF1, 0x71),
-           (0x8E, 0x50, 0x29), (0x55, 0x38, 0x00), (0xC4, 0x6C, 0x71), (0x4A, 0x4A, 0x4A),
-           (0x7B, 0x7B, 0x7B), (0xA9, 0xFF, 0x9F), (0x70, 0x6D, 0xEB), (0xB2, 0xB2, 0xB2)]
 # The desktop (default theme, two-line toolbar): the toolbar's buttons
 TB_Y = 23
 TB_VIEW, TB_PANES, TB_SETTINGS, TB_GUSH = 127, 143, 288, 304
@@ -53,6 +53,11 @@ GW_QUIT_Y = 15 + 6 * 14 + 7
 SIDE_TOP, SIDE_ROW = 20, 14     # Settings (tests/settings/s2.py, s4.py)
 THEME_Y, PART_Y, STYLE_Y = 36, 54, 72
 START_INI = b"[desktop]\r\ntheme=GeoUltra\r\nview=list\r\n"
+
+
+class Stream(PaletteStream):
+    """The picture always with its palette: never in fixed colours (the user, 2026-12-30)."""
+    must = True
 
 
 class Take:
@@ -76,7 +81,8 @@ class Take:
         if self.mode == "dry":
             for attempt in range(2):            # (the REST interface stalls
                 try:                            # at times: once more, then on
-                    with self.u.video_stream(STREAM_PORT) as st:    # without it)
+                    with Stream(self.u, STREAM_PORT) as st:         # without it)
+                        palette = st.read_palette()
                         frame = st.frames(1)[0]
                     break
                 except Exception as e:
@@ -85,7 +91,7 @@ class Take:
             else:
                 return
             path = os.path.join(self.out, "%02d-%s.png" % (len(self.shots), name))
-            png.write(path, frame, PALETTE)
+            png.write(path, frame, palette)
             self.shots.append((name, path))
 
     # --- files on the Ultimate
@@ -309,7 +315,7 @@ def main():
         t.put("HIBERNAT.BIN", None)
         t.put("SETTINGS.INI", START_INI)
         if mode == "rec":
-            st = t.u.video_stream(STREAM_PORT).__enter__()
+            st = Stream(t.u, STREAM_PORT).__enter__()
             cap = threading.Thread(target=t.capture, args=(st,))
             cap.start()
         scenes(t)

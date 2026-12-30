@@ -25,8 +25,9 @@ ENCODING, COLOURS = 10, 12                                           # in the pa
 
 
 class PaletteStream(VicStream):
-    """VicStream that asks for the palette too (self.palette, None without)."""
-    palette = None
+    """VicStream that asks for the palette too (self.palette, None without).
+    MUST: no palette is an error (a video: tools/dev/video)."""
+    palette, must = None, False
 
     def __enter__(self):
         super().__enter__()
@@ -34,6 +35,9 @@ class PaletteStream(VicStream):
             self.u._json("PUT", "/v1/streams/video:start",
                          {"ip": "%s:%d" % (self.GROUP, self.port), "palette": "1"})
         except Exception as e:                                       # (older firmware)
+            if self.must:
+                self.__exit__(None, None, None)
+                raise RuntimeError("no palette in the stream (firmware 3.16 or later has it): %s" % e) from e
             print("no palette in the stream: %s" % e, file=sys.stderr)
         return self
 

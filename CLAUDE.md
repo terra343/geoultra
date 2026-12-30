@@ -282,6 +282,14 @@ it; the root CLAUDE.md then gets shorter.
   sysreloc, geosapp ...). A new user-facing tool goes into `tools/` and
   the tools manual; anything else into `tools/dev/`.
 
+## Videos (user, 2026-12-30)
+
+Every video of GeoUltra is recorded from an Ultimate with `palette=1`, by
+`tools/dev/video/` (scenes.py records and refuses without a palette, frames.py
+gives each frame its own 16 colours, edit.py draws with them). No fixed colour
+table comes back into these scripts. Own scenes and texts for a new video are
+adapted from them; the way of working: `~/.claude/youtube_video_workflow.md`.
+
 ## Conventions
 
 The user's global conventions apply (`~/.claude/CLAUDE.md`): docs in
