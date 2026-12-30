@@ -269,8 +269,7 @@ a page of GUlliver's own may use). The gateway is `[gulliver] gateway=` in
 While a file is in memory it lies in the background screen, whose contents wait in the
 REU.
 
-Still to come: an open menu in the menu bar's colours all over (it takes those of what is
-under it); more room (some 500 bytes are left); the side panel in 80 columns; a switch of screens while a page is open;
+Still to come: more room (some 500 bytes are left); the side panel in 80 columns; a switch of screens while a page is open;
 forms; German; saying so on a GEOS that is not GeoUltra. Not tried on real hardware.
 
 `tests/uci/gulliver.py 64|40|80`: in x64sc and x128 with the emulated Ultimate and a web server of its

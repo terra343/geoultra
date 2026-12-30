@@ -9,7 +9,7 @@
         .include "doc.inc"
 
         .import ShowInit, ShowPage, ShowScroll, ShowMore, ShowAddress, ShowStatus, ShowBar, LinkAt, Clear
-        .import top, drawn, wide, ShowTitle, Paint, thumbAt, thumbH
+        .import top, drawn, wide, ShowTitle, Paint, PaintMenu, MenuGone, thumbAt, thumbH
         .import PageNew, LinkGet, lines, cut, textBuf, ReuDo
         .import HttpStart, HttpStep, HttpStop, location, total
         .import UrlJoin, UrlGate, UrlBase, url, base, gate, scheme
@@ -136,14 +136,8 @@ Double: ldx #DoublesEnd - Doubles - 2
 ; Tick (appMain): what there is to do, a little at a time.
 Tick:   lda menuNumber          ; (nothing over an open menu)
         bne @r
-        lda redraw
-        beq @fetch
-        lda #0
-        sta redraw
-        jsr ShowAddress
-        jsr ShowPage
-        jsr Status
-@fetch: lda loading
+        jsr Anew
+        lda loading
         beq @draw
         jsr Fetch
 @draw:  jsr Wanted
@@ -165,6 +159,31 @@ Tick:   lda menuNumber          ; (nothing over an open menu)
         jsr ShowBar
         jsr Status
 @r:     rts
+
+; Anew: all drawn again, when something was over it (the page's lines by ShowMore).
+Anew:   lda redraw
+        beq @r
+        lda #0
+        sta redraw
+        jsr ShowAddress
+        jsr ShowPage
+        jmp Status
+@r:     rts
+
+; Box: the box r0 (DoDlgBox), without the menu that was open behind it.
+Box:    lda r0L
+        pha
+        lda r0H
+        pha
+        jsr Anew
+        lda #ROWS
+        jsr ShowMore
+        pla
+        sta r0H
+        pla
+        sta r0L
+        LoadW r5, typed         ; (what DBGETSTRING fills)
+        jmp DoDlgBox
 
 ; Wanted: back on a page seen before: to its line, as soon as it is there.
 Wanted: lda wantTop
@@ -705,15 +724,39 @@ SetTop: sta r0L
 @r:     rts
 
 Recover:                        ; (a menu closed, a box gone)
+        jsr MenuGone
         lda #1
         sta redraw
+        rts
+
+; --- the menus
+
+; A menu opens: its colours; r0 = it.
+OGeos:  lda #0
+        ldx #<GeosMenu
+        ldy #>GeosMenu
+        bne Opens
+OPage:  lda #1
+        ldx #<PageMenu
+        ldy #>PageMenu
+        bne Opens
+OGo:    lda #2
+        ldx #<GoMenu
+        ldy #>GoMenu
+Opens:  stx tx                  ; (PaintMenu uses r0)
+        sty tx + 1
+        jsr PaintMenu
+        lda tx
+        sta r0L
+        lda tx + 1
+        sta r0H
         rts
 
 ; --- the menus' items
 
 MAbout: jsr GotoFirstMenu
         LoadW r0, AboutBox
-        jsr DoDlgBox
+        jsr Box
         jmp Recover
 MQuit:  jsr GotoFirstMenu
 Quit:   jsr Stop
@@ -756,9 +799,8 @@ MGate:  jsr GotoFirstMenu
 ; answer. C set: nothing, or Cancel.
 Typed:  sta BoxText
         sty BoxText + 1
-        LoadW r5, typed
         LoadW r0, OpenBox
-        jsr DoDlgBox
+        jsr Box
         jsr Recover
         lda r0L
         cmp #CANCEL
@@ -910,14 +952,14 @@ MX0:    .word 0
 MX1:    .word MENU_X
         .byte 3 | HORIZONTAL
         .word TGeos
-        .byte SUB_MENU
-        .word GeosMenu
+        .byte DYN_SUB_MENU
+        .word OGeos
         .word TPage
-        .byte SUB_MENU
-        .word PageMenu
+        .byte DYN_SUB_MENU
+        .word OPage
         .word TGo
-        .byte SUB_MENU
-        .word GoMenu
+        .byte DYN_SUB_MENU
+        .word OGo
 GeosMenu:
         .byte 14, 14 + 14 * 3 + 1
 GX0:    .word 0

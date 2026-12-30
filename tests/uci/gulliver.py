@@ -208,6 +208,9 @@ def addresses(d, t, check, go, ready, text, word, shot, site):
     if t == "64":
         d.click(20, 7)
         d.on(1)
+        shot("menu")
+        check("an open menu in the menu bar's colours", {d.get(0x8C00 + 40 * y + x, 0x8C00 + 40 * y + x)[0]
+              for y in range(2, 8) for x in range(12)}, {0xBF})
         d.click(20, 37)
     else:                                   # (GEOS 128 puts the pointer into the menu: the button let go there)
         x = 2 if t == "80" else 1
@@ -224,6 +227,8 @@ def addresses(d, t, check, go, ready, text, word, shot, site):
     ready()
     check("the gateway set", read(own), ["[gulliver]", "gateway=http://" + site, "format=1", ""])
     answer("s", "two words & more", 0.2)
+    if t != "80":
+        check("the colours under the menu again", d.get(0x8C00 + 40 * 5 + 3, 0x8C00 + 40 * 5 + 3)[0], 1)
     check("a search through it", (ready(), ASKED[-1]), (True, "/?q=two%20words%20%26%20more"))
     check("a page over https through it", (go("https://example.com/a"), text("base"), ASKED[-1]),
           (True, "http://%s/read?a=https://example.com/a" % site, "/read?a=https://example.com/a"))

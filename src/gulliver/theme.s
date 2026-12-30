@@ -8,7 +8,7 @@
         .include "web.inc"
 
         .import IniRead, IniFind, iniFolder, wide
-        .export ThemeRead, Paint, titleStyle, cMenu
+        .export ThemeRead, Paint, PaintMenu, MenuGone, titleStyle
 
 ColorRectangle  = $C2FB         ; GEOS 128's jump table
 SetColorMode    = $C2F5
@@ -41,6 +41,7 @@ cTool:          .res 1
 KEYS_N          = * - colours
 cPage:          .res 1          ; made from the desk's
 line:           .res 1
+menuOpen:       .res 1          ; an open menu's colours are on
 idx:            .res 1
 
 ; What only the start needs lies where the page's buffers are afterwards (PAGES,
@@ -268,6 +269,10 @@ Areas:          .byte 0, 10, 0, 1, cMenu - colours
                 .byte 0, 39, 23, 24, cStatus - colours
 AREA_LEN        = 5
 AREAS_END       = * - Areas
+; The open menus: geos, page, go (gulliver.s GeosMenu, PageMenu, GoMenu).
+                .byte 0, 11, 2, 7, cMenu - colours
+                .byte 3, 18, 2, 8, cMenu - colours
+                .byte 7, 18, 2, 10, cMenu - colours
         .assert TOP_Y - 1 = 4 * 8 && STATUS_Y - 2 = 23 * 8, error, "theme.s: Areas"
 
         .segment "CODE"
@@ -300,8 +305,41 @@ Paint:  bit wide
         pla
         sta CPU_PORT
 @done:  plp
-@areas: ldx #0
-@one:   stx line
+@areas:
+AreasOn:
+        ldx #0
+@next:  jsr PaintArea
+        lda line
+        clc
+        adc #AREA_LEN
+        tax
+        cpx #AREAS_END
+        bne @next
+        rts
+
+; PaintMenu: menu A (0-2) opens: its place in the menu bar's colours. MenuGone: what is
+; under it again.
+PaintMenu:
+        inc menuOpen
+        sta line
+        asl
+        asl
+        adc line
+        .assert AREA_LEN = 5, error, "theme.s: PaintMenu"
+        adc #AREAS_END
+        tax
+        bne PaintArea           ; (always)
+MenuGone:
+        lda menuOpen
+        beq :+
+        lda #0
+        sta menuOpen
+        beq AreasOn
+:       rts
+
+; PaintArea: the area at Areas + X; line = X. Destroys A, X, Y, r0-r5, r11L.
+PaintArea:
+        stx line
         ldy Areas + 4,x
         lda colours,y
         cpy #cTitle - colours   ; (a solid title bar: ink and paper change places)
@@ -364,7 +402,7 @@ Paint:  bit wide
         sta r2L
         cmp r2H
         bcc @row
-        bcs @next
+        rts
 @80:    lda Areas,x
         jsr Dots16
         sta r3L
@@ -392,15 +430,7 @@ Paint:  bit wide
         tax
         lda VdcPaper,x
         ora r5L
-        jsr ColorRectangle
-@next:  lda line
-        clc
-        adc #AREA_LEN
-        tax
-        cpx #AREAS_END
-        beq @end
-        jmp @one
-@end:   rts
+        jmp ColorRectangle
 
 ; Dots16: Y/A = 16 * A, high and low.
 Dots16: ldy #0
