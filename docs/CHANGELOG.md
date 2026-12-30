@@ -16,6 +16,9 @@ detail, the upgrade steps and the known problems. What is planned is in
   InitForIO, as on GEOS 128, find it at its usual addresses (`$FF90`-`$FFE9`).
   GeoDOS 64 V2.991 stopped at its start for want of it
   ([#160](https://github.com/xahmol/geoultra/issues/160)).
+- GeoUltra128: a start whose desktop comes up in 40 columns left out its last
+  step (the empty screen, that screen's font, the pointer's right edge); the
+  desktop made up for most of it.
 - The cartridge files are smaller, so they load sooner: 521 KB instead of 786 KB
   for the C64, 800 KB instead of 961 KB for the C128. Empty stretches of the
   system are not in the file any more; the start fills them in.

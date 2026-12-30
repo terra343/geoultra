@@ -75,9 +75,8 @@ StartEnd:
         bne StartClear
         rts
 .else
-        jsr OvlCall             ; graphMode
-        .byte MOD_START128, START_MODE
-        lda #ST_WR_FORE | ST_WR_BACK
+        jsr GetMode             ; (a routine of its own: OvlCall returns to
+        lda #ST_WR_FORE | ST_WR_BACK    ; its caller's caller)
         sta dispBufferOn
         jsr StartClear          ; (StartScreen: the VDC, the clock, scrRight,
         lda CPU_PORT            ; rightMargin)
@@ -92,6 +91,9 @@ StartEnd:
         pla
         sta CPU_PORT
         rts
+GetMode:                        ; graphMode for the desktop
+        jsr OvlCall
+        .byte MOD_START128, START_MODE
 .endif
 
 .if MACHINE = 128
