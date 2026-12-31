@@ -116,18 +116,22 @@ des C128 die Firmware 3.15, mit dem oben beschriebenen Problem.
    | RAM Expansion Unit | Enabled |
    | REU Size | 16 MB |
    | Command Interface | Enabled |
-   | PHI2 edge recovery | Enabled (ohne sie blieb der zum Testen benutzte C128 ab und zu hängen) |
+   | PHI2 edge recovery | Enabled (ohne sie blieb der zum Testen benutzte C128 mit einem Ultimate II+ ab und zu hängen) |
    | IEC-Drucker, Emulation | Enabled, Epson FX-80 (nur zum Drucken) |
 
    Firmware 3.14d lädt die Datei beim Start des Moduls nicht von selbst,
    3.15 schon. Wer sich diesen Schritt sparen will, stellt die ersten vier
    im Menü des Ultimate selbst ein und speichert sie dort.
 
-   **„REU copies skip bytes: turn on PHI2 edge recovery.“** Beim Start prüft
+   **„REU copies skip bytes: change PHI2 edge recovery.“** Beim Start prüft
    GeoUltra128 etwa eine Sekunde lang die REU. Diese Meldung heißt, dass eine
    Kopie ein Byte ausgelassen hat; GeoUltra128 kann dann jederzeit hängen
-   bleiben. Die Einstellung im Menü des Ultimate einschalten, dort speichern
-   und neu starten. Mit einer beliebigen Taste startet GeoUltra128 trotzdem.
+   bleiben. Die Einstellung im Menü des Ultimate umstellen (C64 and Cartridge
+   Settings), dort speichern und neu starten; wer `geoultra128.cfg` lädt, ändert
+   auch dort die Zeile `PHI2 edge recovery=`, sonst stellt die Datei sie zurück.
+   Am zum Testen benutzten II+ musste sie eingeschaltet sein. Ein Ultimate II+L
+   braucht sie vielleicht ausgeschaltet: Mit einer Testversion der Firmware (keiner
+   veröffentlichten) waren die Kopien am selben C128 nur so richtig. Mit einer beliebigen Taste startet GeoUltra128 trotzdem.
    Die Hänger mit Firmware 3.15a behebt die Einstellung nicht.
 
 ## Starten

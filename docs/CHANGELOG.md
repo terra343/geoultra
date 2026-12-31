@@ -14,6 +14,9 @@ detail, the upgrade steps and the known problems. What is planned is in
   Companion.
 - For an Ultimate II+ or II+L there is a settings file of its own (`ultimate2/geoultra64.cfg`), which
   also switches on "PHI2 edge recovery"; not tried on a C64 yet.
+- GeoUltra128's start: the message about REU copies that skip bytes says to change "PHI2 edge recovery", on or
+  off: an Ultimate II+ needed it on, an Ultimate II+L may need it off
+  ([manual](manuals/GEOULTRA128_MANUAL.md#installing)).
 - New on the system drive, for programs to use: GU Place Box, a box that asks for a drive or the
   Ultimate's storage, a folder and a name ([PLACEBOX.md](design/PLACEBOX.md)). GUlliver and GUru save with it.
 - GeoUltra info has a button "system": the system at a glance on one screen

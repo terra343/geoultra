@@ -53,7 +53,7 @@ MESSAGES = [
     ("MSG_NO_REU", "No REU found: enable the REU (16 MB) in the Ultimate's menu."),
     ("MSG_SMALL_REU", "The REU is too small: set it to 16 MB in the Ultimate's menu."),
     ("MSG_BAD_REU", "The REU does not keep the system."),
-    ("MSG_SKIPS", "REU copies skip bytes: turn on PHI2 edge recovery. Start with any key."),
+    ("MSG_SKIPS", "REU copies skip bytes: change PHI2 edge recovery. Start with any key."),
 ]
 BAND_ROW = 22                           # cell rows 22-24
 STATUS_BASE = BAND_ROW * 8 + 20

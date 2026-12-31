@@ -274,7 +274,8 @@ folder `ultimate2` instead; it takes the other one's place. It also switches
 on "PHI2 edge recovery" (the Ultimate's menu, C64 and Cartridge Settings).
 On a C128 this cured copies in the REU that skipped a byte, so that GeoUltra128
 hung now and then. Try it when GeoUltra hangs, above all on a C128 in C64
-mode. It has not been tried on a C64 yet.
+mode. It has not been tried on a C64 yet, nor with a II+L and a released
+firmware: if it makes things worse there, switch it off again.
 
 You can also make GeoUltra the Ultimate's start-up cartridge. The
 `.cfg` is not loaded then, so set the REU to 16 MB and enable the
