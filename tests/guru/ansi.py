@@ -8,12 +8,68 @@ Usage: tests/guru/ansi.py
 import os
 import random
 import re
+import subprocess
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "gulliver"))
 from sim import ROOT, Sim  # noqa: E402
 
 COLS, ROWS = 80, 25
+PAPERS = 0, 2, 5, 9, 6, 4, 14, 15, 12, 10, 13, 7, 14, 10, 3, 1      # the VIC's, for ANSI's
+
+
+def on320(left, right, glyphs):
+    """Two letters, (character, ink << 4 | paper) each, in a cell of 8 x 8: its eight bytes and its colours.
+    A blank shows only its paper, a full block only its ink."""
+    def shows(c, k):
+        return (k & 15,) * 2 if c in (0, 32, 255) else (k >> 4,) * 2 if c == 0xDB else (k >> 4, k & 15)
+    a, b = shows(*left), shows(*right)
+    one = [len(set(k)) == 1 for k in (a, b)]
+    ink, paper = a if a == b or not one[0] else (b[0], a[0]) if one[1] else b
+    half = []
+    for (c, _k), k, single in zip((left, right), (a, b), one):
+        if a == b:
+            half.append(glyphs[c])
+        elif single:
+            half.append([15 if k[0] == ink else 0] * 8)
+        else:
+            turn = k != (ink, paper) and (k[0] == paper or k[1] == ink)
+            half.append([g ^ 15 * turn for g in glyphs[c]])
+    return [x << 4 | y for x, y in zip(*half)], PAPERS[ink] << 4 | PAPERS[paper]
+
+
+def drawn(check):
+    """draw48.s: rows by chance, whole and in part."""
+    sys.path.insert(0, os.path.join(ROOT, "tools", "dev"))
+    import mkcp437
+    out = os.path.join(ROOT, "build", "gulliver", "ansi48")
+    os.makedirs(out, exist_ok=True)
+    subprocess.run([sys.executable, os.path.join(ROOT, "tools", "dev", "mkcp437.py"), os.path.join(out, "cp437.s")], check=True)
+    with open(os.path.join(out, "room.s"), "w") as f:
+        f.write("        .export font\n        .exportzp bp, vp\nfont = $7000\nbp = $E2\nvp = $E4\n")
+    sim = Sim("ansi48", ["pet", "draw48", os.path.join(out, "cp437"), os.path.join(out, "room")], dict.fromkeys((
+        "CellOut", "ScrollOut", "ClearOut", "CaseOut", "BellOut", "RowGone", "PageGone", "AnswerOut"), lambda c: None),
+        ["PetCols", "PetRow", "PetInit", "Font48", "Row48", "chars", "colours"], os.path.join(ROOT, "src", "guru"))
+    lbl, m, glyphs, rnd = sim.lbl, sim.m, mkcp437.narrow(), random.Random(48)
+    sim.call("PetCols", COLS)
+    sim.call("PetInit")
+    sim.call("Font48")
+    most = 0
+    for n in range(300):
+        few = [rnd.randrange(256) for _ in range(rnd.choice((1, 2, 3, 80)))]
+        row = [(rnd.choice((32, 0xDB, rnd.randrange(256))), rnd.choice(few)) for _ in range(COLS)]
+        m[lbl["chars"]:lbl["chars"] + COLS] = [c for c, _k in row]
+        m[lbl["colours"]:lbl["colours"] + COLS] = [k for _c, k in row]
+        first, last = (0, 79) if n % 2 else sorted((rnd.randrange(80), rnd.randrange(80)))
+        m[0xA000:0xA140], m[0x8C00:0x8C28] = [0xEE] * 320, [0xEE] * 40
+        sim.call("PetRow", x=0)
+        m[0xE2:0xE6] = [0, 0xA0, 0, 0x8C]
+        at = sim.c.processorCycles
+        sim.call("Row48", first, y=last)
+        most = max(most, sim.c.processorCycles - at)
+        want = [on320(row[2 * x], row[2 * x + 1], glyphs) if first // 2 <= x <= last // 2 else ([0xEE] * 8, 0xEE) for x in range(40)]
+        check("a row of 4 x 8 by chance %d" % n, [(list(m[0xA000 + 8 * x:0xA008 + 8 * x]), m[0x8C00 + x]) for x in range(40)], want)
+    print("a row of 80 letters on 320 dots: at most %d cycles" % most)
 
 
 class Ansi:
@@ -325,6 +381,7 @@ def main():
         (rows, x, y, k, *_), _shown, _gone, _most = guru.run(data)
         check("%r" % data[:30], (text(rows), (x, y), k), (want, cursor, colour))
     check("its answers", guru.run(b"\x1b[12;34H\x1b[6n\x1b[5n")[0][-1], b"\x1b[12;34R\x1b[0n")
+    drawn(check)
     slowest = 0
     for n in range(int(sys.argv[1]) if sys.argv[1:] else 300):
         rnd = random.Random(n)

@@ -283,7 +283,7 @@ def run(d, t, board):
             d.on(0.02)
         at = int.from_bytes(d.v.mem_get(lbl["tp"], lbl["tp"] + 1, *([t1.VAR] if t != "64" else [])), "little")
         until(lambda: not byte("noted"))
-        return d.get(at, at + 60).split(b"\0")[0].decode(), dots()
+        return d.get(at, at + 60).split(b"\0")[0].decode(), None if byte("ansi") else dots()
     send(b"\x05\x93\x0ETitle here\r\x92\r" + b"".join(b"line %d of it\r" % n for n in range(60)) + b"\xD4HE END [x]")
     check("lines for the log", same(), right())
     lines = ["tITLE HERE", ""] + ["LINE %d OF IT" % n for n in range(60)] + ["The end [X]"]
@@ -354,25 +354,83 @@ def run(d, t, board):
     check("a click on a board", (until(lambda: board.con), byte("state")), (True, 2))
     d.press(STOP, s=1)
     d.press(STOP, s=1)
-    if t != "80":
-        return
-    # boards that send 80 columns: the switch in the menu
-    d.press(STOP, s=1) if byte("barOn") else None
-    d.on(1)
-    until(lambda: rows()[24][0][0] is not None, 1)
-    before = rows()
+    if t == "80":
+        # boards that send 80 columns: the switch in the menu
+        d.press(STOP, s=1) if byte("barOn") else None
+        d.on(1)
+        until(lambda: rows()[24][0][0] is not None, 1)
+        before = rows()
+        pick(120)
+        check("80 columns: what was there stays", (until(lambda: byte("cols") == 80), [r[:40] for r in rows()] == before, dots()), (True, True, []))
+        pet.COLS = 80
+        model.__init__()
+        send(b"\x93\x05\x0E" + b"".join(bytes([rnd.choice(pet.COLOURS)]) + (b"LINE %d OF 80 COLUMNS " % n * 5)[:79] + b"\r" for n in range(60)))
+        check("60 lines of 80", same(), right())
+        shot("wide")
+        send(bytes(rnd.choice((rnd.randrange(32, 127), rnd.randrange(256))) for _ in range(3000)).replace(b"\xFF", b"x"))
+        check("3000 bytes of all kinds", same(), right())
+        pick(120)
+        check("and 40 again", (until(lambda: byte("cols") == 40), dots()), (True, []))
+        shot("narrow")
+    # a board in ANSI: seen by its first ESC [
+    spec = importlib.util.spec_from_file_location("ansi", os.path.join(ROOT, "tests", "guru", "ansi.py"))
+    ansi = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(ansi)
+    pc = ansi.Ansi()
+    signs = d.get(lbl["PcInks"], lbl["PcInks"] + 15)
+    sys.path.insert(0, os.path.join(ROOT, "tools", "dev"))
+    glyphs = importlib.import_module("mkcp437").narrow()
+
+    def bad320(screen):
+        """The cells of the 320 dots that are wrong, but for the cursor's."""
+        bits, cards = d.get(0xA000, 0xA000 + 7999), d.get(0x8C00, 0x8C00 + 999)
+        at = (byte("shownX") // 2, byte("shownY")) if byte("shown") else None
+        return [(x, y) for y in range(25) for x in range(40) if (x, y) != at and
+                (list(bits[320 * y + 8 * x:320 * y + 8 * x + 8]), cards[40 * y + x]) != ansi.on320(*screen[y][2 * x:2 * x + 2], glyphs)][:9]
+
+    def send_pc(data):
+        board.con.sendall(data)
+        pc.feed(data)
+
+    def same_pc():
+        want = pc.state()
+        until(lambda: rows() == want[0], 25)
+        d.on(1)
+        if t != "80":
+            return rows() == want[0], (byte("curX"), byte("curY")) == want[1:3], bad320(want[0])
+        font, vdc = d.get(lbl["font"], lbl["font"] + 2047), bytes(d.v.mem_get(0, 0x47CF, "vdc"))
+        x, xh, y = d.v.mem_get(0x3A, 0x3C, t1.VAR)
+        px, cursor = (x + 256 * xh) // 8, (byte("shownX"), byte("shownY")) if byte("shown") else None
+        bad = [(c, r) for r, row in enumerate(want[0]) for c, (ch, k) in enumerate(row) if (c, r) != cursor
+               and not (px <= c <= px + 2 and y // 8 <= r <= (y + 15) // 8)
+               and ([vdc[640 * r + c + 80 * n] for n in range(8)] != [font[256 * n + ch] for n in range(8)]
+                    or vdc[0x4000 + 80 * r + c] != signs[k >> 4] | signs[k & 15] >> 4)]
+        return rows() == want[0], (byte("curX"), byte("curY")) == want[1:3], bad[:9]
+    board.got.clear()
+    page = b"\x1b[0m\x1b[2J\x1b[1;1H" + "\u2554\u2550\u2550\u2566\u2550\u2550\u2557 \u250c\u2500\u252c\u2500\u2510 ".encode("cp437") + b"".join(
+        b"\x1b[%d;%dm\xdb\xb2\xb1\xb0 Ab" % (30 + n, 40 + (n + 3) % 8) + b"\x1b[1m Cd\x1b[0m" for n in range(8)) + b"\r\n"
+    page += b"".join(bytes([b]) for b in range(32, 256)) + b"\r\nCaf\x82, 5 \xf1 1 \x03\x1b[6n"
+    send_pc(page)
+    check("ANSI: seen, and drawn", (until(lambda: byte("ansi")), same_pc()), (True, (True, True, [])))
+    shot("ansi")
+    check("ANSI: it asks where the cursor is", until(lambda: bytes(board.got) == pc.answers), True)
+    board.got.clear()
+    d.press(ord("a"), ord("B"), RETURN, UP, DELETE, F1, 0x80 | ord("c"))
+    check("ANSI: the keys", (until(lambda: len(board.got) >= 11), bytes(board.got)), (True, b"aB\r\x1b[A\x08\x1bOP\x03"))
+    send_pc(ansi.some(rnd, 3000) + b"\x1b[m")
+    check("ANSI: 3000 bytes of all kinds", same_pc(), (True, True, []))
+    shot("ansikinds")
+    send_pc(b"\x1b[2J" + b"".join(b"\x1b[3%dmLine %d of it\r\n" % (n % 8, n) for n in range(40)) + "\u2554\u2550\u2557 \u2592 Caf\u00e9 [x]".encode("cp437"))
+    check("ANSI: lines that go up", same_pc(), (True, True, []))
+    pick(64)
+    check("ANSI: the screen copied", note("copied")[0], "The screen is on the clipboard.")
+    check("ANSI: its text", gulliver.scrap(d, "Text  Scrap")[-42:], b"ine 38 of it\rLine 39 of it\r+=+ : Cafe [x]\r"[-42:])
     pick(106)
-    check("80 columns: what was there stays", (until(lambda: byte("cols") == 80), [r[:40] for r in rows()] == before, dots()), (True, True, []))
-    pet.COLS = 80
-    model.__init__()
-    send(b"\x93\x05\x0E" + b"".join(bytes([rnd.choice(pet.COLOURS)]) + (b"LINE %d OF 80 COLUMNS " % n * 5)[:79] + b"\r" for n in range(60)))
-    check("60 lines of 80", same(), right())
-    shot("wide")
-    send(bytes(rnd.choice((rnd.randrange(32, 127), rnd.randrange(256))) for _ in range(3000)).replace(b"\xFF", b"x"))
-    check("3000 bytes of all kinds", same(), right())
-    pick(106)
-    check("and 40 again", (until(lambda: byte("cols") == 40), dots()), (True, []))
-    shot("narrow")
+    check("PETSCII again, empty", (until(lambda: not byte("ansi")), words() == [""] * 25, dots()), (True, True, []))
+    board.con.shutdown(socket.SHUT_RDWR)
+    check("the board hangs up", until(lambda: byte("state") == 3), True)
+    d.press(ord(" "), s=2)
+    check("the list, as it was", (byte("state"), byte("cols"), words()[6], dots()), (0, 40, " 2  The Test Board", []))
 
 
 if __name__ == "__main__":

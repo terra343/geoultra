@@ -9,8 +9,11 @@
         .include "guru.inc"
 
         .import PetRow, curX, curY, lower, last
+        .import ansi, Pet80, Pc80, Font48, Row48
+        .exportzp bp, vp
+        .export FontPet, FontPc
         .import Init80, Row80, MoveUp80, Turn80, Bar80, Border80
-        .export wide, font, shownX, shownY, shown
+        .export RomToSrc, wide, font, shownX, shownY, shown
         .importzp cp, kp
         .export DrawInit, DrawAll, DrawRows, KeepLeft, BarColours, Flush, CursorOff, Blink, Border
         .export CellOut, ScrollOut, ClearOut, CaseOut
@@ -72,6 +75,7 @@ DrawInit:
         sta scrolls
         sta shown
         sta blinkOn
+        sta ansi
         lda graphMode
         and C128_KIND
         and #$80
@@ -79,12 +83,15 @@ DrawInit:
         LoadW bp, CHAR_ROM
         LoadW fp, font
         lda wide
-        beq :+
-        LoadW fp, SRC
-        jsr @rom
+        beq RomTo
+        jsr RomToSrc
         jmp Init80
-:
-@rom:        ldx #4                  ; the first 1 KB of each set: the other half is the same
+
+; RomToSrc: the machine's characters at SRC. RomTo: at fp.
+RomToSrc:
+        LoadW bp, CHAR_ROM
+        LoadW fp, SRC
+RomTo:  ldx #4                  ; the first 1 KB of each set: the other half is the same
         jsr @some               ; reversed
         LoadW bp, CHAR_ROM + $800
         ldx #4
@@ -120,6 +127,24 @@ DrawInit:
         dex
         bne @byte
         rts
+
+; FontPet: the machine's characters again. FontPc: the PC's. SRC is used, so the address book's text there
+; is gone. Destroy A, X, Y.
+FontPet:
+        lda #0
+        sta ansi
+        bit wide
+        bpl :+
+        jmp Pet80
+:       LoadW bp, CHAR_ROM
+        LoadW fp, font
+        jmp RomTo
+FontPc: lda #1
+        sta ansi
+        bit wide
+        bpl :+
+        jmp Pc80
+:       jmp Font48
 
 ; Border: the border's colour A. Keeps X, Y in 40 columns.
 Border: bit wide
@@ -286,12 +311,20 @@ CursorOn:
 Turn:   bit wide
         bpl :+
         jmp Turn80
-:       ldx shownY              ; its cell's dots turned
+:       ldy #$FF                ; its cell's dots turned
         lda shownX
+        ldx ansi
+        beq @at
+        ldy #$F0                ; (half a cell)
+        lsr
+        bcc @at
+        ldy #$0F
+@at:    sty mask
+        ldx shownY
         jsr CellAt
         ldy #7
 @dot:   lda (bp),y
-        eor #$FF
+        eor mask
         sta (bp),y
         dey
         bpl @dot
@@ -415,6 +448,8 @@ DrawRow:
         sta vp
         lda CardHi,x
         sta vp + 1
+        lda ansi
+        bne @pc
         lda dirtyR,x
         sta @last + 1
         lda dirtyL,x
@@ -471,3 +506,16 @@ DrawRow:
 @last:  cmp #0                  ; (its last changed cell)
         bcc @cell
         rts
+@pc:    lda RowLo,x             ; 80 letters of 4 dots
+        sta bp
+        lda RowHi,x
+        sta bp + 1
+        txa
+        pha
+        jsr PetRow
+        pla
+        tax
+        lda dirtyR,x
+        tay
+        lda dirtyL,x
+        jmp Row48

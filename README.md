@@ -232,7 +232,10 @@ GeoUltra's own GEOS fonts ("GU Serif", "GU Sans", ...; `make fonts`,
 - the X Window System's 75-dpi bitmap fonts by Adobe Systems and Digital
   Equipment Corporation (`tools/fonts/src/adobe75/`, their copyright and
   permission notice in `COPYRIGHT.txt`), whose shapes are used at 10-14
-  points.
+  points;
+- the font 4x6 by Janne V. Kujala, public domain (X11's misc-fixed, from Markus
+  Kuhn's ucs-fonts; `tools/fonts/src/4x6.bdf`): GUru's letters for boards in ANSI
+  on 320 dots.
 
 Times, Helvetica, Palatino, New Century Schoolbook, ITC Avant Garde, ITC
 Bookman and ITC Zapf Chancery are trademarks of their owners; GeoUltra's

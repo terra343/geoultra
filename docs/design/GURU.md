@@ -120,8 +120,28 @@ screens would show them.
 Order: the table and the codes (tested in Python first, as `pet.s`), 40 of 80, all 80 on 320 dots, then
 the C128's 80 columns together with double-width and 80-column PETSCII.
 
+### Built 2026-12-31
+
+- **`ansi.s`:** the codes, into the same tables as PETSCII's: characters as the PC numbers them, ink and
+  paper in ANSI's order. Cursor (`A`-`H`, `f`, `d`, `s`, `u`), erasing (`J`, `K`, `X`), cells and rows in and
+  out (`P`, `@`, `L`, `M`, `S`), colours (`m`: 16, bright, turned; of 256 or a red-green-blue value the
+  nearest), and the answers to `5n` and `6n`. Others are read and left out. A full row goes on in the next at
+  once, as ANSI.SYS does. `tests/guru/ansi.py`: small cases and 300 streams by chance against the
+  same in Python.
+- **The characters** (`tools/dev/mkcp437.py`): letters and digits from the machine's own ROM, the lines from
+  which way their arms go, blocks and signs own drawings. Letters with an accent have none yet.
+- **Seen by itself:** PETSCII has no ESC, so the first `ESC [` turns a board's screen into ANSI's. "This board in ANSI" in the board menu does it by hand, and back.
+- **The keys** send ASCII then: DEL a backspace, the cursor keys and F1 to F8 as xterm's, C= and a letter
+  Control.
+- **The session as text** keeps letters, and makes `+`, `-`, `|` and `#` of lines and blocks.
+- **On 320 dots** (the C64, the C128's 40 columns; `draw48.s`): all 80 columns, letters of 4 x 8 from the
+  public domain font 4x6 (Janne V. Kujala; `tools/fonts/src/4x6.bdf`), lines and blocks our own. Two letters
+  share a cell of one ink and one paper: a blank counts only its paper, a full block only its ink, and a letter
+  is turned round where that gives both their colours; else the left one's colours count. The colours are the
+  VIC's nearest. A row takes at most 27 ms at 1 MHz.
+
 ## To build, in this order
 
 1. A kept board's name and group changed here (now on GUlliver's page of favourites).
 2. The desk accessories in the geos menu.
-3. ANSI. 4. Downloads (XMODEM, Punter).
+3. The PC's sixteen colours exact, by the Ultimate's palette. 4. Downloads (XMODEM, Punter).

@@ -12,7 +12,6 @@
         .importzp cp, kp
         .import CellOut, BellOut
         .import RowGone                 ; row 0 goes up off the screen now
-        .import PageGone
         .import AnswerOut               ; A = a byte for the board
 
 ROWS            = 25
@@ -80,9 +79,8 @@ ToHi:   Codes
 
         .segment "CODE"
 
-; AnsiInit: an empty screen (the caller has set 80 columns). Destroys A, X, Y.
+; AnsiInit: an empty screen (the caller has set 80 columns and kept what stood there). Destroys A, X, Y.
 AnsiInit:
-        jsr PageGone                    ; (what stood there, into the session's text)
         jsr PetInit
         lda #0
         sta state

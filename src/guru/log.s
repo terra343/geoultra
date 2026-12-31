@@ -7,7 +7,7 @@
         .include "guru.inc"
         .include "placebox.inc"
 
-        .import cols, PetRow, curY, lower, FileEngine, DrawAll, Flush, Note, BoardsLoad
+        .import ansi, Pc, PcAscii, cols, PetRow, curY, lower, FileEngine, DrawAll, Flush, Note, BoardsLoad
         .importzp cp
         .export LogStart, LogPage, LogSave, ScreenCopy, RowGone, PageGone, logAt, logWrap, onScreen, place
 
@@ -143,12 +143,14 @@ RowText:
 @end:   dey
         bmi @none
         lda (cp),y
+        ldx ansi
+        bne @pc
         and #$7F
         cmp #SPACE
         beq @end
         cmp #SPACE + $40
         beq @end
-        iny
+@is:    iny
         tya
         pha
         dey
@@ -162,9 +164,42 @@ RowText:
         rts
 @none:  iny
         rts
+@pc:    cmp #SPACE              ; (0 and $FF look empty, too)
+        beq @end
+        tax
+        beq @end
+        cmp #$FF
+        beq @end
+        bne @is
 
-; Ascii: the screen code A as a letter. Keeps Y.
-Ascii:  and #$7F
+; Ascii: the screen code A as a letter; of a PC's character the nearest. Keeps Y.
+Ascii:  ldx ansi
+        beq AsciiOf
+        tax
+        lda Pc,x                ; (mkcp437.py)
+        bmi :+
+        tax
+        lda PcAscii,x
+        rts
+:       and #$7F                ; the ROM's second set, always
+        cmp #$1C
+        bne @ch
+        lda #'L'                ; (the pound: no ASCII)
+        rts
+@ch:    cmp #$20
+        bcs @r                  ; (as it is)
+        cmp #27
+        bcs @sign
+        tax
+        beq @at
+        ora #$60
+@r:     rts
+@at:    lda #'@'
+        rts
+@sign:  ora #$40                ; "[", "]"
+        rts
+AsciiOf:
+        and #$7F
         cmp #$20
         bcs @high
         tax

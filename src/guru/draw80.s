@@ -9,7 +9,8 @@
         .import PetRow, cols, lower
         .import font, shownX, shownY
         .importzp cp, kp
-        .export Init80, Row80, MoveUp80, Turn80, Bar80, Border80
+        .import RomToSrc, Pc, PcOwn
+        .export ansi, Pet80, Pc80, Init80, Row80, MoveUp80, Turn80, Bar80, Border80
 
 VDC_ADDR        = $D600
 VDC_DATA        = $D601
@@ -41,6 +42,7 @@ dots:   .res 1
 
         .segment "BSS"
 
+ansi:           .res 1          ; not 0: the PC's characters and colours (ansi.s)
 first:          .res 1          ; the cells to draw
 until:          .res 1
 rowN:           .res 1
@@ -72,13 +74,19 @@ Card80Hi:
 ; Four dots, each twice.
 Twice:  .byte $00, $03, $0C, $0F, $30, $33, $3C, $3F, $C0, $C3, $CC, $CF, $F0, $F3, $FC, $FF
 ; The C64's colours as the VDC's nearest (RGBI), as ink on black.
+; ANSI's sixteen as the VDC's: they are the same ones.
+PcInks: .byte $00, $80, $40, $C0, $20, $A0, $60, $E0, $10, $90, $50, $D0, $30, $B0, $70, $F0
 Inks:   .byte $00, $F0, $80, $70, $A0, $40, $20, $D0, $C0, $C0, $90, $10, $E0, $50, $30, $E0
 
         .segment "CODE"
 
 ; Init80: the colours on, and the characters at SRC turned into `font`: the first dot lines of
 ; all 256 (128 of each set), then all the second ones.
-Init80: LoadW sp, SRC
+Init80: lda #0
+        sta ansi
+        lda #VDC_CLR2
+        jsr SetColorMode
+Turned: LoadW sp, SRC
         LoadW @to + 1, font
         lda #0
         sta line
@@ -103,8 +111,58 @@ Init80: LoadW sp, SRC
         lda line
         cmp #8
         bcc @line
-        lda #VDC_CLR2
-        jmp SetColorMode
+        rts
+
+; Pet80, Pc80: draw.s's FontPet and FontPc here; most of the PC's letters (mkcp437.py) are from the
+; machine's ROM, too.
+Pet80:  jsr RomToSrc
+        jmp Turned
+Pc80:   jsr RomToSrc            ; (its second set: SRC + $400)
+        LoadW @out + 1, SRC + $800
+        ldx #0
+@ch:    stx line
+        lda Pc,x
+        ldy #0
+        sty sp + 1
+        asl                     ; * 8
+        php                     ; (C: from the ROM)
+        asl
+        rol sp + 1
+        asl
+        rol sp + 1
+        sta sp
+        plp
+        bcs @rom
+        lda sp                  ; (C is clear)
+        adc #<PcOwn
+        sta sp
+        lda sp + 1
+        adc #>PcOwn
+        bne @copy
+@rom:   lda sp + 1
+        clc
+        adc #>(SRC + $400)
+@copy:  sta sp + 1
+@byte:  lda (sp),y
+@out:   sta SRC + $800
+        inc @out + 1
+        bne :+
+        inc @out + 2
+:       iny
+        cpy #8
+        bcc @byte
+        ldx line
+        inx
+        bne @ch
+        ldy #0                  ; to SRC, 2 KB
+@page:
+        .repeat 8, I
+        lda SRC + $800 + $100 * I,y
+        sta SRC + $100 * I,y
+        .endrepeat
+        iny
+        bne @page
+        jmp Turned
 
 ; Row80: the cells A to Y of row X, dots and colours. Destroys cp, kp.
 Row80:  sta first
@@ -121,11 +179,14 @@ Row80:  sta first
         jsr AddCell
         LoadW @plain + 1, font
         LoadW @turned + 1, font
+        LoadW @pcFont + 1, font
         lda #8
         sta line
 @line:  jsr VdcOn
         jsr SetTo
         ldy first
+        lda ansi
+        bne @pc
 @cell:  lda (cp),y
         bmi @rev
         ora lower               ; (exactly $80 for the small letters)
@@ -162,14 +223,28 @@ Row80:  sta first
         cpy until
         bcc @cell
         beq @cell
-        jsr VdcOff
+        bne @done               ; (always)
+@pc:    lda (cp),y              ; a PC's: one of 256
+        tax
+@pcFont:
+        lda font,x
+:       bit VDC_ADDR
+        bpl :-
+        sta VDC_DATA
+        iny
+        cpy until
+        bcc @pc
+        beq @pc
+@done:  jsr VdcOff
         inc @plain + 2
         inc @turned + 2
+        inc @pcFont + 2
         lda #CELLS80
         jsr AddTo
         dec line
-        bne @line
-        lda vdcClrMode
+        beq :+
+        jmp @line
+:       lda vdcClrMode
         beq @r
         ldx rowN
         lda Card80Lo,x
@@ -180,6 +255,8 @@ Row80:  sta first
         jsr VdcOn
         jsr SetTo
         ldy first
+        lda ansi
+        bne @pcCard
 @card:  lda (kp),y
         tax
         lda Inks,x
@@ -196,6 +273,32 @@ Row80:  sta first
         cpy until
         bcc @card
         beq @card
+        jmp VdcOff
+@pcCard:
+        lda (kp),y              ; ink and paper
+        and #$0F
+        tax
+        lda PcInks,x
+        lsr
+        lsr
+        lsr
+        lsr
+        sta dots
+        lda (kp),y
+        lsr
+        lsr
+        lsr
+        lsr
+        tax
+        lda PcInks,x
+        ora dots
+:       bit VDC_ADDR
+        bpl :-
+        sta VDC_DATA
+        iny
+        cpy until
+        bcc @pcCard
+        beq @pcCard
         jmp VdcOff
 @r:     rts
         .assert (80 & $40) <> 0 && (40 & $40) = 0, error, "draw80.s: bit cols"

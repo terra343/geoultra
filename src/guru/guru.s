@@ -11,9 +11,10 @@
         .import TcpOpen, TcpClose, TcpRead, TcpPut, TcpFlush, tcpLeft
         .import BoardsLoad, BoardKeep, Dialled, BoardRead, AddressRead, boardN, host, port, name
         .import __BSS_RUN__, __BSS_SIZE__
-        .import LogStart, LogPage, LogSave, ScreenCopy
+        .import ansi, FontPet, FontPc, AnsiInit, AnsiByte
+        .import PageGone, LogStart, LogPage, LogSave, ScreenCopy
         .importzp hp
-        .export FileEngine, TelOut, TelReply, BellOut, Note
+        .export FileEngine, TelOut, TelReply, AnswerOut, BellOut, Note
 
 DoMenu          = $C151         ; GEOS jump table
 Rectangle       = $C124
@@ -34,6 +35,7 @@ MENU_X80        = 78            ; the same in 80 columns
 BOARD_X80       = 36
 GEOS_R80        = 142           ; the right edges of the menus below
 BOARD_R80       = 206
+ESC             = $1B
 NOTE_TURNS      = 9             ; (of BLINK)
 BLINK           = 20            ; screens (50 or 60 a second)
 BAR_ROWS        = 2
@@ -47,7 +49,7 @@ CYAN            = $9F
 GREY            = $9B
 YELLOW          = $9E
 
-MENU_ROWS       = (14 + 14 * 7 + 1) / 8 ; the longest menu's last row
+MENU_ROWS       = (14 + 14 * 8 + 1) / 8 ; the longest menu's last row
 
 .enum                           ; state
         S_LIST                  ; our page with the boards
@@ -78,6 +80,7 @@ barLast:        .res 1          ; the bar's last cell of 40 a row; the two menus
 geosLast:       .res 1
 boardFirst:     .res 1
 boardLast:      .res 1
+escape:         .res 1          ; not 0: the last byte was ESC, and nobody has seen it
 bell:           .res 1          ; not 0: the border is still lit
 at:             .res 1
 
@@ -210,7 +213,40 @@ Tick:   ldx mouseYPos           ; the pointer reaches the top edge: the menu
         jmp Flush
 
 ; What telnet.s gives: a letter for the screen; an answer: 255, A, X.
-TelOut          = PetByte
+; A board that sends ESC [ is one for ANSI: PETSCII knows no ESC.
+TelOut: ldx ansi
+        beq :+
+        jmp AnsiByte
+:       ldx escape
+        bne @after
+        cmp #ESC
+        bne @pet
+        inc escape
+        rts
+@after: ldx #0
+        stx escape
+        cmp #'['
+        bne @pet
+        jsr AnsiOn
+        lda #ESC
+        jsr AnsiByte
+        lda #'['
+        jmp AnsiByte
+@pet:   jmp PetByte
+AnswerOut       = TcpPut
+
+; AnsiOn: the PC's screen from now on, empty. AnsiOff: the Commodore's again (not empty yet).
+AnsiOn: jsr PageGone            ; (into the session's text, while its letters are known)
+        lda #COLS_MAX
+        jsr PetCols
+        jsr FontPc
+        jmp AnsiInit
+AnsiOff:
+        lda ansi
+        beq @r
+        jsr FontPet
+        jmp BoardsLoad          ; (its text was where the characters were made)
+@r:     rts
 TelReply:
         pha
         txa
@@ -298,6 +334,7 @@ List:   lda #S_LIST
 Page:   jsr LogPage             ; (a board's screen was there)
         lda #0
         jsr Blink
+        jsr AnsiOff
         lda #COLS
         jsr PetCols
         jsr PetInit
@@ -386,6 +423,8 @@ Call:   jsr Page
         jsr PetInit
         jsr LogStart
         jsr TelInit
+        lda #0
+        sta escape
         lda #S_LIVE
         sta state
 CallR:  rts
@@ -460,6 +499,10 @@ Key:    jsr NoteOff
 
 ; LiveKey: the key A as PETSCII to the board.
 LiveKey:
+        ldx ansi
+        beq :+
+        jmp PcKey
+:
         cmp #' '
         bcc @other
         cmp #127
@@ -492,6 +535,39 @@ LiveKey:
 @r:     rts
 @put:   lda KeyTo,x
         jmp TcpPut
+
+; PcKey: the key A to a board in ANSI: ASCII; C= and a letter: Control; the others by PcKeys.
+PcKey:  cmp #127
+        bcs @control
+        ldx #0
+@one:   cmp PcKeys,x
+        beq @text
+@skip:  inx                     ; (behind its text's 0)
+        ldy PcKeys,x
+        bne @skip
+        inx
+        ldy PcKeys,x
+        bne @one
+        cmp #' '
+        bcc @r
+        jmp TcpPut
+@text:  inx
+        lda PcKeys,x
+        beq @r
+        stx at
+        jsr TcpPut
+        ldx at
+        jmp @text
+@control:
+        and #$7F
+        ora #$20
+        cmp #'a'
+        bcc @r
+        cmp #'z' + 1
+        bcs @r
+        and #$1F
+        jmp TcpPut
+@r:     rts
 
 ; Press (otherPressVec): beside the menu: it goes. On a board's row: that board.
 Press:  lda mouseData
@@ -650,6 +726,14 @@ OBoard: ldx #<TKeepM            ; (kept already: said so)
         ldy #>TNarrow
 :       stx WideItem
         sty WideItem + 1
+        ldx #<TAnsi
+        ldy #>TAnsi
+        lda ansi
+        beq :+
+        ldx #<TPet
+        ldy #>TPet
+:       stx AnsiItem
+        sty AnsiItem + 1
         lda BoardMenu + 1       ; (its last line)
         lsr
         lsr
@@ -707,12 +791,27 @@ BellOutJ:
 KeepR:  rts
 MCopy:  Item ScreenCopy
 MSave:  Item LogSave
+MAnsi:  jsr Chosen              ; ANSI, or PETSCII again: for a board that is not seen to be one
+        lda state
+        cmp #S_LIVE
+        bne @r
+        lda ansi
+        bne @off
+        jmp AnsiOn
+@off:   jsr PageGone
+        jsr AnsiOff
+        lda boardCols
+        jsr PetCols
+        jmp PetInit
+@r:     rts
 MWide:  jsr Chosen
         lda #COLS ^ COLS_MAX
         eor boardCols
         sta boardCols
         lda state               ; (our own pages stay as they are)
         cmp #S_LIVE
+        bne QuitR
+        lda ansi                ; (that has 80 always)
         bne QuitR
         lda boardCols
         jmp PetWidth
@@ -762,8 +861,8 @@ Menus80:        At Menu + 4, <MENU_X80
                 At GeosMenu + 4, <GEOS_R80
                 At BoardMenu + 2, <BOARD_X80
                 At BoardMenu + 4, <BOARD_R80
-                At BoardMenu + 1, 14 + 14 * 7 + 1
-                At BoardMenu + 6, 7 | VERTICAL
+                At BoardMenu + 1, 14 + 14 * 8 + 1
+                At BoardMenu + 6, 8 | VERTICAL
 MENUS80         = * - Menus80
         .assert BOARD_R80 < 256, error, "guru.s: Menus80"
 
@@ -783,7 +882,7 @@ TCall:          .byte WHITE, " Calling ", 0
 TDots:          .byte " ...", CR, CR, 0
 TNoAnswer:      .byte YELLOW, " It does not answer.", CR, GREY, " Any key: back to the boards", 0
 TGone:          .byte CR, YELLOW, "(The board has hung up. Any key: back)", 0
-TAbout:         .byte WHITE, " A terminal for bulletin boards", CR, " in PETSCII.", CR, CR
+TAbout:         .byte WHITE, " A terminal for bulletin boards", CR, " in PETSCII and ANSI.", CR, CR
                 .byte GREY, " Part of GeoUltra, made with AI", CR, " (Claude by Anthropic).", CR, CR
                 .byte " The boards come from the favourites", CR, " that GUlliver keeps too: those with", CR
                 .byte " telnet:// before them.", CR, CR, " Any key: back", 0
@@ -797,6 +896,12 @@ KeyTo:          .byte CR, $91, $11, $9D, $1D, $13, CLR, $14, $94
                 .byte $5F, $5E, $5C, $A4, CR, $1B, $09
                 .byte $85, $89, $86, $8A, $87, $8B, $88, $8C
         .assert * - KeyTo = KEYS, error, "guru.s: KeyTo"
+; What the keys send to a board in ANSI: the key, its bytes, 0; 0 at the end.
+PcKeys:         .byte KEY_UP, ESC, "[A", 0, KEY_DOWN, ESC, "[B", 0, KEY_RIGHT, ESC, "[C", 0, KEY_LEFT, ESC, "[D", 0
+                .byte KEY_HOME, ESC, "[H", 0, KEY_CLEAR, 12, 0, KEY_DELETE, 8, 0, KEY_INSERT, ESC, "[@", 0
+                .byte 13, CR, 0, KEY_ENTER, CR, 0, KEY_ESC, ESC, 0, KEY_TAB, 9, 0, KEY_LARROW, ESC, 0, KEY_UPARROW, "^", 0, KEY_BPS, "\", 0
+                .byte KEY_F1, ESC, "OP", 0, KEY_F2, ESC, "OQ", 0, KEY_F3, ESC, "OR", 0, KEY_F4, ESC, "OS", 0
+                .byte KEY_F5, ESC, "[15~", 0, KEY_F6, ESC, "[17~", 0, KEY_F7, ESC, "[18~", 0, KEY_F8, ESC, "[19~", 0, 0
 ; C= with A to Z, and with 1 to 8, as on the C64's keys.
 Graphics:       .byte $B0, $BF, $BC, $AC, $B1, $BB, $A5, $B4, $A2, $B5, $A1, $B6, $A7
                 .byte $AA, $B9, $AF, $AB, $B2, $AE, $A3, $B8, $BE, $B3, $BD, $B7, $AD
@@ -826,9 +931,9 @@ QuitItem:
         .byte MENU_ACTION
         .word MQuit
 BoardMenu:
-        .byte 14, 14 + 14 * 6 + 1
+        .byte 14, 14 + 14 * 7 + 1
         .word BOARD_X, 150
-        .byte 6 | VERTICAL
+        .byte 7 | VERTICAL
 KeepItem:
         .word TKeepM
         .byte MENU_ACTION
@@ -848,7 +953,11 @@ KeepItem:
         .word TStopM
         .byte MENU_ACTION
         .word MStop
-WideItem:                       ; (80 columns only)
+AnsiItem:
+        .word TAnsi
+        .byte MENU_ACTION
+        .word MAnsi
+WideItem:                       ; (the C128's 80-column screen only)
         .word TWide
         .byte MENU_ACTION
         .word MWide
@@ -866,3 +975,5 @@ TSaveM:         .byte "save the session", 0
 TStopM:         .byte "send RUN/STOP", 0
 TWide:          .byte "boards in 80 columns", 0
 TNarrow:        .byte "boards in 40 columns", 0
+TAnsi:          .byte "this board in ANSI", 0
+TPet:           .byte "this board in PETSCII", 0

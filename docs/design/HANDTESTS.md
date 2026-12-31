@@ -831,3 +831,10 @@ start page takes about 5 s in 80 columns and 9 s in 40. C= with a click works as
 - Beside the sheet: brackets came out as accented letters (the pack's font; own page font now), and
   menus left dots under the menu bar (the address line is cleared from one line higher now).
 The fixes are in gulliver15.d81 (14 had menus in the wrong colours: not to be used).
+
+### GUlliver on the Ultimate 64 (2026-12-31, by the AI, over the network)
+
+gulliver15.d81 with the Dutch language pack, screens taken from the video stream; the user's settings,
+drives and hibernation file put back afterwards. Good: the start page; each menu opened and closed,
+nothing left behind; the right button's menu on a page; 68k.news through the Companion; saved with the
+place box; that document opened in geoWrite 2.1 (in VICE), and a letter typed. GUru started and left.
