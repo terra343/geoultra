@@ -1,18 +1,22 @@
 ; GUru: the boards: the telnet:// lines of the address book that GUlliver keeps too
 ; (data/shared/ADDRESS.INI, docs/design/GULLIVER.md "Favourites"), behind our own first
-; entry; and an address read: "telnet://HOST:PORT NAME | GROUP | *", or HOST:PORT as
-; typed. Own code.
+; entry; and an address read: "telnet://HOST:PORT/KIND NAME | GROUP | *", or HOST:PORT as
+; typed; KIND, which may be missing, is ansi or 80. An entry taken apart and put together, changed, added,
+; moved, removed. A part (far.s): it has no variables of its own.
+; Own code.
 
         .include "geos.inc"
         .include "engine.inc"
         .include "guru.inc"
 
         .import FileEngine
-        .export BoardsLoad, BoardKeep, Dialled, BoardRead, AddressRead, boardN, host, port, name
+        .import ansi, cols
+        .export BoardsLoad, BoardKeep, Dialled, BoardRead, AddressRead, boardN, host, port, name, kind
+        .export EntryRead, EntryWrite, EntryNew, EntryGone, EntryUp, KindSet, Entry, Scheme
 
-BOARDS_MAX      = 9             ; (a digit each)
+BOARDS_MAX      = 45
 text            = $6000         ; the file, in the background screen
-TEXT_MAX        = $1000
+TEXT_MAX        = $0FFF         ; (and a 0 behind it)
 TELNET          = 23            ; without a port
 
         .segment "ZEROPAGE" : zeropage
@@ -22,27 +26,45 @@ ap:     .res 2
         .segment "BSS"
 
 boardN:         .res 1
+lineOf:         .res BOARDS_MAX ; which "link=" line each one is, from 0
+links:          .res 1          ; those lines
 atL:            .res BOARDS_MAX ; where each one's address begins
 atH:            .res BOARDS_MAX
 iniFolder:      .res 2
 host:           .res HOST_MAX
 port:           .res 2
 name:           .res NAME_MAX   ; empty: none
-line:           .res 2 * HOST_MAX + 20
+kind:           .res 1          ; K_*
+number:         .res 1
 led:            .res 1
+last:           .res 1
 
-        .segment "RODATA"
+        .segment "LIST"
+
+fields          = FIELDS        ; an entry taken apart, each zero-ended
+ADDRESS         = 0             ; its places
+ADDRESS_LEN     = 100
+NAME            = $64           ; (a page's title, from GUlliver, may be long)
+NAME_LEN        = $6C
+GROUP           = $D0
+REST            = $E0           ; what is behind the group: GUlliver's star
+REST_LEN        = $20
+line            = FIELDS + $100 ; the entry in one piece
+other           = FIELDS + $200 ; another one
+LINE_MAX        = 220
+        .assert NAME = ADDRESS + ADDRESS_LEN && GROUP = NAME + NAME_LEN && REST = GROUP + GROUP_MAX, error, "boards.s: fields"
+
 
 Shared:         .byte "shared", 0
 File:           .byte "ADDRESS.INI", 0
 Tmp:            .byte "ADDRESS.TMP", 0
 Own:            .byte "telnet://bbs.idreamtin8bits.com:6510 iDreamtIn8Bits BBS", 0
 Key:            .byte "link="
+SCHEME_AT       = * - Key
 Scheme:         .byte "telnet://"
 KEY_LEN         = * - Key
 SCHEME_LEN      = * - Scheme
 
-        .segment "CODE"
 
 INI_FOLDER      = 1             ; (inifile.inc: a program's own folder)
         .include "ini.inc"
@@ -56,6 +78,8 @@ BoardsLoad:
         sta atH
         lda #1
         sta boardN
+        lda #0
+        sta links
         LoadW iniBase, text
         LoadW iniMax, TEXT_MAX
         lda #0
@@ -78,7 +102,7 @@ BoardsLoad:
         bcs :+
         ora #$20
 :       cmp Key,y
-        bne @next
+        bne @other
         iny
         cpy #KEY_LEN
         bcc @ch
@@ -91,7 +115,13 @@ BoardsLoad:
         lda ap + 1
         adc #0
         sta atH,x
+        lda links
+        sta lineOf,x
         inc boardN
+        bne @link               ; (always)
+@other: cpy #SCHEME_AT
+        bcc @next
+@link:  inc links
 @next:  ldy #0                  ; the next line
 @skip:  lda (ap),y
         beq @r
@@ -122,58 +152,287 @@ Dialled:
         rts
 Guru:   .byte "GUru"
 
-; BoardKeep: host and port into the address book, with the host as the name. C set: not
-; done (no home folder, no room, an error).
-BoardKeep:
-        jsr BoardsLoad          ; (the file's text once more)
-        bcs @no
-        ldx #0
+; EntryRead: entry X (from 1: ours, 0, is not in the file) into `fields`. After BoardsLoad.
+EntryRead:
+        lda atL,x
+        sta ap
+        lda atH,x
+        sta ap + 1
+        ldx #ADDRESS
         ldy #0
-@scheme:
-        lda Scheme,x
-        sta line,x
+@addr:  lda (ap),y              ; up to a blank
+        jsr Ends
+        beq @a
+        iny
+        sta fields,x
         inx
-        cpx #SCHEME_LEN
-        bcc @scheme
-        jsr @host
-        lda #':'
-        sta line,x
+        cpx #ADDRESS_LEN - 1
+        bcc @addr
+@over:  lda (ap),y              ; (a longer one: its rest)
+        jsr Ends
+        beq @a
+        iny
+        bne @over
+@a:     jsr Zero
+        lda #NAME + NAME_LEN - 1
+        ldx #NAME
+        jsr Field
+        lda #GROUP + GROUP_MAX - 1
+        ldx #GROUP
+        jsr Field
+        lda #<(REST + REST_LEN - 1)
+        ldx #REST
+
+; Field: from Y on, up to a bar, to `fields` + X, up to A, without the blanks around it. Y behind the bar.
+Field:  sta last
+        stx number
+@skip:  lda (ap),y
+        cmp #' '
+        bne @ch
+        iny
+        bne @skip
+@ch:    lda (ap),y
+        cmp #' '
+        bcc @end                ; (the line's)
+        iny
+        beq @end
+        cmp #'|'
+        beq @end
+        cpx last
+        bcs @ch
+        sta fields,x
         inx
-        jsr Decimal
+        bne @ch
+@end:   cpx number
+        beq Zero
+        lda fields - 1,x
+        cmp #' '
+        bne Zero
+        dex
+        bne @end                ; (always)
+Zero:   lda #0
+        sta fields,x
+        rts
+
+; Line: `fields` in one piece at `line`, r2 = it. A bar in a name would end it; "<" and "&" would be GUlliver's.
+Line:   lda #LINE_MAX - GROUP_MAX - REST_LEN    ; (a long name leaves room for the rest)
+        sta last
+        ldy #0
+        ldx #ADDRESS
+        jsr @words
+        lda fields + NAME
+        beq :+
         lda #' '
-        sta line,x
+        sta line,y
+        iny
+        ldx #NAME
+        jsr @words
+:       lda fields + GROUP
+        ora fields + REST
+        beq @end
+        jsr @bar
+        lda #LINE_MAX
+        sta last
+        ldx #GROUP
+        jsr @words
+        lda fields + REST
+        beq @end
+        jsr @bar
+        ldx #REST
+@rest:  lda fields,x            ; (as it is)
+        beq @end
+        sta line,y
         inx
-        jsr @host
-        sta line,x
-        LoadW r0, Section
-        LoadW r1, KeyLink
+        iny
+        bne @rest
+@end:   lda #0
+        sta line,y
         LoadW r2, line
+        rts
+@bar:   ldx #0
+:       lda Bar,x
+        sta line,y
+        iny
+        inx
+        cpx #3
+        bcc :-
+        rts
+@words: lda fields,x
+        beq @r
+        cpy last
+        bcs @r
+        cmp #'|'
+        beq @dash
+        cmp #'<'
+        beq @blank
+        cmp #'&'
+        bne @put
+@blank: lda #' '
+        bne @put
+@dash:  lda #'-'
+@put:   sta line,y
+        iny
+        inx
+        bne @words
+@r:     rts
+Bar:    .byte " | "
+
+; Names: r0, r1 = the section and the key.
+Names:  LoadW r0, Section
+        LoadW r1, KeyLink
+        rts
+
+; EntryWrite: `fields` as entry X, in the file. EntryNew: as a new one. C set: not done.
+EntryWrite:
+        lda lineOf,x
+        jmp Put
+EntryNew:
         lda #$FF                ; (one more line)
-        sta iniSkip
+Put:    sta iniSkip
+        jsr Line
+        jsr Names
         jsr IniSet
-        bcs @no
-        lda #0
+        bcs No
+Save:   lda #0
         sta iniSkip
         LoadW r0, Section
         LoadW r1, KeyFormat
         LoadW r2, One
         jsr IniSet
-        bcs @no
+        bcs No
         jsr IniSave
         cpx #1
+        bcs No
+        jmp BoardsLoad
+No:     jsr BoardsLoad          ; (as the file is)
+        sec
         rts
-@no:    sec
+
+; EntryGone: entry X out of the file. C set: not done.
+EntryGone:
+        lda lineOf,x
+        sta iniSkip
+        jsr Names
+        jsr IniDel
+        jmp Save
+
+; EntryUp: entry X (from 2) and the one before it change places. C set: not done.
+EntryUp:
+        stx number
+        dex
+        jsr Value               ; the one before at `other`
+        ldy #0
+@keep:  lda line,y
+        sta other,y
+        beq :+
+        iny
+        bne @keep
+:       ldx number
+        jsr Value
+        ldx number
+        dex
+        lda lineOf,x
+        sta iniSkip
+        LoadW r2, line
+        jsr Names
+        jsr IniSet
+        bcs @no
+        ldx number
+        lda lineOf,x
+        sta iniSkip
+        LoadW r2, other
+        jsr Names
+        jsr IniSet
+        bcs @no
+        jmp Save
+@no:    jmp No
+; Value: entry X as it stands, at `line`.
+Value:  lda atL,x
+        sta ap
+        lda atH,x
+        sta ap + 1
+        ldy #0
+@ch:    lda (ap),y
+        cmp #' '
+        bcc @end
+        sta line,y
+        iny
+        cpy #255
+        bcc @ch
+@end:   lda #0
+        sta line,y
         rts
-@host:  ldy #0
-@ch:    lda host,y
+
+; KindSet: `kind` into the address of `fields`.
+KindSet:
+        ldx #SCHEME_LEN - 1
+@ch:    inx
+        lda fields,x
         beq @end
-        sta line,x
+        cmp #'/'
+        bne @ch
+@end:   ldy kind
+        lda KindAt,y
+        tay
+@put:   lda Kinds,y
+        sta fields,x
+        beq @r
+        inx
+        iny
+        cpx #ADDRESS_LEN - 1
+        bcc @put
+        lda #0
+        sta fields,x
+@r:     rts
+KindAt: .byte KAuto - Kinds, KAnsi - Kinds, KWide - Kinds
+Kinds:
+KAuto:  .byte 0
+KAnsi:  .byte "/ansi", 0
+KWide:  .byte "/80", 0
+
+; BoardKeep: host and port into the address book, with the host as the name, and 80 columns when
+; that is what it shows. C set: not done (no home folder, no room, an error).
+BoardKeep:
+        jsr BoardsLoad
+        bcs @no
+        jsr Entry
+        lda ansi
+        bne :+
+        lda cols
+        cmp #COLS
+        beq :+
+        lda #K_WIDE
+        sta kind
+        jsr KindSet
+:       jmp EntryNew
+@no:    rts
+
+; Entry: `fields` = host and port, the host as the name, no more. kind = K_AUTO.
+Entry:  ldx #0
+        stx kind
+        stx fields + GROUP
+        stx fields + REST
+@scheme:
+        lda Scheme,x
+        sta fields,x
+        inx
+        cpx #SCHEME_LEN
+        bcc @scheme
+        ldy #0
+@ch:    lda host,y
+        sta fields + NAME,y
+        beq @port
+        sta fields,x
         inx
         iny
         bne @ch
-@end:   rts
+@port:  lda #':'
+        sta fields,x
+        inx
+        jsr Decimal
+        jmp Zero
 
-; Decimal: port at line + X, X behind it.
+; Decimal: port at `fields` + X, X behind it.
 Decimal:
         lda port
         sta ap
@@ -183,7 +442,7 @@ Decimal:
         sta led
         ldy #4
 @digit: lda #'0'
-        sta line,x
+        sta fields,x
 @take:  lda ap
         sec
         sbc TenLo,y
@@ -194,7 +453,7 @@ Decimal:
         sta ap + 1
         pla
         sta ap
-        inc line,x
+        inc fields,x
         inc led
         bne @take
 @less:  pla
@@ -212,11 +471,11 @@ KeyLink:        .byte "link", 0
 KeyFormat:      .byte "format", 0
 One:            .byte "1", 0
 
-; BoardRead: board X (from 0): host, port, name.
+; BoardRead: board X (from 0): host, port, name, kind.
 BoardRead:
         lda atL,x
         ldy atH,x
-; AddressRead: the address at A/Y: host, port, name. C set: it is none.
+; AddressRead: the address at A/Y: host, port, name, kind. C set: it is none.
 AddressRead:
         sta ap
         sty ap + 1
@@ -237,6 +496,7 @@ AddressRead:
 :       LoadW port, TELNET
         ldy #0
         sty name
+        sty kind
 @host:  lda (ap),y
         jsr Ends
         beq @hostEnd
@@ -290,12 +550,23 @@ AddressRead:
         bcc @digit
         inc port + 1
         bne @digit
-@rest:  lda (ap),y              ; to the name behind the blanks
+@rest:  lda (ap),y              ; to the name behind the blanks; on the way the kind
         jsr Ends
         beq @blank
         iny
-        bne @rest
         beq @ok                 ; (a line without an end)
+        cmp #'/'
+        bne @rest
+        lda (ap),y
+        ldx #K_WIDE
+        cmp #'8'
+        beq @kind
+        dex
+        ora #$20
+        cmp #'a'
+        bne @rest
+@kind:  stx kind
+        jmp @rest
 @blank: cmp #' '
         bne @ok
 @over:  iny

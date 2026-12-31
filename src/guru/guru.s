@@ -7,15 +7,22 @@
         .include "guru.inc"
 
         .import PetInit, PetCols, PetWidth, cols, wide, PetByte, lower, TelInit, TelByte
-        .import DrawInit, DrawAll, DrawRows, KeepLeft, BarColours, Flush, CursorOff, Blink, Border
+        .import DrawInit, DrawRows, KeepLeft, BarColours, Flush, CursorOff, Blink, Border
         .import TcpOpen, TcpClose, TcpRead, TcpPut, TcpFlush, tcpLeft
-        .import BoardsLoad, BoardKeep, Dialled, BoardRead, AddressRead, boardN, host, port, name
+        .import host, port, kind, out
         .import __BSS_RUN__, __BSS_SIZE__
         .import ansi, FontPet, FontPc, AnsiInit, AnsiByte
-        .import XStart, XByte, XTurn, XStop, XGone, PStart, xfer, xraw, spoken
-        .import PageGone, LogStart, LogPage, LogSave, ScreenCopy
+        .import xfer, xraw, spoken
+        .import PageGone, LogStart, LogPage
+        .import PartsOut                ; far.s: the parts' routines
+        .import fXStart, fPStart, fXByte, fXTurn, fXStop, fXGone
+        .import fLogSave, fScreenCopy, fAddressCopy, fPasteLoad, fLookStart, fLookKey, fLookEnd
+        .import fList, fListKey, fListPress, fListDo, fEditKey, fAsk, fAskKey, fSureKey, fBoardKeep, fDialled, fBoardsLoad
+        .import fCtxMenu, ctxTop, ctxBottom
         .importzp hp
         .export FileEngine, TelOut, TelReply, AnswerOut, BellOut, Note, NoteText
+        .export Page, Print, PutLetter, Call, Quit, state, first, known, from, feVec, pasting
+        .exportzp pp
 
 DoMenu          = $C151         ; GEOS jump table
 Rectangle       = $C124
@@ -24,6 +31,7 @@ PutString       = $C148
 UseSystemFont   = $C14B
 GotoFirstMenu   = $C1BD
 InitProcesses   = $C103
+StartMouseMode  = $C14E
 RestartProcess  = $C106
 EnterDeskTop    = $C22C
 GetFile         = $C208
@@ -39,8 +47,9 @@ BOARD_R80       = 206
 ESC             = $1B
 NOTE_TURNS      = 9             ; (of BLINK)
 BLINK           = 20            ; screens (50 or 60 a second)
+PASTE_TURN      = 2             ; the same: a letter of a pasted text (a fast typist's, that boards can follow)
+PASTE_LINE      = 10            ; so many of these after a RETURN
 BAR_ROWS        = 2
-FIRST_ROW       = 5             ; the first board's
 READS           = 4             ; the most that one Tick takes from the board
 
 CLR             = $93           ; PETSCII
@@ -50,20 +59,14 @@ CYAN            = $9F
 GREY            = $9B
 YELLOW          = $9E
 
-ITEMS           = 9             ; in the board menu; one more in 80 columns
+ITEMS           = 11            ; in the board menu; one more in 80 columns
 MENU_BOTTOM     = 14 + 14 * (ITEMS + 1) + 1
 MENU_ROWS       = MENU_BOTTOM / 8 ; the longest menu's last row
-
-.enum                           ; state
-        S_LIST                  ; our page with the boards
-        S_ASK                   ; an address is typed
-        S_LIVE                  ; connected
-        S_END                   ; something to read, then the list
-.endenum
 
         .segment "ZEROPAGE" : zeropage
 
 tp:     .res 2                  ; a text of ours
+pp:     .res 2                  ; the pasted text's next letter
 
         .segment "BSS"
 
@@ -72,8 +75,6 @@ state:          .res 1
 barOn:          .res 1
 lastY:          .res 1          ; the pointer's, at the last Tick
 reads:          .res 1
-typedN:         .res 1
-typed:          .res HOST_MAX
 from:           .res 1          ; not 0: GUlliver started us, and gets its page back
 first:          .res 1          ; not 0: the board on the screen is the one it asked for
 known:          .res 1          ; not 0: the board is in the address book
@@ -84,18 +85,15 @@ geosLast:       .res 1
 boardFirst:     .res 1
 boardLast:      .res 1
 escape:         .res 1          ; not 0: the last byte was ESC, and nobody has seen it
+pasting:        .res 1          ; not 0: text goes to the board as if typed
+pasteWait:      .res 1          ; PasteTurn's until the next letter
 bell:           .res 1          ; not 0: the border is still lit
 at:             .res 1
 
         .segment "START"
 
-.macro Say text
-        lda #<(text)
-        ldy #>(text)
-        jsr Print
-.endmacro
-
-Start:  LoadW tp, __BSS_RUN__   ; (GEOS clears no memory)
+Start:  jsr PartsOut
+        LoadW tp, __BSS_RUN__   ; (GEOS clears no memory)
         ldx #>(__BSS_SIZE__ + 255)
         ldy #0
         tya
@@ -145,25 +143,31 @@ Start:  LoadW tp, __BSS_RUN__   ; (GEOS clears no memory)
         jsr Keyboard
         lda #0
         jsr Border
-        jsr BoardsLoad
         LoadW keyVector, Key
         LoadW otherPressVec, Press
         LoadW RecoverVector, Recover
+        clc                     ; (clicks: DoMenu does it too, but there is no menu yet)
+        jsr StartMouseMode
         LoadW r0, Processes
-        lda #1
+        lda #2
         jsr InitProcesses
         ldx #0
+        jsr RestartProcess
+        ldx #1
         jsr RestartProcess
         LoadW appMain, Tick
         lda #0
         sta known
-        jsr Dialled
+        jsr fDialled
         bcs :+
         inc from
         inc first
         LoadW QuitItem, TBackM
         jmp Call
-:       jmp List
+:       lda guMouse2            ; (a right press from before)
+        and #$FF - $40
+        sta guMouse2
+        jmp fList
 
         .segment "CODE"
 
@@ -179,6 +183,9 @@ Tick:   ldx mouseYPos           ; the pointer reaches the top edge: the menu
         txa
         bne :+
         jsr BarOn
+:       bit guMouse2            ; the right button
+        bvc :+
+        jsr Right
 :       lda state
         cmp #S_LIVE
         bne :+
@@ -204,7 +211,7 @@ Tick:   ldx mouseYPos           ; the pointer reaches the top edge: the menu
         beq @tel
         ldx xraw
         beq @tel
-        jsr XByte
+        jsr fXByte
         jmp @next
 @tel:   jsr TelByte
 @next:  inc hp
@@ -226,11 +233,11 @@ Tick:   ldx mouseYPos           ; the pointer reaches the top edge: the menu
 @gone:  lda xfer
         beq :+
         jsr NoteGone            ; (an older one; what XGone says stays)
-        jsr XGone
+        jsr fXGone
 :       jsr TcpClose
         lda ansi
         bne @pc
-        Say TGone
+        Tell TGone
         jmp @ended
 @pc:    ldy #0                  ; the same in ANSI (Print's are PETSCII's codes)
         sty at
@@ -247,7 +254,7 @@ Tick:   ldx mouseYPos           ; the pointer reaches the top edge: the menu
 ; A board that sends ESC [ is one for ANSI: PETSCII knows no ESC.
 TelOut: ldx xfer
         beq :+
-        jmp XByte
+        jmp fXByte
 :       ldx ansi
         beq :+
         jmp AnsiByte
@@ -273,13 +280,14 @@ AnswerOut       = TcpPut
 AnsiOn: jsr PageGone            ; (into the session's text, while its letters are known)
         lda #COLS_MAX
         jsr PetCols
-        jsr FontPc
+        jsr FontPc              ; (BUF, too: the pasted text goes)
+        lda #0
+        sta pasting
         jmp AnsiInit
 AnsiOff:
         lda ansi
         beq @r
-        jsr FontPet
-        jmp BoardsLoad          ; (its text was where the characters were made)
+        jmp FontPet
 @r:     rts
 TelReply:
         pha
@@ -309,7 +317,7 @@ Turn:   lda bell
         jsr Border
 :       lda xfer
         beq :+
-        jmp XTurn
+        jmp fXTurn
 :       lda noted
         beq :+
         dec noted
@@ -324,48 +332,33 @@ Turn:   lda bell
         jmp Blink
 @r:     rts
 
-; --- our own page
-
-List:   lda #S_LIST
-        sta state
-        lda #0
-        sta first
-        jsr Page
-        Say TList
-        lda #0
-        sta at
-@board: ldx at
-        jsr BoardRead
-        lda #YELLOW
-        jsr PetByte
-        lda #' '
-        jsr PetByte
-        lda at
-        clc
-        adc #'1'
-        jsr PetByte
-        Say TGap
-        lda #<name
-        ldy #>name
-        ldx name
-        bne :+
-        lda #<host
-        ldy #>host
-:       jsr Print
-        lda #CR
-        jsr PetByte
-        inc at
-        lda at
-        cmp boardN
-        bcc @board
-        Say TKeys
-        lda from
+; PasteTurn: the other process: the next letter of a pasted text to the board.
+PasteTurn:
+        lda pasting
+        beq @r
+        lda state
+        cmp #S_LIVE
+        bne @end
+        lda pasteWait
         beq :+
-        Say TBackK
-        jmp :++
-:       Say TQuitK
-:       Say TKeys2
+        dec pasteWait
         rts
+:       ldy #0
+        lda (pp),y
+        beq @end
+        inc pp
+        bne :+
+        inc pp + 1
+:       cmp #13
+        bne :+
+        ldx #PASTE_LINE
+        stx pasteWait
+:       jmp LiveKey
+@end:   lda #0
+        sta pasting
+@r:     rts
+
+; --- our own pages (list.s has the list)
 
 ; Page: an empty screen with our name.
 Page:   jsr LogPage             ; (a board's screen was there)
@@ -375,7 +368,7 @@ Page:   jsr LogPage             ; (a board's screen was there)
         lda #COLS
         jsr PetCols
         jsr PetInit
-        Say TTitle
+        Tell TTitle
         rts
 
 ; Ended: what stands there may be read; a key, or a click, then the list.
@@ -384,68 +377,13 @@ Ended:  lda #S_END
         lda #0
         jmp Blink
 
-; Ask: an address to be typed.
-Ask:    lda #0
-        sta first
-        jsr Page
-        Say TAsk
-        lda #0
-        sta typedN
-        lda #S_ASK
-        sta state
-        rts
-
-; AskKey: the key A for it.
-AskKey: ldx typedN
-        cmp #13
-        beq @done
-        cmp #KEY_DELETE
-        beq @del
-        cmp #KEY_LEFT
-        beq @del
-        cmp #' ' + 1
-        bcc @r
-        cmp #127
-        bcs @r
-        cpx #COLS - 4           ; (one row)
-        bcs @r
-        sta typed,x
-        inc typedN
-        jmp PutLetter
-@del:   txa
-        beq @r
-        dec typedN
-        lda #$14
-        jmp PetByte
-@r:     rts
-@done:  lda #0
-        sta typed,x
-        txa
-        bne :+
-        jmp List
-:       lda #<typed
-        ldy #>typed
-        jsr AddressRead
-        lda #0
-        sta known
-        bcc Call
-        jmp Ask
-
-; Choose: board X (from 0), when there is one.
-Choose: cpx boardN
-        bcs CallR
-        jsr BoardRead
-        bcs CallR
-        lda #1
-        sta known
-
-; Call: host, port.
+; Call: host, port, kind.
 Call:   jsr Page
-        Say TCall
+        Tell TCall
         lda #<host
         ldy #>host
         jsr Print
-        Say TDots
+        Tell TDots
         jsr Flush               ; (now: the next takes a while)
         LoadW r5, host
         lda port
@@ -453,18 +391,29 @@ Call:   jsr Page
         jsr TcpOpen
         txa
         beq @live
-        Say TNoAnswer
+        Tell TNoAnswer
         jmp Ended
 @live:  lda boardCols
-        jsr PetCols
+        ldx kind
+        cpx #K_WIDE
+        bne :+
+        bit wide                ; (320 dots have no room for them)
+        bpl :+
+        lda #COLS_MAX
+:       jsr PetCols
         jsr PetInit
         jsr LogStart
         jsr TelInit
         lda #0
         sta escape
         sta spoken
+        sta pasting
         lda #S_LIVE
         sta state
+        lda kind
+        cmp #K_ANSI
+        bne CallR
+        jsr AnsiOn
 CallR:  rts
 
 ; Print: the text at A/Y, up to its 0: ASCII, with PETSCII's colours and other codes.
@@ -509,18 +458,29 @@ ToPet:  cmp #'A'
 
 ; --- the keyboard and the mouse
 
+        .byte WHEEL_MARK        ; (the kernal's filebox.s OvWheel: without it no wheel)
 Key:    ldx xfer
         beq :+
         lda keyData             ; (a file is coming)
         cmp #KEY_STOP
         bne @not
-        jmp XStop
+        jmp fXStop
 @not:   rts
+:       ldx state
+        cpx #S_LOOK
+        bne :+
+        lda keyData
+        jmp fLookKey
 :       jsr NoteOff
         lda keyData
         cmp #KEY_STOP
         bne @no
-        lda barOn
+        lda pasting
+        beq :+
+        lda #0
+        sta pasting
+        rts
+:       lda barOn
         beq :+
         jsr GotoFirstMenu
         jmp BarOff
@@ -528,28 +488,30 @@ Key:    ldx xfer
 @no:    ldx barOn
         bne @r
         ldx state
-        cpx #S_ASK
-        bne :+
-        jmp AskKey
-:       cpx #S_LIVE
-        beq LiveKey
+        cpx #S_LIVE
+        beq @live
+        cmp #KEY_WHEEL_UP       ; (the wheel is only for the list)
+        bcc :+
         cpx #S_LIST
-        beq @list
-        jmp Leave
-@list:  ora #$20                ; (capitals too)
-        cmp #'c'
+        bne @r
+:       cpx #S_LIST
         bne :+
-        jmp Ask
-:       cmp #'q'
+        jmp fListKey
+:       cpx #S_ASK
         bne :+
-        jmp Quit
-:       sec
-        sbc #'1'
-        tax
-        cpx #9
-        bcs @r
-        jmp Choose
+        jmp fAskKey
+:       cpx #S_EDIT
+        bne :+
+        jmp fEditKey
+:       cpx #S_SURE
+        bne :+
+        jmp fSureKey
+:       jmp Leave
 @r:     rts
+@live:  cmp #KEY_WHEEL_UP       ; the wheel up: what has gone by
+        bcc LiveKey
+        bne @r
+        jmp fLookStart
 
 ; LiveKey: the key A as PETSCII to the board.
 LiveKey:
@@ -625,37 +587,83 @@ PcKey:  cmp #127
 
 ; Press (otherPressVec): beside the menu: it goes. On a board's row: that board.
 Press:  lda mouseData
-        bmi PressR
-        jsr NoteOff
+        bmi @r
+        lda state
+        cmp #S_LOOK
+        bne :+
+        jmp fLookEnd
+:       jsr NoteOff
         lda barOn
         beq :+
         jmp BarOff
 :       lda state
         cmp #S_END
-        beq @list
+        beq Leave
+        cmp #S_EDIT
+        beq Leave
+        cmp #S_SURE
+        beq Leave
         cmp #S_LIST
-        bne PressR
-        lda mouseYPos
-        lsr
-        lsr
-        lsr
-        sec
-        sbc #FIRST_ROW
-        bcc PressR
-        tax
-        jmp Choose
-@list:
+        bne @r
+        lda #0
+        jmp fListPress
+@r:     rts
 ; Leave: what was to be read is read: the list; or GUlliver, when its board is done.
 Leave:  lda first
         beq :+
         jmp Quit
-:       jmp List
+:       jmp fList
+
+; Right: the right mouse button: a menu for what is under the pointer (menu.s), and what was chosen in it.
+Right:  lda guMouse2
+        and #$FF - $40
+        sta guMouse2
+        lda barOn
+        ora xfer
+        bne @r
+        sta pasting             ; (its text is in BUF, which the menu's choices use)
+        jsr NoteOff
+        lda state
+        cmp #S_ASK
+        beq @r
+        cmp #S_LOOK
+        bne :+
+        jmp fLookEnd
+:       jsr CursorOff
+        jsr fCtxMenu            ; A = DO_*, N set: nothing
+        pha
+        lda ctxTop              ; (C set: there was no menu)
+        bcs :+
+        ldx ctxBottom
+        jsr DrawRows
+        jsr Flush
+:       pla
+        bpl Do
+@r:     rts
+; Do: A = DO_*.
+Do:     cmp #DO_ASK + 1
+        bcs :+
+        jmp fListDo
+:       tax
+        lda DoHi - DO_COPY,x
+        pha
+        lda DoLo - DO_COPY,x
+        pha
+        rts
+.define Dos DoCopy - 1, DoPaste - 1, fLookStart - 1, DoSave - 1, DoXmodem - 1, DoPunter - 1, DoHang - 1, Web - 1, fAddressCopy - 1, Leave - 1
+DoLo:   .lobytes Dos
+DoHi:   .hibytes Dos
+        .assert * - DoHi = DO_COUNT - DO_COPY, error, "guru.s: Dos"
 
 ; --- the menu
 
 BarOn:  lda barOn
         ora xfer
         bne PressR
+        sta pasting
+        lda state               ; (its bar is there)
+        cmp #S_LOOK
+        beq PressR
         jsr NoteOff
         inc barOn
         jsr CursorOff
@@ -777,7 +785,7 @@ OBoard: ldx #<TKeepM            ; (kept already: said so)
         sty KeepItem + 1
         ldx #<TWide             ; (the other one than now)
         ldy #>TWide
-        lda boardCols
+        jsr Columns
         cmp #COLS
         beq :+
         ldx #<TNarrow
@@ -825,46 +833,67 @@ MAbout: jsr Chosen
         lda #0
         sta first
         jsr Page
-        Say TAbout
+        Tell TAbout
         jmp Ended
 MQuit:  Item Quit
 MCall:  jsr Chosen
         jsr HangUp
-        jmp Ask
+        jmp fAsk
 MList:  jsr Chosen
-        jsr HangUp
-        jmp List
+DoHang: jsr HangUp
+        jmp fList
 MKeep:  jsr Chosen
         lda state               ; (a board only, and once)
         cmp #S_LIVE
-        bne KeepR
+        bne DoR
         lda known
-        bne KeepR
-        jsr BoardKeep
-        bcs BellOutJ            ; not done: the border lights
+        bne DoR
+        jsr fBoardKeep
+        bcs :+                  ; not done: the border lights
         inc known
-        jmp BoardsLoad
-BellOutJ:
-        jmp BellOut
-KeepR:  rts
-MCopy:  Item ScreenCopy
-MSave:  Item LogSave
+        rts
+:       jmp BellOut
+MCopy:  jsr Chosen
+DoCopy: jsr fScreenCopy
+        jmp Reload
+MSave:  jsr Chosen
+DoSave: jsr fLogSave
+; Reload: BUF was used: on the list's page it is the address book's again.
+Reload: lda state
+        cmp #S_LIST
+        bne DoR
+        jmp fBoardsLoad
+DoR:    rts
+MPaste: jsr Chosen
+        lda state
+        cmp #S_LIVE
+        bne DoR
+DoPaste:
+        jmp fPasteLoad
+MLook:  jsr Chosen
+        lda state
+        cmp #S_LIVE
+        beq :+
+        cmp #S_END
+        bne DoR
+:       jmp fLookStart
 MFile:  jsr Chosen
         lda state
         cmp #S_LIVE
-        bne :+
-        jmp XStart
-:       rts
+        bne DoR
+DoXmodem:
+        jmp fXStart
 MPunter:
         jsr Chosen
         lda state
         cmp #S_LIVE
-        bne :-
-        jmp PStart
+        bne DoR
+DoPunter:
+        jmp fPStart
 MAnsi:  jsr Chosen              ; ANSI, or PETSCII again: for a board that is not seen to be one
         lda state
         cmp #S_LIVE
-        bne @r
+        bne DoR
         lda ansi
         bne @off
         jmp AnsiOn
@@ -873,18 +902,28 @@ MAnsi:  jsr Chosen              ; ANSI, or PETSCII again: for a board that is no
         lda boardCols
         jsr PetCols
         jmp PetInit
-@r:     rts
 MWide:  jsr Chosen
-        lda #COLS ^ COLS_MAX
-        eor boardCols
+        jsr Columns
+        eor #COLS ^ COLS_MAX
         sta boardCols
         lda state               ; (our own pages stay as they are)
         cmp #S_LIVE
-        bne QuitR
+        bne DoR
         lda ansi                ; (that has 80 always)
-        bne QuitR
+        bne DoR
         lda boardCols
         jmp PetWidth
+; Columns: A = 40 or 80: this board's in PETSCII, or the next one's.
+Columns:
+        lda state
+        cmp #S_LIVE
+        bne @next
+        lda ansi
+        bne @next
+        lda cols
+        rts
+@next:  lda boardCols
+        rts
 MStop:  jsr Chosen
         lda state
         cmp #S_LIVE
@@ -893,6 +932,14 @@ MStop:  jsr Chosen
         jmp TcpPut
 
 HangUp          = TcpClose
+
+; Web: the address in `out` in GUlliver: the page that it goes back to.
+Web:    ldx #$FF
+@copy:  inx
+        lda out,x
+        sta DIAL_BACK,x
+        bne @copy
+        inc from
 Quit:   jsr TcpClose
         lda #1                  ; the setting's again
         jsr Keyboard
@@ -918,7 +965,7 @@ QuitR:  rts
 
         .segment "RODATA"
 
-Processes:      .word Turn, BLINK
+Processes:      .word Turn, BLINK, PasteTurn, PASTE_TURN
 ; barLast, geosLast, boardFirst, boardLast in 40 columns, in 80 (cells of 16 dots there).
 Cells:          .byte MENU_X / 8, 90 / 8, BOARD_X / 8, 150 / 8
                 .byte MENU_X80 / 16, GEOS_R80 / 16, BOARD_X80 / 16, BOARD_R80 / 16
@@ -937,17 +984,6 @@ MENUS80         = * - Menus80
         .assert BOARD_R80 < 256, error, "guru.s: Menus80"
 
 TTitle:         .byte SMALL, CR, CYAN, " GUru", GREY, " - boards on the Internet", CR, CR, 0
-TList:          .byte WHITE, " Which one?", CR, CR, 0
-        .assert FIRST_ROW = 5, error, "guru.s: TTitle and TList are five rows"
-TGap:           .byte "  ", GREY, 0
-TKeys:          .byte CR, YELLOW, " C", GREY, "  call another address", CR
-                .byte YELLOW, " Q", GREY, "  ", 0
-TQuitK:         .byte "quit", 0
-TBackK:         .byte "back to GUlliver", 0
-TKeys2:         .byte CR, CR
-                .byte " RUN/STOP: the menu, also in a board", 0
-TAsk:           .byte WHITE, " The board's address and port:", CR
-                .byte GREY, " (such as bbs.somewhere.com:6400)", CR, CR, YELLOW, " ", 0
 TCall:          .byte WHITE, " Calling ", 0
 TDots:          .byte " ...", CR, CR, 0
 TNoAnswer:      .byte YELLOW, " It does not answer.", CR, GREY, " Any key: back to the boards", 0
@@ -1018,6 +1054,12 @@ KeepItem:
         .word TCopyM
         .byte MENU_ACTION
         .word MCopy
+        .word TPasteM
+        .byte MENU_ACTION
+        .word MPaste
+        .word TLookM
+        .byte MENU_ACTION
+        .word MLook
         .word TSaveM
         .byte MENU_ACTION
         .word MSave
@@ -1048,6 +1090,8 @@ TKeptM:         .byte "kept in the favourites", 0
 TCallM:         .byte "call another address", 0
 TListM:         .byte "hang up, to the list", 0
 TCopyM:         .byte "copy the screen", 0
+TPasteM:        .byte "paste the text", 0
+TLookM:         .byte "look back", 0
 TSaveM:         .byte "save the session", 0
 TFileM:         .byte "receive with XMODEM", 0
 TPunterM:       .byte "receive with Punter", 0

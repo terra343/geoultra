@@ -49,6 +49,10 @@ for code, letter in ((0x80, "C"), (0x81, "u"), (0x82, "e"), (0x83, "a"), (0x84, 
                      (0xED, "o"), (0x00, " "), (0xFF, " ")):
     AS[code] = letter
 
+# what stands on them at 8 x 8: 1 acute, 2 grave, 3 circumflex, 4 two dots, 5 ring, 6 tilde, 7 cedilla; $80: a capital, which moves down
+MARKED = 0x80
+MARKS = [7, 4, 1, 3, 4, 2, 5, 7, 3, 4, 2, 4, 3, 2, 0x84, 0x85, 0x81, 0, 0, 3, 4, 2, 3, 2, 4, 0x84, 0x84, 0, 0, 0, 0, 0, 1, 1, 1, 1, 6, 0x86]
+
 
 def screen_code(c):
     """The letter c in the ROM's second set."""
@@ -150,14 +154,18 @@ def tables():
 def main():
     pc, own, text = tables()
     with open(sys.argv[1], "w") as f:
-        f.write('; Made by tools/dev/mkcp437.py: do not edit.\n        .export Pc, PcOwn, PcAscii, PcNarrow\n        .segment "RODATA"\nPc:\n')
+        f.write('; Made by tools/dev/mkcp437.py: do not edit.\n        .export Pc, PcOwn, PcAscii, PcNarrow, PcMarks\n        .segment "RODATA"\nPc:\n')
         for n in range(0, 256, 16):
-            f.write("        .byte " + ", ".join("$%02X" % b for b in pc[n:n + 16]) + "\nPcOwn:\n" * (n == 240) + "\n" * (n != 240))
-        for o in own:
-            f.write("        .byte " + ", ".join("$%02X" % b for b in o) + "\n")
+            f.write("        .byte " + ", ".join("$%02X" % b for b in pc[n:n + 16]) + "\n" * (n == 240) + "\n" * (n != 240))
         f.write("PcAscii:\n")
         for n in range(0, len(text), 16):
             f.write("        .byte " + ", ".join("$%02X" % ord(c) for c in text[n:n + 16]) + "\n")
+        f.write('; What only the making of the letters needs (guru.cfg).\n        .segment "PCFONT"\nPcOwn:\n')
+        for o in own:
+            f.write("        .byte " + ", ".join("$%02X" % b for b in o) + "\n")
+        f.write("; What stands on the letters from $%02X on (draw80.s Marks).\nPcMarks:\n" % MARKED)
+        for n in range(0, len(MARKS), 16):
+            f.write("        .byte " + ", ".join("$%02X" % b for b in MARKS[n:n + 16]) + "\n")
         f.write("; 4 x 8: two rows a byte, the upper one high.\nPcNarrow:\n")
         for g in narrow():
             f.write("        .byte " + ", ".join("$%X%X" % (g[i], g[i + 1]) for i in range(0, 8, 2)) + "\n")

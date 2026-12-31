@@ -69,16 +69,55 @@ board of its own in VICE and compares every dot. It comes on `gulliver.d81`, wit
 - **Notes:** what was done, or why not, stands in the top row for some seconds.
 - **The keyboard:** letters as on a C64 in small letters, C= and a letter the graphics on the left of
   the keys, C= and 1 to 8 colours, F1 to F8, the cursor keys, HOME, CLR, INST, DEL.
-- **The boards** (`boards.s`): our own entry first, then the `telnet://` lines of the address book, nine
-  in all: a digit or a click calls. C: an address typed, `name:port`; without a port 23.
 - **The menu** comes with RUN/STOP, or with the pointer at the top edge, and lies over the board's
   screen; the board waits meanwhile. RUN/STOP itself can be sent from it. (The user, 2026-12-30.)
+
+## The boards (rebuilt 2026-12-31, `list.s`, `boards.s`)
+
+- **The list:** our own entry first, then the `telnet://` lines of the address book, 45 in all, nine on a
+  page. One is marked: cursor keys or the wheel move the mark, RETURN calls it. A digit or a click calls at once.
+- **An entry** can be changed (name, address, group, type), added, removed after a question, and moved up or
+  down. Each change is written at once. The start page's star of GUlliver stays as it is.
+- **The type** stands behind the address, so GUlliver keeps it without knowing it, and a click there passes it
+  on: nothing (PETSCII, and ANSI when the board shows that), `/ansi`, `/80` (PETSCII in 80 columns, on the C128's
+  80-column screen; 40 elsewhere). "Keep this board" writes `/80` when that is what is shown.
+- Which line of the file is changed is told by counting the `link=` lines, GUlliver's among them.
+- `C`: an address typed, `name:port`; without a port 23.
+
+## The right mouse button (2026-12-31, `menu.s`)
+
+| Under the pointer | What it offers |
+| --- | --- |
+| a board in the list (it gets the mark) | call, change, move up, move down, remove |
+| the rest of that page | call another address, a new board |
+| a board's screen | copy the screen, paste, look back, save the session, receive with XMODEM or Punter, hang up |
+| a web address there | open it in GUlliver (hangs up), copy the address, copy the screen, paste, look back |
+| after the end | copy the screen, look back, save the session, back to the list |
+
+An address is a word that begins with `http://`, `https://`, `gopher://` or `www.`, in one row; a full stop or
+the like behind it is left out. All of it but the address's two is in the menu bar or on a key, too.
+
+## Looking back and pasting (2026-12-31, `look.s`)
+
+- **Look back** (the menu, or the wheel up in a board): the session's text (`log.s`) over the board's
+  screen, 23 lines, without its colours. Cursor up, down and the wheel: four lines; left, right: a page; HOME,
+  CLR: the oldest, the newest. RUN/STOP, RETURN or a click: the board. It waits meanwhile; its screen's tables
+  lie in the REU.
+- **Paste** sends the text on the clipboard as if typed, 25 to 30 letters a second and a rest after each
+  RETURN, at most 4 KB. RUN/STOP or the menu stops it.
+
+## Parts that take turns (2026-12-31, `far.s`, `guru.cfg`)
+
+GUru was full. What is not always needed runs at $4600, one part at a time: the list, files, the text
+functions, the right button's menu, and the tables that the PC's letters are made from. All lie in the one file
+behind the program, go to the REU at the start (bank 2) and are fetched by the call. A part has no variables of its
+own. A part that calls another comes back afterwards.
 
 ## 80 columns (built 2026-12-31, `src/guru/draw80.s`)
 
 On the C128's 80-column screen a board's 40 columns stand in letters twice as wide. "Boards in 80
 columns" in the board menu, there only, is for boards that send PETSCII for 80 columns: letters of 8 x 8,
-the full width; what stands on the screen stays, and the choice holds until GUru ends. Our own pages
+the full width; what stands on the screen stays, and the choice holds until GUru ends (a board's own type goes first). Our own pages
 stay in 40.
 
 - A row is drawn a dot line at a time, its changed cells in one run, so the VDC counts its address
@@ -129,7 +168,8 @@ the C128's 80 columns together with double-width and 80-column PETSCII.
   once, as ANSI.SYS does. `tests/guru/ansi.py`: small cases and 300 streams by chance against the
   same in Python.
 - **The characters** (`tools/dev/mkcp437.py`): letters and digits from the machine's own ROM, the lines from
-  which way their arms go, blocks and signs own drawings. Letters with an accent have none yet.
+  which way their arms go, blocks and signs own drawings. The accents are put on the ROM's letters; a
+  capital goes down a row for its own (2026-12-31).
 - **Seen by itself:** PETSCII has no ESC, so the first `ESC [` turns a board's screen into ANSI's. "This board in ANSI" in the board menu does it by hand, and back.
 - **The keys** send ASCII then: DEL a backspace, the cursor keys and F1 to F8 as xterm's, C= and a letter
   Control.
@@ -172,6 +212,7 @@ the C128's 80 columns together with double-width and 80-column PETSCII.
 
 ## To build, in this order
 
-1. A kept board's name and group changed here (now on GUlliver's page of favourites).
-2. The desk accessories in the geos menu.
-3. The PC's sixteen colours exact, by the Ultimate's palette. 4. Sending files.
+1. Sending files (XMODEM, Punter). 2. Texts on the function keys, such as a name; no passwords, for the
+   stick can be read by anyone. 3. Calling again until a busy board answers. 4. Several files in one go
+   (Multi-Punter, YMODEM), later ZMODEM.
+5. The desk accessories in the geos menu. 6. The PC's sixteen colours exact, by the Ultimate's palette.

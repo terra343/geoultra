@@ -1217,7 +1217,7 @@ build/guru/%.o: src/guru/%.s src/guru/guru.inc src/inc/net.inc src/inc/geos.inc 
 	@mkdir -p build/guru
 	$(CA65) -g -I src/inc -I src/guru -o $@ $<
 
-GURUOBJS = $(patsubst %,build/guru/%.o,guru pet ansi telnet draw draw48 draw80 cp437 boards log xmodem punter) build/net/tcp.o
+GURUOBJS = $(patsubst %,build/guru/%.o,guru pet ansi telnet draw draw48 draw80 cp437 boards log xmodem punter far list look menu) build/net/tcp.o
 build/guru/guru.cvt: $(GURUOBJS) src/guru/guru.cfg src/guru/guru.toml build/icons/guru.icon
 	$(LD65) -C src/guru/guru.cfg -m build/guru/guru.map -Ln build/guru/guru.lbl -o build/guru/guru.bin $(GURUOBJS)
 	$(PYTHON) $(GEOSAPP) src/guru/guru.toml build/guru/guru.bin $@
@@ -1258,6 +1258,10 @@ test-network: gulliver guru placebox build/geoultra64.crt system128
 	$(PYTHON) tests/uci/guru.py 64
 	$(PYTHON) tests/uci/guru.py 40
 	$(PYTHON) tests/uci/guru.py 80
+	$(PYTHON) tests/uci/guru.py 64 new
+	$(PYTHON) tests/uci/guru.py 80 new
+	$(PYTHON) tests/uci/guru.py 64 look
+	$(PYTHON) tests/uci/guru.py 80 look
 	$(PYTHON) tests/uci/placebox.py 64
 	$(PYTHON) tests/uci/placebox.py 40
 	$(PYTHON) tests/uci/placebox.py 80

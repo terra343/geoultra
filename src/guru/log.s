@@ -7,16 +7,15 @@
         .include "guru.inc"
         .include "placebox.inc"
 
-        .import ansi, Pc, PcAscii, cols, PetRow, curY, lower, FileEngine, DrawAll, Flush, Flush, Note, BoardsLoad
+        .import ansi, Pc, PcAscii, cols, PetRow, curY, lower, FileEngine, DrawAll, Flush, Note
         .importzp cp
         .exportzp pl, nm
         .export AskPlace
-        .export LogStart, LogPage, LogSave, ScreenCopy, RowGone, PageGone, logAt, logWrap, onScreen, place
+        .export LogStart, LogPage, LogSave, ScreenCopy, AddressCopy, LogShown, LogBack, RowText, Rows, Home, out, logEnd, RowGone, PageGone, logAt, logWrap, onScreen, place
 
 StashRAM        = $C2C8         ; GEOS jump table
 FetchRAM        = $C2CB
 SaveFile        = $C1ED
-LOG_BANK        = 1             ; of the program's part of the REU: 64 KB (0: the place box's)
 BUF             = $6000         ; the background screen
 PIECE           = $1000
 header          = $7F00         ; (behind net.inc's DIAL_*)
@@ -34,7 +33,7 @@ onScreen:       .res 1          ; not 0: a board's screen is shown (else a page 
 logAt:          .res 2          ; where the next line goes
 logWrap:        .res 1          ; not 0: it was full; logEnd: where the older part ends
 logEnd:         .res 2
-keepAt:         .res 2
+keepAt:         .res 2          ; LogShown, LogBack
 keepWrap:       .res 1
 rowsLeft:       .res 1
 rowNow:         .res 1
@@ -240,6 +239,29 @@ AsciiOf:
 Home:   ldx curY
         jmp PetRow
 
+; LogShown: what is on the board's screen goes into the log, for a while. LogBack: it is out again (when
+; the bank's end came in between, it stays).
+LogShown:
+        lda logAt
+        sta keepAt
+        lda logAt + 1
+        sta keepAt + 1
+        lda logWrap
+        sta keepWrap
+        jsr PageGone
+        jmp Home
+LogBack:
+        lda logWrap
+        cmp keepWrap
+        bne @r
+        lda keepAt
+        sta logAt
+        lda keepAt + 1
+        sta logAt + 1
+@r:     rts
+
+        .segment "TEXT"
+
 ; LogSave: the session as a file, with what is on the screen still. Notes what came of it.
 LogSave:
         lda logAt
@@ -255,30 +277,18 @@ LogSave:
         jsr AskPlace
         bcc @write
         rts
-@write: lda logAt               ; what is on the screen, for the file only
-        sta keepAt
-        lda logAt + 1
-        sta keepAt + 1
-        lda logWrap
-        sta keepWrap
-        jsr PageGone
-        jsr Home
+@write: jsr LogShown            ; (what is on the screen, for the file only)
         jsr Write
         pha
-        jsr BoardsLoad          ; (BUF was their text's place)
-        lda logWrap             ; (past the end meanwhile: it stays as it is)
-        cmp keepWrap
-        bne :+
-        lda keepAt
-        sta logAt
-        lda keepAt + 1
-        sta logAt + 1
-:       pla
+        jsr LogBack
+        pla
         bne @not
         Text TSaved
         jmp Note
 @not:   Text TNotSaved
         jmp Note
+
+        .segment "CODE"
 
 ; AskPlace: a folder and a name with the place box. pl = the buffer (empty: the home folder's device
 ; and the name nm), A/Y = the title. C clear: chosen.
@@ -349,6 +359,8 @@ AskPlace:
         rts
 
         PlaceBoxCode
+
+        .segment "TEXT"
 
 ; Write: the log to the file at `place`. A = 0, or the error.
 Write:  LoadW r0, place
@@ -483,7 +495,35 @@ ScreenCopy:
         inc r5H
         bne @row                ; (always)
 @end:   jsr Home
-        ldx #3                  ; its length, a style
+        jsr Scrap
+        bne :+
+        Text TCopied
+        jmp Note
+:       Text TNotCopied
+        jmp Note
+
+; AddressCopy: `out`, up to its 0, on the clipboard.
+AddressCopy:
+        LoadW r5, BUF + 6
+        ldy #0
+@ch:    lda out,y
+        beq @end
+        sta (r5),y
+        iny
+        bne @ch
+@end:   tya
+        clc
+        adc r5L
+        sta r5L
+        jsr Scrap
+        bne :+
+        Text TAddress
+        jmp Note
+:       Text TNotCopied
+        jmp Note
+
+; Scrap: the text from BUF + 6 to r5 as a text scrap. A, Z = the error.
+Scrap:  ldx #3                  ; its length, a style
 @style: lda Style,x
         sta BUF + 2,x
         dex
@@ -521,14 +561,7 @@ ScreenCopy:
         sta r10L
         jsr SaveFile
         txa
-        pha
-        jsr BoardsLoad          ; (BUF was their text's place)
-        pla
-        beq :+
-        Text TNotCopied
-        jmp Note
-:       Text TCopied
-        jmp Note
+        rts
 
         .segment "BSS"
 
@@ -543,16 +576,20 @@ Graphs:         .byte "-*|---- ||*****************+*|**"        ; $40
                 .byte " **-_|*|**|+*+++_++++*||||***+**"        ; $60
         .assert * - Graphs = 64, error, "log.s: Graphs"
 Block:          .byte 0                 ; (a name to save under, anywhere)
-                .word TTitle, place     ; (AskPlace puts the caller's)
+                .word 0, 0              ; (AskPlace puts the caller's)
                 .byte PB_NONE, "PB"
         .assert * - Block = PB_LEN, error, "log.s: Block"
+TNoBox:         .byte "Not saved: this GeoUltra has no GU Place Box.", 0
+
+        .segment "TEXT"
+
 FileName:       .byte "session.txt", 0
 TTitle:         .byte "Save the session as", 0
 TNothing:       .byte "There is no session to save yet.", 0
-TNoBox:         .byte "Not saved: this GeoUltra has no GU Place Box.", 0
 TSaved:         .byte "The session is saved.", 0
 TNotSaved:      .byte "Not saved: the file could not be written.", 0
 TCopied:        .byte "The screen is on the clipboard.", 0
+TAddress:       .byte "The address is on the clipboard.", 0
 TNotCopied:     .byte "The screen could not be copied.", 0
 Style:          .byte NEWCARDSET, FONT, 0, 0
 ScrapName:      .byte "Text  Scrap", 0

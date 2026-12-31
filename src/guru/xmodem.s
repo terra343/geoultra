@@ -8,7 +8,7 @@
         .include "guru.inc"
         .include "placebox.inc"
 
-        .import AskPlace, FileEngine, TcpPut, TelInit, spoken, Note, NoteText, BoardsLoad, CursorOff, TelOut
+        .import AskPlace, FileEngine, TcpPut, TelInit, spoken, Note, NoteText, CursorOff, TelOut
         .importzp pl, nm
         .import PByte, PTurn, PGone, PTail
         .export XStart, XByte, XTurn, XStop, XGone, xfer, xraw
@@ -70,7 +70,7 @@ fill:           .res 2          ; bytes in BUF
 total:          .res 3
 filePlace:      .res PB_SIZE    ; the last one stays
 
-        .segment "CODE"
+        .segment "FILES"
 
 .macro Text at                  ; A/Y = a text
         lda #<(at)
@@ -217,11 +217,6 @@ Close:  lda #0
         ldy xhandle
         lda #FE_CLOSE
         jsr FileEngine
-        txa
-        pha
-        jsr BoardsLoad          ; (BUF was their text's place)
-        pla
-        tax
         rts
 
 ; XTurn: each Turn while a file is coming.
@@ -495,7 +490,7 @@ Progress:
         LoadW r0, TKB
         jmp PutString
 
-        .segment "RODATA"
+        .segment "FILES"
 
 FileName:       .byte "download", 0
 TTitle:         .byte "Receive the file as", 0

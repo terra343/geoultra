@@ -9,7 +9,7 @@
         .include "guru.inc"
 
         .import PetRow, curX, curY, lower, last
-        .import ansi, Pet80, Pc80, Font48, Row48
+        .import ansi, Pet80, fPc80, fFont48, Row48
         .exportzp bp, vp
         .export FontPet, FontPc
         .import Init80, Row80, MoveUp80, Turn80, Bar80, Border80
@@ -148,8 +148,8 @@ FontPc: lda #1
         sta ansi
         bit wide
         bpl :+
-        jmp Pc80
-:       jmp Font48
+        jmp fPc80
+:       jmp fFont48
 
 ; Border: the border's colour A. Keeps X, Y in 40 columns.
 Border: bit wide

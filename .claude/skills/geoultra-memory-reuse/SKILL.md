@@ -266,3 +266,7 @@ mark it (an owner flag) before reuse.
   "a file is coming" flag stayed set for the board's farewell, after the file was closed, and the stop routine deletes
   whatever that flag belongs to. Rule: when a state outlives its file, the stop routine asks which part it is in.
   Check: a stop in every state of a transfer (tests/guru/punter.py late_stop). Source: sweep 38, 2026-12-31.
+- **Clicks that work only after a menu.** Symptom: a click did nothing in GUru until its menu had been opened once.
+  Cause: a program that calls neither DoMenu nor DoIcons at its start has no `mouseVector`; nothing else sets it.
+  Rule: such a program calls StartMouseMode itself (C clear). Check: a test's first click, before any menu
+  (tests/uci/guru.py "the board, by a click"). Source: 2026-12-31.

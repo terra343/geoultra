@@ -319,3 +319,6 @@ description: GeoUltra's known test-harness pitfalls - VICE and U64 tests in test
 - **A pointer read between its two bytes.** Symptom: a message that is on the screen reads as rubbish. Cause: the
   test stopped the machine between `sta note` and `sty note + 1`. Rule: read such a word again when its value
   cannot be right. Check: tests/uci/gulliver.py `said`. Source: 2026-12-31.
+- **One label, two modules.** Symptom: a variable reads as nonsense in a test, on one machine only. Cause: ld65's
+  label file has local labels too; `count` stood in menu.s and in ansi.s, and the last one won. Rule: a name that a
+  test reads is used once in the program. Check: `grep -c "\.name$"` in the .lbl file is 1. Source: guru, 2026-12-31.

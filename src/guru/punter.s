@@ -58,7 +58,7 @@ pheard:         .res 3          ; the last three bytes
 psum:           .res 2
 pcyclic:        .res 2
 
-        .segment "CODE"
+        .segment "FILES"
 
 PStart: jsr XOpen               ; (C: not chosen, or no file)
         bcs StartR
@@ -509,6 +509,6 @@ Check:  lda #0
 @r:     rts
         .assert pcyclic = psum + B_CYCLIC, error, "Check: the checksums lie as in the block"
 
-        .segment "RODATA"
+        .segment "FILES"
 
 Codes:          .byte "GOO", "BAD", "ACK", "S/B", "SYN"

@@ -18,6 +18,7 @@ subtitle: "The web, Gopher and bulletin boards on GeoUltra. Beta"
 </ul></li>
 <li><a href="#guru">GUru</a>
 <ul>
+<li><a href="#in-a-board">In a board</a></li>
 <li><a href="#files-from-a-board">Files from a board</a></li>
 </ul></li>
 <li><a href="#when-something-does-not-work">When something does not work</a>
@@ -151,11 +152,31 @@ a stick or the card, GUlliver offers to mount it, when a drive is free.
 
 *GUru's list of boards.*
 
-A digit or a click calls a board from the list: the first is our own, the
-others are the boards in your favourites, nine in all. C calls another address,
-such as `bbs.example.com:6400`; without a number behind the colon it is 23.
+The first board is our own, the others are the boards in your favourites. A
+click or its digit calls one. With the cursor keys or the mouse's wheel you
+mark one; RETURN calls it. With more than nine, cursor left and right turn
+the page.
+
+| Key | |
+| --- | --- |
+| C | calls another address, such as `bbs.example.com:6400`; without a number behind the colon it is 23 |
+| N | a new board for the list |
+| E | changes the marked one |
+| D | removes it, after a question |
+| + and - | move it up or down |
+
+**E** shows the board's name, address, group and type. A letter changes each:
+
+| Type | For |
+| --- | --- |
+| PETSCII or ANSI by itself | most boards |
+| ANSI from the start | a board in ANSI that is not seen to be one |
+| PETSCII, 80 columns | a board that sends 80 columns; it shows them on the C128's 80-column screen only |
+
 A link to a board in GUlliver starts GUru too; when you hang up, you can go
 back to that page.
+
+## In a board
 
 A board gets the whole screen. **RUN/STOP**, or the pointer at the top edge,
 opens the menu:
@@ -166,6 +187,8 @@ opens the menu:
 | call another address | |
 | hang up, to the list | |
 | copy the screen | its text, to the clipboard |
+| paste the text | sends the text on the clipboard as if you typed it, at most 4 KB; RUN/STOP stops it |
+| look back | what has gone by, see below |
 | save the session | the text since the call (the last 64 KB), as a text file |
 | receive with XMODEM | a file, see below |
 | receive with Punter | a file, see below |
@@ -176,6 +199,15 @@ opens the menu:
 **PETSCII and ANSI:** PETSCII boards show as on a Commodore. A board in ANSI
 is seen by itself in most cases, and shows with 80 columns: on the 40-column
 screen in narrow letters.
+
+**Look back:** turn the mouse's wheel up, or use the menu. The cursor keys and
+the wheel go through the text, HOME and CLR go to its beginning and end.
+RUN/STOP or a click shows the board again; it waits meanwhile. The text has no
+colours.
+
+**The right mouse button** opens a small menu for what is under the pointer:
+a board in the list, a board's screen, or a web address on it, which you can
+copy or open in GUlliver. Opening it hangs up.
 
 **The keyboard** is as on a C64 in small letters: C= and a letter gives the
 graphic signs, C= and a digit a colour. In ANSI C= is the Control key.

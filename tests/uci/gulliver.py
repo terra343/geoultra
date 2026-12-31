@@ -649,15 +649,23 @@ def board(d, t, check, go, ready, text, shot, site, there):
     scale, bank = 2 if t == "80" else 1, [t1.VAR] if t != "64" else []
     at = [d.get(d.lbl[k], d.lbl[k])[0] for k in ("spotL", "spotLH", "spotRow")]
     x, y = at[0] + 256 * at[1] + 2, 33 + 10 * at[2] + 5
-    for up in (0, 1):
-        d.v.mem_set(0x3A, bytes((x & 255, x >> 8, y)), *bank)
-        d.v.mem_set(0x8505, bytes([0x80 * up]), *([APP] if t != "64" else []))
-        d.v.mem_set(0x39, bytes([d.v.mem_get(0x39, 0x39, *bank)[0] | 0x20]), *bank)
-        d.on(0.7)
-    for _ in range(25):
-        d.on(1)
-        if other.con:
-            break
+
+    def click(x, y):
+        for up in (0, 1):
+            d.v.mem_set(0x3A, bytes((x & 255, x >> 8, y)), *bank)
+            d.v.mem_set(0x8505, bytes([0x80 * up]), *([APP] if t != "64" else []))
+            d.v.mem_set(0x39, bytes([d.v.mem_get(0x39, 0x39, *bank)[0] | 0x20]), *bank)
+            d.on(0.7)
+
+    def call():
+        other.con = None
+        click(x, y)
+        for _ in range(25):
+            d.on(1)
+            if other.con:
+                break
+
+    call()
     shot("board")
     lbl = t1.table("guru", "guru.lbl")
     got = lambda n, size: d.get(lbl[n], lbl[n] + size - 1)
@@ -681,6 +689,23 @@ def board(d, t, check, go, ready, text, shot, site, there):
           (True, True, "http://%s/board" % site))
     shot("back")
     check("and goes on", (go(site + "/copy"), text("base")), (True, "http://%s/copy" % site))
+    # an address in a board, by the right button (guru's menu.s, guru.s Web)
+    check("the page again", (go(site + "/board"), text("base")), (True, "http://%s/board" % site))
+    call()
+    check("called again", (other.con is not None, until(lambda: got("state", 1)[0] == 2)), (True, True))
+    before = ASKED.count("/copy")
+    other.con.sendall(b"\x0EHTTP://" + site.upper().encode() + b"/\x43\x4F\x50\x59.")
+    d.on(2)
+    at = 160 if t == "80" else 20
+    d.v.mem_set(0x3A, bytes((at, 0, 4)), *bank)
+    d.v.mem_set(0xC0E6, bytes([d.get(0xC0E6, 0xC0E6)[0] | 0x40]), *([APP] if t != "64" else []))
+    d.on(1)
+    check("the address has a menu", got("items", 1)[0], 5)
+    shot("web")
+    left = int.from_bytes(got("x0", 2), "little")
+    click(left + 24, got("ctxTop", 1)[0] * 8 + 8)
+    check("the address opened in GUlliver", (until(lambda: ASKED.count("/copy") > before), ready(), text("base")),
+          (True, True, "http://%s/copy" % site))
 
 
 def right(d, t, check, go, ready, word, text, shot, site):

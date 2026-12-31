@@ -9,7 +9,7 @@
         .import PetRow, cols, lower
         .import font, shownX, shownY
         .importzp cp, kp
-        .import RomToSrc, Pc, PcOwn
+        .import RomToSrc, Pc, PcOwn, PcMarks
         .export ansi, Pet80, Pc80, Init80, Row80, MoveUp80, Turn80, Bar80, Border80
 
 VDC_ADDR        = $D600
@@ -154,6 +154,7 @@ Pc80:   jsr RomToSrc            ; (its second set: SRC + $400)
         ldx line
         inx
         bne @ch
+        jsr Marks
         ldy #0                  ; to SRC, 2 KB
 @page:
         .repeat 8, I
@@ -163,6 +164,65 @@ Pc80:   jsr RomToSrc            ; (its second set: SRC + $400)
         iny
         bne @page
         jmp Turned
+
+        .segment "PCFONT"
+
+; Marks: the accents on the letters from $80 on, at SRC + $800. A small letter's two upper rows are free; a
+; capital goes down for its one row and loses its third.
+Marks:  ldx #MARKED - 1
+@one:   lda PcMarks,x
+        beq @next
+        ldy #0
+        sty sp + 1
+        pha
+        txa
+        asl
+        asl
+        asl
+        rol sp + 1
+        sta sp                  ; (SRC's low byte is 0)
+        lda sp + 1
+        adc #>(SRC + $C00)      ; (C is clear)
+        sta sp + 1
+        pla
+        cmp #CEDILLA
+        beq @below
+        stx line
+        asl                     ; (C: a capital)
+        tax
+        ldy #0
+        bcs @capital
+        lda Tops - 2,x
+        sta (sp),y
+        iny
+        lda Tops - 1,x
+        sta (sp),y
+        jmp @back
+@capital:
+        ldy #1                  ; its third row is written over: rows 1, 0 to 2, 1
+        lda (sp),y
+        iny
+        sta (sp),y
+        ldy #0
+        lda (sp),y
+        iny
+        sta (sp),y
+        dey
+        lda Tops - 2,x
+        sta (sp),y
+@back:  ldx line
+        bpl @next               ; (always)
+@below: ldy #7
+        lda #$18
+        sta (sp),y
+@next:  dex
+        bpl @one
+        rts
+CEDILLA         = 7
+MARKED          = 38            ; (mkcp437.py MARKS)
+Tops:           .byte $0C, $18, $30, $18, $18, $66, $66, $00, $18, $24, $3B, $6E ; as numbered there
+
+        .segment "CODE"
 
 ; Row80: the cells A to Y of row X, dots and colours. Destroys cp, kp.
 Row80:  sta first
