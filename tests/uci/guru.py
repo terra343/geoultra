@@ -431,6 +431,21 @@ def run(d, t, board):
     check("the board hangs up", until(lambda: byte("state") == 3), True)
     d.press(ord(" "), s=2)
     check("the list, as it was", (byte("state"), byte("cols"), words()[6], dots()), (0, 40, " 2  The Test Board", []))
+    # one that hangs up while in ANSI, in the middle of a sequence
+    board.con = None
+    d.press(ord("2"), s=2)
+    until(lambda: board.con is not None and byte("state") == 2)
+    pc.__init__()
+    send_pc(b"\x1b[1;44mBye\r\n")
+    until(lambda: byte("ansi"))
+    board.con.sendall(b"\x1b[12;")
+    d.on(1)
+    board.con.shutdown(socket.SHUT_RDWR)
+    pc.feed(b"\x1b[0;1;33m\r\n(The board has hung up. Any key: back)")
+    check("ANSI: the board hangs up", (until(lambda: byte("state") == 3), same_pc()), (True, (True, True, [])))
+    shot("ansigone")
+    d.press(ord(" "), s=2)
+    check("the list after it", (byte("ansi"), byte("cols"), words()[6], dots()), (0, 40, " 2  The Test Board", []))
 
 
 if __name__ == "__main__":

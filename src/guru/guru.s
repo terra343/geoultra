@@ -208,8 +208,19 @@ Tick:   ldx mouseYPos           ; the pointer reaches the top edge: the menu
 @draw:  jsr Flush
 @r:     rts
 @gone:  jsr TcpClose
+        lda ansi
+        bne @pc
         Say TGone
-        jsr Ended
+        jmp @ended
+@pc:    ldy #0                  ; the same in ANSI (Print's are PETSCII's codes)
+        sty at
+@ch:    ldy at
+        lda TGonePc,y
+        beq @ended
+        jsr AnsiByte
+        inc at
+        bne @ch                 ; (always)
+@ended: jsr Ended
         jmp Flush
 
 ; What telnet.s gives: a letter for the screen; an answer: 255, A, X.
@@ -882,6 +893,7 @@ TCall:          .byte WHITE, " Calling ", 0
 TDots:          .byte " ...", CR, CR, 0
 TNoAnswer:      .byte YELLOW, " It does not answer.", CR, GREY, " Any key: back to the boards", 0
 TGone:          .byte CR, YELLOW, "(The board has hung up. Any key: back)", 0
+TGonePc:        .byte ESC, "[0;1;33m", CR, 10, "(The board has hung up. Any key: back)", 0
 TAbout:         .byte WHITE, " A terminal for bulletin boards", CR, " in PETSCII and ANSI.", CR, CR
                 .byte GREY, " Part of GeoUltra, made with AI", CR, " (Claude by Anthropic).", CR, CR
                 .byte " The boards come from the favourites", CR, " that GUlliver keeps too: those with", CR
