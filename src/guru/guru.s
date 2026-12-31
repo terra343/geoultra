@@ -402,7 +402,9 @@ Call:   jsr Page
         lda #COLS_MAX
 :       jsr PetCols
         jsr PetInit
-        jsr LogStart
+        lda #$80                ; small letters and capitals, as other terminals start:
+        sta lower               ; boards write their first lines for that (Cottonwood,
+        jsr LogStart            ; Particles, Borderline ..., tried 2026-12-31)
         jsr TelInit
         lda #0
         sta escape

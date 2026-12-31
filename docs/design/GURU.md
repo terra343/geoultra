@@ -210,6 +210,18 @@ the C128's 80 columns together with double-width and 80-column PETSCII.
   No real board yet.
 - Not there: several files in one go (Multi-Punter), sending.
 
+## Real boards (tried 2026-12-31, in VICE through a relay on the PC)
+
+- **ANSI**, on the C128's 80 columns and on the C64: ACiD Underworld, The Bottomless Abyss, Fluph, Xibalba,
+  Distortion, The Pharcyde, Black ICE, Agency (20 for Beers and aBSiNTHE on the C128 only). Each was seen as ANSI by itself; the screen's
+  characters and colours were those of the test's model, after up to 228,000 bytes.
+- **PETSCII**, on the C64: iDreamtIn8Bits, Retrocampus, Word, The Hidden, Retrohack, The Cabin, Cottonwood,
+  Borderline, Particles! (which chose ANSI). Up to the login only; no files.
+- **A call starts in small letters and capitals** since then: Cottonwood, Particles!, Borderline and The Cabin write
+  their first lines for that and do not switch; the others switch for themselves.
+- aBSiNTHE sends plain text before its first ANSI code: its first lines are in the wrong case unless the board's type
+  is "ANSI from the start".
+
 ## To build, in this order
 
 1. Sending files (XMODEM, Punter). 2. Texts on the function keys, such as a name; no passwords, for the
