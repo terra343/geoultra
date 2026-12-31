@@ -775,6 +775,10 @@ key timing in warp (a key repeat). To look into before the next release.
   key (#151), the question from the task list open for 40 seconds (#153),
   geoBASIC (#146, #147), usb1 opened after going from 80 to 40 columns (no
   "System error near $AD60", #155).
+  Replayed in VICE on 2026-12-31 (40 columns; geoChess, to 80, quit; 40; geoPaint 128 in 40 and in 80, quit;
+  40; `usb0`, twice; geoPaint for geoWrite 128, whose serial number was not at hand): it opens, and the
+  resident memory differs from before only in variables. A byte lost in a REU copy, as measured on a C128 with
+  an Ultimate II+L and a test firmware, would explain it; not shown.
 - Asked for: a shortcut key between 40 and 80 columns (C=8, the same day).
 - The C128 ran the Ultimate firmware's test build 24d66478 (GideonZ/1541ultimate
   #1272). Before this, GeoUltra128 of Beta 6 on that firmware: the Ultimate's
