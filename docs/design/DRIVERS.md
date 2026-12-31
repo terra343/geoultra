@@ -2,7 +2,8 @@
 
 How GeoUltra will load drivers for input devices and for real disk drives. The design is
 part of 1.0, so that it is clear what is coming and that nothing fixed in 1.0 stands in its
-way; the drivers come later. **Nothing here is built yet.** "Proposed" is open to change until
+way; the drivers come later. Built so far (branch `after-1.0`, 2026-12-31): the NEOS and joystick drivers' code
+(`src/input/`, tested with `tests/input/drivers.py`), not yet a way to load them. "Proposed" is open to change until
 the interface is fixed (below).
 
 ## Decided (the user, 2026-12-30)
@@ -15,6 +16,11 @@ the interface is fixed (below).
   ([SDK.md](SDK.md), "What is fixed at 1.0"), the drivers' interfaces when they have proved
   themselves: input when our own NEOS mouse and joystick drivers work with it (1.1), drives
   when two different drivers do (1.2 or later). Until then they may change with each version.
+
+- **C= I in the desktop chooses the input driver, C= Q shows a file's info** (the user, 2026-12-31), as in
+  GEOS 2.0's deskTop; until 1.0 C= I was the info.
+- **CTRL + cursor keys move the pointer and CTRL + RETURN clicks**, always, next to any driver (the user,
+  2026-12-31): the kernal's keyboard, not a driver. Plain keys stay the programs'.
 
 | | 1.0 | 1.1 | 1.2 or later |
 |---|---|---|---|
