@@ -1,9 +1,9 @@
 ; GUru: telnet's own commands taken out of what a board sends (RFC 854, 855): 255 and
-; a command. Everything a server offers or asks is refused, so that both sides stay
-; plain. Many PETSCII boards know no telnet and send 255 as the letter pi: it is taken
+; a command. What a server offers or asks is refused, so that both sides stay plain, but
+; for "binary" (RFC 856, option 0), which a file needs and nothing else minds. Many PETSCII boards know no telnet and send 255 as the letter pi: it is taken
 ; for one unless a command follows. Own code; the same in tests/guru/pet.py.
 
-        .export TelInit, TelByte
+        .export TelInit, TelByte, spoken
         .import TelOut                  ; a character of the board's: A. May destroy A, X, Y
         .import TelReply                ; to send: 255, A, X. The same
 
@@ -20,6 +20,8 @@ SE              = 240
 state:          .res 1                  ; 0, or what came before: IAC, WILL-DONT, SB,
                                         ; SE: a 255 within SB
 
+spoken:         .res 1                  ; not 0: the board has given a command of telnet's
+                                        ; (guru.s clears it for a new call)
         .segment "CODE"
 
 TelInit:
@@ -50,10 +52,16 @@ TelByte:
         beq @wont
         rts                             ; (WONT, DONT: nothing to say)
 @dont:  tax
+        beq @do
         lda #DONT
         jmp TelReply
+@do:    lda #DO
+        jmp TelReply
 @wont:  tax
+        beq @will
         lda #WONT
+        jmp TelReply
+@will:  lda #WILL
         jmp TelReply
 @command:
         cmp #SB
@@ -61,6 +69,7 @@ TelByte:
         cmp #IAC
         beq @pi                         ; 255 twice: the letter once
         sta state
+        sta spoken
         rts
 @short: ldx #0
         stx state

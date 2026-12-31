@@ -4,6 +4,6 @@ type    = "APPLICATION"
 class   = "GUru"
 version = "V0.1"
 author  = "GeoUltra"
-info    = "Bulletin boards on the Internet, in PETSCII; needs a network cable on the Ultimate"
+info    = "Bulletin boards on the Internet, in PETSCII and ANSI; needs a network cable on the Ultimate"
 mode    = "40_80"
 icon    = "../../build/icons/guru.icon"      # tools/dev/mkappicon.py

@@ -35,7 +35,7 @@ changed: a cell, one row up, all empty, the other character set, the bell.
 - The sixteen colour codes, reversed on and off, capitals and small letters, the bell.
   Other codes do nothing.
 
-**Telnet** (`telnet.s`): 255 and a command are taken out, every offer and wish is refused.
+**Telnet** (`telnet.s`): 255 and a command are taken out, every offer and wish but "binary" is refused.
 Boards that know no telnet send 255 as the letter pi: without a command after it, it is
 that letter.
 
@@ -140,8 +140,24 @@ the C128's 80 columns together with double-width and 80-column PETSCII.
   is turned round where that gives both their colours; else the left one's colours count. The colours are the
   VIC's nearest. A row takes at most 27 ms at 1 MHz.
 
+### Files from a board: XMODEM (2026-12-31)
+
+- **board > receive a file**, once the board says that it waits: the place box asks where to and under which
+  name, then GUru asks the board to begin (`xmodem.s`). Blocks of 128 and 1024 bytes, with a CRC, or a sum for old
+  boards. The menu bar's place shows how much there is; RUN/STOP stops it. A file that does not come whole
+  is deleted.
+- XMODEM sends no length: a file ends with up to 127 bytes 26 more than it had. They stay, as they could be
+  its own. Disk images and programs do not mind.
+- **Telnet and files:** a server that speaks telnet sends a 255 in the file twice, one that does not, once. GUru
+  starts with what the board has shown (`spoken`) and changes over after a block that is bad or cut. "Binary"
+  (RFC 856) is the one option it agrees to.
+- **Tests:** `tests/guru/xmodem.py`, a sender in Python against the 6502 code: both sizes, CRC and sum, with
+  and without telnet, damaged, lost, cut and repeated blocks, stopped by either side, no room.
+  `tests/uci/guru.py`: a file over the network onto the stick.
+
 ## To build, in this order
 
 1. A kept board's name and group changed here (now on GUlliver's page of favourites).
 2. The desk accessories in the geos menu.
-3. The PC's sixteen colours exact, by the Ultimate's palette. 4. Downloads (XMODEM, Punter).
+3. The PC's sixteen colours exact, by the Ultimate's palette. 4. Punter (C1), which many PETSCII boards offer;
+   sending files.

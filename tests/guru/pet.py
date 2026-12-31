@@ -116,7 +116,7 @@ def telnet(data):
             n = end + 2
         elif after[0] >= 251:
             if len(after) == 2 and after[0] in (251, 253):
-                answers += bytes([255, 505 - after[0], after[1]])
+                answers += bytes([255, (505 if after[1] else 504) - after[0], after[1]])
             n += 3
         elif after[0] > 240:
             n += 2
@@ -218,9 +218,9 @@ def main():
         check("random %d" % n, list(state) == list(model.state()), True)
         check("random %d, only the changes drawn" % n, shown == state[0], True)
     tel = Sim("telnet", ["telnet"], dict.fromkeys(("TelOut", "TelReply")), ["TelInit", "TelByte"], os.path.join(ROOT, "src", "guru"))
-    for n in range(-5, 300):
+    for n in range(-6, 300):
         rnd = random.Random(n)
-        data = [b"a\xFFb", b"\xFF\xFB\x01x", b"\xFF\xFD\x18\xFF\xFC\x05y", b"\xFF\xFA\x18\x01\xFF\xFF\xFF\xF0z", b"\xFF\xFFq"][n + 5] if n < 0 else bytes(
+        data = [b"a\xFFb", b"\xFF\xFB\x01x", b"\xFF\xFD\x18\xFF\xFC\x05y", b"\xFF\xFA\x18\x01\xFF\xFF\xFF\xF0z", b"\xFF\xFFq", b"\xFF\xFB\x00\xFF\xFD\x00r"][n + 6] if n < 0 else bytes(
             rnd.choice((255, 255, 250, 251, 253, 254, 240, 241, 13, 65, rnd.randrange(256))) for _ in range(rnd.randrange(200)))
         out, answers = bytearray(), bytearray()
 

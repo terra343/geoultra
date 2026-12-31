@@ -12,9 +12,10 @@
         .import BoardsLoad, BoardKeep, Dialled, BoardRead, AddressRead, boardN, host, port, name
         .import __BSS_RUN__, __BSS_SIZE__
         .import ansi, FontPet, FontPc, AnsiInit, AnsiByte
+        .import XStart, XByte, XTurn, XStop, XGone, xfer, xraw, spoken
         .import PageGone, LogStart, LogPage, LogSave, ScreenCopy
         .importzp hp
-        .export FileEngine, TelOut, TelReply, AnswerOut, BellOut, Note
+        .export FileEngine, TelOut, TelReply, AnswerOut, BellOut, Note, NoteText
 
 DoMenu          = $C151         ; GEOS jump table
 Rectangle       = $C124
@@ -49,7 +50,7 @@ CYAN            = $9F
 GREY            = $9B
 YELLOW          = $9E
 
-MENU_ROWS       = (14 + 14 * 8 + 1) / 8 ; the longest menu's last row
+MENU_ROWS       = (14 + 14 * 9 + 1) / 8 ; the longest menu's last row
 
 .enum                           ; state
         S_LIST                  ; our page with the boards
@@ -178,8 +179,10 @@ Tick:   ldx mouseYPos           ; the pointer reaches the top edge: the menu
         jsr BarOn
 :       lda barOn               ; (nothing moves under the menu or a note; the board waits)
         ora noted
-        bne @r
-        lda state
+        beq :+
+        lda xfer                ; (but for a file, or the rest of a stopped one)
+        beq @r
+:       lda state
         cmp #S_LIVE
         bne @draw
         jsr TcpFlush
@@ -192,8 +195,14 @@ Tick:   ldx mouseYPos           ; the pointer reaches the top edge: the menu
         bne @gone
 @byte:  ldy #0
         lda (hp),y
-        jsr TelByte
-        inc hp
+        ldx xfer                ; (a file, from a board without telnet)
+        beq @tel
+        ldx xraw
+        beq @tel
+        jsr XByte
+        jmp @next
+@tel:   jsr TelByte
+@next:  inc hp
         bne :+
         inc hp + 1
 :       lda tcpLeft
@@ -205,9 +214,15 @@ Tick:   ldx mouseYPos           ; the pointer reaches the top edge: the menu
         bne @byte
         dec reads
         bne @read
-@draw:  jsr Flush
+@draw:  lda noted
+        bne @r
+        jsr Flush
 @r:     rts
-@gone:  jsr TcpClose
+@gone:  lda xfer
+        beq :+
+        jsr XGone
+        jsr NoteGone
+:       jsr TcpClose
         lda ansi
         bne @pc
         Say TGone
@@ -225,7 +240,10 @@ Tick:   ldx mouseYPos           ; the pointer reaches the top edge: the menu
 
 ; What telnet.s gives: a letter for the screen; an answer: 255, A, X.
 ; A board that sends ESC [ is one for ANSI: PETSCII knows no ESC.
-TelOut: ldx ansi
+TelOut: ldx xfer
+        beq :+
+        jmp XByte
+:       ldx ansi
         beq :+
         jmp AnsiByte
 :       ldx escape
@@ -284,6 +302,9 @@ Turn:   lda bell
         lda #0
         sta bell
         jsr Border
+:       lda xfer
+        beq :+
+        jmp XTurn
 :       lda noted
         beq :+
         dec noted
@@ -436,6 +457,7 @@ Call:   jsr Page
         jsr TelInit
         lda #0
         sta escape
+        sta spoken
         lda #S_LIVE
         sta state
 CallR:  rts
@@ -473,7 +495,14 @@ ToPet:  cmp #'A'
 
 ; --- the keyboard and the mouse
 
-Key:    jsr NoteOff
+Key:    ldx xfer
+        beq :+
+        lda keyData             ; (a file is coming)
+        cmp #KEY_STOP
+        bne @not
+        jmp XStop
+@not:   rts
+:       jsr NoteOff
         lda keyData
         cmp #KEY_STOP
         bne @no
@@ -611,6 +640,7 @@ Leave:  lda first
 ; --- the menu
 
 BarOn:  lda barOn
+        ora xfer
         bne PressR
         jsr NoteOff
         inc barOn
@@ -635,8 +665,14 @@ BarOff: lda #0
         ldx #MENU_ROWS
         jmp DrawRows
 
-; Note: the text A/Y in the bar's place for some 3 seconds, or until a key or a click.
-Note:   sta tp
+; Note: the text A/Y in the bar's place for some 3 seconds, or until a key or a click. NoteText: it
+; stays.
+Note:   jsr NoteText
+        lda #NOTE_TURNS
+        sta noted
+        rts
+NoteText:
+        sta tp
         sty tp + 1
         jsr CursorOff
         lda #0
@@ -669,10 +705,7 @@ Note:   sta tp
         LoadW r11, 6
         lda #10
         sta r1H
-        jsr PutString
-        lda #NOTE_TURNS
-        sta noted
-        rts
+        jmp PutString
 NoteOff:
         lda noted
         beq NoteR
@@ -802,6 +835,12 @@ BellOutJ:
 KeepR:  rts
 MCopy:  Item ScreenCopy
 MSave:  Item LogSave
+MFile:  jsr Chosen
+        lda state
+        cmp #S_LIVE
+        bne :+
+        jmp XStart
+:       rts
 MAnsi:  jsr Chosen              ; ANSI, or PETSCII again: for a board that is not seen to be one
         lda state
         cmp #S_LIVE
@@ -872,8 +911,8 @@ Menus80:        At Menu + 4, <MENU_X80
                 At GeosMenu + 4, <GEOS_R80
                 At BoardMenu + 2, <BOARD_X80
                 At BoardMenu + 4, <BOARD_R80
-                At BoardMenu + 1, 14 + 14 * 8 + 1
-                At BoardMenu + 6, 8 | VERTICAL
+                At BoardMenu + 1, 14 + 14 * 9 + 1
+                At BoardMenu + 6, 9 | VERTICAL
 MENUS80         = * - Menus80
         .assert BOARD_R80 < 256, error, "guru.s: Menus80"
 
@@ -943,9 +982,9 @@ QuitItem:
         .byte MENU_ACTION
         .word MQuit
 BoardMenu:
-        .byte 14, 14 + 14 * 7 + 1
+        .byte 14, 14 + 14 * 8 + 1
         .word BOARD_X, 150
-        .byte 7 | VERTICAL
+        .byte 8 | VERTICAL
 KeepItem:
         .word TKeepM
         .byte MENU_ACTION
@@ -962,6 +1001,9 @@ KeepItem:
         .word TSaveM
         .byte MENU_ACTION
         .word MSave
+        .word TFileM
+        .byte MENU_ACTION
+        .word MFile
         .word TStopM
         .byte MENU_ACTION
         .word MStop
@@ -984,6 +1026,7 @@ TCallM:         .byte "call another address", 0
 TListM:         .byte "hang up, to the list", 0
 TCopyM:         .byte "copy the screen", 0
 TSaveM:         .byte "save the session", 0
+TFileM:         .byte "receive a file", 0
 TStopM:         .byte "send RUN/STOP", 0
 TWide:          .byte "boards in 80 columns", 0
 TNarrow:        .byte "boards in 40 columns", 0

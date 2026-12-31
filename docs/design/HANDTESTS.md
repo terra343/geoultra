@@ -838,3 +838,6 @@ gulliver15.d81 with the Dutch language pack, screens taken from the video stream
 drives and hibernation file put back afterwards. Good: the start page; each menu opened and closed,
 nothing left behind; the right button's menu on a page; 68k.news through the Companion; saved with the
 place box; that document opened in geoWrite 2.1 (in VICE), and a letter typed. GUru started and left.
+gulliver16.d81 after it: GUru called two public boards in ANSI, 80 columns on the 40-column screen: their
+pictures, texts and a menu came out well; the menu bar over it; then our own board in PETSCII, right again.
+Wrong: GUru's own line "The board has hung up" in the PC's characters (corrected).

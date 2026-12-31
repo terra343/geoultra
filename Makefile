@@ -1213,7 +1213,7 @@ build/guru/%.o: src/guru/%.s src/guru/guru.inc src/inc/net.inc src/inc/geos.inc 
 	@mkdir -p build/guru
 	$(CA65) -g -I src/inc -I src/guru -o $@ $<
 
-GURUOBJS = $(patsubst %,build/guru/%.o,guru pet ansi telnet draw draw48 draw80 cp437 boards log) build/net/tcp.o
+GURUOBJS = $(patsubst %,build/guru/%.o,guru pet ansi telnet draw draw48 draw80 cp437 boards log xmodem) build/net/tcp.o
 build/guru/guru.cvt: $(GURUOBJS) src/guru/guru.cfg src/guru/guru.toml build/icons/guru.icon
 	$(LD65) -C src/guru/guru.cfg -m build/guru/guru.map -Ln build/guru/guru.lbl -o build/guru/guru.bin $(GURUOBJS)
 	$(PYTHON) $(GEOSAPP) src/guru/guru.toml build/guru/guru.bin $@
@@ -1236,6 +1236,7 @@ test-gulliver-vice: gulliver
 test-guru:
 	$(PYTHON) tests/guru/pet.py
 	$(PYTHON) tests/guru/ansi.py
+	$(PYTHON) tests/guru/xmodem.py
 
 # GUlliver's parts on a 6502 emulator, without VICE (docs/design/GULLIVER.md).
 test-gulliver:

@@ -41,7 +41,12 @@ mask:   .res 1                  ; $FF: reversed
         .segment "BSS"
 
 wide:           .res 1          ; $80: the C128's 80-column screen
+        .segment "FONT"
+
 font:           .res 2 * 128 * 8        ; (80 columns: by dot lines)
+
+        .segment "BSS"
+
 dirtyL:         .res ROWS       ; the cells that changed: the first and
 dirtyR:         .res ROWS       ; the last of each row
 scrolls:        .res 1          ; rows gone up since the last Flush

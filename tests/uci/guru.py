@@ -360,7 +360,7 @@ def run(d, t, board):
         d.on(1)
         until(lambda: rows()[24][0][0] is not None, 1)
         before = rows()
-        pick(120)
+        pick(134)
         check("80 columns: what was there stays", (until(lambda: byte("cols") == 80), [r[:40] for r in rows()] == before, dots()), (True, True, []))
         pet.COLS = 80
         model.__init__()
@@ -369,9 +369,53 @@ def run(d, t, board):
         shot("wide")
         send(bytes(rnd.choice((rnd.randrange(32, 127), rnd.randrange(256))) for _ in range(3000)).replace(b"\xFF", b"x"))
         check("3000 bytes of all kinds", same(), right())
-        pick(120)
+        pick(134)
         check("and 40 again", (until(lambda: byte("cols") == 40), dots()), (True, []))
         shot("narrow")
+    # a file with XMODEM
+    spec = importlib.util.spec_from_file_location("xmodem", os.path.join(ROOT, "tests", "guru", "xmodem.py"))
+    xmodem = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(xmodem)
+    pet.COLS = 40
+    model.__init__()
+    send(b"\x05\x0E\x92\x93Files here.\r")
+    check("a screen for files", same(), right())
+    before, there = rows(), os.path.join(ROOT, "build", "uci", "guru-" + t, "Usb0", "download")
+
+    def receive(data, size, stop=None):
+        """The board's side of it, until GUru's is over: what the note says."""
+        sender = xmodem.Sender(data, size)
+        board.got.clear()
+        pick(91)
+        until(up)
+        d.on(2)
+        d.press(RETURN, s=2)
+        for _ in range(400):
+            while board.got:
+                board.con.sendall(sender.answer(board.got.pop(0)))
+            if stop and sender.at >= stop:
+                d.press(STOP, s=0.3)
+                stop = None
+            d.on(0.3)
+            if byte("noted") or sender.at and not byte("xfer"):
+                break
+            if size == 1024 and 8000 < sender.at < 9500:
+                shot("receiving")
+        d.on(1)
+        for b in bytes(board.got):
+            board.con.sendall(sender.answer(b))
+        board.got.clear()
+        return sender
+    data = bytes(rnd.choice((255, 24, rnd.randrange(256))) for _ in range(20000))
+    s = receive(data, 1024)
+    check("a file with XMODEM", (s.done, until(lambda: os.path.exists(there)), open(there, "rb").read()[:20000] == data), (True, True, True))
+    check("the screen after it", (rows() == before, until(lambda: not byte("noted")), dots()), (True, True, []))
+    os.remove(there)                            # (else the box asks first: replace it?)
+    s = receive(data, 128, 9000)
+    check("one stopped", (s.stopped, s.done, os.path.exists(there)), (True, False, False))
+    for b in b"Stopped.\r":                      # (what the board says then, and nothing of the last block)
+        model.byte(b)
+    check("the screen after that", (until(lambda: rows() == model.rows), until(lambda: not byte("noted")), dots()), (True, True, []))
     # a board in ANSI: seen by its first ESC [
     spec = importlib.util.spec_from_file_location("ansi", os.path.join(ROOT, "tests", "guru", "ansi.py"))
     ansi = importlib.util.module_from_spec(spec)
@@ -417,7 +461,7 @@ def run(d, t, board):
     board.got.clear()
     d.press(ord("a"), ord("B"), RETURN, UP, DELETE, F1, 0x80 | ord("c"))
     check("ANSI: the keys", (until(lambda: len(board.got) >= 11), bytes(board.got)), (True, b"aB\r\x1b[A\x08\x1bOP\x03"))
-    send_pc(ansi.some(rnd, 3000) + b"\x1b[m")
+    send_pc(ansi.some(rnd, 3000).replace(b"\xff", b"x") + b"\x1b[m")
     check("ANSI: 3000 bytes of all kinds", same_pc(), (True, True, []))
     shot("ansikinds")
     send_pc(b"\x1b[2J" + b"".join(b"\x1b[3%dmLine %d of it\r\n" % (n % 8, n) for n in range(40)) + "\u2554\u2550\u2557 \u2592 Caf\u00e9 [x]".encode("cp437"))
@@ -425,7 +469,7 @@ def run(d, t, board):
     pick(64)
     check("ANSI: the screen copied", note("copied")[0], "The screen is on the clipboard.")
     check("ANSI: its text", gulliver.scrap(d, "Text  Scrap")[-42:], b"ine 38 of it\rLine 39 of it\r+=+ : Cafe [x]\r"[-42:])
-    pick(106)
+    pick(120)
     check("PETSCII again, empty", (until(lambda: not byte("ansi")), words() == [""] * 25, dots()), (True, True, []))
     board.con.shutdown(socket.SHUT_RDWR)
     check("the board hangs up", until(lambda: byte("state") == 3), True)

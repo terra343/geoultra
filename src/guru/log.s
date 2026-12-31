@@ -9,6 +9,8 @@
 
         .import ansi, Pc, PcAscii, cols, PetRow, curY, lower, FileEngine, DrawAll, Flush, Note, BoardsLoad
         .importzp cp
+        .exportzp pl, nm
+        .export AskPlace
         .export LogStart, LogPage, LogSave, ScreenCopy, RowGone, PageGone, logAt, logWrap, onScreen, place
 
 StashRAM        = $C2C8         ; GEOS jump table
@@ -20,6 +22,11 @@ PIECE           = $1000
 header          = $7F00         ; (behind net.inc's DIAL_*)
 SPACE           = $20
 FONT            = 9             ; BSW, 9 points
+
+        .segment "ZEROPAGE" : zeropage
+
+pl:     .res 2                  ; AskPlace
+nm:     .res 2
 
         .segment "BSS"
 
@@ -34,6 +41,7 @@ rowNow:         .res 1
 out:            .res COLS_MAX + 2
 handle:         .res 1
 block:          .res PB_LEN
+title:          .res 2
 place:          .res PB_SIZE    ; the last one stays
 
         .segment "CODE"
@@ -241,44 +249,11 @@ LogSave:
         bne :+
         Text TNothing
         jmp Note
-:       lda place               ; (the first time: the home folder's device)
-        bne @box
-        LoadW r1, place
-        lda #FE_HOME
-        jsr FileEngine
-        ldx #0
-@dev:   inx                     ; "/USB0/..."
-        lda place,x
-        beq @name
-        cmp #'/'
-        bne @dev
-@name:  lda #'/'
-        sta place,x
-        inx
-        ldy #0
-@n:     lda FileName,y
-        sta place,x
-        beq @box
-        inx
-        iny
-        bne @n
-@box:   jsr Flush               ; (the menu is gone)
-        ldx #PB_LEN - 1
-@b:     lda Block,x
-        sta block,x
-        dex
-        bpl @b
-        LoadW r0, block
-        jsr PlaceBox
-        txa
-        pha
-        jsr DrawAll
-        pla
-        beq :+
-        Text TNoBox
-        jmp Note
-:       lda block + PB_RESULT
-        bne @write
+:       LoadW pl, place
+        LoadW nm, FileName
+        Text TTitle
+        jsr AskPlace
+        bcc @write
         rts
 @write: lda logAt               ; what is on the screen, for the file only
         sta keepAt
@@ -304,6 +279,73 @@ LogSave:
         jmp Note
 @not:   Text TNotSaved
         jmp Note
+
+; AskPlace: a folder and a name with the place box. pl = the buffer (empty: the home folder's device
+; and the name nm), A/Y = the title. C clear: chosen.
+AskPlace:
+        sta title
+        sty title + 1
+        jsr Flush               ; (the menu is gone)
+        ldy #0
+        lda (pl),y
+        bne @box
+        lda pl
+        sta r1L
+        lda pl + 1
+        sta r1H
+        lda #FE_HOME
+        jsr FileEngine
+        ldy #0
+@dev:   iny                     ; "/USB0/..."
+        lda (pl),y
+        beq @name
+        cmp #'/'
+        bne @dev
+@name:  lda #'/'
+        sta (pl),y
+        tya                     ; r5: behind it
+        sec
+        adc pl
+        sta r5L
+        lda pl + 1
+        adc #0
+        sta r5H
+        ldy #$FF
+@n:     iny
+        lda (nm),y
+        sta (r5),y
+        bne @n
+@box:   ldx #PB_LEN - 1
+@b:     lda Block,x
+        sta block,x
+        dex
+        bpl @b
+        lda title
+        sta block + PB_TITLE
+        lda title + 1
+        sta block + PB_TITLE + 1
+        lda pl
+        sta block + PB_PATH
+        lda pl + 1
+        sta block + PB_PATH + 1
+        LoadW r0, block
+        jsr PlaceBox
+        txa
+        pha
+        jsr DrawAll
+        pla
+        beq :+
+        Text TNoBox
+        jsr Note
+        sec
+        rts
+:       lda block + PB_RESULT   ; (PB_NONE: 0)
+        cmp #1
+        lda #0
+        rol
+        eor #1
+        lsr
+        rts
 
         PlaceBoxCode
 
@@ -500,7 +542,7 @@ Graphs:         .byte "-*|---- ||*****************+*|**"        ; $40
                 .byte " **-_|*|**|+*+++_++++*||||***+**"        ; $60
         .assert * - Graphs = 64, error, "log.s: Graphs"
 Block:          .byte 0                 ; (a name to save under, anywhere)
-                .word TTitle, place
+                .word TTitle, place     ; (AskPlace puts the caller's)
                 .byte PB_NONE, "PB"
         .assert * - Block = PB_LEN, error, "log.s: Block"
 FileName:       .byte "session.txt", 0
