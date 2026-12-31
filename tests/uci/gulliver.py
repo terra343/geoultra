@@ -4,9 +4,9 @@ an emulated Ultimate, its web server a small one here (no page from the Internet
 address typed; a page that is sent on to another; its lines as weblay.py makes them
 with the program's own letter widths; the end of it; a link clicked; back, where it
 was; pictures in a page; a page that does not come. Screens: build/uci/gulliver-*.png.
-Usage: tests/uci/gulliver.py 64|40|80 [THEME|pictures|copy|save|start|down|drive]
+Usage: tests/uci/gulliver.py 64|40|80 [THEME|pictures|copy|save|start|down|drive|favs|right|board|books|links|noboard|en|nl]
 With the name of a theme: only the start page, in its colours; "pictures",
-"copy": only those.
+"copy" and so on: only those, each in a folder of its own, so that they can run side by side.
 """
 import contextlib
 import glob
@@ -45,7 +45,7 @@ spec.loader.exec_module(h1)
 
 THEME = sys.argv[2] if len(sys.argv) > 2 else ""
 GURU = os.path.join(vicestick.ROOT, "build", "guru", "guru.cvt")
-ONLY = THEME if THEME in ("pictures", "copy", "save", "start", "down", "drive", "favs", "right", "board", "noboard", "en", "nl") else ""
+ONLY = THEME if THEME in ("pictures", "copy", "save", "start", "down", "drive", "favs", "right", "board", "books", "links", "noboard", "en", "nl") else ""
 THEME = "" if ONLY else THEME
 DEBUG = os.environ.get("GULLIVER_DEBUG")
 ROWS, SHORTCUT, BACK, SPACE, DOWN, UP, LEFT = 15, 0x80, 20, 32, 17, 16, 8     # web.inc, geos.inc
@@ -190,6 +190,9 @@ def stick(name, folder, letter):
     # VLIR file c1541 writes only a sequential one's first block)
     open(os.path.join(home, "MOUNTS.INI"), "w", newline="").write(
         "[geoultra]\r\nformat=1\r\n[drives]\r\n%s=/usb0/%s/x.d81\r\n" % (letter, folder))
+    if ONLY != "books":                         # (the address book is there: not the first start)
+        os.makedirs(os.path.join(home, "data", "shared"))
+        open(os.path.join(home, "data", "shared", "ADDRESS.INI"), "w").close()
     if ONLY == "nl":                            # (a language pack: signs of the system font are letters)
         os.makedirs(os.path.join(home, "lang"))
         shutil.copy(os.path.join(ROOT, "build", "packs" + "128" * folder.endswith("128"), "nl.gul"),
@@ -207,8 +210,8 @@ class C64:
         sys.path.insert(0, os.path.join(ROOT, "tests", "gush"))
         import gushvice
         gushvice.harness.VICE = os.path.join(vicestick.BIN, "x64sc")
-        self.g = gushvice.Gush("gulliver" + THEME, int(os.environ.get("C128_PORT", "6893")), [],
-                               vicestick.options(stick("gulliver-64" + THEME, "GEOULTRA", "B")))
+        self.g = gushvice.Gush("gulliver" + THEME + ONLY, int(os.environ.get("C128_PORT", "6893")), [],
+                               vicestick.options(stick("gulliver-64" + THEME + ONLY, "GEOULTRA", "B")))
         self.v, self.ok = self.g.v, True
         self.g.start(8, "GUlliver")
 
@@ -247,7 +250,7 @@ def c64():
 
 @contextlib.contextmanager
 def c128(columns):
-    root = stick("gulliver-%d" % columns + THEME, "GEOULTRA128", "A")
+    root = stick("gulliver-%d" % columns + THEME + ONLY, "GEOULTRA128", "A")
     vicestick.use128()
     with h1.start(root, columns) as v:
         d = t1.Tasks(v, columns)
@@ -264,12 +267,12 @@ def c128(columns):
         yield d
 
 
-START = 13                              # the start page's links without addresses
+START = 14                              # the start page's links without addresses
 
 
 def addresses(d, t, check, go, ready, text, word, shot, site, hole):
     """Addresses kept and removed, the gateway, a search (marks.s)."""
-    home = os.path.join(vicestick.ROOT, "build", "uci", "gulliver-" + t, "Usb0", "GEOULTRA" + "128" * (t != "64"))
+    home = os.path.join(vicestick.ROOT, "build", "uci", "gulliver-" + t + ONLY, "Usb0", "GEOULTRA" + "128" * (t != "64"))
     kept, own = (os.path.join(home, "data", *n) for n in (("shared", "ADDRESS.INI"), ("gulliver", "SETTINGS.INI")))
 
     def read(name):
@@ -335,23 +338,22 @@ def addresses(d, t, check, go, ready, text, word, shot, site, hole):
     names = d.lbl["favNames"]
     check("the menu's names", [d.get(names + 20 * i, names + 20 * i + 19).split(b"\0")[0] for i in range(3)],
           [("http://%s/two" % site)[:19].encode(), b"T", b"One"])
-    check("all of them", (find(lambda i, n: i == 4), text("base"), word("links")), (True, "gulliver:list", 10))
+    check("all of them", (find(lambda i, n: i == 4), text("base"), word("links")), (True, "gulliver:list", 7))
     shot("list")
     d.press(SHORTCUT | ord("a"), s=2)
     d.press(SHORTCUT | ord("c"), s=2)
     ready()
     got = (scrap(d, "Text  Scrap") or b"").decode("latin1")
-    order = [got.find(x) for x in ("/two", "Archives", "One", "ames", "Zero", "Two")]
-    check("under their groups, by name", (order == sorted(order) and order[0] > 0, got.lower().count("games")), (True, 1))
+    order = [got.find(x) for x in ("/two", "Archives", "ames", "Address books")]
+    check("those without a group, then the groups by name", (order == sorted(order) and order[0] > 0, "Zero" in got, got if order != sorted(order) else ""), (True, False, ""))
     d.press(HOME, s=1)
-
-    def edit(n, first=""):
-        """The edit page of favourite n, by way of the address box."""
-        d.press(SHORTCUT | ord("o"), s=2)
-        for c in "gulliver:edit/%02d" % n:
-            d.press(ord(c), s=0.1)
-        d.press(RETURN, s=2)
-        ready()
+    check("a group's page", (find(lambda i, n: i == 5), text("base"), word("links")), (True, "gulliver:list/02", 5))
+    shot("group")
+    check("one in it to change", (find(lambda i, n: i == 3), text("base")), (True, "gulliver:edit/04"))
+    d.press(SHORTCUT | ord("b"), s=2)
+    ready()
+    check("back to all", (find(lambda i, n: i == 4), text("base")), (True, "gulliver:list"))
+    d.press(HOME, s=1)
 
     def typed(words, clear):
         for _ in range(clear):
@@ -516,6 +518,139 @@ def addresses(d, t, check, go, ready, text, word, shot, site, hole):
     check("an address with signs in it", (ready(), text("base")), (True, "http://" + odd))
     d.press(SHORTCUT | ord("d"), s=3)
     check("kept as it is", (ready(), any(("link=http://" + odd) in x for x in read(kept))), (True, True))
+
+
+def links(d, t, check, ready, text, word, shot):
+    """The start page's own links changed (startpage.s)."""
+    kept = os.path.join(vicestick.ROOT, "build", "uci", "gulliver-" + t + ONLY, "Usb0", "GEOULTRA" + "128" * (t != "64"), "data", "gulliver", "START.INI")
+    said = said_by(d, word)
+
+    def read():
+        return [x[5:].rstrip() for x in open(kept).read().splitlines() if x.startswith("link=")] if os.path.exists(kept) else None
+
+    def find(number, s=2):
+        """The page's link NUMBER clicked, scrolled to first."""
+        for turn in range(8):
+            if turn:
+                d.press(ord(" "), s=2)
+            for i in range(d.byte("spots")):
+                left, high, row, n = (d.get(d.lbl[k] + i, d.lbl[k] + i)[0] for k in ("spotL", "spotLH", "spotRow", "spotN"))
+                if n == number:
+                    d.click(left + 256 * high + 2, 33 + 10 * row + 5)
+                    d.on(s)
+                    return ready()
+        return False
+
+    def typed(words, clear):
+        for _ in range(clear):
+            d.press(29, s=0.1)
+        for c in words:
+            d.press(ord(c), s=0.1)
+        d.press(RETURN, s=3)
+        ready()
+    d.press(SHORTCUT | ord("h"), s=2)
+    ready()
+    check("the first ones, no file", (word("links"), read()), (START, None))
+    check("to change them", (find(START - 2), text("base"), word("links")), (True, "gulliver:p", 3 + 1 + 11 * 4))
+    shot("links")
+    # the links: new, restore, back, favourites, then four for each: itself, change, up, remove
+    check("one of them", (find(4 + 4 + 1), text("base"), word("links")), (True, "gulliver:p/01", 6))
+    shot("link")
+    find(0)
+    typed("Boing", 11)
+    boing = "http://boingsearch.com/?q= "
+    check("its name; the others are kept", (len(read() or ""), (read() or ["", ""])[1], said()), (11, boing + "Boing | Search | the whole web", "Changed."))
+    find(2)
+    typed("My <pages>", 6)
+    check("its section", read()[1], boing + "Boing | My  pages> | the whole web")
+    find(3)
+    typed("", 13)
+    check("no text", read()[1], boing + "Boing | My  pages> |")
+    find(1)
+    typed("a.org/x", 26)
+    check("its address", read()[1], "http://a.org/x Boing | My  pages> |")
+    shot("linkdone")
+    find(4)
+    ready()
+    check("up: its section's third is the second now", (find(4 + 4 * 2 + 2), [x.split()[1] for x in read()[:4]]), (True, ["Search", "Boing", "FrogFind", "Wiby"]))
+    d.press(HOME, s=1)
+    find(4 + 3)
+    shot("linkremove")
+    d.click((64 + 8 + 20) * (1 + (t == "80")), 32 + 72 + 8)
+    d.on(3)
+    ready()
+    check("the first removed", (len(read()), text("base"), word("links")), (10, "gulliver:p", 4 + 10 * 4))
+    d.press(HOME, s=1)
+    find(0)
+    typed("geos.example/", 0)
+    check("a new one", (read()[-1], said(), word("links")), ("http://geos.example/  | My places |", "It is under My places.", 4 + 11 * 4))
+    d.press(SHORTCUT | ord("h"), s=2)
+    ready()
+    shot("linkstart")
+    check("the start page has them", word("links"), START)
+    find(START - 2)
+    find(1)
+    d.click((64 + 8 + 20) * (1 + (t == "80")), 32 + 72 + 8)
+    d.on(3)
+    check("restored", (ready(), read(), said()), (True, None, "The start page is as it was at first."))
+
+
+def books(d, t, check, go, ready, text, word, shot):
+    """The first start without an address book, its groups, the page with the books."""
+    folder = os.path.join(vicestick.ROOT, "build", "uci", "gulliver-" + t + ONLY, "Usb0", "GEOULTRA" + "128" * (t != "64"), "data", "shared")
+    said = said_by(d, word)
+
+    def listed():
+        d.press(SHORTCUT | ord("l"), s=2)
+        return ready()
+
+    def files():
+        other = os.path.join(folder, "books")
+        links = [x for x in open(os.path.join(folder, "ADDRESS.INI")).read().splitlines() if x.startswith("link=")]
+        return sorted(os.listdir(other)) if os.path.isdir(other) else [], open(os.path.join(folder, "BOOK.TXT")).read(), len(links)
+
+    def find(number):
+        """The page's link NUMBER clicked (it is on the screen)."""
+        for i in range(d.byte("spots")):
+            left, high, row, n = (d.get(d.lbl[k] + i, d.lbl[k] + i)[0] for k in ("spotL", "spotLH", "spotRow", "spotN"))
+            if n == number:
+                d.click(left + 256 * high + 2, 33 + 10 * row + 5)
+                d.on(2)
+                return ready()
+        return False
+
+    def named(number, words, s=3):
+        find(number)
+        shot("bookname")
+        for c in words:
+            d.press(ord(c), s=0.1)
+        d.press(RETURN, s=s)
+        ready()
+    check("no address book: the standard one", files(), ([], "Standard", 29))
+    d.press(SHORTCUT | ord("h"), s=2)
+    ready()
+    check("no board has a star: only the link to all", (word("links"), d.byte("favStars")), (START + 1, 0))
+    shot("bookstart")
+    check("the list: a folder for each group", (listed(), word("links")), (True, 4))
+    shot("booklist")
+    check("its boards", (find(0), text("base"), word("links")), (True, "gulliver:list/19", 10 * 2 + 1))
+    shot("bookgroup")
+    listed()
+    check("the books' page", (find(3), text("base"), word("links")), (True, "gulliver:books", 3))
+    shot("books")
+    named(0, "Web sites")
+    check("a new, empty one: its list", (files(), text("base"), word("links"), said()),
+          ((["Standard.INI"], "Web sites", 0), "gulliver:list", 1, "This address book is in use now."))
+    shot("bookempty")
+    find(0)
+    shot("books2")
+    check("the other one", (word("links"), find(0), files(), text("base"), word("links")), (4, True, (["Web sites.INI"], "Standard", 29), "gulliver:list", 4))
+    find(3)
+    named(1, "web Sites")
+    check("a name twice: not done", (files(), said()), ((["Web sites.INI"], "Standard", 29), "Not done: the name is in use, or an error."))
+    find(3)
+    named(2, "Two")
+    check("a new one with our boards", files(), (["Standard.INI", "Web sites.INI"], "Two", 29))
 
 
 def pictures(d, t, check, go, ready, text, word, shot, scrolled):
@@ -711,7 +846,7 @@ def board(d, t, check, go, ready, text, shot, site, there):
 def right(d, t, check, go, ready, word, text, shot, site):
     """The right button's menus (ctx.s) and what they do."""
     scale, bank = 2 if t == "80" else 1, [t1.VAR] if t != "64" else []
-    home = os.path.join(vicestick.ROOT, "build", "uci", "gulliver-" + t, "Usb0", "GEOULTRA" + "128" * (t != "64"))
+    home = os.path.join(vicestick.ROOT, "build", "uci", "gulliver-" + t + ONLY, "Usb0", "GEOULTRA" + "128" * (t != "64"))
     kept = os.path.join(home, "data", "shared", "ADDRESS.INI")
     said = said_by(d, word)
 
@@ -769,7 +904,7 @@ def right(d, t, check, go, ready, word, text, shot, site):
     import gptool
     import gwtool
     import mkappsdnp
-    disk = glob.glob(os.path.join(ROOT, "build", "uci", "gulliver-" + t, "Usb0", "*", "x.d81"))[0]
+    disk = glob.glob(os.path.join(ROOT, "build", "uci", "gulliver-" + t + ONLY, "Usb0", "*", "x.d81"))[0]
 
     def document(name, find=gptool.pictures):
         for _ in range(60):                     # (the drive's image is written back by and by)
@@ -786,7 +921,7 @@ def right(d, t, check, go, ready, word, text, shot, site):
     empty = (200 * scale, 33 + 5)
     # what was under a menu comes back, and the page is not drawn anew for it: a mark on it stays
     def picture(name):
-        return os.path.join(ROOT, "build", "uci", "gulliver-%s-%s.png" % (t, name))
+        return os.path.join(ROOT, "build", "uci", "gulliver-%s%s-%s.png" % (t, ONLY, name))
     mark, app = 0xA000 + 320 * 20 + 8 * 25, [APP] if t != "64" else []
 
     def papers(before, opened):
@@ -880,7 +1015,7 @@ def right(d, t, check, go, ready, word, text, shot, site):
         if said().startswith("The file"):
             break
     ready()
-    stick_ = os.path.join(vicestick.ROOT, "build", "uci", "gulliver-" + t, "Usb0", "Downloads", "long")
+    stick_ = os.path.join(vicestick.ROOT, "build", "uci", "gulliver-" + t + ONLY, "Usb0", "Downloads", "long")
     check("saved as it is", (said(), open(stick_).read() == PAGE, text("base")), ("The file is saved.", True, "http://%s/two" % site))
     check("a page with pictures", go("https://example.com/p"), True)
     menu(*link(0), 2, 0, "ctxunloaded")
@@ -1059,7 +1194,7 @@ def down(d, t, check, go, ready, word, shot, site, hole):
     sys.path.insert(0, os.path.join(ROOT, "tools"))
     import gwtool
     import mkappsdnp
-    root = os.path.join(ROOT, "build", "uci", "gulliver-" + t, "Usb0")
+    root = os.path.join(ROOT, "build", "uci", "gulliver-" + t + ONLY, "Usb0")
     disk = glob.glob(os.path.join(root, "*", "x.d81"))[0]
     scale = 2 if t == "80" else 1
     box = PlaceBox(d, t)
@@ -1223,7 +1358,7 @@ def saving(d, t, check, go, ready, word, shot, site):
     sys.path.insert(0, os.path.join(ROOT, "tools"))
     import gwtool
     import mkappsdnp
-    disk = glob.glob(os.path.join(ROOT, "build", "uci", "gulliver-" + t, "Usb0", "*", "x.d81"))[0]
+    disk = glob.glob(os.path.join(ROOT, "build", "uci", "gulliver-" + t + ONLY, "Usb0", "*", "x.d81"))[0]
 
     def save(name, back):
         """C= W, `back` letters of the name rubbed out, `name` typed; the status line."""
@@ -1351,7 +1486,7 @@ def main():
 
 def run(d, t):
     def shot(name):
-        d.shot("gulliver-%s-%s" % (t, name))
+        d.shot("gulliver-%s%s-%s" % (t, ONLY, name))
 
     def check(title, got, want):            # (what follows needs it: the first that fails ends the test)
         d.check("%s: %s" % (t, title), got, want)
@@ -1441,7 +1576,7 @@ def run(d, t):
             "spotRow", "spotL", "spotLH", "spotR", "spotRH", "spotN", "spotNH")))) if n else []
 
     def picture(name):
-        return os.path.join(ROOT, "build", "uci", "gulliver-%s-%s.png" % (t, name))
+        return os.path.join(ROOT, "build", "uci", "gulliver-%s%s-%s.png" % (t, ONLY, name))
     if ONLY == "start":                         # (icons and headings on the last line, half of them left behind)
         d.press(SHORTCUT | ord("h"), s=2)
         ready()
@@ -1474,7 +1609,7 @@ def run(d, t):
         if ONLY == "nl":
             page = []
             for name in ("en", "nl"):
-                with Image.open(picture("signs-" + name)) as im:
+                with Image.open(picture("signs-" + name).replace(t + "nl-", t + name + "-")) as im:
                     im = im.convert("RGB")
                     page.append([im.crop((0, 0, im.width, im.height // 13)).tobytes(), im.crop((0, im.height // 4, im.width, im.height)).tobytes()])
             check("the English keyboard", keys(), "z")
@@ -1482,11 +1617,17 @@ def run(d, t):
             check("the setting's afterwards", keys(), "y")
             check("as in English (run `en` first)", (page[0][0] == page[1][0], page[0][1] == page[1][1]), (True, True))
         return
+    if ONLY == "links":
+        links(d, t, check, ready, text, word, shot)
+        return
+    if ONLY == "books":
+        books(d, t, check, go, ready, text, word, shot)
+        return
     if ONLY in ("board", "noboard"):
         board(d, t, check, go, ready, text, shot, site, ONLY == "board")
         return
     if ONLY:                                    # (the gateway as the Companion writes it)
-        comp = os.path.join(ROOT, "build", "uci", "gulliver-" + t, "Usb0", "GEOULTRA" + "128" * (t != "64"),
+        comp = os.path.join(ROOT, "build", "uci", "gulliver-" + t + ONLY, "Usb0", "GEOULTRA" + "128" * (t != "64"),
                             "data", "gulliver", "COMPANION.INI")
         os.makedirs(os.path.dirname(comp), exist_ok=True)
         open(comp, "w").write("[gulliver]\ngateway=http://%s\n" % site)

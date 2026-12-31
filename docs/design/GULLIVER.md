@@ -258,7 +258,8 @@ letter after it (GEOS_REFERENCE.md, geoWrite documents).
 
 **The start page, 2026-12-30** (the user's choices): GUlliver's logo, up to six favourites
 with a star ("Favourites", with "All favourites" for the list), then groups with an icon each: Search,
-Commodore, News, Gopher, The old web; all of plain HTTP or Gopher, so that they work without a PC.
+Commodore, News, Gopher, The old web; all of plain HTTP or Gopher, so that they work without a PC
+(since 2026-12-31 they can be changed: "The start page's links").
 Below, one line on how https pages come; the keys and the rest are on `gulliver:help`. marks.s
 (OwnPage) puts it together from the texts in gulliver.s, all in the REU.
 - The logo is the picture of the page's first link, put into the pictures' bank without a gateway
@@ -312,20 +313,44 @@ file (`K_OTHER` in http.s, in Gopher the file types) is saved instead of dropped
 - **Menu** "favourites": add this page (C= D), show all (C= L), then those with a star, six at most.
 - **Start page:** those with a star, then "All favourites (n)" (the user's idea). A new one gets
   the star as long as there is room.
-- **`gulliver:list`:** all of them, those without a group first, then the groups by name (capitals
-  and small letters are the same), each with "edit".
+- **`gulliver:list`:** those without a group, each with "edit", then the groups by name as folders with
+  their number (capitals and small letters are the same; the user's choice, 2026-12-31, so that many
+  boards do not flood the list); `gulliver:list/NN` is the group that favourite NN is in.
 - **`gulliver:edit/NN`:** name, address (when the one-line box takes it: 60 letters), group (one
   that is there, none, another), on the start page or not, remove, which asks first. Made of
   links (`gulliver:do/NNx`, x the action, which only GUlliver's own pages may have) and the boxes
   that were there: no form of its own to draw, and it works the same in 40 and 80 columns.
 - **Groups:** one level, 16 letters; a group is there as long as something is in it.
-- **ADDRESS.INI** is the only place, a line each: `link=ADDRESS NAME | GROUP | *`; what is not there
+- **ADDRESS.INI** is the book in use ("Address books"), a line each: `link=ADDRESS NAME | GROUP | *`; what is not there
   from the end may be left out, and it can be written by hand (99 at most, 4 KB). GUru reads the
   same file. Later: edited in the Companion.
 - Not now: groups in groups, a browser's bookmarks taken over, icons, dead links looked for.
 - In memory: the settings (MARKS), the favourites (FAVS) and their pages (FAVP) take turns at
   $7000, the INI code and what they share (INI) stays above them. The fixed fonts went to the REU
   (970 bytes free in the resident part; ShowPage fetches the one of the screen).
+
+### Address books (the user's wish, 2026-12-31; `src/inc/books.inc`, `bookpage.s`, GUru's `books.s`)
+
+- **The first start** without an address book, in GUlliver or GUru, writes the standard one
+  (`src/inc/boards.inc`): 29 public boards in three groups, "PETSCII boards", "C128 PETSCII 80", "ANSI
+  boards", each tried with GUru (GURU.md). None has a star, so menu and start page stay as they are. A
+  book that is there is never changed.
+- **Several books:** the one in use is always `data/shared/ADDRESS.INI`, so nothing else has to know; the
+  others lie in `data/shared/books/NAME.INI`, eight are shown. Another one is taken by moving two files; when the
+  second move fails, the first is taken back. The name of the one in use is in `data/shared/BOOK.TXT` (without
+  it: "My book").
+- **New:** empty, or with the standard boards; at most 16 letters, digits, spaces, "-". In GUlliver `gulliver:books`
+  (at the end of the list), in GUru B. A book is removed on the PC only.
+
+### The start page's links (the user's wish, 2026-12-31; `startpage.s`)
+
+- "Change this page" at the bottom opens `gulliver:p`: every link of the start page in its section, with
+  change (name, address, section, text), up (within its section) and remove; a new one (section "My places");
+  "Restore the first ones". A section is there as long as a link is in it, in the order of their first links.
+- They are lines as a favourite's, `link=ADDRESS NAME | SECTION | TEXT`, in `data/gulliver/START.INI`, written at
+  the first change. Without the file the list in `startpage.s` counts, so restoring removes the file; and who has
+  changed nothing gets a new version's links.
+- A section has its icon by its first letter (Search, Commodore, News, Gopher, The old web), others none.
 
 ## The right mouse button (the user's wish, 2026-12-30; built the same day, `ctx.s`)
 

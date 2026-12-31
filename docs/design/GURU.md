@@ -74,14 +74,17 @@ board of its own in VICE and compares every dot. It comes on `gulliver.d81`, wit
 
 ## The boards (rebuilt 2026-12-31, `list.s`, `boards.s`)
 
-- **The list:** our own entry first, then the `telnet://` lines of the address book, 45 in all, nine on a
-  page. One is marked: cursor keys or the wheel move the mark, RETURN calls it. A digit or a click calls at once.
+- **The list:** our own entry first, then the `telnet://` lines of the address book without a group, then each group as a
+  folder with its number of boards (2026-12-31, the user's choice); 45 boards in all, 16 folders, nine rows on a
+  page. RETURN, a digit or a click opens a folder; DEL or its first row goes back. A new board belongs to the open folder.
+  One is marked: cursor keys or the wheel move the mark, RETURN calls it. A digit or a click calls at once.
 - **An entry** can be changed (name, address, group, type), added, removed after a question, and moved up or
   down. Each change is written at once. The start page's star of GUlliver stays as it is.
 - **The type** stands behind the address, so GUlliver keeps it without knowing it, and a click there passes it
   on: nothing (PETSCII, and ANSI when the board shows that), `/ansi`, `/80` (PETSCII in 80 columns, on the C128's
   80-column screen; 40 elsewhere). "Keep this board" writes `/80` when that is what is shown.
 - Which line of the file is changed is told by counting the `link=` lines, GUlliver's among them.
+- `B`: the address books (GULLIVER.md "Address books").
 - `C`: an address typed, `name:port`; without a port 23.
 
 ## The right mouse button (2026-12-31, `menu.s`)
@@ -209,6 +212,24 @@ the C128's 80 columns together with double-width and 80-column PETSCII.
   line, damaged and lost blocks and words, hung up, stopped, no room. `tests/uci/guru.py`: over the network.
   No real board yet.
 - Not there: several files in one go (Multi-Punter), sending.
+
+## Real boards (tried 2026-12-31, in VICE through a relay on the PC)
+
+- **ANSI**, on the C128's 80 columns and on the C64: ACiD Underworld, The Bottomless Abyss, Fluph, Xibalba,
+  Distortion, The Pharcyde, Black ICE, Agency (20 for Beers and aBSiNTHE on the C128 only). Each was seen as ANSI by itself; the screen's
+  characters and colours were those of the test's model, after up to 228,000 bytes.
+- **PETSCII**, on the C64: iDreamtIn8Bits, Retrocampus, Word, The Hidden, Retrohack, The Cabin, Cottonwood,
+  Borderline, Particles! (which chose ANSI). Up to the login only; no files.
+- **PETSCII in 80 columns**, on the C128's 80-column screen: Elevenses, Vertrauen, Digital Rainbow, Commodore Archive,
+  Funtopia, Jersey Jam, Taco Pronto, Magnum, 4d2 dot org, C3BBS, Halcyon, HispaMSX, End of the Line; all Synchronet,
+  whose port for it is 128 (64 for 40 columns). The nine PETSCII boards in 40 columns were right there, too, in double width.
+- **No Telnet answers on those ports:** Synchronet asks its Telnet questions there as well, but takes the refusals for
+  what the caller types: "n'" stood behind "Login:". `telnet.s` `mute`: on ports 64 and 128, and for a board of type
+  `/80`, nothing is refused aloud. Synchronet then calls the connection "raw" and works.
+- **A call starts in small letters and capitals** since then: Cottonwood, Particles!, Borderline and The Cabin write
+  their first lines for that and do not switch; the others switch for themselves.
+- aBSiNTHE sends plain text before its first ANSI code: its first lines are in the wrong case unless the board's type
+  is "ANSI from the start".
 
 ## To build, in this order
 

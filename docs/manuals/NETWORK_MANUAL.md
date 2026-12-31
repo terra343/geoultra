@@ -63,7 +63,9 @@ it: they are in the folder `data` in GeoUltra's folder on the stick or card.
 *GUlliver's start page.*
 
 The start page has a search, some places that work without a PC, and up to
-six of your favourites. A click on an underlined text opens it. The buttons under the
+six of your favourites. **Change this page**, at its end, lists its links: you
+can change, move up, remove and add them, or restore the first ones. A click on
+an underlined text opens it. The buttons under the
 menu are: back, forward, load again and the start page. A click on the
 address, or C= O, asks for another one.
 
@@ -118,8 +120,15 @@ page > always show pictures loads them with each page.
 C= D adds the page you see. **favourites > show all** lists them; **edit**
 behind each changes its name, address and group, puts it on the start page or
 takes it off, or removes it. An address of more than 60 letters cannot be
-changed there. Bulletin boards can be favourites too: GUru has
-the same list.
+changed there. A group is a folder in the list. Bulletin boards can be
+favourites too: GUru has the same list.
+
+The list is an address book. At the first start it holds public bulletin
+boards in three groups; if you had favourites already, they stay as they are.
+**Address books**, at the end of the list, shows the others you have: a click
+uses that one, in GUru too. A new one is empty or has our boards. They are in
+`data/shared/books` in GeoUltra's folder; to remove one, delete its file there
+on your PC.
 
 ## The right mouse button
 
@@ -152,8 +161,10 @@ a stick or the card, GUlliver offers to mount it, when a drive is free.
 
 *GUru's list of boards.*
 
-The first board is our own, the others are the boards in your favourites. A
-click or its digit calls one. With the cursor keys or the mouse's wheel you
+The first board is our own, the others are the boards in your address book. A
+click or its digit calls one. A group is a folder: a click opens it, DEL goes
+back. The boards in the first address book are run by hobbyists: one may be
+busy or gone. With the cursor keys or the mouse's wheel you
 mark one; RETURN calls it. With more than nine, cursor left and right turn
 the page.
 
@@ -164,8 +175,9 @@ the page.
 | E | changes the marked one |
 | D | removes it, after a question |
 | + and - | move it up or down |
+| B | the address books: another one, or a new one |
 
-**E** shows the board's name, address, group and type. A letter changes each:
+**E** shows the board's name, address, group (the folder it is in) and type. A letter changes each:
 
 | Type | For |
 | --- | --- |

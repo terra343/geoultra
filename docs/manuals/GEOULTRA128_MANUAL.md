@@ -110,18 +110,22 @@ version there. The C64 version, in the C128's C64 mode, needs firmware
    | RAM Expansion Unit | Enabled |
    | REU Size | 16 MB |
    | Command Interface | Enabled |
-   | PHI2 edge recovery | Enabled (without it the C128 used for testing hung now and then) |
+   | PHI2 edge recovery | Enabled (without it the C128 used for testing, with an Ultimate II+, hung now and then) |
    | IEC printer, emulation | Enabled, Epson FX-80 (only for printing) |
 
    Firmware 3.14d does not load the file by itself when the cartridge is
    started; 3.15 does. To be rid of this step, set the first four in the
    Ultimate's own menu and save them there.
 
-   **"REU copies skip bytes: turn on PHI2 edge recovery."** At the start
+   **"REU copies skip bytes: change PHI2 edge recovery."** At the start
    GeoUltra128 tests the REU for about a second. This message means that a
-   copy left a byte out; GeoUltra128 may then hang at any moment. Switch the
-   setting on in the Ultimate's menu, save it there, and start again. Any key
-   starts GeoUltra128 all the same. The setting does not cure the hangs seen
+   copy left a byte out; GeoUltra128 may then hang at any moment. Change the
+   setting in the Ultimate's menu (C64 and Cartridge Settings), save it there,
+   and start again; when you load `geoultra128.cfg`, change its line `PHI2 edge
+   recovery=` too, or it puts the setting back. On the II+ used for testing the
+   setting had to be on. An Ultimate II+L may need it off: with one test version
+   of the firmware (not a released one) copies on the same C128 were only right
+   that way. Any key starts GeoUltra128 all the same. The setting does not cure the hangs seen
    with firmware 3.15a.
 
 ## Starting

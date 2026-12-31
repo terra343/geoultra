@@ -12,7 +12,7 @@
         .import FileEngine
         .import ansi, cols
         .export BoardsLoad, BoardKeep, Dialled, BoardRead, AddressRead, boardN, host, port, name, kind
-        .export EntryRead, EntryWrite, EntryNew, EntryGone, EntryUp, KindSet, Entry, Scheme
+        .export EntryRead, EntryWrite, EntryNew, EntryGone, EntrySwap, KindSet, Entry, Scheme
 
 BOARDS_MAX      = 45
 text            = $6000         ; the file, in the background screen
@@ -316,10 +316,11 @@ EntryGone:
         jsr IniDel
         jmp Save
 
-; EntryUp: entry X (from 2) and the one before it change places. C set: not done.
-EntryUp:
+; EntrySwap: the entries X and Y change places. C set: not done.
+EntrySwap:
         stx number
-        dex
+        sty last
+        ldx last
         jsr Value               ; the one before at `other`
         ldy #0
 @keep:  lda line,y
@@ -329,8 +330,7 @@ EntryUp:
         bne @keep
 :       ldx number
         jsr Value
-        ldx number
-        dex
+        ldx last
         lda lineOf,x
         sta iniSkip
         LoadW r2, line

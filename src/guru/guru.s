@@ -12,12 +12,12 @@
         .import host, port, kind, out
         .import __BSS_RUN__, __BSS_SIZE__
         .import ansi, FontPet, FontPc, AnsiInit, AnsiByte
-        .import xfer, xraw, spoken
+        .import xfer, xraw, spoken, mute
         .import PageGone, LogStart, LogPage
         .import PartsOut                ; far.s: the parts' routines
         .import fXStart, fPStart, fXByte, fXTurn, fXStop, fXGone
         .import fLogSave, fScreenCopy, fAddressCopy, fPasteLoad, fLookStart, fLookKey, fLookEnd
-        .import fList, fListKey, fListPress, fListDo, fEditKey, fAsk, fAskKey, fSureKey, fBoardKeep, fDialled, fBoardsLoad
+        .import fList, fListKey, fListPress, fListDo, fEditKey, fAsk, fAskKey, fSureKey, fBoardKeep, fDialled, fBoardsLoad, fBookInit, fBookKey, fBookPress
         .import fCtxMenu, ctxTop, ctxBottom
         .importzp hp
         .export FileEngine, TelOut, TelReply, AnswerOut, BellOut, Note, NoteText
@@ -158,6 +158,7 @@ Start:  jsr PartsOut
         LoadW appMain, Tick
         lda #0
         sta known
+        jsr fBookInit           ; (the first start: the standard address book)
         jsr fDialled
         bcs :+
         inc from
@@ -402,12 +403,27 @@ Call:   jsr Page
         lda #COLS_MAX
 :       jsr PetCols
         jsr PetInit
-        jsr LogStart
+        lda #$80                ; small letters and capitals, as other terminals start:
+        sta lower               ; boards write their first lines for that (Cottonwood,
+        jsr LogStart            ; Particles, Borderline ..., tried 2026-12-31)
         jsr TelInit
         lda #0
         sta escape
         sta spoken
         sta pasting
+        ldy #0                  ; Synchronet's ports for PETSCII, 64 and 128, and all boards for
+        lda port + 1            ; 80 columns: no word of Telnet's (telnet.s)
+        bne :+
+        lda port
+        cmp #64
+        beq @mute
+        cmp #128
+        beq @mute
+:       lda kind
+        cmp #K_WIDE
+        bne :+
+@mute:  ldy #$80
+:       sty mute
         lda #S_LIVE
         sta state
         lda kind
@@ -506,6 +522,9 @@ Key:    ldx xfer
 :       cpx #S_SURE
         bne :+
         jmp fSureKey
+:       cpx #S_BOOKS
+        bne :+
+        jmp fBookKey
 :       jmp Leave
 @r:     rts
 @live:  cmp #KEY_WHEEL_UP       ; the wheel up: what has gone by
@@ -603,7 +622,10 @@ Press:  lda mouseData
         beq Leave
         cmp #S_SURE
         beq Leave
-        cmp #S_LIST
+        cmp #S_BOOKS
+        bne :+
+        jmp fBookPress
+:       cmp #S_LIST
         bne @r
         lda #0
         jmp fListPress
@@ -641,7 +663,7 @@ Right:  lda guMouse2
         bpl Do
 @r:     rts
 ; Do: A = DO_*.
-Do:     cmp #DO_ASK + 1
+Do:     cmp #DO_BOOKS + 1
         bcs :+
         jmp fListDo
 :       tax

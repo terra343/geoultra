@@ -7,16 +7,16 @@
 
         .import __APP_LAST__
         .import __PLIST_START__, __PLIST_LAST__, __PFILE_START__, __PFILE_LAST__, __PTEXT_START__, __PTEXT_LAST__
-        .import __PMENU_START__, __PMENU_LAST__, __PFONT_START__, __PFONT_LAST__
+        .import __PMENU_START__, __PMENU_LAST__, __PFONT_START__, __PFONT_LAST__, __PBOOK_START__, __PBOOK_LAST__
         .import XStart, PStart, XByte, XTurn, XStop, XGone
         .import LogSave, ScreenCopy, AddressCopy, PasteLoad, LookStart, LookKey, LookEnd
         .import List, ListKey, ListPress, ListDo, EditKey, Ask, AskKey, SureKey, BoardKeep, Dialled, BoardsLoad
-        .import CtxMenu, Pc80, Font48
+        .import CtxMenu, Pc80, Font48, AskFor, BookInit, Books, BookKey, BookPress, BookTyped
         .export PartsOut
         .export fXStart, fPStart, fXByte, fXTurn, fXStop, fXGone
         .export fLogSave, fScreenCopy, fAddressCopy, fPasteLoad, fLookStart, fLookKey, fLookEnd
         .export fList, fListKey, fListPress, fListDo, fEditKey, fAsk, fAskKey, fSureKey, fBoardKeep, fDialled, fBoardsLoad
-        .export fCtxMenu, fPc80, fFont48
+        .export fCtxMenu, fPc80, fFont48, fAskFor, fBookInit, fBooks, fBookKey, fBookPress, fBookTyped
 
 StashRAM        = $C2C8         ; GEOS jump table
 FetchRAM        = $C2CB
@@ -79,6 +79,12 @@ fLookEnd:       Stub 3, LookEnd
 fCtxMenu:       Stub 4, CtxMenu
 fPc80:          Stub 5, Pc80            ; (they stay in memory; what they read is the part)
 fFont48:        Stub 5, Font48
+fAskFor:        Stub 1, AskFor
+fBookInit:      Stub 6, BookInit
+fBooks:         Stub 6, Books
+fBookKey:       Stub 6, BookKey
+fBookPress:     Stub 6, BookPress
+fBookTyped:     Stub 6, BookTyped
 
 ; Far (from a stub): the part fetched when it is another one, its routine called; when a part called it,
 ; that one is there again afterwards. A, X, Y and the flags go in and come out; r0-r3 only when
@@ -158,15 +164,17 @@ FILE_SIZE       = __PFILE_LAST__ - __PFILE_START__
 TEXT_SIZE       = __PTEXT_LAST__ - __PTEXT_START__
 MENU_SIZE       = __PMENU_LAST__ - __PMENU_START__
 FONT_SIZE       = __PFONT_LAST__ - __PFONT_START__
+BOOK_SIZE       = __PBOOK_LAST__ - __PBOOK_START__
 AT_FILE         = __APP_LAST__ + LIST_SIZE
 AT_TEXT         = AT_FILE + FILE_SIZE
 AT_MENU         = AT_TEXT + TEXT_SIZE
 AT_FONT         = AT_MENU + MENU_SIZE
-PARTS_END       = AT_FONT + FONT_SIZE
+AT_BOOK         = AT_FONT + FONT_SIZE
+PARTS_END       = AT_BOOK + BOOK_SIZE
         .assert PARTS_END <= DIAL_AT, lderror, "far.s: the file reaches net.inc's DIAL_AT"
         .assert __PLIST_START__ = PART_AT, lderror, "far.s: PART_AT"
 
         .segment "RODATA"
 
-From:   .word __APP_LAST__, AT_FILE, AT_TEXT, AT_MENU, AT_FONT
-Size:   .word LIST_SIZE, FILE_SIZE, TEXT_SIZE, MENU_SIZE, FONT_SIZE
+From:   .word __APP_LAST__, AT_FILE, AT_TEXT, AT_MENU, AT_FONT, AT_BOOK
+Size:   .word LIST_SIZE, FILE_SIZE, TEXT_SIZE, MENU_SIZE, FONT_SIZE, BOOK_SIZE

@@ -9,7 +9,8 @@ detail, the upgrade steps and the known problems. What is planned is in
 
 - New, on a disk of their own: **GUlliver**, a browser for the web and Gopher, and **GUru**, a
   terminal for bulletin boards (telnet; PETSCII and ANSI, 40 and 80 columns; files with XMODEM and
-  Punter; a list of boards to change, the text that has gone by, pasting, a right-button menu). For GeoUltra and GeoUltra128, in English. Pictures and pages over https come through the
+  Punter; an address book with 29 public boards to begin with, groups as folders, several address books;
+  a start page you can change; the text that has gone by, pasting, a right-button menu). For GeoUltra and GeoUltra128, in English. Pictures and pages over https come through the
   Companion.
 - A new document on another drive or in a folder: the box for its name in geoWrite, geoPaint and the
   other programs GeoUltra knows has the drive letters and a button "folder"
@@ -19,6 +20,9 @@ detail, the upgrade steps and the known problems. What is planned is in
 - Without a mouse: CTRL + cursor keys move the pointer, CTRL + RETURN clicks.
 - For an Ultimate II+ or II+L there is a settings file of its own (`ultimate2/geoultra64.cfg`), which
   also switches on "PHI2 edge recovery"; not tried on a C64 yet.
+- GeoUltra128's start: the message about REU copies that skip bytes says to change "PHI2 edge recovery", on or
+  off: an Ultimate II+ needed it on, an Ultimate II+L may need it off
+  ([manual](manuals/GEOULTRA128_MANUAL.md#installing)).
 - New on the system drive, for programs to use: GU Place Box, a box that asks for a drive or the
   Ultimate's storage, a folder and a name ([PLACEBOX.md](design/PLACEBOX.md)). GUlliver and GUru save with it.
 - GeoUltra info has a button "system": the system at a glance on one screen

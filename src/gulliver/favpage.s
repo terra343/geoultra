@@ -1,5 +1,6 @@
 ; GUlliver: the pages with the favourites (favs.s has them; docs/design/GULLIVER.md
 ; "Favourites"): all of them under their groups, one to change, and those of the start page.
+; A group is a link on the list, "gulliver:list/12": the page of the group that favourite 12 is in.
 ; This code runs in the borrowed background screen (marks.s Overlay), with the INI part
 ; above it.
 ; Own code.
@@ -51,6 +52,9 @@ EditHtml:       .byte "</a> - <a href=gulliver:edit/", 0
 EditedHtml:     .byte ">edit"
 EndHtml:        .byte "</a>", 0
 DoHtml:         .byte " - <a href=gulliver:do/", 0
+GroupHtml:      .byte "<li><a href=gulliver:list/", 0
+CountHtml:      .byte "</a> (", 0
+BooksHtml:      .byte "</ul><p><a href=gulliver:books>Address books</a>", 0
 HeadHtml:       .byte "</ul><h2>", 0
 HeadEnd:        .byte "</h2><ul>", 0
 AllHtml:        .byte "<li><a href=gulliver:list>All favourites (", 0
@@ -69,14 +73,68 @@ AllPage:
         jsr HtmlOn
         jsr LoadList
         jsr Menus
-        lda favEnd
+        lda base + 13
+        cmp #'/'                ; (or "gulliver:edit/12", when that one has gone)
+        bne @all
+        jsr Number
+        sta n
+        jsr Get
+        bcs @all
+        ldx #own - cur
+        jsr CopyGroup
+        lda own
+        bne Folder
+@all:   lda favEnd
         bne :+
         Text NoneHtml
-        jmp Send
+        jsr Send
+        jmp @end
 :       lda #0
         sta editing
+        jsr Groups
+@end:   Text BooksHtml
+        jmp Send
 
-; Groups: each group's favourites; with editing only a link for each group, but the one of `own`.
+; Folder: the page of the group `own`.
+Folder: Text HeadHtml
+        jsr Send
+        Text own
+        jsr Send
+        Text HeadEnd
+        jsr Send
+        lda #0
+        sta n
+@one:   jsr Get
+        bcs @end
+        ldx #own - cur
+        jsr Compare
+        bne :+
+        jsr Edited
+:       inc n
+        bne @one                ; (always)
+@end:   LoadW tx, EditEnd
+        jmp HtmlOn
+
+; Edited: favourite n, with the link to change it.
+Edited: jsr Item
+        Text EditHtml
+        jsr Send
+        lda n
+        jsr Two
+        Text EditedHtml
+        jmp Send
+; Number: A = the two digits behind "gulliver:list/", "gulliver:edit/".
+Number: ldx #15
+@base:  lda base,x              ; (Digits reads textBuf)
+        sta textBuf,x
+        dex
+        cpx #14
+        bcs @base
+        ldx #14
+        jmp Digits
+
+; Groups: the favourites without a group, and a link for each group; with editing only the links, but the
+; one of `own`.
 Groups: lda #0
         sta cur
 @group: lda #0
@@ -96,22 +154,17 @@ Groups: lda #0
         beq @item
         bit editing
         bmi @link
-        Text HeadHtml
-        jsr Send
-        Text cur
-        jsr Send
-        Text HeadEnd
-        jsr Send
+        lda n
+        sta me
+        jmp @next
 @item:  bit editing
         bmi @next
-        jsr Item
-        Text EditHtml
-        jsr Send
-        lda n
-        jsr Two
-        Text EditedHtml
-        jsr Send
+        lda cur
+        bne @more
+        jsr Edited
         jmp @next
+@more:  inc headed              ; (counted)
+        bne @next               ; (always)
 @link:  ldx #own - cur
         jsr Compare
         beq @next
@@ -136,7 +189,27 @@ Groups: lda #0
         beq :+
         jmp @one
 :
-@done:  lda haveNext
+@done:  bit editing
+        bmi @on
+        lda cur
+        beq @on
+        lda headed
+        beq @on
+        Text GroupHtml          ; the group's link: its first one's number, its name, how many
+        jsr Send
+        lda me
+        jsr Two
+        lda #'>'
+        jsr RdByte
+        Text cur
+        jsr Send
+        Text CountHtml
+        jsr Send
+        lda headed
+        jsr Count
+        lda #')'
+        jsr RdByte
+@on:    lda haveNext
         beq @r
         ldx #GROUP_MAX
 @n:     lda nxt,x
@@ -226,14 +299,7 @@ Starred:
 @r:     rts
 
 ; Edit: the page "gulliver:edit/12": what favourite 12 is, each with a link that changes it.
-Edit:   ldx #15
-@base:  lda base,x              ; (Digits reads textBuf)
-        sta textBuf,x
-        dex
-        cpx #14
-        bcs @base
-        ldx #14
-        jsr Digits
+Edit:   jsr Number
         sta me
         jsr LoadList
         lda me

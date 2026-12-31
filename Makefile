@@ -1236,23 +1236,23 @@ build/gen/gulfixed.inc: tools/fonts/narrow4.py tools/fonts/gush6.py tools/fonts/
 	@mkdir -p build/gen
 	$(PYTHON) $< $@
 
-build/gulliver/%.o: src/gulliver/%.s src/inc/net.inc $(wildcard src/gulliver/*.inc) src/inc/geos.inc build/gen/gulfixed.inc
+build/gulliver/%.o: src/gulliver/%.s src/inc/net.inc $(wildcard src/gulliver/*.inc) src/inc/geos.inc src/inc/books.inc src/inc/boards.inc build/gen/gulfixed.inc
 	@mkdir -p build/gulliver
 	$(CA65) -g -I src/inc -I src/gulliver -I build/gen -o $@ $<
 
 build/gulliver/gulliver.cvt: $(GULLIVEROBJS) tools/dev/vlircvt.py src/gulliver/gulliver.cfg src/gulliver/gulliver.toml build/icons/gulliver.icon
 	$(LD65) -C src/gulliver/gulliver.cfg -m build/gulliver/gulliver.map -Ln build/gulliver/gulliver.lbl -o build/gulliver/gulliver.bin $(GULLIVEROBJS)
 	$(PYTHON) $(GEOSAPP) src/gulliver/gulliver.toml build/gulliver/gulliver.bin build/gulliver/gulliver-seq.cvt
-	$(PYTHON) tools/dev/vlircvt.py build/gulliver/gulliver-seq.cvt $@ build/gulliver/gulliver.bin.1 build/gulliver/gulliver.bin.2
+	$(PYTHON) tools/dev/vlircvt.py build/gulliver/gulliver-seq.cvt $@ build/gulliver/gulliver.bin.1 build/gulliver/gulliver.bin.2 build/gulliver/gulliver.bin.3
 
 gulliver: build/gulliver/gulliver.cvt build/placebox/placebox.cvt
 
 # GUru, the terminal; not in the cartridges yet (docs/design/GURU.md).
-build/guru/%.o: src/guru/%.s src/guru/guru.inc src/inc/net.inc src/inc/geos.inc src/inc/engine.inc src/inc/ini.inc src/inc/inifile.inc src/inc/placebox.inc
+build/guru/%.o: src/guru/%.s src/guru/guru.inc src/inc/net.inc src/inc/geos.inc src/inc/engine.inc src/inc/ini.inc src/inc/inifile.inc src/inc/books.inc src/inc/boards.inc src/inc/placebox.inc
 	@mkdir -p build/guru
 	$(CA65) -g -I src/inc -I src/guru -o $@ $<
 
-GURUOBJS = $(patsubst %,build/guru/%.o,guru pet ansi telnet draw draw48 draw80 cp437 boards log xmodem punter far list look menu) build/net/tcp.o
+GURUOBJS = $(patsubst %,build/guru/%.o,guru pet ansi telnet draw draw48 draw80 cp437 boards log xmodem punter far list books look menu) build/net/tcp.o
 build/guru/guru.cvt: $(GURUOBJS) src/guru/guru.cfg src/guru/guru.toml build/icons/guru.icon
 	$(LD65) -C src/guru/guru.cfg -m build/guru/guru.map -Ln build/guru/guru.lbl -o build/guru/guru.bin $(GURUOBJS)
 	$(PYTHON) $(GEOSAPP) src/guru/guru.toml build/guru/guru.bin $@
@@ -1272,7 +1272,7 @@ build/gulliver.d81: build/gulliver/gulliver.cvt build/guru/guru.cvt
 .PHONY: guru
 
 # GUlliver itself, in x128 with an emulated Ultimate (system128 and the cartridge first).
-test-gulliver-vice: gulliver
+test-gulliver-vice: gulliver guru
 	$(PYTHON) tests/uci/gulliver.py 64
 	$(PYTHON) tests/uci/gulliver.py 40
 	$(PYTHON) tests/uci/gulliver.py 80

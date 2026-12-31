@@ -288,7 +288,8 @@ schaltet auch „PHI2 edge recovery“ ein (im Menü des Ultimate, C64 and Cartr
 Settings). An einem C128 behob das Kopien in der REU, die ein Byte ausließen,
 wodurch GeoUltra128 ab und zu hängen blieb. Einen Versuch wert, wenn GeoUltra
 hängen bleibt, vor allem an einem C128 im C64-Modus. An einem C64 ist sie noch
-nicht ausprobiert.
+nicht ausprobiert, auch nicht an einem II+L mit einer veröffentlichten Firmware:
+Wird es damit schlechter, wieder ausschalten.
 
 GeoUltra kann auch als Startmodul des Ultimate eingerichtet werden. Die
 `.cfg` wird dann nicht geladen; also die REU im eigenen Menü des Ultimate

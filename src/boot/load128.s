@@ -577,9 +577,9 @@ Program:
         lda #MSG_SKIPS          ; (it may work all the same: a key goes on)
         jsr Status
         Say ROW_WORK, COL_TEXT, "Copies from the REU skip bytes:  "
-        Say ROW_WORK + 1, COL_TEXT, "GeoUltra may hang. Turn on"
-        Say ROW_WORK + 2, COL_TEXT, "PHI2 edge recovery in the"
-        Say ROW_WORK + 3, COL_TEXT, "Ultimate's menu."
+        Say ROW_WORK + 1, COL_TEXT, "GeoUltra may hang. Change"
+        Say ROW_WORK + 2, COL_TEXT, "PHI2 edge recovery (on/off)"
+        Say ROW_WORK + 3, COL_TEXT, "in the Ultimate's menu."
         Say ROW_WORK + 5, COL_TEXT, "Start with any key."
         jsr AnyKey
 @good:  lda #MSG_STARTING

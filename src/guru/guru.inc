@@ -25,6 +25,7 @@ PART_AT         = $4600         ; where a part runs (guru.cfg)
 ; file, a scrap, the pasted text), nobody's from one call to the next but for a file and the pasted
 ; text; $7000 the characters; from here on the line of the address book at hand.
 FIELDS          = $7800
+FOLDERS         = $7B00         ; and the list's folders (list.s)
 
 ; What a board sends: BoardRead's `kind`, "/ansi" or "/80" behind its address.
 K_AUTO          = 0             ; PETSCII, and ANSI when it shows that
@@ -38,7 +39,18 @@ K_WIDE          = 2             ; PETSCII in 80 columns, on a screen that has th
         S_END                   ; something to read, then the list
         S_EDIT                  ; a board's entry
         S_SURE                  ; "Remove it?"
+        S_BOOKS                 ; the address books (books.s)
         S_LOOK                  ; what has gone by, over the board's screen
+.endenum
+
+.enum                           ; asking (list.s): what is typed
+        A_CALL                  ; an address, to be called
+        A_NEW                   ; one for the list
+        A_NAME                  ; the marked entry's name, address, group
+        A_ADDRESS
+        A_GROUP
+        A_BOOK                  ; a new address book's name; one with our boards
+        A_BOOKS
 .endenum
 
 ; Everything a menu can do (guru.s Do): the right button's menus and list.s.
@@ -50,6 +62,7 @@ K_WIDE          = 2             ; PETSCII in 80 columns, on a screen that has th
         DO_DOWN
         DO_NEW
         DO_ASK
+        DO_BOOKS
         DO_COPY
         DO_PASTE
         DO_LOOK

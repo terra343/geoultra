@@ -13,7 +13,7 @@
         .include "engine.inc"
 
         .import FileEngine, typed, url, base, gate, scheme, UrlGate, RdByte, title
-        .import __COPY_LOAD__, __COPY_RUN__, __COPY_SIZE__, __DOWN_LOAD__, __DOWN_RUN__, __DOWN_SIZE__
+        .import __COPY_LOAD__, __COPY_RUN__, __COPY_SIZE__, __DOWN_LOAD__, __BOOK_RUN__, __BOOK_LOAD__, __BOOK_SIZE__, __STRT_RUN__, __STRT_LOAD__, __STRT_SIZE__, __DOWN_RUN__, __DOWN_SIZE__
         .import __INI_LOAD__, __INI_RUN__, __INI_SIZE__, __FAVS_LOAD__, __FAVS_RUN__, __FAVS_SIZE__, __FAVP_LOAD__, __FAVP_RUN__, __FAVP_SIZE__, __CTX_LOAD__, __CTX_RUN__, __CTX_SIZE__
         .import HtmlOn, StartTop, StartPage, StartEnd, HelpPage, Through, ByGate, ByFrog, ByCompanion, ByOwn
         .import Logo40, Logo80, picW, picR, picAtL, picAtH, picL, picH, picCount, wide
@@ -59,15 +59,17 @@ PartAt:         .byte 0, SearchPart - ReadPart
 Parts:          .word __MARKS_RUN__, __MARKS_LOAD__, __MARKS_SIZE__     ; (Overlay)
                 .word __FAVS_RUN__, __FAVS_LOAD__, __FAVS_SIZE__
                 .word __FAVP_RUN__, __FAVP_LOAD__, __FAVP_SIZE__
+                .word __STRT_RUN__, __STRT_LOAD__, __STRT_SIZE__
 TABLED          = (* - Parts) / 6       ; these begin with a table of jumps and need the INI code
                 .word __CTX_RUN__, __CTX_LOAD__, __CTX_SIZE__
+                .word __BOOK_RUN__, __BOOK_LOAD__, __BOOK_SIZE__
                 .word __DOWN_RUN__, __DOWN_LOAD__, __DOWN_SIZE__
                 .word __COPY_RUN__, __COPY_LOAD__, __COPY_SIZE__
 PARTS           = (* - Parts) / 6
 IniPart:        .word __INI_RUN__, __INI_LOAD__, __INI_SIZE__
-PartFrom:       .byte 0, FAV_ADD, FAV_PAGE, CTX_MENU, DL_DIAL, COPY_FIRST       ; the first `entry` of each
+PartFrom:       .byte 0, FAV_ADD, FAV_PAGE, START_PAGE, CTX_MENU, BOOK_FIRST, DL_DIAL, COPY_FIRST       ; the first `entry` of each
         .assert * - PartFrom = PARTS, error, "marks.s: PartFrom"
-None:           .byte 0, 3, OWN_TOP, OWN_END, FAV_PAGE
+None:           .byte 0, 3, OWN_TOP, OWN_END, FAV_PAGE, START_PAGE, BOOK_PAGE
 NONE_COUNT      = * - None
 
         .segment "MARKS"
@@ -118,6 +120,10 @@ OwnPage:
         ldx #OWN_TOP
         jsr Overlay
         ldx #FAV_PAGE
+        jsr Overlay
+        ldx #BOOK_PAGE
+        jsr Overlay
+        ldx #START_PAGE
         jsr Overlay
         ldx #OWN_END
 ; Overlay: the routine at Jumps + X, copy.s for COPY_IT and DOC_*, down.s for DL_*, favs.s for
@@ -415,10 +421,8 @@ Bottom: lda base + 1
         lda base + 9
         cmp #'h'
         beq @gate
-        cmp #'s'
+        cmp #'s'                ; (startpage.s has ended with "come through")
         bne @r
-        LoadW tx, StartPage
-        jsr HtmlOn
 @gate:  ldx gateKind
         lda ByL,x
         sta tx
@@ -504,6 +508,7 @@ AddressTmp:     .byte "ADDRESS.TMP", 0
 TNoFile:        .byte "Not saved: GeoUltra's folder could not be used.", 0
 
 INI_FOLDER      = 1             ; (inifile.inc: a program's own folder)
+        .export Load, iniFolder, iniPath
         .include "ini.inc"
         .include "inifile.inc"
 Lower           = IniImpl::Lower
