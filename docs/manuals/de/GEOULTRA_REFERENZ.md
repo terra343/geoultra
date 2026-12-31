@@ -385,6 +385,8 @@ diskfonts=hide       (programs' font lists: only the system fonts)
 boxsort=off          (programs' file boxes in the disk's order; sorted without it)
 boxrows=5            (programs' file boxes with GEOS 2.0's 5 names; 8 and an info line without it)
 wheel=off            (the mouse wheel does nothing; without it: GeoUltra's lists, gush, geoWrite 2)
+input=joystick       (the input driver: joystick, neos, 1351, or NAME for drivers/NAME.gud in the
+                      GEOULTRA folder; without it the 1351's; C=I in the desktop writes it)
 autoexec=/a/CONFIGURE (one line per auto-exec program, in order)
 home=usb1            (the home folder on that device: usb0, usb12 ..., sd; first or
                       without the key: the first device that has one; that

@@ -565,7 +565,7 @@ Alles im Menü Datei (file), mit den Tasten:
 | --- | --- | --- |
 | öffnen (open) | C=O | wie ein Doppelklick |
 | in neuem Task öffnen (open in new task) | C=W | öffnet den Eintrag in einem neuen Task (siehe „Tasks“) |
-| Info (info) | C=I | Name, Art, Größe, Datum und GEOS-Klasse; bei einer GEOS-Datei auch ihr Icon, der Autor (oder das Programm, das ein Dokument erstellt hat) und der Kommentar |
+| Info (info) | C=Q | Name, Art, Größe, Datum und GEOS-Klasse; bei einer GEOS-Datei auch ihr Icon, der Autor (oder das Programm, das ein Dokument erstellt hat) und der Kommentar |
 | kopieren (copy) | C=C | die ausgewählten Einträge (oder den unter dem Cursor) in die Zwischenablage |
 | ausschneiden (cut) | C=X | dasselbe, zum Verschieben |
 | einfügen (paste) | C=V | kopiert (oder verschiebt) sie in den aktuellen Ordner; fragt, bevor eine Datei ersetzt wird (Ja, Ja für alle, Nein: Yes, Yes to all, No) |
@@ -624,6 +624,17 @@ Maustaste, gehalten, solange die Taste gedrückt ist. Das geht auf dem Desktop
 und in GEOS-Programmen, auch neben einer Maus. Ohne CTRL tun die Cursortasten
 und RETURN, was sie immer taten. Zum Zeichnen taugt es kaum: Ein Programm, das
 der Maus bei gehaltener Taste selbst folgt, sieht die Tasten nicht.
+
+**Eine andere Maus oder ein Joystick:** C=I auf dem Desktop öffnet eine Liste
+der Eingabetreiber, wie in GEOS 2.0: die 1351-Maus (und was sich wie sie
+verhält), ein Joystick in Port 1 und die NEOS-Maus. Ein Stern steht vor dem
+aktiven Treiber. Einen anklicken oder mit den Cursortasten und RETURN wählen;
+er gilt sofort und auch beim nächsten Start. RUN/STOP schließt die Liste.
+Antwortet eine NEOS-Maus nicht, gilt wieder der 1351-Treiber. Für
+GeoUltra geschriebene Treiber (`NAME.gud`) kommen in den Ordner
+`GEOULTRA/drivers` (auf dem C128 `GEOULTRA128/drivers`) und stehen dann auch in der
+Liste; Eingabetreiber von GEOS 2.0 funktionieren nicht. Ein sicherer Start
+(CTRL) benutzt immer den 1351-Treiber.
 
 **In der Seitenleiste** öffnet die rechte Taste ein Menü für die Zeile unter
 dem Mauszeiger, nur mit den Punkten, die dort etwas tun:
@@ -729,7 +740,7 @@ der Laufwerke A-D).
 | --- | --- |
 | öffnen (open, C=O) | öffnet den ausgewählten Eintrag, wie ein Doppelklick |
 | in neuem Task öffnen (open in new task, C=W) | startet das Programm (oder das Programm eines Dokuments) in einem eigenen Task |
-| Info (info, C=I) | die Angaben zum Eintrag: Typ, Größe, Datum, die Einzelheiten seines GEOS-Infoblocks |
+| Info (info, C=Q) | die Angaben zum Eintrag: Typ, Größe, Datum, die Einzelheiten seines GEOS-Infoblocks |
 | kopieren (copy, C=C), ausschneiden (cut, C=X), einfügen (paste, C=V) | die Auswahl in die Zwischenablage von GeoUltra und zurück (siehe „Zwischenablage“) |
 | ins andere Fenster kopieren (copy to other, C=T), ins andere Fenster verschieben (move to other, C=M) | die Auswahl in das andere Fenster (zwei Fenster) |
 | löschen (delete, DEL) | löscht die Auswahl (vorher wird gefragt, siehe die Seite Desktop der Einstellungen) |
@@ -1649,7 +1660,7 @@ Anwendungen:
 | GeoFont | `GEOFONT` |
 | geoDex | `geoDex` |
 
-Bei jeder anderen Anwendung zeigt **Info** (info, C=I) auf dem Desktop zu
+Bei jeder anderen Anwendung zeigt **Info** (info, C=Q) auf dem Desktop zu
 ihrer Datei die Klasse. Beispiel: geoWrite, installiert unter einer
 Startdiskette mit der Seriennummer 58B5: **hinzufügen**, Klasse `geoWrite`,
 Nummer `58B5`, **speichern**. Die Zeile `geoWrite 58B5` erscheint in der

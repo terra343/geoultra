@@ -169,8 +169,8 @@ msgstr "abrir en otra tarea{right}{cbm}{bold}W{plain}"
 
 #. file menu
 msgctxt "FILE_INFO"
-msgid "info{right}{cbm}{bold}I{plain}"
-msgstr "info{right}{cbm}{bold}I{plain}"
+msgid "info{right}{cbm}{bold}Q{plain}"
+msgstr "info{right}{cbm}{bold}Q{plain}"
 
 #. file menu
 msgctxt "FILE_COPY"
@@ -3351,6 +3351,41 @@ msgstr "retirar memoria..."
 msgctxt "SM_CLEAR_ASK"
 msgid "{bold}Clear the recent list?{plain}"
 msgstr "{bold}¿Vaciar la lista de recientes?{plain}"
+
+#. input driver box: the Commodore 1351 and what works like it
+msgctxt "IN_1351"
+msgid "1351 mouse"
+msgstr "ratón 1351"
+
+#. input driver box
+msgctxt "IN_JOYSTICK"
+msgid "joystick"
+msgstr "joystick"
+
+#. input driver box; NEOS is a maker's name
+msgctxt "IN_NEOS"
+msgid "NEOS mouse"
+msgstr "ratón NEOS"
+
+#. dialogue, line 1: a device chosen that is not there
+msgctxt "IN_ABSENT_1"
+msgid "That mouse does not answer."
+msgstr "Ese ratón no responde."
+
+#. dialogue, line 2
+msgctxt "IN_ABSENT_2"
+msgid "The 1351's driver is in use."
+msgstr "Se usa el driver del 1351."
+
+#. dialogue, part 1 of 2: a driver's file that does not fit
+msgctxt "IN_REFUSED_1"
+msgid "This file is no driver for this"
+msgstr "Este archivo no es un driver"
+
+#. dialogue, part 2 of 2
+msgctxt "IN_REFUSED_2"
+msgid "version of GeoUltra."
+msgstr "para esta versión de GeoUltra."
 
 #. gush: the start; at most 53 pixels
 msgctxt "SH_HELLO"

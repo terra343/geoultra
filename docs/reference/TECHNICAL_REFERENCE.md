@@ -229,6 +229,7 @@ image on the Ultimate can be entered like a folder
 | 43 | `FE_RMHIDDEN` | r0 = path of a folder | as `FE_RMDIR`; on the Ultimate its hidden entries (names starting with ".", hidden folders with everything in them) deleted first; ask the user before calling it |
 | 44 | `FE_RESIZE` | r0 = a drive holding a DNP image, r2L = its new tracks (2-255; 0: as few as its files need) | its changes written back, the image loaded again at that size (long names setting kept); r3L = its tracks now; a refused size (`FE_NOT_SUPPORTED`, `INSUFF_SPACE`: no room in the REU) leaves the drive as it was |
 | 45 | `FE_FOLDER` | r0 = a program's name (1-12 letters; `shared`: files of more than one program), Y = 0: `data/<name>/`, 1: `temp/<name>/`, r1 = a buffer of 52 bytes | the path of that folder in GeoUltra's home folder, with `/` at its end; made when it is not there. `DEV_NOT_FOUND` without a home folder and after a safe start: go on with your defaults |
+| 46 | `FE_INPUT` | r2L = 0 the 1351's driver, 1 joystick, 2 NEOS; `$FE`: a driver file's bytes at r0, r1 their number; `$FF`: ask, r0 = 16 bytes for the name | in use at once, until the next start (the key `input=` in SETTINGS.INI keeps it); `$FF`: r2L = the kind, its name at r0. X = `$49`: refused, nothing changed; `$0D`: the device does not answer, the 1351's is back. [DRIVERS.md](../design/DRIVERS.md) |
 
 Flags for `FE_COPY` and `FE_MOVE`: overwrite (else `FILE_EXISTS`), raw
 (no CVT conversion), and a progress routine in r3, called after every

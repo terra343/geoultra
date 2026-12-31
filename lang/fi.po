@@ -169,8 +169,8 @@ msgstr "avaa uuteen tehtävään{right}{cbm}{bold}W{plain}"
 
 #. file menu
 msgctxt "FILE_INFO"
-msgid "info{right}{cbm}{bold}I{plain}"
-msgstr "tiedot{right}{cbm}{bold}I{plain}"
+msgid "info{right}{cbm}{bold}Q{plain}"
+msgstr "tiedot{right}{cbm}{bold}Q{plain}"
 
 #. file menu
 msgctxt "FILE_COPY"
@@ -3351,6 +3351,41 @@ msgstr "poista muisti..."
 msgctxt "SM_CLEAR_ASK"
 msgid "{bold}Clear the recent list?{plain}"
 msgstr "{bold}Tyhjennetäänkö viimeisimmät?{plain}"
+
+#. input driver box: the Commodore 1351 and what works like it
+msgctxt "IN_1351"
+msgid "1351 mouse"
+msgstr "1351-hiiri"
+
+#. input driver box
+msgctxt "IN_JOYSTICK"
+msgid "joystick"
+msgstr "peliohjain"
+
+#. input driver box; NEOS is a maker's name
+msgctxt "IN_NEOS"
+msgid "NEOS mouse"
+msgstr "NEOS-hiiri"
+
+#. dialogue, line 1: a device chosen that is not there
+msgctxt "IN_ABSENT_1"
+msgid "That mouse does not answer."
+msgstr "Hiiri ei vastaa."
+
+#. dialogue, line 2
+msgctxt "IN_ABSENT_2"
+msgid "The 1351's driver is in use."
+msgstr "1351-ajuri on käytössä."
+
+#. dialogue, part 1 of 2: a driver's file that does not fit
+msgctxt "IN_REFUSED_1"
+msgid "This file is no driver for this"
+msgstr "Tiedosto ei ole ajuri tälle"
+
+#. dialogue, part 2 of 2
+msgctxt "IN_REFUSED_2"
+msgid "version of GeoUltra."
+msgstr "GeoUltran versiolle."
 
 #. gush: the start; at most 53 pixels
 msgctxt "SH_HELLO"

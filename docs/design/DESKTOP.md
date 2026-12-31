@@ -56,7 +56,7 @@ them.
 - **Keys:** cursor up and down move the selection, SHIFT extends it,
   RETURN opens, cursor left goes up a folder, DEL deletes (asking);
   menu items with C= shortcuts (C=C copy, C=X cut, C=V paste, C=R
-  rename, C=N new folder, C=Q quit).
+  rename, C=N new folder).
 - **Text:** GeoUltra's own system font, columns at fixed pixel
   positions (name, type, size, date in later views), long names
   clipped at their column.
@@ -630,7 +630,7 @@ colour is a property of an element, by name:
 - **Menus and the gush button (the user, 2026-11-12):** every toolbar
   action also in the menus: geos (GeoUltra info, settings, gush, print
   queue (2026-11-15), the desk accessories; the name "geos" kept: the user's decision, applications
-  draw their own menus anyway), file (open C=O, info C=I, copy C=C, cut
+  draw their own menus anyway), file (open C=O, info C=Q (C=I until 2026-12-31, now the input driver as in GEOS 2.0), copy C=C, cut
   C=X, paste C=V, delete DEL, rename C=R, new folder C=N, select all C=A,
   favourite C=F), view (theme, view, clock, toolbar, refresh), go (new:
   back C=cursor left, forward C=cursor right, up, root, home, top, end),

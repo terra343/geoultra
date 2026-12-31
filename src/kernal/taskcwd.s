@@ -11,7 +11,7 @@
         .include "hw.inc"
         .include "engine.inc"
 
-        .import OvlCall, SysRAMOp, taskCur
+        .import OvlCall, SysRAMOp, taskCur, inputNow
 
 CWDS            = $F000         ; REU bank 1: per task slot a page
                                 ; (TASKS_MAX = 8: to $F7FF)
@@ -51,6 +51,7 @@ Arrive: ldx #7
         lda #>FE_CWD
         ldy #REU_STASH
         jsr Page
+        jsr Input
         ldx #0
 @back:  pla
         sta r0,x
@@ -59,6 +60,39 @@ Arrive: ldx #7
         bne @back
         jsr OvlCall             ; (a tail call)
         .byte 169, 3
+
+; Input: the input driver in use to this task's memory when it is another
+; one than when the task left (input.s). Destroys A, X, Y, r0-r3.
+Input:  lda #>INPUT_STATE       ; (its page: the count is at $80)
+        ldy #REU_FETCH
+        jsr Page
+        lda buf + <INPUT_STATE
+        cmp inputNow
+        beq @end
+        sta inputNow
+        php
+        sei                     ; (the interrupt calls it)
+        lda #<MOUSE_BASE
+        sta r0L
+        lda #>MOUSE_BASE
+        sta r0H
+        lda #<INPUT_REU
+        sta r1L
+        lda #>INPUT_REU
+        sta r1H
+.if ::MACHINE = 64
+        lda #$7A                ; (to $FFF9: the vectors after it)
+.else
+        lda #$80
+.endif
+        sta r2L
+        lda #1
+        sta r2H
+        sta r3L
+        ldy #REU_FETCH
+        jsr SysRAMOp
+        plp
+@end:   rts
 
 ; Page: buf <-> page A of REU bank 1, Y the command.
 Page:   sta r1H

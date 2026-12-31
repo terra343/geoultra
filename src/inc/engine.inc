@@ -63,11 +63,12 @@ FE_DOCFOLD      = 42            ; the document's folder for the next start (docf
 FE_RMHIDDEN     = 43            ; FE_RMDIR, the Ultimate's hidden files in it too (#53)
 FE_RESIZE       = 44            ; a native drive at another size (0: to fit)
 FE_FOLDER       = 45            ; a program's own folder in the home folder (enginenet.s)
-FE_COUNT        = 46
+FE_INPUT        = 46            ; the input driver: one of the kernal's, or a file's bytes (input.s)
+FE_COUNT        = 47
 FE_VER          = $0004         ; FE_VERSION's answer (the engine's version)
 ; FE_VERSION: what is there (r1; bits not named are 0)
 FV_ULTIMATE     = $0001         ; the Ultimate's Command Interface answers
-FV_INPUT        = $0002         ; reserved: GeoUltra input drivers can be loaded
+FV_INPUT        = $0002         ; GeoUltra input drivers can be loaded (FE_INPUT)
 FV_REALDRV      = $0004         ; reserved: drives on the serial bus
 ; FE_MOUNTINFO: the kind of drive (r2H)
 DK_IMAGE        = 0             ; a disk image in the REU
@@ -145,6 +146,18 @@ FE_NAME_MAX     = 16            ; a name in a GEOS directory entry
 FE_LONG_MAX     = 60            ; a long name (feName, feTmp: + its zero)
 FE_UPART_MAX    = 120           ; the last part of an Ultimate path (it
                                 ; goes into uCmd with a command)
+
+; FE_INPUT: r2L
+INPUT_1351      = 0             ; the kernal's own three
+INPUT_JOYSTICK  = 1
+INPUT_NEOS      = 2
+INPUT_OWN       = 3             ; how many
+INPUT_FILE      = $FE           ; a driver's file: r0 its bytes, r1 how many
+INPUT_ASK       = $FF           ; r2L = the one in use; its name at r0 (16 bytes)
+; REU bank 1, $F800: the driver in use, for every task (input.s, taskcwd.s)
+INPUT_REU       = $F800         ; its code as it started
+INPUT_STATE     = $F980         ; a count (one up at each change), r2L's number, its name
+INPUT_NAME_LEN  = 16
 
 ; REU bank 1, $C000-$C7FF: the engine's lasting state (and FE_WSAVE)
 FE_BANK         = 1

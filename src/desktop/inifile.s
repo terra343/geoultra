@@ -22,7 +22,7 @@
         .import entryName, Error, verNew, oldVer, SSys, KVersion, VerText
         .import SGeo, KFormat
         .export Ov_LoadAll, Ov_Save, Ov_ThemeSave, Ov_ViewSave, Ov_ClockSave, Ov_ToolbarSave
-        .export Ov_PanesSave, Ov_PanesKeep, Ov_SortSave, Ov_UsePrinter
+        .export Ov_InputSave, Ov_PanesSave, Ov_PanesKeep, Ov_SortSave, Ov_UsePrinter
 Ov_LoadAll = LoadAll            ; (the stubs in ovl.s, overlay 4)
 Ov_Save = Save
 Ov_ThemeSave = ThemeSave
@@ -116,15 +116,13 @@ Save:   jsr Setup
         jsr Files
         bcc :+
         ldx #FE_ULTIMATE        ; (no home folder: not saved)
-        rts
+@rts:   rts
 :       jsr ReadText
         txa
-        beq :+
-        rts
-:       jsr OpenTmp
-        beq :+
-        rts
-:       sta needNl              ; (A: 0)
+        bne @rts
+        jsr OpenTmp
+        bne @rts
+        sta needNl              ; (A: 0)
         jsr Begin
 @line:  jsr AtEnd
         bcs @tail
@@ -165,10 +163,7 @@ Save:   jsr Setup
 ; handle its handle. Z set and A, failed 0 when it worked, else X = the
 ; error.
 OpenTmp:
-        lda #<tmpPath
-        sta r0L
-        lda #>tmpPath
-        sta r0H
+        jsr TmpR0
         lda #FO_WRITE
         sta r2L
         lda #FE_OPEN
@@ -187,26 +182,17 @@ Finish:
         jsr FileEngine
         lda failed              ; a write failed: the new one away, the
         beq @swap               ; old one kept
-        lda #<tmpPath
-        sta r0L
-        lda #>tmpPath
-        sta r0H
+        jsr TmpR0
         lda #FE_DELETE
         jsr FileEngine
         ldx failed
         rts
-@swap:  lda #<iniPath           ; the old one away, the new one in its place
-        sta r0L
-        lda #>iniPath
-        sta r0H
+@swap:  jsr IniR0               ; the old one away, the new one in its place
         lda #FE_DELETE
         jsr FileEngine          ; (FILE_NOT_FOUND: there was none)
 ; TmpIn (Finish; ReadText): the new file renamed to list `which`'s name.
 ; X = 0 or the error.
-TmpIn:  lda #<tmpPath
-        sta r0L
-        lda #>tmpPath
-        sta r0H
+TmpIn:  jsr TmpR0
         ldx which
         lda NameLo,x
         sta r1L
@@ -214,6 +200,16 @@ TmpIn:  lda #<tmpPath
         sta r1H
         lda #FE_RENAME
         jmp FileEngine
+
+; TmpR0, IniR0: r0 = tmpPath, iniPath. Destroy A, X.
+TmpR0:  lda #<tmpPath
+        ldx #>tmpPath
+        bne :+                  ; (always)
+IniR0:  lda #<iniPath
+        ldx #>iniPath
+:       sta r0L
+        stx r0H
+        rts
 
 ; Files: iniPath and tmpPath: the home folder and the current list's
 ; file names. C set when there is no home folder (no Ultimate): a bare
@@ -284,10 +280,7 @@ ReadOnce:
         lda #0
         sta textLen
         sta textLen+1
-        lda #<iniPath
-        sta r0L
-        lda #>iniPath
-        sta r0H
+        jsr IniR0
         lda #FO_READ
         sta r2L
         lda #FE_OPEN
@@ -785,6 +778,10 @@ UsePrinter:
         jsr SetLine
         ldx #ERR_PRINTER
         jmp Error
+; InputSave (C= I): the input driver's name at r1 as [system] input=.
+Ov_InputSave:
+        ldx #KEY_INPUT
+        bne SetLine             ; (always)
 ClockSave:
         lda clockMode
         ldx #KEY_CLOCK
@@ -1088,12 +1085,13 @@ KEY_ICOLS       = 9
 KEY_PRINTER     = 10
 KEY_VERSION     = 11            ; ([system] from here on: KeyRegs)
 KEY_HOURS       = 12
+KEY_INPUT       = 13
 GU_HOURS        = $C0F0         ; the kernal's info block (info.s guHours)
 GU_SAFE         = $C0FE         ; the kernal's info block (info.s guSafe)
 KeyLo:  .byte <KTheme, <KView, <KClock, <KToolbar, <KPanes, <KPane2, <KSort, <KCopy, <KDel
-        .byte <KIcols, <KPrinter, <KVersion, <KHours
+        .byte <KIcols, <KPrinter, <KVersion, <KHours, <KInput
 KeyHi:  .byte >KTheme, >KView, >KClock, >KToolbar, >KPanes, >KPane2, >KSort, >KCopy, >KDel
-        .byte >KIcols, >KPrinter, >KVersion, >KHours
+        .byte >KIcols, >KPrinter, >KVersion, >KHours, >KInput
 SDesk:          .byte "desktop", 0
 STime:          .byte "time", 0
 KAdjust:        .byte "adjust", 0
@@ -1109,6 +1107,7 @@ KDel:           .byte "delete", 0
 KIcols:         .byte "iconcolours", 0
 KPrinter:       .byte "printer", 0
 KHours:         .byte "hours", 0
+KInput:         .byte "input", 0
 First:                                  ; a value's first character
 .if COLS80                      ; "list" is not known here: 40 columns' plain
 ViewFirst:      .byte "pid", 0          ; list, not the panel (the user, 2026-12-27)

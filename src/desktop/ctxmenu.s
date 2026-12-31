@@ -26,7 +26,9 @@
         .import cur, count, Fetch, IsDotDot, IsImage, path, panes
         .import RunE, appName, docShort, docDrive, Busy, Idle, Refresh
         .import HasImage, counts        ; (mount.s, side.s)
+        .import InputText               ; (inputbox.s: the same menu for the input drivers)
         .export Ov_Popup, Ov_SidePop
+        .export PlaceAt, Run, Close, x0, tmpY, base, nItems, bufSave, boxAt
 Ov_Popup = Popup
 
 ITEMS_N         = 12            ; the menu's own (CTX_* in desktop.inc: the
@@ -307,6 +309,30 @@ Run:    lda #<hdr               ; the menu bar's colours under it
         beq @none
         cmp #KEY_ESC
         beq @none
+        cmp #CR                 ; RETURN: as a click
+        beq @take
+        ldx hover
+        cmp #KEY_DOWN           ; the cursor keys: the pointer to the next
+        beq @down               ; item or the one before, round at the ends
+        cmp #KEY_UP
+        bne @mouse
+        dex                     ; (NONE: $FE, the last)
+        bpl @to
+        ldx nItems
+        dex
+        bpl @to                 ; (always)
+@down:  inx                     ; (NONE: 0)
+        cpx nItems
+        bcc @to
+        ldx #0
+@to:    jsr Point
+        jmp @loop
+@take:  lda hover
+        cmp #NONE
+        beq @loop
+        jsr Invert
+        jmp Under
+@mouse:
         lda pressFlag           ; the left button: pressed?
         and #MOUSE_BIT
         beq @loop
@@ -322,6 +348,31 @@ Run:    lda #<hdr               ; the menu bar's colours under it
         jsr Invert              ; now (NONE outside), not the one last
         jmp Under               ; shown under it
 @none:  lda #NONE
+        rts
+
+; Point: the pointer on item X (not near an edge: a small movement of
+; the mouse keeps the item). Destroys A, X, Y.
+Point:  txa
+        jsr ItemTop
+        clc
+        adc #ITEM_H / 2
+        tay
+        lda x0
+        clc
+        adc #TEXT_DX
+        ldx #0
+.if COLS80
+        asl a                   ; (the page's units are two pixels)
+        bcc :+
+        inx
+:
+.endif
+        php
+        sei                     ; (the mouse driver writes them too)
+        sta $3A                 ; (mouseXPos: a name for the units in
+        stx $3B                 ; 80 columns, wide.s)
+        sty mouseYPos
+        plp
         rts
 
 ; Place: the menu's box at the pointer, kept on the screen: x0, y0,
@@ -591,7 +642,11 @@ ItemText:
         sta r11L
         lda #0
         sta r11H
-        lda base                ; (the sidebar's menu: its own list)
+        lda base                ; (the sidebar's menu: its own list; $81:
+        cmp #$81                ; the input drivers' box, inputbox.s)
+        bne :+
+        jmp InputText
+:       tax
         bmi SideText
         lda at
         ldx base                ; (the menu itself, one pane: from "other
@@ -750,7 +805,8 @@ nItems: .res 1                  ; the box's items
 base:   .res 1                  ; its first item's text (ItemTexts)
 BOX_VARS        = * - x0
 alt:    .res BOX_VARS           ; the menu's box while its submenu runs
-at:     .res 1
+at:
+boxAt:  .res 1
 hover:  .res 1
 subIdx: .res 1                  ; Popup: the submenu open (SubMain's index)
 pos:    .res 1                  ; Popup: the place clicked in the menu

@@ -521,7 +521,7 @@ All in the file menu, with their keys:
 | --- | --- | --- |
 | open | C=O | as a double click |
 | open in new task | C=W | opens the entry in a new task (see "Tasks") |
-| info | C=I | name, kind, size, date and GEOS class; for a GEOS file also its icon, author (or the program that made a document) and comment |
+| info | C=Q | name, kind, size, date and GEOS class; for a GEOS file also its icon, author (or the program that made a document) and comment |
 | copy | C=C | the selected entries (or the one under the cursor) onto the clipboard |
 | cut | C=X | the same, to be moved |
 | paste | C=V | copies (or moves) them into the current folder; asks before replacing a file (Yes, Yes to all, No) |
@@ -574,6 +574,16 @@ long as the key. This works in the desktop and in GEOS programs, next to a
 mouse too. The cursor keys and RETURN without CTRL do what they always did.
 Pictures are not easily drawn this way: a program that follows the mouse
 by itself while the button is held does not see the keys.
+
+**Another mouse, or a joystick:** C=I in the desktop opens a list of input
+drivers, as in GEOS 2.0: the 1351 mouse (and what works like one), a joystick
+in port 1 and the NEOS mouse. A star marks the one in use. Click one, or
+choose with the cursor keys and RETURN; it works at once and is kept for the
+next start. RUN/STOP closes the list. If a NEOS mouse does not answer, the
+1351's driver is put back. Drivers written for GeoUltra
+(`NAME.gud`) go into the folder `GEOULTRA/drivers` (`GEOULTRA128/drivers` on
+the C128) and are in the list too; GEOS 2.0's input drivers do not work. A
+safe start (CTRL) always uses the 1351's.
 
 **In the sidebar** the right button opens a menu for the line under the
 pointer, with only the items that apply there:
@@ -669,7 +679,7 @@ A-D).
 | --- | --- |
 | open (C=O) | opens the selected entry, as a double click |
 | open in new task (C=W) | starts the program (or a document's program) in a task of its own |
-| info (C=I) | the entry's information: type, size, dates, its GEOS file header's details |
+| info (C=Q) | the entry's information: type, size, dates, its GEOS file header's details |
 | copy (C=C), cut (C=X), paste (C=V) | the selection to GeoUltra's clipboard and back (see "Clipboard") |
 | copy to other (C=T), move to other (C=M) | the selection to the other pane (two panes) |
 | delete (DEL) | deletes the selection (asked first, see Settings' Desktop page) |
@@ -1519,7 +1529,7 @@ best-known applications:
 | GeoFont | `GEOFONT` |
 | geoDex | `geoDex` |
 
-For any other application, the desktop's **info** on its file (C=I)
+For any other application, the desktop's **info** on its file (C=Q)
 shows its class. Example: geoWrite installed under a boot
 disk with serial 58B5: **add**, class `geoWrite`, number `58B5`,
 **Save**. The line `geoWrite 58B5` appears in the list.

@@ -27,6 +27,12 @@ def main(argv):
         out.append(part + " {")
         for line in section(c64, part):
             m = re.match(r"\s*(\w+):", line)
+            # The modules' order in their file is their number: the C128's own at the C64's empty place.
+            if part == "MEMORY" and m and m.group(1).startswith("KOVL") and m.group(1) in names[part]:
+                mine = next(l for l in own[part] if re.match(r"\s*%s:" % m.group(1), l))
+                own[part].remove(mine)
+                out.append(mine)
+                continue
             if not m or m.group(1) in names[part] or re.search(r"K(LO|IO|HI|INP|VEC)\b", line):
                 continue
             out.append(line.replace("64.bin", "128.bin"))

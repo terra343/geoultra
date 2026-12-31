@@ -151,6 +151,7 @@ Funcs:  .byte 164, 3            ; FE_VERSION (engineult.s: room)
         .byte 27, 9             ; FE_RMHIDDEN (as FE_RMDIR; module 41)
         .byte 168, 0            ; FE_RESIZE (engineresize.s)
         .byte 80, 3             ; FE_FOLDER (enginenet.s)
+        .byte 184, 0            ; FE_INPUT (input.s)
         .assert * - Funcs = 2 * FE_COUNT, error, "engine.s: Funcs and FE_COUNT differ"
 
 ; OvFileEngine: save the caller's state, call the function (Call),

@@ -72,6 +72,7 @@ OvlFail:
         Stub PanesSave, 4
         Stub PanesKeep, 4
         Stub SortSave, 4
+        Stub InputSave, 4
         Stub UsePrinter, 4      ; (a printer driver opened: the printer)
         Stub ToolDraw, 5        ; overlay 5: tooldraw.s
         Stub BigInit, 5
@@ -90,6 +91,7 @@ OvlFail:
         Stub NameImg, 6
         Stub AfterMount, 6
         Stub Popup, 7           ; overlay 7: ctxmenu.s
+        Stub InputBox, 7        ; (inputbox.s: the input drivers)
         Stub SidePop, 7         ; (the sidebar's menu, #75)
         Stub ResizeFit, 7       ; (resize.s: "disk >"'s fit and size)
         Stub ResizeSize, 7

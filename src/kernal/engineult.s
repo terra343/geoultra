@@ -790,11 +790,12 @@ OvVersion:
         sta argR0
         lda #FE_COUNT
         sta argR2
-        lda uciPresent
+        lda #FV_INPUT
+        ldy uciPresent
         beq :+
-        lda #FV_ULTIMATE
-        sta argR1
-:       rts
+        ora #FV_ULTIMATE
+:       sta argR1
+        rts
         .assert >FE_VER = 0, error, "OvVersion: FE_VER is a byte"
 
 hDepth          = feInfo        ; (FE_WORK: kept over the calls to module

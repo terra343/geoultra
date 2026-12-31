@@ -16,7 +16,7 @@
 
         .import Boot
         .import MRemove, HomeNote
-        .import About, GeosMenu, ThemeMenu, MHibernate, MReboot, MFresh, MBasic, Dialog
+        .import InputBox, InputSave, About, GeosMenu, ThemeMenu, MHibernate, MReboot, MFresh, MBasic, Dialog
         .import PutWhole, FullSpan
         .import ListRead, ListDraw, ListPress, ListKey, Drive, Open, Back, StartR6
         .import OvlInit, clipCount
@@ -294,13 +294,21 @@ KeyActs:
         .byte SHORTCUT | 'f', SHORTCUT | 'i', SHORTCUT | 'a', SHORTCUT | 'g'
         .byte SHORTCUT | KEY_LEFT, SHORTCUT | KEY_RIGHT
         .byte SHORTCUT | 'p', SHORTCUT | ' ', SHORTCUT | 't', SHORTCUT | 'm'
-        .byte SHORTCUT | 'w', SHORTCUT | '8'
+        .byte SHORTCUT | 'w', SHORTCUT | '8', SHORTCUT | 'q'
 KeyActs_n = * - KeyActs
 ActDo:  .word Copy-1, Cut-1, Paste-1, Rename-1, NewFolder-1, Delete-1, Open-1
-        .word FavAdd-1, Info-1, SelAll-1, Gush-1, HistBack-1, HistForward-1
+        .word FavAdd-1, InputKey-1, SelAll-1, Gush-1, HistBack-1, HistForward-1
         .word TwoPanes-1, PaneSwitch-1, CopyOther-1, MoveOther-1
-        .word OpenTask-1, ModeKey-1
+        .word OpenTask-1, ModeKey-1, Info-1
         .assert (* - ActDo) / 2 = KeyActs_n, error, "an action per key"
+
+; InputKey (C= I, as in GEOS 2.0's deskTop): the input driver chosen,
+; kept in SETTINGS.INI (C set: none was; r1 its name).
+InputKey:
+        jsr InputBox
+        bcs :+
+        jmp InputSave
+:       rts
 
 ; The file menu's items: the menus closed, then the action.
 MOpen:  jsr GotoFirstMenu

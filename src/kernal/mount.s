@@ -712,6 +712,7 @@ SysKeys:                        ; (below; the C128's by way of startpic.s,
 ; SETTINGS.INI's pointer design (pointer.s, module 86; 0, the classic
 ; arrow, is the kernal's own).
 PointerInit:
+        jsr InputCold           ; the 1351's driver as the one in use
         lda ptrDesign           ; (0: the classic arrow, the kernal's own;
         ldx ptrColour           ; $FF: no colour named)
         bne :+
@@ -720,6 +721,10 @@ PointerInit:
 :       jsr OvlCall
         .byte 86, 0
 @end:   rts
+
+InputCold:                      ; (input.s)
+        jsr OvlCall
+        .byte 184, 3
 
 ; Large: A | F_BACKUP for a DNP of more than BACKUP_TRACKS tracks, unless
 ; backup=all: no backup copy for it (drvflags.inc). Destroys Y.

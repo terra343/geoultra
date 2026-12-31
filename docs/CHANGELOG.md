@@ -14,6 +14,8 @@ detail, the upgrade steps and the known problems. What is planned is in
 - A new document on another drive or in a folder: the box for its name in geoWrite, geoPaint and the
   other programs GeoUltra knows has the drive letters and a button "folder"
   ([#70](https://github.com/xahmol/geoultra/issues/70)).
+- **C=I in the desktop now chooses the input driver**, as in GEOS 2.0: 1351 mouse, joystick, NEOS mouse, or a
+  driver file in `GEOULTRA/drivers` ([DRIVERS.md](design/DRIVERS.md)). A file's info moved from C=I to **C=Q**.
 - Without a mouse: CTRL + cursor keys move the pointer, CTRL + RETURN clicks.
 - For an Ultimate II+ or II+L there is a settings file of its own (`ultimate2/geoultra64.cfg`), which
   also switches on "PHI2 edge recovery"; not tried on a C64 yet.

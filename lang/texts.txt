@@ -47,7 +47,7 @@
 33  SYS_BASIC       -   "BASIC" ; geos > GeoUltra
 34  FILE_OPEN       -   "open{right}{cbm}{bold}O{plain}" ; file menu
 35  FILE_TASK       -   "open in new task{right}{cbm}{bold}W{plain}" ; file menu
-36  FILE_INFO       -   "info{right}{cbm}{bold}I{plain}" ; file menu
+36  FILE_INFO       -   "info{right}{cbm}{bold}Q{plain}" ; file menu
 37  FILE_COPY       -   "copy{right}{cbm}{bold}C{plain}" ; file menu
 38  FILE_CUT        -   "cut{right}{cbm}{bold}X{plain}" ; file menu
 39  FILE_PASTE      -   "paste{right}{cbm}{bold}V{plain}" ; file menu
@@ -770,6 +770,14 @@
 1357 SM_MOUNT         102 "mount selected" ; sidebar menu: the disk image selected in the list, on this drive
 1358 SM_STICK         102 "remove stick..." ; sidebar menu: a USB stick or SD card, as geos > GeoUltra > remove stick
 1359 SM_CLEAR_ASK     176 "{bold}Clear the recent list?{plain}" ; dialogue: Yes, No
+# The input driver's box (inputbox.s; C= I); the first three in a row.
+1372 IN_1351          90  "1351 mouse" ; input driver box: the Commodore 1351 and what works like it
+1373 IN_JOYSTICK      90  "joystick" ; input driver box
+1374 IN_NEOS          90  "NEOS mouse" ; input driver box; NEOS is a maker's name
+1375 IN_ABSENT_1      176 "That mouse does not answer." ; dialogue, line 1: a device chosen that is not there
+1376 IN_ABSENT_2      176 "The 1351's driver is in use." ; dialogue, line 2
+1377 IN_REFUSED_1     176 "This file is no driver for this" ; dialogue, part 1 of 2: a driver's file that does not fit
+1378 IN_REFUSED_2     176 "version of GeoUltra." ; dialogue, part 2 of 2
 
 
 # gush and its commands (src/gush, src/cmds; 556-717). The console is 53

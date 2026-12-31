@@ -57,7 +57,7 @@ DEPLOYDIR ?= /SD/geoultra/
 # kernal64.bin that make took as up to date; 2026-12-02).
 .DELETE_ON_ERROR:
 
-.PHONY: test-network test-guru gulliver test-gulliver-vice test-gulliver test-uci test-desktop80 test-images pot doctoc all docs samples release test-lang test-samples test-keys regression xref checkcfg vice vice-shot deploy conformance conformance81 conformance128 test-settings test-bypass test-c128 test-vdc vice128 port128 test-native test-tobasic test-d71 test-folders test-filedialog test-sysfont test-fonts test-print fonts test-desktop81 test-desktop test-desktop-u64 test-upgrade-u64 test-part81 test-companion companion-pictures test-engine test-engine-u64 test-gush test-gush-u64 smoke smoke-vice smoke-u64 smoke-u64-d64 smoke-u64-restore \
+.PHONY: test-inputdrv test-network test-guru gulliver test-gulliver-vice test-gulliver test-uci test-desktop80 test-images pot doctoc all docs samples release test-lang test-samples test-keys regression xref checkcfg vice vice-shot deploy conformance conformance81 conformance128 test-settings test-bypass test-c128 test-vdc vice128 port128 test-native test-tobasic test-d71 test-folders test-filedialog test-sysfont test-fonts test-print fonts test-desktop81 test-desktop test-desktop-u64 test-upgrade-u64 test-part81 test-companion companion-pictures test-engine test-engine-u64 test-gush test-gush-u64 smoke smoke-vice smoke-u64 smoke-u64-d64 smoke-u64-restore \
         check-deploy clean
 GEOS_ORACLE ?= $(GEOS_DEV)/GEOS64-v2.0-unkeyed.d64
 
@@ -470,6 +470,24 @@ $(KOBJ)/pointer.o: src/kernal/pointer.s $(GEN)/pointers.inc $(INCS) $(KOBJ)/.byp
 	@mkdir -p $(KOBJ)
 	$(CA65) -I src/inc -I $(GEN) -o $@ $<
 
+# The input drivers as modules of the kernal (src/kernal/input.s): each linked at its place.
+INPUTS   = mouse1351 joystick neos
+INPUT64  = $(patsubst %,build/input64/%.bin,$(INPUTS))
+INPUT128 = $(patsubst %,build/input128/%.bin,$(INPUTS))
+$(INPUT64): build/input64/%.bin: src/input/%.s src/input/driver.cfg $(INCS)
+	@mkdir -p build/input64
+	$(CA65) -I src/inc $(FOR64) -o build/input64/$*.o $<
+	$(LD65) -C src/input/driver.cfg -o $@ build/input64/$*.o
+$(INPUT128): build/input128/%.bin: src/input/%.s src/input/driver128.cfg $(INCS)
+	@mkdir -p build/input128
+	$(CA65) -W0 -I src/inc $(FOR128) -o build/input128/$*.o $<
+	$(LD65) -C src/input/driver128.cfg -o $@ build/input128/$*.o
+
+$(KOBJ)/input.o: src/kernal/input.s $(INPUT64) $(INCS)
+	@mkdir -p $(KOBJ)
+	$(CA65) -g -I src/inc --bin-include-dir build/input64 $(FOR64) -o $@ $<
+$(K128)/input.o: $(INPUT128)
+
 $(KOBJ)/%.o: src/drivers/%.s $(INCS)
 	@mkdir -p $(KOBJ)
 	$(CA65) -I src/inc $(FOR64) -o $@ $<
@@ -606,11 +624,11 @@ build/test128.crt: build/boot128.bin tools/dev/mkcrt.py
 # comes after 1.0), so that MACHINE = 128 keeps assembling, and the list of
 # the places still to do, their PORT128 marks: build/port128/list.txt.
 PORT128SRCS = $(KSRCS) $(DRVSRCS) $(INPSRCS)
-port128: $(GEN)/pointers.inc $(GEN)/texts.inc $(GEN)/sysfont_de.bin $(K128)/fonts128.inc
+port128: $(INPUT128) $(GEN)/pointers.inc $(GEN)/texts.inc $(GEN)/sysfont_de.bin $(K128)/fonts128.inc
 	@mkdir -p build/port128
 	@$(PYTHON) tools/dev/genjumptab.py --c128 src/kernal/jumptab.txt,src/kernal/jumptab128.txt build/port128/jumptab.s $(KSRCS) $(INPSRCS)
 	@(for f in $(PORT128SRCS) build/port128/jumptab.s; do \
-		$(CA65) -g -I src/inc -I $(GEN) -I $(K128) --bin-include-dir $(GEN) $(BUILDDATE) $(KDEFS) \
+		$(CA65) -g -I src/inc -I $(GEN) -I $(K128) --bin-include-dir $(GEN) --bin-include-dir build/input128 $(BUILDDATE) $(KDEFS) \
 			$(FOR128) -D BUILD_ID=$(BUILD_ID) -o build/port128/$$(basename $$f .s).o $$f || exit 1; \
 	done) 2> build/port128/ca65.txt || { cat build/port128/ca65.txt; exit 1; }
 	@sed -n 's/^\([^ ]*\): Warning: .*port: /\1 /p' build/port128/ca65.txt > build/port128/list.txt
@@ -643,7 +661,7 @@ $(K128)/font128.o: $(K128)/fonts128.inc
 vpath %.s src/kernal src/drivers src/input
 $(filter-out $(addprefix $(K128)/,jumptab.o sysfont.o sysicons.o),$(filter $(K128)/%,$(K128OBJS))): $(K128)/%.o: %.s $(INCS) $(GEN)/pointers.inc $(GEN)/texts.inc $(GEN)/sysfont_de.bin $(KOBJ)/.bypass Makefile
 	@mkdir -p $(K128)
-	$(CA65) -g -W0 -I src/inc -I $(GEN) -I $(K128) --bin-include-dir $(GEN) $(BUILDDATE) $(KDEFS) $(FOR128) -D BUILD_ID=$(BUILD_ID) -o $@ $<
+	$(CA65) -g -W0 -I src/inc -I $(GEN) -I $(K128) --bin-include-dir $(GEN) --bin-include-dir build/input128 $(BUILDDATE) $(KDEFS) $(FOR128) -D BUILD_ID=$(BUILD_ID) -o $@ $<
 # (the build ID and the build's date: new with every kernal change, as the C64's)
 $(K128)/hibernate.o $(K128)/hibresume.o $(K128)/info.o: $(PORT128SRCS) $(wildcard src/vdc/*.s) src/inc/vdc.inc
 $(K128)/kernal128.cfg: src/kernal/kernal64.cfg src/kernal/kernal128.cfg tools/dev/mkcfg128.py
@@ -778,6 +796,19 @@ test-uci: build/geoultra64.crt system128 packs
 	$(PYTHON) tests/uci/example.py 80 B
 	$(PYTHON) tests/uci/openfile.py 40
 	$(PYTHON) tests/uci/openfile.py 80
+
+# The input drivers: the call, the key at the start, tasks; the desktop's
+# box (C= I). VICE with the emulated Ultimate, C64 and C128.
+test-inputdrv: all system128
+	$(PYTHON) tests/uci/inputdrv.py ini1 40
+	$(PYTHON) tests/uci/inputdrv.py ini1 80
+	$(PYTHON) tests/uci/inputdrv.py ini2 40
+	$(PYTHON) tests/uci/inputdrv.py ini3 40
+	$(PYTHON) tests/uci/inputdrv.py tasks 40
+	$(PYTHON) tests/uci/inputdrv.py tasks 80
+	$(PYTHON) tests/uci/inputbox.py 64
+	$(PYTHON) tests/uci/inputbox.py 40
+	$(PYTHON) tests/uci/inputbox.py 80
 	$(PYTHON) tests/uci/langpack.py 64 nl
 	$(PYTHON) tests/uci/langpack.py 64 capitals
 	$(PYTHON) tests/uci/langpack.py 64 missing

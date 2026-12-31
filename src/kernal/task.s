@@ -210,13 +210,13 @@ Popup:  pha                     ; the spooler's playback: a record each
         beq :+                  ; took the bit's place)
         jsr SpoolStep
 :       pla
-        bmi :+
+        bmi @open
         asl a                   ; ($40 and a key: CTRL with it)
         bpl :+
         lsr a
         jsr KeyPtr
 :       rts                     ; (the playback only)
-:       and #$40                ; FE_TASK's new task: at once (its path
+@open:  and #$40                ; FE_TASK's new task: at once (its path
         beq @menu               ; waits at REQ for the new desktop)
         jsr Names
         jmp NewTask             ; (back in this task later)
