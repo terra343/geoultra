@@ -1,0 +1,495 @@
+; GUru: a board's session as text (docs/design/GURU.md "The session as text"): a row that goes
+; up off the screen, and all of a screen that is cleared, go to the REU as a line of ASCII;
+; saved with the place box. The screen as a text scrap. Own code.
+
+        .include "geos.inc"
+        .include "engine.inc"
+        .include "guru.inc"
+        .include "placebox.inc"
+
+        .import cols, PetRow, curY, lower, FileEngine, DrawAll, Flush, Note, BoardsLoad
+        .importzp cp
+        .export LogStart, LogPage, LogSave, ScreenCopy, RowGone, PageGone, logAt, logWrap, onScreen, place
+
+StashRAM        = $C2C8         ; GEOS jump table
+FetchRAM        = $C2CB
+SaveFile        = $C1ED
+LOG_BANK        = 1             ; of the program's part of the REU: 64 KB (0: the place box's)
+BUF             = $6000         ; the background screen
+PIECE           = $1000
+header          = $7F00         ; (behind net.inc's DIAL_*)
+SPACE           = $20
+FONT            = 9             ; BSW, 9 points
+
+        .segment "BSS"
+
+onScreen:       .res 1          ; not 0: a board's screen is shown (else a page of ours)
+logAt:          .res 2          ; where the next line goes
+logWrap:        .res 1          ; not 0: it was full; logEnd: where the older part ends
+logEnd:         .res 2
+keepAt:         .res 2
+keepWrap:       .res 1
+rowsLeft:       .res 1
+rowNow:         .res 1
+out:            .res COLS_MAX + 2
+handle:         .res 1
+block:          .res PB_LEN
+place:          .res PB_SIZE    ; the last one stays
+
+        .segment "CODE"
+
+.macro Text at                  ; A/Y = a text
+        lda #<(at)
+        ldy #>(at)
+.endmacro
+
+; LogStart: a new session.
+LogStart:
+        lda #0
+        sta logAt
+        sta logAt + 1
+        sta logWrap
+        lda #1
+        sta onScreen
+        rts
+
+; RowGone (pet.s): the first row goes up off the screen. Destroys A, X, Y, r0-r3, cp, kp.
+RowGone:
+        lda onScreen
+        beq LogR
+        ldx #0
+
+; LogRow: row X as a line.
+LogRow: jsr RowText
+        lda #13
+        sta out,y
+        lda #10
+        sta out + 1,y
+        iny
+        iny
+        sty r2L
+        lda #0
+        sta r2H
+        tya                     ; past the bank's end: from its start again
+        clc
+        adc logAt
+        lda #0
+        adc logAt + 1
+        bcc :+
+        lda logAt
+        sta logEnd
+        lda logAt + 1
+        sta logEnd + 1
+        lda #1
+        sta logWrap
+        lda #0
+        sta logAt
+        sta logAt + 1
+:       LoadW r0, out
+        lda logAt
+        sta r1L
+        lda logAt + 1
+        sta r1H
+        lda #LOG_BANK
+        sta r3L
+        jsr StashRAM
+        lda r2L
+        clc
+        adc logAt
+        sta logAt
+        bcc LogR
+        inc logAt + 1
+LogR:   rts
+
+; PageGone (pet.s): the board clears its screen. LogPage: a page of ours comes: the board's
+; screen ends. Both: what is on it, to its last row with something, into the log. Destroys as RowGone.
+LogPage:
+        jsr PageGone
+        lda #0
+        sta onScreen
+        rts
+PageGone:
+        lda onScreen
+        beq LogR
+        jsr Rows
+        sta rowsLeft
+        lda #0
+        sta rowNow
+@row:   lda rowNow
+        cmp rowsLeft
+        bcs LogR
+        tax
+        inc rowNow
+        jsr LogRow
+        jmp @row
+
+; Rows: A = how many rows, up to the last one with something in it.
+Rows:   ldx #ROWS - 1
+@row:   stx rowsLeft
+        jsr RowText
+        ldx rowsLeft
+        tya
+        bne @is
+        dex
+        bpl @row
+@is:    inx
+        txa
+        rts
+
+; RowText: row X in ASCII at out, without the blanks at its end; Y = its length.
+RowText:
+        jsr PetRow
+        ldy cols
+@end:   dey
+        bmi @none
+        lda (cp),y
+        and #$7F
+        cmp #SPACE
+        beq @end
+        cmp #SPACE + $40
+        beq @end
+        iny
+        tya
+        pha
+        dey
+@ch:    lda (cp),y
+        jsr Ascii
+        sta out,y
+        dey
+        bpl @ch
+        pla
+        tay
+        rts
+@none:  iny
+        rts
+
+; Ascii: the screen code A as a letter. Keeps Y.
+Ascii:  and #$7F
+        cmp #$20
+        bcs @high
+        tax
+        beq @at
+        cmp #27
+        bcs @sign
+        bit lower
+        bmi :+
+        ora #$40
+        rts
+:       ora #$60
+        rts
+@at:    lda #'@'
+        rts
+@sign:  lda Signs - 27,x
+        rts
+@high:  cmp #$40
+        bcc @r
+        bit lower
+        bpl @graph
+        cmp #'A'
+        bcc @graph
+        cmp #'Z' + 1
+        bcc @r
+@graph: tax
+        lda Graphs - $40,x
+@r:     rts
+
+; Home: cp and kp for the cursor again (pet.s relies on them).
+Home:   ldx curY
+        jmp PetRow
+
+; LogSave: the session as a file, with what is on the screen still. Notes what came of it.
+LogSave:
+        lda logAt
+        ora logAt + 1
+        ora logWrap
+        ora onScreen
+        bne :+
+        Text TNothing
+        jmp Note
+:       lda place               ; (the first time: the home folder's device)
+        bne @box
+        LoadW r1, place
+        lda #FE_HOME
+        jsr FileEngine
+        ldx #0
+@dev:   inx                     ; "/USB0/..."
+        lda place,x
+        beq @name
+        cmp #'/'
+        bne @dev
+@name:  lda #'/'
+        sta place,x
+        inx
+        ldy #0
+@n:     lda FileName,y
+        sta place,x
+        beq @box
+        inx
+        iny
+        bne @n
+@box:   jsr Flush               ; (the menu is gone)
+        ldx #PB_LEN - 1
+@b:     lda Block,x
+        sta block,x
+        dex
+        bpl @b
+        LoadW r0, block
+        jsr PlaceBox
+        txa
+        pha
+        jsr DrawAll
+        pla
+        beq :+
+        Text TNoBox
+        jmp Note
+:       lda block + PB_RESULT
+        bne @write
+        rts
+@write: lda logAt               ; what is on the screen, for the file only
+        sta keepAt
+        lda logAt + 1
+        sta keepAt + 1
+        lda logWrap
+        sta keepWrap
+        jsr PageGone
+        jsr Home
+        jsr Write
+        pha
+        jsr BoardsLoad          ; (BUF was their text's place)
+        lda logWrap             ; (past the end meanwhile: it stays as it is)
+        cmp keepWrap
+        bne :+
+        lda keepAt
+        sta logAt
+        lda keepAt + 1
+        sta logAt + 1
+:       pla
+        bne @not
+        Text TSaved
+        jmp Note
+@not:   Text TNotSaved
+        jmp Note
+
+        PlaceBoxCode
+
+; Write: the log to the file at `place`. A = 0, or the error.
+Write:  LoadW r0, place
+        lda #FO_WRITE
+        sta r2L
+        lda #FE_OPEN
+        jsr FileEngine
+        cpx #0
+        beq :+
+        txa
+        rts
+:       sta handle
+        lda logWrap
+        beq @new
+        lda logAt               ; the older part: from its first whole line on
+        sta r1L
+        lda logAt + 1
+        sta r1H
+        LoadW r0, BUF
+        LoadW r2, COLS_MAX + 2
+        lda #LOG_BANK
+        sta r3L
+        jsr FetchRAM
+        ldy #$FF
+@lf:    iny
+        cpy #COLS_MAX + 2
+        bcs @from
+        lda BUF,y
+        cmp #10
+        bne @lf
+        iny
+@from:  tya
+        clc
+        adc logAt
+        sta r5L
+        lda #0
+        adc logAt + 1
+        sta r5H
+        bcs @new
+        lda logEnd
+        ldx logEnd + 1
+        jsr Part
+        bne @close
+@new:   lda #0
+        sta r5L
+        sta r5H
+        lda logAt
+        ldx logAt + 1
+        jsr Part
+@close: pha
+        ldy handle
+        lda #FE_CLOSE
+        jsr FileEngine
+        pla
+        bne :+
+        txa
+:       tax                     ; (flags)
+        rts
+
+; Part: r5 to X/A (behind the last) from the log to the file. A, Z = the error.
+Part:   sta partEnd
+        stx partEnd + 1
+        lda r5L
+        sta partAt
+        lda r5H
+        sta partAt + 1
+@piece: lda partEnd             ; r2 = what is left, a piece at the most
+        sec
+        sbc partAt
+        sta r2L
+        lda partEnd + 1
+        sbc partAt + 1
+        sta r2H
+        bcc @done
+        ora r2L
+        beq @done
+        lda r2H
+        cmp #>PIECE
+        bcc :+
+        LoadW r2, PIECE
+:       lda partAt
+        sta r1L
+        clc
+        adc r2L
+        sta partAt
+        lda partAt + 1
+        sta r1H
+        adc r2H
+        sta partAt + 1
+        LoadW r0, BUF
+        lda #LOG_BANK
+        sta r3L
+        jsr FetchRAM
+        LoadW r1, BUF
+        ldy handle
+        lda #FE_WRITE
+        jsr FileEngine
+        txa
+        beq @piece
+        rts
+@done:  lda #0
+        rts
+
+; ScreenCopy: the screen as a text scrap on the clipboard. Notes what came of it.
+ScreenCopy:
+        LoadW r5, BUF + 6
+        jsr Rows
+        sta rowsLeft
+        lda #0
+        sta rowNow
+@row:   lda rowNow
+        cmp rowsLeft
+        bcs @end
+        tax
+        inc rowNow
+        jsr RowText
+        lda #13
+        sta out,y
+        iny
+        tya
+        pha
+@ch:    dey
+        lda out,y
+        sta (r5),y
+        tya
+        bne @ch
+        pla
+        clc
+        adc r5L
+        sta r5L
+        bcc @row
+        inc r5H
+        bne @row                ; (always)
+@end:   jsr Home
+        ldx #3                  ; its length, a style
+@style: lda Style,x
+        sta BUF + 2,x
+        dex
+        bpl @style
+        lda r5L
+        sec
+        sbc #<(BUF + 2)
+        sta BUF
+        lda r5H
+        sbc #>(BUF + 2)
+        sta BUF + 1
+        ldx #0
+        txa
+@clear: sta header,x
+        inx
+        bne @clear
+        ldx #HeadEnd - Head - 1
+@head:  lda Head,x
+        sta header,x
+        dex
+        bpl @head
+        ldx #TypeEnd - Type - 1
+@type:  lda Type,x
+        sta header + $44,x
+        dex
+        bpl @type
+        lda r5L
+        sta header + $49
+        lda r5H
+        sta header + $4A
+        LoadW r0, ScrapName
+        jsr DeleteFile          ; (the one before it; none: no matter)
+        LoadW r9, header
+        lda #0
+        sta r10L
+        jsr SaveFile
+        txa
+        pha
+        jsr BoardsLoad          ; (BUF was their text's place)
+        pla
+        beq :+
+        Text TNotCopied
+        jmp Note
+:       Text TCopied
+        jmp Note
+
+        .segment "BSS"
+
+partAt:         .res 2
+partEnd:        .res 2
+
+        .segment "RODATA"
+
+Signs:          .byte "[#]^<"
+Graphs:         .byte "-*|---- ||*****************+*|**"        ; $40
+        .assert * - Graphs = 32, error, "log.s: Graphs"
+                .byte " **-_|*|**|+*+++_++++*||||***+**"        ; $60
+        .assert * - Graphs = 64, error, "log.s: Graphs"
+Block:          .byte 0                 ; (a name to save under, anywhere)
+                .word TTitle, place
+                .byte PB_NONE, "PB"
+        .assert * - Block = PB_LEN, error, "log.s: Block"
+FileName:       .byte "session.txt", 0
+TTitle:         .byte "Save the session as", 0
+TNothing:       .byte "There is no session to save yet.", 0
+TNoBox:         .byte "Not saved: GU Place Box is not on this disk.", 0
+TSaved:         .byte "The session is saved.", 0
+TNotSaved:      .byte "Not saved: the file could not be written.", 0
+TCopied:        .byte "The screen is on the clipboard.", 0
+TNotCopied:     .byte "The screen could not be copied.", 0
+Style:          .byte NEWCARDSET, FONT, 0, 0
+ScrapName:      .byte "Text  Scrap", 0
+Head:           .word ScrapName
+                .byte 3, 21, $BF
+                .repeat 21, I
+                .if I = 0 || I = 20
+                .byte $FF, $FF, $FF
+                .else
+                .byte $80, 0, 1
+                .endif
+                .endrepeat
+HeadEnd:
+Type:           .byte $83, SYSTEM_DATA, 0
+                .word BUF, 0, 0
+                .byte "Text  Scrap V2.0", 0
+TypeEnd:
+SYSTEM_DATA     = 15            ; (as geoWrite gives its scraps)

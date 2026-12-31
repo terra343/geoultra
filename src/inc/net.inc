@@ -10,6 +10,11 @@ NET_HOST_MAX    = 64            ; a name's room, with its 0
 .endenum
 
 ; GUlliver starts GUru (GetFile) with an address: "GUru", then "telnet://NAME:PORT" and a 0, in
-; memory that the start of a program leaves alone.
+; memory that the start of a program leaves alone. At DIAL_BACK the page that it was on (empty: too
+; long an address). GUru, when it is left, starts GUlliver the same way with "GUll": the page still
+; stands there.
 DIAL_AT         = $7E00
 DIAL_MAX        = 96
+DIAL_BACK       = $7E60
+DIAL_BACK_MAX   = 160
+        .assert DIAL_AT + DIAL_MAX <= DIAL_BACK, error, "net.inc: DIAL_BACK"

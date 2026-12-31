@@ -63,11 +63,13 @@ class Site(http.server.BaseHTTPRequestHandler):
             "/utf16": (200, "text/html", "<p>Wide</p>".encode("utf-16"), ()),
             "/large": (200, "application/zip", FILE * 3000, ()),
             "/cut": (200, "application/zip", FILE, ()),
+            "/pieces": (200, "application/zip", b"%x\r\n%s\r\n0\r\n\r\n" % (len(FILE), FILE), (("Transfer-Encoding", "chunked"),)),
+            "/broken": (200, "application/zip", b"%x\r\n%s\r\n9999\r\nx" % (len(FILE), FILE), (("Transfer-Encoding", "chunked"),)),
             "/nofile": (404, "application/zip", b"x", ()),
             "/text": (200, "text/plain", b"a < b\n  c", ()),
         }.get(where, (404, "text/html", b"<h1>Gone</h1>", ()))
         self.send_response(status)
-        for key, value in ((("Content-Type", kind),) if kind else ()) + (("Content-Length", "5000" if where == "/cut" else str(len(data))), *more):
+        for key, value in ((("Content-Type", kind),) if kind else ()) + (() if where in ("/pieces", "/broken") else (("Content-Length", "5000" if where == "/cut" else str(len(data))),)) + more:
             self.send_header(key, value)
         self.end_headers()
         self.wfile.write(data)
@@ -139,6 +141,13 @@ def main():
         except http.client.IncompleteRead as e:
             whole = e.partial == FILE
         check("one that is cut off is not whole", (whole, a.headers["Content-Length"]), (True, "5000"))
+        for odd in ("http://[", "http://a:b/"):
+            status, data, a = read(odd)
+            check("no address: " + odd, (status, b"no web address" in data), (502, True))
+        status, data, a = read(there + "/pieces")
+        check("one in pieces: whole, and with its length", (status, data == FILE, a.headers["Content-Length"]), (200, True, str(len(FILE))))
+        status, data, a = read(there + "/broken")
+        check("one in pieces that breaks off: an error, no file", (status, b"did not come to its end" in data), (502, True))
         check("no such file: said so", b"404" in read(there + "/nofile")[1])
 
         def get(address):

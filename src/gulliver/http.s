@@ -448,12 +448,16 @@ Value:  ldy lineLen
         inc lineLen
         rts
 @location:
-        cpy #URL_SIZE - 1       ; (a longer one is cut, and goes nowhere)
-        bcs @r
+        cpy #URL_SIZE - 1       ; (a longer one goes nowhere: HE_ADDRESS)
+        bcs @tooLong
         sta location,y
         lda #0
         sta location + 1,y
         inc lineLen
+        rts
+@tooLong:
+        lda #':'                ; (no address: UrlJoin refuses it)
+        sta location
         rts
 
 Twice:  asl length

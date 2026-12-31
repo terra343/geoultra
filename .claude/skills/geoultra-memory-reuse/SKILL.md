@@ -258,3 +258,7 @@ mark it (an owner flag) before reuse.
   not; the buffer was the end of the font, and the byte after it code. Rule: give it a byte
   more than you want, with nothing else in it. Check: an assert on the place
   (src/inc/gushletters.inc). Source: 2026-12-29.
+- **Read, change, write back: after a read that failed.** Symptom: an address book with one entry where there
+  were many. Cause: BoardsLoad left an empty buffer when the file could not be read, and BoardKeep added its line and
+  wrote that. Rule: the read says so (C) when it failed other than by "no such file", and the writer
+  gives up then. Check: `grep` each caller of a load that is followed by a save. Source: sweep 37, 2026-12-31.

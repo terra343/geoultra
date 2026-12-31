@@ -7,10 +7,11 @@
         .include "geos.inc"
         .include "web.inc"
         .include "placebox.inc"
+        .include "net.inc"
         .include "doc.inc"
 
         .import ShowInit, ShowPage, ShowScroll, ShowMore, ShowAddress, ShowStatus, ShowBar, LinkAt, Clear
-        .import top, drawn, wide, ShowTitle, FromX, FromTexts, Paint, PaintMenu, FavRow, MenuGone, menuOpen, thumbAt, thumbH
+        .import top, drawn, wide, ShowTitle, FromX, FromTexts, Paint, PaintMenu, MenuAreas, FavRow, MenuGone, menuOpen, thumbAt, thumbH
         .import GophSearch, GophWords
         .import PicClick, PicTick, PicStop, PicSwitch, picsOn, picLink, picNext
         .import PageNew, PageFlush, LinkGet, LineGet, LineOf, inLine, docAt, lines, cut, textBuf, ReuDo
@@ -51,6 +52,8 @@ KEY_COLUMN      = $DC01
 FE_KEYS         = 38            ; r2L = 0: the English keyboard, 1: the setting's (engine.inc)
 guExtTable      = $C0E4         ; GeoUltra's extension jump table is at this address
 FE_ENTRY        = 30
+BACK_BANK       = 5             ; what GUru left (net.inc DIAL_*), behind down.s LAST_AT's
+BACK_AT         = $A200
 HIST_BANK       = 5             ; the history: 256 bytes an address
 HIST_MAX        = 64
 OWN_LEN         = 9             ; "gulliver:", the pages of our own
@@ -151,11 +154,43 @@ Begin:  jsr Parts               ; our own pages and marks.s, copy.s, save.s to t
         lda #0
         jsr DoMenu
         LoadW appMain, Tick
-        ldx #0                  ; (from the start page on)
+        LoadW r0, textBuf       ; back from a board that a page called: that page
+        LoadW r1, BACK_AT
+        LoadW r2, 256
+        lda #BACK_BANK
+        sta r3L
+        jsr FetchRAM
+        ldx #3
+@back:  lda textBuf,x
+        cmp Guli,x
+        bne @start
+        dex
+        bpl @back
+@page:  inx
+        lda textBuf + DIAL_BACK - DIAL_AT,x
+        sta textBuf,x
+        bne @page
+        txa
+        beq @start
+        lda textBuf + 1         ; ("gulliver:": UrlJoin has no address for it)
+        cmp #'u'
+        bne @join
+        ldx #$FF
+@own:   inx
+        lda textBuf,x
+        sta url,x
+        bne @own
+        lda #U_OTHER
+        sta scheme
+        jmp Go
+@join:  jmp Join
+@start: ldx #0                  ; (from the start page on)
         jsr CopyStart
         jmp Go
+Guli:   .byte "GUll"
 
-; Double: the x of the menus and the box, given for 40 columns, for 80.
+; Double: the x of the menu bar and the box, given for 40 columns, for 80; the menus under
+; their titles, which are narrower there, and their colours' columns.
 Double: ldx #DoublesEnd - Doubles - 2
 @one:   lda Doubles,x
         sta tx
@@ -172,10 +207,40 @@ Double: ldx #DoublesEnd - Doubles - 2
         dex
         dex
         bpl @one
+        ldx #MenusEnd - Menus80 - 4
+@menu:  lda Menus80,x
+        sta tx
+        lda Menus80 + 1,x
+        sta tx + 1
+        ldy #0
+        lda Menus80 + 2,x
+        sta (tx),y
+        iny
+        lda Menus80 + 3,x
+        sta (tx),y
+        dex
+        dex
+        dex
+        dex
+        bpl @menu
         rts
 
+; Where, and the word that goes there: x in dots; the first and last column of 8 dots.
+.macro Cells80 menu, left, right
+        .word MenuAreas + 5 * menu
+        .byte left / 8, right / 8
+        .assert (right & 15) = 15, error, "gulliver.s: Menus80"
+.endmacro
+Menus80:
+        .word GX1, 111, PX0, 36, PX1, 207, OX0, 72, OX1, 191, FX0, 95, FX1, 335
+        Cells80 0, 0, 111
+        Cells80 1, 36, 207
+        Cells80 2, 72, 191
+        Cells80 3, 95, 335
+MenusEnd:
+
 Doubles:                        ; (Double)
-        .word MX1, GX1, PX0, PX1, OX0, OX1, BX0, BX1, FX0, FX1
+        .word MX1, BX0, BX1
 DoublesEnd:
 
         .segment "FIRST"
@@ -183,7 +248,10 @@ DoublesEnd:
 ; Parts: records 1 and 2 of our file, by way of PART_AT, to the REU, each at
 ; the address it is linked to (gulliver.cfg). The directory entry is still where the file
 ; was found. One that cannot be read: back to the desktop.
-Parts:  lda dirEntryBuf + 1     ; the record table
+Parts:  jsr BackRegs            ; (what GUru left lies where the records are read)
+        jsr StashRAM
+        inc DIAL_AT             ; (once)
+        lda dirEntryBuf + 1     ; the record table
         sta r1L
         lda dirEntryBuf + 2
         sta r1H
@@ -226,6 +294,15 @@ Parts:  lda dirEntryBuf + 1     ; the record table
         sta r3L
         jmp StashRAM
 @no:    jmp EnterDeskTop
+
+; BackRegs: r0-r3: the 256 bytes at DIAL_AT and their place in the REU.
+BackRegs:
+        LoadW r0, DIAL_AT
+        LoadW r1, BACK_AT
+        LoadW r2, 256
+        lda #BACK_BANK
+        sta r3L
+        rts
 
         .segment "CODE"
 
@@ -442,6 +519,8 @@ Fetch:  jsr HttpStep
         ldy r0H
         jsr UrlJoin
         bcs @many
+        cmp #U_OTHER            ; ("mailto:": url is still the one that sent us here)
+        beq @many
         jmp Open
 @many:  ldx #HE_ADDRESS
         jmp Failed

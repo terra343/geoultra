@@ -393,7 +393,11 @@ PicByte:
 @p:     cmp #'P'
         bne @bad
         rts
-@wide:  cmp #WIDE_MAX + 1
+@wide:  bit wide                ; (40 columns: half as many)
+        bmi :+
+        cmp #WIDE_MAX / 2 + 1
+        bcs @bad
+:       cmp #WIDE_MAX + 1
         bcs @bad
         sta picW,y
         rts

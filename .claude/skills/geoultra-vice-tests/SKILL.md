@@ -307,3 +307,10 @@ description: GeoUltra's known test-harness pitfalls - VICE and U64 tests in test
   `d.mouse(x, y)`, a press alone. Check: `menuNumber` ($84B7) is 1. (tests/uci/guru.py, 2026-12-30)
 - **A date that is tomorrow.** VICE runs fast, and GEOS's clock with it: a test of an hour can pass
   midnight. Compare with GEOS's `year` ($8516), not with the PC's. (tests/uci/gulliver.py, 2026-12-30)
+- **Two test runs in one tree.** Symptom: an address of another run's web server in a page (64 favs: the search
+  went to a port nobody in that test had). Cause: a part was run again while the set was still busy in the same
+  tree, and both use the same stick in build/uci/gulliver-64. Rule: one run per tree and machine at a
+  time; a repeat goes into another copy. Check: `grep` the strange port in the other logs. Source: 2026-12-31.
+- **A pointer read between its two bytes.** Symptom: a message that is on the screen reads as rubbish. Cause: the
+  test stopped the machine between `sta note` and `sty note + 1`. Rule: read such a word again when its value
+  cannot be right. Check: tests/uci/gulliver.py `said`. Source: 2026-12-31.

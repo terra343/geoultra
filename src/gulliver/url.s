@@ -133,17 +133,33 @@ UrlJoin:
         beq @end
         cmp #' '
         bcc @next               ; (a line's end in it)
-        beq @space
+        beq @hex
+        cmp #'"'                ; (these would end a link on our own pages)
+        beq @hex
+        cmp #'<'
+        beq @hex
+        cmp #'>'
+        beq @hex
         jsr Put
         bcs @bad
 @next:  iny
         bne @copy
 @end:   jmp Tidy
-@space: lda #'%'
+@hex:   pha                     ; "%20"
+        lda #'%'
         jsr Put
-        lda #'2'
+        pla
+        pha
+        lsr
+        lsr
+        lsr
+        lsr
+        ora #'0'                ; ($2x, $3x)
         jsr Put
-        lda #'0'
+        pla
+        and #$0F
+        tax
+        lda HexDigits,x
         jsr Put
         bcs @bad
         bcc @next

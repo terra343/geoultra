@@ -1206,8 +1206,11 @@ SayAt:  sta r11H
         ldy at
         lda (sp),y
         cmp #$20
+        bcc :++
+        cmp #$7F                ; (an address may have any byte, the font has 95 letters)
         bcc :+
-        jsr SmallPutChar
+        lda #'?'
+:       jsr SmallPutChar
 :       inc at
         bne @ch
 @r:     rts

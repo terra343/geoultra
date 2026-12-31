@@ -350,8 +350,8 @@ wide, every second one, as for the clipboard. Documents and files each have thei
 - C= and a click: the same menu, for a mouse without a second button (the user, 2026-12-30). `CbmHeld`
   looks at the key itself at the moment of the click.
 - **Boards:** a telnet link, a typed `telnet://` address or a favourite of that kind starts GUru with it
-  (down.s Dial, `src/inc/net.inc` DIAL_*). Without GUru on a drive, or in 80 columns as long as GUru has
-  none, the status line says so.
+  (down.s Dial, `src/inc/net.inc` DIAL_*), and comes back to its page after the call. Without GUru
+  on a drive the status line says so.
 - Not: print (geoWrite does), the page's source, a second window.
 
 **Language packs (seen on the user's C128 with the Dutch one, 2026-12-31):** a pack puts its letters in

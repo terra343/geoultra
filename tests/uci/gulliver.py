@@ -64,6 +64,7 @@ TABLE = "Name          Blocks  Kind\n" + "".join(
     "ABCDEFGHIJKLMNOPQRSTUVWXYZ 0123456789\nabcdefghijklmnopqrstuvwxyz\n!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~\n"
     + "1234567890" * 7 + "\n")
 PAGES["/table.txt"] = TABLE
+AWAY = {"/moved": "/long", "/mail": "mailto:x@y.z", "/far": "/" + "f" * 300}      # (redirects)
 PAGES["/copy"] = ("<title>C</title><h1>Title</h1><p>Some <b>bold</b> and <a href=/two>a link</a>.<ul><li>one<li><i>two</i><li><a href=/x>three</a><li>four</ul>"
                   "<p>The end." + "<p>More of it." * 20)
 SAVED = os.path.join(ROOT, "tests", "gulliver", "pages")
@@ -162,11 +163,11 @@ class Web(http.server.BaseHTTPRequestHandler):
         if self.path == "/board":
             body = "<title>Boards</title><p><a href=telnet://127.0.0.1:%d>A board</a>, to call." % Web.board
         home = "/read?a=http://%s" % LAN[0]        # (at home: the gateway sends on)
-        self.send_response(302 if self.path == "/moved" or self.path.startswith(home) else 200 if body else 404)
+        self.send_response(302 if self.path in AWAY or self.path.startswith(home) else 200 if body else 404)
         if self.path.startswith(home):
             self.send_header("Location", self.path[8:])
-        if self.path == "/moved":
-            self.send_header("Location", "/long")
+        if self.path in AWAY:
+            self.send_header("Location", AWAY[self.path])
         self.send_header("Content-Type", "application/json" if self.path.endswith("json") else
                          "text/plain" if self.path.endswith("txt") else "text/html")
         self.end_headers()
@@ -507,6 +508,14 @@ def addresses(d, t, check, go, ready, text, word, shot, site, hole):
     ready()
     check("kept as its own address, not the gateway's", read(kept)[-2], "link=https://example.com/a T |  | *")
     shot("gated")
+    odd = site + "/two?a=%26b%2B%23%22c"
+    d.press(SHORTCUT | ord("o"), s=2)
+    for c in odd:
+        d.press(ord(c), s=0.1)
+    d.press(RETURN, s=2)
+    check("an address with signs in it", (ready(), text("base")), (True, "http://" + odd))
+    d.press(SHORTCUT | ord("d"), s=3)
+    check("kept as it is", (ready(), any(("link=http://" + odd) in x for x in read(kept))), (True, True))
 
 
 def pictures(d, t, check, go, ready, text, word, shot, scrolled):
@@ -645,10 +654,6 @@ def board(d, t, check, go, ready, text, shot, site, there):
         d.v.mem_set(0x8505, bytes([0x80 * up]), *([APP] if t != "64" else []))
         d.v.mem_set(0x39, bytes([d.v.mem_get(0x39, 0x39, *bank)[0] | 0x20]), *bank)
         d.on(0.7)
-    if t == "80":
-        d.on(4)
-        check("GUru is for 40 columns", (text("message"), other.con), ("This is a board: GUru needs 40 columns still.", None))
-        return
     for _ in range(25):
         d.on(1)
         if other.con:
@@ -658,6 +663,24 @@ def board(d, t, check, go, ready, text, shot, site, there):
     got = lambda n, size: d.get(lbl[n], lbl[n] + size - 1)
     check("GUru calls it", (other.con is not None, got("state", 1)[0], got("host", 10), got("name", 10).split(b"\0")[0]),
           (True, 2, b"127.0.0.1\0", b""))
+    # the board hangs up: a key, and the page is there again
+    import socket
+
+    def until(what, seconds=30):
+        for _ in range(seconds):
+            if what():
+                return True
+            d.on(1)
+        return False
+
+    before = ASKED.count("/board")
+    other.con.shutdown(socket.SHUT_RDWR)
+    check("the board hangs up", until(lambda: got("state", 1)[0] == 3), True)
+    d.press(ord(" "), s=6)
+    check("a key: GUlliver fetches its page again", (until(lambda: ASKED.count("/board") > before), ready(), text("base")),
+          (True, True, "http://%s/board" % site))
+    shot("back")
+    check("and goes on", (go(site + "/copy"), text("base")), (True, "http://%s/copy" % site))
 
 
 def right(d, t, check, go, ready, word, text, shot, site):
@@ -749,7 +772,7 @@ def right(d, t, check, go, ready, word, text, shot, site):
         def paper(i, *box):
             return max(i.crop(box).getcolors(1 << 16))[1]
         return [paper(before, left, top + 2, left + 40, top + 24), paper(opened, right - 90, top + 32, right - 50, top + 46),
-                paper(opened, right - 44, top + 32, right - 4, top + 46), paper(opened, right - 90, bottom - 18, right - 4, bottom - 4)]
+                paper(opened, right - 44, top + 32, right - 4, top + 46), paper(opened, right - 44, bottom - 36, right - 4, bottom - 18)]
 
     def put_back(name, opens, x, y):
         button(x * scale, y, 1)                 # (the pointer where it is afterwards)
@@ -1024,6 +1047,9 @@ def down(d, t, check, go, ready, word, shot, site, hole):
 
     def said():
         at = word("note")
+        if 0 < at < 0x400:                      # (its low byte is there, the high one not yet)
+            d.on(0.2)
+            at = word("note")
         return d.get(at, at + 63).split(b"\0")[0].decode("latin1") if at else ""
 
     def ask(address):
@@ -1271,6 +1297,12 @@ def saving(d, t, check, go, ready, word, shot, site):
     clip = re.sub(rb"\x17...", b"", scrap(d, "Text  Scrap")[2:], flags=re.S).decode("latin1")
     # (without line ends: none are left at a page's top)
     check("all of its text, in pages", (len(gwtool.pages(gf)) > 1, wrong, got.split("\r\r", 1)[1].replace("\r", "").startswith(clip.replace("\r", ""))), (True, [], True))
+    PAGES["/run"] = "<title>Run</title><p>" + "word " * 690 + "x" * 6000 + " end"      # (no space where a page must end)
+    check("a page with a run of letters", go(site + "/run"), True)
+    check("saved", save("", 0), "Saved on drive %s." % drive)
+    gf = document("Run")
+    got, wrong = plain(gf) if gf else ("", ["none"])
+    check("all of it, in pages", (wrong, got.count("word"), got.count("x"), got.rstrip()[-4:], gf and max(map(len, gwtool.pages(gf))) < 0xFF0), ([], 690, 6000, " end", True))
     check("the page with pictures", go("https://example.com/p"), True)
     d.click(d.byte("spotL") + 4, 33 + 10 * d.byte("spotRow") + 5)
     d.on(4)
@@ -1345,6 +1377,9 @@ def run(d, t):
     gopher = socketserver.ThreadingTCPServer(("127.0.0.1", 0), Gopher)
     threading.Thread(target=gopher.serve_forever, daemon=True).start()
     check("a page sent on", (go(site + "/moved"), text("base")), (True, "http://%s/long" % site))
+    for path in ("/mail", "/far"):              # (once: not the same address again and again)
+        check("a page sent nowhere: " + path, (go(site + path), ASKED.count(path), [a for a in ASKED if "ff" in a]), (True, 1, []))
+    check("a page sent on again", (go(site + "/moved"), text("base")), (True, "http://%s/long" % site))
     shot("long")
     widths = d.get(d.lbl["widths"], d.lbl["widths"] + 95)
     doc = webread.read(PAGE.encode())[0]

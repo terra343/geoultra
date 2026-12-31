@@ -1,19 +1,24 @@
-; GUru: a PETSCII screen of 40 x 25 (docs/design/GURU.md "The PETSCII screen"):
+; GUru: a PETSCII screen of 40 x 25 (or 80 x 25: cols) (docs/design/GURU.md "The PETSCII screen"):
 ; what a bulletin board sends, a byte at a time, as characters and colours in two
 ; tables, the way the C64's own screen editor would show it. It draws nothing: the
 ; caller is told what changed (CellOut, ScrollOut, ClearOut, CaseOut, BellOut).
 ; tests/guru/pet.py is the same in Python and compares the two. Own code, written from
 ; the documented control codes and the behaviour of the C64's screen.
 
-        .export PetInit, PetByte, PetRow, cp, kp, chars, colours, rowAt, curX, curY, colour, reverse, lower
+        .export PetInit, PetCols, PetWidth, cols, last, PetByte, PetRow, cp, kp, chars, colours, rowAt, curX, curY, colour, reverse, lower
+
+        .export Row, Blank, Down, Right, Clear, Cleared        ; ansi.s
 
         .import CellOut                 ; the cell at curY, column Y changed
         .import ScrollOut               ; all one row up, the last one empty
         .import ClearOut                ; all empty
         .import CaseOut                 ; `lower` changed: other letters
         .import BellOut                 ; (each may destroy A, X, Y)
+        .import RowGone                 ; row 0 goes up off the screen now
+        .import PageGone                ; the board clears the screen now (both: before it happens;
+                                        ; they may destroy cp and kp, too)
 
-COLS            = 40
+STRIDE          = 80                    ; a stored row, whatever `cols` is
 ROWS            = 25
 SPACE           = $20                   ; as a screen code
 
@@ -24,8 +29,10 @@ kp:     .res 2                          ; and in colours
 
         .segment "BSS"
 
-chars:          .res COLS * ROWS        ; screen codes, bit 7: reversed
-colours:        .res COLS * ROWS        ; 0-15 (both by stored rows: rowAt)
+cols:           .res 1                  ; 40, or 80
+last:           .res 1                  ; cols - 1
+chars:          .res STRIDE * ROWS        ; screen codes, bit 7: reversed
+colours:        .res STRIDE * ROWS        ; 0-15 (both by stored rows: rowAt)
 curX:           .res 1
 curY:           .res 1
 colour:         .res 1
@@ -37,10 +44,10 @@ rowAt:          .res ROWS               ; the screen's rows, which of the stored
         .segment "RODATA"
 
 RowLo:  .repeat ROWS, I
-        .byte <(COLS * I)
+        .byte <(STRIDE * I)
         .endrepeat
 RowHi:  .repeat ROWS, I
-        .byte >(COLS * I)
+        .byte >(STRIDE * I)
         .endrepeat
 
 ; The codes of the colours 0-15, then the others with their routines.
@@ -53,7 +60,7 @@ Colours:        .byte $90, $05, $1C, $9F, $9C, $1E, $1F, $9E, $81, $95, $96, $97
         Code $1D, Right
         Code $9D, Left
         Code $13, Home
-        Code $93, Clear
+        Code $93, Cleared
         Code $14, Delete
         Code $94, Insert
         Code $12, RevOn
@@ -80,6 +87,43 @@ ToHi:   Codes
 
         .segment "CODE"
 
+; PetCols: A = 40 or 80 columns from now on; PetInit has to follow.
+PetCols:                                ; (A = the last one)
+        sta cols
+        sta last
+        dec last
+        lda last
+        rts
+
+; PetWidth: A = 40 or 80 columns, what stands there stays: the columns from 40 on begin empty.
+; Destroys A, X, Y.
+PetWidth:
+        jsr PetCols
+        cmp #STRIDE - 1
+        bne @cut
+        ldx #ROWS - 1
+@row:   txa
+        pha
+        jsr PetRow
+        ldy #STRIDE - 1
+@cell:  lda #SPACE
+        sta (cp),y
+        lda colour
+        sta (kp),y
+        dey
+        cpy #STRIDE / 2
+        bcs @cell
+        pla
+        tax
+        dex
+        bpl @row
+@cut:   lda last
+        cmp curX
+        bcs :+
+        sta curX
+:       jsr Row
+        jmp CaseOut                     ; (all of it to be drawn)
+
 ; PetInit: an empty screen, light blue as after a C64's start, capitals and
 ; graphics. Destroys A, X, Y.
 PetInit:
@@ -93,6 +137,9 @@ PetInit:
         sta rowAt,x
         dex
         bpl @at
+        bmi Clear
+Cleared:
+        jsr PageGone
 ; Clear: all empty, the cursor at the top left.
 Clear:  ldx #ROWS - 1
 @row:   stx curY
@@ -126,7 +173,7 @@ PetRow: lda rowAt,x
         rts
 
 ; Blank: the row at cp, kp empty. Destroys A, Y.
-Blank:  ldy #COLS - 1
+Blank:  ldy last
 @cell:  lda #SPACE
         sta (cp),y
         lda colour
@@ -173,7 +220,7 @@ PetByte:
 ; Right: the cursor one on, at the edge to the next row.
 Right:  inc curX
         lda curX
-        cmp #COLS
+        cmp cols
         bcc Done
 NewRow: lda #0
         sta curX
@@ -202,7 +249,7 @@ Left:   lda curX
         rts
 @above: lda curY
         beq Done
-        lda #COLS - 1
+        lda last
         sta curX
         bne Up
 
@@ -223,7 +270,8 @@ Case:   cmp lower
         jmp CaseOut
 
 ; Scroll: rows 1 to 24 one up, the last one empty; the cursor stays there.
-Scroll: lda rowAt                       ; (the first one is the new last)
+Scroll: jsr RowGone
+        lda rowAt                       ; (the first one is the new last)
         pha
         ldx #0
 @row:   lda rowAt + 1,x
@@ -248,7 +296,7 @@ Delete: lda curX
         jmp @blank
 @in:    dec curX
         ldy curX
-@move:  cpy #COLS - 1
+@move:  cpy last
         bcs @blank
         iny
         lda (cp),y
@@ -273,7 +321,7 @@ Delete: lda curX
 @r:     rts
 
 ; Insert: room at the cursor, when the row's last cell is empty.
-Insert: ldy #COLS - 1
+Insert: ldy last
         lda (cp),y
         cmp #SPACE
         bne @r

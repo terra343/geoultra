@@ -6,24 +6,35 @@
         .include "geos.inc"
         .include "guru.inc"
 
-        .import PetInit, PetByte, TelInit, TelByte
+        .import PetInit, PetCols, PetWidth, cols, wide, PetByte, TelInit, TelByte
         .import DrawInit, DrawAll, DrawRows, KeepLeft, BarColours, Flush, CursorOff, Blink, Border
         .import TcpOpen, TcpClose, TcpRead, TcpPut, TcpFlush, tcpLeft
         .import BoardsLoad, BoardKeep, Dialled, BoardRead, AddressRead, boardN, host, port, name
         .import __BSS_RUN__, __BSS_SIZE__
+        .import LogStart, LogPage, LogSave, ScreenCopy
         .importzp hp
-        .export FileEngine, TelOut, TelReply, BellOut
+        .export FileEngine, TelOut, TelReply, BellOut, Note
 
 DoMenu          = $C151         ; GEOS jump table
+Rectangle       = $C124
+SetPattern      = $C139
+PutString       = $C148
+UseSystemFont   = $C14B
 GotoFirstMenu   = $C1BD
 InitProcesses   = $C103
 RestartProcess  = $C106
 EnterDeskTop    = $C22C
+GetFile         = $C208
 FE_KEYS         = 38            ; r2L = 0: the English keyboard, 1: the setting's (engine.inc)
 guExtTable      = $C0E4         ; GeoUltra's extension jump table is at this address
 FE_ENTRY        = 30            ; the file engine: guExtTable + 30
 MENU_X          = 70
 BOARD_X         = 29            ; its second menu's
+MENU_X80        = 78            ; the same in 80 columns
+BOARD_X80       = 36
+GEOS_R80        = 142           ; the right edges of the menus below
+BOARD_R80       = 206
+NOTE_TURNS      = 9             ; (of BLINK)
 BLINK           = 20            ; screens (50 or 60 a second)
 BAR_ROWS        = 2
 FIRST_ROW       = 5             ; the first board's
@@ -36,7 +47,7 @@ CYAN            = $9F
 GREY            = $9B
 YELLOW          = $9E
 
-MENU_ROWS       = (14 + 14 * 4 + 1) / 8 ; the longest menu's last row
+MENU_ROWS       = (14 + 14 * 7 + 1) / 8 ; the longest menu's last row
 
 .enum                           ; state
         S_LIST                  ; our page with the boards
@@ -58,7 +69,15 @@ lastY:          .res 1          ; the pointer's, at the last Tick
 reads:          .res 1
 typedN:         .res 1
 typed:          .res HOST_MAX
+from:           .res 1          ; not 0: GUlliver started us, and gets its page back
+first:          .res 1          ; not 0: the board on the screen is the one it asked for
 known:          .res 1          ; not 0: the board is in the address book
+noted:          .res 1          ; not 0: a note is shown: this many turns of the cursor still
+boardCols:      .res 1          ; a board's: 40, or 80 (the C128's 80-column screen)
+barLast:        .res 1          ; the bar's last cell of 40 a row; the two menus' cells:
+geosLast:       .res 1
+boardFirst:     .res 1
+boardLast:      .res 1
 bell:           .res 1          ; not 0: the border is still lit
 at:             .res 1
 
@@ -89,7 +108,33 @@ Start:  LoadW tp, __BSS_RUN__   ; (GEOS clears no memory)
         sta feVec + 1
         lda #ST_WR_FORE         ; (the background screen's memory is ours)
         sta dispBufferOn
+        lda #COLS
+        sta boardCols
+        jsr PetCols
         jsr DrawInit
+        ldx #3
+        bit wide
+        bpl @cells
+        ldx #MENUS80 - 4        ; the menus' places in 80 columns, and one choice more
+@menu:  lda Menus80,x
+        sta tp
+        lda Menus80 + 1,x
+        sta tp + 1
+        ldy #0
+        lda Menus80 + 2,x
+        sta (tp),y
+        dex
+        dex
+        dex
+        dex
+        bpl @menu
+        ldx #7
+@cells: ldy #3
+@one:   lda Cells,x
+        sta barLast,y
+        dex
+        dey
+        bpl @one
         lda #0                  ; the English keyboard, whatever [system] charset= says
         jsr Keyboard
         lda #0
@@ -108,6 +153,9 @@ Start:  LoadW tp, __BSS_RUN__   ; (GEOS clears no memory)
         sta known
         jsr Dialled
         bcs :+
+        inc from
+        inc first
+        LoadW QuitItem, TBackM
         jmp Call
 :       jmp List
 
@@ -125,7 +173,8 @@ Tick:   ldx mouseYPos           ; the pointer reaches the top edge: the menu
         txa
         bne :+
         jsr BarOn
-:       lda barOn               ; (nothing moves under the menu; the board waits)
+:       lda barOn               ; (nothing moves under the menu or a note; the board waits)
+        ora noted
         bne @r
         lda state
         cmp #S_LIVE
@@ -188,6 +237,11 @@ Turn:   lda bell
         lda #0
         sta bell
         jsr Border
+:       lda noted
+        beq :+
+        dec noted
+        bne @r
+        jmp NoteGone
 :       lda state
         cmp #S_LIVE
         beq :+
@@ -201,6 +255,8 @@ Turn:   lda bell
 
 List:   lda #S_LIST
         sta state
+        lda #0
+        sta first
         jsr Page
         Say TList
         lda #0
@@ -230,11 +286,20 @@ List:   lda #S_LIST
         cmp boardN
         bcc @board
         Say TKeys
+        lda from
+        beq :+
+        Say TBackK
+        jmp :++
+:       Say TQuitK
+:       Say TKeys2
         rts
 
 ; Page: an empty screen with our name.
-Page:   lda #0
+Page:   jsr LogPage             ; (a board's screen was there)
+        lda #0
         jsr Blink
+        lda #COLS
+        jsr PetCols
         jsr PetInit
         Say TTitle
         rts
@@ -246,7 +311,9 @@ Ended:  lda #S_END
         jmp Blink
 
 ; Ask: an address to be typed.
-Ask:    jsr Page
+Ask:    lda #0
+        sta first
+        jsr Page
         Say TAsk
         lda #0
         sta typedN
@@ -314,7 +381,10 @@ Call:   jsr Page
         beq @live
         Say TNoAnswer
         jmp Ended
-@live:  jsr PetInit
+@live:  lda boardCols
+        jsr PetCols
+        jsr PetInit
+        jsr LogStart
         jsr TelInit
         lda #S_LIVE
         sta state
@@ -353,7 +423,8 @@ ToPet:  cmp #'A'
 
 ; --- the keyboard and the mouse
 
-Key:    lda keyData
+Key:    jsr NoteOff
+        lda keyData
         cmp #KEY_STOP
         bne @no
         lda barOn
@@ -371,7 +442,7 @@ Key:    lda keyData
         beq LiveKey
         cpx #S_LIST
         beq @list
-        jmp List
+        jmp Leave
 @list:  ora #$20                ; (capitals too)
         cmp #'c'
         bne :+
@@ -425,6 +496,7 @@ LiveKey:
 ; Press (otherPressVec): beside the menu: it goes. On a board's row: that board.
 Press:  lda mouseData
         bmi PressR
+        jsr NoteOff
         lda barOn
         beq :+
         jmp BarOff
@@ -442,17 +514,23 @@ Press:  lda mouseData
         bcc PressR
         tax
         jmp Choose
-@list:  jmp List
+@list:
+; Leave: what was to be read is read: the list; or GUlliver, when its board is done.
+Leave:  lda first
+        beq :+
+        jmp Quit
+:       jmp List
 
 ; --- the menu
 
 BarOn:  lda barOn
         bne PressR
+        jsr NoteOff
         inc barOn
         jsr CursorOff
         lda #0
         sta r0H
-        lda #MENU_X / 8
+        lda barLast
         ldx #0
         ldy #BAR_ROWS - 1
         jsr BarColours
@@ -470,6 +548,55 @@ BarOff: lda #0
         ldx #MENU_ROWS
         jmp DrawRows
 
+; Note: the text A/Y in the bar's place for some 3 seconds, or until a key or a click.
+Note:   sta tp
+        sty tp + 1
+        jsr CursorOff
+        lda #0
+        sta r0H
+        lda #COLS - 1
+        ldx #0
+        ldy #BAR_ROWS - 1
+        jsr BarColours
+        lda #0
+        jsr SetPattern
+        lda #0
+        sta r2L
+        sta r3L
+        sta r3H
+        lda #BAR_ROWS * 8 - 1
+        sta r2H
+        LoadW r4, 319
+        bit wide
+        bpl :+
+        LoadW r4, 639
+:
+        jsr Rectangle
+        jsr UseSystemFont
+        lda #0
+        sta currentMode
+        lda tp
+        sta r0L
+        lda tp + 1
+        sta r0H
+        LoadW r11, 6
+        lda #10
+        sta r1H
+        jsr PutString
+        lda #NOTE_TURNS
+        sta noted
+        rts
+NoteOff:
+        lda noted
+        beq NoteR
+NoteGone:
+        lda #0
+        sta noted
+        ldx #BAR_ROWS - 1
+        jsr DrawRows
+        jmp Flush
+NoteR:  rts
+
 ; Recover (RecoverVector): what lay under a menu or a box: the lines r2L to r2H.
 Recover:
         lda r2H
@@ -486,17 +613,23 @@ Recover:
         lsr
         jsr DrawRows
         lda barOn
-        beq :+
-        lda #MENU_X / 8 + 1     ; (the bar stays; a menu's top line is beside it)
+        beq @flush
+        lda barLast             ; (the bar stays; a menu's top line is beside it)
+        bit cols                ; (80: bit 6)
+        bvc :+
+        sec
+        rol
+:       clc
+        adc #1
         jsr KeepLeft
-:       jmp Flush
+@flush: jmp Flush
 
 ; Opens: a menu's colours; r0 = the menu.
 OGeos:  lda #(14 + 14 * 2 + 1) / 8
         sta r0L
         lda #0
         sta r0H
-        lda #90 / 8
+        lda geosLast
         ldx #<GeosMenu
         ldy #>GeosMenu
         bne Opens
@@ -508,11 +641,23 @@ OBoard: ldx #<TKeepM            ; (kept already: said so)
         ldy #>TKeptM
 :       stx KeepItem
         sty KeepItem + 1
-        lda #MENU_ROWS
+        ldx #<TWide             ; (the other one than now)
+        ldy #>TWide
+        lda boardCols
+        cmp #COLS
+        beq :+
+        ldx #<TNarrow
+        ldy #>TNarrow
+:       stx WideItem
+        sty WideItem + 1
+        lda BoardMenu + 1       ; (its last line)
+        lsr
+        lsr
+        lsr
         sta r0L
-        lda #BOARD_X / 8
+        lda boardFirst
         sta r0H
-        lda #150 / 8
+        lda boardLast
         ldx #<BoardMenu
         ldy #>BoardMenu
 Opens:  stx tp                  ; A, r0L = its last column and row of cells, r0H = its first column, X/Y
@@ -535,6 +680,8 @@ Chosen: jsr GotoFirstMenu
 
 MAbout: jsr Chosen
         jsr HangUp
+        lda #0
+        sta first
         jsr Page
         Say TAbout
         jmp Ended
@@ -558,6 +705,17 @@ MKeep:  jsr Chosen
 BellOutJ:
         jmp BellOut
 KeepR:  rts
+MCopy:  Item ScreenCopy
+MSave:  Item LogSave
+MWide:  jsr Chosen
+        lda #COLS ^ COLS_MAX
+        eor boardCols
+        sta boardCols
+        lda state               ; (our own pages stay as they are)
+        cmp #S_LIVE
+        bne QuitR
+        lda boardCols
+        jmp PetWidth
 MStop:  jsr Chosen
         lda state
         cmp #S_LIVE
@@ -569,7 +727,20 @@ HangUp          = TcpClose
 Quit:   jsr TcpClose
         lda #1                  ; the setting's again
         jsr Keyboard
-        jmp EnterDeskTop
+        lda from
+        beq @desk
+        ldx #3                  ; (its page stands at DIAL_BACK still)
+@magic: lda Gulliver,x
+        sta DIAL_AT,x
+        dex
+        bpl @magic
+        LoadW r6, Gulliver
+        lda #0
+        sta r0L
+        sta r10L
+        jsr GetFile             ; (back only when it is not there)
+@desk:  jmp EnterDeskTop
+Gulliver:       .byte "GUlliver", 0
 Keyboard:
         sta r2L
         lda #FE_KEYS
@@ -579,13 +750,32 @@ QuitR:  rts
         .segment "RODATA"
 
 Processes:      .word Turn, BLINK
+; barLast, geosLast, boardFirst, boardLast in 40 columns, in 80 (cells of 16 dots there).
+Cells:          .byte MENU_X / 8, 90 / 8, BOARD_X / 8, 150 / 8
+                .byte MENU_X80 / 16, GEOS_R80 / 16, BOARD_X80 / 16, BOARD_R80 / 16
+; What else is in the menus in 80 columns: where, the byte (and one unused).
+.macro At where, what
+                .word where
+                .byte what, 0
+.endmacro
+Menus80:        At Menu + 4, <MENU_X80
+                At GeosMenu + 4, <GEOS_R80
+                At BoardMenu + 2, <BOARD_X80
+                At BoardMenu + 4, <BOARD_R80
+                At BoardMenu + 1, 14 + 14 * 7 + 1
+                At BoardMenu + 6, 7 | VERTICAL
+MENUS80         = * - Menus80
+        .assert BOARD_R80 < 256, error, "guru.s: Menus80"
 
 TTitle:         .byte SMALL, CR, CYAN, " GUru", GREY, " - boards on the Internet", CR, CR, 0
 TList:          .byte WHITE, " Which one?", CR, CR, 0
         .assert FIRST_ROW = 5, error, "guru.s: TTitle and TList are five rows"
 TGap:           .byte "  ", GREY, 0
 TKeys:          .byte CR, YELLOW, " C", GREY, "  call another address", CR
-                .byte YELLOW, " Q", GREY, "  quit", CR, CR
+                .byte YELLOW, " Q", GREY, "  ", 0
+TQuitK:         .byte "quit", 0
+TBackK:         .byte "back to GUlliver", 0
+TKeys2:         .byte CR, CR
                 .byte " RUN/STOP: the menu, also in a board", 0
 TAsk:           .byte WHITE, " The board's address and port:", CR
                 .byte GREY, " (such as bbs.somewhere.com:6400)", CR, CR, YELLOW, " ", 0
@@ -593,7 +783,7 @@ TCall:          .byte WHITE, " Calling ", 0
 TDots:          .byte " ...", CR, CR, 0
 TNoAnswer:      .byte YELLOW, " It does not answer.", CR, GREY, " Any key: back to the boards", 0
 TGone:          .byte CR, YELLOW, "(The board has hung up. Any key: back)", 0
-TAbout:         .byte WHITE, " A terminal for bulletin boards", CR, " in PETSCII, 40 columns.", CR, CR
+TAbout:         .byte WHITE, " A terminal for bulletin boards", CR, " in PETSCII.", CR, CR
                 .byte GREY, " Part of GeoUltra, made with AI", CR, " (Claude by Anthropic).", CR, CR
                 .byte " The boards come from the favourites", CR, " that GUlliver keeps too: those with", CR
                 .byte " telnet:// before them.", CR, CR, " Any key: back", 0
@@ -631,13 +821,14 @@ GeosMenu:
         .word TAboutM
         .byte MENU_ACTION
         .word MAbout
+QuitItem:
         .word TQuitM
         .byte MENU_ACTION
         .word MQuit
 BoardMenu:
-        .byte 14, 14 + 14 * 4 + 1
+        .byte 14, 14 + 14 * 6 + 1
         .word BOARD_X, 150
-        .byte 4 | VERTICAL
+        .byte 6 | VERTICAL
 KeepItem:
         .word TKeepM
         .byte MENU_ACTION
@@ -648,15 +839,30 @@ KeepItem:
         .word TListM
         .byte MENU_ACTION
         .word MList
+        .word TCopyM
+        .byte MENU_ACTION
+        .word MCopy
+        .word TSaveM
+        .byte MENU_ACTION
+        .word MSave
         .word TStopM
         .byte MENU_ACTION
         .word MStop
+WideItem:                       ; (80 columns only)
+        .word TWide
+        .byte MENU_ACTION
+        .word MWide
 TGeosM:         .byte "geos", 0
 TBoardM:        .byte "board", 0
 TAboutM:        .byte "about GUru", 0
 TQuitM:         .byte "quit", 0
+TBackM:         .byte "back to GUlliver", 0
 TKeepM:         .byte "keep this board", 0
 TKeptM:         .byte "kept in the favourites", 0
 TCallM:         .byte "call another address", 0
 TListM:         .byte "hang up, to the list", 0
+TCopyM:         .byte "copy the screen", 0
+TSaveM:         .byte "save the session", 0
 TStopM:         .byte "send RUN/STOP", 0
+TWide:          .byte "boards in 80 columns", 0
+TNarrow:        .byte "boards in 40 columns", 0

@@ -29,6 +29,7 @@ PAGE_WIDTH      = 472           ; of 480 dots
 LINES_MAX       = 64            ; of 11 dots, of the page's 752
 LINE_HIGH       = 11
 PAGE_BYTES      = 3600          ; a page ends at the next word or line then
+RUN_BYTES       = $0F00         ; and in the middle of a word; behind it a style still fits below DOCX ($7000)
 month           = year + 1
 day             = year + 2
 
@@ -260,7 +261,13 @@ GwOut: sta letter
         bcc :+
         inc wordWide + 1
 :       lda letter
-        jmp Put
+        jsr Put
+        lda cp + 1              ; (a run of letters without an end: @down never sees it)
+        cmp #>(BUF + RUN_BYTES)
+        bcs @run
+        rts
+@run:   jsr WordHere            ; (WritePage writes up to the word)
+        jmp PageTop
 @space: jsr Put
         jsr WordHere
         lda #0

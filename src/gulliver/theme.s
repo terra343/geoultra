@@ -8,7 +8,7 @@
         .include "web.inc"
 
         .import base, IniRead, IniFind, iniFolder, wide
-        .export FavRow, ThemeRead, Paint, PaintMenu, MenuGone, menuOpen, titleStyle
+        .export MenuAreas, FavRow, ThemeRead, Paint, PaintMenu, MenuGone, menuOpen, titleStyle
 
 ColorRectangle  = $C2FB         ; GEOS 128's jump table
 SetColorMode    = $C2F5
@@ -270,7 +270,9 @@ Areas:          .byte 0, 17, 0, 1, cMenu - colours
 AREA_LEN        = 5
 AREAS_END       = * - Areas
 ; The open menus: geos, page, go, favourites (gulliver.s GeosMenu, PageMenu, GoMenu, FavMenu;
-; the last one's height changes).
+; the last one's height changes). In 80 columns gulliver.s puts other columns there, of 8 dots
+; and not of 16, the last ones odd (MENU_CELLS).
+MenuAreas:
                 .byte 0, 11, 2, 7, cMenu - colours
                 .byte 3, 18, 2, 12, cMenu - colours
                 .byte 7, 18, 2, 8, cMenu - colours
@@ -407,12 +409,12 @@ PaintArea:
         bcc @row
         rts
 @80:    lda Areas,x
-        jsr Dots16
+        jsr Dots
         sta r3L
         sty r3H
         ldx line
         lda Areas + 1,x
-        jsr Dots16
+        jsr Dots
         ora #15
         sta r4L
         sty r4H
@@ -435,10 +437,14 @@ PaintArea:
         ora r5L
         jmp ColorRectangle
 
-; Dots16: Y/A = 16 * A, high and low.
-Dots16: ldy #0
+; Dots: Y/A = 16 * A, high and low; of a menu (line) 8 * A.
+Dots:   ldy #0
         sty r5H
         ldy #4
+        ldx line
+        cpx #AREAS_END
+        bcc @asl
+        dey
 @asl:   asl
         rol r5H
         dey

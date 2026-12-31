@@ -139,7 +139,7 @@ def wanted(base, link):
     if link == "http://b.net/a/../../c":        # (tidied as browsers do; urljoin leaves a whole address)
         return "http://b.net/c"
     link = link.replace("HTTP:", "http:")
-    url = urldefrag(urljoin(base, link))[0].replace(" ", "%20")
+    url = urldefrag(urljoin(base, link))[0].replace(" ", "%20").replace('"', "%22").replace("<", "%3C").replace(">", "%3E")
     p = urlsplit(url)
     return url if p.path else url.replace(p.netloc, p.netloc + "/", 1)
 

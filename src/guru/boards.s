@@ -48,7 +48,7 @@ INI_FOLDER      = 1             ; (inifile.inc: a program's own folder)
         .include "ini.inc"
         .include "inifile.inc"
 
-; BoardsLoad: atL, atH, boardN.
+; BoardsLoad: atL, atH, boardN. C set: the file cannot be used (then it is not to be written either).
 BoardsLoad:
         lda #<Own
         sta atL
@@ -64,10 +64,10 @@ BoardsLoad:
         LoadW r0, File
         LoadW r1, Tmp
         jsr IniPaths
-        bcs @r
+        bcs @no
         jsr IniLoad
         txa
-        bne @r
+        bne @no
         LoadW ap, text
 @line:  ldy #0                  ; "link=telnet://"?
 @ch:    lda (ap),y
@@ -101,7 +101,10 @@ BoardsLoad:
 :       cmp #10
         bne @skip
         beq @line
-@r:     rts
+@r:     clc
+        rts
+@no:    sec
+        rts
 
 ; Dialled: GUlliver's address, when it started us: host, port, name. C set: none.
 Dialled:
@@ -123,8 +126,7 @@ Guru:   .byte "GUru"
 ; done (no home folder, no room, an error).
 BoardKeep:
         jsr BoardsLoad          ; (the file's text once more)
-        lda iniPath
-        beq @no
+        bcs @no
         ldx #0
         ldy #0
 @scheme:
@@ -293,6 +295,7 @@ AddressRead:
         beq @blank
         iny
         bne @rest
+        beq @ok                 ; (a line without an end)
 @blank: cmp #' '
         bne @ok
 @over:  iny

@@ -1,4 +1,5 @@
-; GUru: the PETSCII screen (pet.s) drawn into the bitmap of 40 columns, in the machine's
+; GUru: the PETSCII screen (pet.s) drawn into the bitmap of 40 columns (draw80.s: the
+; C128's 80-column screen), in the machine's
 ; own characters, read from its ROM at the start (docs/design/GURU.md "Drawing").
 ; What a board sends changes pet.s's tables only; here is kept which cells changed, and
 ; Flush brings all of it on the screen at once: many rows that went up are one move.
@@ -7,7 +8,9 @@
         .include "geos.inc"
         .include "guru.inc"
 
-        .import PetRow, curX, curY, lower
+        .import PetRow, curX, curY, lower, last
+        .import Init80, Row80, MoveUp80, Turn80, Bar80, Border80
+        .export wide, font, shownX, shownY, shown
         .importzp cp, kp
         .export DrawInit, DrawAll, DrawRows, KeepLeft, BarColours, Flush, CursorOff, Blink, Border
         .export CellOut, ScrollOut, ClearOut, CaseOut
@@ -16,9 +19,11 @@ BITMAP          = $A000
 CARDS           = $8C00         ; a colour byte for each cell
 BORDER          = $D020
 MoveData        = $C17E         ; GEOS jump table
+graphMode       = $3F           ; GEOS 128
 CHAR_ROM        = $D000         ; the capitals' characters; the small letters' 2 KB on
 CHAR_IN         = $33           ; the processor port: with the character ROM (C64)
 CHAR_IN128      = $4F           ; the MMU: bank 1, the character ROM at $D000
+SRC             = $6000         ; draw80.s
 CLEAN           = $FF           ; dirtyL: nothing changed in the row
 PAPER           = 0             ; black
 BAR             = $0F           ; the menus: black on light grey
@@ -32,7 +37,8 @@ mask:   .res 1                  ; $FF: reversed
 
         .segment "BSS"
 
-font:           .res 2 * 128 * 8
+wide:           .res 1          ; $80: the C128's 80-column screen
+font:           .res 2 * 128 * 8        ; (80 columns: by dot lines)
 dirtyL:         .res ROWS       ; the cells that changed: the first and
 dirtyR:         .res ROWS       ; the last of each row
 scrolls:        .res 1          ; rows gone up since the last Flush
@@ -66,9 +72,19 @@ DrawInit:
         sta scrolls
         sta shown
         sta blinkOn
+        lda graphMode
+        and C128_KIND
+        and #$80
+        sta wide
         LoadW bp, CHAR_ROM
         LoadW fp, font
-        ldx #4                  ; the first 1 KB of each set: the other half is the same
+        lda wide
+        beq :+
+        LoadW fp, SRC
+        jsr @rom
+        jmp Init80
+:
+@rom:        ldx #4                  ; the first 1 KB of each set: the other half is the same
         jsr @some               ; reversed
         LoadW bp, CHAR_ROM + $800
         ldx #4
@@ -105,8 +121,11 @@ DrawInit:
         bne @byte
         rts
 
-; Border: the border's colour A. Keeps X, Y.
-Border: php
+; Border: the border's colour A. Keeps X, Y in 40 columns.
+Border: bit wide
+        bpl :+
+        jmp Border80
+:       php
         sei
         bit C128_KIND
         bpl @c64
@@ -166,7 +185,7 @@ ScrollOut:
         bcc @row
         lda #0
         sta dirtyL + ROWS - 1
-        lda #COLS - 1
+        lda last
         sta dirtyR + ROWS - 1
         lda scrolls
         cmp #ROWS               ; (all are new then)
@@ -183,7 +202,7 @@ CaseOut:
         ldx #ROWS - 1
 @row:   lda #0
         sta dirtyL,x
-        lda #COLS - 1
+        lda last
         sta dirtyR,x
         dex
         bpl @row
@@ -197,7 +216,7 @@ DrawRows:
         tax
 @row:   lda #0
         sta dirtyL,x
-        lda #COLS - 1
+        lda last
         sta dirtyR,x
         inx
         cpx row
@@ -217,6 +236,10 @@ KeepLeft:
 
 ; BarColours: the menus' colours in the cells r0H to A of the rows X to Y.
 BarColours:
+        bit wide
+        bpl :+
+        jmp Bar80
+:
         sta col
         sty row
 @row:   lda CardLo,x
@@ -260,7 +283,10 @@ CursorOn:
         lda curY
         sta shownY
         inc shown
-Turn:   ldx shownY              ; its cell's dots turned
+Turn:   bit wide
+        bpl :+
+        jmp Turn80
+:       ldx shownY              ; its cell's dots turned
         lda shownX
         jsr CellAt
         ldy #7
@@ -337,7 +363,10 @@ Flush:  lda shown               ; nothing new?
 :       rts
 
 ; MoveUp: the picture X rows up: the dots, then the colours.
-MoveUp: stx row
+MoveUp: bit wide
+        bpl :+
+        jmp MoveUp80
+:       stx row
         lda RowLo,x
         sta r0L
         lda RowHi,x
@@ -376,7 +405,13 @@ MoveUp: stx row
 
 ; DrawRow: the changed cells of row X.
 DrawRow:
-        lda CardLo,x
+        bit wide
+        bpl :+
+        lda dirtyR,x
+        tay
+        lda dirtyL,x
+        jmp Row80
+:       lda CardLo,x
         sta vp
         lda CardHi,x
         sta vp + 1

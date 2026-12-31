@@ -60,6 +60,7 @@ OwnUrl:         .byte "gulliver:", 0
 
         .segment "INI"
 
+gated:          .res 1, 0
 n:              .res 1, 0       ; the favourite's number
 me:             .res 1, 0       ; the one that is changed
 what:           .res 1, 0       ; what is done to it: the letter in the link
@@ -356,12 +357,15 @@ Add:    ldx #0
         cmp base,x
         beq @gated
         ldx #0
-@from:  ldy #0
+@from:  stx gated               ; (0: its own, taken as it is)
+        ldy #0
 @addr:  lda base,x
         beq @last0
         inx
         cmp #'%'
         bne @put
+        lda gated
+        beq @pct
         lda base,x              ; ("%3A": UrlGate's own; a "%20" of the page is
         cmp #'2'                ; "%2520" there: once back)
         bcc @pct
@@ -378,6 +382,12 @@ Add:    ldx #0
         ora n
         cmp #' ' + 1            ; (a space ends an address)
         bcc @pct
+        cmp #'"'                ; (and these a link on our own page)
+        beq @pct
+        cmp #'<'
+        beq @pct
+        cmp #'>'
+        beq @pct
         inx
         inx
         bne @put

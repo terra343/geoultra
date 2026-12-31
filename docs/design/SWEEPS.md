@@ -362,6 +362,21 @@ value took the next line with it in a file with Linux line ends; a string of 256
 or more to GU PDF outside the queue was cut (no program known). No room is left in KB0, KDRV, modules
 22, 102, 113, 141, 157, 171, the desktop's OVL4 in 80 columns and Settings' SPARE.
 
+Thirty-seventh, first pass (2026-12-31, 6e936a5..accef27: GUlliver, GUru, the place box, the
+Companion's gateway; never swept before; fifteen findings, by reading). Fixed, with tests where marked (t):
+a run of letters without a space ran out of the page's buffer into save.s's own code while a page was
+saved for geoWrite (t); GUru's "keep this board" wrote an address book it could not read, so all
+favourites were gone (t); the place box answered "chosen" with an empty path for one over 127 bytes, and
+cut a long name that was clicked; a download that comes in pieces and breaks off counted as whole (the
+Companion now has all of it before it sends the length) (t); a favourite's `%26` became `&` (t); `"`, `<`
+and `>` in an address could end a link on GUlliver's own pages; bytes from $7F on in the address
+line; a redirect to `mailto:` or to an address over 254 bytes asked the old address again (t); a replaced
+download whose rename fails is no longer deleted too; an address such as `http://[` got no answer from the gateway (t); a picture wider than 40 columns; a line of the address
+book without an end; without the place box a document of that name is no longer replaced unasked.
+Open: the Companion's gateway takes requests from any page in a browser on the home network (they can
+use up a search key's quota, not read the answer); `tidy`
+may be slow with a page of very many open tags.
+
 Dead code (2026-12-29, `make deadcode`): of 43 candidates nine were unused and are
 out (about.s PutStr, graphics.s ImprintLine, text.s EraseLast, out.s PutNL, five
 variables or names). Of the 33 left most are places in the code with a name,

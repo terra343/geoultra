@@ -46,7 +46,7 @@ which stored row is where, so a scroll turns 25 numbers and moves no characters.
 
 ## The program (first version built 2026-12-30)
 
-`make guru` builds `build/guru/guru.cvt`, 24 blocks; `tests/uci/guru.py 64|40` calls a small
+`make guru` builds `build/guru/guru.cvt`, 24 blocks; `tests/uci/guru.py 64|40|80` calls a small
 board of its own in VICE and compares every dot. Not in the cartridges yet.
 
 - **Drawing** (`draw.s`): the machine's own characters, read from its ROM at the start, 8 x 8 dots,
@@ -57,13 +57,37 @@ board of its own in VICE and compares every dot. Not in the cartridges yet.
   FE_UCI, never waiting but for the call itself.
 - **From GUlliver:** a telnet link starts GUru with GetFile; the address stands at `$7E00` (net.inc
   DIAL_*), memory that a program's start leaves alone.
-- **Kept:** board > keep this board writes it into the address book.
+- **Back to GUlliver** (2026-12-31): called from a page, GUru's list and its geos menu say "back to
+  GUlliver", which then shows that page again (net.inc DIAL_BACK, addresses to 159 characters; a longer
+  one: the start page).
+- **Kept:** board > keep this board writes it into the address book. A book GUru cannot read (over
+  4 KB) is left alone.
+- **The session as text** (`log.s`, 2026-12-31): every row that leaves the screen, at the top or when the
+  board clears it, goes to the REU, 64 KB a call; "save the session" writes it and the screen as
+  ASCII lines through the place box (PLACEBOX.md) to the stick. "Copy the screen" puts the screen as a
+  Text Scrap on the clipboard. Graphics become the nearest sign.
+- **Notes:** what was done, or why not, stands in the top row for some seconds.
 - **The keyboard:** letters as on a C64 in small letters, C= and a letter the graphics on the left of
   the keys, C= and 1 to 8 colours, F1 to F8, the cursor keys, HOME, CLR, INST, DEL.
 - **The boards** (`boards.s`): our own entry first, then the `telnet://` lines of the address book, nine
   in all: a digit or a click calls. C: an address typed, `name:port`; without a port 23.
 - **The menu** comes with RUN/STOP, or with the pointer at the top edge, and lies over the board's
   screen; the board waits meanwhile. RUN/STOP itself can be sent from it. (The user, 2026-12-30.)
+
+## 80 columns (built 2026-12-31, `src/guru/draw80.s`)
+
+On the C128's 80-column screen a board's 40 columns stand in letters twice as wide. "Boards in 80
+columns" in the board menu, there only, is for boards that send PETSCII for 80 columns: letters of 8 x 8,
+the full width; what stands on the screen stays, and the choice holds until GUru ends. Our own pages
+stay in 40.
+
+- A row is drawn a dot line at a time, its changed cells in one run, so the VDC counts its address
+  itself; `font` is turned once for that (all first lines, then all second ones). Rows go up by the
+  VDC's own copying. The interrupts are off for one line or piece at a time.
+- The colours need 64 KB of VDC RAM (GEOS's colour mode 2), nearest of the VDC's sixteen: orange and brown
+  are both dark yellow, dark grey and black stay apart. With 16 KB black on light grey, as GEOS's.
+- The tables have rows of 80 cells on every machine (pet.s STRIDE); `cols` says how many are used.
+- Not yet seen on a real C128: how fast it is there.
 
 ## ANSI: does the plan hold? (looked into 2026-12-30, the user's question)
 
@@ -98,9 +122,6 @@ the C128's 80 columns together with double-width and 80-column PETSCII.
 
 ## To build, in this order
 
-1. Back to GUlliver after a board that it called.
-2. A kept board's name and group changed here (now on GUlliver's page of favourites).
-3. The desk accessories in the geos menu; what is received kept as text; copy to the clipboard.
-4. The C128's 80-column screen (the user, 2026-12-30): a board's 40 columns in letters twice as
-   wide, and a switch for boards that send PETSCII in 80 columns.
-5. ANSI. 6. Downloads (XMODEM, Punter).
+1. A kept board's name and group changed here (now on GUlliver's page of favourites).
+2. The desk accessories in the geos menu.
+3. ANSI. 4. Downloads (XMODEM, Punter).

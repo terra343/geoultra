@@ -23,6 +23,7 @@ import json
 import re
 import socket
 import ssl
+import tempfile
 import threading
 import urllib.parse
 from html.parser import HTMLParser
@@ -131,7 +132,11 @@ def fetch(address, resolve=outside, more=(), strict=False, give=None):
     the data is then None. Without it a file is at most FILE_MAX."""
     more = dict(more)
     for _n in range(REDIRECTS + 1):
-        url = urllib.parse.urlsplit(address)
+        try:
+            url = urllib.parse.urlsplit(address)
+            _port = url.port                    # (ValueError: "http://[", "http://a:b")
+        except ValueError as e:
+            raise GateError("This is no web address.") from e
         if url.scheme not in ("http", "https") or not url.hostname:
             raise GateError("This is no web address.")
         path = urllib.parse.quote(url.path or "/", safe="/%:@!$&'()*+,;=~-._")
@@ -587,14 +592,24 @@ class Handler(http.server.BaseHTTPRequestHandler):
         """A file as it comes. What goes wrong on the way ends the connection: GUlliver
         sees from the length that the file is not whole."""
         self.close_connection = True
+        length = source.length
+        if length is None:                      # (it comes in chunks: whole here first, or it is an error)
+            whole = tempfile.SpooledTemporaryFile(8 << 20)
+            try:
+                while data := source.read1(PIECE):
+                    whole.write(data)
+            except (OSError, http.client.HTTPException) as e:
+                raise GateError("The file did not come to its end.") from e
+            length = whole.tell()
+            whole.seek(0)
+            source = whole
         self.send_response(200)
         self.send_header("Content-Type", kind)
-        if source.length is not None:
-            self.send_header("Content-Length", str(source.length))
+        self.send_header("Content-Length", str(length))
         self.send_header("Connection", "close")
         self.end_headers()
         try:
-            while data := source.read1(PIECE):
+            while data := (source.read1 if hasattr(source, "read1") else source.read)(PIECE):
                 self.wfile.write(data)
         except (OSError, http.client.HTTPException):
             pass

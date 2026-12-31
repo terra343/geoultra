@@ -2,7 +2,8 @@
 
         .include "net.inc"
 
-COLS            = 40            ; the PETSCII screen
+COLS            = 40            ; the PETSCII screen (pet.s cols: 80 on the C128's)
+COLS_MAX        = 80
 ROWS            = 25
 C128_KIND       = $C013         ; bit 7: a C128
 MMU_CONFIG      = $FF00

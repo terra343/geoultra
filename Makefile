@@ -1209,11 +1209,11 @@ build/gulliver/gulliver.cvt: $(GULLIVEROBJS) tools/dev/vlircvt.py src/gulliver/g
 gulliver: build/gulliver/gulliver.cvt build/placebox/placebox.cvt
 
 # GUru, the terminal; not in the cartridges yet (docs/design/GURU.md).
-build/guru/%.o: src/guru/%.s src/guru/guru.inc src/inc/net.inc src/inc/geos.inc src/inc/engine.inc src/inc/ini.inc src/inc/inifile.inc
+build/guru/%.o: src/guru/%.s src/guru/guru.inc src/inc/net.inc src/inc/geos.inc src/inc/engine.inc src/inc/ini.inc src/inc/inifile.inc src/inc/placebox.inc
 	@mkdir -p build/guru
 	$(CA65) -g -I src/inc -I src/guru -o $@ $<
 
-GURUOBJS = $(patsubst %,build/guru/%.o,guru pet telnet draw boards) build/net/tcp.o
+GURUOBJS = $(patsubst %,build/guru/%.o,guru pet telnet draw draw80 boards log) build/net/tcp.o
 build/guru/guru.cvt: $(GURUOBJS) src/guru/guru.cfg src/guru/guru.toml build/icons/guru.icon
 	$(LD65) -C src/guru/guru.cfg -m build/guru/guru.map -Ln build/guru/guru.lbl -o build/guru/guru.bin $(GURUOBJS)
 	$(PYTHON) $(GEOSAPP) src/guru/guru.toml build/guru/guru.bin $@
@@ -1230,6 +1230,7 @@ test-gulliver-vice: gulliver
 # GUru's PETSCII screen and telnet, on an emulator (docs/design/GURU.md)
 test-guru:
 	$(PYTHON) tests/guru/pet.py
+	$(PYTHON) tests/guru/ansi.py
 
 # GUlliver's parts on a 6502 emulator, without VICE (docs/design/GULLIVER.md).
 test-gulliver:

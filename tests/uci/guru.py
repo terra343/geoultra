@@ -27,6 +27,11 @@ spec = importlib.util.spec_from_file_location("uci_h1", os.path.join(ROOT, "test
 h1 = importlib.util.module_from_spec(spec)                  # (tests/desktop80 has an h1 too)
 spec.loader.exec_module(h1)
 
+spec = importlib.util.spec_from_file_location("uci_gulliver", os.path.join(ROOT, "tests", "uci", "gulliver.py"))
+gulliver = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(gulliver)
+BOX = os.path.join(ROOT, "build", "placebox", "placebox")
+box = open(BOX + ".bin", "rb").read(48)
 CVT = os.path.join(ROOT, "build", "guru", "guru.cvt")
 STOP, UP, LEFT, F1, DELETE = 22, 16, 8, 1, 29               # geos.inc
 
@@ -63,7 +68,7 @@ def stick(t, letter, port):
     home = os.path.join(root, "Usb0", folder)
     os.makedirs(os.path.join(home, "data", "shared"))
     subprocess.run([vicestick.localcfg.C1541, "-format", "guru,gu", "d81", os.path.join(home, "x.d81"),
-                    "-geoswrite", CVT], check=True, capture_output=True)
+                    "-geoswrite", BOX + ".cvt", "-geoswrite", CVT], check=True, capture_output=True)
     for name, text in (("MOUNTS.INI", "[geoultra]\r\nformat=1\r\n[drives]\r\n%s=/usb0/%s/x.d81\r\n" % (letter, folder)),
                        ("SETTINGS.INI", "[geoultra]\r\nformat=1\r\n[system]\r\nversion=%s\r\n[desktop]\r\n" % vicestick.version()),
                        ("data/shared/ADDRESS.INI", "[addresses]\r\nlink=http://example.com/ Not a board\r\n"
@@ -108,18 +113,18 @@ def c64(port):
 
 
 @contextlib.contextmanager
-def c128(port):
+def c128(port, columns=40):
     vicestick.use128()
-    with h1.start(stick("40", "A", port), 40) as v:
-        d = t1.Tasks(v, 40)
+    with h1.start(stick(str(columns), "A", port), columns) as v:
+        d = t1.Tasks(v, columns)
         d.get = lambda a, b: bytes(v.mem_get(a, b, APP))
 
         def shot(name):
             import screen128
-            screen128.save_png(v.screen_pixels(vdc=False), os.path.join(ROOT, "build", "uci", name + ".png"), False)
+            screen128.save_png(v.screen_pixels(vdc=columns == 80), os.path.join(ROOT, "build", "uci", name + ".png"), columns == 80)
         d.shot = shot
         d.check("the desktop", h1.desktop(d), True)
-        for key, s in ((HOME, 0.5), (RETURN, 4), (HOME, 0.5), (DOWN, 0.5), (RETURN, 5)):
+        for key, s in ((HOME, 0.5), (RETURN, 4), (HOME, 0.5), (DOWN, 0.5), (DOWN, 0.5), (RETURN, 5)):
             d.key(key, s)
         yield d
 
@@ -127,7 +132,7 @@ def c128(port):
 def main():
     t = sys.argv[1]
     board = Board()
-    with c64(board.port) if t == "64" else c128(board.port) as d:
+    with c64(board.port) if t == "64" else c128(board.port, int(t)) as d:
         d.lbl = t1.table("guru", "guru.lbl")
         run(d, t, board)
         sys.exit(0 if d.ok else 1)
@@ -150,8 +155,8 @@ def run(d, t, board):
 
     def rows():
         """pet.s's tables, row by row: (character, colour)."""
-        c, k, n = (d.get(lbl[x], lbl[x] + size - 1) for x, size in (("chars", 1000), ("colours", 1000), ("rowAt", 25)))
-        return [[(c[40 * r + x], k[40 * r + x]) for x in range(40)] for r in n]
+        c, k, n = (d.get(lbl[x], lbl[x] + size - 1) for x, size in (("chars", 2000), ("colours", 2000), ("rowAt", 25)))
+        return [[(c[80 * r + x], k[80 * r + x]) for x in range(byte("cols"))] for r in n]
 
     def words():
         """The screen's text, small letters and capitals as they show."""
@@ -164,6 +169,10 @@ def run(d, t, board):
         """What is wrong on the screen: cells that are not the character and the colour of the tables."""
         d.on(1)
         font = d.get(lbl["font"], lbl["font"] + 2047)
+        if t == "80":
+            x, xh, y = d.v.mem_get(0x3A, 0x3C, t1.VAR)       # (the pointer is drawn into the picture: not its cells)
+            wide, x = 640 // byte("cols"), x + 256 * xh
+            return [b for b in dots80(font) if not (x // wide <= b[0] <= (x + 16) // wide and y // 8 <= b[1] <= (y + 15) // 8)][:9]
         bits, cards = d.get(0xA000, 0xA000 + 7999), d.get(0x8C00, 0x8C00 + 999)
         bad, half = [], 1024 * (byte("lower") >> 7)
         for y, row in enumerate(rows()):
@@ -177,6 +186,25 @@ def run(d, t, board):
         cursor = (byte("shownX"), byte("shownY")) if byte("shown") else None
         return [b for b in bad if b != cursor][:9]
 
+    def dots80(font):
+        """The same on the VDC's screen: twice as wide, or 80 of them."""
+        vdc = bytes(d.v.mem_get(0, 0x47CF, "vdc"))
+        bad, half, cols = [], 128 * (byte("lower") >> 7), byte("cols")
+        inks = d.get(lbl["Inks"], lbl["Inks"] + 15)
+        for y, row in enumerate(rows()):
+            for x, (c, k) in enumerate(row):
+                want = [font[256 * n + half + (c & 127)] ^ 255 * (c >> 7) for n in range(8)]
+                at, card = 640 * y + 80 * x // cols, 0x4000 + 80 * y + 80 * x // cols
+                if cols == 40:
+                    want = [int("".join(b + b for b in "{:08b}".format(w)), 2) for w in want]
+                    got, colours = [vdc[at + 80 * n] << 8 | vdc[at + 80 * n + 1] for n in range(8)], set(vdc[card:card + 2])
+                else:
+                    got, colours = [vdc[at + 80 * n] for n in range(8)], {vdc[card]}
+                if got != want or colours != {inks[k]}:
+                    bad.append((x, y))
+        cursor = (byte("shownX"), byte("shownY")) if byte("shown") else None
+        return [b for b in bad if b != cursor]
+
     def until(what, seconds=20):
         for _ in range(seconds):
             if what():
@@ -186,6 +214,7 @@ def run(d, t, board):
 
     def menu(x, y):
         """A press alone on the C128: letting go would put the pointer back on the bar, which closes the submenu."""
+        x = x * 3 // 2 if t == "80" else x                  # (the letters there are wider)
         d.click(x, y) if t == "64" else d.mouse(x, y, s=2)
     d.on(2)
     shot("list")
@@ -237,6 +266,44 @@ def run(d, t, board):
     d.on(1)
     d.press(STOP, s=2) if byte("barOn") else None
     check("gone, all as before", (byte("barOn"), dots()), (0, []))
+    # the session as text, and the screen on the clipboard
+    def pick(y):
+        if not byte("barOn"):
+            d.press(STOP, s=2)
+        menu(45, 7)
+        d.on(1)
+        menu(60, y)
+
+    def note(name):
+        """What the note says (it is gone after some seconds, soon in the fast emulation; Print's tp keeps its text)."""
+        for _ in range(200):
+            if byte("noted"):
+                shot(name)
+                break
+            d.on(0.02)
+        at = int.from_bytes(d.v.mem_get(lbl["tp"], lbl["tp"] + 1, *([t1.VAR] if t != "64" else [])), "little")
+        until(lambda: not byte("noted"))
+        return d.get(at, at + 60).split(b"\0")[0].decode(), dots()
+    send(b"\x05\x93\x0ETitle here\r\x92\r" + b"".join(b"line %d of it\r" % n for n in range(60)) + b"\xD4HE END [x]")
+    check("lines for the log", same(), right())
+    lines = ["tITLE HERE", ""] + ["LINE %d OF IT" % n for n in range(60)] + ["The end [X]"]
+    pick(63)
+    check("the screen copied", note("copied"), ("The screen is on the clipboard.", []))
+    clip = gulliver.scrap(d, "Text  Scrap")
+    check("its text", clip and clip[2:], b"\x17\x09\x00\x00" + "".join(x + "\r" for x in lines[-25:]).encode())
+    pick(77)
+    up = lambda: d.get(0x6000, 0x602F) == box
+    check("the place box", until(up), True)
+    d.on(3)
+    shot("placebox")
+    d.press(RETURN, s=3)
+    check("closed", until(lambda: not up()), True)
+    check("saved: a note", note("saved"), ("The session is saved.", []))
+    saved = os.path.join(ROOT, "build", "uci", "guru-" + t, "Usb0", "session.txt")
+    check("the file", until(lambda: os.path.exists(saved)), True)
+    text = open(saved, "rb").read().decode("latin1").split("\r\n")
+    check("its end", text[-len(lines) - 1:], lines + [""])
+    check("and what was before", [x for x in text if x.startswith("line 90 ") or "ELCOME" in x], ["wELCOME!", ("line 90 " * 4)[:-1]])
     board.con.shutdown(socket.SHUT_RDWR)
     check("the board hangs up", (until(lambda: byte("state") == 3), any("hung up" in w for w in words())), (True, True))
     d.press(ord(" "), s=1)
@@ -246,12 +313,23 @@ def run(d, t, board):
     shot("ask")
     d.press(RETURN, s=2)
     check("an address typed", (until(lambda: board.con), byte("state")), (True, 2))
+    kept = os.path.join(ROOT, "build", "uci", "guru-" + t, "Usb0", "GEOULTRA" + "128" * (t != "64"), "data", "shared", "ADDRESS.INI")
+    was = open(kept, "rb").read()
+    large = was + b"link=http://example.com/%s\r\n" % (b"x" * 90) * 45       # (more than GUru reads: it leaves it alone)
+    open(kept, "wb").write(large)
     d.press(STOP, s=2)
     menu(45, 7)
     d.on(1)
     menu(60, 22)
+    d.on(3)
+    check("an address book it cannot read is not written", (open(kept, "rb").read() == large, byte("known"), byte("state")), (True, 0, 2))
+    open(kept, "wb").write(was)
+    if not byte("barOn"):
+        d.press(STOP, s=2)
+    menu(45, 7)
+    d.on(1)
+    menu(60, 22)
     d.on(2)
-    kept = os.path.join(ROOT, "build", "uci", "guru-" + t, "Usb0", "GEOULTRA" + "128" * (t != "64"), "data", "shared", "ADDRESS.INI")
     line = "link=telnet://127.0.0.1:%d 127.0.0.1" % board.port
     check("this board kept", (until(lambda: line in open(kept).read().splitlines()), byte("known"), byte("state")), (True, 1, 2))
     check("the others stay", [x for x in open(kept).read().splitlines() if "link=" in x.lower()][:3],
@@ -276,6 +354,25 @@ def run(d, t, board):
     check("a click on a board", (until(lambda: board.con), byte("state")), (True, 2))
     d.press(STOP, s=1)
     d.press(STOP, s=1)
+    if t != "80":
+        return
+    # boards that send 80 columns: the switch in the menu
+    d.press(STOP, s=1) if byte("barOn") else None
+    d.on(1)
+    until(lambda: rows()[24][0][0] is not None, 1)
+    before = rows()
+    pick(106)
+    check("80 columns: what was there stays", (until(lambda: byte("cols") == 80), [r[:40] for r in rows()] == before, dots()), (True, True, []))
+    pet.COLS = 80
+    model.__init__()
+    send(b"\x93\x05\x0E" + b"".join(bytes([rnd.choice(pet.COLOURS)]) + (b"LINE %d OF 80 COLUMNS " % n * 5)[:79] + b"\r" for n in range(60)))
+    check("60 lines of 80", same(), right())
+    shot("wide")
+    send(bytes(rnd.choice((rnd.randrange(32, 127), rnd.randrange(256))) for _ in range(3000)).replace(b"\xFF", b"x"))
+    check("3000 bytes of all kinds", same(), right())
+    pick(106)
+    check("and 40 again", (until(lambda: byte("cols") == 40), dots()), (True, []))
+    shot("narrow")
 
 
 if __name__ == "__main__":

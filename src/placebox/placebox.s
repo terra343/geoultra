@@ -1727,8 +1727,10 @@ Chosen: bit flags
         iny
         cpy #NAME_MAX
         bcc @c
-        lda #0
-        sta name,y
+        lda #0                  ; (not cut: it would be another file)
+        sta name
+        Text TLong
+        jmp Tell
 @ask:   lda #M_NAME
         sta mode
         jmp DrawName
@@ -1748,6 +1750,7 @@ Take:   lda sel + 1
         bmi @open
         jmp Ok
 @open:  jsr Full
+        bcs @long
         lda #PB_CHOSEN
         jmp Done
 @in:    jsr Full

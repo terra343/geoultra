@@ -15,7 +15,7 @@
         .include "engine.inc"
         .include "placebox.inc"
 
-        .import FileEngine, HttpRead, HttpStop, Status, OwnUrl, typed, entry, note, loading, said
+        .import base, FileEngine, HttpRead, HttpStop, Status, OwnUrl, typed, entry, note, loading, said
         .import url, scheme, pathAt, total, length, hasLength, httpLeft
         .import docDrive, message
         .import __DOWN_RUN__
@@ -94,21 +94,25 @@ Dial:   ldx #3
         bcc @url
         lda #0
         sta DIAL_AT + 5,x
-@go:    LoadW r6, Guru
+@go:    ldx #0                  ; and the page, for the way back
+@back:  lda base,x
+        sta DIAL_BACK,x
+        beq @call
+        inx
+        cpx #DIAL_BACK_MAX
+        bcc @back
+        lda #0
+        sta DIAL_BACK           ; (too long: the start page then)
+@call:  LoadW r6, Guru
         lda #0
         sta r0L
         sta r10L
         jsr GetFile
-        cpx #INCOMPATIBLE       ; (its header: 40 columns)
-        beq :+
         Text TNoGuru
-        rts
-:       Text TNot80
         rts
 
 Guru:           .byte "GUru", 0
 TNoGuru:        .byte "This is a board: GUru could not be started.", 0
-TNot80:         .byte "This is a board: GUru needs 40 columns still.", 0
 
 ; Prep: the name: the address's last part, its last NAME_MAX letters (with the extension).
 Prep:   jsr OwnUrl
@@ -250,10 +254,22 @@ Where:  lda #0
         LoadW r0, placeBlock
         jsr PlaceBox
         txa
-        beq :+
+        beq @asked
         lda #PB_CHOSEN
-        sta placeBlock + PB_RESULT
-:       lda placeBlock + PB_RESULT
+        ldy placeBlock + PB_FLAGS
+        beq :+                  ; (Get looks itself)
+        LoadW r0, place         ; without the box: nothing is replaced unasked
+        jsr There
+        lda #PB_CHOSEN
+        bcs :+
+        ldx #TThereEnd - TThere - 1
+@there: lda TThere,x
+        sta message,x
+        dex
+        bpl @there
+        lda #PB_NONE
+:       sta placeBlock + PB_RESULT
+@asked: lda placeBlock + PB_RESULT
         beq :+
         jsr Last
         ora placed
@@ -528,7 +544,9 @@ Get:    jsr OnDrive
         lda #FE_RENAME
         jsr FileEngine
         txa
-        bne @not
+        beq @offer
+        Text TTilde             ; (never both of them away)
+        rts
 @offer: jmp Offer
 @not:   Text TNot
         jmp Away
@@ -724,8 +742,10 @@ TMountOn:       .byte "A.", 0
 TNoMount:       .byte "The file is saved, but could not be mounted.", 0
 TDropped:       .byte "The file is not saved.", 0
 TThere:         .byte "Not saved: that name is there already.", 0
+TThereEnd:
 TStopped:       .byte "Stopped: the file is not saved.", 0
 TShort:         .byte "Not saved: the file did not come whole.", 0
+TTilde:         .byte "Saved, with a ~ behind its name: rename it.", 0
 TNot:           .byte "Not saved: the stick is full or cannot be written.", 0
         .res MESSAGE_MAX        ; (Overlay copies that many)
         .assert * <= path, lderror, "down.s: too long"

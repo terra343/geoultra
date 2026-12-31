@@ -12,7 +12,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "gulliver"))
 from sim import ROOT, Sim  # noqa: E402
 
-COLS, ROWS = 40, 25
+COLS, ROWS, STRIDE = 40, 25, 80
 COLOURS = bytes.fromhex("90051c9f9c1e1f9e819596979899 9a9b".replace(" ", ""))
 
 
@@ -128,8 +128,8 @@ def telnet(data):
 
 class Guru:
     def __init__(self):
-        self.sim = Sim("pet", ["pet"], dict.fromkeys(("CellOut", "ScrollOut", "ClearOut", "CaseOut", "BellOut")), [
-            "PetInit", "PetByte", "chars", "colours", "curX", "curY", "colour", "reverse", "lower", "rowAt"],
+        self.sim = Sim("pet", ["pet"], dict.fromkeys(("CellOut", "ScrollOut", "ClearOut", "CaseOut", "BellOut", "RowGone", "PageGone")), [
+            "PetInit", "PetCols", "PetByte", "chars", "colours", "curX", "curY", "colour", "reverse", "lower", "rowAt", "cp"],
             os.path.join(ROOT, "src", "guru"))
 
     def run(self, data):
@@ -141,7 +141,7 @@ class Guru:
 
         def cell(c):
             y, x = m[lbl["curY"]], c.y
-            n = m[lbl["rowAt"] + y] * COLS + x
+            n = m[lbl["rowAt"] + y] * STRIDE + x
             shown[0][y][x] = (m[lbl["chars"] + n], m[lbl["colours"] + n])
             spoil(c)
 
@@ -158,7 +158,12 @@ class Guru:
             spoil(c)
         sim.fresh()
         m = sim.m
-        sim.hooks = dict(zip(sim.hooks, (cell, scroll, clear, spoil, bell)))
+
+        def gone(c):                            # (log.s reads the tables with PetRow)
+            spoil(c)
+            m[lbl["cp"]:lbl["cp"] + 4] = [0xEE, 0x03] * 2
+        sim.hooks = dict(zip(sim.hooks, (cell, scroll, clear, spoil, bell, gone, gone)))
+        sim.call("PetCols", COLS)
         sim.call("PetInit")
         most = 0
         for b in data:
@@ -166,7 +171,7 @@ class Guru:
             sim.call("PetByte", b)
             most = max(most, sim.c.processorCycles - at)
         n = [lbl["chars"], lbl["colours"]]
-        rows = [[(m[n[0] + y * COLS + x], m[n[1] + y * COLS + x]) for x in range(COLS)] for y in m[lbl["rowAt"]:lbl["rowAt"] + ROWS]]
+        rows = [[(m[n[0] + y * STRIDE + x], m[n[1] + y * STRIDE + x]) for x in range(COLS)] for y in m[lbl["rowAt"]:lbl["rowAt"] + ROWS]]
         return (rows, m[lbl["curX"]], m[lbl["curY"]], m[lbl["colour"]], m[lbl["reverse"]] == 0x80,
                 m[lbl["lower"]] == 0x80, bells[0]), [list(r) for r in shown[0]], most
 
@@ -180,6 +185,7 @@ def text(rows):
 
 
 def main():
+    global COLS
     ok = bad = 0
 
     def check(title, got, want):
@@ -199,7 +205,8 @@ def main():
     for data, want, cursor in cases:
         (rows, x, y, *_), _shown, _most = guru.run(data)
         check("%r" % data[:30], (text(rows), (x, y)), (want, cursor))
-    for n in range(300):
+    for n in range(450):
+        COLS = 40 if n < 300 else 80
         rnd = random.Random(n)
         some = bytes(rnd.randrange(256) for _ in range(12))
         data = bytes(rnd.choice(some) if rnd.random() < 0.4 else rnd.randrange(256) for _ in range(rnd.randrange(3000)))
