@@ -21,7 +21,7 @@
         .include "sysdrive.inc"
 
         .export DiskInit, saveFlag, WbCheck, WbTick, uciPresent, wbPending, wbDelay
-        .export drvTracks, drvFlags, bamDrive
+        .export drvTracks, drvFlags, bamDrive, wheels1, wheels2, wheels3
         .import WriteBackNow, FreeNativeOvl, NativeOvl, NatBamOvl, NatSureOvl, Ovl1571
         .import ProtExecute, ProtStatus, InstNewDisk, SetGEOSDiskOvl, folderT, folderS
         .import Dir81, Patch81

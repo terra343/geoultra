@@ -549,7 +549,7 @@ $(GEN)/image.bin $(GEN)/image.inc &: build/kernal64.bin build/reudrv64.bin build
 		$(SPLASH) tools/dev/mkimage.py
 	@mkdir -p $(GEN)
 	$(PYTHON) tools/dev/mkimage.py --cpu 2 $(GEN)/image.bin $(GEN)/image.inc build/overlays64s.bin@REU \
-		$(GEN)/splash.bin@A000 $(GEN)/splash_col.bin@8C00 build/kbf64.bin@BF40 build/kernal64.bin@C000 \
+		$(GEN)/splash.bin@A000 $(GEN)/splash_col.bin@8C00 build/kbf64.bin@BF40 build/kernal64.bin@C000@END \
 		build/reudrv64.bin@9000 build/init64.bin@4E80 build/sysdrive.dnp@BANK4 \
 		$(GEN)/texts_en.bin@BANKC $(GEN)/texts_de.bin@BANKD $(K128)/fonts128.bin@BANKE
 
@@ -675,7 +675,7 @@ build/overlays128s.bin: build/overlays128.bin
 	$(PYTHON) -c "import sys; d=open(sys.argv[1],'rb').read(); n=len(d)//0x1F0; assert len(d)==n*0x1F0; open(sys.argv[2],'wb').write(b''.join(d[i*0x1F0:(i+1)*0x1F0]+bytes(0x10) for i in range(n)))" $< $@
 $(K128)/image128.bin $(K128)/image128.inc &: $(K128BINS) build/overlays128s.bin build/sysdrive128.dnp $(GEN)/texts128_en.bin $(GEN)/texts128_de.bin $(K128)/fonts128.bin $(K128)/splash40.bin tools/dev/mkimage.py
 	$(PYTHON) tools/dev/mkimage.py $(K128)/image128.bin $(K128)/image128.inc build/overlays128s.bin@REU \
-		build/kernal128lo.bin@C000 build/kernal128hi.bin@E000 \
+		build/kernal128lo.bin@C000 build/kernal128hi.bin@E000@END \
 		build/reudrv128.bin@9000 build/kbf128.bin@BF80 build/init128.bin@4E80 build/kernal128ff.bin@FF05 build/kernal128b0l.bin@C100 build/kernal128b0.bin@E000 \
 		build/sysdrive128.dnp@BANK4 $(GEN)/texts128_en.bin@BANKC $(GEN)/texts128_de.bin@BANKD $(K128)/fonts128.bin@BANKE \
 		$(K128)/splash40.bin@A000 $(K128)/splash40_col.bin@8C00 build/kernal128low.bin@0200
@@ -1648,6 +1648,7 @@ test-desktop: all
 	$(PYTHON) tests/spool/sp7.py slots
 	$(PYTHON) tests/apps/geoludo.py
 	$(PYTHON) tests/apps/geowrite.py
+	$(PYTHON) tests/apps/wheels.py
 	$(PYTHON) tests/apps/clipboard.py
 	$(PYTHON) tests/apps/pastepic.py
 	$(PYTHON) tests/apps/pastegull.py text

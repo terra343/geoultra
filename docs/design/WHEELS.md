@@ -1,7 +1,7 @@
 # GeoUltra: Wheels mode
 
-> **Design record.** A study of 2026-12-31 for version 1.1. Step 1 (the room) is built on the branch
-> `wheels-mode`; no program sees a difference yet.
+> **Design record.** A study of 2026-12-31 for version 1.1. Steps 1 and 2 are built on the branch
+> `wheels-mode` (`src/kernal/wheels.s`): geoPublish 1.1 starts, makes a document and quits, in VICE.
 
 Programs written for Wheels 64 that ask for its extras do not run on GEOS 2.0, so not on GeoUltra
 either. Wheels mode gives a program from a fixed list the parts of Wheels that it uses; every other
@@ -41,6 +41,25 @@ those modules (as `LendFree` and `LendTop` do on the C128).
 - The driver area: `GfLetterPress` (module 155) and `GfLetters` (152 and 160), and those two state
   bytes: 12 bytes, 11 for the gaps in the driver's variables (`reudrv.s`, `wheels1-3`).
 
+## What step 2 found (2026-12-31)
+
+- **REU partitions are needed.** The geoPublish 1.1 in circulation (Todd Elliott's disk, and Bruce
+  Thomas's) asks for a partition of two banks with `SvRamDevice` and looks for it again with
+  `RamDevInfo`; its published source takes banks with `RamBlkAlloc`, and the proof of concept answered
+  `SvRamDevice` with an error. Group 0 now has eight partitions, kept with the bank map. They last until
+  the next program starts (in Wheels: across sessions).
+- **One way for all entries.** The stubs in the gate module would fail when a dialogue's own routine
+  calls them (another module is in the slot then). So every entry is `jsr WGate`, one stub among the
+  entries at `$C2FE`, and module 191 finds in the return address which entry it was: no resident bytes,
+  and it works with any module in the slot.
+- **The bank map is made at the first `GetNewKernal`**, not at the start: the program's REU is lent after
+  the gate (lend.s).
+- Resident: 9 bytes in all in `KCODE` (`wheelsMod`, and the module loaded in `StartAppl`), 11 in the driver area.
+  Modules 189-192. The kernal's copy in the cartridge image moved behind the fonts (bank 14; `mkimage.py` `@END`, the C128's the same), as the
+  modules had reached drive E's bank: 30 more fit now.
+- Open: when the partition is refused, geoPublish shows no message but ends in "System error near
+  $D230" (whether it does so on Wheels too is not known).
+
 ## To solve on the way
 
 - **Pointer:** while the entries lie over `pointerPic`, every picture counts as a program's own: a
@@ -52,8 +71,6 @@ those modules (as `LendFree` and `LendTop` do on the C128).
   (the slot is not: the gate module must come back with the task). Not tried yet.
 - **MoveData** by the CPU for these programs (PostPrint keeps modules in REU bank 0): `sysRAMFlg`
   bit 7, as in the proof of concept. The CPU's way must still be tested.
-- **REU:** the bank map covers what the pool lends the program (lend.s, newer than the proof of
-  concept), not a fixed area.
 - **BSW's geoPublish 1.0** has the same permanent name; it does not look at the version, but must be
   tried, or told apart.
 - **`OpenDirectory` with a wrong track and sector** must not leave a drive in a folder that is none.

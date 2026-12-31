@@ -48,6 +48,9 @@ JT_COPY         = $1000         ; its copy in REU bank 1
         .import taskName
         .import DaBack
         .import daDrive, ScrapFind, SpoolLd, Y2kApp, Y2kDa, y2kOn, drvAnswer, drvKeep
+.if MACHINE = 64
+        .import wheelsMod, OvlLoad
+.endif
         .import WriteBackNow, AppGate, RefusedMsg, ownDesk, FileEngine
 
 DA_BANK         = 18
@@ -264,6 +267,10 @@ StartAppl:
                                 ; InitMachine's 100, was fetched back after
                                 ; each of the program's overlay calls: two
                                 ; loads per file engine call; issue #28)
+.if MACHINE = 64
+        lda wheelsMod           ; (none, but for a program in Wheels mode:
+        jsr OvlLoad             ; wheels.s)
+.endif
         lda loadAddr
         ldx loadAddr+1
         jmp MainLoopCall

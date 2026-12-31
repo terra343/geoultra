@@ -426,7 +426,7 @@ applications call `$9030-$904D` directly.
   | `$E800-$E97F` | per task slot its palette, 48 bytes (palette.s `PAL_SLOTS`, `FE_PALETTE`) |
   | `$E980-$E98F` | REU lent to programs: per task slot the first bank lent, then the number (lend.s, 2026-12-13) |
   | `$F000-$F7FF` | per task slot its current folder (taskcwd.s `CWDS`) |
-  | `$E990-$EFFF` | C128: the 80-column colours under the taller file box (filebox80.s); free on the C64 |
+  | `$E990-$EFFF` | C128: the 80-column colours under the taller file box (filebox80.s). C64: `$E990-$E9DA` the pointer's picture under Wheels' entries (wheels.s `ENTRY_KEEP`), the rest free |
   | `$F800-$F9FF` | the input driver in use (`$F800`) and its state: count of changes, kind, name (`$F980`; input.s) |
 
   Not in bank 1 (it comes back from HIBERNAT.BIN on a resume, after the cold start): the cold start's `fontsOn` and `guPrnFast` for a resumed session are in bank 17 at `$FF00` (the ROM mirror's unused last bank; sysdrive.inc `COLD_KEYS`). A PDF page's colours are in bank 27 at `$4000-$5D5F` (`PDFCOL_AT`), its strips not yet in the file at `$6000-$AFFF` (`PDFSTRIP_AT`), the print queue's ring from `$B000`. The `[serials]` table is there too, at `$F000` (serials.s: a count, 32 entries of a class and a serial).
@@ -999,6 +999,10 @@ the stack resident, before the overlay call) and `CRC`.
 | 184 | `FE_INPUT`: the input driver in use changed or asked (r2L); entry 3: the cold start's copy of the 1351's; (177-183 are empty on the C64) | input.s |
 | 185-187 | the input drivers: 1351, joystick, NEOS (the code as it goes to `$FE80`, `$FD00` on the C128) | src/input/ |
 | 188 | SETTINGS.INI's `input=` at the cold start | inputset.s |
+| 189 | Wheels mode (C64, docs/design/WHEELS.md): `$9D80` GetNewKernal, `$9D83` RstrKernal; in the slot while such a program runs | wheels.s |
+| 190 | ... its extended kernal, group 0: the REU's bank map and partitions; linked at `$5000`, never run in the slot | wheels.s |
+| 191 | ... the work of its jump table and driver entries (WGate): colours, directories | wheels.s |
+| 192 | ... the mode on or off when a program starts (from module 15) | wheels.s |
 
 The scratch `$9F70-$9FFF` after the slot is shared by write-back and
 hibernation (from MainLoop) and the file engine (its work area during a

@@ -9,6 +9,10 @@ modules, src/kernal/overlay.s). At most one, before the others.
 FILE@BANKn puts FILE at the start of REU bank n (hex), padding up to it, also
 without a load table row: the system drive (drive E), which the kernal
 reads as an REU drive from that bank.
+FILE@ADDR@END is an image as below whose bytes lie at the end of the image
+(after the fonts), its row in the table staying in this place: the loaders
+count rows (load128.s, from the end), and the modules need the room before
+drive E.
 
 Each FILE is a binary to be loaded at the C64 address ADDR (hex). The
 images are concatenated into OUT.bin (ROM banks 1 and up, copied to REU
@@ -63,8 +67,10 @@ def main(argv):
         sys.exit(__doc__)
     blob = bytearray()
     rows = []
+    late = []                                   # (@END: its row, its bytes)
     for arg in argv[3:]:
-        path, addr = arg.rsplit("@", 1)
+        end = arg.upper().endswith("@END")
+        path, addr = (arg[:-4] if end else arg).rsplit("@", 1)
         data = open(path, "rb").read()
         if addr.upper() == "REU":
             if blob:
@@ -80,8 +86,17 @@ def main(argv):
             continue
         if not 0 < len(data) <= 0x10000:
             sys.exit("%s: size %d not 1..65536" % (path, len(data)))
+        if end:
+            late.append((len(rows), data))
         rows.append((REU_BASE + len(blob), int(addr, 16), len(data)))
+        if not end:
+            blob += data
+    for n, data in late:
+        rows[n] = (REU_BASE + len(blob),) + rows[n][1:]
         blob += data
+    for reu, c64, length in rows:               # (a DMA stops at the bank's end)
+        if (reu & 0xFFFF) + length > 0x10000:
+            sys.exit("mkimage.py: the image for $%04X crosses an REU bank" % c64)
     banks = (len(blob) + BANK - 1) // BANK
     if REU_BASE + banks * BANK > MIRROR_END:
         sys.exit("image up to $%06X: over REU bank 17 (file box lists, [serials],"

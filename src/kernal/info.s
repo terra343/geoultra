@@ -26,6 +26,7 @@ GetText         = GetTextGate           ; (the jump table's last entry)
 BootGEOS:       jmp Reboot              ; $C000: back from BASIC (RESTORE too)
 ResetHandle:    jmp Reboot              ; $C003: the cold start is not resident
 bootName:       .byte "GEOS BOOT"       ; $C006, what applications test
+        .export version
 version:        .byte $20               ; $C00F: GEOS 2.0 interface
 nationality:    .byte 0                 ; $C010: English
 sysVersion:     .byte 0                 ; $C011

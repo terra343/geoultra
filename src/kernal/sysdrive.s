@@ -35,6 +35,9 @@
         .export imgFlags, imgBank, imgType, imgTracks, uTouch, autoIdx
         .export fontsOn, sysShow
         .import taskName, appDrv
+.if MACHINE = 64
+        .import WheelsFor
+.endif
 NAME_LEN        = 13            ; (task.s: taskName's length)
         .import OvlCall, FindFTypes, FindFile, MoveData, drvTracks
         .import GetFHdrInfo, DoDlgBox, EnterDeskTop, RootFTypes, RootFind
@@ -337,7 +340,11 @@ OvAppGate:
         lda #$80                ; refused
         sta sysRefused
         jmp EnterDeskTop        ; (resets the stack)
-@speed: ldx #3                  ; GeoUltra's desktop ("GU D"esktop: no
+@speed:
+.if MACHINE = 64
+        jsr WheelsFor           ; (Wheels mode on or off, wheels.s)
+.endif
+        ldx #3                  ; GeoUltra's desktop ("GU D"esktop: no
 @desk:  lda fileHeader + O_GHFNAME,x    ; other class starts so): its
         cmp deskClass,x         ; name stays empty, as EnterDeskTop set it
         bne @own                ; (the task popup shows "the desktop" and
