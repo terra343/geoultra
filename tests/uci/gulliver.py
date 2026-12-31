@@ -14,6 +14,7 @@ import hashlib
 import http.server
 import re
 import io
+import shutil
 import socketserver
 import importlib.util
 import json
@@ -33,6 +34,7 @@ from t1 import APP, HOME, RETURN  # noqa: E402
 ROOT = vicestick.ROOT
 sys.path.insert(0, os.path.join(ROOT, "tests", "gulliver"))
 sys.path.insert(1, os.path.join(ROOT, "tools"))
+from PIL import Image, ImageChops  # noqa: E402
 import weblay  # noqa: E402
 import webread  # noqa: E402
 from companion import webgate  # noqa: E402
@@ -43,7 +45,7 @@ spec.loader.exec_module(h1)
 
 THEME = sys.argv[2] if len(sys.argv) > 2 else ""
 GURU = os.path.join(vicestick.ROOT, "build", "guru", "guru.cvt")
-ONLY = THEME if THEME in ("pictures", "copy", "save", "start", "down", "drive", "favs", "right", "board", "noboard") else ""
+ONLY = THEME if THEME in ("pictures", "copy", "save", "start", "down", "drive", "favs", "right", "board", "noboard", "en", "nl") else ""
 THEME = "" if ONLY else THEME
 DEBUG = os.environ.get("GULLIVER_DEBUG")
 ROWS, SHORTCUT, BACK, SPACE, DOWN, UP, LEFT = 15, 0x80, 20, 32, 17, 16, 8     # web.inc, geos.inc
@@ -154,6 +156,9 @@ class Web(http.server.BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(body)
             return
+        if self.path.startswith("/signs"):
+            signs = "@ [one] {two} a|b ~me c\\d 2^3 `x` #$_"
+            body = "<title>%s</title><h1>%s</h1><p>%s<p><b>%s</b> <i>%s</i><pre>%s</pre><p><a href=/>%s</a>" % ((signs[:16],) + (signs,) * 6)
         if self.path == "/board":
             body = "<title>Boards</title><p><a href=telnet://127.0.0.1:%d>A board</a>, to call." % Web.board
         home = "/read?a=http://%s" % LAN[0]        # (at home: the gateway sends on)
@@ -184,8 +189,12 @@ def stick(name, folder, letter):
     # VLIR file c1541 writes only a sequential one's first block)
     open(os.path.join(home, "MOUNTS.INI"), "w", newline="").write(
         "[geoultra]\r\nformat=1\r\n[drives]\r\n%s=/usb0/%s/x.d81\r\n" % (letter, folder))
+    if ONLY == "nl":                            # (a language pack: signs of the system font are letters)
+        os.makedirs(os.path.join(home, "lang"))
+        shutil.copy(os.path.join(ROOT, "build", "packs" + "128" * folder.endswith("128"), "nl.gul"),
+                    os.path.join(home, "lang"))
     open(os.path.join(home, "SETTINGS.INI"), "w", newline="").write(
-        "[geoultra]\r\nformat=1\r\n[system]\r\nversion=" + vicestick.version() + "\r\n[desktop]\r\n" +
+        "[geoultra]\r\nformat=1\r\n[system]\r\nversion=" + vicestick.version() + ("\r\nlanguage=nl\r\ncharset=de" if ONLY == "nl" else "") + "\r\n[desktop]\r\n" +
         ("theme=%s\r\n" % THEME if THEME else ""))
     return root
 
@@ -727,6 +736,48 @@ def right(d, t, check, go, ready, word, text, shot, site):
     page = "http://%s/copy" % site
     check("a page", (go(site + "/long"), go(site + "/copy")), (True, True))
     empty = (200 * scale, 33 + 5)
+    # what was under a menu comes back, and the page is not drawn anew for it: a mark on it stays
+    def picture(name):
+        return os.path.join(ROOT, "build", "uci", "gulliver-%s-%s.png" % (t, name))
+    mark, app = 0xA000 + 320 * 20 + 8 * 25, [APP] if t != "64" else []
+
+    def papers(before, opened):
+        """The paper of the menu bar, and of the open menu over the tools and over the page."""
+        above = (0, 0, before.width, before.height * 62 // 100)                     # (not the pointer: it is lower)
+        left, top, right, bottom = ImageChops.difference(before.crop(above), opened.crop(above)).getbbox()
+
+        def paper(i, *box):
+            return max(i.crop(box).getcolors(1 << 16))[1]
+        return [paper(before, left, top + 2, left + 40, top + 24), paper(opened, right - 90, top + 32, right - 50, top + 46),
+                paper(opened, right - 44, top + 32, right - 4, top + 46), paper(opened, right - 90, bottom - 18, right - 4, bottom - 4)]
+
+    def put_back(name, opens, x, y):
+        button(x * scale, y, 1)                 # (the pointer where it is afterwards)
+        shot("before")
+        if t != "80":
+            d.v.mem_set(mark, b"\x5A", *app)
+        opens()
+        d.on(2)
+        shot("menu-" + name)
+        button(x * scale, y, 0)
+        d.on(2)
+        shot("after")
+        kept = t == "80" or d.v.mem_get(mark, mark, *app)[0] == 0x5A
+        if t != "80":
+            d.v.mem_set(mark, b"\0", *app)
+            shot("after")
+        with Image.open(picture("before")) as a, Image.open(picture("after")) as b, Image.open(picture("menu-" + name)) as c:
+            a, b, c = (i.convert("RGB") for i in (a, b, c))
+            box, shown = ImageChops.difference(a, b).getbbox(), ImageChops.difference(a, c).getbbox()
+        same = not box or box[2] - box[0] <= 17 and box[3] - box[1] <= 21           # (the pointer)
+        check("the menu %s: all as before it" % name, (shown is not None and shown[3] - shown[1] > 40, same, kept, d.byte("redraw"), d.byte("menuOpen")),
+              (True, True, True, 0, 0))
+        if name != "right":
+            found = papers(a, c)
+            check("the menu %s in the menu bar's colours" % name, found, found[:1] * 4)
+    for name, x in zip(("geos", "page", "go", "favourites"), (9, 27, 42, 65) if t == "80" else (10, 38, 62, 90)):
+        put_back(name, lambda: button(x * scale, 7, 0), 230, 150)
+    put_back("right", lambda: (d.v.mem_set(0x3A, bytes((60 * scale & 255, 60 * scale >> 8, 60)), *bank), bits(0xC0E6, 0x40, app)), 250, 150)
     menu(*empty, 7, None, "ctxpage")
     check("closed beside it: nothing", (text("base"), said()), (page, ""))
     menu(*empty, 7, 4)
@@ -1178,7 +1229,8 @@ def saving(d, t, check, go, ready, word, shot, site):
     drive = "%s" % chr(65 + d.get(0x8489, 0x8489)[0] - 8)
     check("saved, by its title and a name", save("opy", 0), "Saved on drive %s." % drive)
     gf = document("Copy")
-    check("the document is there", gf is not None and gwtool.version(gf), "2.0")
+    check("the document is there", gf is not None and gwtool.version(gf), "2.1")
+    check("an inch from both edges", gwtool.pages(gf)[0][1:25], b"".join(x.to_bytes(2, "little") for x in [80] + 9 * [560] + [80]) + b"\x10\0")
     today = "20%02d-%02d-%02d" % tuple(d.get(0x8516, 0x8518))       # (GEOS's: in the fast emulation it may be tomorrow)
     top = "C\rhttp://%s/copy\rSaved %s\r\r" % (site, today)
     check("its text", plain(gf), (top + "Title\r\rSome bold and a link.\r\r- one\r- two\r- three\r- four\r\rThe end." + "\r\rMore of it." * 20, []))
@@ -1191,7 +1243,7 @@ def saving(d, t, check, go, ready, word, shot, site):
     check("the same name again: replace it?", (box.up(), box.mode()), (True, REPLACE))
     box.cancel()
     ready()
-    check("Cancel: nothing saved", sorted(n for n, _gf in gwtool.documents(mkappsdnp.Image(disk))), ["Copy"])
+    check("Cancel: nothing saved", (document("Copy") is not None, sorted(n for n, _gf in gwtool.documents(mkappsdnp.Image(disk)))), (True, ["Copy"]))
     d.press(SHORTCUT | ord("w"), s=3)
     box.wait()
     d.press(*b"opy", s=0.3)
@@ -1313,7 +1365,9 @@ def run(d, t):
         for _ in range(4):                  # (80 columns: the pointer, drawn too, is off for a moment
             d.on(1)                         # when the kernal draws)
             shot("anew")
-            same = open(picture("moved"), "rb").read() == open(picture("anew"), "rb").read()
+            with Image.open(picture("moved")) as a, Image.open(picture("anew")) as b:
+                box = ImageChops.difference(a.convert("RGB"), b.convert("RGB")).getbbox()
+            same = not box or t == "80" and box[2] - box[0] <= 16 and box[3] - box[1] <= 20     # (in one of them only)
             if same:
                 break
         check("scrolled %s: as drawn anew" % name, (same, links == sorted(spots()), word("top") == at, at > 0), (True,) * 4)
@@ -1346,6 +1400,27 @@ def run(d, t):
         return
     if ONLY == "favs":
         addresses(d, t, check, go, ready, text, word, shot, site, "gopher://127.0.0.1:%d/" % gopher.server_address[1])
+        return
+    def keys():
+        """The kernal's keyboard (keytabs.inc): the letter Y and Z change places at."""
+        lbl = open(os.path.join(ROOT, "build", "kernal%s.lbl" % ("64" if t == "64" else "128"))).read()
+        at = int(re.search(r"al (\w+) \.keyNormal\n", lbl)[1], 16)
+        rows = [bytes(d.v.mem_get(at + 9, at + 12, *bank)) for bank in ([[]] if t == "64" else [[t1.VAR], [APP]])]
+        return "".join(chr(r[3]) for r in rows if r[:3] == b"3wa"[:3] or r[:3] == b"wa4")
+    if ONLY in ("en", "nl"):                    # (the two pictures are to be the same: signs())
+        check("a page with signs", (go(site + "/signs~[a]@{b}|c"), text("base")), (True, "http://%s/signs~[a]@{b}|c" % site))
+        d.on(1)
+        shot("signs-" + ONLY)
+        if ONLY == "nl":
+            page = []
+            for name in ("en", "nl"):
+                with Image.open(picture("signs-" + name)) as im:
+                    im = im.convert("RGB")
+                    page.append([im.crop((0, 0, im.width, im.height // 13)).tobytes(), im.crop((0, im.height // 4, im.width, im.height)).tobytes()])
+            check("the English keyboard", keys(), "z")
+            d.press(SHORTCUT | ord("q"), s=6)
+            check("the setting's afterwards", keys(), "y")
+            check("as in English (run `en` first)", (page[0][0] == page[1][0], page[0][1] == page[1][1]), (True, True))
         return
     if ONLY in ("board", "noboard"):
         board(d, t, check, go, ready, text, shot, site, ONLY == "board")

@@ -1,6 +1,6 @@
 ; GUlliver: the right mouse button's menu for what is under the pointer (docs/design/
 ; GULLIVER.md "The right mouse button"). It runs its own loop, as the desktop's does, and only
-; says what was chosen: ctxDo; gulliver.s does it (CtxDoes). This code runs in the borrowed
+; says what was chosen: ctxDo; gulliver.s does it (CtxDoes), and keeps what is under the menu. This code runs in the borrowed
 ; background screen (marks.s Overlay).
 ; Own code.
 
@@ -8,8 +8,8 @@
         .include "web.inc"
         .include "doc.inc"
 
-        .import PageFlush, LineOf, LineGet, ReuDo, selUntil, selFrom, selOn, selPic, PlaceAt, inLine, LinkAt, LinkGet, picLink, PicIs, textBuf, wide, barX, SysFont, message, feVec
-        .export Ctx, ctxDo
+        .import PageFlush, LineOf, LineGet, ReuDo, selUntil, selFrom, selOn, selPic, PlaceAt, inLine, LinkAt, LinkGet, picLink, PicIs, textBuf, wide, barX, SysFont, message, feVec, entry
+        .export Ctx, ctxDo, ctxRect, ctxFirst
 
 Rectangle       = $C124         ; GEOS jump table
 FrameRectangle  = $C127
@@ -27,6 +27,8 @@ POINTER         = 5             ; from feVec: the kernal's extension that draws 
         .segment "BSS"
 
 ctxDo:          .res 1          ; CD_*; 0: nothing
+ctxRect:        .res 6          ; the menu as Rectangle has it in r2 to r4
+ctxFirst:       .res 1          ; its group's place in Groups; N set: no menu
 
         .segment "CTX"
 
@@ -38,9 +40,14 @@ ctxDo:          .res 1          ; CD_*; 0: nothing
 Ctx:    jsr NoRight             ; (seen)
         lda #0
         sta ctxDo
+        lda entry
+        cmp #CTX_OPEN
+        beq @open
         jsr Which
+        sta ctxFirst
         bmi @r
-        jsr Popup
+        jmp Where
+@open:  jsr Popup
         cmp #NONE
         beq @r
         clc
@@ -73,10 +80,10 @@ first:          .res 1, 0       ; the group's place in Groups
 count:          .res 1, 0
 hover:          .res 1, 0
 at:             .res 1, 0
+y0:             .res 1, 0       ; (in this order: ctxRect)
+y1:             .res 1, 0
 x0:             .res 2, 0
 x1:             .res 2, 0
-y0:             .res 1, 0
-y1:             .res 1, 0
 
 ; Which: A = X = first = the group for what is under the pointer; N set: none.
 Which:  ldx #G_NONE
@@ -136,8 +143,8 @@ Which:  ldx #G_NONE
         stx picLink + 1
         jmp LinkGet
 
-; Popup: the menu at the pointer. A = the item that was clicked, from 0; NONE: closed without.
-Popup:  ldx first               ; its items
+; Count: count = the items of the menu `first`.
+Count:  ldx first
         ldy #$FF
 @count: iny
         lda Groups,x
@@ -145,6 +152,10 @@ Popup:  ldx first               ; its items
         cmp #0
         bne @count
         sty count
+        rts
+
+; Where: ctxRect: the menu's place at the pointer.
+Where:  jsr Count
         lda mouseXPos           ; its place: at the pointer, whole on the screen
         ldx mouseXPos + 1
         sta x0
@@ -183,6 +194,23 @@ Popup:  ldx first               ; its items
         clc
         adc y1
         sta y1
+        ldx #5
+@keep:  lda y0,x
+        sta ctxRect,x
+        dex
+        bpl @keep
+        Text message
+        rts
+
+; Popup: the menu at ctxRect. A = the item that was clicked, from 0; NONE: closed without.
+Popup:  ldx #5
+@rect:  lda ctxRect,x
+        sta y0,x
+        dex
+        bpl @rect
+        lda ctxFirst
+        sta first
+        jsr Count
         jsr SysFont
         jsr BoxRegs
         lda #0

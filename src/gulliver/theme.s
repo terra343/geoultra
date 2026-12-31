@@ -8,7 +8,7 @@
         .include "web.inc"
 
         .import base, IniRead, IniFind, iniFolder, wide
-        .export FavRow, ThemeRead, Paint, PaintMenu, MenuGone, titleStyle
+        .export FavRow, ThemeRead, Paint, PaintMenu, MenuGone, menuOpen, titleStyle
 
 ColorRectangle  = $C2FB         ; GEOS 128's jump table
 SetColorMode    = $C2F5

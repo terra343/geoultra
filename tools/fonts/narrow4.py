@@ -5,12 +5,17 @@ project: 3 columns and a gap; rows 0-6 for capitals and digits, x-height rows
 2-6, descenders on row 7); for 80 columns gush's console letters, 8 dots.
 
     narrow4.py OUT.inc    both as GEOS fonts for ca65 (labels Fixed40, Fixed80):
-                          ASCII 32-126, 8 dots high, the baseline in row 6.
+                          ASCII 32-126, 8 dots high, the baseline in row 6; and the
+                          system font in English for both screens (Page40, Page80).
     narrow4.py --show     the 4-dot letters as text, for a look
 """
+import os
 import sys
 
 import gush6
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import mkfont                                               # noqa: E402
 
 # A glyph: its rows from the top, "/" between them, blank ones left out at the end.
 G = {
@@ -79,6 +84,13 @@ def font(label, rows, width):
                                      for i in range(0, len(data), 16))
 
 
+def system(label, name):
+    """The system font as it is in English: with a language pack some of its signs are letters."""
+    data = mkfont.build(mkfont.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), name)))
+    return "%s:\n" % label + "".join("        .byte " + ", ".join("$%02X" % b for b in data[i:i + 16]) + "\n"
+                                     for i in range(0, len(data), 16))
+
+
 def main():
     assert sorted(G) == [chr(c) for c in range(32, 127)]
     seen = {}
@@ -91,7 +103,8 @@ def main():
         return
     with open(sys.argv[1], "w") as f:
         f.write("; GUlliver's fixed fonts (tools/fonts/narrow4.py; generated, do not edit)\n")
-        f.write(font("Fixed40", rows4, 4) + font("Fixed80", rows8, 8))
+        f.write(font("Fixed40", rows4, 4) + font("Fixed80", rows8, 8) + "Fixed80End:\n" +
+                system("Page40", "system9.py") + system("Page80", "system9w.py") + "Page80End:\n")
 
 
 if __name__ == "__main__":

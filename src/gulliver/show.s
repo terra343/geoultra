@@ -49,7 +49,8 @@ sp:     .res 2                  ; Say's text
 wide:           .res 1          ; $80: 80 columns
 left:           .res 1          ; the page's first dot
 fixW:           .res 1          ; a letter's width in <pre> and text files
-fixed:          .res 1          ; $80: their font is in use now
+inUse:          .res 1          ; the font in use now: FONT_*
+held:           .res 1          ; the one at `font`
 barX:           .res 2          ; the scroll bar's
 edgeX:          .res 2          ; the screen's last dot
 widths:         .res 128        ; the letters', from $20
@@ -81,24 +82,30 @@ iconNow:        .res 1          ; (Icon)
 
         .segment "FONT"                 ; (ONCE lies there at the start: ShowPage)
 
-font:           .res 970        ; the fixed font of this screen (FONT_MAX)
+font:           .res 970        ; one of Fonts (FONT_MAX)
 
         .segment "CODE"
 
         .segment "RODATA"
 
         .segment "TEXTS"                ; (in the REU: ShowPage fetches this screen's)
-        .include "gulfixed.inc"         ; Fixed40, Fixed80 (tools/fonts/narrow4.py)
-Fixed80End:
+        .include "gulfixed.inc"         ; Fixed40, Fixed80, Page40, Page80 (tools/fonts/narrow4.py)
 FONT_MAX        = Fixed80End - Fixed80
         .assert FONT_MAX = 970, error, "show.s: font's size"
-        .assert Fixed80 - Fixed40 <= FONT_MAX, error, "show.s: font"
+        .assert Fixed80 - Fixed40 <= FONT_MAX && Page80End - Page80 <= FONT_MAX && Page80 - Page40 <= FONT_MAX, error, "show.s: font"
+FONT_FIXED      = 0             ; in Fonts, and behind it 80 columns'
+FONT_PAGE       = 4
+FONT_SYSTEM     = $FF           ; GEOS's: with a language pack its brackets and some more are letters, so
+                                ; what comes from the web is in our own
 
         .segment "RODATA"
 
 NoTitle:        .byte "GUlliver", 0
+Fonts:          .word Fixed40, Fixed80, Page40, Page80
 
         .segment "CODE"
+
+        .segment "ONCE"
 
 ; ShowInit: the screen's kind, the letters' widths, layWidth and layStep.
 ShowInit:
@@ -122,10 +129,18 @@ ShowInit:
         ldy #4
 @set:   sta layStep
         sty fixW
-        lda #0
-        sta fixed
         stx left
-        jsr UseSystemFont
+        lda #FONT_SYSTEM
+        sta inUse
+        sta held
+        ldx #FONT_PAGE
+        jsr FontAt
+        LoadW r0, $7000         ; (this code lies where `font` will be)
+        LoadW r2, FONT_MAX
+        lda #TEXT_BANK
+        sta r3L
+        jsr FetchRAM
+        jsr LoadCharSet
         lda #$20
         sta at
 @ch:    lda at
@@ -151,7 +166,9 @@ ShowInit:
 :       sta widths + $60,x
         dex
         bpl @icon
-        rts
+        jmp UseSystemFont
+
+        .segment "CODE"
 
 ; CharWidth (for lay.s): A = a letter, X = its LS_*: A = its width in dots.
 CharWidth:
@@ -173,24 +190,47 @@ CharWidth:
 @fix:   lda fixW
         rts
 
-; Font: the font of styleNow (LS_PRE is the same for a whole line). SysFont: GEOS's
-; again. Destroy A, Y, r0.
-Font:   lda styleNow
+; Font: the font of styleNow (LS_PRE is the same for a whole line); PageFont: the page's. SysFont:
+; GEOS's again. Destroy A, X, Y, r0, r1L, r2, r3L.
+Font:   ldx #FONT_FIXED
+        lda styleNow
         and #LS_PRE
-        beq SysFont
-        lda fixed
-        bne :+
+        bne FontX
+PageFont:
+        ldx #FONT_PAGE
+FontX:  cpx inUse
+        beq FontR
+        stx inUse
+        cpx held
+        beq @use
+        stx held
+        lda r1H                 ; (the letters' baseline)
+        pha
+        jsr FontAt
         LoadW r0, font
-        lda #$80
-        sta fixed
+        LoadW r2, FONT_MAX
+        lda #TEXT_BANK
+        sta r3L
+        jsr FetchRAM
+        pla
+        sta r1H
+@use:   LoadW r0, font
         jmp LoadCharSet
 SysFont:
-        lda fixed
-        beq :+
-        lda #0
-        sta fixed
+        lda #FONT_SYSTEM
+        cmp inUse
+        beq FontR
+        sta inUse
         jmp UseSystemFont
-:       rts
+FontAt: bit wide                ; r1 = where font X is in TEXT_BANK
+        bpl :+
+        inx
+        inx
+:       lda Fonts,x
+        sta r1L
+        lda Fonts + 1,x
+        sta r1H
+FontR:  rts
 
 ; Mode: currentMode of styleNow.
 Mode:   ldx #0
@@ -238,15 +278,6 @@ ShowPage:
         lda #TOP_Y - 1
         ldx #STATUS_Y - 2
         jsr Clear
-        LoadW r1, Fixed40       ; the fixed font
-        bit wide
-        bpl :+
-        LoadW r1, Fixed80
-:       LoadW r0, font
-        LoadW r2, FONT_MAX
-        lda #TEXT_BANK
-        sta r3L
-        jsr FetchRAM
         lda #0
         sta drawn
         sta gap
@@ -987,6 +1018,7 @@ ShowTitle:
         sta r11H
         pla
         sta r11L
+        jsr PageFont
         lda #BASE + 3
         sta r1H
         lda #SET_BOLD
@@ -1002,7 +1034,7 @@ ShowTitle:
         bne @ch
 @r:     lda #0
         sta currentMode
-        rts
+        jmp SysFont
 TITLE_W         = 156           ; the widest title, in 40 columns
 
 ; FromX: r3 = A, twice that in 80 columns, r4 = the screen's last dot.
@@ -1028,7 +1060,7 @@ Across1:
 ; ShowAddress: what is above the page: the title, the buttons, the page's address.
 ShowAddress:
         jsr ShowTitle
-        lda #TOOL_Y
+        lda #TOOL_Y - 1         ; (from the bar's lower edge on: an open menu's sides reach there)
         ldx #BAR_Y
         jsr Clear
         lda #BAR_Y
@@ -1061,13 +1093,15 @@ ShowAddress:
         jsr FrameRectangle
         lda #TOOL_Y + 3 + BASE
         sta r1H
+        jsr PageFont
         jsr OwnUrl
         lda #BOX_X + 4
         jsr FromX
         lda r3L
         sta r11L
         lda r3H
-        jmp SayAt
+        jsr SayAt
+        jmp SysFont
 
 ; OwnUrl: sp = the page's address; of one through the gateway its own, not the gateway's.
 OwnUrl: LoadW sp, base

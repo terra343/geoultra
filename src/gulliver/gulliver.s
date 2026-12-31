@@ -10,7 +10,7 @@
         .include "doc.inc"
 
         .import ShowInit, ShowPage, ShowScroll, ShowMore, ShowAddress, ShowStatus, ShowBar, LinkAt, Clear
-        .import top, drawn, wide, ShowTitle, FromX, FromTexts, Paint, PaintMenu, FavRow, MenuGone, thumbAt, thumbH
+        .import top, drawn, wide, ShowTitle, FromX, FromTexts, Paint, PaintMenu, FavRow, MenuGone, menuOpen, thumbAt, thumbH
         .import GophSearch, GophWords
         .import PicClick, PicTick, PicStop, PicSwitch, picsOn, picLink, picNext
         .import PageNew, PageFlush, LinkGet, LineGet, LineOf, inLine, docAt, lines, cut, textBuf, ReuDo
@@ -23,7 +23,7 @@
         .import __BSS_RUN__, __BSS_SIZE__, __ONCE_RUN__, __ONCE_SIZE__
         .import __TEXTS_LOAD__, __MARKS_LOAD__, CopyIt, CopyDo
         .import SelStart, SelUp, SelDrag, SelAll, selPic
-        .import ctxDo, SelOff, docSel
+        .import ctxDo, ctxRect, ctxFirst, SelOff, docSel
         .export feVec, wantFile
         .import MarksInit, OwnPage, Overlay, favAsk, favPick, favStars, favNames, HttpText, SearchUrl, SearchOf, GateFor, GateSave, GateAgain, gateHost, gateKind, Send, message
         .import more, placeBlock
@@ -33,6 +33,8 @@ DoMenu          = $C151         ; GEOS jump table
 GotoFirstMenu   = $C1BD
 InvertRectangle = $C12A
 DoDlgBox        = $C256
+ImprintRectangle = $C250
+RecoverRectangle = $C12D
 EnterDeskTop    = $C22C
 StartMouseMode  = $C14E
 StashRAM        = $C2C8
@@ -46,6 +48,7 @@ CPU_PORT        = $01
 RAM_IO          = $35
 KEY_ROW         = $DC00         ; the CIA's keyboard lines
 KEY_COLUMN      = $DC01
+FE_KEYS         = 38            ; r2L = 0: the English keyboard, 1: the setting's (engine.inc)
 guExtTable      = $C0E4         ; GeoUltra's extension jump table is at this address
 FE_ENTRY        = 30
 HIST_BANK       = 5             ; the history: 256 bytes an address
@@ -128,6 +131,8 @@ Begin:  jsr Parts               ; our own pages and marks.s, copy.s, save.s to t
         sta guMouse2
         lda #ST_WR_FORE | ST_WR_BACK
         sta dispBufferOn
+        lda #0                  ; the English keyboard (addresses need : / ~), as gush: with
+        jsr Keyboard            ; [system] charset=de it is another
         jsr ShowInit
         jsr MarksInit           ; (the theme)
         lda #0
@@ -284,7 +289,14 @@ Tick:   lda menuNumber          ; (nothing over an open menu)
 ; Right: its menu (ctx.s), and what was chosen there.
 Right:  ldx #CTX_MENU
         jsr Overlay
-        jsr Redraw
+        ldx ctxFirst
+        bmi @r
+        jsr CtxArea             ; what is under it kept, and put back
+        jsr ImprintRectangle
+        ldx #CTX_OPEN
+        jsr Overlay
+        jsr CtxArea
+        jsr RecoverRectangle
         ldx ctxDo
         beq @r
         lda CtxDoesL - 1,x
@@ -293,6 +305,13 @@ Right:  ldx #CTX_MENU
         sta tx + 1
         jmp (tx)
 @r:     rts
+CtxArea:
+        ldx #5
+@reg:   lda ctxRect,x
+        sta r2L,x
+        dex
+        bpl @reg
+        rts
 
 ; Anew: all drawn again, when something was over it (the page's lines by ShowMore).
 Anew:   lda redraw
@@ -1128,8 +1147,11 @@ SetTop: sta r0L
 @page:  jmp ShowPage
 @r:     rts
 
-Recover:                        ; (a menu closed, a box gone)
-        jsr MenuGone
+Recover:                        ; (a menu closed: what was under it, Opens; a box gone: all drawn anew)
+        lda menuOpen
+        beq Redraw
+        jsr RecoverRectangle
+        jmp MenuGone
 Redraw: lda #1
         sta redraw
         rts
@@ -1180,6 +1202,14 @@ OGo:    lda #2
         ldy #>GoMenu
 Opens:  stx tx                  ; (PaintMenu uses r0)
         sty tx + 1
+        pha                     ; (which menu: for its colours)
+        ldy #5                  ; (r2 to r4, in the menu's order; the background screen is free
+@area:  lda (tx),y              ; as long as a menu is open)
+        sta r2L,y
+        dey
+        bpl @area
+        jsr ImprintRectangle
+        pla
         jsr PaintMenu
         lda tx
         sta r0L
@@ -1195,7 +1225,13 @@ MAbout: jsr GotoFirstMenu
         jmp Recover
 MQuit:  jsr GotoFirstMenu
 Quit:   jsr Stop
+        lda #1                  ; the setting's again
+        jsr Keyboard
         jmp EnterDeskTop
+Keyboard:
+        sta r2L
+        lda #FE_KEYS
+        jmp FileEngine
 MKeep:  jsr GotoFirstMenu
 Keep:   ldx #FAV_ADD
         jsr Overlay
@@ -1379,6 +1415,7 @@ PageAddress:
         jmp Copy
 CopyAll:
         jsr SelAll
+        jsr Redraw
         jmp Copy
 ; LinkUrl: url = the link picLink's. C set: it is no address. What still comes is let go.
 LinkUrl:

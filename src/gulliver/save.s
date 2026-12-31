@@ -468,7 +468,7 @@ HEAD_N          = * - Head
 Type:           .byte $83, 7, 1                 ; USR; a program's data; VLIR
                 .word 0, $FFFF, 0
                 .assert * - Type = O_CLASS - O_TYPE, error, "save.s: Type"
-                .byte "Write Image V2.0"
+                .byte "Write Image V2.1"      ; (V2.0: geoWrite 2.1 asks to convert it)
 TYPE_N          = * - Type
 Parent:         .byte "geoWrite    V2.1"
 PARENT_N        = * - Parent
@@ -477,9 +477,9 @@ AUTHOR_N        = * - Author
 IconLines:      .byte 12, 21, 30, 39, 48
 ICON_LINES      = * - IconLines
 Ruler:          .byte ESC_RULER
-                .word 0, 479
-                .word 479, 479, 479, 479, 479, 479, 479, 479
-                .word 0
+                .word 80, 560           ; (V2.1: of a page 640 dots wide, an inch from its edge)
+                .word 560, 560, 560, 560, 560, 560, 560, 560
+                .word 80
                 .byte $10, 0, 0, 0
 RULER_LEN       = * - Ruler
                 .assert RULER_LEN = 27, error, "save.s: Ruler"

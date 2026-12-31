@@ -1193,7 +1193,7 @@ build/net/tcp.o: src/net/tcp.s src/inc/net.inc src/inc/geos.inc
 	@mkdir -p build/net
 	$(CA65) -g -I src/inc -o $@ $<
 
-build/gen/gulfixed.inc: tools/fonts/narrow4.py tools/fonts/gush6.py
+build/gen/gulfixed.inc: tools/fonts/narrow4.py tools/fonts/gush6.py tools/fonts/system9.py tools/fonts/system9w.py tools/mkfont.py
 	@mkdir -p build/gen
 	$(PYTHON) $< $@
 

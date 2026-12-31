@@ -815,3 +815,19 @@ key timing in warp (a key repeat). To look into before the next release.
   chosen otherwise), which explains the difference; with the "=" order it should show
   the disk's own. The Word document from B6 opened in geoWrite.
 - The sheet's `dir` in gush does not exist; it is `ls`.
+
+### GUlliver on the C128 (2026-12-31)
+
+The flat C128 with the Ultimate II+ (firmware 3.14d), Dutch language pack, German keyboard setting;
+gulliver10.d81. Good: everything on the sheet (19 points, 80 and 40 columns) but 13 and 18. The
+start page takes about 5 s in 80 columns and 9 s in 40. C= with a click works as the right button.
+- 13: no save box, the page went to the default drive under its own name. **The disk was at fault:**
+  gulliver10.d81 had a test program ("AAA") where GU Place Box belongs, and without the box GUlliver
+  saves in the proposed place. `tools/dev/gulliverdisk.py` makes the disk now and reads it back.
+- 13: a German geoWrite asked to convert the document, then opened it: documents are V2.1 now.
+- 18: a telnet address could not be typed: `:` and `/` on the German keyboard; the keyboard is the
+  English one in GUlliver and GUru now.
+- 9 and 14: closing a menu drew the whole page anew: what was under it is put back now.
+- Beside the sheet: brackets came out as accented letters (the pack's font; own page font now), and
+  menus left dots under the menu bar (the address line is cleared from one line higher now).
+The fixes are in gulliver15.d81 (14 had menus in the wrong colours: not to be used).

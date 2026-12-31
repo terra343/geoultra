@@ -19,6 +19,7 @@ GotoFirstMenu   = $C1BD
 InitProcesses   = $C103
 RestartProcess  = $C106
 EnterDeskTop    = $C22C
+FE_KEYS         = 38            ; r2L = 0: the English keyboard, 1: the setting's (engine.inc)
 guExtTable      = $C0E4         ; GeoUltra's extension jump table is at this address
 FE_ENTRY        = 30            ; the file engine: guExtTable + 30
 MENU_X          = 70
@@ -89,6 +90,8 @@ Start:  LoadW tp, __BSS_RUN__   ; (GEOS clears no memory)
         lda #ST_WR_FORE         ; (the background screen's memory is ours)
         sta dispBufferOn
         jsr DrawInit
+        lda #0                  ; the English keyboard, whatever [system] charset= says
+        jsr Keyboard
         lda #0
         jsr Border
         jsr BoardsLoad
@@ -564,7 +567,13 @@ MStop:  jsr Chosen
 
 HangUp          = TcpClose
 Quit:   jsr TcpClose
+        lda #1                  ; the setting's again
+        jsr Keyboard
         jmp EnterDeskTop
+Keyboard:
+        sta r2L
+        lda #FE_KEYS
+        jmp FileEngine
 QuitR:  rts
 
         .segment "RODATA"

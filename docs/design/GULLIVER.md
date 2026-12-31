@@ -331,6 +331,8 @@ file (`K_OTHER` in http.s, in Gopher the file types) is saved instead of dropped
 
 A small menu for what is under the pointer, as the desktop's: its own loop, the item under the
 pointer turned, closed with a click beside it, the right button again or RUN/STOP.
+What is under a menu (this one or the bar's) is kept in the background screen while it is open and
+put back when it closes; only a box makes the page be drawn anew (the user, 2026-12-31).
 - **The page:** back, forward, load again, add to the favourites, copy the address, copy the
   whole page, save for geoWrite.
 - **A link:** open, save what it leads to, add to the favourites (its words are the name), copy
@@ -351,6 +353,16 @@ wide, every second one, as for the clipboard. Documents and files each have thei
   (down.s Dial, `src/inc/net.inc` DIAL_*). Without GUru on a drive, or in 80 columns as long as GUru has
   none, the status line says so.
 - Not: print (geoWrite does), the page's source, a second window.
+
+**Language packs (seen on the user's C128 with the Dutch one, 2026-12-31):** a pack puts its letters in
+the places of `[ ] { } | ~ @` and the like in GEOS's font. What comes from the web is drawn with our own
+English copy (show.s Fonts: Page40, Page80, made from the system font's source; fetched from the REU
+into `font`, where the fixed one goes too); menus, boxes and the status line keep GEOS's.
+**The keyboard** is the English one in GUlliver and GUru, as in gush, and the setting's own again when
+they end: with charset=de `:` and `/` could not be typed in the address box.
+
+**Documents** are "Write Image V2.1" with margins 80 and 560: geoWrite 2.1 asks to convert a V2.0 one,
+and the conversion does no more than that.
 
 ## Its file
 
