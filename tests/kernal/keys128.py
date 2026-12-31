@@ -128,6 +128,8 @@ def expected(name, held):
     key = held[-1]
     if key < 64 or name not in ("", "shift", "ctrl", "cbm"):
         return None
+    if name == "ctrl" and 83 <= key <= 86 and "--geos" not in sys.argv:
+        return 0                                # (GeoUltra: the pointer moves, task.s KeyPointer)
     code = EXPECT[key - 64]
     return code if name != "cbm" else 0x5F if code == 0x2D else code | 0x80
 
@@ -154,7 +156,7 @@ def main():
             k.caps = name == "caps"
             code = k.key(held)
             want = expected(name, held)
-            word = "" if want is None else "pass " if code == want else "FAIL "
+            word = "" if want is None else "pass " if (code or 0) == want else "FAIL "
             bad += word == "FAIL "
             print("%s%-9s %2d %s%s" % (word, name or "alone", held[-1], "none" if code is None else "$%02X" % code,
                                        ", GEOS 128: $%02X" % want if word == "FAIL " else ""), flush=True)

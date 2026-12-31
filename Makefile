@@ -836,6 +836,8 @@ test-uci: build/geoultra64.crt system128 packs
 
 test-desktop80: system128
 	$(PYTHON) tests/kernal/keys128.py
+	$(PYTHON) tests/uci/keypointer128.py 40
+	$(PYTHON) tests/uci/keypointer128.py 80
 	$(PYTHON) tests/kernal/inline128.py 80
 	$(PYTHON) tests/kernal/inline128.py 40
 	$(PYTHON) tests/kernal/kcall128.py 40
@@ -1419,6 +1421,8 @@ deadcode: all
 test-keys: all
 	$(PYTHON) tests/kernal/keys.py
 	$(PYTHON) tests/kernal/rollover.py
+	$(PYTHON) tests/kernal/keypointer.py
+	$(PYTHON) tests/input/drivers.py
 	$(PYTHON) tests/kernal/keysde.py
 	$(PYTHON) tests/kernal/busy.py
 	$(PYTHON) tests/kernal/initmp.py

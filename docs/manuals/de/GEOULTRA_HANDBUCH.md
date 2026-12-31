@@ -618,6 +618,13 @@ In geoWrite 2 und geoWrite 128 rollt es den Text, je Klick eine Zeile, und in
 gush holt es frühere Zeilen zurück; den Text in anderen Programmen rollt es nicht.
 Einstellungen > Aussehen > Zeiger > Mausrad schaltet es ab.
 
+**Ohne Maus:** Mit gedrückter CTRL-Taste bewegen die Cursortasten den Zeiger
+(auf dem C64 mit SHIFT nach oben und links); CTRL + RETURN ist die linke
+Maustaste, gehalten, solange die Taste gedrückt ist. Das geht auf dem Desktop
+und in GEOS-Programmen, auch neben einer Maus. Ohne CTRL tun die Cursortasten
+und RETURN, was sie immer taten. Zum Zeichnen taugt es kaum: Ein Programm, das
+der Maus bei gehaltener Taste selbst folgt, sieht die Tasten nicht.
+
 **In der Seitenleiste** öffnet die rechte Taste ein Menü für die Zeile unter
 dem Mauszeiger, nur mit den Punkten, die dort etwas tun:
 

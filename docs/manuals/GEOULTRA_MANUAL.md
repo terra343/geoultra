@@ -568,6 +568,13 @@ scrolls the text, a line a click, and in gush it brings back earlier lines.
 The text in other programs does not scroll with it. Settings > Look > Pointer >
 Wheel switches it off.
 
+**Without a mouse:** hold CTRL, and the cursor keys move the pointer (on the
+C64 with SHIFT for up and left); CTRL + RETURN is the left button, held as
+long as the key. This works in the desktop and in GEOS programs, next to a
+mouse too. The cursor keys and RETURN without CTRL do what they always did.
+Pictures are not easily drawn this way: a program that follows the mouse
+by itself while the button is held does not see the keys.
+
 **In the sidebar** the right button opens a menu for the line under the
 pointer, with only the items that apply there:
 

@@ -11,7 +11,8 @@
         .include "hw.inc"
         .include "keytabs.inc"
 
-        .export KeyScan, GetNextChar, KeyReset
+        .export KeyScan, GetNextChar, KeyReset, QueueKey, rowsNow, lastKey, repeatCount
+        .import taskReq
         .export QueueKey
         .export keyQueue, qHead, qTail  ; (for the tests: keys into the queue)
         .export keyNormal, KeyFrom      ; (locale.s: the German tables over them)
@@ -217,6 +218,7 @@ NewKey: sta lastKey
 @plain: lda keyNormal,x
 @code:  beq NoCode
         jsr KeyPost             ; (CTRL, C=: in DRVEXT)
+        beq NoCode              ; (kept for the pointer)
 ; QueueKey: A into the queue, as a key pressed. Interrupts off. Destroys A, X.
 QueueKey:
         ldx qHead
@@ -314,7 +316,7 @@ keyExtra:
 ; The C128's CAPS LOCK (bit 6 of the 8502's port, 0 when down): a-z as A-Z,
 ; before C= (observed on GEOS 128 2.0, tests/kernal/keys128.py), and the
 ; German umlauts behind z.
-; Returns A, the code to queue. Destroys X, Y.
+; Returns A, the code to queue (0, Z set: none). Destroys X, Y.
 KeyPost:
 .if MACHINE = 128
         cmp #'a'
@@ -331,7 +333,13 @@ KeyPost:
         and #MOD_CTRL
         beq @cbm
         tya
-        and #$DF                ; (a-z as A-Z)
+        cmp #' '                ; cursor keys, RETURN ...: at MainLoop's end, task.s KeyPointer
+        bcs :+
+        ora #$40
+        sta taskReq
+        lda #0
+        rts
+:       and #$DF                ; (a-z as A-Z)
         cmp #'A'
         bcc @cbm
         cmp #'Z' + 1

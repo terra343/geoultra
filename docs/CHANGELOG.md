@@ -14,6 +14,7 @@ detail, the upgrade steps and the known problems. What is planned is in
 - A new document on another drive or in a folder: the box for its name in geoWrite, geoPaint and the
   other programs GeoUltra knows has the drive letters and a button "folder"
   ([#70](https://github.com/xahmol/geoultra/issues/70)).
+- Without a mouse: CTRL + cursor keys move the pointer, CTRL + RETURN clicks.
 - For an Ultimate II+ or II+L there is a settings file of its own (`ultimate2/geoultra64.cfg`), which
   also switches on "PHI2 edge recovery"; not tried on a C64 yet.
 - New on the system drive, for programs to use: GU Place Box, a box that asks for a drive or the

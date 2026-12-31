@@ -20,7 +20,11 @@ the interface is fixed (below).
 - **C= I in the desktop chooses the input driver, C= Q shows a file's info** (the user, 2026-12-31), as in
   GEOS 2.0's deskTop; until 1.0 C= I was the info.
 - **CTRL + cursor keys move the pointer and CTRL + RETURN clicks**, always, next to any driver (the user,
-  2026-12-31): the kernal's keyboard, not a driver. Plain keys stay the programs'.
+  2026-12-31): the kernal's keyboard, not a driver. Plain keys stay the programs'. **Built 2026-12-31:** two
+  dots a press, eight while the key repeats, twice as far to the sides in 80 columns; RETURN is held as long
+  as the key. `keyboard.s` KeyPost leaves `$40` + the key in taskReq, `task.s` KeyPointer (module 99, entry 3)
+  does it at MainLoop's end, TaskTick lets go. So it works where a program returns to MainLoop, not in one
+  that reads the mouse in a loop of its own.
 
 | | 1.0 | 1.1 | 1.2 or later |
 |---|---|---|---|

@@ -29,6 +29,8 @@
         .include "engine.inc"
 UpdateRecordFile = $C295        ; (jump table)
         .import GetNextChar, Rectangle, FrameRectangle, InvertRectangle
+        .import rowsNow, lastKey, repeatCount, QueueKey
+K_CBM           = 61            ; (keyboard.s)
         .import PutString, SetPattern, UseSystemFont
         .import KeyReset, frameCount, pointerPic, PtrCopy, FileEngine
         .export TaskTick, TaskCheck, TaskFind, TaskOpen, taskName, taskCur, taskReq, taskPal
@@ -86,45 +88,47 @@ REU_STASH_FF00  = $80           ; execute on a write to $FF00, C64 -> REU (as hi
 
         .segment "KEXT"
 
-; TaskTick (the interrupt, before HibTick; I/O in): C= and RUN/STOP held
-; together (one column of the matrix: RUN/STOP row bit 7, C= row bit 5)
-; set taskReq once per press; not while a device in port 1 holds those
-; lines low (they read low with no column selected too). $DC00 is put
-; back (the input driver reads port 1 next frame).
+; TaskTick (the interrupt, before HibTick, after KeyScan): C= and RUN/STOP held together (one
+; column of the matrix: RUN/STOP row bit 7, C= row bit 5) set taskReq once per press. KeyScan
+; reads no keys while a device in port 1 holds lines low, so that is none here either.
+; Then the end of a click by CTRL and RETURN (module 99, KeyPointer): when the key is up and
+; MainLoop has taken the press.
 TaskTick:
-        lda $DC00
-        pha
-        lda #$FF                ; no column: a line low now is a device in
-        sta $DC00               ; port 1, not keys (VICE's port-1 devices,
-        lda $DC01               ; a joystick or mouse there; d5.py)
+        lda rowsNow + K_CBM / 8
         and #$A0
-        cmp #$A0
-        bne @dev
-        lda #$7F
-        sta $DC00
-        lda $DC01
-        .byte $2C               ; (skips the lda #$FF)
-@dev:   lda #$FF
+        cmp #$A0                ; C: both held
+        lda #0
+        ror a
+        cmp taskHeld
+        beq @click
+        sta taskHeld
         tax
-        pla
-        sta $DC00
-        txa
-        and #$A0
-        bne @up
-        lda taskHeld
-        bne @hib
-        lda #$80
-        sta taskHeld
+        bpl @click
         sta taskReq
-        bne @hib                ; (always)
-@up:    lda #0
-        sta taskHeld
+@click:
+        ldx keyClick
+        beq @hib
+        ldx lastKey
+        inx                     ; ($FF: no key held)
+        bne @hib
+        lda pressFlag
+        and #MOUSE_BIT
+        bne @hib
+        sta keyClick
+        lda #$80
+        sta mouseData
+        lda pressFlag
+        ora #MOUSE_BIT
+        sta pressFlag
 @hib:   jmp HibTick
 
 ; TaskCheck (MainLoop, at its end, never inside a disk call): a request
 ; goes to module 95 (A = taskReq: $80 the popup, $C0 a new task at
 ; once, FE_TASK from the desktop; $20 a record of the print queue
 ; played, spool.s).
+        .if MACHINE = 128
+        .segment "IOCODE"               ; (the driver area is full there; called from
+        .endif                          ; there, too: filebox.s WheelCheck)
 TaskCheck:
         jsr RtcCheck            ; (then WbCheck)
         lda taskReq             ; ($80, $C0: the task popup; $20: the print
@@ -134,6 +138,7 @@ TaskCheck:
         jsr OvlCall             ; (at the routine's end: OvlCall returns
         .byte 95, 0             ; to TaskCheck's caller, as wanted)
 @r:     rts
+        .segment "KEXT"
 
 ; TaskFind (OpenRecordFile, vlir.s): SysFindFile, then a file another
 ; task has open refused: X = FE_IN_TASK (module 98). (The table's own
@@ -154,6 +159,9 @@ TaskR:  rts
 taskReq:        .byte 0         ; $80: the popup asked for (TaskTick,
                                 ; FE_TASK), $C0: a new task (FE_TASK)
 taskHeld:       .byte 0         ; $80: the keys still held
+        .segment "DATA"               ; (the driver area is full)
+keyClick:       .byte 0         ; not 0: a click by CTRL and RETURN, the key still held
+        .segment "KEXT"
 taskCur:        .byte 0         ; this snapshot's slot
 taskSP:         .byte 0         ; its stack pointer while it is away
 taskName:       .res NAME_LEN   ; its application's permanent name (0:
@@ -189,6 +197,8 @@ Session:
         .byte 131, 3
 Ask:    jsr OvlCall             ; (module 131: "Close this task?"; Z set
         .byte 131, 0            ; for YES)
+KeyPtr: jsr OvlCall             ; (module 99: CTRL and a cursor key or RETURN)
+        .byte 99, 3
 SpoolStep:
         jsr OvlCall             ; (module 109: a record of the print queue
         .byte 109, 0            ; played, spool.s)
@@ -201,7 +211,11 @@ Popup:  pha                     ; the spooler's playback: a record each
         jsr SpoolStep
 :       pla
         bmi :+
-        rts                     ; (the playback only)
+        asl a                   ; ($40 and a key: CTRL with it)
+        bpl :+
+        lsr a
+        jsr KeyPtr
+:       rts                     ; (the playback only)
 :       and #$40                ; FE_TASK's new task: at once (its path
         beq @menu               ; waits at REQ for the new desktop)
         jsr Names
@@ -1375,6 +1389,93 @@ lockBuf:        .res ::TBL_LEN
         .scope Mod99
 
         jmp FeTask              ; entry 0 (FE_TASK, the file engine)
+        jmp KeyPointer          ; entry 3
+
+; KeyPointer (entry 3, from module 95): A = $40 + a key held with CTRL (keyboard.s KeyPost). A
+; cursor key moves the pointer, two dots, eight while it repeats (in 80 columns twice as far
+; to the sides); RETURN is the left button, held as long as the key. Any other key goes on to
+; the program. For who has no mouse at hand (the user, 2026-12-31). Destroys A, X, Y.
+STEP            = 2
+STEP_FAST       = 8
+REPEAT_RATE     = 3             ; (keyboard.s)
+KeyPointer:
+        and #$1F
+        ldy #STEP
+        ldx repeatCount
+        cpx #REPEAT_RATE + 1
+        bcs :+
+        ldy #STEP_FAST
+:       sty step
+        php
+        sei
+        cmp #CR
+        beq @click
+        cmp #KEY_UP
+        beq @up
+        cmp #KEY_DOWN
+        beq @down
+        cmp #KEY_LEFT
+        beq @left
+        cmp #KEY_RIGHT
+        beq @right
+        jsr QueueKey
+@end:   plp
+        rts
+@click: bit mouseOn             ; (no pointer: nothing to click with)
+        bpl @end
+        lda keyClick
+        bne @end                ; (the key repeats: still held)
+        sta mouseData
+        inc keyClick
+        lda pressFlag
+        ora #MOUSE_BIT
+        sta pressFlag
+        plp
+        rts
+@up:    lda mouseYPos           ; past an edge as the mouse's driver does it:
+        sec                     ; $FF, off the top; the kernal puts it right
+        sbc step
+        bcs @y
+        lda #$FF
+        bne @y                  ; (always)
+@down:  lda mouseYPos
+        clc
+        adc step
+        cmp #SC_PIX_HEIGHT
+        bcc @y
+        lda #SC_PIX_HEIGHT
+@y:     sta mouseYPos
+        plp
+        rts
+@left:  jsr Wide
+        lda mouseXPos
+        sec
+        sbc step
+        sta mouseXPos
+        bcs @end
+        dec mouseXPos+1
+        plp
+        rts
+@right: jsr Wide
+        clc
+        adc mouseXPos
+        sta mouseXPos
+        bcc @end
+        inc mouseXPos+1
+        plp
+        rts
+
+; Wide: A = step, doubled in 80 columns.
+Wide:
+.if ::MACHINE = 128
+        bit graphMode
+        bpl :+
+        asl step
+:
+.endif
+        lda step
+        rts
+step:   .byte 0
 
 ; FE_TASK (docs/design/FILE_ENGINE.md): Y = 0: A = the tasks running. 1: the
 ; popup asked for (it opens at MainLoop's end, outside the engine call:
