@@ -47,6 +47,7 @@
         .import GfFetch, GfStash, GfBoxRect, GfRowRect, GenRegs, Fresh
         .import GfCount, NewGen, GfInsert, gfKey, gfLo, gfHi, gfC, gfSmall
         .import boxOpts, dbGrow, sStamp, DlgRect, GetCharWidth, infoBuf
+        .import DbGetFiles
         .import BitmapUp, gfArrows, gfTyped, gfTypeN, gfTypeT, GfOpen, DbKey
 
         .include "filebox.inc"
@@ -800,7 +801,11 @@ OvGfPress:
         lda mouseData
         bpl @down
         jmp @end
-@down:  jsr Fresh
+@down:  lda gfDrvOn             ; (a name box: no list)
+        and #DRV_NAMEBOX
+        beq :+
+        jmp NamePress
+:       jsr Fresh
         jsr GfBoxRect           ; the rows' area
         ldx gfRows
         lda r2L
@@ -864,6 +869,59 @@ OvGfPress:
         rts
 @end:   lda #0
         rts
+
+; NamePress: a press in a program's name box (NameBox, #70): on a drive letter, its answer
+; (A, as OvGfPress: the program switches and opens its box again, as after its own Drive
+; button); on the folder row, the box becomes a list of the drive's folders. Its Drive
+; button is OPEN then, its Cancel OK: that ends the box with the program's Drive answer and the
+; same drive, so that it asks for the name again, in the folder that is current now.
+; Destroys A, X, Y, r0-r11.
+        .import FolderBox, PromptOff
+NamePress:
+        jsr GfLetterPress
+        lda gfDrvPick
+        bne @end
+        jsr NameFolder          ; (C set: on a native drive's folder row)
+        bcc @none
+        jsr PromptOff
+        lda #0
+        sta alphaFlag           ; (no more blinking)
+        sta keyVector
+        sta keyVector+1
+        sta infoBuf             ; no name selected, and none given back:
+        sta r10L                ; the list has folders only
+        sta r10H
+        jsr SetPattern
+        lda #0                  ; the box empty, but for its frame
+        jsr DlgRect
+        inc r2L
+        dec r2H
+        inc r3L                 ; (the default box: no carry, $40 to $FF; twice
+        dec r4L                 ; as wide $80 to $1FF)
+        jsr Rectangle
+        lda #<FolderBox
+        sta DBoxDesc
+        lda #>FolderBox
+        sta DBoxDesc+1
+        lda #2                  ; (its DBGETFILES' place)
+        sta dbIndex
+        lda #<infoBuf
+        sta r5L
+        lda #>infoBuf
+        sta r5H
+        lda #NO_TYPE
+        sta r7L
+        jsr DbGetFiles
+        jsr NameIcons
+@none:  lda #0
+@end:   rts
+NO_TYPE = $FF                   ; a GEOS file type that no file has
+NameFolder:
+        jsr OvlCall
+        .byte 160, 6
+NameIcons:
+        jsr OvlCall
+        .byte 87, 6
 
 ; The colours of the taller box's strip (#135, 40 columns). A program in
 ; colour that clears the colours under its dialog, such as GeoLudo, does so for
@@ -1785,6 +1843,8 @@ pEnd:   .byte 0
 .scope M160
 
         jmp Info                ; entry 0 (GfCopy, the taller box only)
+        jmp NameDraw            ; entry 3 (module 175, IsNameBox)
+        jmp NameFolder          ; entry 6 (module 155, NamePress)
 
 .if ::MACHINE = 128
         .import boxState
@@ -1809,20 +1869,8 @@ Info:   lda #0
         beq @file
         cmp #K_DIR
         bne @end
-.if ::MACHINE = 128
-        lda boxState            ; (a text by number makes a box GeoUltra's
-        pha                     ; own, irq.s BoxKey: a program's stays its own)
-.endif
-        lda #<(TX_BASE + T_BOX_FOLDER)
-        ldx #>(TX_BASE + T_BOX_FOLDER)
-.if ::MACHINE = 128
-        jsr Left
-        pla
-        sta boxState
-        rts
-.else
-        jmp Left
-.endif
+        jsr Pos
+        jmp Folder
 @file:  lda gfEnt + E_SIZE
         ora gfEnt + E_SIZE + 1
         beq Date
@@ -1844,11 +1892,24 @@ Info:   lda #0
         jmp Date
 @end:   rts
 
-; Left: the text at A/X at the info line's left.
-Left:   sta r0L
-        stx r0H
-        jsr Pos
+; Folder: the word "folder" at r11, r1H.
+Folder:
+.if ::MACHINE = 128
+        lda boxState            ; (a text by number makes a box GeoUltra's
+        pha                     ; own, irq.s BoxKey: a program's stays its own)
+.endif
+        lda #<(TX_BASE + T_BOX_FOLDER)
+        sta r0L
+        lda #>(TX_BASE + T_BOX_FOLDER)
+        sta r0H
+.if ::MACHINE = 128
+        jsr PutString
+        pla
+        sta boxState
+        rts
+.else
         jmp PutString
+.endif
 
 ; Pos: r11 = the info line's left + 2, r1H = its baseline. Keeps r0.
 Pos:    lda r0L
@@ -1924,8 +1985,134 @@ Date:   ldx gfEnt + E_DATE + 1
         sta r0H
         jmp PutString
 
-pIdx:   .byte 0                 ; Date: its work
+pIdx:   .byte 0                 ; Date's work
 pTH:    .byte 0
+
+; NameDraw (IsNameBox, textnum.s: the box in which a program asks for a new document's name): the
+; drive letters, and on a native drive a "folder" button (the programs show the folder's own name
+; as the disk's). Destroys A, X, Y, r0-r11.
+        .import UseSystemFont
+NameDraw:
+        jsr UseSystemFont
+        lda #0                  ; as a file list 4, 4 in the box
+        jsr DlgRect
+.if ::MACHINE = 64
+        lda r3L
+        clc
+        adc #4
+        sta gfLeft
+        lda r3H
+        sta gfLeft+1
+.else
+        lda #124
+        jsr BoxX
+        sta gfW
+        lda #4
+        jsr BoxX
+        clc
+        adc r3L
+        sta gfLeft
+        lda r3H
+        adc #0
+        sta gfLeft+1
+.endif
+        lda r2L
+        sec
+        sbc #NAME_TOP
+        sta gfTop
+        lda #4                  ; (module 87 looks at the command 3 before)
+        sta dbIndex
+        jsr GfLetters
+        lda #DRV_PROGRAM | DRV_NAMEBOX
+        sta gfDrvOn
+        lda #<GfPress
+        sta otherPressVec
+        lda #>GfPress
+        sta otherPressVec+1
+        jsr Native
+        bcc @end
+        lda #NAME_X + 3         ; the button
+        jsr NameX
+        sta r11L
+        stx r11H
+        jsr NameY
+        clc
+        adc #8
+        sta r1H
+        jsr Folder
+        clc
+        lda r11L
+        adc #2
+        sta r4L
+        lda r11H
+        adc #0
+        sta r4H
+        jsr NameRow
+        lda #$FF
+        jmp FrameRectangle
+@end:   rts
+
+; NameFolder: C set when the pointer is on the folder button of a native drive's name box.
+; Destroys A, X, Y, r2-r4.
+NameFolder:
+        jsr Native
+        bcc @end
+        lda #NAME_X + 50
+        jsr NameX
+        sta r4L
+        stx r4H
+        jsr NameRow
+        jsr IsMseInRegion
+        cmp #1
+@end:   rts
+
+; Native: C set: the current drive has folders. Destroys A, X.
+Native: ldx curDrive
+        lda driveType-8,x
+        and #$0F
+        cmp #DRV_NATIVE
+        beq @end                ; (C set)
+        clc
+@end:   rts
+
+; NameX: A dots (doubled in 80 columns) from the list's left: A, X = x. Keeps Y.
+NameX:
+.if ::MACHINE = 128
+        jsr BoxX
+        clc
+        adc gfLeft
+        pha
+        txa
+        adc gfLeft+1
+        tax
+        pla
+.else
+        ldx gfLeft+1
+        clc
+        adc gfLeft
+        bcc :+
+        inx
+:
+.endif
+        rts
+
+; NameRow: r2, r3 = the button's top, bottom and left. NameY: A = its top. Destroys A, X.
+NameRow:
+        lda #NAME_X
+        jsr NameX
+        sta r3L
+        stx r3H
+        jsr NameY
+        sta r2L
+        clc
+        adc #NAME_ROW_H - 1
+        sta r2H
+        rts
+NameY:  lda gfTop
+        clc
+        adc #NAME_ROW
+        rts
+
 .endscope
 
 ; --- Module 161: the list's arrows (OvGfArrow, Step, Last) ---------------

@@ -828,6 +828,8 @@ test-uci: build/geoultra64.crt system128 packs
 	$(PYTHON) tests/uci/drives128.py de "Schreiben 128/GEOWRITE 128" 21
 	$(PYTHON) tests/uci/side128.py
 	$(PYTHON) tests/uci/gwwheel128.py
+	$(PYTHON) tests/uci/namebox.py 40
+	$(PYTHON) tests/uci/namebox.py 80
 	$(PYTHON) tests/uci/ps128.py 80 real
 	$(PYTHON) tests/uci/ps128.py 80 c64
 	$(PYTHON) tests/uci/ps128.py 40 real

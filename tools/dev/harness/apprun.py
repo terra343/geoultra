@@ -43,7 +43,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(
 import localcfg  # noqa: E402
 
 APPS_DISK = localcfg.disk("GEOS_APPS_DISK", "neos-mouse-driver-for-geos.d64")
-REU_IMAGE = os.path.join(harness.OUT, "reu-apps.bin")
+REU_IMAGE = os.environ.get("APPRUN_REU_IMAGE", os.path.join(harness.OUT, "reu-apps.bin"))   # (its own, for runs at once with other disks)
 CARTRIDGE = os.environ.get("GEOULTRA_CRT", os.path.join(harness.ROOT, "build", "geoultra64.crt"))
 PORT = int(os.environ.get("APPRUN_PORT", "6504"))   # (another, to run beside a suite)
 QUIET = 90                      # q: a page takes about 20 s, more on a busy PC

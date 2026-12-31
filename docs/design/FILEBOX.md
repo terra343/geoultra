@@ -232,6 +232,21 @@ A-D):
   2.0: answer, letters, letter C with drive C's name, a document opened
   from C, the Drive button B, C, A, B).
 
+### The name box (#70; built 2026-12-31, for the version after 1.0)
+
+A program's box for a new document's name has the letters and "folder", too.
+
+- **How it is known** (textnum.s `IsNameBox`, module 175 entry 3; dialog.s `NameBox`): at the default place, with a
+  text field, CANCEL and an icon whose routine begins with `lda #answer`, the answer of the program's own drive switch
+  (y2k.s, module 163). Any other box, and any program GeoUltra does not know, stays as it is.
+- **Drawn** by filebox.s `NameDraw` (module 160 entry 3): the letters 58 lines below the box's top, between name and
+  buttons; the folder button beside them, on a native drive only.
+- **folder** (`NameFolder`, entry 6) opens a list of the folders (dialog.s `FolderBox`); OK leaves the drive in that
+  folder, and the program asks for the name again.
+- **Tests:** in VICE by hand with geoWrite 2.1, geoPaint 2.0, Weicht's geoWrite 2.2, geoPaint, geoFile; on GeoUltra128
+  `tests/uci/namebox.py` (40: geoPaint; 80: geoWrite 128, needs `GEOULTRA128_SERIAL`, not run yet).
+  geoCalc's and geoChart's name boxes have not been seen yet.
+
 ### Settings
 
 On the Desktop or Files page: "File boxes: 9 rows" (on/off), "Sorted"

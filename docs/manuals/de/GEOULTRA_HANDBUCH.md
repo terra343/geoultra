@@ -1079,6 +1079,15 @@ Sie öffnen den gewählten Namen auf dem Laufwerk, das sie für ihres halten,
 und ein Buchstabe könnte dazu führen, dass sie eine gleichnamige Datei auf
 einem anderen Laufwerk öffnen oder sie später beim Speichern überschreiben.
 
+Die Box, die nach dem Namen eines **neuen** Dokuments fragt („Create“,
+deutsch „erstellen“), hat in diesen Programmen die Buchstaben ebenfalls,
+unter dem Namen. Auf einem Laufwerk mit Ordnern (einem DNP) gibt es dort
+auch einen Knopf **Ordner**: Er zeigt die Ordner, **Öffnen** geht in einen
+hinein („..“ wieder hinaus), und **OK** führt zurück zum Namen; das Dokument
+wird dann dort angelegt. Zuerst Laufwerk und Ordner wählen, danach den Namen
+eingeben. Gesehen in VICE mit geoWrite 2.1 und geoPaint 2.0, auf dem C128
+mit geoPaint 2.0 in 40 Spalten.
+
 Photo Manager 2.1 und Text Manager 2.1 haben keinen eigenen Laufwerksknopf:
 Sie benutzen das Laufwerk, von dem sie gestartet wurden. Auch ihre
 Dateiauswahl hat die Buchstaben. Ein Buchstabe zeigt die Alben dieses

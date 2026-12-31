@@ -987,7 +987,7 @@ the stack resident, before the overlay call) and `CRC`.
 | 172 | cold start: SETTINGS.INI or MOUNTS.INI missing, the .TMP of a save cut short read and renamed (#94); entry 3: a language pack, `lang/<language>.gul`, checked and put over the German texts (docs/design/LOCALISATION.md, "Language packs") | mount.s |
 | 173 | a task switch: each task's current folder kept and put back; on to modules 97 and 169 | taskcwd.s |
 | 174 | texts with a number in them, for the kernal's dialogues | textnum.s |
-| 175 | the file box's date in `dates=`'s form | textnum.s |
+| 175 | the file box's date in `dates=`'s form; entry 3: is this box a program's for a new document's name (#70)? Then on to module 160, entries 3 and 6: the letters and the folder button in it | textnum.s, filebox.s |
 | 176 | a pointer file's text read (`FE_POINTER` with $FE, from module 86; #43) | ptrfile.s |
 | 177, 178 | C128: a task's or a hibernated session's 80-column picture; its memory; 178 also the start's two screens (#167) | task128.s, twoscreens.s |
 | 179 | C128: BASIC 7.0 started | tobasic128.s |

@@ -993,6 +993,14 @@ box without letters: they open the chosen name on the drive they think
 is theirs, and a letter could make them open, or later save over, a
 file of the same name on another drive.
 
+The box that asks for the name of a **new** document ("Create") has the
+letters in these programs too, under the name. On a drive with folders
+(a DNP) there is also a button **folder**: it shows the folders,
+**Open** goes into one (".." goes out), and **OK** comes back to the
+name; the document is then made there. Choose the drive and folder
+first and type the name after that. Seen in VICE with geoWrite 2.1 and
+geoPaint 2.0, on the C128 with geoPaint 2.0 in 40 columns.
+
 Photo Manager 2.1 and Text Manager 2.1 have no drive button of their own:
 they use the drive they were started from. Their file box has the letters
 too. A letter shows that drive's albums in the same box, and the accessory

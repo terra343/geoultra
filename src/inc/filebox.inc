@@ -41,3 +41,12 @@ K_UP            = 2
         .assert (GF_TALL_ROWS + 1) * GF_ROW = (GF_ROWS * GF_ROW) + GF_GROW, error, "filebox.inc: the taller box's rows"
         .assert E_HDR + 2 <= GF_ELEN, error, "filebox.inc: an entry's fields"
 .endif
+
+; gfDrvOn (module 87 sets it for each file list): the box has drive letters.
+DRV_PROGRAM     = $01           ; for a program whose drive switch GeoUltra changed (y2k.s)
+DRV_NAMEBOX     = $02           ; its box for a new document's name (NameBox, no file list)
+NAME_TOP        = 16            ; there: gfTop, this far above the box: the letters stand
+                                ; between the name and the program's buttons, 58 below its top
+NAME_ROW        = 74            ; the folder button beside them: its top, from gfTop
+NAME_ROW_H      = 11            ; its height
+NAME_X          = 53            ; its left, from gfLeft (after four letters)

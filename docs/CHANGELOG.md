@@ -11,6 +11,9 @@ detail, the upgrade steps and the known problems. What is planned is in
   terminal for bulletin boards (telnet; PETSCII and ANSI, 40 and 80 columns; files with XMODEM and
   Punter; a list of boards to change, the text that has gone by, pasting, a right-button menu). For GeoUltra and GeoUltra128, in English. Pictures and pages over https come through the
   Companion.
+- A new document on another drive or in a folder: the box for its name in geoWrite, geoPaint and the
+  other programs GeoUltra knows has the drive letters and a button "folder"
+  ([#70](https://github.com/xahmol/geoultra/issues/70)).
 - For an Ultimate II+ or II+L there is a settings file of its own (`ultimate2/geoultra64.cfg`), which
   also switches on "PHI2 edge recovery"; not tried on a C64 yet.
 - New on the system drive, for programs to use: GU Place Box, a box that asks for a drive or the

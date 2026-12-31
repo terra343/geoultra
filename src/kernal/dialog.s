@@ -95,6 +95,11 @@ cmdHi:  .byte >DbSysIcon, >DbSysIcon, >DbSysIcon, >DbSysIcon, >DbSysIcon, >DbSys
         .byte >DbTxtStr, >DbVarStr, >DbGetString, >DbSysOpv, >DbGrphStr
         .byte >DbGetFiles, >DbOpVec, >DbUsrIcon, >DbUsrRout
 LAST_CMD        = DB_USR_ROUT
+; The folder list in place of a program's name box (#70, filebox.s NameFolders): a box at the
+; default place with a file list alone. Kept here: the dialog's end reads its first byte.
+        .export FolderBox
+FolderBox:
+        .byte DEF_DB_POS | 1, DBGETFILES, 4, 4, 0
 defaultPos:
         .byte DEF_DB_TOP, DEF_DB_BOT
 .if MACHINE = 64
@@ -993,7 +998,12 @@ OvDrawDlgBox:
         sta dbIconTab+1
         sta dbIconTab+2
         sta dbIconTab+3
-        rts
+        ; (falls into NameBox)
+; NameBox (module 175, textnum.s IsNameBox): a program's box for a new document's name gets
+; the drive letters and, on a native drive, a folder button (#70).
+NameBox:
+        jsr OvlCall
+        .byte 175, 3
 
 ; RstrFrmDialogue's part: the dialog's area recovered, shadow first
 ; (RecoverVector, or pattern 0).

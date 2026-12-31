@@ -60,6 +60,7 @@ DRIVES          = 4
 
         jmp OvLetters           ; entry 0: draw them (DbGetFiles)
         jmp OvLetterPress       ; entry 3: a press in the strip (GfPress)
+        jmp NameIcons           ; entry 6: a name box's folder list (filebox.s NamePress)
 
 ; OvLetters: the letters of the drives with an image, the current one
 ; inverted. Destroys A, X, Y, r0-r4, r11.
@@ -218,6 +219,64 @@ Here:   tax                     ; (the old one on the stack: OpenDisk may load
         pla
         sta dbIndex
         rts
+
+; NameIcons: a program's name box has become a list of folders (filebox.s, #70): its Cancel is OK
+; now and answers as its Drive button did, with this drive (drvPick); its Drive button stands
+; above that and is OPEN. The new icons drawn and set. Destroys A, X, Y, r0-r11.
+        .import dbIconTab, dbIconCmd, SysIconOK, SysIconOPEN, DoIcons
+OPEN_UP         = 24            ; OPEN so much above OK
+NameIcons:
+        lda curDrive
+        sta drvPick
+        ldx dbIconTab           ; which is Cancel (NameBox saw one)
+@find:  dex
+        bmi @end
+        lda dbIconCmd,x
+        cmp #CANCEL
+        bne @find
+        txa
+        asl a
+        asl a
+        asl a
+        tax
+        ldy #0                  ; it to the first place, a copy to the second
+@copy:  lda dbIconTab+4,x
+        sta r0,y                ; (r0-r3: its eight bytes)
+        inx
+        iny
+        cpy #OFF_I_NEXT
+        bne @copy
+        ldx #OFF_I_NEXT - 1
+@both:  lda r0,x
+        sta dbIconTab+4,x
+        sta dbIconTab+4+OFF_I_NEXT,x
+        dex
+        bpl @both
+        lda #2
+        sta dbIconTab
+        lda drvAnswer
+        sta dbIconCmd
+        lda #OPEN
+        sta dbIconCmd+1
+        lda #<SysIconOK
+        sta dbIconTab+4+OFF_I_PIC
+        lda #>SysIconOK
+        sta dbIconTab+4+OFF_I_PIC+1
+        lda #<SysIconOPEN
+        sta dbIconTab+4+OFF_I_NEXT+OFF_I_PIC
+        lda #>SysIconOPEN
+        sta dbIconTab+4+OFF_I_NEXT+OFF_I_PIC+1
+        sec
+        lda dbIconTab+4+OFF_I_Y
+        sbc #OPEN_UP
+        sta dbIconTab+4+OFF_I_NEXT+OFF_I_Y
+        lda #<dbIconTab
+        sta r0L
+        lda #>dbIconTab
+        sta r0H
+        jmp DoIcons
+@end:   rts
+
 ; Box: r2-r4 = letter at's button.
 Box:    lda gfTop
         clc

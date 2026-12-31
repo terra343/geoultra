@@ -137,6 +137,9 @@ got:            .res GOT_LEN
         .segment "OVL175"
         .scope Mod175
 
+        jmp Date                ; entry 0 (filebox.s FileDate)
+        jmp IsNameBox           ; entry 3
+
 ; Date: gfEnt's date in the format of the user's choice (guDates) to
 ; infoBuf, zero-ended: the year in two digits (four in 1986-11-12). Its
 ; month is 1-12 (the caller checked). As the desktop's dates.s.
@@ -240,6 +243,81 @@ MONTH_LEN       = 5             ; a month's name, four letters at most:
                                 ; infoBuf's 12 bytes, "12 Sept 86"
 at:             .res 1
 got:            .res MONTH_LEN
+
+; IsNameBox (entry 3, dialog.s NameBox, a dialog's box drawn): is this the box in which a
+; program asks for a new document's name? It stands at the default place, has a text field,
+; CANCEL and the program's own Drive button (an icon whose routine begins with lda #answer,
+; the answer module 163 found, y2k.s). Then NameDraw (filebox.s) puts the drive letters and
+; the folder in it (#70; the user, 2026-12-31). Seen in geoWrite 2.1 and geoPaint 2.0.
+; Destroys A, X, Y, r0-r11.
+        .import drvAnswer
+HAS_CANCEL      = $01
+HAS_FIELD       = $02
+HAS_DRIVE       = $04
+IsNameBox:
+        lda #0
+        sta found
+        tay
+        lda drvAnswer           ; (not a program's: 0, or DRV_HERE, which no
+        beq @no                 ; button of one answers)
+        lda (DBoxDesc),y
+        cmp #DEF_DB_POS | 1
+        bne @no
+        iny
+@cmd:   sty place
+        lda (DBoxDesc),y
+        beq @all
+        cmp #DB_USR_ROUT + 1    ; (a file list with MegaPatch's flags)
+        bcs @no
+        tax
+        lda #HAS_CANCEL
+        cpx #CANCEL
+        beq @has
+        asl a
+        cpx #DBGETSTRING
+        beq @has
+        cpx #DBUSRICON
+        bne @next
+        iny                     ; its routine: lda #answer?
+        iny
+        iny
+        lda (DBoxDesc),y
+        sta r0L
+        iny
+        lda (DBoxDesc),y
+        sta r0H
+        ldy #6
+        lda (r0),y
+        sta r1L
+        iny
+        lda (r0),y
+        sta r1H
+        ldy #0
+        lda (r1),y
+        cmp #$A9
+        bne @next
+        iny
+        lda (r1),y
+        cmp drvAnswer
+        bne @next
+        lda #HAS_DRIVE
+@has:   ora found
+        sta found
+@next:  sec                     ; the next command
+        lda place
+        adc CmdLen-1,x
+        tay
+        bne @cmd                ; (always)
+@no:    rts
+@all:   lda found
+        cmp #HAS_CANCEL | HAS_FIELD | HAS_DRIVE
+        bne @no
+        jsr OvlCall
+        .byte 160, 3
+CmdLen:                         ; commands 1-19: their data bytes
+        .byte 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 4, 3, 4, 0, 2, 2, 2, 4, 2
+place:  .byte 0
+found:  .byte 0
 
         .endscope
         .assert T_MON_DEC = T_MON_JAN + 11 && T_MON_DEC < 256, error, "textnum.s: the months in lang/texts.txt"

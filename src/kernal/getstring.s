@@ -60,7 +60,9 @@ GetString:
         sbc string
         sta stringLen
 .if MACHINE = 128
-        jsr NormR11             ; (no default text: DOUBLE_W may still be in
+        .import NormalizeX
+        ldx #r11
+        jsr NormalizeX          ; (no default text: DOUBLE_W may still be in
 .endif                          ; it, and the prompt's interrupt would have to
                                 ; take it out, with I/O over that code)
         lda r11L
@@ -89,16 +91,6 @@ GetString:
         lda curHeight
         jsr InitTextPrompt
         jmp PromptOn
-
-.if MACHINE = 128
-        .import NormalizeX
-        .pushseg
-        .segment "KCODE"
-NormR11:
-        ldx #r11
-        jmp NormalizeX
-        .popseg
-.endif
 
 ; Default fault routine: the buffer is full at this length (the character
 ; that did not fit is dropped).
@@ -247,9 +239,8 @@ PromptTick:
         and #$3F
         bne @end
         bit alphaFlag
-        bvc @on
-        jmp PromptOff
-@on:    jmp PromptOn
+        bvs PromptOff
+        bvc PromptOn            ; (always)
 @end:   rts
 
 ; Module 100 is dialog.s's (its entry table first: dialog.o links before
