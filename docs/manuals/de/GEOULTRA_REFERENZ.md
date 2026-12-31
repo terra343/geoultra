@@ -361,7 +361,7 @@ anderen USB-Gerät wie `/USB12` oder `/SD`, dem ersten gefundenen):
 | `print/` | PDF- und PostScript-Dateien |
 | `fonts/` | zu installierende Zeichensatz-CVTs (ganz oben) und eine Bibliothek (Unterordner) |
 | `bin/` | eigene gush-Befehle |
-| `data/` | was Programme aufbewahren: `data/shared/ADDRESS.INI` (die Favoriten von GUlliver und GUru), `data/gulliver/` (die Einstellungen von GUlliver) |
+| `data/` | was Programme aufbewahren: `data/shared/ADDRESS.INI` (das benutzte Adressbuch, für GUlliver und GUru), `data/shared/books/` (die anderen), `data/shared/BOOK.TXT` (der Name des benutzten), `data/gulliver/` (die Einstellungen von GUlliver; `START.INI`: die Verweise seiner Startseite) |
 | `gushrc`, `gush_history` | das Startskript und der Verlauf von gush |
 
 Die wichtigsten Schlüssel der `SETTINGS.INI` (die Einstellungen schreiben

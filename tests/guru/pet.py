@@ -217,7 +217,7 @@ def main():
         slowest = max(slowest, most)
         check("random %d" % n, list(state) == list(model.state()), True)
         check("random %d, only the changes drawn" % n, shown == state[0], True)
-    tel = Sim("telnet", ["telnet"], dict.fromkeys(("TelOut", "TelReply")), ["TelInit", "TelByte"], os.path.join(ROOT, "src", "guru"))
+    tel = Sim("telnet", ["telnet"], dict.fromkeys(("TelOut", "TelReply")), ["TelInit", "TelByte", "mute"], os.path.join(ROOT, "src", "guru"))
     for n in range(-6, 300):
         rnd = random.Random(n)
         data = [b"a\xFFb", b"\xFF\xFB\x01x", b"\xFF\xFD\x18\xFF\xFC\x05y", b"\xFF\xFA\x18\x01\xFF\xFF\xFF\xF0z", b"\xFF\xFFq", b"\xFF\xFB\x00\xFF\xFD\x00r"][n + 6] if n < 0 else bytes(
@@ -233,10 +233,15 @@ def main():
             c.a = c.x = c.y = 0xEE
         tel.fresh()
         tel.hooks = dict(zip(tel.hooks, (letter, answer)))
-        tel.call("TelInit")
-        for b in data:
-            tel.call("TelByte", b)
-        check("telnet %r" % data[:20], (bytes(out), bytes(answers)), telnet(data))
+        want = telnet(data)
+        for mute in (0, 0x80):              # (what is refused is said, or is not)
+            out.clear(), answers.clear()
+            tel.m[tel.lbl["mute"]] = mute
+            tel.call("TelInit")
+            for b in data:
+                tel.call("TelByte", b)
+            said = b"".join(want[1][i:i + 3] for i in range(0, len(want[1]), 3) if not mute or want[1][i + 1] in (251, 253))
+            check("telnet %r, mute %d" % (data[:20], mute), (bytes(out), bytes(answers)), (want[0], said))
     print("%d passed, %d failed; the slowest byte %d cycles, without drawing" % (ok, bad, slowest))
     sys.exit(bad > 0)
 

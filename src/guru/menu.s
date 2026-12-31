@@ -484,7 +484,7 @@ Groups:
 G_BOARD         = * - Groups
         .byte DO_CALL, DO_EDIT, DO_UP, DO_DOWN, DO_REMOVE, NONE
 G_PAGE          = * - Groups
-        .byte DO_ASK, DO_NEW, NONE
+        .byte DO_ASK, DO_NEW, DO_BOOKS, NONE
 G_BOARDS        = * - Groups
         .byte DO_COPY, DO_PASTE, DO_LOOK, DO_SAVE, DO_XMODEM, DO_PUNTER, DO_HANG, NONE
 G_ADDRESS       = * - Groups
@@ -493,7 +493,7 @@ G_READ          = * - Groups
         .byte DO_COPY, DO_LOOK, DO_SAVE, DO_LEAVE, NONE
 G_NONE          = $80
 
-.define Texts TCall, TEdit, TRemove, TUp, TDown, TNew, TAsk, TCopy, TPaste, TLook, TSave, TXmodem, TPunter, THang, TWeb, TAddress, TLeave
+.define Texts TCall, TEdit, TRemove, TUp, TDown, TNew, TAsk, TBooks, TCopy, TPaste, TLook, TSave, TXmodem, TPunter, THang, TWeb, TAddress, TLeave
 TextLo: .lobytes Texts
 TextHi: .hibytes Texts
         .assert * - TextHi = DO_COUNT, error, "menu.s: a text for each DO_*"
@@ -504,6 +504,7 @@ TUp:            .byte "move it up", 0
 TDown:          .byte "move it down", 0
 TNew:           .byte "a new board for the list", 0
 TAsk:           .byte "call another address", 0
+TBooks:         .byte "address books", 0
 TCopy:          .byte "copy the screen", 0
 TPaste:         .byte "paste the text", 0
 TLook:          .byte "look back", 0

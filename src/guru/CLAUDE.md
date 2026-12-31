@@ -10,6 +10,7 @@ The BBS terminal: one GEOS application for GeoUltra 64 and 128, 40 and 80 column
 | guru.s | start, menu, keys, connection, notes, pasting's pace; `Do`: what a menu can do (guru.inc DO_*) |
 | far.s | the parts that take turns, and a stub (`f...`) for each of their routines |
 | list.s | our own pages: the list, an entry, questions |
+| books.s, `src/inc/books.inc`, `boards.inc` | the address books, for GUlliver too; the standard one's boards |
 | menu.s | the right button's menu |
 | look.s | looking back; the text to be pasted |
 | telnet.s, `src/net/tcp.s` | the telnet options; the connection |
@@ -20,16 +21,17 @@ The BBS terminal: one GEOS application for GeoUltra 64 and 128, 40 and 80 column
 | xmodem.s, punter.s | files; xmodem.s has what both need (the file, the progress line, stop) |
 
 ## Rules
+- The list: `view` has a row's board, folder ($80 + k) or way back; `Cur` gives the marked one's. `sel` is a row, not a board. View reads every entry: `fields` is another one's afterwards.
 - What the board sends is not to be trusted: lengths and positions are bounded, a file name is never the board's.
 - While a note is shown nothing is read from the board, but for a file that comes; what is to be sent goes out all the same.
 - A file's states: RUN/STOP, a hang-up and a full disk can come in each; a finished file is never deleted (sweep 38).
 - Protocols from their public descriptions only (`docs/design/GURU.md`); no one's source code.
 
 ## Memory
-- `guru.cfg`: what stays, from $0400; BSS must end below $4600 (2026-12-31: $41E8). Parts at $4600-$5FFF, one at a time: LIST (list.s, boards.s), FILES (xmodem.s, punter.s), TEXT (log.s in part, look.s), MENU, PCFONT.
+- `guru.cfg`: what stays, from $0400; BSS must end below $4600 (2026-12-31: $427F). Parts at $4600-$5FFF, one at a time: LIST (list.s, boards.s), BOOKS (books.s), FILES (xmodem.s, punter.s), TEXT (log.s in part, look.s), MENU, PCFONT.
 - Call a part's routine by its stub (`jsr fList`) from everywhere but the part itself; only variables in BSS last. A text's address in a part is no good to another part.
-- $6000-$6FFF: one buffer for all (the address book, a file, a scrap, the pasted text). Whoever uses it on the list's page calls BoardsLoad afterwards (guru.s `Reload`). $7000 the font, $7800-$7AFF an entry taken apart, $7E00 net.inc's.
+- $6000-$6FFF: one buffer for all (the address book, a file, a scrap, the pasted text). Whoever uses it on the list's page calls BoardsLoad afterwards (guru.s `Reload`). $7000 the font, $7800-$7AFF an entry taken apart, $7B00 the list's folders, $7E00 net.inc's.
 - REU: 0 the place box, 1 the session's text, 2 the parts and, from $8000, the screen's tables while looking back.
 
 ## Tests
-`tests/guru/pet.py`, `ansi.py`, `xmodem.py`, `punter.py` (simulator; xmodem.py links punter.s too), `tests/uci/guru.py 64|40|80` (VICE, with a board of its own) and the same with `new` behind it (list, entries, right button, looking back, pasting); the two can run side by side. All of them: `make test-network`.
+`tests/guru/pet.py`, `ansi.py`, `xmodem.py`, `punter.py` (simulator; xmodem.py links punter.s too), `tests/uci/guru.py 64|40|80` (VICE, with a board of its own) and the same with `new`, `look` or `books` behind it (list and entries; looking back, pasting; the first start, folders, address books); they can run side by side. All of them: `make test-network`.

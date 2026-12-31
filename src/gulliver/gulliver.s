@@ -18,11 +18,11 @@
         .import HttpCan, HttpStart, HttpStep, HttpStop, location, total, httpCode
         .import UrlJoin, UrlGate, UrlBase, url, base, gate, scheme, held
         .import RdStart, RdByte, RdEnd, RdLetter
-        .export Icons, HtmlOn, StartTop, StartPage, StartEnd, HelpPage, ListPage, EditPage, EditAddress, EditGroup, EditStart, EditEnd, PlacesHead, Through, ByGate, ByFrog, ByCompanion, ByOwn
+        .export Icons, HtmlOn, StartTop, StartEnd, HelpPage, ListPage, BooksPage, BooksFoot, EditPage, EditAddress, EditGroup, EditStart, EditEnd, PlacesHead, Through, ByGate, ByFrog, ByCompanion, ByOwn
         .export Logo40, Logo80, IconData
         .exportzp tx
         .import __BSS_RUN__, __BSS_SIZE__, __ONCE_RUN__, __ONCE_SIZE__
-        .import __TEXTS_LOAD__, __MARKS_LOAD__, CopyIt, CopyDo
+        .import __BOARDS_LOAD__, __BOARDS_SIZE__, __TEXTS_LOAD__, __MARKS_LOAD__, __START2_LOAD__, CopyIt, CopyDo
         .import SelStart, SelUp, SelDrag, SelAll, selPic
         .import ctxDo, ctxRect, ctxFirst, SelOff, docSel
         .export feVec, wantFile
@@ -59,12 +59,18 @@ HIST_MAX        = 64
 OWN_LEN         = 9             ; "gulliver:", the pages of our own
 PART_AT         = $5000
 PART_MAX        = $2F00         ; (gulliver.cfg R1, R2)
+RECORDS         = 3             ; (gulliver.cfg R1 to R3)
 NAME_MAX        = 16
 seconds         = $851B         ; GEOS variable
 
         .segment "ZEROPAGE" : zeropage
 
 tx:     .res 2                  ; Html's text
+
+        .segment "LOW"                 ; (page.s; not cleared, not written before Tick: ONCE lies there)
+
+typed:          .res TYPED_MAX + 1
+status:         .res 48
 
         .segment "BSS"
 
@@ -87,8 +93,6 @@ histPosL:       .res HIST_MAX   ; its place in the text (PlaceOf)
 histPosH:       .res HIST_MAX
 wantPos:        .res 2
 wantTop:        .res 2          ; go there when the lines are there
-typed:          .res TYPED_MAX + 1
-status:         .res 48
 note:           .res 2          ; a message in the status line until the next page (0: none)
 num:            .res 3
 at:             .res 1
@@ -138,6 +142,8 @@ Begin:  jsr Parts               ; our own pages and marks.s, copy.s, save.s to t
         jsr Keyboard            ; [system] charset=de it is another
         jsr ShowInit
         jsr MarksInit           ; (the theme)
+        ldx #BOOK_FIRST
+        jsr Overlay
         lda #0
         ldx #200
         jsr Clear
@@ -245,12 +251,16 @@ DoublesEnd:
 
         .segment "FIRST"
 
-; Parts: records 1 and 2 of our file, by way of PART_AT, to the REU, each at
+; Parts: records 1 to 3 of our file, by way of PART_AT, to the REU, each at
 ; the address it is linked to (gulliver.cfg). The directory entry is still where the file
 ; was found. One that cannot be read: back to the desktop.
 Parts:  jsr BackRegs            ; (what GUru left lies where the records are read)
         jsr StashRAM
         inc DIAL_AT             ; (once)
+        LoadW r0, __BOARDS_LOAD__
+        LoadW r1, BOARDS_AT
+        LoadW r2, __BOARDS_SIZE__
+        jsr @stash
         lda dirEntryBuf + 1     ; the record table
         sta r1L
         lda dirEntryBuf + 2
@@ -259,23 +269,28 @@ Parts:  jsr BackRegs            ; (what GUru left lies where the records are rea
         jsr GetBlock
         txa
         bne @no
-        lda diskBlkBuf + 4      ; record 1, and 2 for later
+        ldx #2 * RECORDS - 1    ; (what is read goes through diskBlkBuf)
+@keep:  lda diskBlkBuf + 4,x
+        pha
+        dex
+        bpl @keep
+        pla
         sta r1L
-        lda diskBlkBuf + 5
+        pla
         sta r1H
-        lda diskBlkBuf + 6
-        pha
-        lda diskBlkBuf + 7
-        pha
-        lda #<__TEXTS_LOAD__
-        ldy #>__TEXTS_LOAD__
+        Text2 __TEXTS_LOAD__
         jsr @part
         pla
+        sta r1L
+        pla
         sta r1H
+        Text2 __MARKS_LOAD__
+        jsr @part
         pla
         sta r1L
-        lda #<__MARKS_LOAD__
-        ldy #>__MARKS_LOAD__
+        pla
+        sta r1H
+        Text2 __START2_LOAD__
 @part:  pha
         tya
         pha
@@ -290,7 +305,7 @@ Parts:  jsr BackRegs            ; (what GUru left lies where the records are rea
         bne @no
         LoadW r0, PART_AT
         LoadW r2, PART_MAX      ; (all of it: what follows a part is not used)
-        lda #TEXT_BANK
+@stash: lda #TEXT_BANK
         sta r3L
         jmp StashRAM
 @no:    jmp EnterDeskTop
@@ -950,8 +965,8 @@ Question:
 FavLink:
         lda #0                  ; (no message that the question would take the place of)
         sta note + 1
-        ldx #FAV_ASK
-        jsr Overlay
+        lda #FAV_ASK
+        jsr DoPart
         ldx favAsk
         beq @now
         bmi @sure
@@ -962,8 +977,8 @@ FavLink:
 @no:    rts
 @sure:  jsr YesNo
         bne @no
-@now:   ldx #FAV_DO
-        jsr Overlay
+@now:   lda #FAV_DO
+        jsr DoPart
         bit favAsk
         bpl :+
         jsr List                ; (it is gone)
@@ -971,6 +986,20 @@ FavLink:
 :       jsr Reload
 @said:  Text2 message
         jmp Noted
+
+; DoPart: FAV_ASK, FAV_DO (A) by the link's letter: a capital: a link of the start page (startpage.s),
+; from "x" on: an address book (bookpage.s; favs.s asks for it).
+DoPart: ldx textBuf + OWN_LEN + 5
+        cpx #'a'
+        bcs :+
+        ora #START_ASK - FAV_ASK
+:       cpx #'x'
+        tax
+        bcc :+
+        cpx #FAV_DO
+        bne :+
+        ldx #BOOK_DO
+:       jmp Overlay
 
 ; Noted: A/Y = a message for the status line (Open clears it).
 Noted:  sta note
@@ -1663,24 +1692,6 @@ StartTop:                               ; (bytes from $80 on: HtmlOn; the icons 
         .byte "<p>Choose a place, or type an address: C= O.", 0
 PlacesHead:
         .byte "<h2>", $80, "Favourites</h2><ul>", 0
-StartPage:
-        .byte "<h2>", $81, "Search</h2><ul>"
-        .byte "<li><a href=gulliver:ask>Search</a>: with the Companion, your choice of services (C= S)"
-        .byte "<li><a href=http://boingsearch.com/?q=>BoingSearch</a>: the whole web"
-        .byte "<li><a href=http://wiby.me/?q=>Wiby</a>: small sites in the old style"
-        .byte "<li><a href=http://frogfind.com/?q=>FrogFind</a>: the whole web, often away</ul>"
-        .byte "<h2>", $82, "Commodore</h2><ul>"
-        .byte "<li><a href=http://bbs.idreamtin8bits.com/u64-feed.json>IDreamtIn8Bits.com</a>: the latest posts"
-        .byte "<li><a href=http://www.zimmers.net/>Zimmers.net</a>: the large archive</ul>"
-        .byte "<h2>", $83, "News</h2><ul>"
-        .byte "<li><a href=http://68k.news/>68k.news</a>: headlines for old computers</ul>"
-        .byte "<h2>", $84, "Gopher</h2><ul>"
-        .byte "<li><a href=gopher://gopher.floodgap.com/>Floodgap</a>: menus and texts from before the web"
-        .byte "<li><a href=gopher://gopherpedia.com/7/lookup>Gopherpedia</a>: search in Wikipedia</ul>"
-        .byte "<h2>", $85, "The old web</h2><ul>"
-        .byte "<li><a href=http://theoldnet.com/>The Old Net</a>: sites as they were (a long page)"
-        .byte "<li><a href=http://info.cern.ch/>info.cern.ch</a>: where the web began</ul>"
-        .byte "<hr><p>Pages over https come through ", 0
 ByFrog: .byte "FrogFind, which is often away: better is the GeoUltra Companion on your PC.", 0
 ByCompanion:
         .byte "the GeoUltra Companion.", 0
@@ -1712,6 +1723,11 @@ EditEnd:
         .include "logo.inc"
         .include "starticons.inc"
         .include "icons.inc"            ; Icons
+BooksPage:
+        .byte "<title>Address books</title><h1>Address books</h1><p>In use: <b>", 0
+BooksFoot:
+        .byte "</ul><p>A click on another one: that one is used, by GUru too.<p>A new one: <a href=gulliver:do/00y>empty</a>"
+        .byte " - <a href=gulliver:do/00z>with our boards</a><p><a href=gulliver:list>The favourites</a>", 0
 NoPage: .byte "<h2>This page did not come</h2><p>The address was not found, the server does not answer, or "
         .byte "the Ultimate has no network connection.<p>C= R tries again, the left arrow goes back.", 0
 NotHttp:

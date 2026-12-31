@@ -43,7 +43,9 @@ lens:           .res F_COUNT + 1
 key:            .res KEY_MAX + 1
 feedTitle:      .res 161
 date:           .res 11
+        .segment "LOW"          ; (page.s: not cleared)
 slug:           .res 101
+        .segment "BSS"
 summary:        .res 241
 newline:        .res 1          ; PostByte: the last was a line's end
 

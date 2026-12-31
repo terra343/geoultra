@@ -5,8 +5,9 @@ sends, on the screen as tests/guru/pet.py's model has it, dot by dot from the ma
 own characters; the keys; a long text; the menu; hanging up on both sides.
 Screens: build/uci/guru-*.png.
 With "new": the list's own keys and pages, a board's entry, the right button's menus; with "look":
-what has gone by, a text pasted, an address, a board in ANSI from the start; each on its own, side by side.
-Usage: tests/uci/guru.py 64|40|80 [new|look]   (make guru first)
+what has gone by, a text pasted, an address, a board in ANSI from the start; with "books": the first start
+without an address book, folders, several books; each on its own, side by side.
+Usage: tests/uci/guru.py 64|40|80 [new|look|books]   (make guru first)
 """
 import contextlib
 import importlib.util
@@ -82,8 +83,9 @@ def stick(t, letter, port):
     for name, text in (("MOUNTS.INI", "[geoultra]\r\nformat=1\r\n[drives]\r\n%s=/usb0/%s/x.d81\r\n" % (letter, folder)),
                        ("SETTINGS.INI", "[geoultra]\r\nformat=1\r\n[system]\r\nversion=%s\r\n[desktop]\r\n" % vicestick.version()),
                        ("data/shared/ADDRESS.INI", "[addresses]\r\nlink=http://example.com/ Not a board\r\n"
-                        "link=telnet://127.0.0.1:%d The Test Board | Mine | *\r\nLINK=telnet://localhost\r\nformat=1\r\n" % port)):
-        open(os.path.join(home, *name.split("/")), "w", newline="").write(text)
+                        "link=telnet://127.0.0.1:%d The Test Board | | *\r\nLINK=telnet://localhost\r\nformat=1\r\n" % port)):
+        if PART != "books" or "ADDRESS" not in name:
+            open(os.path.join(home, *name.split("/")), "w", newline="").write(text)
     return root
 
 
@@ -186,6 +188,88 @@ def new(d, t, board, check, byte, rows, words, dots, until, shot):
 
     def typed(text):
         d.press(*text.encode(), s=0.1)
+    if PART == "books":
+        folder = os.path.dirname(kept)
+
+        def files():
+            other = os.path.join(folder, "books")
+            return sorted(os.listdir(other)) if os.path.isdir(other) else [], open(os.path.join(folder, "BOOK.TXT")).read()
+        check("no address book: the standard one", (len(links()), files(), links()[0], links()[-1]),
+              (29, ([], "Standard"), "telnet://bbs.retrocampus.com:6510 Retrocampus | PETSCII boards",
+               "telnet://absinthebbs.net:1940/ansi aBSiNTHE | ANSI boards"))
+        check("a folder for each group", (words()[3], words()[5:9]),
+              (" Which one?", [" 1  iDreamtIn8Bits BBS", " 2  PETSCII boards (9)", " 3  C128 PETSCII 80 (10)", " 4  ANSI boards (10)"]))
+        shot("folders")
+        d.press(DOWN_, DOWN_, DOWN_, s=0.5)
+        d.press(RETURN, s=2)
+        check("opened: its boards", (words()[3], byte("sel"), words()[5:14]),
+              (" ANSI boards", 1, [" 1  ..  back to all", " 2  ACiD Underworld", " 3  The Bottomless Abyss", " 4  Fluph", " 5  Xibalba", " 6  Distortion",
+                                   " 7  The Pharcyde", " 8  Black ICE", " 9  Agency"]))
+        shot("folder")
+        d.press(DELETE, s=2)
+        check("DEL: back, the folder marked", (words()[3], byte("sel")), (" Which one?", 3))
+        d.press(ord("e"), s=0.5)
+        check("a folder is not changed", (byte("state"), byte("sel")), (0, 3))
+        until(lambda: not byte("noted"))
+        check("nor has it a board's menu", right(6, 7, 3, None, "foldermenu"), True)
+        d.press(ord("2"), s=2)
+        check("a digit opens one", (words()[3], words()[6]), (" PETSCII boards", " 2  Retrocampus"))
+        d.press(ord("-"), s=2)
+        check("moved within it", (byte("sel"), words()[6:8], [x.split()[1] for x in links()[:3]]),
+              (2, [" 2  Word BBS", " 3  Retrocampus"], ["Word", "Retrocampus", "The"]))
+        d.press(ord("+"), s=2)
+        d.press(ord("+"), s=1)
+        check("and back, not above the way back", (byte("sel"), words()[5:7]), (1, [" 1  ..  back to all", " 2  Retrocampus"]))
+        d.press(ord("n"), s=1)
+        typed("b.org")
+        d.press(RETURN, s=2)
+        check("a new one belongs to the open folder", (byte("state"), links()[-1]), (4, "telnet://b.org:23 b.org | PETSCII boards"))
+        d.press(ord("g"), s=1)
+        d.press(*[DELETE] * 16, s=0.1)
+        typed("mine")
+        d.press(RETURN, s=2)
+        d.press(ord(" "), s=1)
+        check("another group: that folder", (words()[3], words()[5:8], byte("sel")), (" mine", [" 1  ..  back to all", " 2  b.org", ""], 1))
+        d.press(ord("d"), s=1)
+        d.press(ord("y"), s=2)
+        check("its last one removed: the folder is gone", (words()[3], words()[5:9]),
+              (" Which one?", [" 1  iDreamtIn8Bits BBS", " 2  PETSCII boards (9)", " 3  C128 PETSCII 80 (10)", " 4  ANSI boards (10)"]))
+        # the books
+        d.press(ord("b"), s=2)
+        check("the books", (byte("state"), words()[3:8]), (byte("state"), [" Address books", "", " In use:  Standard", "", ""]))
+        shot("books")
+        d.press(ord("n"), s=1)
+        typed("Bruce/s web")
+        d.press(RETURN, s=3)
+        check("a new, empty one", (files(), links(), words()[5:7]), ((["Standard.INI"], "Bruce-s web"), [], [" 1  iDreamtIn8Bits BBS", ""]))
+        d.press(ord("n"), s=1)
+        typed("c.org")
+        d.press(RETURN, s=2)
+        d.press(ord(" "), s=1)
+        check("kept in it", (links(), words()[6]), (["telnet://c.org:23 c.org"], " 2  c.org"))
+        d.press(ord("b"), s=2)
+        check("the other one", words()[5:8], [" In use:  Bruce-s web", "", " 1  Standard"])
+        shot("books2")
+        button(*dot(6, 7))
+        d.on(2)
+        check("changed over with a click", (files(), len(links()), words()[6]), ((["Bruce-s web.INI"], "Standard"), 29, " 2  PETSCII boards (9)"))
+        d.press(ord("b"), s=2)
+        d.press(ord("n"), s=1)
+        typed("bruce-s WEB")
+        d.press(RETURN, s=3)
+        check("a name twice: not done", (files(), len(links()), words()[5]), ((["Bruce-s web.INI"], "Standard"), 29, " In use:  Standard"))
+        d.press(ord("s"), s=1)
+        typed("Boards 2")
+        d.press(RETURN, s=3)
+        check("a new one with our boards", (files(), len(links())), ((["Bruce-s web.INI", "Standard.INI"], "Boards 2"), 29))
+        d.press(ord("b"), s=2)
+        d.press(ord("n"), s=1)
+        d.press(RETURN, s=2)
+        check("no name: nothing new", (words()[5], len(files()[0])), (" In use:  Boards 2", 2))
+        d.press(ord(" "), s=2)
+        d.press(ord("c"), s=1)
+        d.press(RETURN, s=2)
+        return
     if PART == "new":
         # the marked board, by key and by wheel
         check("the first one marked", (byte("sel"), rows()[5][3][0] > 127, rows()[6][3][0] > 127), (0, True, False))
@@ -200,18 +284,15 @@ def new(d, t, board, check, byte, rows, words, dots, until, shot):
         d.press(ord("e"), s=1)
         shot("entry")
         check("its entry", (byte("state"), words()[5:9]), (4, [" N  name:    The Test Board", " A  address: 127.0.0.1:%d" % board.port,
-                                                              " G  group:   Mine", " T  type:    PETSCII or ANSI by itself"]))
+                                                              " G  group:", " T  type:    PETSCII or ANSI by itself"]))
         d.press(ord("n"), s=1)
         typed("s!")
         d.press(RETURN, s=2)
-        check("another name; the star and the others stay", links(), [was[0], "telnet://127.0.0.1:%d The Test Boards! | Mine | *" % board.port, was[2]])
+        check("another name; the star and the others stay", links(), [was[0], "telnet://127.0.0.1:%d The Test Boards! |  | *" % board.port, was[2]])
         d.press(ord("g"), s=1)
-        d.press(*[DELETE] * 4, s=0.1)
-        d.press(RETURN, s=2)
-        check("no group: the star stays in its place", links()[1], "telnet://127.0.0.1:%d The Test Boards! |  | *" % board.port)
-        d.press(ord("G"), s=1)
         typed("Old|ones")
         d.press(RETURN, s=2)
+        shot("group")
         check("a group with a bar in it", links()[1], "telnet://127.0.0.1:%d The Test Boards! | Old-ones | *" % board.port)
         d.press(ord("t"), s=2)
         check("the type: ANSI", (links()[1], words()[8]), ("telnet://127.0.0.1:%d/ansi The Test Boards! | Old-ones | *" % board.port, " T  type:    ANSI from the start"))
@@ -232,14 +313,23 @@ def new(d, t, board, check, byte, rows, words, dots, until, shot):
         typed("%d" % board.port)
         d.press(RETURN, s=2)
         d.press(ord(" "), s=1)
-        check("the list again", (byte("state"), words()[6]), (0, " 2  The Test Boards!"))
+        check("the list again, in its folder", (byte("state"), byte("sel"), words()[3], words()[5:8]),
+              (0, 1, " Old-ones", [" 1  ..  back to all", " 2  The Test Boards!", ""]))
+        d.press(ord("e"), s=1)
+        d.press(ord("G"), s=1)
+        d.press(*[DELETE] * 8, s=0.1)
+        d.press(RETURN, s=2)
+        check("no group: the star stays in its place", links()[1], "telnet://127.0.0.1:%d/80 The Test Boards! |  | *" % board.port)
+        d.press(ord(" "), s=1)
+        check("among all again", (byte("state"), byte("sel"), words()[3], words()[5:8]),
+              (0, 1, " Which one?", [" 1  iDreamtIn8Bits BBS", " 2  The Test Boards!", " 3  localhost"]))
         # 80 columns: as the entry says
         d.press(RETURN, s=2)
         check("called with RETURN", (until(lambda: board.con), byte("state"), byte("cols")), (True, 2, 80 if t == "80" else 40))
         check("the right button in a board", right(5, 12, 7, None, "boardmenu"), True)
         check("beside it: nothing, all as before", (byte("state"), dots()), (2, []))
         check("hang up with it", (right(5, 12, 7, 6), until(lambda: board.con is None), byte("state")), (True, True, 0))
-        check("at the bottom edge the menu lies higher", (right(38, 24, 2, None, "low"), dots()), (True, []))
+        check("at the bottom edge the menu lies higher", (right(38, 24, 3, None, "low"), dots()), (True, []))
         # the right button on the list: moved, a new one, removed
         check("move it down", (right(6, 6, 5, 3, "listmenu"), byte("sel"), [x.split()[0] for x in links()[1:]]),
               (True, 2, [was[2], "telnet://127.0.0.1:%d/80" % board.port]))
@@ -247,7 +337,7 @@ def new(d, t, board, check, byte, rows, words, dots, until, shot):
         check("and up", (byte("sel"), links()[2]), (1, was[2]))
         d.press(ord("+"), s=1)
         check("GUru's own stays the first", (byte("sel"), words()[5]), (1, " 1  iDreamtIn8Bits BBS"))
-        check("a new one", (right(20, 16, 2, 1), byte("state")), (True, 1))
+        check("a new one", (right(20, 16, 3, 1), byte("state")), (True, 1))
         typed("telnet://b.org:6400/ansi")
         d.press(RETURN, s=2)
         check("its entry, for a name", (byte("state"), byte("sel"), links()[-1], words()[5:7]),
@@ -256,7 +346,7 @@ def new(d, t, board, check, byte, rows, words, dots, until, shot):
         check("remove it?", (byte("state"), words()[5]), (5, " b.org"))
         d.press(ord("n"), s=1)
         check("no", (byte("state"), len(links())), (0, 4))
-        d.press(DELETE, s=1)
+        d.press(ord("d"), s=1)
         d.press(ord("y"), s=2)
         check("yes", (byte("state"), links()[-1], byte("sel")), (0, was[2], 2))
         d.press(UP_, UP_, s=0.5)
@@ -268,11 +358,11 @@ def new(d, t, board, check, byte, rows, words, dots, until, shot):
         open(kept, "w", newline="").write(text.replace("format=1", "".join("link=telnet://h%d.org Board %d\r\n" % (n, n) for n in range(18)) + "format=1"))
         d.press(ord("c"), s=1)
         d.press(RETURN, s=2)
-        check("21 boards, nine at a time", (byte("boardN"), words()[5], words()[13], words()[22]),
+        check("21 boards, nine at a time", (byte("boardN"), words()[5], words()[13], words()[23]),
               (21, " 1  iDreamtIn8Bits BBS", " 9  Board 5", " Cursor left and right: page 1 of 3"))
         shot("pages")
         d.press(RIGHT, s=1)
-        check("page 2", (byte("sel"), words()[5], words()[22]), (9, " 1  Board 6", " Cursor left and right: page 2 of 3"))
+        check("page 2", (byte("sel"), words()[5], words()[23]), (9, " 1  Board 6", " Cursor left and right: page 2 of 3"))
         d.press(RIGHT, s=1)
         check("page 3, a short one", (byte("sel"), [w for w in words()[5:14] if w]), (18, [" 1  Board 15", " 2  Board 16", " 3  Board 17"]))
         d.press(LEFT_, UP_, s=1)
@@ -291,7 +381,7 @@ def new(d, t, board, check, byte, rows, words, dots, until, shot):
     d.press(WHEEL_UP, s=2)
     shot("look")
     lines = ["Line %d" % n for n in range(200)] + ["See http://example.org/page.", "WWW.A-B.ORG/X"]
-    check("the wheel: what has gone by", (byte("state"), words()[2:], dots(2)), (6, lines[-23:], []))
+    check("the wheel: what has gone by", (byte("state"), words()[2:], dots(2)), (7, lines[-23:], []))
     d.press(UP_, s=1)
     check("four lines up", words()[2:], lines[-27:-4])
     d.press(LEFT_, s=1)
@@ -437,7 +527,8 @@ def run(d, t, board):
     d.on(2)
     shot("list")
     lines = words()
-    check("the boards", lines[5:8], [" 1  iDreamtIn8Bits BBS", " 2  The Test Board", " 3  localhost"])
+    if PART != "books":
+        check("the boards", lines[5:8], [" 1  iDreamtIn8Bits BBS", " 2  The Test Board", " 3  localhost"])
     check("in the machine's own characters", dots(), [])
     if PART:
         new(d, t, board, check, byte, rows, words, dots, until, shot)
@@ -554,7 +645,7 @@ def run(d, t, board):
     line = "link=telnet://127.0.0.1:%d 127.0.0.1" % board.port
     check("this board kept", (until(lambda: line in open(kept).read().splitlines()), byte("known"), byte("state")), (True, 1, 2))
     check("the others stay", [x for x in open(kept).read().splitlines() if "link=" in x.lower()][:3],
-          ["link=http://example.com/ Not a board", "link=telnet://127.0.0.1:%d The Test Board | Mine | *" % board.port,
+          ["link=http://example.com/ Not a board", "link=telnet://127.0.0.1:%d The Test Board | | *" % board.port,
            "LINK=telnet://localhost"])
     if not byte("barOn"):
         d.press(STOP, s=2)

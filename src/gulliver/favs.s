@@ -15,7 +15,7 @@
         .import favEnd
         .import SwapUrl, entry
         .importzp mp
-        .export FavJumps, favAsk, favPick, favStars, favNames, n, me, aP, tP, gP, star, Get, Name, Menus, Digits
+        .export FavJumps, favAsk, favPick, favStars, favNames, n, me, aP, tP, gP, xP, star, Get, Name, Menus, Digits
 
 ADDRESS_MAX     = 150           ; an address that is kept
 NAME_END        = VALUE_MAX - GROUP_MAX - 8     ; a name ends before this place in the line
@@ -47,6 +47,7 @@ prefix:         .res 1, 0       ; $80: Put writes "http://" first
 QName:          .byte BOLDON, "Name:", PLAINTEXT, 0
 QAddress:       .byte BOLDON, "Address:", PLAINTEXT, 0
 QGroup:         .byte BOLDON, "Group (empty: none):", PLAINTEXT, 0
+QBook:          .byte BOLDON, "The new address book:", PLAINTEXT, 0
 QRemove:        .byte "Remove this favourite?", 0
 TKept:          .byte "It is a favourite now.", 0
 TGone:          .byte "The favourite is removed.", 0
@@ -67,6 +68,7 @@ what:           .res 1, 0       ; what is done to it: the letter in the link
 aP:             .res 2, 0       ; its address, name and group
 tP:             .res 2, 0
 gP:             .res 2, 0
+xP:             .res 2, 0       ; what is behind the group
 star:           .res 1, 0       ; $80: on the start page
 sep:            .res 1, 0
 from:           .res 1, 0
@@ -106,6 +108,8 @@ Get:    ldx n
         sty gP + 1
         lda #'|'
         jsr Part
+        sta xP
+        sty xP + 1
         ldy from
         ldx #0
         lda value,y
@@ -117,9 +121,15 @@ Get:    ldx n
         sta mp
         lda gP + 1
         sta mp + 1
+        ldy #$FF
+@group: iny
+        lda (mp),y
+        beq @has
+        cpy #GROUP_MAX
+        bcc @group
         lda #0
-        ldy #GROUP_MAX
-        sta (mp),y              ; (`value` has room for this)
+        sta (mp),y
+@has:
         clc
 @r:     rts
 
@@ -506,7 +516,16 @@ Which:  ldx #12
 ; AskDo (FAV_ASK): favAsk, its question (A/Y) and `typed` for what the link in textBuf does.
 AskDo:  lda #0
         sta favAsk
-        jsr Which
+        lda textBuf + 14        ; an address book (bookpage.s): a new one's name
+        cmp #'x'
+        bcc @fav
+        beq :+
+        inc favAsk
+        lda #0
+        sta typed
+:       Text QBook
+        rts
+@fav:   jsr Which
         bcc :+
         jmp NoFile              ; (FAV_DO says so too)
 :       lda what

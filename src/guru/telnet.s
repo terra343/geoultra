@@ -1,9 +1,10 @@
 ; GUru: telnet's own commands taken out of what a board sends (RFC 854, 855): 255 and
 ; a command. What a server offers or asks is refused, so that both sides stay plain, but
 ; for "binary" (RFC 856, option 0), which a file needs and nothing else minds. Many PETSCII boards know no telnet and send 255 as the letter pi: it is taken
-; for one unless a command follows. Own code; the same in tests/guru/pet.py.
+; for one unless a command follows. Synchronet asks on its PETSCII ports, too, but takes the refusals
+; there for what the caller types (seen 2026-12-31): with `mute` they are not sent. Own code; the same in tests/guru/pet.py.
 
-        .export TelInit, TelByte, spoken
+        .export TelInit, TelByte, spoken, mute
         .import TelOut                  ; a character of the board's: A. May destroy A, X, Y
         .import TelReply                ; to send: 255, A, X. The same
 
@@ -22,6 +23,7 @@ state:          .res 1                  ; 0, or what came before: IAC, WILL-DONT
 
 spoken:         .res 1                  ; not 0: the board has given a command of telnet's
                                         ; (guru.s clears it for a new call)
+mute:           .res 1                  ; $80: nothing is refused aloud (guru.s Call)
         .segment "CODE"
 
 TelInit:
@@ -54,12 +56,15 @@ TelByte:
 @dont:  tax
         beq @do
         lda #DONT
-        jmp TelReply
+        bne @refuse             ; (always)
 @do:    lda #DO
         jmp TelReply
 @wont:  tax
         beq @will
         lda #WONT
+@refuse:
+        bit mute
+        bmi @r
         jmp TelReply
 @will:  lda #WILL
         jmp TelReply
