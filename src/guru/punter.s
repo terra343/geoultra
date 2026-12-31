@@ -14,7 +14,7 @@
         .import TcpPut, TelInit, TelOut, Note, XOpen, XStopNo, Drop, WriteOut, Progress, Close, Failed, Over
         .import xpunter, xfer, xdrop, xraw, xtries, xwait, xbegun, fill, TDone, TNotWritten
         .importzp xat
-        .export PStart, PByte, PTurn, PGone
+        .export PStart, PByte, PTurn, PGone, PTail
 
 BUF             = $6000         ; xmodem.s's; it is written when no block fits before BLOCK any more
 BLOCK           = $6F00         ; a block, its header in front
@@ -434,9 +434,13 @@ Done:   jsr WriteOut
         ldy #>TNotWritten
         jmp Failed
 
-; PGone: the board has hung up. C set: all of the file was here, and it is written.
-PGone:  lda pstate
+; PTail: Z set: the file is there and closed, only the board's farewell may still come.
+PTail:  lda pstate
         cmp #P_TAIL
+        rts
+
+; PGone: the board has hung up. C set: all of the file was here, and it is written.
+PGone:  jsr PTail
         beq @yes                ; (C set)
         lda plast
         and pdata

@@ -7,7 +7,7 @@
         .include "guru.inc"
         .include "placebox.inc"
 
-        .import ansi, Pc, PcAscii, cols, PetRow, curY, lower, FileEngine, DrawAll, Flush, Note, BoardsLoad
+        .import ansi, Pc, PcAscii, cols, PetRow, curY, lower, FileEngine, DrawAll, Flush, Flush, Note, BoardsLoad
         .importzp cp
         .exportzp pl, nm
         .export AskPlace
@@ -333,6 +333,7 @@ AskPlace:
         txa
         pha
         jsr DrawAll
+        jsr Flush               ; (now: else over the note that follows)
         pla
         beq :+
         Text TNoBox

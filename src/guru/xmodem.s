@@ -10,7 +10,7 @@
 
         .import AskPlace, FileEngine, TcpPut, TelInit, spoken, Note, NoteText, BoardsLoad, CursorOff, TelOut
         .importzp pl, nm
-        .import PByte, PTurn, PGone
+        .import PByte, PTurn, PGone, PTail
         .export XStart, XByte, XTurn, XStop, XGone, xfer, xraw
         .export XOpen, XStopNo, Drop, WriteOut, Progress, Close, Failed, Over, TDone, TNotWritten   ; (punter.s)
         .export xpunter, xdrop, xtries, xwait, xbegun, fill
@@ -146,11 +146,16 @@ Ask:    inc xtries
 @nak:   lda #NAK
 @send:  sty xwait
         jmp TcpPut
-XR:     rts
 
 ; XStop: the user's RUN/STOP. XStopNo: it does not work out. Both: the other side is told.
-XStop:  lda xdrop
-        bne XR
+XStop:  lda xdrop               ; (again: enough, whatever the board still sends)
+        bne OverJ
+        lda xpunter
+        beq :+
+        jsr PTail
+        bne :+
+OverJ:  jmp Over                ; (the file is there already, only the board's farewell is not)
+:
         Text TStopped
         jmp Cancel
 XStopNo:
@@ -278,7 +283,11 @@ XByte:  ldx xpunter
         ldx xdrop
         bne @after
         cmp #EOT
-        beq @end
+        bne :+
+        ldx xbegun
+        beq @r                  ; (the board's text; an empty file is none)
+        jmp @end
+:
         cmp #CAN
         bne :+
         inc xcan

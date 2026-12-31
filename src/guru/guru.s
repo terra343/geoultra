@@ -179,6 +179,10 @@ Tick:   ldx mouseYPos           ; the pointer reaches the top edge: the menu
         txa
         bne :+
         jsr BarOn
+:       lda state
+        cmp #S_LIVE
+        bne :+
+        jsr TcpFlush            ; (also under a note: a board waits for the last word on its file)
 :       lda barOn               ; (nothing moves under the menu or a note; the board waits)
         ora noted
         beq :+
@@ -187,7 +191,6 @@ Tick:   ldx mouseYPos           ; the pointer reaches the top edge: the menu
 :       lda state
         cmp #S_LIVE
         bne @draw
-        jsr TcpFlush
         lda #READS
         sta reads
 @read:  jsr TcpRead
@@ -222,8 +225,8 @@ Tick:   ldx mouseYPos           ; the pointer reaches the top edge: the menu
 @r:     rts
 @gone:  lda xfer
         beq :+
+        jsr NoteGone            ; (an older one; what XGone says stays)
         jsr XGone
-        jsr NoteGone
 :       jsr TcpClose
         lda ansi
         bne @pc

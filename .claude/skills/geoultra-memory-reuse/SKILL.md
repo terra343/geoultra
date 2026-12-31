@@ -262,3 +262,7 @@ mark it (an owner flag) before reuse.
   were many. Cause: BoardsLoad left an empty buffer when the file could not be read, and BoardKeep added its line and
   wrote that. Rule: the read says so (C) when it failed other than by "no such file", and the writer
   gives up then. Check: `grep` each caller of a load that is followed by a save. Source: sweep 37, 2026-12-31.
+- **One "stopped" for two moments.** Symptom: RUN/STOP just after a file had come deleted it. Cause: the
+  "a file is coming" flag stayed set for the board's farewell, after the file was closed, and the stop routine deletes
+  whatever that flag belongs to. Rule: when a state outlives its file, the stop routine asks which part it is in.
+  Check: a stop in every state of a transfer (tests/guru/punter.py late_stop). Source: sweep 38, 2026-12-31.

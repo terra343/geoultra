@@ -2,7 +2,7 @@
 ; and, later, the Ultimate's file system. One resident entry, FileEngine
 ; (extension jump table +30, folders.s); everything else is in overlay
 ; modules 22-79:
-;   22 engine.s      dispatcher, the caller's state, FE_VERSION, FE_PWD,
+;   22 engine.s      dispatcher, the caller's state, FE_PWD,
 ;                    FE_CLOSE
 ;   23 enginepath.s  path: absolute, "." and ".." (Resolve)
 ;   24 enginepath.s  path: the walk to the folder holding the last part
@@ -98,7 +98,7 @@
         .scope Mod22
 
         jmp OvFileEngine        ; entry 0
-        .res 3                  ; entry 3: free (FE_VERSION is in module 80)
+        .res 3                  ; entry 3: free (FE_VERSION is in module 164)
         jmp OvPwd               ; entry 6
         jmp OvClose             ; entry 9
 

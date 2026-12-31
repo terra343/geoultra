@@ -382,3 +382,12 @@ out (about.s PutStr, graphics.s ImprintLine, text.s EraseLast, out.s PutNL, five
 variables or names). Of the 33 left most are places in the code with a name,
 published addresses or programs' starts. `gStamp` in filebox80.s only seems dead: its place in a
 block that Block copies counts.
+
+Thirty-eighth, first pass (2026-12-31, 8332d22..8841ab7: GUru's ANSI, 80 columns, XMODEM and Punter,
+drive E's accessories). All fixed: (1) Punter: RUN/STOP in the two seconds after a whole file
+deleted it; (2) XMODEM's last ACK went out only when the note was gone, 3 s later; (3) what was said
+about a file at a hang-up was wiped at once; (4) the progress line was drawn over until the first 3 KB;
+(5) a board that never paused after RUN/STOP kept the screen and the keys (RUN/STOP again ends it);
+(6) a byte 4 in a board's text before the file counted as an empty file; (7) comments. Tests for (1), (5)
+and (6). No overflow by what a board sends was found. Full or nearly so: the kernals' CODE, KCODE, BFCODE,
+KEXT (0 to 8 bytes free).

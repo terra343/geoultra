@@ -135,7 +135,7 @@ def main():
     lbl, m = sim.lbl, None
     slowest = 0
 
-    def run(sender, spoken=0, late=0, stop=None, gone=None, full=None, before=b"", hold=False):
+    def run(sender, spoken=0, late=0, stop=None, late_stop=False, gone=None, full=None, before=b"", hold=False):
         """LATE: turns between a side's word and the other's hearing it. HOLD: hung up at the end's SYN."""
         nonlocal m, slowest
         sim.fresh()
@@ -224,6 +224,9 @@ def main():
                 if stop and len(files.get(1, b"")) >= stop:
                     sim.call("XStop")
                     stop = None
+                if late_stop and notes and m[lbl["xfer"]]:
+                    sim.call("XStop")
+                    late_stop = False
                 if gone and len(files.get(1, b"")) >= gone or hold and sender.state == "syn" and len(sender.files) == 1:
                     sim.call("XGone")
                     return files, notes, bytes(shown), turns
@@ -272,6 +275,8 @@ def main():
         s = Sender(data)
         files, notes, shown, _t = run(s, stop=3000, late=late)
         check("stopped here", (notes, files.get("deleted"), files["closed"], s.stopped, shown), (["Stopped: no file."], True, 1, True, b"\rNo answer.\r"))
+    files, notes, shown, _t = run(Sender(data), late_stop=True)
+    check("RUN/STOP when all is there: it stays", (notes, bytes(files[1]) == data, files.get("deleted"), files["closed"]), (here, True, None, 1))
     files, notes, shown, _t = run(Sender(data), gone=3000)
     check("hung up", (notes, files.get("deleted")), (["The file did not come whole: deleted."], True))
     files, notes, shown, _t = run(Sender(data), hold=True)

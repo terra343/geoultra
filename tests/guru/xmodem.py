@@ -73,11 +73,11 @@ def main():
         if got != want:
             print("FAIL", title, repr(got)[:300], "expected", repr(want)[:300])
     names = "AskPlace FileEngine TcpPut Note NoteText BoardsLoad CursorOff TelOut TelReply".split()
-    sim = Sim("xmodem", ["xmodem", "telnet", os.path.join(ROOT, "build", "gulliver", "xmodem", "room")], dict.fromkeys(names), ["XStart", "XByte", "XTurn", "XStop", "XGone", "xfer", "xraw", "spoken",
+    sim = Sim("xmodem", ["xmodem", "punter", "telnet", os.path.join(ROOT, "build", "gulliver", "xmodem", "room")], dict.fromkeys(names), ["XStart", "XByte", "XTurn", "XStop", "XGone", "xfer", "xraw", "spoken",
               "TelInit", "TelByte"], os.path.join(ROOT, "src", "guru")) if room() else None
     lbl = sim.lbl
 
-    def run(sender, spoken, stop=None, gone=None, before=b"", full=None):
+    def run(sender, spoken, stop=None, gone=None, before=b"", full=None, again=False):
         sim.fresh()
         m = sim.m
         m[0xC184], m[0xC148] = 0x60, 0x60               # (PutDecimal, PutString: nothing)
@@ -157,6 +157,14 @@ def main():
                 line.clear()
                 if stop and len(files[1]) >= stop:
                     sim.call("XStop")
+                    if again:                           # (a board that goes on and on)
+                        for b in range(300):
+                            sim.call("XByte", 65)
+                            sim.call("XTurn")
+                        endless.append(m[lbl["xfer"]])
+                        sim.call("XStop")
+                        endless.append(m[lbl["xfer"]])
+                    stop = None
                 if gone and len(files[1]) >= gone:
                     sim.call("XGone")
             else:
@@ -202,11 +210,14 @@ def main():
     s.answer = forget
     files, notes, _t, _s = run(s, 1)
     check("a block twice", (bytes(files[1][:6000]) == data, len(files[1]), notes), (True, 6016, ["The file has come."]))
-    files, notes, _t, _s = run(Sender(data), 1, before=b"Start your receiver\r\n\x01 now \x18 ...\r")
+    files, notes, _t, _s = run(Sender(data), 1, before=b"Start your receiver\r\n\x01 now \x18 ...\x04\r")
     check("the board's text before it", (bytes(files[1][:6000]) == data, notes), (True, ["The file has come."]))
     s = Sender(data)
     files, notes, _t, _s = run(s, 1, stop=3000)
     check("stopped here", (notes, s.stopped, files.get("deleted"), s.shown), (["Stopped: no file."], True, True, b"Stopped.\r"))
+    endless = []
+    files, notes, _t, _s = run(Sender(data), 0, stop=3000, again=True)
+    check("stopped twice", (notes, endless[1]), (["Stopped: no file."], 0))
     files, notes, _t, _s = run(Sender(data), 1, gone=3000)
     check("hung up", (notes, files.get("deleted")), (["The file did not come whole: deleted."], True))
     s = Sender(data, damage=lambda n, t, b: b if n < 9 else b"\x18\x18\x18")
