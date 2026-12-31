@@ -678,7 +678,10 @@ AskKey: ldx typedN
 @new:   lda kind
         sta oldKind
         jsr BoardsLoad          ; (the text at $6000 may be gone)
-        bcs @not
+        bcs @no1
+        lda boardN              ; more are not shown: then the last one is not it
+        cmp #BOARDS_MAX
+        bcs @no1
         jsr Entry
         lda oldKind
         sta kind
@@ -691,13 +694,14 @@ AskKey: ldx typedN
         lda #0                  ; (no star: View read others)
         sta fields + REST
         jsr EntryNew
-        bcs @not
+        bcs @no1
         ldx boardN              ; it is the last one: its entry, for a name
         dex
         beq @back
         stx wanted
         jsr Follow
         jmp Edit
+@no1:   jmp @not
 @name:  txa                     ; (without a name the host shows)
         ldx #NAME
         bne @text
@@ -712,7 +716,9 @@ AskKey: ldx typedN
         lda oldKind
         sta kind
         jsr KindSet
-@write: jsr Cur
+@write: jsr BoardsLoad          ; (a copy of the screen, a saved session: the file's text is gone)
+        bcs @not
+        jsr Cur
         stx wanted
         jsr EntryWrite
         bcs @not

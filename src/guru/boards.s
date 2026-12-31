@@ -14,7 +14,6 @@
         .export BoardsLoad, BoardKeep, Dialled, BoardRead, AddressRead, boardN, host, port, name, kind
         .export EntryRead, EntryWrite, EntryNew, EntryGone, EntrySwap, KindSet, Entry, Scheme
 
-BOARDS_MAX      = 45
 text            = $6000         ; the file, in the background screen
 TEXT_MAX        = $0FFF         ; (and a 0 behind it)
 TELNET          = 23            ; without a port

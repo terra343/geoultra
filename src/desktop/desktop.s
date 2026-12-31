@@ -307,7 +307,7 @@ ActDo:  .word Copy-1, Cut-1, Paste-1, Rename-1, NewFolder-1, Delete-1, Open-1
 InputKey:
         jsr InputBox
         bcs :+
-        jmp InputSave
+        jmp InputSave           ; (not kept: it is in use all the same, until the next start)
 :       rts
 
 ; The file menu's items: the menus closed, then the action.

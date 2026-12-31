@@ -69,6 +69,7 @@ StartJumps:
 editing:        .res 1, 0       ; $80: the page to change them
 first:          .res 1, 0       ; the section's first one
 last:           .res 1, 0       ; (Up)
+unread:         .res 1, 0       ; $80: the file could not be read
 what:           .res 1, 0
 
 HeadA:          .byte "<h2>", 0
@@ -104,11 +105,14 @@ ICONS           = * - IconOf
 
 ; LoadStart: the links in `text`, their places (Index).
 LoadStart:
+        lda #0
+        sta unread
         LoadW iniFolder, StartFolder
         LoadW r0, StartIni
         LoadW r1, StartTmp
         jsr Load
-        bcs @ours               ; (no folder: shown all the same)
+        ror unread              ; (no folder, or a file that cannot be read: shown all the
+        bmi @ours               ; same, but nothing is written over it)
         lda iniLen
         ora iniLen + 1
         bne @go
@@ -491,8 +495,11 @@ Saved:  bcs NoR
 Done:   Text TDone
         rts
 NoR:    jmp NoFile
-SaveIt: Text SecOf
+SaveIt: asl unread
+        bcs NoSave
+        Text SecOf
         jmp Save
+NoSave: rts
 SecOf:          .byte "addresses", 0
 
 ; Scheme: prefix: is the address in `typed` one without a scheme ("a.org/x")? C set: there is none at all.

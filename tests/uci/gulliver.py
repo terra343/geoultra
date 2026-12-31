@@ -593,6 +593,17 @@ def links(d, t, check, ready, text, word, shot):
     d.click((64 + 8 + 20) * (1 + (t == "80")), 32 + 72 + 8)
     d.on(3)
     check("restored", (ready(), read(), said()), (True, None, "The start page is as it was at first."))
+    big = "[addresses]\r\nformat=1\r\n" + "".join("link=http://%d.example/ A link of my own | Mine | with a text\r\n" % n for n in range(90))
+    open(kept, "w", newline="").write(big)          # (more than GUlliver reads)
+    d.press(SHORTCUT | ord("h"), s=2)
+    ready()
+    find(START - 2)
+    find(4 + 3)
+    d.click((64 + 8 + 20) * (1 + (t == "80")), 32 + 72 + 8)
+    d.on(3)
+    ready()
+    check("a file it cannot read is not written over", open(kept, newline="").read() == big, True)
+    os.remove(kept)
 
 
 def books(d, t, check, go, ready, text, word, shot):

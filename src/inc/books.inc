@@ -54,15 +54,24 @@ BookFirst:
         beq @r
         cpx #FILE_NOT_FOUND
         bne @r
+        ldx #0                  ; (a change cut short: the one put away last taken back)
+        jsr BkInFolder
+        BkText bookNow
+        jsr BkBook
+        jsr BkToCurrent
+        bcc @r
         ldx #$FF
 @name:  inx
         lda BkStd,x
         sta bookNew,x
         bne @name
+        jsr BkNewPath           ; (one of that name is there already: that one)
+        jsr BkToCurrent
+        bcc @is
         lda #1
         jsr BkWrite
         bcs @r
-        jmp BkNamed
+@is:    jmp BkNamed
 @r:     rts
 
 ; BooksRead: bookNow, bookN and bookNames. C set: there is no folder.
@@ -155,7 +164,8 @@ BookName:
         ldy #0
         ldx #0
 @ch:    lda (r6),y
-        beq @end
+        cmp #' '                ; (its 0; a line's end in a file made by hand)
+        bcc @end
         iny
         cmp #' '
         beq @blank

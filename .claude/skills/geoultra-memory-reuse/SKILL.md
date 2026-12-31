@@ -270,3 +270,11 @@ mark it (an owner flag) before reuse.
   Cause: a program that calls neither DoMenu nor DoIcons at its start has no `mouseVector`; nothing else sets it.
   Rule: such a program calls StartMouseMode itself (C clear). Check: a test's first click, before any menu
   (tests/uci/guru.py "the board, by a click"). Source: 2026-12-31.
+- **The menu's action takes the page's buffer.** Symptom (by reading): GUru's address book overwritten with a copy of
+  the screen. Cause: the top menu works on every page; its action used $6000, reloaded only on the list's page, not
+  on an entry's. Rule: who writes a buffer back to a file loads it anew first, and a shared action restores it for
+  every state that uses it. Check: each menu action in the middle of each page's input (tests/uci/guru.py new).
+  Source: sweep 39, 2026-12-31.
+- **One byte for several requests.** Symptom (by reading): CTRL + a cursor key stopped the print queue. Cause: `sta
+  taskReq` over another's bit. Rule: a request is `ora`ed in, or its taker does the others' work each time too
+  (task.s Popup). Source: sweep 39, 2026-12-31.

@@ -207,10 +207,8 @@ SpoolStep:
 ; Popup: the screen's rows saved, the list drawn, keys and clicks until
 ; a choice or RUN/STOP; the screen given back, then the choice done.
 Popup:  pha                     ; the spooler's playback: a record each
-        and #$A0                ; pass ($20; after the popup's $80 too: it
-        beq :+                  ; took the bit's place)
-        jsr SpoolStep
-:       pla
+        jsr SpoolStep           ; pass ($20; with the popup's $80 and a key's
+        pla                     ; $40 too: they took the bit's place)
         bmi @open
         asl a                   ; ($40 and a key: CTRL with it)
         bpl :+

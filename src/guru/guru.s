@@ -880,11 +880,17 @@ DoCopy: jsr fScreenCopy
         jmp Reload
 MSave:  jsr Chosen
 DoSave: jsr fLogSave
-; Reload: BUF was used: on the list's page it is the address book's again.
+; Reload: BUF was used: on the pages with the address book's lines it is theirs again.
 Reload: lda state
         cmp #S_LIST
+        beq :+
+        cmp #S_EDIT
+        beq :+
+        cmp #S_ASK
+        beq :+
+        cmp #S_SURE
         bne DoR
-        jmp fBoardsLoad
+:       jmp fBoardsLoad
 DoR:    rts
 MPaste: jsr Chosen
         lda state

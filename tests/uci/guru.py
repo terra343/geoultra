@@ -39,6 +39,7 @@ CVT = os.path.join(ROOT, "build", "guru", "guru.cvt")
 STOP, UP, LEFT, F1, DELETE = 22, 16, 8, 1, 29               # geos.inc
 ITEM = {n: 22 + 14 * i for i, n in enumerate(("keep", "call", "list", "copy", "paste", "look", "save", "xmodem", "punter", "stop", "ansi", "wide"))}
 
+LOST = "[addresses]\r\nformat=1\r\nlink=telnet://%s.example\r\n"
 PART = sys.argv[2] if len(sys.argv) > 2 else ""
 
 
@@ -84,8 +85,13 @@ def stick(t, letter, port):
                        ("SETTINGS.INI", "[geoultra]\r\nformat=1\r\n[system]\r\nversion=%s\r\n[desktop]\r\n" % vicestick.version()),
                        ("data/shared/ADDRESS.INI", "[addresses]\r\nlink=http://example.com/ Not a board\r\n"
                         "link=telnet://127.0.0.1:%d The Test Board | | *\r\nLINK=telnet://localhost\r\nformat=1\r\n" % port)):
-        if PART != "books" or "ADDRESS" not in name:
+        if PART not in ("books", "lost", "lost2") or "ADDRESS" not in name:
             open(os.path.join(home, *name.split("/")), "w", newline="").write(text)
+    if PART.startswith("lost"):                     # a change of books cut short: no ADDRESS.INI
+        os.makedirs(os.path.join(home, "data", "shared", "books"))
+        for name, text in (("BOOK.TXT", "Mine\r\n"), ("books/Standard.INI", LOST % "standard"), ("books/Mine.INI", LOST % "mine")):
+            if PART == "lost" or "Mine.INI" not in name:
+                open(os.path.join(home, "data", "shared", *name.split("/")), "w", newline="").write(text)
     return root
 
 
@@ -150,7 +156,15 @@ def main():
         sys.exit(0 if d.ok else 1)
 
 
-def new(d, t, board, check, byte, rows, words, dots, until, shot):
+def lost(t, check):
+    """No ADDRESS.INI at the start: the book in use is taken back, or else the one named Standard."""
+    folder = os.path.join(ROOT, "build", "uci", place(t), "Usb0", "GEOULTRA" + "128" * (t != "64"), "data", "shared")
+    now = (open(os.path.join(folder, "ADDRESS.INI"), newline="").read(), sorted(os.listdir(os.path.join(folder, "books"))),
+           open(os.path.join(folder, "BOOK.TXT")).read().rstrip())
+    check("the lost book is back", now, (LOST % "mine", ["Standard.INI"], "Mine") if PART == "lost" else (LOST % "standard", [], "Standard"))
+
+
+def new(d, t, board, check, byte, rows, words, dots, until, shot, pick):
     """The list and its entries, the right button, what has gone by, a text pasted."""
     lbl, app, bank = d.lbl, [APP] if t != "64" else [], [t1.VAR] if t != "64" else []
     kept = os.path.join(ROOT, "build", "uci", place(t), "Usb0", "GEOULTRA" + "128" * (t != "64"), "data", "shared", "ADDRESS.INI")
@@ -287,6 +301,8 @@ def new(d, t, board, check, byte, rows, words, dots, until, shot):
                                                               " G  group:", " T  type:    PETSCII or ANSI by itself"]))
         d.press(ord("n"), s=1)
         typed("s!")
+        pick("copy")                                # (it uses the memory of the file's text)
+        d.on(3)
         d.press(RETURN, s=2)
         check("another name; the star and the others stay", links(), [was[0], "telnet://127.0.0.1:%d The Test Boards! |  | *" % board.port, was[2]])
         d.press(ord("g"), s=1)
@@ -524,14 +540,23 @@ def run(d, t, board):
         """A press alone on the C128: letting go would put the pointer back on the bar, which closes the submenu."""
         x = x * 3 // 2 if t == "80" else x                  # (the letters there are wider)
         d.click(x, y) if t == "64" else d.mouse(x, y, s=2)
+    def pick(name):
+        if not byte("barOn"):
+            d.press(STOP, s=2)
+        menu(45, 7)
+        d.on(1)
+        menu(60, ITEM[name])
     d.on(2)
     shot("list")
     lines = words()
+    if PART.startswith("lost"):
+        lost(t, check)
+        return
     if PART != "books":
         check("the boards", lines[5:8], [" 1  iDreamtIn8Bits BBS", " 2  The Test Board", " 3  localhost"])
     check("in the machine's own characters", dots(), [])
     if PART:
-        new(d, t, board, check, byte, rows, words, dots, until, shot)
+        new(d, t, board, check, byte, rows, words, dots, until, shot, pick)
         return
     d.press(ord("2"), s=2)
     check("called", (until(lambda: board.con), byte("state")), (True, 2))
@@ -579,13 +604,6 @@ def run(d, t, board):
     d.press(STOP, s=2) if byte("barOn") else None
     check("gone, all as before", (byte("barOn"), dots()), (0, []))
     # the session as text, and the screen on the clipboard
-    def pick(name):
-        if not byte("barOn"):
-            d.press(STOP, s=2)
-        menu(45, 7)
-        d.on(1)
-        menu(60, ITEM[name])
-
     def note(name):
         """What the note says (it is gone after some seconds, soon in the fast emulation; Print's tp keeps its text)."""
         for _ in range(200):

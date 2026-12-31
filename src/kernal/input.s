@@ -252,6 +252,7 @@ Check:  lda argR0
         lda (r0),y
         adc #0
         tay
+        bcs @no                 ; (a length no file has)
 .endif
         stx r3L
         sty r3H
@@ -262,6 +263,7 @@ Check:  lda argR0
         tya
         adc r1H
         sta r2H
+        bcs @no
         lda argR1
         cmp r2L
         lda argR1 + 1

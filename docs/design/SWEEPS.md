@@ -391,3 +391,17 @@ about a file at a hang-up was wiped at once; (4) the progress line was drawn ove
 (6) a byte 4 in a board's text before the file counted as an empty file; (7) comments. Tests for (1), (5)
 and (6). No overflow by what a board sends was found. Full or nearly so: the kernals' CODE, KCODE, BFCODE,
 KEXT (0 to 8 bytes free).
+
+Thirty-ninth, first pass (2026-12-31, 9660a86..14e7837: GUru's list and address books, GUlliver's start page,
+the name box (#70), the input drivers, CTRL as a pointer). All fixed: (1) GUru: "copy the screen" or "save the
+session" while a board's entry was being changed used the memory of the address book's text, and the change then
+wrote that over ADDRESS.INI, GUlliver's favourites with it; (2) a key with CTRL took the print queue's next pass
+away, so the queue stood still; (3) "Open" in a name box's list without folders ended the program's box with an
+answer it does not know; (4) the wheel in a name box could draw an earlier file list's rows; (5) GUlliver wrote
+its first links over a START.INI that it could not read; (6) with 45 boards "new" opened another board's entry;
+(7) the standard book's text had 100 bytes left and no check (now 292, and tests/gulliver/read.py looks);
+(8) after a change of books cut short no other book could be taken, now the lost one is taken back;
+(9) BOOK.TXT with a line's end, a .gud length that wraps (C128). Tests for (1), (3), (5), (7) and (8); (2), (4) and
+(6) by reading. Left: after a change of task with another input driver the pointer may jump once.
+Full or nearly so: KDRV, KLO, KHI and KIO of both kernals (0 to 6 bytes), desktop80's overlay 4 (0),
+the desktop's core (2).

@@ -7,6 +7,7 @@ many cycles a byte takes. Usage: tests/gulliver/read.py [PAGE.html ...]
 import multiprocessing
 import os
 import random
+import re
 import sys
 
 from sim import Sim
@@ -110,6 +111,16 @@ def main():
         results = pool.starmap(r.run, [(page, kind) for _t, page, kind, _h in damaged], 10)
     for (title, page, kind, html), result in zip(damaged, results):
         check(title, page, None, kind, html, result)
+    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    size, group = len("[addresses]\r\nformat=1\r\n") + 1, 0  # the standard address book's text (books.inc BkWrite)
+    for line in re.findall(r'\.byte "(.*?)", 0', open(os.path.join(root, "src", "inc", "boards.inc")).read()):
+        if line[0] == "|":
+            group = len(line) - 1
+        else:
+            size += len("link=telnet://" + line + " | ") + group + 2
+    room = int(re.search(r"^Standard += BOOKS_BUF \+ \$(\w+)", open(os.path.join(root, "src", "gulliver", "bookpage.s")).read(), re.M)[1], 16) - 0x300
+    print("%s the standard address book: %d bytes of %d" % ("pass" if size <= room else "FAIL", size, room))
+    failed += size > room
     print("%d pages the same in both, %d not" % (passed, failed))
     sys.exit(failed > 0)
 

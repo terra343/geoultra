@@ -848,6 +848,7 @@ test-uci: build/geoultra64.crt system128 packs
 	$(PYTHON) tests/uci/gwwheel128.py
 	$(PYTHON) tests/uci/namebox.py 40
 	$(PYTHON) tests/uci/namebox.py 80
+	$(PYTHON) tests/uci/namebox.py 40 empty
 	$(PYTHON) tests/uci/ps128.py 80 real
 	$(PYTHON) tests/uci/ps128.py 80 c64
 	$(PYTHON) tests/uci/ps128.py 40 real
@@ -1297,6 +1298,10 @@ test-network: gulliver guru placebox build/geoultra64.crt system128
 	$(PYTHON) tests/uci/guru.py 80 new
 	$(PYTHON) tests/uci/guru.py 64 look
 	$(PYTHON) tests/uci/guru.py 80 look
+	$(PYTHON) tests/uci/guru.py 64 books
+	$(PYTHON) tests/uci/guru.py 80 books
+	$(PYTHON) tests/uci/guru.py 64 lost
+	$(PYTHON) tests/uci/guru.py 40 lost2
 	$(PYTHON) tests/uci/placebox.py 64
 	$(PYTHON) tests/uci/placebox.py 40
 	$(PYTHON) tests/uci/placebox.py 80

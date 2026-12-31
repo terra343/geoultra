@@ -202,7 +202,7 @@ all of `src/` and `tools/`. Checklist for this code:
   the routine so a change can be checked.
 Findings are fixed in their own commits; the sweep is logged in
 docs/design/SWEEPS.md (date, scope, findings, what was fixed,
-what stays open). Last sweep: 2026-12-31 (thirty-eighth, first pass: GUru); next at the end of the
+what stays open). Last sweep: 2026-12-31 (thirty-ninth, first pass: address books, name box, input drivers); next at the end of the
 current phase step, or after about ten feature commits.
 
 ## Agents, skills and models (user, 2026-12-18)

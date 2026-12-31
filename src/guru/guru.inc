@@ -91,3 +91,4 @@ K_WIDE          = 2             ; PETSCII in 80 columns, on a screen that has th
         lda #>(value)
         sta to + 1
 .endmacro
+BOARDS_MAX      = 45

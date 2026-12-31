@@ -4,7 +4,8 @@ letters of the drives and "folder" in it. 80: geoWrite 128, 40: the C64's geoPai
 geoWrite. "Create", the drive with
 the DNP by its letter, "folder", a folder, a name: is the document in that folder?
 With the user's own programs (private/, GEOULTRA128_SERIAL as in gwwheel128.py; GEOS_DE_WRITE_DISK as in tests/drives/drvletters.py); else skipped. Screens: build/uci/namebox-*.png.
-Usage: tests/uci/namebox.py 40|80|40 write
+With "empty" the DNP has no folders: Open in its list does nothing.
+Usage: tests/uci/namebox.py 40|80 [write] [empty]
 """
 import importlib.util
 import os
@@ -32,13 +33,14 @@ SOURCE = {80: (os.path.join(PRIVATE, "geoultra-apps128-unkeyed.dnp"), "Office 12
 
 def main():
     columns = int(sys.argv[1])
-    which = columns if len(sys.argv) < 3 else sys.argv[2]
+    empty = "empty" in sys.argv[2:]
+    which = "write" if "write" in sys.argv[2:] else columns
     disk, program, task, serial = SOURCE[which]
     if not (os.path.exists(disk) and serial):
         print("skip: no program or no GEOULTRA128_SERIAL (the user's own)")
         return
     tag, scale = "%d: " % columns, 2 if columns == 80 else 1
-    root = vicestick.stick("namebox-%s" % which)
+    root = vicestick.stick("namebox-%s%s" % (which, "e" * empty))
     home = os.path.join(root, "Usb0", "GEOULTRA128")
     os.makedirs(home)
     tool = [sys.executable, os.path.join(ROOT, "tools", "geosdisk.py")]
@@ -49,8 +51,8 @@ def main():
     run("extract", disk, program, "--out=" + root)
     run("new", a, "--name=Programs")
     run("new", c, "--name=Papers", "--tracks=8")
-    run("mkdir", c, "Letters")
-    run("mkdir", c, "Bills")
+    for name in () if empty else ("Letters", "Bills"):
+        run("mkdir", c, name)
     run("add", a, *[os.path.join(p, f) for p, _, fs in os.walk(root) for f in fs if f.lower().endswith(".cvt")])
     open(os.path.join(home, "MOUNTS.INI"), "w", newline="").write(
         "[geoultra]\r\nformat=1\r\n[drives]\r\nA=/usb0/GEOULTRA128/a.d81\r\nC=/usb0/GEOULTRA128/c.dnp\r\n")
@@ -61,7 +63,7 @@ def main():
         d = t1.Tasks(v, columns)
 
         def shot(name):
-            t1.w1.screen128.save_png(v.screen_pixels(vdc=columns == 80), os.path.join(ROOT, "build", "uci", "namebox-%s-%s.png" % (which, name)), columns == 80)
+            t1.w1.screen128.save_png(v.screen_pixels(vdc=columns == 80), os.path.join(ROOT, "build", "uci", "namebox-%s%s-%s.png" % (which, "e" * empty, name)), columns == 80)
 
         def click(x, y, s=3):
             d.mouse(x * scale, y, s=s)
@@ -88,7 +90,7 @@ def main():
             d.key(ord(ch), 0.5)
         d.on(8)
         shot("end")
-    d.check(tag + "the document is in the folder", "Letters/NBTEST" in run("list", c), True)
+    d.check(tag + "the document is in the folder", ("NBTEST" if empty else "Letters/NBTEST") in run("list", c), True)
     sys.exit(0 if d.ok else 1)
 
 

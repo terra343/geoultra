@@ -261,10 +261,18 @@ OvGfOpen:
         lda gfSel+1             ; a folder row: gfSel < gfDirs
         cmp gfDirs+1
         bcc @row
-        bne @not
+        bne @file
         lda gfSel
         cmp gfDirs
         bcc @row
+@file:  ldx gfType              ; a name box's list of folders (NameFolder) without
+        inx                     ; one: the program does not know OPEN there
+        cpx #1                  ; (C clear: that list: the box stays)
+        pla
+        rol a                   ; (C turned round, A kept)
+        eor #1
+        ror a
+        rts
 @not:   pla
         clc
         rts
@@ -2029,6 +2037,8 @@ NameDraw:
         sta otherPressVec
         lda #>GfPress
         sta otherPressVec+1
+        lda #0                  ; (no arrows for the wheel: an earlier list's)
+        sta gfArrows
         jsr Native
         bcc @end
         lda #NAME_X + 3         ; the button
