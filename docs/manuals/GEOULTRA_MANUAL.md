@@ -577,7 +577,7 @@ by itself while the button is held does not see the keys.
 
 **Another mouse, or a joystick:** C=I in the desktop opens a list of input
 drivers, as in GEOS 2.0: the 1351 mouse (and what works like one), a joystick
-in port 1 and the NEOS mouse. A star marks the one in use. Click one, or
+in either port, and the NEOS mouse in port 1. A star marks the one in use. Click one, or
 choose with the cursor keys and RETURN; it works at once and is kept for the
 next start. RUN/STOP closes the list. If a NEOS mouse does not answer, the
 1351's driver is put back. Drivers written for GeoUltra

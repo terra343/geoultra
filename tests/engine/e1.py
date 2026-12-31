@@ -33,7 +33,7 @@ def main():
     try:
         e.start()
         x, _, r = fe(FE_VERSION)
-        check("FE_VERSION: 4, no Ultimate in VICE, 46 functions", (x, *r[:3]), (0, 4, 0, 46))
+        check("FE_VERSION: 4, no Ultimate in VICE, input drivers, 47 functions", (x, *r[:3]), (0, 4, 2, 47))
         check("FE_PWD at the start", pwd(), "/")
         check("FE_STAT /", stat("/"), (0, K_ROOT, 0))
         check("FE_STAT /b", stat("/b"), (0, K_DRIVE, 0))

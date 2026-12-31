@@ -627,7 +627,7 @@ der Maus bei gehaltener Taste selbst folgt, sieht die Tasten nicht.
 
 **Eine andere Maus oder ein Joystick:** C=I auf dem Desktop öffnet eine Liste
 der Eingabetreiber, wie in GEOS 2.0: die 1351-Maus (und was sich wie sie
-verhält), ein Joystick in Port 1 und die NEOS-Maus. Ein Stern steht vor dem
+verhält), ein Joystick in einem der Ports und die NEOS-Maus in Port 1. Ein Stern steht vor dem
 aktiven Treiber. Einen anklicken oder mit den Cursortasten und RETURN wählen;
 er gilt sofort und auch beim nächsten Start. RUN/STOP schließt die Liste.
 Antwortet eine NEOS-Maus nicht, gilt wieder der 1351-Treiber. Für
