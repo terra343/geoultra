@@ -1,0 +1,85 @@
+# GeoUltra: Wheels mode
+
+> **Design record.** A study of 2026-12-31 for version 1.1; nothing of it is built yet.
+
+Programs written for Wheels 64 that ask for its extras do not run on GEOS 2.0, so not on GeoUltra
+either. Wheels mode gives a program from a fixed list the parts of Wheels that it uses; every other
+program keeps seeing GEOS 2.0. First: geoPublish 1.1 (Todd Elliott) and PostPrint II, which also brings
+PostScript printing from geoPublish. The list holds programs that were tried; there is no promise for
+others, nor for programs that want a SuperCPU (PostPrint III).
+
+Issue: [#30](https://github.com/xahmol/geoultra/issues/30), with the proof of concept (December 2026,
+GeoUltra 0.9.1, only tried on the Ultimate 64).
+
+## What the proof of concept showed
+
+geoPublish 1.1 starts, makes, opens and saves documents; PostPrint II and III print geoPublish's
+documents to PostScript files. They need: a Wheels version number (`$C00F`, `$904F`), `GetNewKernal`
+and `RstrKernal` (`$9D80`, `$9D83`) with the REU bank map, colour routines (`$C313`-`$C31F`), a few
+GEOS 128 entries (`$C2D7`-`$C2E5`), `OpenRoot`, `OpenDirectory` and `GetHeadTS` in the disk driver
+(`$9050`, `$9053`, `$9063`), `cableType` (`$9073`), and the dialog colours at `$9FE2`.
+
+Its way of choosing holds: `OvAppGate` looks at the permanent name at every start and sets the mode;
+the code sits in overlay modules. Its way of finding room does not hold: it needs about 205 bytes of
+resident memory, and the C64's kernal has 0 to 6 bytes free in each area.
+
+## The same with about 25 resident bytes
+
+| Part | Proof of concept | Now |
+| --- | --- | --- |
+| Entries at `$C2D7`-`$C321` | 75 bytes of kernal data moved away for good | Put there only for a program in Wheels mode. `$C2D7`-`$C2E3` is Entries128 already; `$C2E4`-`$C322` is `pointerPic`, the picture of the mouse pointer, which is only compared with (irq.s PtrCopy) and written by a new choice of pointer. Kept in the REU meanwhile, put back at the next start: 0 bytes |
+| Calls to the modules | 7 stubs and `NormalizeX`, resident, 42 bytes | In the gate module, which is in the overlay slot whenever the program runs: `$C313` and the others jump into the slot: 0 bytes |
+| The gate module in the slot | `WheelsStart`, and `OvlBack` in every overlay call | `StartAppl` empties the slot (`ovCur`) as its last step; there `lda wheelsMod / jsr OvlLoad` loads the module, or none (`$FF`). From then on OvlCall itself brings it back after every call: 6 bytes in `KCODE`, 1 for `wheelsMod` |
+| Driver area `$904E`-`$9073` | 38 bytes reserved | Only 11 are Wheels': `$904F`-`$9055`, `$9063`-`$9065`, `$9073`. The driver's own variables lie between them: 11 bytes |
+| Dialog colours `$9FE2`-`$9FE4` | set again after every overlay call | Open: they lie in the modules' scratch. First see which modules write there while such a program runs (spool.s does, by name) and move those; else as the proof of concept did, 13 bytes |
+
+Where the 18 bytes come from: stubs that only overlay modules call can lie in those modules (as
+`LendFree` and `LendTop` do on the C128).
+- `KCODE`: `HexText` (module 0), `FileDate` (160), `GuardBoot` and `StageFile` (128): 20 bytes; or
+  `StartAppl`'s emptying of the slot into `RomFiles`: 5.
+- The driver area: `GfLetterPress` and `GfArrow` (module 155), `GfLetters` (152 and 160): 15 bytes.
+All of those modules have more than 30 bytes left.
+
+## To solve on the way
+
+- **Pointer:** while the entries lie over `pointerPic`, every picture counts as a program's own: a
+  chosen pointer whose hot spot is not at the top left would be a few dots off. Either the hot spot of
+  the design is used in Wheels mode, or that is accepted.
+- **Putting back** must happen on every way out: the next program, the desktop, a task closed, a
+  crash. `RepairJumpTab` runs in both `StartAppl` and `EnterDeskTop`; the picture belongs with it.
+- **Tasks and hibernation:** everything per program lies in RAM that the task's snapshot keeps
+  (the slot is not: the gate module must come back with the task). Not tried yet.
+- **MoveData** by the CPU for these programs (PostPrint keeps modules in REU bank 0): `sysRAMFlg`
+  bit 7, as in the proof of concept. The CPU's way must still be tested.
+- **REU:** the bank map covers what the pool lends the program (lend.s, newer than the proof of
+  concept), not a fixed area.
+- **BSW's geoPublish 1.0** has the same permanent name; it does not look at the version, but must be
+  tried, or told apart.
+- **`OpenDirectory` with a wrong track and sector** must not leave a drive in a folder that is none.
+- **The C128:** its kernal has other holes (KB0, KLO and KHI are full) and Wheels 128 other entries. Not in the
+  first version; in GeoUltra128 such a program is refused with a message, if it does not run by itself.
+- **PostPrint III** (SuperRAM, `SvRamDevice`) and group 10: not in the first version.
+
+## Clean room
+
+The proof of concept's `wheels.s` is own code from published descriptions (HG2G2022 chapter 21) and from how
+the programs call Wheels; its authors read geoPublish 1.1's source for behaviour (Todd Elliott's; it
+may be passed on freely) and looked at PostPrint's calls in a disassembly. No Wheels code was read.
+Checked on 2026-12-31 by machine against the reassembled Wheels and GEOS sources (mist64/geos, with
+the method of tools/dev/cleanroom.py, windows of 12 instructions): 9 of 543 windows occur there too,
+all of them rows of `lda #`/`sta` to r0-r3 or rows of jump table entries. The rule stays: Wheels' own
+code is not read; its behaviour is seen by running it (tools/dev/harness/wheelsrun.py, Wheels 64 4.4).
+
+## Steps
+
+1. The room: move the stubs, the driver's variables, `wheelsMod`. Nothing changes for any program;
+   the full regression must be the same.
+2. The gate, the entries, the bank map (modules after 188), the list with geoPublish 1.1. Test in VICE:
+   start, create, open, save, quit; the desktop and geoWrite afterwards; a second task.
+3. The colour routines and directory calls, PostPrint II: a PostScript file, compared with the one it
+   writes on Wheels 4.4 itself.
+4. On the Ultimate 64: both programs by hand, hibernation, a printer port.
+5. Manual and roadmap: which programs, tried with what.
+
+The programs are the user's and Bruce Thomas's copies in the private test set; none is in the repository
+or in a release.

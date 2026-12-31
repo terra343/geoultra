@@ -204,7 +204,7 @@ After 1.0, in this order (the user, 2026-12-31; it can change with what users re
 ### 1.1
 
 - Problems reported on 1.0, before anything new
-- **Wheels mode**, for named and tested programs only: programs that need Wheels' own extensions (Todd Elliott's geoPublish upgrade, DotView, Maurice Randall's PostPrint and Wave64; [#30](https://github.com/xahmol/geoultra/issues/30)). Programs that ask for a SuperCPU or SuperRAM (PostPrint III) are not a target: the Ultimate's turbo and REU do the same job through different hardware, so such a program either works or it does not, with no promise either way
+- **Wheels mode** ([WHEELS.md](design/WHEELS.md)), for named and tested programs only: programs that need Wheels' own extensions (Todd Elliott's geoPublish upgrade, DotView, Maurice Randall's PostPrint and Wave64; [#30](https://github.com/xahmol/geoultra/issues/30)). Programs that ask for a SuperCPU or SuperRAM (PostPrint III) are not a target: the Ultimate's turbo and REU do the same job through different hardware, so such a program either works or it does not, with no promise either way
 - PostScript printing from geoPublish: with Wheels mode, through PostPrint II
 - GU Help, a help you can ask in your own words: it finds the right topic of the manuals and shows its text. An idea for the longer term, after 1.0, based on [c64-llm](https://github.com/ediril/c64-llm) by Emrah Diril (MIT licence; [#168](https://github.com/xahmol/geoultra/issues/168); draft design in [GU_HELP.md](design/GU_HELP.md))
 - A PRG on the stick started from there, in the desktop and in gush, without copying it to a drive first (1.1; [#103](https://github.com/xahmol/geoultra/issues/103))
