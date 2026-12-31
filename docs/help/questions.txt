@@ -1,0 +1,91 @@
+# Questions to try GU Help's finder with (tools/dev/helptrial2.py): question|topics that answer it; nothing after
+# the bar: not about GeoUltra. Written before the topics, by the same author (Claude): not those of users yet.
+how do I mount a disk image|mount
+eject a disk|unmount
+can I use a usb stick|mount,remove-stick,home-folder,from-pc
+remove the stick safely|remove-stick
+how do I print to pdf|pdf
+my printer prints nothing|printer,print-queue
+stop a print job|print-queue
+change the language to german|language
+is there a dutch version|language
+make the letters bigger|fonts,theme
+install a new font|fonts
+change the colours of the desktop|theme
+dark mode|theme
+copy a file to another drive|copy-file
+delete a file|delete
+rename a file|rename
+make a new folder|folder
+undelete a file|delete,backup
+where is the trash|delete
+geowrite asks for the master disk|serial,install
+wrong serial number|serial
+install geopublish from the original disk|install
+my disk is full|dnp-size
+make a drive bigger|dnp-size
+check a disk for errors|validate
+is my disk damaged|validate
+where are the backups|backup
+get an old version of my disk back|backup
+run two programs at once|tasks
+switch between programs|tasks
+start a basic game|basic-program
+load a prg file|basic-program
+quit to basic|to-basic
+turn off the computer|switch-off
+save my session and go on tomorrow|switch-off
+the clock is wrong|clock
+set the time zone|clock
+the mouse is too fast|pointer
+mouse wheel does not scroll|wheel
+copy text from geowrite to geopaint|clipboard
+open a document|open-doc
+which program opens this file|open-doc
+how much memory does it need|reu,requirements
+a program needs more reu|reu
+no reu found|no-reu
+which firmware do I need|requirements
+upgrade to the new version|upgrade
+does it work with a real 1541|real-drives
+can I use my sd2iec|real-drives
+list files in gush|gush
+write a script|script
+what is error 33|errors
+command history|gush
+define a function key|script
+switch to 80 columns|columns
+call a bulletin board|bbs
+download a file from a bbs|bbs-files
+browse the web|gulliver
+a page does not open|page-fails
+save a web page|page-save
+bookmark a page|page-save
+two windows side by side|panes
+show files as icons|views
+sort by date|sorting
+calculator|accessories
+keyboard shortcuts|keys
+speed up my computer|speed
+the pointer looks strange|pointer
+get files from my pc|from-pc
+what is the capital of france|
+how do I bake bread|
+who won the world cup|
+tell me a joke|
+fix my car engine|
+best pizza in town|
+what is the weather today|
+how old is the universe|
+book a train to berlin|
+who wrote hamlet|
+how do I tie a tie|
+what is love|
+translate good morning|
+buy a new car|
+how tall is the eiffel tower|
+is my cat ill|
+play some music|
+what is 12 times 12|
+when is easter|
+learn to swim|

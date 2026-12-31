@@ -1,0 +1,428 @@
+# GU Help's topics in English (docs/design/GU_HELP.md). Draft for the trial, 2026-12-31.
+# [name], title=, ask= (other ways to put it, with ";"), see= (the manual's section), text: to the next [name].
+
+[mount]
+title=Mount a disk image
+ask=put a d64 on a drive; insert a floppy; open my d81; use a dnp image; load a disk
+see=GeoUltra manual, "Your first disk images"
+text:
+1. Click usb0 (or where your images are) in the sidebar.
+2. Click the thin arrow at the right end of the image's line.
+3. Choose the drive, A to D.
+GeoUltra mounts it again at every start.
+
+[unmount]
+title=Unmount a disk image
+ask=take a disk out; free a drive letter; empty drive b; close an image
+see=GeoUltra manual, "Mounting and unmounting"
+text:
+Click the eject icon on the drive's line in the sidebar. Changes are written back first.
+Or: Settings > Storage > Drives, "none".
+
+[new-image]
+title=Make a new, empty disk image
+ask=create a blank d81; format a disk; new floppy; make a dnp
+see=GeoUltra manual, "Settings"
+text:
+Settings > Storage > Drives > new image: D64, D71, D81 or DNP. "choose folder" says where.
+
+[remove-stick]
+title=Remove the USB stick
+ask=unplug the usb drive; pull the stick out; change the stick while running; stick missing warning
+see=GeoUltra manual, "Sticks, the SD card and removing a stick"
+text:
+1. Choose geos > GeoUltra > remove stick and wait for the box.
+2. Pull the stick. Put it back in the same port.
+3. Click OK.
+"Not written back: stick missing?": put it back in, and do not switch off.
+
+[home-folder]
+title=The GEOULTRA folder and which stick it is on
+ask=no geoultra folder found; my settings are gone; two sticks; sd card or stick; where are my settings kept
+see=GeoUltra manual, "Sticks, the SD card and removing a stick"
+text:
+GeoUltra keeps its settings in the folder GEOULTRA, on the first stick or card that has one: usb0 before usb1 before sd.
+"No GEOULTRA folder found": is the right stick in? Then answer No and choose geos > GeoUltra > reboot.
+With several: Settings > System > Start > Home.
+
+[from-pc]
+title=Get files from the PC
+ask=transfer files from windows; copy downloads to the c64; ftp; exchange files with my computer; bring files over
+see=GeoUltra manual, "Sticks, the SD card and removing a stick"
+text:
+Copy them to the stick on the PC, or with FTP when it is on in the Ultimate's network settings. GeoUltra Companion also copies.
+Never overwrite an image that is mounted: unmount it first.
+
+[to-drive]
+title=A file on the stick does not open
+ask=not opened here; cvt file; start a program from usb0; convert cvt; geos file on the stick
+see=GeoUltra manual, "Drives: what works where"
+text:
+GEOS programs and documents work on drives A to E only. Copy the file from the stick to a drive: a .cvt becomes a GEOS file again.
+
+[real-drives]
+title=Real disk drives
+ask=1541 floppy drive; sd2iec; 1581; cmd hd; serial bus drive; drive 8
+see=GeoUltra manual, "Limits and known problems"
+text:
+Real drives on the serial bus are not supported yet. Make an image of the disk and mount that.
+
+[copy-file]
+title=Copy or move files
+ask=duplicate a document; put a file on drive b; move files; drag files; paste a file; transfer between disks
+see=GeoUltra manual, "Files and folders"
+text:
+Select the file, C= C, go to the other folder, C= V. With C= X it is moved.
+Or drag it onto a drive in the sidebar: on the same drive it moves, to another it copies. C= held does the other.
+With two panes: C= T copies, C= M moves to the other pane.
+
+[delete]
+title=Delete files
+ask=erase a document; remove files; throw away; trash can; waste bin
+see=GeoUltra manual, "Files and folders"
+text:
+Select the file and press DEL, or drag it onto the waste bin in the toolbar. GeoUltra asks first.
+It cannot be brought back, but for the image's backup copy (see "Get back an older version of a disk").
+
+[rename]
+title=Rename a file
+ask=change the name of a document; give a file another name
+see=GeoUltra manual, "Files and folders"
+text:
+Select it and press C= R, or choose rename in the file menu.
+
+[folder]
+title=Make a folder
+ask=create a directory; new subfolder; sort my files into folders; mkdir
+see=GeoUltra manual, "Files and folders"
+text:
+C= N, or file > new folder. On DNP drives, 1581 partitions and the stick; D64 and D71 have no folders.
+
+[select]
+title=Select several files
+ask=mark more than one file; select everything; choose a range of files; multiple files
+see=GeoUltra manual, "Moving around"
+text:
+C= and a click adds a file or takes it away. SHIFT and a click selects all up to it. C= A selects everything.
+
+[favourites]
+title=Favourites in the sidebar
+ask=pin a folder; keep a folder handy; add to sidebar; quick access; bookmark a folder on the desktop
+see=GeoUltra manual, "Files and folders"
+text:
+Go to the folder and press C= F. There is room for 4; the oldest goes. To remove one: right mouse button, remove from list.
+
+[views]
+title=Icons, list or details
+ask=change the view; show dates and sizes; big pictures instead of names; file sizes; how the desktop shows files
+see=GeoUltra manual, "Views and sorting"
+text:
+view > view: list, icons, or detailed (with size and date). The toolbar's view button steps through them.
+
+[sorting]
+title=Sort files
+ask=order by name; newest files first; largest files; alphabetical; the order on disk
+see=GeoUltra manual, "Views and sorting"
+text:
+In the detailed view, click the heading Size or Date; again reverses it. The small arrow at the right of the path line changes the order in every view.
+
+[panes]
+title=Two folders side by side
+ask=split screen; see two drives together; dual pane; two windows; double view like norton commander
+see=GeoUltra manual, "Two panes"
+text:
+C= P, or view > two panes. C= SPACE or a click makes a pane the active one. The same key goes back to one.
+
+[dnp-size]
+title=A full drive, or a larger one
+ask=no space left; disk full; enlarge a dnp; more room on drive d; resize; out of space
+see=GeoUltra manual, "A DNP drive's size"
+text:
+A DNP: right mouse button > disk > size..., then + and OK (64 KB a step). "fit to files" makes it small.
+D64, D71 and D81 have a fixed size: use a DNP, or delete files.
+
+[validate]
+title=Check a disk for errors
+ask=validate; repair a disk; corrupt disk; bad blocks; wrong number of free blocks; scan disk
+see=GeoUltra manual, "Checking a disk"
+text:
+geos > GeoUltra > validate disk. It counts the free blocks anew. When it finds something wrong it says in which file, and changes nothing.
+
+[backup]
+title=Get back an older version of a disk
+ask=restore a backup; undo changes to an image; I overwrote my document; recover lost files; damaged image; backup copy
+see=GeoUltra manual, "The backup copy"
+text:
+Before the first change to an image, GeoUltra copies it to GEOULTRA/BACKUP on the stick (images up to 2 MB, unless you set it otherwise). Copy it back on a PC, with GeoUltra off.
+Each start replaces the copy before. Choice: Settings > Programs > Compatibility.
+
+[open-doc]
+title=Open a document
+ask=start geowrite with my letter; load a text; double click a file; application not found for a document; documents on drive c
+see=GeoUltra manual, "Opening documents"
+text:
+Double-click it: the program it was made with starts. That program must be on one of the drives A to D, at the top or one folder down.
+
+[file-box]
+title=A program's file box
+ask=change the drive in geowrite; the open dialog; letters a b c d in the box; the file list is too short; choose another drive in a program
+see=GeoUltra manual, "Opening documents"
+text:
+The small letters A to D change the drive. Type a name's first letters to go to it. The arrows under the list also go a page, or to the end.
+Size and order: Settings > Programs > File boxes.
+
+[basic-program]
+title=Run a BASIC program or game
+ask=play a game; prg file; start a program that is not for geos; basic listing; sys program
+see=GeoUltra manual, "BASIC programs"
+text:
+Double-click the PRG on a drive A to D. GeoUltra saves everything, leaves, and starts it. A reset brings GeoUltra back.
+Programs that load more files from drive 8 later will not find them.
+
+[to-basic]
+title=Leave GeoUltra for BASIC
+ask=exit geos; go back to the c64; ready prompt; quit geoultra; stop geoultra
+see=GeoUltra manual, "Hibernation and switching off"
+text:
+geos > GeoUltra > BASIC. Everything is written back first. A reset brings GeoUltra back.
+
+[switch-off]
+title=Switch off safely
+ask=shut down; power off; can I just switch the machine off; hibernate; sleep; continue where I was
+see=GeoUltra manual, "Hibernation and switching off"
+text:
+geos > GeoUltra > hibernate now, and wait for "You can switch off now". At the next start all is as you left it.
+Hold C= at the start to begin afresh.
+
+[safe-start]
+title=GeoUltra does not start normally
+ask=hangs at the start; crash at boot; safe mode; black screen after a setting; start picture stays
+see=GeoUltra manual, "Starting"
+text:
+Hold CTRL while it starts: a safe start with the default settings; nothing on the stick is changed. Repair the setting, then start again.
+Hold C= to leave out the saved session, SHIFT to leave out the programs at the start.
+
+[reboot-fresh]
+title=Start afresh
+ask=reset geoultra; restart; reboot; clean start; get rid of the saved session
+see=GeoUltra manual, "The menus"
+text:
+geos > GeoUltra > reboot fresh. Other tasks and the saved session go. A plain reboot comes back where you were.
+
+[tasks]
+title=Several programs at once
+ask=multitasking; keep geowrite open and start geopaint; second program; go to the other program; task list; close a task
+see=GeoUltra manual, "Tasks"
+text:
+C= and RUN/STOP opens the task list, in any program: choose a task, or "new task". C= W on the desktop opens an entry in a new task.
+How many: Settings > Storage > Tasks.
+
+[clipboard]
+title=Copy between programs
+ask=paste a picture into geowrite; text scrap; photo scrap; cut and paste; what is on the clipboard; move text from one program to another
+see=GeoUltra manual, "Clipboard"
+text:
+Cut or copy in one program, paste in the other, also on another drive or in another task. The desktop's clipboard menu shows it, saves it as a file, or clears it.
+
+[language]
+title=GeoUltra in another language
+ask=german menus; deutsch; dutch; french; spanish; italian; translate; language pack; nederlands; swedish
+see=GeoUltra manual, "Language packs"
+text:
+Settings > System > Language, then Save and Yes to "Reboot fresh now?". English and German are built in. Others need their file from the download's folder lang in GEOULTRA/lang.
+
+[german-programs]
+title=German GEOS programs and umlauts
+ask=umlaute; wrong letters in german geowrite; german keyboard; special characters; brackets instead of letters
+see=GeoUltra manual, "Settings"
+text:
+Settings > System > Language > Programs: Deutsch. Then geos > GeoUltra > reboot fresh.
+
+[clock]
+title=Set the clock
+ask=wrong time; the date is wrong; time zone; summer time; an hour off; time server; 12 hour clock
+see=GeoUltra manual, "Settings"
+text:
+Settings > System > Time: from the Ultimate, from a time server (set zone and summer time too), or by hand.
+12 or 24 hours: Settings > System > Language.
+
+[speed]
+title=GeoUltra is slow, or too fast
+ask=turbo; mhz; make it faster; slow down a game; a program runs too quickly; 64 mhz
+see=GeoUltra manual, "Settings"
+text:
+Settings > System > System: the turbo, full or a step. Programs that need 1 MHz can be put on the list there. Only on an Ultimate 64 or C64 Ultimate; "not available here" can also mean that Turbo Control is off in the Ultimate's menu.
+
+[pointer]
+title=The mouse pointer
+ask=another arrow; change the cursor; pointer colour; bigger pointer; hand or crosshair
+see=GeoUltra manual, "Settings"
+text:
+Settings > Look > Pointer: four designs, their colour, and pointers of your own.
+
+[wheel]
+title=The mouse wheel
+ask=scroll wheel; wheel does nothing; scroll with the mouse; mouster; micromys; usb mouse
+see=GeoUltra manual, "Files and folders"
+text:
+It scrolls GeoUltra's lists, gush, GUlliver and geoWrite 2; in other programs it does nothing.
+Ultimate 64: set the USB mouse to "Mouse + Wheel". A MouSTer needs mode=mouse and type=c1351 in its MOUSTER.INI.
+On or off: Settings > Look > Pointer > Wheel.
+
+[theme]
+title=Colours and themes
+ask=change the look; background colour; dark theme; desktop pattern; other colors; make it prettier; palette
+see=GeoUltra manual, "Themes"
+text:
+view > theme chooses one. Settings > Look > Theme changes one, or copies it to make your own.
+
+[printer]
+title=Choose a printer
+ask=which printer driver; epson; mps; printer setup; print on paper; nothing comes out of the printer; printer not accessible
+see=GeoUltra manual, "Choosing a printer"
+text:
+Settings > Printing > Printing, or double-click a printer driver. For GU Epson FX-80 and GU Commodore MPS the Ultimate's printer emulation must be on, in the same mode, as device 4.
+
+[pdf]
+title=Print to a PDF
+ask=save as pdf; make a pdf of my letter; print to a file; where is my pdf; pdf does not open
+see=GeoUltra manual, "Choosing a printer"
+text:
+Choose GU PDF A4 or Letter in Settings > Printing, then print. The PDF is in GEOULTRA/print on the stick.
+As long as gupdf.tmp is there, it is not ready yet.
+
+[print-queue]
+title=The print queue
+ask=cancel printing; pause the printer; how far is printing; delete a print job; print paused
+see=GeoUltra manual, "The print queue"
+text:
+Click "printing" in the menu bar, or geos > GeoUltra > print queue: cancel a job, pause, resume.
+
+[fonts]
+title=Add fonts to every program
+ask=more typefaces; system font; use a font in geowrite; font list; get rid of a font
+see=GeoUltra manual, "System fonts"
+text:
+Right mouse button on a font file > install as system font; it counts from the next start. Or put CVT files into GEOULTRA/fonts.
+Installed ones: go > system fonts.
+
+[serial]
+title=A program asks for its GEOS disk
+ask=please reboot your system using the same geos disk; serial number; copy protection; licence; geopublish does not start
+see=GeoUltra manual, "Serial numbers"
+text:
+Berkeley's programs belong to the GEOS disk they were installed with. Mount that boot disk at the start, or set its number in Settings > Programs > Serials.
+For licensed copies there is also Settings > Programs > Compatibility > Bypass.
+
+[install]
+title=Install a program from its original disk
+ask=first installation of geocalc; master disk; install mode; key disk; original floppy
+see=GeoUltra manual, "Installing programs from their original disks"
+text:
+Settings > Programs > Compatibility > install mode: on. Then start the program from its D64 or D71. The mode ends at the next start.
+
+[reu]
+title=Memory for programs (REU)
+ask=not enough memory; ram expansion; program wants more ram; how are the 16 mb used; reu size
+see=GeoUltra manual, "Programs' REU"
+text:
+Settings > Storage > Tasks: "At most" is what one program may have (2 MB unless changed). Settings > Storage > REU shows how the 16 MB are used.
+
+[no-reu]
+title=No REU found
+ask=enable the reu; command interface; start screen says no reu; ultimate settings; which settings does the ultimate need
+see=GeoUltra manual, "Starting"
+text:
+Start geoultra64.crt with geoultra64.cfg beside it, under the same name: it sets the REU. Without it, set in the Ultimate's menu: REU on, 16 MB, and Command Interface on.
+
+[requirements]
+title=What GeoUltra needs
+ask=hardware; does it run on my machine; ultimate ii+; firmware version; which ultimate; c64 ultimate
+see=GeoUltra manual, "What you need"
+text:
+An Ultimate 64 with firmware 3.15 or a C64 Ultimate with 1.2.0, or later. For a C128 with an Ultimate II+ there is GeoUltra128. The REU at 16 MB, the Command Interface on, a stick or SD card, a mouse.
+
+[upgrade]
+title=Upgrade GeoUltra
+ask=new version; update; install the next beta; replace the cartridge file; companion upgrade
+see=GeoUltra manual, "Upgrading from an earlier version"
+text:
+Save your documents, leave GeoUltra, and replace the .crt and .cfg on the stick; the GEOULTRA folder stays. GeoUltra Companion can do it for you.
+
+[accessories]
+title=Desk accessories
+ask=geos menu programs; notepad; alarm clock; calendar; add something to the geos menu; photo manager
+see=GeoUltra manual, "Desk accessories"
+text:
+They are in the geos menu: those on the current drive and on the others. Copy an accessory to a drive to have it there; the menu shows 8.
+
+[keys]
+title=Keys on the desktop
+ask=shortcuts; hotkeys; commodore key; use it without a mouse; keyboard
+see=GeoUltra manual, "The menus"
+text:
+C= O open, C= I info, C= C copy, C= X cut, C= V paste, C= R rename, C= N new folder, C= A all, C= F favourite, C= P two panes, C= W new task, C= G gush, DEL delete. The menus show them all.
+
+[gush]
+title=gush, the command line
+ask=shell; terminal; console; type commands; ls; prompt; list a directory; help for a command
+see=Reference manual, "gush, the shell"
+text:
+C= G on the desktop. "help" lists the commands, "help cp" tells about one. "exit" goes back.
+
+[script]
+title=Scripts and aliases in gush
+ask=automate; batch file; gushrc; function keys in gush; run commands at the start; alias
+see=Reference manual, "Control flow and scripts"
+text:
+A text file with commands runs when you type its name. gushrc in the GEOULTRA folder runs at each start of gush. alias gives a command a short name.
+
+[errors]
+title=Error numbers
+ask=error code; what does error mean; disk error; system error near; error 38
+see=Reference manual, "Appendix: error numbers"
+text:
+The reference manual lists all numbers at its end: GEOS's own, and GeoUltra's.
+"System error near $...": please report it on GitHub with what you did.
+
+[columns]
+title=40 or 80 columns
+ask=wide screen; second monitor; change the screen on the c128; 80 column mode; 40/80 key
+see=GeoUltra128 manual, "40 and 80 columns"
+text:
+On a C128: C= 8 on the desktop switches. What it starts with: Settings > System > Start > Columns.
+
+[gulliver]
+title=The web with GUlliver
+ask=internet; open a website; www; surf; gopher; https; web address
+see=GUlliver and GUru, "GUlliver"
+text:
+Mount gulliver.d81 and open GUlliver. C= O asks for an address, C= S searches. For https pages and pictures, switch on "Web pages for GUlliver" in GeoUltra Companion on the PC.
+
+[page-fails]
+title=A web page does not come
+ask=this page did not come; gateway does not answer; no pictures in gulliver; site refuses; no network connection
+see=GUlliver and GUru, "When something does not work"
+text:
+Is the address right, and has the Ultimate a network connection? "The gateway does not answer": is the Companion on, and does the PC's firewall let it answer? Sites that need logins or programs do not work.
+
+[page-save]
+title=Save or keep a web page
+ask=page to geowrite; download from the web; remember a page; favourites in gulliver; print a web page
+see=GUlliver and GUru, "Copy and save"
+text:
+C= W saves it as a geoWrite document. C= D makes it a favourite. A link to a file asks where to save it. The right mouse button saves a picture for geoPaint.
+
+[bbs]
+title=Bulletin boards with GUru
+ask=telnet; dial a bbs; terminal program; ansi board; petscii board; modem
+see=GUlliver and GUru, "GUru"
+text:
+Mount gulliver.d81 and open GUru. A digit calls a board from the list, C another address. RUN/STOP opens the menu.
+
+[bbs-files]
+title=Files from a board
+ask=xmodem; punter; receive a file; transfer protocol; download from a board
+see=GUlliver and GUru, "Files from a board"
+text:
+Choose the file and XMODEM or Punter on the board. When it waits: RUN/STOP, receive with XMODEM or Punter, the place and the name. GUru cannot send files yet.

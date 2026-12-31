@@ -1,6 +1,7 @@
 # GU Help (design, draft)
 
-Status: draft of 2026-12-31, nothing is built or decided. For after 1.0
+Status: decided with the user on 2026-12-31 ("Decided" below); the trial on the PC is done, nothing is built.
+For after 1.0
 ([#168](https://github.com/xahmol/geoultra/issues/168)). The idea comes from
 [c64-llm](https://github.com/ediril/c64-llm) by Emrah Diril (MIT licence).
 
@@ -47,13 +48,33 @@ with 70 questions written before the first run (`tools/dev/helptrial.py`):
   worth going, not how well it will do for others. The two projects' figures cannot be compared: other questions,
   other topics.
 
-## Proposal: a word index, and topics written for it
+### The second trial: a network against the index
 
-**An index first, the network only if it wins.** An index needs no training, tells why it chose, gets better with each
-word added to a topic, and works the same in every language. Both would use the same topics and
-example questions, so nothing is lost if the network proves better: step 2 compares them.
+57 topics written for it (`docs/help/en.txt`), and 69 of the questions above, which were there before the topics
+(`tools/dev/helptrial2.py`, `docs/help/questions.txt`). The network has the shape of c64-llm's router: hashed words, one
+hidden layer (24), a class for each topic; trained in some 10 seconds from titles, example questions and texts.
 
-**Three answers, not one.** One clear best topic is shown at once. Else the three best titles are shown, to click.
+| | right topic first | among the first three |
+| --- | --- | --- |
+| the index | 53 of 69 | 63 |
+| the network, trained three times from another start | 57, 58, 55 | 65, 61, 61 |
+| both, their answers added | 57 | 66 |
+
+- Topics written for it help most: with the manuals' sections the index had 46 and 56 of 70.
+- The network is a little better at the first answer; with so few questions that can be chance. Both together
+  miss least.
+- **Foreign questions:** the network alone was more than half sure of 6 of 20. The rule "half of the words or more unknown", which
+  needs the list of words, caught 19 of 20, and refused 4 of our 69.
+- The same limit as before: one author for topics and questions. Questions of users decide.
+- Not tried: the network in the 6502's small numbers (4 and 8 bits), which costs c64-llm little.
+
+## The finder: a neural network, with the word index beside it
+
+**The network finds the topic, the index helps it** (the user: a network is far cooler; and it is at least as good). The index knows the
+unknown words, and finds what has a name of its own: error numbers, commands, keys. Both are small: some 17 KB for the network with 200 topics, 25 KB
+for the index (estimates). One topic file feeds both, so a new topic is a text and a short training on the PC.
+
+**Three answers, not one.** One clear best topic is shown at once, whole, not word by word. Else the three best titles are shown, to click.
 When half of the question's words or more are unknown, it says which it does not know and shows the list of chapters.
 So a wrong guess costs a click, and most foreign questions are not answered as if they were ours.
 
@@ -86,6 +107,10 @@ The file is in the folder print of the GEOULTRA folder.
 - **A desk accessory**, so that it opens over geoWrite and any other program and gives the screen back. It uses the
   whole width, in 40 and in 80 columns: a line for the question, the answer below it, buttons for "back", the
   chapters and like topics. Keys as in GUlliver.
+- **In every program's geos menu**, and **by key in every program**: a line "GU Help" in the task list (C= + RUN/STOP), which
+  opens it in a task of its own, so that a program in the middle of something is left alone. A key of its own is not
+  proposed: the resident code that would watch for it (KEXT) has 0 to 8 bytes free, and every C= key is some program's.
+  With all task slots in use, the line says so.
 - In gush: `help` and a command stays as it is; `ask WORDS` gives the same answers as text.
 - **It keeps no list of questions** and sends nothing anywhere.
 
@@ -99,6 +124,7 @@ where to get it. The Companion installs it with GeoUltra. The parts:
 | --- | --- | --- |
 | head | mark, format, language, GeoUltra's version, where the parts are | 256 bytes |
 | endings, small words, synonyms | the language's own, as tables: the program knows no language | 2 KB |
+| network | the weights, 4 and 8 bits | 17 KB |
 | words | 256 lists by the stem's hash: the stem, its topics, a weight for each | 25 KB |
 | topics | title, text, manual section, like topics | 150 KB |
 
@@ -135,22 +161,26 @@ a native speaker has looked at it. Synonyms and example questions are written fo
 
 ## Steps
 
-1. The first 40 topics and the finder on the PC. Ask for questions.
-2. The same topics with a small network, trained as c64-llm's first part, on the same kept-aside questions. Decide.
-3. `FE_SEEK`, the help file, the accessory.
-4. All topics; gush; the Companion.
+1. Done, 2026-12-31: 57 topics, the index and a network on the PC.
+2. Questions of others. The network in the 6502's numbers, on the PC first.
+3. After 1.0: `FE_SEEK`, the help file, the accessory, the line in the task list.
+4. All topics; `ask` in gush; the Companion installs the file.
 5. German.
-
-Steps 1 and 2 need no GeoUltra and tell whether the rest is worth it.
+6. Later and optional: **a real language model through the Companion**, for what the help cannot answer: off until
+   switched on, with a key of the user's own or a model on the PC, given our topics and manuals to answer from, and marked
+   as AI. It can be wrong; the help is complete without it.
 
 ## Credit
 
-If the network is used: Emrah Diril's MIT licence and name in the code, the manual, the README and the program's info box.
-If only the idea: thanks for it in the same places but the code.
+Emrah Diril's name and MIT licence in the code, the manual, the README and the program's info box: the finder is modelled on
+c64-llm's. Our topics and training are our own.
 
-## To decide (the user)
+## Decided (the user, 2026-12-31)
 
-1. An index first, with the network as the challenger (proposed), or the network from the start?
-2. A desk accessory in every program (proposed), or a program of its own, opened from the desktop only?
-3. The program on drive E and the texts on the stick (proposed; [PROGRAMS.md](PROGRAMS.md) keeps other programs off E), or both on the stick?
-4. A place in every program's geos menu (proposed), or only in the desktop's?
+- The network finds the topic, the index beside it; the answers are written texts, shown at once.
+- A desk accessory on drive E, its texts and weights on the stick.
+- In every geos menu, by key in every program, and in gush.
+- Not sure: three titles to click.
+- It covers GeoUltra, GUlliver and GUru.
+- The Companion's language model later, optional.
+- The trial now, the rest after 1.0.
