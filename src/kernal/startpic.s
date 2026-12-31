@@ -1,7 +1,7 @@
 ; The start picture during the cold start (the user, 2026-12-26: seconds of
 ; an empty screen without a sign): the boot ROM's picture stays until the
-; desktop comes, each step in its status line. Without it (a C128 that
-; starts in 40 columns, a test that jumps to ColdStart) the empty screen,
+; desktop comes, each step in its status line. Without it (a test
+; that jumps to ColdStart) the empty screen,
 ; the steps in a box in its middle.
 
         .include "geos.inc"

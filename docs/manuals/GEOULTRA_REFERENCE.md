@@ -279,8 +279,9 @@ does, so every GEOS driver will do, GU PDF too.
 
 ## gush in another language
 
-With Settings > System > Language > Language set to Deutsch, gush's
-messages, questions and help are German; the commands, their options and
+With GeoUltra's language (Settings > System > Language, the line GeoUltra)
+set to Deutsch or to a language pack's, gush's messages, questions and help
+are in that language; the commands, their options and
 the words of its scripts (`if`, `for`, `done` ...) stay as they are. A
 question takes the language's own letters, "(j/n/a)", and y, n and a as
 well. A script that looks for words in a command's output finds them in

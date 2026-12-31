@@ -298,8 +298,9 @@ GEOS-Treiber, auch GU PDF.
 
 ## gush in einer anderen Sprache
 
-Mit Einstellungen > System > Sprache > Language: Deutsch sind die Meldungen,
-Fragen und die Hilfe von gush deutsch; die Befehle, ihre Optionen und die
+Steht die Sprache von GeoUltra (Einstellungen > System > Sprache, Zeile
+GeoUltra) auf Deutsch oder auf der eines Sprachpakets, sind die Meldungen,
+Fragen und die Hilfe von gush in dieser Sprache; die Befehle, ihre Optionen und die
 Wörter der Skripte (`if`, `for`, `done` ...) bleiben, wie sie sind. Eine Frage
 nimmt die Buchstaben der Sprache, „(j/n/a)“, und ebenso y, n und a. Ein
 Skript, das in der Ausgabe eines Befehls nach Wörtern sucht, findet sie in

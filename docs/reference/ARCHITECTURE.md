@@ -987,7 +987,7 @@ the stack resident, before the overlay call) and `CRC`.
 | 174 | texts with a number in them, for the kernal's dialogues | textnum.s |
 | 175 | the file box's date in `dates=`'s form | textnum.s |
 | 176 | a pointer file's text read (`FE_POINTER` with $FE, from module 86; #43) | ptrfile.s |
-| 177, 178 | C128: a task's or a hibernated session's 80-column picture; its memory | task128.s |
+| 177, 178 | C128: a task's or a hibernated session's 80-column picture; its memory; 178 also the start's two screens (#167) | task128.s, twoscreens.s |
 | 179 | C128: BASIC 7.0 started | tobasic128.s |
 | 180 | C128: the pointer for 80 columns, a design or a file's `[pointer80]` (from module 86) | pointer80.s |
 | 181 | C128: geoPaint 128's drive switch (one `eor`), changed before module 163 looks for the others | flip128.s |
@@ -1316,7 +1316,7 @@ CPU Speed=64
 | --- | --- |
 | 0 | GEOS 2.0-compatible kernal bank (reboot copy, `MoveData` scratch) |
 | 1 | System: bank allocation table, mount table, dirty bitmaps, config, boot signature |
-| 2-17 | ROM mirror (1 MB): kernal, all disk drivers resident, desktop, and a read-only system drive with tools, fonts and drivers as GEOS files; in it banks 12 and 13, the texts in English and German (`REU_TEXTS`, `REU_TEXTS_DE`: gettext.s, lang/texts.txt), and bank 14, the C128's system fonts (`REU_SYSFONTS`, font128.s) |
+| 2-17 | ROM mirror (1 MB): kernal, all disk drivers resident, desktop, and a read-only system drive with tools, fonts and drivers as GEOS files; in it banks 12 and 13, the texts in English and German (`REU_TEXTS`, `REU_TEXTS_DE`: gettext.s, lang/texts.txt; a language pack goes over the German ones), and bank 14, the C128's system fonts (`REU_SYSFONTS`, font128.s) |
 | 17 (low part) | Inside the mirror's last bank, below `[serials]` at `$F000`: programs' file box lists, 32 bytes an entry from `$0000`, at most 1700, then their sort index from `$D480` (2 bytes a place); the taller box's screen strip from `$E200` (up to 2880 bytes; the C128's 80 columns up to 3520) and its block (rows, cards, stamp) at `$EFFB-$EFFF`; the generation byte at `$F1EF`, zeroed at the cold start with `SERIALS_REFUSED`; at `$FF00` the cold start's `fontsOn`, `guPrnFast` and `boxOpts` (`COLD_KEYS`) (filebox.s, #62, 2026-12-16). tools/dev/mkimage.py refuses a cartridge image that would reach this bank |
 | 18 | Desk accessory swap |
 | 19-26 | Task slots, one bank each: the whole 64 KB RAM of a suspended task (its chip registers in bank 1); count configurable |

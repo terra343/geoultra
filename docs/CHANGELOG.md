@@ -25,6 +25,8 @@ detail, the upgrade steps and the known problems. What is planned is in
 - A name typed in a box and ended with a click on OK, not with RETURN: letters taken
   back at its end came back
   ([#170](https://github.com/xahmol/geoultra/issues/170)).
+- A scrap that a program saves with the header at `fileHeader`, as GEOS 2.0 allows,
+  is found again by other programs.
 - A program that cannot be loaded: the desktop shows the error with the
   program's name. Until now it was only drawn again
   ([#160](https://github.com/xahmol/geoultra/issues/160)).
