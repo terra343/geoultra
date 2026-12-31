@@ -1011,6 +1011,7 @@ release: build/geoultra64.crt build/geoultra64.cfg build/gulliver.d81 docs sampl
 	cp build/samples/geoultra-samples-de.d81 build/samples/brochure-de.pdf build/samples/quickstart-de.pdf \
 	   build/release/$(RELEASE_NAME)/samples/de/
 	mkdir -p build/release/$(RELEASE_NAME)/lang && cp $(PACKS64) build/samples/geoultra-fonts.d81 build/release/$(RELEASE_NAME)/lang/
+	mkdir -p build/release/$(RELEASE_NAME)/ultimate2 && cp src/cfg/ultimate2/geoultra64.cfg build/release/$(RELEASE_NAME)/ultimate2/
 	mkdir -p build/release/$(RELEASE_NAME)/network && cp build/gulliver.d81 docs/manuals/NETWORK_MANUAL.pdf build/release/$(RELEASE_NAME)/network/
 	cd build/release && zip -qr ../../$(RELEASE_NAME).zip $(RELEASE_NAME)
 	@echo "$(RELEASE_NAME).zip"; unzip -l $(RELEASE_NAME).zip

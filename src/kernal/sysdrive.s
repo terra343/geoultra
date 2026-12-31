@@ -11,7 +11,7 @@
 ; folder, ramBase = SYSDRV_BANK, the driver's flags with F_READONLY); the
 ; current drive's directory header (curDirHead) is kept in REU bank 1
 ; meanwhile, and the native BAM working copy is left alone.
-; - FindFTypes (files.s) adds E's desk accessories and fonts;
+; - FindFTypes (files.s) adds E's fonts and the first of its desk accessories;
 ; - FindFile through the jump table, GetFile and OpenRecordFile fall back
 ;   to E for a desk accessory or font not found on the current drive;
 ;   the kernal's other callers (DeleteFile, RenameFile, SaveFile ...) do

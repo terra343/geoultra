@@ -64,7 +64,7 @@
 ;   77 enginentp.s   SETTINGS.INI's [time] read
 ;   78 enginentp.s   the time as a date, the clocks set
 ;   79 enginentp.s   SETTINGS.INI's [time] lines
-;   80 enginenet.s   FE_UCI: a command to the Ultimate, its reply
+;   80 enginenet.s   FE_UCI: a command to the Ultimate, its reply; FE_FOLDER
 ;   83 engineuu.s    FE_MOVE on one Ultimate volume: a rename from its top
 ;   84 engineuu.s    FE_COPY from the Ultimate onto it: its own COPY
 ;   85 engineuu.s    such a copy under another name: through GU.TMP

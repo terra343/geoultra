@@ -318,7 +318,7 @@ enginefile.s, enginecopy.s, enginestream.s):
 | 39 | `FE_READDIR` on an Ultimate listing |
 | 40 | `FE_READDIR` on `/`: drives A-D, then `usb0`, `usb1`, `sd` that can be entered |
 | 41 | `FE_DELETE`, `FE_MKDIR`, `FE_RMDIR`, `FE_RENAME`, `FE_CD` on the Ultimate |
-| 164 | `FE_RMDIR`, `FE_RMHIDDEN` on the Ultimate: a folder's hidden entries found (FILE_STAT on "*") and deleted (issue #53) |
+| 164 | `FE_VERSION`; `FE_RMDIR`, `FE_RMHIDDEN` on the Ultimate: a folder's hidden entries found (FILE_STAT on "*") and deleted (issue #53) |
 | 168 | `FE_RESIZE`: a DNP drive at another size (checked, then FE_MOUNT with `,tracks=N`) |
 | 42 | `FE_COPY`/`FE_MOVE` onto the Ultimate: checks, the name (`%XX`, extension), open, close |
 | 43 | `FE_COPY`/`FE_MOVE` from the Ultimate: the source, the target (module 30), the room, close, delete |

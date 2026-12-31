@@ -11,6 +11,8 @@ detail, the upgrade steps and the known problems. What is planned is in
   terminal for bulletin boards (telnet; PETSCII and ANSI, 40 and 80 columns; files with XMODEM and
   Punter). For GeoUltra and GeoUltra128, in English. Pictures and pages over https come through the
   Companion.
+- For an Ultimate II+ or II+L there is a settings file of its own (`ultimate2/geoultra64.cfg`), which
+  also switches on "PHI2 edge recovery"; not tried on a C64 yet.
 - New on the system drive, for programs to use: GU Place Box, a box that asks for a drive or the
   Ultimate's storage, a folder and a name ([PLACEBOX.md](design/PLACEBOX.md)). GUlliver and GUru save with it.
 - GeoUltra info has a button "system": the system at a glance on one screen

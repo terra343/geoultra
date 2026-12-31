@@ -6,7 +6,7 @@
         .include "geos.inc"
         .include "guru.inc"
 
-        .import PetInit, PetCols, PetWidth, cols, wide, PetByte, TelInit, TelByte
+        .import PetInit, PetCols, PetWidth, cols, wide, PetByte, lower, TelInit, TelByte
         .import DrawInit, DrawAll, DrawRows, KeepLeft, BarColours, Flush, CursorOff, Blink, Border
         .import TcpOpen, TcpClose, TcpRead, TcpPut, TcpFlush, tcpLeft
         .import BoardsLoad, BoardKeep, Dialled, BoardRead, AddressRead, boardN, host, port, name
@@ -241,7 +241,7 @@ Tick:   ldx mouseYPos           ; the pointer reaches the top edge: the menu
         inc at
         bne @ch                 ; (always)
 @ended: jsr Ended
-        jmp Flush
+        jmp @draw               ; (under a note: when that has gone)
 
 ; What telnet.s gives: a letter for the screen; an answer: 255, A, X.
 ; A board that sends ESC [ is one for ANSI: PETSCII knows no ESC.
@@ -479,8 +479,17 @@ Print:  sta tp
         inc tp + 1
         bne @ch
 
-; PutLetter: the ASCII letter A on the screen.
+; PutLetter: the ASCII letter A on the screen. Where a board has left the capitals and graphics on, a
+; capital would be a graphic: a small one shows as a capital there.
 PutLetter:
+        bit lower
+        bmi :+
+        cmp #'A'
+        bcc :+
+        cmp #'Z' + 1
+        bcs :+
+        ora #$20
+:
         jsr ToPet
         jmp PetByte
 

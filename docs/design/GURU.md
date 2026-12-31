@@ -14,7 +14,7 @@ Earlier talks: NETWORK.md; one file for the C64 and the C128: GULLIVER.md.
   80 columns is the second step: on 320 dots with letters of 4 dots (2026-11-13; see below),
   on the C128's 80-column screen with letters of 8 x 8 and the VDC's colours.
 - **The full screen** (2026-12-30): all 25 rows as the board drew them, no menu bar and
-  no status line while connected. A key, or the pointer at the top edge, brings the
+  no status line while connected. RUN/STOP, or the pointer at the top edge, brings the
   menu back.
 - The first entry of the address book: `bbs.idreamtin8bits.com`, port 6510 in PETSCII
   (6500 in ASCII).
@@ -46,8 +46,8 @@ which stored row is where, so a scroll turns 25 numbers and moves no characters.
 
 ## The program (first version built 2026-12-30)
 
-`make guru` builds `build/guru/guru.cvt`, 24 blocks; `tests/uci/guru.py 64|40|80` calls a small
-board of its own in VICE and compares every dot. Not in the cartridges yet.
+`make guru` builds `build/guru/guru.cvt`; `tests/uci/guru.py 64|40|80` calls a small
+board of its own in VICE and compares every dot. It comes on `gulliver.d81`, with GUlliver.
 
 - **Drawing** (`draw.s`): the machine's own characters, read from its ROM at the start, 8 x 8 dots,
   a colour a cell, black paper and border. Bytes from the board change the tables only; which cells
@@ -146,7 +146,7 @@ the C128's 80 columns together with double-width and 80-column PETSCII.
   name, then GUru asks the board to begin (`xmodem.s`). Blocks of 128 and 1024 bytes, with a CRC, or a sum for old
   boards. The menu bar's place shows how much there is; RUN/STOP stops it. A file that does not come whole
   is deleted.
-- XMODEM sends no length: a file ends with up to 127 bytes 26 more than it had. They stay, as they could be
+- XMODEM sends no length: a file ends with up to 127 bytes 26 more than it had (1023 with blocks of 1 KB). They stay, as they could be
   its own. Disk images and programs do not mind.
 - **Telnet and files:** a server that speaks telnet sends a 255 in the file twice, one that does not, once. GUru
   starts with what the board has shown (`spoken`) and changes over after a block that is bad or cut. "Binary"

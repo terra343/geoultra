@@ -1690,9 +1690,9 @@ StartEnd:
 HelpPage:
         .byte "<title>GUlliver: help</title><h1>Help</h1><h2>Keys</h2>"
         .byte "<ul><li>cursor up and down: a line<li>SPACE, cursor right: a page down<li>cursor left: a page up"
-        .byte "<li>HOME: the top<li>left arrow: back<li>RUN/STOP: stops a page that comes"
+        .byte "<li>HOME: the top<li>left arrow: back<li>C= B, C= F: back, forward<li>C= R: loads it again<li>RUN/STOP: stops a page that comes"
         .byte "<li>C= O: an address<li>C= S: a search<li>C= D: this page a favourite<li>C= L: the favourites"
-        .byte "<li>C= H: the start page<li>C= C: copies<li>C= W: saves the page for geoWrite</ul>"
+        .byte "<li>C= H: the start page<li>C= A, C= C: selects all, copies<li>C= W: saves the page for geoWrite<li>C= Q: quits</ul>"
         .byte "<h2>Pages over https</h2><p>The Ultimate cannot read them itself. The GeoUltra Companion on your PC "
         .byte "does it for GUlliver, and the search: switch on 'Web pages for GUlliver' there. GUlliver finds it "
         .byte "by itself. Without it they go through FrogFind, a free service that is often away."

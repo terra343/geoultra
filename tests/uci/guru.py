@@ -511,8 +511,32 @@ def run(d, t, board):
     check("ANSI: its text", gulliver.scrap(d, "Text  Scrap")[-42:], b"ine 38 of it\rLine 39 of it\r+=+ : Cafe [x]\r"[-42:])
     pick(134)
     check("PETSCII again, empty", (until(lambda: not byte("ansi")), words() == [""] * 25, dots()), (True, True, []))
+    sender = punter.Sender(data, old=False)     # in the middle of a file
+    board.got.clear()
+    pick(105)
+    until(up)
+    d.on(2)
+    d.press(RETURN, s=2)
+    for _ in range(300):
+        while board.got:
+            sender.give(board.got.pop(0))
+        if len(sender.files) == 1 and sender.at > 10:
+            break
+        board.con.sendall(bytes(sender.line))
+        sender.line.clear()
+        d.on(0.2)
+        sender.turn(0.2)
     board.con.shutdown(socket.SHUT_RDWR)
-    check("the board hangs up", until(lambda: byte("state") == 3), True)
+    for _ in range(400):
+        if byte("state") == 3:
+            break
+        d.on(0.05)
+    noted = byte("noted")                       # (what XGone said, over the board's screen)
+    shot("cutoff")
+    check("the board hangs up in a file: it says so, no half file", (byte("state"), noted > 0, byte("xfer"), os.path.exists(there)), (3, True, 0, False))
+    line = [c & 127 for c, _k in rows()[next(n for n, w in enumerate(rows()) if any(c & 127 == 40 for c, _k in w))]]
+    check("... in letters, in capitals and graphics too", [c for c in line if c >= 64], [])
+    check("... and drawn when the note has gone", (until(lambda: not byte("noted")), dots()), (True, []))
     d.press(ord(" "), s=2)
     check("the list, as it was", (byte("state"), byte("cols"), words()[6], dots()), (0, 40, " 2  The Test Board", []))
     # one that hangs up while in ANSI, in the middle of a sequence

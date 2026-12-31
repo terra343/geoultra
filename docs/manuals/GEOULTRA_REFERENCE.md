@@ -338,6 +338,7 @@ device such as `/USB12`, or `/SD`, the first found):
 | `print/` | PDF and PostScript files |
 | `fonts/` | font CVTs to install (the top) and a library (subfolders) |
 | `bin/` | your own gush commands |
+| `data/` | what programs keep: `data/shared/ADDRESS.INI` (the favourites of GUlliver and GUru), `data/gulliver/` (GUlliver's settings) |
 | `gushrc`, `gush_history` | gush's start script and history |
 
 The main keys of `SETTINGS.INI` (Settings writes them; you can edit

@@ -717,6 +717,8 @@ DESIGN.md "System drive": drive E (device 12), read-only, outside A-D.
   drive A for "GEOULTRA SYSTEM" and asked for that disk).
   - `FindFTypes` ends in `SysFTypes`: for `DESK_ACC` and `FONT` with room
     left, it runs once more on E into the rest of the caller's buffer.
+    Of E's desk accessories only the first (GU Folder) is listed: GU Place
+    Box is for programs to call.
     For an application's font list (2026-11-16) module 116 then reads
     the font ID of each font in it (FindFile, the header block's `$80`)
     and takes out E's fonts whose ID one of the drive's own fonts has:
@@ -771,7 +773,7 @@ DESIGN.md "System drive": drive E (device 12), read-only, outside A-D.
   VLIR file) and patches it into a copy of the cartridge: geoWrite lists
   it in its font menu with its point sizes and types with it.
 - What the cartridge's E holds: `src/sysdrive.toml` (the desktop, Settings,
-  gush and its commands, GU Folder, GU System, GU PostScript, GeoUltra's fonts
+  gush and its commands, GU Folder, GU Place Box, GU System, GU PostScript, GeoUltra's fonts
   and printer drivers).
 
 ## Hibernation
@@ -974,7 +976,7 @@ the stack resident, before the overlay call) and `CRC`.
 | 151 | REU lent to programs from the pool: a program's REU beyond its own area while it runs, given back when its task ends (reumax=) | lend.s |
 | 152-162 | the file box (issue #62): set up, a folder entered, its keys; the list read into the REU; the rows, the selection, fileTrScTab; presses and arrows; the index kept sorted; the settings at the start (boxsort=, boxrows=); the taller box (how far it grows, the screen strip under it, the info line); the arrows' parts; typing to a name, cursor keys (157 also: a session's images that lie elsewhere in the REU loaded again, issue #127) | filebox.s, hibmoved.s |
 | 163 | a listed program's load: its century patch, its drive switch pointed at all drives (Berkeley's and Werner Weicht's programs) | y2k.s |
-| 164 | `FE_RMDIR`, `FE_RMHIDDEN` on the Ultimate: a folder's hidden entries found (FILE_STAT on "*") and deleted (issue #53) | engineult.s |
+| 164 | `FE_VERSION`; `FE_RMDIR`, `FE_RMHIDDEN` on the Ultimate: a folder's hidden entries found (FILE_STAT on "*") and deleted (issue #53) | engineult.s |
 | 165 | italic and outline text: each styled row built and drawn through DrawRow (issue #52) | text.s |
 | 166 | `home=` another device: its folder | mount.s |
 | 167 | the refusal note with its check byte, and its query (#87) | serials.s |
@@ -1340,7 +1342,7 @@ most what spool= asks; the drives keep 31-179, driveLimit fixed);
 Settings' REU page draws them there (s6); the default is 1 MB again.
 The new-task check needs no change: task slots are fixed at the start
 and the queue takes only what they leave. The drives have 149 banks: two D81s, a D64
-and a DNP of about 104 tracks, with room left for an image gone into. **Planned with GUlliver and GUru
+and a DNP of about 104 tracks, with room left for an image gone into. **Planned, not built
 (after 1.0):** the legacy area (4 x 512 KB) is shared with GeoUltra's
 network programs (the user's idea): they get their own task's 512 KB
 plus the areas of free task slots (2 MB when alone), lent and given back

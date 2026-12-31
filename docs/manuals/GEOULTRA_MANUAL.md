@@ -146,6 +146,10 @@ release page; the "Source code" archives GitHub adds are the source,
 not the system) holds:
 
 - `geoultra64.crt` and `geoultra64.cfg`: the system;
+- `ultimate2/geoultra64.cfg`: another settings file, for an Ultimate II+ or
+  II+L (see "Starting");
+- `network/`: GUlliver and GUru, for the web and bulletin boards, with a
+  manual of their own;
 - `GEOULTRA_MANUAL.pdf` (this manual), `GEOULTRA_REFERENCE.pdf` (gush,
   the files on the stick, error numbers), `TOOLS_MANUAL.pdf` (the PC
   tools) and `COMPANION_MANUAL.pdf` (GeoUltra Companion); in `de/` the
@@ -264,6 +268,13 @@ firmware then loads `geoultra64.cfg` with it: REU 16 MB, the Command
 Interface, the turbo registers, the printer emulation (Epson FX-80 on
 device 4). These settings apply to this session only; your saved
 Ultimate settings stay as they were.
+
+**With an Ultimate II+ or II+L** you can use the `geoultra64.cfg` from the
+folder `ultimate2` instead; it takes the other one's place. It also switches
+on "PHI2 edge recovery" (the Ultimate's menu, C64 and Cartridge Settings).
+On a C128 this cured copies in the REU that skipped a byte, so that GeoUltra128
+hung now and then. Try it when GeoUltra hangs, above all on a C128 in C64
+mode. It has not been tried on a C64 yet.
 
 You can also make GeoUltra the Ultimate's start-up cartridge. The
 `.cfg` is not loaded then, so set the REU to 16 MB and enable the
@@ -785,8 +796,8 @@ elsewhere too: `BACKUP/` holds only the state at the start of the last
 session, and it is on the same stick as the images themselves.
 
 Drive E is GeoUltra's system drive inside the cartridge: the desktop,
-Settings, gush, GU PostScript, GU Folder, GU System, the GU fonts and printer
-drivers. It cannot be written to.
+Settings, gush, GU PostScript, GU Folder, GU System, GU Place Box (the box in
+which programs ask for a place and a name), the GU fonts and printer drivers. It cannot be written to.
 
 ## Mounting and unmounting
 

@@ -549,7 +549,7 @@ Block:          .byte 0                 ; (a name to save under, anywhere)
 FileName:       .byte "session.txt", 0
 TTitle:         .byte "Save the session as", 0
 TNothing:       .byte "There is no session to save yet.", 0
-TNoBox:         .byte "Not saved: GU Place Box is not on this disk.", 0
+TNoBox:         .byte "Not saved: this GeoUltra has no GU Place Box.", 0
 TSaved:         .byte "The session is saved.", 0
 TNotSaved:      .byte "Not saved: the file could not be written.", 0
 TCopied:        .byte "The screen is on the clipboard.", 0

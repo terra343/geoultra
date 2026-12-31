@@ -233,7 +233,7 @@ and its description for where the link went.
 - **The setting:** "always show pictures" in the menu page (`pictures=always` or `click` in
   `data/gulliver/SETTINGS.INI`). RUN/STOP ends the loading of the rest.
 - Not there: colour (8 by 8 cells do not fit rows of 10 dots), a place of the right size before
-  the picture is there, FrogFind's own pictures, saving one as a geoPaint document or a scrap.
+  the picture is there, FrogFind's own pictures.
 
 Tried through the gateway (2026-12-30), the first three pictures of each page: Wikipedia, BBC
 News, NOS, Hackaday, Ars Technica, pagetable.com, c64-wiki.com and idreamtin8bits.com gave them.
@@ -243,8 +243,8 @@ a selection made by dragging (C= C, a text scrap with its styles), the page's ad
 loaded picture (a photo scrap); (2) the whole page as a geoWrite document, instead of on the
 clipboard: styles, lists, links underlined, loaded pictures (geoWrite allows 144 lines, ours
 are up to 150), title, address and date at the top, at most 61 pages, and it says when
-something is left out; made by GUlliver itself, so without the Companion too; (3) GUru: copy
-a part of the screen or all of it as text or as a picture, paste by typing the clipboard's text.
+something is left out; made by GUlliver itself, so without the Companion too; (3) GUru: copies
+the whole screen as text; a part of it, a picture and pasting are not built.
 
 **Copying, built 2026-12-30** (`select.s`, `copy.s`; tests: `tests/uci/gulliver.py` "copying",
 `tests/apps/pastegull.py`: geoWrite 2.1 pastes both). Drag over text (below or above the page: it
@@ -256,11 +256,11 @@ limit), black on white. geoWrite looks for text on the clipboard only when it st
 desk accessory. geoWrite 2.1 hangs on two styles in a row, so a style is written only with a
 letter after it (GEOS_REFERENCE.md, geoWrite documents).
 
-**The start page, 2026-12-30** (the user's choices): GUlliver's logo, the first four kept
-addresses ("Your places", with "All of them" for the list), then groups with an icon each: Search,
+**The start page, 2026-12-30** (the user's choices): GUlliver's logo, up to six favourites
+with a star ("Favourites", with "All favourites" for the list), then groups with an icon each: Search,
 Commodore, News, Gopher, The old web; all of plain HTTP or Gopher, so that they work without a PC.
 Below, one line on how https pages come; the keys and the rest are on `gulliver:help`. marks.s
-(OwnHtml) puts it together from the texts in gulliver.s, all in the REU.
+(OwnPage) puts it together from the texts in gulliver.s, all in the REU.
 - The logo is the picture of the page's first link, put into the pictures' bank without a gateway
   (marks.s Logo); 80 columns have their own, twice as wide.
 - The icons (16 x 10 dots) are letters from $80 on, which only GUlliver's own pages can have
@@ -351,7 +351,7 @@ wide, every second one, as for the clipboard. Documents and files each have thei
   looks at the key itself at the moment of the click.
 - **Boards:** a telnet link, a typed `telnet://` address or a favourite of that kind starts GUru with it
   (down.s Dial, `src/inc/net.inc` DIAL_*), and comes back to its page after the call. Without GUru
-  on a drive the status line says so.
+  on the same drive the status line says so.
 - Not: print (geoWrite does), the page's source, a second window.
 
 **Language packs (seen on the user's C128 with the Dutch one, 2026-12-31):** a pack puts its letters in
@@ -440,7 +440,7 @@ most; GUlliver asks for 512, as gush's wget.
 
 - `url.s`: a link joined with its page's address as browsers do (`//host`, `/path`,
   `../name`, `?query`, "." and ".." tidied); the scheme tells who takes it (http and
-  https GUlliver, telnet GUru, Gopher later, the others nobody). An https address
+  https GUlliver, telnet GUru, Gopher GUlliver too, the others nobody). An https address
   becomes the gateway's (`UrlGate`: "http://HOST:8064/read?a=" or FrogFind's, and
   the address in its "%" form); that is then the page's own address, so the
   gateway's links join by the same rules. 254 letters at most.
@@ -450,12 +450,12 @@ most; GUlliver asks for 512, as gush's wget.
   the Ultimate answers when it is through or gives up). A redirect gives its
   address; the page of an error (404) is shown as browsers do.
 - `body.s`: by the server's type: HTML to the reader, our own feed and posts through
-  `feed.s`, other text and JSON as `<pre>`; files are left out until downloads.
+  `feed.s`, other text and JSON as `<pre>`; files go to `down.s`.
 
 `tests/gulliver/web.py` (in `make test-gulliver`): 205 checks with a made-up server,
 its answers cut anywhere, slow, broken; `web.py --live URL` lets the same 6510 code
 fetch from the real network through the PC. Tried so: our feed and a post,
-FrogFind, example.com. **Not yet through an Ultimate**, nor in the emulated one.
+FrogFind, example.com. Since then also through an Ultimate (HANDTESTS.md, 2026-12-31).
 Not there: chunked answers (no server sent one to an HTTP/1.0 request so far).
 
 ## Laid out (built 2026-12-28)
@@ -481,7 +481,8 @@ no line too wide. About 185 cycles a byte, and the letters' widths on top.
 ## The program (first version, 2026-12-28)
 
 `make gulliver` builds `build/gulliver/gulliver.cvt`, one file for the C64 and the C128
-in 40 and 80 columns; it is in no cartridge or release yet.
+in 40 and 80 columns; from the next beta on
+it is on `gulliver.d81` in the releases' folder `network`.
 
 - `gulliver.s`: start page (HTML of its own, read like any page), menus, keys, clicks,
   the address box, redirects (5), and a history of 64 pages that go back to where
@@ -489,7 +490,7 @@ in 40 and 80 columns; it is in no cartridge or release yet.
   left or stopped while it comes.
 - `page.s`: the page in the application's REU banks: text (64 KB, the rest is left out
   and GUlliver says so), addresses, lines, the history.
-- `show.s`: 16 lines of 10 dots, the scroll bar, address and status line, with GEOS's
+- `show.s`: 15 lines of 10 dots, the scroll bar, address and status line, with GEOS's
   own drawing routines; which links are where on the screen.
 
 The fixed font (2026-12-30): text files and `<pre>` have letters of one width, in
@@ -518,7 +519,7 @@ Links are underlined and not coloured: a line has 10 dots, a colour cell 8, so a
 would run into the lines beside it.
 
 Settings (2026-12-30, `marks.s`): the gateway is `[gulliver] gateway=` in
-`data/gulliver/SETTINGS.INI`, FrogFind when there is none, and C= S searches through it
+`data/gulliver/SETTINGS.INI`, without it the Companion's address, else FrogFind, and C= S searches through it
 (`/?q=`). The favourites ("Favourites" above) are kept with a page's own address, also when it came
 through the gateway. Read and written with GeoUltra's INI code; the folders come from `FE_FOLDER`.
 While a file is in memory it lies in the background screen, whose contents wait in the
@@ -528,7 +529,7 @@ GUlliver's own pages (start, list, messages) are in the REU since 2026-12-30 (se
 which leaves about 1000 bytes.
 
 Still to come: the side panel in 80 columns; a switch of screens while a page is open;
-forms; German; saying so on a GEOS that is not GeoUltra. Not tried on real hardware.
+forms; German; saying so on a GEOS that is not GeoUltra. Tried on a U64 and a C128.
 
 `tests/uci/gulliver.py 64|40|80`: in x64sc and x128 with the emulated Ultimate and a web server of its
 own: an address typed, a page sent on, its lines as the model has them, scrolling, a

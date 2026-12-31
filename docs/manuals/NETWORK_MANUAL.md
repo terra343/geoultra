@@ -49,8 +49,8 @@ has an address.
 2. Mount it on a drive: in the desktop, go to the file and open it, or use
    Settings, Drives.
 3. Open **GUlliver** or **GUru** on it. You can also copy both programs to
-   another drive. GUlliver starts GUru for a board, so keep them on drives
-   that are both mounted.
+   another drive, but keep them together: GUlliver starts GUru for a board
+   and finds it only on the same drive.
 
 To upgrade, replace the disk image. Your favourites and settings are not on
 it: they are in the folder `data` in GeoUltra's folder on the stick or card.
@@ -61,14 +61,14 @@ it: they are in the folder `data` in GeoUltra's folder on the stick or card.
 
 *GUlliver's start page.*
 
-The start page has a search, some places that work without a PC, and your
-favourites. A click on an underlined text opens it. The buttons under the
+The start page has a search, some places that work without a PC, and up to
+six of your favourites. A click on an underlined text opens it. The buttons under the
 menu are: back, forward, load again and the start page. A click on the
 address, or C= O, asks for another one.
 
 | Key | |
 | --- | --- |
-| cursor up, down | a line; the mouse wheel does it too |
+| cursor up, down | a line; the mouse wheel moves three |
 | SPACE, cursor right | a page down |
 | cursor left | a page up |
 | HOME | the top |
@@ -91,12 +91,14 @@ address, or C= O, asks for another one.
 The Ultimate itself cannot open addresses with `https://`, and most sites have
 no other. They go through a helper:
 
-- **The GeoUltra Companion** on your PC. Switch on **Web pages for GUlliver**
-  on its tab **Ultimates**. GUlliver finds it by itself, as long as it runs.
-  Pictures and searches need it. The Companion's manual tells more, also what
+- **The GeoUltra Companion** on your PC. On its tab **Ultimates**, choose
+  your Ultimate in the list and switch on **Web pages for GUlliver**. GUlliver
+  then finds it by itself, as long as it runs. Pictures need it, and it lets
+  you choose what a search asks. The Companion's manual tells more, also what
   to do when the PC's firewall blocks it.
 - **FrogFind** without the Companion: a free service on the Internet that is
-  often away. Pictures do not come through it.
+  often away. Pictures do not come through it. C= S then searches with
+  FrogFind; the start page also has BoingSearch and Wiby, which need no PC.
 
 geos > gateway sets an address of your own; empty means automatic.
 
@@ -114,7 +116,8 @@ page > always show pictures loads them with each page.
 
 C= D adds the page you see. **favourites > show all** lists them; **edit**
 behind each changes its name, address and group, puts it on the start page or
-takes it off, or removes it. Bulletin boards can be favourites too: GUru has
+takes it off, or removes it. An address of more than 60 letters cannot be
+changed there. Bulletin boards can be favourites too: GUru has
 the same list.
 
 ## The right mouse button
@@ -139,7 +142,8 @@ copy an address, save what a link leads to, or save a picture for geoPaint.
 The buttons at the top are the drives and the Ultimate's sticks and card. A
 click on a folder opens it, `..` goes back. When a file with that name is
 there, the box asks whether to replace it. A GEOS program (`.cvt`) saved on a
-drive becomes a GEOS file. After a disk image GUlliver offers to mount it.
+drive becomes a GEOS file. After a disk image saved on
+a stick or the card, GUlliver offers to mount it, when a drive is free.
 
 # GUru
 
@@ -162,7 +166,7 @@ opens the menu:
 | call another address | |
 | hang up, to the list | |
 | copy the screen | its text, to the clipboard |
-| save the session | all text since the call, as a text file |
+| save the session | the text since the call (the last 64 KB), as a text file |
 | receive with XMODEM | a file, see below |
 | receive with Punter | a file, see below |
 | send RUN/STOP | the key itself, for boards that use it |
@@ -186,8 +190,9 @@ graphic signs, C= and a digit a colour. In ANSI C= is the Control key.
 3. Choose the place and type the name. The top row shows how much has come.
    RUN/STOP stops it.
 
-A file that does not come whole is deleted. With XMODEM a file can be up to
-127 bytes longer than it was; programs and disk images do not mind. After you
+A file that does not come whole is deleted. With XMODEM a file can be
+longer than it was, by up to 127 bytes, or 1023 when the board sends blocks of
+1 KB; programs and disk images do not mind. After you
 stop a file with Punter, the board needs some seconds until it goes on.
 
 GUru cannot send files yet.

@@ -151,6 +151,10 @@ Release-Seite; die Archive „Source code“, die GitHub hinzufügt, sind der
 Quelltext, nicht das System) enthält:
 
 - `geoultra64.crt` und `geoultra64.cfg`: das System;
+- `ultimate2/geoultra64.cfg`: eine andere Einstellungsdatei, für ein Ultimate
+  II+ oder II+L (siehe „Starten“);
+- `network/`: GUlliver und GUru, für das Web und für Mailboxen, mit eigenem
+  Handbuch (auf Englisch);
 - `de/`: die vier Handbücher auf Deutsch: dieses, `GEOULTRA_REFERENZ.pdf`
   (gush, die Dateien auf dem Stick, Fehlernummern),
   `WERKZEUGE_HANDBUCH.pdf` (die PC-Werkzeuge) und `COMPANION_HANDBUCH.pdf`
@@ -277,6 +281,14 @@ Firmware lädt dann `geoultra64.cfg` mit: REU 16 MB, das Command Interface,
 die Turbo-Register, die Druckeremulation (Epson FX-80 als Gerät 4). Diese
 Einstellungen gelten nur für diese Sitzung; die gespeicherten Einstellungen
 des Ultimate bleiben, wie sie waren.
+
+**Mit einem Ultimate II+ oder II+L** kann stattdessen die `geoultra64.cfg` aus
+dem Ordner `ultimate2` benutzt werden; sie tritt an die Stelle der anderen. Sie
+schaltet auch „PHI2 edge recovery“ ein (im Menü des Ultimate, C64 and Cartridge
+Settings). An einem C128 behob das Kopien in der REU, die ein Byte ausließen,
+wodurch GeoUltra128 ab und zu hängen blieb. Einen Versuch wert, wenn GeoUltra
+hängen bleibt, vor allem an einem C128 im C64-Modus. An einem C64 ist sie noch
+nicht ausprobiert.
 
 GeoUltra kann auch als Startmodul des Ultimate eingerichtet werden. Die
 `.cfg` wird dann nicht geladen; also die REU im eigenen Menü des Ultimate
@@ -848,7 +860,8 @@ Bei jeder Wahl gilt: Von wichtigen Images auch anderswo Kopien aufbewahren.
 demselben Stick wie die Images selbst.
 
 Laufwerk E ist das Systemlaufwerk von GeoUltra im Modul: der Desktop, die
-Einstellungen, gush, GU PostScript, GU Folder, GU System, die GU-Zeichensätze und
+Einstellungen, gush, GU PostScript, GU Folder, GU System, GU Place Box (das
+Fenster, in dem Programme nach Ort und Namen fragen), die GU-Zeichensätze und
 Druckertreiber. Darauf kann nicht geschrieben werden.
 
 ## Einlegen und Auswerfen

@@ -3,7 +3,7 @@
 Status: decided with the user on 2026-12-23. For every
 program of GeoUltra's own outside the cartridge: GUlliver (the web and
 Gopher) and GUru (the BBS terminal) first. Both are being built and go out
-with the next beta (the user, 2026-12-31; before: beside 1.0), as a separate download, after
+with the next beta (the user, 2026-12-31; before: beside 1.0), in the release archives' folder `network`, after
 tests on real hardware. Other people's programs may use the same places. Existing GEOS
 applications are not affected.
 
@@ -11,7 +11,7 @@ applications are not affected.
 
 - One small DNP per program in `GEOULTRA/apps/` (`GULLIVER.DNP`): the
   program, its samples and help. Installed by copying the file, updated by
-  replacing it, one program at a time.
+  replacing it, one program at a time. (For now both come on one D81, `gulliver.d81`.)
 - Not on drive E: every update would be a new cartridge, and the
   cartridge's 1 MB is needed for German and later languages. Room in the
   REU is not the reason: E's place is reserved anyway (243 of its 512 KB
@@ -68,4 +68,5 @@ Rules:
   `bin/`, `THEMES/`, `print/`, `fonts/`.
 
 To build first, before GUlliver: the engine call, the INI module, the
-Programs line, the start from an image without a drive letter.
+Programs line, the start from an image without a drive letter. (2026-12-31: the call and
+the INI module are built; the other two come later.)

@@ -704,6 +704,8 @@ lines are kept. <!-- src: src/inc/ini.inc -->
 | File | Shape | Details |
 | --- | --- | --- |
 | `SETTINGS.INI` | INI: `[system]`, `[desktop]`, `[print]`, `[serials]`, `[favourites]` and others | user reference, "Files on the stick"; SETTINGS.md |
+| `data/shared/ADDRESS.INI` | INI: `[addresses]`, `format=1`, a line for each favourite: `link=ADDRESS NAME \| GROUP \| *` (`*`: on the start page; the parts from the end may be left out) | `src/gulliver/favs.s`, `src/guru/boards.s` |
+| `data/gulliver/SETTINGS.INI`, `COMPANION.INI` | INI: `[gulliver]`, `gateway=`, `pictures=`; the second, with the PC's address, is written by the Companion | `src/gulliver/marks.s`, `tools/companion/webgate.py` |
 | `MOUNTS.INI` | INI: `[drives]`, `A=` to `D=`; a path, optionally `,tracks=N` or `,longnames=off` | user reference; `src/kernal/mount.s` |
 | `RECENT.INI` | INI: `[recent]` | `src/desktop/inifile.s` |
 | `THEMES/<name>.ini` | INI: `[theme]`, `name=`, one line per part of the screen in words; optional `palette=` with 16 RRGGBB values | user manual, "Themes"; `src/desktop/themefile.s` |

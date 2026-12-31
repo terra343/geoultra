@@ -18,6 +18,8 @@ lang: de
 </li>
 <li><a href="#einen-ultimate-hinzufügen">Einen Ultimate hinzufügen</a>
 </li>
+<li><a href="#webseiten-für-gulliver">Webseiten für GUlliver</a>
+</li>
 <li><a href="#geoultra-aktualisieren">GeoUltra aktualisieren</a>
 <ul>
 <li><a href="#was-sich-auf-dem-stick-ändert">Was sich auf dem Stick ändert</a></li>
@@ -174,6 +176,45 @@ Hat der Ultimate ein Netzwerkpasswort, fragt der Companion danach. Er behält
 es bis zum Ende des Programms und speichert es nie. Die Verbindungen des
 Ultimate selbst sind nicht verschlüsselt: Das Passwort und alle Dateien
 gehen im Klartext über das lokale Netzwerk.
+
+# Webseiten für GUlliver
+
+GUlliver ist der Webbrowser von GeoUltra (in Entwicklung). Ist auf der
+Registerkarte **Ultimates** der Schalter **Webseiten für GUlliver** an, holt er
+seine Webseiten, ihre Bilder und seine Suche über diesen PC, solange der
+Companion läuft. Zuerst den Ultimate in der Liste wählen: Dort findet GUlliver
+den PC dann von selbst. Ohne den PC kommen Seiten, die kein https brauchen,
+trotzdem, aber ohne Bilder. Meldet GUlliver, dass das Gateway nicht antwortet,
+GeoUltra Companion in der Firewall des PCs für private Netzwerke zulassen.
+Nur Geräte im eigenen Netzwerk bekommen eine Antwort.
+
+**Websuche...** legt fest, wo eine Suche in GUlliver (C= S) nachfragt. Einen
+Dienst ankreuzen oder mehrere, und mit den Pfeilen ihre Reihenfolge bestimmen:
+Was sie finden, kommt in dieser Reihenfolge auf eine Seite. Die anderen stehen
+an deren Ende als je ein Link.
+
+- **BoingSearch** findet das ganze Web. Es wurde für den Amiga gemacht. Die
+  Suchwörter gehen unverschlüsselt dorthin.
+- **Wikipedia**, in der Sprache des Companion.
+- **Wiby** findet kleine Seiten, wie sie in den ersten Jahren des Webs waren.
+- **Brave Search** findet das ganze Web, mit einem eigenen Schlüssel. Brave
+  verlangt dafür eine Kreditkarte; was es kostet und was frei ist, steht auf der
+  Seite von Brave.
+- **Marginalia** findet kleine Seiten mit viel Text, die gut zu GUlliver passen.
+  Der Schlüssel ist für nicht kommerzielle Nutzung kostenlos; man bittet den
+  Betreiber per E-Mail darum.
+- **SearXNG** ist ein Suchserver, den man selbst betreibt, auf diesem PC oder
+  einem anderen Rechner zu Hause: seine Adresse eintragen, zum Beispiel
+  `192.168.1.20:8080`. Er muss seine Ergebnisse als JSON liefern: in seiner
+  `settings.yml` unter `search:` bei `formats` `json` hinzufügen und ihn neu
+  starten.
+
+Am Anfang sind die ersten drei angekreuzt. **So geht es** öffnet die Seite des
+Dienstes, **Testen** probiert eine Suche. Ein Schlüssel steht lesbar in den
+Einstellungen des Companion auf diesem PC (`.geoultra-companion.json` im
+Benutzerordner) und geht nur an seinen Dienst. Jeder angekreuzte Dienst sieht die
+Suchwörter. BoingSearch, Wiby und FrogFind (der letzte Link, der nicht immer
+antwortet) sind kostenlose Dienste, die jemand bezahlt: Sie nehmen Spenden an.
 
 # GeoUltra aktualisieren
 
@@ -478,7 +519,11 @@ Probleme bitte als Issue auf GitHub melden
   steht daneben in `.geoultra-companion-prints.json`.
 - Er nimmt Verbindung auf mit den Ultimates in der Liste, mit dem lokalen
   Netzwerk bei einem Klick auf **Suchen** und mit GitHub bei einem Klick auf
-  **Nach Release suchen** oder beim Installieren von dort. Sonst mit nichts.
+  **Nach Release suchen** oder beim Installieren von dort. Sind die
+  **Webseiten für GUlliver** an, holt er auch die Seiten, Bilder und Dateien, die
+  GUlliver verlangt, schickt die Suchwörter an die angekreuzten Dienste und
+  schreibt die Adresse dieses PCs in den Ordner von GeoUltra auf dem gewählten
+  Ultimate. Sonst nichts.
 - Ein Download von GitHub wird mit der Größe und der Prüfsumme auf der
   Release-Seite verglichen. Aus einem Archiv werden nur die Dateien von
   GeoUltra benutzt, nachdem geprüft wurde, dass sie sind, was ihr Name sagt.

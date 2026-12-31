@@ -175,7 +175,8 @@ your local network as plain text.
 GUlliver is GeoUltra's web browser (in development). With **Web pages for
 GUlliver** on the tab **Ultimates** switched on, it gets its web pages,
 their pictures and its searches through this PC, as long as the Companion
-runs. It finds the PC by itself. Without the PC, pages that need no https
+runs. Choose the Ultimate in the list first: GUlliver there
+then finds the PC by itself. Without the PC, pages that need no https
 still come, without pictures. When GUlliver says that the gateway does not
 answer, allow GeoUltra Companion for private networks in the PC's firewall.
 Only computers of your own network are answered.
@@ -489,7 +490,10 @@ Please report problems as an issue on GitHub
   `.geoultra-companion-prints.json` beside it.
 - It contacts the Ultimates in your list, your local network when you
   click **Search**, and GitHub when you click **Check for a release** or
-  install from there. Nothing else.
+  install from there. With **Web pages for GUlliver** on, it also fetches the
+  pages, pictures and files that GUlliver asks for, sends your search words to
+  the services with a tick, and writes this PC's address into GeoUltra's folder
+  on the chosen Ultimate. Nothing else.
 - A download from GitHub is compared with the size and checksum on the
   release page. Of an archive only GeoUltra's own files are used, after a
   check that they are what their names say.

@@ -19,6 +19,11 @@ geoultra64.crt, geoultra64.cfg
     starts: a safe start with the defaults. The manual's "Upgrading from
     an earlier version" has the details and a checklist.
 
+ultimate2/geoultra64.cfg
+    Only for an Ultimate II+ or II+L: takes the place of the other
+    geoultra64.cfg. It also switches on "PHI2 edge recovery", which cured
+    hangs on a C128. Not tried on a C64 yet; tell us how it goes.
+
 GEOULTRA_MANUAL.pdf
     The user manual: installing, the desktop, disk images, Settings,
     the REU, printing, fonts, serial numbers, limits, what was tested.
