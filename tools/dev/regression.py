@@ -46,7 +46,7 @@ SUITES = ["conformance", "conformance81", "test-engine", "test-lang", "test-font
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import localcfg                                             # noqa: E402
 if os.path.exists(os.path.join(localcfg.get("VICE_UCI_BIN", os.path.expanduser("~/.local/opt/vice-uci/bin")), "x128")):
-    SUITES.append("test-uci")                   # (only where that VICE is installed)
+    SUITES += ["test-uci", "test-network"]      # (only where that VICE is installed)
 LOGS = os.path.join(ROOT, "build", "regression")
 TIMES = os.path.join(LOGS, "times.json")        # seconds per job, the last time: the longest start first
 HARNESS = "tools/dev/harness/harness.py"

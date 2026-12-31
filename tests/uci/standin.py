@@ -151,6 +151,23 @@ class Machine128(Machine):
             self.v = vicemon.Vice(port=PORT)
             self.v.resume()
 
+    def write(self, addr, data):
+        """GeoUltra128 calls through a vector (appMain) by reading its two bytes one
+        after the other, interrupts off (gate128.s CallOut). Written between them, as
+        only a test can, it gets half of each address and a "System error" box
+        (hibmoveu64.py, 1 run in 15, 2026-12-30): first past it."""
+        with self.lock:
+            with open(os.path.join(ROOT, "build", "kernal128.lbl")) as f:
+                first, last = (int(re.search(r"^al (\w+) \.%s$" % n, text, re.M).group(1), 16)
+                               for text in (f.read(),) for n in ("CallOut", "CallOutAX"))
+            self.v.ping()                           # (it stands still from here on)
+            for _ in range(100):
+                if not first <= self.v.regs_get()["PC"] < last:
+                    break
+                print("stand-in: past CallOut before the write", file=self.log, flush=True)
+                self.v.advance(1)
+            super().write(addr, data)
+
     @staticmethod
     def parts(addr, n):
         for a, s, bank in Machine.parts(addr, n):   # (block 1: the applications')

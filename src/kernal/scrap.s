@@ -346,18 +346,7 @@ Prepare:
 
 ; Entry (module 104, after module 103's data): the header block, the
 ; directory entry (dirEntryBuf too); X = 0.
-Entry:  lda #0                  ; the header block (link 0, $FF)
-        sta fileHeader
-        lda #$FF
-        sta fileHeader+1
-        lda #<fileHeader
-        sta r0L
-        lda #>fileHeader
-        sta r0H
-        lda hdrT
-        ldx hdrS
-        jsr PutBlk
-        jsr DirLoad             ; the entry (diskBlkBuf held the data)
+Entry:  jsr DirLoad             ; the entry (diskBlkBuf held the data)
         lda entry
         clc
         adc #<diskBlkBuf
@@ -426,6 +415,18 @@ Entry:  lda #0                  ; the header block (link 0, $FF)
         dey
         bpl @copy
         jsr DirSave
+        lda #0                  ; the header block (link 0, $FF); last, for
+        ; a program's header may be fileHeader itself, with the name's address there
+        sta fileHeader
+        lda #$FF
+        sta fileHeader+1
+        lda #<fileHeader
+        sta r0L
+        lda #>fileHeader
+        sta r0H
+        lda hdrT
+        ldx hdrS
+        jsr PutBlk
         ldx #0
         rts
 

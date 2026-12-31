@@ -58,6 +58,12 @@ lists what was tested.
 The pictures are taken on an Ultimate 64 (its video stream,
 `tools/dev/docshots.py`).
 
+> **In development:** GUlliver, a browser for the web and Gopher, and GUru, a
+> terminal for bulletin boards. They come with the next beta, on a disk of their
+> own; the current beta does not have them.
+> [Watch the sneak peek](https://youtu.be/IqLRPyCGJJE) (3 minutes, recorded
+> on an Ultimate 64 in real time).
+
 <!-- toc -->
 <ul>
 <li><a href="#documents">Documents</a>
@@ -94,6 +100,7 @@ The documents are in three groups: `docs/manuals/` for users,
 | [`COMPANION_MANUAL.md`](docs/manuals/COMPANION_MANUAL.md) ([PDF](docs/manuals/COMPANION_MANUAL.pdf)); in German: [`COMPANION_HANDBUCH.md`](docs/manuals/de/COMPANION_HANDBUCH.md) ([PDF](docs/manuals/de/COMPANION_HANDBUCH.pdf)) | **GeoUltra Companion**, the PC program with a window (first version; the upgrade not yet tested with a real Ultimate): upgrading GeoUltra over the network, the old version kept; prints fetched and turned into PDFs, also documents and pictures in a disk image; what is in GEOS disk images shown and changed on the PC |
 | [`ROADMAP.md`](docs/ROADMAP.md) | **What is fixed for the next release, planned, being looked into, and known limitations**: please check it before opening an issue |
 | [`CHANGELOG.md`](docs/CHANGELOG.md) | **What changed in each release**, newest first, with links to the issues |
+| [`NETWORK_MANUAL.md`](docs/manuals/NETWORK_MANUAL.md) ([PDF](docs/manuals/NETWORK_MANUAL.pdf)) | **GUlliver and GUru** (from the next beta): the web, Gopher and bulletin boards |
 | [`TOOLS_MANUAL.md`](docs/manuals/TOOLS_MANUAL.md) ([PDF](docs/manuals/TOOLS_MANUAL.pdf)); in German: [`WERKZEUGE_HANDBUCH.md`](docs/manuals/de/WERKZEUGE_HANDBUCH.md) ([PDF](docs/manuals/de/WERKZEUGE_HANDBUCH.pdf)) | **The PC tools**: geosdisk (disk images), gwtool (geoWrite documents: convert, merge, Word, Markdown, PostScript), gwgen (geoWrite documents from a description), gptool (geoPaint pictures), mkappsdnp (an applications image), mkgeosfont (GEOS fonts) |
 
 `make docs` makes the PDFs (pandoc and XeLaTeX). `make samples` makes
@@ -271,7 +278,7 @@ through steps he decided on, testing, committing and pushing each one,
 and he reviews the result afterwards (the commits and docs/design/GUSH.md say
 what was done and tested).
 The manuals (docs/manuals/GEOULTRA_MANUAL.md, docs/manuals/GEOULTRA_REFERENCE.md,
-docs/manuals/TOOLS_MANUAL.md, docs/manuals/COMPANION_MANUAL.md,
+docs/manuals/TOOLS_MANUAL.md, docs/manuals/NETWORK_MANUAL.md, docs/manuals/COMPANION_MANUAL.md,
 docs/manuals/GEOULTRA128_MANUAL.md) are written
 by the AI from the code, its tests and Xander's design decisions, and
 checked against the code where it states a fact (keys, settings, file

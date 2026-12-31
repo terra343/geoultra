@@ -638,7 +638,7 @@ Ini:    jsr OvlCall             ; (module 67: MOUNTS.INI anew; a stub)
 ; names set, r3L 1 off, 0 on (F_NOLONG; the mount table and MOUNTS.INI
 ; written anew; the user, 2026-11-14, Settings' Drives page). Out also:
 ; r3H the drive's flags (F_NOLONG: long names off).
-; r2L = its DRV_* type (0: none), r3L = a native drive's tracks; the
+; r2L = its DRV_* type (0: none), r2H = its kind (DK_IMAGE, 0), r3L = a native drive's tracks; the
 ; image's path in the buffer. X = 0, or DEV_NOT_FOUND when the drive
 ; holds no image.
 OvInfo: jsr ParseDrive

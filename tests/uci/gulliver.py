@@ -186,7 +186,7 @@ def stick(name, folder, letter):
     home = os.path.join(root, "Usb0", folder)
     os.makedirs(home)
     subprocess.run([vicestick.localcfg.C1541, "-format", "gulliver,gu", "d81", os.path.join(home, "x.d81"),
-                    "-geoswrite", BOX + ".cvt"] + ["-geoswrite", GURU] * (ONLY != "noboard") + ["-geoswrite", CVT], check=True, capture_output=True)      # (the box first: after a
+                    ] + ["-geoswrite", GURU] * (ONLY != "noboard") + ["-geoswrite", CVT], check=True, capture_output=True)      # (GUru first: after a
     # VLIR file c1541 writes only a sequential one's first block)
     open(os.path.join(home, "MOUNTS.INI"), "w", newline="").write(
         "[geoultra]\r\nformat=1\r\n[drives]\r\n%s=/usb0/%s/x.d81\r\n" % (letter, folder))
@@ -259,7 +259,7 @@ def c128(columns):
                                columns == 80)
         d.shot = shot
         d.check("%d: the desktop" % columns, h1.desktop(d), True)
-        for key, s in ((HOME, 0.5), (RETURN, 4), (HOME, 0.5), (DOWN, 0.5), (DOWN, 0.5), (RETURN, 5)):
+        for key, s in ((HOME, 0.5), (RETURN, 4), (HOME, 0.5), (DOWN, 0.5), (RETURN, 5)):
             d.key(key, s)
         yield d
 

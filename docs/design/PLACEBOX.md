@@ -63,10 +63,12 @@ again itself. It remembers the last place itself, by leaving it in the buffer.
 
 ## How it runs
 
-**As a desk accessory**, "GU Place Box", found by `GetFile`: on drive E, or on the program's own disk.
+**As a desk accessory**, "GU Place Box", found by `GetFile`: on the program's own disk, or else on
+drive E, where it is since 2026-12-31 (the user's choice).
 `LdDeskAcc` puts aside the memory it loads over ($6000-$7EFF) and the kernal's state in the REU, and
-`RstrAppl` puts them back. So the kernal needs no change, and the box works on GeoUltra 0.9.6 Beta 7,
-too, from the program's disk. The routine that calls may itself lie in that memory. The block's
+`RstrAppl` puts them back. So the box works on GeoUltra 0.9.6 Beta 7, too, from the program's disk. It is not in
+programs' lists of accessories, as it does nothing when it is opened there: only the first `SYSDRV_DAS` of drive
+E's are (sysdrive.s). The routine that calls may itself lie in that memory. The block's
 address goes in a0 (`$FB`), which comes back.
 
 The list (up to 512 names, sorted) is in bank 0 of the program's REU part from $4000 on, the
@@ -75,8 +77,7 @@ Network connections and open files stay; what comes meanwhile waits.
 
 What it cannot do: be called **by** a desk accessory (GEOS allows one at a time).
 
-Still to do: into the cartridge's system drive; not shown in the geos menus' lists of accessories
-(it does nothing when it is opened there); the user's language; an ending to show only (".d64").
+Still to do: the user's language; an ending to show only (".d64").
 
 ## Tests
 

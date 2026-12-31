@@ -12,7 +12,7 @@
         .import BoardsLoad, BoardKeep, Dialled, BoardRead, AddressRead, boardN, host, port, name
         .import __BSS_RUN__, __BSS_SIZE__
         .import ansi, FontPet, FontPc, AnsiInit, AnsiByte
-        .import XStart, XByte, XTurn, XStop, XGone, xfer, xraw, spoken
+        .import XStart, XByte, XTurn, XStop, XGone, PStart, xfer, xraw, spoken
         .import PageGone, LogStart, LogPage, LogSave, ScreenCopy
         .importzp hp
         .export FileEngine, TelOut, TelReply, AnswerOut, BellOut, Note, NoteText
@@ -50,7 +50,9 @@ CYAN            = $9F
 GREY            = $9B
 YELLOW          = $9E
 
-MENU_ROWS       = (14 + 14 * 9 + 1) / 8 ; the longest menu's last row
+ITEMS           = 9             ; in the board menu; one more in 80 columns
+MENU_BOTTOM     = 14 + 14 * (ITEMS + 1) + 1
+MENU_ROWS       = MENU_BOTTOM / 8 ; the longest menu's last row
 
 .enum                           ; state
         S_LIST                  ; our page with the boards
@@ -841,6 +843,12 @@ MFile:  jsr Chosen
         bne :+
         jmp XStart
 :       rts
+MPunter:
+        jsr Chosen
+        lda state
+        cmp #S_LIVE
+        bne :-
+        jmp PStart
 MAnsi:  jsr Chosen              ; ANSI, or PETSCII again: for a board that is not seen to be one
         lda state
         cmp #S_LIVE
@@ -911,8 +919,8 @@ Menus80:        At Menu + 4, <MENU_X80
                 At GeosMenu + 4, <GEOS_R80
                 At BoardMenu + 2, <BOARD_X80
                 At BoardMenu + 4, <BOARD_R80
-                At BoardMenu + 1, 14 + 14 * 9 + 1
-                At BoardMenu + 6, 9 | VERTICAL
+                At BoardMenu + 1, MENU_BOTTOM
+                At BoardMenu + 6, (ITEMS + 1) | VERTICAL
 MENUS80         = * - Menus80
         .assert BOARD_R80 < 256, error, "guru.s: Menus80"
 
@@ -982,9 +990,9 @@ QuitItem:
         .byte MENU_ACTION
         .word MQuit
 BoardMenu:
-        .byte 14, 14 + 14 * 8 + 1
+        .byte 14, 14 + 14 * ITEMS + 1
         .word BOARD_X, 150
-        .byte 8 | VERTICAL
+        .byte ITEMS | VERTICAL
 KeepItem:
         .word TKeepM
         .byte MENU_ACTION
@@ -1004,6 +1012,9 @@ KeepItem:
         .word TFileM
         .byte MENU_ACTION
         .word MFile
+        .word TPunterM
+        .byte MENU_ACTION
+        .word MPunter
         .word TStopM
         .byte MENU_ACTION
         .word MStop
@@ -1026,7 +1037,8 @@ TCallM:         .byte "call another address", 0
 TListM:         .byte "hang up, to the list", 0
 TCopyM:         .byte "copy the screen", 0
 TSaveM:         .byte "save the session", 0
-TFileM:         .byte "receive a file", 0
+TFileM:         .byte "receive with XMODEM", 0
+TPunterM:       .byte "receive with Punter", 0
 TStopM:         .byte "send RUN/STOP", 0
 TWide:          .byte "boards in 80 columns", 0
 TNarrow:        .byte "boards in 40 columns", 0

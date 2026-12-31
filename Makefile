@@ -57,7 +57,7 @@ DEPLOYDIR ?= /SD/geoultra/
 # kernal64.bin that make took as up to date; 2026-12-02).
 .DELETE_ON_ERROR:
 
-.PHONY: test-guru gulliver test-gulliver-vice test-gulliver test-uci test-desktop80 test-images pot doctoc all docs samples release test-lang test-samples test-keys regression xref checkcfg vice vice-shot deploy conformance conformance81 conformance128 test-settings test-bypass test-c128 test-vdc vice128 port128 test-native test-tobasic test-d71 test-folders test-filedialog test-sysfont test-fonts test-print fonts test-desktop81 test-desktop test-desktop-u64 test-upgrade-u64 test-part81 test-companion companion-pictures test-engine test-engine-u64 test-gush test-gush-u64 smoke smoke-vice smoke-u64 smoke-u64-d64 smoke-u64-restore \
+.PHONY: test-network test-guru gulliver test-gulliver-vice test-gulliver test-uci test-desktop80 test-images pot doctoc all docs samples release test-lang test-samples test-keys regression xref checkcfg vice vice-shot deploy conformance conformance81 conformance128 test-settings test-bypass test-c128 test-vdc vice128 port128 test-native test-tobasic test-d71 test-folders test-filedialog test-sysfont test-fonts test-print fonts test-desktop81 test-desktop test-desktop-u64 test-upgrade-u64 test-part81 test-companion companion-pictures test-engine test-engine-u64 test-gush test-gush-u64 smoke smoke-vice smoke-u64 smoke-u64-d64 smoke-u64-restore \
         check-deploy clean
 GEOS_ORACLE ?= $(GEOS_DEV)/GEOS64-v2.0-unkeyed.d64
 
@@ -83,7 +83,8 @@ SYSFILES = build/tools/gufolder.cvt build/tools/gusystem.cvt build/gush/gush.cvt
            build/settings/settings.cvt build/tools/splash.cvt build/fonts/.done \
            build/printer/epson.cvt build/printer/mps.cvt \
            build/printer/pdfa4.cvt build/printer/pdfa4data.cvt \
-           build/printer/pdfletter.cvt build/printer/pdfletterdata.cvt build/psw/psw.cvt
+           build/printer/pdfletter.cvt build/printer/pdfletterdata.cvt build/psw/psw.cvt \
+           build/placebox/placebox.cvt
 
 build/tools/%.bin: src/tools/%.s src/tools/%.cfg
 	@mkdir -p build/tools
@@ -997,7 +998,7 @@ deploy: check-deploy release
 # another name or a browser saves one over the other (#31).
 RELEASE_TAG ?= beta7
 RELEASE_NAME = geoultra-$(VERSION_MAJOR).$(VERSION_MINOR).$(VERSION_PATCH)$(if $(RELEASE_TAG),-$(RELEASE_TAG))-crt
-release: build/geoultra64.crt build/geoultra64.cfg docs samples packs
+release: build/geoultra64.crt build/geoultra64.cfg build/gulliver.d81 docs samples packs
 	rm -rf build/release && mkdir -p build/release/$(RELEASE_NAME)/samples
 	cp build/geoultra64.crt build/geoultra64.cfg LICENSE README.pdf \
 	   docs/manuals/GEOULTRA_MANUAL.pdf docs/manuals/GEOULTRA_REFERENCE.pdf docs/manuals/TOOLS_MANUAL.pdf \
@@ -1010,6 +1011,7 @@ release: build/geoultra64.crt build/geoultra64.cfg docs samples packs
 	cp build/samples/geoultra-samples-de.d81 build/samples/brochure-de.pdf build/samples/quickstart-de.pdf \
 	   build/release/$(RELEASE_NAME)/samples/de/
 	mkdir -p build/release/$(RELEASE_NAME)/lang && cp $(PACKS64) build/samples/geoultra-fonts.d81 build/release/$(RELEASE_NAME)/lang/
+	mkdir -p build/release/$(RELEASE_NAME)/network && cp build/gulliver.d81 docs/manuals/NETWORK_MANUAL.pdf build/release/$(RELEASE_NAME)/network/
 	cd build/release && zip -qr ../../$(RELEASE_NAME).zip $(RELEASE_NAME)
 	@echo "$(RELEASE_NAME).zip"; unzip -l $(RELEASE_NAME).zip
 
@@ -1018,7 +1020,7 @@ release: build/geoultra64.crt build/geoultra64.cfg docs samples packs
 # make release128. The Companion refuses it: it upgrades the C64 version.
 RELEASE128_NAME = geoultra128-$(VERSION_MAJOR).$(VERSION_MINOR).$(VERSION_PATCH)$(if $(RELEASE_TAG),-$(RELEASE_TAG))
 RELEASE128 = build/release128/$(RELEASE128_NAME)
-release128: build/geoultra128.crt build/geoultra128.cfg docs samples packs
+release128: build/geoultra128.crt build/geoultra128.cfg build/gulliver.d81 docs samples packs
 	rm -rf build/release128 && mkdir -p $(RELEASE128)/samples/de $(RELEASE128)/de
 	cp build/geoultra128.crt build/geoultra128.cfg LICENSE README.pdf docs/manuals/GEOULTRA128_MANUAL.pdf \
 	   docs/manuals/GEOULTRA_MANUAL.pdf docs/manuals/GEOULTRA_REFERENCE.pdf $(RELEASE128)/
@@ -1030,6 +1032,7 @@ release128: build/geoultra128.crt build/geoultra128.cfg docs samples packs
 	cp build/samples/geoultra128-samples-de.d81 build/samples/brochure128-de.pdf build/samples/quickstart128-de.pdf \
 	   $(RELEASE128)/samples/de/
 	mkdir -p $(RELEASE128)/lang && cp $(PACKS128) build/samples/geoultra-fonts.d81 $(RELEASE128)/lang/
+	mkdir -p $(RELEASE128)/network && cp build/gulliver.d81 docs/manuals/NETWORK_MANUAL.pdf $(RELEASE128)/network/
 	cd build/release128 && zip -qr ../../$(RELEASE128_NAME).zip $(RELEASE128_NAME)
 	@echo "$(RELEASE128_NAME).zip"; unzip -l $(RELEASE128_NAME).zip
 .PHONY: release128
@@ -1038,7 +1041,7 @@ release128: build/geoultra128.crt build/geoultra128.cfg docs samples packs
 # ~/.claude/makefile_conventions.md); committed, so they ship in releases.
 DOCPDFS = README.pdf docs/manuals/GEOULTRA_MANUAL.pdf docs/manuals/GEOULTRA_REFERENCE.pdf \
           docs/manuals/TOOLS_MANUAL.pdf docs/manuals/COMPANION_MANUAL.pdf \
-          docs/manuals/GEOULTRA128_MANUAL.pdf $(DOCPDFS_DE)
+          docs/manuals/GEOULTRA128_MANUAL.pdf docs/manuals/NETWORK_MANUAL.pdf $(DOCPDFS_DE)
 # The manuals in German (translated from the English ones, which stay the
 # source); in the release archive's de/, but for the C128's.
 DOCPDFS_DE = docs/manuals/de/GEOULTRA_HANDBUCH.pdf docs/manuals/de/GEOULTRA_REFERENZ.pdf \
@@ -1213,7 +1216,7 @@ build/guru/%.o: src/guru/%.s src/guru/guru.inc src/inc/net.inc src/inc/geos.inc 
 	@mkdir -p build/guru
 	$(CA65) -g -I src/inc -I src/guru -o $@ $<
 
-GURUOBJS = $(patsubst %,build/guru/%.o,guru pet ansi telnet draw draw48 draw80 cp437 boards log xmodem) build/net/tcp.o
+GURUOBJS = $(patsubst %,build/guru/%.o,guru pet ansi telnet draw draw48 draw80 cp437 boards log xmodem punter) build/net/tcp.o
 build/guru/guru.cvt: $(GURUOBJS) src/guru/guru.cfg src/guru/guru.toml build/icons/guru.icon
 	$(LD65) -C src/guru/guru.cfg -m build/guru/guru.map -Ln build/guru/guru.lbl -o build/guru/guru.bin $(GURUOBJS)
 	$(PYTHON) $(GEOSAPP) src/guru/guru.toml build/guru/guru.bin $@
@@ -1224,6 +1227,12 @@ build/guru/cp437.s: tools/dev/mkcp437.py tools/fonts/src/4x6.bdf
 build/guru/cp437.o: build/guru/cp437.s
 	$(CA65) -g -o $@ $<
 guru: build/guru/guru.cvt
+
+# The programs' disk, for both machines (GUru first: after a VLIR file c1541 writes only a
+# sequential one's first block). GU Place Box is on the system drive.
+build/gulliver.d81: build/gulliver/gulliver.cvt build/guru/guru.cvt
+	rm -f $@
+	$(C1541) -format "gulliver,gu" d81 $@ -geoswrite build/guru/guru.cvt -geoswrite build/gulliver/gulliver.cvt
 .PHONY: guru
 
 # GUlliver itself, in x128 with an emulated Ultimate (system128 and the cartridge first).
@@ -1232,11 +1241,32 @@ test-gulliver-vice: gulliver
 	$(PYTHON) tests/uci/gulliver.py 40
 	$(PYTHON) tests/uci/gulliver.py 80
 
+# GUlliver, GUru and the place box: their parts on a 6502 emulator, then in VICE with an
+# emulated Ultimate (a suite of make regression).
+test-network: gulliver guru placebox build/geoultra64.crt system128
+	$(PYTHON) tests/gulliver/read.py
+	$(PYTHON) tests/gulliver/lay.py
+	$(PYTHON) tests/gulliver/web.py
+	$(PYTHON) tests/guru/pet.py
+	$(PYTHON) tests/guru/ansi.py
+	$(PYTHON) tests/guru/xmodem.py
+	$(PYTHON) tests/guru/punter.py
+	$(PYTHON) tests/uci/gulliver.py 64
+	$(PYTHON) tests/uci/gulliver.py 40
+	$(PYTHON) tests/uci/gulliver.py 80
+	$(PYTHON) tests/uci/guru.py 64
+	$(PYTHON) tests/uci/guru.py 40
+	$(PYTHON) tests/uci/guru.py 80
+	$(PYTHON) tests/uci/placebox.py 64
+	$(PYTHON) tests/uci/placebox.py 40
+	$(PYTHON) tests/uci/placebox.py 80
+
 # GUru's PETSCII screen and telnet, on an emulator (docs/design/GURU.md)
 test-guru:
 	$(PYTHON) tests/guru/pet.py
 	$(PYTHON) tests/guru/ansi.py
 	$(PYTHON) tests/guru/xmodem.py
+	$(PYTHON) tests/guru/punter.py
 
 # GUlliver's parts on a 6502 emulator, without VICE (docs/design/GULLIVER.md).
 test-gulliver:
@@ -1276,6 +1306,7 @@ test-engine: all
 	$(PYTHON) tests/engine/taskbam.py
 	$(PYTHON) tests/engine/romfiles.py
 	$(PYTHON) tests/tools/resize.py
+	$(PYTHON) tests/tools/calls.py
 
 # gush, the GeoUltra shell (tests/gush/g*.py, docs/design/GUSH.md): started from a
 # test D81 in VICE, keys through keyVector and GEOS's key queue, its screen

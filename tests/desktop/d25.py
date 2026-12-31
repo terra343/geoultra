@@ -151,6 +151,7 @@ def main():
         v.mem_set(0x2F0, b"\xEE")
         call(run, 0, s=4)
         check("a text scrap saved into the store", v.mem_get(0x2F0, 0x2F0)[0], 0)
+        hdr = 0x8100                                        # (its header in fileHeader itself, as GEOS 2.0 takes it)
         pic = bytes([2, 8, 0, 16, 0xAA])                    # a photo scrap: 2 cards
         h[0:2] = bytes([name & 0xFF, name >> 8])            # x 8 lines, $AA
         end = data + len(pic)

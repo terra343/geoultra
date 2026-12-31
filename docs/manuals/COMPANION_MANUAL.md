@@ -15,6 +15,8 @@ subtitle: "The PC program for GeoUltra: upgrading, prints, disk images and point
 </li>
 <li><a href="#adding-an-ultimate">Adding an Ultimate</a>
 </li>
+<li><a href="#web-pages-for-gulliver">Web pages for GUlliver</a>
+</li>
 <li><a href="#upgrading-geoultra">Upgrading GeoUltra</a>
 <ul>
 <li><a href="#what-it-changes-on-the-stick">What it changes on the stick</a></li>

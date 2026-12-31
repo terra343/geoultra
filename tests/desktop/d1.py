@@ -52,6 +52,7 @@ def main():
         names = [bytes(v.mem_get(k["daNames"] + 17 * i, k["daNames"] + 17 * i + 16)).split(b"\0")[0].decode("latin1")
                  for i in range(n)]
         check("the geos menu: drive E's GU Folder among the accessories", "GU Folder" in names, True)
+        check("not GU Place Box, which only programs call", "GU Place Box" in names, False)
         g.png("desktop-d1-geos")
     finally:
         g.stop()

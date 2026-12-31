@@ -32,7 +32,7 @@ def stick(t, letter):
     for n in MANY:
         open(os.path.join(root, "Usb0", "many", n), "wb").write(b"x")
     subprocess.run([vicestick.localcfg.C1541, "-format", "box,gu", "d81", os.path.join(home, "x.d81"), "-geoswrite",
-                    os.path.join(OUT, "pbtest.cvt"), "-geoswrite", os.path.join(OUT, "placebox.cvt")], check=True, capture_output=True)
+                    os.path.join(OUT, "pbtest.cvt")], check=True, capture_output=True)
     open(os.path.join(home, "MOUNTS.INI"), "w", newline="").write(
         "[geoultra]\r\nformat=1\r\n[drives]\r\n%s=/usb0/%s/x.d81\r\n" % (letter, os.path.basename(home)))
     open(os.path.join(home, "SETTINGS.INI"), "w", newline="").write(

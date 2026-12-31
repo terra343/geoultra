@@ -142,7 +142,7 @@ the C128's 80 columns together with double-width and 80-column PETSCII.
 
 ### Files from a board: XMODEM (2026-12-31)
 
-- **board > receive a file**, once the board says that it waits: the place box asks where to and under which
+- **board > receive with XMODEM**, once the board says that it waits: the place box asks where to and under which
   name, then GUru asks the board to begin (`xmodem.s`). Blocks of 128 and 1024 bytes, with a CRC, or a sum for old
   boards. The menu bar's place shows how much there is; RUN/STOP stops it. A file that does not come whole
   is deleted.
@@ -155,9 +155,23 @@ the C128's 80 columns together with double-width and 80-column PETSCII.
   and without telnet, damaged, lost, cut and repeated blocks, stopped by either side, no room.
   `tests/uci/guru.py`: a file over the network onto the stick.
 
+### Punter (2026-12-31)
+
+- **board > receive with Punter** (`punter.s`), on XMODEM's file, progress line and RUN/STOP. Punter C1, one
+  file at a time, as Steve Punter's own text and Michael Steil's "The Punter C1 Protocol" (pagetable.com)
+  describe it. The board sends the file's kind first; GUru does not use it, as the place box has the name.
+- Where the two differ, both work: a first block with or without the kind, the end with SYN or S/B, one or
+  three S/Bs as the farewell. The rest of the farewell does not reach the screen.
+- C1 has no word for stopping: after RUN/STOP GUru says BAD once and then nothing, so that a board that waited
+  for a word on its block says ACK, and gives up after its 12 tries (some 7 seconds).
+- The file has its exact length, unlike with XMODEM.
+- **Tests:** `tests/guru/punter.py`, a sender in Python: blocks of 40 to 255, with and without telnet, a slow
+  line, damaged and lost blocks and words, hung up, stopped, no room. `tests/uci/guru.py`: over the network.
+  No real board yet.
+- Not there: several files in one go (Multi-Punter), sending.
+
 ## To build, in this order
 
 1. A kept board's name and group changed here (now on GUlliver's page of favourites).
 2. The desk accessories in the geos menu.
-3. The PC's sixteen colours exact, by the Ultimate's palette. 4. Punter (C1), which many PETSCII boards offer;
-   sending files.
+3. The PC's sixteen colours exact, by the Ultimate's palette. 4. Sending files.

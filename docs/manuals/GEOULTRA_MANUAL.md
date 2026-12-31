@@ -1111,9 +1111,9 @@ stick, one a language. They come in the download's folder `lang`:
 | File | Language | In Settings | Texts |
 |---|---|---|---|
 | `da.gul` | Danish | Dansk | unreviewed draft |
-| `es.gul` | Spanish | Español | unreviewed draft |
+| `es.gul` | Spanish | Espanol | unreviewed draft |
 | `fi.gul` | Finnish | Suomi | unreviewed draft |
-| `fr.gul` | French | Français | unreviewed draft |
+| `fr.gul` | French | Francais | unreviewed draft |
 | `it.gul` | Italian | Italiano | unreviewed draft |
 | `nl.gul` | Dutch | Nederlands | checked by a native speaker |
 | `no.gul` | Norwegian (bokmål) | Norsk | unreviewed draft |

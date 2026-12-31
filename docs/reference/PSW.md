@@ -15,7 +15,8 @@ printer's own fonts as real text: Times, Helvetica, Courier, Avant
 Garde, Bookman, Helvetica Narrow, New Century Schoolbook, Palatino,
 Zapf Chancery, Symbol, Zapf Dingbats (`realtext.s`); a national font
 (the family + 400 for German: GU Serif GE 427, GU Sans GE 428, GU Mono
-GE 430, the letters in the DIN 66003 places, #32) becomes the same font
+GE 430, the letters in the DIN 66003 places, #32; + 420 Dutch, 440 French,
+460 Swedish, 480 Spanish, 500 Danish, 520 Italian) becomes the same font
 re-encoded with those letters (the prolog's `SG` and `DEV`). It is on drive E
 and starts from the desktop and from gush with a document. On the U64
 (2026-11-19) GeoUTools' manual (11 pages, pictures) takes about a

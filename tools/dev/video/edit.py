@@ -3,10 +3,9 @@
 
 Adapted from the UBoot64 v4.0.0 video's edit.py (video workflow of
 2026-10-03, ~/.claude/youtube_video_workflow.md). Picture: stream rows
-9-264, 4x nearest-neighbour (1536x1024), the Ultimate 64's default
-palette (src/settings/ptheme.s DefaultPal, read from a U64-II), with the
-Settings scene's live palette step applied (the stream carries colour
-indexes only); captions in a strip below; title and closing card with
+9-264, 4x nearest-neighbour (1536x1024), each frame in the palette the
+Ultimate had then (frames.py: from the stream, never a fixed table);
+captions in a strip below; title and closing card with
 the idi8b logo; Piper "Alba" voice-over 0.3 s into each scene.
 
 Usage: edit.py TAKE_DIR VOICE_DIR out.mp4
@@ -31,13 +30,6 @@ FONTB = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
 sys.path.insert(0, os.path.dirname(os.path.dirname(HERE)))   # tools/: localcfg
 import localcfg  # noqa: E402
 LOGO = localcfg.get("IDI8B_LOGO", os.path.join(os.path.dirname(HERE), "splash", "idi8b-logo.png"))
-U64_PAL = [(0x00, 0x00, 0x00), (0xF7, 0xF7, 0xF7), (0x8D, 0x2F, 0x34), (0x6A, 0xD4, 0xCD),
-           (0x98, 0x35, 0xA4), (0x4C, 0xB4, 0x42), (0x2C, 0x29, 0xB1), (0xEF, 0xEF, 0x5D),
-           (0x98, 0x4E, 0x20), (0x5B, 0x38, 0x00), (0xD1, 0x67, 0x6D), (0x4A, 0x4A, 0x4A),
-           (0x7B, 0x7B, 0x7B), (0x9F, 0xEF, 0x93), (0x6D, 0x6A, 0xEF), (0xB2, 0xB2, 0xB2)]
-PAL = np.array(U64_PAL, np.uint8)
-PAL_STEP = np.array(U64_PAL, np.uint8)
-PAL_STEP[6, 0] = min(255, PAL_STEP[6, 0] + 6 * 4)      # blue's red, six steps of 4
 
 ev = json.load(open(os.path.join(TAKE, 'events.json')))
 T = {}
@@ -73,7 +65,6 @@ SEGMENTS = [
     (sc('settings'), m('end'), 2, 'GeoUltra Settings: themes, the palette in RGB, pointers, time (2x speed)',
      'settings', 'Settings'),
 ]
-PAL_FROM, PAL_TO = m('theme-next') + 3, m('leave')      # the palette step's stretch
 LEAD, TAIL = 0.3, 0.6
 
 
@@ -152,14 +143,14 @@ card_with_voice(card([('GeoUltra', 96, True, WHITE),
 
 canvas = np.zeros((H, W, 3), np.uint8)
 src = repaired(os.path.join(TAKE, 'take.pkts'))
-cur_t, cur_f = next(src)
-nxt_t, nxt_f = next(src)
+cur_t, cur_f, cur_p = next(src)
+nxt_t, nxt_f, nxt_p = next(src)
 
 
 def advance():
-    global cur_t, cur_f, nxt_t, nxt_f
-    cur_t, cur_f = nxt_t, nxt_f
-    nxt_t, nxt_f = next(src)
+    global cur_t, cur_f, cur_p, nxt_t, nxt_f, nxt_p
+    cur_t, cur_f, cur_p = nxt_t, nxt_f, nxt_p
+    nxt_t, nxt_f, nxt_p = next(src)
 
 
 for s0, s1, speed, text, key, chapter in SEGMENTS:
@@ -172,8 +163,7 @@ for s0, s1, speed, text, key, chapter in SEGMENTS:
         t = s0 + k * speed / FPS
         while nxt_t <= t:
             advance()
-        pal = PAL_STEP if PAL_FROM <= t < PAL_TO else PAL
-        rgb = pal[cur_f[9:265]]
+        rgb = cur_p[cur_f[9:265]]
         canvas[0:1024, 192:192 + 1536] = rgb.repeat(4, axis=0).repeat(4, axis=1)
         canvas[1024:] = strip
         emit(canvas)

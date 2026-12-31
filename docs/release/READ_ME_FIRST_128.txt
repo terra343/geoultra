@@ -43,7 +43,13 @@ lang
     German, Dutch, French, Swedish, Spanish, Danish and Italian, for
     documents (the manual, "GeoUltra's fonts").
 
-GEOULTRA_MANUAL.pdf, GEOULTRA_REFERENCE.pdf
+GEOULTRA_MANUAL.pdf, network
+    gulliver.d81: GUlliver, a browser for the web and Gopher, and GUru, a
+    terminal for bulletin boards. Copy it to the stick, mount it on a
+    drive and open the program. NETWORK_MANUAL.pdf explains both; it is
+    in English.
+
+GEOULTRA_REFERENCE.pdf
     The C64 version's manuals: files, disk images, Settings, printing,
     serial numbers; gush (the shell), the files on the stick and error
     numbers. All this works the same way on the C128.

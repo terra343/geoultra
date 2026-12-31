@@ -4,7 +4,8 @@
 # SYSDRV_TRACK, src/inc/sysdrive.inc). Desk accessories, fonts, printer
 # drivers and the system's applications stay in the root (the kernal merges the root's
 # desk accessories and fonts into every application's lists); gush's
-# external commands go to /e/bin (gush's PATH).
+# external commands go to /e/bin (gush's PATH). Only the first SYSDRV_DAS accessories (sysdrive.inc) are
+# listed: GU Place Box, which programs call (docs/design/PLACEBOX.md), has to come after them.
 [dnp]
 out = "../build/sysdrive-plain.dnp"
 name = "GeoUltra System"
@@ -21,6 +22,7 @@ settings = "../build/settings"
 fonts = "../build/fonts"
 printer = "../build/printer"
 psw = "../build/psw"
+placebox = "../build/placebox"
 
 [[folder]]
 path = ""
@@ -34,7 +36,8 @@ files = ["tools:gufolder.cvt", "tools:gusystem.cvt", "gush:gush.cvt", "desktop:d
          "printer:epson.cvt", "printer:mps.cvt", "printer:pdfa4.cvt", "printer:pdfa4data.cvt",
          "printer:pdfletter.cvt", "printer:pdfletterdata.cvt",
          # GU PostScript (docs/reference/PSW.md)
-         "psw:psw.cvt"]
+         "psw:psw.cvt",
+         "placebox:placebox.cvt"]
 
 [[folder]]
 path = "bin"

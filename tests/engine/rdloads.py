@@ -7,7 +7,8 @@ FE_READDIR on a plain drive leaves the caller's directory header alone
 header read only for a long name (enginelong.s). This test lists drive A
 (the GEOS 2.0 disk) from the caller on drive B and counts the overlay
 module loads (OvlLoad's store to ovCur: a real fetch from the REU) of a
-READDIR call against those of FE_VERSION, the harness's own share. Up to
+READDIR call against those of FE_PWD, which like it ends in one module (the
+harness's own share). Up to
 2026-12-13 an entry cost 8 to 13 loads (OpenDisk's module among them);
 now 4 (the dispatcher, the directory read, the names module, the read
 again). The caller's drive, folder and header are checked after every
@@ -64,7 +65,7 @@ def main():
                 v.wait_event = orig
             return r, n
 
-        _, base = loads(FE_VERSION)
+        _, base = loads(FE_PWD, r0=NAMEBUF)
         (x, h, _), _ = loads(FE_OPENDIR, s0="/a")
         check("FE_OPENDIR /a", x, 0)
         per, entries = [], 0

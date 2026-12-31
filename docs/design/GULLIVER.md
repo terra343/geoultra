@@ -282,9 +282,9 @@ ends after 64 lines of 11 dots, counted with the letters' widths at 480 dots, or
 between two words. The code runs in the end of its own buffer in the background screen; the
 pictures, which need all of it, are written when the text is done.
 
-**Downloads** (decided and built 2026-12-30; `down.s`; in the preview beside 1.0). A link to a
+**Downloads** (decided and built 2026-12-30; `down.s`; in the next beta). A link to a
 file (`K_OTHER` in http.s, in Gopher the file types) is saved instead of dropped:
-- The place box (PLACEBOX.md, on GUlliver's own disk) asks where to: first the folder Downloads on the
+- The place box (PLACEBOX.md) asks where to: first the folder Downloads on the
   Ultimate's USB or SD, where GeoUltra's home folder is, later the last place used; the address's last
   part is the name proposed. A file to be replaced stays until the new one is whole (it comes as NAME~).
 - On a drive the room is compared with the size the server gives (Content-Length) before anything is

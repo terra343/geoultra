@@ -192,6 +192,7 @@ A last beta before 1.0:
 - GeoUltra128: an error at $AD60 when opening usb0 ([#155](https://github.com/xahmol/geoultra/issues/155)): cause not found; it did not come back in a new test of Beta 7
 - GeoUltra128: programs' calls to the C128's KERNAL through its jump table, as on GEOS 128 (built 2026-12-30, tested in VICE; a check on a real C128 is open). GeoDOS 64 V2.991 starts with it, from 40 and from 80 columns ([#160](https://github.com/xahmol/geoultra/issues/160))
 - Smaller cartridge files: the empty stretches left out (521 KB for the C64, was 786; 800 KB for the C128, was 961): done. No compression: the start stays as fast
+- For developers: the list of GeoUltra's own calls that stay as they are from 1.0 on, as a proposal to comment on ([technical reference](reference/TECHNICAL_REFERENCE.md#what-will-be-fixed-at-10-proposal)), and the design for extra drivers ([DRIVERS.md](design/DRIVERS.md))
 - Corrections to the German texts, tests and documentation; no further new features
 - Done, in the next beta: the system overview in GeoUltra info ([#162](https://github.com/xahmol/geoultra/issues/162)), the screen GeoUltra128 starts on as a setting ([#167](https://github.com/xahmol/geoultra/issues/167)), and the small mistakes found in Beta 7 (see the [changelog](CHANGELOG.md))
 
@@ -205,7 +206,8 @@ After 1.0:
 - GU PDF colour options: as on screen (default), ink on white paper, or black and white
 - Wheels compatibility: programs that need Wheels' own extensions (Todd Elliott's geoPublish upgrade, DotView, Maurice Randall's PostPrint and Wave64; [#30](https://github.com/xahmol/geoultra/issues/30)). Programs that ask for a SuperCPU or SuperRAM (PostPrint III) are not a target: the Ultimate's turbo and REU do the same job through different hardware, so such a program either works or it does not, with no promise either way
 - Programs patched for MegaPatch 3: what of MegaPatch's kernal they use and what GeoUltra could offer, investigated together with the Wheels proof of concept code received ([#13](https://github.com/xahmol/geoultra/issues/13), [#30](https://github.com/xahmol/geoultra/issues/30))
-- Real drives on the serial bus (SD2IEC, 1541/1571/1581, CMD HD) beside the disk images ([#56](https://github.com/xahmol/geoultra/issues/56))
+- Drivers for other input devices, written for GeoUltra: a NEOS mouse and a joystick first (1.1). GEOS 2.0's own input and disk drivers will not be supported, its printer drivers are ([DRIVERS.md](design/DRIVERS.md))
+- Real drives on the serial bus (SD2IEC, 1541/1571/1581, CMD HD) beside the disk images, 1.2 or later: first copying whole disks to an image and back, then a general driver (slow), then faster ones ([#56](https://github.com/xahmol/geoultra/issues/56))
 - PostScript printing from geoPublish
 - Text and PostScript files that keep a GEOS header link (Wrong Is Write's output) copied to the Ultimate as plain files, and a way to make such a file plain on its drive
 - GeoUltra Companion on the PC, after its first version. In 1.1: PDFs of other PostScript files (geoLaser) with Ghostscript, when installed, and more to print from: the pages of the Ultimate's virtual printer (geoWrite documents and geoPaint pictures from a disk image come with Beta 6); then the disk images' file browser as commands and as an MCP server for AI agents, and gush scripts sent from the PC; in 1.2 a live gush console from the PC. geoPublish documents once their format is known well enough. Design in [COMPANION.md](design/COMPANION.md)

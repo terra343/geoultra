@@ -9,7 +9,10 @@ The user's hand-test lists per release (moved out of DESIGN.md on 2026-12-09).
 <!-- toc -->
 <ul>
 <li><a href="#for-the-user-at-the-computer">For the user, at the computer</a>
-</li>
+<ul>
+<li><a href="#gulliver-on-the-c128-2026-12-31">GUlliver on the C128 (2026-12-31)</a></li>
+<li><a href="#gulliver-on-the-ultimate-64-2026-12-31-by-the-ai-over-the-network">GUlliver on the Ultimate 64 (2026-12-31, by the AI, over the network)</a></li>
+</ul></li>
 </ul>
 <!-- /toc -->
 

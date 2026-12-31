@@ -35,6 +35,12 @@ lang
     German, Dutch, French, Swedish, Spanish, Danish and Italian, for
     documents (the manual, "GeoUltra's fonts").
 
+network
+    gulliver.d81: GUlliver, a browser for the web and Gopher, and GUru, a
+    terminal for bulletin boards. Copy it to the stick, mount it on a
+    drive and open the program. NETWORK_MANUAL.pdf explains both; it is
+    in English.
+
 GEOULTRA_REFERENCE.pdf
     gush (the shell) and its commands, the files on the stick and
     SETTINGS.INI's keys, what error numbers mean.

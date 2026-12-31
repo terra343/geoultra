@@ -19,6 +19,8 @@ inside is in [`ARCHITECTURE.md`](ARCHITECTURE.md).
 </li>
 <li><a href="#the-rest-of-the-information-block">The rest of the information block</a>
 </li>
+<li><a href="#what-will-be-fixed-at-10-proposal">What will be fixed at 1.0 (proposal)</a>
+</li>
 <li><a href="#extension-jump-table">Extension jump table</a>
 </li>
 <li><a href="#drives">Drives</a>
@@ -86,7 +88,7 @@ Test the signature before using anything else in this document. GEOS
 | `$C003` | `ResetHandle` | the same |
 | `$C028`-`$C062` | | ToBASIC's buffers (do not use) |
 | `$C0E4` | `guExtTable` | address of the extension jump table (below) |
-| `$C0E6` | `guMouse2` | the right mouse button: bit 7 clear while it is held, bit 6 set at each press (the reader clears it) |
+| `$C0E6` | `guMouse2` | the right mouse button and the wheel ("Input") |
 | `$C0E7` | `guDrvFlags` | a pointer to drives A-D's flag bytes (as `FE_MOUNTINFO`'s r3H); bit 5 ($20): the drive's last write-back did not finish (a stick taken out), cleared when a retry works |
 | `$C0E9` | `guNoHome` | 1 when a stick or the SD card was there at the start but no `GEOULTRA` folder (the desktop asks to make one) |
 | `$C0EA` | `driveLimit` | the drives' REU banks run from 43 up to this value - 2 (`[system] reu=` sets the area above them) |
@@ -95,6 +97,31 @@ Test the signature before using anything else in this document. GEOS
 | `$C0F4` | `progColours` | programs' colours: ink in the high nibble, paper in the low one (the desktop's theme sets it) |
 | `$C0FB` | `guClockFresh` | 1 when the cold start took the time from the Ultimate's clock and nothing has set it since |
 | `$C0FC` | `guPrnFast` | bit 7: GeoUltra's printer drivers use the faster bus timing |
+
+## What will be fixed at 1.0 (proposal)
+
+From GeoUltra 1.0 on, the calls and addresses in this list keep their number, registers
+and meaning in every 1.x version; new ones may be added. **Until 1.0 this is a proposal**:
+if your program needs something that is not in it, please open an issue.
+
+- **Information block:** `$C000`, `$C003`, `$C0E0` (the signature), `$C0E2` (the version), `$C0E4`,
+  `$C0E6` (`guMouse2`, see "Input") and `$C0F5` (patch number and build date).
+- **Extension jump table:** all of it, +0 to +40.
+- **File engine:** 0-21 (`FE_VERSION` to `FE_SELECT`), 23 (`FE_MOUNTINFO` with a buffer), 24 (`FE_MKIMG`),
+  25 (`FE_TURBO`), 26 (`FE_HOME`), 30 (`FE_UCI`), 32 (`FE_TASK`, Y = 0 and 2), 33 (`FE_SPOOL`, Y = 0),
+  40 (`FE_PALETTE`) and 43 (`FE_RMHIDDEN`), with the info block and the error numbers.
+- **Sizes a program can rely on:** a path 127 letters, a long name 60, a short one 16, an
+  image's path 63, the home folder's path 31, each and a 0 after it.
+
+Everything else is **internal**: the other addresses of the information block and the other
+functions serve GeoUltra's own programs and may change or go in any version. So may the
+drivers for input devices and real drives, which have a promise of their own later
+([DRIVERS.md](../design/DRIVERS.md)); printer drivers are GEOS 2.0's.
+
+**Ask, do not compare versions:** call `FE_VERSION` with r1 and r2 set to 0. From version 4 of the
+engine (r0) on it answers with r1 = what is there (bit 0: the Ultimate's Command Interface;
+bits not named are 0) and r2 = the number of functions. A function that is not there returns
+X = `FE_NOT_SUPPORTED`.
 
 ## Extension jump table
 
@@ -110,8 +137,8 @@ called with `jsr`. Each returns X = 0 or an error.
 | +20 | `MakeDir` | r0 = name | a new, empty folder (X = `$40` when the name exists) |
 | +25 | `RemoveDir` | r0 = name of an empty folder | removed (X = `$41` when it is not empty) |
 | +30 | `FileEngine` | A = function, the rest per function | the file engine (below) |
-| +35 | | | C128 only: the soft pointer and sprites drawn, for a program's own loop that does not pass MainLoop |
-| +40 | | A = 1 or $FF | C128 only: as +35, the pointer an hourglass (1) or its own picture again ($FF) |
+| +35 | | | on the C128 (on the C64 it does nothing, up to Beta 7 it was not there): the soft pointer and sprites drawn, for a program's own loop that does not pass MainLoop |
+| +40 | | A = 1 or $FF | as +35, the pointer an hourglass (1) or its own picture again ($FF) |
 
 Folders exist on native drives (CMD native format, DNP images) and as
 partitions on 1581 drives. The current folder is kept per drive.
@@ -126,9 +153,13 @@ partitions on 1581 drives. The current folder is kept per drive.
 - **E** (device 12) is the system drive: read-only, with GeoUltra's own
   applications, desk accessories, fonts and printer drivers. `FindFile` and
   `GetFile` look on E after the current drive, for desk accessories, fonts and
-  printer drivers, and `FindFTypes` adds E's desk accessories and fonts, so
+  printer drivers, and `FindFTypes` adds E's desk accessories (but for GU Place Box, which only
+  programs call) and fonts, so
   programs find GeoUltra's tools and fonts from every disk. Call by call, with
   the folders above the current one: [DIFFERENCES.md](DIFFERENCES.md).
+- GU Place Box on E (since the next beta) asks the user for a drive or the Ultimate's
+  storage, a folder and a name; a program calls it with the macro in
+  `src/inc/placebox.inc` ([PLACEBOX.md](../design/PLACEBOX.md)).
 - System fonts: fonts installed in `GEOULTRA/fonts` are found from every
   drive, as drive E's are.
 - A native folder without a name in its header (as some PC tools make
@@ -152,7 +183,7 @@ image on the Ultimate can be entered like a folder
 
 | No. | Name | In | Out |
 | --- | --- | --- | --- |
-| 0 | `FE_VERSION` | | r0 = the engine's version |
+| 0 | `FE_VERSION` | | r0 = the engine's version; from 4 on r1 = what is there (bit 0: the Ultimate's Command Interface), r2 = the number of functions |
 | 1 | `FE_STAT` | r0 = path, r1 = 16-byte info block, r2 = 0 or a 61-byte buffer | the info block; the long name (else the name) in r2's buffer; a GEOS file's header in `fileHeader` |
 | 2 | `FE_OPENDIR` | r0 = a folder, a pattern, one name, or `/` | A = handle |
 | 3 | `FE_READDIR` | Y = handle, r1 = info block, r2 = 61-byte name buffer, r3 = 0 or a 17-byte buffer | info, the long name (else the short one), the short name in r3's buffer; X = `FE_END_OF_DIR` at the end |
@@ -175,7 +206,7 @@ image on the Ultimate can be entered like a folder
 | 20 | `FE_SETLONG` | as `FE_RENAME` | |
 | 21 | `FE_SELECT` | r0 = a file on a GEOS drive, r1 = 17-byte buffer | its drive and folder made current; its short name in r1's buffer (for `GetFile`) |
 | 22 | `FE_RUNSYS` | r0 = an application's name on drive E | started; back only with an error |
-| 23 | `FE_MOUNTINFO` | r0 = drive path, r1 = 64-byte buffer | r2L = its drive type, r3L = a native drive's tracks, r3H = its flags ($01 changed, $02 read-only, $04 backed up, $08 resized, $10 long names off, $20 last write-back failed), the image's path in the buffer |
+| 23 | `FE_MOUNTINFO` | r0 = drive path, r1 = 64-byte buffer | r2L = its drive type, r2H = its kind (0: an image in the REU; 1 is set aside for a real drive), r3L = a native drive's tracks, r3H = its flags ($01 changed, $02 read-only, $04 backed up, $08 resized, $10 long names off, $20 last write-back failed), the image's path in the buffer |
 | 24 | `FE_MKIMG` | r0 = a new image's path, r1 = disk name (or 0), r2L = a DNP's tracks (0: 16) | an empty image made and saved |
 | 25 | `FE_TURBO` | r2L = `$FF`: ask; 0-15: set | r1L = the Ultimate 64's speed step |
 | 26 | `FE_HOME` | r1 = 32-byte buffer | the home folder's path |
@@ -197,6 +228,7 @@ image on the Ultimate can be entered like a folder
 | 42 | `FE_DOCFOLD` | r0L = 1, or 0 | the current folder made current again after the next program is loaded from another folder of the same drive (a document's folder); its own folder is searched after the folders above for the files it looks for (0: nothing waits) |
 | 43 | `FE_RMHIDDEN` | r0 = path of a folder | as `FE_RMDIR`; on the Ultimate its hidden entries (names starting with ".", hidden folders with everything in them) deleted first; ask the user before calling it |
 | 44 | `FE_RESIZE` | r0 = a drive holding a DNP image, r2L = its new tracks (2-255; 0: as few as its files need) | its changes written back, the image loaded again at that size (long names setting kept); r3L = its tracks now; a refused size (`FE_NOT_SUPPORTED`, `INSUFF_SPACE`: no room in the REU) leaves the drive as it was |
+| 45 | `FE_FOLDER` | r0 = a program's name (1-12 letters; `shared`: files of more than one program), Y = 0: `data/<name>/`, 1: `temp/<name>/`, r1 = a buffer of 52 bytes | the path of that folder in GeoUltra's home folder, with `/` at its end; made when it is not there. `DEV_NOT_FOUND` without a home folder and after a safe start: go on with your defaults |
 
 Flags for `FE_COPY` and `FE_MOVE`: overwrite (else `FILE_EXISTS`), raw
 (no CVT conversion), and a progress routine in r3, called after every
@@ -272,8 +304,16 @@ name), and `FE_TURBO` asks or sets the speed.
 ## Input
 
 The input driver reads a 1351 mouse in port 1 (or the Ultimate 64's USB
-mouse, which looks like one) and adds the right button at `guMouse2`
-(above). The pointer's design and colour can be changed with
+mouse, which looks like one) and adds `guMouse2` (`$C0E6`):
+
+| Bit | Meaning |
+| --- | --- |
+| 7 | clear while the right button is held |
+| 6 | set at each press of it; the reader clears it |
+| 2, 3 | set at a click of the wheel, up or down; GeoUltra's MainLoop takes and clears them, so only a program with a loop of its own sees them |
+| 4 | the wheel is switched off in Settings; do not change it |
+
+A program changes no other bits than those it clears, with interrupts off. The pointer's design and colour can be changed with
 `FE_POINTER`.
 
 ## Serial numbers

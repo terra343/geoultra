@@ -7,17 +7,32 @@ detail, the upgrade steps and the known problems. What is planned is in
 
 ## Next beta (not yet released)
 
+- New, on a disk of their own: **GUlliver**, a browser for the web and Gopher, and **GUru**, a
+  terminal for bulletin boards (telnet; PETSCII and ANSI, 40 and 80 columns; files with XMODEM and
+  Punter). For GeoUltra and GeoUltra128, in English. Pictures and pages over https come through the
+  Companion.
+- New on the system drive, for programs to use: GU Place Box, a box that asks for a drive or the
+  Ultimate's storage, a folder and a name ([PLACEBOX.md](design/PLACEBOX.md)). GUlliver and GUru save with it.
 - GeoUltra info has a button "system": the system at a glance on one screen
   (machine, speed, memory, network interfaces, drives, tasks, printing, theme,
   time server), what `gufetch` and `ifconfig` show in gush; in English and
   German, on GeoUltra and GeoUltra128
   ([#162](https://github.com/xahmol/geoultra/issues/162)).
+- For developers: the list of GeoUltra's own calls that will stay as they are from 1.0
+  on, as a proposal to comment on
+  ([technical reference](reference/TECHNICAL_REFERENCE.md#what-will-be-fixed-at-10-proposal));
+  `FE_VERSION` also tells what is there; the two C128 calls of the extension table can
+  be called on the C64 too, where they do nothing. And the design for extra drivers
+  ([DRIVERS.md](design/DRIVERS.md)).
 - GeoUltra128: programs that call the C128's KERNAL themselves after
   InitForIO, as on GEOS 128, find it at its usual addresses (`$FF90`-`$FFE9`).
   GeoDOS 64 V2.991 stopped at its start for want of it
   ([#160](https://github.com/xahmol/geoultra/issues/160)).
 - A name typed in a box and ended with a click on OK, not with RETURN: letters taken
-  back at its end came back.
+  back at its end came back
+  ([#170](https://github.com/xahmol/geoultra/issues/170)).
+- A scrap that a program saves with the header at `fileHeader`, as GEOS 2.0 allows,
+  is found again by other programs.
 - A program that cannot be loaded: the desktop shows the error with the
   program's name. Until now it was only drawn again
   ([#160](https://github.com/xahmol/geoultra/issues/160)).

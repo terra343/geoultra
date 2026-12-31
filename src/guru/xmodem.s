@@ -10,7 +10,11 @@
 
         .import AskPlace, FileEngine, TcpPut, TelInit, spoken, Note, NoteText, BoardsLoad, CursorOff, TelOut
         .importzp pl, nm
+        .import PByte, PTurn, PGone
         .export XStart, XByte, XTurn, XStop, XGone, xfer, xraw
+        .export XOpen, XStopNo, Drop, WriteOut, Progress, Close, Failed, Over, TDone, TNotWritten   ; (punter.s)
+        .export xpunter, xdrop, xtries, xwait, xbegun, fill
+        .exportzp xat
 
 PutDecimal      = $C184
 PutString       = $C148
@@ -45,6 +49,7 @@ xat:    .res 2                  ; where the next byte goes
         .segment "BSS"
 
 xfer:           .res 1          ; not 0: a file is coming, the board's bytes are XByte's
+xpunter:        .res 1          ; not 0: Punter, not XMODEM: what comes is punter.s's
 xdrop:          .res 1          ; not 0: stopped; the block that was on its way is let go
 xraw:           .res 1          ; not 0: as they come, without telnet's doubled 255
 xhandle:        .res 1
@@ -73,7 +78,12 @@ filePlace:      .res PB_SIZE    ; the last one stays
 .endmacro
 
 ; XStart: where to, then the sender asked to begin (the board waits for that).
-XStart: LoadW pl, filePlace
+XStart: jsr XOpen
+        bcc Ask
+        rts
+
+; XOpen: the place asked for, the file opened, all set for its first byte. C set: not so.
+XOpen:  LoadW pl, filePlace
         LoadW nm, FileName
         Text TTitle
         jsr AskPlace
@@ -88,9 +98,12 @@ XStart: LoadW pl, filePlace
         cpx #0
         beq :+
         Text TNotWritten
-        jmp Note
+        jsr Note
+        sec
+        rts
 :       sta xhandle
         lda #0
+        sta xpunter
         sta xstate
         sta xdrop
         sta xbegun
@@ -110,6 +123,8 @@ XStart: LoadW pl, filePlace
         sta xfer
         jsr CursorOff
         jsr Progress
+        clc
+        rts
 
 ; Ask: for the first block, or the last one again.
 Ask:    inc xtries
@@ -143,7 +158,9 @@ XStopNo:
         ldx xbegun
         beq Cancel
         Text TBroken
-Cancel: pha
+Cancel: ldx xpunter             ; (it has no word for this: the board gives up when nothing answers)
+        bne Drop
+        pha
         tya
         pha
         lda #5                  ; (two are enough; more, in case it is in the middle of a block)
@@ -178,6 +195,11 @@ Failed: pha
 ; XGone: the board has hung up.
 XGone:  lda xdrop
         bne Over
+        lda xpunter
+        beq :+
+        jsr PGone
+        bcs Over
+:
         Text TBroken
         jmp Failed
 Over:   lda #0
@@ -201,8 +223,10 @@ Close:  lda #0
 XTurn:  dec xwait
         beq :+
         rts
-:
-        lda xdrop
+:       lda xpunter
+        beq :+
+        jmp PTurn
+:       lda xdrop
         bne Over
         lda xstate
         beq :+                  ; (X_HEAD: nothing came)
@@ -215,7 +239,10 @@ XTurn:  dec xwait
         jmp Ask
 
 ; XByte: A = a byte from the board. Destroys A, X, Y, r0-r4.
-XByte:  ldx xstate
+XByte:  ldx xpunter
+        beq :+
+        jmp PByte
+:       ldx xstate
         beq @head
         ldy #WAIT_TURNS
         ldx xdrop
@@ -462,7 +489,7 @@ Progress:
         .segment "RODATA"
 
 FileName:       .byte "download", 0
-TTitle:         .byte "Receive with XMODEM as", 0
+TTitle:         .byte "Receive the file as", 0
 TReceiving:     .byte "Receiving: ", 0
 TKB:            .byte " KB. RUN/STOP stops it.", 0
 TDone:          .byte "The file has come.", 0

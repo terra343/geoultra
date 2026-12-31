@@ -3,7 +3,7 @@
 Status: decided with the user on 2026-12-23. For every
 program of GeoUltra's own outside the cartridge: GUlliver (the web and
 Gopher) and GUru (the BBS terminal) first. Both are being built and go out
-as a preview beside 1.0, a separate download (the user, 2026-12-30), after
+with the next beta (the user, 2026-12-31; before: beside 1.0), as a separate download, after
 tests on real hardware. Other people's programs may use the same places. Existing GEOS
 applications are not affected.
 

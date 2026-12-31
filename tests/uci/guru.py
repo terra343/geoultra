@@ -68,7 +68,7 @@ def stick(t, letter, port):
     home = os.path.join(root, "Usb0", folder)
     os.makedirs(os.path.join(home, "data", "shared"))
     subprocess.run([vicestick.localcfg.C1541, "-format", "guru,gu", "d81", os.path.join(home, "x.d81"),
-                    "-geoswrite", BOX + ".cvt", "-geoswrite", CVT], check=True, capture_output=True)
+                    "-geoswrite", CVT], check=True, capture_output=True)
     for name, text in (("MOUNTS.INI", "[geoultra]\r\nformat=1\r\n[drives]\r\n%s=/usb0/%s/x.d81\r\n" % (letter, folder)),
                        ("SETTINGS.INI", "[geoultra]\r\nformat=1\r\n[system]\r\nversion=%s\r\n[desktop]\r\n" % vicestick.version()),
                        ("data/shared/ADDRESS.INI", "[addresses]\r\nlink=http://example.com/ Not a board\r\n"
@@ -124,7 +124,7 @@ def c128(port, columns=40):
             screen128.save_png(v.screen_pixels(vdc=columns == 80), os.path.join(ROOT, "build", "uci", name + ".png"), columns == 80)
         d.shot = shot
         d.check("the desktop", h1.desktop(d), True)
-        for key, s in ((HOME, 0.5), (RETURN, 4), (HOME, 0.5), (DOWN, 0.5), (DOWN, 0.5), (RETURN, 5)):
+        for key, s in ((HOME, 0.5), (RETURN, 4), (HOME, 0.5), (DOWN, 0.5), (RETURN, 5)):
             d.key(key, s)
         yield d
 
@@ -262,7 +262,7 @@ def run(d, t, board):
     d.on(1)
     shot("board")
     check("its submenu", d.get(0x84B7, 0x84B7)[0], 1)
-    d.click(200, 150)
+    d.click(200, 180)
     d.on(1)
     d.press(STOP, s=2) if byte("barOn") else None
     check("gone, all as before", (byte("barOn"), dots()), (0, []))
@@ -360,7 +360,7 @@ def run(d, t, board):
         d.on(1)
         until(lambda: rows()[24][0][0] is not None, 1)
         before = rows()
-        pick(134)
+        pick(148)
         check("80 columns: what was there stays", (until(lambda: byte("cols") == 80), [r[:40] for r in rows()] == before, dots()), (True, True, []))
         pet.COLS = 80
         model.__init__()
@@ -369,7 +369,7 @@ def run(d, t, board):
         shot("wide")
         send(bytes(rnd.choice((rnd.randrange(32, 127), rnd.randrange(256))) for _ in range(3000)).replace(b"\xFF", b"x"))
         check("3000 bytes of all kinds", same(), right())
-        pick(134)
+        pick(148)
         check("and 40 again", (until(lambda: byte("cols") == 40), dots()), (True, []))
         shot("narrow")
     # a file with XMODEM
@@ -416,6 +416,46 @@ def run(d, t, board):
     for b in b"Stopped.\r":                      # (what the board says then, and nothing of the last block)
         model.byte(b)
     check("the screen after that", (until(lambda: rows() == model.rows), until(lambda: not byte("noted")), dots()), (True, True, []))
+    # and with Punter
+    spec = importlib.util.spec_from_file_location("punter", os.path.join(ROOT, "tests", "guru", "punter.py"))
+    punter = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(punter)
+    send(b"\r")
+    check("a line further", until(lambda: byte("curY") == model.y), True)     # (read before the menu opens: the board waits under it)
+
+    def receive_punter(data, stop=None):
+        sender = punter.Sender(data, old=False)     # (no pauses: the emulated machine's seconds are shorter)
+        board.got.clear()
+        pick(105)
+        until(up)
+        d.on(2)
+        d.press(RETURN, s=2)
+        for _ in range(900):
+            while board.got:
+                sender.give(board.got.pop(0))
+            if sender.line:
+                board.con.sendall(bytes(sender.line))
+                sender.line.clear()
+            if stop and len(sender.files) == 1 and sender.at >= stop:
+                d.press(STOP, s=0.3)
+                stop = None
+            d.on(0.2)
+            sender.turn(0.2)
+            if (sender.done or sender.stopped) and not sender.line:
+                break
+        d.on(1)
+        return sender
+    s = receive_punter(data)
+    check("a file with Punter", (s.done, until(lambda: os.path.exists(there)), open(there, "rb").read() == data), (True, True, True))
+    for b in s.after:
+        model.byte(b)
+    if not until(lambda: rows() == model.rows):
+        print("  its screen:", words()[-6:], "\n  the state:", [(n, byte(n)) for n in ("xfer", "xdrop", "pstate", "pgot", "xwait", "curX", "curY")], (model.x, model.y))
+    check("the screen after it", (until(lambda: rows() == model.rows), until(lambda: not byte("noted")), dots()), (True, True, []))
+    os.remove(there)
+    s = receive_punter(data, 30)
+    check("one stopped", (s.stopped, s.done, os.path.exists(there)), (True, False, False))
+    check("the board's bytes are the screen's again", (until(lambda: not byte("xfer")), send(b"\x93So.\r"), same()), (True, None, right()))
     # a board in ANSI: seen by its first ESC [
     spec = importlib.util.spec_from_file_location("ansi", os.path.join(ROOT, "tests", "guru", "ansi.py"))
     ansi = importlib.util.module_from_spec(spec)
@@ -469,7 +509,7 @@ def run(d, t, board):
     pick(64)
     check("ANSI: the screen copied", note("copied")[0], "The screen is on the clipboard.")
     check("ANSI: its text", gulliver.scrap(d, "Text  Scrap")[-42:], b"ine 38 of it\rLine 39 of it\r+=+ : Cafe [x]\r"[-42:])
-    pick(120)
+    pick(134)
     check("PETSCII again, empty", (until(lambda: not byte("ansi")), words() == [""] * 25, dots()), (True, True, []))
     board.con.shutdown(socket.SHUT_RDWR)
     check("the board hangs up", until(lambda: byte("state") == 3), True)

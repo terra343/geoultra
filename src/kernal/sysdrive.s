@@ -218,9 +218,22 @@ OvFTypes:
         lda r7H                 ; over E's (module 123); where their part
         sta ftAfterF            ; ends (module 116)
         beq @list               ; (no room left for E's; r6 at the next
-        jsr Enter               ; free name: files.s FindFTypes)
+        ldx r7L                 ; free name: files.s FindFTypes)
+        cpx #DESK_ACC
+        bne :+
+        ldx #SYSDRV_DAS         ; (only the first of its accessories: the others
+        stx r7H                 ; are for programs to call, FindFile gives them)
+:       jsr Enter
         jsr FindFTypes
         jsr Leave
+        lda r7L
+        cmp #DESK_ACC
+        bne @list
+        lda r7H                 ; the room left, of the whole list
+        clc
+        adc ftAfterF
+        sbc #SYSDRV_DAS - 1
+        sta r7H
 @list:  lda ftAll               ; (an application's list only)
         beq @ok
         lda r7L
