@@ -15,6 +15,7 @@ Module context; the project rules are in the root CLAUDE.md. Before touching ove
 | info.s, data.s, jumptab.txt | information block, trap, patterns, vectors, the jump table list |
 | init.s, startpic.s (module 119: the start picture's status line), mount.s (INIT part, OVL166), safe.s, autoexec.s, locale.s, localefont.s | cold start, boot mounts, SETTINGS.INI keys, safe start, auto-exec, German charset |
 | irq.s, process.s, keyboard.s, menu.s, icon.s, dialog.s, filebox.s, getstring.s, text.s, graphics.s, gstring.s, sprites.s, pointer.s, ptrfile.s, misc.s, time.s, y2k.s | GEOS 2.0 interface: interrupt, MainLoop, input, menus, icons, dialogs, file boxes, drawing, text, arithmetic, clock |
+| input.s, inputset.s, homefile.inc, ../input/ | input drivers: `FE_INPUT`, the key `input=`, the three drivers (modules 184-188) |
 | disk.s, files.s, filewrite.s, vlir.s, folders.s, rootmerge.s, drvlist.s, drvswap.s, docfold.s, sysdrive.s, sysenter.s | files, VLIR, native folders and 1581 partitions, extension jump table (`ExtTable`, `guExtTable`), drive E, drive letters |
 | gettext.s, textnum.s | texts by number (lang/texts.txt): GetText from the language's table in the REU, PutString's numbers (module 170), numbers and dates in them (174, 175) |
 | load.s, task.s, palette.s, lend.s, scrap.s, spool.s, reu.s, tobasic.s, tobasic128.s (C128) | loading and starting, tasks, REU for programs, scrap store, print spooler, RAM ops, ToBASIC |

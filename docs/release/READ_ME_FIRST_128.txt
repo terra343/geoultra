@@ -8,7 +8,9 @@ in 40 and in 80 columns.
 This is a BETA, as GeoUltra for the C64. It was tested in VICE, on a flat
 PAL C128 with an Ultimate II+, and by two users on NTSC C128DCRs with an
 Ultimate II+L. Leave "PHI2 edge recovery" in the Ultimate's menu on
-(geoultra128.cfg does it): without it the PAL C128 hung now and then. Use it with copies of your disk
+(geoultra128.cfg does it): without it the PAL C128 hung now and then.
+An Ultimate II+L may need it off: when the start says that copies from the
+REU skip bytes, change the setting. Use GeoUltra128 with copies of your disk
 images, not for work you cannot lose. For a Commodore 64 or an Ultimate
 64 there is a download of its own: GeoUltra.
 

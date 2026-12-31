@@ -1,4 +1,5 @@
-; Task switching: each task its own current folder of the file engine
+; Task switching: each task its own current folder of the file engine, and
+; the input driver in use now (Arrive, input.s)
 ; (module 173). The engine keeps one (FE_CWD, REU bank 1) for all tasks:
 ; after a switch it was the other task's, so a task's next name without a
 ; path meant a file in the other task's folder, and the desktop, which

@@ -200,6 +200,7 @@ C callers (geos-oscar64) get a thin wrapper per function later.
 | 43 | `FE_RMHIDDEN` | r0 = path of a folder | as `FE_RMDIR`; on the Ultimate the hidden entries are deleted first: the firmware's listings (READ_DIR, FTP) leave out names starting with "." and FAT-hidden ones, but its FILE_STAT matches a name as a pattern on the raw directory and answers the first match's real name, so "*" finds them one at a time; a hidden folder is entered and emptied the same way (at most 16 deep), then deleted (module 164, engineult.s; issue #53, the user's decision of 2026-12-16: ask once, then delete). The desktop and gush's `rmdir` call it after asking. X = 0 or the error. tests/engine/hiddenu64.py. 2026-12-16 |
 | 44 | `FE_RESIZE` | r0 = a drive (`/a`-`/d`) holding a DNP image, r2L = its new tracks (2-255; 0: as few as its files need, the last track with a used block in its BAM) | its changes written back and the image loaded again at that size: FE_MOUNT of its own path with `,tracks=N` (module 91), its long names setting kept, MOUNTS.INI written anew; checked first (no image: `DEV_NOT_FOUND`; not native, fewer than 2 tracks or used blocks after the last one: `FE_NOT_SUPPORTED`; larger and no room in the REU: `INSUFF_SPACE`), so a refused size leaves the drive as it was; a mount that fails after the write-back mounts it again at its old size. r3L = its tracks now. Module 168, engineresize.s (the user's scope of 2026-12-13: from the desktop and gush, and shrinking to what is used). tests/engine/resizeu64.py. 2026-12-17 |
 | 45 | `FE_FOLDER` | r0 = a program's name (1-12 letters; "shared": files of more than one), Y = 0: `data/<name>/`, 1: `temp/<name>/`, r1 = a buffer of 52 bytes | that folder in the home folder, made when it is not there: its path, "/" at the end (`DEV_NOT_FOUND`: no home folder, or a safe start: the program uses its defaults and saves nothing; `FE_ULTIMATE`: it could not be made) (module 80, enginenet.s). 2026-12-30, for GUlliver (PROGRAMS.md) |
+| 46 | `FE_INPUT` | r2L = 0-2 one of the kernal's input drivers, `$FE` a driver file's bytes, `$FF` ask | TECHNICAL_REFERENCE.md, DRIVERS.md |
 
 Flags for `FE_COPY` and `FE_MOVE`: overwrite (else `FILE_EXISTS`),
 raw (no CVT conversion), and a progress vector in r3 (called after every
@@ -320,6 +321,7 @@ enginefile.s, enginecopy.s, enginestream.s):
 | 41 | `FE_DELETE`, `FE_MKDIR`, `FE_RMDIR`, `FE_RENAME`, `FE_CD` on the Ultimate |
 | 164 | `FE_VERSION`; `FE_RMDIR`, `FE_RMHIDDEN` on the Ultimate: a folder's hidden entries found (FILE_STAT on "*") and deleted (issue #53) |
 | 168 | `FE_RESIZE`: a DNP drive at another size (checked, then FE_MOUNT with `,tracks=N`) |
+| 184-188 | `FE_INPUT` and the cold start (input.s), the three input drivers, `input=` (inputset.s) |
 | 42 | `FE_COPY`/`FE_MOVE` onto the Ultimate: checks, the name (`%XX`, extension), open, close |
 | 43 | `FE_COPY`/`FE_MOVE` from the Ultimate: the source, the target (module 30), the room, close, delete |
 | 44 | its blocks onto the GEOS drive, the entry |

@@ -134,7 +134,8 @@ fonts.
 - A **USB stick** (or the SD card) for GeoUltra's home folder and your
   disk images.
 - A **mouse**: a 1351 (or compatible) in port 1, or a USB mouse on the
-  Ultimate 64.
+  Ultimate 64. A joystick or a NEOS mouse can be chosen later, with C=I; until
+  then CTRL and the cursor keys move the pointer.
 - Your own GEOS applications as disk images (D64, D71, D81 or DNP).
   GeoUltra's desktop, settings, shell, fonts and printer drivers are
   built in; applications such as geoWrite and geoPaint are not.
@@ -583,7 +584,7 @@ choose with the cursor keys and RETURN; it works at once and is kept for the
 next start. RUN/STOP closes the list. If a NEOS mouse does not answer, the
 1351's driver is put back. Drivers written for GeoUltra
 (`NAME.gud`) go into the folder `GEOULTRA/drivers` (`GEOULTRA128/drivers` on
-the C128) and are in the list too; GEOS 2.0's input drivers do not work. A
+the C128) and are in the list too, the first seven; GEOS 2.0's input drivers do not work. A
 safe start (CTRL) always uses the 1351's.
 
 **In the sidebar** the right button opens a menu for the line under the

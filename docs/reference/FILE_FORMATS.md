@@ -705,6 +705,9 @@ lines are kept. <!-- src: src/inc/ini.inc -->
 | --- | --- | --- |
 | `SETTINGS.INI` | INI: `[system]`, `[desktop]`, `[print]`, `[serials]`, `[favourites]` and others | user reference, "Files on the stick"; SETTINGS.md |
 | `data/shared/ADDRESS.INI` | INI: `[addresses]`, `format=1`, a line for each favourite: `link=ADDRESS NAME \| GROUP \| *` (`*`: on the start page; the parts from the end may be left out) | `src/gulliver/favs.s`, `src/guru/boards.s` |
+| `data/shared/books/NAME.INI`, `data/shared/BOOK.TXT` | the other address books, in the same form; the name of the one in use. An address `telnet://HOST:PORT/ansi` or `/80` gives a board's type | `src/inc/books.inc` |
+| `data/gulliver/START.INI` | the start page's links once changed: `link=ADDRESS NAME \| SECTION \| TEXT` | `src/gulliver/startpage.s` |
+| `drivers/NAME.gud` | an input driver: a descriptor of 32 bytes, the C64's code, the C128's | [DRIVERS.md](../design/DRIVERS.md); `src/kernal/input.s` |
 | `data/gulliver/SETTINGS.INI`, `COMPANION.INI` | INI: `[gulliver]`, `gateway=`, `pictures=`; the second, with the PC's address, is written by the Companion | `src/gulliver/marks.s`, `tools/companion/webgate.py` |
 | `MOUNTS.INI` | INI: `[drives]`, `A=` to `D=`; a path, optionally `,tracks=N` or `,longnames=off` | user reference; `src/kernal/mount.s` |
 | `RECENT.INI` | INI: `[recent]` | `src/desktop/inifile.s` |

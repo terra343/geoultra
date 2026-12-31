@@ -107,6 +107,7 @@ stated only where HG2G or a test says so. Written with an AI from the code
 | Item | GEOS 2.0 / HG2G | GeoUltra | What to do | Basis |
 |---|---|---|---|---|
 | Right button, wheel | HG2G: silent | `guMouse2` at `$C0E6`: bit 7 clear while held, bit 6 set on a press (the reader clears it); MainLoop consumes the wheel | test the "GU" signature first | C <!-- src: src/kernal/info.s:89-93 --> |
+| CTRL + cursor keys, CTRL + RETURN | keys, queued | move the pointer, click (held as long as RETURN) | do not use them as keys; a loop of your own that does not return to MainLoop does not see them | C <!-- src: src/kernal/keyboard.s KeyPost; src/kernal/task.s KeyPointer --> |
 | `year` and dates | two digits, set by the user | set from the Ultimate's clock (or NTP) at the cold start; the build date before that | two-digit years are still what files carry | C <!-- src: src/kernal/time.s:40-60; src/kernal/init.s:22 --> |
 | Ultimate 64 turbo; `Sleep`, processes | counted in interrupts | the interrupt stays once a frame; code itself runs faster. `InitForIO` drops to 1 MHz | do not time by counting cycles; `[system] slow=` keeps a program at 1 MHz | speed per program C; timing O <!-- src: src/kernal/speed.s:1-10; src/drivers/reudrv.s:107-135; docs/reference/TECHNICAL_REFERENCE.md:261-269 --> |
 | `GetSerialNumber` `$C196` | the kernal's serial number | the `[serials]` entry for the running program, else the system's, else GeoUltra's own | do not tie data to the number | T `tests/engine/serials.py` <!-- src: src/kernal/misc.s:411-440 --> |
@@ -236,8 +237,9 @@ handler, set `r3H` = `r3L` for `DoBOp` mode 1, and do not use `X` after
 - **GEOS 2.0's internal addresses.** Only the documented jump table, variables
   and driver areas are meant to match. Code that jumps into the kernal
   elsewhere will find other code.
-- **GEOS 2.0's input drivers.** They are not loaded; the 1351's driver is built in.
-  Drivers written for GeoUltra are planned ([DRIVERS.md](../design/DRIVERS.md)).
+- **GEOS 2.0's input drivers.** They are not loaded. GeoUltra has its own for the
+  1351, a joystick and the NEOS mouse, and takes driver files written for it (C= I in the
+  desktop, [DRIVERS.md](../design/DRIVERS.md)).
 - **Other disk drivers over `$9000`.** One driver serves all drive types; a
   program that loads its own will break the system.
 

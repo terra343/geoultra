@@ -10,6 +10,7 @@ Module context. The project's conventions are in the root CLAUDE.md. Load the sk
 | conformance81/ | the same on 1581 images (alloc81, disk81) | VICE, `make conformance81` |
 | kernal/ | keyboard tables against GEOS 2.0 (keys, keysde), rollover (overlapping keys), busy, REU lending (lend, lendcold); x128, in test-desktop80: keys128 (the C128's 88 keys), inline128 (I/O after the inline routines), kcall128 (the KERNAL's entries after InitForIO) | VICE; lendu64 on the U64 |
 | engine/ | the file engine (e1-e5, long, serials, validate, rdloads, backup ...), `feharness.py`, `feu64.py` (U64 helper) | VICE; the `*u64.py` files on the U64 |
+| input/ | the input drivers' code with made-up port readings (drivers.py, in `make test-keys`), without VICE; the call, the key at the start and the box: uci/inputdrv, inputbox (`make test-inputdrv`), desktop/inputu64 on the U64 |
 | gush/ | the shell (g1-g35, gtables), `gushvice.py` is the shared harness; `docpeek.s` helper | VICE; gu64 on the U64 |
 | desktop/ | GeoUltra's desktop (d1-d70, starterr) | VICE; `d*u64.py`, du64, tasku64, hib*u64 ... on the U64 |
 | uci/ | an emulated Ultimate (VICE with a UCI, the repository vice-uci): standin.py stands in for the U64 (REST and FTP), so that engine/*u64.py run on x64sc and, translated, on x128 (--40, --80); h1 hibernates and resumes GeoUltra128. A fault there: first the firmware's source (skill geoultra-vice-tests) | `make test-uci` |
@@ -44,7 +45,7 @@ The `*u64.py` suffix means the test needs the Ultimate 64 (REST and FTP, UCI pat
 - Screens go to `build/harness/...`, never into the tree.
 
 ## make regression
-- `make regression` (`tools/dev/regression.py`) runs the suites in order, one `make` target each: conformance, conformance81, test-engine, test-lang, test-fonts, test-native, test-d71, test-folders, test-filedialog, test-sysfont, test-gush, test-desktop, test-print, test-tobasic, test-settings, test-part81, test-desktop81, test-bypass, test-keys, test-c128, test-desktop80, test-uci and test-network (GUlliver, GUru, the place box; both when that VICE is installed). `SUITES="test-gush test-keys"` runs a subset.
+- `make regression` (`tools/dev/regression.py`) runs the suites in order, one `make` target each: conformance, conformance81, test-engine, test-lang, test-fonts, test-native, test-d71, test-folders, test-filedialog, test-sysfont, test-gush, test-desktop, test-print, test-tobasic, test-settings, test-part81, test-desktop81, test-bypass, test-keys, test-c128, test-desktop80, test-uci, test-inputdrv and test-network (GUlliver, GUru, the place box; both when that VICE is installed). `SUITES="test-gush test-keys"` runs a subset.
 - Each suite's full output is in `build/regression/<suite>.log`. The table shows ok or FAILED, passed and failed counts, time and at most 10 FAIL lines. A suite whose make fails without a FAIL line shows its last log lines.
 - About 45 minutes (`--jobs 10`). Run it through the `regression` agent (own git worktree), not in the main conversation.
 - The suites rebuild from `src/`: make no src edits in the main tree while a regression runs there; work in a scratch copy.

@@ -139,7 +139,8 @@ erzeugen.
 - Ein **USB-Stick** (oder die SD-Karte) für den GeoUltra-Ordner und die
   Disk-Images.
 - Eine **Maus**: eine 1351 (oder kompatible) in Port 1 oder eine USB-Maus am
-  Ultimate 64.
+  Ultimate 64. Ein Joystick oder eine NEOS-Maus lässt sich danach mit C=I
+  wählen; bis dahin bewegt CTRL mit den Cursortasten den Zeiger.
 - Die eigenen GEOS-Anwendungen als Disk-Images (D64, D71, D81 oder DNP).
   Desktop, Einstellungen, Shell, Zeichensätze und Druckertreiber von
   GeoUltra sind eingebaut; Anwendungen wie geoWrite und geoPaint nicht.
@@ -634,7 +635,7 @@ er gilt sofort und auch beim nächsten Start. RUN/STOP schließt die Liste.
 Antwortet eine NEOS-Maus nicht, gilt wieder der 1351-Treiber. Für
 GeoUltra geschriebene Treiber (`NAME.gud`) kommen in den Ordner
 `GEOULTRA/drivers` (auf dem C128 `GEOULTRA128/drivers`) und stehen dann auch in der
-Liste; Eingabetreiber von GEOS 2.0 funktionieren nicht. Ein sicherer Start
+Liste, die ersten sieben; Eingabetreiber von GEOS 2.0 funktionieren nicht. Ein sicherer Start
 (CTRL) benutzt immer den 1351-Treiber.
 
 **In der Seitenleiste** öffnet die rechte Taste ein Menü für die Zeile unter

@@ -94,7 +94,8 @@ wird, steht in der README unter „Use of AI“.*
   beiden, aber viele Programme brauchen einen bestimmten: geoWrite 128 läuft
   nur in 80 Zeichen, die meisten GEOS-64-Programme nur in 40. Also am besten
   beide anschließen, oder einen Monitor mit beiden Eingängen.
-- Eine **Maus 1351** oder eine kompatible in Port 1.
+- Eine **Maus 1351** oder eine kompatible in Port 1; ein Joystick oder eine
+  NEOS-Maus lässt sich danach mit C=I wählen.
 - Die eigenen GEOS-Programme als Disk-Images (D64, D71, D81 oder DNP).
 
 Ein Ultimate 64 oder Commodore 64 Ultimate kann kein C128 sein; dort die

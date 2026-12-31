@@ -88,7 +88,8 @@ GeoUltra.*
   them, but many programs need one or the other: geoWrite 128 runs in 80
   columns only, most GEOS 64 programs in 40 only. So have both connected,
   or a monitor with both inputs.
-- A **1351 mouse** or a compatible one in port 1.
+- A **1351 mouse** or a compatible one in port 1; a joystick or a NEOS mouse can
+  be chosen later, with C=I.
 - Your own GEOS programs as disk images (D64, D71, D81 or DNP).
 
 An Ultimate 64 or Commodore 64 Ultimate cannot be a C128; use the C64

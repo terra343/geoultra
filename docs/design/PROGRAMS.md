@@ -42,7 +42,7 @@ applications are not affected.
 | --- | --- |
 | `apps/` | program images, replaceable at any time; no user data in them |
 | `data/<program>/` | `SETTINGS.INI` and the program's own files; an update never touches it |
-| `data/shared/` | files of more than one program: one address book for GUlliver and GUru (http://, gopher://, telnet://) |
+| `data/shared/` | files of more than one program: the address books (the one in use, and `books/`) for GUlliver and GUru (http://, gopher://, telnet://) |
 | `temp/<program>/` | large temporary files and caches; the program empties it at its start. Small ones stay in its REU |
 
 Rules:

@@ -10,7 +10,8 @@
 ; name) lives in REU bank 1; the current task's number and name in RAM
 ; (each snapshot keeps its own). Resident: the interrupt's check and
 ; MainLoop's; module 95 the popup, 97 its drawing, 96 the switch and a
-; new task, 98 the table and closing.
+; new task, 98 the table and closing; 99, entry 3, CTRL with a cursor key
+; or RETURN (KeyPointer).
 ; Own design and code; the behaviour after MegaPatch 3's TaskManager
 ; (idea only, docs/design/DESIGN.md).
 

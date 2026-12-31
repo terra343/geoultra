@@ -796,19 +796,6 @@ test-uci: build/geoultra64.crt system128 packs
 	$(PYTHON) tests/uci/example.py 80 B
 	$(PYTHON) tests/uci/openfile.py 40
 	$(PYTHON) tests/uci/openfile.py 80
-
-# The input drivers: the call, the key at the start, tasks; the desktop's
-# box (C= I). VICE with the emulated Ultimate, C64 and C128.
-test-inputdrv: all system128
-	$(PYTHON) tests/uci/inputdrv.py ini1 40
-	$(PYTHON) tests/uci/inputdrv.py ini1 80
-	$(PYTHON) tests/uci/inputdrv.py ini2 40
-	$(PYTHON) tests/uci/inputdrv.py ini3 40
-	$(PYTHON) tests/uci/inputdrv.py tasks 40
-	$(PYTHON) tests/uci/inputdrv.py tasks 80
-	$(PYTHON) tests/uci/inputbox.py 64
-	$(PYTHON) tests/uci/inputbox.py 40
-	$(PYTHON) tests/uci/inputbox.py 80
 	$(PYTHON) tests/uci/langpack.py 64 nl
 	$(PYTHON) tests/uci/langpack.py 64 capitals
 	$(PYTHON) tests/uci/langpack.py 64 missing
@@ -864,6 +851,19 @@ test-inputdrv: all system128
 	$(PYTHON) tests/uci/ps128.py 80 real
 	$(PYTHON) tests/uci/ps128.py 80 c64
 	$(PYTHON) tests/uci/ps128.py 40 real
+
+# The input drivers: the call, the key at the start, tasks; the desktop's
+# box (C= I). VICE with the emulated Ultimate, C64 and C128.
+test-inputdrv: all system128
+	$(PYTHON) tests/uci/inputdrv.py ini1 40
+	$(PYTHON) tests/uci/inputdrv.py ini1 80
+	$(PYTHON) tests/uci/inputdrv.py ini2 40
+	$(PYTHON) tests/uci/inputdrv.py ini3 40
+	$(PYTHON) tests/uci/inputdrv.py tasks 40
+	$(PYTHON) tests/uci/inputdrv.py tasks 80
+	$(PYTHON) tests/uci/inputbox.py 64
+	$(PYTHON) tests/uci/inputbox.py 40
+	$(PYTHON) tests/uci/inputbox.py 80
 
 test-desktop80: system128
 	$(PYTHON) tests/kernal/keys128.py

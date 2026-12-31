@@ -120,7 +120,7 @@ drivers for input devices and real drives, which have a promise of their own lat
 
 **Ask, do not compare versions:** call `FE_VERSION` with r1 and r2 set to 0. From version 4 of the
 engine (r0) on it answers with r1 = what is there (bit 0: the Ultimate's Command Interface;
-bits not named are 0) and r2 = the number of functions. A function that is not there returns
+bit 1: input drivers, `FE_INPUT`; bits not named are 0) and r2 = the number of functions. A function that is not there returns
 X = `FE_NOT_SUPPORTED`.
 
 ## Extension jump table
@@ -183,7 +183,7 @@ image on the Ultimate can be entered like a folder
 
 | No. | Name | In | Out |
 | --- | --- | --- | --- |
-| 0 | `FE_VERSION` | | r0 = the engine's version; from 4 on r1 = what is there (bit 0: the Ultimate's Command Interface), r2 = the number of functions |
+| 0 | `FE_VERSION` | | r0 = the engine's version; from 4 on r1 = what is there (bit 0: the Ultimate's Command Interface, bit 1: `FE_INPUT`), r2 = the number of functions |
 | 1 | `FE_STAT` | r0 = path, r1 = 16-byte info block, r2 = 0 or a 61-byte buffer | the info block; the long name (else the name) in r2's buffer; a GEOS file's header in `fileHeader` |
 | 2 | `FE_OPENDIR` | r0 = a folder, a pattern, one name, or `/` | A = handle |
 | 3 | `FE_READDIR` | Y = handle, r1 = info block, r2 = 61-byte name buffer, r3 = 0 or a 17-byte buffer | info, the long name (else the short one), the short name in r3's buffer; X = `FE_END_OF_DIR` at the end |
@@ -304,8 +304,11 @@ name), and `FE_TURBO` asks or sets the speed.
 
 ## Input
 
-The input driver reads a 1351 mouse in port 1 (or the Ultimate 64's USB
-mouse, which looks like one) and adds `guMouse2` (`$C0E6`):
+The input driver in use is the 1351's (port 1, or the Ultimate 64's USB
+mouse, which looks like one) unless another is chosen (`FE_INPUT`). CTRL with
+the cursor keys moves the pointer and CTRL + RETURN clicks, with any driver.
+The 1351's and the NEOS driver give the right button, only the 1351's the wheel,
+in `guMouse2` (`$C0E6`):
 
 | Bit | Meaning |
 | --- | --- |

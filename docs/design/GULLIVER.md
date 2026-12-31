@@ -260,8 +260,8 @@ letter after it (GEOS_REFERENCE.md, geoWrite documents).
 with a star ("Favourites", with "All favourites" for the list), then groups with an icon each: Search,
 Commodore, News, Gopher, The old web; all of plain HTTP or Gopher, so that they work without a PC
 (since 2026-12-31 they can be changed: "The start page's links").
-Below, one line on how https pages come; the keys and the rest are on `gulliver:help`. marks.s
-(OwnPage) puts it together from the texts in gulliver.s, all in the REU.
+Below, one line on how https pages come; the keys and the rest are on `gulliver:help`. startpage.s
+puts its links together (START.INI, or its own list), marks.s (OwnPage) the rest, all in the REU.
 - The logo is the picture of the page's first link, put into the pictures' bank without a gateway
   (marks.s Logo); 80 columns have their own, twice as wide.
 - The icons (16 x 10 dots) are letters from $80 on, which only GUlliver's own pages can have
@@ -323,10 +323,10 @@ file (`K_OTHER` in http.s, in Gopher the file types) is saved instead of dropped
 - **Groups:** one level, 16 letters; a group is there as long as something is in it.
 - **ADDRESS.INI** is the book in use ("Address books"), a line each: `link=ADDRESS NAME | GROUP | *`; what is not there
   from the end may be left out, and it can be written by hand (99 at most, 4 KB). GUru reads the
-  same file. Later: edited in the Companion.
+  same file and lists its first 45 boards. Later: edited in the Companion.
 - Not now: groups in groups, a browser's bookmarks taken over, icons, dead links looked for.
 - In memory: the settings (MARKS), the favourites (FAVS) and their pages (FAVP) take turns at
-  $7000, the INI code and what they share (INI) stays above them. The fixed fonts went to the REU
+  $6000-$7FFF, the INI code and what they share (INI) stays above them. The fixed fonts went to the REU
   (970 bytes free in the resident part; ShowPage fetches the one of the screen).
 
 ### Address books (the user's wish, 2026-12-31; `src/inc/books.inc`, `bookpage.s`, GUru's `books.s`)
@@ -391,9 +391,9 @@ and the conversion does no more than that.
 
 ## Its file
 
-GUlliver is a VLIR file of three records since 2026-12-30: as one piece it reached $7F40, the end of
-what GEOS may load. Record 0 is the program, 1 its own pages, 2 the parts that run in the background
-screen (MARKS, FAVS, FAVP, INI, COPY, DOCX, PAINT, DOWN, CTX). `Parts` reads 1 and 2 to the REU before all else; what only the
+GUlliver is a VLIR file of four records (three on 2026-12-30): as one piece it reached $7F40, the end of
+what GEOS may load. Record 0 is the program, 1 its own pages, 2 and 3 the parts that run in the background
+screen (MARKS, FAVS, FAVP, INI, COPY, DOCX, PAINT, DOWN, CTX, BOOK, STRT). `Parts` reads 1 to 3 to the REU before all else; what only the
 start needs (segments ONCE and FIRST) lies where the buffers and variables come to be.
 
 ## How it works (proposal)
@@ -509,7 +509,7 @@ no line too wide. About 185 cycles a byte, and the letters' widths on top.
 in 40 and 80 columns; from the next beta on
 it is on `gulliver.d81` in the releases' folder `network`.
 
-- `gulliver.s`: start page (HTML of its own, read like any page), menus, keys, clicks,
+- `startpage.s`: the start page's links and changing them; `gulliver.s`: its top and end (HTML of its own, read like any page), menus, keys, clicks,
   the address box, redirects (5), and a history of 64 pages that go back to where
   they were. Everything goes on from appMain a piece at a time, so a page can be read,
   left or stopped while it comes.

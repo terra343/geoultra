@@ -5,7 +5,8 @@
 ; rename, delete, info, favourite, new folder, copy and move to the
 ; other pane, and "disk >" with its submenu (2026-12-17). Popup draws it
 ; (in the menu bar's colours, a frame round it), follows the pointer
-; (the item under it inverted) and returns the item clicked; the core
+; (the item under it inverted; the cursor keys and RETURN do it too;
+; inputbox.s uses the same routines) and returns the item clicked; the core
 ; does it (most actions are overlay 2's: an overlay calls no other).
 ; SidePop is the same for a line of the sidebar (#75): the items that
 ; apply to a drive, a root, a favourite or a recent document; side.s

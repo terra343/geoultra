@@ -90,7 +90,7 @@ to date as the code grows.
 | `src/inc/` | `geos.inc` (GEOS 2.0 interface: zero page, variables, constants), `hw.inc` (VIC-II, CIA, SID, REU, Megabyter), `hw128.inc` (MMU, VDC, the C128 cartridge), `machine.inc` (`MACHINE` = 64 or 128, the `PORT128` mark; docs/design/C128.md "The MACHINE switch") |
 | `src/kernal/` | the kernal, one file per area (info block, init, IRQ, MainLoop, graphics, ...); `jumptab.txt` lists the 157 GEOS 64 2.0 jump table entries in address order |
 | `src/drivers/` | disk drivers at `$9000` (`reudrv.s`: REU image drives), linked with the kernal into `build/reudrv64.bin` |
-| `src/input/` | input drivers (`mouse1351.s` is the one in the ROM) |
+| `src/input/` | input drivers: `mouse1351.s` (linked into the kernal), `joystick.s`, `neos.s`; all three also as modules 185-187 |
 | `src/boot/` | cartridge bank 0: start-up and system loader (`boot.s`); for the C128 start-up (`boot128.s`), the system's loader (`load128.s`) and the test screen (`probe128.s`) |
 | `src/vdc/` | the drawing in 80 columns |
 | `tools/` | `genjumptab.py` (jump table with traps), `mkimage.py` (system image and its load table), `mkcrt.py` (`.crt`: Megabyter, or with `--c128` the Ultimate's C128 cartridge) |
@@ -283,7 +283,8 @@ read with no keyboard column driven, as the left button) and reports it
 only in GeoUltra's info block: `guMouse2` (`$C0E6`), bit 7 clear while
 it is held (as `mouseData`), bit 6 set at each press until the reader
 clears it (a click between two reads is kept). GEOS applications see
-nothing new; with another input driver loaded the byte stays `$80`.
+nothing new. The NEOS driver reports it too; with the joystick's the byte
+stays `$80`.
 Tests: d5.py in VICE (port 1 as VICE's joyport I/O simulation,
 `-controlport1device 37`, all eight lines high when idle or the
 keyboard scan sees a joystick); tests/desktop/mouse2u64.py on the U64
@@ -949,12 +950,12 @@ the stack resident, before the overlay call) and `CRC`.
 | 82 | OpenDisk | reudrv.s |
 | 83-85 | moves and copies between the Ultimate and GEOS drives | engineuu.s |
 | 86 | the pointer's design and colour (boot, `FE_POINTER`) | pointer.s |
-| 87 | the drive letters in the file box | drvlist.s |
+| 87 | the drive letters in the file box; entry 6: a name box's folder list, its OK and Open (#70) | drvlist.s |
 | 88-90 | disk images gone into like folders: recognised, shown, entered, dropped | engineimg.s |
 | 91 | a native image's size on mounting (`tracks=`) | enginesize.s |
 | 92, 93 | auto-exec files and SETTINGS.INI's `[system]` at the cold start; 93 also the user's own pointer file | autoexec.s |
 | 94 | the date's roll-over (NextDay); entry 3: the text of GU PDF's text pages (`src/inc/pdftext.inc`, called by module 136) | time.s |
-| 95-99 | tasks: the popup, the switch and a new task, the table and closing, `FE_TASK` | task.s |
+| 95-99 | tasks: the popup, the switch and a new task, the table and closing, `FE_TASK`; 99 entry 3: CTRL with a cursor key or RETURN, the pointer moved or a click at MainLoop's end (keyboard.s KeyPost leaves the key in `taskReq`) | task.s |
 | 100 | the file box's press; the text prompt's set-up (InitTextPrompt, from getstring.s, linked after dialog.s) | dialog.s, getstring.s |
 | 101-104 | the scrap store: find, delete, save (data, entry) | scrap.s |
 | 105-114, 120 | the print queue: set-up, the driver caught, recording, writing, playing, the driver lent, waiting for room, a job played or passed over, `FE_SPOOL`; "is the queue playing?" for the write-back | spool.s |
