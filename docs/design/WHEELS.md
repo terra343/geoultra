@@ -1,6 +1,7 @@
 # GeoUltra: Wheels mode
 
-> **Design record.** A study of 2026-12-31 for version 1.1; nothing of it is built yet.
+> **Design record.** A study of 2026-12-31 for version 1.1. Step 1 (the room) is built on the branch
+> `wheels-mode`; no program sees a difference yet.
 
 Programs written for Wheels 64 that ask for its extras do not run on GEOS 2.0, so not on GeoUltra
 either. Wheels mode gives a program from a fixed list the parts of Wheels that it uses; every other
@@ -33,12 +34,12 @@ resident memory, and the C64's kernal has 0 to 6 bytes free in each area.
 | Driver area `$904E`-`$9073` | 38 bytes reserved | Only 11 are Wheels': `$904F`-`$9055`, `$9063`-`$9065`, `$9073`. The driver's own variables lie between them: 11 bytes |
 | Dialog colours `$9FE2`-`$9FE4` | set again after every overlay call | Open: they lie in the modules' scratch. First see which modules write there while such a program runs (spool.s does, by name) and move those; else as the proof of concept did, 13 bytes |
 
-Where the 18 bytes come from: stubs that only overlay modules call can lie in those modules (as
-`LendFree` and `LendTop` do on the C128).
-- `KCODE`: `HexText` (module 0), `FileDate` (160), `GuardBoot` and `StageFile` (128): 20 bytes; or
-  `StartAppl`'s emptying of the slot into `RomFiles`: 5.
-- The driver area: `GfLetterPress` and `GfArrow` (module 155), `GfLetters` (152 and 160): 15 bytes.
-All of those modules have more than 30 bytes left.
+Where the 18 bytes came from (step 1, 2026-12-31): stubs that only overlay modules call can lie in
+those modules (as `LendFree` and `LendTop` do on the C128).
+- `KCODE`: `GuardBoot` and `StageFile` (in module 128 now): 10 bytes, of which the drive letters' two
+  state bytes took 2. 9 are free at `$C000-$CFFF`; the gate needs 7.
+- The driver area: `GfLetterPress` (module 155) and `GfLetters` (152 and 160), and those two state
+  bytes: 12 bytes, 11 for the gaps in the driver's variables (`reudrv.s`, `wheels1-3`).
 
 ## To solve on the way
 

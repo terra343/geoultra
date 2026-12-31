@@ -30,8 +30,8 @@
         .export DbGetFiles, gfDrvPick, gfName, DlgRect, IconAt
         .export gfFound, gfFirst, gfSel, gfDirs, gfUp, gfType, gfCls
         .export gfRows, gfGen, gfEnt, gfN, gfRow, gfHold
-        .export GfRead, GfDraw, GfInvert, GfCopy, GfFindSel, GfLetters
-        .export GfLetterPress, GfPress, GfArrow, GfKeys, GfOpen, DbKey
+        .export GfRead, GfDraw, GfInvert, GfCopy, GfFindSel
+        .export GfPress, GfArrow, GfKeys, GfOpen, DbKey
         .export GfFetch, GfStash, GfBoxRect, GfRowRect, GenRegs, Fresh
         .export GfCount, NewGen, GfInsert, gfKey, gfLo, gfHi, gfC, gfSmall
         .export boxOpts, dbGrow, sStamp, infoBuf, gfArrows, gfTyped, gfTypeN, gfTypeT
@@ -63,6 +63,15 @@ SPR_SAVED       = 8 + 17 + 1 + 1 + 3 + 2 + 8
         .assert SAVE_SPR + SPR_SAVED <= dlgBoxRamBuf + TOT_SRAM_SAVED, lderror, "dlgBoxRamBuf overflow"
 
 MAX_DB_ICONS    = 8
+
+.if MACHINE = 128
+        .segment "KEXT"         ; (DATA's area is full on the C128)
+.else
+        .segment "DATA"
+.endif
+gfDrvOn:        .byte 0         ; module 87: the box asked for drive
+                                ; letters (MegaPatch's DBSETDRVICON, $40)
+gfDrvPick:      .byte 0         ; module 87: a letter's answer ($88-$8B)
 
         .segment "DATA"
 
@@ -812,17 +821,9 @@ GfPressOv:
         jsr OvlCall
         .byte 155, 0
 
-; GfLetters, GfLetterPress: the file box's drive letters (module 87,
-; drvlist.s; the user, 2026-11-13).
-GfLetters:
-        jsr OvlCall
-        .byte 87, 0
-gfDrvOn:        .byte 0         ; module 87: the box asked for drive
-                                ; letters (MegaPatch's DBSETDRVICON, $40)
-gfDrvPick:      .byte 0         ; module 87: a letter's answer ($88-$8B)
-GfLetterPress:
-        jsr OvlCall
-        .byte 87, 3
+; The file box's drive letters (module 87, drvlist.s; the user, 2026-11-13;
+; its stubs GfLetters and GfLetterPress: filebox.s, in the modules that
+; call them).
 
 ; GfArrow: the arrows (a picture, module 161; KEXT is full).
 GfArrow:                        ; (module 155's press in the strip: the

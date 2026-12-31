@@ -39,8 +39,8 @@
         .import gfLeft, gfTop, gfName, dbIndex, gfDrvOn, gfDrvPick
         .import gfFound, gfFirst, gfSel, gfDirs, gfUp, gfType, gfCls
         .import gfRows, gfGen, gfEnt, gfN, gfRow, gfHold
-        .import GfRead, GfDraw, GfInvert, GfCopy, GfFindSel, GfLetters
-        .import GfLetterPress, GfPress, GfArrow, GfKeys, DlgRect
+        .import GfRead, GfDraw, GfInvert, GfCopy, GfFindSel
+        .import GfPress, GfArrow, GfKeys, DlgRect
 .if MACHINE = 64
         .import arrowPic
 .endif
@@ -310,6 +310,9 @@ OvGfOpen:
         sec
         rts
 
+GfLetters:                              ; (module 87: a stub in the module
+        jsr OvlCall                     ; that calls it, no room in KEXT)
+        .byte 87, 0
 .if MACHINE = 128
 Arrows: jsr OvlCall             ; (sidenote.s)
         .byte 182, 3
@@ -924,6 +927,9 @@ NamePress:
 @none:  lda #0
 @end:   rts
 NO_TYPE = $FF                   ; a GEOS file type that no file has
+GfLetterPress:                          ; (module 87, as GfLetters)
+        jsr OvlCall
+        .byte 87, 3
 NameFolder:
         jsr OvlCall
         .byte 160, 6
@@ -2030,7 +2036,7 @@ NameDraw:
         sta gfTop
         lda #4                  ; (module 87 looks at the command 3 before)
         sta dbIndex
-        jsr GfLetters
+        jsr NameLetters
         lda #DRV_PROGRAM | DRV_NAMEBOX
         sta gfDrvOn
         lda #<GfPress
@@ -2122,6 +2128,9 @@ NameY:  lda gfTop
         clc
         adc #NAME_ROW
         rts
+NameLetters:                            ; (GfLetters, this module's own stub)
+        jsr OvlCall
+        .byte 87, 0
 
 .endscope
 
