@@ -275,7 +275,7 @@ IsNameBox:
         beq @has
         asl a
         cpx #DBGETSTRING
-        beq @has
+        beq @field
         cpx #DBUSRICON
         bne @next
         iny                     ; its routine: lda #answer?
@@ -309,15 +309,29 @@ IsNameBox:
         tay
         bne @cmd                ; (always)
 @no:    rts
+@field: sta r2L                 ; (Y at the command: x, y follow)
+        iny
+        iny
+        sty field
+        lda r2L
+        bne @has                ; (always)
 @all:   lda found
         cmp #HAS_CANCEL | HAS_FIELD | HAS_DRIVE
         bne @no
+        ldy field               ; the name a little higher, off the letters: in the program's own box, which
+        lda (DBoxDesc),y        ; has it once and for all
+        cmp #NAME_FIELD
+        bne :+
+        lda #NAME_FIELD_UP
+        sta (DBoxDesc),y
+:
         jsr OvlCall
         .byte 160, 3
 CmdLen:                         ; commands 1-19: their data bytes
         .byte 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 4, 3, 4, 0, 2, 2, 2, 4, 2
 place:  .byte 0
 found:  .byte 0
+field:  .byte 0                 ; where the field's y is in the box
 
         .endscope
         .assert T_MON_DEC = T_MON_JAN + 11 && T_MON_DEC < 256, error, "textnum.s: the months in lang/texts.txt"
