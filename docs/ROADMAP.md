@@ -190,7 +190,7 @@ A last beta before 1.0:
 
 - GeoUltra128 made ready for 1.0, where it is a full part of the release: tests on real C128s and what they bring up
 - GeoUltra128: an error at $AD60 when opening usb0 ([#155](https://github.com/xahmol/geoultra/issues/155)): cause not found; it did not come back in a new test of Beta 7
-- GeoUltra128: programs' calls to the C128's KERNAL through its jump table, as on GEOS 128 (built 2026-12-30, tested in VICE; a check on a real C128 is open). GeoDOS 64 V2.991 starts with it, from 40 and from 80 columns ([#160](https://github.com/xahmol/geoultra/issues/160))
+- GeoUltra128: programs' calls to the C128's KERNAL through its jump table, as on GEOS 128 (built 2026-12-30, tested in VICE and with GeoDOS 64 on a real C128, 2027-01-01). GeoDOS 64 V2.991 starts with it, in VICE from 40 and from 80 columns ([#160](https://github.com/xahmol/geoultra/issues/160))
 - Smaller cartridge files: the empty stretches left out (521 KB for the C64, was 786; 800 KB for the C128, was 961): done. No compression: the start stays as fast
 - For developers: the list of GeoUltra's own calls that stay as they are from 1.0 on, as a proposal to comment on ([technical reference](reference/TECHNICAL_REFERENCE.md#what-will-be-fixed-at-10-proposal)), and the design for extra drivers ([DRIVERS.md](design/DRIVERS.md))
 - Corrections to the German texts, tests and documentation; no further new features

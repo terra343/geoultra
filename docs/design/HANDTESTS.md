@@ -32,6 +32,7 @@ the joystick. Found:
   tests/drives/mpnamebox.py).
 Both tried again the same evening with the next build, on both machines: good, also the name
 box of geoWrite 128 in 80 columns, and GUru's new page line under a list of more than nine boards.
+GeoDOS 64 V2.991 (#160) works on both, the C128 too.
 
 **After Beta 7: Dutch, the system overview, printing, the C128's start** (the user,
 2026-12-30, Ultimate 64-II and the C128 with an Ultimate II+; list
