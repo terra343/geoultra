@@ -35,6 +35,16 @@ applications are not affected.
 - What programs should look like (one file for both machines, a design of its own for
   80 columns): the developer guide, "A program made for GeoUltra: the preferred way" (the user, 2027-01-01).
 
+## The line "Programs" with more images
+
+- **Now** (`apps.s` Ov_AppsPath): one file in `apps/`, a DNP: gone into at once. Two files or more: the
+  folder is shown, and an image is opened from there.
+- **To do with the Companion's tab, next beta:** only disk images count. Now every file does, so the Companion's
+  `PROGRAMS.JSON` would already make it show the folder.
+- **After 1.0** (the user, 2027-01-01; on the roadmap), with other people's programs: one list of the programs of all
+  images, started directly. Reading every image takes time, so the list is to be kept and renewed when a file
+  in `apps/` changed; how, and where it is shown, is to be designed.
+
 ## Installing with the Companion (decided 2027-01-01, to build)
 
 The user, 2027-01-01: the Companion installs and updates GUlliver and GUru, and
