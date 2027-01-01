@@ -230,7 +230,8 @@ a board in the list, a board's screen, or a web address on it, which you can
 copy or open in GUlliver. Opening it hangs up.
 
 **The keyboard** is as on a C64 in small letters: C= and a letter gives the
-graphic signs, C= and a digit a colour. In ANSI C= is the Control key.
+graphic signs, C= and a digit a colour. In ANSI C= is the Control key,
+and the left arrow key is ESC (the C128's own ESC key works too).
 
 ## Files from a board
 

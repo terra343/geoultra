@@ -848,3 +848,24 @@ place box; that document opened in geoWrite 2.1 (in VICE), and a letter typed. G
 gulliver16.d81 after it: GUru called two public boards in ANSI, 80 columns on the 40-column screen: their
 pictures, texts and a menu came out well; the menu bar over it; then our own board in PETSCII, right again.
 Wrong: GUru's own line "The board has hung up" in the PC's characters (corrected).
+
+### GeoUltra128, GUlliver and GUru on the C128 (sheet 7, 2027-01-01, by the user)
+
+Build b5901ec. Good: "Programs" (also with four drives mounted, from the menu, over hibernation and a change of task), the
+folding sidebar, GUlliver and GUru in 40 and 80 columns, the address books, the start page's links, C= I with the joystick,
+CTRL as the pointer, a document made in a folder of another drive; all nine language packs load (not checked by speakers but
+the Dutch one). No board with files known: XMODEM and Punter (36, 37) open; the NEOS mouse (44) later.
+
+Remarks:
+- 15: saving a page offers drives only, no USB or SD (on purpose: a geoWrite document); the save box's cursor is an underline,
+  expected is the upright one that blinks.
+- 20: how to type ESC on a C64: the left arrow key (now in the manual).
+- 26: looking back has no colours (on purpose so far).
+- 27: a web address was not recognised under the right button (only words that begin with http://, https://, gopher:// or
+  www.; which one it was is asked).
+- 33: an address book cannot be removed in GUlliver or GUru.
+- 34: the start page's links go up, not down.
+- 43: geoWrite's box for the name: the folder button touched D, the name stood right above the letters (both corrected).
+- The pointer stood still once in Settings, with a USB mouse through a MouSTer; CTRL with the cursor keys moved it, and
+  plugging the mouse in again helped. Not explained.
+The Ultimate 64's part is still to do.
