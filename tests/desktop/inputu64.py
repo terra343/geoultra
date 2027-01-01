@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The input driver's box (C= I, src/desktop/inputbox.s) on the U64: the kernal's drivers and one from
-the stick, SETTINGS.INI's input= read at the next start, and C= Q, the info. The user's GEOULTRA folder
+the stick, SETTINGS.INI's input= read at the next start, and C= D, the info. The user's GEOULTRA folder
 is renamed GEOULTRA.KEEP for the test and renamed back at the end; the test has a folder of its own.
 Screens: build/harness/desktop/inputu64-*.png.
 Usage: tests/desktop/inputu64.py    (ask before using the U64)
@@ -135,7 +135,7 @@ def main():
         shot("taken")
         check("the driver from the stick, kept", (which(), "input=mine" in ini()), ("mine", True))
         check("the next start", (start(), which()), (True, "mine"))
-        key(CBM | ord("q"), s=3)
+        key(CBM | ord("d"), s=3)
         shot("info")
     finally:
         u._req("PUT", u.rest + "/machine:reboot")

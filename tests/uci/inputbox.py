@@ -2,7 +2,7 @@
 """The input driver's box in the desktop (C= I; src/desktop/inputbox.s, docs/design/DRIVERS.md): the
 kernal's three drivers and the files in the home folder, chosen with the cursor keys and with the
 mouse, SETTINGS.INI's input= after it, a file that is refused, a NEOS mouse that is not there; and
-C= Q, a file's info. With an emulated Ultimate.
+C= D, a file's info. With an emulated Ultimate.
 Usage: tests/uci/inputbox.py 64|40|80
 """
 import os
@@ -147,7 +147,7 @@ def main():
         d.check(T + "a NEOS mouse that is not there: the 1351's, the choice as it was", (which(), saved("input=mine")), ("mouse1351", "input=mine"))
         d.check(T + "no right button from it", get(0xC0E6, 0xC0E6)[0] & 0xC0, 0x80)
         d.press(HOME)
-        d.press(CBM | ord("q"), s=3)
+        d.press(CBM | ord("d"), s=3)
         shot("info")
         ok()
         d.press(CBM | ord("i"), s=2)

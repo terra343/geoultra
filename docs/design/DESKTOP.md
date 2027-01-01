@@ -630,7 +630,7 @@ colour is a property of an element, by name:
 - **Menus and the gush button (the user, 2026-11-12):** every toolbar
   action also in the menus: geos (GeoUltra info, settings, gush, print
   queue (2026-11-15), the desk accessories; the name "geos" kept: the user's decision, applications
-  draw their own menus anyway), file (open C=O, info C=Q (C=I until 2026-12-31, now the input driver as in GEOS 2.0), copy C=C, cut
+  draw their own menus anyway), file (open C=O, info C=D (C=I until 2026-12-31, now the input driver as in GEOS 2.0), copy C=C, cut
   C=X, paste C=V, delete DEL, rename C=R, new folder C=N, select all C=A,
   favourite C=F), view (theme, view, clock, toolbar, refresh), go (new:
   back C=cursor left, forward C=cursor right, up, root, home, top, end),

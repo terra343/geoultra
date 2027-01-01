@@ -169,8 +169,8 @@ msgstr "otwórz w nowym zadaniu{right}{cbm}{bold}W{plain}"
 
 #. file menu
 msgctxt "FILE_INFO"
-msgid "info{right}{cbm}{bold}Q{plain}"
-msgstr "informacje{right}{cbm}{bold}Q{plain}"
+msgid "info{right}{cbm}{bold}D{plain}"
+msgstr "informacje{right}{cbm}{bold}D{plain}"
 
 #. file menu
 msgctxt "FILE_COPY"

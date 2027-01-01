@@ -530,7 +530,7 @@ All in the file menu, with their keys:
 | --- | --- | --- |
 | open | C=O | as a double click |
 | open in new task | C=W | opens the entry in a new task (see "Tasks") |
-| info | C=Q | name, kind, size, date and GEOS class; for a GEOS file also its icon, author (or the program that made a document) and comment |
+| info | C=D | name, kind, size, date and GEOS class; for a GEOS file also its icon, author (or the program that made a document) and comment |
 | copy | C=C | the selected entries (or the one under the cursor) onto the clipboard |
 | cut | C=X | the same, to be moved |
 | paste | C=V | copies (or moves) them into the current folder; asks before replacing a file (Yes, Yes to all, No) |
@@ -688,7 +688,7 @@ A-D).
 | --- | --- |
 | open (C=O) | opens the selected entry, as a double click |
 | open in new task (C=W) | starts the program (or a document's program) in a task of its own |
-| info (C=Q) | the entry's information: type, size, dates, its GEOS file header's details |
+| info (C=D) | the entry's information: type, size, dates, its GEOS file header's details |
 | copy (C=C), cut (C=X), paste (C=V) | the selection to GeoUltra's clipboard and back (see "Clipboard") |
 | copy to other (C=T), move to other (C=M) | the selection to the other pane (two panes) |
 | delete (DEL) | deletes the selection (asked first, see Settings' Desktop page) |
@@ -1539,7 +1539,7 @@ best-known applications:
 | GeoFont | `GEOFONT` |
 | geoDex | `geoDex` |
 
-For any other application, the desktop's **info** on its file (C=Q)
+For any other application, the desktop's **info** on its file (C=D)
 shows its class. Example: geoWrite installed under a boot
 disk with serial 58B5: **add**, class `geoWrite`, number `58B5`,
 **Save**. The line `geoWrite 58B5` appears in the list.

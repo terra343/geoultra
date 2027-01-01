@@ -361,7 +361,7 @@ title=Keys on the desktop
 ask=shortcuts; hotkeys; commodore key; use it without a mouse; keyboard
 see=GeoUltra manual, "The menus"
 text:
-C= O open, C= Q info, C= I input driver, C= C copy, C= X cut, C= V paste, C= R rename, C= N new folder, C= A all, C= F favourite, C= P two panes, C= W new task, C= G gush, DEL delete. The menus show most of them. Without a mouse: CTRL and the cursor keys move the pointer, CTRL and RETURN click.
+C= O open, C= D info, C= I input driver, C= C copy, C= X cut, C= V paste, C= R rename, C= N new folder, C= A all, C= F favourite, C= P two panes, C= W new task, C= G gush, DEL delete. The menus show most of them. Without a mouse: CTRL and the cursor keys move the pointer, CTRL and RETURN click.
 
 [gush]
 title=gush, the command line

@@ -164,7 +164,7 @@ msgstr ""
 
 #. file menu
 msgctxt "FILE_INFO"
-msgid "info{right}{cbm}{bold}Q{plain}"
+msgid "info{right}{cbm}{bold}D{plain}"
 msgstr ""
 
 #. file menu

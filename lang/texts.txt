@@ -47,7 +47,7 @@
 33  SYS_BASIC       -   "BASIC" ; geos > GeoUltra
 34  FILE_OPEN       -   "open{right}{cbm}{bold}O{plain}" ; file menu
 35  FILE_TASK       -   "open in new task{right}{cbm}{bold}W{plain}" ; file menu
-36  FILE_INFO       -   "info{right}{cbm}{bold}Q{plain}" ; file menu
+36  FILE_INFO       -   "info{right}{cbm}{bold}D{plain}" ; file menu
 37  FILE_COPY       -   "copy{right}{cbm}{bold}C{plain}" ; file menu
 38  FILE_CUT        -   "cut{right}{cbm}{bold}X{plain}" ; file menu
 39  FILE_PASTE      -   "paste{right}{cbm}{bold}V{plain}" ; file menu

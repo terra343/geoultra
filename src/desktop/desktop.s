@@ -296,7 +296,7 @@ KeyActs:
         .byte SHORTCUT | 'f', SHORTCUT | 'i', SHORTCUT | 'a', SHORTCUT | 'g'
         .byte SHORTCUT | KEY_LEFT, SHORTCUT | KEY_RIGHT
         .byte SHORTCUT | 'p', SHORTCUT | ' ', SHORTCUT | 't', SHORTCUT | 'm'
-        .byte SHORTCUT | 'w', SHORTCUT | '8', SHORTCUT | 'q'
+        .byte SHORTCUT | 'w', SHORTCUT | '8', SHORTCUT | 'd'
 KeyActs_n = * - KeyActs
 ActDo:  .word Copy-1, Cut-1, Paste-1, Rename-1, NewFolder-1, Delete-1, Open-1
         .word FavAdd-1, InputKey-1, SelAll-1, Gush-1, HistBack-1, HistForward-1
