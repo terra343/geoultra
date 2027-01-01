@@ -445,20 +445,18 @@ def new(d, t, board, check, byte, rows, words, dots, until, shot, pick):
     check("the address", copied(), b"http://example.org/page")
     check("www.", (right(3, 23, 5, 1), until(lambda: not byte("noted")), copied()), (True, True, b"http://WWW.A-B.ORG/X"))
     check("beside it the board's menu", right(30, 22, 7, None), True)
-    board.con.sendall(b"\x93" + b"\r".join((b"IDREAMTIN8BITS.COM/FILES/", b"see a-b.nl.", b"README.TXT v1.5 x@a.org a.org:6510 ok..nl", b"bbs.Site.Info")))
-    until(lambda: words()[3].lower().endswith("info"))
+    board.con.sendall(b"\x93" + b"\r".join((b"IDREAMTIN8BITS.COM/FILES/", b"see a-b.nl.", b"READ.TXT v1.5 x@a.org a.org:6510 ok..nl", b"bbs.Site.Info")))
+    check("the addresses' lines (none longer than 39)", until(lambda: words()[3].lower().endswith("info")), True)
     for x, y, want in ((8, 0, b"idreamtin8bits.com/files/"), (6, 1, b"a-b.nl"), (5, 3, b"bbs.site.info")):
         check("without http://: " + want.decode(), (right(x, y, 5, 1), until(lambda: not byte("noted")), copied().lower()), (True, True, b"http://" + want))
-    for x, what in ((3, "a file"), (13, "a number"), (18, "mail"), (26, "a board"), (37, "dots")):
+    for x, what in ((3, "a file"), (11, "a number"), (16, "mail"), (24, "a board"), (35, "dots")):
         check("no web address: " + what, right(x, 2, 7, None), True)
     board.con.sendall(b"\x93\r" + b"\r" * 21 + b"\r")
     right(0, 0, 7, None)
     # pasted
-    right(3, 23, 5, 1)
-    until(lambda: not byte("noted"))
     board.got.clear()
     right(30, 10, 7, 1)
-    want = b"HTTP://\xD7\xD7\xD7.\xC1-\xC2.\xCF\xD2\xC7/\xD8"
+    want = b"HTTP://\xC2\xC2\xD3.S\xC9\xD4\xC5.I\xCE\xC6\xCF"                   # (the last one copied: http://BBS.sITE.iNFO)
     check("pasted: as if typed", (until(lambda: len(board.got) >= len(want)), bytes(board.got), until(lambda: not byte("pasting"))), (True, want, True))
     board.con.sendall(b"\x93" + b"\r".join(b"rOW %d" % n for n in range(24)))
     until(lambda: words()[23] == "Row 23")
