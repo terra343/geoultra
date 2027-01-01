@@ -1169,6 +1169,11 @@ stick, one a language. They come in the download's folder `lang`:
 All of them were made with AI. An unreviewed draft has not been read by a native speaker, so
 expect mistakes. A language only changes GeoUltra's own texts: the keyboard stays as it is.
 
+Is your language not there? Suggest it in an [issue](https://github.com/xahmol/geoultra/issues); more can be added,
+best with a native speaker who reads the texts. For now that goes for languages in the Latin alphabet
+only: others, such as Greek or Cyrillic, need more letters than GeoUltra's system font has room for.
+Settings lists nine packs at most; with more files in `lang`, remove those you do not use.
+
 1. Make a folder `lang` in your GEOULTRA folder (GeoUltra128: GEOULTRA128) and copy the
    language's file into it. Take the files of your own version and machine: those of
    GeoUltra128 are in its own download.

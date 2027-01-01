@@ -418,15 +418,17 @@ nothing is free there otherwise: `$D8C0` up belongs to the printer driver).
   > GeoUltra now speaks nine more languages: Danish, Dutch, Finnish, French, Italian, Norwegian, Polish,
   > Spanish and Swedish. I had to start somewhere, and began with countries where, as far as I know, many
   > Commodores were sold. If your language is not there, that says nothing about its importance: tell me
-  > which one you miss, and it can be added. The texts were made with AI, and only the Dutch ones were
-  > checked by a native speaker, so corrections are very welcome, and so is anyone who wants to read the
-  > texts of a new language.
+  > which one you miss, and it can be added. For now this is limited to languages in the Latin alphabet:
+  > others, such as Greek or Cyrillic, need more letters than the system font has room for. The texts were
+  > made with AI, and only the Dutch ones were checked by a native speaker, so corrections are very
+  > welcome, and so is anyone who wants to read the texts of a new language.
 
 - **How many:** no limit on the packs that exist. Settings lists eleven languages (`LANGS_MAX`): English, German
   and the first nine packs found in the stick's folder `lang`; a tenth file there is not shown. Who keeps only the packs
   they use never meets it. The limit is the height of the open list, so the tenth pack needs a list that
   scrolls. A pack whose language Settings has no name for is listed by its file name ("pt").
-- **Alphabets:** not Latin only on principle, but a pack adds its letters to the Latin ones, which stay needed
+- **Alphabets: Latin only for now** (decided by the user, 2027-01-01; in the manual and the release notes). Not on
+  principle: a pack adds its letters to the Latin ones, which stay needed
   (file names, commands, disk names). There are 31 places (129 to 159) and the bytes in the table above.
   - **Latin** with up to about 15 extra letters: works now (Portuguese, for example, by the letters its texts use).
     About 30 (Czech): room has to be made first.

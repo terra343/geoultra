@@ -92,7 +92,8 @@ detail, the upgrade steps and the known problems. What is planned is in
   the GEOULTRA folder), chosen in Settings > System > Language: Danish, Dutch, Finnish,
   French, Italian, Norwegian (bokmål), Polish, Spanish and Swedish. The Companion has the same
   languages. The texts were made with AI; a native speaker checked the Dutch ones, the others are
-  unreviewed drafts, and corrections are welcome. GU Serif, GU Sans and GU Mono with the letters of Dutch,
+  unreviewed drafts, and corrections are welcome. Other languages can be added on suggestion, for now only
+  those in the Latin alphabet. GU Serif, GU Sans and GU Mono with the letters of Dutch,
   French, Swedish (also for Finnish), Spanish, Danish (also for Norwegian) and Italian, on a disk of their own,
   `geoultra-fonts.d81` in the download's folder `lang` ([#33](https://github.com/xahmol/geoultra/issues/33)).
 - GU PDF prints text pages (geoWrite's draft and near letter quality) as real text that a

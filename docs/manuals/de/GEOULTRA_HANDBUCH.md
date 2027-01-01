@@ -1266,6 +1266,12 @@ Alle sind mit KI entstanden. Einen ungeprüften Entwurf hat noch niemand gelesen
 als Muttersprache spricht; er enthält also wahrscheinlich Fehler. Eine Sprache ändert nur die
 Texte von GeoUltra selbst: die Tastatur bleibt, wie sie ist.
 
+Deine Sprache fehlt? Schlag sie in einem [Issue](https://github.com/xahmol/geoultra/issues) vor; weitere
+können dazukommen, am besten mit jemandem, der die Texte muttersprachlich liest. Vorerst gilt das nur für
+Sprachen mit lateinischem Alphabet: Andere, etwa Griechisch oder Kyrillisch, brauchen mehr Buchstaben,
+als im Systemzeichensatz von GeoUltra Platz haben. Die Einstellungen zeigen höchstens neun Pakete; liegen mehr
+Dateien in `lang`, entferne die, die du nicht brauchst.
+
 1. Lege im GEOULTRA-Ordner (GeoUltra128: GEOULTRA128) einen Ordner `lang` an und kopiere
    die Datei der Sprache hinein. Nimm die Dateien deiner Version und deines Rechners: die
    für GeoUltra128 sind in dessen eigenem Download.
