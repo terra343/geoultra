@@ -304,7 +304,7 @@ def build_information():
         path = os.path.join(folder, "tools", "companion", info.BUILD_FILE)
         check("build: standalone without the file", built(True, folder), "unknown")
         for title, text, want in (
-                ("standalone", '{"date": "2026-12-24", "commit": "%s", "version": "0.1"}'
+                ("standalone", '{"date": "2026-12-24", "commit": "%s", "version": "0.9.0"}'
                  % ("ab12" * 10), "2026-12-24, commit ab12ab12ab12"),
                 ("a damaged file", '{"date": ', "unknown"),
                 ("no date in the file", '{"commit": "ab12ab12"}', "unknown"),

@@ -1,6 +1,6 @@
 ---
 title: GeoUltra Companion
-subtitle: "The PC program for GeoUltra: upgrading, prints, disk images and pointers. Version 0.1"
+subtitle: "The PC program for GeoUltra: upgrading, prints, disk images and pointers. Version 0.9.0"
 ---
 
 <!-- toc -->

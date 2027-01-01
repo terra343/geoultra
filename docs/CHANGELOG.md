@@ -5,13 +5,14 @@ The changes in each release, newest first. Each release's notes on
 detail, the upgrade steps and the known problems. What is planned is in
 [ROADMAP.md](ROADMAP.md).
 
-## 0.9.7 Release Candidate 1 (not yet released)
+## 0.9.7 Release Candidate 1 (2027-01-01)
 
 - New, in a disk image of their own (`NETWORK.DNP`): **GUlliver**, a browser for the web and Gopher, and **GUru**, a
   terminal for bulletin boards (telnet; PETSCII and ANSI, 40 and 80 columns; files with XMODEM and
   Punter; an address book with 30 boards to begin with, groups as folders, several address books;
   a start page you can change; the text that has gone by, pasting, a right-button menu). For GeoUltra and GeoUltra128, in English. Pictures and pages over https come through the
   Companion.
+- GeoUltra Companion is version 0.9.0 (it was 0.1), and becomes 1.0 together with GeoUltra.
 - GeoUltra Companion: **Web pages for GUlliver** gets pages over https and pictures for it, and **Web search...** chooses the search
   service it asks.
 - **Programs** in the sidebar and the *go* menu: programs made for GeoUltra are disk images in `GEOULTRA/apps`, started

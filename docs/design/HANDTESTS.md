@@ -887,3 +887,7 @@ Remarks:
   plugging the mouse in again helped. Not explained.
 27 was an address without "http://". Built the same day: the cursor (15), such addresses (27), removing a book (33), down (34);
 the colours when looking back (26) are on the roadmap. The Ultimate 64's part is still to do.
+
+**Start check of 0.9.7 Release Candidate 1 (2027-01-01, the user; build ac09ebe): all OK.** U64: GeoUltra info
+says 0.9.7 and "RC 1"; ".." after Programs and a recent document. C128 with the II+, 40 and 80 columns: the start
+with "updated from 0.9.6 to 0.9.7", GeoUltra info, GUru from Programs and back to the desktop.
