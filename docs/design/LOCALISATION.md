@@ -408,6 +408,38 @@ texts use: at most 840 bytes on the C64 and 1,056 on the
 C128, whose room grew to that (the file box's arrows moved out to module 182;
 nothing is free there otherwise: `$D8C0` up belongs to the printer driver).
 
+## Which languages, how many, which alphabets (the user, 2027-01-01)
+
+- **The choice:** besides English and German, nine languages of countries where many Commodores were sold,
+  as far as the user knows (no sales figures were looked up). Not a judgement on the others: a language is
+  added when somebody suggests it, best with a native speaker who will read the texts.
+- **For the first release notes with packs** (draft, to be approved with the rest of them):
+
+  > GeoUltra now speaks nine more languages: Danish, Dutch, Finnish, French, Italian, Norwegian, Polish,
+  > Spanish and Swedish. I had to start somewhere, and began with countries where, as far as I know, many
+  > Commodores were sold. If your language is not there, that says nothing about its importance: tell me
+  > which one you miss, and it can be added. The texts were made with AI, and only the Dutch ones were
+  > checked by a native speaker, so corrections are very welcome, and so is anyone who wants to read the
+  > texts of a new language.
+
+- **How many:** no limit on the packs that exist. Settings lists eleven languages (`LANGS_MAX`): English, German
+  and the first nine packs found in the stick's folder `lang`; a tenth file there is not shown. Who keeps only the packs
+  they use never meets it. The limit is the height of the open list, so the tenth pack needs a list that
+  scrolls. A pack whose language Settings has no name for is listed by its file name ("pt").
+- **Alphabets:** not Latin only on principle, but a pack adds its letters to the Latin ones, which stay needed
+  (file names, commands, disk names). There are 31 places (129 to 159) and the bytes in the table above.
+  - **Latin** with up to about 15 extra letters: works now (Portuguese, for example, by the letters its texts use).
+    About 30 (Czech): room has to be made first.
+  - **Greek:** small and capital letters with accents, without those that look like Latin ones, are about 40: more than the
+    places, and by the table about 180 bytes too many on the C64, 300 on the C128 (estimates). Possible, with
+    changes to the fonts' memory. Capitals alone are some ten new letters and would fit today, but all capitals is
+    against GeoUltra's own style: for a Greek speaker to say.
+  - **Cyrillic:** as Greek, and more letters.
+  - **Right to left, or thousands of signs** (Arabic, Hebrew, Chinese, Japanese): no; text drawing and layout are
+    not made for them.
+  - In all of them only GeoUltra's own texts change; typing and documents in another alphabet are a separate
+    subject (keyboard, fonts, printing).
+
 ## Polish and Czech: first impact assessment (2026-12-29, asked by the user)
 
 Possible, with the same packs, but each is more work than the four above. In
