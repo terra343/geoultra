@@ -21,6 +21,7 @@
 
         .include "texts.inc"
         .assert L_FAV = 0 && L_REC = 1, error, "SideLists: the headings' numbers"
+        .import appsRoot
         .import FileEngine, SideRedraw, SideHeading, SideItem, SideGap, SideArrows
         .import itemText, itemName, itemIcon, itemEject
         .import ThemeFiles, ThemeUse, ThemeTmp, viewMode
@@ -485,6 +486,10 @@ MOther: jsr MenuPath
         sta path,y
         dey
         bpl :-
+        lda appsRoot            ; ("Programs": its top in that pane; Into's, which is not asked here)
+        sta path + APPS_ROOT
+        iny
+        sty appsRoot
         jsr SwapPane
         jmp TwoPanes
 
@@ -611,7 +616,9 @@ OpenAt: jsr ImgLocal
         jsr Mount
         jsr AfterMount
         bcs @end                ; (cancelled or failed)
-@cd:    lda #<work
+@cd:    lda #0                  ; (no longer there through "Programs")
+        sta path + APPS_ROOT
+        lda #<work
         sta r0L
         lda #>work
         sta r0H

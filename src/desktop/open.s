@@ -369,8 +369,12 @@ NoSlot: lda intoP
 @copy:  iny
         lda (r0),y
         sta entryName,y
-        bne @copy
-        ldx #FE_NO_SLOT
+        beq :+
+        cpy #NAME_LEN + 1       ; (a long path: its beginning)
+        bcc @copy
+        lda #0
+        sta entryName,y
+:       ldx #FE_NO_SLOT
         jmp Error
 
         .segment "BSS"
