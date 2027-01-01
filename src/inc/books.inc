@@ -205,12 +205,7 @@ BookName:
 
 ; BookTake (after BooksRead): book A of the others is the one in use. C set: not done, all as before.
 BookTake:
-        jsr BookAt
-        ldy #$FF
-@copy:  iny
-        lda (r6),y
-        sta bookNew,y
-        bne @copy
+        jsr BkPick
         jsr BkAway
         bcs BkR
         jsr BkNewPath           ; books/NEW.INI to ADDRESS.INI
@@ -231,6 +226,25 @@ BkNamed:
         jsr BkOut
 @done:  clc
 BkR:    rts
+
+; BkPick: bookNew = the name of book A of the others.
+BkPick: jsr BookAt
+        ldy #$FF
+@copy:  iny
+        lda (r6),y
+        sta bookNew,y
+        bne @copy
+        rts
+
+; BookDrop (after BooksRead): book A of the others is removed, its file with it. C set: not done.
+BookDrop:
+        jsr BkPick
+        jsr BkNewPath
+        jsr BkOne
+        lda #FE_DELETE
+        jsr FileEngine
+        cpx #1                  ; (C set: an error)
+        rts
 
 ; BookMake (after BooksRead): a new book bookNew, in use at once: A = 0: empty, 1: with the standard
 ; boards. C set: not done, all as before: there is one of that name, or an error.

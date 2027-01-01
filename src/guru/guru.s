@@ -21,7 +21,7 @@
         .import fCtxMenu, ctxTop, ctxBottom
         .importzp hp
         .export FileEngine, TelOut, TelReply, AnswerOut, BellOut, Note, NoteText
-        .export Page, Print, PutLetter, Call, Quit, state, first, known, from, feVec, pasting
+        .export Page, Print, PutLetter, Call, Quit, state, first, drop, known, from, feVec, pasting
         .exportzp pp
 
 DoMenu          = $C151         ; GEOS jump table
@@ -77,6 +77,7 @@ barOn:          .res 1
 lastY:          .res 1          ; the pointer's, at the last Tick
 reads:          .res 1
 from:           .res 1          ; not 0: GUlliver started us, and gets its page back
+drop:           .res 1          ; books.s: $80: which book is to be removed? 1-8: that one, sure?
 first:          .res 1          ; not 0: the board on the screen is the one it asked for
 known:          .res 1          ; not 0: the board is in the address book
 noted:          .res 1          ; not 0: a note is shown: this many turns of the cursor still

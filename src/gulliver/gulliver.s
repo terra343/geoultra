@@ -988,12 +988,12 @@ FavLink:
         jmp Noted
 
 ; DoPart: FAV_ASK, FAV_DO (A) by the link's letter: a capital: a link of the start page (startpage.s),
-; from "x" on: an address book (bookpage.s; favs.s asks for it).
+; from "w" on: an address book (bookpage.s; favs.s asks for it).
 DoPart: ldx textBuf + OWN_LEN + 5
         cpx #'a'
         bcs :+
         ora #START_ASK - FAV_ASK
-:       cpx #'x'
+:       cpx #'w'
         tax
         bcc :+
         cpx #FAV_DO

@@ -164,11 +164,14 @@ Address:
         ldy #0
         lda Schemes,x
         bne @s
+        jsr Bare                ; none of these: "idreamtin8bits.com/files"?
+        bcc @add
 @no:    sec
         rts
 @yes:   lda Schemes - 1,x
         cmp #'.'
         bne @got
+@add:
         ldy #COLS_MAX + 1 - HTTP_LEN - 1        ; seven places on (the longest row's word has no room for
         lda #0                  ; more: cut there)
         sta out + COLS_MAX + 1 - HTTP_LEN
@@ -200,6 +203,88 @@ Part:   cmp #' ' + 1
         rts
 @no:    sec
         rts
+; Bare: C clear: `out` begins as a web address without a scheme: names with dots between, up to its end or a "/",
+; the last of two letters (a country) or one of Ends. So "readme.txt", "1.5", a mail address and "a.org:6510"
+; (a board) are none. Destroys A, X, Y, word, wordEnd.
+Bare:   ldy #0
+        sty wordEnd             ; where the last name begins; 0: no dot yet
+        sty word                ; where this one does
+@ch:    lda out,y
+        beq @end
+        cmp #'/'
+        beq @end
+        cmp #'.'
+        beq @dot
+        cmp #'-'
+        beq @next
+        cmp #'0'
+        bcc @no
+        cmp #'9' + 1
+        bcc @next
+        jsr Alpha
+        bcs @no
+@next:  iny
+        bne @ch
+@dot:   cpy word                ; (nothing before it)
+        beq @no
+        iny
+        sty word
+        sty wordEnd
+        bne @ch                 ; (always)
+@end:   lda wordEnd
+        beq @no
+        tya                     ; its length
+        sec
+        sbc wordEnd
+        cmp #2
+        bne @list
+        ldy wordEnd
+        lda out,y
+        jsr Alpha
+        bcs @r
+        lda out + 1,y
+        jmp Alpha
+@list:  sta word                ; one of Ends, as long as that?
+        ldx #0
+@one:   lda Ends,x
+        beq @no
+        cmp word
+        bne @skip
+        txa
+        pha
+        ldy wordEnd
+@same:  inx
+        lda Ends,x
+        cmp #' '
+        bcc @yes                ; (the next one's length, or the end)
+        lda out,y
+        ora #$20
+        cmp Ends,x
+        bne @other
+        iny
+        bne @same
+@yes:   pla
+        clc
+        rts
+@other: pla
+        tax
+@skip:  txa                     ; to the next one
+        sec
+        adc Ends,x
+        tax
+        bne @one                ; (always)
+@no:    sec
+@r:     rts
+; Alpha: C clear: A is a letter.
+Alpha:  ora #$20
+        cmp #'a'
+        bcc @not
+        cmp #'z' + 1
+        rts
+@not:   sec
+        rts
+Ends:           .byte 3, "com", 3, "org", 3, "net", 3, "edu", 3, "gov", 3, "dev", 3, "app", 4, "info", 6, "online", 0
+
 Schemes:        .byte "http://", 0, "https://", 0, "gopher://", 0, "www.", 0, 0
 Http:           .byte "http://"
 HTTP_LEN        = * - Http

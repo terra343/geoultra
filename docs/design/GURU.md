@@ -85,7 +85,7 @@ board of its own in VICE and compares every dot. It comes on `gulliver.d81`, wit
   on: nothing (PETSCII, and ANSI when the board shows that), `/ansi`, `/80` (PETSCII in 80 columns, on the C128's
   80-column screen; 40 elsewhere). "Keep this board" writes `/80` when that is what is shown.
 - Which line of the file is changed is told by counting the `link=` lines, GUlliver's among them.
-- `B`: the address books (GULLIVER.md "Address books").
+- `B`: the address books (GULLIVER.md "Address books"); D there and a digit or a click removes one, after a question.
 - `C`: an address typed, `name:port`; without a port 23.
 
 ## The right mouse button (2026-12-31, `menu.s`)
@@ -98,7 +98,9 @@ board of its own in VICE and compares every dot. It comes on `gulliver.d81`, wit
 | a web address there | open it in GUlliver (hangs up), copy the address, copy the screen, paste, look back |
 | after the end | copy the screen, look back, save the session, back to the list |
 
-An address is a word that begins with `http://`, `https://`, `gopher://` or `www.`, in one row; a full stop or
+An address is a word that begins with `http://`, `https://`, `gopher://` or `www.`, or (the user, 2027-01-01) names with
+dots whose last is a country's two letters or com, org, net, edu, gov, dev, app, info, online, up to its end or a "/"
+(menu.s `Bare`): no file name, number, mail address or `name:port`. In one row; a full stop or
 the like behind it is left out. All of it but the address's two is in the menu bar or on a key, too.
 
 ## Looking back and pasting (2026-12-31, `look.s`)

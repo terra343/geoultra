@@ -220,6 +220,7 @@ After 1.0, in this order (the user, 2026-12-31; it can change with what users re
 - Real drives on the serial bus (SD2IEC, 1541/1571/1581, CMD HD) beside the disk images: first copying whole disks to an image and back, then a general driver (slow), then faster ones ([#56](https://github.com/xahmol/geoultra/issues/56))
 - GeoUltra Companion on the PC, after its first version. The disk images' file browser as commands and as an MCP server for AI agents, gush scripts sent from the PC and a live gush console; PDFs of other PostScript files (geoLaser) with Ghostscript, when installed, and of the pages of the Ultimate's virtual printer. geoPublish documents once their format is known well enough. Design in [COMPANION.md](design/COMPANION.md)
 - For developers: an SDK for programs in assembler, with examples and guidance for AI agents; an extension for VS Code after it; later developing on the Ultimate 64 itself. C follows when the C library for it is ready. Plan in [SDK.md](design/SDK.md)
+- GUru: looking back with the board's colours (now the text alone)
 - GUru and GUlliver: sending files, more ways to receive them (YMODEM, ZMODEM, Multi-Punter), and what users ask for
 
 ### Later, or when it fits

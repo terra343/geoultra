@@ -47,6 +47,7 @@ prefix:         .res 1, 0       ; $80: Put writes "http://" first
 QName:          .byte BOLDON, "Name:", PLAINTEXT, 0
 QAddress:       .byte BOLDON, "Address:", PLAINTEXT, 0
 QGroup:         .byte BOLDON, "Group (empty: none):", PLAINTEXT, 0
+QBookGone:      .byte "Remove this address book?", 0
 QBook:          .byte BOLDON, "The new address book:", PLAINTEXT, 0
 QRemove:        .byte "Remove this favourite?", 0
 TKept:          .byte "It is a favourite now.", 0
@@ -517,8 +518,10 @@ Which:  ldx #12
 AskDo:  lda #0
         sta favAsk
         lda textBuf + 14        ; an address book (bookpage.s): a new one's name
-        cmp #'x'
+        cmp #'w'
         bcc @fav
+        beq @book
+        cmp #'x'
         beq :+
         inc favAsk
         lda #0
@@ -543,9 +546,14 @@ AskDo:  lda #0
         Text message            ; (nothing to ask)
         rts
 @remove:
-        lda #$80
-        sta favAsk
+        jsr @sure
         Text QRemove
+        rts
+@book:  jsr @sure               ; (one to be removed)
+        Text QBookGone
+        rts
+@sure:  lda #$80
+        sta favAsk
         rts
 @ask:   inc favAsk
         lda aP,x

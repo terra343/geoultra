@@ -868,4 +868,5 @@ Remarks:
 - 43: geoWrite's box for the name: the folder button touched D, the name stood right above the letters (both corrected).
 - The pointer stood still once in Settings, with a USB mouse through a MouSTer; CTRL with the cursor keys moved it, and
   plugging the mouse in again helped. Not explained.
-The Ultimate 64's part is still to do.
+27 was an address without "http://". Built the same day: the cursor (15), such addresses (27), removing a book (33), down (34);
+the colours when looking back (26) are on the roadmap. The Ultimate 64's part is still to do.

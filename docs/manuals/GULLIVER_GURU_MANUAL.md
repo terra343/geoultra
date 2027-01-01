@@ -72,7 +72,7 @@ it: they are in the folder `data` in GeoUltra's folder on the stick or card.
 
 The start page has a search, some places that work without a PC, and up to
 six of your favourites. **Change this page**, at its end, lists its links: you
-can change, move up, remove and add them, or restore the first ones. A click on
+can change, move up or down, remove and add them, or restore the first ones. A click on
 an underlined text opens it. The buttons under the
 menu are: back, forward, load again and the start page. A click on the
 address, or C= O, asks for another one.
@@ -135,8 +135,9 @@ The list is an address book. At the first start it holds public bulletin
 boards in three groups; if you had favourites already, they stay as they are.
 **Address books**, at the end of the list, shows the others you have: a click
 uses that one, in GUru too. A new one is empty or has our boards. They are in
-`data/shared/books` in GeoUltra's folder; to remove one, delete its file there
-on your PC.
+`data/shared/books` in GeoUltra's folder. **remove** behind a book (in GUru D)
+deletes it, file and all, after a question. To remove the one in use, change to
+another one first.
 
 ## The right mouse button
 
@@ -183,7 +184,7 @@ the page.
 | E | changes the marked one |
 | D | removes it, after a question |
 | + and - | move it up or down |
-| B | the address books: another one, or a new one |
+| B | the address books: another one, a new one, or remove one |
 
 **E** shows the board's name, address, group (the folder it is in) and type. A letter changes each:
 
@@ -227,7 +228,8 @@ colours.
 
 **The right mouse button** opens a small menu for what is under the pointer:
 a board in the list, a board's screen, or a web address on it, which you can
-copy or open in GUlliver. Opening it hangs up.
+copy or open in GUlliver. Opening it hangs up. It is also recognised without
+`http://` in front, such as `example.com/files`.
 
 **The keyboard** is as on a C64 in small letters: C= and a letter gives the
 graphic signs, C= and a digit a colour. In ANSI C= is the Control key,
