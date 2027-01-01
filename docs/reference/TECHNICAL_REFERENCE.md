@@ -157,7 +157,7 @@ partitions on 1581 drives. The current folder is kept per drive.
   programs call) and fonts, so
   programs find GeoUltra's tools and fonts from every disk. Call by call, with
   the folders above the current one: [DIFFERENCES.md](DIFFERENCES.md).
-- GU Place Box on E (since the next beta) asks the user for a drive or the Ultimate's
+- GU Place Box on E (since 0.9.7) asks the user for a drive or the Ultimate's
   storage, a folder and a name; a program calls it with the macro in
   `src/inc/placebox.inc` ([PLACEBOX.md](../design/PLACEBOX.md)).
 - System fonts: fonts installed in `GEOULTRA/fonts` are found from every

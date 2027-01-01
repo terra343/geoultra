@@ -179,7 +179,7 @@ gehen im Klartext über das lokale Netzwerk.
 
 # Webseiten für GUlliver
 
-GUlliver ist der Webbrowser von GeoUltra (in Entwicklung). Ist auf der
+GUlliver ist der Webbrowser von GeoUltra (Beta). Ist auf der
 Registerkarte **Ultimates** der Schalter **Webseiten für GUlliver** an, holt er
 seine Webseiten, ihre Bilder und seine Suche über diesen PC, solange der
 Companion läuft. Zuerst den Ultimate in der Liste wählen: Dort findet GUlliver

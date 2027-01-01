@@ -341,7 +341,7 @@ systemRec:
         .word SystemBtn
 
 NameText:       .byte BOLDON, "GeoUltra", PLAINTEXT, 0
-DevText:        .byte "Beta 7", 0     ; (the release: "Beta 4", none at 1.0)
+DevText:        .byte "RC 1", 0       ; (the release: "Beta 4", none at 1.0)
 ByText:         .byte "(C) ", YEARS, " Xander Mol", 0 ; (years.inc: Makefile)
 SiteText:       .byte "idreamtin8bits", 0
 .if COLS80

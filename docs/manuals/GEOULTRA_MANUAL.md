@@ -1,6 +1,6 @@
 ---
 title: GeoUltra user manual
-subtitle: Version 0.9.6 (Beta 7), Ultimate 64 family
+subtitle: Version 0.9.7 (Release Candidate 1), Ultimate 64 family
 ---
 
 <!-- toc -->
@@ -104,7 +104,7 @@ GeoUltra contains no Berkeley Softworks code and ships no GEOS
 software. Your GEOS applications, fonts and documents are your own
 copies, used from disk images.
 
-This is a **beta**: it works for daily use in the tests so far, but
+This is a **release candidate**, a last test version before 1.0: it works for daily use in the tests so far, but
 expect rough edges. Back up your disk images before you start (GeoUltra
 also keeps a copy of each image before it first writes to it; see
 "Disk images and drives").
@@ -220,6 +220,12 @@ which you can repair the settings. If that does not help either, please
 report it as an issue on GitHub (github.com/xahmol/geoultra/issues)
 and keep the `GEOULTRA` folder as it is, so the problem can be
 replayed.
+
+**From 0.9.6 Beta 7 to 0.9.7 Release Candidate 1:** replace the two files;
+a session hibernated by Beta 7 is kept as `HIBERNAT.OLD`. In the desktop a
+file's info is now **C=D**; **C=I** chooses the input driver. For another
+language, or for GUlliver and GUru, copy the files you want from the download
+too: see "Language packs" and the GUlliver and GUru manual.
 
 **From 0.9.5 Beta 6 to 0.9.6 Beta 7:** nothing to do beyond replacing the
 two files; a session hibernated by Beta 6 is kept as `HIBERNAT.OLD`.
@@ -788,7 +794,7 @@ first write to an image after it was mounted, GeoUltra copies the whole
 file into `GEOULTRA/BACKUP/`, under its own name (replacing the copy
 from the time before). If the image is damaged later in that session,
 by a program that writes nonsense, a power cut while it is written, or
-a fault in GeoUltra (this is a beta), the copy in `BACKUP/` is the image
+a fault in GeoUltra (this is a test version before 1.0), the copy in `BACKUP/` is the image
 as it was when you started: copy it back over the damaged one on a PC.
 
 The copy costs time, once per image per start, at its first save.
@@ -1659,6 +1665,12 @@ only install from a 1541 or 1571 disk, as on GEOS 2.0.
   C64 Ultimate). Versions of programs patched for MegaPatch 3 or made
   for Wheels can need those systems' own additions, which GeoUltra does
   not have yet (GitHub issue #13); use the original version.
+- **GeoDOS 64** starts on the Ultimate 64 (V2.991), but did not for one tester
+  on a C64 with an Ultimate II+L with Beta 7; the cause is not known
+  ([#160](https://github.com/xahmol/geoultra/issues/160)). When a program
+  cannot be loaded, the desktop now shows the error: please report it.
+- **Files whose names start with a period** are not shown: the Ultimate leaves
+  them out of its lists ([#53](https://github.com/xahmol/geoultra/issues/53)).
 - **The year 2000:** GEOS keeps the year in two digits, and Berkeley's
   programs add 1900 to it. GeoUltra corrects this in memory when geoWrite,
   geoMerge, geoPublish, geoLaser or geoPubLaser start, and the century of

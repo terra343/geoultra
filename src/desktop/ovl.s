@@ -7,7 +7,7 @@
 ; (inifile.s), 5 the toolbar's drawing and the clock (tooldraw.s), 6
 ; sorting the list (sort.s) and the panes' disk names (pnames.s), 7 the
 ; context menu (ctxmenu.s, resize.s, remove.s, themetmp.s,
-; taskback.s), 10 Info and validate
+; taskback.s, inputbox.s, apps.s), 10 Info and validate
 ; disk (infobox.s) and the list's changes drawn (listshow.s), 8
 ; the list's mouse and key handling (listin.s), 9 the system fonts'
 ; install, uninstall and import (fontact.s), the geos menu's parts

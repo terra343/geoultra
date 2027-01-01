@@ -1,9 +1,9 @@
 ---
 title: GeoUltra128 Benutzerhandbuch
-subtitle: "GeoUltra für den Commodore 128 mit einem Ultimate II+. Version 0.9.6, Beta"
+subtitle: "GeoUltra für den Commodore 128 mit einem Ultimate II+. Version 0.9.7 (Release Candidate 1)"
 ---
 
-*Diese Übersetzung des englischen Handbuchs (GEOULTRA128_MANUAL) wurde mit KI (Claude) erstellt; maßgeblich ist das englische Original. Sie gehört zu Version 0.9.6.*
+*Diese Übersetzung des englischen Handbuchs (GEOULTRA128_MANUAL) wurde mit KI (Claude) erstellt; maßgeblich ist das englische Original. Sie gehört zu Version 0.9.7.*
 
 <!-- toc -->
 <ul>
@@ -34,6 +34,8 @@ subtitle: "GeoUltra für den Commodore 128 mit einem Ultimate II+. Version 0.9.6
 <li><a href="#drucken">Drucken</a>
 </li>
 <li><a href="#was-noch-fehlt">Was noch fehlt</a>
+</li>
+<li><a href="#bekannte-probleme">Bekannte Probleme</a>
 </li>
 <li><a href="#was-getestet-wurde">Was getestet wurde</a>
 </li>
@@ -299,6 +301,10 @@ Tasks, wie auf dem C64.
 
 # Programme
 
+GUlliver (das Web, Gopher) und GUru (Mailboxen) sind für GeoUltra gemacht und
+füllen beide Bildschirme; das Disk-Image mit ihnen kommt nach `GEOULTRA128/apps`, und
+**Programme** in der Seitenleiste des Desktops startet sie (GUlliver-GUru-Handbuch).
+
 ## GEOS-128-Programme
 
 ![Die Liste der Tasks in 80 Zeichen.](../../images/c128-tasks-de.png)
@@ -383,6 +389,22 @@ einstellen.
   stattdessen die von GeoUltra128 benutzen („Drucken“).
 - **Echte Diskettenlaufwerke** am seriellen Bus, wie auf dem C64.
 - **CP/M und der C64-Modus** gehören nicht zu GeoUltra128.
+
+# Bekannte Probleme
+
+- **Firmware nach 3.14d:** Mit 3.15a und 3.16 gingen auf dem zum Testen benutzten
+  C128 Kopien zwischen der REU und dem Speicher schief, und GeoUltra128 blieb hängen
+  ([dem Hersteller des Ultimate gemeldet](https://github.com/GideonZ/1541ultimate/issues/1164)).
+  Bitte 3.14d benutzen.
+- **Ein Programm bleibt beim Start oder beim Beenden einmal hängen**
+  ([#124](https://github.com/xahmol/geoultra/issues/124)): zweimal gesehen, bevor „PHI2
+  edge recovery“ eingeschaltet war, seitdem nicht mehr. Die Einstellung also so lassen,
+  wie der Test beim Start sie verlangt („Installation“). Wenn es trotzdem vorkommt,
+  bitte melden.
+- **„Systemfehler nahe $AD60“** beim Öffnen von `usb0` in 40 Zeichen, nach Programmen in
+  80 Zeichen ([#155](https://github.com/xahmol/geoultra/issues/155)): einmal gemeldet,
+  nie wiederholt, Ursache unbekannt. Was ein Programm noch nicht gespeichert hat, ist
+  dann verloren; also ab und zu speichern.
 
 # Was getestet wurde
 

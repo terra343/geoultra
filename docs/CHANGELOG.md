@@ -5,32 +5,31 @@ The changes in each release, newest first. Each release's notes on
 detail, the upgrade steps and the known problems. What is planned is in
 [ROADMAP.md](ROADMAP.md).
 
-## Next beta (not yet released)
+## 0.9.7 Release Candidate 1 (not yet released)
 
 - New, in a disk image of their own (`NETWORK.DNP`): **GUlliver**, a browser for the web and Gopher, and **GUru**, a
   terminal for bulletin boards (telnet; PETSCII and ANSI, 40 and 80 columns; files with XMODEM and
-  Punter; an address book with 29 public boards to begin with, groups as folders, several address books;
+  Punter; an address book with 30 boards to begin with, groups as folders, several address books;
   a start page you can change; the text that has gone by, pasting, a right-button menu). For GeoUltra and GeoUltra128, in English. Pictures and pages over https come through the
   Companion.
+- GeoUltra Companion: **Web pages for GUlliver** gets pages over https and pictures for it, and **Web search...** chooses the search
+  service it asks.
 - **Programs** in the sidebar and the *go* menu: programs made for GeoUltra are disk images in `GEOULTRA/apps`, started
   from there without mounting them, also with all four drives in use; the folder is the top there, without ".."
   ([manual](manuals/GULLIVER_GURU_MANUAL.md#installing); for developers:
   [the preferred way](reference/DEVELOPER_GUIDE.md#a-program-made-for-geoultra-the-preferred-way)).
 - The sidebar's sections (drives, Ultimate, favourites, recent) fold and unfold with a click on their heading, and
   stay that way.
-- With four drives in use the desktop and gush can now look into a disk image on the Ultimate; before, it said that no
-  drive was free.
-- Drive E opens in the desktop also when drives A to D are all in use; a click on it did nothing.
+- With drives A to D all in use, a click on drive E opens it (it did nothing), and the desktop and gush can
+  look into a disk image on the Ultimate (they said that no drive was free).
 - 80 columns: the type column has short names that fit ("machine code" instead of "machine code pr").
 - The theme Wheels has its headings, title bars and status line in blue on cyan instead of dark grey, easier to read.
   A `Wheels` theme file already on your stick keeps its colours.
 - The desktop's boxes no longer have a small block in the menu's colour at the lower left of their shadow.
 - Companion: the line at the bottom no longer shows a message about another Ultimate than the one chosen.
 - A new document on another drive or in a folder: the box for its name in geoWrite, geoPaint and the
-  other programs GeoUltra knows has the drive letters and a button "folder"
+  other programs GeoUltra knows, also geoWrite as changed for MegaPatch 3, has the drive letters and a button "folder"
   ([#70](https://github.com/xahmol/geoultra/issues/70)).
-- geoWrite versions changed for MegaPatch 3: that box had no buttons at all; now it has its own, the drive letters and
-  "folder".
 - **C=I in the desktop now chooses the input driver**, as in GEOS 2.0: 1351 mouse, joystick, NEOS mouse, or a
   driver file in `GEOULTRA/drivers` ([DRIVERS.md](design/DRIVERS.md)). A file's info moved from C=I to **C=D** (details).
 - Without a mouse: CTRL + cursor keys move the pointer, CTRL + RETURN clicks.
@@ -46,6 +45,7 @@ detail, the upgrade steps and the known problems. What is planned is in
   time server), what `gufetch` and `ifconfig` show in gush; in English and
   German, on GeoUltra and GeoUltra128
   ([#162](https://github.com/xahmol/geoultra/issues/162)).
+- After a desk accessory that ends by going to the desktop, its drive letters no longer stay in other file boxes.
 - For developers: the list of GeoUltra's own calls that will stay as they are from 1.0
   on, as a proposal to comment on
   ([technical reference](reference/TECHNICAL_REFERENCE.md#what-will-be-fixed-at-10-proposal));
@@ -64,13 +64,6 @@ detail, the upgrade steps and the known problems. What is planned is in
 - A program that cannot be loaded: the desktop shows the error with the
   program's name. Until now it was only drawn again
   ([#160](https://github.com/xahmol/geoultra/issues/160)).
-- GeoUltra128: a line `columns=` without a value in `SETTINGS.INI` no longer takes
-  the next line with it (files with Linux line ends only).
-- GU PDF: a text of 256 characters and more at once is printed whole outside the
-  print queue too.
-- GeoUltra128: a start whose desktop comes up in 40 columns left out its last
-  step (the empty screen, that screen's font, the pointer's right edge); the
-  desktop made up for most of it.
 - The cartridge files are smaller, so they load sooner: 521 KB instead of 786 KB
   for the C64, 800 KB instead of 961 KB for the C128. Empty stretches of the
   system are not in the file any more; the start fills them in.

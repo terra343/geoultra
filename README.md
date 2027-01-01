@@ -21,7 +21,7 @@ undocumented internals may not work. The same holds for hardware:
 peripherals are supported on a best-effort basis, and the documentation
 lists what was tested.
 
-**Status: Beta 7 (version 0.9.6-beta7)** (Ultimate 64 family). What is there:
+**Status: Release Candidate 1 (version 0.9.7-rc1)** (Ultimate 64 family). What is there:
 
 - a clean-room kernal with all GEOS 2.0 jump table entries, booted from a
   cartridge file on the Ultimate; GEOS 2.0's deskTop, geoWrite 2.1 and
@@ -58,9 +58,9 @@ lists what was tested.
 The pictures are taken on an Ultimate 64 (its video stream,
 `tools/dev/docshots.py`).
 
-> **In development:** GUlliver, a browser for the web and Gopher, and GUru, a
-> terminal for bulletin boards. They come with the next beta, on a disk of their
-> own; the current beta does not have them.
+> **New:** GUlliver, a browser for the web and Gopher, and GUru, a terminal for
+> bulletin boards, on a disk of their own in the download's folder `network`. Both
+> are betas themselves (0.9 beta 1), tested on few machines.
 > [Watch the sneak peek](https://youtu.be/IqLRPyCGJJE) (3 minutes, recorded
 > on an Ultimate 64 in real time).
 
@@ -100,7 +100,7 @@ The documents are in three groups: `docs/manuals/` for users,
 | [`COMPANION_MANUAL.md`](docs/manuals/COMPANION_MANUAL.md) ([PDF](docs/manuals/COMPANION_MANUAL.pdf)); in German: [`COMPANION_HANDBUCH.md`](docs/manuals/de/COMPANION_HANDBUCH.md) ([PDF](docs/manuals/de/COMPANION_HANDBUCH.pdf)) | **GeoUltra Companion**, the PC program with a window (first version; the upgrade not yet tested with a real Ultimate): upgrading GeoUltra over the network, the old version kept; prints fetched and turned into PDFs, also documents and pictures in a disk image; what is in GEOS disk images shown and changed on the PC |
 | [`ROADMAP.md`](docs/ROADMAP.md) | **What is fixed for the next release, planned, being looked into, and known limitations**: please check it before opening an issue |
 | [`CHANGELOG.md`](docs/CHANGELOG.md) | **What changed in each release**, newest first, with links to the issues |
-| [`GULLIVER_GURU_MANUAL.md`](docs/manuals/GULLIVER_GURU_MANUAL.md) ([PDF](docs/manuals/GULLIVER_GURU_MANUAL.pdf)) | **GUlliver and GUru** (from the next beta): the web, Gopher and bulletin boards |
+| [`GULLIVER_GURU_MANUAL.md`](docs/manuals/GULLIVER_GURU_MANUAL.md) ([PDF](docs/manuals/GULLIVER_GURU_MANUAL.pdf)); in German: [`GULLIVER_GURU_HANDBUCH.md`](docs/manuals/de/GULLIVER_GURU_HANDBUCH.md) ([PDF](docs/manuals/de/GULLIVER_GURU_HANDBUCH.pdf)) | **GUlliver and GUru** (new in 0.9.7): the web, Gopher and bulletin boards |
 | [`TOOLS_MANUAL.md`](docs/manuals/TOOLS_MANUAL.md) ([PDF](docs/manuals/TOOLS_MANUAL.pdf)); in German: [`WERKZEUGE_HANDBUCH.md`](docs/manuals/de/WERKZEUGE_HANDBUCH.md) ([PDF](docs/manuals/de/WERKZEUGE_HANDBUCH.pdf)) | **The PC tools**: geosdisk (disk images), gwtool (geoWrite documents: convert, merge, Word, Markdown, PostScript), gwgen (geoWrite documents from a description), gptool (geoPaint pictures), mkappsdnp (an applications image), mkgeosfont (GEOS fonts) |
 
 `make docs` makes the PDFs (pandoc and XeLaTeX). `make samples` makes

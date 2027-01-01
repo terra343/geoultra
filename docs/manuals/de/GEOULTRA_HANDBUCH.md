@@ -1,10 +1,10 @@
 ---
 title: GeoUltra-Benutzerhandbuch
-subtitle: Version 0.9.6 (Beta 7), Ultimate-64-Familie
+subtitle: Version 0.9.7 (Release Candidate 1), Ultimate-64-Familie
 lang: de
 ---
 
-*Diese Übersetzung des englischen Handbuchs (GEOULTRA_MANUAL) wurde mit KI (Claude) erstellt; maßgeblich ist das englische Original. Sie gehört zu Version 0.9.6 (Beta 7).*
+*Diese Übersetzung des englischen Handbuchs (GEOULTRA_MANUAL) wurde mit KI (Claude) erstellt; maßgeblich ist das englische Original. Sie gehört zu Version 0.9.7 (Release Candidate 1).*
 
 <!-- toc -->
 <ul>
@@ -108,7 +108,7 @@ GeoUltra enthält keinen Code von Berkeley Softworks und liefert keine
 GEOS-Software mit. GEOS-Anwendungen, Zeichensätze und Dokumente sind die
 eigenen Kopien des Anwenders und werden von Disk-Images aus benutzt.
 
-Dies ist eine **Beta**: In den bisherigen Tests funktioniert sie für den
+Dies ist ein **Release Candidate**, eine letzte Testversion vor 1.0: In den bisherigen Tests funktioniert sie für den
 täglichen Gebrauch, aber mit Ecken und Kanten ist zu rechnen. Vor dem Beginn
 die Disk-Images sichern (GeoUltra behält außerdem eine Kopie jedes Images,
 bevor es zum ersten Mal darauf schreibt; siehe „Disk-Images und Laufwerke“).
@@ -236,6 +236,13 @@ Standardwerten, aus dem heraus sich die Einstellungen reparieren lassen.
 Hilft auch das nicht, das Problem bitte als Issue auf GitHub melden
 (github.com/xahmol/geoultra/issues) und den Ordner `GEOULTRA` aufbewahren,
 wie er ist, damit sich das Problem nachstellen lässt.
+
+**Von 0.9.6 Beta 7 auf 0.9.7 Release Candidate 1:** die beiden Dateien ersetzen;
+eine von Beta 7 im Ruhezustand gespeicherte Sitzung wird als `HIBERNAT.OLD`
+aufbewahrt. Im Desktop kommt die Info zu einer Datei jetzt mit **C=D**; **C=I**
+wählt den Eingabetreiber. Für eine andere Sprache oder für GUlliver und GUru die
+gewünschten Dateien aus dem Download mitkopieren: siehe „Sprachpakete“ und das
+Handbuch zu GUlliver und GUru.
 
 **Von 0.9.5 Beta 6 auf 0.9.6 Beta 7:** außer dem Ersetzen der beiden Dateien
 ist nichts zu tun; eine von Beta 6 im Ruhezustand gespeicherte Sitzung wird
@@ -851,7 +858,7 @@ eingelegt wurde, die ganze Datei nach `GEOULTRA/BACKUP/`, unter ihrem
 eigenen Namen (die Kopie vom vorigen Mal wird ersetzt). Wird das Image
 später in dieser Sitzung beschädigt, durch ein Programm, das Unsinn
 schreibt, durch einen Stromausfall beim Schreiben oder durch einen Fehler in
-GeoUltra (dies ist eine Beta), dann ist die Kopie in `BACKUP/` das Image,
+GeoUltra (dies ist eine Testversion vor 1.0), dann ist die Kopie in `BACKUP/` das Image,
 wie es beim Start war: Sie am PC über das beschädigte zurückkopieren.
 
 Die Kopie kostet Zeit, einmal pro Image und Start, beim ersten Speichern
@@ -1115,7 +1122,7 @@ auch einen Knopf **Ordner**: Er zeigt die Ordner, **Öffnen** geht in einen
 hinein („..“ wieder hinaus), und **OK** führt zurück zum Namen; das Dokument
 wird dann dort angelegt. Zuerst Laufwerk und Ordner wählen, danach den Namen
 eingeben. Gesehen in VICE mit geoWrite 2.1 und geoPaint 2.0, auf dem C128
-mit geoPaint 2.0 in 40 Spalten.
+mit geoPaint 2.0 in 40 Zeichen.
 
 Photo Manager 2.1 und Text Manager 2.1 haben keinen eigenen Laufwerksknopf:
 Sie benutzen das Laufwerk, von dem sie gestartet wurden. Auch ihre
@@ -1807,6 +1814,12 @@ bei GEOS 2.0.
   gemachte Versionen von Programmen können die eigenen Erweiterungen dieser
   Systeme brauchen, die GeoUltra noch nicht hat (GitHub-Issue #13); die
   Originalversion benutzen.
+- **GeoDOS 64** startet auf dem Ultimate 64 (V2.991), mit Beta 7 aber nicht bei einem
+  Tester auf einem C64 mit Ultimate II+L; die Ursache ist nicht bekannt
+  ([#160](https://github.com/xahmol/geoultra/issues/160)). Wenn sich ein Programm nicht
+  laden lässt, zeigt der Desktop jetzt den Fehler: bitte melden.
+- **Dateien, deren Namen mit einem Punkt beginnen**, werden nicht gezeigt: Das Ultimate
+  lässt sie in seinen Listen aus ([#53](https://github.com/xahmol/geoultra/issues/53)).
 - **Das Jahr 2000:** GEOS bewahrt das Jahr in zwei Ziffern auf, und die
   Programme von Berkeley zählen 1900 dazu. GeoUltra korrigiert das im
   Speicher, wenn geoWrite, geoMerge, geoPublish, geoLaser oder geoPubLaser

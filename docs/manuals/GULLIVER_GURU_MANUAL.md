@@ -186,6 +186,7 @@ right turn the page, a click on that line goes to the next one.
 | D | removes it, after a question |
 | + and - | move it up or down |
 | B | the address books: another one, a new one, or remove one |
+| Q | quits; back to GUlliver when GUru was started from there |
 
 **E** shows the board's name, address, group (the folder it is in) and type. A letter changes each:
 

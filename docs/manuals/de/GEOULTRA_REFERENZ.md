@@ -1,10 +1,10 @@
 ---
 title: GeoUltra-Referenzhandbuch
-subtitle: Version 0.9.6 (Beta 7), Ultimate-64-Familie
+subtitle: Version 0.9.7 (Release Candidate 1), Ultimate-64-Familie
 lang: de
 ---
 
-*Diese Übersetzung des englischen Handbuchs (GEOULTRA_REFERENCE) wurde mit KI (Claude) erstellt; maßgeblich ist das englische Original. Sie gehört zu Version 0.9.6 (Beta 7).*
+*Diese Übersetzung des englischen Handbuchs (GEOULTRA_REFERENCE) wurde mit KI (Claude) erstellt; maßgeblich ist das englische Original. Sie gehört zu Version 0.9.7 (Release Candidate 1).*
 
 <!-- toc -->
 <ul>

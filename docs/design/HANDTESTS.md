@@ -12,6 +12,7 @@ The user's hand-test lists per release (moved out of DESIGN.md on 2026-12-09).
 <ul>
 <li><a href="#gulliver-on-the-c128-2026-12-31">GUlliver on the C128 (2026-12-31)</a></li>
 <li><a href="#gulliver-on-the-ultimate-64-2026-12-31-by-the-ai-over-the-network">GUlliver on the Ultimate 64 (2026-12-31, by the AI, over the network)</a></li>
+<li><a href="#geoultra128-gulliver-and-guru-on-the-c128-sheet-7-2027-01-01-by-the-user">GeoUltra128, GUlliver and GUru on the C128 (sheet 7, 2027-01-01, by the user)</a></li>
 </ul></li>
 </ul>
 <!-- /toc -->

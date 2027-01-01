@@ -186,7 +186,7 @@ In Beta 6, besides what is listed above:
 - GeoUltra Companion: PDFs of geoWrite documents and geoPaint pictures from a disk image on the PC: done
 - GeoUltra Companion as a program of its own for Windows, macOS and Linux, without Python: done; not signed, so Windows and macOS warn at the first start
 
-A last beta before 1.0:
+The release candidate before 1.0:
 
 - GeoUltra128 made ready for 1.0, where it is a full part of the release: tests on real C128s and what they bring up
 - GeoUltra128: an error at $AD60 when opening usb0 ([#155](https://github.com/xahmol/geoultra/issues/155)): cause not found; it did not come back in a new test of Beta 7
@@ -194,27 +194,26 @@ A last beta before 1.0:
 - Smaller cartridge files: the empty stretches left out (521 KB for the C64, was 786; 800 KB for the C128, was 961): done. No compression: the start stays as fast
 - For developers: the list of GeoUltra's own calls that stay as they are from 1.0 on, as a proposal to comment on ([technical reference](reference/TECHNICAL_REFERENCE.md#what-will-be-fixed-at-10-proposal)), and the design for extra drivers ([DRIVERS.md](design/DRIVERS.md))
 - Corrections to the German texts, tests and documentation; no further new features
-- Done, in the next beta: the system overview in GeoUltra info ([#162](https://github.com/xahmol/geoultra/issues/162)), the screen GeoUltra128 starts on as a setting ([#167](https://github.com/xahmol/geoultra/issues/167)), and the small mistakes found in Beta 7 (see the [changelog](CHANGELOG.md))
+- Done, in 0.9.7: the system overview in GeoUltra info ([#162](https://github.com/xahmol/geoultra/issues/162)), the screen GeoUltra128 starts on as a setting ([#167](https://github.com/xahmol/geoultra/issues/167)), and the small mistakes found in Beta 7 (see the [changelog](CHANGELOG.md))
 - Done, after that: new folders and other drives in the box where a program asks for a name ([#70](https://github.com/xahmol/geoultra/issues/70)); the input driver chosen with C=I (1351, joystick, NEOS mouse, driver files); CTRL with the cursor keys and RETURN as a pointer without a mouse
 - Done, after that: programs made for GeoUltra as disk images on the stick (`GEOULTRA/apps`), started from the desktop's line Programs without mounting them; GUlliver and GUru are the first. Design in [PROGRAMS.md](design/PROGRAMS.md)
 
 If the Ultimate's firmware 3.15a still has its problem with the REU on a C128 by then ([1541ultimate #1164](https://github.com/GideonZ/1541ultimate/issues/1164)), 1.0 comes out all the same and names the firmware the C128 version was tested with (3.14d).
 
-After 1.0, in this order (the user, 2026-12-31; it can change with what users report):
+After 1.0, in this order (the user, 2027-01-01; it can change with what users report):
 
 ### 1.1
 
 - Problems reported on 1.0, before anything new
-- **Wheels mode**, for named and tested programs only: programs that need Wheels' own extensions (Todd Elliott's geoPublish upgrade, DotView, Maurice Randall's PostPrint and Wave64; [#30](https://github.com/xahmol/geoultra/issues/30)). Programs that ask for a SuperCPU or SuperRAM (PostPrint III) are not a target: the Ultimate's turbo and REU do the same job through different hardware, so such a program either works or it does not, with no promise either way
+- **Wheels mode**, for named and tested programs only: programs that need Wheels' own extensions (Todd Elliott's geoPublish upgrade, DotView, Maurice Randall's PostPrint and Wave64; [#30](https://github.com/xahmol/geoultra/issues/30)). Programs that ask for a SuperCPU or SuperRAM (PostPrint III) are not a target: the Ultimate's turbo and REU do the same job through different hardware, so such a program either works or it does not, with no promise either way 1.1 comes out when this is good enough; fixes for 1.0 come before it, as 1.0.1 and so on, when needed.
 - Programs patched for MegaPatch 3: what of MegaPatch's kernal they use and what GeoUltra could offer, looked at only as far as the work on Wheels mode brings it: the original versions of these programs work ([#13](https://github.com/xahmol/geoultra/issues/13), [#30](https://github.com/xahmol/geoultra/issues/30))
 - PostScript printing from geoPublish: with Wheels mode, through PostPrint II
-- GU Help, a help you can ask in your own words: it finds the right topic of the manuals and shows its text. An idea for the longer term, after 1.0, based on [c64-llm](https://github.com/ediril/c64-llm) by Emrah Diril (MIT licence; [#168](https://github.com/xahmol/geoultra/issues/168); draft design in [GU_HELP.md](design/GU_HELP.md))
 - A PRG on the stick started from there, in the desktop and in gush, without copying it to a drive first (1.1; [#103](https://github.com/xahmol/geoultra/issues/103))
-- The desktop's sidebar: sections that fold with a click on their heading and stay so: done
+- **Programs**: one list of the programs in all the disk images in `GEOULTRA/apps`, each started directly; with more than one image you now see the images first and open one. Together with programs by other people ([the design](design/PROGRAMS.md))
+- GUru: sending files to a board, and YMODEM for receiving
 - GU PDF colour options: as on screen (default), ink on white paper, or black and white
 - Epson printing: a choice between true proportions (80 dpi) and the page height GEOS 2.0 prints
 - GU Pointer, an editor for your own mouse pointers (from Settings > Look > Pointer and the desktop): draw, the hot spot, try it at once; imports from geoPaint (copy and paste), SpritePad and raw sprite files, and GEOS 2.0 Preference Manager's pointer ([#43](https://github.com/xahmol/geoultra/issues/43))
-- More input drivers, and their file format fixed so that others can write them (1.1). GEOS 2.0's own input and disk drivers will not be supported, its printer drivers are ([DRIVERS.md](design/DRIVERS.md))
 
 ### 1.2
 
@@ -222,12 +221,14 @@ After 1.0, in this order (the user, 2026-12-31; it can change with what users re
 - GeoUltra Companion on the PC, after its first version. The disk images' file browser as commands and as an MCP server for AI agents, gush scripts sent from the PC and a live gush console; PDFs of other PostScript files (geoLaser) with Ghostscript, when installed, and of the pages of the Ultimate's virtual printer. geoPublish documents once their format is known well enough. Design in [COMPANION.md](design/COMPANION.md)
 - For developers: an SDK for programs in assembler, with examples and guidance for AI agents; an extension for VS Code after it; later developing on the Ultimate 64 itself. C follows when the C library for it is ready. Plan in [SDK.md](design/SDK.md)
 - GUru: looking back with the board's colours (now the text alone)
-- GUru and GUlliver: sending files, more ways to receive them (YMODEM, ZMODEM, Multi-Punter), and what users ask for
+- GUru and GUlliver: more ways to receive files (ZMODEM, Multi-Punter), and what users ask for
 
 ### Later, or when it fits
 
-- Network programs, smallest first: fetching a file from a web address, a plain text editor for the Ultimate's files, a calendar desk accessory, a music desk accessory (Ultimate 64), GUlliver (the web and Gopher, with pictures through the Companion) and GUru, both from the next beta on, on a disk of their own in the release archive; GUru is a BBS terminal (PETSCII and ANSI; X-Modem behaviour from Bo Zimmerman's geoModules as a reference, read only)
-- Programs: one list of the programs in all the disk images in `GEOULTRA/apps`, each started directly; with more than one image you now see the images first and open one. Together with programs by other people ([the design](design/PROGRAMS.md))
+- GU Help, a help you can ask in your own words: it finds the right topic of the manuals and shows its text. An idea for the longer term, after 1.0, based on [c64-llm](https://github.com/ediril/c64-llm) by Emrah Diril (MIT licence; [#168](https://github.com/xahmol/geoultra/issues/168); draft design in [GU_HELP.md](design/GU_HELP.md))
+- More input drivers, and their file format fixed so that others can write them. GEOS 2.0's own input and disk drivers will not be supported, its printer drivers are ([DRIVERS.md](design/DRIVERS.md))
+- A button for the Ultimate's storage in the boxes of programs that have GeoUltra's drive letters: it would mount a disk image on a free drive, so that the program sees an ordinary change of drive. First a trial with geoWrite and geoPaint
+- Network programs, smallest first: fetching a file from a web address, a plain text editor for the Ultimate's files, a calendar desk accessory, a music desk accessory (Ultimate 64), GUlliver (the web and Gopher, with pictures through the Companion) and GUru, both since 0.9.7, on a disk of their own in the release archive; GUru is a BBS terminal (PETSCII and ANSI; X-Modem behaviour from Bo Zimmerman's geoModules as a reference, read only)
 - E-mail: an idea for after 1.0, not decided. A small mail program for GEOS, with a program on the PC that does the secure login, so that no mail password is kept on the Commodore or in the Companion; suggested by Dean Thompson ([a first study](design/MAIL.md))
 - Further languages as language packs, when a native speaker offers to check them (Czech was looked at, [#33](https://github.com/xahmol/geoultra/issues/33)). In 1.0: corrections to the German texts through Weblate
 - Text and PostScript files that keep a GEOS header link (Wrong Is Write's output) copied to the Ultimate as plain files, and a way to make such a file plain on its drive

@@ -1,6 +1,6 @@
 ---
 title: GeoUltra128 user manual
-subtitle: "GeoUltra for the Commodore 128 with an Ultimate II+. Version 0.9.6, beta"
+subtitle: "GeoUltra for the Commodore 128 with an Ultimate II+. Version 0.9.7 (Release Candidate 1)"
 ---
 
 <!-- toc -->
@@ -32,6 +32,8 @@ subtitle: "GeoUltra for the Commodore 128 with an Ultimate II+. Version 0.9.6, b
 <li><a href="#printing">Printing</a>
 </li>
 <li><a href="#not-there-yet">Not there yet</a>
+</li>
+<li><a href="#known-problems">Known problems</a>
 </li>
 <li><a href="#what-was-tested">What was tested</a>
 </li>
@@ -275,6 +277,10 @@ of them. **C=** and **RUN/STOP** together open the task list, as on the C64.
 
 # Programs
 
+GUlliver (the web, Gopher) and GUru (bulletin boards) are made for GeoUltra and
+fill both screens; the disk image with them goes into `GEOULTRA128/apps`, and
+**Programs** in the desktop's sidebar starts them (the GUlliver-GUru manual).
+
 ## GEOS 128 programs
 
 ![The task list in 80 columns.](../images/c128-tasks.png)
@@ -353,6 +359,21 @@ set its emulation (Epson FX-80 or MPS) in the Ultimate's menu.
 - **Real disk drives** on the serial bus, as on the C64.
 - **CP/M and C64 mode** are not part of GeoUltra128.
 
+# Known problems
+
+- **Firmware after 3.14d:** with 3.15a and 3.16, copies between the REU and the
+  memory went wrong on the C128 used for testing, and GeoUltra128 hung
+  ([reported to the Ultimate's makers](https://github.com/GideonZ/1541ultimate/issues/1164)).
+  Use 3.14d.
+- **A program that hangs once at its start or end**
+  ([#124](https://github.com/xahmol/geoultra/issues/124)): seen twice, before "PHI2 edge
+  recovery" was switched on, and not since. So leave that setting as the start's
+  test wants it ("Installing"). If it still happens to you, please report it.
+- **"System error near $AD60"** on opening `usb0` in 40 columns, after programs in
+  80 columns ([#155](https://github.com/xahmol/geoultra/issues/155)): reported once,
+  never repeated, cause not known. Documents a program had not saved are lost then,
+  so save now and then.
+
 # What was tested
 
 **On a real C128** (a flat one, European, with an Ultimate II+, firmware
@@ -372,6 +393,11 @@ switch no longer hung, and the other two have not come back so far. The mouse wh
 files started in BASIC 7.0 and hibernation over three power cycles were good
 there too. For Beta 7 the start, the programs that leave the video chip changed, 40
 and 80 columns and hibernation were tried again there, with firmware 3.14d.
+
+For 0.9.7, on 30 December 2026 and 1 January 2027, with firmware 3.14d: the start
+picture, the 40/80 key and the setting Columns, the system overview, a hibernated
+session, GUlliver and GUru on both screens, the box for a new document's name in
+geoWrite 128, four disks in use, and GeoDOS 64 V2.991.
 
 **On two NTSC C128DCRs with an Ultimate II+L:** GeoUltra128 starts, confirmed by
 Bruce Thomas and CeeAytch; Bruce Thomas also tried games and programs made with
