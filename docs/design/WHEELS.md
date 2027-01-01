@@ -97,9 +97,13 @@ those modules (as `LendFree` and `LendTop` do on the C128).
   the file on the stick is the one of Wheels 4.4.
 - **MoveData** by the CPU for these programs (PostPrint keeps modules in REU bank 0): `sysRAMFlg`
   bit 7, as in the proof of concept. Tested with bytes in bank 0 (`tests/apps/wheels.py`, 2027-01-01).
-- **BSW's geoPublish 1.0** has the same permanent name, so it runs in Wheels mode too. Tried in VICE on
-  2027-01-01 beside the same system without the mode: it starts and makes a document, with the same screens.
-  Not tried: printing and the rest of its work.
+- **BSW's geoPublish 1.0** has the same permanent name (1.1's header says V1.0 too) but needs nothing of
+  Wheels. It is told apart by its size, 398 or 399 blocks against 420 (`WList`), and runs without the
+  mode since 2027-01-01, after it crashed once in it on the Ultimate 64.
+- **That crash is not explained** (HANDTESTS.md, sheet W1): the last scroll went from the page's right
+  edge to its left in one go, 41 steps, and the memory from $A110 to just past $C000 was 0 after it. In VICE the
+  same path ran, and some 300 random scrolls (six runs, 1 MHz) with a write trap from $BF50 to $C00F, without damage.
+  Version 1.1 still scrolls in this mode: try it on the Ultimate 64 with turbo before 1.1 comes out.
 - **`OpenDirectory` with a wrong track and sector** (done, 2027-01-01): an error, or a block that is no
   folder's header (error 10), leaves the drive in the folder it was in. 0/0, a 1581's 40/0 and anything
   on a 1541 or 1571 are the root. It lies in module 192 now, for room. Not tried on a native image.

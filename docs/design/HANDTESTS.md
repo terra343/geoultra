@@ -158,8 +158,8 @@ wheels-mode 4b61cba). Wheels mode is not ready for 1.0 (the user).
 - GEOWRITE and GEOPAINT (on drive A) do not start (12); LAYOUT opens in
   odd colours (13). No PostScript printer to test with (15).
 - geoPublish 1.0, Annual-2027, scrolled to the left: "System error near
-  $BFA0". $A110 to about $C0CF was overwritten with the screen's
-  pattern, PutDecimal ($BF7B) with it. Not with the build without Wheels
+  $BFA0". $A110 to about $C0CF was 0 afterwards (the title bar's
+  right part, the screen, the kernal's start), PutDecimal ($BF7B) with it. Not with the build without Wheels
   mode (b5901ec; tried once); not repeated in VICE so far.
 
 **Beta 4 (0.9.3) hand tests: sticks** (recorded 2026-12-17; what the

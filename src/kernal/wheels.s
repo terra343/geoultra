@@ -96,7 +96,8 @@ wheelsMod:      .byte NO_MODULE ; the module that StartAppl leaves in the slot
         jmp OpenDirectory       ; (entry 3: module 191's stub)
 
 ; OvWheels (entry 0; OvAppGate, sysdrive.s, a program about to start, its
-; header in fileHeader): Wheels mode for a listed program, else off.
+; header in fileHeader, r9 its directory entry): Wheels mode for a listed
+; program, else off.
 ; Destroys A, X, Y, r0-r3 (OvAppGate keeps r0-r15).
 OvWheels:
         ldx #0
@@ -104,7 +105,7 @@ OvWheels:
         beq Off
         ldy #0
 @char:  lda WList,x
-        beq On                  ; the whole name matched
+        beq @size               ; the whole name matched
         cmp fileHeader + O_GHFNAME,y
         bne @skip
         inx
@@ -114,8 +115,18 @@ OvWheels:
         beq @next
         inx
         bne @skip
-@next:  inx
+@next:  inx                     ; past the name's 0 and the size
+        inx
+        inx
         bne @name
+
+@size:  ldy #OFF_SIZE           ; not smaller than the version that needs it?
+        lda (r9),y
+        cmp WList + 1,x
+        iny
+        lda (r9),y
+        sbc WList + 2,x
+        bcs On
 
 Off:    lda version             ; (most starts end here)
         cmp #WHEELS_VERSION
@@ -290,11 +301,15 @@ SetFolder:
         sta folderS-8,x
         jmp OpenDisk
 
-; Programs run in Wheels mode (their permanent names' start).
-WList:  .byte "geoPublish", 0   ; geoPublish 1.1 (Todd Elliott, for Wheels;
-                                ; BSW's 1.0 has the same name and does
-                                ; not look at the version)
+; Programs run in Wheels mode: their permanent names' start, a 0, and their
+; smallest size in blocks. geoPublish 1.1 (Todd Elliott, for Wheels) has the
+; same header as BSW's 1.0, which needs nothing of Wheels and crashed once in
+; this mode (HANDTESTS.md, W1): 420 blocks, against 398 (English) and 399
+; (German) of 1.0.
+WList:  .byte "geoPublish", 0
+        .word 410
         .byte "PP II ", 0       ; PostPrint II B4.0 ("PP II       B4.0")
+        .word 0
         .byte 0
 
 DrvBytes:

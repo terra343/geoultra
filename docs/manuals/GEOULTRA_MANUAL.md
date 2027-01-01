@@ -1127,8 +1127,8 @@ set, and every other program sees GEOS 2.0 as before.
 | **geoPublish 1.1** (Todd Elliott's version for Wheels) | starting, a new document, quitting, a second task beside it, hibernation (in VICE) |
 | **PostPrint II** B4.0 (Maurice Randall) | a geoPublish document printed to a PostScript file, in VICE and on the Ultimate 64: the same file as on Wheels 64 4.4; a geoWrite document of five pages and a geoPaint picture (in VICE); hibernation |
 
-Berkeley's geoPublish 1.0 has the same internal name, so it gets these
-parts too; it starts and makes a document as before.
+Berkeley's geoPublish 1.0 has the same internal name. GeoUltra tells it
+apart by its size, and runs it as it always did.
 
 Not tried yet: PostPrint's own layouts and printing straight to a printer.
 Its icons GEOWRITE and GEOPAINT start those programs, when they are on a

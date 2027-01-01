@@ -10,6 +10,7 @@ Quit the desktop with GEOS 2.0's version, the kernal's own bytes under the
 entries again and MoveData by the REU.
 tasks: the same geoPublish (21 checks), a new task: its desktop has GEOS 2.0's
 bytes; back in geoPublish all 21 again; the other task, and then back and Quit.
+bsw: Berkeley's own geoPublish 1.0, the same permanent name, runs without the mode.
 print: PostPrint II (B4.0) prints geoPublish 1.1's licence, a document on
 Todd Elliott's disk, to a PostScript file. It must be the one that PostPrint
 writes on Wheels 64 4.4 itself, byte for byte (WHEELS_PS: made on 2027-01-01
@@ -17,9 +18,10 @@ with tools/dev/harness/wheelsrun.py, the same clicks, both files of the
 document and GeoUltra's ten fonts on one disk); then PostPrint's Exit.
 The disks are the user's own (GEOS_GEOPUBLISH11, a D81; default
 private/geopublish/gp11-todd/ToddsGP11.d81; GEOS_POSTPRINT2, default
-private/incoming/bruce/PostPrint-B4.0.d81; skipped when missing); copies
+private/incoming/bruce/PostPrint-B4.0.d81; GEOS_GEOPUBLISH10, default
+private/geopublish/GEOPublish.d81; skipped when missing); copies
 are used. Screens: build/harness/wheels/*.png.
-Usage: tests/apps/wheels.py [create | quit | tasks | print]   (default all, one by one)
+Usage: tests/apps/wheels.py [create | quit | tasks | bsw | print]   (default all, one by one)
 """
 import hashlib
 import os
@@ -33,6 +35,7 @@ import localcfg  # noqa: E402
 OUT = os.path.join(ROOT, "build", "harness", "wheels")
 DISK = localcfg.disk("GEOS_GEOPUBLISH11", os.path.join(ROOT, "private", "geopublish", "gp11-todd", "ToddsGP11.d81"))
 POSTPRINT = localcfg.disk("GEOS_POSTPRINT2", os.path.join(ROOT, "private", "incoming", "bruce", "PostPrint-B4.0.d81"))
+BSW = localcfg.disk("GEOS_GEOPUBLISH10", os.path.join(ROOT, "private", "geopublish", "GEOPublish.d81"))
 DOC = "Wheels test"
 WHEELS_PS = (18358, "a993703c2386692f39721e303507f068")     # length, MD5
 
@@ -159,6 +162,9 @@ check("the desktop runs (no program's name)", m(L["taskName"])[0], 0)
 '''
 
 
+NO_MODE = OFF.replace('check("the desktop runs (no program\'s name)", m(L["taskName"])[0], 0)',
+                      'check("geoPublish runs", m(L["taskName"], 10), b"geoPublish")')
+
 # The task switcher's popup (src/kernal/task.s): asked for, or a key for it.
 POPUP = '''
 v.mem_set(L["taskReq"], b"\\x80")
@@ -242,11 +248,14 @@ def run(mode):
             return print_ps()
         print("skip print: no %s (the user's own)" % POSTPRINT)
         return False
-    port = {"create": "6671", "quit": "6672", "tasks": "6674"}[mode]
+    port = {"create": "6671", "quit": "6672", "tasks": "6674", "bsw": "6675"}[mode]
+    if mode == "bsw" and not os.path.exists(BSW):
+        print("skip bsw: no %s (the user's own)" % BSW)
+        return False
     disk = os.path.join(OUT, mode + ".d81")
-    shutil.copyfile(DISK, disk)
+    shutil.copyfile(BSW if mode == "bsw" else DISK, disk)
     hook = {}
-    for name, text in (("on", ON), ("off", OFF), ("popup", POPUP), ("up", KEY % KEY_UP), ("down", KEY % KEY_DOWN),
+    for name, text in (("on", ON), ("off", OFF), ("bsw", NO_MODE), ("popup", POPUP), ("up", KEY % KEY_UP), ("down", KEY % KEY_DOWN),
                        ("cr", KEY % CR), ("task0", TASK % 0), ("task1", TASK % 1)):
         hook[name] = os.path.join(OUT, "%s-%s.py" % (mode, name))
         open(hook[name], "w").write(COMMON % ROOT + text)
@@ -262,6 +271,8 @@ def run(mode):
                   + switch("down", 5) + ["h:" + hook["task1"], "h:" + hook["off"]]
                   + switch("up", 5) + ["h:" + hook["task0"], "103,111,p", "103,111,r", "w:8", "h:" + hook["off"]])
         extra = []
+    elif mode == "bsw":
+        events, extra = ["h:" + hook["bsw"]], []
     else:                               # the entries, then Quit
         events = [shot("start"), "h:" + hook["on"], "103,111,p", "103,111,r", "w:8", "h:" + hook["off"]]
         extra = []
@@ -279,7 +290,7 @@ def run(mode):
         print("%s create: %s on the disk" % ("pass" if good else "FAIL", DOC))
         bad = bad or not good
     else:
-        want = {"quit": 21 + 5, "tasks": 2 * 21 + 3 * 5 + 4}[mode]
+        want = {"quit": 21 + 5, "tasks": 2 * 21 + 3 * 5 + 4, "bsw": 5}[mode]
         if r.stdout.count("pass ") != want:
             print("FAIL %s: %d checks passed, expected %d" % (mode, r.stdout.count("pass "), want))
             bad = True
@@ -291,7 +302,7 @@ def main():
         print("skip: no %s (the user's own)" % DISK)
         return 0
     os.makedirs(OUT, exist_ok=True)
-    modes = sys.argv[1:] or ["create", "quit", "tasks", "print"]
+    modes = sys.argv[1:] or ["create", "quit", "tasks", "bsw", "print"]
     bad = [m for m in modes if run(m)]
     print("wheels: %s" % ("all passed" if not bad else "FAILED: " + ", ".join(bad)))
     return 1 if bad else 0
