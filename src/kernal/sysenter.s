@@ -311,19 +311,21 @@ Pick:   jsr Ok
 
 ; Ok: C clear when the engine function in hand touches one path only
 ; (stat, a folder's listing, open, read, close: FE_STAT-FE_CLOSE,
-; FE_OPEN, FE_READ), so the borrowed slot's own drive is not part of it;
-; drive E is read-only meanwhile. C set for every other function.
-Ok:     lda feFunc
-        cmp #FE_CLOSE + 1
-        bcc @yes                        ; (1-4: stat, opendir, readdir,
-        cmp #FE_OPEN                    ;  close)
+; FE_OPEN, FE_READ; the current folder, the free blocks: FE_CD, FE_DF,
+; without which the desktop could not enter drive E with four drives in
+; use, until 2027-01-01), so the borrowed slot's own drive is not part of
+; it; drive E is read-only meanwhile. C set for every other function.
+Ok:     lda feFunc              ; (by ranges: the 128's module is nearly
+        cmp #FE_CLOSE + 1       ; full)
+        bcc @end                ; (1-4: stat, opendir, readdir, close)
+        sbc #FE_CD              ; (C set) 0-3: FE_CD, FE_PWD (gives no
+        cmp #FE_DF - FE_CD      ; path), FE_OPEN, FE_READ
         beq @yes
-        cmp #FE_READ
-        beq @yes
-        sec
-        rts
+        cmp #FE_READ - FE_CD + 1
+@end:   rts
 @yes:   clc
         rts
+        .assert FE_PWD = FE_CD + 1 && FE_OPEN = FE_CD + 2 && FE_READ = FE_CD + 3, error, "Ok: the range"
 
         .endscope
 

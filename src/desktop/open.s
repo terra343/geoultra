@@ -87,6 +87,8 @@ Open:   lda count               ; (an empty folder: nothing)
 @enter: jsr EntryR0             ; (A/X; a "/" in the name: #26)
 Into:   sta r0L                 ; FE_CD (A/X), then the list read again
         stx r0H
+        sta intoP               ; (for an error: the engine changes r0)
+        stx intoP + 1
         lda #FE_CD
         jsr FileEngine
         txa
@@ -96,7 +98,10 @@ Entered:                        ; (Open: a disk image gone into)
         jsr HistAdd             ; (history.s: the toolbar's back, forward)
         jsr SideArrows          ; (desktop.s: the open drive's arrow)
         jmp ListDraw
-NoCd:   rts
+NoCd:   cpx #FE_NO_SLOT         ; (no place for it among A-D: said; a
+        bne :+                  ; folder that is gone: nothing)
+        jmp NoSlot
+:       rts
 
 ; Up: the parent folder (nothing at "/").
 Up:     lda path + 1
@@ -333,3 +338,23 @@ docShort:       .res 17
 appName:        .res 17
 appClass:       .res CLASS_LEN + 1
 statInfo:       .res 16
+
+        .segment "CODE"
+
+; NoSlot: Error with FE_NO_SLOT, the path asked for (intoP) on its first
+; line. Destroys A, X, Y, r0, entryName.
+NoSlot: lda intoP
+        sta r0L
+        lda intoP + 1
+        sta r0H
+        ldy #$FF
+@copy:  iny
+        lda (r0),y
+        sta entryName,y
+        bne @copy
+        ldx #FE_NO_SLOT
+        jmp Error
+
+        .segment "BSS"
+
+intoP:          .res 2          ; Into: the path asked for

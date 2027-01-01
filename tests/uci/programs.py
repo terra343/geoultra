@@ -114,7 +114,8 @@ def machine(which, part):
             import apprun
             reu = open(apprun.REU_IMAGE, "rb").read()
             for n, x in enumerate("ABCD"):
-                disk = open(os.path.join(d.home, x + ".d64"), "rb").read()
+                name = os.path.join(d.home, x + ".dnp")     # (drivee.py: D a native drive)
+                disk = open(name if os.path.exists(name) else name[:-3] + "d64", "rb").read()
                 d.check("64%s: drive %s's disk whole in the REU" % (part, x), reu[base[n] << 16:][:len(disk)] == disk, True)
         return
     vicestick.use128()
