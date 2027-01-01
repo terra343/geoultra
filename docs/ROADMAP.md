@@ -225,6 +225,7 @@ After 1.0, in this order (the user, 2026-12-31; it can change with what users re
 ### Later, or when it fits
 
 - Network programs, smallest first: fetching a file from a web address, a plain text editor for the Ultimate's files, a calendar desk accessory, a music desk accessory (Ultimate 64), GUlliver (the web and Gopher, with pictures through the Companion) and GUru, both from the next beta on, on a disk of their own in the release archive; GUru is a BBS terminal (PETSCII and ANSI; X-Modem behaviour from Bo Zimmerman's geoModules as a reference, read only)
+- E-mail: an idea for after 1.0, not decided. A small mail program for GEOS, with a program on the PC that does the secure login, so that no mail password is kept on the Commodore or in the Companion; suggested by Dean Thompson ([a first study](design/MAIL.md))
 - Programs patched for MegaPatch 3: what of MegaPatch's kernal they use and what GeoUltra could offer, looked at only as far as the work on Wheels mode brings it: the original versions of these programs work ([#13](https://github.com/xahmol/geoultra/issues/13), [#30](https://github.com/xahmol/geoultra/issues/30))
 - Further languages as language packs, when a native speaker offers to check them (Czech was looked at, [#33](https://github.com/xahmol/geoultra/issues/33)). In 1.0: corrections to the German texts through Weblate
 - Text and PostScript files that keep a GEOS header link (Wrong Is Write's output) copied to the Ultimate as plain files, and a way to make such a file plain on its drive
