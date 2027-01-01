@@ -206,6 +206,7 @@ After 1.0, in this order (the user, 2026-12-31; it can change with what users re
 
 - Problems reported on 1.0, before anything new
 - **Wheels mode**, for named and tested programs only: programs that need Wheels' own extensions (Todd Elliott's geoPublish upgrade, DotView, Maurice Randall's PostPrint and Wave64; [#30](https://github.com/xahmol/geoultra/issues/30)). Programs that ask for a SuperCPU or SuperRAM (PostPrint III) are not a target: the Ultimate's turbo and REU do the same job through different hardware, so such a program either works or it does not, with no promise either way
+- Programs patched for MegaPatch 3: what of MegaPatch's kernal they use and what GeoUltra could offer, looked at only as far as the work on Wheels mode brings it: the original versions of these programs work ([#13](https://github.com/xahmol/geoultra/issues/13), [#30](https://github.com/xahmol/geoultra/issues/30))
 - PostScript printing from geoPublish: with Wheels mode, through PostPrint II
 - GU Help, a help you can ask in your own words: it finds the right topic of the manuals and shows its text. An idea for the longer term, after 1.0, based on [c64-llm](https://github.com/ediril/c64-llm) by Emrah Diril (MIT licence; [#168](https://github.com/xahmol/geoultra/issues/168); draft design in [GU_HELP.md](design/GU_HELP.md))
 - A PRG on the stick started from there, in the desktop and in gush, without copying it to a drive first (1.1; [#103](https://github.com/xahmol/geoultra/issues/103))
@@ -228,7 +229,6 @@ After 1.0, in this order (the user, 2026-12-31; it can change with what users re
 - Network programs, smallest first: fetching a file from a web address, a plain text editor for the Ultimate's files, a calendar desk accessory, a music desk accessory (Ultimate 64), GUlliver (the web and Gopher, with pictures through the Companion) and GUru, both from the next beta on, on a disk of their own in the release archive; GUru is a BBS terminal (PETSCII and ANSI; X-Modem behaviour from Bo Zimmerman's geoModules as a reference, read only)
 - Programs: one list of the programs in all the disk images in `GEOULTRA/apps`, each started directly; with more than one image you now see the images first and open one. Together with programs by other people ([the design](design/PROGRAMS.md))
 - E-mail: an idea for after 1.0, not decided. A small mail program for GEOS, with a program on the PC that does the secure login, so that no mail password is kept on the Commodore or in the Companion; suggested by Dean Thompson ([a first study](design/MAIL.md))
-- Programs patched for MegaPatch 3: what of MegaPatch's kernal they use and what GeoUltra could offer, looked at only as far as the work on Wheels mode brings it: the original versions of these programs work ([#13](https://github.com/xahmol/geoultra/issues/13), [#30](https://github.com/xahmol/geoultra/issues/30))
 - Further languages as language packs, when a native speaker offers to check them (Czech was looked at, [#33](https://github.com/xahmol/geoultra/issues/33)). In 1.0: corrections to the German texts through Weblate
 - Text and PostScript files that keep a GEOS header link (Wrong Is Write's output) copied to the Ultimate as plain files, and a way to make such a file plain on its drive
 - The mouse wheel in more programs, one by one, as far as each allows ([#69](https://github.com/xahmol/geoultra/issues/69))
@@ -239,9 +239,8 @@ After 1.0, in this order (the user, 2026-12-31; it can change with what users re
 ## Being looked into
 
 - Tests: three VICE tests fail now and then in the long full run and pass on their own: the Settings time page ([#37](https://github.com/xahmol/geoultra/issues/37)) and GetString's comparison with GEOS 2.0 ([#38](https://github.com/xahmol/geoultra/issues/38)); gush's wc test stalled once ([#40](https://github.com/xahmol/geoultra/issues/40); it now waits for the prompt)
-- A freeze at the start after saving settings, on a C128 in C64 mode with an Ultimate II+ (the session resumed is the first suspect) ([#55](https://github.com/xahmol/geoultra/issues/55))
+- A freeze at the start after saving settings, on a C128 in C64 mode with an Ultimate II+ (random data in the REU after switching on; fixed in Beta 6, its reporter has not confirmed it yet) ([#55](https://github.com/xahmol/geoultra/issues/55))
 - Files whose names start with a period (`.hidden`, a Mac's `.DS_Store`) on the stick are not shown (the Ultimate's listings leave them out); a folder holding them can be deleted since Beta 4, after a question ([#53](https://github.com/xahmol/geoultra/issues/53))
-- Ultimate II+L on a C64: after a long session with Shift Lock down the mouse stopped moving, then the keyboard ([#63](https://github.com/xahmol/geoultra/issues/63))
 
 ## Known limitations
 
