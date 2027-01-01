@@ -13,6 +13,7 @@ detail, the upgrade steps and the known problems. What is planned is in
   a start page you can change; the text that has gone by, pasting, a right-button menu). For GeoUltra and GeoUltra128, in English. Pictures and pages over https come through the
   Companion.
 - GeoUltra Companion is version 0.9.0 (it was 0.1), and becomes 1.0 together with GeoUltra.
+- Companion: the window no longer stands still for a while on some Macs when **Web pages for GUlliver** is switched on.
 - GeoUltra Companion: **Web pages for GUlliver** gets pages over https and pictures for it, and **Web search...** chooses the search
   service it asks.
 - **Programs** in the sidebar and the *go* menu: programs made for GeoUltra are disk images in `GEOULTRA/apps`, started
