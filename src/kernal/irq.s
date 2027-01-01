@@ -7,7 +7,7 @@
         .include "hw.inc"
 
         .export IrqEntry, NmiEntry, InterruptMain, MainLoop, frameCount
-        .export MainLoopCall, PtrDX, PtrDY, ptrOffX, ptrOffY, PtrCopy, SafeStart
+        .export MainLoopCall, PtrDX, PtrDY, ptrOffX, ptrOffY, PtrCopy, PtrCmp, SafeStart
         .import OvlCall
         .import pointerPic
         .import KeyScan, GetNextChar, ProcessTimers, RunProcesses
@@ -522,13 +522,14 @@ SafeStart:
 PtrCopy:
         ldx #1                  ; (1: the design, until a byte differs)
         ldy #62
-@copy:  lda (msePicPtr),y
+PtrByte:
+        lda (msePicPtr),y
         sta SPRITE_PICS,y
-        cmp pointerPic,y
-        beq :+
+PtrCmp: cmp pointerPic,y        ; (Wheels mode puts mousePicData here,
+        beq :+                  ; wheels.s: its entries lie over pointerPic)
         ldx #0
 :       dey
-        bpl @copy
+        bpl PtrByte
         lda ptrOffX,x
         sta PtrDX
         lda ptrOffY,x

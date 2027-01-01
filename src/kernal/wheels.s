@@ -7,7 +7,7 @@
 ; RamBlkAlloc, PutRAMBam, FreeRAMBlock, RstrKernal). C64 only.
 ;
 ; Modules: 192 WheelsFor (the mode on or off, OvAppGate, at every program's
-; start), 189 the gate ($9D80 GetNewKernal, $9D83 RstrKernal), 190 the
+; start; OpenDirectory too), 189 the gate ($9D80 GetNewKernal, $9D83 RstrKernal), 190 the
 ; extended kernal's group 0 (linked at $5000), 191 the colour routines and
 ; directory calls. The gate is in the overlay slot whenever the program itself
 ; runs: StartAppl loads wheelsMod, and OvlCall brings back what was there.
@@ -29,7 +29,7 @@
 
 .if MACHINE = 64
         .import DoRAMOp, SysRAMOp, OvlCall, MoveData, Trap, folderT, folderS
-        .import progColours, version, wheels1, wheels2, wheels3
+        .import progColours, version, wheels1, wheels2, wheels3, pointerPic, PtrCmp
         .export WheelsFor, wheelsMod
 
 OpenDisk        = $C2A1         ; (jump table)
@@ -75,6 +75,8 @@ MATRIX_H        = 25
 INSUFF_SPACE    = 3             ; GEOS errors (HG2G)
 FULL_DIRECTORY  = 4
 BAD_BAM         = 6
+STRUCT_MISMATCH = 10
+DIR_81          = 40            ; a 1581's directory track
 NO_MAP          = $FE           ; wGroup: no GetNewKernal yet
 NO_GROUP        = $FF           ; none brought in
         .assert W_RBAM + BAM_MAX <= GROUP_AT + GROUP_SIZE, error, "wheels.s: the map past $5FFF"
@@ -85,10 +87,13 @@ NO_GROUP        = $FF           ; none brought in
 wheelsMod:      .byte NO_MODULE ; the module that StartAppl leaves in the slot
 
 ; ----------------------------------------------------------------------
-; Module 192: the mode on or off
+; Module 192: the mode on or off; OpenDirectory
 
         .segment "OVL192"
         .scope Mod192
+
+        jmp OvWheels            ; (entry 0)
+        jmp OpenDirectory       ; (entry 3: module 191's stub)
 
 ; OvWheels (entry 0; OvAppGate, sysdrive.s, a program about to start, its
 ; header in fileHeader): Wheels mode for a listed program, else off.
@@ -126,6 +131,9 @@ Off:    lda version             ; (most starts end here)
         sta sysRAMFlg
         lda #NO_MODULE
         sta wheelsMod
+        lda #<pointerPic        ; the design is there to compare with again
+        ldx #>pointerPic
+        jmp SetCmp
 @end:   rts
 
 On:     lda version             ; (from one such program to the next: the
@@ -170,6 +178,24 @@ On:     lda version             ; (from one such program to the next: the
         sta APP_DB_COLOR,x
         dex
         bpl @colour
+        lda #<mousePicData      ; the entries cover the design: a program
+        ldx #>mousePicData      ; that left mousePicData as the pointer has
+                                ; the design in it (on into SetCmp)
+
+; SetCmp: irq.s PtrCopy tells the design (its own hot spot) from a program's
+; picture (top left) by comparing with the bytes at A/X. Its code lies under
+; the I/O area. Destroys A, Y.
+SetCmp: php
+        sei
+        ldy CPU_PORT
+        pha
+        lda #RAM_ALL
+        sta CPU_PORT
+        pla
+        sta PtrCmp + 1
+        stx PtrCmp + 2
+        sty CPU_PORT
+        plp
         rts
 
 ; Keep: Y = REU command: the bytes under the entries to ENTRY_KEEP or back.
@@ -188,6 +214,81 @@ Keep:   lda #<ENTRIES_AT
         lda #SYS_BANK
         sta r3L
         jmp SysRAMOp
+
+; OpenDirectory: r1 = a folder's header (as GetHeadTS gives it): it
+; becomes the current folder, then OpenDisk (Wheels: "basically the same
+; thing as OpenDisk"; the disk name in DrXCurDkNm too: with GetDirHead
+; only, PostPrint's restore left drive B named after drive C). X = error;
+; then, also when the block is no folder's header, the drive is in the
+; folder it was in.
+; Track 0 is no folder: the root (PostPrint puts back 0/0 for a drive it
+; never asked with GetHeadTS; Wheels opens a 1581's root then). So are a 1541's
+; and 1571's only directory (18/0), and 40/0 and every other sector than 0
+; on a 1581 (GeoUltra's root is 1/1 on all of them).
+OpenDirectory:
+        ldx curDrive
+        lda folderT-8,x         ; (on the stack: OpenDisk calls overlays,
+        pha                     ; this module's bytes are lost then)
+        lda folderS-8,x
+        pha
+        ldy r1L
+        beq @root
+        lda driveType-8,x
+        and #$0F
+        cmp #DRV_NATIVE
+        beq @take
+        cmp #DRV_1581
+        bne @root
+        lda r1H
+        bne @root
+        cpy #DIR_81
+        bne @take
+@root:  lda #1
+        sta r1L
+        sta r1H
+@take:  jsr SetFolder
+        txa
+        bne @back
+        ldx curDrive            ; a folder's header? $02: "H" in a native
+        ldy folderT-8,x         ; image, "D" in a 1581's; the root is not
+        dey                     ; looked at (1/1)
+        bne @look
+        ldy folderS-8,x
+        dey
+        beq @good
+@look:  ldy #'H'
+        lda driveType-8,x
+        and #$0F
+        cmp #DRV_NATIVE
+        beq :+
+        ldy #'D'
+:       cpy curDirHead + 2
+        beq @good
+        lda #STRUCT_MISMATCH
+@back:  tay                     ; the error, over the way back
+        pla
+        sta r1H
+        pla
+        sta r1L
+        tya
+        pha
+        jsr SetFolder
+        pla
+        tax
+        rts
+@good:  pla
+        pla
+        ldx #0
+        rts
+
+; SetFolder: r1 the current drive's folder, and OpenDisk. X = error.
+SetFolder:
+        ldx curDrive
+        lda r1L
+        sta folderT-8,x
+        lda r1H
+        sta folderS-8,x
+        jmp OpenDisk
 
 ; Programs run in Wheels mode (their permanent names' start).
 WList:  .byte "geoPublish", 0   ; geoPublish 1.1 (Todd Elliott, for Wheels;
@@ -988,29 +1089,17 @@ GetHeadTS:
         tax
         rts
 
-; OpenDirectory: r1 = a folder's header (as GetHeadTS gives it): it
-; becomes the current folder, then OpenDisk (Wheels: "basically the same
-; thing as OpenDisk"; the disk name in DrXCurDkNm too: with GetDirHead
-; only, PostPrint's restore left drive B named after drive C). X = error.
+; OpenDirectory: module 192's (no room here), its entry 3.
 OpenDirectory:
-        lda r1L                 ; track 0: no folder, the root (PostPrint
-        bne :+                  ; puts back 0/0 for a drive it never asked
-        lda #1                  ; with GetHeadTS; Wheels opens a 1581's
-        sta r1L                 ; root then: 0/0 as GeoUltra's folder
-        sta r1H                 ; left drive B in a header that is none,
-:       ldx curDrive            ; with another disk's name and "..")
-        lda r1L
-        sta folderT-8,x
-        lda r1H
-        sta folderS-8,x
-        jmp OpenDisk
+        jsr OvlCall
+        .byte FOR_MOD, 3
 
 ; OpenRoot: the root folder (1/1), as OpenDirectory.
 OpenRoot:
         lda #1
         sta r1L
         sta r1H
-        bne OpenDirectory       ; (always)
+        jmp OpenDirectory
 
 mLo:    .byte 0                 ; (module bytes: no overlay call while
 mHi:    .byte 0                 ; they are used)

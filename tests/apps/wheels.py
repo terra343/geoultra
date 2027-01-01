@@ -4,11 +4,12 @@ Elliott, for Wheels 64) on GeoUltra in VICE. Checks: the program starts and
 sees Wheels' version bytes; its REU partition (two banks, SvRamDevice); the
 entries called straight from the program's level and with another module in
 the slot (NormalizeX, ColorRectangle, SaveColor, RstrColor, ConvToCards,
-GetHeadTS, OpenRoot); a document created (FindFile afterwards); and after
+GetHeadTS, OpenRoot, OpenDirectory with good and bad
+folders), MoveData beside REU bank 0, the pointer's hot spot; a document created (FindFile afterwards); and after
 Quit the desktop with GEOS 2.0's version, the kernal's own bytes under the
 entries again and MoveData by the REU.
-tasks: the same geoPublish (15 checks), a new task: its desktop has GEOS 2.0's
-bytes; back in geoPublish all 15 again; the other task, and then back and Quit.
+tasks: the same geoPublish (21 checks), a new task: its desktop has GEOS 2.0's
+bytes; back in geoPublish all 21 again; the other task, and then back and Quit.
 print: PostPrint II (B4.0) prints geoPublish 1.1's licence, a document on
 Todd Elliott's disk, to a PostScript file. It must be the one that PostPrint
 writes on Wheels 64 4.4 itself, byte for byte (WHEELS_PS: made on 2027-01-01
@@ -110,6 +111,41 @@ for slot in (None, 100):                # the gate in the slot, then another mod
           (z[0x22], z[4], z[5], z[6]), (0, m(L["folderT"] + m(0x8489)[0] - 8)[0], m(L["folderS"] + m(0x8489)[0] - 8)[0], 0))
 r, z = call([0x20, 0x50, 0x90, 0x86, 0x22])
 check("OpenRoot: X", z[0x22], 0)
+# OpenDirectory: X, then the drive's folder and the name in curDirHead
+drive = m(0x8489)[0] - 8
+at = lambda: (m(L["folderT"] + drive)[0], m(L["folderS"] + drive)[0], m(0x8290, 16))
+there = at()
+for title, ts, x in (("a track past the disk's end", (90, 0), None), ("a block that is no header", (1, 0), 10),
+                     ("0/0: the root", (0, 0), 0), ("40/0: the root", (40, 0), 0)):
+    r, z = call(zp(4, ts) + [0x20, 0x53, 0x90, 0x86, 0x22])
+    check("OpenDirectory, " + title, ((z[0x22] != 0) if x is None else z[0x22] == x, at() == there), (True, True))
+# MoveData leaves the program's REU bank 0 alone (PostPrint's modules are there)
+old, size = m(0x8000, 0x200), 0x80
+word = lambda a: [a & 255, a >> 8]
+ram = lambda entry: call(zp(2, word(0x8000) + word(0) + word(size) + [0]) + [0x20] + word(entry))
+ram(0xC2CB)                             # FetchRAM: what is there
+bank0, mine = m(0x8000, size), bytes((i * 7 + 3) & 255 for i in range(size))
+v.mem_set(0x8000, mine)
+ram(0xC2C8)                             # StashRAM
+v.mem_set(0x8000, bytes(size))
+call(zp(2, word(0x8000) + word(0x8100) + word(size)) + [0x20] + word(0xC17E))
+ram(0xC2CB)
+check("MoveData leaves REU bank 0 alone, and moves", (m(0x8000, size) == mine, m(0x8100, size) == bytes(size)), (True, True))
+v.mem_set(0x8000, bank0)
+ram(0xC2C8)
+v.mem_set(0x8000, old)
+# the pointer's hot spot: the design's for its picture, the top left for the program's own
+off, ptr = m(L["ptrOffX"], 2), m(0x31, 2)
+v.mem_set(L["ptrOffX"] + 1, b"\\x11")
+seen = []
+for at_ptr in (b"\\xc1\\x84", b"\\x00\\xe0"):
+    v.mem_set(0x31, at_ptr)
+    with_io = [0x78, 0xA5, 0x01, 0x48, 0xA9, 0x30, 0x85, 0x01, 0x20, L["PtrCopy"] & 255, L["PtrCopy"] >> 8, 0x68, 0x85, 0x01, 0x58]
+    call(with_io)
+    seen.append(m(L["PtrDX"])[0])
+v.mem_set(L["ptrOffX"], off)
+v.mem_set(0x31, ptr)
+check("the pointer's hot spot: the design's, a picture's own", seen, [0x11, off[0]])
 v.mem_set(2, r0)
 check("the gate module in the slot afterwards", (m(L["ovCur"])[0], m(L["trapAddress"], 2)), (189, bytes(2)))
 '''
@@ -118,6 +154,7 @@ OFF = '''
 check("GEOS 2.0's version, no driver version", (m(0xC00F)[0], m(0x904F)[0]), (0x20, 0))
 check("the kernal's bytes under the entries", m(0xC2D7, 75) == kernal[0x2D7:0x322], True)
 check("MoveData by the REU, no module for the slot", (m(0x88C4)[0], m(L["wheelsMod"])[0]), (0x80, 255))
+check("the pointer compared with the design", m(L["PtrCmp"] + 1, 2), bytes([L["pointerPic"] & 255, L["pointerPic"] >> 8]))
 check("the desktop runs (no program's name)", m(L["taskName"])[0], 0)
 '''
 
@@ -194,9 +231,9 @@ def print_ps():
     got = (len(ps), hashlib.md5(ps).hexdigest())
     print("%s print: the PostScript file of Wheels 4.4: %s" % ("pass" if got == WHEELS_PS else "FAIL", got))
     ran = r.stdout.count("pass ")
-    if ran != 4:
-        print("FAIL print: %d checks after Exit passed, expected 4" % ran)
-    return bool(r.returncode or got != WHEELS_PS or ran != 4)
+    if ran != 5:
+        print("FAIL print: %d checks after Exit passed, expected 5" % ran)
+    return bool(r.returncode or got != WHEELS_PS or ran != 5)
 
 
 def run(mode):
@@ -242,7 +279,7 @@ def run(mode):
         print("%s create: %s on the disk" % ("pass" if good else "FAIL", DOC))
         bad = bad or not good
     else:
-        want = {"quit": 19, "tasks": 2 * 15 + 3 * 4 + 4}[mode]
+        want = {"quit": 21 + 5, "tasks": 2 * 21 + 3 * 5 + 4}[mode]
         if r.stdout.count("pass ") != want:
             print("FAIL %s: %d checks passed, expected %d" % (mode, r.stdout.count("pass "), want))
             bad = True

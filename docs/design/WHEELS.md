@@ -77,10 +77,12 @@ those modules (as `LendFree` and `LendTop` do on the C128).
 
 ## To solve on the way
 
-- **Pointer:** while the entries lie over `pointerPic`, every picture counts as a program's own: a
-  chosen pointer whose hot spot is not at the top left would be a few dots off. Either the hot spot of
-  the design is used in Wheels mode, or that is accepted. The task list showed the entries' bytes as its
-  pointer; it takes the program's picture in this mode now (task.s, 2027-01-01).
+- **Pointer:** the entries lie over `pointerPic`, so every picture counted as a program's own, and a
+  chosen pointer whose hot spot is not at the top left was a few dots off. In this mode `PtrCopy` (irq.s)
+  compares with `mousePicData` (wheels.s `SetCmp` changes the address in its code; each task's snapshot
+  has its own), where the design is too: 0 resident bytes. A program that puts a picture of its own into
+  `mousePicData` itself gets the design's hot spot. The task list showed the entries' bytes as its
+  pointer; it takes the program's picture in this mode now (task.s). Both 2027-01-01.
 - **Putting back** must happen on every way out: the next program, the desktop, a task closed, a
   crash. `RepairJumpTab` runs in both `StartAppl` and `EnterDeskTop`; the picture belongs with it.
 - **Tasks and hibernation:** nothing to do. Everything per program lies in RAM that the task's snapshot
@@ -91,11 +93,13 @@ those modules (as `LendFree` and `LendTop` do on the C128).
   firmware 3.16): PostPrint put away, the machine rebooted, resumed, and the licence printed after that;
   the file on the stick is the one of Wheels 4.4.
 - **MoveData** by the CPU for these programs (PostPrint keeps modules in REU bank 0): `sysRAMFlg`
-  bit 7, as in the proof of concept. PostPrint's print job runs over it; no test of its own yet.
+  bit 7, as in the proof of concept. Tested with bytes in bank 0 (`tests/apps/wheels.py`, 2027-01-01).
 - **BSW's geoPublish 1.0** has the same permanent name, so it runs in Wheels mode too. Tried in VICE on
   2027-01-01 beside the same system without the mode: it starts and makes a document, with the same screens.
   Not tried: printing and the rest of its work.
-- **`OpenDirectory` with a wrong track and sector** must not leave a drive in a folder that is none.
+- **`OpenDirectory` with a wrong track and sector** (done, 2027-01-01): an error, or a block that is no
+  folder's header (error 10), leaves the drive in the folder it was in. 0/0, a 1581's 40/0 and anything
+  on a 1541 or 1571 are the root. It lies in module 192 now, for room. Not tried on a native image.
 - **The C128:** its kernal has other holes (KB0, KLO and KHI are full) and Wheels 128 other entries. Not in the
   first version; in GeoUltra128 such a program is refused with a message, if it does not run by itself.
 - **PostPrint III** (SuperRAM, `SvRamDevice`) and group 10: not in the first version.
