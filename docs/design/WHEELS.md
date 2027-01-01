@@ -1,7 +1,7 @@
 # GeoUltra: Wheels mode
 
-> **Design record.** A study of 2026-12-31 for version 1.1. Steps 1 to 3 are built on the branch
-> `wheels-mode` (`src/kernal/wheels.s`), tried in VICE: geoPublish 1.1 starts, makes a document and
+> **Design record.** A study of 2026-12-31 for version 1.1. Steps 1 to 3 and most of 4 are built on the branch
+> `wheels-mode` (`src/kernal/wheels.s`): geoPublish 1.1 starts, makes a document and
 > quits; PostPrint II prints a geoPublish document to the same PostScript file as on Wheels 4.4.
 
 Programs written for Wheels 64 that ask for its extras do not run on GEOS 2.0, so not on GeoUltra
@@ -79,11 +79,17 @@ those modules (as `LendFree` and `LendTop` do on the C128).
 
 - **Pointer:** while the entries lie over `pointerPic`, every picture counts as a program's own: a
   chosen pointer whose hot spot is not at the top left would be a few dots off. Either the hot spot of
-  the design is used in Wheels mode, or that is accepted.
+  the design is used in Wheels mode, or that is accepted. The task list showed the entries' bytes as its
+  pointer; it takes the program's picture in this mode now (task.s, 2027-01-01).
 - **Putting back** must happen on every way out: the next program, the desktop, a task closed, a
   crash. `RepairJumpTab` runs in both `StartAppl` and `EnterDeskTop`; the picture belongs with it.
-- **Tasks and hibernation:** everything per program lies in RAM that the task's snapshot keeps
-  (the slot is not: the gate module must come back with the task). Not tried yet.
+- **Tasks and hibernation:** nothing to do. Everything per program lies in RAM that the task's snapshot
+  keeps, the slot with the gate module too. Tried in VICE on 2027-01-01: geoPublish with a second task
+  (`tests/apps/wheels.py tasks`), and both programs put away and resumed by a new VICE with an emulated
+  Ultimate (`tests/uci/wheelshib.py`: the program's memory and PostPrint's modules in the REU byte for
+  byte, all entries, its way out). On the Ultimate 64 the same night (`tests/desktop/wheelsu64.py`,
+  firmware 3.16): PostPrint put away, the machine rebooted, resumed, and the licence printed after that;
+  the file on the stick is the one of Wheels 4.4.
 - **MoveData** by the CPU for these programs (PostPrint keeps modules in REU bank 0): `sysRAMFlg`
   bit 7, as in the proof of concept. PostPrint's print job runs over it; no test of its own yet.
 - **BSW's geoPublish 1.0** has the same permanent name; it does not look at the version, but must be
@@ -111,7 +117,7 @@ code is not read; its behaviour is seen by running it (tools/dev/harness/wheelsr
    start, create, open, save, quit; the desktop and geoWrite afterwards; a second task.
 3. The colour routines and directory calls, PostPrint II: a PostScript file, compared with the one it
    writes on Wheels 4.4 itself.
-4. On the Ultimate 64: both programs by hand, hibernation, a printer port.
+4. On the Ultimate 64: hibernation (done, 2027-01-01); both programs by hand and a printer port (open).
 5. Manual and roadmap: which programs, tried with what.
 
 The programs are the user's and Bruce Thomas's copies in the private test set; none is in the repository

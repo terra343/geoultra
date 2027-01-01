@@ -34,6 +34,9 @@ UpdateRecordFile = $C295        ; (jump table)
 K_CBM           = 61            ; (keyboard.s)
         .import PutString, SetPattern, UseSystemFont
         .import KeyReset, frameCount, pointerPic, PtrCopy, FileEngine
+.if ::MACHINE = 64
+        .import version
+.endif
         .export TaskTick, TaskCheck, TaskFind, TaskOpen, taskName, taskCur, taskReq, taskPal
 
 TASK_BANK       = 19            ; slot n's RAM: REU bank 19 + n (ARCHITECTURE.md "REU map")
@@ -234,6 +237,18 @@ Popup:  pha                     ; the spooler's playback: a record each
         jsr Names
         jsr UseSystemFont
         jsr ItemsOf
+        lda #<pointerPic        ; the pointer: the design while the popup
+        ldx #>pointerPic        ; is open (a program's own, geoPaint's
+.if ::MACHINE = 64
+        bit version             ; pencil, has its point elsewhere; the
+        bvc :+                  ; popup keeps msePicPtr with $22-$38 and
+        lda #<mousePicData      ; gives it back; irq.s PtrPic). In Wheels
+        ldx #>mousePicData      ; mode (version $41) its entries lie over
+:                               ; the design: the program's own (wheels.s)
+.endif
+        sta msePicPtr
+        stx msePicPtr+1
+        jsr PtrCopy
         jsr Draw
 @loop:  cli
         jsr GetNextChar
@@ -593,11 +608,7 @@ Items:  ldx #0
 ; Draw: the box (its cells dark grey on light grey), its frame, the
 ; title, each item (the current task with a "*"), the selection
 ; inverted. The table in TBLBUF, the items in P_ITEMS.
-Draw:   lda #<pointerPic        ; the pointer: the design while the popup
-        sta msePicPtr           ; is open (a program's own, geoPaint's
-        lda #>pointerPic        ; pencil, has its point elsewhere; the
-        sta msePicPtr+1         ; popup keeps msePicPtr with $22-$38 and
-        jsr PtrCopy             ; gives it back; irq.s PtrPic)
+Draw:
 .if ::MACHINE = 128
         jsr Box                 ; the colours of either screen
         ldx #r3

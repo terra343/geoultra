@@ -812,6 +812,8 @@ test-uci: build/geoultra64.crt system128 packs
 	$(PYTHON) tests/uci/langlist.py
 	$(PYTHON) tests/uci/example64.py A
 	$(PYTHON) tests/uci/example64.py B
+	$(PYTHON) tests/uci/wheelshib.py geopublish
+	$(PYTHON) tests/uci/wheelshib.py postprint
 	$(PYTHON) tests/uci/cvtread.py
 	$(PYTHON) tests/uci/vdcregs128.py
 	$(PYTHON) tests/uci/redraw.py 80

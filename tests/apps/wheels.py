@@ -7,6 +7,8 @@ the slot (NormalizeX, ColorRectangle, SaveColor, RstrColor, ConvToCards,
 GetHeadTS, OpenRoot); a document created (FindFile afterwards); and after
 Quit the desktop with GEOS 2.0's version, the kernal's own bytes under the
 entries again and MoveData by the REU.
+tasks: the same geoPublish (15 checks), a new task: its desktop has GEOS 2.0's
+bytes; back in geoPublish all 15 again; the other task, and then back and Quit.
 print: PostPrint II (B4.0) prints geoPublish 1.1's licence, a document on
 Todd Elliott's disk, to a PostScript file. It must be the one that PostPrint
 writes on Wheels 64 4.4 itself, byte for byte (WHEELS_PS: made on 2027-01-01
@@ -16,7 +18,7 @@ The disks are the user's own (GEOS_GEOPUBLISH11, a D81; default
 private/geopublish/gp11-todd/ToddsGP11.d81; GEOS_POSTPRINT2, default
 private/incoming/bruce/PostPrint-B4.0.d81; skipped when missing); copies
 are used. Screens: build/harness/wheels/*.png.
-Usage: tests/apps/wheels.py [create | quit | print]   (default all, one by one)
+Usage: tests/apps/wheels.py [create | quit | tasks | print]   (default all, one by one)
 """
 import hashlib
 import os
@@ -120,6 +122,22 @@ check("the desktop runs (no program's name)", m(L["taskName"])[0], 0)
 '''
 
 
+# The task switcher's popup (src/kernal/task.s): asked for, or a key for it.
+POPUP = '''
+v.mem_set(L["taskReq"], b"\\x80")
+'''
+KEY = '''
+head = m(L["qHead"])[0]
+v.mem_set(L["keyQueue"] + head, bytes([%d]))
+v.mem_set(L["qHead"], bytes([(head + 1) & 15]))
+v.mem_set(0x39, bytes([m(0x39)[0] | 0x80]))
+'''
+KEY_UP, KEY_DOWN, CR = 16, 17, 13
+TASK = '''
+check("the task that runs", m(L["taskCur"])[0], %d)
+'''
+
+
 def file_in_reu(reu, drive, name):
     """The sequential file NAME on DRIVE (0: A), a D81 in the REU image: its bytes, or None."""
     r = open(reu, "rb").read()
@@ -187,17 +205,26 @@ def run(mode):
             return print_ps()
         print("skip print: no %s (the user's own)" % POSTPRINT)
         return False
-    port = {"create": "6671", "quit": "6672"}[mode]
+    port = {"create": "6671", "quit": "6672", "tasks": "6674"}[mode]
     disk = os.path.join(OUT, mode + ".d81")
     shutil.copyfile(DISK, disk)
     hook = {}
-    for name, text in (("on", ON), ("off", OFF)):
+    for name, text in (("on", ON), ("off", OFF), ("popup", POPUP), ("up", KEY % KEY_UP), ("down", KEY % KEY_DOWN),
+                       ("cr", KEY % CR), ("task0", TASK % 0), ("task1", TASK % 1)):
         hook[name] = os.path.join(OUT, "%s-%s.py" % (mode, name))
         open(hook[name], "w").write(COMMON % ROOT + text)
     shot = lambda n: "s:" + os.path.join(OUT, n + ".png")
     if mode == "create":                # Create, the name, the page
         events = ["103,63,p", "103,63,r", "w:3", shot("name"), "k:" + DOC, "k:#13", "w:6", shot("page")]
         extra = ["--find", DOC]
+    elif mode == "tasks":               # the entries; a new task, back, there, back; Quit
+        def switch(k, wait):
+            return ["h:" + hook["popup"], "w:3", "h:" + hook[k], "w:1", "h:" + hook["cr"], "w:%d" % wait]
+        events = (["h:" + hook["on"]] + switch("down", 9) + ["h:" + hook["task1"], "h:" + hook["off"], shot("task1")]
+                  + switch("up", 5) + ["h:" + hook["task0"], "h:" + hook["on"], shot("task0")]
+                  + switch("down", 5) + ["h:" + hook["task1"], "h:" + hook["off"]]
+                  + switch("up", 5) + ["h:" + hook["task0"], "103,111,p", "103,111,r", "w:8", "h:" + hook["off"]])
+        extra = []
     else:                               # the entries, then Quit
         events = [shot("start"), "h:" + hook["on"], "103,111,p", "103,111,r", "w:8", "h:" + hook["off"]]
         extra = []
@@ -214,9 +241,11 @@ def run(mode):
         good = "on drive B: X = $00" in r.stdout
         print("%s create: %s on the disk" % ("pass" if good else "FAIL", DOC))
         bad = bad or not good
-    elif r.stdout.count("pass ") != 19:
-        print("FAIL quit: %d checks ran, expected 19" % r.stdout.count("pass "))
-        bad = True
+    else:
+        want = {"quit": 19, "tasks": 2 * 15 + 3 * 4 + 4}[mode]
+        if r.stdout.count("pass ") != want:
+            print("FAIL %s: %d checks passed, expected %d" % (mode, r.stdout.count("pass "), want))
+            bad = True
     return bool(bad)
 
 
@@ -225,7 +254,7 @@ def main():
         print("skip: no %s (the user's own)" % DISK)
         return 0
     os.makedirs(OUT, exist_ok=True)
-    modes = sys.argv[1:] or ["create", "quit", "print"]
+    modes = sys.argv[1:] or ["create", "quit", "tasks", "print"]
     bad = [m for m in modes if run(m)]
     print("wheels: %s" % ("all passed" if not bad else "FAILED: " + ", ".join(bad)))
     return 1 if bad else 0
