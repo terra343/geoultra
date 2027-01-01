@@ -326,3 +326,9 @@ description: GeoUltra's known test-harness pitfalls - VICE and U64 tests in test
   put at a label's address stays there; or old tests pass that should not. Cause: plain `make` builds the cartridge, but
   the harness starts `build/system128.reu`, which only `make system128` renews. Rule: `make && make system128` before a
   C128 test run by hand. Check: `system128.reu` is newer than `kernal128.lbl`. Source: keypointer128.py, 2026-12-31.
+- **A VICE left running fills the disk.** Symptom: no space left, one log of
+  34 GB (a line for each hit of a breakpoint on `$DC01`). Cause: harness.py
+  and vdc.py started VICE themselves, so it did not end with its test. Rule:
+  every VICE with a monitor through `vicemon.launch()`: it ends with the test,
+  and at a file of 256 MB (MAX_FILE). Check: `grep -rn 'Popen' tests tools/dev`
+  for a VICE with a log file of its own. Source: 2026-12-31.
