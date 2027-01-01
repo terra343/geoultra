@@ -40,7 +40,7 @@ those modules (as `LendFree` and `LendTop` do on the C128).
 - `KCODE`: `GuardBoot` and `StageFile` (in module 128 now): 10 bytes, of which the drive letters' two
   state bytes took 2. 9 are free at `$C000-$CFFF`; the gate needs 7.
 - The driver area: `GfLetterPress` (module 155) and `GfLetters` (152 and 160), and those two state
-  bytes: 12 bytes, 11 for the gaps in the driver's variables (`reudrv.s`, `wheels1-3`).
+  bytes: 12 bytes, 11 for the gaps in the driver's variables (`reudrv.s`, `wheels1-4`).
 
 ## What step 2 found (2026-12-31)
 
