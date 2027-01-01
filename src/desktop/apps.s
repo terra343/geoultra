@@ -8,7 +8,7 @@
 
         .import FileEngine, path, entryInfo, entryName
         .import work, workLen, Here, Join, Setup, Slot, Find, Remove, Store, counts
-        .import SideRedraw, Save, Fetch, IsSelected, IsDotDot, cur, count
+        .import Shown, Fetch, IsSelected, IsDotDot, cur, count
         .export Ov_AppsThere, Ov_AppsPath, Ov_InApps, Ov_FavAdd
         .export appsThere
 
@@ -261,8 +261,7 @@ Ov_FavAdd:
         jsr Slot
         jsr Store
         inc counts + L_FAV
-        jsr SideRedraw          ; shown first: the save takes a moment
-        ldx #L_FAV
-        jmp Save                ; (an error: kept until the next start)
+        jmp Shown               ; (side.s: drawn, then saved; the headings'
+                                ; overlay 3 takes this one's place)
 @end:   rts
 

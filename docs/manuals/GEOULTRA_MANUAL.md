@@ -411,7 +411,10 @@ From top to bottom:
 - **Sidebar**: a click on a drive or an Ultimate root goes there; a
   click on a favourite goes to that folder (with **C=** held: "Remove
   from favourites?", Yes takes it out of the sidebar; the folder stays);
-  a click on a recent document opens it.
+  a click on a recent document opens it. A click on a heading (Drives,
+  Ultimate, Favourites, Recent) folds its section away, another one brings
+  it back; the triangle before the heading shows which it is. GeoUltra
+  remembers it.
 - **Programs** (in the sidebar when the folder `GEOULTRA/apps` is there, and in the go menu): programs made for
   GeoUltra, each a disk image in that folder. They start from there; the image does not have to be mounted, and no
   drive has to be free. With only one image the click shows its programs at once. After copying the first image

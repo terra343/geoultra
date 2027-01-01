@@ -44,7 +44,7 @@ network
     NETWORK.DNP: GUlliver, a browser for the web and Gopher, and GUru, a
     terminal for bulletin boards. Copy it into the folder apps in
     GEOULTRA on the stick (make it when it is not there), start the
-    desktop again and click Programs in its sidebar. NETWORK_MANUAL.pdf
+    desktop again and click Programs in its sidebar. GULLIVER_GURU_MANUAL.pdf
     explains both; it is in English.
 
 GEOULTRA_REFERENCE.pdf

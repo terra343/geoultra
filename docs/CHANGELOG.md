@@ -14,8 +14,10 @@ detail, the upgrade steps and the known problems. What is planned is in
   Companion.
 - **Programs** in the sidebar and the *go* menu: programs made for GeoUltra are disk images in `GEOULTRA/apps`, started
   from there without mounting them, also with all four drives in use
-  ([manual](manuals/NETWORK_MANUAL.md#installing); for developers:
+  ([manual](manuals/GULLIVER_GURU_MANUAL.md#installing); for developers:
   [the preferred way](reference/DEVELOPER_GUIDE.md#a-program-made-for-geoultra-the-preferred-way)).
+- The sidebar's sections (drives, Ultimate, favourites, recent) fold and unfold with a click on their heading, and
+  stay that way.
 - With four drives in use the desktop and gush can now look into a disk image on the Ultimate; before, it said that no
   drive was free.
 - A new document on another drive or in a folder: the box for its name in geoWrite, geoPaint and the

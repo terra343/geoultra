@@ -1,5 +1,5 @@
 ---
-title: GUlliver and GUru
+title: GUlliver-GUru manual
 subtitle: "The web, Gopher and bulletin boards on GeoUltra. Beta"
 ---
 

@@ -743,6 +743,9 @@ test-uci: build/geoultra64.crt build/NETWORK.DNP system128 packs
 	$(PYTHON) tests/uci/programs.py 80
 	$(PYTHON) tests/uci/programs.py 64 none
 	$(PYTHON) tests/uci/programs.py 80 two
+	$(PYTHON) tests/uci/folding.py 64
+	$(PYTHON) tests/uci/folding.py 40
+	$(PYTHON) tests/uci/folding.py 80
 	$(PYTHON) tests/uci/pdftext.py
 	$(PYTHON) tests/uci/pdftext.py de
 	$(PYTHON) tests/uci/pdftext.py long
@@ -1053,7 +1056,7 @@ release: build/geoultra64.crt build/geoultra64.cfg build/NETWORK.DNP docs sample
 	   build/release/$(RELEASE_NAME)/samples/de/
 	mkdir -p build/release/$(RELEASE_NAME)/lang && cp $(PACKS64) build/samples/geoultra-fonts.d81 build/release/$(RELEASE_NAME)/lang/
 	mkdir -p build/release/$(RELEASE_NAME)/ultimate2 && cp src/cfg/ultimate2/geoultra64.cfg build/release/$(RELEASE_NAME)/ultimate2/
-	mkdir -p build/release/$(RELEASE_NAME)/network && cp build/NETWORK.DNP docs/manuals/NETWORK_MANUAL.pdf build/release/$(RELEASE_NAME)/network/
+	mkdir -p build/release/$(RELEASE_NAME)/network && cp build/NETWORK.DNP docs/manuals/GULLIVER_GURU_MANUAL.pdf build/release/$(RELEASE_NAME)/network/
 	cd build/release && zip -qr ../../$(RELEASE_NAME).zip $(RELEASE_NAME)
 	@echo "$(RELEASE_NAME).zip"; unzip -l $(RELEASE_NAME).zip
 
@@ -1074,7 +1077,7 @@ release128: build/geoultra128.crt build/geoultra128.cfg build/NETWORK.DNP docs s
 	cp build/samples/geoultra128-samples-de.d81 build/samples/brochure128-de.pdf build/samples/quickstart128-de.pdf \
 	   $(RELEASE128)/samples/de/
 	mkdir -p $(RELEASE128)/lang && cp $(PACKS128) build/samples/geoultra-fonts.d81 $(RELEASE128)/lang/
-	mkdir -p $(RELEASE128)/network && cp build/NETWORK.DNP docs/manuals/NETWORK_MANUAL.pdf $(RELEASE128)/network/
+	mkdir -p $(RELEASE128)/network && cp build/NETWORK.DNP docs/manuals/GULLIVER_GURU_MANUAL.pdf $(RELEASE128)/network/
 	cd build/release128 && zip -qr ../../$(RELEASE128_NAME).zip $(RELEASE128_NAME)
 	@echo "$(RELEASE128_NAME).zip"; unzip -l $(RELEASE128_NAME).zip
 .PHONY: release128
@@ -1083,7 +1086,7 @@ release128: build/geoultra128.crt build/geoultra128.cfg build/NETWORK.DNP docs s
 # ~/.claude/makefile_conventions.md); committed, so they ship in releases.
 DOCPDFS = README.pdf docs/manuals/GEOULTRA_MANUAL.pdf docs/manuals/GEOULTRA_REFERENCE.pdf \
           docs/manuals/TOOLS_MANUAL.pdf docs/manuals/COMPANION_MANUAL.pdf \
-          docs/manuals/GEOULTRA128_MANUAL.pdf docs/manuals/NETWORK_MANUAL.pdf $(DOCPDFS_DE)
+          docs/manuals/GEOULTRA128_MANUAL.pdf docs/manuals/GULLIVER_GURU_MANUAL.pdf $(DOCPDFS_DE)
 # The manuals in German (translated from the English ones, which stay the
 # source); in the release archive's de/, but for the C128's.
 DOCPDFS_DE = docs/manuals/de/GEOULTRA_HANDBUCH.pdf docs/manuals/de/GEOULTRA_REFERENZ.pdf \

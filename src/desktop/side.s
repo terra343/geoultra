@@ -32,7 +32,7 @@
         .import LoadAll, Save   ; (ovl.s: overlay 4, inifile.s)
         .import PrnUlt          ; (ovl.s: overlay 9, prnult.s)
         .export SideLoad, SideLists, SidePress, RecentAdd
-        .export Find, Remove, Store     ; (apps.s: FavAdd)
+        .export Find, Remove, Store, Shown      ; (apps.s: FavAdd)
         .import AppsThere               ; (ovl.s: overlay 7, apps.s)
         .export TaskOpen, Here, Join, work, docName, workLen, OpenHere
         .import ImgPath, ImgLocal, NameImg, AfterMount, Mount

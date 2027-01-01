@@ -404,6 +404,8 @@ theme=GeoUltra
 view=list            (list, icons, detailed; panel: GeoUltra128 mit 80 Zeichen)
 sort=name            (name, date, size, type, off: the disk's own order;
                       "-" in front: reversed)
+folded=-             (zugeklappte Abschnitte der Seitenleiste: d Laufwerke,
+                      u Ultimate, f Favoriten, r zuletzt; -: keine)
 clock=show           (show, off; bis Beta 5 auch 24 und 12: aus 12 wird oben hours=12)
 toolbar=16           (16: two lines, 8: one line, off)
 panes=1              (1: one list, 2: two panes)

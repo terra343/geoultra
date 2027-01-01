@@ -9,7 +9,7 @@ import re
 
 M = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "docs", "manuals", "")
 secs=[]
-for f in("GEOULTRA_MANUAL","GEOULTRA_REFERENCE","NETWORK_MANUAL","GEOULTRA128_MANUAL"):
+for f in("GEOULTRA_MANUAL","GEOULTRA_REFERENCE","GULLIVER_GURU_MANUAL","GEOULTRA128_MANUAL"):
     s=open(M+f+".md").read(); s=re.sub(r"(?s)<!-- toc -->.*?<!-- /toc -->","",s); s=re.sub(r"!\[.*?\]\(.*?\)","",s)
     up={}
     code=False; cur=None

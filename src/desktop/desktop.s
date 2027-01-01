@@ -52,7 +52,9 @@ dropPath = text + 1024           ; a drop's target folder (listin.s; text's
         .import lastMin, ClockDraw, ClockTick, TextWidth, boldOn, clockMode, viewMode
         .import tHead, tIcons, cHeadP, cSide, cSideIconP
         .import sideW, ejectCard, sideTx, rowH, bottom
-        .export FileEngine, Redraw, SideRedraw, SideHeading, SideItem, SideGap
+        .import SideHeading, Fold       ; (ovl.s: overlay 3, fold.s)
+        .export hText, sideY, tx, clip, SideText, sideFold, secFold, headTops
+        .export FileEngine, Redraw, SideRedraw, SideItem, SideGap
         .export SideArrows, View, Gush, Settings, Leave
         .import Validate
         .import PanesKeep
@@ -60,8 +62,6 @@ dropPath = text + 1024           ; a drop's target folder (listin.s; text's
 
 FE_ENTRY        = 30            ; the file engine: guExtTable + 30
 SIDE_MAX        = 16            ; sidebar lines a click can choose
-HEAD_STEP       = 10            ; a heading's lines and the gap after it
-HEAD_IN         = 8             ; a heading's box: a cell in from both edges
 SECTION_GAP     = 3             ; between the sidebar's sections
 NAME_DX         = 10            ; a drive's disk name after its letter
 GEOS_FIXED      = 1             ; its items before them: "GeoUltra" (the
@@ -153,7 +153,7 @@ Press:
         jmp OpenReq             ; (its double click: opened here)
 :       NOSIDE_BNE @end         ; (two panes: no sidebar)
         jsr SideAt              ; (the sidebar's line there)
-        bcs @end
+        bcs @head
         tax
         bmi @lists
         cmp #'e'                ; A-D: on the eject icon (mount.s; a
@@ -173,6 +173,7 @@ Press:
         jmp Eject
 @drive: jmp Drive
 @lists: jmp SidePress           ; (a favourite or recent document)
+@head:  jmp Fold                ; (on a heading: its section, fold.s)
 @end:   rts
 
 ; SideAt: C clear and A = the code of the sidebar's line under the pointer
@@ -446,7 +447,10 @@ Sidebar:
         sta sideCount
         lda #T_SIDE_DRIVES
         jsr SideHeading
-        lda curDrive            ; (DiskName opens each drive)
+        lda secFold             ; (folded: no drive need be opened)
+        beq :+
+        jmp Ultimate
+:       lda curDrive            ; (DiskName opens each drive)
         sta homeDrive
         ldx #0
 @drive: stx drv
@@ -712,140 +716,18 @@ SideGap:
         sta sideY
         rts
 
-; SideHeading: the heading, text A (T_SIDE_*; plain, no style codes) on the
-; next cell row, in the theme's heading style: inverted (a box around
-; the text), band (the sidebar's width), underlined, plain (bold). Its
-; colours leave out the first and the last cell: the lines at the sidebar's
-; edges are in them and keep their ink (#137). C set when there is no room left.
-SideHeading:
-        sta hText
-        lda sideY               ; on a cell row
-        clc
-        adc #7
-        and #$F8
-        sta sideY
-        clc
-        adc #7
-        cmp bottom
-        bcc :+
-        beq :+
-        sec
-        rts
-:       lda hText
-        ldx #0
-        jsr Text                ; (errors.s: to textBuf)
-        lda tHead
-        cmp #ST_PLAIN
-        beq @text               ; (plain: no colours of its own)
-        lda #1                  ; the heading colours on its cells
-        sta px0
-        lda sideW
-        sec
-        sbc #HEAD_IN + 1
-        lsr a
-        lsr a
-        lsr a
-        sta px1
-        lda sideY
-        lsr a
-        lsr a
-        lsr a
-        sta py0
-        sta py1
-        lda cHeadP
-        sta pcol
-        jsr Paint
-@text:  lda tHead               ; bold when underlined or plain
-        cmp #ST_UNDERLINED
-        bcc :+
-        lda #SET_BOLD
-        sta currentMode
-        lda #1
-        sta boldOn
-:       lda #HEAD_IN + 2
-        sta tx
-        lda sideY
-        clc
-        adc #6
-        tay
-        lda sideW
-        sec
-        sbc #HEAD_IN + 1
-        sta clip
-        lda #<textBuf
-        ldx #>textBuf
-        jsr SideText
-        lda #0
-        sta currentMode
-        sta boldOn
-        lda tHead
-        cmp #ST_UNDERLINED
-        beq @under
-        bcs @done               ; (plain)
-        lda sideY               ; inverted or band: the box inverted
-        sta r2L
-        clc
-        adc #7
-        sta r2H
-        lda #0
-        sta r3H
-        sta r4H
-        lda tHead
-        bne @band
-        lda #HEAD_IN            ; inverted: from there to the text's end + 6
-        sta r3L
-        lda #<textBuf
-        sta r0L
-        lda #>textBuf
-        sta r0H
-        jsr TextWidth
-        lda r2L
-        clc
-        adc #HEAD_IN + 2 + 6
-        sta r4L
-        lda sideY               ; (TextWidth used r2)
-        sta r2L
-        clc
-        adc #7
-        sta r2H
-        jmp @inv
-@band:  lda #HEAD_IN
-        sta r3L
-        lda sideW
-        sec
-        sbc #HEAD_IN + 1
-        sta r4L
-@inv:   jsr InvertRectangle
-        jmp @done
-@under: lda sideY               ; underlined: a line under it
-        clc
-        adc #7
-        sta r11L
-        lda #HEAD_IN + 2
-        sta r3L
-        lda #0
-        sta r3H
-        sta r4H
-        lda sideW
-        sec
-        sbc #HEAD_IN + 3
-        sta r4L
-        lda #$FF
-        jsr HorizontalLine
-@done:  lda sideY
-        clc
-        adc #HEAD_STEP
-        sta sideY
-        clc
-        rts
-
 ; SideItem: a sidebar line with code A at sideY: the open drive's arrow
 ; (openCode), its icon (itemIcon, when the theme has icons), itemText
 ; and, when itemName+1 is not 0, itemName after it (a drive's disk
 ; name), the eject icon when itemEject. C set when there is no room
-; left (nothing drawn).
+; left (nothing drawn). In a folded section (secFold) nothing, C clear.
 SideItem:
         sta code
+        lda secFold
+        beq :+
+        clc
+        rts
+:
         lda sideY
         clc
         adc #7
@@ -1665,6 +1547,10 @@ feVec:          .word 0
 sideY:          .byte 0         ; the next sidebar line's top
 drv:            .byte 0
 homeDrive:      .byte 0
+sideFold:       .byte 0         ; folded sections: 1 drives, 2 Ultimate, 4
+                                ; favourites, 8 recent (fold.s, inifile.s)
+secFold:        .byte 0         ; not 0: the section being drawn is folded
+headTops:       .res 4          ; the headings' top rows (0: not shown)
 sideCount:      .byte 0
 sideLetters:    .res SIDE_MAX   ; each sidebar line's code (Drive)
 sideTops:       .res SIDE_MAX   ; and its top pixel row

@@ -3,7 +3,7 @@
 ; to 10 overlays at TRANS ($5000-$5FFF): 1 the theme files
 ; (themefile.s), 2 the actions with the recursion into folders
 ; (actions.s, tree.s), 3 mounting (mount.s), the clipboard (clip.s), the version note and
-; About (note.s, about.s), 4 the INI files
+; About (note.s, about.s), the sidebar's headings (fold.s), 4 the INI files
 ; (inifile.s), 5 the toolbar's drawing and the clock (tooldraw.s), 6
 ; sorting the list (sort.s) and the panes' disk names (pnames.s), 7 the
 ; context menu (ctxmenu.s, resize.s, remove.s, themetmp.s,
@@ -61,6 +61,8 @@ OvlFail:
         Stub ClipShow, 3        ; (clip.s: the clipboard menu)
         Stub ClipSave, 3
         Stub ClipClear, 3
+        Stub SideHeading, 3     ; (fold.s: the sidebar's headings)
+        Stub Fold, 3
         Stub StartNote, 3       ; (note.s: after an upgrade, once)
         Stub About, 3           ; (about.s: geos > GeoUltra info)
         Stub LoadAll, 4         ; overlay 4: inifile.s
@@ -73,6 +75,7 @@ OvlFail:
         Stub PanesKeep, 4
         Stub SortSave, 4
         Stub InputSave, 4
+        Stub FoldSave, 4
         Stub UsePrinter, 4      ; (a printer driver opened: the printer)
         Stub ToolDraw, 5        ; overlay 5: tooldraw.s
         Stub BigInit, 5

@@ -209,7 +209,7 @@ After 1.0, in this order (the user, 2026-12-31; it can change with what users re
 - PostScript printing from geoPublish: with Wheels mode, through PostPrint II
 - GU Help, a help you can ask in your own words: it finds the right topic of the manuals and shows its text. An idea for the longer term, after 1.0, based on [c64-llm](https://github.com/ediril/c64-llm) by Emrah Diril (MIT licence; [#168](https://github.com/xahmol/geoultra/issues/168); draft design in [GU_HELP.md](design/GU_HELP.md))
 - A PRG on the stick started from there, in the desktop and in gush, without copying it to a drive first (1.1; [#103](https://github.com/xahmol/geoultra/issues/103))
-- The desktop's sidebar: sections that fold with a click on their heading (1.1)
+- The desktop's sidebar: sections that fold with a click on their heading and stay so: done
 - GU PDF colour options: as on screen (default), ink on white paper, or black and white
 - Epson printing: a choice between true proportions (80 dpi) and the page height GEOS 2.0 prints
 - GU Pointer, an editor for your own mouse pointers (from Settings > Look > Pointer and the desktop): draw, the hot spot, try it at once; imports from geoPaint (copy and paste), SpritePad and raw sprite files, and GEOS 2.0 Preference Manager's pointer ([#43](https://github.com/xahmol/geoultra/issues/43))

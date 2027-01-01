@@ -1,6 +1,6 @@
 # GUlliver (src/gulliver/)
 
-Module context. The project's conventions are in the root CLAUDE.md. Load the skills `geoultra-memory-reuse` (almost every buffer here has more than one user) and `geoultra-vice-tests` before a test. Design: `docs/design/GULLIVER.md`; how programs keep their files: `docs/design/PROGRAMS.md`; user text: `docs/manuals/NETWORK_MANUAL.md`.
+Module context. The project's conventions are in the root CLAUDE.md. Load the skills `geoultra-memory-reuse` (almost every buffer here has more than one user) and `geoultra-vice-tests` before a test. Design: `docs/design/GULLIVER.md`; how programs keep their files: `docs/design/PROGRAMS.md`; user text: `docs/manuals/GULLIVER_GURU_MANUAL.md`.
 
 ## What it is
 - The web and Gopher browser: one GEOS application for GeoUltra 64 and 128, 40 and 80 columns, with four VLIR records. It needs GeoUltra (file engine calls `FE_UCI`, `FE_FOLDER`).
@@ -29,7 +29,7 @@ Module context. The project's conventions are in the root CLAUDE.md. Load the sk
 - REU banks 1-7: the list at the top of `page.s`. A new use is added there.
 
 ## Limits
-`web.inc`: ROWS 15, FAV_PICKS 6, FAVS_MAX 99, GROUP_MAX 16, address box 60 letters. A change also goes into NETWORK_MANUAL.md.
+`web.inc`: ROWS 15, FAV_PICKS 6, FAVS_MAX 99, GROUP_MAX 16, address box 60 letters. A change also goes into GULLIVER_GURU_MANUAL.md.
 
 ## Tests
 - `tests/gulliver/read.py`, `lay.py`, `web.py`: the 6502 code in a simulator against the same in Python (`webread.py`, `weblay.py`): change both.

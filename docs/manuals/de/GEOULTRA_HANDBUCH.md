@@ -442,7 +442,10 @@ Von oben nach unten:
   Ultimate geht dorthin; ein Klick auf einen Favoriten geht zu diesem Ordner
   (mit gedrückter **C=**-Taste: „Aus Favoriten entfernen?“, Remove from
   favourites?; Ja (Yes) nimmt ihn aus der Seitenleiste, der Ordner bleibt);
-  ein Klick auf ein zuletzt benutztes Dokument öffnet es.
+  ein Klick auf ein zuletzt benutztes Dokument öffnet es. Ein Klick auf eine
+  Überschrift (Laufwerke, Ultimate, Favoriten, Zuletzt) klappt ihren
+  Abschnitt zu, ein weiterer klappt ihn wieder auf; das Dreieck vor der
+  Überschrift zeigt den Zustand. GeoUltra merkt ihn sich.
 - **Programme** (Programs; in der Seitenleiste, wenn es den Ordner `GEOULTRA/apps` gibt, und im Menü Gehe):
   Programme für GeoUltra, jedes ein Disk-Image in diesem Ordner. Sie starten von dort; das Image muss nicht
   eingelegt sein, und kein Laufwerk muss frei sein. Liegt nur ein Image darin, zeigt der Klick gleich seine

@@ -41,8 +41,9 @@ applications are not affected.
   shows them with their icons in the main area, like a folder. The same
   in the go menu, for two panes. A section with a line per program was
   dropped: the sidebar has about 17 lines and is quite full.
-- For 1.1: the sidebar's sections fold with a click on their heading, and
-  GeoUltra remembers it.
+- The sidebar's sections fold with a click on their heading, and GeoUltra
+  remembers it (built 2027-01-01: fold.s, `folded=` in SETTINGS.INI). With
+  "Drives" folded the line Programs is away too; the go menu has it.
 
 ## Where programs keep their data
 

@@ -22,6 +22,10 @@ $9D80, from REU $020000, `jsr OvlCall / .byte module, entry`. Application overla
   page) used Plain, which ends in DrawPage and so fetches the shown page's
   overlay: it returned into that one, and hung or not by the bytes there
   (#107). An overlay's question over another page: Ask2, then `jmp DrawPage`.
+- Case: a core routine that overlays call starts to need an overlay: the
+  sidebar's headings went to overlay 3 (fold.s, 2027-01-01), so SideRedraw's
+  callers in overlay 7 (FavAdd, TaskBack) had to end with it. Before moving
+  a routine out of the core, list who calls its callers.
 - Source: ovlcore.inc header, src/desktop/CLAUDE.md, 7973127.
 
 ## Core code that calls an overlay's routine without a stub
