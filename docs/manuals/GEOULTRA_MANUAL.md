@@ -1109,22 +1109,24 @@ set, and every other program sees GEOS 2.0 as before.
 | Program | Tried |
 | --- | --- |
 | **geoPublish 1.1** (Todd Elliott's version for Wheels) | starting, a new document, quitting, a second task beside it, hibernation (in VICE) |
-| **PostPrint II** B4.0 (Maurice Randall) | a geoPublish document printed to a PostScript file, in VICE and on the Ultimate 64: the same file as on Wheels 64 4.4; hibernation |
+| **PostPrint II** B4.0 (Maurice Randall) | a geoPublish document printed to a PostScript file, in VICE and on the Ultimate 64: the same file as on Wheels 64 4.4; a geoWrite document of five pages and a geoPaint picture (in VICE); hibernation |
 
 Berkeley's geoPublish 1.0 has the same internal name, so it gets these
 parts too; it starts and makes a document as before.
 
-Not tried yet: PostPrint's other jobs (geoWrite, geoPaint, its own
-layouts) and printing straight to a printer. Other programs for Wheels may
+Not tried yet: PostPrint's own layouts and printing straight to a printer.
+Its icons GEOWRITE and GEOPAINT start those programs, when they are on a
+drive; their documents are printed with PRINT. Other programs for Wheels may
 not run, and programs that ask for a SuperCPU, as PostPrint III
 does, are not supported. The programs are not part of GeoUltra; use your
 own copies.
 
-To make a PostScript file of a geoPublish document with PostPrint II:
+To make a PostScript file with PostPrint II:
 
-1. Choose **PRINT**, then **Select**, a geoPublish document, and the document on its
-   drive. A document can have its text in files of its own; they must be on
-   the same disk.
+1. Choose **PRINT**, then **Select**, the kind (a geoPublish or geoWrite
+   document, a geoPaint page), and the document on its drive. A geoPublish
+   document can have its text in files of its own; they must be on the
+   same disk.
 2. Set **Output source** to **disk file** and choose **OK**.
 3. Choose plain ASCII, the drive, and type a name.
 

@@ -72,8 +72,11 @@ those modules (as `LendFree` and `LendTop` do on the C128).
   drive E, for Wheels they were copied to the disk. Without them PostPrint sends the titles as
   pictures, there too.
 - After PostPrint's Exit the kernal's bytes, the version and MoveData are GEOS 2.0's again.
-- Test: `tests/apps/wheels.py print`. Not tried yet: PostPrint's other jobs (geoWrite, geoPaint, its own
-  projects), its printer ports, other documents.
+- Test: `tests/apps/wheels.py print`.
+- A geoWrite document (the samples' Brochure, 5 pages) and a geoPaint page (the logo) print to files too,
+  in VICE; their pages looked at with ghostscript, not compared with Wheels' (2027-01-01). The icons GEOWRITE and GEOPAINT
+  only start those programs ("Not available..." without them on a drive). Not tried yet: its own projects
+  (LAYOUT) and its printer ports.
 
 ## To solve on the way
 
