@@ -92,8 +92,9 @@ those modules (as `LendFree` and `LendTop` do on the C128).
   the file on the stick is the one of Wheels 4.4.
 - **MoveData** by the CPU for these programs (PostPrint keeps modules in REU bank 0): `sysRAMFlg`
   bit 7, as in the proof of concept. PostPrint's print job runs over it; no test of its own yet.
-- **BSW's geoPublish 1.0** has the same permanent name; it does not look at the version, but must be
-  tried, or told apart.
+- **BSW's geoPublish 1.0** has the same permanent name, so it runs in Wheels mode too. Tried in VICE on
+  2027-01-01 beside the same system without the mode: it starts and makes a document, with the same screens.
+  Not tried: printing and the rest of its work.
 - **`OpenDirectory` with a wrong track and sector** must not leave a drive in a folder that is none.
 - **The C128:** its kernal has other holes (KB0, KLO and KHI are full) and Wheels 128 other entries. Not in the
   first version; in GeoUltra128 such a program is refused with a message, if it does not run by itself.
