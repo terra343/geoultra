@@ -219,6 +219,7 @@ def new(d, t, board, check, byte, rows, words, dots, until, shot, pick):
         check("opened: its boards", (words()[3], byte("sel"), words()[5:14]),
               (" ANSI boards", 1, [" 1  ..  back to all", " 2  ACiD Underworld", " 3  The Bottomless Abyss", " 4  Fluph", " 5  Xibalba", " 6  Distortion",
                                    " 7  The Pharcyde", " 8  Black ICE", " 9  Agency"]))
+        check("more than nine in it: the page", words()[14], " Page 1 of 2  cursor left/right, click")
         shot("folder")
         d.press(DELETE, s=2)
         check("DEL: back, the folder marked", (words()[3], byte("sel")), (" Which one?", 3))
@@ -392,13 +393,19 @@ def new(d, t, board, check, byte, rows, words, dots, until, shot, pick):
         open(kept, "w", newline="").write(text.replace("format=1", "".join("link=telnet://h%d.org Board %d\r\n" % (n, n) for n in range(18)) + "format=1"))
         d.press(ord("c"), s=1)
         d.press(RETURN, s=2)
-        check("21 boards, nine at a time", (byte("boardN"), words()[5], words()[13], words()[23]),
-              (21, " 1  iDreamtIn8Bits BBS", " 9  Board 5", " Cursor left and right: page 1 of 3"))
+        check("21 boards, nine at a time", (byte("boardN"), words()[5], words()[13], words()[14]),
+              (21, " 1  iDreamtIn8Bits BBS", " 9  Board 5", " Page 1 of 3  cursor left/right, click"))
         shot("pages")
         d.press(RIGHT, s=1)
-        check("page 2", (byte("sel"), words()[5], words()[23]), (9, " 1  Board 6", " Cursor left and right: page 2 of 3"))
+        check("page 2", (byte("sel"), words()[5], words()[14]), (9, " 1  Board 6", " Page 2 of 3  cursor left/right, click"))
         d.press(RIGHT, s=1)
         check("page 3, a short one", (byte("sel"), [w for w in words()[5:14] if w]), (18, [" 1  Board 15", " 2  Board 16", " 3  Board 17"]))
+        turned = []
+        for _n in range(3):                             # (a click on that row: the next page, after the last the first)
+            button(*dot(6, 14))
+            d.on(1.5)
+            turned.append((byte("sel"), words()[5], byte("state")))
+        check("by clicks: round to page 1, 2, 3", turned, [(0, " 1  iDreamtIn8Bits BBS", 0), (9, " 1  Board 6", 0), (18, " 1  Board 15", 0)])
         d.press(LEFT_, UP_, s=1)
         check("back, and over the edge", (byte("sel"), words()[13]), (8, " 9  Board 5"))
         open(kept, "w", newline="").write(text)
@@ -701,7 +708,9 @@ def run(d, t, board):
     check("hung up with the menu", (until(lambda: board.con is None), byte("state"), byte("barOn"), dots()), (True, 0, 0, []))
     d.press(ord("c"), s=1)
     d.press(*b"127.0.0.1:1", s=0.2)
-    d.press(RETURN, s=4)
+    d.press(RETURN, s=1)
+    until(lambda: byte("state") == 3)                   # (4 s were not enough on a busy PC)
+    d.on(0.5)
     check("nobody there", (byte("state"), any("does not answer" in w for w in words())), (3, True))
     d.click(150, 150)
     d.on(1)

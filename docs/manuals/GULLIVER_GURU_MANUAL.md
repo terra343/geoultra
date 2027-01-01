@@ -174,8 +174,9 @@ The first board is our own, the others are the boards in your address book. A
 click or its digit calls one. A group is a folder: a click opens it, DEL goes
 back. The boards in the first address book are run by hobbyists: one may be
 busy or gone. With the cursor keys or the mouse's wheel you
-mark one; RETURN calls it. With more than nine, cursor left and right turn
-the page.
+mark one; RETURN calls it. With more than nine, the
+line under the list says which page you see ("Page 1 of 3"): cursor left and
+right turn the page, a click on that line goes to the next one.
 
 | Key | |
 | --- | --- |
