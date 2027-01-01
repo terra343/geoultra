@@ -84,7 +84,16 @@ class Job(threading.Thread, upgrade.Ui):
 def wrapping(parent, **options):
     """A label whose text wraps at the width the layout gives it."""
     label = ttk.Label(parent, justify="left", anchor="w", **options)
-    label.bind("<Configure>", lambda e: label.configure(wraplength=max(e.width - 4, 80)))
+    label.wraps = 0
+
+    def wrap(event):
+        # only when it changes: setting it lays out again, which on macOS can report the
+        # size once more, and so on (the window hung now and then on an Intel Mac)
+        room = max(event.width - 4, 80)
+        if room != label.wraps:
+            label.wraps = room
+            label.configure(wraplength=room)
+    label.bind("<Configure>", wrap)
     return label
 
 
