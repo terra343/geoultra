@@ -209,10 +209,10 @@ def new(d, t, board, check, byte, rows, words, dots, until, shot, pick):
             other = os.path.join(folder, "books")
             return sorted(os.listdir(other)) if os.path.isdir(other) else [], open(os.path.join(folder, "BOOK.TXT")).read()
         check("no address book: the standard one", (len(links()), files(), links()[0], links()[-1]),
-              (29, ([], "Standard"), "telnet://bbs.retrocampus.com:6510 Retrocampus | PETSCII boards",
+              (30, ([], "Standard"), "telnet://bbs.retrocampus.com:6510 Retrocampus | PETSCII boards",
                "telnet://absinthebbs.net:1940/ansi aBSiNTHE | ANSI boards"))
         check("a folder for each group", (words()[3], words()[5:9]),
-              (" Which one?", [" 1  iDreamtIn8Bits BBS", " 2  PETSCII boards (9)", " 3  C128 PETSCII 80 (10)", " 4  ANSI boards (10)"]))
+              (" Which one?", [" 1  iDreamtIn8Bits BBS", " 2  PETSCII boards (9)", " 3  C128 PETSCII 80 (11)", " 4  ANSI boards (10)"]))
         shot("folders")
         d.press(DOWN_, DOWN_, DOWN_, s=0.5)
         d.press(RETURN, s=2)
@@ -247,7 +247,7 @@ def new(d, t, board, check, byte, rows, words, dots, until, shot, pick):
         d.press(ord("d"), s=1)
         d.press(ord("y"), s=2)
         check("its last one removed: the folder is gone", (words()[3], words()[5:9]),
-              (" Which one?", [" 1  iDreamtIn8Bits BBS", " 2  PETSCII boards (9)", " 3  C128 PETSCII 80 (10)", " 4  ANSI boards (10)"]))
+              (" Which one?", [" 1  iDreamtIn8Bits BBS", " 2  PETSCII boards (9)", " 3  C128 PETSCII 80 (11)", " 4  ANSI boards (10)"]))
         # the books
         d.press(ord("b"), s=2)
         check("the books", (byte("state"), words()[3:8]), (byte("state"), [" Address books", "", " In use:  Standard", "", ""]))
@@ -266,16 +266,16 @@ def new(d, t, board, check, byte, rows, words, dots, until, shot, pick):
         shot("books2")
         button(*dot(6, 7))
         d.on(2)
-        check("changed over with a click", (files(), len(links()), words()[6]), ((["Bruce-s web.INI"], "Standard"), 29, " 2  PETSCII boards (9)"))
+        check("changed over with a click", (files(), len(links()), words()[6]), ((["Bruce-s web.INI"], "Standard"), 30, " 2  PETSCII boards (9)"))
         d.press(ord("b"), s=2)
         d.press(ord("n"), s=1)
         typed("bruce-s WEB")
         d.press(RETURN, s=3)
-        check("a name twice: not done", (files(), len(links()), words()[5]), ((["Bruce-s web.INI"], "Standard"), 29, " In use:  Standard"))
+        check("a name twice: not done", (files(), len(links()), words()[5]), ((["Bruce-s web.INI"], "Standard"), 30, " In use:  Standard"))
         d.press(ord("s"), s=1)
         typed("Boards 2")
         d.press(RETURN, s=3)
-        check("a new one with our boards", (files(), len(links())), ((["Bruce-s web.INI", "Standard.INI"], "Boards 2"), 29))
+        check("a new one with our boards", (files(), len(links())), ((["Bruce-s web.INI", "Standard.INI"], "Boards 2"), 30))
         d.press(ord("b"), s=2)
         d.press(ord("n"), s=1)
         d.press(RETURN, s=2)

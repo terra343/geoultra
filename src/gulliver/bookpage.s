@@ -23,8 +23,8 @@ BookPart:
         jmp Part
 
 BOOKS_BUF       = $6000
-Standard        = BOOKS_BUF + $BC0      ; (the text made of it: from $300 on; tests/gulliver/read.py: it ends before)
-        .assert __BOARDS_SIZE__ <= $440, lderror, "bookpage.s: Standard"
+Standard        = BOOKS_BUF + $BA0      ; (the text made of it: from $300 on; tests/gulliver/read.py: it ends before)
+        .assert __BOARDS_SIZE__ <= $460, lderror, "bookpage.s: Standard"
         .assert text = BOOKS_BUF, lderror, "bookpage.s: BOOKS_BUF"
         .include "books.inc"
 

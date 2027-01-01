@@ -650,7 +650,7 @@ def books(d, t, check, go, ready, text, word, shot):
             d.press(ord(c), s=0.1)
         d.press(RETURN, s=s)
         ready()
-    check("no address book: the standard one", files(), ([], "Standard", 29))
+    check("no address book: the standard one", files(), ([], "Standard", 30))
     d.press(SHORTCUT | ord("h"), s=2)
     ready()
     check("no board has a star: only the link to all", (word("links"), d.byte("favStars")), (START + 1, 0))
@@ -668,13 +668,13 @@ def books(d, t, check, go, ready, text, word, shot):
     shot("bookempty")
     find(0)
     shot("books2")
-    check("the other one", (word("links"), find(0), files(), text("base"), word("links")), (4, True, (["Web sites.INI"], "Standard", 29), "gulliver:list", 4))
+    check("the other one", (word("links"), find(0), files(), text("base"), word("links")), (4, True, (["Web sites.INI"], "Standard", 30), "gulliver:list", 4))
     find(3)
     named(1, "web Sites")
-    check("a name twice: not done", (files(), said()), ((["Web sites.INI"], "Standard", 29), "Not done: the name is in use, or an error."))
+    check("a name twice: not done", (files(), said()), ((["Web sites.INI"], "Standard", 30), "Not done: the name is in use, or an error."))
     find(3)
     named(2, "Two")
-    check("a new one with our boards", files(), (["Standard.INI", "Web sites.INI"], "Two", 29))
+    check("a new one with our boards", files(), (["Standard.INI", "Web sites.INI"], "Two", 30))
 
 
 def pictures(d, t, check, go, ready, text, word, shot, scrolled):

@@ -14,6 +14,7 @@ Standard:
         .byte "particlesbbs.dyndns.org:6400 Particles!", 0
         .byte "antidote.hopto.org:64128 Antidote", 0
         .byte "|C128 PETSCII 80", 0     ; (80 columns; Synchronet's port for that is 128)
+        .byte "bbs.idreamtin8bits.com:8502/80 iDreamtIn8Bits BBS", 0 ; (ours; its 40 columns: boards.s Own)
         .byte "elevenses.bbs.io:128/80 Elevenses", 0
         .byte "vert.synchro.net:128/80 Vertrauen", 0
         .byte "bbs.digitalrainbow.info:128/80 Digital Rainbow", 0

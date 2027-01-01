@@ -17,7 +17,8 @@ Earlier talks: NETWORK.md; one file for the C64 and the C128: GULLIVER.md.
   no status line while connected. RUN/STOP, or the pointer at the top edge, brings the
   menu back.
 - The first entry of the address book: `bbs.idreamtin8bits.com`, port 6510 in PETSCII
-  (6500 in ASCII).
+  (6500 in ASCII). Its 80-column version (port 8502) is the first of the standard book's group
+  "C128 PETSCII 80" (2027-01-01).
 
 ## The PETSCII screen (built 2026-12-30, `src/guru/pet.s`)
 
