@@ -288,6 +288,10 @@ DROP_OTHER_COPY = 2             ; a drop (listin.s -> desktop.s DropDo; 0
                                 ; none): into the other pane, or into the
 DROP_PATH_COPY  = 4             ; folder dropPath; + 1: moved (bit 0)
 DROP_TRASH      = 6             ; onto the toolbar's delete button: deleted
+APPS_ROOT       = 255           ; path + APPS_ROOT: not 0: the list came here through "Programs",
+                                ; and that is the length of apps/'s path: no ".." there
+                                ; (open.s TopHere, Into; kept with the path in
+                                ; the history and in the other pane)
 CODE_APPS       = 'z'           ; sidebar code: "Programs" (apps.s); from 'e' on and
                                 ; below $80 a code has no eject icon
 CODE_REC        = $90           ; sidebar codes: favourites $80 + the slot,

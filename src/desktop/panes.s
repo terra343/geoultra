@@ -23,7 +23,7 @@
         .export SetGeom, DrawPanes, Reread, PaneSwitch, TwoPanes, PaneAt, panes, active
         .export paneDim, CopyOther, MoveOther, CdPath, PanesOn, DrawOther
         .import PanesSave, PaneFlip, ListAgain, keepList
-        .export Other
+        .export Other, Pwd
         .import Copy, Cut, Paste
 .if COLS80
         .import SideArrows, statR, colShift, noCols
@@ -169,10 +169,16 @@ Other:  jsr SwapPane
 
 ; Pwd: path = the file engine's current folder; CdPath: the file
 ; engine's current folder = path (the pane's).
-Pwd:    lda #FE_PWD
-        .byte $2C               ; (bit abs: skips CdPath's lda)
+; Pwd keeps path + APPS_ROOT, which the engine's 256 bytes run over.
+Pwd:    lda path + APPS_ROOT
+        pha
+        lda #FE_PWD
+        jsr PathFn
+        pla
+        sta path + APPS_ROOT
+        rts
 CdPath: lda #FE_CD
-        ldx #<path
+PathFn: ldx #<path
         stx r0L
         ldx #>path
         stx r0H

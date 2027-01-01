@@ -52,6 +52,7 @@ Anew:   jsr SideRedraw
         beq @read
         lda #0                  ; then to the top, "/"
         sta path + 1
+        sta path + APPS_ROOT
         jsr CdPath
 @read:  jmp Reread
 

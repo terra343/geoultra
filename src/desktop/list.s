@@ -47,6 +47,8 @@ STAT_R          = paneR
 PANE_DIV        = PANE_LEFT + PANE_W - 1          ; two panes: the line between them
         .import SideAt, SideMenu
         .export Frame, Place, SortNow, sortPending, RightPress, SwapPane
+        .import Pwd, TopHere
+        .export hasUp
         .export PaneInit, FreeRead, PutWhole, FullSpan, AlignTop
         .export EntryUnder, pick, last, Modifiers, mods, ClearSel, Select
         .export DrawRow, Status
@@ -196,17 +198,13 @@ SortNow:
         jsr ListDraw
         jmp Idle                ; (and ListRead's hourglass, IdleKeep)
 ReadList:
-        lda #<path
-        sta r0L
-        lda #>path
-        sta r0H
-        lda #FE_PWD
-        jsr FileEngine          ; (an error left: path keeps the folder it
+        jsr Pwd                 ; (panes.s; an error left: path keeps the folder it
         lda #0                  ; held, which the listing below then reads)
         sta count
         sta count+1
         jsr FromTop
-        lda path + 1            ; below "/": ".." first
+        jsr TopHere             ; below "/": ".." first
+        sta hasUp
         beq @read
         ldx #INFO_LEN - 1
         lda #0
@@ -1491,7 +1489,7 @@ Status: lda tStatus
         jsr Rectangle
         lda count               ; "21 entries, 2 selected" (".." not
         ldx count+1             ; counted; "1 entry"; no selection: no
-        ldy path + 1            ; second part)
+        ldy hasUp               ; second part)
         beq :+
         sec
         sbc #1
@@ -2393,14 +2391,17 @@ PartLo: .byte <path, <sel, <count, <freeOK
 PartHi: .byte >path, >sel, >count, >freeOK
 PartLen:.byte 0, SEL_LEN, PANE_VARS, FREE_LEN ; (the path: 256, see above)
 
-; PaneInit (desktop.s, at the start): the other pane's state: "/" and
-; empty, its table in banks 3-4.
+; PaneInit (desktop.s Ov_Boot, in the same overlay): the other pane's state:
+; "/" and empty, its table in banks 3-4.
+        .segment "OV5"
 PaneInit:
         jsr SwapPane            ; (its garbage here, ours there)
         lda #'/'
         sta path
         lda #0
         sta path + 1
+        sta path + APPS_ROOT
+        sta hasUp
         sta count
         sta count+1
         sta top
@@ -2430,6 +2431,7 @@ count:          .word 0         ; entries in the table
 top:            .word 0         ; the first shown
 cur:            .word 0         ; the cursor
 entryBank:      .byte ENTRY_BANK ; the entry table's first bank (the pane's)
+hasUp:          .byte 0         ; not 0: the first entry is ".." (ReadList)
 listSeen:       .byte 0         ; 1: the list is on the screen as shownTop and
                                 ; rowLook say (ListDraw; 0 from ListRead on)
 shownTop:       .word 0         ; the first entry drawn

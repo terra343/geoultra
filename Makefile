@@ -745,6 +745,9 @@ test-uci: build/geoultra64.crt build/NETWORK.DNP system128 packs
 	$(PYTHON) tests/uci/programs.py 80 two
 	$(PYTHON) tests/uci/drivee.py 64
 	$(PYTHON) tests/uci/drivee.py 80
+	$(PYTHON) tests/uci/approot.py 64
+	$(PYTHON) tests/uci/approot.py 40
+	$(PYTHON) tests/uci/approot.py 80 two
 	$(PYTHON) tests/uci/folding.py 64
 	$(PYTHON) tests/uci/folding.py 40
 	$(PYTHON) tests/uci/folding.py 80

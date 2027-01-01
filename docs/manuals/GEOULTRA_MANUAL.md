@@ -419,6 +419,8 @@ From top to bottom:
   GeoUltra, each a disk image in that folder. They start from there; the image does not have to be mounted, and no
   drive has to be free. With only one image the click shows its programs at once. After copying the first image
   there, start the desktop again.
+  This list ends at that folder: there is no ".." in it. To see it as an ordinary folder, go there through the
+  stick in the sidebar.
 - **Path line**: a click on a part of the path goes to that folder.
 - **Scroll strip**: the arrows move the list a row (in the icon view a
   row of icons), a click above or below the thumb a page.

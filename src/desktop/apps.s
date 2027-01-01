@@ -8,6 +8,7 @@
 
         .import FileEngine, path, entryInfo, entryName
         .import work, workLen, Here, Join, Setup, Slot, Find, Remove, Store, counts
+        .import Pwd, appsRoot
         .import Shown, Fetch, IsSelected, IsDotDot, cur, count
         .export Ov_AppsThere, Ov_AppsPath, Ov_InApps, Ov_FavAdd
         .export appsThere
@@ -24,9 +25,20 @@ appsThere:      .res 1          ; 1: the sidebar has its line "Programs"
 Ov_AppsThere:
         lda #0
         sta appsThere
+        sta path + APPS_ROOT
+        sta appsRoot
         jsr AppsHome
         bcs @end
-        lda #0
+        jsr Pwd                 ; back from a program started there: as it was
+        ldy workLen
+        jsr Under
+        bne :+
+        lda path,y
+        beq @root
+        cmp #'/'
+        bne :+
+@root:  sty path + APPS_ROOT
+:       lda #0
         sta r2L                 ; (no names wanted)
         sta r2H
         lda #<info
@@ -46,7 +58,9 @@ Ov_AppsPath:
         jsr AppsHome
         bcc :+
         jmp @root
-:       lda #FE_OPENDIR
+:       lda workLen             ; (no ".." there; open.s Into)
+        sta appsRoot
+        lda #FE_OPENDIR
         jsr AppsCall
         beq :+
         jmp @home
@@ -117,6 +131,8 @@ Ov_AppsPath:
         iny
         bne @add
 @home:  lda workLen             ; no apps/: the home folder itself
+        ldx #0
+        stx appsRoot
         sec
         sbc #APPS_LEN + 1
         sta workLen
@@ -146,20 +162,29 @@ Ov_InApps:
         lda path,y              ; (the part ends there)
         cmp #'/'
         bne @no
-@cmp:   dey
-        bmi @is
-        lda work,y
-        jsr Upper
-        sta kind
-        lda path,y
-        jsr Upper
-        cmp kind
-        beq @cmp
+        jsr Under
+        beq @is
 @no:    sec
         rts
 @is:    jsr Here                ; (side.s: work = path, then the name)
         bcs @no
         jmp Join
+
+; Under: Z set when path begins as work (workLen letters, in any case). Keeps
+; Y. Destroys A, X.
+Under:  ldx workLen
+@cmp:   dex
+        bmi @yes
+        lda work,x
+        jsr Upper
+        sta kind
+        lda path,x
+        jsr Upper
+        cmp kind
+        beq @cmp
+        rts
+@yes:   lda #0
+        rts
 
 Upper:  cmp #'a'
         bcc :+

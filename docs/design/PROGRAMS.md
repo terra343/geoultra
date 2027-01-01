@@ -39,6 +39,10 @@ applications are not affected.
 
 - **Now** (`apps.s` Ov_AppsPath): one file in `apps/`, a DNP: gone into at once. Two files or more: the
   folder is shown, and an image is opened from there.
+- **`apps/` is its top** (the user, 2027-01-01): who comes in through "Programs" finds no ".." there, and "up" does nothing;
+  the sidebar, *go*, "back" and a click on the path line lead elsewhere (a click on "apps" in it stays inside). The same folder reached through the stick (`usb0`) is an ordinary one.
+  `path + APPS_ROOT` marks it (open.s `TopHere`); `hasUp` says whether the list has a "..". After a program
+  started in `apps/` the mark is set again, however one had come there. Test: tests/uci/approot.py.
 - **To do with the Companion's tab, next beta:** only disk images count. Now every file does, so the Companion's
   `PROGRAMS.JSON` would already make it show the folder.
 - **After 1.0** (the user, 2027-01-01; on the roadmap), with other people's programs: one list of the programs of all

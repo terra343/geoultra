@@ -449,7 +449,8 @@ Von oben nach unten:
 - **Programme** (Programs; in der Seitenleiste, wenn es den Ordner `GEOULTRA/apps` gibt, und im Menü Gehe):
   Programme für GeoUltra, jedes ein Disk-Image in diesem Ordner. Sie starten von dort; das Image muss nicht
   eingelegt sein, und kein Laufwerk muss frei sein. Liegt nur ein Image darin, zeigt der Klick gleich seine
-  Programme. Nach dem Kopieren des ersten Images dorthin den Desktop neu starten.
+  Programme. Nach dem Kopieren des ersten Images dorthin den Desktop neu starten. Bei diesem Ordner ist
+  Schluss: Darin gibt es kein „..“. Als gewöhnlichen Ordner siehst du ihn über den Stick in der Seitenleiste.
 - **Pfadzeile**: Ein Klick auf einen Teil des Pfads geht zu diesem Ordner.
 - **Scrollbalken**: Die Pfeile bewegen die Liste um eine Zeile (in der
   Icon-Ansicht um eine Reihe Icons), ein Klick über oder unter dem Schieber

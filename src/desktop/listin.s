@@ -20,7 +20,7 @@
         .import SwapPane, IsDotDot
         .import RowY, RowBox, ry, RowEntry, Fetch, IsSelected, ListRCard
         .import listL, stripL, viewMode, rows, row, ListShow
-        .import ListDraw, count, ThumbRows, top, path, Up, Into, step
+        .import ListDraw, count, ThumbRows, top, path, Up, Into, step, hasUp, appsRoot
         .import rows, listL, listTop, pathY, bottom, topY, stY0, stY1, tScroll
         .import openReq, text, rowH, IsSelected, stripL, sel
 .if COLS80
@@ -104,7 +104,11 @@ PathPress:
         bne @copy
         lda #0
         sta cutPath,y
-        lda #<cutPath
+        cpy path + APPS_ROOT    ; still in apps/ after "Programs": its top
+        bcc :+                  ; stays the top (open.s Into)
+        lda path + APPS_ROOT
+        sta appsRoot
+:       lda #<cutPath
         ldx #>cutPath
         jsr Into
 @done:  clc
@@ -1914,7 +1918,7 @@ SelAll: jsr ClearSel
         ora sel,x
         sta sel,x
 @dotdot:
-        lda path + 1            ; below "/": ".." not
+        lda hasUp               ; ".." not
         beq @draw
         lda #0
         tax

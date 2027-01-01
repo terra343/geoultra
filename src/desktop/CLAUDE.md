@@ -44,7 +44,7 @@ Free bytes (build/desktop/desktop.map, 2027-01-01; recheck after every build bef
 - `Blank` (theme.s) clears bitmap cells in both screens by REU DMA through the application's bank 0; `PaintList` and `PaintAll` call it, so no Rectangle is needed after them. In 80 columns wide.s has its own `Blank` (a Rectangle), `Paint` (the VDC's attributes) and `WideStrip`.
 
 ## Two panes (panes.s)
-- list.s keeps the active pane's state; `PANE_VARS` (count to entryBank in list.s BSS) is exchanged with the other pane's copy in the REU by `SwapPane`. `PaneInit` sets the other pane to "/".
+- list.s keeps the active pane's state; `PANE_VARS` (count to entryBank in list.s BSS) is exchanged with the other pane's copy in the REU by `SwapPane`. `PaneInit` (overlay 5, with Boot) sets the other pane to "/". `hasUp` (a pane's too) says whether the first entry is "..": not in "/", nor in `apps/` reached through "Programs" (`path + APPS_ROOT`, open.s `TopHere`); never test `path + 1` for that.
 - Per pane: path, count, top, cur, selection, entry bank, free space. Shared: `viewMode`, theme, sort mode, clipboard.
 - `SetGeom` sets the active pane's edges (listL, stripL, listR, paneR, icon column, `gridCard`, nameX). `Other` swaps and sets the geometry; `Plain` draws the pane as inactive (`paneDim`); `DrawPanes` redraws both; `PaneSwitch` (C=SPACE or a click) changes the active pane (`PaneFlip`, listshow.s, when both are on the screen as recorded); `TwoPanes` does not read the active pane's folder again (`keepList`, `ListAgain`); `PaneAt` finds the pane for an x. `Reread` reads both panes. Geometry used while drawing a pane must be in PANE_VARS or set by SetGeom; only `textClip` is not: call `NameClip` before drawing rows (ListDraw does).
 

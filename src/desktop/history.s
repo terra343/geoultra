@@ -15,7 +15,7 @@
         .include "geos.inc"
         .include "desktop.inc"
 
-        .import path, text, Into
+        .import path, text, Into, appsRoot
         .export HistAdd, HistBack, HistForward
 
 HIST_BANK       = 6             ; (ovl.s: the overlays at $0000-$9FFF)
@@ -103,6 +103,8 @@ Go:     lda histPos
         sta r0H
         jsr Regs
         jsr FetchRAM
+        lda text + APPS_ROOT    ; (there through "Programs"?)
+        sta appsRoot
         inc histMove
         lda #<text
         ldx #>text

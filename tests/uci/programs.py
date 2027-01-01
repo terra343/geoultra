@@ -177,13 +177,13 @@ def main():
                 until(lambda: text("path").lower() == want.lower(), 6)
                 return text("path").lower() == want.lower(), byte("count")
 
-            d.check(t + "a click: its folder, or the only image", programs(), (True, 3))     # (".." too)
+            d.check(t + "a click: its folder, or the only image", programs(),
+                    (True, 2 if part == "two" else 3))     # (".." too, but not in apps/: approot.py)
             d.shot("programs-in-" + which + part)
 
             def enter():
                 """With two images: into the first."""
                 d.key(HOME)
-                d.key(DOWN)
                 d.key(RETURN, 3)
                 d.check(t + "into the first image", until(lambda: text("path").lower() == (apps + "/NETWORK.DNP").lower()), True)
             if images == 1:

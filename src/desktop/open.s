@@ -20,6 +20,7 @@
         .import cur, count, path, Redraw, RecentAdd, Mount, Leave, SideArrows
         .importzp rootPool
         .import AppsPath, InApps, work
+        .export TopHere, appsRoot
         .export Open, SelShort, Up, Drive, RootOf, Into, Document, Back, StartR6
         .import HistAdd, IsImage, Error, UsePrinter, PrnUlt, AppFind, AppGo, OpenHere, Fonts
         .export appName, appClass, docDrive, docShort, RunE, InImage
@@ -89,7 +90,14 @@ Into:   sta r0L                 ; FE_CD (A/X), then the list read again
         stx r0H
         sta intoP               ; (for an error: the engine changes r0)
         stx intoP + 1
-        lda #FE_CD
+        ldy #0                  ; (a whole path, not ".." or a folder's name:
+        lda (r0),y              ; through "Programs" only when AppsPath or the
+        cmp #'/'                ; history says so)
+        bne :+
+        lda appsRoot
+        sta path + APPS_ROOT
+        sty appsRoot
+:       lda #FE_CD
         jsr FileEngine
         txa
         bne NoCd
@@ -104,7 +112,7 @@ NoCd:   cpx #FE_NO_SLOT         ; (no place for it among A-D: said; a
 :       rts
 
 ; Up: the parent folder (nothing at "/").
-Up:     lda path + 1
+Up:     jsr TopHere
         beq @end
         lda #<DotDot
         ldx #>DotDot
@@ -341,6 +349,16 @@ statInfo:       .res 16
 
         .segment "CODE"
 
+; TopHere: Z set (A = 0) when there is nothing above the current folder: "/", or
+; apps/ when the list came there through "Programs" (the user, 2027-01-01).
+; Destroys X.
+TopHere:
+        ldx path + APPS_ROOT    ; (0: path's "/", not its end)
+        lda path,x
+        beq :+
+        lda path + 1
+:       rts
+
 ; NoSlot: Error with FE_NO_SLOT, the path asked for (intoP) on its first
 ; line. Destroys A, X, Y, r0, entryName.
 NoSlot: lda intoP
@@ -358,3 +376,4 @@ NoSlot: lda intoP
         .segment "BSS"
 
 intoP:          .res 2          ; Into: the path asked for
+appsRoot:       .res 1          ; Into: path + APPS_ROOT for a whole path

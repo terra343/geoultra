@@ -13,7 +13,7 @@ detail, the upgrade steps and the known problems. What is planned is in
   a start page you can change; the text that has gone by, pasting, a right-button menu). For GeoUltra and GeoUltra128, in English. Pictures and pages over https come through the
   Companion.
 - **Programs** in the sidebar and the *go* menu: programs made for GeoUltra are disk images in `GEOULTRA/apps`, started
-  from there without mounting them, also with all four drives in use
+  from there without mounting them, also with all four drives in use; the folder is the top there, without ".."
   ([manual](manuals/GULLIVER_GURU_MANUAL.md#installing); for developers:
   [the preferred way](reference/DEVELOPER_GUIDE.md#a-program-made-for-geoultra-the-preferred-way)).
 - The sidebar's sections (drives, Ultimate, favourites, recent) fold and unfold with a click on their heading, and
