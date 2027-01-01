@@ -1887,7 +1887,7 @@ AboutBox:
         .word TAb3
         .byte OK, 17, 72
         .byte 0
-TAb1:   .byte BOLDON, "GUlliver V0.1", PLAINTEXT, 0
-TAb2:   .byte "Web pages for GeoUltra.", 0
+TAb1:   .byte BOLDON, "GUlliver", PLAINTEXT, 0
+TAb2:   .byte "V0.9 beta 1, for GeoUltra", 0
 TAb3:   .byte "idreamtin8bits.com", 0
 

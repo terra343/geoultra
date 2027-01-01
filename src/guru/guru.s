@@ -1021,7 +1021,7 @@ TDots:          .byte " ...", CR, CR, 0
 TNoAnswer:      .byte YELLOW, " It does not answer.", CR, GREY, " Any key: back to the boards", 0
 TGone:          .byte CR, YELLOW, "(The board has hung up. Any key: back)", 0
 TGonePc:        .byte ESC, "[0;1;33m", CR, 10, "(The board has hung up. Any key: back)", 0
-TAbout:         .byte WHITE, " A terminal for bulletin boards", CR, " in PETSCII and ANSI.", CR, CR
+TAbout:         .byte WHITE, " GUru V0.9 beta 1", CR, CR, " A terminal for bulletin boards", CR, " in PETSCII and ANSI.", CR, CR
                 .byte GREY, " Part of GeoUltra, made with AI", CR, " (Claude by Anthropic).", CR, CR
                 .byte " The boards come from the favourites", CR, " that GUlliver keeps too: those with", CR
                 .byte " telnet:// before them.", CR, CR, " Any key: back", 0

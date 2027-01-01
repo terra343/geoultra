@@ -2,7 +2,7 @@
 name    = "GUru"
 type    = "APPLICATION"
 class   = "GUru"
-version = "V0.1"
+version = "V0.9"
 author  = "GeoUltra"
 info    = "Bulletin boards on the Internet, in PETSCII and ANSI; needs a network cable on the Ultimate"
 mode    = "40_80"
