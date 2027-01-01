@@ -44,6 +44,7 @@ subtitle: Version 0.9.6 (Beta 7), Ultimate 64 family
 <li><a href="#opening-documents">Opening documents</a></li>
 <li><a href="#basic-programs">BASIC programs</a></li>
 <li><a href="#tasks">Tasks</a></li>
+<li><a href="#programs-made-for-wheels">Programs made for Wheels</a></li>
 <li><a href="#desk-accessories">Desk accessories</a></li>
 </ul></li>
 <li><a href="#settings">Settings</a>
@@ -1098,6 +1099,39 @@ cannot be opened, deleted, renamed or moved in another task until it is
 closed ("It is open in another task."). The number of task slots is
 set on Settings' Tasks page (Storage).
 
+## Programs made for Wheels
+
+Some programs were written for Wheels 64, a later system, and use parts of
+it that GEOS 2.0 does not have. For the programs in this list GeoUltra (the
+C64 version) offers the parts they use, by itself: there is nothing to
+set, and every other program sees GEOS 2.0 as before.
+
+| Program | Tried |
+| --- | --- |
+| **geoPublish 1.1** (Todd Elliott's version for Wheels) | starting, a new document, quitting, a second task beside it, hibernation (in VICE) |
+| **PostPrint II** B4.0 (Maurice Randall) | a geoPublish document printed to a PostScript file, in VICE and on the Ultimate 64: the same file as on Wheels 64 4.4; hibernation |
+
+Berkeley's geoPublish 1.0 has the same internal name, so it gets these
+parts too; it starts and makes a document as before.
+
+Not tried yet: PostPrint's other jobs (geoWrite, geoPaint, its own
+layouts) and printing straight to a printer. Other programs for Wheels may
+not run, and programs that ask for a SuperCPU, as PostPrint III
+does, are not supported. The programs are not part of GeoUltra; use your
+own copies.
+
+To make a PostScript file of a geoPublish document with PostPrint II:
+
+1. Choose **PRINT**, then **Select**, a geoPublish document, and the document on its
+   drive. A document can have its text in files of its own; they must be on
+   the same disk.
+2. Set **Output source** to **disk file** and choose **OK**.
+3. Choose plain ASCII, the drive, and type a name.
+
+The file is then on that GEOS drive. A PC makes a PDF of it with `ps2pdf`.
+Text in a font with a LaserWriter ID, such as the GU fonts on drive E, is
+written as text; other fonts go in as pictures.
+
 ## Desk accessories
 
 Desk accessories (geoDex, Calculator, ...) on the current drive and on
@@ -1641,9 +1675,10 @@ only install from a 1541 or 1571 disk, as on GEOS 2.0.
   Applications that check for an original disk (copy protection on the
   disk itself) need the bypass, which is off by default.
 - **geoPublish** runs and prints (tested with the copy supplied with the
-  C64 Ultimate). Versions of programs patched for MegaPatch 3 or made
-  for Wheels can need those systems' own additions, which GeoUltra does
-  not have yet (GitHub issue #13); use the original version.
+  C64 Ultimate). Versions of programs patched for MegaPatch 3 can need
+  that system's own additions, which GeoUltra does not have (GitHub issue
+  #13); use the original version. Of the programs made for Wheels, only
+  those in "Programs made for Wheels" get what they need.
 - **The year 2000:** GEOS keeps the year in two digits, and Berkeley's
   programs add 1900 to it. GeoUltra corrects this in memory when geoWrite,
   geoMerge, geoPublish, geoLaser or geoPubLaser start, and the century of

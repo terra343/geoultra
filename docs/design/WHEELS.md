@@ -119,7 +119,8 @@ code is not read; its behaviour is seen by running it (tools/dev/harness/wheelsr
 3. The colour routines and directory calls, PostPrint II: a PostScript file, compared with the one it
    writes on Wheels 4.4 itself.
 4. On the Ultimate 64: hibernation (done, 2027-01-01); both programs by hand and a printer port (open).
-5. Manual and roadmap: which programs, tried with what.
+5. Manual and roadmap: which programs, tried with what (the English manual done, 2027-01-01; the German one when
+   the hand tests are in).
 
 The programs are the user's and Bruce Thomas's copies in the private test set; none is in the repository
 or in a release.
