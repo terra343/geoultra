@@ -151,6 +151,7 @@ wheels-mode 4b61cba). Wheels mode is not ready for 1.0 (the user).
   drive A) no page. The same disks in VICE: gpEULA from drive C is right
   (18,358 bytes, as Wheels'); from a folder of a native drive A 12,052
   bytes without pages, and PAGES in the program's box goes from 1 to 0.
+  Fixed the same day (WHEELS.md, the current folder in the driver).
 - A first print never ended: the destination was probably the empty
   drive D, which had the disk name of B (DrDCurDkNm; it should have
   none). PostPrint ignores the disk error and writes on.

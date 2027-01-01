@@ -95,6 +95,14 @@ those modules (as `LendFree` and `LendTop` do on the C128).
   byte, all entries, its way out). On the Ultimate 64 the same night (`tests/desktop/wheelsu64.py`,
   firmware 3.16): PostPrint put away, the machine rebooted, resumed, and the licence printed after that;
   the file on the stick is the one of Wheels 4.4.
+- **The current folder in the driver** (2027-01-01, sheet W1): PostPrint calls `GetHeadTS` but takes the
+  header's track and sector from Wheels' driver, `$905C` and `$905D`. GeoUltra had its write-back flags of
+  drives C and D there, mostly 0/0, which `OpenDirectory` takes for the root: a document in a folder of a native
+  drive was printed without pages. `GetHeadTS` fills those two bytes now (`wheels4`; C64 only), and the
+  driver's own variables lie elsewhere. Test: `tests/apps/wheels.py folder`, the same file as on Wheels 4.4.
+- **Open: an empty drive as the destination.** PostPrint offers all four drives, ignores the error of a drive
+  without a disk and writes on without end. That an empty drive D showed B's disk name (W1) was not
+  repeated in VICE.
 - **MoveData** by the CPU for these programs (PostPrint keeps modules in REU bank 0): `sysRAMFlg`
   bit 7, as in the proof of concept. Tested with bytes in bank 0 (`tests/apps/wheels.py`, 2027-01-01).
 - **BSW's geoPublish 1.0** has the same permanent name (1.1's header says V1.0 too) but needs nothing of

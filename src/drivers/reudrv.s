@@ -22,6 +22,9 @@
 
         .export DiskInit, saveFlag, WbCheck, WbTick, uciPresent, wbPending, wbDelay
         .export drvTracks, drvFlags, bamDrive, wheels1, wheels2, wheels3
+.if MACHINE = 64
+        .export wheels4
+.endif
         .import WriteBackNow, FreeNativeOvl, NativeOvl, NatBamOvl, NatSureOvl, Ovl1571
         .import ProtExecute, ProtStatus, InstNewDisk, SetGEOSDiskOvl, folderT, folderS
         .import Dir81, Patch81
@@ -68,42 +71,54 @@ dir3Head        = $9C80         ; third BAM block (1581), end of the driver
         jmp ReadBlock           ; ReadLink: the whole block
 
 ; Per drive (index curDrive - 8); driveType and ramBase are the GEOS ones.
-; wheels1-3: the bytes where Wheels 64's driver has its version, OpenRoot
-; and OpenDirectory, GetHeadTS and cableType; the driver's own variables
-; lie around them (docs/design/WHEELS.md; nothing writes them yet).
+; wheels1-4: the bytes where Wheels 64's driver has its version, OpenRoot
+; and OpenDirectory, the current folder's header, GetHeadTS and cableType; the
+; driver's own variables lie around them (docs/design/WHEELS.md; only
+; wheels.s writes them).
 borderFlag:     .byte 0
 wheels1:        .res 7          ; $904F-$9055
-drvTracks:      .res 4          ; native: track count (4 bytes before
-                                ; drvFlags: the desktop's taskback.s)
-drvFlags:       .res 4          ; mount table flags (F_DIRTY, F_READONLY)
 d81:            .byte 0         ; Next1581: the directory track
 locBase:        .byte 0         ; Locate: the image's first REU bank
 locSys:         .byte 0         ; Locate: $80 a block of drive E, $40 one of
                                 ; the scrap store (sysdrive.inc)
 blkLo:          .byte 0         ; block number within the image
 blkHi:          .byte 0
-wheels2:        .res 3          ; $9063-$9065
+ioSprites:      .byte 0         ; (InitForIO)
+.if MACHINE = 64                ; (the C128 has no Wheels mode, and no room)
+wheels4:        .res 2          ; $905C-$905D
+.endif
 track:          .byte 0
-dmaC64:         .word 0         ; DMA parameters
-dmaReu:         .res 3
-dmaLen:         .word 0
 dirtyByte:      .byte 0
 count:          .byte 0
 saveFlag:       .byte 0         ; bit 7: BlkAlloc called from SaveFile (1581)
-nativeFrom:     .word 0         ; BamType's caller (native drives)
-wheels3:        .res 1          ; $9073
-        .assert wheels1 = $904F .and wheels2 = $9063 .and wheels3 = $9073, lderror, "reudrv.s: Wheels' addresses"
-uciPresent:     .byte 0         ; the boot found a UCI: write-back possible
-wbPending:      .byte 0         ; a drive has changes not written back
-wbDelay:        .byte 0         ; frames until the write-back may run
-firstTwo:       .byte 0         ; 1581 BlkAlloc: blocks before track 35
 dirIndex:       .byte 0
+wheels2:        .res 3          ; $9063-$9065
+dmaC64:         .word 0         ; DMA parameters (7 bytes in this order)
+dmaReu:         .res 3
+dmaLen:         .word 0
+nativeFrom:     .word 0         ; BamType's caller (native drives)
 ioP:            .byte 0         ; InitForIO saves
 ioPort:         .byte 0
 ioIrqMask:      .byte 0
 ioClock:        .byte 0
+wheels3:        .res 1          ; $9073
+.if MACHINE = 64
+        .assert wheels1 = $904F .and wheels2 = $9063 .and wheels3 = $9073, lderror, "reudrv.s: Wheels' addresses"
+        .assert wheels4 = $905C, lderror, "reudrv.s: Wheels' current folder"
+.endif
+drvTracks:      .res 4          ; native: track count (4 bytes before
+                                ; drvFlags: the desktop's taskback.s)
+drvFlags:       .res 4          ; mount table flags (F_DIRTY, F_READONLY)
+uciPresent:     .byte 0         ; the boot found a UCI: write-back possible
+wbPending:      .byte 0         ; a drive has changes not written back
+wbDelay:        .byte 0         ; frames until the write-back may run
 ioTurbo:        .byte $FF
-ioSprites:      .byte 0
+
+.if MACHINE = 64
+        .segment "DATA"         ; (the driver's area is full)
+.endif
+firstTwo:       .byte 0         ; 1581 BlkAlloc: blocks before track 35
+        .segment "DRIVER"
 
 ; --- I/O and turbo -------------------------------------------------------
 

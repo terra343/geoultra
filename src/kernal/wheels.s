@@ -19,7 +19,7 @@
 ; Everything the entries do is a call of WGate, resident among them: module
 ; 191 finds in the return address which entry it was. So they also work while
 ; another module is in the slot (a dialogue's own routine).
-; Wheels' addresses in the disk driver: reudrv.s wheels1-3.
+; Wheels' addresses in the disk driver: reudrv.s wheels1-4.
 ; Own design and code (proof of concept of 2026-12-08, issue #30), written from
 ; the HG2G2022 descriptions (docs/reference/GEOS_API_REFERENCE.md, "Wheels 4.4
 ; additions") and geoPublish 1.1's calls; no Wheels code was read.
@@ -29,7 +29,7 @@
 
 .if MACHINE = 64
         .import DoRAMOp, SysRAMOp, OvlCall, MoveData, Trap, folderT, folderS
-        .import progColours, version, wheels1, wheels2, wheels3, pointerPic, PtrCmp
+        .import progColours, version, wheels1, wheels2, wheels3, wheels4, pointerPic, PtrCmp
         .export WheelsFor, wheelsMod
 
 OpenDisk        = $C2A1         ; (jump table)
@@ -1097,8 +1097,10 @@ GetHeadTS:
         ldx curDrive
         lda folderT-8,x
         sta r1L
-        lda folderS-8,x
+        sta wheels4             ; (in Wheels' driver too: PostPrint takes it
+        lda folderS-8,x         ; from there, 0/0 was the root for it)
         sta r1H
+        sta wheels4 + 1
         lda #0
         sta r2L
         tax

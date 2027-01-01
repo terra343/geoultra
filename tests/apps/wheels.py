@@ -8,20 +8,21 @@ GetHeadTS, OpenRoot, OpenDirectory with good and bad
 folders), MoveData beside REU bank 0, the pointer's hot spot; a document created (FindFile afterwards); and after
 Quit the desktop with GEOS 2.0's version, the kernal's own bytes under the
 entries again and MoveData by the REU.
-tasks: the same geoPublish (21 checks), a new task: its desktop has GEOS 2.0's
-bytes; back in geoPublish all 21 again; the other task, and then back and Quit.
+tasks: the same geoPublish (22 checks), a new task: its desktop has GEOS 2.0's
+bytes; back in geoPublish all 22 again; the other task, and then back and Quit.
 bsw: Berkeley's own geoPublish 1.0, the same permanent name, runs without the mode.
 print: PostPrint II (B4.0) prints geoPublish 1.1's licence, a document on
 Todd Elliott's disk, to a PostScript file. It must be the one that PostPrint
 writes on Wheels 64 4.4 itself, byte for byte (WHEELS_PS: made on 2027-01-01
 with tools/dev/harness/wheelsrun.py, the same clicks, both files of the
 document and GeoUltra's ten fonts on one disk); then PostPrint's Exit.
+folder: the same document from a folder of a native drive.
 The disks are the user's own (GEOS_GEOPUBLISH11, a D81; default
 private/geopublish/gp11-todd/ToddsGP11.d81; GEOS_POSTPRINT2, default
 private/incoming/bruce/PostPrint-B4.0.d81; GEOS_GEOPUBLISH10, default
 private/geopublish/GEOPublish.d81; skipped when missing); copies
 are used. Screens: build/harness/wheels/*.png.
-Usage: tests/apps/wheels.py [create | quit | tasks | bsw | print]   (default all, one by one)
+Usage: tests/apps/wheels.py [create | quit | tasks | bsw | print | folder]   (default all, one by one)
 """
 import hashlib
 import os
@@ -32,6 +33,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import localcfg  # noqa: E402
+from companion import diskimage  # noqa: E402
 OUT = os.path.join(ROOT, "build", "harness", "wheels")
 DISK = localcfg.disk("GEOS_GEOPUBLISH11", os.path.join(ROOT, "private", "geopublish", "gp11-todd", "ToddsGP11.d81"))
 POSTPRINT = localcfg.disk("GEOS_POSTPRINT2", os.path.join(ROOT, "private", "incoming", "bruce", "PostPrint-B4.0.d81"))
@@ -112,6 +114,7 @@ for slot in (None, 100):                # the gate in the slot, then another mod
     r, z = call(pre + [0x20, 0x63, 0x90, 0x86, 0x22] + post)
     check("GetHeadTS: X, the folder's header, no partition" + title,
           (z[0x22], z[4], z[5], z[6]), (0, m(L["folderT"] + m(0x8489)[0] - 8)[0], m(L["folderS"] + m(0x8489)[0] - 8)[0], 0))
+check("GetHeadTS: the header in the driver too ($905C)", m(0x905C, 2), bytes(z[4:6]))
 r, z = call([0x20, 0x50, 0x90, 0x86, 0x22])
 check("OpenRoot: X", z[0x22], 0)
 # OpenDirectory: X, then the drive's folder and the name in curDirHead
@@ -203,50 +206,67 @@ def file_in_reu(reu, drive, name):
     return None
 
 
-def print_ps():
-    """PostPrint II to a PostScript file, and back to the desktop."""
-    disk, reu = os.path.join(OUT, "print.d81"), os.path.join(OUT, "reu-print.bin")
+def folder_disk(path):
+    """A native image with the licence's two files in a folder, nothing in its root."""
+    for p in (path, path + ".bak"):
+        if os.path.exists(p):
+            os.remove(p)
+    source, image = diskimage.DiskImage(DISK), diskimage.create(path, "Folders", 4)
+    image.make_folder("Licence")
+    folder = next(e for e in image.entries() if e.name == "Licence")
+    image.add(source.items([e for e in source.entries() if e.name in ("gpEULA", "geoPub EULA")]), image.inside(folder))
+
+
+def print_ps(folder=False):
+    """PostPrint II to a PostScript file, and back to the desktop. FOLDER: the document from a folder of a
+    native drive (no pages until 2027-01-01: PostPrint takes the folder's header from the driver, $905C)."""
+    name = "folder" if folder else "print"
+    disk, reu = os.path.join(OUT, name + ".d81"), os.path.join(OUT, "reu-%s.bin" % name)
+    source = os.path.join(OUT, "folder-c.dnp") if folder else DISK
+    if folder:
+        folder_disk(source)
     shutil.copyfile(POSTPRINT, disk)
     if os.path.exists(reu):
         os.remove(reu)                          # (kept between runs: APPRUN_KEEP_REU)
-    off = os.path.join(OUT, "print-off.py")
+    off = os.path.join(OUT, name + "-off.py")
     open(off, "w").write(COMMON % ROOT + OFF)
     shot = lambda n: "s:" + os.path.join(OUT, n + ".png")
     def click(x, y, wait):
         return ["%d,%d,p" % (x, y), "%d,%d,r" % (x, y), "w:%d" % wait]
     events = (click(265, 45, 3) + click(103, 63, 3)         # PRINT, "Select" print job
               + click(103, 63, 2) + click(95, 128, 4)       # a geoPublish document, OK
-              + click(212, 102, 4) + click(222, 64, 6)      # the next drive (C), Open
+              + click(212, 102, 4) + (click(222, 64, 4) + click(100, 57, 2) if folder else [])  # the next
+              + [shot(name + "-chosen")] + click(222, 64, 6)    # drive (C), into the folder, Open
               + click(91, 112, 2) + click(91, 112, 2)       # output: its menu, "disk file"
               + click(63, 131, 4) + click(84, 70, 1)        # OK; plain ASCII
               + click(95, 128, 3) + click(103, 111, 3)      # OK; drive B, OK
-              + ["k:eula.ps", "w:1", shot("ps-name"), "k:#13", "w:14", shot("ps-done")]
+              + ["k:eula.ps", "w:1", shot(name + "-name"), "k:#13", "w:14", shot(name + "-done")]
               + click(192, 131, 5) + click(224, 128, 6)    # Cancel twice
-              + [shot("ps-back")] + click(235, 165, 8)      # EXIT
+              + [shot(name + "-back")] + click(235, 165, 8)      # EXIT
               + ["h:" + off])
     r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "dev", "harness", "apprun.py"), "--wait", "6",
-                        "--out", os.path.join(OUT, "print.png"), "PP2"] + events,
-                       env=dict(os.environ, GEOS_APPS_DISK=disk, APPRUN_DRIVE_C=DISK, APPRUN_PORT="6673",
+                        "--out", os.path.join(OUT, name + ".png"), "PP2"] + events,
+                       env=dict(os.environ, GEOS_APPS_DISK=disk, APPRUN_DRIVE_C=source, APPRUN_PORT="6676" if folder else "6673",
                                 APPRUN_KEEP_REU="1", APPRUN_REU_IMAGE=reu),
                        capture_output=True, text=True, timeout=180)
     print(r.stdout.strip())
     if r.returncode:
         print(r.stderr[-800:])
     ps = file_in_reu(reu, 1, "eula.ps") or b""
-    open(os.path.join(OUT, "eula.ps"), "wb").write(ps)
+    open(os.path.join(OUT, "eula-%s.ps" % name), "wb").write(ps)
     got = (len(ps), hashlib.md5(ps).hexdigest())
-    print("%s print: the PostScript file of Wheels 4.4: %s" % ("pass" if got == WHEELS_PS else "FAIL", got))
+    print("%s %s: the PostScript file of Wheels 4.4: %s" % ("pass" if got == WHEELS_PS else "FAIL", name, got))
     ran = r.stdout.count("pass ")
     if ran != 5:
-        print("FAIL print: %d checks after Exit passed, expected 5" % ran)
+        print("FAIL %s: %d checks after Exit passed, expected 5" % (name, ran))
     return bool(r.returncode or got != WHEELS_PS or ran != 5)
 
 
 def run(mode):
-    if mode == "print":
+    if mode in ("print", "folder"):
         if os.path.exists(POSTPRINT):
-            return print_ps()
-        print("skip print: no %s (the user's own)" % POSTPRINT)
+            return print_ps(mode == "folder")
+        print("skip %s: no %s (the user's own)" % (mode, POSTPRINT))
         return False
     port = {"create": "6671", "quit": "6672", "tasks": "6674", "bsw": "6675"}[mode]
     if mode == "bsw" and not os.path.exists(BSW):
@@ -290,7 +310,7 @@ def run(mode):
         print("%s create: %s on the disk" % ("pass" if good else "FAIL", DOC))
         bad = bad or not good
     else:
-        want = {"quit": 21 + 5, "tasks": 2 * 21 + 3 * 5 + 4, "bsw": 5}[mode]
+        want = {"quit": 22 + 5, "tasks": 2 * 22 + 3 * 5 + 4, "bsw": 5}[mode]
         if r.stdout.count("pass ") != want:
             print("FAIL %s: %d checks passed, expected %d" % (mode, r.stdout.count("pass "), want))
             bad = True
@@ -302,7 +322,7 @@ def main():
         print("skip: no %s (the user's own)" % DISK)
         return 0
     os.makedirs(OUT, exist_ok=True)
-    modes = sys.argv[1:] or ["create", "quit", "tasks", "bsw", "print"]
+    modes = sys.argv[1:] or ["create", "quit", "tasks", "bsw", "print", "folder"]
     bad = [m for m in modes if run(m)]
     print("wheels: %s" % ("all passed" if not bad else "FAILED: " + ", ".join(bad)))
     return 1 if bad else 0
