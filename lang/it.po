@@ -4786,3 +4786,113 @@ msgstr "Passare il monitor all'immagine a 40 colonne per proseguire."
 msgctxt "SIDE_3"
 msgid "To come back here: geos > switch to 80 columns."
 msgstr "Per tornare qui: geos > passa a 80 colonne."
+
+#. 80-column list, type column
+msgctxt "TYPE_ROOT"
+msgid "all drives"
+msgstr "tutte le unità"
+
+#. 80-column list, type column
+msgctxt "TYPE_DRIVE"
+msgid "drive"
+msgstr "unità"
+
+#. 80-column list, type column
+msgctxt "TYPE_FOLDER"
+msgid "folder"
+msgstr "cartella"
+
+#. 80-column list, type column
+msgctxt "TYPE_GEOS"
+msgid "GEOS file"
+msgstr "file GEOS"
+
+#. 80-column list, type column
+msgctxt "TYPE_CBM"
+msgid "CBM file"
+msgstr "file CBM"
+
+#. 80-column list, type column; a file on the Ultimate
+msgctxt "TYPE_UFILE"
+msgid "Ultimate file"
+msgstr "file nell'Ultimate"
+
+#. 80-column list, type column; a folder on the Ultimate
+msgctxt "TYPE_UFOLDER"
+msgid "folder"
+msgstr "cartella"
+
+#. 80-column list, type column
+msgctxt "TYPE_BASIC"
+msgid "BASIC program"
+msgstr "progr. BASIC"
+
+#. 80-column list, type column
+msgctxt "TYPE_MACHINE"
+msgid "machine code"
+msgstr "codice macch."
+
+#. 80-column list, type column
+msgctxt "TYPE_DATA"
+msgid "data file"
+msgstr "file di dati"
+
+#. 80-column list, type column
+msgctxt "TYPE_SYSTEM"
+msgid "system file"
+msgstr "file di sistema"
+
+#. 80-column list, type column
+msgctxt "TYPE_ACCESSORY"
+msgid "desk accessory"
+msgstr "accessorio"
+
+#. 80-column list, type column
+msgctxt "TYPE_APPL"
+msgid "GEOS application"
+msgstr "applic. GEOS"
+
+#. 80-column list, type column
+msgctxt "TYPE_DOCUMENT"
+msgid "GEOS document"
+msgstr "documento GEOS"
+
+#. 80-column list, type column
+msgctxt "TYPE_FONT"
+msgid "font"
+msgstr "font"
+
+#. 80-column list, type column
+msgctxt "TYPE_PRINTER"
+msgid "printer driver"
+msgstr "driver di stampa"
+
+#. 80-column list, type column
+msgctxt "TYPE_INPUT"
+msgid "input driver"
+msgstr "driver di input"
+
+#. 80-column list, type column
+msgctxt "TYPE_DISK"
+msgid "disk driver"
+msgstr "driver di disco"
+
+#. 80-column list, type column
+msgctxt "TYPE_BOOT"
+msgid "boot file"
+msgstr "file di avvio"
+
+#. 80-column list, type column
+msgctxt "TYPE_TEMP"
+msgid "temporary file"
+msgstr "file temporaneo"
+
+#. 80-column list, type column
+msgctxt "TYPE_AUTO"
+msgid "auto-exec"
+msgstr "auto-exec"
+
+#. 80-column list, type column
+msgctxt "TYPE_INPUT128"
+msgid "input driver 128"
+msgstr "input 128"

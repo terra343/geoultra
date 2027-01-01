@@ -1079,3 +1079,29 @@
 1479 SIDE_1             -   "GeoUltra128 is running in 40 columns." ; on the 80-column screen while the 40-column one is in use, line 1 of 3
 1480 SIDE_2             -   "Switch your monitor to the 40-column picture to go on." ; line 2 of 3
 1481 SIDE_3             -   "To come back here: geos > switch to 80 columns." ; line 3 of 3: the desktop's geos menu
+
+# The type column of the 80-column list (wide.s WideCols): in the order of KIND_
+# (numbers in a row), short: 104 pixels in the 80 columns' wider font, where the
+# info box's words do not fit.
+1495 TYPE_ROOT         104 "all drives" ; 80-column list, type column
+1496 TYPE_DRIVE        104 "drive" ; 80-column list, type column
+1497 TYPE_FOLDER       104 "folder" ; 80-column list, type column
+1498 TYPE_GEOS         104 "GEOS file" ; 80-column list, type column
+1499 TYPE_CBM          104 "CBM file" ; 80-column list, type column
+1500 TYPE_UFILE        104 "Ultimate file" ; 80-column list, type column; a file on the Ultimate
+1501 TYPE_UFOLDER      104 "folder" ; 80-column list, type column; a folder on the Ultimate
+1502 TYPE_BASIC        104 "BASIC program" ; 80-column list, type column
+1503 TYPE_MACHINE      104 "machine code" ; 80-column list, type column
+1504 TYPE_DATA         104 "data file" ; 80-column list, type column
+1505 TYPE_SYSTEM       104 "system file" ; 80-column list, type column
+1506 TYPE_ACCESSORY    104 "desk accessory" ; 80-column list, type column
+1507 TYPE_APPL         104 "GEOS application" ; 80-column list, type column
+1508 TYPE_DOCUMENT     104 "GEOS document" ; 80-column list, type column
+1509 TYPE_FONT         104 "font" ; 80-column list, type column
+1510 TYPE_PRINTER      104 "printer driver" ; 80-column list, type column
+1511 TYPE_INPUT        104 "input driver" ; 80-column list, type column
+1512 TYPE_DISK         104 "disk driver" ; 80-column list, type column
+1513 TYPE_BOOT         104 "boot file" ; 80-column list, type column
+1514 TYPE_TEMP         104 "temporary file" ; 80-column list, type column
+1515 TYPE_AUTO         104 "auto-exec" ; 80-column list, type column
+1516 TYPE_INPUT128     104 "input driver 128" ; 80-column list, type column

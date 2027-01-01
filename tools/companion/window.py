@@ -537,6 +537,7 @@ class App(tk.Tk):
         box.rowconfigure(1, weight=1)
         self.parent_of_log = parent
         self.last_line = wrapping(box)
+        self.said_for = None                # the Ultimate chosen when that line was written
         self.last_line.grid(row=0, column=0, sticky="ew")
         self.log_button = ttk.Button(box, command=self.toggle_log)
         self.log_button.grid(row=0, column=1, sticky="ne", padx=(PAD, 0))
@@ -708,6 +709,9 @@ class App(tk.Tk):
         def enable(widget, on):
             widget.state(["!disabled" if on and not busy else "disabled"])
         self.chosen_line["text"] = self.chosen_text(u)
+        if not busy and self.said_for != (u or {}).get("address"):
+            self.last_line["text"] = ""     # (it was about another Ultimate; the log keeps it)
+            self.said_for = (u or {}).get("address")
         self.web_info["text"] = self.web_text(u)
         if self.gate and self.web_timer and u and self.web_told and self.web_told[0] != u["address"]:
             self.web_told = None        # (another one was chosen: told soon)
@@ -1102,6 +1106,7 @@ class App(tk.Tk):
         self.log.configure(state="disabled")
         self.log.see("end")
         self.last_line["text"] = shortened(text)
+        self.said_for = (self.chosen() or {}).get("address")
 
     def front(self):
         """The dialogue that is open, else the window."""

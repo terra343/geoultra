@@ -20,6 +20,12 @@ detail, the upgrade steps and the known problems. What is planned is in
   stay that way.
 - With four drives in use the desktop and gush can now look into a disk image on the Ultimate; before, it said that no
   drive was free.
+- Drive E opens in the desktop also when drives A to D are all in use; a click on it did nothing.
+- 80 columns: the type column has short names that fit ("machine code" instead of "machine code pr").
+- The theme Wheels has its headings, title bars and status line in blue on cyan instead of dark grey, easier to read.
+  A `Wheels` theme file already on your stick keeps its colours.
+- The desktop's boxes no longer have a small block in the menu's colour at the lower left of their shadow.
+- Companion: the line at the bottom no longer shows a message about another Ultimate than the one chosen.
 - A new document on another drive or in a folder: the box for its name in geoWrite, geoPaint and the
   other programs GeoUltra knows has the drive letters and a button "folder"
   ([#70](https://github.com/xahmol/geoultra/issues/70)).

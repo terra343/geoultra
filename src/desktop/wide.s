@@ -577,31 +577,16 @@ WideCols:
         bcc @text
         lda #KINDS_N - 1
 @text:  clc
-        adc #<T_KIND_ROOT
-        tay
+        adc #<T_TYPE_ROOT       ; (short: the info box's words, T_KIND_ROOT,
+        tay                     ; are too wide here)
         lda #0
-        adc #>T_KIND_ROOT
+        adc #>T_TYPE_ROOT
         tax
         tya
         jsr TextNo
-        ldx #0                  ; ("Kind: folder", the info box's: what is
-@colon: lda textBuf,x           ; after its colon and space; without one
-        beq @whole              ; the whole text)
-        inx
-        cmp #':'
-        bne @colon
-        inx
-        bne :+                  ; (always)
-@whole: ldx #0
-:       jsr RowBase
+        jsr RowBase
         sty r1H
-        txa
-        clc
-        adc #<textBuf
-        sta r0L
-        lda #>textBuf
-        adc #0
-        jsr TypeAt1
+        jsr TypeAt
         lda entryInfo + FI_KIND
         cmp #K_GEOS
         bne @end
@@ -657,7 +642,6 @@ TimeAt: sta r0L
 TypeAt: lda #<textBuf
         sta r0L
         lda #>textBuf
-TypeAt1:                        ; (r0L set, A = r0H)
         sta r0H
         lda #COL_TYPE
         sta r11L

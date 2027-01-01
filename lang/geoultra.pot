@@ -4781,3 +4781,113 @@ msgstr ""
 msgctxt "SIDE_3"
 msgid "To come back here: geos > switch to 80 columns."
 msgstr ""
+
+#. 80-column list, type column; at most 104 pixels
+msgctxt "TYPE_ROOT"
+msgid "all drives"
+msgstr ""
+
+#. 80-column list, type column; at most 104 pixels
+msgctxt "TYPE_DRIVE"
+msgid "drive"
+msgstr ""
+
+#. 80-column list, type column; at most 104 pixels
+msgctxt "TYPE_FOLDER"
+msgid "folder"
+msgstr ""
+
+#. 80-column list, type column; at most 104 pixels
+msgctxt "TYPE_GEOS"
+msgid "GEOS file"
+msgstr ""
+
+#. 80-column list, type column; at most 104 pixels
+msgctxt "TYPE_CBM"
+msgid "CBM file"
+msgstr ""
+
+#. 80-column list, type column; a file on the Ultimate; at most 104 pixels
+msgctxt "TYPE_UFILE"
+msgid "Ultimate file"
+msgstr ""
+
+#. 80-column list, type column; a folder on the Ultimate; at most 104 pixels
+msgctxt "TYPE_UFOLDER"
+msgid "folder"
+msgstr ""
+
+#. 80-column list, type column; at most 104 pixels
+msgctxt "TYPE_BASIC"
+msgid "BASIC program"
+msgstr ""
+
+#. 80-column list, type column; at most 104 pixels
+msgctxt "TYPE_MACHINE"
+msgid "machine code"
+msgstr ""
+
+#. 80-column list, type column; at most 104 pixels
+msgctxt "TYPE_DATA"
+msgid "data file"
+msgstr ""
+
+#. 80-column list, type column; at most 104 pixels
+msgctxt "TYPE_SYSTEM"
+msgid "system file"
+msgstr ""
+
+#. 80-column list, type column; at most 104 pixels
+msgctxt "TYPE_ACCESSORY"
+msgid "desk accessory"
+msgstr ""
+
+#. 80-column list, type column; at most 104 pixels
+msgctxt "TYPE_APPL"
+msgid "GEOS application"
+msgstr ""
+
+#. 80-column list, type column; at most 104 pixels
+msgctxt "TYPE_DOCUMENT"
+msgid "GEOS document"
+msgstr ""
+
+#. 80-column list, type column; at most 104 pixels
+msgctxt "TYPE_FONT"
+msgid "font"
+msgstr ""
+
+#. 80-column list, type column; at most 104 pixels
+msgctxt "TYPE_PRINTER"
+msgid "printer driver"
+msgstr ""
+
+#. 80-column list, type column; at most 104 pixels
+msgctxt "TYPE_INPUT"
+msgid "input driver"
+msgstr ""
+
+#. 80-column list, type column; at most 104 pixels
+msgctxt "TYPE_DISK"
+msgid "disk driver"
+msgstr ""
+
+#. 80-column list, type column; at most 104 pixels
+msgctxt "TYPE_BOOT"
+msgid "boot file"
+msgstr ""
+
+#. 80-column list, type column; at most 104 pixels
+msgctxt "TYPE_TEMP"
+msgid "temporary file"
+msgstr ""
+
+#. 80-column list, type column; at most 104 pixels
+msgctxt "TYPE_AUTO"
+msgid "auto-exec"
+msgstr ""
+
+#. 80-column list, type column; at most 104 pixels
+msgctxt "TYPE_INPUT128"
+msgid "input driver 128"
+msgstr ""

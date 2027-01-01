@@ -33,6 +33,7 @@ A table (one REU bank at most; all numbers low byte first):
 import os
 import re
 import sys
+import unicodedata
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path[:0] = [os.path.join(ROOT, "tools", "fonts"), os.path.join(ROOT, "tools"), os.path.join(ROOT, "tools", "dev")]
@@ -41,6 +42,7 @@ import gush6  # noqa: E402
 import mkicons  # noqa: E402
 import mkfont  # noqa: E402
 import system9  # noqa: E402
+import system9w  # noqa: E402
 
 PIC_ROOM = 112                  # a PIC_ button's bytes in a program, the zero after them included
 NUMBERS, INDEX, TEXTS, LAYOUT = 2048, 0x20, 0x1020, 1
@@ -164,6 +166,13 @@ def width(text):
     return total
 
 
+def width80(text):
+    """Pixels in the 80 columns' wider font; a letter with an accent as without
+    (as wide, tools/fonts/accents.py)."""
+    plain = {"\u0142": "l", "\u0141": "L", "\u00df": "B", "\u00f8": "o", "\u00e6": "m"}
+    return sum(system9w.WIDTHS[ord(unicodedata.normalize("NFD", plain.get(c, c))[0]) - 32] for c in text)
+
+
 def columns(text):
     """A console text's columns, %1 counted as two."""
     return len(re.sub(r"%\d", "DD", text))
@@ -222,6 +231,8 @@ def lines(text, room):
 def fits(texts, path):
     wide = ["%s: %d pixels, room for %d: %s" % (name, width(text), room, text)
             for _, name, room, text in texts if room and not name.startswith(CONSOLE) and width(text) > room]
+    wide += ["%s: %d pixels in 80 columns, room for %d: %s" % (name, width80(text), room, text)
+             for _, name, room, text in texts if name.startswith("TYPE_") and width80(text) > room]
     wide += ["%s: %d columns, room for %d: %s" % (name, columns(text), room, text)
              for _, name, room, text in texts if room and name.startswith(CONSOLE) and columns(text) > room]
     noted = {n for _, notes in NOTES for _, names in notes for n in names.split()}
