@@ -39,6 +39,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
+import vicemon  # noqa: E402
 from vicemon import Vice  # noqa: E402
 import localcfg  # noqa: E402
 
@@ -63,7 +64,7 @@ def start(image):
         args += ["-drive9type", "1581" if ext == ".d81" else "1541", "-9", b]
     args += ["-autostart-delay", "3", "-autostart", system]
     log = open(os.path.join(OUT, "wheels-run.log"), "w")
-    subprocess.call(args, stdout=log, stderr=subprocess.STDOUT)
+    vicemon.launch(args, PORT, stdout=log, stderr=subprocess.STDOUT).wait()
 
 
 def act(actions):

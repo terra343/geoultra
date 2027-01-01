@@ -71,12 +71,12 @@ import argparse
 import importlib.util
 import os
 import shutil
-import socket
 import subprocess
 import sys
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import vicemon  # noqa: E402
 from vicemon import Vice, Vice128, RESP_CHECKPOINT  # noqa: E402
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))), "tools"))
 import localcfg  # noqa: E402
@@ -532,18 +532,9 @@ class System:
         """Start VICE (GEOS 2.0 autostarts its disk; restoring the snapshot
         over a VICE that only attached the disk made the emulated 1581 hang
         on its first access)."""
-        probe = socket.socket()
-        probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)   # (TIME_WAIT is fine)
-        try:                                    # a VICE left running from an
-            probe.bind(("127.0.0.1", PORTS[self.name]))   # earlier run would
-        except OSError:                         # answer in place of the new one
-            raise SystemExit("%s: port %d in use (an old VICE still running?)"
-                             % (self.name, PORTS[self.name]))
-        finally:
-            probe.close()
         args = [localcfg.X128_HEADLESS if self.c128 else VICE, "-default", "+sound", "-sounddev", "dummy", "-warp", "-binarymonitor",
                 "-binarymonitoraddress", "127.0.0.1:%d" % PORTS[self.name]] + SYSTEMS[self.name]
-        self.proc = subprocess.Popen(args, stdout=self.log, stderr=subprocess.STDOUT)
+        self.proc = vicemon.launch(args, PORTS[self.name], stdout=self.log, stderr=subprocess.STDOUT)
         self.vice = (Vice128 if self.c128 else Vice)(port=PORTS[self.name])
 
     def fresh_disk(self):

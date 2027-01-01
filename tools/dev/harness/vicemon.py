@@ -7,6 +7,7 @@ code, request id (4), body. Events (stopped, resumed, checkpoint hit)
 arrive with request id 0xFFFFFFFF.
 """
 import ctypes
+import resource
 import signal
 import socket
 import struct
@@ -45,6 +46,8 @@ RESP_RESUMED = 0x63
 
 OP_EXEC = 0x04
 
+MAX_FILE = 256 << 20                     # bytes: no file of a test's VICE comes near it
+
 
 class ViceError(Exception):
     pass
@@ -54,11 +57,18 @@ def launch(cmd, port, **options):
     """VICE as a subprocess.Popen, its monitor to be at PORT. Not when something
     listens there already: a VICE left by an earlier test would answer in its
     place. And it ends with this program, however that ends (a test stopped
-    halfway left its VICE running at full speed: 2026-12-27, nine of them)."""
+    halfway left its VICE running at full speed: 2026-12-27, nine of them).
+    A file it writes, its log too, ends at MAX_FILE, and VICE with it (SIGXFSZ):
+    a breakpoint hit without end filled the disk with one log (2026-12-31,
+    34 GB)."""
     for tries in range(11):                 # (the one before may be ending)
-        with socket.socket() as probe:
-            if probe.connect_ex(("127.0.0.1", port)):
+        with socket.socket() as probe:      # (bind, not connect: under WSL that can hang on a closed port)
+            probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)     # (TIME_WAIT is fine)
+            try:
+                probe.bind(("127.0.0.1", port))
                 break
+            except OSError:
+                pass
         time.sleep(0.5)
     else:
         raise ViceError("port %d is in use: an earlier VICE still runs? (ps, then kill it by its number)" % port)
@@ -66,7 +76,14 @@ def launch(cmd, port, **options):
         libc = ctypes.CDLL(None)
         if hasattr(libc, "prctl"):
             options["preexec_fn"] = lambda: libc.prctl(1, signal.SIGKILL)   # PR_SET_PDEATHSIG
-    return subprocess.Popen(cmd, **options)
+    proc = subprocess.Popen(cmd, **options)
+    if hasattr(resource, "prlimit"):        # (from here, not in preexec_fn: safe in any thread)
+        try:
+            resource.prlimit(proc.pid, resource.RLIMIT_CORE, (1, 1))    # (1: no core dump, to a pipe neither)
+            resource.prlimit(proc.pid, resource.RLIMIT_FSIZE, (MAX_FILE, MAX_FILE))
+        except ProcessLookupError:
+            pass                            # (ended already: the caller sees it)
+    return proc
 
 
 class Vice:

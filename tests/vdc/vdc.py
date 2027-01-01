@@ -74,10 +74,10 @@ class Machine:
 
     def __init__(self, port, name, options=("-VDC64KB",)):
         self.log = open(os.path.join(BUILD, name + ".log"), "w")
-        self.vice = subprocess.Popen(
+        self.vice = vicemon.launch(
             [localcfg.X128_HEADLESS, "-default", "+sound", "-sounddev", "dummy", "-warp", "-80col",
              "-binarymonitor", "-binarymonitoraddress", "127.0.0.1:%d" % port, "-cartfrom", ROM]
-            + list(options), stdout=self.log, stderr=subprocess.STDOUT)
+            + list(options), port, stdout=self.log, stderr=subprocess.STDOUT)
         self.lbl = labels()
         self.irq = False                        # interrupts on during a call
         try:
