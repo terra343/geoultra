@@ -121,6 +121,30 @@ d61u64.py did size..., fit and a paste onto a full drive on the U64):
    and work as before; the icon view of a large folder still fast (312
    icons cached instead of 376).
 
+**Wheels mode on the Ultimate 64, sheet W1** (the user, 2027-01-01,
+wheels-mode 4b61cba). Wheels mode is not ready for 1.0 (the user).
+- Work: geoPublish 1.1 starts, creates, closes and opens a document,
+  the pointer, tasks, hibernation, Quit (1, 3-7); PostPrint II's Exit
+  (14); geoPublish 1.0 opens and prints with GU PDF (16).
+- Ugly: geoPublish 1.1's Create box (drive letters drawn over its own
+  small icons, 1) and the box for a picture (no list, the disk name over
+  the edge, no picture found, 2).
+- PostPrint II to a disk file (8-11): `eula.ps` has one empty page,
+  `1581.ps` (a geoWrite document, probably ReadMe 1581 in a folder of
+  drive A) no page. The same disks in VICE: gpEULA from drive C is right
+  (18,358 bytes, as Wheels'); from a folder of a native drive A 12,052
+  bytes without pages, and PAGES in the program's box goes from 1 to 0.
+- A first print never ended: the destination was probably the empty
+  drive D, which had the disk name of B (DrDCurDkNm; it should have
+  none). PostPrint ignores the disk error and writes on.
+- A print named like the document, on its drive, replaces the document.
+- GEOWRITE and GEOPAINT (on drive A) do not start (12); LAYOUT opens in
+  odd colours (13). No PostScript printer to test with (15).
+- geoPublish 1.0, Annual-2027, scrolled to the left: "System error near
+  $BFA0". $A110 to about $C0CF was overwritten with the screen's
+  pattern, PutDecimal ($BF7B) with it. Not with the build without Wheels
+  mode (b5901ec; tried once); not repeated in VICE so far.
+
 **Beta 4 (0.9.3) hand tests: sticks** (recorded 2026-12-17; what the
 automatic tests cannot do: pull a stick, or a second GEOULTRA folder):
 1. geos > GeoUltra > remove stick: pull the stick at the box, click OK
