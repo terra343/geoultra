@@ -164,7 +164,7 @@ msgstr ""
 
 #. file menu
 msgctxt "FILE_INFO"
-msgid "info{right}{cbm}{bold}I{plain}"
+msgid "info{right}{cbm}{bold}D{plain}"
 msgstr ""
 
 #. file menu
@@ -312,6 +312,11 @@ msgctxt "GO_HOME"
 msgid "home"
 msgstr ""
 
+#. go menu: GeoUltra's own folder for programs (GEOULTRA/apps)
+msgctxt "GO_PROGRAMS"
+msgid "programs"
+msgstr ""
+
 #. go menu
 msgctxt "GO_FONTS"
 msgid "system fonts"
@@ -345,6 +350,11 @@ msgstr ""
 #. side panel: heading; at most 52 pixels
 msgctxt "SIDE_DRIVES"
 msgid "Drives"
+msgstr ""
+
+#. side panel: a line: the folder GEOULTRA/apps; at most 56 pixels
+msgctxt "SIDE_PROGRAMS"
+msgid "Programs"
 msgstr ""
 
 #. side panel: heading; the product's name; at most 52 pixels
@@ -3347,6 +3357,41 @@ msgctxt "SM_CLEAR_ASK"
 msgid "{bold}Clear the recent list?{plain}"
 msgstr ""
 
+#. input driver box: the Commodore 1351 and what works like it; at most 90 pixels
+msgctxt "IN_1351"
+msgid "1351 mouse"
+msgstr ""
+
+#. input driver box; at most 90 pixels
+msgctxt "IN_JOYSTICK"
+msgid "joystick"
+msgstr ""
+
+#. input driver box; NEOS is a maker's name; at most 90 pixels
+msgctxt "IN_NEOS"
+msgid "NEOS mouse"
+msgstr ""
+
+#. dialogue, line 1: a device chosen that is not there; at most 176 pixels
+msgctxt "IN_ABSENT_1"
+msgid "That mouse does not answer."
+msgstr ""
+
+#. dialogue, line 2; at most 176 pixels
+msgctxt "IN_ABSENT_2"
+msgid "The 1351's driver is in use."
+msgstr ""
+
+#. dialogue, part 1 of 2: a driver's file that does not fit; at most 176 pixels
+msgctxt "IN_REFUSED_1"
+msgid "This file is no driver for this"
+msgstr ""
+
+#. dialogue, part 2 of 2; at most 176 pixels
+msgctxt "IN_REFUSED_2"
+msgid "version of GeoUltra."
+msgstr ""
+
 #. gush: the start; at most 53 pixels
 msgctxt "SH_HELLO"
 msgid "gush, the GeoUltra shell"
@@ -4735,4 +4780,114 @@ msgstr ""
 #. line 3 of 3: the desktop's geos menu
 msgctxt "SIDE_3"
 msgid "To come back here: geos > switch to 80 columns."
+msgstr ""
+
+#. 80-column list, type column; at most 104 pixels
+msgctxt "TYPE_ROOT"
+msgid "all drives"
+msgstr ""
+
+#. 80-column list, type column; at most 104 pixels
+msgctxt "TYPE_DRIVE"
+msgid "drive"
+msgstr ""
+
+#. 80-column list, type column; at most 104 pixels
+msgctxt "TYPE_FOLDER"
+msgid "folder"
+msgstr ""
+
+#. 80-column list, type column; at most 104 pixels
+msgctxt "TYPE_GEOS"
+msgid "GEOS file"
+msgstr ""
+
+#. 80-column list, type column; at most 104 pixels
+msgctxt "TYPE_CBM"
+msgid "CBM file"
+msgstr ""
+
+#. 80-column list, type column; a file on the Ultimate; at most 104 pixels
+msgctxt "TYPE_UFILE"
+msgid "Ultimate file"
+msgstr ""
+
+#. 80-column list, type column; a folder on the Ultimate; at most 104 pixels
+msgctxt "TYPE_UFOLDER"
+msgid "folder"
+msgstr ""
+
+#. 80-column list, type column; at most 104 pixels
+msgctxt "TYPE_BASIC"
+msgid "BASIC program"
+msgstr ""
+
+#. 80-column list, type column; at most 104 pixels
+msgctxt "TYPE_MACHINE"
+msgid "machine code"
+msgstr ""
+
+#. 80-column list, type column; at most 104 pixels
+msgctxt "TYPE_DATA"
+msgid "data file"
+msgstr ""
+
+#. 80-column list, type column; at most 104 pixels
+msgctxt "TYPE_SYSTEM"
+msgid "system file"
+msgstr ""
+
+#. 80-column list, type column; at most 104 pixels
+msgctxt "TYPE_ACCESSORY"
+msgid "desk accessory"
+msgstr ""
+
+#. 80-column list, type column; at most 104 pixels
+msgctxt "TYPE_APPL"
+msgid "GEOS application"
+msgstr ""
+
+#. 80-column list, type column; at most 104 pixels
+msgctxt "TYPE_DOCUMENT"
+msgid "GEOS document"
+msgstr ""
+
+#. 80-column list, type column; at most 104 pixels
+msgctxt "TYPE_FONT"
+msgid "font"
+msgstr ""
+
+#. 80-column list, type column; at most 104 pixels
+msgctxt "TYPE_PRINTER"
+msgid "printer driver"
+msgstr ""
+
+#. 80-column list, type column; at most 104 pixels
+msgctxt "TYPE_INPUT"
+msgid "input driver"
+msgstr ""
+
+#. 80-column list, type column; at most 104 pixels
+msgctxt "TYPE_DISK"
+msgid "disk driver"
+msgstr ""
+
+#. 80-column list, type column; at most 104 pixels
+msgctxt "TYPE_BOOT"
+msgid "boot file"
+msgstr ""
+
+#. 80-column list, type column; at most 104 pixels
+msgctxt "TYPE_TEMP"
+msgid "temporary file"
+msgstr ""
+
+#. 80-column list, type column; at most 104 pixels
+msgctxt "TYPE_AUTO"
+msgid "auto-exec"
+msgstr ""
+
+#. 80-column list, type column; at most 104 pixels
+msgctxt "TYPE_INPUT128"
+msgid "input driver 128"
 msgstr ""

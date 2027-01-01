@@ -18,4 +18,4 @@
     pointertab.py the window's tab for them
     window.py    the window (the only part that needs a display)
 """
-VERSION = "0.1"
+VERSION = "0.9.0"

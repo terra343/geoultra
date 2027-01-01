@@ -4,8 +4,9 @@ letters of the drives and "folder" in it. 80: geoWrite 128, 40: the C64's geoPai
 geoWrite. "Create", the drive with
 the DNP by its letter, "folder", a folder, a name: is the document in that folder?
 With the user's own programs (private/, GEOULTRA128_SERIAL as in gwwheel128.py; GEOS_DE_WRITE_DISK as in tests/drives/drvletters.py); else skipped. Screens: build/uci/namebox-*.png.
+With "four" all drives are in use, A a DNP (the user's C128, 2027-01-01): only the box, on A, C and D.
 With "empty" the DNP has no folders: Open in its list does nothing.
-Usage: tests/uci/namebox.py 40|80 [write] [empty]
+Usage: tests/uci/namebox.py 40|80 [write] [empty|four]
 """
 import importlib.util
 import os
@@ -33,29 +34,32 @@ SOURCE = {80: (os.path.join(PRIVATE, "geoultra-apps128-unkeyed.dnp"), "Office 12
 
 def main():
     columns = int(sys.argv[1])
-    empty = "empty" in sys.argv[2:]
+    empty, four = "empty" in sys.argv[2:], "four" in sys.argv[2:]
     which = "write" if "write" in sys.argv[2:] else columns
     disk, program, task, serial = SOURCE[which]
     if not (os.path.exists(disk) and serial):
         print("skip: no program or no GEOULTRA128_SERIAL (the user's own)")
         return
     tag, scale = "%d: " % columns, 2 if columns == 80 else 1
-    root = vicestick.stick("namebox-%s%s" % (which, "e" * empty))
+    root = vicestick.stick("namebox-%s%s" % (which, "e" * empty + "4" * four))
     home = os.path.join(root, "Usb0", "GEOULTRA128")
     os.makedirs(home)
     tool = [sys.executable, os.path.join(ROOT, "tools", "geosdisk.py")]
-    a, c = os.path.join(home, "a.d81"), os.path.join(home, "c.dnp")
+    a, c = os.path.join(home, "a.dnp" if four else "a.d81"), os.path.join(home, "c.dnp")
 
     def run(*args):
         return subprocess.run([*tool, *args], check=True, capture_output=True, text=True).stdout
     run("extract", disk, program, "--out=" + root)
-    run("new", a, "--name=Programs")
+    run("new", a, "--name=Programs", *["--tracks=16"] * four)
     run("new", c, "--name=Papers", "--tracks=8")
     for name in () if empty else ("Letters", "Bills"):
         run("mkdir", c, name)
     run("add", a, *[os.path.join(p, f) for p, _, fs in os.walk(root) for f in fs if f.lower().endswith(".cvt")])
     open(os.path.join(home, "MOUNTS.INI"), "w", newline="").write(
-        "[geoultra]\r\nformat=1\r\n[drives]\r\nA=/usb0/GEOULTRA128/a.d81\r\nC=/usb0/GEOULTRA128/c.dnp\r\n")
+        "[geoultra]\r\nformat=1\r\n[drives]\r\nA=/usb0/GEOULTRA128/a.d81\r\nC=/usb0/GEOULTRA128/c.dnp\r\n".replace("a.d81", os.path.basename(a)) +
+        "B=/usb0/GEOULTRA128/b.d81\r\nD=/usb0/GEOULTRA128/d.d81\r\n" * four)
+    for x in "bd" * four:
+        run("new", os.path.join(home, x + ".d81"), "--name=Disk " + x)
     open(os.path.join(home, "SETTINGS.INI"), "w", newline="").write(
         "[geoultra]\r\nformat=1\r\n[system]\r\nversion=" + vicestick.version() + "\r\nserial=%s\r\n[desktop]\r\n" % serial)
     vicestick.use128()
@@ -63,7 +67,7 @@ def main():
         d = t1.Tasks(v, columns)
 
         def shot(name):
-            t1.w1.screen128.save_png(v.screen_pixels(vdc=columns == 80), os.path.join(ROOT, "build", "uci", "namebox-%s%s-%s.png" % (which, "e" * empty, name)), columns == 80)
+            t1.w1.screen128.save_png(v.screen_pixels(vdc=columns == 80), os.path.join(ROOT, "build", "uci", "namebox-%s%s-%s.png" % (which, "e" * empty + "4" * four, name)), columns == 80)
 
         def click(x, y, s=3):
             d.mouse(x * scale, y, s=s)
@@ -74,6 +78,12 @@ def main():
         shot("start")
         click(102 if which == 80 else 187, 63)  # Create ("erstellen" is further right)
         shot("name")
+        if four:
+            for x, name in ((111, "D"), (98, "C"), (72, "A")):
+                click(x, 96)
+                shot("on" + name)
+                d.check(tag + "drive " + name, v.mem_get(0x8489, 0x8489, APP)[0], ord(name) - 57)
+            sys.exit(0 if d.ok else 1)
         click(98, 96)                           # C
         shot("letter")
         d.check(tag + "drive C", v.mem_get(0x8489, 0x8489, APP)[0], 10)

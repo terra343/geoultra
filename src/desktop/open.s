@@ -19,6 +19,8 @@
         .import EntryR0
         .import cur, count, path, Redraw, RecentAdd, Mount, Leave, SideArrows
         .importzp rootPool
+        .import AppsPath, InApps, work
+        .export TopHere, appsRoot
         .export Open, SelShort, Up, Drive, RootOf, Into, Document, Back, StartR6
         .import HistAdd, IsImage, Error, UsePrinter, PrnUlt, AppFind, AppGo, OpenHere, Fonts
         .export appName, appClass, docDrive, docShort, RunE, InImage
@@ -86,7 +88,16 @@ Open:   lda count               ; (an empty folder: nothing)
 @enter: jsr EntryR0             ; (A/X; a "/" in the name: #26)
 Into:   sta r0L                 ; FE_CD (A/X), then the list read again
         stx r0H
-        lda #FE_CD
+        sta intoP               ; (for an error: the engine changes r0)
+        stx intoP + 1
+        ldy #0                  ; (a whole path, not ".." or a folder's name:
+        lda (r0),y              ; through "Programs" only when AppsPath or the
+        cmp #'/'                ; history says so)
+        bne :+
+        lda appsRoot
+        sta path + APPS_ROOT
+        sty appsRoot
+:       lda #FE_CD
         jsr FileEngine
         txa
         bne NoCd
@@ -95,10 +106,13 @@ Entered:                        ; (Open: a disk image gone into)
         jsr HistAdd             ; (history.s: the toolbar's back, forward)
         jsr SideArrows          ; (desktop.s: the open drive's arrow)
         jmp ListDraw
-NoCd:   rts
+NoCd:   cpx #FE_NO_SLOT         ; (no place for it among A-D: said; a
+        bne :+                  ; folder that is gone: nothing)
+        jmp NoSlot
+:       rts
 
 ; Up: the parent folder (nothing at "/").
-Up:     lda path + 1
+Up:     jsr TopHere
         beq @end
         lda #<DotDot
         ldx #>DotDot
@@ -117,7 +131,10 @@ RootOf: cmp #'a'
         adc #<(rootPool - 1)    ; (C clear)
         ldx #0
         rts
-@drive: sta drivePath + 1
+@apps:  jmp AppsPath            ; (apps.s, overlay 7)
+@drive: cmp #CODE_APPS
+        beq @apps
+        sta drivePath + 1
         lda #<drivePath
         ldx #>drivePath
         rts
@@ -137,9 +154,9 @@ Program:
         beq @byName
         jsr Leave               ; (desktop.s: the panes kept, GEOS's colours)
         lda #<entryName         ; an application: FE_RUNSYS (back only
-        sta r0L                 ; with an error)
-        lda #>entryName
-        sta r0H
+        ldx #>entryName         ; with an error)
+@run:   sta r0L
+        stx r0H
         lda #FE_RUNSYS
         jsr FileEngine
         jmp ErrBack
@@ -152,9 +169,16 @@ Program:
 @select:
         jsr SelShort            ; its drive and folder current, its
         txa                     ; short name to docShort
-        beq :+
-        jmp InImage             ; (not found: nothing)
-:       lda #<docShort
+        beq @short
+        cpx #FE_NOT_SUPPORTED   ; (not found: nothing)
+        bne ImgEnd
+        jsr InApps              ; (apps.s: in an image of GEOULTRA/apps: started
+        bcs ImgMount            ; from there, docs/design/PROGRAMS.md)
+        jsr Leave
+        lda #<work
+        ldx #>work
+        bne @run                ; (always)
+@short: lda #<docShort
         sta r6L
         lda #>docShort
         sta r6H
@@ -174,9 +198,10 @@ StartR6:
 ; that it must be mounted; else nothing (not found).
 InImage:
         cpx #FE_NOT_SUPPORTED
-        bne @end
+        bne ImgEnd
+ImgMount:                       ; (also Program)
         jmp OpenHere            ; (side.s: offered for mounting, then
-@end:   rts                     ; opened from its drive)
+ImgEnd: rts                     ; opened from its drive)
 
 ; Document: entryName (a GEOS file in path that is no program) opened
 ; with its application, as the deskTop passes a document: the parent's
@@ -321,3 +346,38 @@ docShort:       .res 17
 appName:        .res 17
 appClass:       .res CLASS_LEN + 1
 statInfo:       .res 16
+
+        .segment "CODE"
+
+; TopHere: Z set (A = 0) when there is nothing above the current folder: "/", or
+; apps/ when the list came there through "Programs" (the user, 2027-01-01).
+; Destroys X.
+TopHere:
+        ldx path + APPS_ROOT    ; (0: path's "/", not its end)
+        lda path,x
+        beq :+
+        lda path + 1
+:       rts
+
+; NoSlot: Error with FE_NO_SLOT, the path asked for (intoP) on its first
+; line. Destroys A, X, Y, r0, entryName.
+NoSlot: lda intoP
+        sta r0L
+        lda intoP + 1
+        sta r0H
+        ldy #$FF
+@copy:  iny
+        lda (r0),y
+        sta entryName,y
+        beq :+
+        cpy #NAME_LEN + 1       ; (a long path: its beginning)
+        bcc @copy
+        lda #0
+        sta entryName,y
+:       ldx #FE_NO_SLOT
+        jmp Error
+
+        .segment "BSS"
+
+intoP:          .res 2          ; Into: the path asked for
+appsRoot:       .res 1          ; Into: path + APPS_ROOT for a whole path

@@ -107,7 +107,10 @@ Dial:   ldx #3
         lda #0
         sta r0L
         sta r10L
-        jsr GetFile
+        jsr GetFile             ; (back: not on this disk; the image that we
+        LoadW r0, Guru          ; came from, GEOULTRA/apps: PROGRAMS.md)
+        lda #FE_RUNSYS
+        jsr FileEngine
         Text TNoGuru
         rts
 

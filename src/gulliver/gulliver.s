@@ -142,6 +142,7 @@ Begin:  jsr Parts               ; our own pages and marks.s, copy.s, save.s to t
         jsr Keyboard            ; [system] charset=de it is another
         jsr ShowInit
         jsr MarksInit           ; (the theme)
+        jsr GateAgain           ; the gateway: GUru's address comes without the start page
         ldx #BOOK_FIRST
         jsr Overlay
         lda #0
@@ -988,12 +989,12 @@ FavLink:
         jmp Noted
 
 ; DoPart: FAV_ASK, FAV_DO (A) by the link's letter: a capital: a link of the start page (startpage.s),
-; from "x" on: an address book (bookpage.s; favs.s asks for it).
+; from "w" on: an address book (bookpage.s; favs.s asks for it).
 DoPart: ldx textBuf + OWN_LEN + 5
         cpx #'a'
         bcs :+
         ora #START_ASK - FAV_ASK
-:       cpx #'x'
+:       cpx #'w'
         tax
         bcc :+
         cpx #FAV_DO
@@ -1887,7 +1888,7 @@ AboutBox:
         .word TAb3
         .byte OK, 17, 72
         .byte 0
-TAb1:   .byte BOLDON, "GUlliver V0.1", PLAINTEXT, 0
-TAb2:   .byte "Web pages for GeoUltra.", 0
+TAb1:   .byte BOLDON, "GUlliver", PLAINTEXT, 0
+TAb2:   .byte "V0.9 beta 1, for GeoUltra", 0
 TAb3:   .byte "idreamtin8bits.com", 0
 

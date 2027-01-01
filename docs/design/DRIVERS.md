@@ -16,7 +16,8 @@ Drive drivers come later. "Proposed" is open to change until the interface is fi
   themselves: input when our own NEOS mouse and joystick drivers work with it (1.1), drives
   when two different drivers do (1.2 or later). Until then they may change with each version.
 
-- **C= I in the desktop chooses the input driver, C= Q shows a file's info** (the user, 2026-12-31), as in
+- **C= I in the desktop chooses the input driver, C= D (details) shows a file's info** (the user; C= Q on 2026-12-31, as GEOS 2.0's deskTop,
+  but that reads as "quit": C= D since 2027-01-01). C= I is as in
   GEOS 2.0's deskTop; until 1.0 C= I was the info.
 - **CTRL + cursor keys move the pointer and CTRL + RETURN clicks**, always, next to any driver (the user,
   2026-12-31): the kernal's keyboard, not a driver. Plain keys stay the programs'. **Built 2026-12-31:** two

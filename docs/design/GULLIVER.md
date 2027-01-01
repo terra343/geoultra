@@ -332,7 +332,7 @@ file (`K_OTHER` in http.s, in Gopher the file types) is saved instead of dropped
 ### Address books (the user's wish, 2026-12-31; `src/inc/books.inc`, `bookpage.s`, GUru's `books.s`)
 
 - **The first start** without an address book, in GUlliver or GUru, writes the standard one
-  (`src/inc/boards.inc`): 29 public boards in three groups, "PETSCII boards", "C128 PETSCII 80", "ANSI
+  (`src/inc/boards.inc`): 30 public boards in three groups, "PETSCII boards", "C128 PETSCII 80", "ANSI
   boards", each tried with GUru (GURU.md). None has a star, so menu and start page stay as they are. A
   book that is there is never changed.
 - **Several books:** the one in use is always `data/shared/ADDRESS.INI`, so nothing else has to know; the
@@ -340,12 +340,13 @@ file (`K_OTHER` in http.s, in Gopher the file types) is saved instead of dropped
   second move fails, the first is taken back. The name of the one in use is in `data/shared/BOOK.TXT` (without
   it: "My book").
 - **New:** empty, or with the standard boards; at most 16 letters, digits, spaces, "-". In GUlliver `gulliver:books`
-  (at the end of the list), in GUru B. A book is removed on the PC only.
+  (at the end of the list), in GUru B. Any but the one in use can be removed in both, after a question (2027-01-01;
+  books.inc `BookDrop`).
 
 ### The start page's links (the user's wish, 2026-12-31; `startpage.s`)
 
 - "Change this page" at the bottom opens `gulliver:p`: every link of the start page in its section, with
-  change (name, address, section, text), up (within its section) and remove; a new one (section "My places");
+  change (name, address, section, text), up, down (within its section) and remove; a new one (section "My places");
   "Restore the first ones". A section is there as long as a link is in it, in the order of their first links.
 - They are lines as a favourite's, `link=ADDRESS NAME | SECTION | TEXT`, in `data/gulliver/START.INI`, written at
   the first change. Without the file the list in `startpage.s` counts, so restoring removes the file; and who has

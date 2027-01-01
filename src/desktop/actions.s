@@ -546,6 +546,7 @@ TaskTake:
         dey
 :       lda #0
         sta work,y
+        sta path + APPS_ROOT    ; (not there through "Programs")
         lda #<work
         sta r0L
         lda #>work

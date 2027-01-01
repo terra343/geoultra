@@ -598,6 +598,18 @@ ShadowCells:
 ; DoDlgBox's result, as from DoDlgBox.
 Dialog: jsr DlgCells
         jsr MenuCells
+        lda #DLG_X0             ; the two corners its shadow leaves free keep
+        sta px1                 ; the desktop's colours (a white block there
+        lda #DLG_Y1             ; on a coloured sidebar, 2027-01-01): lower
+        sta py0                 ; left,
+        jsr ShadowCells
+        lda #DLG_X1             ; and upper right
+        sta px0
+        sta px1
+        lda #DLG_Y0
+        sta py0
+        sta py1
+        jsr ShadowCells
         jsr BusyPause           ; (icons.s: the arrow while it is open)
         jsr DoDlgBox
         jsr BusyResume

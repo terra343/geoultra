@@ -22,6 +22,7 @@ import ipaddress
 import json
 import re
 import socket
+import socketserver
 import ssl
 import tempfile
 import threading
@@ -697,11 +698,19 @@ def tell(stick, address):
         stick.write_gateway(home, ("[gulliver]\r\nformat=1\r\ngateway=http://%s\r\n" % address).encode())
 
 
+class Server(http.server.ThreadingHTTPServer):
+    def server_bind(self):
+        """As http.server's, without asking the network for this computer's full name: nothing here
+        uses it, and on macOS the answer can take so long that the window stands still."""
+        socketserver.TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address[:2]
+
+
 class Gate:
     """The gateway, switched on until stop()."""
 
     def __init__(self, port=PORT, host="", resolve=outside, language="en", web=None):
-        self.server = http.server.ThreadingHTTPServer((host, port), Handler)
+        self.server = Server((host, port), Handler)
         self.server.resolve, self.server.daemon_threads = resolve, True
         self.server.language, self.server.web = language, web
         self.server.asked = False

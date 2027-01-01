@@ -41,10 +41,11 @@ lang
     documents (the manual, "GeoUltra's fonts").
 
 network
-    gulliver.d81: GUlliver, a browser for the web and Gopher, and GUru, a
-    terminal for bulletin boards. Copy it to the stick, mount it on a
-    drive and open the program. NETWORK_MANUAL.pdf explains both; it is
-    in English.
+    NETWORK.DNP: GUlliver, a browser for the web and Gopher, and GUru, a
+    terminal for bulletin boards. Copy it into the folder apps in
+    GEOULTRA on the stick (make it when it is not there), start the
+    desktop again and click Programs in its sidebar. GULLIVER_GURU_MANUAL.pdf
+    explains both (GULLIVER_GURU_HANDBUCH.pdf in German).
 
 GEOULTRA_REFERENCE.pdf
     gush (the shell) and its commands, the files on the stick and
@@ -81,5 +82,6 @@ README.pdf, LICENSE
     (GPL-3.0).
 
 You need your own GEOS applications as disk images; GeoUltra contains
-no Berkeley Softworks code and ships no GEOS software. This is a beta:
+no Berkeley Softworks code and ships no GEOS software. This is a
+release candidate, a last test version before 1.0:
 back up your disk images before you start.

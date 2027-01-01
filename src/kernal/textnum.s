@@ -249,17 +249,19 @@ got:            .res MONTH_LEN
 ; CANCEL and the program's own Drive button (an icon whose routine begins with lda #answer,
 ; the answer module 163 found, y2k.s). Then NameDraw (filebox.s) puts the drive letters and
 ; the folder in it (#70; the user, 2026-12-31). Seen in geoWrite 2.1 and geoPaint 2.0.
+; Programs changed for MegaPatch 3 have its command 7 (x, y: its drive icons) in place of the
+; Drive button, and take $88-$8B as the answer: known by that (drvAnswer is 0 then; the user's
+; geoWrite, 2027-01-01).
 ; Destroys A, X, Y, r0-r11.
         .import drvAnswer
 HAS_CANCEL      = $01
 HAS_FIELD       = $02
 HAS_DRIVE       = $04
+DB_DRIVES       = 7             ; MegaPatch 3's (found in the programs' boxes)
 IsNameBox:
         lda #0
         sta found
         tay
-        lda drvAnswer           ; (not a program's: 0, or DRV_HERE, which no
-        beq @no                 ; button of one answers)
         lda (DBoxDesc),y
         cmp #DEF_DB_POS | 1
         bne @no
@@ -275,6 +277,9 @@ IsNameBox:
         beq @has
         asl a
         cpx #DBGETSTRING
+        beq @field
+        asl a
+        cpx #DB_DRIVES
         beq @has
         cpx #DBUSRICON
         bne @next
@@ -297,7 +302,8 @@ IsNameBox:
         cmp #$A9
         bne @next
         iny
-        lda (r1),y
+        lda (r1),y              ; (drvAnswer 0: none; DRV_HERE: no button answers that)
+        beq @next
         cmp drvAnswer
         bne @next
         lda #HAS_DRIVE
@@ -309,15 +315,29 @@ IsNameBox:
         tay
         bne @cmd                ; (always)
 @no:    rts
+@field: sta r2L                 ; (Y at the command: x, y follow)
+        iny
+        iny
+        sty field
+        lda r2L
+        bne @has                ; (always)
 @all:   lda found
         cmp #HAS_CANCEL | HAS_FIELD | HAS_DRIVE
         bne @no
+        ldy field               ; the name a little higher, off the letters: in the program's own box, which
+        lda (DBoxDesc),y        ; has it once and for all
+        cmp #NAME_FIELD
+        bne :+
+        lda #NAME_FIELD_UP
+        sta (DBoxDesc),y
+:
         jsr OvlCall
         .byte 160, 3
 CmdLen:                         ; commands 1-19: their data bytes
-        .byte 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 4, 3, 4, 0, 2, 2, 2, 4, 2
+        .byte 2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 4, 3, 4, 0, 2, 2, 2, 4, 2
 place:  .byte 0
 found:  .byte 0
+field:  .byte 0                 ; where the field's y is in the box
 
         .endscope
         .assert T_MON_DEC = T_MON_JAN + 11 && T_MON_DEC < 256, error, "textnum.s: the months in lang/texts.txt"

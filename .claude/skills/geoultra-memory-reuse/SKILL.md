@@ -278,3 +278,21 @@ mark it (an owner flag) before reuse.
 - **One byte for several requests.** Symptom (by reading): CTRL + a cursor key stopped the print queue. Cause: `sta
   taskReq` over another's bit. Rule: a request is `ora`ed in, or its taker does the others' work each time too
   (task.s Popup). Source: sweep 39, 2026-12-31.
+- **"This slot's banks are free", while they are not.** Symptom (found before it went out): with four drives in use a disk
+  image gone into was loaded over drive D's own REU banks. Cause: the search for free banks (module 68 `First`, 169
+  `Other`) leaves out drive `mSlot`, right for a mount, whose old image is unmounted first; a borrowed slot's drive is
+  still there. Rule: who loads for a borrowed slot sets mSlot to 4 meanwhile (module 90 Enter). Check: with four drives in
+  use, compare each drive's banks with its image file afterwards (tests/uci/programs.py 64). Source: 2027-01-01.
+
+## State that only one way in sets up
+- **Symptom:** works after the normal start, not when another program starts
+  it with a document or an address; going to the start page "cures" it.
+- **Cause:** a variable read or found by one screen (GUlliver's start page
+  looked up the gateway), while a second way in skips that screen (GUru
+  opens GUlliver on an address): gateHost stayed empty.
+- **Rule:** what the whole program needs is set up in its start code, not in
+  the page that happens to come first.
+- **Check:** list the ways in (desktop, a document, another program, back
+  from hibernation) and test each with a case that needs the state (https,
+  not only http).
+- Source: GUlliver from GUru, 2027-01-01 (tests/uci/gulliver.py board).

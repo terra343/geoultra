@@ -1,6 +1,6 @@
 ---
 title: GeoUltra PC tools
-subtitle: "Version 0.9.6 (Beta 7): geosdisk, gwtool, gwgen, gptool, mkappsdnp, mkgeosfont"
+subtitle: "Version 0.9.7 (Release Candidate 1): geosdisk, gwtool, gwgen, gptool, mkappsdnp, mkgeosfont"
 ---
 
 <!-- toc -->

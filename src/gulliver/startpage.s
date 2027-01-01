@@ -83,6 +83,7 @@ DoA:            .byte "<a href=gulliver:do/", 0
 EditA:          .byte " - <a href=gulliver:p/", 0
 EditB:          .byte ">change", 0
 WUp:            .byte "up", 0
+WDown:          .byte "down", 0
 WRemove:        .byte "remove", 0
 WChange:        .byte "change", 0
 ListEnd:        .byte "</ul>", 0
@@ -92,12 +93,12 @@ StartTmp:       .byte "START.TMP", 0
 QName:          .byte BOLDON, "Name:", PLAINTEXT, 0
 QAddress:       .byte BOLDON, "Address:", PLAINTEXT, 0
 QSection:       .byte BOLDON, "Section:", PLAINTEXT, 0
-QText:          .byte BOLDON, "Text (it may be empty):", PLAINTEXT, 0
+QText:          .byte BOLDON, "Text (or none):", PLAINTEXT, 0
 QRemove:        .byte "Remove this link?", 0
 QRestore:       .byte "Restore the first links?", 0
 TDone:          .byte "Changed.", 0
 TNew:           .byte "It is under My places.", 0
-TBack:          .byte "The start page is as it was at first.", 0
+TBack:          .byte "As it was at first.", 0
 Mine:           .byte "My places", 0
 Empty           = * - 1
 IconOf:         .byte "scngt"           ; Search, Commodore, News, Gopher, The old web: the names' first letters
@@ -222,19 +223,14 @@ One:    lda base + 11
 ; Section: the section of the link in `value` into `section`; Same: Z set: it is that one.
 section:        .res GROUP_MAX + 1, 0
 Section:
-        jsr @at
+        jsr SecAt
 @c:     lda (mp),y
         sta section,y
         beq @r
         iny
         bne @c
-@at:    lda gP
-        sta mp
-        lda gP + 1
-        sta mp + 1
-        ldy #0
 @r:     rts
-Same:   jsr @at2
+Same:   jsr SecAt
 @s:     lda (mp),y
         cmp section,y
         bne @r2
@@ -242,7 +238,7 @@ Same:   jsr @at2
         cmp #0
         bne @s
 @r2:    rts
-@at2:   lda gP
+SecAt:  lda gP
         sta mp
         lda gP + 1
         sta mp + 1
@@ -310,6 +306,9 @@ Item:   Text ItemA
         lda #'U'
         ldx #WUp - HeadA
         jsr DoLink
+        lda #'D'
+        ldx #WDown - HeadA
+        jsr DoLink
         lda #'R'
         ldx #WRemove - HeadA
         jmp DoLink
@@ -376,7 +375,7 @@ AskDo:  lda #0
         beq @this
         dex
         bpl @look
-        Text message            ; ("U": nothing to ask)
+        Text message            ; ("U", "D": nothing to ask)
         rts
 @this:  lda #1
         cpx #5                  ; "R", "Z": yes or no
@@ -436,6 +435,9 @@ Do:     lda #0
 :       cmp #'U'
         bne :+
         jmp Up
+:       cmp #'D'
+        bne :+
+        jmp Down
 :       ldx #<(tP - aP)
         cmp #'N'
         beq @part
@@ -527,6 +529,15 @@ Scheme: ldx #$FF
 @none:  sec
         rts
 
+; Down: the link changes places with the next one in its section, as that one's Up does it.
+Down:   jsr Section
+@look:  inc n
+        jsr Get
+        bcs Done                ; (it is the last)
+        jsr Same
+        bne @look
+        lda n
+        sta me
 ; Up: the link changes places with the one before it in its section.
 Up:     jsr Section
         lda #$FF

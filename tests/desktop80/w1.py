@@ -22,7 +22,7 @@ REST = (620, 185)                       # the pointer's place for a picture
 STUB = 0x02D0                           # block 1's pages 2 and 3 are free (as gushvice.py;
                                         # the information page has code: INFOCODE)
 VAR, APP = "ram00", "ram01"             # GEOS's zero page; its variables, the program
-RETURN, DOWN, HOME, INFO, PANES = 13, 17, 18, 0x80 + ord("q"), 0x80 + ord("p")
+RETURN, DOWN, HOME, INFO, PANES = 13, 17, 18, 0x80 + ord("d"), 0x80 + ord("p")
 
 
 def table(*path):

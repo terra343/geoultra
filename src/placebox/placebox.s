@@ -29,6 +29,11 @@ REU_STASH       = 0             ; Colours
 REU_FETCH       = 1
 PutDecimal      = $C184
 RstrAppl        = $C23E
+InitTextPrompt  = $C1C0
+PromptOn        = $C29B
+PromptOff       = $C29E
+stringX         = $84BE         ; GEOS's place for the cursor
+stringY         = $84C0
 StashRAM        = $C2C8
 FetchRAM        = $C2CB
 guExtTable      = $C0E4
@@ -63,6 +68,8 @@ NAME_T          = 152
 NAME_B          = NAME_T + 15
 NAME_Y          = NAME_T + 10
 NAME_L          = 32
+CARET_UP        = 7             ; the cursor's top above the letters' baseline, its height
+CARET_H         = 9
 BUT_T           = 173           ; OK, Cancel
 BUT_B           = BUT_T + 12
 BUT_W           = 24
@@ -223,7 +230,8 @@ Done:   ldy #PB_RESULT
         sta (r0),y
         dey
         bpl @c
-Leave:  lda coloured
+Leave:  jsr CaretOff
+        lda coloured
         beq :+
         ldy #REU_FETCH
         jsr Colours
@@ -1096,6 +1104,7 @@ EntryAt:
 
 ; DrawName: the line below the list: what is asked, and in the field the name or a message.
 DrawName:
+        jsr CaretOff
         lda #NAME_T
         sta r2L
         lda #NAME_B
@@ -1157,7 +1166,8 @@ DrawName:
 @said:  lda saidAt
         ldy saidAt + 1
         jmp Say
-Field:  lda #NAME_T + 1         ; only what is in the frame
+Field:  jsr CaretOff
+        lda #NAME_T + 1         ; only what is in the frame
         sta r2L
         lda #NAME_B - 1
         sta r2H
@@ -1189,8 +1199,24 @@ Field:  lda #NAME_T + 1         ; only what is in the frame
         tay
         pla
         jsr Say
-        lda #'_'                ; where the next letter comes
-        jmp PutChar
+        lda r11L                ; where the next letter comes: GEOS's own upright cursor, which blinks
+        sta stringX
+        lda r11H
+        sta stringX + 1
+        lda #NAME_Y - CARET_UP
+        sta stringY
+        lda #CARET_H
+        jsr InitTextPrompt
+        jmp PromptOn
+
+; CaretOff: no cursor, and the interrupt leaves it alone. Destroys A, X, r3L.
+CaretOff:
+        lda #0
+        sta alphaFlag
+        jsr PromptOff
+        lda #0
+        sta alphaFlag
+        rts
 
 ; Tell: the message A/Y in the line below the list.
 Tell:   sta saidAt

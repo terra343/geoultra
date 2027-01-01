@@ -169,8 +169,8 @@ msgstr "openen in nieuwe taak{right}{cbm}{bold}W{plain}"
 
 #. file menu
 msgctxt "FILE_INFO"
-msgid "info{right}{cbm}{bold}Q{plain}"
-msgstr "info{right}{cbm}{bold}Q{plain}"
+msgid "info{right}{cbm}{bold}D{plain}"
+msgstr "info{right}{cbm}{bold}D{plain}"
 
 #. file menu
 msgctxt "FILE_COPY"
@@ -317,6 +317,11 @@ msgctxt "GO_HOME"
 msgid "home"
 msgstr "thuis"
 
+#. go menu: GeoUltra's own folder for programs (GEOULTRA/apps)
+msgctxt "GO_PROGRAMS"
+msgid "programs"
+msgstr "programma's"
+
 #. go menu
 msgctxt "GO_FONTS"
 msgid "system fonts"
@@ -351,6 +356,11 @@ msgstr "leegmaken"
 msgctxt "SIDE_DRIVES"
 msgid "Drives"
 msgstr "Drives"
+
+#. side panel: a line: the folder GEOULTRA/apps; at most 56 pixels
+msgctxt "SIDE_PROGRAMS"
+msgid "Programs"
+msgstr "Programma's"
 
 #. side panel: heading; the product's name
 msgctxt "SIDE_ULTIMATE"
@@ -4776,3 +4786,113 @@ msgstr "Zet de monitor op het beeld met 40 kolommen om door te gaan."
 msgctxt "SIDE_3"
 msgid "To come back here: geos > switch to 80 columns."
 msgstr "Weer terug: geos > naar 80 kolommen."
+
+#. 80-column list, type column
+msgctxt "TYPE_ROOT"
+msgid "all drives"
+msgstr "alle drives"
+
+#. 80-column list, type column
+msgctxt "TYPE_DRIVE"
+msgid "drive"
+msgstr "drive"
+
+#. 80-column list, type column
+msgctxt "TYPE_FOLDER"
+msgid "folder"
+msgstr "map"
+
+#. 80-column list, type column
+msgctxt "TYPE_GEOS"
+msgid "GEOS file"
+msgstr "GEOS-bestand"
+
+#. 80-column list, type column
+msgctxt "TYPE_CBM"
+msgid "CBM file"
+msgstr "CBM-bestand"
+
+#. 80-column list, type column; a file on the Ultimate
+msgctxt "TYPE_UFILE"
+msgid "Ultimate file"
+msgstr "Ultimate-best."
+
+#. 80-column list, type column; a folder on the Ultimate
+msgctxt "TYPE_UFOLDER"
+msgid "folder"
+msgstr "map"
+
+#. 80-column list, type column
+msgctxt "TYPE_BASIC"
+msgid "BASIC program"
+msgstr "BASIC-progr."
+
+#. 80-column list, type column
+msgctxt "TYPE_MACHINE"
+msgid "machine code"
+msgstr "machinetaal"
+
+#. 80-column list, type column
+msgctxt "TYPE_DATA"
+msgid "data file"
+msgstr "gegevensbestand"
+
+#. 80-column list, type column
+msgctxt "TYPE_SYSTEM"
+msgid "system file"
+msgstr "systeembestand"
+
+#. 80-column list, type column
+msgctxt "TYPE_ACCESSORY"
+msgid "desk accessory"
+msgstr "accessoire"
+
+#. 80-column list, type column
+msgctxt "TYPE_APPL"
+msgid "GEOS application"
+msgstr "GEOS-toepassing"
+
+#. 80-column list, type column
+msgctxt "TYPE_DOCUMENT"
+msgid "GEOS document"
+msgstr "GEOS-document"
+
+#. 80-column list, type column
+msgctxt "TYPE_FONT"
+msgid "font"
+msgstr "lettertype"
+
+#. 80-column list, type column
+msgctxt "TYPE_PRINTER"
+msgid "printer driver"
+msgstr "printerdriver"
+
+#. 80-column list, type column
+msgctxt "TYPE_INPUT"
+msgid "input driver"
+msgstr "invoerdriver"
+
+#. 80-column list, type column
+msgctxt "TYPE_DISK"
+msgid "disk driver"
+msgstr "schijfdriver"
+
+#. 80-column list, type column
+msgctxt "TYPE_BOOT"
+msgid "boot file"
+msgstr "bootbestand"
+
+#. 80-column list, type column
+msgctxt "TYPE_TEMP"
+msgid "temporary file"
+msgstr "tijdelijk bestand"
+
+#. 80-column list, type column
+msgctxt "TYPE_AUTO"
+msgid "auto-exec"
+msgstr "auto-exec"
+
+#. 80-column list, type column
+msgctxt "TYPE_INPUT128"
+msgid "input driver 128"
+msgstr "invoerdriver 128"

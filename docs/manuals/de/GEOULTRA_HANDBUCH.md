@@ -1,10 +1,10 @@
 ---
 title: GeoUltra-Benutzerhandbuch
-subtitle: Version 0.9.6 (Beta 7), Ultimate-64-Familie
+subtitle: Version 0.9.7 (Release Candidate 1), Ultimate-64-Familie
 lang: de
 ---
 
-*Diese Übersetzung des englischen Handbuchs (GEOULTRA_MANUAL) wurde mit KI (Claude) erstellt; maßgeblich ist das englische Original. Sie gehört zu Version 0.9.6 (Beta 7).*
+*Diese Übersetzung des englischen Handbuchs (GEOULTRA_MANUAL) wurde mit KI (Claude) erstellt; maßgeblich ist das englische Original. Sie gehört zu Version 0.9.7 (Release Candidate 1).*
 
 <!-- toc -->
 <ul>
@@ -108,7 +108,7 @@ GeoUltra enthält keinen Code von Berkeley Softworks und liefert keine
 GEOS-Software mit. GEOS-Anwendungen, Zeichensätze und Dokumente sind die
 eigenen Kopien des Anwenders und werden von Disk-Images aus benutzt.
 
-Dies ist eine **Beta**: In den bisherigen Tests funktioniert sie für den
+Dies ist ein **Release Candidate**, eine letzte Testversion vor 1.0: In den bisherigen Tests funktioniert sie für den
 täglichen Gebrauch, aber mit Ecken und Kanten ist zu rechnen. Vor dem Beginn
 die Disk-Images sichern (GeoUltra behält außerdem eine Kopie jedes Images,
 bevor es zum ersten Mal darauf schreibt; siehe „Disk-Images und Laufwerke“).
@@ -236,6 +236,13 @@ Standardwerten, aus dem heraus sich die Einstellungen reparieren lassen.
 Hilft auch das nicht, das Problem bitte als Issue auf GitHub melden
 (github.com/xahmol/geoultra/issues) und den Ordner `GEOULTRA` aufbewahren,
 wie er ist, damit sich das Problem nachstellen lässt.
+
+**Von 0.9.6 Beta 7 auf 0.9.7 Release Candidate 1:** die beiden Dateien ersetzen;
+eine von Beta 7 im Ruhezustand gespeicherte Sitzung wird als `HIBERNAT.OLD`
+aufbewahrt. Im Desktop kommt die Info zu einer Datei jetzt mit **C=D**; **C=I**
+wählt den Eingabetreiber. Für eine andere Sprache oder für GUlliver und GUru die
+gewünschten Dateien aus dem Download mitkopieren: siehe „Sprachpakete“ und das
+Handbuch zu GUlliver und GUru.
 
 **Von 0.9.5 Beta 6 auf 0.9.6 Beta 7:** außer dem Ersetzen der beiden Dateien
 ist nichts zu tun; eine von Beta 6 im Ruhezustand gespeicherte Sitzung wird
@@ -436,13 +443,21 @@ Von oben nach unten:
   sortiert wird.
 - **Das Menü Gehe** (go): zurück (back), vorwärts (forward), aufwärts (up),
   Arbeitsplatz (root, alle Laufwerke), GeoUltra-Ordner (home, der Ordner von
-  GeoUltra auf dem Ultimate), Systemzeichensätze (system fonts), Anfang
-  (top) und Ende (end).
+  GeoUltra auf dem Ultimate), Programme (programs), Systemzeichensätze
+  (system fonts), Anfang (top) und Ende (end).
 - **Seitenleiste**: Ein Klick auf ein Laufwerk oder ein Hauptverzeichnis des
   Ultimate geht dorthin; ein Klick auf einen Favoriten geht zu diesem Ordner
   (mit gedrückter **C=**-Taste: „Aus Favoriten entfernen?“, Remove from
   favourites?; Ja (Yes) nimmt ihn aus der Seitenleiste, der Ordner bleibt);
-  ein Klick auf ein zuletzt benutztes Dokument öffnet es.
+  ein Klick auf ein zuletzt benutztes Dokument öffnet es. Ein Klick auf eine
+  Überschrift (Laufwerke, Ultimate, Favoriten, Zuletzt) klappt ihren
+  Abschnitt zu, ein weiterer klappt ihn wieder auf; das Dreieck vor der
+  Überschrift zeigt den Zustand. GeoUltra merkt ihn sich.
+- **Programme** (Programs; in der Seitenleiste, wenn es den Ordner `GEOULTRA/apps` gibt, und im Menü Gehe):
+  Programme für GeoUltra, jedes ein Disk-Image in diesem Ordner. Sie starten von dort; das Image muss nicht
+  eingelegt sein, und kein Laufwerk muss frei sein. Liegt nur ein Image darin, zeigt der Klick gleich seine
+  Programme. Nach dem Kopieren des ersten Images dorthin den Desktop neu starten. Bei diesem Ordner ist
+  Schluss: Darin gibt es kein „..“. Als gewöhnlichen Ordner siehst du ihn über den Stick in der Seitenleiste.
 - **Pfadzeile**: Ein Klick auf einen Teil des Pfads geht zu diesem Ordner.
 - **Scrollbalken**: Die Pfeile bewegen die Liste um eine Zeile (in der
   Icon-Ansicht um eine Reihe Icons), ein Klick über oder unter dem Schieber
@@ -567,7 +582,7 @@ Alles im Menü Datei (file), mit den Tasten:
 | --- | --- | --- |
 | öffnen (open) | C=O | wie ein Doppelklick |
 | in neuem Task öffnen (open in new task) | C=W | öffnet den Eintrag in einem neuen Task (siehe „Tasks“) |
-| Info (info) | C=Q | Name, Art, Größe, Datum und GEOS-Klasse; bei einer GEOS-Datei auch ihr Icon, der Autor (oder das Programm, das ein Dokument erstellt hat) und der Kommentar |
+| Info (info) | C=D | Name, Art, Größe, Datum und GEOS-Klasse; bei einer GEOS-Datei auch ihr Icon, der Autor (oder das Programm, das ein Dokument erstellt hat) und der Kommentar |
 | kopieren (copy) | C=C | die ausgewählten Einträge (oder den unter dem Cursor) in die Zwischenablage |
 | ausschneiden (cut) | C=X | dasselbe, zum Verschieben |
 | einfügen (paste) | C=V | kopiert (oder verschiebt) sie in den aktuellen Ordner; fragt, bevor eine Datei ersetzt wird (Ja, Ja für alle, Nein: Yes, Yes to all, No) |
@@ -742,7 +757,7 @@ der Laufwerke A-D).
 | --- | --- |
 | öffnen (open, C=O) | öffnet den ausgewählten Eintrag, wie ein Doppelklick |
 | in neuem Task öffnen (open in new task, C=W) | startet das Programm (oder das Programm eines Dokuments) in einem eigenen Task |
-| Info (info, C=Q) | die Angaben zum Eintrag: Typ, Größe, Datum, die Einzelheiten seines GEOS-Infoblocks |
+| Info (info, C=D) | die Angaben zum Eintrag: Typ, Größe, Datum, die Einzelheiten seines GEOS-Infoblocks |
 | kopieren (copy, C=C), ausschneiden (cut, C=X), einfügen (paste, C=V) | die Auswahl in die Zwischenablage von GeoUltra und zurück (siehe „Zwischenablage“) |
 | ins andere Fenster kopieren (copy to other, C=T), ins andere Fenster verschieben (move to other, C=M) | die Auswahl in das andere Fenster (zwei Fenster) |
 | löschen (delete, DEL) | löscht die Auswahl (vorher wird gefragt, siehe die Seite Desktop der Einstellungen) |
@@ -778,6 +793,7 @@ der Laufwerke A-D).
 | aufwärts (up) | der Ordner darüber |
 | Arbeitsplatz / (root /) | alle Laufwerke und die Hauptverzeichnisse des Ultimate |
 | GeoUltra-Ordner (home) | der Ordner von GeoUltra auf dem Ultimate (GEOULTRA) |
+| Programme (programs) | die Programme in `GEOULTRA/apps` (siehe „Navigieren“) |
 | Systemzeichensätze (system fonts) | die installierten Systemzeichensätze (siehe „Systemzeichensätze“) |
 | Anfang (top), Ende (end) | der erste oder letzte Eintrag der Liste |
 
@@ -842,7 +858,7 @@ eingelegt wurde, die ganze Datei nach `GEOULTRA/BACKUP/`, unter ihrem
 eigenen Namen (die Kopie vom vorigen Mal wird ersetzt). Wird das Image
 später in dieser Sitzung beschädigt, durch ein Programm, das Unsinn
 schreibt, durch einen Stromausfall beim Schreiben oder durch einen Fehler in
-GeoUltra (dies ist eine Beta), dann ist die Kopie in `BACKUP/` das Image,
+GeoUltra (dies ist eine Testversion vor 1.0), dann ist die Kopie in `BACKUP/` das Image,
 wie es beim Start war: Sie am PC über das beschädigte zurückkopieren.
 
 Die Kopie kostet Zeit, einmal pro Image und Start, beim ersten Speichern
@@ -993,8 +1009,8 @@ lassen sich hinein- und herauskopieren, umbenennen und löschen; Änderungen
 werden sofort in die Image-Datei geschrieben. `..` verlässt es wieder. Nötig
 sind:
 
-- ein **leerer Laufwerksbuchstabe** (A-D), den das Image für jeden Schritt
-  kurz ausleiht;
+- zum Kopieren, Umbenennen und Löschen ein **leerer Laufwerksbuchstabe** (A-D), den das Image
+  für jeden Schritt kurz ausleiht; zum Hineinsehen muss keiner leer sein;
 - **Platz in der REU** für das ganze Image (eine D81 13 Bänke zu 64 KB, eine
   DNP eine pro Spur), neben den eingelegten Laufwerken;
 - ein Image, das **nicht eingelegt** ist: Ein eingelegtes wird über sein
@@ -1106,7 +1122,7 @@ auch einen Knopf **Ordner**: Er zeigt die Ordner, **Öffnen** geht in einen
 hinein („..“ wieder hinaus), und **OK** führt zurück zum Namen; das Dokument
 wird dann dort angelegt. Zuerst Laufwerk und Ordner wählen, danach den Namen
 eingeben. Gesehen in VICE mit geoWrite 2.1 und geoPaint 2.0, auf dem C128
-mit geoPaint 2.0 in 40 Spalten.
+mit geoPaint 2.0 in 40 Zeichen.
 
 Photo Manager 2.1 und Text Manager 2.1 haben keinen eigenen Laufwerksknopf:
 Sie benutzen das Laufwerk, von dem sie gestartet wurden. Auch ihre
@@ -1257,6 +1273,12 @@ Sprache eine. Sie liegen im Ordner `lang` des Downloads:
 Alle sind mit KI entstanden. Einen ungeprüften Entwurf hat noch niemand gelesen, der die Sprache
 als Muttersprache spricht; er enthält also wahrscheinlich Fehler. Eine Sprache ändert nur die
 Texte von GeoUltra selbst: die Tastatur bleibt, wie sie ist.
+
+Deine Sprache fehlt? Schlag sie in einem [Issue](https://github.com/xahmol/geoultra/issues) vor; weitere
+können dazukommen, am besten mit jemandem, der die Texte muttersprachlich liest. Vorerst gilt das nur für
+Sprachen mit lateinischem Alphabet: Andere, etwa Griechisch oder Kyrillisch, brauchen mehr Buchstaben,
+als im Systemzeichensatz von GeoUltra Platz haben. Die Einstellungen zeigen höchstens neun Pakete; liegen mehr
+Dateien in `lang`, entferne die, die du nicht brauchst.
 
 1. Lege im GEOULTRA-Ordner (GeoUltra128: GEOULTRA128) einen Ordner `lang` an und kopiere
    die Datei der Sprache hinein. Nimm die Dateien deiner Version und deines Rechners: die
@@ -1662,7 +1684,7 @@ Anwendungen:
 | GeoFont | `GEOFONT` |
 | geoDex | `geoDex` |
 
-Bei jeder anderen Anwendung zeigt **Info** (info, C=Q) auf dem Desktop zu
+Bei jeder anderen Anwendung zeigt **Info** (info, C=D) auf dem Desktop zu
 ihrer Datei die Klasse. Beispiel: geoWrite, installiert unter einer
 Startdiskette mit der Seriennummer 58B5: **hinzufügen**, Klasse `geoWrite`,
 Nummer `58B5`, **speichern**. Die Zeile `geoWrite 58B5` erscheint in der
@@ -1792,6 +1814,12 @@ bei GEOS 2.0.
   gemachte Versionen von Programmen können die eigenen Erweiterungen dieser
   Systeme brauchen, die GeoUltra noch nicht hat (GitHub-Issue #13); die
   Originalversion benutzen.
+- **GeoDOS 64** startet auf dem Ultimate 64 (V2.991), mit Beta 7 aber nicht bei einem
+  Tester auf einem C64 mit Ultimate II+L; die Ursache ist nicht bekannt
+  ([#160](https://github.com/xahmol/geoultra/issues/160)). Wenn sich ein Programm nicht
+  laden lässt, zeigt der Desktop jetzt den Fehler: bitte melden.
+- **Dateien, deren Namen mit einem Punkt beginnen**, werden nicht gezeigt: Das Ultimate
+  lässt sie in seinen Listen aus ([#53](https://github.com/xahmol/geoultra/issues/53)).
 - **Das Jahr 2000:** GEOS bewahrt das Jahr in zwei Ziffern auf, und die
   Programme von Berkeley zählen 1900 dazu. GeoUltra korrigiert das im
   Speicher, wenn geoWrite, geoMerge, geoPublish, geoLaser oder geoPubLaser

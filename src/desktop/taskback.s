@@ -41,15 +41,20 @@ Ov_TaskBack:
         cmp drivesSum
         beq @end
         sta drivesSum
-        jsr SideRedraw
+        jmp Anew
+@end:   rts
+
+        .segment "CODE"         ; (the sidebar's headings are in overlay 3)
+
+Anew:   jsr SideRedraw
         jsr CdPath              ; (this task's folder, taskcwd.s: gone with
         txa                     ; its drive?)
         beq @read
         lda #0                  ; then to the top, "/"
         sta path + 1
+        sta path + APPS_ROOT
         jsr CdPath
 @read:  jmp Reread
-@end:   rts
 
         .segment "BSS"
 

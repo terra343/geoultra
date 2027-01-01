@@ -89,7 +89,7 @@ def main():
     print(line[:200])
     if not line:
         print("\n".join(l for l in r.stdout.splitlines() if l.startswith("E5HANG")))
-    want = open(os.path.join(ROOT, "build", "printer", "pdfa4data.bin"), "rb").read()
+    want = open(os.path.join(ROOT, "build", "printer", "pdfa4data.bin"), "rb").read()[:600]      # (the hook reads 600)
     ok = True
 
     def check(title, good, detail=""):

@@ -43,6 +43,9 @@ Show:   jsr OvlCall             ; (module 89: shown in slot mSlot)
         .byte 89, 0
 Valid:  jsr OvlCall             ; (module 90: the copy still there)
         .byte 90, 6
+MayBorrow:
+        jsr OvlCall             ; (module 55, sysdrive.s)
+        .byte 55, 12
 
 ; ReuOp: Y = REU_STASH or REU_FETCH; r0 C64, r1 bank 1, r2 length.
 ReuOp:  lda #FE_BANK
@@ -151,9 +154,11 @@ Reshow: pha
         bcs @end
         ldx mSlot
         lda driveType,x
+        beq :+
+        jsr MayBorrow           ; (an occupied slot, as Enter borrowed it)
         ldx #FE_NO_SLOT
-        tay
-        bne @end
+        bcs @end
+:
         lda imgBank
         sta mBank
         lda imgType
@@ -241,7 +246,10 @@ Show:   ldx mSlot
         lda imgFlags            ; (its backup made, a write-back owed;
         and #F_BACKUP | F_DIRTY ; a large DNP: none, drvflags.inc)
         BACKUP_LARGE mType, mTracks
-        sta drvFlags,x
+        ldy sysType             ; (a borrowed slot: read-only; a write-back
+        beq :+                  ; would go to the file of the slot's own drive)
+        ora #F_READONLY
+:       sta drvFlags,x
         lda drvTracks,x
         sta sysTracks
         lda mTracks
@@ -259,6 +267,8 @@ Show:   ldx mSlot
         lda #IMG_SHOWN
         sta sysActive
         jsr NatDrop
+        lda sysType             ; (a borrowed slot keeps its own image's path:
+        bne @shown              ; nothing is written back from it)
         lda #0                  ; IMG_PATH to MOUNT_PATHS + 64 * slot,
 @chunk: sta imOff               ; 16 bytes at a time through imBuf
         jsr BufRegs
@@ -283,7 +293,7 @@ Show:   ldx mSlot
         adc #16
         cmp #64
         bcc @chunk
-        ldx #0
+@shown: ldx #0
         rts
 
 ; Leave (module 81 HideE, the image still shown): its changes written
@@ -348,7 +358,21 @@ Leave:  ldx sysSlot
         and #F_BACKUP | F_DIRTY
 @keep:  ora #$80
 @set:   sta imgFlags
-        ; (falls into NatDrop)
+        lda sysActive           ; shown for a program's start: the drive that
+        and #IMG_APP            ; was current before, opened again
+        beq NatDrop
+        jsr NatDrop
+        lda sysActive
+        and #3
+        ora #8
+        pha
+        jsr SlotBack
+        pla
+        jsr SetDevice
+        jmp OpenDisk
+SlotBack:
+        jsr OvlCall             ; (module 81)
+        .byte 81, 24
 
 ; NatDrop: the native BAM working copy forgotten when it is the slot's
 ; (another image may be shown there next).
@@ -395,13 +419,15 @@ SlotPathX:
         .scope Mod90
 
         jmp Enter               ; entry 0 (module 88)
-        jmp Drop                ; entry 3 (module 81 HideE)
+        .res 3                  ; entry 3: free
         jmp Valid               ; entry 6 (module 88 Reshow)
 
 Load:   jsr OvlCall             ; (module 68: the image into free banks)
         .byte 68, 0
 Show:   jsr OvlCall             ; (module 89: shown in slot mSlot)
         .byte 89, 0
+Borrow: jsr OvlCall             ; (module 55, sysdrive.s: X = a slot)
+        .byte 55, 9
 
 ; ReuOp: Y = REU_STASH or REU_FETCH; r0 C64, r1 bank 1, r2 length.
 ReuOp:  lda #FE_BANK
@@ -442,7 +468,8 @@ Enter:  ldx #FE_BAD_PATH
         inx
         cpx #4
         bcc @try
-        ldx #FE_NO_SLOT
+        jsr Borrow              ; (none: D or C for this call)
+        bcc @got
         rts
 @got:   stx mSlot
         jsr Mounted
@@ -463,7 +490,13 @@ Enter:  ldx #FE_BAD_PATH
         jmp Show
 @load:  lda #0
         sta imgFlags
+        lda mSlot
+        pha
+        lda #4                  ; (no slot's banks count as free: a borrowed
+        sta mSlot               ; one's drive is still in its own)
         jsr Load
+        pla
+        sta mSlot
         txa
         bne @end
         lda #$80
@@ -494,32 +527,6 @@ ImgPath:
         lda #>IMG_PATH
         sta r1H
         rts
-
-; Drop (module 81 HideE, uTouch set: a plain Ultimate path was given):
-; a function that may write on the Ultimate drops the image's copy in
-; the REU (it may have changed or replaced that very file).
-Drop:   lda feFunc
-        and #7
-        tax
-        lda feFunc
-        lsr
-        lsr
-        lsr
-        tay
-        lda Writers,y
-@bit:   lsr                     ; (bit X of the byte to C)
-        dex
-        bpl @bit
-        bcc :+
-        lda #0
-        sta imgFlags
-:       rts
-
-; The functions that may write on the Ultimate (bit n of byte n / 8):
-; FE_COPY-FE_RENAME, FE_OPEN, FE_WRITE, FE_MOUNT, FE_UMOUNT, FE_SETLONG,
-; FE_MKIMG, FE_REBOOT, FE_UCI, FE_RESIZE, FE_FOLDER.
-Writers:        .byte $E0, $A7, $16, $51, $00, $30 ; (FE_TASK, FE_SPOOL,
-        .assert FE_COUNT <= 48, error, "Writers: 48 functions at most" ; FE_PALETTE: none)
 
 ; Valid: C clear when the image's copy is in the REU and no drive in
 ; another slot uses any of its banks (a mount may have taken them; then

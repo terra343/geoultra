@@ -169,8 +169,8 @@ msgstr "avaa uuteen tehtävään{right}{cbm}{bold}W{plain}"
 
 #. file menu
 msgctxt "FILE_INFO"
-msgid "info{right}{cbm}{bold}Q{plain}"
-msgstr "tiedot{right}{cbm}{bold}Q{plain}"
+msgid "info{right}{cbm}{bold}D{plain}"
+msgstr "tiedot{right}{cbm}{bold}D{plain}"
 
 #. file menu
 msgctxt "FILE_COPY"
@@ -317,6 +317,11 @@ msgctxt "GO_HOME"
 msgid "home"
 msgstr "koti"
 
+#. go menu: GeoUltra's own folder for programs (GEOULTRA/apps)
+msgctxt "GO_PROGRAMS"
+msgid "programs"
+msgstr "ohjelmat"
+
 #. go menu
 msgctxt "GO_FONTS"
 msgid "system fonts"
@@ -351,6 +356,11 @@ msgstr "tyhjennä"
 msgctxt "SIDE_DRIVES"
 msgid "Drives"
 msgstr "Asemat"
+
+#. side panel: a line: the folder GEOULTRA/apps; at most 56 pixels
+msgctxt "SIDE_PROGRAMS"
+msgid "Programs"
+msgstr "Ohjelmat"
 
 #. side panel: heading; the product's name; at most 52 pixels
 msgctxt "SIDE_ULTIMATE"
@@ -4776,3 +4786,113 @@ msgstr "Vaihda näyttö 40 sarakkeen kuvaan jatkaaksesi."
 msgctxt "SIDE_3"
 msgid "To come back here: geos > switch to 80 columns."
 msgstr "Takaisin tänne: geos > vaihda 80 sarakkeeseen."
+
+#. 80-column list, type column
+msgctxt "TYPE_ROOT"
+msgid "all drives"
+msgstr "kaikki asemat"
+
+#. 80-column list, type column
+msgctxt "TYPE_DRIVE"
+msgid "drive"
+msgstr "asema"
+
+#. 80-column list, type column
+msgctxt "TYPE_FOLDER"
+msgid "folder"
+msgstr "kansio"
+
+#. 80-column list, type column
+msgctxt "TYPE_GEOS"
+msgid "GEOS file"
+msgstr "GEOS-tiedosto"
+
+#. 80-column list, type column
+msgctxt "TYPE_CBM"
+msgid "CBM file"
+msgstr "CBM-tiedosto"
+
+#. 80-column list, type column; a file on the Ultimate
+msgctxt "TYPE_UFILE"
+msgid "Ultimate file"
+msgstr "Ultimate-tied."
+
+#. 80-column list, type column; a folder on the Ultimate
+msgctxt "TYPE_UFOLDER"
+msgid "folder"
+msgstr "Ultimaten kansio"
+
+#. 80-column list, type column
+msgctxt "TYPE_BASIC"
+msgid "BASIC program"
+msgstr "BASIC-ohjelma"
+
+#. 80-column list, type column
+msgctxt "TYPE_MACHINE"
+msgid "machine code"
+msgstr "konekieliohjelma"
+
+#. 80-column list, type column
+msgctxt "TYPE_DATA"
+msgid "data file"
+msgstr "datatiedosto"
+
+#. 80-column list, type column
+msgctxt "TYPE_SYSTEM"
+msgid "system file"
+msgstr "järjestelmä"
+
+#. 80-column list, type column
+msgctxt "TYPE_ACCESSORY"
+msgid "desk accessory"
+msgstr "apuohjelma"
+
+#. 80-column list, type column
+msgctxt "TYPE_APPL"
+msgid "GEOS application"
+msgstr "GEOS-sovellus"
+
+#. 80-column list, type column
+msgctxt "TYPE_DOCUMENT"
+msgid "GEOS document"
+msgstr "GEOS-asiakirja"
+
+#. 80-column list, type column
+msgctxt "TYPE_FONT"
+msgid "font"
+msgstr "fontti"
+
+#. 80-column list, type column
+msgctxt "TYPE_PRINTER"
+msgid "printer driver"
+msgstr "tulostinajuri"
+
+#. 80-column list, type column
+msgctxt "TYPE_INPUT"
+msgid "input driver"
+msgstr "syöttöajuri"
+
+#. 80-column list, type column
+msgctxt "TYPE_DISK"
+msgid "disk driver"
+msgstr "levyajuri"
+
+#. 80-column list, type column
+msgctxt "TYPE_BOOT"
+msgid "boot file"
+msgstr "käynnistys"
+
+#. 80-column list, type column
+msgctxt "TYPE_TEMP"
+msgid "temporary file"
+msgstr "tilapäinen"
+
+#. 80-column list, type column
+msgctxt "TYPE_AUTO"
+msgid "auto-exec"
+msgstr "auto-exec"
+
+#. 80-column list, type column
+msgctxt "TYPE_INPUT128"
+msgid "input driver 128"
+msgstr "syöttöajuri (128)"

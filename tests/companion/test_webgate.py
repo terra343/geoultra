@@ -88,7 +88,11 @@ def main():
 
     def resolve(host, port):                    # (the test's site alone is "outside")
         return "127.0.0.1" if host == "site.test" else webgate.outside(host, port)
+    looked, known = [], webgate.socket.getfqdn  # (slow on a Mac: the window stood still, 2027-01-01)
+    webgate.socket.getfqdn = lambda *a: looked.append(a) or "x"
     gate = webgate.Gate(0, "127.0.0.1", resolve)
+    webgate.socket.getfqdn = known
+    check("the start asks the network for no name", looked, [])
 
     def ask(path):
         con = http.client.HTTPConnection("127.0.0.1", gate.port, timeout=30)

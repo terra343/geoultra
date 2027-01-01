@@ -1,6 +1,6 @@
 ---
 title: GeoUltra user manual
-subtitle: Version 0.9.6 (Beta 7), Ultimate 64 family
+subtitle: Version 0.9.7 (Release Candidate 1), Ultimate 64 family
 ---
 
 <!-- toc -->
@@ -105,7 +105,7 @@ GeoUltra contains no Berkeley Softworks code and ships no GEOS
 software. Your GEOS applications, fonts and documents are your own
 copies, used from disk images.
 
-This is a **beta**: it works for daily use in the tests so far, but
+This is a **release candidate**, a last test version before 1.0: it works for daily use in the tests so far, but
 expect rough edges. Back up your disk images before you start (GeoUltra
 also keeps a copy of each image before it first writes to it; see
 "Disk images and drives").
@@ -221,6 +221,12 @@ which you can repair the settings. If that does not help either, please
 report it as an issue on GitHub (github.com/xahmol/geoultra/issues)
 and keep the `GEOULTRA` folder as it is, so the problem can be
 replayed.
+
+**From 0.9.6 Beta 7 to 0.9.7 Release Candidate 1:** replace the two files;
+a session hibernated by Beta 7 is kept as `HIBERNAT.OLD`. In the desktop a
+file's info is now **C=D**; **C=I** chooses the input driver. For another
+language, or for GUlliver and GUru, copy the files you want from the download
+too: see "Language packs" and the GUlliver and GUru manual.
 
 **From 0.9.5 Beta 6 to 0.9.6 Beta 7:** nothing to do beyond replacing the
 two files; a session hibernated by Beta 6 is kept as `HIBERNAT.OLD`.
@@ -408,11 +414,20 @@ From top to bottom:
   status line counts them ("reading... 340"), and shows "sorting..."
   while a large one is sorted.
 - **The go menu**: back, forward, up, root (all drives), home
-  (GeoUltra's folder on the Ultimate), system fonts, top and end.
+  (GeoUltra's folder on the Ultimate), programs, system fonts, top and end.
 - **Sidebar**: a click on a drive or an Ultimate root goes there; a
   click on a favourite goes to that folder (with **C=** held: "Remove
   from favourites?", Yes takes it out of the sidebar; the folder stays);
-  a click on a recent document opens it.
+  a click on a recent document opens it. A click on a heading (Drives,
+  Ultimate, Favourites, Recent) folds its section away, another one brings
+  it back; the triangle before the heading shows which it is. GeoUltra
+  remembers it.
+- **Programs** (in the sidebar when the folder `GEOULTRA/apps` is there, and in the go menu): programs made for
+  GeoUltra, each a disk image in that folder. They start from there; the image does not have to be mounted, and no
+  drive has to be free. With only one image the click shows its programs at once. After copying the first image
+  there, start the desktop again.
+  This list ends at that folder: there is no ".." in it. To see it as an ordinary folder, go there through the
+  stick in the sidebar.
 - **Path line**: a click on a part of the path goes to that folder.
 - **Scroll strip**: the arrows move the list a row (in the icon view a
   row of icons), a click above or below the thumb a page.
@@ -524,7 +539,7 @@ All in the file menu, with their keys:
 | --- | --- | --- |
 | open | C=O | as a double click |
 | open in new task | C=W | opens the entry in a new task (see "Tasks") |
-| info | C=Q | name, kind, size, date and GEOS class; for a GEOS file also its icon, author (or the program that made a document) and comment |
+| info | C=D | name, kind, size, date and GEOS class; for a GEOS file also its icon, author (or the program that made a document) and comment |
 | copy | C=C | the selected entries (or the one under the cursor) onto the clipboard |
 | cut | C=X | the same, to be moved |
 | paste | C=V | copies (or moves) them into the current folder; asks before replacing a file (Yes, Yes to all, No) |
@@ -682,7 +697,7 @@ A-D).
 | --- | --- |
 | open (C=O) | opens the selected entry, as a double click |
 | open in new task (C=W) | starts the program (or a document's program) in a task of its own |
-| info (C=Q) | the entry's information: type, size, dates, its GEOS file header's details |
+| info (C=D) | the entry's information: type, size, dates, its GEOS file header's details |
 | copy (C=C), cut (C=X), paste (C=V) | the selection to GeoUltra's clipboard and back (see "Clipboard") |
 | copy to other (C=T), move to other (C=M) | the selection to the other pane (two panes) |
 | delete (DEL) | deletes the selection (asked first, see Settings' Desktop page) |
@@ -718,6 +733,7 @@ A-D).
 | up | the folder above |
 | root / | all drives and the Ultimate's roots |
 | home | GeoUltra's folder on the Ultimate (GEOULTRA) |
+| programs | the programs in `GEOULTRA/apps` (see "Moving around") |
 | system fonts | the installed system fonts (see "System fonts") |
 | top, end | the list's first or last entry |
 
@@ -779,7 +795,7 @@ first write to an image after it was mounted, GeoUltra copies the whole
 file into `GEOULTRA/BACKUP/`, under its own name (replacing the copy
 from the time before). If the image is damaged later in that session,
 by a program that writes nonsense, a power cut while it is written, or
-a fault in GeoUltra (this is a beta), the copy in `BACKUP/` is the image
+a fault in GeoUltra (this is a test version before 1.0), the copy in `BACKUP/` is the image
 as it was when you started: copy it back over the damaged one on a PC.
 
 The copy costs time, once per image per start, at its first save.
@@ -917,8 +933,8 @@ like a folder, without mounting it: its files are listed, and they can
 be copied in and out, renamed and deleted; changes are written to the
 image file straight away. `..` leaves it again. It needs:
 
-- an **empty drive letter** (A-D), which the image borrows for a moment
-  for each step;
+- to copy in or out, rename or delete: an **empty drive letter** (A-D), which the image
+  borrows for a moment for each step. To look into it, none has to be empty;
 - **room in the REU** for the whole image (a D81 13 banks of 64 KB, a
   DNP one per track), beside the mounted drives;
 - the image **not mounted**: a mounted one is opened through its drive.
@@ -1196,6 +1212,11 @@ stick, one a language. They come in the download's folder `lang`:
 
 All of them were made with AI. An unreviewed draft has not been read by a native speaker, so
 expect mistakes. A language only changes GeoUltra's own texts: the keyboard stays as it is.
+
+Is your language not there? Suggest it in an [issue](https://github.com/xahmol/geoultra/issues); more can be added,
+best with a native speaker who reads the texts. For now that goes for languages in the Latin alphabet
+only: others, such as Greek or Cyrillic, need more letters than GeoUltra's system font has room for.
+Settings lists nine packs at most; with more files in `lang`, remove those you do not use.
 
 1. Make a folder `lang` in your GEOULTRA folder (GeoUltra128: GEOULTRA128) and copy the
    language's file into it. Take the files of your own version and machine: those of
@@ -1567,7 +1588,7 @@ best-known applications:
 | GeoFont | `GEOFONT` |
 | geoDex | `geoDex` |
 
-For any other application, the desktop's **info** on its file (C=Q)
+For any other application, the desktop's **info** on its file (C=D)
 shows its class. Example: geoWrite installed under a boot
 disk with serial 58B5: **add**, class `geoWrite`, number `58B5`,
 **Save**. The line `geoWrite 58B5` appears in the list.
@@ -1681,6 +1702,12 @@ only install from a 1541 or 1571 disk, as on GEOS 2.0.
   that system's own additions, which GeoUltra does not have (GitHub issue
   #13); use the original version. Of the programs made for Wheels, only
   those in "Programs made for Wheels" get what they need.
+- **GeoDOS 64** starts on the Ultimate 64 (V2.991), but did not for one tester
+  on a C64 with an Ultimate II+L with Beta 7; the cause is not known
+  ([#160](https://github.com/xahmol/geoultra/issues/160)). When a program
+  cannot be loaded, the desktop now shows the error: please report it.
+- **Files whose names start with a period** are not shown: the Ultimate leaves
+  them out of its lists ([#53](https://github.com/xahmol/geoultra/issues/53)).
 - **The year 2000:** GEOS keeps the year in two digits, and Berkeley's
   programs add 1900 to it. GeoUltra corrects this in memory when geoWrite,
   geoMerge, geoPublish, geoLaser or geoPubLaser start, and the century of

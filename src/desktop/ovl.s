@@ -3,11 +3,11 @@
 ; to 10 overlays at TRANS ($5000-$5FFF): 1 the theme files
 ; (themefile.s), 2 the actions with the recursion into folders
 ; (actions.s, tree.s), 3 mounting (mount.s), the clipboard (clip.s), the version note and
-; About (note.s, about.s), 4 the INI files
+; About (note.s, about.s), the sidebar's headings (fold.s), 4 the INI files
 ; (inifile.s), 5 the toolbar's drawing and the clock (tooldraw.s), 6
 ; sorting the list (sort.s) and the panes' disk names (pnames.s), 7 the
 ; context menu (ctxmenu.s, resize.s, remove.s, themetmp.s,
-; taskback.s), 10 Info and validate
+; taskback.s, inputbox.s, apps.s), 10 Info and validate
 ; disk (infobox.s) and the list's changes drawn (listshow.s), 8
 ; the list's mouse and key handling (listin.s), 9 the system fonts'
 ; install, uninstall and import (fontact.s), the geos menu's parts
@@ -61,6 +61,8 @@ OvlFail:
         Stub ClipShow, 3        ; (clip.s: the clipboard menu)
         Stub ClipSave, 3
         Stub ClipClear, 3
+        Stub SideHeading, 3     ; (fold.s: the sidebar's headings)
+        Stub Fold, 3
         Stub StartNote, 3       ; (note.s: after an upgrade, once)
         Stub About, 3           ; (about.s: geos > GeoUltra info)
         Stub LoadAll, 4         ; overlay 4: inifile.s
@@ -73,6 +75,7 @@ OvlFail:
         Stub PanesKeep, 4
         Stub SortSave, 4
         Stub InputSave, 4
+        Stub FoldSave, 4
         Stub UsePrinter, 4      ; (a printer driver opened: the printer)
         Stub ToolDraw, 5        ; overlay 5: tooldraw.s
         Stub BigInit, 5
@@ -96,6 +99,10 @@ OvlFail:
         Stub ResizeFit, 7       ; (resize.s: "disk >"'s fit and size)
         Stub ResizeSize, 7
         Stub ThemeTmp, 7        ; (themetmp.s: a theme's save cut short)
+        Stub AppsThere, 7       ; (apps.s: GEOULTRA/apps)
+        Stub AppsPath, 7
+        Stub InApps, 7
+        Stub FavAdd, 7          ; (add favourite)
         Stub TaskBack, 7        ; (taskback.s: back from another task)
 .if COLS80
         Stub ViewsMenu, 9       ; (the view menu's: core code on the C64)

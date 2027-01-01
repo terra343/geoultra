@@ -49,4 +49,6 @@ NAME_TOP        = 16            ; there: gfTop, this far above the box: the lett
                                 ; between the name and the program's buttons, 58 below its top
 NAME_ROW        = 74            ; the folder button beside them: its top, from gfTop
 NAME_ROW_H      = 11            ; its height
-NAME_X          = 53            ; its left, from gfLeft (after four letters)
+NAME_X          = 57            ; its left, from gfLeft (after four letters, and a gap)
+NAME_FIELD      = 48            ; the name's place in the programs' box, from its top: right above the letters;
+NAME_FIELD_UP   = 42            ; so it goes here (textnum.s IsNameBox)

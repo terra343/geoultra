@@ -89,25 +89,28 @@ ListPage:
         lda row
         cmp #FIRST_ROW + PAGE
         bcc @row
-        Tell TKeys
-        lda from
-        beq :+
-        Tell TBackK
-        jmp :++
-:       Tell TQuitK
-:       Tell TKeys2
-        lda viewN
-        cmp #PAGE + 1
-        bcc @r
-        Tell TMore               ; "page 1 of 3"
+        lda #CR
+        jsr PetByte
+        lda viewN               ; more than a page: which, right under the list (at the page's end
+        cmp #PAGE + 1           ; nobody saw it: the user, 2027-01-01); a click there: the next
+        bcc :+
+        Tell TMore
         lda sel
         jsr Digit
         Tell TOf
         ldx viewN
         dex
         txa
-        jmp Digit
-@r:     rts
+        jsr Digit
+        Tell TTurn
+:       Tell TKeys
+        lda from
+        beq :+
+        Tell TBackK
+        jmp :++
+:       Tell TQuitK
+:       Tell TKeys2
+        rts
 Digit:  ldx #'0'                ; board A's page
 @page:  inx
         sec
@@ -919,7 +922,7 @@ NotDone:
         LoadA TNot
         jmp Note
 
-; ListPress: A = 0: a click on the page: that board called. $80: which one is under the pointer:
+; ListPress: A = 0: a click on the page: that board called, or the next page. $80: which one is under the pointer:
 ; `clicked`, and marked; C set: none.
 ListPress:
         pha
@@ -932,6 +935,7 @@ ListPress:
         sbc #FIRST_ROW
         bcc @none
         cmp #PAGE
+        beq @turn
         bcs @none
         adc at                  ; (C is clear)
         cmp viewN
@@ -945,8 +949,19 @@ ListPress:
 @is:    jsr Cur                 ; (a folder: the page's menu)
         asl
         rts
+@turn:  pla                     ; the row under the list, "Page 1 of 3"
+        bmi @not                ; (the right button: nothing there)
+        lda viewN
+        cmp #PAGE + 1
+        bcc @not
+        lda at                  ; the next page; after the last the first again
+        adc #PAGE - 1           ; (C is set)
+        cmp viewN
+        bcc :+
+        lda #0
+:       jmp Mark
 @none:  pla
-        sec
+@not:   sec
         rts
 
         .assert FIRST_ROW = 5, error, "list.s: Page and TList are five rows"
@@ -956,7 +971,7 @@ TGap:           .byte "  ", GREY, 0
 TUp:            .byte "..  back to all", 0
 TCount:         .byte " (", 0
 TFolder:        .byte "A folder: it is there as long as a board is in it.", 0
-TKeys:          .byte CR, CR, YELLOW, " RETURN", GREY, " or its digit: call it", CR
+TKeys:          .byte CR, YELLOW, " RETURN", GREY, " or its digit: call it", CR
                 .byte YELLOW, " C", GREY, "  call another address", CR
                 .byte YELLOW, " N", GREY, "  a new board for the list", CR
                 .byte YELLOW, " E", GREY, "  change it     ", YELLOW, "D", GREY, "  remove it", CR
@@ -966,7 +981,8 @@ TKeys:          .byte CR, CR, YELLOW, " RETURN", GREY, " or its digit: call it",
 TQuitK:         .byte "quit", 0
 TBackK:         .byte "back to GUlliver", 0
 TKeys2:         .byte CR, " RUN/STOP or the right button: a menu", CR, 0
-TMore:          .byte " Cursor left and right: page ", 0
+TMore:          .byte YELLOW, " Page ", 0
+TTurn:          .byte GREY, "  cursor left/right, click", CR, 0
 TOf:            .byte " of ", 0
 TAskCall:       .byte WHITE, " The board's address and port:", CR
                 .byte GREY, " (such as bbs.somewhere.com:6400)", CR, CR, YELLOW, " ", 0

@@ -405,3 +405,12 @@ its first links over a START.INI that it could not read; (6) with 45 boards "new
 (6) by reading. Left: after a change of task with another input driver the pointer may jump once.
 Full or nearly so: KDRV, KLO, KHI and KIO of both kernals (0 to 6 bytes), desktop80's overlay 4 (0),
 the desktop's core (2).
+
+Fortieth, first pass, before 0.9.7 RC 1 (2027-01-01, 231fb42..ee422eb: Programs from images, the folding
+sidebar, drive E with four drives, the name box, GUlliver and GUru). Fixed: (1) the mark "came here through
+Programs" stayed set when a recent document, another task's path or "other pane" changed the folder without
+open.s Into, so that ".." could be missing there; (2) NoSlot copied a path of any length into entryName
+(63 bytes). By reading; the Programs, sidebar and drive E tests still pass, neither case has a test of its own.
+Left, low: APP_PATH is not cleared at a cold start (only a program that names a file which is not on drive E
+would notice); SlotBack twice after a program from an image (harmless); drvlist.s entry 9 does not set boxIdx
+(no known program reads it there). Nearly full: KCODE of the 128 (0), of the 64 (1).

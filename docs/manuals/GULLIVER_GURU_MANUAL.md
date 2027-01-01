@@ -1,5 +1,5 @@
 ---
-title: GUlliver and GUru
+title: GUlliver-GUru manual
 subtitle: "The web, Gopher and bulletin boards on GeoUltra. Beta"
 ---
 
@@ -45,15 +45,23 @@ You need GeoUltra with an Ultimate that has a network connection (a cable, or
 Wi-Fi where the Ultimate has it). gush's command `ifconfig` shows whether it
 has an address.
 
-1. Copy `gulliver.d81` to the Ultimate's USB stick or SD card, for example
-   into the folder of GeoUltra.
-2. Mount it on a drive: in the desktop, go to the file and open it, or use
-   Settings, Drives.
-3. Open **GUlliver** or **GUru** on it. You can also copy both programs to
-   another drive, but keep them together: GUlliver starts GUru for a board
-   and finds it only on the same drive.
+1. Copy `NETWORK.DNP`, from the folder `network` of the download, into the folder
+   `GEOULTRA/apps` on the Ultimate's USB stick or SD card (on a C128
+   `GEOULTRA128/apps`). Make the folder `apps` when it is not there.
+2. Start the desktop again (*geos*, *GeoUltra*, *reboot*). The sidebar now has a line
+   **Programs**, under the drives; *go*, *programs* does the same, also with two
+   panes.
+3. Click it: the programs are shown. Open **GUlliver** or **GUru**.
 
-To upgrade, replace the disk image. Your favourites and settings are not on
+You do not need to mount the image, and no drive has to be free. It is only read, and
+only while a program starts. With one image in `apps` the click shows its programs at once; with more,
+the folder comes first.
+
+The image can also be mounted on a drive, like any other, and the programs started or
+copied from there. Keep both together then: GUlliver starts GUru for a board
+and finds it only in the same place.
+
+To upgrade, replace the image. Your favourites and settings are not in
 it: they are in the folder `data` in GeoUltra's folder on the stick or card.
 
 # GUlliver
@@ -64,7 +72,7 @@ it: they are in the folder `data` in GeoUltra's folder on the stick or card.
 
 The start page has a search, some places that work without a PC, and up to
 six of your favourites. **Change this page**, at its end, lists its links: you
-can change, move up, remove and add them, or restore the first ones. A click on
+can change, move up or down, remove and add them, or restore the first ones. A click on
 an underlined text opens it. The buttons under the
 menu are: back, forward, load again and the start page. A click on the
 address, or C= O, asks for another one.
@@ -127,8 +135,9 @@ The list is an address book. At the first start it holds public bulletin
 boards in three groups; if you had favourites already, they stay as they are.
 **Address books**, at the end of the list, shows the others you have: a click
 uses that one, in GUru too. A new one is empty or has our boards. They are in
-`data/shared/books` in GeoUltra's folder; to remove one, delete its file there
-on your PC.
+`data/shared/books` in GeoUltra's folder. **remove** behind a book (in GUru D)
+deletes it, file and all, after a question. To remove the one in use, change to
+another one first.
 
 ## The right mouse button
 
@@ -165,8 +174,9 @@ The first board is our own, the others are the boards in your address book. A
 click or its digit calls one. A group is a folder: a click opens it, DEL goes
 back. The boards in the first address book are run by hobbyists: one may be
 busy or gone. With the cursor keys or the mouse's wheel you
-mark one; RETURN calls it. With more than nine, cursor left and right turn
-the page.
+mark one; RETURN calls it. With more than nine, the
+line under the list says which page you see ("Page 1 of 3"): cursor left and
+right turn the page, a click on that line goes to the next one.
 
 | Key | |
 | --- | --- |
@@ -175,7 +185,8 @@ the page.
 | E | changes the marked one |
 | D | removes it, after a question |
 | + and - | move it up or down |
-| B | the address books: another one, or a new one |
+| B | the address books: another one, a new one, or remove one |
+| Q | quits; back to GUlliver when GUru was started from there |
 
 **E** shows the board's name, address, group (the folder it is in) and type. A letter changes each:
 
@@ -219,10 +230,12 @@ colours.
 
 **The right mouse button** opens a small menu for what is under the pointer:
 a board in the list, a board's screen, or a web address on it, which you can
-copy or open in GUlliver. Opening it hangs up.
+copy or open in GUlliver. Opening it hangs up. It is also recognised without
+`http://` in front, such as `example.com/files`.
 
 **The keyboard** is as on a C64 in small letters: C= and a letter gives the
-graphic signs, C= and a digit a colour. In ANSI C= is the Control key.
+graphic signs, C= and a digit a colour. In ANSI C= is the Control key,
+and the left arrow key is ESC (the C128's own ESC key works too).
 
 ## Files from a board
 

@@ -22,7 +22,8 @@
         .import entryName, Error, verNew, oldVer, SSys, KVersion, VerText
         .import SGeo, KFormat
         .export Ov_LoadAll, Ov_Save, Ov_ThemeSave, Ov_ViewSave, Ov_ClockSave, Ov_ToolbarSave
-        .export Ov_InputSave, Ov_PanesSave, Ov_PanesKeep, Ov_SortSave, Ov_UsePrinter
+        .import sideFold
+        .export Ov_FoldSave, Ov_InputSave, Ov_PanesSave, Ov_PanesKeep, Ov_SortSave, Ov_UsePrinter
 Ov_LoadAll = LoadAll            ; (the stubs in ovl.s, overlay 4)
 Ov_Save = Save
 Ov_ThemeSave = ThemeSave
@@ -451,6 +452,7 @@ DeskRead:
         sta wantTheme           ; (wantView, wantToolbar, wantPanes: SideLoad)
                                 ; (sort=: by name unless named; copy=ask,
         sta sortMode            ; delete=ask)
+        sta sideFold            ; (no section of the sidebar folded)
         sta deskPrefs
         bit GU_SAFE             ; (a safe start: the defaults, nothing
         bmi @none               ; written; safe.s, issue #24)
@@ -507,7 +509,25 @@ DeskRead:
         jsr Pick
         bcs @pane2
         sta wantPanes
-@pane2: ldx #KEY_SORT           ; sort= (sort.s): name, date, size, type;
+@pane2: ldx #KEY_FOLD           ; folded= (FoldSave's letters, any order)
+        jsr KeyVal
+        bcs @sort
+        ldy #0
+@let:   lda (r0),y
+        cmp #' ' + 1            ; (the line's end)
+        bcc @sort
+        ldx #3
+@is:    cmp FoldCh,x
+        bne :+
+        lda sideFold
+        ora FoldBits,x
+        sta sideFold
+:       dex
+        bpl @is
+        iny
+        cpy #8
+        bcc @let
+@sort:  ldx #KEY_SORT           ; sort= (sort.s): name, date, size, type;
         jsr KeyVal             ; "-" in front: reversed (SORT_REV)
         bcs :+
         ldy #0
@@ -694,6 +714,29 @@ Pick:   ldy #0
         rts
 
 
+; FoldSave (fold.s): "folded=" and a letter for each folded section of the
+; sidebar: d(rives), u(ltimate), f(avourites), r(ecent); "-": none.
+Ov_FoldSave:
+        ldx #0
+        ldy #3
+@bit:   lda sideFold
+        and FoldBits,y
+        beq :+
+        lda FoldCh,y
+        sta sortVal,x
+        inx
+:       dey
+        bpl @bit
+        txa
+        bne :+
+        lda #'-'
+        sta sortVal
+        inx
+:       ldy #KEY_FOLD
+        jmp ValSet
+FoldBits:       .byte 1, 2, 4, 8
+FoldCh:         .byte "dufr"
+
 ; ThemeSave: "theme=" and the theme in use, then "view=" and its view
 ; (a theme brings its own); ViewSave: "view=" and viewMode; ClockSave:
 ; "clock=" and clockMode; each as a [desktop] line, SETTINGS.INI
@@ -748,13 +791,15 @@ SortSave:
         iny
         dec at
         bne @ch
-        lda #0
+        ldy #KEY_SORT
+ValSet: lda #0                  ; key Y = sortVal, X characters
         sta sortVal,x
+        tya
+        tax
         lda #<sortVal
         sta r1L
         lda #>sortVal
         sta r1H
-        ldx #KEY_SORT
         jmp SetLine
 ; UsePrinter (open.s: a printer driver opened, also from the context
 ; menu's "use as printer"): entryName the printer (PrntFilename, which
@@ -1083,15 +1128,16 @@ KEY_COPY        = 7
 KEY_DEL         = 8
 KEY_ICOLS       = 9
 KEY_PRINTER     = 10
-KEY_VERSION     = 11            ; ([system] from here on: KeyRegs)
-KEY_HOURS       = 12
-KEY_INPUT       = 13
+KEY_FOLD        = 11
+KEY_VERSION     = 12            ; ([system] from here on: KeyRegs)
+KEY_HOURS       = 13
+KEY_INPUT       = 14
 GU_HOURS        = $C0F0         ; the kernal's info block (info.s guHours)
 GU_SAFE         = $C0FE         ; the kernal's info block (info.s guSafe)
 KeyLo:  .byte <KTheme, <KView, <KClock, <KToolbar, <KPanes, <KPane2, <KSort, <KCopy, <KDel
-        .byte <KIcols, <KPrinter, <KVersion, <KHours, <KInput
+        .byte <KIcols, <KPrinter, <KFold, <KVersion, <KHours, <KInput
 KeyHi:  .byte >KTheme, >KView, >KClock, >KToolbar, >KPanes, >KPane2, >KSort, >KCopy, >KDel
-        .byte >KIcols, >KPrinter, >KVersion, >KHours, >KInput
+        .byte >KIcols, >KPrinter, >KFold, >KVersion, >KHours, >KInput
 SDesk:          .byte "desktop", 0
 STime:          .byte "time", 0
 KAdjust:        .byte "adjust", 0
@@ -1106,6 +1152,7 @@ KCopy:          .byte "copy", 0
 KDel:           .byte "delete", 0
 KIcols:         .byte "iconcolours", 0
 KPrinter:       .byte "printer", 0
+KFold:          .byte "folded", 0
 KHours:         .byte "hours", 0
 KInput:         .byte "input", 0
 First:                                  ; a value's first character
@@ -1156,9 +1203,10 @@ textLen:        .word 0
 textEnd:        .word 0
 
 pbuf:           .res PATH_LEN   ; PanesKeep, DeskRead: the other pane's path
+; (Files sets both paths in every call that uses them.)
+        .segment "BSS"          ; (in the core: this overlay is full)
+
 keepRegs:       .res 4          ; PanesKeep: r2, r3
 keepR6:         .res 2
-
-; (in the overlay: Files sets both in every call that uses them)
 iniPath:        .res 48
 tmpPath:        .res 48

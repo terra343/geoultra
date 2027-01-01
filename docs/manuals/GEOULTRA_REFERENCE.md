@@ -1,6 +1,6 @@
 ---
 title: GeoUltra reference manual
-subtitle: Version 0.9.6 (Beta 7), Ultimate 64 family
+subtitle: Version 0.9.7 (Release Candidate 1), Ultimate 64 family
 ---
 
 <!-- toc -->
@@ -381,6 +381,8 @@ theme=GeoUltra
 view=list            (list, icons, detailed; panel: GeoUltra128 in 80 columns)
 sort=name            (name, date, size, type, off: the disk's own order;
                       "-" in front: reversed)
+folded=-             (the sidebar's folded sections: d drives, u Ultimate,
+                      f favourites, r recent; -: none)
 clock=show           (show, off; until Beta 5 also 24 and 12: 12 becomes hours=12 above)
 toolbar=16           (16: two lines, 8: one line, off)
 panes=1              (1: one list, 2: two panes)

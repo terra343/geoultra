@@ -21,6 +21,7 @@
 
         .include "texts.inc"
         .assert L_FAV = 0 && L_REC = 1, error, "SideLists: the headings' numbers"
+        .import appsRoot
         .import FileEngine, SideRedraw, SideHeading, SideItem, SideGap, SideArrows
         .import itemText, itemName, itemIcon, itemEject
         .import ThemeFiles, ThemeUse, ThemeTmp, viewMode
@@ -31,7 +32,9 @@
         .import EscCh
         .import LoadAll, Save   ; (ovl.s: overlay 4, inifile.s)
         .import PrnUlt          ; (ovl.s: overlay 9, prnult.s)
-        .export SideLoad, SideLists, SidePress, FavAdd, RecentAdd
+        .export SideLoad, SideLists, SidePress, RecentAdd
+        .export Find, Remove, Store, Shown      ; (apps.s: FavAdd)
+        .import AppsThere               ; (ovl.s: overlay 7, apps.s)
         .export TaskOpen, Here, Join, work, docName, workLen, OpenHere
         .import ImgPath, ImgLocal, NameImg, AfterMount, Mount
         .import Open, TaskTake
@@ -79,6 +82,7 @@ SideLoad:
         bmi :+
         sta tbMode
 :       jsr ThemeTmp
+        jsr AppsThere
         jsr ThemeFiles
         lda #<wantTheme
         ldx #>wantTheme
@@ -128,50 +132,6 @@ Slot:   ldx #0
         rts
 
 ; --- Adding and removing -------------------------------------------------------
-
-; FavAdd (file > add favourite, C=F): the cursor's entry when it is a
-; selected folder, else the current folder, at the end of the
-; favourites (the first dropped when full; one already there not added
-; again); the sidebar drawn again, then saved (the user saw no reaction
-; while saving first, 2026-11-06).
-FavAdd: jsr Here                ; the current folder
-        bcs @end
-        lda count
-        ora count+1
-        beq @add
-        lda cur
-        ldx cur+1
-        jsr IsSelected
-        beq @add
-        lda cur
-        ldx cur+1
-        jsr Fetch
-        jsr IsDotDot            ; (".." selected: the current folder)
-        beq @add
-        lda entryInfo + FI_KIND
-        cmp #K_FOLDER
-        beq :+
-        cmp #K_UDIR
-        bne @add
-:       jsr Join                ; the selected folder
-        bcs @end
-@add:   ldx #L_FAV
-        jsr Setup
-        jsr Find
-        bcc @end                ; (there already)
-        lda counts + L_FAV
-        cmp #LIST_MAX
-        bcc :+
-        lda #0                  ; full: the first dropped
-        jsr Remove
-:       lda counts + L_FAV
-        jsr Slot
-        jsr Store
-        inc counts + L_FAV
-        jsr SideRedraw          ; shown first: the save takes a moment
-        ldx #L_FAV
-        jmp Save                ; (an error: kept until the next start)
-@end:   rts
 
 ; RecentAdd (open.s, Document): entryName in the current folder at the
 ; top of the recent documents (moved there when it is in the list);
@@ -526,6 +486,10 @@ MOther: jsr MenuPath
         sta path,y
         dey
         bpl :-
+        lda appsRoot            ; ("Programs": its top in that pane; Into's, which is not asked here)
+        sta path + APPS_ROOT
+        iny
+        sty appsRoot
         jsr SwapPane
         jmp TwoPanes
 
@@ -652,7 +616,9 @@ OpenAt: jsr ImgLocal
         jsr Mount
         jsr AfterMount
         bcs @end                ; (cancelled or failed)
-@cd:    lda #<work
+@cd:    lda #0                  ; (no longer there through "Programs")
+        sta path + APPS_ROOT
+        lda #<work
         sta r0L
         lda #>work
         sta r0H

@@ -47,7 +47,7 @@
 33  SYS_BASIC       -   "BASIC" ; geos > GeoUltra
 34  FILE_OPEN       -   "open{right}{cbm}{bold}O{plain}" ; file menu
 35  FILE_TASK       -   "open in new task{right}{cbm}{bold}W{plain}" ; file menu
-36  FILE_INFO       -   "info{right}{cbm}{bold}Q{plain}" ; file menu
+36  FILE_INFO       -   "info{right}{cbm}{bold}D{plain}" ; file menu
 37  FILE_COPY       -   "copy{right}{cbm}{bold}C{plain}" ; file menu
 38  FILE_CUT        -   "cut{right}{cbm}{bold}X{plain}" ; file menu
 39  FILE_PASTE      -   "paste{right}{cbm}{bold}V{plain}" ; file menu
@@ -77,6 +77,7 @@
 64  GO_UP           -   "up" ; go menu: the folder above
 65  GO_ROOT         -   "root /" ; go menu
 66  GO_HOME         -   "home" ; go menu: GeoUltra's own folder
+73  GO_PROGRAMS     -   "programs" ; go menu: GeoUltra's own folder for programs (GEOULTRA/apps)
 67  GO_FONTS        -   "system fonts" ; go menu
 68  GO_TOP          -   "top" ; go menu: of the list
 69  GO_END          -   "end" ; go menu: of the list
@@ -86,6 +87,7 @@
 
 # The desktop's side panel: its headings (the panel is 80 or 64 pixels wide).
 80  SIDE_DRIVES      52  "Drives" ; side panel: heading
+74  SIDE_PROGRAMS    56  "Programs" ; side panel: a line: the folder GEOULTRA/apps
 81  SIDE_ULTIMATE    52  "Ultimate" ; side panel: heading; the product's name
 82  SIDE_FAV         52  "Favourites" ; side panel: heading; with SIDE_RECENT in a row (side.s)
 83  SIDE_RECENT      52  "Recent" ; side panel: heading; the last documents opened
@@ -1077,3 +1079,29 @@
 1479 SIDE_1             -   "GeoUltra128 is running in 40 columns." ; on the 80-column screen while the 40-column one is in use, line 1 of 3
 1480 SIDE_2             -   "Switch your monitor to the 40-column picture to go on." ; line 2 of 3
 1481 SIDE_3             -   "To come back here: geos > switch to 80 columns." ; line 3 of 3: the desktop's geos menu
+
+# The type column of the 80-column list (wide.s WideCols): in the order of KIND_
+# (numbers in a row), short: 104 pixels in the 80 columns' wider font, where the
+# info box's words do not fit.
+1495 TYPE_ROOT         104 "all drives" ; 80-column list, type column
+1496 TYPE_DRIVE        104 "drive" ; 80-column list, type column
+1497 TYPE_FOLDER       104 "folder" ; 80-column list, type column
+1498 TYPE_GEOS         104 "GEOS file" ; 80-column list, type column
+1499 TYPE_CBM          104 "CBM file" ; 80-column list, type column
+1500 TYPE_UFILE        104 "Ultimate file" ; 80-column list, type column; a file on the Ultimate
+1501 TYPE_UFOLDER      104 "folder" ; 80-column list, type column; a folder on the Ultimate
+1502 TYPE_BASIC        104 "BASIC program" ; 80-column list, type column
+1503 TYPE_MACHINE      104 "machine code" ; 80-column list, type column
+1504 TYPE_DATA         104 "data file" ; 80-column list, type column
+1505 TYPE_SYSTEM       104 "system file" ; 80-column list, type column
+1506 TYPE_ACCESSORY    104 "desk accessory" ; 80-column list, type column
+1507 TYPE_APPL         104 "GEOS application" ; 80-column list, type column
+1508 TYPE_DOCUMENT     104 "GEOS document" ; 80-column list, type column
+1509 TYPE_FONT         104 "font" ; 80-column list, type column
+1510 TYPE_PRINTER      104 "printer driver" ; 80-column list, type column
+1511 TYPE_INPUT        104 "input driver" ; 80-column list, type column
+1512 TYPE_DISK         104 "disk driver" ; 80-column list, type column
+1513 TYPE_BOOT         104 "boot file" ; 80-column list, type column
+1514 TYPE_TEMP         104 "temporary file" ; 80-column list, type column
+1515 TYPE_AUTO         104 "auto-exec" ; 80-column list, type column
+1516 TYPE_INPUT128     104 "input driver 128" ; 80-column list, type column

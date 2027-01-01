@@ -45,7 +45,7 @@ The `*u64.py` suffix means the test needs the Ultimate 64 (REST and FTP, UCI pat
 - Screens go to `build/harness/...`, never into the tree.
 
 ## make regression
-- `make regression` (`tools/dev/regression.py`) runs the suites in order, one `make` target each: conformance, conformance81, test-engine, test-lang, test-fonts, test-native, test-d71, test-folders, test-filedialog, test-sysfont, test-gush, test-desktop, test-print, test-tobasic, test-settings, test-part81, test-desktop81, test-bypass, test-keys, test-c128, test-desktop80, test-uci, test-inputdrv and test-network (GUlliver, GUru, the place box; both when that VICE is installed). `SUITES="test-gush test-keys"` runs a subset.
+- `make regression` (`tools/dev/regression.py`) runs the suites in order, one `make` target each: conformance, conformance81, test-engine, test-lang, test-fonts, test-native, test-d71, test-folders, test-filedialog, test-sysfont, test-gush, test-desktop, test-print, test-tobasic, test-settings, test-part81, test-desktop81, test-bypass, test-keys, test-c128, test-desktop80, test-uci, test-inputdrv and test-network (GUlliver, GUru, the place box); the UCI suites only when the VICE with an emulated Ultimate is installed. `SUITES="test-gush test-keys"` runs a subset.
 - Each suite's full output is in `build/regression/<suite>.log`. The table shows ok or FAILED, passed and failed counts, time and at most 10 FAIL lines. A suite whose make fails without a FAIL line shows its last log lines.
 - About 45 minutes (`--jobs 10`). Run it through the `regression` agent (own git worktree), not in the main conversation.
 - The suites rebuild from `src/`: make no src edits in the main tree while a regression runs there; work in a scratch copy.

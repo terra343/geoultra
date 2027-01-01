@@ -13,7 +13,7 @@
         .import Dialog, FileEngine, entryInfo, entryName
         .import EntryR0, MenuCells, ShadowCells, BusyPause, BusyResume
         .import px0, px1, py0, py1
-        .import cur, count, Fetch, IsDotDot, path
+        .import cur, count, Fetch, IsDotDot, path, hasUp
         .import Busy, Idle, Refresh
         .import Phrase0, TextAt, LetterAt, drivePath, num1, num2, stBuf      ; (list.s)
         .import DateText, DateCh, DateNum, DateNum2, DateEnd, TimeText, dDay, dMon, dYear, dateBuf ; (dates.s)
@@ -542,7 +542,7 @@ GatherHere:
         sta entryInfo + FI_KIND
         lda count               ; (".." not counted; list.s Status)
         ldx count+1
-        ldy path + 1
+        ldy hasUp
         beq :+
         sec
         sbc #1

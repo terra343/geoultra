@@ -48,6 +48,7 @@ GURU = os.path.join(vicestick.ROOT, "build", "guru", "guru.cvt")
 ONLY = THEME if THEME in ("pictures", "copy", "save", "start", "down", "drive", "favs", "right", "board", "books", "links", "noboard", "en", "nl") else ""
 THEME = "" if ONLY else THEME
 DEBUG = os.environ.get("GULLIVER_DEBUG")
+APPS = os.environ.get("GULLIVER_APPS", "")      # 1: from GEOULTRA/apps/NETWORK.DNP, on no drive; full: with four drives in use
 ROWS, SHORTCUT, BACK, SPACE, DOWN, UP, LEFT = 15, 0x80, 20, 32, 17, 16, 8     # web.inc, geos.inc
 WHEEL_UP, WHEEL_DOWN = 0xFE, 0xFF
 KEY_STOP = 22
@@ -188,8 +189,17 @@ def stick(name, folder, letter):
     subprocess.run([vicestick.localcfg.C1541, "-format", "gulliver,gu", "d81", os.path.join(home, "x.d81"),
                     ] + ["-geoswrite", GURU] * (ONLY != "noboard") + ["-geoswrite", CVT], check=True, capture_output=True)      # (GUru first: after a
     # VLIR file c1541 writes only a sequential one's first block)
-    open(os.path.join(home, "MOUNTS.INI"), "w", newline="").write(
-        "[geoultra]\r\nformat=1\r\n[drives]\r\n%s=/usb0/%s/x.d81\r\n" % (letter, folder))
+    drives = "%s=/usb0/%s/x.d81\r\n" % (letter, folder)
+    if APPS:                                    # (in the programs' image; "full": and no drive is free)
+        os.remove(os.path.join(home, "x.d81"))
+        os.makedirs(os.path.join(home, "apps"))
+        shutil.copy(os.path.join(ROOT, "build", "NETWORK.DNP"), os.path.join(home, "apps"))
+        drives = ""
+        for x in "ABCD" if APPS == "full" else "AC":
+            subprocess.run([vicestick.localcfg.C1541, "-format", "drive %s,gu" % x.lower(), "d64", os.path.join(home, x + ".d64")],
+                           check=True, capture_output=True)
+            drives += "%s=/usb0/%s/%s.d64\r\n" % (x, folder, x)
+    open(os.path.join(home, "MOUNTS.INI"), "w", newline="").write("[geoultra]\r\nformat=1\r\n[drives]\r\n" + drives)
     if ONLY != "books":                         # (the address book is there: not the first start)
         os.makedirs(os.path.join(home, "data", "shared"))
         open(os.path.join(home, "data", "shared", "ADDRESS.INI"), "w").close()
@@ -210,10 +220,13 @@ class C64:
         sys.path.insert(0, os.path.join(ROOT, "tests", "gush"))
         import gushvice
         gushvice.harness.VICE = os.path.join(vicestick.BIN, "x64sc")
-        self.g = gushvice.Gush("gulliver" + THEME + ONLY, int(os.environ.get("C128_PORT", "6893")), [],
-                               vicestick.options(stick("gulliver-64" + THEME + ONLY, "GEOULTRA", "B")))
+        self.g = gushvice.Gush("gulliver" + THEME + ONLY + APPS, int(os.environ.get("C128_PORT", "6893")), [],
+                               vicestick.options(stick("gulliver-64" + THEME + ONLY + APPS, "GEOULTRA", "B")))
         self.v, self.ok = self.g.v, True
-        self.g.start(8, "GUlliver")
+        if APPS:
+            self.g.runsys("/usb0/GEOULTRA/apps/NETWORK.DNP/GUlliver", 10)
+        else:
+            self.g.start(8, "GUlliver")
 
     def get(self, a, b):
         return bytes(self.v.mem_get(a, b))
@@ -551,10 +564,10 @@ def links(d, t, check, ready, text, word, shot):
     d.press(SHORTCUT | ord("h"), s=2)
     ready()
     check("the first ones, no file", (word("links"), read()), (START, None))
-    check("to change them", (find(START - 2), text("base"), word("links")), (True, "gulliver:p", 3 + 1 + 11 * 4))
+    check("to change them", (find(START - 2), text("base"), word("links")), (True, "gulliver:p", 3 + 1 + 11 * 5))
     shot("links")
-    # the links: new, restore, back, favourites, then four for each: itself, change, up, remove
-    check("one of them", (find(4 + 4 + 1), text("base"), word("links")), (True, "gulliver:p/01", 6))
+    # the links: new, restore, back, favourites, then five for each: itself, change, up, down, remove
+    check("one of them", (find(4 + 5 + 1), text("base"), word("links")), (True, "gulliver:p/01", 6))
     shot("link")
     find(0)
     typed("Boing", 11)
@@ -572,18 +585,23 @@ def links(d, t, check, ready, text, word, shot):
     shot("linkdone")
     find(4)
     ready()
-    check("up: its section's third is the second now", (find(4 + 4 * 2 + 2), [x.split()[1] for x in read()[:4]]), (True, ["Search", "Boing", "FrogFind", "Wiby"]))
+    check("up: its section's third is the second now", (find(4 + 5 * 2 + 2), [x.split()[1] for x in read()[:4]]), (True, ["Search", "Boing", "FrogFind", "Wiby"]))
     d.press(HOME, s=1)
-    find(4 + 3)
+    order = [x.split()[1] for x in read()]
+    check("down: the second is the third again", (find(4 + 5 + 3), [x.split()[1] for x in read()]), (True, [order[0], order[2], order[1]] + order[3:]))
+    d.press(HOME, s=1)
+    check("and up", (find(4 + 5 * 2 + 2), [x.split()[1] for x in read()]), (True, order))
+    d.press(HOME, s=1)
+    find(4 + 4)
     shot("linkremove")
     d.click((64 + 8 + 20) * (1 + (t == "80")), 32 + 72 + 8)
     d.on(3)
     ready()
-    check("the first removed", (len(read()), text("base"), word("links")), (10, "gulliver:p", 4 + 10 * 4))
+    check("the first removed", (len(read()), text("base"), word("links")), (10, "gulliver:p", 4 + 10 * 5))
     d.press(HOME, s=1)
     find(0)
     typed("geos.example/", 0)
-    check("a new one", (read()[-1], said(), word("links")), ("http://geos.example/  | My places |", "It is under My places.", 4 + 11 * 4))
+    check("a new one", (read()[-1], said(), word("links")), ("http://geos.example/  | My places |", "It is under My places.", 4 + 11 * 5))
     d.press(SHORTCUT | ord("h"), s=2)
     ready()
     shot("linkstart")
@@ -592,7 +610,7 @@ def links(d, t, check, ready, text, word, shot):
     find(1)
     d.click((64 + 8 + 20) * (1 + (t == "80")), 32 + 72 + 8)
     d.on(3)
-    check("restored", (ready(), read(), said()), (True, None, "The start page is as it was at first."))
+    check("restored", (ready(), read(), said()), (True, None, "As it was at first."))
     big = "[addresses]\r\nformat=1\r\n" + "".join("link=http://%d.example/ A link of my own | Mine | with a text\r\n" % n for n in range(90))
     open(kept, "w", newline="").write(big)          # (more than GUlliver reads)
     d.press(SHORTCUT | ord("h"), s=2)
@@ -637,7 +655,7 @@ def books(d, t, check, go, ready, text, word, shot):
             d.press(ord(c), s=0.1)
         d.press(RETURN, s=s)
         ready()
-    check("no address book: the standard one", files(), ([], "Standard", 29))
+    check("no address book: the standard one", files(), ([], "Standard", 30))
     d.press(SHORTCUT | ord("h"), s=2)
     ready()
     check("no board has a star: only the link to all", (word("links"), d.byte("favStars")), (START + 1, 0))
@@ -655,13 +673,23 @@ def books(d, t, check, go, ready, text, word, shot):
     shot("bookempty")
     find(0)
     shot("books2")
-    check("the other one", (word("links"), find(0), files(), text("base"), word("links")), (4, True, (["Web sites.INI"], "Standard", 29), "gulliver:list", 4))
+    check("the other one", (word("links"), find(0), files(), text("base"), word("links")), (5, True, (["Web sites.INI"], "Standard", 30), "gulliver:list", 4))
     find(3)
-    named(1, "web Sites")
-    check("a name twice: not done", (files(), said()), ((["Web sites.INI"], "Standard", 29), "Not done: the name is in use, or an error."))
+    named(2, "web Sites")          # (0: use the other one, 1: remove it)
+    check("a name twice: not done", (files(), said()), ((["Web sites.INI"], "Standard", 30), "Not done: the name is in use, or an error."))
     find(3)
-    named(2, "Two")
-    check("a new one with our boards", files(), (["Standard.INI", "Web sites.INI"], "Two", 29))
+    named(3, "Two")
+    check("a new one with our boards", files(), (["Standard.INI", "Web sites.INI"], "Two", 30))
+    find(3)
+    for x, name, want in ((20, "no", 7), (0, "yes", 5)):        # (links: two or one other, two each)
+        gone = (["Standard.INI", "Web sites.INI"] if name == "no" else [x for x in files()[0]][1:], "Two", 30)
+        find(1)
+        shot("bookremove")
+        d.click((64 + 8 + 20 + (128 if name == "no" else 0)) * (1 + (t == "80")), 32 + 72 + 8)
+        d.on(3)
+        ready()
+        check("a book removed? " + name, (files(), text("base"), word("links")), (gone, "gulliver:books", want))
+    check("said", said(), "The address book is removed.")
 
 
 def pictures(d, t, check, go, ready, text, word, shot, scrolled):
@@ -852,6 +880,24 @@ def board(d, t, check, go, ready, text, shot, site, there):
     click(left + 24, got("ctxTop", 1)[0] * 8 + 8)
     check("the address opened in GUlliver", (until(lambda: ASKED.count("/copy") > before), ready(), text("base")),
           (True, True, "http://%s/copy" % site))
+    # an https address: through the Companion, which GUlliver must find without its start page
+    comp = os.path.join(ROOT, "build", "uci", "gulliver-" + t + ONLY, "Usb0", "GEOULTRA" + "128" * (t != "64"),
+                        "data", "gulliver", "COMPANION.INI")
+    os.makedirs(os.path.dirname(comp), exist_ok=True)
+    open(comp, "w").write("[gulliver]\ngateway=http://%s\n" % site)
+    check("the page with the board", (go(site + "/board"), text("base")), (True, "http://%s/board" % site))
+    call()
+    check("called for https", (other.con is not None, until(lambda: got("state", 1)[0] == 2)), (True, True))
+    other.con.sendall(b"\x0EHTTPS://EXAMPLE.COM/A.")
+    d.on(2)
+    d.v.mem_set(0x3A, bytes((at, 0, 4)), *bank)
+    d.v.mem_set(0xC0E6, bytes([d.get(0xC0E6, 0xC0E6)[0] | 0x40]), *([APP] if t != "64" else []))
+    d.on(1)
+    left = int.from_bytes(got("x0", 2), "little")
+    click(left + 24, got("ctxTop", 1)[0] * 8 + 8)
+    asked = lambda: "/read?a=https://example.com/a" in ASKED
+    check("an https address from a board: through the Companion", (until(asked), ready(), d.byte("gateKind"), text("title")),
+          (True, True, 1, "T"))
 
 
 def right(d, t, check, go, ready, word, text, shot, site):

@@ -38,7 +38,7 @@ and new ones: it asks for a **path** as the file engine takes them (`/a/letters/
   files are shown (to see what is there), and a click on one takes its name; when opening, a
   double click or OK takes it. Cursor keys, page keys, HOME and the mouse wheel move, as in the
   desktop's list.
-- **Name:** the keyboard always writes here. Its longest is what the place allows: 16 letters on
+- **Name:** the keyboard always writes here, at GEOS's own upright cursor, which blinks (2027-01-01). Its longest is what the place allows: 16 letters on
   a drive, longer on the Ultimate.
 - **There already:** when saving, the box asks before it closes: replace, or a key for another
   name. The program is told which it was.

@@ -61,7 +61,7 @@ location:       .res URL_SIZE   ; where a redirect goes, else empty (gopher.s: a
 Get:            .byte "GET ", 0
 Proto:          .byte " HTTP/1.0", CR, LF, "Host: ", 0
 ; (FrogFind has a short page for old browsers and answers one that says it is.)
-Rest:           .byte CR, LF, "User-Agent: Mozilla/2.0 (compatible; GUlliver/0.1; Commodore 64)", CR, LF
+Rest:           .byte CR, LF, "User-Agent: Mozilla/2.0 (compatible; GUlliver/0.9; Commodore 64)", CR, LF
                 .byte "Accept: text/html, text/plain", CR, LF
                 .byte "Connection: close", CR, LF, CR, LF, 0
 LineEnd:        .byte CR, LF, 0

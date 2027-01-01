@@ -12,11 +12,28 @@ The user's hand-test lists per release (moved out of DESIGN.md on 2026-12-09).
 <ul>
 <li><a href="#gulliver-on-the-c128-2026-12-31">GUlliver on the C128 (2026-12-31)</a></li>
 <li><a href="#gulliver-on-the-ultimate-64-2026-12-31-by-the-ai-over-the-network">GUlliver on the Ultimate 64 (2026-12-31, by the AI, over the network)</a></li>
+<li><a href="#geoultra128-gulliver-and-guru-on-the-c128-sheet-7-2027-01-01-by-the-user">GeoUltra128, GUlliver and GUru on the C128 (sheet 7, 2027-01-01, by the user)</a></li>
 </ul></li>
 </ul>
 <!-- /toc -->
 
 ## For the user, at the computer
+
+**Towards the release candidate: the day's work** (the user, 2027-01-01, Ultimate 64-II,
+shortly on the C128; build dfb3675, sheet 8, kept in `private/handtests-archive`). Good:
+Programs without a way above its folder and with four disks in use, drive E with four
+disks, C= D, the name box on the C128 (also 80 columns), GUlliver's and GUru's address
+books, start page, version and links between them, hibernation and a new task with
+GUlliver open, the folded sidebar after a restart, PETSCII and ANSI boards, the geos menu,
+the joystick. Found:
+- GUru gives GUlliver an https address: "This page did not come". GUlliver looked up its
+  gateway only on its start page. Fixed (2290b10).
+- The English geoWrite (changed for MegaPatch 3), "Create": a box without any buttons, so no
+  document on another drive or in a folder either. Fixed (dialog.s, textnum.s;
+  tests/drives/mpnamebox.py).
+Both tried again the same evening with the next build, on both machines: good, also the name
+box of geoWrite 128 in 80 columns, and GUru's new page line under a list of more than nine boards.
+GeoDOS 64 V2.991 (#160) works on both, the C128 too.
 
 **After Beta 7: Dutch, the system overview, printing, the C128's start** (the user,
 2026-12-30, Ultimate 64-II and the C128 with an Ultimate II+; list
@@ -872,3 +889,29 @@ place box; that document opened in geoWrite 2.1 (in VICE), and a letter typed. G
 gulliver16.d81 after it: GUru called two public boards in ANSI, 80 columns on the 40-column screen: their
 pictures, texts and a menu came out well; the menu bar over it; then our own board in PETSCII, right again.
 Wrong: GUru's own line "The board has hung up" in the PC's characters (corrected).
+
+### GeoUltra128, GUlliver and GUru on the C128 (sheet 7, 2027-01-01, by the user)
+
+Build b5901ec. Good: "Programs" (also with four drives mounted, from the menu, over hibernation and a change of task), the
+folding sidebar, GUlliver and GUru in 40 and 80 columns, the address books, the start page's links, C= I with the joystick,
+CTRL as the pointer, a document made in a folder of another drive; all nine language packs load (not checked by speakers but
+the Dutch one). No board with files known: XMODEM and Punter (36, 37) open; the NEOS mouse (44) later.
+
+Remarks:
+- 15: saving a page offers drives only, no USB or SD (on purpose: a geoWrite document); the save box's cursor is an underline,
+  expected is the upright one that blinks.
+- 20: how to type ESC on a C64: the left arrow key (now in the manual).
+- 26: looking back has no colours (on purpose so far).
+- 27: a web address was not recognised under the right button (only words that begin with http://, https://, gopher:// or
+  www.; which one it was is asked).
+- 33: an address book cannot be removed in GUlliver or GUru.
+- 34: the start page's links go up, not down.
+- 43: geoWrite's box for the name: the folder button touched D, the name stood right above the letters (both corrected).
+- The pointer stood still once in Settings, with a USB mouse through a MouSTer; CTRL with the cursor keys moved it, and
+  plugging the mouse in again helped. Not explained.
+27 was an address without "http://". Built the same day: the cursor (15), such addresses (27), removing a book (33), down (34);
+the colours when looking back (26) are on the roadmap. The Ultimate 64's part is still to do.
+
+**Start check of 0.9.7 Release Candidate 1 (2027-01-01, the user; build ac09ebe): all OK.** U64: GeoUltra info
+says 0.9.7 and "RC 1"; ".." after Programs and a recent document. C128 with the II+, 40 and 80 columns: the start
+with "updated from 0.9.6 to 0.9.7", GeoUltra info, GUru from Programs and back to the desktop.

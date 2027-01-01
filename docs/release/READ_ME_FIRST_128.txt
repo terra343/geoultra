@@ -1,11 +1,11 @@
-GeoUltra128 (beta): what is in this download
-============================================
+GeoUltra128 (release candidate): what is in this download
+=========================================================
 
 GeoUltra128 is GeoUltra for the Commodore 128, a GEOS-compatible system,
 with an Ultimate II+ or II+L cartridge. It runs in the C128's own mode,
 in 40 and in 80 columns.
 
-This is a BETA, as GeoUltra for the C64. It was tested in VICE, on a flat
+This is a RELEASE CANDIDATE, as GeoUltra for the C64. It was tested in VICE, on a flat
 PAL C128 with an Ultimate II+, and by two users on NTSC C128DCRs with an
 Ultimate II+L. Leave "PHI2 edge recovery" in the Ultimate's menu on
 (geoultra128.cfg does it): without it the PAL C128 hung now and then.
@@ -45,13 +45,14 @@ lang
     German, Dutch, French, Swedish, Spanish, Danish and Italian, for
     documents (the manual, "GeoUltra's fonts").
 
-GEOULTRA_MANUAL.pdf, network
-    gulliver.d81: GUlliver, a browser for the web and Gopher, and GUru, a
-    terminal for bulletin boards. Copy it to the stick, mount it on a
-    drive and open the program. NETWORK_MANUAL.pdf explains both; it is
-    in English.
+network
+    NETWORK.DNP: GUlliver, a browser for the web and Gopher, and GUru, a
+    terminal for bulletin boards. Copy it into the folder apps in
+    GEOULTRA128 on the stick (make it when it is not there), start the
+    desktop again and click Programs in its sidebar. GULLIVER_GURU_MANUAL.pdf
+    explains both (GULLIVER_GURU_HANDBUCH.pdf in German).
 
-GEOULTRA_REFERENCE.pdf
+GEOULTRA_MANUAL.pdf, GEOULTRA_REFERENCE.pdf
     The C64 version's manuals: files, disk images, Settings, printing,
     serial numbers; gush (the shell), the files on the stick and error
     numbers. All this works the same way on the C128.

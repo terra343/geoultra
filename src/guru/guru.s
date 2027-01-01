@@ -21,7 +21,7 @@
         .import fCtxMenu, ctxTop, ctxBottom
         .importzp hp
         .export FileEngine, TelOut, TelReply, AnswerOut, BellOut, Note, NoteText
-        .export Page, Print, PutLetter, Call, Quit, state, first, known, from, feVec, pasting
+        .export Page, Print, PutLetter, Call, Quit, state, first, drop, known, from, feVec, pasting
         .exportzp pp
 
 DoMenu          = $C151         ; GEOS jump table
@@ -35,6 +35,7 @@ StartMouseMode  = $C14E
 RestartProcess  = $C106
 EnterDeskTop    = $C22C
 GetFile         = $C208
+FE_RUNSYS       = 22            ; a program on drive E, or in the image that we came from (engine.inc)
 FE_KEYS         = 38            ; r2L = 0: the English keyboard, 1: the setting's (engine.inc)
 guExtTable      = $C0E4         ; GeoUltra's extension jump table is at this address
 FE_ENTRY        = 30            ; the file engine: guExtTable + 30
@@ -76,6 +77,7 @@ barOn:          .res 1
 lastY:          .res 1          ; the pointer's, at the last Tick
 reads:          .res 1
 from:           .res 1          ; not 0: GUlliver started us, and gets its page back
+drop:           .res 1          ; books.s: $80: which book is to be removed? 1-8: that one, sure?
 first:          .res 1          ; not 0: the board on the screen is the one it asked for
 known:          .res 1          ; not 0: the board is in the address book
 noted:          .res 1          ; not 0: a note is shown: this many turns of the cursor still
@@ -982,7 +984,10 @@ Quit:   jsr TcpClose
         lda #0
         sta r0L
         sta r10L
-        jsr GetFile             ; (back only when it is not there)
+        jsr GetFile             ; (back only when it is not there: then in
+        LoadW r0, Gulliver      ; the image that we came from, PROGRAMS.md)
+        lda #FE_RUNSYS
+        jsr FileEngine
 @desk:  jmp EnterDeskTop
 Gulliver:       .byte "GUlliver", 0
 Keyboard:
@@ -1017,7 +1022,7 @@ TDots:          .byte " ...", CR, CR, 0
 TNoAnswer:      .byte YELLOW, " It does not answer.", CR, GREY, " Any key: back to the boards", 0
 TGone:          .byte CR, YELLOW, "(The board has hung up. Any key: back)", 0
 TGonePc:        .byte ESC, "[0;1;33m", CR, 10, "(The board has hung up. Any key: back)", 0
-TAbout:         .byte WHITE, " A terminal for bulletin boards", CR, " in PETSCII and ANSI.", CR, CR
+TAbout:         .byte WHITE, " GUru V0.9 beta 1", CR, CR, " A terminal for bulletin boards", CR, " in PETSCII and ANSI.", CR, CR
                 .byte GREY, " Part of GeoUltra, made with AI", CR, " (Claude by Anthropic).", CR, CR
                 .byte " The boards come from the favourites", CR, " that GUlliver keeps too: those with", CR
                 .byte " telnet:// before them.", CR, CR, " Any key: back", 0

@@ -1,6 +1,6 @@
 ---
 title: GeoUltra Companion
-subtitle: "The PC program for GeoUltra: upgrading, prints, disk images and pointers. Version 0.1"
+subtitle: "The PC program for GeoUltra: upgrading, prints, disk images and pointers. Version 0.9.0"
 ---
 
 <!-- toc -->
@@ -172,7 +172,7 @@ your local network as plain text.
 
 # Web pages for GUlliver
 
-GUlliver is GeoUltra's web browser (in development). With **Web pages for
+GUlliver is GeoUltra's web browser (beta). With **Web pages for
 GUlliver** on the tab **Ultimates** switched on, it gets its web pages,
 their pictures and its searches through this PC, as long as the Companion
 runs. Choose the Ultimate in the list first: GUlliver there

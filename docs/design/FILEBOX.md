@@ -240,10 +240,15 @@ A program's box for a new document's name has the letters and "folder", too.
   text field, CANCEL and an icon whose routine begins with `lda #answer`, the answer of the program's own drive switch
   (y2k.s, module 163). Any other box, and any program GeoUltra does not know, stays as it is.
 - **Drawn** by filebox.s `NameDraw` (module 160 entry 3): the letters 58 lines below the box's top, between name and
-  buttons; the folder button beside them, on a native drive only.
+  buttons; the folder button beside them, on a native drive only. The field for the name goes from 48 to 42 lines below
+  the top, off the letters: `IsNameBox` changes that byte in the program's own box (2027-01-01).
+- **Programs changed for MegaPatch 3** (the user's geoWrite 2.1): the box has command 7 (x, y: MegaPatch's drive icons)
+  in place of the Drive button; known by that, and a letter answers $88-$8B. Until 2027-01-01 the kernal took 7 for a
+  command without data: the box lost all its buttons (dialog.s `DbSkip2`).
+- geoWrite 2.1 takes its own Drive button away after some changes of drive (a 0 for its picture); the letters do the same.
 - **folder** (`NameFolder`, entry 6) opens a list of the folders (dialog.s `FolderBox`); OK leaves the drive in that
   folder, and the program asks for the name again.
-- **Tests:** in VICE by hand with geoWrite 2.1, geoPaint 2.0, Weicht's geoWrite 2.2, geoPaint, geoFile; on GeoUltra128
+- **Tests:** `tests/drives/mpnamebox.py` (the MegaPatch geoWrite, Berkeley's); in VICE by hand with geoWrite 2.1, geoPaint 2.0, Weicht's geoWrite 2.2, geoPaint, geoFile; on GeoUltra128
   `tests/uci/namebox.py` (40: geoPaint; 80: geoWrite 128, needs `GEOULTRA128_SERIAL`, not run yet).
   geoCalc's and geoChart's name boxes have not been seen yet.
 

@@ -1,10 +1,10 @@
 ---
 title: GeoUltra Companion
-subtitle: "Das PC-Programm zu GeoUltra: Aktualisieren, Ausdrucke, Disk-Images und Zeiger. Version 0.1"
+subtitle: "Das PC-Programm zu GeoUltra: Aktualisieren, Ausdrucke, Disk-Images und Zeiger. Version 0.9.0"
 lang: de
 ---
 
-*Diese Übersetzung des englischen Handbuchs (COMPANION_MANUAL) wurde mit KI (Claude) erstellt; maßgeblich ist das englische Original. Sie gehört zu Version 0.1 des Companion.*
+*Diese Übersetzung des englischen Handbuchs (COMPANION_MANUAL) wurde mit KI (Claude) erstellt; maßgeblich ist das englische Original. Sie gehört zu Version 0.9.0 des Companion.*
 
 <!-- toc -->
 <ul>
@@ -179,7 +179,7 @@ gehen im Klartext über das lokale Netzwerk.
 
 # Webseiten für GUlliver
 
-GUlliver ist der Webbrowser von GeoUltra (in Entwicklung). Ist auf der
+GUlliver ist der Webbrowser von GeoUltra (Beta). Ist auf der
 Registerkarte **Ultimates** der Schalter **Webseiten für GUlliver** an, holt er
 seine Webseiten, ihre Bilder und seine Suche über diesen PC, solange der
 Companion läuft. Zuerst den Ultimate in der Liste wählen: Dort findet GUlliver

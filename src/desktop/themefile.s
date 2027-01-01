@@ -1171,11 +1171,12 @@ Themes:
         .byte 1, $01, $01, $01, $01, $01, 0, $01, 0, $01, $01, $BF
         ; Wheels (the user, 2026-12-17: Wheels 64's Dashboard colours,
         ; read in VICE from its colour matrix): its black border; the
-        ; list as its windows' contents (blue on white) under their dark
-        ; grey on cyan title bars; the sidebar its cyan desk with the
+        ; list as its windows' contents (blue on white); the title bars, the
+        ; headings and the status line blue on cyan (Wheels has dark grey:
+        ; hard to read, above all in 80 columns; 2027-01-01); the sidebar its cyan desk with the
         ; drives; the menu bar with the clock, solid title bars
         .byte 1, 0, 1, 1, 9, 0, 0, 0, 0, 0, 0
-        .byte 0, $61, $61, $63, $B3, $B3, 6, $16, 4, $B3, $61, $BF
+        .byte 0, $61, $61, $63, $63, $63, 6, $16, 4, $63, $61, $BF
 
 ; The built-in themes' palettes (user, 2026-11-11: GeoUltra keeps the
 ; C64's own, the others tuned freely in RGB): 16 RRGGBB triplets in

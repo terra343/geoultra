@@ -420,7 +420,7 @@ $(GEN)/jumptab.s: src/kernal/jumptab.txt tools/dev/genjumptab.py $(KSRCS) $(INPS
 # start then reads its real-time clock).
 VERSION_MAJOR = 0
 VERSION_MINOR = 9
-VERSION_PATCH = 6
+VERSION_PATCH = 7
 VERDEFS = -D VERSION_MAJOR=$(VERSION_MAJOR) -D VERSION_MINOR=$(VERSION_MINOR) -D VERSION_PATCH=$(VERSION_PATCH)
 #
 # SOURCE_DATE_EPOCH=<seconds> fixes every date in the build (this stamp,
@@ -717,7 +717,7 @@ vice128: build/boot128.bin
 # VICE with a UCI, VICE_UCI_BIN), for GeoUltra and for GeoUltra128 in 40 and
 # 80 columns; GeoUltra128's hibernation. Best with make regression
 # SUITES=test-uci: one after the other they take half an hour.
-test-uci: build/geoultra64.crt system128 packs
+test-uci: build/geoultra64.crt build/NETWORK.DNP system128 packs
 	$(PYTHON) tests/uci/devices.py
 	$(PYTHON) tests/uci/devices128.py 40
 	$(PYTHON) tests/uci/devices128.py 80
@@ -738,6 +738,19 @@ test-uci: build/geoultra64.crt system128 packs
 	$(PYTHON) tests/uci/startscreen.py 80 both
 	$(PYTHON) tests/uci/startscreen.py 80 empty
 	$(PYTHON) tests/uci/gushdevices.py
+	$(PYTHON) tests/uci/programs.py 64
+	$(PYTHON) tests/uci/programs.py 40
+	$(PYTHON) tests/uci/programs.py 80
+	$(PYTHON) tests/uci/programs.py 64 none
+	$(PYTHON) tests/uci/programs.py 80 two
+	$(PYTHON) tests/uci/drivee.py 64
+	$(PYTHON) tests/uci/drivee.py 80
+	$(PYTHON) tests/uci/approot.py 64
+	$(PYTHON) tests/uci/approot.py 40
+	$(PYTHON) tests/uci/approot.py 80 two
+	$(PYTHON) tests/uci/folding.py 64
+	$(PYTHON) tests/uci/folding.py 40
+	$(PYTHON) tests/uci/folding.py 80
 	$(PYTHON) tests/uci/pdftext.py
 	$(PYTHON) tests/uci/pdftext.py de
 	$(PYTHON) tests/uci/pdftext.py long
@@ -1034,14 +1047,14 @@ deploy: check-deploy release
 # "-crt": GitHub names its own source archive of every release
 # geoultra-<tag>.zip (and its folder geoultra-<tag>), so ours needs
 # another name or a browser saves one over the other (#31).
-RELEASE_TAG ?= beta7
+RELEASE_TAG ?= rc1
 RELEASE_NAME = geoultra-$(VERSION_MAJOR).$(VERSION_MINOR).$(VERSION_PATCH)$(if $(RELEASE_TAG),-$(RELEASE_TAG))-crt
-release: build/geoultra64.crt build/geoultra64.cfg build/gulliver.d81 docs samples packs
+release: build/geoultra64.crt build/geoultra64.cfg build/NETWORK.DNP docs samples packs
 	rm -rf build/release && mkdir -p build/release/$(RELEASE_NAME)/samples
 	cp build/geoultra64.crt build/geoultra64.cfg LICENSE README.pdf \
 	   docs/manuals/GEOULTRA_MANUAL.pdf docs/manuals/GEOULTRA_REFERENCE.pdf docs/manuals/TOOLS_MANUAL.pdf \
 	   docs/manuals/COMPANION_MANUAL.pdf build/release/$(RELEASE_NAME)/
-	mkdir -p build/release/$(RELEASE_NAME)/de && cp $(filter-out %128_HANDBUCH.pdf,$(DOCPDFS_DE)) build/release/$(RELEASE_NAME)/de/
+	mkdir -p build/release/$(RELEASE_NAME)/de && cp $(filter-out %128_HANDBUCH.pdf %GURU_HANDBUCH.pdf,$(DOCPDFS_DE)) build/release/$(RELEASE_NAME)/de/
 	sed 's/$$/\r/' docs/release/READ_ME_FIRST.txt > build/release/$(RELEASE_NAME)/READ_ME_FIRST.txt
 	cp build/samples/geoultra-samples.d81 build/samples/brochure.pdf build/samples/quickstart.pdf \
 	   build/release/$(RELEASE_NAME)/samples/
@@ -1050,7 +1063,7 @@ release: build/geoultra64.crt build/geoultra64.cfg build/gulliver.d81 docs sampl
 	   build/release/$(RELEASE_NAME)/samples/de/
 	mkdir -p build/release/$(RELEASE_NAME)/lang && cp $(PACKS64) build/samples/geoultra-fonts.d81 build/release/$(RELEASE_NAME)/lang/
 	mkdir -p build/release/$(RELEASE_NAME)/ultimate2 && cp src/cfg/ultimate2/geoultra64.cfg build/release/$(RELEASE_NAME)/ultimate2/
-	mkdir -p build/release/$(RELEASE_NAME)/network && cp build/gulliver.d81 docs/manuals/NETWORK_MANUAL.pdf build/release/$(RELEASE_NAME)/network/
+	mkdir -p build/release/$(RELEASE_NAME)/network && cp build/NETWORK.DNP docs/manuals/GULLIVER_GURU_MANUAL.pdf docs/manuals/de/GULLIVER_GURU_HANDBUCH.pdf build/release/$(RELEASE_NAME)/network/
 	cd build/release && zip -qr ../../$(RELEASE_NAME).zip $(RELEASE_NAME)
 	@echo "$(RELEASE_NAME).zip"; unzip -l $(RELEASE_NAME).zip
 
@@ -1059,7 +1072,7 @@ release: build/geoultra64.crt build/geoultra64.cfg build/gulliver.d81 docs sampl
 # make release128. The Companion refuses it: it upgrades the C64 version.
 RELEASE128_NAME = geoultra128-$(VERSION_MAJOR).$(VERSION_MINOR).$(VERSION_PATCH)$(if $(RELEASE_TAG),-$(RELEASE_TAG))
 RELEASE128 = build/release128/$(RELEASE128_NAME)
-release128: build/geoultra128.crt build/geoultra128.cfg build/gulliver.d81 docs samples packs
+release128: build/geoultra128.crt build/geoultra128.cfg build/NETWORK.DNP docs samples packs
 	rm -rf build/release128 && mkdir -p $(RELEASE128)/samples/de $(RELEASE128)/de
 	cp build/geoultra128.crt build/geoultra128.cfg LICENSE README.pdf docs/manuals/GEOULTRA128_MANUAL.pdf \
 	   docs/manuals/GEOULTRA_MANUAL.pdf docs/manuals/GEOULTRA_REFERENCE.pdf $(RELEASE128)/
@@ -1071,7 +1084,7 @@ release128: build/geoultra128.crt build/geoultra128.cfg build/gulliver.d81 docs 
 	cp build/samples/geoultra128-samples-de.d81 build/samples/brochure128-de.pdf build/samples/quickstart128-de.pdf \
 	   $(RELEASE128)/samples/de/
 	mkdir -p $(RELEASE128)/lang && cp $(PACKS128) build/samples/geoultra-fonts.d81 $(RELEASE128)/lang/
-	mkdir -p $(RELEASE128)/network && cp build/gulliver.d81 docs/manuals/NETWORK_MANUAL.pdf $(RELEASE128)/network/
+	mkdir -p $(RELEASE128)/network && cp build/NETWORK.DNP docs/manuals/GULLIVER_GURU_MANUAL.pdf docs/manuals/de/GULLIVER_GURU_HANDBUCH.pdf $(RELEASE128)/network/
 	cd build/release128 && zip -qr ../../$(RELEASE128_NAME).zip $(RELEASE128_NAME)
 	@echo "$(RELEASE128_NAME).zip"; unzip -l $(RELEASE128_NAME).zip
 .PHONY: release128
@@ -1080,12 +1093,13 @@ release128: build/geoultra128.crt build/geoultra128.cfg build/gulliver.d81 docs 
 # ~/.claude/makefile_conventions.md); committed, so they ship in releases.
 DOCPDFS = README.pdf docs/manuals/GEOULTRA_MANUAL.pdf docs/manuals/GEOULTRA_REFERENCE.pdf \
           docs/manuals/TOOLS_MANUAL.pdf docs/manuals/COMPANION_MANUAL.pdf \
-          docs/manuals/GEOULTRA128_MANUAL.pdf docs/manuals/NETWORK_MANUAL.pdf $(DOCPDFS_DE)
+          docs/manuals/GEOULTRA128_MANUAL.pdf docs/manuals/GULLIVER_GURU_MANUAL.pdf $(DOCPDFS_DE)
 # The manuals in German (translated from the English ones, which stay the
 # source); in the release archive's de/, but for the C128's.
 DOCPDFS_DE = docs/manuals/de/GEOULTRA_HANDBUCH.pdf docs/manuals/de/GEOULTRA_REFERENZ.pdf \
              docs/manuals/de/WERKZEUGE_HANDBUCH.pdf \
-             docs/manuals/de/COMPANION_HANDBUCH.pdf docs/manuals/de/GEOULTRA128_HANDBUCH.pdf
+             docs/manuals/de/COMPANION_HANDBUCH.pdf docs/manuals/de/GEOULTRA128_HANDBUCH.pdf \
+             docs/manuals/de/GULLIVER_GURU_HANDBUCH.pdf
 docs: doctoc $(DOCPDFS)
 
 # doctoc: the contents lists in the Markdown files (tools/dev/mdtoc.py: raw
@@ -1173,12 +1187,14 @@ test-folders: all
 
 # Folders in geoWrite 2.0's Open dialog (tests/drives/filedialog.py, on a
 # copy of the same DNP), and MegaPatch 3's DBGETFILES flags in geoWrite
-# 2.1 from a folder (tests/drives/mpdialog.py, the private apps DNP),
+# 2.1 from a folder (tests/drives/mpdialog.py, the private apps DNP), its name box
+# (mpnamebox.py),
 # the file box (filebox.py), and drive letters for Berkeley's geoWrite and
 # geoPaint (drvletters.py, the user's GEOS 2.0 and German disks).
 test-filedialog: all
 	$(PYTHON) tests/drives/filedialog.py
 	$(PYTHON) tests/drives/mpdialog.py
+	$(PYTHON) tests/drives/mpnamebox.py
 	$(PYTHON) tests/drives/filebox.py
 	$(PYTHON) tests/drives/drvletters.py
 
@@ -1272,6 +1288,12 @@ guru: build/guru/guru.cvt
 build/gulliver.d81: build/gulliver/gulliver.cvt build/guru/guru.cvt
 	rm -f $@
 	$(C1541) -format "gulliver,gu" d81 $@ -geoswrite build/guru/guru.cvt -geoswrite build/gulliver/gulliver.cvt
+# The same as an image for GEOULTRA/apps (docs/design/PROGRAMS.md): the desktop's Programs.
+# 2 tracks: 128 KB in the REU while it is looked into.
+build/NETWORK.DNP: build/gulliver/gulliver.cvt build/guru/guru.cvt tools/geosdisk.py
+	rm -f $@
+	$(PYTHON) tools/geosdisk.py new $@ --name=network --tracks=2
+	$(PYTHON) tools/geosdisk.py add $@ build/gulliver/gulliver.cvt build/guru/guru.cvt
 .PHONY: guru
 
 # GUlliver itself, in x128 with an emulated Ultimate (system128 and the cartridge first).

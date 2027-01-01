@@ -14,16 +14,16 @@ Module context; the project rules are in the root CLAUDE.md. Design: `docs/desig
 | core CODE/DATA/BSS | desktop.s, list.s, dates.s, panes.s, iconview.s (drawing), icons.s, side.s, toolbar.s, open.s, history.s, errors.s, spool.s, theme.s (not Derive), wide.s (80 columns only), ovl.s, mount.s (resident parts), actions.s/tree.s BSS |
 | OV1 | themefile.s, theme.s `Derive`, iconview.s `IconLayout`, makeps.s |
 | OV2 | actions.s, tree.s (Copy, Cut, Paste, Delete, Rename, NewFolder, Ask, Grow, tasks) |
-| OV3 | mount.s (Mount, Eject), clip.s, note.s, about.s |
+| OV3 | mount.s (Mount, Eject), clip.s, note.s, about.s, fold.s (the sidebar's headings and folding: so SideRedraw fetches OV3; from another overlay only as the last jump) |
 | OV4 | inifile.s (all INI reads and writes) |
 | OV5 | tooldraw.s, spool.s drawing, desktop.s `Ov_Boot` |
 | OV6 | sort.s, appfind.s, imgpath.s, pnames.s |
-| OV7 | ctxmenu.s (Popup; SidePop, the sidebar's menu, its actions in side.s SideDo), inputbox.s (C= I, the input drivers, drawn by ctxmenu.s), resize.s, remove.s (remove stick), themetmp.s (a theme's save cut short) |
+| OV7 | ctxmenu.s (Popup; SidePop, the sidebar's menu, its actions in side.s SideDo), inputbox.s (C= I, the input drivers, drawn by ctxmenu.s), resize.s, remove.s (remove stick), themetmp.s (a theme's save cut short), apps.s (Programs: `GEOULTRA/apps`, sidebar code CODE_APPS, its path by `RootOf`; also FavAdd) |
 | OV8 | listin.s (ListPress, ListKey, ListEnd, SelAll, PaneLetters) |
 | OV9 | fontact.s, home.s, pickup.s, prnult.s, desktop.s geos-menu parts; in 80 columns also the view, toolbar and clock menus |
 | OV10 | infobox.s (Info, Validate; `Panel` in 80 columns), listshow.s (ListShow, PaneFlip: only the list's changes drawn) |
 
-Free bytes (build/desktop/desktop.map, 2026-12-31; recheck after every build before adding code): core 1; OV1 28, OV2 405, OV3 752, OV4 7, OV5 316, OV6 144, OV7 670, OV8 134, OV9 390, OV10 789. build/desktop80: core 11; OV1 23, OV2 404, OV3 513, OV4 0, OV5 85, OV6 142, OV7 656, OV8 73, OV9 237, OV10 261. A new routine usually means moving another one out; say so in the commit.
+Free bytes (build/desktop/desktop.map, 2027-01-01; recheck after every build before adding code): core 92; OV1 28, OV2 405, OV3 320, OV4 12, OV5 316, OV6 144, OV7 71, OV8 130, OV9 390, OV10 789. build/desktop80: core 102; OV1 23, OV2 405, OV3 79, OV4 5, OV5 85, OV6 142, OV7 57, OV8 69, OV9 237, OV10 261. A new routine usually means moving another one out; say so in the commit.
 
 ## Texts by number (docs/design/LOCALISATION.md)
 - The menus' texts are numbers in the tables (`TX_BASE + T_NAME`, lang/texts.txt), not strings; `Text` (errors.s) fetches one into `textBuf`, `TextR0` into a buffer at r0 (never one in $D000-$DFFF).
@@ -44,7 +44,7 @@ Free bytes (build/desktop/desktop.map, 2026-12-31; recheck after every build bef
 - `Blank` (theme.s) clears bitmap cells in both screens by REU DMA through the application's bank 0; `PaintList` and `PaintAll` call it, so no Rectangle is needed after them. In 80 columns wide.s has its own `Blank` (a Rectangle), `Paint` (the VDC's attributes) and `WideStrip`.
 
 ## Two panes (panes.s)
-- list.s keeps the active pane's state; `PANE_VARS` (count to entryBank in list.s BSS) is exchanged with the other pane's copy in the REU by `SwapPane`. `PaneInit` sets the other pane to "/".
+- list.s keeps the active pane's state; `PANE_VARS` (count to entryBank in list.s BSS) is exchanged with the other pane's copy in the REU by `SwapPane`. `PaneInit` (overlay 5, with Boot) sets the other pane to "/". `hasUp` (a pane's too) says whether the first entry is "..": not in "/", nor in `apps/` reached through "Programs" (`path + APPS_ROOT`, open.s `TopHere`); never test `path + 1` for that.
 - Per pane: path, count, top, cur, selection, entry bank, free space. Shared: `viewMode`, theme, sort mode, clipboard.
 - `SetGeom` sets the active pane's edges (listL, stripL, listR, paneR, icon column, `gridCard`, nameX). `Other` swaps and sets the geometry; `Plain` draws the pane as inactive (`paneDim`); `DrawPanes` redraws both; `PaneSwitch` (C=SPACE or a click) changes the active pane (`PaneFlip`, listshow.s, when both are on the screen as recorded); `TwoPanes` does not read the active pane's folder again (`keepList`, `ListAgain`); `PaneAt` finds the pane for an x. `Reread` reads both panes. Geometry used while drawing a pane must be in PANE_VARS or set by SetGeom; only `textClip` is not: call `NameClip` before drawing rows (ListDraw does).
 

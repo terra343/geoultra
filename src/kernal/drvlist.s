@@ -11,6 +11,7 @@
 ; document drive and opens the box again. Own design and code.
 
         .include "geos.inc"
+        .include "filebox.inc"
 
         .import PutChar, FrameRectangle, InvertRectangle, Rectangle
         .import SetPattern, IsMseInRegion
@@ -61,17 +62,21 @@ DRIVES          = 4
         jmp OvLetters           ; entry 0: draw them (DbGetFiles)
         jmp OvLetterPress       ; entry 3: a press in the strip (GfPress)
         jmp NameIcons           ; entry 6: a name box's folder list (filebox.s NamePress)
+        ldx #DRV_PROGRAM | DRV_NAMEBOX  ; entry 9: a name box's letters (filebox.s NameDraw)
+        lda drvAnswer
+        bne :+
+        ldx #$40 | DRV_NAMEBOX  ; (a program for MegaPatch: $88 + the index)
+:       stx gfDrvOn
+        bne Draw                ; (always)
 
 ; OvLetters: the letters of the drives with an image, the current one
 ; inverted. Destroys A, X, Y, r0-r4, r11.
 OvLetters:
         lda #0                  ; the box's command byte (3 back: the
         sta gfDrvOn             ; command, x, y): bit 6, the drive button
-        lda dbIndex
-        sec
-        sbc #3
-        tay
-        iny
+        ldy dbIndex
+        dey
+        dey
         sty boxIdx
         dey
         lda (DBoxDesc),y
@@ -94,11 +99,11 @@ Draw:   ldx #0
         beq @next
         jsr Box
 .if MACHINE = 128
-        ldx #LET_IN
+        lda #LET_IN
         bit gfW
         bpl :+
-        ldx #LET_IN2
-:       txa
+        lda #LET_IN2
+:
 .else
         lda #LET_IN
 .endif
@@ -119,8 +124,7 @@ Draw:   ldx #0
         jsr Box                 ; the frame last: the letter's cell reaches
         lda #$FF                ; its bottom line
         jsr FrameRectangle
-        ldx at
-        txa
+        lda at
         clc
         adc #8
         cmp curDrive
@@ -226,8 +230,6 @@ Here:   tax                     ; (the old one on the stack: OpenDisk may load
         .import dbIconTab, dbIconCmd, SysIconOK, SysIconOPEN, DoIcons
 OPEN_UP         = 24            ; OPEN so much above OK
 NameIcons:
-        lda curDrive
-        sta drvPick
         ldx dbIconTab           ; which is Cancel (NameBox saw one)
 @find:  dex
         bmi @end
@@ -254,8 +256,14 @@ NameIcons:
         bpl @both
         lda #2
         sta dbIconTab
-        lda drvAnswer
-        sta dbIconCmd
+        ldx curDrive
+        txa
+        ora #$80                ; (MegaPatch's answer)
+        ldy drvAnswer
+        beq :+
+        stx drvPick
+        tya
+:       sta dbIconCmd
         lda #OPEN
         sta dbIconCmd+1
         lda #<SysIconOK
@@ -280,17 +288,12 @@ NameIcons:
 ; Box: r2-r4 = letter at's button.
 Box:    lda gfTop
         clc
-        adc #LET_Y0
-        clc
+        adc #LET_Y0             ; (on the screen, below 200: no carry)
         adc dbGrow              ; (the taller box's strip: 56 lower)
         sta r2L
-        clc
         adc #LET_H - 1
         sta r2H
-        lda at                  ; x = left + LET_X0 + at * LET_PITCH
-        ldx #0
-        stx r3H
-        tax
+        ldx at                  ; x = left + LET_X0 + at * LET_PITCH
         lda #LET_X0
 @mul:   dex
         bmi @x

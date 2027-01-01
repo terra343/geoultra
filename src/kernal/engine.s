@@ -164,6 +164,7 @@ OvFileEngine:
         sta argR,x
         dex
         bpl @args
+        jsr HideQ               ; (a program's own image, from its start)
         lda curDrive
         sta saveDrive
         ldx #3

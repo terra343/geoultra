@@ -23,15 +23,17 @@ BookPart:
         jmp Part
 
 BOOKS_BUF       = $6000
-Standard        = BOOKS_BUF + $BC0      ; (the text made of it: from $300 on; tests/gulliver/read.py: it ends before)
-        .assert __BOARDS_SIZE__ <= $440, lderror, "bookpage.s: Standard"
+Standard        = BOOKS_BUF + $BA0      ; (the text made of it: from $300 on; tests/gulliver/read.py: it ends before)
+        .assert __BOARDS_SIZE__ <= $460, lderror, "bookpage.s: Standard"
         .assert text = BOOKS_BUF, lderror, "bookpage.s: BOOKS_BUF"
         .include "books.inc"
 
 Part:   lda entry
         cmp #BOOK_PAGE
         beq Shown
-        bcs Changed
+        bcc :+
+        jmp Changed
+:
         jsr Boards              ; BOOK_FIRST
         jmp BookFirst
 
@@ -66,6 +68,11 @@ Shown:  lda base + 1            ; ("gulliver:"; another's: "http")
         BkText TItem3
         jsr Send
         lda at
+        ora #'0'
+        jsr RdByte
+        BkText TItem4
+        jsr Send
+        lda at
         clc
         adc #1
         bne @one                ; (always)
@@ -75,7 +82,7 @@ Shown:  lda base + 1            ; ("gulliver:"; another's: "http")
 at:     .res 1, 0
 kind:   .res 1, 0
 
-; Changed (BOOK_DO): the link "gulliver:do/03x" in textBuf: book 3 in use; "00y", "00z": a new one with the
+; Changed (BOOK_DO): the link "gulliver:do/03x" in textBuf: book 3 in use; "03w": it is removed; "00y", "00z": a new one with the
 ; name in `typed`, empty or with our boards. A/Y = a message; favAsk: the list is shown next.
 Changed:
         lda #$80
@@ -92,6 +99,9 @@ Changed:
         and #$0F
         cmp bookN
         bcs @no
+        ldx kind
+        inx
+        bmi @drop
         jsr BookTake
         jmp @done
 @new:   BkText typed
@@ -101,6 +111,12 @@ Changed:
         jsr BookMake
 @done:  bcs @no
         BkText TTaken
+        rts
+@drop:  jsr BookDrop            ; "03w"
+        lda #0                  ; (the same page again)
+        sta favAsk
+        bcs @no
+        BkText TGone
         rts
 @no:    BkText TNot
         rts
@@ -115,6 +131,8 @@ TOthers:
         .byte "</b><ul>", 0
 TItem:  .byte "<li><a href=gulliver:do/0", 0
 TItem2: .byte "x>", 0
-TItem3: .byte "</a>", 0
+TItem3: .byte "</a> - <a href=gulliver:do/0", 0
+TItem4: .byte "w>remove</a>", 0
 TTaken: .byte "This address book is in use now.", 0
+TGone:  .byte "The address book is removed.", 0
 TNot:   .byte "Not done: the name is in use, or an error.", 0

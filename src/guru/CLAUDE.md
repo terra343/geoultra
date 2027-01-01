@@ -1,6 +1,6 @@
 # GUru (src/guru/)
 
-Module context. The project's conventions are in the root CLAUDE.md. Load the skills `geoultra-memory-reuse` and, before a test, `geoultra-vice-tests`. Design: `docs/design/GURU.md`; user text: `docs/manuals/NETWORK_MANUAL.md`.
+Module context. The project's conventions are in the root CLAUDE.md. Load the skills `geoultra-memory-reuse` and, before a test, `geoultra-vice-tests`. Design: `docs/design/GURU.md`; user text: `docs/manuals/GULLIVER_GURU_MANUAL.md`.
 
 ## What it is
 The BBS terminal: one GEOS application for GeoUltra 64 and 128, 40 and 80 columns. PETSCII and ANSI, telnet, XMODEM and Punter C1 (receiving only). `guru.s` `Tick` (appMain) reads from the board and draws; nothing may wait in a loop.
