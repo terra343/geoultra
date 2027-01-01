@@ -31,9 +31,49 @@ applications are not affected.
 - **Version:** the program states the lowest GeoUltra version it runs on;
   an older GeoUltra says so instead of starting it. Where that number is
   kept (the info block or a small file in the image) is open.
-- The Companion lists, installs and updates them (later).
+- The Companion lists, installs and updates them (to build: "Installing with the Companion").
 - What programs should look like (one file for both machines, a design of its own for
   80 columns): the developer guide, "A program made for GeoUltra: the preferred way" (the user, 2027-01-01).
+
+## Installing with the Companion (proposal, 2027-01-01)
+
+The user, 2027-01-01: the Companion installs and updates GUlliver and GUru, and
+later programs too, also those of other people. Not built; the open choices are
+at the end.
+
+**A package** is a zip a program's author puts out as a release on GitHub:
+- `program.json`: `format` 1, `id` (a-z, 0-9 and "-", fixed for ever), `name`, `version`,
+  `author`, `homepage`, `licence`, `machines` (`c64`, `c128`), `needs` (the lowest GeoUltra
+  version), `image` (the file's name in `apps/`), `summary`;
+- the image (DNP, D64, D71 or D81);
+- a manual as a PDF, when there is one.
+
+**What the Companion does** (a tab "Programs"): a list with each program's version
+on the stick and the newest one; Install, Update, Remove.
+- It writes only `GEOULTRA/apps/<image>` and `GEOULTRA128/apps/<image>`, and makes `apps`
+  when it is missing; the same protected way as now (sent beside the old file, read
+  back, compared, then renamed), and only while GeoUltra does not run.
+- It never touches `data/`. Remove deletes the image and asks separately about
+  `data/<program>/`.
+- What it installed (id, version, SHA-256) is noted in `apps/PROGRAMS.JSON` on the stick,
+  so that another PC sees it too. An image not in there is shown as "copied by hand";
+  one that changed since is never replaced without a question.
+- An image name that belongs to another program is refused.
+
+**Trust.** A program for the C64 can write to everything on the stick, and the
+Companion cannot judge what a program does. So:
+- HTTPS only, sizes bounded, the SHA-256 of GitHub's release page checked, names
+  from a package never used as paths (as the upgrade does now: archive.py, github.py);
+- a program that is not GeoUltra's own shows its author and address before the first
+  install, and says that GeoUltra's makers did not check it;
+- updates are offered, never installed by themselves; an update from another
+  address than the first install is refused.
+
+**Where programs are found**, to be chosen by the user:
+1. a list in GeoUltra's repository, to which authors add their program with a pull
+   request;
+2. the address of any GitHub repository, typed by the user;
+3. a package on the PC.
 
 ## On the desktop
 
