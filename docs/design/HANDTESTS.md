@@ -29,7 +29,9 @@ the joystick. Found:
   gateway only on its start page. Fixed (2290b10).
 - The English geoWrite (changed for MegaPatch 3), "Create": a box without any buttons, so no
   document on another drive or in a folder either. Fixed (dialog.s, textnum.s;
-  tests/drives/mpnamebox.py). Both to be tried again.
+  tests/drives/mpnamebox.py).
+Both tried again the same evening with the next build, on both machines: good, also the name
+box of geoWrite 128 in 80 columns, and GUru's new page line under a list of more than nine boards.
 
 **After Beta 7: Dutch, the system overview, printing, the C128's start** (the user,
 2026-12-30, Ultimate 64-II and the C128 with an Ultimate II+; list
