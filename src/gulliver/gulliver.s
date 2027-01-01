@@ -142,6 +142,7 @@ Begin:  jsr Parts               ; our own pages and marks.s, copy.s, save.s to t
         jsr Keyboard            ; [system] charset=de it is another
         jsr ShowInit
         jsr MarksInit           ; (the theme)
+        jsr GateAgain           ; the gateway: GUru's address comes without the start page
         ldx #BOOK_FIRST
         jsr Overlay
         lda #0

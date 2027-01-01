@@ -880,6 +880,24 @@ def board(d, t, check, go, ready, text, shot, site, there):
     click(left + 24, got("ctxTop", 1)[0] * 8 + 8)
     check("the address opened in GUlliver", (until(lambda: ASKED.count("/copy") > before), ready(), text("base")),
           (True, True, "http://%s/copy" % site))
+    # an https address: through the Companion, which GUlliver must find without its start page
+    comp = os.path.join(ROOT, "build", "uci", "gulliver-" + t + ONLY, "Usb0", "GEOULTRA" + "128" * (t != "64"),
+                        "data", "gulliver", "COMPANION.INI")
+    os.makedirs(os.path.dirname(comp), exist_ok=True)
+    open(comp, "w").write("[gulliver]\ngateway=http://%s\n" % site)
+    check("the page with the board", (go(site + "/board"), text("base")), (True, "http://%s/board" % site))
+    call()
+    check("called for https", (other.con is not None, until(lambda: got("state", 1)[0] == 2)), (True, True))
+    other.con.sendall(b"\x0EHTTPS://EXAMPLE.COM/A.")
+    d.on(2)
+    d.v.mem_set(0x3A, bytes((at, 0, 4)), *bank)
+    d.v.mem_set(0xC0E6, bytes([d.get(0xC0E6, 0xC0E6)[0] | 0x40]), *([APP] if t != "64" else []))
+    d.on(1)
+    left = int.from_bytes(got("x0", 2), "little")
+    click(left + 24, got("ctxTop", 1)[0] * 8 + 8)
+    asked = lambda: "/read?a=https://example.com/a" in ASKED
+    check("an https address from a board: through the Companion", (until(asked), ready(), d.byte("gateKind"), text("title")),
+          (True, True, 1, "T"))
 
 
 def right(d, t, check, go, ready, word, text, shot, site):
