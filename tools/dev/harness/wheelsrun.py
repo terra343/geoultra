@@ -45,7 +45,8 @@ import localcfg  # noqa: E402
 OUT = os.path.join(ROOT, "build", "harness")
 PORT = 6640
 WHEELS = os.environ.get("WHEELS_SYSTEM") or localcfg.disk("GEOS_WHEELS", "WHEELS1.D64")
-PRESS_FLAG, MOUSE_DATA, KEY_DATA, MOUSE_X = 0x39, 0x8505, 0x8504, 0x3A
+PRESS_FLAG, MOUSE_DATA, MOUSE_X = 0x39, 0x8505, 0x3A
+KEY_TAIL, KEY_QUEUE = 0x87D8, 0x87DA          # (GEOS 2.0's queue of 16 keys, Wheels' too)
 MOUSE_BIT, KEY_BIT = 0x20, 0x80               # (geos.inc: MOUSE_BIT, KEYPRESS_BIT)
 
 
@@ -76,12 +77,10 @@ def act(actions):
             time.sleep(0.5)
             v.ping()
 
-    def event(flag, mouse=None, key=None):
+    def event(flag, mouse=None):
         """One input event, until MainLoop has taken it (its flag cleared)."""
         if mouse is not None:
             v.mem_set(MOUSE_DATA, mouse)
-        if key is not None:
-            v.mem_set(KEY_DATA, bytes([key]))
         v.mem_set(PRESS_FLAG, bytes([v.mem_get(PRESS_FLAG, PRESS_FLAG)[0] | flag]))
         for _ in range(40):
             v.resume()
@@ -104,8 +103,11 @@ def act(actions):
         elif kind == "poke":
             addr, _, data = val.partition("=")
             v.mem_set(int(addr, 16), bytes.fromhex(data))
-        elif kind == "key":
-            event(KEY_BIT, key=int(val[1:]) if val.startswith("#") else ord(val))
+        elif kind == "key":                 # (through the key queue: Wheels does not look at keyData)
+            at = v.mem_get(KEY_TAIL, KEY_TAIL)[0]
+            v.mem_set(KEY_QUEUE + at, bytes([int(val[1:]) if val.startswith("#") else ord(val)]))
+            v.mem_set(KEY_TAIL, bytes([(at + 1) & 15]))
+            event(KEY_BIT)
             run(1)
         else:
             sys.exit("wheelsrun: unknown action %s" % a)

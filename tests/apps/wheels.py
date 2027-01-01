@@ -7,11 +7,18 @@ the slot (NormalizeX, ColorRectangle, SaveColor, RstrColor, ConvToCards,
 GetHeadTS, OpenRoot); a document created (FindFile afterwards); and after
 Quit the desktop with GEOS 2.0's version, the kernal's own bytes under the
 entries again and MoveData by the REU.
-The disk is the user's own (GEOS_GEOPUBLISH11, a D81; default
-private/geopublish/gp11-todd/ToddsGP11.d81; skipped when missing); a copy
-is used. Screens: build/harness/wheels/*.png.
-Usage: tests/apps/wheels.py [create | quit]   (default both, one by one)
+print: PostPrint II (B4.0) prints geoPublish 1.1's licence, a document on
+Todd Elliott's disk, to a PostScript file. It must be the one that PostPrint
+writes on Wheels 64 4.4 itself, byte for byte (WHEELS_PS: made on 2027-01-01
+with tools/dev/harness/wheelsrun.py, the same clicks, both files of the
+document and GeoUltra's ten fonts on one disk); then PostPrint's Exit.
+The disks are the user's own (GEOS_GEOPUBLISH11, a D81; default
+private/geopublish/gp11-todd/ToddsGP11.d81; GEOS_POSTPRINT2, default
+private/incoming/bruce/PostPrint-B4.0.d81; skipped when missing); copies
+are used. Screens: build/harness/wheels/*.png.
+Usage: tests/apps/wheels.py [create | quit | print]   (default all, one by one)
 """
+import hashlib
 import os
 import shutil
 import subprocess
@@ -22,7 +29,9 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 import localcfg  # noqa: E402
 OUT = os.path.join(ROOT, "build", "harness", "wheels")
 DISK = localcfg.disk("GEOS_GEOPUBLISH11", os.path.join(ROOT, "private", "geopublish", "gp11-todd", "ToddsGP11.d81"))
+POSTPRINT = localcfg.disk("GEOS_POSTPRINT2", os.path.join(ROOT, "private", "incoming", "bruce", "PostPrint-B4.0.d81"))
 DOC = "Wheels test"
+WHEELS_PS = (18358, "a993703c2386692f39721e303507f068")     # length, MD5
 
 COMMON = '''
 import vicemon
@@ -111,7 +120,73 @@ check("the desktop runs (no program's name)", m(L["taskName"])[0], 0)
 '''
 
 
+def file_in_reu(reu, drive, name):
+    """The sequential file NAME on DRIVE (0: A), a D81 in the REU image: its bytes, or None."""
+    r = open(reu, "rb").read()
+    bank = r[0x010121 + 32 * drive]             # (the drive table, docs/reference/ARCHITECTURE.md)
+    def sector(t, s):
+        at = (bank << 16) + ((t - 1) * 40 + s) * 256
+        return r[at:at + 256]
+    t, s = 40, 3
+    while t:
+        block = sector(t, s)
+        for e in range(0, 256, 32):
+            if block[e + 2] & 0x80 and block[e + 5:e + 21].rstrip(b"\xa0") == name.encode():
+                out, (t, s) = b"", block[e + 3:e + 5]
+                while t:
+                    b = sector(t, s)
+                    out += b[2:] if b[0] else b[2:b[1] + 1]
+                    t, s = b[0], b[1]
+                return out
+        t, s = block[0], block[1]
+    return None
+
+
+def print_ps():
+    """PostPrint II to a PostScript file, and back to the desktop."""
+    disk, reu = os.path.join(OUT, "print.d81"), os.path.join(OUT, "reu-print.bin")
+    shutil.copyfile(POSTPRINT, disk)
+    if os.path.exists(reu):
+        os.remove(reu)                          # (kept between runs: APPRUN_KEEP_REU)
+    off = os.path.join(OUT, "print-off.py")
+    open(off, "w").write(COMMON % ROOT + OFF)
+    shot = lambda n: "s:" + os.path.join(OUT, n + ".png")
+    def click(x, y, wait):
+        return ["%d,%d,p" % (x, y), "%d,%d,r" % (x, y), "w:%d" % wait]
+    events = (click(265, 45, 3) + click(103, 63, 3)         # PRINT, "Select" print job
+              + click(103, 63, 2) + click(95, 128, 4)       # a geoPublish document, OK
+              + click(212, 102, 4) + click(222, 64, 6)      # the next drive (C), Open
+              + click(91, 112, 2) + click(91, 112, 2)       # output: its menu, "disk file"
+              + click(63, 131, 4) + click(84, 70, 1)        # OK; plain ASCII
+              + click(95, 128, 3) + click(103, 111, 3)      # OK; drive B, OK
+              + ["k:eula.ps", "w:1", shot("ps-name"), "k:#13", "w:14", shot("ps-done")]
+              + click(192, 131, 5) + click(224, 128, 6)    # Cancel twice
+              + [shot("ps-back")] + click(235, 165, 8)      # EXIT
+              + ["h:" + off])
+    r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "dev", "harness", "apprun.py"), "--wait", "6",
+                        "--out", os.path.join(OUT, "print.png"), "PP2"] + events,
+                       env=dict(os.environ, GEOS_APPS_DISK=disk, APPRUN_DRIVE_C=DISK, APPRUN_PORT="6673",
+                                APPRUN_KEEP_REU="1", APPRUN_REU_IMAGE=reu),
+                       capture_output=True, text=True, timeout=180)
+    print(r.stdout.strip())
+    if r.returncode:
+        print(r.stderr[-800:])
+    ps = file_in_reu(reu, 1, "eula.ps") or b""
+    open(os.path.join(OUT, "eula.ps"), "wb").write(ps)
+    got = (len(ps), hashlib.md5(ps).hexdigest())
+    print("%s print: the PostScript file of Wheels 4.4: %s" % ("pass" if got == WHEELS_PS else "FAIL", got))
+    ran = r.stdout.count("pass ")
+    if ran != 4:
+        print("FAIL print: %d checks after Exit passed, expected 4" % ran)
+    return bool(r.returncode or got != WHEELS_PS or ran != 4)
+
+
 def run(mode):
+    if mode == "print":
+        if os.path.exists(POSTPRINT):
+            return print_ps()
+        print("skip print: no %s (the user's own)" % POSTPRINT)
+        return False
     port = {"create": "6671", "quit": "6672"}[mode]
     disk = os.path.join(OUT, mode + ".d81")
     shutil.copyfile(DISK, disk)
@@ -150,7 +225,7 @@ def main():
         print("skip: no %s (the user's own)" % DISK)
         return 0
     os.makedirs(OUT, exist_ok=True)
-    modes = sys.argv[1:] or ["create", "quit"]
+    modes = sys.argv[1:] or ["create", "quit", "print"]
     bad = [m for m in modes if run(m)]
     print("wheels: %s" % ("all passed" if not bad else "FAILED: " + ", ".join(bad)))
     return 1 if bad else 0

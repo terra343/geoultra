@@ -90,7 +90,8 @@ COL_LEN         = 80
 hdr             = $9FC0         ; the queue's header (Q_LEN)
 entry           = $9FE0
 type            = $9FE1
-dataP           = $9FE3         ; (word) the program's r0
+dataP           = $9FD6         ; (word) the program's r0 (after hdr; $9FE2-$9FE4
+                                ; are a program's in Wheels mode, wheels.s)
 colP            = $9FE5         ; (word) its r2
 len             = $9FE9         ; (word)
 src             = $9FED         ; (word)
@@ -179,7 +180,8 @@ Q_LEN           = 22
 PCT_ROWS        = 94            ; a page's rows for the progress (GEOS's
                                 ; Epson drivers'; the MPS's 90 end at 96%,
                                 ; StopPrint makes it whole)
-        .assert hdr + Q_LEN <= entry, error, "spool.s: hdr runs into entry"
+        .assert hdr + Q_LEN <= dataP, error, "spool.s: hdr runs into dataP"
+        .assert dataP + 2 <= entry, error, "spool.s: dataP runs into entry"
 SPOOL_MAX       = 2 + REU_AREA_MAX * 16 ; all the area can give (reumap.inc)
 
         .segment SEG_EXT

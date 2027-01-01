@@ -29,7 +29,7 @@
 
 .if MACHINE = 64
         .import DoRAMOp, SysRAMOp, OvlCall, MoveData, Trap, folderT, folderS
-        .import version, wheels1, wheels2, wheels3
+        .import progColours, version, wheels1, wheels2, wheels3
         .export WheelsFor, wheelsMod
 
 OpenDisk        = $C2A1         ; (jump table)
@@ -67,6 +67,9 @@ GROUP_DIRS      = 5             ; partitions and directories: no-ops here
 DESK_DRIVE      = $8868         ; Wheels: the desktop's drive, partition,
                                 ; type (from PostPrint's use; GEOS 2.0
                                 ; leaves $8868-$886A unused)
+APP_DB_COLOR    = $9FE2         ; Wheels' appDBColor, $9FE2-$9FE4: in the
+                                ; overlay scratch, where no module may use
+                                ; them (spool.s dataP moved for it)
 MATRIX_W        = 40
 MATRIX_H        = 25
 INSUFF_SPACE    = 3             ; GEOS errors (HG2G)
@@ -161,6 +164,12 @@ On:     lda version             ; (from one such program to the next: the
         sta DESK_DRIVE+1        ; program's drive (left 0, SetDevice(0)
         lda curType             ; gave drive B drive C's name)
         sta DESK_DRIVE+2
+        lda progColours         ; appDBColor and the two after it: the
+        ldx #2                  ; programs' colours (PostPrint reads them
+@colour:                        ; for its dialogues)
+        sta APP_DB_COLOR,x
+        dex
+        bpl @colour
         rts
 
 ; Keep: Y = REU command: the bytes under the entries to ENTRY_KEEP or back.
@@ -184,6 +193,7 @@ Keep:   lda #<ENTRIES_AT
 WList:  .byte "geoPublish", 0   ; geoPublish 1.1 (Todd Elliott, for Wheels;
                                 ; BSW's 1.0 has the same name and does
                                 ; not look at the version)
+        .byte "PP II ", 0       ; PostPrint II B4.0 ("PP II       B4.0")
         .byte 0
 
 DrvBytes:

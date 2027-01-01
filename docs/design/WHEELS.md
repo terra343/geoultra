@@ -1,7 +1,8 @@
 # GeoUltra: Wheels mode
 
-> **Design record.** A study of 2026-12-31 for version 1.1. Steps 1 and 2 are built on the branch
-> `wheels-mode` (`src/kernal/wheels.s`): geoPublish 1.1 starts, makes a document and quits, in VICE.
+> **Design record.** A study of 2026-12-31 for version 1.1. Steps 1 to 3 are built on the branch
+> `wheels-mode` (`src/kernal/wheels.s`), tried in VICE: geoPublish 1.1 starts, makes a document and
+> quits; PostPrint II prints a geoPublish document to the same PostScript file as on Wheels 4.4.
 
 Programs written for Wheels 64 that ask for its extras do not run on GEOS 2.0, so not on GeoUltra
 either. Wheels mode gives a program from a fixed list the parts of Wheels that it uses; every other
@@ -32,7 +33,7 @@ resident memory, and the C64's kernal has 0 to 6 bytes free in each area.
 | Calls to the modules | 7 stubs and `NormalizeX`, resident, 42 bytes | In the gate module, which is in the overlay slot whenever the program runs: `$C313` and the others jump into the slot: 0 bytes |
 | The gate module in the slot | `WheelsStart`, and `OvlBack` in every overlay call | `StartAppl` empties the slot (`ovCur`) as its last step; there `lda wheelsMod / jsr OvlLoad` loads the module, or none (`$FF`). From then on OvlCall itself brings it back after every call: 6 bytes in `KCODE`, 1 for `wheelsMod` |
 | Driver area `$904E`-`$9073` | 38 bytes reserved | Only 11 are Wheels': `$904F`-`$9055`, `$9063`-`$9065`, `$9073`. The driver's own variables lie between them: 11 bytes |
-| Dialog colours `$9FE2`-`$9FE4` | set again after every overlay call | Open: they lie in the modules' scratch. First see which modules write there while such a program runs (spool.s does, by name) and move those; else as the proof of concept did, 13 bytes |
+| Dialog colours `$9FE2`-`$9FE4` | set again after every overlay call | Set once, at the program's start: 0 bytes. They lie in the modules' scratch; spool.s was the one module that wrote there, its `dataP` is at `$9FD6` now |
 
 Where the 18 bytes came from (step 1, 2026-12-31): stubs that only overlay modules call can lie in
 those modules (as `LendFree` and `LendTop` do on the C128).
@@ -60,6 +61,20 @@ those modules (as `LendFree` and `LendTop` do on the C128).
 - Open: when the partition is refused, geoPublish shows no message but ends in "System error near
   $D230" (whether it does so on Wheels too is not known).
 
+## What step 3 found (2027-01-01)
+
+- **PostPrint II B4.0** ("PP II" in `WList`) needed two things more: the dialogue colours (`progColours` at
+  `$9FE2`-`$9FE4`) and the desktop's drive, partition and type at `$8868`-`$886A`, which it puts back with
+  `SetDevice` and `OpenRoot`.
+- **The same file as on Wheels 64 4.4, byte for byte** (18,358 bytes): Todd Elliott's licence document for
+  geoPublish 1.1, printed as plain ASCII. The document's text is a second file ("geoPub EULA"), and the titles
+  are text only when a font with a LaserWriter ID is on a drive; on GeoUltra those are the GU fonts of
+  drive E, for Wheels they were copied to the disk. Without them PostPrint sends the titles as
+  pictures, there too.
+- After PostPrint's Exit the kernal's bytes, the version and MoveData are GEOS 2.0's again.
+- Test: `tests/apps/wheels.py print`. Not tried yet: PostPrint's other jobs (geoWrite, geoPaint, its own
+  projects), its printer ports, other documents.
+
 ## To solve on the way
 
 - **Pointer:** while the entries lie over `pointerPic`, every picture counts as a program's own: a
@@ -70,7 +85,7 @@ those modules (as `LendFree` and `LendTop` do on the C128).
 - **Tasks and hibernation:** everything per program lies in RAM that the task's snapshot keeps
   (the slot is not: the gate module must come back with the task). Not tried yet.
 - **MoveData** by the CPU for these programs (PostPrint keeps modules in REU bank 0): `sysRAMFlg`
-  bit 7, as in the proof of concept. The CPU's way must still be tested.
+  bit 7, as in the proof of concept. PostPrint's print job runs over it; no test of its own yet.
 - **BSW's geoPublish 1.0** has the same permanent name; it does not look at the version, but must be
   tried, or told apart.
 - **`OpenDirectory` with a wrong track and sector** must not leave a drive in a folder that is none.
