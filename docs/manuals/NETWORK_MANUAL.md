@@ -45,15 +45,23 @@ You need GeoUltra with an Ultimate that has a network connection (a cable, or
 Wi-Fi where the Ultimate has it). gush's command `ifconfig` shows whether it
 has an address.
 
-1. Copy `gulliver.d81` to the Ultimate's USB stick or SD card, for example
-   into the folder of GeoUltra.
-2. Mount it on a drive: in the desktop, go to the file and open it, or use
-   Settings, Drives.
-3. Open **GUlliver** or **GUru** on it. You can also copy both programs to
-   another drive, but keep them together: GUlliver starts GUru for a board
-   and finds it only on the same drive.
+1. Copy `NETWORK.DNP`, from the folder `network` of the download, into the folder
+   `GEOULTRA/apps` on the Ultimate's USB stick or SD card (on a C128
+   `GEOULTRA128/apps`). Make the folder `apps` when it is not there.
+2. Start the desktop again (*geos*, *GeoUltra*, *reboot*). The sidebar now has a line
+   **Programs**, under the drives; *go*, *programs* does the same, also with two
+   panes.
+3. Click it: the programs are shown. Open **GUlliver** or **GUru**.
 
-To upgrade, replace the disk image. Your favourites and settings are not on
+You do not need to mount the image, and no drive has to be free. It is only read, and
+only while a program starts. With one image in `apps` the click shows its programs at once; with more,
+the folder comes first.
+
+The image can also be mounted on a drive, like any other, and the programs started or
+copied from there. Keep both together then: GUlliver starts GUru for a board
+and finds it only in the same place.
+
+To upgrade, replace the image. Your favourites and settings are not in
 it: they are in the folder `data` in GeoUltra's folder on the stick or card.
 
 # GUlliver

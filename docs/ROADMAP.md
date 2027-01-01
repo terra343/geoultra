@@ -196,6 +196,7 @@ A last beta before 1.0:
 - Corrections to the German texts, tests and documentation; no further new features
 - Done, in the next beta: the system overview in GeoUltra info ([#162](https://github.com/xahmol/geoultra/issues/162)), the screen GeoUltra128 starts on as a setting ([#167](https://github.com/xahmol/geoultra/issues/167)), and the small mistakes found in Beta 7 (see the [changelog](CHANGELOG.md))
 - Done, after that: new folders and other drives in the box where a program asks for a name ([#70](https://github.com/xahmol/geoultra/issues/70)); the input driver chosen with C=I (1351, joystick, NEOS mouse, driver files); CTRL with the cursor keys and RETURN as a pointer without a mouse
+- Done, after that: programs made for GeoUltra as disk images on the stick (`GEOULTRA/apps`), started from the desktop's line Programs without mounting them; GUlliver and GUru are the first. Design in [PROGRAMS.md](design/PROGRAMS.md)
 
 If the Ultimate's firmware 3.15a still has its problem with the REU on a C128 by then ([1541ultimate #1164](https://github.com/GideonZ/1541ultimate/issues/1164)), 1.0 comes out all the same and names the firmware the C128 version was tested with (3.14d).
 
@@ -227,7 +228,6 @@ After 1.0, in this order (the user, 2026-12-31; it can change with what users re
 - Programs patched for MegaPatch 3: what of MegaPatch's kernal they use and what GeoUltra could offer, looked at only as far as the work on Wheels mode brings it: the original versions of these programs work ([#13](https://github.com/xahmol/geoultra/issues/13), [#30](https://github.com/xahmol/geoultra/issues/30))
 - Further languages as language packs, when a native speaker offers to check them (Czech was looked at, [#33](https://github.com/xahmol/geoultra/issues/33)). In 1.0: corrections to the German texts through Weblate
 - Text and PostScript files that keep a GEOS header link (Wrong Is Write's output) copied to the Ultimate as plain files, and a way to make such a file plain on its drive
-- Extra programs as an image each on the stick (`GEOULTRA/apps`), listed on the desktop under Programs, with one place and one way for every program to keep its settings and files; GUlliver and GUru are the first. Design in [PROGRAMS.md](design/PROGRAMS.md)
 - The mouse wheel in more programs, one by one, as far as each allows ([#69](https://github.com/xahmol/geoultra/issues/69))
 - More programs tested: geoProgrammer 2.1 (assembler, linker, debugger), Wrong Is Write, programs built with Bo Zimmerman's geoModules, Bruce Thomas's GEOS games collection (104 games on five D81s), the Ultimate GEOS boot set's M64DBL (right button double-clicks)
 - Own colour sample pictures and a geoPublish sample document (the document format, as far as known: [GEOPUBLISH_FORMAT.md](reference/GEOPUBLISH_FORMAT.md))

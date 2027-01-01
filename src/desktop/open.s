@@ -19,6 +19,7 @@
         .import EntryR0
         .import cur, count, path, Redraw, RecentAdd, Mount, Leave, SideArrows
         .importzp rootPool
+        .import AppsPath, InApps, work
         .export Open, SelShort, Up, Drive, RootOf, Into, Document, Back, StartR6
         .import HistAdd, IsImage, Error, UsePrinter, PrnUlt, AppFind, AppGo, OpenHere, Fonts
         .export appName, appClass, docDrive, docShort, RunE, InImage
@@ -117,7 +118,10 @@ RootOf: cmp #'a'
         adc #<(rootPool - 1)    ; (C clear)
         ldx #0
         rts
-@drive: sta drivePath + 1
+@apps:  jmp AppsPath            ; (apps.s, overlay 7)
+@drive: cmp #CODE_APPS
+        beq @apps
+        sta drivePath + 1
         lda #<drivePath
         ldx #>drivePath
         rts
@@ -137,9 +141,9 @@ Program:
         beq @byName
         jsr Leave               ; (desktop.s: the panes kept, GEOS's colours)
         lda #<entryName         ; an application: FE_RUNSYS (back only
-        sta r0L                 ; with an error)
-        lda #>entryName
-        sta r0H
+        ldx #>entryName         ; with an error)
+@run:   sta r0L
+        stx r0H
         lda #FE_RUNSYS
         jsr FileEngine
         jmp ErrBack
@@ -152,9 +156,16 @@ Program:
 @select:
         jsr SelShort            ; its drive and folder current, its
         txa                     ; short name to docShort
-        beq :+
-        jmp InImage             ; (not found: nothing)
-:       lda #<docShort
+        beq @short
+        cpx #FE_NOT_SUPPORTED   ; (not found: nothing)
+        bne ImgEnd
+        jsr InApps              ; (apps.s: in an image of GEOULTRA/apps: started
+        bcs ImgMount            ; from there, docs/design/PROGRAMS.md)
+        jsr Leave
+        lda #<work
+        ldx #>work
+        bne @run                ; (always)
+@short: lda #<docShort
         sta r6L
         lda #>docShort
         sta r6H
@@ -174,9 +185,10 @@ StartR6:
 ; that it must be mounted; else nothing (not found).
 InImage:
         cpx #FE_NOT_SUPPORTED
-        bne @end
+        bne ImgEnd
+ImgMount:                       ; (also Program)
         jmp OpenHere            ; (side.s: offered for mounting, then
-@end:   rts                     ; opened from its drive)
+ImgEnd: rts                     ; opened from its drive)
 
 ; Document: entryName (a GEOS file in path that is no program) opened
 ; with its application, as the deskTop passes a document: the parent's

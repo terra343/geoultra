@@ -32,6 +32,7 @@ HEAD_SAVE       = $1800         ; curDirHead's copy in REU bank 1
         jmp FreeSlot            ; entry 15
         jmp HDrive              ; entry 18
         jmp HMark               ; entry 21
+        jmp SlotBack            ; entry 24 (module 89)
 
 ; Enter: the current slot shows drive E, a read-only native image of
 ; SYSDRV_TRACKS tracks at SYSDRV_BANK in its root folder, and curDirHead
@@ -244,7 +245,7 @@ HideE:  lda #SYSDRV_BANK          ; (/f shown in this call: E's bank again
         sta sysShow             ; for everything after; module 125)
         lda uTouch
         beq @shown
-        jsr ImgDrop             ; (module 90)
+        jsr ImgDrop             ; (module 55)
         lda #0
         sta uTouch
 @shown: bit sysActive
@@ -276,8 +277,8 @@ ImgShow:
         jsr OvlCall
         .byte 88, 3
 ImgDrop:
-        jsr OvlCall
-        .byte 90, 3
+        jsr OvlCall             ; (sysdrive.s)
+        .byte 55, 6
 
         .endscope
 

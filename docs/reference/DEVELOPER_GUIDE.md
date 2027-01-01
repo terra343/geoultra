@@ -13,6 +13,8 @@ interface itself in [`GEOS_REFERENCE.md`](GEOS_REFERENCE.md) and
 <ul>
 <li><a href="#write-for-geos-20-first">Write for GEOS 2.0 first</a>
 </li>
+<li><a href="#a-program-made-for-geoultra-the-preferred-way">A program made for GeoUltra: the preferred way</a>
+</li>
 <li><a href="#an-example-guinfo">An example: guinfo</a>
 </li>
 <li><a href="#more-examples">More examples</a>
@@ -50,6 +52,74 @@ and its successors:
   and friends: your program gets banks of its own, `ramExpSize` says how many), or talk to
   disk drives over the serial bus: GeoUltra's drives are disk images in
   the REU.
+
+## A program made for GeoUltra: the preferred way
+
+For a new program that needs GeoUltra (its file engine, the network, the REU): how
+GeoUltra's own programs are made, and how we would like yours to be. GUlliver and GUru
+(`src/gulliver/`, `src/guru/`) are the examples. None of it is a condition for running.
+
+**One program file for the C64 and the C128.** Both kernals have the same jump table and
+the same calls of GeoUltra's, and the program finds out at its start where it is:
+
+| | `c128Flag` (`$C013`) bit 7 | `graphMode` (`$3F`) bit 7 |
+| --- | --- | --- |
+| C64 | 0 | do not read it: on the C64 it is not the screen |
+| C128, 40 columns | 1 | 0 |
+| C128, 80 columns | 1 | 1 |
+
+The mode in the file header is `"40_80"`, so that the C128 user can start it on both
+screens. A program that cannot do both yet names only what it can.
+
+**80 columns: a design of its own, rather than everything twice as wide.** Doubling
+(`DOUBLE_W`, `DOUBLE_B`) is the quick way, and right for a small box or a program of one
+window. For anything that shows text, lists or pictures, 640 dots are room to use:
+
+- more on the screen: a side panel, a list beside its contents, more columns in a table;
+- text in letters of their normal width, not stretched; lines no longer than reads well
+  (some 60 to 75 letters), with the rest of the width for something else;
+- the dots of 80 columns are half as wide as they are high: pictures and icons need
+  their own version, or twice the dots across;
+- colour as `SetColorMode` gives it, and a screen that still works in monochrome: a C128
+  with 16 KB of VDC memory has no colour at 200 lines.
+
+What makes that possible without two programs:
+
+- **Keep the drawing apart.** The main part (files, network, settings, what is shown
+  where in the text) knows no coordinates; it asks the drawing part for widths. There
+  are two drawing parts, each an overlay, and only one is loaded (gush:
+  `src/gush/gush128.cfg`; GUlliver: [GULLIVER.md](../design/GULLIVER.md), "One file for the
+  C64 and the C128").
+- Measure text with the system's own widths (`GetCharWidth`), so that another font or
+  language still fits.
+- Test all three: C64, C128 in 40 and C128 in 80 columns.
+
+**Delivered as a disk image in `GEOULTRA/apps/`** (on a C128 `GEOULTRA128/apps/`). The user
+copies one file, and replaces it for an update. The desktop's **Programs** shows what is
+there, and starts a program from its image without a drive letter:
+
+- A native image (`.dnp`), as small as it can be: it is held in the REU while it is looked into.
+  `python3 tools/geosdisk.py new X.dnp --tracks=2`, then `add`. Programs that belong
+  together can share one image, as GUlliver and GUru do.
+- The image is there, read-only, only **until the program's first call of the file engine, or
+  its first return to MainLoop**, whichever comes first. So read all your own records at the very start and
+  keep them: in memory, or in REU banks of your own. After that the drive is the one
+  that was current before, and your program's disk is gone.
+- So do not look for your own file again later, and keep no settings in it.
+- Starting another program from the same image: `FE_RUNSYS` with its name.
+- It should also start from an ordinary disk image on a drive. A program that does the
+  above does both.
+
+**Data, settings and temporary files** go to folders in GeoUltra's home folder, never into the
+image: `FE_FOLDER` gives the path of `data/<program>/` or `temp/<program>/` and makes the
+folder. An error means that there is none (no home folder, or a safe start): go on with
+your defaults, save nothing, and do not complain at every step. Do not write to GeoUltra's own
+`SETTINGS.INI` and `MOUNTS.INI`.
+
+**Good manners:** look for GeoUltra and its version at the start, and say in a box what is missing;
+texts apart from the code, for other languages; the user's theme; large blocks to
+the REU, and given back at the end; no waiting loop that stops the clock and the
+mouse; more than one task may run your program at the same time.
 
 ## An example: guinfo
 
@@ -156,7 +226,8 @@ on PAL and 60 on NTSC; for real time read the clock (`$8516`-`$851B`).
 ## Programs for the C128 too
 
 A C64 program can run on GeoUltra128 in 40 columns. To run in 80 columns
-as well:
+as well (for a new program preferably with a design of its own for 80 columns:
+[the preferred way](#a-program-made-for-geoultra-the-preferred-way)):
 
 - **Say so in the header.** Byte `$60` of the file header, `mode` in
   geosapp.py's TOML: `"40"`, `"40_80"`, `"80"` or `"no128"`. The kernal refuses

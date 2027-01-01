@@ -35,6 +35,7 @@ StartMouseMode  = $C14E
 RestartProcess  = $C106
 EnterDeskTop    = $C22C
 GetFile         = $C208
+FE_RUNSYS       = 22            ; a program on drive E, or in the image that we came from (engine.inc)
 FE_KEYS         = 38            ; r2L = 0: the English keyboard, 1: the setting's (engine.inc)
 guExtTable      = $C0E4         ; GeoUltra's extension jump table is at this address
 FE_ENTRY        = 30            ; the file engine: guExtTable + 30
@@ -982,7 +983,10 @@ Quit:   jsr TcpClose
         lda #0
         sta r0L
         sta r10L
-        jsr GetFile             ; (back only when it is not there)
+        jsr GetFile             ; (back only when it is not there: then in
+        LoadW r0, Gulliver      ; the image that we came from, PROGRAMS.md)
+        lda #FE_RUNSYS
+        jsr FileEngine
 @desk:  jmp EnterDeskTop
 Gulliver:       .byte "GUlliver", 0
 Keyboard:

@@ -176,7 +176,7 @@ C callers (geos-oscar64) get a thin wrapper per function later.
 | 19 | `FE_GETLONG` | r0 = path, r1 = 61-byte buffer | the long name, else the short one |
 | 20 | `FE_SETLONG` | as `FE_RENAME` | (the same function) |
 | 21 | `FE_SELECT` | r0 = a file on a GEOS drive, r1 = 17-byte buffer | its drive and folder made the caller's current ones (not put back); its short name in r1's buffer (for `GetFile`) |
-| 22 | `FE_RUNSYS` | r0 = an application's name on drive E | started (`LdApplic`; module 55 in sysdrive.s); back only with an error |
+| 22 | `FE_RUNSYS` | r0 = an application's name on drive E, or a path, also into a disk image (PROGRAMS.md, "Starting") | started (`LdApplic`; module 55 in sysdrive.s); back only with an error |
 | 23 | `FE_MOUNTINFO` | r0 = drive path, r1 = 64-byte buffer; or r1 = 0 and r3L = 1 (long names off) or 0 (on): the switch set (2026-11-14) | r2L = its `DRV_*` type, r3L = a native drive's tracks, r3H = its flags (`F_NOLONG` $10: long names off), the image's path in the buffer (`DEV_NOT_FOUND`: none); setting: MOUNTS.INI written anew (`,longnames=off`), X only |
 | 24 | `FE_MKIMG` | r0 = a new image on the Ultimate (`.d64`, `.d71`, `.d81`, `.dnp`), r1 = its disk name (or 0), r2L = a DNP's tracks (2-255; 0: 16) | made empty (header, BAM, directory; ID "GU") in free REU banks and saved (`FILE_EXISTS`: there already; `INSUFF_SPACE`: no room in the REU) |
 | 25 | `FE_TURBO` | r2L = $FF: ask; 0-15: set (also for applications started later) | r1L = the U64's speed step (`DEV_NOT_FOUND`: no turbo registers) |
@@ -335,7 +335,7 @@ enginefile.s, enginecopy.s, enginestream.s):
 | 52 | a copy's new entry and its long name |
 | 53 | `GU.LONGNAMES` made |
 | 54 | `FE_RENAME`/`FE_SETLONG`, `FE_MKDIR` with long names |
-| 55 | `FE_RUNSYS`, `FE_RUNDOC` (sysdrive.s: drive E shown for a moment, `sysenter.inc`) |
+| 55 | `FE_RUNSYS`, `FE_RUNDOC` (sysdrive.s: drive E shown for a moment, `sysenter.inc`; a program by its path); `Drop`, `Borrow` and `May` for modules 81, 88 and 90 |
 | 56-60 | CVT (enginecvt.s): out, VLIR out, in, VLIR in, recognised |
 | 61-64 | streams on the Ultimate (enginestreamu.s): open, read, write, their setup |
 | 65-70 | mounting (enginemount.s): `FE_MOUNT` checked, `FE_UMOUNT`, MOUNTS.INI opened and closed, banks found and the image loaded, the drive entered and `FE_MOUNTINFO` (module 69 since 2026-11-14), MOUNTS.INI's text |

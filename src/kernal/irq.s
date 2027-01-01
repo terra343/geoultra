@@ -8,7 +8,7 @@
 
         .export IrqEntry, NmiEntry, InterruptMain, MainLoop, frameCount
         .export MainLoopCall, PtrDX, PtrDY, ptrOffX, ptrOffY, PtrCopy, SafeStart
-        .import OvlCall
+        .import OvlCall, HideQ
         .import pointerPic
         .import KeyScan, GetNextChar, ProcessTimers, RunProcesses
         .import SleepTick, WakeSleepers, CallRoutine, TimeUpdate, AlarmTick
@@ -321,9 +321,20 @@ PtrDY = * + 1
 ; Jump table MainLoop: appMain, then input events, then processes. Like
 ; GEOS 2.0 it enables interrupts on every pass (a routine may have been
 ; entered with them off, e.g. DoDlgBox).
-; MainLoopCall: A/X = a routine to call first (an application's start).
+; MainLoopCall: A/X = a routine to call first (an application's start). After
+; it the image that the program came from (FE_RUNSYS with a path) is put away.
+.if MACHINE = 128
+        .segment "KEXT"                 ; (CODE is full)
 MainLoopCall:
         jsr CallRoutine
+        jsr HideQ
+        jmp MainLoop
+        .segment "CODE"
+.else
+MainLoopCall:
+        jsr CallRoutine
+        jsr HideQ                       ; (sysdrive.s)
+.endif
 MainLoop:
         cli
 .if MACHINE = 128

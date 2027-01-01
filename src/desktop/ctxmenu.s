@@ -124,8 +124,8 @@ Ov_SidePop:
 :       cmp #CODE_FAV
         bcs @group
         ldx #SG_SYS
-        cmp #'e'
-        beq @group
+        cmp #'e'                ; (E, "Programs")
+        bcs @group
         ldx #SG_ROOT
         cmp #'a'
         bcc @group

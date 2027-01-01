@@ -1626,6 +1626,8 @@ SideLine:
 @no:    sec
         rts
 @hit:   lda sideLetters,x
+        cmp #CODE_APPS          ; ("Programs": none; its path needs overlay 7)
+        beq @no
         cmp #CODE_REC
         bcs @no                 ; (C set)
         rts                     ; (C clear)

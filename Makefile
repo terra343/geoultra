@@ -717,7 +717,7 @@ vice128: build/boot128.bin
 # VICE with a UCI, VICE_UCI_BIN), for GeoUltra and for GeoUltra128 in 40 and
 # 80 columns; GeoUltra128's hibernation. Best with make regression
 # SUITES=test-uci: one after the other they take half an hour.
-test-uci: build/geoultra64.crt system128 packs
+test-uci: build/geoultra64.crt build/NETWORK.DNP system128 packs
 	$(PYTHON) tests/uci/devices.py
 	$(PYTHON) tests/uci/devices128.py 40
 	$(PYTHON) tests/uci/devices128.py 80
@@ -738,6 +738,11 @@ test-uci: build/geoultra64.crt system128 packs
 	$(PYTHON) tests/uci/startscreen.py 80 both
 	$(PYTHON) tests/uci/startscreen.py 80 empty
 	$(PYTHON) tests/uci/gushdevices.py
+	$(PYTHON) tests/uci/programs.py 64
+	$(PYTHON) tests/uci/programs.py 40
+	$(PYTHON) tests/uci/programs.py 80
+	$(PYTHON) tests/uci/programs.py 64 none
+	$(PYTHON) tests/uci/programs.py 80 two
 	$(PYTHON) tests/uci/pdftext.py
 	$(PYTHON) tests/uci/pdftext.py de
 	$(PYTHON) tests/uci/pdftext.py long
@@ -1034,7 +1039,7 @@ deploy: check-deploy release
 # another name or a browser saves one over the other (#31).
 RELEASE_TAG ?= beta7
 RELEASE_NAME = geoultra-$(VERSION_MAJOR).$(VERSION_MINOR).$(VERSION_PATCH)$(if $(RELEASE_TAG),-$(RELEASE_TAG))-crt
-release: build/geoultra64.crt build/geoultra64.cfg build/gulliver.d81 docs samples packs
+release: build/geoultra64.crt build/geoultra64.cfg build/NETWORK.DNP docs samples packs
 	rm -rf build/release && mkdir -p build/release/$(RELEASE_NAME)/samples
 	cp build/geoultra64.crt build/geoultra64.cfg LICENSE README.pdf \
 	   docs/manuals/GEOULTRA_MANUAL.pdf docs/manuals/GEOULTRA_REFERENCE.pdf docs/manuals/TOOLS_MANUAL.pdf \
@@ -1048,7 +1053,7 @@ release: build/geoultra64.crt build/geoultra64.cfg build/gulliver.d81 docs sampl
 	   build/release/$(RELEASE_NAME)/samples/de/
 	mkdir -p build/release/$(RELEASE_NAME)/lang && cp $(PACKS64) build/samples/geoultra-fonts.d81 build/release/$(RELEASE_NAME)/lang/
 	mkdir -p build/release/$(RELEASE_NAME)/ultimate2 && cp src/cfg/ultimate2/geoultra64.cfg build/release/$(RELEASE_NAME)/ultimate2/
-	mkdir -p build/release/$(RELEASE_NAME)/network && cp build/gulliver.d81 docs/manuals/NETWORK_MANUAL.pdf build/release/$(RELEASE_NAME)/network/
+	mkdir -p build/release/$(RELEASE_NAME)/network && cp build/NETWORK.DNP docs/manuals/NETWORK_MANUAL.pdf build/release/$(RELEASE_NAME)/network/
 	cd build/release && zip -qr ../../$(RELEASE_NAME).zip $(RELEASE_NAME)
 	@echo "$(RELEASE_NAME).zip"; unzip -l $(RELEASE_NAME).zip
 
@@ -1057,7 +1062,7 @@ release: build/geoultra64.crt build/geoultra64.cfg build/gulliver.d81 docs sampl
 # make release128. The Companion refuses it: it upgrades the C64 version.
 RELEASE128_NAME = geoultra128-$(VERSION_MAJOR).$(VERSION_MINOR).$(VERSION_PATCH)$(if $(RELEASE_TAG),-$(RELEASE_TAG))
 RELEASE128 = build/release128/$(RELEASE128_NAME)
-release128: build/geoultra128.crt build/geoultra128.cfg build/gulliver.d81 docs samples packs
+release128: build/geoultra128.crt build/geoultra128.cfg build/NETWORK.DNP docs samples packs
 	rm -rf build/release128 && mkdir -p $(RELEASE128)/samples/de $(RELEASE128)/de
 	cp build/geoultra128.crt build/geoultra128.cfg LICENSE README.pdf docs/manuals/GEOULTRA128_MANUAL.pdf \
 	   docs/manuals/GEOULTRA_MANUAL.pdf docs/manuals/GEOULTRA_REFERENCE.pdf $(RELEASE128)/
@@ -1069,7 +1074,7 @@ release128: build/geoultra128.crt build/geoultra128.cfg build/gulliver.d81 docs 
 	cp build/samples/geoultra128-samples-de.d81 build/samples/brochure128-de.pdf build/samples/quickstart128-de.pdf \
 	   $(RELEASE128)/samples/de/
 	mkdir -p $(RELEASE128)/lang && cp $(PACKS128) build/samples/geoultra-fonts.d81 $(RELEASE128)/lang/
-	mkdir -p $(RELEASE128)/network && cp build/gulliver.d81 docs/manuals/NETWORK_MANUAL.pdf $(RELEASE128)/network/
+	mkdir -p $(RELEASE128)/network && cp build/NETWORK.DNP docs/manuals/NETWORK_MANUAL.pdf $(RELEASE128)/network/
 	cd build/release128 && zip -qr ../../$(RELEASE128_NAME).zip $(RELEASE128_NAME)
 	@echo "$(RELEASE128_NAME).zip"; unzip -l $(RELEASE128_NAME).zip
 .PHONY: release128
@@ -1270,6 +1275,12 @@ guru: build/guru/guru.cvt
 build/gulliver.d81: build/gulliver/gulliver.cvt build/guru/guru.cvt
 	rm -f $@
 	$(C1541) -format "gulliver,gu" d81 $@ -geoswrite build/guru/guru.cvt -geoswrite build/gulliver/gulliver.cvt
+# The same as an image for GEOULTRA/apps (docs/design/PROGRAMS.md): the desktop's Programs.
+# 2 tracks: 128 KB in the REU while it is looked into.
+build/NETWORK.DNP: build/gulliver/gulliver.cvt build/guru/guru.cvt tools/geosdisk.py
+	rm -f $@
+	$(PYTHON) tools/geosdisk.py new $@ --name=network --tracks=2
+	$(PYTHON) tools/geosdisk.py add $@ build/gulliver/gulliver.cvt build/guru/guru.cvt
 .PHONY: guru
 
 # GUlliver itself, in x128 with an emulated Ultimate (system128 and the cartridge first).

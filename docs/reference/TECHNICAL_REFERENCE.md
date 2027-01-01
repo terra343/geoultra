@@ -205,7 +205,7 @@ image on the Ultimate can be entered like a folder
 | 19 | `FE_GETLONG` | r0 = path, r1 = 61-byte buffer | the long name, else the short one |
 | 20 | `FE_SETLONG` | as `FE_RENAME` | |
 | 21 | `FE_SELECT` | r0 = a file on a GEOS drive, r1 = 17-byte buffer | its drive and folder made current; its short name in r1's buffer (for `GetFile`) |
-| 22 | `FE_RUNSYS` | r0 = an application's name on drive E | started; back only with an error |
+| 22 | `FE_RUNSYS` | r0 = an application's name on drive E, or the path of one (`/usb0/GEOULTRA/apps/NETWORK.DNP/GUlliver`: also inside a disk image that is on no drive); a name that is not on E is looked for in the image that the last program was started from this way | started; back only with an error. A program from an image must read its own records before its first engine call or MainLoop: then the image is put away |
 | 23 | `FE_MOUNTINFO` | r0 = drive path, r1 = 64-byte buffer | r2L = its drive type, r2H = its kind (0: an image in the REU; 1 is set aside for a real drive), r3L = a native drive's tracks, r3H = its flags ($01 changed, $02 read-only, $04 backed up, $08 resized, $10 long names off, $20 last write-back failed), the image's path in the buffer |
 | 24 | `FE_MKIMG` | r0 = a new image's path, r1 = disk name (or 0), r2L = a DNP's tracks (0: 16) | an empty image made and saved |
 | 25 | `FE_TURBO` | r2L = `$FF`: ask; 0-15: set | r1L = the Ultimate 64's speed step |
@@ -218,7 +218,7 @@ image on the Ultimate can be entered like a folder
 | 32 | `FE_TASK` | Y = 0: count; 1: the task popup; 2: r0 = a path a new task opens; 3: r0 = 64-byte buffer | see the tasks section |
 | 33 | `FE_SPOOL` | Y = 0: state; 1: pause; 2: resume; 3: r0L = a job to cancel; 4: r0 = 256-byte buffer; 5: r0 = 13-byte buffer | the print queue |
 | 34 | `FE_DRVSWAP` | r0L = 10 or 11: that drive and B swapped; 0: back | (for starting programs that only look on A and B) |
-| 35 | `FE_RUNDOC` | r0 = application on drive E, r1 = document name, r2 = its disk name | started with the document; back only with an error |
+| 35 | `FE_RUNDOC` | r0 = application, as for `FE_RUNSYS`, r1 = document name, r2 = its disk name | started with the document; back only with an error |
 | 36 | `FE_SERIALS` | r0 = an INI text, r1 = its length | its `[serials]` section in use at once |
 | 37 | `FE_PDFCOL` | r2H = 0: r0 = a band's colour bytes, r1 = the PDF's path, r4 = the rows before it; 1 or 2: r1 = the path, r0/r2L its length; 3: r0 = a strip's 80 cards (0: blank), r1 = the path, r4 = the rows before it, r3/r2L = the length without it; 4-7: a text page (engine.inc `PDF_START`, `PDF_TEXT`, `PDF_LEN`, `PDF_LINE`) | GU PDF's image, colour images and text pages |
 | 38 | `FE_KEYS` | r2L = 0: English, else the setting's; $80 (C128): the system font of `graphMode`'s screen instead | the keyboard in use |

@@ -317,6 +317,11 @@ msgctxt "GO_HOME"
 msgid "home"
 msgstr "hem"
 
+#. go menu: GeoUltra's own folder for programs (GEOULTRA/apps)
+msgctxt "GO_PROGRAMS"
+msgid "programs"
+msgstr "program"
+
 #. go menu
 msgctxt "GO_FONTS"
 msgid "system fonts"
@@ -351,6 +356,11 @@ msgstr "töm"
 msgctxt "SIDE_DRIVES"
 msgid "Drives"
 msgstr "Enheter"
+
+#. side panel: a line: the folder GEOULTRA/apps; at most 56 pixels
+msgctxt "SIDE_PROGRAMS"
+msgid "Programs"
+msgstr "Program"
 
 #. side panel: heading; the product's name; at most 52 pixels
 msgctxt "SIDE_ULTIMATE"

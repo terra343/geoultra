@@ -48,6 +48,7 @@ GURU = os.path.join(vicestick.ROOT, "build", "guru", "guru.cvt")
 ONLY = THEME if THEME in ("pictures", "copy", "save", "start", "down", "drive", "favs", "right", "board", "books", "links", "noboard", "en", "nl") else ""
 THEME = "" if ONLY else THEME
 DEBUG = os.environ.get("GULLIVER_DEBUG")
+APPS = os.environ.get("GULLIVER_APPS", "")      # 1: from GEOULTRA/apps/NETWORK.DNP, on no drive; full: with four drives in use
 ROWS, SHORTCUT, BACK, SPACE, DOWN, UP, LEFT = 15, 0x80, 20, 32, 17, 16, 8     # web.inc, geos.inc
 WHEEL_UP, WHEEL_DOWN = 0xFE, 0xFF
 KEY_STOP = 22
@@ -188,8 +189,17 @@ def stick(name, folder, letter):
     subprocess.run([vicestick.localcfg.C1541, "-format", "gulliver,gu", "d81", os.path.join(home, "x.d81"),
                     ] + ["-geoswrite", GURU] * (ONLY != "noboard") + ["-geoswrite", CVT], check=True, capture_output=True)      # (GUru first: after a
     # VLIR file c1541 writes only a sequential one's first block)
-    open(os.path.join(home, "MOUNTS.INI"), "w", newline="").write(
-        "[geoultra]\r\nformat=1\r\n[drives]\r\n%s=/usb0/%s/x.d81\r\n" % (letter, folder))
+    drives = "%s=/usb0/%s/x.d81\r\n" % (letter, folder)
+    if APPS:                                    # (in the programs' image; "full": and no drive is free)
+        os.remove(os.path.join(home, "x.d81"))
+        os.makedirs(os.path.join(home, "apps"))
+        shutil.copy(os.path.join(ROOT, "build", "NETWORK.DNP"), os.path.join(home, "apps"))
+        drives = ""
+        for x in "ABCD" if APPS == "full" else "AC":
+            subprocess.run([vicestick.localcfg.C1541, "-format", "drive %s,gu" % x.lower(), "d64", os.path.join(home, x + ".d64")],
+                           check=True, capture_output=True)
+            drives += "%s=/usb0/%s/%s.d64\r\n" % (x, folder, x)
+    open(os.path.join(home, "MOUNTS.INI"), "w", newline="").write("[geoultra]\r\nformat=1\r\n[drives]\r\n" + drives)
     if ONLY != "books":                         # (the address book is there: not the first start)
         os.makedirs(os.path.join(home, "data", "shared"))
         open(os.path.join(home, "data", "shared", "ADDRESS.INI"), "w").close()
@@ -210,10 +220,13 @@ class C64:
         sys.path.insert(0, os.path.join(ROOT, "tests", "gush"))
         import gushvice
         gushvice.harness.VICE = os.path.join(vicestick.BIN, "x64sc")
-        self.g = gushvice.Gush("gulliver" + THEME + ONLY, int(os.environ.get("C128_PORT", "6893")), [],
-                               vicestick.options(stick("gulliver-64" + THEME + ONLY, "GEOULTRA", "B")))
+        self.g = gushvice.Gush("gulliver" + THEME + ONLY + APPS, int(os.environ.get("C128_PORT", "6893")), [],
+                               vicestick.options(stick("gulliver-64" + THEME + ONLY + APPS, "GEOULTRA", "B")))
         self.v, self.ok = self.g.v, True
-        self.g.start(8, "GUlliver")
+        if APPS:
+            self.g.runsys("/usb0/GEOULTRA/apps/NETWORK.DNP/GUlliver", 10)
+        else:
+            self.g.start(8, "GUlliver")
 
     def get(self, a, b):
         return bytes(self.v.mem_get(a, b))

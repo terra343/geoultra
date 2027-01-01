@@ -407,11 +407,15 @@ From top to bottom:
   status line counts them ("reading... 340"), and shows "sorting..."
   while a large one is sorted.
 - **The go menu**: back, forward, up, root (all drives), home
-  (GeoUltra's folder on the Ultimate), system fonts, top and end.
+  (GeoUltra's folder on the Ultimate), programs, system fonts, top and end.
 - **Sidebar**: a click on a drive or an Ultimate root goes there; a
   click on a favourite goes to that folder (with **C=** held: "Remove
   from favourites?", Yes takes it out of the sidebar; the folder stays);
   a click on a recent document opens it.
+- **Programs** (in the sidebar when the folder `GEOULTRA/apps` is there, and in the go menu): programs made for
+  GeoUltra, each a disk image in that folder. They start from there; the image does not have to be mounted, and no
+  drive has to be free. With only one image the click shows its programs at once. After copying the first image
+  there, start the desktop again.
 - **Path line**: a click on a part of the path goes to that folder.
 - **Scroll strip**: the arrows move the list a row (in the icon view a
   row of icons), a click above or below the thumb a page.
@@ -717,6 +721,7 @@ A-D).
 | up | the folder above |
 | root / | all drives and the Ultimate's roots |
 | home | GeoUltra's folder on the Ultimate (GEOULTRA) |
+| programs | the programs in `GEOULTRA/apps` (see "Moving around") |
 | system fonts | the installed system fonts (see "System fonts") |
 | top, end | the list's first or last entry |
 
@@ -916,8 +921,8 @@ like a folder, without mounting it: its files are listed, and they can
 be copied in and out, renamed and deleted; changes are written to the
 image file straight away. `..` leaves it again. It needs:
 
-- an **empty drive letter** (A-D), which the image borrows for a moment
-  for each step;
+- to copy in or out, rename or delete: an **empty drive letter** (A-D), which the image
+  borrows for a moment for each step. To look into it, none has to be empty;
 - **room in the REU** for the whole image (a D81 13 banks of 64 KB, a
   DNP one per track), beside the mounted drives;
 - the image **not mounted**: a mounted one is opened through its drive.

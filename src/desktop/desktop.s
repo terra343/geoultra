@@ -35,6 +35,7 @@
         .exportzp rootPool
         .export dropReq, dropPath, sideCount, sideTops, sideLetters
         .export dname
+        .import appsThere
         .import text
 dropPath = text + 1024           ; a drop's target folder (listin.s; text's
                                 ; start is Paste's "full"; 256 bytes)
@@ -66,7 +67,7 @@ NAME_DX         = 10            ; a drive's disk name after its letter
 GEOS_FIXED      = 1             ; its items before them: "GeoUltra" (the
                                 ; submenu: info, settings, gush, print
                                 ; queue, hibernate, reboots, BASIC)
-GO_N            = 8             ; the go menu's items (GoTexts, GoDo)
+GO_N            = 9             ; the go menu's items (GoTexts, GoDo)
 THEME_ITEM      = 16            ; a view menu theme item: "* " and a name
 THEME_NAME      = 15            ; a theme's name (themefile.s NAME_MAX)
 THEMES_MAX      = 10            ; theme files the menu lists (themefile.s and
@@ -370,8 +371,10 @@ GoItem: asl a
         lda GoDo,x
         pha
         jmp GotoFirstMenu       ; (its rts: the action)
-GoDo:   .word HistBack-1, HistForward-1, Up-1, Root-1, Home-1, Fonts-1, Top-1, ListEnd-1
+GoDo:   .word HistBack-1, HistForward-1, Up-1, Root-1, Home-1, Apps-1, Fonts-1, Top-1, ListEnd-1
         .assert (* - GoDo) / 2 = GO_N, error, "an action per go item"
+Apps:   lda #CODE_APPS          ; (programs: as the sidebar's line)
+        jmp Drive
 
 ; FileEngine: A = function, Y = handle, r0-r4 (FILE_ENGINE.md).
 FileEngine:
@@ -501,7 +504,21 @@ Sidebar:
         sta itemEject
         lda #'e'
         jsr SideItem
-        jmp Ultimate
+        lda appsThere           ; "Programs": GEOULTRA/apps (apps.s)
+        beq :+
+        lda #T_SIDE_PROGRAMS
+        ldx #0
+        stx itemName+1
+        jsr Text
+        lda #<textBuf
+        sta itemText
+        lda #>textBuf
+        sta itemText+1
+        lda #IC_APP
+        sta itemIcon
+        lda #CODE_APPS
+        jsr SideItem
+:       jmp Ultimate
 
 ; OpenCode: openCode = the sidebar code of the drive or Ultimate device
 ; the list is in ('a'-'e', or RootOf's code of a device; 0: neither), for
@@ -1607,6 +1624,9 @@ goMenu:
         .byte MENU_ACTION
         .word GoItem
         .word TX_BASE + T_GO_HOME
+        .byte MENU_ACTION
+        .word GoItem
+        .word TX_BASE + T_GO_PROGRAMS
         .byte MENU_ACTION
         .word GoItem
         .word TX_BASE + T_GO_FONTS

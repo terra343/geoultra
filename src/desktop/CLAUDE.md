@@ -18,12 +18,12 @@ Module context; the project rules are in the root CLAUDE.md. Design: `docs/desig
 | OV4 | inifile.s (all INI reads and writes) |
 | OV5 | tooldraw.s, spool.s drawing, desktop.s `Ov_Boot` |
 | OV6 | sort.s, appfind.s, imgpath.s, pnames.s |
-| OV7 | ctxmenu.s (Popup; SidePop, the sidebar's menu, its actions in side.s SideDo), inputbox.s (C= I, the input drivers, drawn by ctxmenu.s), resize.s, remove.s (remove stick), themetmp.s (a theme's save cut short) |
+| OV7 | ctxmenu.s (Popup; SidePop, the sidebar's menu, its actions in side.s SideDo), inputbox.s (C= I, the input drivers, drawn by ctxmenu.s), resize.s, remove.s (remove stick), themetmp.s (a theme's save cut short), apps.s (Programs: `GEOULTRA/apps`, sidebar code CODE_APPS, its path by `RootOf`; also FavAdd) |
 | OV8 | listin.s (ListPress, ListKey, ListEnd, SelAll, PaneLetters) |
 | OV9 | fontact.s, home.s, pickup.s, prnult.s, desktop.s geos-menu parts; in 80 columns also the view, toolbar and clock menus |
 | OV10 | infobox.s (Info, Validate; `Panel` in 80 columns), listshow.s (ListShow, PaneFlip: only the list's changes drawn) |
 
-Free bytes (build/desktop/desktop.map, 2026-12-31; recheck after every build before adding code): core 1; OV1 28, OV2 405, OV3 752, OV4 7, OV5 316, OV6 144, OV7 670, OV8 134, OV9 390, OV10 789. build/desktop80: core 11; OV1 23, OV2 404, OV3 513, OV4 0, OV5 85, OV6 142, OV7 656, OV8 73, OV9 237, OV10 261. A new routine usually means moving another one out; say so in the commit.
+Free bytes (build/desktop/desktop.map, 2027-01-01; recheck after every build before adding code): core 1; OV1 28, OV2 405, OV3 747, OV4 7, OV5 316, OV6 144, OV7 49, OV8 130, OV9 390, OV10 789. build/desktop80: core 11; OV1 23, OV2 405, OV3 508, OV4 0, OV5 85, OV6 142, OV7 35, OV8 69, OV9 237, OV10 261. A new routine usually means moving another one out; say so in the commit.
 
 ## Texts by number (docs/design/LOCALISATION.md)
 - The menus' texts are numbers in the tables (`TX_BASE + T_NAME`, lang/texts.txt), not strings; `Text` (errors.s) fetches one into `textBuf`, `TextR0` into a buffer at r0 (never one in $D000-$DFFF).

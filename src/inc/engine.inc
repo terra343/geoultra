@@ -358,6 +358,10 @@ FE_WORK_LEN     = $A000 - FE_WORK
 ; REU for the next call (imgFlags, sysdrive.s) while nothing else may
 ; have changed the file.
 IMG_PATH        = $1A00         ; REU bank 1: the loaded image's path (64)
+APP_PATH        = $1A60         ; REU bank 1: the path of the image that a program
+                                ; was last started from (64; FE_RUNSYS, sysdrive.s)
+IMG_APP         = $10           ; sysActive with this bit: shown for a program's
+                                ; start, until HideQ (bits 0-1: the drive before)
 IMG_SAVE        = $1A40         ; REU bank 1: feInfo's 32 bytes meanwhile
 MOUNT_ENTRY     = $0120         ; REU bank 1: a drive's mount table entry
 MOUNT_PATHS     = $0200         ; (32 bytes each) and its image path (64)

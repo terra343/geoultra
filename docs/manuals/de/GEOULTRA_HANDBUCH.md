@@ -436,13 +436,17 @@ Von oben nach unten:
   sortiert wird.
 - **Das Menü Gehe** (go): zurück (back), vorwärts (forward), aufwärts (up),
   Arbeitsplatz (root, alle Laufwerke), GeoUltra-Ordner (home, der Ordner von
-  GeoUltra auf dem Ultimate), Systemzeichensätze (system fonts), Anfang
-  (top) und Ende (end).
+  GeoUltra auf dem Ultimate), Programme (programs), Systemzeichensätze
+  (system fonts), Anfang (top) und Ende (end).
 - **Seitenleiste**: Ein Klick auf ein Laufwerk oder ein Hauptverzeichnis des
   Ultimate geht dorthin; ein Klick auf einen Favoriten geht zu diesem Ordner
   (mit gedrückter **C=**-Taste: „Aus Favoriten entfernen?“, Remove from
   favourites?; Ja (Yes) nimmt ihn aus der Seitenleiste, der Ordner bleibt);
   ein Klick auf ein zuletzt benutztes Dokument öffnet es.
+- **Programme** (Programs; in der Seitenleiste, wenn es den Ordner `GEOULTRA/apps` gibt, und im Menü Gehe):
+  Programme für GeoUltra, jedes ein Disk-Image in diesem Ordner. Sie starten von dort; das Image muss nicht
+  eingelegt sein, und kein Laufwerk muss frei sein. Liegt nur ein Image darin, zeigt der Klick gleich seine
+  Programme. Nach dem Kopieren des ersten Images dorthin den Desktop neu starten.
 - **Pfadzeile**: Ein Klick auf einen Teil des Pfads geht zu diesem Ordner.
 - **Scrollbalken**: Die Pfeile bewegen die Liste um eine Zeile (in der
   Icon-Ansicht um eine Reihe Icons), ein Klick über oder unter dem Schieber
@@ -778,6 +782,7 @@ der Laufwerke A-D).
 | aufwärts (up) | der Ordner darüber |
 | Arbeitsplatz / (root /) | alle Laufwerke und die Hauptverzeichnisse des Ultimate |
 | GeoUltra-Ordner (home) | der Ordner von GeoUltra auf dem Ultimate (GEOULTRA) |
+| Programme (programs) | die Programme in `GEOULTRA/apps` (siehe „Navigieren“) |
 | Systemzeichensätze (system fonts) | die installierten Systemzeichensätze (siehe „Systemzeichensätze“) |
 | Anfang (top), Ende (end) | der erste oder letzte Eintrag der Liste |
 
@@ -993,8 +998,8 @@ lassen sich hinein- und herauskopieren, umbenennen und löschen; Änderungen
 werden sofort in die Image-Datei geschrieben. `..` verlässt es wieder. Nötig
 sind:
 
-- ein **leerer Laufwerksbuchstabe** (A-D), den das Image für jeden Schritt
-  kurz ausleiht;
+- zum Kopieren, Umbenennen und Löschen ein **leerer Laufwerksbuchstabe** (A-D), den das Image
+  für jeden Schritt kurz ausleiht; zum Hineinsehen muss keiner leer sein;
 - **Platz in der REU** für das ganze Image (eine D81 13 Bänke zu 64 KB, eine
   DNP eine pro Spur), neben den eingelegten Laufwerken;
 - ein Image, das **nicht eingelegt** ist: Ein eingelegtes wird über sein

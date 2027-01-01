@@ -36,7 +36,7 @@
         .export fontsOn, sysShow
         .import taskName, appDrv
 NAME_LEN        = 13            ; (task.s: taskName's length)
-        .import OvlCall, FindFTypes, FindFile, MoveData, drvTracks
+        .import OvlCall, FindFTypes, FindFile, MoveData, drvTracks, drvFlags, SysRAMOp
         .import GetFHdrInfo, DoDlgBox, EnterDeskTop, RootFTypes, RootFind
 
 HEAD_SAVE       = $1800         ; curDirHead's copy in REU bank 1
@@ -437,11 +437,20 @@ DLG_LEN         = * - dlgTemplate
 
         jmp OvRunSys            ; entry 0
         jmp OvRunDoc            ; entry 3
+        jmp Drop                ; entry 6 (module 81 HideE)
+        jmp Borrow              ; entry 9 (module 90 Enter)
+        jmp May                 ; entry 12 (module 88 Reshow)
 
         .include "sysenter.inc"
 
 LdApplic        = $C21D         ; GEOS jump table
 ST_LD_DATA      = $80
+IMG_ON          = $60           ; sysActive: a disk image shown (engineimg.s)
+pathBuf         = fileHeader    ; a path made here; the program's short name
+shortBuf        = fileHeader + $80      ; (the engine destroys fileHeader)
+
+Select: jsr OvlCall             ; (enginefile.s: argR0's drive and folder
+        .byte 27, 15            ; current, its short name to argR1)
 
 ; OvRunSys (FE_RUNSYS, from the file engine's dispatcher; gush at the cold
 ; start and from GU Folder): r0 = the name of an application on drive E,
@@ -455,6 +464,13 @@ ST_LD_DATA      = $80
 ; dataDiskName; the application finds the document's drive by the
 ; disk's name). FE_RUNSYS stays as it was for its callers, which leave
 ; r1 and r2 as they happen to be.
+; r0 a path ("/" first; docs/design/PROGRAMS.md, 2027-01-01): the program there,
+; also inside a disk image on the Ultimate that is on no drive. The image
+; stays shown, read-only, while the program's start code runs, so that it
+; can read its own records; the kernal puts it away at the program's first
+; MainLoop or engine call (HideQ), with the drive current that was before.
+; A name that is not on E: the program of that name in the image that the
+; last one was started from this way (APP_PATH).
 ; The option waits on the stack: Enter is a nested overlay call, after
 ; which this module's own bytes are fetched again (overlay.s).
 OvRunDoc:
@@ -463,22 +479,117 @@ OvRunDoc:
 OvRunSys:
         lda #0
         pha
-        ldx #DEV_NOT_FOUND
-        jsr Usable
-        bcs @end
         lda argR0
         sta r6L
+        sta r0L
         lda argR0+1
         sta r6H
+        sta r0H
+        ldy #0
+        lda (r0),y
+        cmp #'/'
+        beq ByPath
+        ldx #DEV_NOT_FOUND
+        jsr Usable
+        bcs OnImage
         jsr Enter
         jsr FindFile
         jsr Leave
         txa
-        bne @end
-        ldx #STRUCT_MISMAT
+        bne OnImage
+        jmp Found
+NoRun:  pla                     ; (the option; X kept)
+        rts
+OnImage:
+        txa                     ; (the error, when there is no image either)
+        pha
+        ldy #REU_FETCH
+        jsr AppPath
+        pla
+        tax
+        lda pathBuf
+        cmp #'/'
+        bne NoRun
+        ldy #0                  ; "/" and the name behind the image's path
+@len:   iny
+        cpy #64
+        bcs NoRun
+        lda pathBuf,y
+        bne @len
+        sty r1L
+        lda #'/'
+        sta pathBuf,y
+        lda argR0
+        sta r0L
+        lda argR0+1
+        sta r0H
+        ldy #$FF
+@name:  iny
+        inc r1L
+        ldx r1L
+        lda (r0),y
+        sta pathBuf,x
+        beq @made
+        cpy #FE_NAME_MAX
+        bcc @name
+        ldx #FILE_NOT_FOUND
+        bne NoRun              ; (always)
+@made:  lda #<pathBuf           ; (r0 and argR0: the walk takes r0)
+        sta argR0
+        sta r0L
+        lda #>pathBuf
+        sta argR0+1
+        sta r0H
+
+ByPath: lda argR1               ; (FE_RUNDOC's document: FE_SELECT has its
+        pha                     ; short name there)
+        lda argR1+1
+        pha
+        lda #<shortBuf
+        sta argR1
+        lda #>shortBuf
+        sta argR1+1
+        jsr Select
+        pla
+        sta argR1+1
+        pla
+        sta argR1
+        txa
+        bne RunEnd
+        inc feTouched           ; (an error below: the caller's drive back)
+        lda sysActive
+        beq @file               ; (on a drive A-D)
+        cmp #IMG_ON
+        beq :+
+        ldx #FE_NOT_SUPPORTED   ; (drive E by a path: by its name only)
+        bne RunEnd
+:       lda saveDrive
+        and #3
+        ora #IMG_ON | IMG_APP
+        sta sysActive
+        ldx sysSlot
+        lda drvFlags-8,x
+        ora #F_READONLY
+        sta drvFlags-8,x
+        lda #<IMG_PATH          ; its path for the next one by name
+        ldy #REU_FETCH
+        jsr Path64
+        ldy #REU_STASH
+        jsr AppPath
+@file:  lda #<shortBuf
+        sta r6L
+        lda #>shortBuf
+        sta r6H
+        jsr FindFile
+        txa
+        beq Found
+RunEnd: pla                     ; (the option; X kept)
+        rts
+
+Found:  ldx #STRUCT_MISMAT
         lda dirEntryBuf + OFF_GFILE_TYPE
         cmp #APPLICATION
-        bne @end
+        bne RunEnd
         lda #<dirEntryBuf
         sta r9L
         lda #>dirEntryBuf
@@ -494,8 +605,90 @@ OvRunSys:
         pla                     ; (no data file, or ST_LD_DATA)
         sta r0L
         jmp LdApplic
-@end:   pla                     ; (the option; X kept)
+
+; AppPath: pathBuf's first 64 bytes to (Y = REU_STASH) or from (REU_FETCH)
+; APP_PATH; Path64: A = the low byte of another place on that page.
+AppPath:
+        lda #<APP_PATH
+Path64: sta r1L
+        lda #>APP_PATH
+        sta r1H
+        .assert >APP_PATH = >IMG_PATH && >(APP_PATH + 63) = >APP_PATH, error, "sysdrive.s: Path64"
+        lda #<pathBuf
+        sta r0L
+        lda #>pathBuf
+        sta r0H
+        lda #64
+        sta r2L
+        lda #0
+        sta r2H
+        lda #FE_BANK
+        sta r3L
+        jmp SysRAMOp
+
+; Borrow (module 90 Enter: no slot A-D is empty): X = slot D's number, or C's
+; when the caller's drive is D, C clear, for a function that only reads
+; one path (May); else C set, X = FE_NO_SLOT. The slot's values come back
+; at the end of the call (SlotBack), for a program's start at HideQ. As
+; module 119 does for drive E.
+Borrow: jsr May
+        ldx #FE_NO_SLOT
+        bcs @end
+        ldx #3
+        lda saveDrive
+        cmp #11
+        bne :+
+        dex
+:       clc
+@end:   rts
+
+; May: C clear when the function in hand reads one path and writes nothing
+; (FE_OPEN for writing: refused by F_READONLY, module 89), and the image's copy
+; has no write-back owed, which needs a slot with the image's own path.
+May:    lda imgFlags
+        and #F_DIRTY
+        cmp #1
+        bcs @no
+        lda feFunc
+        ldx #MAY_N - 1
+@one:   cmp MayFuncs,x
+        beq @yes
+        dex
+        bpl @one
+@no:    sec
         rts
+@yes:   clc
+        rts
+MayFuncs:
+        .byte FE_STAT, FE_OPENDIR, FE_READDIR, FE_CLOSE, FE_CD, FE_OPEN, FE_READ
+        .byte FE_DF, FE_SELECT, FE_RUNSYS, FE_RUNDOC
+MAY_N   = * - MayFuncs
+
+; Drop (module 81 HideE, uTouch set: a plain Ultimate path was given):
+; a function that may write on the Ultimate drops the image's copy in
+; the REU (it may have changed or replaced that very file).
+Drop:   lda feFunc
+        and #7
+        tax
+        lda feFunc
+        lsr
+        lsr
+        lsr
+        tay
+        lda Writers,y
+@bit:   lsr                     ; (bit X of the byte to C)
+        dex
+        bpl @bit
+        bcc :+
+        lda #0
+        sta imgFlags
+:       rts
+
+; The functions that may write on the Ultimate (bit n of byte n / 8):
+; FE_COPY-FE_RENAME, FE_OPEN, FE_WRITE, FE_MOUNT, FE_UMOUNT, FE_SETLONG,
+; FE_MKIMG, FE_REBOOT, FE_UCI, FE_RESIZE, FE_FOLDER.
+Writers:        .byte $E0, $A7, $16, $51, $00, $30 ; (FE_TASK, FE_SPOOL,
+        .assert FE_COUNT <= 48, error, "Writers: 48 functions at most" ; FE_PALETTE: none)
 
         .endscope
 

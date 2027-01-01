@@ -96,6 +96,10 @@ OvlFail:
         Stub ResizeFit, 7       ; (resize.s: "disk >"'s fit and size)
         Stub ResizeSize, 7
         Stub ThemeTmp, 7        ; (themetmp.s: a theme's save cut short)
+        Stub AppsThere, 7       ; (apps.s: GEOULTRA/apps)
+        Stub AppsPath, 7
+        Stub InApps, 7
+        Stub FavAdd, 7          ; (add favourite)
         Stub TaskBack, 7        ; (taskback.s: back from another task)
 .if COLS80
         Stub ViewsMenu, 9       ; (the view menu's: core code on the C64)

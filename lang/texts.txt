@@ -77,6 +77,7 @@
 64  GO_UP           -   "up" ; go menu: the folder above
 65  GO_ROOT         -   "root /" ; go menu
 66  GO_HOME         -   "home" ; go menu: GeoUltra's own folder
+73  GO_PROGRAMS     -   "programs" ; go menu: GeoUltra's own folder for programs (GEOULTRA/apps)
 67  GO_FONTS        -   "system fonts" ; go menu
 68  GO_TOP          -   "top" ; go menu: of the list
 69  GO_END          -   "end" ; go menu: of the list
@@ -86,6 +87,7 @@
 
 # The desktop's side panel: its headings (the panel is 80 or 64 pixels wide).
 80  SIDE_DRIVES      52  "Drives" ; side panel: heading
+74  SIDE_PROGRAMS    56  "Programs" ; side panel: a line: the folder GEOULTRA/apps
 81  SIDE_ULTIMATE    52  "Ultimate" ; side panel: heading; the product's name
 82  SIDE_FAV         52  "Favourites" ; side panel: heading; with SIDE_RECENT in a row (side.s)
 83  SIDE_RECENT      52  "Recent" ; side panel: heading; the last documents opened
