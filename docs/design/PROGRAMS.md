@@ -35,11 +35,17 @@ applications are not affected.
 - What programs should look like (one file for both machines, a design of its own for
   80 columns): the developer guide, "A program made for GeoUltra: the preferred way" (the user, 2027-01-01).
 
-## Installing with the Companion (proposal, 2027-01-01)
+## Installing with the Companion (decided 2027-01-01, to build)
 
 The user, 2027-01-01: the Companion installs and updates GUlliver and GUru, and
-later programs too, also those of other people. Not built; the open choices are
-at the end.
+later programs too, also those of other people. Decided the same day:
+- **Next beta:** GeoUltra's own programs, GUlliver and GUru, on both machines; the
+  Companion upgrades GeoUltra128 itself too. Other people's programs in a later release,
+  when the package format has proved itself.
+- **Found** in a list in GeoUltra's repository, to which authors add their program with a
+  pull request, or as a package on the PC. No typed-in addresses.
+- **GUlliver and GUru** come in every GeoUltra release, and as a package of their own when
+  there is a fix in between.
 
 **A package** is a zip a program's author puts out as a release on GitHub:
 - `program.json`: `format` 1, `id` (a-z, 0-9 and "-", fixed for ever), `name`, `version`,
@@ -68,12 +74,6 @@ Companion cannot judge what a program does. So:
   install, and says that GeoUltra's makers did not check it;
 - updates are offered, never installed by themselves; an update from another
   address than the first install is refused.
-
-**Where programs are found**, to be chosen by the user:
-1. a list in GeoUltra's repository, to which authors add their program with a pull
-   request;
-2. the address of any GitHub repository, typed by the user;
-3. a package on the PC.
 
 ## On the desktop
 
