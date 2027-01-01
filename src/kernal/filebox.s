@@ -2028,11 +2028,7 @@ NameDraw:
         sec
         sbc #NAME_TOP
         sta gfTop
-        lda #4                  ; (module 87 looks at the command 3 before)
-        sta dbIndex
-        jsr GfLetters
-        lda #DRV_PROGRAM | DRV_NAMEBOX
-        sta gfDrvOn
+        jsr NameLetters
         lda #<GfPress
         sta otherPressVec
         lda #>GfPress
@@ -2061,6 +2057,10 @@ NameDraw:
         lda #$FF
         jmp FrameRectangle
 @end:   rts
+
+NameLetters:
+        jsr OvlCall
+        .byte 87, 9
 
 ; NameFolder: C set when the pointer is on the folder button of a native drive's name box.
 ; Destroys A, X, Y, r2-r4.

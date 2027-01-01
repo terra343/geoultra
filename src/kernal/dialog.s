@@ -87,11 +87,12 @@ sysIconHi:
         .byte >SysIconOK, >SysIconCANCEL, >SysIconYES, >SysIconNO
         .byte >SysIconOPEN, >SysIconDISK
 cmdLo:  .byte <DbSysIcon, <DbSysIcon, <DbSysIcon, <DbSysIcon, <DbSysIcon, <DbSysIcon
-        .byte <DbNone, <DbNone, <DbNone, <DbNone
+        .byte <DbSkip2, <DbNone, <DbNone, <DbNone ; (7: MegaPatch's drive icons, IsNameBox;
+                                ; 8 is its filler, both found in its geoWrite's boxes)
         .byte <DbTxtStr, <DbVarStr, <DbGetString, <DbSysOpv, <DbGrphStr
         .byte <DbGetFiles, <DbOpVec, <DbUsrIcon, <DbUsrRout
 cmdHi:  .byte >DbSysIcon, >DbSysIcon, >DbSysIcon, >DbSysIcon, >DbSysIcon, >DbSysIcon
-        .byte >DbNone, >DbNone, >DbNone, >DbNone
+        .byte >DbSkip2, >DbNone, >DbNone, >DbNone
         .byte >DbTxtStr, >DbVarStr, >DbGetString, >DbSysOpv, >DbGrphStr
         .byte >DbGetFiles, >DbOpVec, >DbUsrIcon, >DbUsrRout
 LAST_CMD        = DB_USR_ROUT
@@ -883,6 +884,7 @@ DbOpVec:
         iny
         lda (DBoxDesc),y
         sta otherPressVec+1
+DbSkip2:                        ; (a command of two bytes that draws nothing here)
         inc dbIndex
         inc dbIndex
         rts

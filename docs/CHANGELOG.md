@@ -29,6 +29,8 @@ detail, the upgrade steps and the known problems. What is planned is in
 - A new document on another drive or in a folder: the box for its name in geoWrite, geoPaint and the
   other programs GeoUltra knows has the drive letters and a button "folder"
   ([#70](https://github.com/xahmol/geoultra/issues/70)).
+- geoWrite versions changed for MegaPatch 3: that box had no buttons at all; now it has its own, the drive letters and
+  "folder".
 - **C=I in the desktop now chooses the input driver**, as in GEOS 2.0: 1351 mouse, joystick, NEOS mouse, or a
   driver file in `GEOULTRA/drivers` ([DRIVERS.md](design/DRIVERS.md)). A file's info moved from C=I to **C=D** (details).
 - Without a mouse: CTRL + cursor keys move the pointer, CTRL + RETURN clicks.

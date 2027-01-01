@@ -18,6 +18,19 @@ The user's hand-test lists per release (moved out of DESIGN.md on 2026-12-09).
 
 ## For the user, at the computer
 
+**Towards the release candidate: the day's work** (the user, 2027-01-01, Ultimate 64-II,
+shortly on the C128; build dfb3675, sheet 8, kept in `private/handtests-archive`). Good:
+Programs without a way above its folder and with four disks in use, drive E with four
+disks, C= D, the name box on the C128 (also 80 columns), GUlliver's and GUru's address
+books, start page, version and links between them, hibernation and a new task with
+GUlliver open, the folded sidebar after a restart, PETSCII and ANSI boards, the geos menu,
+the joystick. Found:
+- GUru gives GUlliver an https address: "This page did not come". GUlliver looked up its
+  gateway only on its start page. Fixed (2290b10).
+- The English geoWrite (changed for MegaPatch 3), "Create": a box without any buttons, so no
+  document on another drive or in a folder either. Fixed (dialog.s, textnum.s;
+  tests/drives/mpnamebox.py). Both to be tried again.
+
 **After Beta 7: Dutch, the system overview, printing, the C128's start** (the user,
 2026-12-30, Ultimate 64-II and the C128 with an Ultimate II+; list
 `GeoUltra-handtests-2026-12-30.txt`, kept in `private/handtests-archive`). Good on

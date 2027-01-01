@@ -1184,12 +1184,14 @@ test-folders: all
 
 # Folders in geoWrite 2.0's Open dialog (tests/drives/filedialog.py, on a
 # copy of the same DNP), and MegaPatch 3's DBGETFILES flags in geoWrite
-# 2.1 from a folder (tests/drives/mpdialog.py, the private apps DNP),
+# 2.1 from a folder (tests/drives/mpdialog.py, the private apps DNP), its name box
+# (mpnamebox.py),
 # the file box (filebox.py), and drive letters for Berkeley's geoWrite and
 # geoPaint (drvletters.py, the user's GEOS 2.0 and German disks).
 test-filedialog: all
 	$(PYTHON) tests/drives/filedialog.py
 	$(PYTHON) tests/drives/mpdialog.py
+	$(PYTHON) tests/drives/mpnamebox.py
 	$(PYTHON) tests/drives/filebox.py
 	$(PYTHON) tests/drives/drvletters.py
 
