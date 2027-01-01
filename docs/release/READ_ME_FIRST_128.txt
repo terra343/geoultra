@@ -46,10 +46,11 @@ lang
     documents (the manual, "GeoUltra's fonts").
 
 GEOULTRA_MANUAL.pdf, network
-    gulliver.d81: GUlliver, a browser for the web and Gopher, and GUru, a
-    terminal for bulletin boards. Copy it to the stick, mount it on a
-    drive and open the program. NETWORK_MANUAL.pdf explains both; it is
-    in English.
+    NETWORK.DNP: GUlliver, a browser for the web and Gopher, and GUru, a
+    terminal for bulletin boards. Copy it into the folder apps in
+    GEOULTRA128 on the stick (make it when it is not there), start the
+    desktop again and click Programs in its sidebar. NETWORK_MANUAL.pdf
+    explains both; it is in English.
 
 GEOULTRA_REFERENCE.pdf
     The C64 version's manuals: files, disk images, Settings, printing,
