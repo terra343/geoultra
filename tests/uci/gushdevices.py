@@ -51,6 +51,8 @@ def main():
         g.run("usb0:; usb3:; usb4:; usb5:", settle=4)
         check("more than there is room for", out("pwd; usb12:; pwd", 2), ["/usb5", "/usb12"])
         check("a drive as before", out("b:; pwd"), "/b")
+        g.run("ls /b")                          # (its last name stayed as the next one's short name)
+        check("ls -l on a stick after a drive's: no other file's name", out("ls -l /usb0").split(), ["d", "0", "work"])
     finally:
         g.stop()
     sys.exit(0 if g.ok else 1)

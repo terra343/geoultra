@@ -5,6 +5,10 @@ The changes in each release, newest first. Each release's notes on
 detail, the upgrade steps and the known problems. What is planned is in
 [ROADMAP.md](ROADMAP.md).
 
+## 1.0 (not released yet)
+
+- gush: `ls -l` on a stick no longer shows the last name of an earlier `ls` of a drive, in brackets, behind every file.
+
 ## 0.9.7 Release Candidate 1 (2027-01-01)
 
 - New, in a disk image of their own (`NETWORK.DNP`): **GUlliver**, a browser for the web and Gopher, and **GUru**, a

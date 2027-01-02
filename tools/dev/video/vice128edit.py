@@ -7,7 +7,7 @@ Usage: vice128edit.py SCRIPT.json OUT.mp4
 
 SCRIPT.json: {"title": {"lines": [[text, size, bold]], "voice": text},
 "scenes": [{"take": DIR, "from": mark, "to": mark, "speed": 1, "caption": text,
-"voice": text, "chapter": text}], "closing": {as title}}; DIRs beside it."""
+"voice": text, "chapter": text}] (no "from": the take's start), "closing": {as title}}; DIRs beside it."""
 import json
 import os
 import subprocess
@@ -118,7 +118,7 @@ def main():
         strip = np.asarray(im)
         chapters.append((count / FPS, s["chapter"]))
         need = round((speak(s["voice"], LEAD) + LEAD + TAIL) * FPS)
-        a, b = t.at[s["from"]], t.at[s["to"]]
+        a, b = t.at[s["from"]] if "from" in s else 0, t.at[s["to"]]
         n = max(need, int((b - a) / s.get("speed", 1)))
         for k in range(n):                  # (a longer voice line: the last picture stays)
             ff.stdin.write(t.picture(min(a + int(k * s.get("speed", 1)), b - 1), strip))

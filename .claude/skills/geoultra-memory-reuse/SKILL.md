@@ -296,3 +296,12 @@ mark it (an owner flag) before reuse.
   from hibernation) and test each with a case that needs the state (https,
   not only http).
 - Source: GUlliver from GUru, 2027-01-01 (tests/uci/gulliver.py board).
+
+## An answer that one kind of place leaves out
+- **Symptom:** gush's `ls -l /usb0` showed "(Graphics)" behind every file
+  after an `ls` of a drive; right when it was the first `ls`.
+- **Cause:** FE_READDIR fills the short name on GEOS drives only; on the
+  Ultimate it leaves the buffer as it was, and gush printed it.
+- **Rule:** empty an optional output before the call, each time in a loop.
+- **Check:** ask for the kind that fills it first, then for the other.
+- Source: ls.s, 2027-01-02 (tests/uci/gushdevices.py).

@@ -361,7 +361,9 @@ List:   lda pathAt
         beq @entry
         ldy argAt
         jmp Fail
-@entry: lda #<info
+@entry: lda #0                  ; (a listing of the Ultimate's gives no short name:
+        sta shortBuf            ; the last one of a drive's stayed there)
+        lda #<info
         sta r1L
         lda #>info
         sta r1H
