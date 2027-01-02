@@ -289,6 +289,10 @@ Every video of GeoUltra is recorded from an Ultimate with `palette=1`, by
 gives each frame its own 16 colours, edit.py draws with them). No fixed colour
 table comes back into these scripts. Own scenes and texts for a new video are
 adapted from them; the way of working: `~/.claude/youtube_video_workflow.md`.
+One exception (user, 2027-01-02): GeoUltra128, as no Ultimate streams the VDC's
+80 columns. `vice128.py` records it in x128 with an emulated Ultimate, with the
+colours VICE gives for each screen; `vice128edit.py` makes the video. Such a
+video says that it is VICE.
 
 ## Conventions
 

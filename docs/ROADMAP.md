@@ -198,6 +198,18 @@ The release candidate before 1.0:
 - Done, after that: new folders and other drives in the box where a program asks for a name ([#70](https://github.com/xahmol/geoultra/issues/70)); the input driver chosen with C=I (1351, joystick, NEOS mouse, driver files); CTRL with the cursor keys and RETURN as a pointer without a mouse
 - Done, after that: programs made for GeoUltra as disk images on the stick (`GEOULTRA/apps`), started from the desktop's line Programs without mounting them; GUlliver and GUru are the first. Design in [PROGRAMS.md](design/PROGRAMS.md)
 
+For 1.0 itself, a playlist on YouTube that shows what GeoUltra does, one subject a video, 3 to 6 minutes each (the user, 2027-01-02):
+
+1. GeoUltra 1.0 in four minutes: the highlights, and what you need
+2. Installing and first start: the files on the stick, the cartridge, the Companion, the first disk images
+3. The desktop and your files: two panes, drag and drop, drives A to E, mounting, native images, themes, languages
+4. Working with GEOS programs: geoWrite, geoPaint, tasks, clipboard, hibernation
+5. Printing and fonts: the print queue, PDF, PostScript, fonts
+6. Online: GUlliver and GUru
+7. GeoUltra128: 80 columns, and what differs from the C64 version
+
+Recorded after the last fixes, with the build that becomes 1.0, and private until the release. 1 to 6 come from an Ultimate 64's video stream. No Ultimate streams the C128's 80 columns, so 7 is recorded in VICE with an emulated Ultimate and says so on the screen, with a picture or short film of a real C128; it has no palette changes (the Ultimate II+ has none) and no network programs. If seven are too many for the day of the release, 1, 2 and 7 come first and the others follow, about one a week.
+
 If the Ultimate's firmware 3.15a still has its problem with the REU on a C128 by then ([1541ultimate #1164](https://github.com/GideonZ/1541ultimate/issues/1164)), 1.0 comes out all the same and names the firmware the C128 version was tested with (3.14d).
 
 After 1.0, in this order (the user, 2027-01-01; it can change with what users report):
