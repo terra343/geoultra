@@ -16,13 +16,13 @@ Todd Elliott's disk, to a PostScript file. It must be the one that PostPrint
 writes on Wheels 64 4.4 itself, byte for byte (WHEELS_PS: made on 2027-01-01
 with tools/dev/harness/wheelsrun.py, the same clicks, both files of the
 document and GeoUltra's ten fonts on one disk); then PostPrint's Exit.
-folder: the same document from a folder of a native drive.
+folder: the same document from a folder of a native drive. picture: geoPublish's list of JPEG files.
 The disks are the user's own (GEOS_GEOPUBLISH11, a D81; default
 private/geopublish/gp11-todd/ToddsGP11.d81; GEOS_POSTPRINT2, default
 private/incoming/bruce/PostPrint-B4.0.d81; GEOS_GEOPUBLISH10, default
 private/geopublish/GEOPublish.d81; skipped when missing); copies
 are used. Screens: build/harness/wheels/*.png.
-Usage: tests/apps/wheels.py [create | quit | tasks | bsw | print | folder]   (default all, one by one)
+Usage: tests/apps/wheels.py [create | quit | tasks | bsw | print | folder | picture]   (default all, one by one)
 """
 import hashlib
 import os
@@ -184,6 +184,19 @@ check("the task that runs", m(L["taskCur"])[0], %d)
 '''
 
 
+# The box lists what geoPublish's own search finds (DBGETFILES, bit 7 of r7L: r5 = the search, at $4A00), and
+# the name chosen goes to the buffer that the search names at its end, not over its code (2027-01-02).
+PICTURE = '''
+check("the JPEG file in the list", m(0x8300, 18), b"GPSLASH.JPG" + bytes(7))
+check("its name in the program's buffer ($6E23)", m(0x6E23, 12), b"GPSLASH.JPG" + bytes(1))
+check("the search routine unchanged", m(0x4A00, 8).hex(), "a90085ff2030908a")
+'''
+PLACED = '''
+cells = m(0xA000 + 12 * 320 + 176, 24)       # (line 96, x = 176 to 199: the frame's left edge)
+check("the picture's frame on the page", any(b not in (0, 255) for b in cells), True)
+'''
+
+
 def file_in_reu(reu, drive, name):
     """The sequential file NAME on DRIVE (0: A), a D81 in the REU image: its bytes, or None."""
     r = open(reu, "rb").read()
@@ -268,7 +281,7 @@ def run(mode):
             return print_ps(mode == "folder")
         print("skip %s: no %s (the user's own)" % (mode, POSTPRINT))
         return False
-    port = {"create": "6671", "quit": "6672", "tasks": "6674", "bsw": "6675"}[mode]
+    port = {"create": "6671", "quit": "6672", "tasks": "6674", "bsw": "6675", "picture": "6677"}[mode]
     if mode == "bsw" and not os.path.exists(BSW):
         print("skip bsw: no %s (the user's own)" % BSW)
         return False
@@ -276,7 +289,8 @@ def run(mode):
     shutil.copyfile(BSW if mode == "bsw" else DISK, disk)
     hook = {}
     for name, text in (("on", ON), ("off", OFF), ("bsw", NO_MODE), ("popup", POPUP), ("up", KEY % KEY_UP), ("down", KEY % KEY_DOWN),
-                       ("cr", KEY % CR), ("task0", TASK % 0), ("task1", TASK % 1)):
+                       ("cr", KEY % CR), ("task0", TASK % 0), ("task1", TASK % 1),
+                       ("list", PICTURE), ("placed", PLACED)):
         hook[name] = os.path.join(OUT, "%s-%s.py" % (mode, name))
         open(hook[name], "w").write(COMMON % ROOT + text)
     shot = lambda n: "s:" + os.path.join(OUT, n + ".png")
@@ -290,6 +304,13 @@ def run(mode):
                   + switch("up", 5) + ["h:" + hook["task0"], "h:" + hook["on"], shot("task0")]
                   + switch("down", 5) + ["h:" + hook["task1"], "h:" + hook["off"]]
                   + switch("up", 5) + ["h:" + hook["task0"], "103,111,p", "103,111,r", "w:8", "h:" + hook["off"]])
+        extra = []
+    elif mode == "picture":             # the picture tool, a place, EPS, JPEG: the list; Open
+        def tap(x, y, wait):
+            return ["%d,%d,p" % (x, y), "%d,%d,r" % (x, y), "w:%d" % wait]
+        events = (tap(103, 63, 3) + ["k:" + DOC, "k:#13", "w:6"] + tap(72, 45, 1) + tap(180, 40, 1) + tap(240, 100, 3)
+                  + tap(242, 100, 3) + [shot("picture-list"), "h:" + hook["list"]] + tap(222, 64, 5)
+                  + ["h:" + hook["placed"]])
         extra = []
     elif mode == "bsw":
         events, extra = ["h:" + hook["bsw"]], []
@@ -310,7 +331,7 @@ def run(mode):
         print("%s create: %s on the disk" % ("pass" if good else "FAIL", DOC))
         bad = bad or not good
     else:
-        want = {"quit": 22 + 5, "tasks": 2 * 22 + 3 * 5 + 4, "bsw": 5}[mode]
+        want = {"quit": 22 + 5, "tasks": 2 * 22 + 3 * 5 + 4, "bsw": 5, "picture": 4}[mode]
         if r.stdout.count("pass ") != want:
             print("FAIL %s: %d checks passed, expected %d" % (mode, r.stdout.count("pass "), want))
             bad = True
@@ -322,7 +343,7 @@ def main():
         print("skip: no %s (the user's own)" % DISK)
         return 0
     os.makedirs(OUT, exist_ok=True)
-    modes = sys.argv[1:] or ["create", "quit", "tasks", "bsw", "print", "folder"]
+    modes = sys.argv[1:] or ["create", "quit", "tasks", "bsw", "print", "folder", "picture"]
     bad = [m for m in modes if run(m)]
     print("wheels: %s" % ("all passed" if not bad else "FAILED: " + ", ".join(bad)))
     return 1 if bad else 0

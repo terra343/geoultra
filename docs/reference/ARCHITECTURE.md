@@ -1003,6 +1003,7 @@ the stack resident, before the overlay call) and `CRC`.
 | 190 | ... its extended kernal, group 0: the REU's bank map and partitions; linked at `$5000`, never run in the slot | wheels.s |
 | 191 | ... the work of its jump table and driver entries (WGate): colours, directories | wheels.s |
 | 192 | ... the mode on or off when a program starts (from module 15) | wheels.s |
+| 193 | ... a file list from the program's own search (from module 153) | wheels.s |
 
 The scratch `$9F70-$9FFF` after the slot is shared by write-back and
 hibernation (from MainLoop) and the file engine (its work area during a

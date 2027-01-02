@@ -42,7 +42,7 @@
         .import GfRead, GfDraw, GfInvert, GfCopy, GfFindSel
         .import GfPress, GfArrow, GfKeys, DlgRect
 .if MACHINE = 64
-        .import arrowPic
+        .import arrowPic, wheelsMod
 .endif
         .import GfFetch, GfStash, GfBoxRect, GfRowRect, GenRegs, Fresh
         .import GfCount, NewGen, GfInsert, gfKey, gfLo, gfHi, gfC, gfSmall
@@ -55,6 +55,7 @@
 OFF_FNAME       = 3             ; the name in a directory entry
 OFF_DATE        = 23            ; year, month, day, hour, minute
 SCRATCH         = $9F70         ; the modules' scratch (overlay.s)
+NO_MODULE       = $FF           ; (overlay.s)
 ARROW_CARD      = 7             ; the arrows' card from the box's left card
 ARROW_PARTS     = 6             ; top, page up, up, down, page down, end
 ARROW_PART      = 10            ; a part's width in pixels
@@ -106,12 +107,26 @@ OvGetFiles:
         sta gfName
         lda r5H
         sta gfName+1
-        lda r7L
-        sta gfType
         lda r10L
         sta gfCls
         lda r10H
         sta gfCls+1
+        ldx r7L
+.if MACHINE = 64
+        bpl @type               ; Wheels mode, bit 7: r5 is the program's own search, kept in gfCls
+        cpx #$FF                ; (the folders' list alone: NameFolder)
+        beq @type
+        lda wheelsMod           ; (module 193 calls it, and gets the name buffer from it)
+        cmp #NO_MODULE
+        beq @type
+        lda r5L
+        sta gfCls
+        lda r5H
+        sta gfCls+1
+        ldx #OWN_SEARCH
+@type:
+.endif
+        stx gfType
         lda #0                  ; (no arrows until they are drawn)
         sta gfArrows
         ldx #GF_ROWS            ; the rows: 8 in the taller box (the
@@ -393,7 +408,13 @@ OvGfRead:
         sta gfDirs
         lda gfFound+1
         sta gfDirs+1
-@files: jsr OwnFTypes           ; the program's own list
+@files:
+.if MACHINE = 64
+        lda gfType
+        cmp #OWN_SEARCH
+        beq OwnList
+.endif
+        jsr OwnFTypes           ; the program's own list
         bne Merged
         lda gfType              ; the kinds FindFTypes adds to: its list
         cmp #DESK_ACC
@@ -446,6 +467,12 @@ OvGfRead:
         tya
         beq @file
 @end:   rts
+
+.if MACHINE = 64
+OwnList:                        ; the program's own search (wheels.s)
+        jsr OvlCall
+        .byte 193, 0
+.endif
 
 ; OwnFTypes: Z clear when the program has put a FindFTypes of its own in the
 ; jump table: geoBASIC, P/S-Editor, Silben and Checksummer do so while their

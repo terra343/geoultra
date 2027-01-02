@@ -6,6 +6,7 @@ GF_BANK         = 17            ; REU bank 17, from $0000: the entries
 GF_ELEN         = 32            ; an entry
 GF_CAP          = 1700          ; entries at most (1800 until the taller
                                 ; box's strip took room, 2026-12-16)
+OWN_SEARCH      = $80           ; gfType: gfCls is the program's search routine (Wheels mode, module 193)
 GF_IDX          = GF_CAP * GF_ELEN ; $D480: the index, 2 bytes a place (an
                                 ; entry's number)
 GF_STRIP        = $E200         ; the taller box's strip: the screen below

@@ -145,7 +145,8 @@ wheels-mode 4b61cba). Wheels mode is not ready for 1.0 (the user).
   (14); geoPublish 1.0 opens and prints with GU PDF (16).
 - Ugly: geoPublish 1.1's Create box (drive letters drawn over its own
   small icons, 1) and the box for a picture (no list, the disk name over
-  the edge, no picture found, 2).
+  the edge, no picture found, 2). The first is geoPublish's own, on Wheels too; the
+  list works since 2027-01-02 (WHEELS.md, a file list from the program's own search).
 - PostPrint II to a disk file (8-11): `eula.ps` has one empty page,
   `1581.ps` (a geoWrite document, probably ReadMe 1581 in a folder of
   drive A) no page. The same disks in VICE: gpEULA from drive C is right
@@ -157,7 +158,7 @@ wheels-mode 4b61cba). Wheels mode is not ready for 1.0 (the user).
   none). PostPrint ignores the disk error and writes on.
 - A print named like the document, on its drive, replaces the document.
 - GEOWRITE and GEOPAINT (on drive A) do not start (12); LAYOUT opens in
-  odd colours (13). No PostScript printer to test with (15).
+  odd colours (13; both: WHEELS.md, 2027-01-02). No PostScript printer to test with (15).
 - geoPublish 1.0, Annual-2027, scrolled to the left: "System error near
   $BFA0". $A110 to about $C0CF was 0 afterwards (the title bar's
   right part, the screen, the kernal's start), PutDecimal ($BF7B) with it. Not with the build without Wheels

@@ -100,6 +100,18 @@ those modules (as `LendFree` and `LendTop` do on the C128).
   drives C and D there, mostly 0/0, which `OpenDirectory` takes for the root: a document in a folder of a native
   drive was printed without pages. `GetHeadTS` fills those two bytes now (`wheels4`; C64 only), and the
   driver's own variables lie elsewhere. Test: `tests/apps/wheels.py folder`, the same file as on Wheels 4.4.
+- **A file list from the program's own search** (2027-01-02, sheet W1): for its EPS and JPEG pictures geoPublish
+  sets bit 7 of r7L and gives a search routine in r5 (HG2G2022: "r5 FILTER"). The box took r5 for the name
+  buffer and listed nothing; a name chosen would have gone over geoPublish's code. Module 193 calls the routine
+  until it sets the carry; its r5 is the name buffer then. Test: `tests/apps/wheels.py picture`; the picture's
+  place on the page is an empty frame, on Wheels 4.4 too.
+- **Not ours** (compared with Wheels 4.4, 2027-01-02): the hardly readable drive letters in geoPublish's Create
+  box are its own pictures; its picture box has no drive buttons and cuts the disk's name off there too. "P.S."
+  in it stands for no list; the button beside it goes on to EPS and JPEG.
+- **PostPrint's icons GEOWRITE and GEOPAINT** look for a file of that name in the current folder of each drive.
+  Both programs start from a drive's main folder (tried in VICE, 2027-01-02); in the apps disk's folders Writing and
+  Graphics they are "Not available...". For the manual. LAYOUT takes the system's colours: normal in VICE with
+  GeoUltra's standard ones, like on Wheels; the odd colours of sheet W1 were not seen there.
 - **Open: an empty drive as the destination.** PostPrint offers all four drives, ignores the error of a drive
   without a disk and writes on without end. That an empty drive D showed B's disk name (W1) was not
   repeated in VICE.

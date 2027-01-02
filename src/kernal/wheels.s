@@ -11,6 +11,7 @@
 ; extended kernal's group 0 (linked at $5000), 191 the colour routines and
 ; directory calls. The gate is in the overlay slot whenever the program itself
 ; runs: StartAppl loads wheelsMod, and OvlCall brings back what was there.
+; 193: a file list from the program's own search (DBGETFILES with bit 7 of r7L).
 ; Resident for all of it: wheelsMod and one call in load.s.
 ;
 ; The entries $C2D7-$C321 are put over the pointer's picture (data.s; it is only
@@ -26,10 +27,12 @@
 
         .include "geos.inc"
         .include "hw.inc"
+        .include "filebox.inc"
 
 .if MACHINE = 64
         .import DoRAMOp, SysRAMOp, OvlCall, MoveData, Trap, folderT, folderS
         .import progColours, version, wheels1, wheels2, wheels3, wheels4, pointerPic, PtrCmp
+        .import gfCls, gfName, gfEnt, gfFound, GfInsert
         .export WheelsFor, wheelsMod
 
 OpenDisk        = $C2A1         ; (jump table)
@@ -1124,4 +1127,63 @@ bLo:    .byte 0
 bHi:    .byte 0
 wid:    .byte 0
 rows:   .byte 0
+
+; --- Module 193: a file list from the program's own search -----------------
+
+        .segment "OVL193"
+
+        jmp OvOwnList           ; entry 0 (filebox.s OvGfRead)
+
+; OvOwnList: gfCls = the program's search routine, which it gave in r5 with bit 7 of r7L
+; (HG2G2022: "Wheels: r5 FILTER"; the details from geoPublish 1.1's own routine, for its EPS
+; and JPEG files). Called with r6 = room for a name: C clear: the name is there, and r5 = the
+; routine for the next one; C set: no more, r5 = the buffer for the name chosen. It keeps its
+; place in the directory in r15. The names go into the list. Destroys r0-r11.
+OvOwnList:
+        lda gfCls
+        sta r5L
+        lda gfCls+1
+        sta r5H
+@next:  lda #<fileTrScTab
+        sta r6L
+        lda #>fileTrScTab
+        sta r6H
+        jsr @call
+        lda r5L
+        ldx r5H
+        bcs @end
+        pha
+        txa
+        pha
+        ldx #GF_ELEN - 1        ; the entry: the name, all else 0
+        lda #0
+@zero:  sta gfEnt,x
+        dex
+        bpl @zero
+        inx
+@name:  lda fileTrScTab,x
+        beq @add
+        sta gfEnt,x
+        inx
+        cpx #16
+        bne @name
+@add:   lda gfFound+1           ; (a full list: the rest is left out, but the search goes on
+        cmp #>GF_CAP            ; to its end, which has the name buffer)
+        bcc @room
+        lda gfFound
+        cmp #<GF_CAP
+        bcs @full
+@room:  jsr GfInsert
+        inc gfFound
+        bne @full
+        inc gfFound+1
+@full:  pla
+        sta r5H
+        pla
+        sta r5L
+        jmp @next
+@end:   sta gfName
+        stx gfName+1
+        rts
+@call:  jmp (r5)
 .endif
