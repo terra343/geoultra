@@ -123,7 +123,9 @@ those modules (as `LendFree` and `LendTop` do on the C128).
 - **That crash is not explained** (HANDTESTS.md, sheet W1): the last scroll went from the page's right
   edge to its left in one go, 41 steps, and the memory from $A110 to just past $C000 was 0 after it. In VICE the
   same path ran, and some 300 random scrolls (six runs, 1 MHz) with a write trap from $BF50 to $C00F, without damage.
-  Version 1.1 still scrolls in this mode: try it on the Ultimate 64 with turbo before 1.1 comes out.
+  Version 1.1 still scrolls in this mode: on the Ultimate 64 at full speed 60 pushes against the edges, 40 of them
+  right to left and back in one go, without damage (`tests/desktop/wheelscrollu64.py`, 2027-01-02; its licence
+  document, one page at full size). The cause of 1.0's crash stays unknown.
 - **`OpenDirectory` with a wrong track and sector** (done, 2027-01-01): an error, or a block that is no
   folder's header (error 10), leaves the drive in the folder it was in. 0/0, a 1581's 40/0 and anything
   on a 1541 or 1571 are the root. It lies in module 192 now, for room. Not tried on a native image.
