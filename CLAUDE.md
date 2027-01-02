@@ -293,6 +293,11 @@ One exception (user, 2027-01-02): GeoUltra128, as no Ultimate streams the VDC's
 80 columns. `vice128.py` records it in x128 with an emulated Ultimate, with the
 colours VICE gives for each screen; `vice128edit.py` makes the video. Such a
 video says that it is VICE.
+All videos (user, 2027-01-02): what moves is shown at real speed, never sped up;
+where the picture stands still (a program loading, a board answering) the wait
+is cut to under a second (`waits.py`, which an editor for the U64's takes uses
+too), longer only to read a result. The title card says that waits are cut.
+GUru and GUlliver are said as words (`SAY` in vice128edit.py).
 
 ## Conventions
 

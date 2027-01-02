@@ -208,7 +208,7 @@ For 1.0 itself, a playlist on YouTube that shows what GeoUltra does, one subject
 6. Online: GUlliver and GUru
 7. GeoUltra128: 80 columns, and what differs from the C64 version
 
-Recorded after the last fixes, with the build that becomes 1.0, at real speed (nothing sped up), and private until the release. 1 to 6 come from an Ultimate 64's video stream. No Ultimate streams the C128's 80 columns, so 7 is recorded in VICE with an emulated Ultimate and says so on the screen, with a picture or short film of a real C128; it has no palette changes (the Ultimate II+ has none) and no network programs. If seven are too many for the day of the release, 1, 2 and 7 come first and the others follow, about one a week.
+Recorded after the last fixes, with the build that becomes 1.0, at real speed (nothing sped up, only waits with a still picture cut short), and private until the release. 1 to 6 come from an Ultimate 64's video stream. No Ultimate streams the C128's 80 columns, so 7 is recorded in VICE with an emulated Ultimate and says so on the screen, with a picture or short film of a real C128; it has no palette changes (the Ultimate II+ has none) and no network programs. If seven are too many for the day of the release, 1, 2 and 7 come first and the others follow, about one a week.
 
 If the Ultimate's firmware 3.15a still has its problem with the REU on a C128 by then ([1541ultimate #1164](https://github.com/GideonZ/1541ultimate/issues/1164)), 1.0 comes out all the same and names the firmware the C128 version was tested with (3.14d).
 

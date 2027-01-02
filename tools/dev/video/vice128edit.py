@@ -6,8 +6,10 @@ title and closing card and Piper's voice "Alba" (as edit.py, for the U64's).
 Usage: vice128edit.py SCRIPT.json OUT.mp4
 
 SCRIPT.json: {"title": {"lines": [[text, size, bold]], "voice": text},
-"scenes": [{"take": DIR, "from": mark, "to": mark, "speed": 1, "caption": text,
-"voice": text, "chapter": text}] (no "from": the take's start), "closing": {as title}}; DIRs beside it."""
+"scenes": [{"take": DIR, "from": mark, "to": mark, "caption": text, "voice": text,
+"chapter": text, "hold": s, "read": {mark: s}}] (no "from": the take's start),
+"closing": {as title}}; DIRs beside it. What moves is at real speed; where the
+picture stands still, HOLD s are kept (0.8), READ's at a mark (waits.py)."""
 import json
 import os
 import subprocess
@@ -19,12 +21,16 @@ import zlib
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
+from waits import timeline
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 LOGO = os.path.join(os.path.dirname(HERE), "splash", "idi8b-logo.png")
 W, H, FPS, STRIP = 1920, 1080, 50, 56
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans%s.ttf"
 SHARE = os.path.expanduser("~/.local/share/")
 LEAD, TAIL = 0.3, 0.6                       # s before and after a voice line
+# How names are said (Piper takes phonemes in double square brackets; it reads "guru" as "gyooroo").
+SAY = {"GUlliver": "Gulliver", "GUru": "[[ɡˈuːɹuː]]", "GEOS": "[[dʒˈiːɒs]]"}
 TOP = {True: 11, False: 9}                  # the first of the 256 lines shown
 
 
@@ -33,6 +39,8 @@ def font(size, bold=False):
 
 
 def voice(text, path):
+    for name, said in SAY.items():
+        text = text.replace(name, said)
     subprocess.run([SHARE + "venvs/piper/bin/piper", "-m", SHARE + "piper-voices/en_GB-alba-medium.onnx",
                     "--length-scale", "1.05", "-f", path], input=text.encode(), check=True, capture_output=True)
     with wave.open(path) as w:
@@ -64,14 +72,29 @@ class Take:
         self.colours = np.array(self.palette, np.uint8)
         self.last = (None, None)
 
+    def pixels(self, i):
+        at, size = self.index[i]
+        self.data.seek(at)
+        w, h = self.size
+        return np.frombuffer(zlib.decompress(self.data.read(size)), np.uint8).reshape(h, w)
+
+    def changed(self, a, b):
+        """The changed pixels of each 1/50 s from A to B."""
+        out, last, pix = [], None, None
+        for n in range(a, b):
+            i, c = self.shown[n], 0
+            if i != last:
+                new = self.pixels(i)
+                c = 0 if pix is None else int(np.count_nonzero(new != pix))
+                last, pix = i, new
+            out.append(c)
+        return out
+
     def picture(self, n, strip):
         """The video's picture at the take's 1/50 s N."""
         i = self.shown[min(n, len(self.shown) - 1)]
         if self.last[0] != i:
-            at, size = self.index[i]
-            self.data.seek(at)
-            w, h = self.size
-            pix = np.frombuffer(zlib.decompress(self.data.read(size)), np.uint8).reshape(h, w)
+            pix = self.pixels(i)
             top = TOP[self.wide]
             rgb = self.colours[pix[top:top + 256]].repeat(4, axis=0).repeat(2 if self.wide else 4, axis=1)
             left = (W - rgb.shape[1]) // 2
@@ -119,9 +142,12 @@ def main():
         chapters.append((count / FPS, s["chapter"]))
         need = round((speak(s["voice"], LEAD) + LEAD + TAIL) * FPS)
         a, b = t.at[s["from"]] if "from" in s else 0, t.at[s["to"]]
-        n = max(need, int((b - a) / s.get("speed", 1)))
+        read = [(t.at[mark] - a, seconds) for mark, seconds in s.get("read", {}).items()]
+        shown = timeline(t.changed(a, b), need, s.get("hold", 0.8), read)
+        n = max(need, len(shown))
         for k in range(n):                  # (a longer voice line: the last picture stays)
-            ff.stdin.write(t.picture(min(a + int(k * s.get("speed", 1)), b - 1), strip))
+            ff.stdin.write(t.picture(a + shown[min(k, len(shown) - 1)], strip))
+        print("%s: %.1f s of %.1f" % (s["chapter"], n / FPS, (b - a) / FPS), flush=True)
         count += n
     show_card(script["closing"], "Credits")
     ff.stdin.close()
